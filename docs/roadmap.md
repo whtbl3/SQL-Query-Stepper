@@ -7,7 +7,7 @@
 | 3 | FROM + JOIN steps (INNER, LEFT, RIGHT, FULL, CROSS), row lineage, NULL-padded rows marked | Implemented | [002](../specs/002-join-steps/spec.md) |
 | 4 | WHERE step with per-row reason (TRUE / FALSE / NULL for each predicate) | Implemented | [003](../specs/003-where-step/spec.md) |
 | 5 | GROUP BY + aggregates + HAVING (show groups, which groups are dropped) | Implemented | [004](../specs/004-group-by/spec.md) |
-| 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Planned | — |
+| 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Implemented | [006](../specs/006-select-order-limit/spec.md) |
 | 7 | Window functions: partition → order → frame view per row | Planned | — |
 | 8 | CTEs (multiple, chained) as nested pipelines | Planned | — |
 | 9 | Non-correlated subqueries (in FROM, IN, scalar) | Planned | — |

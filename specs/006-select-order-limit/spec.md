@@ -1,5 +1,5 @@
 # Spec 006: SELECT, DISTINCT, ORDER BY and LIMIT / OFFSET steps
-Status: Approved · Intent: roadmap item 6 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 6 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -23,27 +23,27 @@ has them, each showing which rows it kept, removed or moved, and why.
 - Me, finding out why my "top 3" query returned a different third row each time (ties).
 
 ## Acceptance criteria
-- [ ] Given any query, then the steps follow the logical order FROM → JOIN → WHERE →
+- [x] Given any query, then the steps follow the logical order FROM → JOIN → WHERE →
       GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT/OFFSET, skipping absent ones.
-- [ ] Given the SELECT step, then each output column says what it is computed from
+- [x] Given the SELECT step, then each output column says what it is computed from
       (alias ← expression), and each row links to the row of the previous step it came from.
-- [ ] Given DISTINCT, then duplicates are shown struck through with "same as row #k", and
+- [x] Given DISTINCT, then duplicates are shown struck through with "same as row #k", and
       NULLs count as equal, with a note that DISTINCT treats NULLs as equal unlike WHERE.
-- [ ] Given DISTINCT ON, then only the first row per key (in ORDER BY order) is kept, and
+- [x] Given DISTINCT ON, then only the first row per key (in ORDER BY order) is kept, and
       the others say which row was kept instead.
-- [ ] Given ORDER BY, then rows appear in sorted order with their previous position, the
+- [x] Given ORDER BY, then rows appear in sorted order with their previous position, the
       sort keys are visible (also keys that are not selected, aliases and positions), and
       rows tied on all keys are marked as tied.
-- [ ] Given NULLs in a sort key, then they appear where DuckDB puts them, and the step
+- [x] Given NULLs in a sort key, then they appear where DuckDB puts them, and the step
       notes that DuckDB puts NULLs last in both directions unless NULLS FIRST is written.
-- [ ] Given LIMIT and/or OFFSET, then every row of the previous step is listed with
+- [x] Given LIMIT and/or OFFSET, then every row of the previous step is listed with
       "skipped by OFFSET", "kept" or "beyond LIMIT".
-- [ ] Given LIMIT without ORDER BY, then the step warns that which rows are returned is
+- [x] Given LIMIT without ORDER BY, then the step warns that which rows are returned is
       not guaranteed.
-- [ ] Given a LIMIT that cuts through tied rows, then the step warns that the choice
+- [x] Given a LIMIT that cuts through tied rows, then the step warns that the choice
       among the tied rows is arbitrary.
-- [ ] Given the "Hide removed rows" switch, then it works for DISTINCT and LIMIT too.
-- [ ] Given any query in the correctness corpus, then the last step matches DuckDB: the
+- [x] Given the "Hide removed rows" switch, then it works for DISTINCT and LIMIT too.
+- [x] Given any query in the correctness corpus, then the last step matches DuckDB: the
       same rows, and with ORDER BY, in an order DuckDB accepts (sorted by the keys).
 
 ## Out of scope

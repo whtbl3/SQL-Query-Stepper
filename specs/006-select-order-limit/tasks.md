@@ -9,5 +9,5 @@
 - [x] T6 API shape test.
 - [x] T7 Frontend helpers (tests first) and UI: from/was columns, header notes, sort-key
       marks, hide switch for DISTINCT/LIMIT; browser check by user.
-- [ ] T8 `make check`, docs, spec Implemented, merge to main.
+- [x] T8 `make check`, docs, spec Implemented, merge to main.
 
