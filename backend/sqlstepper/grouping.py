@@ -10,6 +10,7 @@ from typing import Any
 from sqlglot import exp
 
 from sqlstepper.errors import UnsupportedFeature
+from sqlstepper.joins import sql_literal
 
 _GROUPING_SETS = {exp.Rollup: "ROLLUP", exp.Cube: "CUBE", exp.GroupingSets: "GROUPING SETS"}
 
@@ -97,9 +98,73 @@ def aggregate_argument(agg: exp.Expression) -> exp.Expression | None:
     return arg
 
 
-def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -> str | None:
-    """How DuckDB arrived at an aggregate's value for one group (filled in by T3)."""
-    return None
+def _show(value: Any) -> str:
+    """A value as SQL would write it, with whole doubles shown without `.0`."""
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return sql_literal(value)
+
+
+def _listing(values: list[Any], separator: str) -> str:
+    """Up to 10 values in full; longer lists keep the first three and the last."""
+    shown = [_show(v) for v in values]
+    if len(shown) > 10:
+        shown = [*shown[:3], "…", shown[-1]]
+    return separator.join(shown)
+
+
+def _count_note(values: list[Any], what: str) -> str:
+    n = len(values)
+    return f" ({n} {what})" if n > 10 else ""
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -> str:
+    """How DuckDB arrived at an aggregate's value for one group, in words.
+
+    `inputs` are the values DuckDB passed to the aggregate (after FILTER), in row order;
+    `rows` is the group's size. Nothing is recomputed here.
+    """
+    name = agg.sql("duckdb")
+    inner = agg.this if isinstance(agg, exp.Filter) else agg
+    distinct = isinstance(inner.this, exp.Distinct)
+    present = [v for v in inputs if v is not None]
+    if distinct:
+        present = list(dict.fromkeys(present))
+    nulls = sum(v is None for v in inputs)
+    skipped = f" ({_plural(nulls, 'NULL')} skipped)" if nulls else ""
+    kept = f" (FILTER kept {len(inputs)} of {rows} rows)" if isinstance(agg, exp.Filter) else ""
+
+    if isinstance(inner, exp.Count):
+        if aggregate_argument(agg) is None:
+            return f"{name} = {_plural(value, 'row')}{kept}"
+        if distinct:
+            return f"{name} = {value}: distinct values {_listing(present, ', ')}{kept}"
+        return f"{name} = {value}{skipped}{kept}"
+
+    if value is None and isinstance(inner, (exp.Sum, exp.Avg, exp.Min, exp.Max)):
+        why = "every value is NULL" if inputs else "there are no rows"
+        return f"{name} is NULL: {why}{kept}"
+
+    if isinstance(inner, exp.Sum):
+        if len(present) == 1 and kept:
+            return f"{name} = {_show(value)}{skipped}{kept}"
+        return (
+            f"{name} = {_listing(present, ' + ')} = {_show(value)}"
+            f"{_count_note(present, 'values')}{skipped}{kept}"
+        )
+    if isinstance(inner, exp.Avg):
+        return (
+            f"{name} = ({_listing(present, ' + ')}) / {len(present)} = {_show(value)}"
+            f"{skipped}{kept}"
+        )
+    if isinstance(inner, (exp.Min, exp.Max)):
+        word = "smallest" if isinstance(inner, exp.Min) else "largest"
+        return f"{name} = {_show(value)}: {word} of {_listing(present, ', ')}{skipped}{kept}"
+    return f"{name} = {_show(value)} from {_listing(inputs, ', ')}{kept}"
 
 
 def group_notes(grouping: GroupingSpec, rows: list[list[Any]], empty: bool) -> list[str]:
