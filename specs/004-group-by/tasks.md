@@ -7,7 +7,7 @@
 - [x] T3 Calculations for COUNT/SUM/AVG/MIN/MAX, DISTINCT, FILTER, NULLs, truncation.
 - [x] T4 HAVING step (generalised WHERE) + grouped final SELECT.
 - [x] T5 Correctness corpus 022–031 vs DuckDB.
-- [ ] T6 API: shapes + GROUP BY error hint.
+- [x] T6 API: shapes + GROUP BY error hint.
 - [ ] T7 Frontend logic tests (stepView for HAVING) → implement.
 - [ ] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
 - [ ] T9 `make check`, docs, spec Implemented, merge to main.

@@ -153,3 +153,37 @@ def test_subquery_in_where_is_unsupported_over_http(client):
         "error": "subquery in WHERE is not supported yet.",
         "kind": "unsupported",
     }
+
+
+def test_group_and_having_steps_over_http(client):
+    client.post("/api/tables", json={"markdown": f"orders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={
+            "sql": "SELECT customer_id, COUNT(*) AS n FROM orders GROUP BY customer_id HAVING n > 1"
+        },
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["from", "group", "having", "select"]
+    group = steps[1]
+    assert group["columns"] == ["customer_id", "COUNT(*)"]
+    assert group["detail"]["calculations"][0] == ["COUNT(*) = 2 rows"]
+    assert [m["row"] for m in group["detail"]["members"][0]] == [1, 2]
+    assert "NULL keys are grouped together" in group["detail"]["notes"]
+    assert steps[2]["row_status"] == ["kept", "removed", "removed", "removed"]
+
+
+def test_ungrouped_column_error_has_a_hint(client):
+    client.post("/api/tables", json={"markdown": f"orders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={"sql": "SELECT customer_id, status, COUNT(*) FROM orders GROUP BY customer_id"},
+    )
+    assert response.status_code == 400
+    body = response.json()
+    assert body["kind"] == "duckdb"
+    assert body["error"].endswith(
+        "Hint: every selected column must be in GROUP BY or inside an aggregate "
+        "such as COUNT or MAX."
+    )
