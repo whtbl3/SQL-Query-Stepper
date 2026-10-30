@@ -1,5 +1,6 @@
 """Turn a SELECT into logical steps; every step's table is computed by DuckDB (ADR 0001)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -11,7 +12,16 @@ from sqlglot.errors import ParseError
 from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
 from sqlstepper.joins import JoinSpec, Source, StepTable, explain_join, parse_sources
-from sqlstepper.where import check_supported, expand_aliases, split_parts
+from sqlstepper.where import (
+    COMPARISONS as _COMPARISONS,
+)
+from sqlstepper.where import (
+    WhereValues,
+    check_supported,
+    expand_aliases,
+    explain_where,
+    split_parts,
+)
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
@@ -229,19 +239,6 @@ def _final_select(engine: Engine, select: exp.Select, sources: list[Source]) -> 
 
 # ---------- WHERE ----------
 
-_COMPARISONS = (exp.EQ, exp.NEQ, exp.GT, exp.GTE, exp.LT, exp.LTE)
-
-
-@dataclass
-class WhereValues:
-    """What DuckDB computed for the WHERE condition, per row."""
-
-    results: list[bool | None]
-    # Per row, per part: the part's result; None when parts could not be evaluated alone.
-    part_values: list[list[bool | None]] | None
-    # Per row, per part: (left, right) operand values for comparisons, else None.
-    operands: list[list[tuple[Any, Any] | None]] | None
-
 
 def _where_projections(
     condition: exp.Expression, parts: list[exp.Expression], with_parts: bool
@@ -280,6 +277,7 @@ def _where_step(
     base: exp.Select,
     source_columns: list[str],
     source_names: list[str],
+    owner_of: Callable[[exp.Column], str | None] = lambda _: None,
 ) -> Step:
     """Every row of the previous step, with the WHERE condition evaluated but not applied."""
     original = select.args["where"].this
@@ -312,6 +310,12 @@ def _where_step(
 
     table = strip_rid(columns, rows)
     rids = row_ids(columns, rows)
+    padded = (
+        [{name for name, rid in zip(source_names, r, strict=True) if rid is None} for r in rids]
+        if source_names
+        else [set() for _ in rows]
+    )
+    reasons = explain_where(combinator, parts, values, exact, padded, owner_of)
     return Step(
         "where",
         f"WHERE {original.sql('duckdb')}",
@@ -319,7 +323,7 @@ def _where_step(
         table["columns"],
         table["rows"],
         ["kept" if r is True else "removed" for r in values.results],
-        [None] * len(rows),
+        list(reasons),
         source_names,
         rids if source_names else [],
         {
@@ -332,6 +336,19 @@ def _where_step(
             "notes": notes,
         },
     )
+
+
+def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
+    """The alias a column reference belongs to (qualified, or unique by name)."""
+
+    def owner(column: exp.Column) -> str | None:
+        if column.table:
+            return column.table
+        name = column.name.lower()
+        owners = [s.alias for s in sources if name in (c.lower() for c in s.columns)]
+        return owners[0] if len(owners) == 1 else None
+
+    return owner
 
 
 def build_steps(engine: Engine, sql: str) -> list[Step]:
@@ -347,7 +364,11 @@ def build_steps(engine: Engine, sql: str) -> list[Step]:
         if where:
             base = _so_far(select, sources, len(joins))
             columns = [c for s in sources for c in s.columns]
-            steps.append(_where_step(engine, select, base, columns, [s.alias for s in sources]))
+            steps.append(
+                _where_step(
+                    engine, select, base, columns, [s.alias for s in sources], _owner_of(sources)
+                )
+            )
         steps.append(_final_select(engine, select, sources))
         return steps
 
