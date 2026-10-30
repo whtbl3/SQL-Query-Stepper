@@ -1,7 +1,12 @@
-# Tasks NNN: <feature name>
+# Tasks 003: WHERE step
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1: write failing test for criterion 1
-- [ ] T2: implement until T1 passes
-- [ ] T3: `make check` green
-- [ ] T4: update docs/project-spec.md and docs/roadmap.md
+- [ ] T1 Parts + alias expansion + subquery rejection: tests → `where.py`.
+- [ ] T2 WHERE step in both paths: order, statuses, results, part values → steps.py.
+- [ ] T3 Reasons: comparison, NULL, `<>`, padded, NOT IN NULL, IS NULL, generic, compound.
+- [ ] T4 Correctness corpus 013–019 vs DuckDB.
+- [ ] T5 API test for the WHERE step shape.
+- [ ] T6 Frontend logic (`stepView.ts`) tests → implement.
+- [ ] T7 Frontend UI: badges, hide switch, kept count, notes; browser check by user.
+- [ ] T8 `make check`, docs, spec Implemented; commit per task.
+
