@@ -205,3 +205,26 @@ def test_select_distinct_order_limit_steps_over_http(client):
     assert order["detail"]["previous_rows"] == [1, 2]
     assert limit["row_status"] == ["kept", "removed"]
     assert limit["sql"] == "SELECT DISTINCT status FROM orders ORDER BY status DESC LIMIT 1"
+
+
+def test_window_and_qualify_steps_over_http(client):
+    client.post("/api/tables", json={"markdown": f"orders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={
+            "sql": "SELECT order_id, status, COUNT(*) OVER (PARTITION BY status ORDER BY order_id) "
+            "AS c FROM orders QUALIFY c <= 2"
+        },
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["from", "window", "qualify", "select"]
+    window = steps[1]
+    assert window["detail"]["result_column"] == 3
+    assert [p["label"] for p in window["detail"]["partitions"]] == [
+        "status = 'Cancelled'",
+        "status = 'Completed'",
+    ]
+    assert window["detail"]["frames"][1] == [0, 1]
+    assert window["reasons"][1] == "COUNT(*) = 2 rows"
+    assert steps[2]["row_status"].count("kept") == 4

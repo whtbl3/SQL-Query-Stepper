@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+import sqlglot
 
 from sqlstepper.steps import build_steps
 
@@ -22,7 +23,8 @@ def test_last_step_matches_duckdb(path, engine, reference):
     result = [row for row, st in zip(last.rows, last.row_status, strict=True) if st != "removed"]
 
     assert last.columns == expected_columns
-    if "ORDER BY" in sql.upper():
+    # Only a top-level ORDER BY fixes the order (not one inside OVER (...)).
+    if sqlglot.parse_one(sql, read="duckdb").args.get("order"):
         # Corpus queries with ORDER BY sort on tie-free keys, so the order is exact.
         assert list(map(repr, result)) == list(map(repr, expected_rows))
     else:

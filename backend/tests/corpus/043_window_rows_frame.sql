@@ -1,0 +1,1 @@
+SELECT order_id, SUM(order_id) OVER (ORDER BY order_id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS s FROM orders
