@@ -9,7 +9,7 @@ from sqlglot.errors import ParseError
 
 from sqlstepper.engine import RID, Engine, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
-from sqlstepper.joins import JoinSpec, Source, parse_sources
+from sqlstepper.joins import JoinSpec, Source, StepTable, explain_join, parse_sources
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
@@ -128,34 +128,69 @@ def _join_status(rids: list[int | None]) -> str:
     return "null_extended" if right is None or all(r is None for r in left) else "matched"
 
 
+def _source_table(engine: Engine, node: exp.Expression, source: Source) -> StepTable:
+    """All rows of one joined table, with the same qualified names as the join step."""
+    query = (
+        exp.select(
+            *(
+                exp.column(c, table=source.alias, quoted=True).as_(
+                    f"{source.alias}.{c}", quoted=True
+                )
+                for c in source.columns
+            ),
+            exp.column(RID, table=source.alias, quoted=True).as_(_rid_alias(0)),
+        )
+        .from_(node.copy())
+        .order_by(_rid_alias(0))
+    )
+    columns, rows = _fetch(engine, query)
+    table = strip_rid(columns, rows)
+    return StepTable(table["columns"], table["rows"], row_ids(columns, rows))
+
+
 def _run_join_queries(
     engine: Engine, select: exp.Select, first: Source, joins: list[JoinSpec]
 ) -> list[Step]:
     sources = [first, *(j.source for j in joins)]
     steps: list[Step] = []
+    before: StepTable | None = None
     for count in range(len(joins) + 1):
         query = _so_far(select, sources, count)
         columns, rows = _fetch(engine, query)
         table = strip_rid(columns, rows)
-        rids = row_ids(columns, rows)
-        if count == 0:
-            kind, label, status = "from", f"FROM {first.display()}", ["added"] * len(rows)
-        else:
-            kind, label = "join", joins[count - 1].label
-            status = [_join_status(r) for r in rids]
-        steps.append(
-            Step(
-                kind,
-                label,
+        after = StepTable(table["columns"], table["rows"], row_ids(columns, rows))
+        names = [s.alias for s in sources[: count + 1]]
+        if before is None:
+            step = Step(
+                "from",
+                f"FROM {first.display()}",
                 query.sql("duckdb"),
-                table["columns"],
-                table["rows"],
-                status,
+                after.columns,
+                after.rows,
+                ["added"] * len(rows),
                 [None] * len(rows),
-                [s.alias for s in sources[: count + 1]],
-                rids,
+                names,
+                after.rids,
             )
-        )
+        else:
+            spec = joins[count - 1]
+            status = [_join_status(r) for r in after.rids]
+            right = _source_table(engine, select.args["joins"][count - 1].this, spec.source)
+            reasons, unmatched = explain_join(spec, sources[:count], before, after, right, status)
+            step = Step(
+                "join",
+                spec.label,
+                query.sql("duckdb"),
+                after.columns,
+                after.rows,
+                status,
+                reasons,
+                names,
+                after.rids,
+                {"join_type": spec.join_type, "unmatched": unmatched},
+            )
+        steps.append(step)
+        before = after
     return steps
 
 

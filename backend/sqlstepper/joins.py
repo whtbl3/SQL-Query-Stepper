@@ -3,8 +3,11 @@
 Only the query structure is analysed here; every table is still computed by DuckDB.
 """
 
+import datetime
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from sqlglot import exp
 
@@ -133,3 +136,180 @@ def parse_sources(select: exp.Select, columns_of: ColumnsOf) -> tuple[Source, li
         joins.append(spec)
         sources.append(spec.source)
     return first, joins
+
+
+# ---------- Explaining a join step ----------
+
+
+@dataclass
+class StepTable:
+    """A step's visible rows (qualified `alias.column` names) and per-row source row ids."""
+
+    columns: list[str]
+    rows: list[list[Any]]
+    rids: list[list[int | None]]
+
+    def as_dicts(self) -> list[dict[str, Any]]:
+        return [dict(zip(self.columns, row, strict=True)) for row in self.rows]
+
+
+def sql_literal(value: Any) -> str:
+    """A value the way it would be written in SQL: 'Bob', 4, NULL, TRUE."""
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, str):
+        return "'" + value.replace("'", "''") + "'"
+    if isinstance(value, datetime.date):
+        return f"'{value.isoformat()}'"
+    return str(value)
+
+
+def row_label(names: list[str], rids: list[int | None]) -> str:
+    """`c #1 + o #2`: the source rows a combined row came from."""
+    return " + ".join(f"{n} #{r}" for n, r in zip(names, rids, strict=True) if r is not None)
+
+
+class JoinExplainer:
+    def __init__(self, spec: JoinSpec, left_sources: list[Source]) -> None:
+        self.spec = spec
+        self.left = left_sources
+        self.tables = {s.alias: s.table for s in left_sources}
+
+    def _left_name(self, k: KeyPair) -> str:
+        return f"{k.left_alias}.{k.left_column}"
+
+    def _right_name(self, k: KeyPair) -> str:
+        return f"{k.right_alias}.{k.right_column}"
+
+    def _left_tables_text(self) -> str:
+        owners = {k.left_alias for k in self.spec.keys or []}
+        if self.spec.keys and len(owners) == 1:
+            return f"{self.tables[owners.pop()]} row"
+        return f"{self.left[0].table} row" if len(self.left) == 1 else "row so far"
+
+    def matched(self, row: dict[str, Any]) -> str:
+        keys = self.spec.keys
+        if keys == []:
+            return "every pair of rows"
+        if keys is None:
+            return "the ON condition was true"
+        return " AND ".join(
+            f"{self._left_name(k)} = {self._right_name(k)} "
+            f"({sql_literal(row[self._left_name(k)])} = {sql_literal(row[self._right_name(k)])})"
+            for k in keys
+        )
+
+    def left_without_match(self, row: dict[str, Any]) -> str:
+        keys, table = self.spec.keys, self.spec.source.table
+        if not keys:
+            return f"the ON condition was false or NULL for every {table} row"
+        nulls = [self._left_name(k) for k in keys if row[self._left_name(k)] is None]
+        if nulls:
+            return f"cannot match: {nulls[0]} is NULL"
+        return self._no_row(
+            table, [k.right_column for k in keys], [row[self._left_name(k)] for k in keys]
+        )
+
+    def right_without_match(self, row: dict[str, Any]) -> str:
+        keys = self.spec.keys
+        if not keys:
+            return f"the ON condition was false or NULL for every {self._left_tables_text()}"
+        nulls = [self._right_name(k) for k in keys if row[self._right_name(k)] is None]
+        if nulls:
+            return f"cannot match: {nulls[0]} is NULL"
+        return self._no_row(
+            self._left_tables_text().removesuffix(" row"),
+            [k.left_column for k in keys],
+            [row[self._right_name(k)] for k in keys],
+        )
+
+    @staticmethod
+    def _no_row(table: str, columns: list[str], values: list[Any]) -> str:
+        if len(columns) == 1:
+            return f"no {table} row has {columns[0]} = {sql_literal(values[0])}"
+        cols = ", ".join(columns)
+        vals = ", ".join(sql_literal(v) for v in values)
+        return f"no {table} row has ({cols}) = ({vals})"
+
+
+def explain_join(
+    spec: JoinSpec,
+    left_sources: list[Source],
+    before: StepTable,
+    after: StepTable,
+    right: StepTable,
+    statuses: list[str],
+) -> tuple[list[str | None], list[dict[str, Any]]]:
+    """Per-row reasons for a join step, and the rows that found no partner and were dropped."""
+    explainer = JoinExplainer(spec, left_sources)
+    left_names = [s.alias for s in left_sources]
+    right_name = spec.source.alias
+
+    matched_rows = [r for r, s in zip(after.rids, statuses, strict=True) if s == "matched"]
+    left_counts = Counter(tuple(r[:-1]) for r in matched_rows)
+    right_counts = Counter(r[-1] for r in matched_rows)
+    left_seen: Counter[tuple[int | None, ...]] = Counter()
+    right_seen: Counter[int | None] = Counter()
+
+    reasons: list[str | None] = []
+    for row, rids, status in zip(after.as_dicts(), after.rids, statuses, strict=True):
+        left_key, right_key = tuple(rids[:-1]), rids[-1]
+        if status != "matched":
+            padded_right = right_key is None
+            reasons.append(
+                explainer.left_without_match(row)
+                if padded_right
+                else explainer.right_without_match(row)
+            )
+            continue
+        text = explainer.matched(row)
+        if spec.keys != []:  # every row repeats in a CROSS JOIN; saying so adds nothing
+            left_seen[left_key] += 1
+            right_seen[right_key] += 1
+            if left_counts[left_key] > 1:
+                text += (
+                    f"; {left_seen[left_key]} of {left_counts[left_key]} matches for "
+                    f"{row_label(left_names, list(left_key))}"
+                )
+            if right_counts[right_key] > 1:
+                text += (
+                    f"; {right_seen[right_key]} of {right_counts[right_key]} matches for "
+                    f"{right_name} #{right_key}"
+                )
+        reasons.append(text)
+
+    unmatched: list[dict[str, Any]] = []
+    if spec.keys != []:
+        if not spec.keeps_left:
+            kept = {tuple(r[:-1]) for r in after.rids}
+            for row, values, rids in zip(before.as_dicts(), before.rows, before.rids, strict=True):
+                if tuple(rids) not in kept:
+                    unmatched.append(
+                        {
+                            "side": "left",
+                            "sources": [
+                                {"name": n, "row": r}
+                                for n, r in zip(left_names, rids, strict=True)
+                                if r is not None
+                            ],
+                            "columns": before.columns,
+                            "values": values,
+                            "reason": explainer.left_without_match(row),
+                        }
+                    )
+        if not spec.keeps_right:
+            kept_right = {r[-1] for r in after.rids}
+            for row, values, rids in zip(right.as_dicts(), right.rows, right.rids, strict=True):
+                if rids[0] not in kept_right:
+                    unmatched.append(
+                        {
+                            "side": "right",
+                            "sources": [{"name": right_name, "row": rids[0]}],
+                            "columns": right.columns,
+                            "values": values,
+                            "reason": explainer.right_without_match(row),
+                        }
+                    )
+    return reasons, unmatched

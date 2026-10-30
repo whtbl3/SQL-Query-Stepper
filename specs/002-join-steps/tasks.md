@@ -4,7 +4,7 @@
 - [x] T1 Join parsing: tests for each join form → `parse_joins` (+ unsupported forms).
 - [x] T2 Steps: tests for step count/order, qualified headers, rid columns, statuses,
       sources → steps.py + strip_rid change.
-- [ ] T3 Reasons + unmatched: tests (NULL key, no partner, repeats, generic, cross) →
+- [x] T3 Reasons + unmatched: tests (NULL key, no partner, repeats, generic, cross) →
       `explain_join`.
 - [ ] T4 Correctness corpus 004–011 vs DuckDB (+ payments fixture).
 - [ ] T5 API: join query returns new fields; old single-table response still valid.
