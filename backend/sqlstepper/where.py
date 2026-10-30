@@ -26,9 +26,9 @@ COMPARISONS = tuple(_OPERATORS)
 _ATOMIC = (exp.Column, exp.Literal, exp.Func, exp.Null, exp.Boolean, exp.Paren)
 
 
-def check_supported(condition: exp.Expression) -> None:
+def check_supported(condition: exp.Expression, clause: str = "WHERE") -> None:
     if condition.find(exp.Subquery, exp.Exists, exp.Select):
-        raise UnsupportedFeature("subquery in WHERE")
+        raise UnsupportedFeature(f"subquery in {clause}")
 
 
 def split_parts(condition: exp.Expression) -> tuple[str | None, list[exp.Expression]]:

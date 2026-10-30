@@ -11,6 +11,13 @@ from sqlglot.errors import ParseError
 
 from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
+from sqlstepper.grouping import (
+    GroupingSpec,
+    aggregate_argument,
+    calculation,
+    group_notes,
+    parse_grouping,
+)
 from sqlstepper.joins import JoinSpec, Source, StepTable, explain_join, parse_sources
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
@@ -28,10 +35,8 @@ __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeatur
 MAX_STEP_ROWS = 10_000
 
 # Select args we can step through; any other non-empty arg is unsupported.
-_SUPPORTED_ARGS = {"expressions", "from_", "joins", "where"}
+_SUPPORTED_ARGS = {"expressions", "from_", "joins", "where", "group", "having"}
 _CLAUSE_NAMES = {
-    "group": "GROUP BY",
-    "having": "HAVING",
     "qualify": "QUALIFY",
     "windows": "WINDOW",
     "order": "ORDER BY",
@@ -94,9 +99,14 @@ def _fetch(engine: Engine, query: exp.Select) -> tuple[list[str], list[tuple[Any
     return columns, rows
 
 
-def _run_step(engine: Engine, kind: str, label: str, query: exp.Select, status: str) -> Step:
-    """Run `query` with the hidden row id carried along; show the user only `query` itself."""
+def _run_step(
+    engine: Engine, kind: str, label: str, query: exp.Select, status: str, ordered: bool = False
+) -> Step:
+    """Run `query` with the hidden row id carried along (and in row-id order when `ordered`);
+    show the user only `query` itself."""
     executed = query if _projects_rid(query) else query.select(exp.column(RID), append=True)
+    if ordered:
+        executed = executed.order_by(RID, copy=True)
     columns, rows = _fetch(engine, executed)
     table = strip_rid(columns, rows)
     return Step(
@@ -107,6 +117,8 @@ def _run_step(engine: Engine, kind: str, label: str, query: exp.Select, status: 
         table["rows"],
         [status] * len(rows),
         [None] * len(rows),
+        [],
+        row_ids(columns, rows),
     )
 
 
@@ -325,7 +337,7 @@ def _where_step(
         ["kept" if r is True else "removed" for r in values.results],
         list(reasons),
         source_names,
-        rids if source_names else [],
+        rids,
         {
             "parts": [p.sql("duckdb") for p in parts],
             "combinator": combinator,
@@ -351,37 +363,172 @@ def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
     return owner
 
 
+# ---------- GROUP BY ----------
+
+
+def _group_query(
+    select: exp.Select,
+    grouping: GroupingSpec,
+    rid: exp.Expression,
+    condition: exp.Expression | None,
+) -> exp.Select:
+    """One row per group: keys, aggregates, member row ids and each aggregate's inputs."""
+    rid_sql = rid.sql("duckdb")
+    projections: list[exp.Expression] = [
+        k.copy().as_(k.sql("duckdb"), quoted=True) for k in grouping.keys
+    ]
+    projections += [a.copy().as_(a.sql("duckdb"), quoted=True) for a in grouping.aggregates]
+    projections.append(
+        sqlglot.parse_one(f"LIST({rid_sql} ORDER BY {rid_sql})", read="duckdb").as_("__members")
+    )
+    for j, agg in enumerate(grouping.aggregates):
+        arg = aggregate_argument(agg)
+        if arg is None:
+            continue
+        inputs = sqlglot.parse_one(f"LIST({arg.sql('duckdb')} ORDER BY {rid_sql})", read="duckdb")
+        if isinstance(agg, exp.Filter):
+            inputs = exp.Filter(this=inputs, expression=agg.expression.copy())
+        projections.append(inputs.as_(f"__in_{j}"))
+
+    query = exp.select(*projections).from_(select.args["from_"].this.copy())
+    for join in select.args.get("joins") or []:
+        query = query.join(join.copy())
+    if condition is not None:
+        query = query.where(condition.copy())
+    if grouping.keys:
+        query = query.group_by(*(k.copy() for k in grouping.keys))
+        query = query.order_by(*(f"{i + 1} NULLS LAST" for i in range(len(grouping.keys))))
+    return query
+
+
+def _group_step(
+    engine: Engine,
+    select: exp.Select,
+    grouping: GroupingSpec,
+    previous: Step,
+    rid: exp.Expression,
+    condition: exp.Expression | None,
+) -> Step:
+    query = _group_query(select, grouping, rid, condition)
+    columns, rows = _fetch(engine, query)
+    named = [dict(zip(columns, row, strict=True)) for row in rows]
+    table = strip_rid(columns, rows)
+
+    row_of = {tuple(src): i for i, src in enumerate(previous.sources)}
+    members = [
+        [
+            {"row": row_of[key] + 1, "values": previous.rows[row_of[key]]}
+            for key in (tuple(m) if isinstance(m, list) else (m,) for m in g["__members"] or [])
+        ]
+        for g in named
+    ]
+    inputs = [[g.get(f"__in_{j}") or [] for j in range(len(grouping.aggregates))] for g in named]
+    key_count = len(grouping.keys)
+    calculations = [
+        [
+            calculation(agg, row[key_count + j], inputs[i][j], len(members[i]))
+            for j, agg in enumerate(grouping.aggregates)
+        ]
+        for i, row in enumerate(table["rows"])
+    ]
+    notes = group_notes(grouping, table["rows"], len(rows) == 0 or not any(members))
+    return Step(
+        "group",
+        grouping.label,
+        query.sql("duckdb"),
+        table["columns"],
+        table["rows"],
+        ["added"] * len(rows),
+        [None] * len(rows),
+        [],
+        [],
+        {
+            "keys": [k.sql("duckdb") for k in grouping.keys],
+            "aggregates": [a.sql("duckdb") for a in grouping.aggregates],
+            "members": members,
+            "member_columns": previous.columns,
+            "calculations": calculations,
+            "notes": notes,
+        },
+    )
+
+
+def _grouped_final(engine: Engine, select: exp.Select) -> Step:
+    """The user's grouped query as written, in a stable order (no row ids: they would
+    break GROUP BY)."""
+    query = sqlglot.parse_one(f"{select.sql('duckdb')} ORDER BY ALL NULLS LAST", read="duckdb")
+    assert isinstance(query, exp.Select)
+    columns, rows = _fetch(engine, query)
+    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
+    return Step(
+        "select",
+        f"SELECT {projection}",
+        select.sql("duckdb"),
+        columns,
+        [list(r) for r in rows],
+        ["kept"] * len(rows),
+        [None] * len(rows),
+    )
+
+
 def build_steps(engine: Engine, sql: str) -> list[Step]:
     select = _parse_select(sql)
     where = select.args.get("where")
+    having = select.args.get("having")
     if where:
         check_supported(where.this)
+    if having:
+        check_supported(having.this, "HAVING")
 
-    if select.args.get("joins"):
+    joins_ast = select.args.get("joins")
+    if joins_ast:
         first, joins = parse_sources(select, engine.columns_of)
         sources = [first, *(j.source for j in joins)]
         steps = _run_join_queries(engine, select, first, joins)
+        source_columns = [c for s in sources for c in s.columns]
         if where:
             base = _so_far(select, sources, len(joins))
-            columns = [c for s in sources for c in s.columns]
             steps.append(
                 _where_step(
-                    engine, select, base, columns, [s.alias for s in sources], _owner_of(sources)
+                    engine,
+                    select,
+                    base,
+                    source_columns,
+                    [s.alias for s in sources],
+                    _owner_of(sources),
                 )
             )
-        steps.append(_final_select(engine, select, sources))
+        rid: exp.Expression = exp.Array(
+            expressions=[exp.column(RID, table=s.alias, quoted=True) for s in sources]
+        )
+    else:
+        # Single table: DuckDB reads FROM as written (and blocks table functions on files).
+        source = select.args["from_"].this
+        from_query = exp.select("*").from_(source.copy())
+        steps = [
+            _run_step(
+                engine, "from", f"FROM {source.sql('duckdb')}", from_query, "added", ordered=True
+            )
+        ]
+        columns, _ = engine.run(from_query.limit(0).sql("duckdb"))
+        source_columns = [c for c in columns if not is_hidden(c)]
+        if where:
+            base = exp.select("*").from_(source.copy()).order_by(RID)
+            steps.append(_where_step(engine, select, base, source_columns, []))
+        rid = exp.column(RID)
+
+    grouping = parse_grouping(select, {c.lower() for c in source_columns})
+    if grouping is None:
+        if joins_ast:
+            steps.append(_final_select(engine, select, sources))
+        else:
+            projection = ", ".join(e.sql("duckdb") for e in select.expressions)
+            steps.append(_run_step(engine, "select", f"SELECT {projection}", select, "kept"))
         return steps
 
-    # Single table: DuckDB reads FROM as written (and blocks table functions on files).
-    source = select.args["from_"].this
-    from_query = exp.select("*").from_(source.copy())
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    steps = [_run_step(engine, "from", f"FROM {source.sql('duckdb')}", from_query, "added")]
+    condition = None
     if where:
-        columns, _ = engine.run(from_query.limit(0).sql("duckdb"))
-        base = exp.select("*").from_(source.copy()).order_by(RID)
-        steps.append(
-            _where_step(engine, select, base, [c for c in columns if not is_hidden(c)], [])
-        )
-    steps.append(_run_step(engine, "select", f"SELECT {projection}", select, "kept"))
+        condition, _ = expand_aliases(where.this, select, {c.lower() for c in source_columns})
+    steps.append(_group_step(engine, select, grouping, steps[-1], rid, condition))
+    steps.append(_grouped_final(engine, select))
     return steps

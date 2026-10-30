@@ -3,7 +3,7 @@
 <!-- Small, independently testable. Test first. Tick as you go. -->
 - [x] T1 `parse_grouping`: keys (column, expression, position, alias, ALL), aggregates
       (SELECT + HAVING, FILTER), grouped detection, ROLLUP/CUBE/SETS rejected.
-- [ ] T2 GROUP BY step: one row per group, order, members, notes, empty input ×2.
+- [x] T2 GROUP BY step: one row per group, order, members, notes, empty input ×2.
 - [ ] T3 Calculations for COUNT/SUM/AVG/MIN/MAX, DISTINCT, FILTER, NULLs, truncation.
 - [ ] T4 HAVING step (generalised WHERE) + grouped final SELECT.
 - [ ] T5 Correctness corpus 022–031 vs DuckDB.

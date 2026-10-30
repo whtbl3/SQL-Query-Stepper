@@ -1,0 +1,95 @@
+"""The GROUP BY step: one row per group, with its member rows (spec 004)."""
+
+from sqlstepper.steps import build_steps
+
+
+def group_step(engine, sql):
+    return next(s for s in build_steps(engine, sql) if s.kind == "group")
+
+
+def member_rows(step, group):
+    return [m["row"] for m in step.detail["members"][group]]
+
+
+def test_one_row_per_group_in_key_order(engine):
+    steps = build_steps(engine, "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id")
+    assert [s.kind for s in steps] == ["from", "group", "select"]
+    group = steps[1]
+    assert group.label == "GROUP BY customer_id"
+    assert group.columns == ["customer_id", "COUNT(*)"]
+    assert group.rows == [[1, 2], [2, 1], [3, 1], [None, 1]]
+
+
+def test_members_point_at_rows_of_the_previous_step(engine):
+    group = group_step(engine, "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id")
+    assert member_rows(group, 0) == [1, 2]
+    assert group.detail["member_columns"] == ["order_id", "customer_id", "status"]
+    assert group.detail["members"][0][1]["values"] == [2, 1, "Cancelled"]
+    assert member_rows(group, 3) == [5]
+
+
+def test_null_keys_are_noted(engine):
+    group = group_step(engine, "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id")
+    assert "NULL keys are grouped together" in group.detail["notes"]
+
+
+def test_after_where_only_kept_rows_are_members(engine):
+    steps = build_steps(
+        engine,
+        "SELECT customer_id, COUNT(*) FROM orders WHERE status = 'Completed' GROUP BY customer_id",
+    )
+    assert [s.kind for s in steps] == ["from", "where", "group", "select"]
+    group = steps[2]
+    assert group.rows == [[1, 1], [3, 1], [None, 1]]
+    # Row numbers refer to the WHERE step, which still lists the removed rows.
+    assert [member_rows(group, g) for g in range(3)] == [[1], [4], [5]]
+
+
+def test_after_a_join(engine):
+    steps = build_steps(
+        engine,
+        "SELECT o.customer_id, COUNT(*), SUM(p.amount) FROM orders o "
+        "LEFT JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id",
+    )
+    assert [s.kind for s in steps] == ["from", "join", "group", "select"]
+    group = steps[2]
+    assert group.columns == ["o.customer_id", "COUNT(*)", "SUM(p.amount)"]
+    assert group.rows[0] == [1, 3, 25.5]  # order 1 has two payments, order 2 none
+    assert group.detail["member_columns"] == steps[1].columns
+    assert len(group.detail["members"][0]) == 3
+
+
+def test_no_group_by_is_one_group(engine):
+    group = group_step(engine, "SELECT COUNT(*), MAX(order_id) FROM orders")
+    assert group.label == "no GROUP BY: all rows form one group"
+    assert group.rows == [[5, 5]]
+    assert member_rows(group, 0) == [1, 2, 3, 4, 5]
+    assert "no GROUP BY: all rows form one group" in group.detail["notes"]
+
+
+def test_empty_input_without_group_by_still_gives_one_row(engine):
+    group = group_step(engine, "SELECT COUNT(*), SUM(order_id) FROM orders WHERE order_id > 99")
+    assert group.rows == [[0, None]]
+    assert group.detail["members"] == [[]]
+    assert any("still returns one row" in n for n in group.detail["notes"])
+
+
+def test_empty_input_with_group_by_gives_no_groups(engine):
+    group = group_step(
+        engine, "SELECT status, COUNT(*) FROM orders WHERE order_id > 99 GROUP BY status"
+    )
+    assert group.rows == []
+    assert "no rows, so there are no groups" in group.detail["notes"]
+
+
+def test_group_by_all_and_alias(engine):
+    group = group_step(engine, "SELECT status, COUNT(*) AS n FROM orders GROUP BY ALL")
+    assert group.label == "GROUP BY ALL → status"
+    assert group.rows == [["Cancelled", 2], ["Completed", 3]]
+    group = group_step(engine, "SELECT customer_id * 10 AS k, COUNT(*) FROM orders GROUP BY k")
+    assert group.columns == ["customer_id * 10", "COUNT(*)"]
+
+
+def test_hidden_columns_never_shown(engine):
+    group = group_step(engine, "SELECT status, SUM(order_id) FROM orders GROUP BY status")
+    assert not any(c.startswith("__") for c in group.columns)

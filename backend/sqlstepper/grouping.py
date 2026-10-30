@@ -5,6 +5,7 @@ DuckDB forms the groups, lists each group's member rows and computes every aggre
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlglot import exp
 
@@ -82,3 +83,37 @@ def parse_grouping(select: exp.Select, source_columns: set[str]) -> GroupingSpec
         keys = [_resolve_key(k, select, source_columns) for k in group.expressions]
         label = "GROUP BY " + ", ".join(k.sql("duckdb") for k in keys)
     return GroupingSpec(keys, aggregates, label)
+
+
+def aggregate_argument(agg: exp.Expression) -> exp.Expression | None:
+    """The value an aggregate reads per row (`amount` in SUM(DISTINCT amount)); None for
+    COUNT(*)."""
+    inner = agg.this if isinstance(agg, exp.Filter) else agg
+    arg = inner.this
+    if arg is None or isinstance(arg, exp.Star):
+        return None
+    if isinstance(arg, exp.Distinct):
+        return arg.expressions[0]
+    return arg
+
+
+def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -> str | None:
+    """How DuckDB arrived at an aggregate's value for one group (filled in by T3)."""
+    return None
+
+
+def group_notes(grouping: GroupingSpec, rows: list[list[Any]], empty: bool) -> list[str]:
+    notes: list[str] = []
+    if not grouping.keys:
+        notes.append("no GROUP BY: all rows form one group")
+        if empty:
+            notes.append(
+                "no rows reached this step; without GROUP BY an aggregate still returns "
+                "one row (COUNT is 0, SUM is NULL)"
+            )
+        return notes
+    if not rows:
+        notes.append("no rows, so there are no groups")
+    elif any(v is None for row in rows for v in row[: len(grouping.keys)]):
+        notes.append("NULL keys are grouped together")
+    return notes
