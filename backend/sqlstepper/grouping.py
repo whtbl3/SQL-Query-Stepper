@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlglot import exp
 
+from sqlstepper.astutil import find_outside_subqueries
 from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.joins import sql_literal
 
@@ -31,7 +32,7 @@ def _aggregates_in(node: exp.Expression) -> list[exp.Expression]:
     """Grouping aggregates in an expression; `agg FILTER (...)` counts as one aggregate,
     and aggregates used as window functions (`SUM(x) OVER ()`) do not count."""
     found: list[exp.Expression] = []
-    for agg in node.find_all(exp.AggFunc):
+    for agg in find_outside_subqueries(node, exp.AggFunc):
         if isinstance(agg.parent, exp.Window):
             continue
         found.append(agg.parent if isinstance(agg.parent, exp.Filter) else agg)
@@ -221,7 +222,7 @@ def columns_read(expression: exp.Expression | None, member_columns: list[str]) -
         return []
     lowered = {c.lower(): c for c in member_columns}
     found: list[str] = []
-    for column in expression.find_all(exp.Column):
+    for column in find_outside_subqueries(expression, exp.Column):
         name = column.name.lower()
         if column.table:
             match = lowered.get(f"{column.table.lower()}.{name}")

@@ -13,6 +13,7 @@ import duckdb
 import sqlglot
 from sqlglot import exp
 
+from sqlstepper.correlated import REGISTRY, Correlated, outer_refs, registered
 from sqlstepper.cte import (
     RESULTS,
     display,
@@ -30,7 +31,10 @@ _HOLDERS = (exp.Subquery, exp.Exists)
 
 
 def _is_own(node: exp.Expression) -> bool:
-    """A reference this module put in place of a subquery (a CTE's table is not one)."""
+    """A reference this module put in place of a subquery (a CTE's table is not one), or a
+    correlated subquery already registered (spec 010)."""
+    if registered(node) is not None:
+        return True
     select = node if isinstance(node, exp.Select) else node.this
     source = select.args.get("from_") if isinstance(select, exp.Select) else None
     return bool(source) and isinstance(source.this, exp.Table) and source.this.name in RESULTS
@@ -82,17 +86,15 @@ def _body(node: exp.Expression) -> exp.Select:
     return body
 
 
-def _check_not_correlated(engine: Engine, body: exp.Select, whole: exp.Select) -> None:
+def _is_correlated(engine: Engine, body: exp.Select, whole: exp.Select) -> bool:
     """DuckDB decides: a body that cannot run alone while the whole query can reads the
     outer row (correlated). Anything else wrong is the user's error, reported as is."""
     try:
         engine.con.execute(f"DESCRIBE {body.sql('duckdb')}")
     except duckdb.Error:
-        try:
-            engine.con.execute(f"DESCRIBE {whole.sql('duckdb')}")
-        except duckdb.Error:
-            raise
-        raise UnsupportedFeature("correlated subquery (roadmap item 10)") from None
+        engine.con.execute(f"DESCRIBE {whole.sql('duckdb')}")
+        return True
+    return False
 
 
 def _reference(internal: str, kind: str) -> exp.Select:
@@ -140,8 +142,10 @@ def build_subquery_steps(
     select: exp.Select,
     build: Callable[[str], list[Any]],
     numbering: Iterator[int],
+    outer_rows: dict[int, int],
 ) -> list[Any]:
-    """Each subquery's own steps, in reading order, then the query's own steps."""
+    """Each non-correlated subquery's own steps, in reading order, then the query's own
+    steps; correlated ones are registered and shown before the clause using them."""
     for arg, clause in (("order", "ORDER BY"), ("group", "GROUP BY")):
         if subqueries_in(select.args.get(arg)):
             raise UnsupportedFeature(f"subquery in {clause}")
@@ -172,10 +176,35 @@ def build_subquery_steps(
     exact: list[tuple[str, str]] = []
     derived: dict[int, str] = {}
     select_notes: list[str] = []
+    correlated: list[str] = []
     try:
         for node, kind, clause in found:
             body = _body(node)
-            _check_not_correlated(engine, body, select)
+            if _is_correlated(engine, body, select):
+                if kind == "from":
+                    raise UnsupportedFeature("correlated subquery in FROM (LATERAL)")
+                if clause == "QUALIFY":
+                    raise UnsupportedFeature("correlated subquery in QUALIFY")
+                n = next(numbering)
+                label = f"subquery {n}"
+                key = body.sql("duckdb")
+                REGISTRY[key] = Correlated(
+                    label=label,
+                    scope=f"{label} ({clause})",
+                    kind=kind,
+                    clause=clause,
+                    body=body.copy(),
+                    outer_refs=outer_refs(engine, body),
+                    build=build,
+                    chosen=outer_rows.get(n, 0),
+                )
+                correlated.append(key)
+                exact.append((key, label))
+                if clause == "SELECT":
+                    select_notes.append(
+                        f"{label} runs once for each row (its steps come just before)"
+                    )
+                continue
             if kind == "from":
                 name = node.alias or "unnamed_subquery"
                 scope = label = name
@@ -228,6 +257,8 @@ def build_subquery_steps(
         main_steps = build(main.sql("duckdb"))
     finally:
         drop(engine, created)
+        for key in correlated:
+            REGISTRY.pop(key, None)
 
     sources = [main.args["from_"].this, *(j.this for j in main.args.get("joins") or [])]
     by_position = {i: derived.get(id(s)) for i, s in enumerate(sources)}
