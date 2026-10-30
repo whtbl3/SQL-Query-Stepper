@@ -34,7 +34,7 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
+  grid-template-columns: minmax(260px, 400px) minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -129,6 +129,60 @@ td.null {
 .error {
   color: var(--error);
   margin: 0;
+}
+
+.notice {
+  color: var(--accent);
+  margin: 0;
+  font-size: 14px;
+}
+
+th .type {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.table-list details {
+  min-width: 0;
+  flex: 1;
+}
+
+.table-list summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+button.small {
+  padding: 2px 8px;
+  font-size: 12px;
 }
 
 @media (max-width: 700px) {

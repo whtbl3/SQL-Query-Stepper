@@ -3,7 +3,7 @@ export function fileToTableName(fileName: string): string {
   const name = fileName
     .replace(/\.[^.]*$/, "")
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "") // drop accents: "hàng" → "hang"
+    .replace(/\p{M}/gu, "") // drop accents: "hàng" → "hang"
     .replace(/[đĐ]/g, "d")
     .toLowerCase()
     .replace(/[^a-z0-9_]+/g, "_")

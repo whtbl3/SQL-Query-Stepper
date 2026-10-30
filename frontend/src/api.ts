@@ -20,11 +20,24 @@ export class ApiError extends Error {
   }
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+export interface TableInfo {
+  name: string;
+  columns: string[];
+  types: string[];
+  rows: Cell[][];
+}
+
+export interface LoadResult {
+  name: string;
+  replaced: boolean;
+  row_count: number;
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json();
   if (!response.ok) {
@@ -33,11 +46,28 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-export function loadTable(name: string, markdown: string) {
-  return post<{ name: string; columns: string[]; row_count: number }>("/api/tables", {
-    name,
+const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);
+
+export async function loadMarkdown(markdown: string, defaultName: string): Promise<LoadResult[]> {
+  const data = await post<{ tables: LoadResult[] }>("/api/tables", {
     markdown,
+    default_name: defaultName,
   });
+  return data.tables;
+}
+
+export async function loadCsv(name: string, csv: string): Promise<LoadResult[]> {
+  const data = await post<{ tables: LoadResult[] }>("/api/tables/csv", { name, csv });
+  return data.tables;
+}
+
+export async function listTables(): Promise<TableInfo[]> {
+  const data = await request<{ tables: TableInfo[] }>("GET", "/api/tables");
+  return data.tables;
+}
+
+export async function deleteTable(name: string): Promise<void> {
+  await request("DELETE", `/api/tables/${encodeURIComponent(name)}`);
 }
 
 export async function runSteps(sql: string): Promise<Step[]> {
