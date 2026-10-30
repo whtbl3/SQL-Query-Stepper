@@ -76,8 +76,17 @@ def outer_refs(engine: Engine, body: exp.Select) -> list[exp.Column]:
             else column.name.lower() not in names
         )
         if outer:
-            refs.setdefault(column.sql("duckdb"), column)
+            refs.setdefault(_key(column), column)
     return list(refs.values())
+
+
+def _key(column: exp.Column) -> tuple[str, str]:
+    return (column.table.lower(), column.name.lower())
+
+
+def _ref_text(column: exp.Column) -> str:
+    """`o.customer_id` as written, without any comment attached to it."""
+    return exp.column(column.name, table=column.table or None).sql("duckdb")
 
 
 def _literal(value: Any) -> exp.Expression:
@@ -87,11 +96,11 @@ def _literal(value: Any) -> exp.Expression:
 
 
 def _substitute(body: exp.Select, refs: list[exp.Column], values: list[Any]) -> exp.Select:
-    by_sql = {r.sql("duckdb"): _literal(v) for r, v in zip(refs, values, strict=True)}
+    by_key = {_key(r): _literal(v) for r, v in zip(refs, values, strict=True)}
 
     def replace(n: exp.Expression) -> exp.Expression:
-        if isinstance(n, exp.Column) and n.sql("duckdb") in by_sql:
-            return by_sql[n.sql("duckdb")].copy()
+        if isinstance(n, exp.Column) and _key(n) in by_key:
+            return by_key[_key(n)].copy()
         return n
 
     return body.copy().transform(replace)
@@ -115,7 +124,7 @@ def per_row_steps(
 ) -> list[Any]:
     """The answers for every row of `base`, then the subquery's steps for the chosen row."""
     refs = [r.copy().as_(f"__val_out_{i}") for i, r in enumerate(entry.outer_refs)]
-    ref_sql = [r.sql("duckdb") for r in entry.outer_refs]
+    ref_sql = [_ref_text(r) for r in entry.outer_refs]
     if entry.kind == "scalar":
         # One row at most per outer row; find the first outer row breaking it.
         count = sqlglot.parse_one(
@@ -150,7 +159,7 @@ def per_row_steps(
     lowered = {c.lower(): c for c in shown_columns}
     outer_columns = []
     for r in entry.outer_refs:
-        name = lowered.get(r.sql("duckdb").lower()) or lowered.get(r.name.lower())
+        name = lowered.get(_ref_text(r).lower()) or lowered.get(r.name.lower())
         if name and name not in outer_columns:
             outer_columns.append(name)
     entry.chosen = min(entry.chosen, max(len(rows) - 1, 0))

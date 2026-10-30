@@ -139,3 +139,14 @@ def test_correlated_in_qualify_is_not_supported(engine):
             "SELECT name, ROW_NUMBER() OVER () AS k FROM customers c QUALIFY EXISTS "
             "(SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
         )
+
+
+def test_comments_do_not_leak_into_notes(engine):
+    steps = build_steps(
+        engine,
+        "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o "
+        "WHERE o.customer_id = c.customer_id -- the outer row\n)",
+    )
+    answers = group(steps, SUB)[0]
+    assert answers.detail["outer_refs"] == ["c.customer_id"]
+    assert "--" not in answers.detail["notes"][0] and "/*" not in answers.detail["notes"][0]

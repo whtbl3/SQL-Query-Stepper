@@ -169,7 +169,10 @@ export function DataTable({
             onFocus={onRowHover && (() => onRowHover(r))}
             onBlur={onRowHover && (() => onRowHover(null))}
           >
-            <td className="rownum">{r + 1}</td>
+            <td className="rownum">
+              {r === selectedRow && <span aria-hidden="true">▶ </span>}
+              {r + 1}
+            </td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={cellClass(cell, c)}>
