@@ -1,4 +1,4 @@
-import type { Cell, Step } from "./api";
+import type { AggregateUse, Cell, Step } from "./api";
 import { formatCell } from "./format";
 import { calculationNote } from "./stepView";
 
@@ -66,4 +66,9 @@ export function groupOutline(step: Step, isOpen: (group: number) => boolean): Ou
       ),
     ];
   });
+}
+
+/** "→ deliveries (column)" for an output column, "HAVING" for a clause. */
+export function describeUse(use: AggregateUse): string {
+  return use.kind === "column" ? `→ ${use.name} (column)` : use.name;
 }

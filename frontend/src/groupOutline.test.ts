@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
-import { groupOutline } from "./groupOutline";
+import { describeUse, groupOutline } from "./groupOutline";
 
 const step: Step = {
   kind: "group",
@@ -107,5 +107,12 @@ describe("groupOutline", () => {
   it("names the single group when there is no GROUP BY", () => {
     const whole: Step = { ...step, detail: { ...step.detail, keys: [] } };
     expect(groupOutline(whole, () => false)[0]).toMatchObject({ label: "all rows" });
+  });
+});
+
+describe("describeUse", () => {
+  it("marks output columns so an alias is not read as a table name", () => {
+    expect(describeUse({ kind: "column", name: "deliveries" })).toBe("→ deliveries (column)");
+    expect(describeUse({ kind: "clause", name: "HAVING" })).toBe("HAVING");
   });
 });

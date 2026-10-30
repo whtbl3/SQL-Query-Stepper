@@ -25,6 +25,12 @@ export interface Step {
   detail: StepDetail | null;
 }
 
+/** Where an aggregate is used: an output column of SELECT (by alias) or a clause. */
+export interface AggregateUse {
+  kind: "column" | "clause";
+  name: string;
+}
+
 /** Kind-specific extras: joins fill the first two, WHERE the rest. */
 export interface StepDetail {
   join_type?: string;
@@ -54,8 +60,8 @@ export interface StepDetail {
   inputs?: Cell[][][];
   /** Per group, per aggregate: whether each member row passed FILTER (null: no FILTER). */
   passed?: ((boolean | null)[] | null)[][];
-  /** Per aggregate: where the query uses it (SELECT alias or expression, or "HAVING"). */
-  aggregate_uses?: string[][];
+  /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
+  aggregate_uses?: AggregateUse[][];
   /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */
   key_columns?: string[];
   aggregate_columns?: string[][];
