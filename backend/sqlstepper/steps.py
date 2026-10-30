@@ -31,7 +31,9 @@ from sqlstepper.tail import (
     TailRows,
     build_tail,
     distinct_rows,
+    distinct_window,
     expressions_shown,
+    order_rows,
     ordered_sql,
     previous_rows,
     select_rows,
@@ -245,6 +247,74 @@ def _distinct_step(
     )
 
 
+def _order_step(
+    engine: Engine,
+    select: exp.Select,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """The rows still in the query (after DISTINCT), in ORDER BY order."""
+    run = _run_text(engine)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
+    ordering = _ordering(select)
+    key_refs = tail.keys[: len(ordering)]
+    order_by = ordered_sql(key_refs, ordering)
+    distinct = None
+    if select.args.get("distinct"):
+        on = _distinct_on(select)
+        on_refs = tail.keys[len(ordering) :] if on is not None else None
+        distinct = distinct_window(tail, on_refs, order_by)
+    rows = order_rows(run, tail, key_refs, order_by, distinct)
+
+    key_columns = [tail.outputs.index(r) for r in key_refs if r in tail.outputs]
+    extra_keys = [
+        o.this.sql("duckdb")
+        for o, r in zip(ordering, key_refs, strict=True)
+        if r.startswith("__ord_")
+    ]
+    ties = [n > 1 for n in rows.tie_counts]
+
+    # Which sort keys hold a NULL in some row, read from the values DuckDB returned.
+    def key_values(k: int) -> list[Any]:
+        ref = key_refs[k]
+        if ref in tail.outputs:
+            return [row[tail.outputs.index(ref)] for row in rows.values]
+        return rows.extra[[r for r in key_refs if r.startswith("__ord_")].index(ref)]
+
+    notes: list[str] = []
+    if any(None in key_values(k) and not o.args.get("nulls_first") for k, o in enumerate(ordering)):
+        notes.append(
+            "DuckDB puts NULLs last in both directions, also with DESC (PostgreSQL puts them "
+            "first with DESC); write NULLS FIRST to change it"
+        )
+    if any(ties):
+        notes.append(
+            "rows marked tie have equal values in every sort key, so their order among "
+            "themselves is not guaranteed; add another sort key to fix it"
+        )
+    return Step(
+        "order",
+        "ORDER BY " + ", ".join(o.sql("duckdb") for o in ordering),
+        "",
+        tail.names,
+        rows.values,
+        ["kept"] * len(rows.values),
+        [None] * len(rows.values),
+        [],
+        [],
+        {
+            "previous_rows": rows.positions,
+            "key_columns": key_columns,
+            "extra": [
+                {"header": h, "values": v} for h, v in zip(extra_keys, rows.extra, strict=True)
+            ],
+            "ties": ties,
+            "tie_groups": rows.tie_groups,
+            "notes": notes,
+        },
+    )
+
+
 def _tail_steps(
     engine: Engine,
     select: exp.Select,
@@ -257,6 +327,8 @@ def _tail_steps(
     steps = [select_step]
     if select.args.get("distinct"):
         steps.append(_distinct_step(engine, select, select_step, row_id_exprs, group_keys))
+    if select.args.get("order"):
+        steps.append(_order_step(engine, select, row_id_exprs, group_keys))
     return steps
 
 

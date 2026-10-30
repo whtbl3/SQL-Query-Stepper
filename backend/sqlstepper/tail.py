@@ -113,20 +113,64 @@ def ordered_sql(refs: list[str], ordering: list[exp.Ordered]) -> list[str]:
     ]
 
 
+def distinct_window(tail: TailRows, on_refs: list[str] | None, order_by: list[str]) -> str:
+    """Window that ranks equal rows: DISTINCT compares every output column (NULLs equal, as
+    PARTITION BY does); DISTINCT ON compares its keys and ranks by ORDER BY first."""
+    partition = ", ".join(on_refs or tail.outputs)
+    order = ", ".join([*(order_by if on_refs else []), "__pos"])
+    return f"(PARTITION BY {partition} ORDER BY {order})"
+
+
 def distinct_rows(
     run: Run, tail: TailRows, on_refs: list[str] | None, order_by: list[str]
 ) -> tuple[list[int], list[int]]:
     """Per SELECT row (in `__pos` order): its rank among equal rows and the position of
-    the row that is kept. DISTINCT compares every output column (NULLs equal, as
-    PARTITION BY does); DISTINCT ON compares its keys and keeps the first in ORDER BY."""
-    partition = ", ".join(on_refs or tail.outputs)
-    order = ", ".join([*(order_by if on_refs else []), "__pos"])
-    window = f"(PARTITION BY {partition} ORDER BY {order})"
+    the row that is kept."""
+    window = distinct_window(tail, on_refs, order_by)
     _, rows = run(
         f"SELECT ROW_NUMBER() OVER {window} AS __rank, FIRST_VALUE(__pos) OVER {window} "
         f"AS __first FROM ({tail.sql}) AS __t ORDER BY __pos"
     )
     return [r[0] for r in rows], [r[1] for r in rows]
+
+
+@dataclass
+class OrderedRows:
+    values: list[list[Any]]  # output columns, in the new order
+    extra: list[list[Any]]  # per sort key that is not an output column, its values
+    positions: list[int]  # each row's position before sorting
+    tie_counts: list[int]  # rows sharing all sort key values with this one
+    tie_groups: list[int]  # equal sort keys → equal number
+
+
+def order_rows(
+    run: Run, tail: TailRows, key_refs: list[str], order_by: list[str], distinct: str | None
+) -> OrderedRows:
+    """Rows (kept by DISTINCT, when `distinct` is its window) sorted by DuckDB."""
+    base = (
+        f"SELECT *, ROW_NUMBER() OVER {distinct} AS __rank FROM ({tail.sql}) AS __t"
+        if distinct
+        else tail.sql
+    )
+    extra_refs = [r for r in key_refs if r.startswith("__ord_")]
+    picked = [
+        *tail.outputs,
+        *extra_refs,
+        "__pos",
+        f"COUNT(*) OVER (PARTITION BY {', '.join(key_refs)}) AS __tie_n",
+        f"DENSE_RANK() OVER (ORDER BY {', '.join(order_by)}) AS __tie_g",
+        f"ROW_NUMBER() OVER (ORDER BY {', '.join([*order_by, '__pos'])}) AS __new",
+    ]
+    where = "WHERE __rank = 1" if distinct else ""
+    _, rows = run(f"SELECT {', '.join(picked)} FROM ({base}) AS __b {where} ORDER BY __new")
+    n, e = len(tail.outputs), len(extra_refs)
+    return OrderedRows(
+        values=[list(r[:n]) for r in rows],
+        extra=[[r[n + k] for r in rows] for k in range(e)],
+        positions=[r[n + e] for r in rows],
+        tie_counts=[r[n + e + 1] for r in rows],
+        tie_groups=[r[n + e + 2] for r in rows],
+    )
 
 
 def expressions_shown(select: exp.Select) -> list[str | None] | None:
