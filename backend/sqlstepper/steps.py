@@ -8,6 +8,9 @@ from sqlglot import exp
 from sqlglot.errors import ParseError
 
 from sqlstepper.engine import RID, Engine, strip_rid
+from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
+
+__all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
 # Select args the skeleton can step through; any other non-empty arg is unsupported.
 _SUPPORTED_ARGS = {"expressions", "from_"}
@@ -24,26 +27,6 @@ _CLAUSE_NAMES = {
     "distinct": "DISTINCT",
     "with_": "WITH (CTE)",
 }
-
-
-class StepError(ValueError):
-    kind = "error"
-
-
-class SqlParseError(StepError):
-    kind = "parse"
-
-
-class NotSelect(StepError):
-    kind = "not_select"
-
-
-class UnsupportedFeature(StepError):
-    kind = "unsupported"
-
-    def __init__(self, feature: str) -> None:
-        super().__init__(f"{feature} is not supported yet.")
-        self.feature = feature
 
 
 @dataclass
