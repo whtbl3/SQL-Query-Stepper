@@ -1,5 +1,5 @@
 # Spec 007: Window function steps (and QUALIFY)
-Status: Approved · Intent: roadmap item 7, intent decision "three layers" · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 7, intent decision "three layers" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -25,27 +25,27 @@ filters on the results like WHERE.
   start of each partition.
 
 ## Acceptance criteria
-- [ ] Given a query with window functions, then there is one step per window function,
+- [x] Given a query with window functions, then there is one step per window function,
       after FROM / JOIN / WHERE / GROUP BY / HAVING and before SELECT.
-- [ ] Given a window step, then rows are shown grouped by partition (the PARTITION BY
+- [x] Given a window step, then rows are shown grouped by partition (the PARTITION BY
       values named for each partition) and sorted by the window's ORDER BY inside it,
       with the function's result as a new column.
-- [ ] Given I choose a row, then the rows in its frame are highlighted and the frame is
+- [x] Given I choose a row, then the rows in its frame are highlighted and the frame is
       described in words (e.g. "rows from the start of the partition to this row, plus the
       rows tied with it").
-- [ ] Given an aggregate over a frame (SUM, AVG, COUNT, MIN, MAX), then the chosen row
+- [x] Given an aggregate over a frame (SUM, AVG, COUNT, MIN, MAX), then the chosen row
       shows the calculation, e.g. "SUM = 5 + 10 + 20 + 20 = 55".
-- [ ] Given ORDER BY without an explicit frame, then the step notes the default frame
+- [x] Given ORDER BY without an explicit frame, then the step notes the default frame
       includes tied rows, and the tied rows are marked.
-- [ ] Given ROW_NUMBER, RANK, DENSE_RANK, NTILE, PERCENT_RANK, CUME_DIST, then each row
+- [x] Given ROW_NUMBER, RANK, DENSE_RANK, NTILE, PERCENT_RANK, CUME_DIST, then each row
       says how its number was given (e.g. "RANK 3: 2 rows come before; ties share a rank").
-- [ ] Given LAG, LEAD, FIRST_VALUE, LAST_VALUE, NTH_VALUE, then each row shows which row
+- [x] Given LAG, LEAD, FIRST_VALUE, LAST_VALUE, NTH_VALUE, then each row shows which row
       the value was taken from, or why it is NULL / the default.
-- [ ] Given a named window (WINDOW w AS …) or several functions sharing a window, then
+- [x] Given a named window (WINDOW w AS …) or several functions sharing a window, then
       each function still gets its own step, showing the resolved window.
-- [ ] Given QUALIFY, then a QUALIFY step after the window steps lists every row with its
+- [x] Given QUALIFY, then a QUALIFY step after the window steps lists every row with its
       TRUE / FALSE / NULL result and reason, like WHERE, with the hide switch.
-- [ ] Given any window query in the correctness corpus, then the last step matches
+- [x] Given any window query in the correctness corpus, then the last step matches
       DuckDB (default frames with ties, ROWS frames, no ORDER BY, ranking with ties,
       LAG/LEAD defaults, LAST_VALUE, named windows, QUALIFY, after GROUP BY).
 

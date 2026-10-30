@@ -8,5 +8,5 @@
 - [x] T5 Correctness corpus 042–051 and API test.
 - [x] T6 Frontend helpers (tests first): QUALIFY in filters/truth columns, frame helpers.
 - [x] T7 WindowView UI (hover frame, click to pin, calculation panel); browser check.
-- [ ] T8 `make check`, docs, spec Implemented, merge to main.
+- [x] T8 `make check`, docs, spec Implemented, merge to main.
 
