@@ -10,7 +10,9 @@ from typing import Any
 
 from sqlglot import exp
 
+from sqlstepper.cte import RESULTS
 from sqlstepper.errors import UnsupportedFeature
+from sqlstepper.grouping import show_value
 from sqlstepper.joins import sql_literal
 
 _OPERATORS: dict[type[exp.Expression], str] = {
@@ -26,9 +28,86 @@ COMPARISONS = tuple(_OPERATORS)
 _ATOMIC = (exp.Column, exp.Literal, exp.Func, exp.Null, exp.Boolean, exp.Paren)
 
 
+def own_result(node: exp.Expression) -> dict[str, Any] | None:
+    """What a subquery returned, for a reference put in its place (spec 009); else None."""
+    select = node.this if isinstance(node, (exp.Subquery, exp.Exists)) else node
+    if isinstance(select, exp.Select):
+        source = select.args.get("from_")
+        if source and isinstance(source.this, exp.Table):
+            return RESULTS.get(source.this.name)
+    return None
+
+
 def check_supported(condition: exp.Expression, clause: str = "WHERE") -> None:
-    if condition.find(exp.Subquery, exp.Exists, exp.Select):
+    # Subqueries were computed before the query (spec 009); only references to them remain.
+    if any(own_result(s) is None for s in condition.find_all(exp.Select)):
         raise UnsupportedFeature(f"subquery in {clause}")
+
+
+def left_operand(part: exp.Expression) -> exp.Expression | None:
+    """The row's side of IN / ANY / ALL over a subquery's result, evaluated for each row."""
+    inner = part.this if isinstance(part, exp.Not) else part
+    if isinstance(inner, exp.In) and inner.args.get("query") is not None:
+        return inner.this
+    if isinstance(inner, COMPARISONS) and isinstance(inner.expression, (exp.Any, exp.All)):
+        return inner.this
+    return None
+
+
+def _values_text(values: list[Any]) -> str:
+    """Distinct values in order, up to 10."""
+    shown = [show_value(v) for v in dict.fromkeys(values)]
+    if len(shown) > 10:
+        shown = [*shown[:9], f"… ({len(shown)} values)"]
+    return ", ".join(shown)
+
+
+def explain_subquery(
+    part: exp.Expression, negated: bool, value: bool | None, operands: tuple[Any, Any] | None
+) -> str | None:
+    """Why IN / EXISTS / ANY / ALL over a subquery's result is what it is; None otherwise."""
+    if isinstance(part, exp.Exists) and (r := own_result(part)):
+        word = "NOT EXISTS" if negated else "EXISTS"
+        n = r["count"]
+        rows = "no rows" if n == 0 else f"{n} row" if n == 1 else f"{n} rows"
+        return f"{r['label']} returns {rows}, so {word} is {truth(value)}, whatever the row"
+    if isinstance(part, exp.In) and (r := own_result(part.args.get("query") or part)):
+        word = "NOT IN" if negated else "IN"
+        values, label = r["values"], r["label"]
+        if not values:
+            return f"{label} returns no rows, so {word} is {truth(value)}"
+        if operands is None:
+            return None
+        left, column = operands[0], part.this.sql("duckdb")
+        if left is None:
+            return f"{column} is NULL, so {word} is NULL"
+        subject = f"{column} {show_value(left)}"
+        listing = f"{label} ({_values_text(values)})"
+        if left in values:
+            return f"{subject} is in {listing}, so {word} is {truth(value)}"
+        if r["has_null"]:
+            return (
+                f"{subject} is not in {listing}, but the list contains NULL, "
+                f"so {word} is {truth(value)}"
+            )
+        return f"{subject} is not in {listing}, so {word} is {truth(value)}"
+    if (
+        isinstance(part, COMPARISONS)
+        and isinstance(part.expression, (exp.Any, exp.All))
+        and (r := own_result(part.expression.this))
+    ):
+        word = "ALL" if isinstance(part.expression, exp.All) else "ANY"
+        values, label = r["values"], r["label"]
+        if not values:
+            empty = "TRUE" if word == "ALL" else "FALSE"
+            return f"{label} returns no rows, and {word} over no values is {empty}"
+        if operands is None:
+            return None
+        op = _OPERATORS[type(part)]
+        listing = f"{label} ({_values_text(values)})"
+        text = f"{show_value(operands[0])} {op} {word} {listing} is {truth(value)}"
+        return f"NOT ({text})" if negated else text
+    return None
 
 
 def split_parts(condition: exp.Expression) -> tuple[str | None, list[exp.Expression]]:
@@ -104,6 +183,10 @@ class WhereExplainer:
         operands: tuple[Any, Any] | None,
         padded: set[str],
     ) -> str:
+        negated = isinstance(part, exp.Not)
+        text = explain_subquery(part.this if negated else part, negated, value, operands)
+        if text is not None:
+            return text
         if _not_in_with_null(part) and value is not True:
             return "the NOT IN list contains NULL, so NOT IN is never TRUE"
         if operands is None or not isinstance(part, COMPARISONS):
@@ -157,6 +240,11 @@ def explain_where(
             continue
         part_values, operands = values.part_values[i], values.operands[i]
 
+        if combinator == "NOT":
+            text = explain_subquery(parts[0], True, result, operands[0])
+            if text is not None:
+                reasons.append(text)
+                continue
         if combinator == "NOT" and _not_in_with_null(exp.Not(this=parts[0])) and result is not True:
             reasons.append("the NOT IN list contains NULL, so NOT IN is never TRUE")
             continue

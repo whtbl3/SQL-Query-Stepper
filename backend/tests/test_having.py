@@ -47,10 +47,10 @@ def test_having_without_group_by(engine):
     assert having_step(steps).row_status == ["kept"]
 
 
-def test_subquery_in_having_is_unsupported(engine):
-    import pytest
-
-    from sqlstepper.errors import UnsupportedFeature
-
-    with pytest.raises(UnsupportedFeature, match="subquery in HAVING"):
-        build_steps(engine, f"{BY_CUSTOMER} HAVING COUNT(*) > (SELECT 1)")
+def test_scalar_subquery_in_having(engine):
+    steps = build_steps(
+        engine,
+        f"{BY_CUSTOMER} HAVING COUNT(*) > (SELECT COUNT(*) FROM customers WHERE name = 'Bob')",
+    )
+    having = next(s for s in steps if s.kind == "having")
+    assert having.label == "HAVING COUNT(*) > (subquery 1)"

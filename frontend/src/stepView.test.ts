@@ -3,6 +3,7 @@ import type { Step } from "./api";
 import {
   calculationNote,
   cteResultStep,
+  cteResultText,
   filtersRows,
   headerNotes,
   keptCount,
@@ -177,7 +178,15 @@ describe("CTE steps in the pipeline", () => {
     scope,
   });
   const result = (name: string) => ({
-    cte_result: { name, columns: [], rows: 0, reads: 1, read_by: [], notes: [] },
+    cte_result: {
+      name,
+      kind: "cte" as const,
+      columns: [],
+      rows: 0,
+      reads: 1,
+      read_by: [],
+      notes: [],
+    },
   });
   const steps = [
     step("big", "from"),
@@ -206,5 +215,42 @@ describe("CTE steps in the pipeline", () => {
     expect(cteResultStep(steps, "big", 4)).toBe(1);
     expect(cteResultStep(steps, "totals", 4)).toBe(3);
     expect(cteResultStep(steps, "missing", 4)).toBeNull();
+  });
+});
+
+describe("cteResultText", () => {
+  const base = { name: "x", columns: ["a", "b"], rows: 2, notes: [] };
+
+  it("names a CTE's table and its readers", () => {
+    expect(cteResultText({ ...base, kind: "cte", reads: 2, read_by: ["t", null] })).toBe(
+      "These rows are the table x (a, b): 2 rows, read by t and the main query.",
+    );
+    expect(cteResultText({ ...base, kind: "cte", reads: 0, read_by: [] })).toBe(
+      "These rows are the table x (a, b): 2 rows, not read by the rest of the query.",
+    );
+  });
+
+  it("names a subquery in FROM by its alias", () => {
+    expect(cteResultText({ ...base, kind: "from" })).toBe(
+      "These rows are the subquery x (a, b): 2 rows, read by the query around it.",
+    );
+  });
+
+  it("says what an expression subquery returns", () => {
+    const sub = { ...base, name: "subquery_1", kind: "subquery" as const };
+    expect(cteResultText({ ...sub, rows: 1, returns: { kind: "value", value: 10.125 } })).toBe(
+      "This subquery returns one value: 10.125. The query uses it in place of the subquery.",
+    );
+    expect(cteResultText({ ...sub, rows: 0, returns: { kind: "value", value: null } })).toBe(
+      "This subquery returns no row, so its value is NULL.",
+    );
+    expect(
+      cteResultText({ ...sub, returns: { kind: "list", values: [1, 3, null], has_null: true } }),
+    ).toBe(
+      "This subquery returns the list (1, 3, NULL). It contains NULL: NOT IN can never be TRUE.",
+    );
+    expect(cteResultText({ ...sub, returns: { kind: "rows", count: 0 } })).toBe(
+      "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row.",
+    );
   });
 });

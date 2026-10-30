@@ -58,16 +58,10 @@ export function Pipeline({ steps, current, onSelect }: Props) {
           <section
             key={group.start}
             className={`pipeline-group${group.scope === null ? " main" : ""}`}
-            aria-label={group.scope === null ? "Main query" : `WITH ${group.scope}`}
+            aria-label={group.scope ?? "Main query"}
           >
             <header className="pipeline-group-head">
-              {group.scope === null ? (
-                <span className="pipeline-group-name">Main query</span>
-              ) : (
-                <span className="pipeline-group-name">
-                  WITH <code>{group.scope}</code>
-                </span>
-              )}
+              <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
               {group.reads.map((source) => {
                 const target = cteResultStep(steps, source, group.start);
                 return (
@@ -90,5 +84,17 @@ export function Pipeline({ steps, current, onSelect }: Props) {
         );
       })}
     </div>
+  );
+}
+
+/** "Main query", "WITH big", "subquery p" (in FROM / JOIN), "subquery 1 (WHERE)". */
+function groupTitle(group: ScopeGroup, steps: Step[]) {
+  if (group.scope === null) return "Main query";
+  const kind = steps[group.end - 1].detail?.cte_result?.kind;
+  if (kind === "subquery") return group.scope;
+  return (
+    <>
+      {kind === "from" ? "subquery" : "WITH"} <code>{group.scope}</code>
+    </>
   );
 }

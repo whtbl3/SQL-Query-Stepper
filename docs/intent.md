@@ -50,8 +50,9 @@ A local web tool (localhost) where I:
 - **Correlated subqueries:** show the outer table; picking an outer row substitutes its
   values into the subquery and steps through it as a nested query; then show the
   resulting column for all outer rows.
-- **CTEs and non-correlated subqueries:** each is a collapsible nested pipeline whose
-  result becomes a named table used by the main query.
+- **CTEs and non-correlated subqueries:** each one's steps are a named group in the one
+  pipeline, before the query that uses its result (changed 2026-10-30 after the review
+  of spec 008: a collapsible nested pipeline hid the steps).
 
 ## Open questions
 - Should each step highlight the SQL fragment it corresponds to in the editor?

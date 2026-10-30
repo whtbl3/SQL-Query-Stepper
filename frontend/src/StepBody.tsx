@@ -9,6 +9,7 @@ import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { type Hover, emphasis } from "./matchColors";
 import {
   cteResultStep,
+  cteResultText,
   filtersRows,
   headerNotes,
   tailColumns,
@@ -39,8 +40,10 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
   const source = step.detail?.cte_source;
   const sourceStep = source ? cteResultStep(steps, source, current) : null;
   const result = step.detail?.cte_result;
+  const sourceKind = sourceStep !== null ? steps[sourceStep].detail?.cte_result?.kind : undefined;
+  const madeBy = sourceKind === "from" ? "its subquery" : `WITH ${source}`;
   const statusText = (s: RowStatus) =>
-    s === "added" && source ? `Rows of ${source}, the result of WITH ${source}` : STATUS_TEXT[s];
+    s === "added" && source ? `Rows of ${source}, the result of ${madeBy}` : STATUS_TEXT[s];
 
   return (
     <section
@@ -51,7 +54,7 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
       <header className="result-head">
         <h2>
           <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
-          {source && <span className="cte-tag">CTE</span>}
+          {source && <span className="cte-tag">{sourceKind === "from" ? "subquery" : "CTE"}</span>}
         </h2>
         {step.sql && <code>{step.sql}</code>}
         {filtersRows(step) && (
@@ -79,8 +82,7 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
       )}
       {source && sourceStep !== null && (
         <p className="cte-banner">
-          <code>{source}</code> is not a loaded table: its rows were made by the steps of WITH{" "}
-          {source}.{" "}
+          <code>{source}</code> is not a loaded table: its rows were made by the steps of {madeBy}.{" "}
           {onSelect && (
             <button type="button" className="link" onClick={() => onSelect(sourceStep)}>
               Go to step {sourceStep + 1}
@@ -88,14 +90,7 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
           )}
         </p>
       )}
-      {result && (
-        <p className="cte-banner">
-          The {filtersRows(step) ? "kept rows" : "rows"} of this step are the table{" "}
-          <code>{result.name}</code>
-          {result.columns.length > 0 && <> ({result.columns.join(", ")})</>}: {result.rows}{" "}
-          {result.rows === 1 ? "row" : "rows"}, {readersText(result.read_by, result.reads)}.
-        </p>
-      )}
+      {result && <p className="cte-banner">{cteResultText(result)}</p>}
       <div className="result-scroll">
         {step.kind === "group" ? (
           <GroupOutline key={current} step={step} />
@@ -141,14 +136,6 @@ function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void
     onRowHover: (r: number | null) =>
       setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),
   };
-}
-
-/** "read by totals and the main query (2 times)" / "not read by the rest of the query". */
-function readersText(readBy: (string | null)[], reads: number): string {
-  if (reads === 0) return "not read by the rest of the query";
-  const names = readBy.map((r) => r ?? "the main query");
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-  return `read by ${list}${reads > names.length ? ` (${reads} times)` : ""}`;
 }
 
 const STATUS_TEXT: Record<RowStatus, string> = {
