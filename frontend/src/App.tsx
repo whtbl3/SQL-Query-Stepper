@@ -22,7 +22,7 @@ import {
 } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { type Hover, emphasis } from "./matchColors";
-import { filtersRows, truthColumns, visibleRows } from "./stepView";
+import { filtersRows, headerNotes, tailColumns, truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -366,6 +366,9 @@ export function App() {
                   checks={truthColumns(step)}
                   rowIndexes={visibleRows(step, hideRemoved && filtersRows(step))}
                   {...joinColoring(step, hover, setHover)}
+                  extraColumns={tailColumns(step)}
+                  headerNotes={headerNotes(step)}
+                  markedColumns={step.detail?.sort_columns}
                 />
               )}
             </div>

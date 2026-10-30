@@ -1,5 +1,5 @@
 import type { TruthColumn } from "./DataTable";
-import type { Step } from "./api";
+import type { Cell, Step } from "./api";
 
 /** Rows a step holds after it runs: everything except rows it removed (WHERE). */
 export function keptCount(step: Step): number {
@@ -11,9 +11,35 @@ export function visibleRows(step: Step, hideRemoved: boolean): number[] {
   return step.rows.flatMap((_, i) => (hideRemoved && step.row_status[i] === "removed" ? [] : [i]));
 }
 
-/** WHERE and HAVING keep some rows and strike the others through. */
+/** WHERE, HAVING, DISTINCT and LIMIT keep some rows and strike the others through. */
 export function filtersRows(step: Step): boolean {
-  return step.kind === "where" || step.kind === "having";
+  return ["where", "having", "distinct", "limit"].includes(step.kind);
+}
+
+/** Extra columns for the last steps: where each row came from, and for ORDER BY its
+ *  previous position, ties, and sort keys that are not selected. */
+export function tailColumns(step: Step): { header: string; values: Cell[] }[] {
+  const d = step.detail;
+  const from = (d?.previous_rows ?? []).map((k) => (k === null ? null : `#${k}`));
+  if (step.kind === "select" && d?.previous_rows) return [{ header: "from", values: from }];
+  if (step.kind === "order" && d?.previous_rows) {
+    const was = from.map((k, i) => (k !== null && d.ties?.[i] ? `${k} · tie` : k));
+    return [
+      { header: "was", values: was },
+      ...(d.extra ?? []).map((e) => ({
+        header: `${e.header} (sort key, not selected)`,
+        values: e.values,
+      })),
+    ];
+  }
+  return [];
+}
+
+/** SELECT: the expression under each computed column's header (`← price * 2`). */
+export function headerNotes(step: Step): (string | null)[] | undefined {
+  const expressions = step.detail?.expressions;
+  if (step.kind !== "select" || !expressions) return undefined;
+  return expressions.map((e) => (e === null ? null : e.slice(e.indexOf("←"))));
 }
 
 /** WHERE/HAVING: one TRUE/FALSE/NULL column per top-level part (if compound), then the result. */

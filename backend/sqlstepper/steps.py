@@ -304,7 +304,7 @@ def _order_step(
         [],
         {
             "previous_rows": rows.positions,
-            "key_columns": key_columns,
+            "sort_columns": key_columns,
             "extra": [
                 {"header": h, "values": v} for h, v in zip(extra_keys, rows.extra, strict=True)
             ],

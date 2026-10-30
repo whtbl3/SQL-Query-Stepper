@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
-import { calculationNote, filtersRows, keptCount, truthColumns, visibleRows } from "./stepView";
+import {
+  calculationNote,
+  filtersRows,
+  headerNotes,
+  keptCount,
+  tailColumns,
+  truthColumns,
+  visibleRows,
+} from "./stepView";
 
 const where: Step = {
   kind: "where",
@@ -102,5 +110,52 @@ describe("calculationNote", () => {
   it("keeps notes that do not start with the name", () => {
     expect(calculationNote("n", "COUNT(*) = 2 rows")).toBe("COUNT(*) = 2 rows");
     expect(calculationNote("n", null)).toBe(null);
+  });
+});
+
+describe("tail steps", () => {
+  const base: Step = { ...where, kind: "select", detail: null };
+
+  it("DISTINCT and LIMIT strike rows through like WHERE", () => {
+    expect(filtersRows({ ...base, kind: "distinct" })).toBe(true);
+    expect(filtersRows({ ...base, kind: "limit" })).toBe(true);
+    expect(filtersRows({ ...base, kind: "order" })).toBe(false);
+  });
+
+  it("SELECT links each row to the step before", () => {
+    const select: Step = { ...base, detail: { previous_rows: [2, 5, null] } };
+    expect(tailColumns(select)).toEqual([{ header: "from", values: ["#2", "#5", null] }]);
+  });
+
+  it("ORDER BY shows the previous position, ties and keys that are not selected", () => {
+    const order: Step = {
+      ...base,
+      kind: "order",
+      detail: {
+        previous_rows: [3, 1, 2],
+        ties: [false, true, true],
+        extra: [{ header: "customer_id", values: [9, 4, 4] }],
+      },
+    };
+    expect(tailColumns(order)).toEqual([
+      { header: "was", values: ["#3", "#1 · tie", "#2 · tie"] },
+      { header: "customer_id (sort key, not selected)", values: [9, 4, 4] },
+    ]);
+  });
+
+  it("is empty for other steps", () => {
+    expect(tailColumns({ ...base, kind: "where" })).toEqual([]);
+  });
+});
+
+describe("headerNotes", () => {
+  it("keeps the expression part of `alias ← expression`", () => {
+    const select: Step = {
+      ...where,
+      kind: "select",
+      detail: { expressions: [null, "score ← customer_id * 10"] },
+    };
+    expect(headerNotes(select)).toEqual([null, "← customer_id * 10"]);
+    expect(headerNotes({ ...select, kind: "order" })).toBeUndefined();
   });
 });

@@ -14,7 +14,7 @@ def test_rows_in_new_order_with_previous_position(engine):
     assert order.label == "ORDER BY customer_id DESC"
     assert [r[0] for r in order.rows] == ["Dan", "Carol", "Bob", "Alice"]
     assert order.detail["previous_rows"] == [4, 3, 2, 1]
-    assert order.detail["key_columns"] == [1]
+    assert order.detail["sort_columns"] == [1]
     assert order.detail["ties"] == [False] * 4
 
 
@@ -22,17 +22,17 @@ def test_alias_and_position_name_output_columns(engine):
     order = order_step(
         engine, "SELECT name, customer_id * 10 AS score FROM customers ORDER BY score DESC"
     )
-    assert order.detail["key_columns"] == [1]
+    assert order.detail["sort_columns"] == [1]
     assert order.rows[0] == ["Dan", 40]
     order = order_step(engine, "SELECT name, customer_id FROM customers ORDER BY 1 DESC")
-    assert order.detail["key_columns"] == [0]
+    assert order.detail["sort_columns"] == [0]
     assert [r[0] for r in order.rows] == ["Dan", "Carol", "Bob", "Alice"]
 
 
 def test_key_that_is_not_selected_is_shown_separately(engine):
     order = order_step(engine, "SELECT name FROM customers ORDER BY customer_id DESC")
     assert order.columns == ["name"]
-    assert order.detail["key_columns"] == []
+    assert order.detail["sort_columns"] == []
     assert order.detail["extra"] == [{"header": "customer_id", "values": [4, 3, 2, 1]}]
 
 
