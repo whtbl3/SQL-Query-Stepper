@@ -2,6 +2,7 @@
 
 import datetime
 import re
+from dataclasses import dataclass
 from typing import Any
 
 import duckdb
@@ -12,6 +13,15 @@ _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 class TableError(ValueError):
     pass
+
+
+@dataclass
+class ParsedTable:
+    """A table as read from Markdown or CSV: raw text cells, None for NULL."""
+
+    name: str
+    columns: list[str]
+    rows: list[list[str | None]]
 
 
 _INTEGER = re.compile(r"^-?\d+$")
