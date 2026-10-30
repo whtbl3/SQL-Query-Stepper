@@ -29,3 +29,34 @@ Full spec: docs/project-spec.md (read when needed; not loaded every session).
 ## When to edit this file
 - Claude repeats a mistake → add one line here.
 - A rule must never be broken → make it a hook in `.claude/hooks/` instead.
+
+# Visual style: Claude-inspired
+Warm, calm, editorial. Inspired by Claude's interface; do not use Anthropic/Claude logos or brand assets.
+
+## Colors (light)
+- Background: #FAF9F5 (warm cream); surfaces/cards: #FFFFFF or #F5F4EE
+- Text: #1F1E1D primary, #6B6A65 muted
+- Borders: #E8E6DC, 1px, subtle
+- Accent: #D97757 (terracotta), hover #C15F3C; use sparingly for primary actions, focus rings, active states
+
+## Colors (dark)
+- Background: #262624; surfaces: #30302E
+- Text: #F5F4EE primary, #A3A29C muted
+- Borders: #3E3E3A; accent stays #D97757
+
+## Typography
+- Headings: serif (Source Serif 4, self-hosted via @fontsource; this is a Vite app, not Next.js), regular weight, no heavy bold
+- Body/UI: Geist Sans; SQL editor and code: Geist Mono
+- Comfortable line-height (1.6 for prose), restrained sizes
+
+## Shape & spacing
+- Radius: 8px controls, 12–16px cards and panels
+- Minimal or no shadows; separate areas with borders and background tone
+- Generous whitespace; 4px spacing scale; centered, focused content
+
+## Motion
+- Subtle: 150–200ms ease-out on hover/focus; no bouncy or flashy animations
+
+## Implementation
+- Define colors as CSS variables / Tailwind theme tokens; never hardcode hex in components
+- Support light and dark mode via the tokens
