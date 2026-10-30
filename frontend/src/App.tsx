@@ -1,8 +1,10 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
+import { Dialog } from "./Dialog";
 import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
-import { type PendingCsv, TablesPanel } from "./TablesPanel";
+import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type LoadResult,
@@ -25,7 +27,7 @@ import {
   restore,
   writeMemory,
 } from "./storage";
-import { type Theme, applyTheme, readTheme } from "./theme";
+import { type Theme, applyTheme, readSidebarOpen, readTheme, writeSidebarOpen } from "./theme";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -55,6 +57,9 @@ export function App() {
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const [addOpen, setAddOpen] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -115,12 +120,32 @@ export function App() {
     }
   }
 
+  async function loadAndClose(entries: Omit<LoadEntry, "tables">[]) {
+    const ok = await load(entries);
+    if (ok) setAddOpen(false);
+    return ok;
+  }
+
   function onLoadMarkdown(markdown: string, defaultName: string) {
-    return load([{ kind: "markdown", text: markdown, name: defaultName.trim() }]);
+    return loadAndClose([{ kind: "markdown", text: markdown, name: defaultName.trim() }]);
   }
 
   function onLoadCsv(files: PendingCsv[]) {
-    return load(files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })));
+    return loadAndClose(
+      files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })),
+    );
+  }
+
+  function openAdd() {
+    setTableError(null);
+    setAddOpen(true);
+  }
+
+  function toggleSidebar() {
+    setSidebarOpen((open) => {
+      writeSidebarOpen(!open);
+      return !open;
+    });
   }
 
   async function onDelete(name: string) {
@@ -158,7 +183,7 @@ export function App() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, .cm-editor, [contenteditable]")) return;
+      if (target?.closest("input, textarea, dialog, .cm-editor, [contenteditable]")) return;
       if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, Math.max(steps.length - 1, 0)));
       if (e.key === "ArrowLeft") setCurrent((i) => Math.max(i - 1, 0));
     }
@@ -170,10 +195,33 @@ export function App() {
   const clause = step ? clauseOf(step.kind) : null;
   const statuses = step ? [...new Set(step.row_status)] : [];
   const nextTheme = theme === "dark" ? "light" : "dark";
+  const viewed = tables.find((t) => t.name === viewing);
 
   return (
-    <div className="app">
+    <div className={sidebarOpen ? "app" : "app sidebar-closed"}>
       <header className="topbar">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
+          aria-expanded={sidebarOpen}
+          aria-controls="tables-panel"
+          title={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
+          onClick={toggleSidebar}
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" />
+            <rect
+              x="2.5"
+              y="3.5"
+              width="5.5"
+              height="13"
+              rx="2"
+              fill="currentColor"
+              opacity={sidebarOpen ? 0.6 : 0.15}
+            />
+          </svg>
+        </button>
         <div className="brand">
           <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
             <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
@@ -196,15 +244,47 @@ export function App() {
         </button>
       </header>
 
-      <TablesPanel
-        tables={tables}
-        notice={notice}
-        error={tableError}
-        onLoadMarkdown={onLoadMarkdown}
-        onLoadCsv={onLoadCsv}
-        onDelete={onDelete}
-        onError={setTableError}
-      />
+      {sidebarOpen && (
+        <TablesPanel
+          tables={tables}
+          notice={notice}
+          error={addOpen ? null : tableError}
+          onAdd={openAdd}
+          onView={setViewing}
+          onDelete={onDelete}
+        />
+      )}
+
+      <Dialog open={addOpen} title="Add tables" onClose={() => setAddOpen(false)}>
+        <AddTablesForm
+          error={tableError}
+          onLoadMarkdown={onLoadMarkdown}
+          onLoadCsv={onLoadCsv}
+          onError={setTableError}
+        />
+      </Dialog>
+
+      <Dialog
+        open={viewed !== undefined}
+        wide
+        title={
+          viewed && (
+            <>
+              <span className="table-name">{viewed.name}</span>{" "}
+              <span className="count">
+                {viewed.rows.length} {viewed.rows.length === 1 ? "row" : "rows"}
+              </span>
+            </>
+          )
+        }
+        onClose={() => setViewing(null)}
+      >
+        {viewed && (
+          <div className="dialog-table">
+            <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />
+          </div>
+        )}
+      </Dialog>
 
       <main className="workspace">
         <section className="editor" aria-label="Query">

@@ -1,100 +1,40 @@
-import { type DragEvent, useState } from "react";
-import { DataTable } from "./DataTable";
 import type { TableInfo } from "./api";
-import { fileToTableName } from "./tableName";
-
-const MAX_BYTES = 1_000_000;
-
-const SAMPLE_PASTE = `customers
-| customer_id | name  |
-|-------------|-------|
-| 1           | Alice |
-| 2           | Bob   |
-| 3           | Carol |
-| 4           | Dan   |
-
-orders
-| order_id | customer_id | status    |
-|----------|-------------|-----------|
-| 1        | 1           | Completed |
-| 2        | 1           | Cancelled |
-| 3        | 2           | Cancelled |
-| 4        | 3           | Completed |
-| 5        | NULL        | Completed |`;
-
-export interface PendingCsv {
-  fileName: string;
-  name: string;
-  text: string;
-}
 
 interface Props {
   tables: TableInfo[];
   notice: string | null;
   error: string | null;
-  onLoadMarkdown: (markdown: string, defaultName: string) => Promise<boolean>;
-  onLoadCsv: (files: PendingCsv[]) => Promise<boolean>;
+  onAdd: () => void;
+  onView: (name: string) => void;
   onDelete: (name: string) => void;
-  onError: (message: string) => void;
 }
 
-type Source = "paste" | "csv";
-
-export function TablesPanel(props: Props) {
-  const { tables, notice, error, onLoadMarkdown, onLoadCsv, onDelete, onError } = props;
-  const [source, setSource] = useState<Source>("paste");
-  const [markdown, setMarkdown] = useState(SAMPLE_PASTE);
-  const [defaultName, setDefaultName] = useState("");
-  const [pending, setPending] = useState<PendingCsv[]>([]);
-  const [dragging, setDragging] = useState(false);
-  const [inputKey, setInputKey] = useState(0);
-
-  async function pick(files: File[]) {
-    const csvFiles = files.filter((f) => /\.csv$/i.test(f.name) || f.type === "text/csv");
-    if (csvFiles.length === 0) {
-      onError("Choose files ending in .csv.");
-      return;
-    }
-    const tooBig = csvFiles.find((f) => f.size > MAX_BYTES);
-    if (tooBig) {
-      onError(`${tooBig.name} is larger than 1 MB. Split it or keep only the rows you need.`);
-      return;
-    }
-    const read = await Promise.all(
-      csvFiles.map(async (f) => ({
-        fileName: f.name,
-        name: fileToTableName(f.name),
-        text: await f.text(),
-      })),
-    );
-    setPending(read);
-  }
-
-  function onDrop(e: DragEvent) {
-    e.preventDefault();
-    setDragging(false);
-    pick([...e.dataTransfer.files]);
-  }
-
-  function rename(index: number, name: string) {
-    setPending((list) => list.map((p, i) => (i === index ? { ...p, name } : p)));
-  }
-
-  async function upload() {
-    if (await onLoadCsv(pending)) {
-      setPending([]);
-      setInputKey((k) => k + 1); // clear the file input
-    }
-  }
-
+/** Sidebar: the loaded tables. Adding tables happens in a dialog so this list never moves. */
+export function TablesPanel({ tables, notice, error, onAdd, onView, onDelete }: Props) {
   return (
-    <aside className="sidebar">
-      <section className="tables" aria-labelledby="tables-heading">
+    <aside className="sidebar" id="tables-panel" aria-labelledby="tables-heading">
+      <div className="sidebar-head">
         <h2 id="tables-heading">
           Tables <span className="count">{tables.length}</span>
         </h2>
+        <button type="button" className="primary small" onClick={onAdd}>
+          + Add tables
+        </button>
+      </div>
+
+      {notice && <output className="banner ok">{notice}</output>}
+      {error && (
+        <p className="banner bad" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="sidebar-scroll">
         {tables.length === 0 ? (
-          <p className="hint">No tables yet. Paste Markdown tables or drop CSV files below.</p>
+          <div className="sidebar-empty">
+            <p>No tables yet.</p>
+            <p className="hint">Paste Markdown tables or upload CSV files to start.</p>
+          </div>
         ) : (
           <ul className="table-tree">
             {tables.map((t) => (
@@ -102,7 +42,9 @@ export function TablesPanel(props: Props) {
                 <details>
                   <summary>
                     <span className="table-name">{t.name}</span>
-                    <span className="table-rows">{t.rows.length}</span>
+                    <span className="table-rows">
+                      {t.rows.length} {t.rows.length === 1 ? "row" : "rows"}
+                    </span>
                   </summary>
                   <ul className="columns">
                     {t.columns.map((c, i) => (
@@ -114,110 +56,20 @@ export function TablesPanel(props: Props) {
                       </li>
                     ))}
                   </ul>
-                  <div className="preview">
-                    <DataTable columns={t.columns} rows={t.rows} />
+                  <div className="table-actions">
+                    <button type="button" className="link" onClick={() => onView(t.name)}>
+                      View rows
+                    </button>
+                    <button type="button" className="link danger" onClick={() => onDelete(t.name)}>
+                      Delete
+                    </button>
                   </div>
                 </details>
-                <button
-                  type="button"
-                  className="icon-button delete"
-                  aria-label={`Delete table ${t.name}`}
-                  title={`Delete ${t.name}`}
-                  onClick={() => onDelete(t.name)}
-                >
-                  ×
-                </button>
               </li>
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="add-data" aria-labelledby="add-heading">
-        <h2 id="add-heading">Add tables</h2>
-        <div className="segmented">
-          <button
-            type="button"
-            aria-pressed={source === "paste"}
-            onClick={() => setSource("paste")}
-          >
-            Paste Markdown
-          </button>
-          <button type="button" aria-pressed={source === "csv"} onClick={() => setSource("csv")}>
-            Upload CSV
-          </button>
-        </div>
-
-        {source === "paste" ? (
-          <>
-            <textarea
-              className="paste"
-              rows={11}
-              value={markdown}
-              onChange={(e) => setMarkdown(e.target.value)}
-              spellCheck={false}
-              aria-label="Markdown tables, each with a name line above it"
-            />
-            <label className="field">
-              <span>Name for a single table without a name line</span>
-              <input
-                value={defaultName}
-                onChange={(e) => setDefaultName(e.target.value)}
-                placeholder="e.g. orders"
-              />
-            </label>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => onLoadMarkdown(markdown, defaultName)}
-            >
-              Load tables
-            </button>
-          </>
-        ) : (
-          <>
-            <label
-              className={dragging ? "dropzone dragging" : "dropzone"}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={onDrop}
-            >
-              <input
-                key={inputKey}
-                type="file"
-                accept=".csv,text/csv"
-                multiple
-                onChange={(e) => pick([...(e.target.files ?? [])])}
-              />
-              <strong>Drop CSV files here</strong>
-              <span>or click to choose. Up to 1 MB and 1,000 rows each.</span>
-            </label>
-            {pending.length > 0 && (
-              <div className="pending">
-                {pending.map((p, i) => (
-                  <label className="field" key={p.fileName}>
-                    <span>Table name for {p.fileName}</span>
-                    <input value={p.name} onChange={(e) => rename(i, e.target.value)} />
-                  </label>
-                ))}
-                <button type="button" className="primary" onClick={upload}>
-                  Upload {pending.length} {pending.length === 1 ? "file" : "files"}
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        {notice && <output className="banner ok">{notice}</output>}
-        {error && (
-          <p className="banner bad" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
+      </div>
     </aside>
   );
 }
