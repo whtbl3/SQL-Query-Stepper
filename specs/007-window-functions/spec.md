@@ -1,5 +1,5 @@
 # Spec 007: Window function steps (and QUALIFY)
-Status: Draft · Intent: roadmap item 7, intent decision "three layers" · Author: koldbreaks@gmail.com
+Status: Approved · Intent: roadmap item 7, intent decision "three layers" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -53,6 +53,10 @@ filters on the results like WHERE.
 - Window functions inside ORDER BY or inside another window's arguments.
 - GROUPS frames and EXCLUDE clauses (rejected with a clear message).
 - Window functions with FILTER or IGNORE NULLS (rejected with a clear message).
+- Later (user's call, 2026-10-30): window steps for grouped queries, i.e. windows over
+  GROUP BY rows or aggregates (SUM(SUM(x)) OVER (), RANK() OVER (ORDER BY COUNT(*))).
+  Until then such queries still give the correct result, computed inside the SELECT step;
+  the corpus checks that result.
 
 ## Decisions that change
 - None (implements the intent decision on window functions).
