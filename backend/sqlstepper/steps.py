@@ -229,6 +229,15 @@ def _run_join_queries(
                     # Colour group per row of each input and of the result (None = no match).
                     "match": match,
                     "colorable": colorable,
+                    # Columns compared by an equi-join, so their cells can carry the colour.
+                    "key_columns": [
+                        name
+                        for k in spec.keys or []
+                        for name in (
+                            f"{k.left_alias}.{k.left_column}",
+                            f"{k.right_alias}.{k.right_column}",
+                        )
+                    ],
                     "notes": []
                     if colorable
                     else ["every row pairs with every row, so there are no matches to colour"],

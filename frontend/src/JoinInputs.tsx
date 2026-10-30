@@ -34,6 +34,7 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             sourceNames={previous.source_names}
             sources={previous.sources}
             rowColors={colorable ? match.left.map(matchColor) : undefined}
+            keyColumns={d?.key_columns}
             emphasized={emph.active ? (r) => emph.left(previous.sources[r] ?? []) : null}
             onRowHover={(r) =>
               onHover(r === null ? null : { side: "left", rids: previous.sources[r] ?? [] })
@@ -51,6 +52,7 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             rows={right.rows}
             sourceNames={step.source_names}
             rowColors={colorable ? match.right.map(matchColor) : undefined}
+            keyColumns={d?.key_columns}
             emphasized={emph.active ? (r) => emph.right(right.rids[r]) : null}
             onRowHover={(r) => onHover(r === null ? null : { side: "right", rid: right.rids[r] })}
           />

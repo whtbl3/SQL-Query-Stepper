@@ -19,6 +19,8 @@ interface Props {
   rowIndexes?: number[];
   /** Per row: a colour (join match), or null for grey; omit to leave rows uncoloured. */
   rowColors?: (string | null)[];
+  /** Columns whose cells carry the row colour as a chip (the join keys). */
+  keyColumns?: string[];
   /** While a row is hovered elsewhere: which rows to emphasise (the rest fade). */
   emphasized?: ((r: number) => boolean) | null;
   /** Called with the row index when a row is pointed at or focused, null when left. */
@@ -53,6 +55,7 @@ export function DataTable({
   checks = [],
   rowIndexes,
   rowColors,
+  keyColumns = [],
   emphasized,
   onRowHover,
 }: Props) {
@@ -129,7 +132,13 @@ export function DataTable({
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={cellClass(cell, c)}>
-                <CellView value={cell} />
+                {rowColors && keyColumns.includes(columns[c]) ? (
+                  <span className="key-chip">
+                    <CellView value={cell} />
+                  </span>
+                ) : (
+                  <CellView value={cell} />
+                )}
               </td>
             ))}
             {showFrom && <td className="from">{sourceLabel(sourceNames, sources[r] ?? [])}</td>}
