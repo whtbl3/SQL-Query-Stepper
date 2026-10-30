@@ -49,7 +49,13 @@ from sqlstepper.where import (
     explain_where,
     split_parts,
 )
-from sqlstepper.window import WindowFn, find_windows, window_projections
+from sqlstepper.window import (
+    WindowFn,
+    explain_window,
+    find_windows,
+    frame_text,
+    window_projections,
+)
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
@@ -708,6 +714,7 @@ def _window_step(
             partitions.append({"part": r["__part"], "label": label or "all rows", "rows": []})
         partitions[-1]["rows"].append(i)
 
+    reasons, notes = explain_window(fn, named, frames, row_of)
     return Step(
         "window",
         fn.label,
@@ -715,16 +722,17 @@ def _window_step(
         [*table["columns"], fn.result_name],
         [[*values, r["__val"]] for values, r in zip(table["rows"], named, strict=True)],
         ["kept"] * len(rows),
-        [None] * len(rows),
+        list(reasons),
         source_names,
         rids,
         {
             "result_column": len(table["columns"]),
+            "frame_text": frame_text(fn),
             "partitions": [{"label": p["label"], "rows": p["rows"]} for p in partitions],
             "frames": frames,
             "ties": [bool(fn.order) and r["__peers"] > 1 for r in named],
             "shared_with": fn.shared_with,
-            "notes": [],
+            "notes": notes,
         },
     )
 
