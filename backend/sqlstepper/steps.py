@@ -63,12 +63,12 @@ _SUPPORTED_ARGS = {
     "having",
     "distinct",
     "order",
+    "limit",
+    "offset",
 }
 _CLAUSE_NAMES = {
     "qualify": "QUALIFY",
     "windows": "WINDOW",
-    "limit": "LIMIT",
-    "offset": "OFFSET",
     "with_": "WITH (CTE)",
 }
 
@@ -315,6 +315,72 @@ def _order_step(
     )
 
 
+def _limit_step(engine: Engine, select: exp.Select, previous: Step) -> Step:
+    """The rows still in the query, in order, each skipped by OFFSET, kept, or past LIMIT."""
+    run = _run_text(engine)
+    limit_node, offset_node = select.args.get("limit"), select.args.get("offset")
+    if limit_node is not None and limit_node.args.get("limit_options"):
+        raise UnsupportedFeature("LIMIT PERCENT")
+
+    def value(node: exp.Expression | None) -> int | None:
+        # DuckDB evaluates the expression (LIMIT 1 + 1); Python only compares positions.
+        return None if node is None else run(f"SELECT {node.expression.sql('duckdb')}")[1][0][0]
+
+    limit, offset = value(limit_node), value(offset_node) or 0
+    remaining = [i for i, st in enumerate(previous.row_status) if st != "removed"]
+    statuses, reasons = [], []
+    for p in range(1, len(remaining) + 1):
+        if p <= offset:
+            statuses.append("removed")
+            reasons.append(f"skipped by OFFSET {offset}")
+        elif limit is None or p <= offset + limit:
+            statuses.append("kept")
+            reasons.append("kept")
+        else:
+            statuses.append("removed")
+            reasons.append(f"beyond LIMIT {limit}")
+
+    notes: list[str] = []
+    if previous.kind != "order":
+        notes.append(
+            "there is no ORDER BY, so which rows are kept is not guaranteed and may change "
+            "between runs"
+        )
+    else:
+        groups = [previous.detail["tie_groups"][i] for i in remaining]
+        keys = previous.label.removeprefix("ORDER BY ")
+        for cut, clause, verb in [
+            (offset, "OFFSET", "skips"),
+            (None if limit is None else offset + limit, "LIMIT", "keeps"),
+        ]:
+            if cut and 0 < cut < len(groups) and groups[cut - 1] == groups[cut]:
+                notes.append(
+                    f"rows #{cut} and #{cut + 1} tie on {keys}; {clause} {verb} one of them "
+                    "arbitrarily"
+                )
+
+    label = " ".join(
+        part
+        for part in (
+            f"LIMIT {limit_node.expression.sql('duckdb')}" if limit_node else "",
+            f"OFFSET {offset_node.expression.sql('duckdb')}" if offset_node else "",
+        )
+        if part
+    )
+    return Step(
+        "limit",
+        label,
+        "",
+        previous.columns,
+        [previous.rows[i] for i in remaining],
+        statuses,
+        list(reasons),
+        [],
+        [],
+        {"previous_rows": [i + 1 for i in remaining], "notes": notes},
+    )
+
+
 def _tail_steps(
     engine: Engine,
     select: exp.Select,
@@ -329,6 +395,8 @@ def _tail_steps(
         steps.append(_distinct_step(engine, select, select_step, row_id_exprs, group_keys))
     if select.args.get("order"):
         steps.append(_order_step(engine, select, row_id_exprs, group_keys))
+    if select.args.get("limit") or select.args.get("offset"):
+        steps.append(_limit_step(engine, select, steps[-1]))
     return steps
 
 
