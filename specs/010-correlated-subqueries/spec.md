@@ -1,5 +1,5 @@
 # Spec 010: Correlated subqueries
-Status: Draft · Intent: roadmap item 10, intent decision "Correlated subqueries" · Author: koldbreaks@gmail.com
+Status: Approved · Intent: roadmap item 10, intent decision "Correlated subqueries" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -53,12 +53,11 @@ row #2"). The step that uses the subquery then explains each row with that row's
 - None (implements the intent decision on correlated subqueries; the group-in-pipeline
   layout follows the 008 review).
 
-## Open questions (with my recommendation)
-1. **Which outer row is shown before I choose one.** Recommend: the first outer row,
-   with the choice visible in the group's header ("for outer row #1 — choose another in
-   the table of answers"), so the steps are never empty. Alternative: nothing until I
-   choose, with the steps greyed out.
-2. **Where the group sits.** Recommend: just before the step that uses it, since it runs
-   for each row at that point (unlike spec 009, which runs once and comes first).
-3. **Size.** Recommend: run the subquery once per distinct combination of outer values,
-   and refuse (with a clear message) above 200 distinct combinations, to stay fast.
+## Decisions (resolved open questions, 2026-10-30)
+1. **Outer row shown first:** the first outer row, with the choice visible in the group's
+   header; choosing another row in the table of answers shows its steps.
+2. **Where the group sits:** just before the step that uses the subquery.
+3. **Size:** one run per distinct combination of outer values; refuse above 200.
+
+## Open questions
+- None.
