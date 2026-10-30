@@ -3,6 +3,7 @@ import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { GroupOutline } from "./GroupOutline";
+import { JoinInputs } from "./JoinInputs";
 import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
 import { TablesPanel } from "./TablesPanel";
@@ -20,6 +21,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { type Hover, emphasis, matchColor } from "./matchColors";
 import { filtersRows, truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
@@ -64,6 +66,10 @@ export function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [hideRemoved, setHideRemoved] = useState(false);
+  const [hover, setHover] = useState<Hover>(null);
+  // A hovered row belongs to one step; forget it when the step changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
+  useEffect(() => setHover(null), [current, steps]);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -338,6 +344,14 @@ export function App() {
                 ))}
               </ul>
             </header>
+            {step.kind === "join" && steps[current - 1] && (
+              <JoinInputs
+                step={step}
+                previous={steps[current - 1]}
+                hover={hover}
+                onHover={setHover}
+              />
+            )}
             <div className="result-scroll">
               {step.kind === "group" ? (
                 <GroupOutline key={current} step={step} />
@@ -351,6 +365,7 @@ export function App() {
                   reasons={step.reasons}
                   checks={truthColumns(step)}
                   rowIndexes={visibleRows(step, hideRemoved && filtersRows(step))}
+                  {...joinColoring(step, hover, setHover)}
                 />
               )}
             </div>
@@ -377,6 +392,19 @@ export function App() {
       </main>
     </div>
   );
+}
+
+/** Join steps: result rows carry their match colour and join in the hover emphasis. */
+function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void) {
+  const match = step.detail?.match;
+  if (step.kind !== "join" || !match) return {};
+  const emph = emphasis(hover, step.sources);
+  return {
+    rowColors: step.detail?.colorable === false ? undefined : match.result.map(matchColor),
+    emphasized: emph.active ? (r: number) => emph.result(step.sources[r] ?? []) : null,
+    onRowHover: (r: number | null) =>
+      setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),
+  };
 }
 
 const STATUS_TEXT: Record<RowStatus, string> = {
