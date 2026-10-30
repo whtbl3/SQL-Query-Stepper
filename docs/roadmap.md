@@ -9,7 +9,7 @@
 | 5 | GROUP BY + aggregates + HAVING (show groups, which groups are dropped) | Implemented | [004](../specs/004-group-by/spec.md) |
 | 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Implemented | [006](../specs/006-select-order-limit/spec.md) |
 | 7 | Window functions: partition → order → frame view per row | Implemented | [007](../specs/007-window-functions/spec.md) |
-| 8 | CTEs (multiple, chained) as nested pipelines | Planned | — |
+| 8 | CTEs (multiple, chained) as nested pipelines | Implemented | specs/008-ctes |
 | 9 | Non-correlated subqueries (in FROM, IN, scalar) | Planned | — |
 | 10 | Correlated subqueries: pick an outer row, step through the inner query | Planned | — |
 

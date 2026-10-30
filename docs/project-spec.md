@@ -66,7 +66,7 @@ HTTP API (JSON):
 - `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
   for one outer row (later phase).
 
-Implemented so far: `SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
+Implemented so far: `[WITH ...] SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
 [WHERE ...] [GROUP BY ...] [HAVING ...] [WINDOW ...] [QUALIFY ...] [ORDER BY ...]
 [LIMIT ...] [OFFSET ...]` with INNER,
 LEFT, RIGHT, FULL, CROSS (and comma) joins, ON or USING (spec 002). The WHERE step (spec
@@ -87,7 +87,12 @@ function (after WHERE, before SELECT) with `result_column`, `partitions`, `frame
 indexes from DuckDB's LIST over the window; null for ranking and LAG/LEAD), `frame_text`,
 `ties` and `shared_with`; a `qualify` step shaped like WHERE. GROUPS frames, EXCLUDE,
 FILTER / IGNORE NULLS on windows, windows in ORDER BY, and QUALIFY with GROUP BY are
-unsupported; windows in grouped queries have no step yet (their results are correct). Join queries show qualified
+unsupported; windows in grouped queries have no step yet (their results are correct). Spec
+008: `WITH` gives one `cte` step per CTE, in written order, before the main query's steps;
+`detail` = `{name, steps (the CTE's own steps), reads, notes}`. Each CTE is kept for the
+request as a temp table filled from its last step's rows and dropped afterwards; internal
+names never reach the client. WITH RECURSIVE and set operations in a CTE are unsupported.
+Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
 functions in join queries, and all later clauses return `kind: unsupported`.

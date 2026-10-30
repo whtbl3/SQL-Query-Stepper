@@ -228,3 +228,23 @@ def test_window_and_qualify_steps_over_http(client):
     assert window["detail"]["frames"][1] == [0, 1]
     assert window["reasons"][1] == "COUNT(*) = 2 rows"
     assert steps[2]["row_status"].count("kept") == 4
+
+
+def test_cte_steps_over_http(client):
+    client.post("/api/tables", json={"markdown": f"orders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={
+            "sql": "WITH done AS (SELECT * FROM orders WHERE status = 'Completed') "
+            "SELECT COUNT(*) AS n FROM done"
+        },
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["cte", "from", "group", "select"]
+    cte = steps[0]
+    assert cte["label"] == "WITH done"
+    assert [s["kind"] for s in cte["detail"]["steps"]] == ["from", "where", "select"]
+    assert cte["detail"]["reads"] == 1
+    assert steps[-1]["rows"] == [[3]]
+    assert "__cte" not in response.text

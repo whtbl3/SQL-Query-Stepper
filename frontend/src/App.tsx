@@ -1,18 +1,14 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
-import { GroupOutline } from "./GroupOutline";
-import { JoinInputs } from "./JoinInputs";
 import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
+import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
-import { UnmatchedList } from "./UnmatchedList";
-import { WindowView } from "./WindowView";
 import {
   ApiError,
   type LoadResult,
-  type RowStatus,
   type Step,
   type TableInfo,
   deleteTable,
@@ -21,9 +17,6 @@ import {
   loadMarkdown,
   runSteps,
 } from "./api";
-import { clauseOf, stepDetail, stepKeyword } from "./clause";
-import { type Hover, emphasis } from "./matchColors";
-import { filtersRows, headerNotes, tailColumns, truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -66,11 +59,6 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
-  const [hideRemoved, setHideRemoved] = useState(false);
-  const [hover, setHover] = useState<Hover>(null);
-  // A hovered row belongs to one step; forget it when the step changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
-  useEffect(() => setHover(null), [current, steps]);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -203,8 +191,6 @@ export function App() {
   }, [steps.length]);
 
   const step = steps[current];
-  const clause = step ? clauseOf(step.kind) : null;
-  const statuses = step ? [...new Set(step.row_status)] : [];
   const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
 
@@ -316,77 +302,16 @@ export function App() {
 
         {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
 
-        {step && clause ? (
-          <section
-            className="result"
-            style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
-            aria-label={`Step ${current + 1}: ${step.label}`}
-          >
-            <header className="result-head">
-              <h2>
-                <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
-              </h2>
-              {step.sql && <code>{step.sql}</code>}
-              {filtersRows(step) && (
-                <label className="switch">
-                  <input
-                    type="checkbox"
-                    checked={hideRemoved}
-                    onChange={(e) => setHideRemoved(e.target.checked)}
-                  />
-                  Hide removed rows
-                </label>
-              )}
-              {step.kind !== "window" && step.kind !== "group" && (
-                <ul className="legend">
-                  {statuses.map((s) => (
-                    <li key={s} className={`status-${s}`}>
-                      {STATUS_TEXT[s]}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </header>
-            {step.kind === "join" && steps[current - 1] && (
-              <JoinInputs
-                step={step}
-                previous={steps[current - 1]}
-                hover={hover}
-                onHover={setHover}
-              />
-            )}
-            <div className="result-scroll">
-              {step.kind === "group" ? (
-                <GroupOutline key={current} step={step} />
-              ) : step.kind === "window" ? (
-                <WindowView key={current} step={step} />
-              ) : (
-                <DataTable
-                  columns={step.columns}
-                  rows={step.rows}
-                  rowStatus={step.row_status}
-                  sourceNames={step.source_names}
-                  sources={step.sources}
-                  reasons={step.reasons}
-                  checks={truthColumns(step)}
-                  rowIndexes={visibleRows(step, hideRemoved && filtersRows(step))}
-                  {...joinColoring(step, hover, setHover)}
-                  extraColumns={tailColumns(step)}
-                  headerNotes={headerNotes(step)}
-                  markedColumns={step.detail?.sort_columns}
-                />
-              )}
-            </div>
-            {step.detail?.notes?.map((note) => (
-              <p key={note} className="result-note">
-                Note: {note}
+        {step ? (
+          <StepBody
+            steps={steps}
+            current={current}
+            footer={
+              <p className="result-foot">
+                Step {current + 1} of {steps.length}. Use ← and → to move between steps.
               </p>
-            ))}
-            <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
-            <p className="result-foot">
-              Step {current + 1} of {steps.length}. Use ← and → to move between steps.
-            </p>
-          </section>
+            }
+          />
         ) : (
           !queryError && (
             <div className="empty">
@@ -401,25 +326,3 @@ export function App() {
     </div>
   );
 }
-
-/** Join steps: result rows light up with the pointed-at row's pairs, and can be pointed at. */
-function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void) {
-  const match = step.detail?.match;
-  if (step.kind !== "join" || !match || step.detail?.colorable === false) return {};
-  const emph = emphasis(hover, step.sources);
-  return {
-    rowGroups: match.result,
-    emphasized: emph.active ? (r: number) => emph.result(step.sources[r] ?? []) : null,
-    keyColumns: step.detail?.key_columns,
-    onRowHover: (r: number | null) =>
-      setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),
-  };
-}
-
-const STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows read from the table",
-  kept: "Rows kept from the previous step",
-  removed: "Rows removed at this step",
-  matched: "Rows that found a match",
-  null_extended: "Rows with no match, padded with NULL",
-};

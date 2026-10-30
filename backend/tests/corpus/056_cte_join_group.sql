@@ -1,0 +1,1 @@
+WITH paid AS (SELECT o.customer_id, SUM(p.amount) AS total FROM orders o JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id) SELECT c.name, paid.total FROM customers c LEFT JOIN paid ON c.customer_id = paid.customer_id
