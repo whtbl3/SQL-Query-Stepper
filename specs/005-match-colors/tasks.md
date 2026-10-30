@@ -6,6 +6,6 @@
 - [x] T3 `columns_read` + `key_columns` / `aggregate_columns` (single table and joins).
 - [x] T4 Frontend helpers `matchColor`, `columnRoles` (tests first).
 - [x] T5 DataTable row colours + hover; JoinInputs; palette for both themes.
-- [ ] T6 GroupOutline column highlights.
+- [x] T6 GroupOutline column highlights.
 - [ ] T7 `make check`, docs, spec Implemented, merge to main; browser check by user.
 

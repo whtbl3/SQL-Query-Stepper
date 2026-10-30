@@ -1291,3 +1291,28 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- GROUP BY column highlights (spec 005) ---------- */
+
+.outline-table .tinted {
+  background: color-mix(in srgb, var(--col-color) 10%, transparent);
+}
+
+.outline-table thead .tinted {
+  color: var(--col-color);
+  border-top: 3px solid var(--col-color);
+  background: color-mix(in srgb, var(--col-color) 16%, var(--raised));
+}
+
+.outline-table tr.group-head > .tinted {
+  background: color-mix(in srgb, var(--col-color) 20%, var(--panel));
+}
+
+.outline-table tr.group-head > .col-aggregate {
+  color: var(--col-color);
+  font-weight: 600;
+}
+
+.outline-table .col-aggregate .cell-note {
+  font-weight: 400;
+}
