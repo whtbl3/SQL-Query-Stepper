@@ -93,3 +93,30 @@ describe("windowSummary", () => {
     );
   });
 });
+
+describe("windowSummary with uses", () => {
+  it("says which query outputs use each new column", () => {
+    const linked: Step = {
+      ...step,
+      columns: ["salary", "AVG(salary)", "COUNT(*)"],
+      detail: {
+        ...step.detail,
+        result_columns: [1, 2],
+        partition_columns: [],
+        partitions: [{ label: "all rows", rows: [0, 1, 2, 3] }],
+        uses: [
+          [
+            { kind: "column", name: "dept_avg" },
+            { kind: "column", name: "diff_from_avg" },
+          ],
+          [{ kind: "column", name: "dept_headcount" }],
+        ],
+      },
+    };
+    expect(windowSummary(linked)).toBe(
+      "4 rows in, 4 rows out: the window adds 2 columns to every row and groups nothing. " +
+        "All rows form one partition. " +
+        "AVG(salary) is used by dept_avg and diff_from_avg; COUNT(*) is used by dept_headcount.",
+    );
+  });
+});
