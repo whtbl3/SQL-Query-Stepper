@@ -1179,8 +1179,8 @@ kbd {
 }
 
 .outline-table tr.group-head > * {
-  background: color-mix(in srgb, var(--clause-group) 12%, var(--panel));
-  border-top: 1px solid color-mix(in srgb, var(--clause-group) 45%, transparent);
+  background: var(--raised);
+  border-top: 1px solid var(--border);
   vertical-align: top;
 }
 
@@ -1219,7 +1219,7 @@ kbd {
 }
 
 .outline-table tr.group-member td:first-child {
-  border-left: 3px solid color-mix(in srgb, var(--clause-group) 55%, transparent);
+  border-left: 2px solid var(--border);
 }
 
 .outline-table .aggregate {
@@ -1297,27 +1297,27 @@ kbd {
 
 /* ---------- GROUP BY column highlights (spec 005) ---------- */
 
-.outline-table .tinted {
-  background: color-mix(in srgb, var(--col-color) 10%, transparent);
-}
-
+/* Colour only in the header: a bar under the header of each key column, each aggregate and
+   the member column it reads. Data cells stay neutral. */
 .outline-table thead .tinted {
+  box-shadow: inset 0 -3px 0 var(--col-color);
+}
+
+.outline-table thead .col-aggregate {
   color: var(--col-color);
-  border-top: 3px solid var(--col-color);
-  background: color-mix(in srgb, var(--col-color) 16%, var(--raised));
 }
 
-.outline-table tr.group-head > .tinted {
-  background: color-mix(in srgb, var(--col-color) 20%, var(--panel));
+.outline-table thead .uses {
+  display: block;
+  margin-top: 2px;
+  font: 400 11px var(--font-ui);
+  color: var(--muted);
+  white-space: normal;
 }
 
-.outline-table tr.group-head > .col-aggregate {
-  color: var(--col-color);
-  font-weight: 600;
-}
-
-.outline-table .col-aggregate .cell-note {
-  font-weight: 400;
+.outline-table .filtered-out {
+  font: italic 11.5px var(--font-ui);
+  color: var(--faint);
 }
 
 /* Workspace blocks keep their natural height; the workspace scrolls instead. Without this,

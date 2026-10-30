@@ -17,8 +17,8 @@ export interface MemberRow {
   group: number;
   row: number;
   values: Cell[];
-  /** undefined where the aggregate has no per-row input (COUNT(*), FILTER). */
-  contributions: (Cell | undefined)[];
+  /** Per aggregate: the value this row passed in (1 for COUNT(*)), or that FILTER left it out. */
+  contributions: { value: Cell; filteredOut: boolean }[];
 }
 
 export type OutlineRow = GroupRow | MemberRow;
@@ -29,7 +29,6 @@ export function groupOutline(step: Step, isOpen: (group: number) => boolean): Ou
   const d = step.detail ?? {};
   const keys = d.keys ?? [];
   const aggregates = d.aggregates ?? [];
-  const perRow = d.inputs_per_row ?? aggregates.map(() => false);
 
   return step.rows.flatMap((row, g): OutlineRow[] => {
     const members = d.members?.[g] ?? [];
@@ -56,9 +55,13 @@ export function groupOutline(step: Step, isOpen: (group: number) => boolean): Ou
           group: g,
           row: m.row,
           values: m.values,
-          contributions: aggregates.map((_, j) =>
-            perRow[j] ? (d.inputs?.[g]?.[j]?.[i] ?? null) : undefined,
-          ),
+          contributions: aggregates.map((_, j) => {
+            const passed = d.passed?.[g]?.[j];
+            return {
+              value: d.inputs?.[g]?.[j]?.[i] ?? null,
+              filteredOut: passed ? passed[i] !== true : false,
+            };
+          }),
         }),
       ),
     ];

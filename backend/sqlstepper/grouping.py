@@ -4,7 +4,7 @@ DuckDB forms the groups, lists each group's member rows and computes every aggre
 (ADR 0001); this module only decides what to ask for and puts the answers into words.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlglot import exp
@@ -20,6 +20,8 @@ class GroupingSpec:
     keys: list[exp.Expression]
     aggregates: list[exp.Expression]
     label: str
+    # Per aggregate: where the query uses it (SELECT alias or expression, or "HAVING").
+    uses: list[list[str]] = field(default_factory=list)
 
 
 def _aggregates_in(node: exp.Expression) -> list[exp.Expression]:
@@ -31,6 +33,23 @@ def _aggregates_in(node: exp.Expression) -> list[exp.Expression]:
             continue
         found.append(agg.parent if isinstance(agg.parent, exp.Filter) else agg)
     return found
+
+
+def _aggregate_uses(select: exp.Select, aggregates: list[exp.Expression]) -> list[list[str]]:
+    """For each aggregate, the SELECT outputs (by alias) and clauses that use it."""
+    having = select.args.get("having")
+    uses: list[list[str]] = []
+    for agg in aggregates:
+        text = agg.sql("duckdb")
+        found = [
+            e.alias if isinstance(e, exp.Alias) else e.sql("duckdb")
+            for e in select.expressions
+            if any(a.sql("duckdb") == text for a in _aggregates_in(e))
+        ]
+        if having is not None and any(a.sql("duckdb") == text for a in _aggregates_in(having.this)):
+            found.append("HAVING")
+        uses.append(found)
+    return uses
 
 
 def _unalias(e: exp.Expression) -> exp.Expression:
@@ -62,11 +81,12 @@ def parse_grouping(select: exp.Select, source_columns: set[str]) -> GroupingSpec
                 seen.add(text)
                 aggregates.append(agg)
 
+    uses = _aggregate_uses(select, aggregates)
     group = select.args.get("group")
     if group is None:
         if not aggregates:
             return None
-        return GroupingSpec([], aggregates, "no GROUP BY: all rows form one group")
+        return GroupingSpec([], aggregates, "no GROUP BY: all rows form one group", uses)
 
     for item in group.expressions:
         for node_type, name in _GROUPING_SETS.items():
@@ -83,7 +103,7 @@ def parse_grouping(select: exp.Select, source_columns: set[str]) -> GroupingSpec
     else:
         keys = [_resolve_key(k, select, source_columns) for k in group.expressions]
         label = "GROUP BY " + ", ".join(k.sql("duckdb") for k in keys)
-    return GroupingSpec(keys, aggregates, label)
+    return GroupingSpec(keys, aggregates, label, uses)
 
 
 def aggregate_argument(agg: exp.Expression) -> exp.Expression | None:
