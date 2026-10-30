@@ -79,6 +79,10 @@ export interface StepDetail {
   frame_text?: string;
   explanations?: string[][];
   functions?: string[];
+  /** CTE: its name, its own steps, and how often the rest of the query reads it. */
+  name?: string;
+  steps?: Step[];
+  reads?: number;
   /** Window: per function, where the query uses it (SELECT outputs, QUALIFY). */
   uses?: AggregateUse[][];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
