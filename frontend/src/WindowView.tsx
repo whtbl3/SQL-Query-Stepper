@@ -1,122 +1,134 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
-import { frameState } from "./windowView";
+import { frameState, partitionBands, windowSummary } from "./windowView";
 
 function Value({ value }: { value: Cell }) {
   if (value === null) return <span className="null">NULL</span>;
   return <>{formatCell(value)}</>;
 }
 
-/** A window step: partitions with their rows in window order and the function's value.
- *  Pointing at a row shows its frame; clicking (or Enter) pins it so its calculation can be
- *  read below the table. Nothing is chosen until the user points at or clicks a row. */
+/** A window step. Every row of the step before stays (no grouping): rows are only ordered by
+ *  partition and window order, and each function over this window adds a column. A band at
+ *  the left marks the partitions. Pointing at a row shows its frame; clicking (or Enter) pins
+ *  it so its calculations can be read below. Nothing is chosen until the user does so. */
 export function WindowView({ step }: { step: Step }) {
   const d = step.detail ?? {};
-  // Nothing is chosen until the user points at or clicks a row (spec 007, user review).
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const states = frameState(step, pinned, hovered);
+  const bands = partitionBands(step);
   const chosen = hovered ?? pinned;
-  const resultColumn = d.result_column ?? step.columns.length - 1;
+  const added = new Set(d.result_columns ?? []);
+  const keys = new Set(d.partition_columns ?? []);
+  const firstAdded = Math.min(...(d.result_columns ?? [step.columns.length]));
   const numeric = step.columns.map((_, i) => isNumericColumn(step.rows, i));
-  const partitions = d.partitions ?? [{ label: "all rows", rows: step.rows.map((_, i) => i) }];
-  const width = step.columns.length + 1;
+  const partitionOf = (r: number) => d.partitions?.find((p) => p.rows.includes(r))?.label ?? "";
+
+  const columnClass = (i: number) =>
+    [
+      numeric[i] ? "num" : "",
+      added.has(i) ? "added" : "",
+      i === firstAdded ? "added-first" : "",
+      keys.has(i) ? "partition-key" : "",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className="window-view">
+      <p className="window-summary">{windowSummary(step)}</p>
       <table className="data window-table">
         <thead>
           <tr>
+            <th scope="col" className="band">
+              <span className="visually-hidden">partition</span>
+            </th>
             <th scope="col" className="rownum">
               #
             </th>
             {step.columns.map((c, i) => {
               const { prefix, name } = splitQualified(c, step.source_names);
-              const classes = [numeric[i] ? "num" : "", i === resultColumn ? "result-col" : ""];
               return (
                 <th
                   // Columns may repeat a name; position is the identity.
                   // biome-ignore lint/suspicious/noArrayIndexKey: see above
                   key={i}
                   scope="col"
-                  className={classes.filter(Boolean).join(" ") || undefined}
+                  className={columnClass(i)}
                 >
                   {prefix && <span className="alias">{prefix}</span>}
                   {name}
+                  {added.has(i) && <span className="new-tag">new</span>}
                 </th>
               );
             })}
           </tr>
         </thead>
         <tbody>
-          {partitions.map((p) => (
-            <Fragment key={p.label}>
-              <tr className="partition-head">
-                <th scope="rowgroup" colSpan={width}>
-                  {p.label}{" "}
-                  <span className="group-size">
-                    {p.rows.length} {p.rows.length === 1 ? "row" : "rows"}
-                  </span>
-                </th>
-              </tr>
-              {p.rows.map((r) => (
-                <tr
-                  key={r}
-                  className={
-                    [states[r], r === pinned ? "pinned" : ""].filter(Boolean).join(" ") || undefined
-                  }
-                  tabIndex={0}
-                  aria-selected={r === pinned}
-                  onMouseEnter={() => setHovered(r)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(r)}
-                  onBlur={() => setHovered(null)}
-                  onClick={() => setPinned(r)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setPinned(r);
-                    }
-                  }}
-                >
-                  <td className="rownum">
-                    {r + 1}
-                    {d.ties?.[r] && <span className="tie">tie</span>}
-                  </td>
-                  {step.rows[r].map((cell, c) => (
-                    <td
-                      // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-                      key={c}
-                      className={
-                        [numeric[c] ? "num" : "", c === resultColumn ? "result-col" : ""]
-                          .filter(Boolean)
-                          .join(" ") || undefined
-                      }
-                    >
-                      <Value value={cell} />
-                    </td>
-                  ))}
-                </tr>
+          {step.rows.map((row, r) => (
+            <tr
+              // Rows have no stable id; the index is stable per step.
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              key={r}
+              className={
+                [
+                  states[r],
+                  r === pinned ? "pinned" : "",
+                  bands[r].first && r > 0 ? "partition-start" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+              tabIndex={0}
+              aria-selected={r === pinned}
+              onMouseEnter={() => setHovered(r)}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered(r)}
+              onBlur={() => setHovered(null)}
+              onClick={() => setPinned(r)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setPinned(r);
+                }
+              }}
+            >
+              <td className={`band band-${bands[r].band}`} title={partitionOf(r)}>
+                {bands[r].first ? partitionOf(r).replace(/^.* = /, "") : ""}
+              </td>
+              <td className="rownum">
+                {r + 1}
+                {d.ties?.[r] && <span className="tie">tie</span>}
+              </td>
+              {row.map((cell, c) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
+                <td key={c} className={columnClass(c)}>
+                  <Value value={cell} />
+                </td>
               ))}
-            </Fragment>
+            </tr>
           ))}
         </tbody>
       </table>
       <div className="window-explain" aria-live="polite">
         {chosen !== null ? (
-          <p>
-            <strong>Row #{chosen + 1}</strong>
-            {hovered === null ? " (pinned)" : ""}: {step.reasons[chosen]}
-          </p>
+          <>
+            <p>
+              <strong>Row #{chosen + 1}</strong>
+              {hovered === null ? " (pinned)" : ""}
+            </p>
+            <ul>
+              {(d.explanations?.[chosen] ?? [step.reasons[chosen] ?? ""]).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </>
         ) : (
-          <p>Point at a row to see its frame and how its value was computed; click to pin it.</p>
+          <p>Point at a row to see its frame and how its values were computed; click to pin it.</p>
         )}
         {d.frame_text && <p className="hint">Frame: {d.frame_text}</p>}
-        {d.shared_with && d.shared_with.length > 0 && (
-          <p className="hint">Same window as: {d.shared_with.join(", ")}</p>
-        )}
       </div>
     </div>
   );

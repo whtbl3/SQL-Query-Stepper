@@ -69,13 +69,16 @@ export interface StepDetail {
   extra?: { header: string; values: Cell[] }[];
   ties?: boolean[];
   tie_groups?: number[];
-  /** Window: the result column, partitions (rows by index), each row's frame (row indexes,
-   *  null when frames do not apply), the frame in words, other functions on the window. */
-  result_column?: number;
+  /** Window: the new columns and the source columns PARTITION BY reads (indexes), the
+   *  partitions (rows by index), each row's frame (row indexes, null when frames do not
+   *  apply), the frame in words, and per row one explanation per function. */
+  result_columns?: number[];
+  partition_columns?: number[];
   partitions?: { label: string; rows: number[] }[];
   frames?: number[][] | null;
   frame_text?: string;
-  shared_with?: string[];
+  explanations?: string[][];
+  functions?: string[];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
   aggregate_uses?: AggregateUse[][];
   /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */

@@ -220,7 +220,7 @@ def test_window_and_qualify_steps_over_http(client):
     steps = response.json()["steps"]
     assert [s["kind"] for s in steps] == ["from", "window", "qualify", "select"]
     window = steps[1]
-    assert window["detail"]["result_column"] == 3
+    assert window["detail"]["result_columns"] == [3]
     assert [p["label"] for p in window["detail"]["partitions"]] == [
         "status = 'Cancelled'",
         "status = 'Completed'",

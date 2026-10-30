@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
 import { clauseOf } from "./clause";
 import { filtersRows } from "./stepView";
-import { frameState } from "./windowView";
+import { frameState, partitionBands, windowSummary } from "./windowView";
 
 const step: Step = {
   kind: "window",
@@ -20,8 +20,12 @@ const step: Step = {
   source_names: [],
   sources: [],
   detail: {
-    result_column: 2,
-    partitions: [{ label: "g = 'a'", rows: [0, 1, 2, 3] }],
+    result_columns: [2],
+    partition_columns: [],
+    partitions: [
+      { label: "g = 'a'", rows: [0, 1] },
+      { label: "g = 'b'", rows: [2, 3] },
+    ],
     frames: [[0], [0, 1], [0, 1, 2, 3], [0, 1, 2, 3]],
     frame_text: "from the start of the partition to this row, plus the rows tied with it",
     ties: [false, false, true, true],
@@ -51,5 +55,41 @@ describe("QUALIFY", () => {
   it("filters rows like WHERE and has its own keyword", () => {
     expect(filtersRows({ ...step, kind: "qualify" })).toBe(true);
     expect(clauseOf("qualify").keyword).toBe("QUALIFY");
+  });
+});
+
+describe("partitionBands", () => {
+  it("alternates a band per partition and marks each partition's first row", () => {
+    expect(partitionBands(step)).toEqual([
+      { band: 0, first: true },
+      { band: 0, first: false },
+      { band: 1, first: true },
+      { band: 1, first: false },
+    ]);
+  });
+});
+
+describe("windowSummary", () => {
+  it("says rows are not grouped", () => {
+    const byG: Step = {
+      ...step,
+      columns: ["g", "x", "SUM(x)", "COUNT(*)"],
+      detail: { ...step.detail, result_columns: [2, 3], partition_columns: [0] },
+    };
+    expect(windowSummary(byG)).toBe(
+      "4 rows in, 4 rows out: the window adds 2 columns to every row and groups nothing. " +
+        "2 partitions by g.",
+    );
+  });
+
+  it("names the single partition when there is no PARTITION BY", () => {
+    const whole: Step = {
+      ...step,
+      detail: { ...step.detail, partitions: [{ label: "all rows", rows: [0, 1, 2, 3] }] },
+    };
+    expect(windowSummary(whole)).toBe(
+      "4 rows in, 4 rows out: the window adds 1 column to every row and groups nothing. " +
+        "All rows form one partition.",
+    );
   });
 });

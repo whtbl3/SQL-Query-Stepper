@@ -1361,23 +1361,64 @@ kbd {
   opacity: 1;
 }
 
-/* ---------- Window steps (spec 007) ---------- */
+/* ---------- Window steps (spec 007, reworked after user review) ---------- */
 
-.window-table tr.partition-head > th {
-  text-align: left;
-  font-weight: 600;
-  background: var(--raised);
-  border-top: 1px solid var(--border);
-  position: static;
+.window-summary {
+  margin: 0;
+  padding: 10px 14px 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.window-table thead th.result-col {
+/* Partitions: a narrow band at the left (two alternating tints) and a thin rule where a
+   partition starts. Rows are never grouped under headers: a window keeps every row. */
+.window-table th.band,
+.window-table td.band {
+  width: 1%;
+  padding: 0 8px;
+  font: 11px var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.window-table td.band-0 {
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--clause-window) 70%, transparent);
+}
+
+.window-table td.band-1 {
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--clause-window) 30%, transparent);
+}
+
+.window-table tbody tr.partition-start td {
+  border-top: 1px solid color-mix(in srgb, var(--clause-window) 50%, var(--border));
+}
+
+.window-table thead th.partition-key {
   box-shadow: inset 0 -3px 0 var(--clause-window);
-  color: var(--clause-window);
 }
 
-.window-table td.result-col {
+/* New columns: tagged, tinted, and set apart from the source columns. */
+.window-table th.added,
+.window-table td.added {
+  background: color-mix(in srgb, var(--clause-window) 10%, transparent);
+}
+
+.window-table td.added {
   font-weight: 600;
+}
+
+.window-table th.added-first,
+.window-table td.added-first {
+  border-left: 2px solid var(--clause-window);
+}
+
+.window-table .new-tag {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font: 600 10px var(--font-ui);
+  color: var(--bg);
+  background: var(--clause-window);
 }
 
 .window-table tbody tr[tabindex] {
@@ -1385,22 +1426,30 @@ kbd {
 }
 
 /* The chosen row and the rest of its frame. */
-.window-table tbody tr.in-frame td {
-  background: color-mix(in srgb, var(--clause-window) 12%, transparent);
+.window-table tbody tr.in-frame td:not(.band) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-.window-table tbody tr.current td {
-  background: color-mix(in srgb, var(--clause-window) 26%, transparent);
+.window-table tbody tr.current td:not(.band) {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 
 .window-table tbody tr.pinned .rownum {
-  box-shadow: inset 4px 0 0 var(--clause-window);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .window-table .tie {
   margin-left: 6px;
   font: 600 10px var(--font-ui);
   color: var(--status-null);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .window-explain {
@@ -1413,4 +1462,10 @@ kbd {
 
 .window-explain p {
   margin: 0;
+}
+
+.window-explain ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
 }

@@ -50,11 +50,15 @@ from sqlstepper.where import (
     split_parts,
 )
 from sqlstepper.window import (
-    WindowFn,
+    WindowGroup,
     explain_window,
     find_windows,
     frame_text,
-    window_projections,
+    function_view,
+    group_projections,
+    group_windows,
+    uses_frame,
+    with_name,
 )
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
@@ -674,14 +678,14 @@ def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
 
 def _window_step(
     engine: Engine,
-    fn: WindowFn,
+    group: WindowGroup,
     base: exp.Select,
     rid: exp.Expression,
     source_names: list[str],
 ) -> Step:
-    """The rows so far, by partition and in the window's order, with the function's value
-    and, per row, the rows of its frame (all computed by DuckDB)."""
-    hidden = window_projections(fn, rid.sql("duckdb"))
+    """The rows so far, by partition and in the window's order, with one new column per
+    function over this window; every row stays (6 rows in, 6 rows out)."""
+    hidden = group_projections(group, rid.sql("duckdb"))
     query = base.select(
         *(exp.maybe_parse(sql, dialect="duckdb").as_(name) for name, sql in hidden.items()),
         append=True,
@@ -701,34 +705,57 @@ def _window_step(
     frames = (
         [[row_of(m) for m in (r["__frame"] or [])] for r in named] if "__frame" in columns else None
     )
+    fns = group.functions
+    explanations: list[list[str]] = [[] for _ in rows]  # per row, one line per function
+    plain: list[str] = []  # the only function's text, unprefixed, when there is just one
+    notes: list[str] = []
+    for j, fn in enumerate(fns):
+        texts, fn_notes = explain_window(fn, function_view(named, j), frames, row_of)
+        plain = texts
+        for i, text in enumerate(texts):
+            explanations[i].append(with_name(fn, text))
+        notes += [n for n in fn_notes if n not in notes]
+    framed = [fn for fn in fns if uses_frame(fn)]
+    if framed:
+        notes += [frame_text(fn) for fn in fns if not uses_frame(fn)]
+
+    first = fns[0]
     partitions: list[dict[str, Any]] = []
     for i, r in enumerate(named):
         if not partitions or partitions[-1]["part"] != r["__part"]:
             label = ", ".join(
                 f"{p.sql('duckdb')} = {sql_literal(r[f'__pk_{k}'])}"
-                for k, p in enumerate(fn.partition)
+                for k, p in enumerate(first.partition)
             )
             partitions.append({"part": r["__part"], "label": label or "all rows", "rows": []})
         partitions[-1]["rows"].append(i)
-
-    reasons, notes = explain_window(fn, named, frames, row_of)
+    source_columns = table["columns"]
+    partition_columns = sorted(
+        {source_columns.index(c) for p in first.partition for c in columns_read(p, source_columns)}
+    )
+    reasons = plain if len(fns) == 1 else ["; ".join(lines) for lines in explanations]
     return Step(
         "window",
-        fn.label,
+        group.label,
         "",
-        [*table["columns"], fn.result_name],
-        [[*values, r["__val"]] for values, r in zip(table["rows"], named, strict=True)],
+        [*source_columns, *(fn.func.sql("duckdb") for fn in fns)],
+        [
+            [*values, *(r[f"__val_{j}"] for j in range(len(fns)))]
+            for values, r in zip(table["rows"], named, strict=True)
+        ],
         ["kept"] * len(rows),
         list(reasons),
         source_names,
         rids,
         {
-            "result_column": len(table["columns"]),
-            "frame_text": frame_text(fn),
+            "result_columns": list(range(len(source_columns), len(source_columns) + len(fns))),
+            "partition_columns": partition_columns,
             "partitions": [{"label": p["label"], "rows": p["rows"]} for p in partitions],
             "frames": frames,
-            "ties": [bool(fn.order) and r["__peers"] > 1 for r in named],
-            "shared_with": fn.shared_with,
+            "frame_text": frame_text(framed[0] if framed else first),
+            "ties": [bool(first.order) and r["__peers"] > 1 for r in named],
+            "explanations": explanations,
+            "functions": [fn.label for fn in fns],
             "notes": notes,
         },
     )
@@ -885,7 +912,7 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             if node is not None:
                 query.set(step.kind, node.copy())
         if step.kind == "window":
-            step.sql = step.label
+            step.sql = ""  # the label already shows the window; columns show the functions
         elif step.kind in _TAIL_CLAUSES:
             # SELECT, then DISTINCT, ORDER BY and LIMIT/OFFSET join one at a time.
             shown = select.copy()
@@ -971,8 +998,8 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
                 lowered = {c.lower() for c in source_columns}
                 base = base.where(expand_aliases(where.this, select, lowered)[0])
             names = [s.alias for s in sources] if joins_ast else []
-            for fn in windows:
-                steps.append(_window_step(engine, fn, base, rid, names))
+            for group in group_windows(windows):
+                steps.append(_window_step(engine, group, base, rid, names))
             if qualify:
                 owner = _owner_of(sources) if joins_ast else (lambda _: None)
                 steps.append(
