@@ -53,7 +53,9 @@ written after the last query are steps of their own after the combine step.
 ## Out of scope
 - UNION BY NAME / UNION ALL BY NAME (rejected with a clear message).
 - A set operation inside a correlated subquery (rejected with a clear message).
-- Parenthesised queries with their own ORDER BY / LIMIT inside a chain (rejected).
+- ORDER BY / LIMIT on a parenthesised set operation inside a chain (rejected). A
+  parenthesised single query with its own ORDER BY / LIMIT works (changed with the plan,
+  2026-10-30: each query runs through the normal pipeline).
 
 ## Decisions that change
 - Project spec, security: "only a single SELECT is accepted" becomes "a single query whose
