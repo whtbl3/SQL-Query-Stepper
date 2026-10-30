@@ -96,10 +96,10 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
       {step.kind === "per_row" && (
-        <p className="cte-banner per-row-banner">
-          <span className="chosen-chip">▶ outer row #{(step.detail?.chosen ?? 0) + 1}</span>{" "}
-          {chosenValues(step)}: the steps after this one run {step.detail?.subquery} for this row.
-          {onChooseOuterRow && " Click another row to see its run."}
+        <p className="cte-banner">
+          The next steps run {step.detail?.subquery} for row{" "}
+          <strong>{(step.detail?.chosen ?? 0) + 1}</strong> ({chosenValues(step)}).
+          {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
       )}
       <div className="result-scroll">
@@ -122,6 +122,9 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
             headerNotes={headerNotes(step)}
             markedColumns={step.kind === "per_row" ? perRowMarks(step) : step.detail?.sort_columns}
             selectedRow={step.kind === "per_row" ? (step.detail?.chosen ?? 0) : null}
+            selectedColumns={
+              step.kind === "per_row" ? [...perRowMarks(step), step.columns.length - 1] : []
+            }
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)

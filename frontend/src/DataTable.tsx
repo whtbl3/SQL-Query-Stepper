@@ -35,6 +35,8 @@ interface Props {
   /** Rows can be chosen (correlated subqueries: the outer row whose steps are shown). */
   onRowClick?: (r: number) => void;
   selectedRow?: number | null;
+  /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
+  selectedColumns?: number[];
 }
 
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
@@ -73,6 +75,7 @@ export function DataTable({
   markedColumns = [],
   onRowClick,
   selectedRow = null,
+  selectedColumns = [],
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -88,6 +91,10 @@ export function DataTable({
   const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
   const cellClass = (value: Cell, column: number) =>
     numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
+  const bodyCellClass = (value: Cell, r: number, c: number) =>
+    [cellClass(value, c), r === selectedRow && selectedColumns.includes(c) ? "io" : ""]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const showFrom = sourceNames.length > 1 && sources !== undefined;
   const showWhy = reasons?.some((r) => r !== null) ?? false;
 
@@ -169,13 +176,10 @@ export function DataTable({
             onFocus={onRowHover && (() => onRowHover(r))}
             onBlur={onRowHover && (() => onRowHover(null))}
           >
-            <td className="rownum">
-              {r === selectedRow && <span aria-hidden="true">▶ </span>}
-              {r + 1}
-            </td>
+            <td className="rownum">{r + 1}</td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-              <td key={c} className={cellClass(cell, c)}>
+              <td key={c} className={bodyCellClass(cell, r, c)}>
                 {lit(r) === "highlighted" && keyColumns.includes(columns[c]) ? (
                   <span className="key-hit">
                     <CellView value={cell} />
