@@ -1,86 +1,94 @@
-/* Tokens. Dark (IDE) is the default; [data-theme="light"] overrides. */
+/* Tokens: see "Visual style" in CLAUDE.md. Light is the default; [data-theme="dark"] overrides.
+   Components never hardcode colours; they use these variables. */
 :root {
-  --bg: #171b24;
-  --panel: #1d2230;
-  --raised: #252b3b;
-  --border: #313849;
-  --text: #dfe3ec;
-  --muted: #8f98ad;
-  --faint: #5c6479;
-  --accent: #72a8ff;
-  --accent-text: #0e1a33;
-  --active-line: #ffffff08;
-  --selection: #72a8ff33;
-  --ok: #6fcf97;
-  --bad: #f07f7f;
+  --bg: #faf9f5;
+  --panel: #f5f4ee;
+  --raised: #ffffff;
+  --border: #e8e6dc;
+  --text: #1f1e1d;
+  --muted: #6b6a65;
+  --faint: #a3a29c;
+  --accent: #d97757;
+  --accent-hover: #c15f3c;
+  --accent-text: #ffffff;
+  --active-line: #1f1e1d06;
+  --selection: #d977572b;
+  --backdrop: #1f1e1d59;
+  --ok: #5b8a5a;
+  --bad: #b5483a;
 
-  /* One colour per SQL clause; used only where it carries meaning. */
-  --clause-from: #e3a857;
-  --clause-join: #b694f0;
-  --clause-where: #f07f7f;
-  --clause-group: #5cc8b2;
-  --clause-having: #e98cc4;
-  --clause-window: #8fd3f4;
-  --clause-select: #72a8ff;
-  --clause-order: #f2a06b;
-  --clause-limit: #a3adc2;
-  --clause-other: #a3adc2;
+  /* One colour per SQL clause, in earthy tones that sit beside the terracotta accent. */
+  --clause-from: #a8741f;
+  --clause-join: #7b5c99;
+  --clause-where: #b5483a;
+  --clause-group: #3f7d6c;
+  --clause-having: #9c4f73;
+  --clause-window: #3d6f8f;
+  --clause-select: #4b6a9b;
+  --clause-order: #b8652a;
+  --clause-limit: #6b6a65;
+  --clause-other: #6b6a65;
 
-  --syntax-keyword: #c3a0ff;
-  --syntax-string: #a5d6a7;
-  --syntax-number: #f2a06b;
-  --syntax-punct: #8f98ad;
-  --syntax-fn: #8fd3f4;
+  --syntax-keyword: #c15f3c;
+  --syntax-string: #5b7d3a;
+  --syntax-number: #3d6f8f;
+  --syntax-punct: #6b6a65;
+  --syntax-fn: #7b5c99;
 
-  --status-added: #6fcf97;
-  --status-kept: #72a8ff;
-  --status-removed: #f07f7f;
-  --status-null: #e3a857;
+  --status-added: #5b8a5a;
+  --status-kept: #4b6a9b;
+  --status-removed: #b5483a;
+  --status-null: #a8741f;
 
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas,
-    monospace;
-  --radius: 6px;
-  color-scheme: dark;
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --ease: 160ms ease-out;
+  color-scheme: light;
 }
 
-:root[data-theme="light"] {
-  --bg: #f6f7fa;
-  --panel: #eceff5;
-  --raised: #ffffff;
-  --border: #d6dae4;
-  --text: #1d2433;
-  --muted: #5d6679;
-  --faint: #9aa1b2;
-  --accent: #2f6fde;
+:root[data-theme="dark"] {
+  --bg: #262624;
+  --panel: #2b2b29;
+  --raised: #30302e;
+  --border: #3e3e3a;
+  --text: #f5f4ee;
+  --muted: #a3a29c;
+  --faint: #6f6e69;
+  --accent: #d97757;
+  --accent-hover: #e38b6d;
   --accent-text: #ffffff;
-  --active-line: #2f6fde0d;
-  --selection: #2f6fde2e;
-  --ok: #1f8a4c;
-  --bad: #c43b3b;
+  --active-line: #f5f4ee08;
+  --selection: #d9775738;
+  --backdrop: #0f0f0e99;
+  --ok: #8fbf8c;
+  --bad: #e2836f;
 
-  --clause-from: #b4741c;
-  --clause-join: #7a4fd0;
-  --clause-where: #c43b3b;
-  --clause-group: #1d8a76;
-  --clause-having: #b8427f;
-  --clause-window: #1f7aa8;
-  --clause-select: #2f6fde;
-  --clause-order: #c25a1c;
-  --clause-limit: #5d6679;
-  --clause-other: #5d6679;
+  --clause-from: #d9a95b;
+  --clause-join: #b49ad0;
+  --clause-where: #e2836f;
+  --clause-group: #7fbfa9;
+  --clause-having: #d48fb0;
+  --clause-window: #84b3cf;
+  --clause-select: #93acd6;
+  --clause-order: #e3a06b;
+  --clause-limit: #a3a29c;
+  --clause-other: #a3a29c;
 
-  --syntax-keyword: #7a4fd0;
-  --syntax-string: #2e7d32;
-  --syntax-number: #c25a1c;
-  --syntax-punct: #5d6679;
-  --syntax-fn: #1f7aa8;
+  --syntax-keyword: #e38b6d;
+  --syntax-string: #a9c98a;
+  --syntax-number: #84b3cf;
+  --syntax-punct: #a3a29c;
+  --syntax-fn: #b49ad0;
 
-  --status-added: #1f8a4c;
-  --status-kept: #2f6fde;
-  --status-removed: #c43b3b;
-  --status-null: #b4741c;
-  color-scheme: light;
+  --status-added: #8fbf8c;
+  --status-kept: #93acd6;
+  --status-removed: #e2836f;
+  --status-null: #d9a95b;
+  color-scheme: dark;
 }
 
 * {
@@ -164,9 +172,8 @@ kbd {
 }
 
 .brand h1 {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font: 400 19px / 1.2 var(--font-serif);
+  letter-spacing: -0.005em;
 }
 
 .engine {
@@ -229,7 +236,7 @@ kbd {
 }
 
 .primary:hover {
-  filter: brightness(1.08);
+  background: var(--accent-hover);
 }
 
 .primary:disabled {
@@ -294,8 +301,7 @@ kbd {
 }
 
 .sidebar-head h2 {
-  font-size: 14px;
-  font-weight: 600;
+  font: 400 17px / 1.3 var(--font-serif);
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -550,10 +556,9 @@ kbd {
   max-height: calc(100vh - 64px);
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius-xl);
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 24px 64px #00000066;
 }
 
 .dialog.wide {
@@ -566,7 +571,7 @@ kbd {
 }
 
 .dialog::backdrop {
-  background: #05070b99;
+  background: var(--backdrop);
 }
 
 .dialog-head {
@@ -579,8 +584,7 @@ kbd {
 }
 
 .dialog-head h2 {
-  font-size: 15px;
-  font-weight: 600;
+  font: 400 19px / 1.3 var(--font-serif);
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -600,7 +604,7 @@ kbd {
 
 .editor {
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--panel);
   overflow: hidden;
 }
@@ -631,7 +635,7 @@ kbd {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-left: 3px solid var(--bad);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--panel);
 }
 
@@ -689,7 +693,7 @@ kbd {
   padding: 10px 12px;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--panel);
   cursor: pointer;
   min-width: 0;
@@ -701,7 +705,7 @@ kbd {
 
 .step[aria-current="step"] {
   border-color: var(--clause);
-  box-shadow: inset 0 0 0 1px var(--clause);
+  box-shadow: inset 0 -3px 0 var(--clause);
   background: var(--raised);
 }
 
@@ -754,7 +758,7 @@ kbd {
 .result {
   border: 1px solid var(--border);
   border-top: 2px solid var(--clause);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--panel);
   min-width: 0;
 }
@@ -821,7 +825,7 @@ kbd {
   gap: 4px;
   padding: 40px 24px;
   border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   text-align: center;
 }
 
@@ -960,5 +964,74 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* ---------- Visual style additions (CLAUDE.md) ---------- */
+
+/* Calm, short transitions on interactive elements only. */
+button,
+.link,
+.step,
+.table-tree summary,
+.dropzone,
+.field input,
+.paste {
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease), box-shadow
+    var(--ease);
+}
+
+.field input:focus,
+.paste:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--selection);
+}
+
+/* Centered, focused workspace. */
+.workspace > * {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.workspace {
+  padding: 28px 32px 48px;
+  gap: 20px;
+}
+
+.topbar,
+.sidebar {
+  background: var(--panel);
+}
+
+.editor,
+.result,
+.step,
+.query-error,
+.dialog {
+  background: var(--raised);
+}
+
+.hint,
+.empty p {
+  line-height: 1.6;
+}
+
+.empty {
+  padding: 56px 24px;
+}
+
+.empty p:first-child {
+  font: 400 20px / 1.4 var(--font-serif);
+}
+
+.engine {
+  border-radius: var(--radius);
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    padding: 16px 16px 32px;
   }
 }

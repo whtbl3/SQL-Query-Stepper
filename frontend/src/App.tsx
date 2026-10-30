@@ -27,7 +27,14 @@ import {
   restore,
   writeMemory,
 } from "./storage";
-import { type Theme, applyTheme, readSidebarOpen, readTheme, writeSidebarOpen } from "./theme";
+import {
+  type Theme,
+  applyTheme,
+  readSidebarOpen,
+  readTheme,
+  saveTheme,
+  writeSidebarOpen,
+} from "./theme";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -238,7 +245,10 @@ export function App() {
           className="icon-button theme-toggle"
           aria-label={`Switch to ${nextTheme} theme`}
           title={`Switch to ${nextTheme} theme`}
-          onClick={() => setTheme(nextTheme)}
+          onClick={() => {
+            saveTheme(nextTheme);
+            setTheme(nextTheme);
+          }}
         >
           {theme === "dark" ? "☀" : "☾"}
         </button>
