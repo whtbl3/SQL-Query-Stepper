@@ -1,7 +1,7 @@
 # Tasks 003: WHERE step
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1 Parts + alias expansion + subquery rejection: tests → `where.py`.
+- [x] T1 Parts + alias expansion + subquery rejection: tests → `where.py`.
 - [ ] T2 WHERE step in both paths: order, statuses, results, part values → steps.py.
 - [ ] T3 Reasons: comparison, NULL, `<>`, padded, NOT IN NULL, IS NULL, generic, compound.
 - [ ] T4 Correctness corpus 013–019 vs DuckDB.
