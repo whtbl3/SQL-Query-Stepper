@@ -1,5 +1,5 @@
 # Spec 012: Highlight the SQL of each step
-Status: Draft · Intent: roadmap "Later" item, chosen by the user 2026-10-30 · Author: koldbreaks@gmail.com
+Status: Approved · Intent: roadmap "Later" item, chosen by the user 2026-10-30 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -49,13 +49,13 @@ too, so the step's context is visible at a glance.
 ## Decisions that change
 - None.
 
+## Decisions (resolved open questions, 2026-10-30)
+1. **What a highlight covers:** the clause from its keyword to the end of its text.
+2. **Style:** a tinted background in the clause colour for the step's own part, a dotted
+   underline for the parts it reads, a faint background for the CTE / subquery / query it
+   belongs to; text colours stay those of the syntax highlighting.
+3. **Steps with no text of their own:** highlight the word itself (DISTINCT, the star).
+4. **Reverse direction** (click in the SQL, go to the step): later, as its own item.
+
 ## Open questions
-1. **What a highlight covers.** Recommended: the clause from its keyword to the end of its
-   text (a WHERE with all its conditions), not just the keyword.
-2. **Style.** Recommended: a tinted background in the clause colour for the step's own
-   part, a dotted underline for the parts it reads, and a faint background for the
-   CTE / subquery / query it belongs to. Text colours stay those of the syntax highlighting.
-3. **Steps with no text of their own.** DISTINCT inside SELECT, and SELECT for a query that
-   only lists a star: highlight the word itself (DISTINCT, the star).
-4. **Reverse direction** (click in the SQL, go to the step): recommended later, as its
-   own small item, once this direction is right.
+- None.
