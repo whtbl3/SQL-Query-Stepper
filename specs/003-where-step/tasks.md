@@ -8,5 +8,5 @@
 - [x] T5 API test for the WHERE step shape.
 - [x] T6 Frontend logic (`stepView.ts`) tests → implement.
 - [x] T7 Frontend UI: badges, hide switch, kept count, notes; browser check by user.
-- [ ] T8 `make check`, docs, spec Implemented; commit per task.
+- [x] T8 `make check`, docs, spec Implemented; commit per task.
 

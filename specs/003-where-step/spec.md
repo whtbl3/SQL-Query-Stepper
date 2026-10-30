@@ -1,5 +1,5 @@
 # Spec 003: WHERE step
-Status: Approved · Intent: roadmap item 4 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 4 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -22,25 +22,25 @@ each part and how they combine.
 - Me, puzzled that `NOT IN (1, NULL)` returns nothing.
 
 ## Acceptance criteria
-- [ ] Given a single-table query with WHERE, when I run it, then the steps are
+- [x] Given a single-table query with WHERE, when I run it, then the steps are
       FROM → WHERE → SELECT, and the WHERE step has a result per row.
-- [ ] Given a join query with WHERE, then the WHERE step comes after the last JOIN and
+- [x] Given a join query with WHERE, then the WHERE step comes after the last JOIN and
       starts from that step's rows.
-- [ ] Given a row where the condition is TRUE, then it is kept; FALSE or NULL, removed.
-- [ ] Given a comparison where a compared value is NULL, then the row's result is NULL
+- [x] Given a row where the condition is TRUE, then it is kept; FALSE or NULL, removed.
+- [x] Given a comparison where a compared value is NULL, then the row's result is NULL
       and the explanation names the NULL column ("o.status is NULL, so the comparison is
       NULL, not TRUE").
-- [ ] Given IS NULL / IS NOT NULL, then results are only TRUE or FALSE, never NULL.
-- [ ] Given AND / OR / NOT, then each part's result is shown per row, and the
+- [x] Given IS NULL / IS NOT NULL, then results are only TRUE or FALSE, never NULL.
+- [x] Given AND / OR / NOT, then each part's result is shown per row, and the
       explanation says how they combined (e.g. "TRUE AND NULL is NULL").
-- [ ] Given a row that a LEFT/RIGHT/FULL JOIN padded with NULL, when WHERE removes it
+- [x] Given a row that a LEFT/RIGHT/FULL JOIN padded with NULL, when WHERE removes it
       because of those NULLs, then the explanation says the row was padded by the join.
-- [ ] Given NOT IN with a list that contains NULL, then the explanation says a NULL in
+- [x] Given NOT IN with a list that contains NULL, then the explanation says a NULL in
       the list makes NOT IN never TRUE.
-- [ ] Given IN, BETWEEN, LIKE, functions or any other predicate, then its result per row
+- [x] Given IN, BETWEEN, LIKE, functions or any other predicate, then its result per row
       is shown; the explanation is generic when no specific rule applies.
-- [ ] Given the step, then its row count (in the pipeline bar) is the kept rows only.
-- [ ] Given any WHERE query in the correctness corpus, then the last step matches
+- [x] Given the step, then its row count (in the pipeline bar) is the kept rows only.
+- [x] Given any WHERE query in the correctness corpus, then the last step matches
       DuckDB (comparisons, NULLs, AND/OR/NOT, IN/NOT IN, LIKE, after LEFT JOIN).
 
 ## Out of scope
