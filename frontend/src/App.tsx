@@ -326,7 +326,7 @@ export function App() {
               <h2>
                 <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
               </h2>
-              <code>{step.sql}</code>
+              {step.sql && <code>{step.sql}</code>}
               {filtersRows(step) && (
                 <label className="switch">
                   <input
@@ -337,13 +337,15 @@ export function App() {
                   Hide removed rows
                 </label>
               )}
-              <ul className="legend">
-                {statuses.map((s) => (
-                  <li key={s} className={`status-${s}`}>
-                    {STATUS_TEXT[s]}
-                  </li>
-                ))}
-              </ul>
+              {step.kind !== "window" && step.kind !== "group" && (
+                <ul className="legend">
+                  {statuses.map((s) => (
+                    <li key={s} className={`status-${s}`}>
+                      {STATUS_TEXT[s]}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </header>
             {step.kind === "join" && steps[current - 1] && (
               <JoinInputs

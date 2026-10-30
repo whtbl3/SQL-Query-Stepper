@@ -65,11 +65,15 @@ filters on the results like WHERE.
 1. **Choosing a row:** hovering shows its frame; clicking pins it so the calculation can
    be read. Changed 2026-10-30 after user review: no row is pinned when the step opens
    (a pinned first row looked like it meant something).
-2. **Partition layout:** like the GROUP BY outline, one header row per partition with its
-   rows below; every row stays visible.
+2. **Partition layout:** changed 2026-10-30 after user review. Partition header rows made
+   the step look like GROUP BY and hid the point of windows (6 rows in, 6 rows out). Rows
+   now stay in one table, ordered by partition and window order; a band at the left and a
+   thin rule mark partitions; new columns are tagged "new" and set apart from source
+   columns; a sentence above the table says rows in = rows out.
 3. **QUALIFY** is included now, as a step after the window steps.
-4. **Several functions on one window:** one step each; the step names the other
-   functions that share the window.
+4. **Several functions on one window:** changed 2026-10-30 after user review: one step per
+   window (as DuckDB computes it), labelled by the window, one new column per function
+   named by the function, and one explanation line per function for the chosen row.
 
 ## Open questions
 - None.

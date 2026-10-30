@@ -11,3 +11,30 @@ export function frameState(
   const frame = chosen === null ? [] : (step.detail?.frames?.[chosen] ?? []);
   return step.rows.map((_, r) => (r === chosen ? "current" : frame.includes(r) ? "in-frame" : ""));
 }
+
+/** Per row: which of two alternating bands its partition gets, and whether it is the
+ *  partition's first row (where the partition is named). */
+export function partitionBands(step: Step): { band: 0 | 1; first: boolean }[] {
+  const bands = step.rows.map(() => ({ band: 0 as 0 | 1, first: false }));
+  (step.detail?.partitions ?? []).forEach((p, k) => {
+    p.rows.forEach((r, i) => {
+      bands[r] = { band: (k % 2) as 0 | 1, first: i === 0 };
+    });
+  });
+  return bands;
+}
+
+/** The point of a window step in one sentence: every row stays, columns are added. */
+export function windowSummary(step: Step): string {
+  const n = step.rows.length;
+  const added = step.detail?.result_columns?.length ?? 1;
+  const keys = (step.detail?.partition_columns ?? []).map((i) => step.columns[i]);
+  const partitions = step.detail?.partitions?.length ?? 1;
+  const rows = `${n} ${n === 1 ? "row" : "rows"}`;
+  const columns = `${added} ${added === 1 ? "column" : "columns"}`;
+  const split =
+    keys.length > 0
+      ? `${partitions} ${partitions === 1 ? "partition" : "partitions"} by ${keys.join(", ")}.`
+      : "All rows form one partition.";
+  return `${rows} in, ${rows} out: the window adds ${columns} to every row and groups nothing. ${split}`;
+}
