@@ -63,7 +63,8 @@ def agg(text: str):
             "a,b",
             ["a", "b"],
             2,
-            "STRING_AGG(name, ',') = 'a,b' from 'a', 'b'",
+            # sqlglot writes STRING_AGG under its other DuckDB name, LISTAGG.
+            "LISTAGG(name, ',') = 'a,b' from 'a', 'b'",
         ),
     ],
 )
