@@ -182,3 +182,27 @@ def group_notes(grouping: GroupingSpec, rows: list[list[Any]], empty: bool) -> l
     elif any(v is None for row in rows for v in row[: len(grouping.keys)]):
         notes.append("NULL keys are grouped together")
     return notes
+
+
+def columns_read(expression: exp.Expression | None, member_columns: list[str]) -> list[str]:
+    """The member columns an expression reads, in order, each once.
+
+    `o.customer_id` names a member column exactly; an unqualified `amount` names `amount` or,
+    after a join, the only `<alias>.amount`.
+    """
+    if expression is None:
+        return []
+    lowered = {c.lower(): c for c in member_columns}
+    found: list[str] = []
+    for column in expression.find_all(exp.Column):
+        name = column.name.lower()
+        if column.table:
+            match = lowered.get(f"{column.table.lower()}.{name}")
+        else:
+            candidates = [
+                c for low, c in lowered.items() if low == name or low.endswith(f".{name}")
+            ]
+            match = candidates[0] if len(candidates) == 1 else None
+        if match and match not in found:
+            found.append(match)
+    return found

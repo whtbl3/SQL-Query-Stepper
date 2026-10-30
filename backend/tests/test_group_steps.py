@@ -110,3 +110,28 @@ def test_filtered_inputs_do_not_line_up_with_members(engine):
     # Only rows that passed FILTER are inputs, so they cannot be shown per member row.
     assert group.detail["inputs"][0] == [[4, 5]]
     assert group.detail["inputs_per_row"] == [False]
+
+
+def test_columns_read_by_keys_and_aggregates_single_table(engine):
+    group = group_step(
+        engine,
+        "SELECT status, COUNT(*), SUM(order_id), MAX(customer_id) FROM orders GROUP BY status",
+    )
+    assert group.detail["key_columns"] == ["status"]
+    assert group.detail["aggregate_columns"] == [[], ["order_id"], ["customer_id"]]
+
+
+def test_columns_read_after_a_join(engine):
+    group = group_step(
+        engine,
+        "SELECT o.customer_id, COUNT(*), SUM(amount) FROM orders o "
+        "LEFT JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id",
+    )
+    # Unqualified `amount` is found as the only *.amount member column.
+    assert group.detail["key_columns"] == ["o.customer_id"]
+    assert group.detail["aggregate_columns"] == [[], ["p.amount"]]
+
+
+def test_expression_reads_every_column_it_uses(engine):
+    group = group_step(engine, "SELECT SUM(order_id * customer_id) FROM orders")
+    assert group.detail["aggregate_columns"] == [["order_id", "customer_id"]]

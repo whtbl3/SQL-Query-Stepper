@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
 import { groupOutline } from "./groupOutline";
+import { aggregateColor, columnRoles } from "./matchColors";
 
 interface Props {
   step: Step;
@@ -37,6 +38,27 @@ export function GroupOutline({ step }: Props) {
     const dot = c.indexOf(".");
     return dot > 0 ? [c.slice(0, dot)] : [];
   });
+  // Key columns take the GROUP BY colour; each aggregate shares its colour with the
+  // member column it reads (spec 005).
+  const roles = columnRoles(memberColumns, d.key_columns ?? [], d.aggregate_columns ?? []);
+  const memberTint = (i: number, extra?: string) => {
+    const role = roles[i];
+    const color =
+      role.role === "key"
+        ? "var(--clause-group)"
+        : role.role === "aggregate"
+          ? aggregateColor(role.aggregate)
+          : null;
+    return {
+      className:
+        [extra, color ? `tinted col-${role.role}` : ""].filter(Boolean).join(" ") || undefined,
+      style: color ? ({ "--col-color": color } as CSSProperties) : undefined,
+    };
+  };
+  const aggregateTint = (j: number, extra: string) => ({
+    className: `${extra} tinted col-aggregate`,
+    style: { "--col-color": aggregateColor(j) } as CSSProperties,
+  });
 
   return (
     <div className="outline">
@@ -63,14 +85,14 @@ export function GroupOutline({ step }: Props) {
               const { prefix, name } = splitQualified(c, aliases);
               return (
                 // biome-ignore lint/suspicious/noArrayIndexKey: columns may repeat a name
-                <th key={i} scope="col" className={numeric[i] ? "num" : undefined}>
+                <th key={i} scope="col" {...memberTint(i, numeric[i] ? "num" : undefined)}>
                   {prefix && <span className="alias">{prefix}</span>}
                   {name}
                 </th>
               );
             })}
-            {aggregates.map((a) => (
-              <th key={a} scope="col" className="num aggregate">
+            {aggregates.map((a, j) => (
+              <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
                 {a}
               </th>
             ))}
@@ -94,11 +116,11 @@ export function GroupOutline({ step }: Props) {
                   </span>
                 </th>
                 <td className="rownum" />
-                {memberColumns.map((c) => (
-                  <td key={c} />
+                {memberColumns.map((c, i) => (
+                  <td key={c} {...memberTint(i)} />
                 ))}
                 {r.aggregates.map((a, j) => (
-                  <td key={aggregates[j]} className="num aggregate">
+                  <td key={aggregates[j]} {...aggregateTint(j, "num aggregate")}>
                     <Value value={a.value} />
                     {a.note && <span className="cell-note">{a.note}</span>}
                   </td>
@@ -110,12 +132,12 @@ export function GroupOutline({ step }: Props) {
                 <td className="rownum">{r.row}</td>
                 {r.values.map((v, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-                  <td key={i} className={numeric[i] ? "num" : undefined}>
+                  <td key={i} {...memberTint(i, numeric[i] ? "num" : undefined)}>
                     <Value value={v} />
                   </td>
                 ))}
                 {r.contributions.map((v, j) => (
-                  <td key={aggregates[j]} className="num aggregate contribution">
+                  <td key={aggregates[j]} {...aggregateTint(j, "num aggregate contribution")}>
                     {v === undefined ? null : <Value value={v} />}
                   </td>
                 ))}

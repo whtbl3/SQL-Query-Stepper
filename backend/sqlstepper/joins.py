@@ -313,3 +313,56 @@ def explain_join(
                         }
                     )
     return reasons, unmatched
+
+
+# ---------- Colouring a join step ----------
+
+
+def match_groups(
+    before_rids: list[list[int | None]],
+    right_rids: list[int | None],
+    after_rids: list[list[int | None]],
+    statuses: list[str],
+) -> dict[str, Any]:
+    """Which rows of a join step share a colour: rows linked by the pairs DuckDB produced.
+
+    Returns a colour group (or None when unmatched) per row of the step's left input, right
+    input and result, plus whether colouring is useful (not when every row pairs with every
+    row, as in a CROSS JOIN).
+    """
+    parent: dict[tuple[Any, ...], tuple[Any, ...]] = {}
+
+    def find(node: tuple[Any, ...]) -> tuple[Any, ...]:
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(a: tuple[Any, ...], b: tuple[Any, ...]) -> None:
+        parent[find(a)] = find(b)
+
+    pairs = [
+        (("L", tuple(r[:-1])), ("R", r[-1]))
+        for r, s in zip(after_rids, statuses, strict=True)
+        if s == "matched"
+    ]
+    for left, right in pairs:
+        union(left, right)
+    linked = {node for pair in pairs for node in pair}
+
+    numbers: dict[tuple[Any, ...], int] = {}
+
+    def group(node: tuple[Any, ...]) -> int | None:
+        if node not in linked:
+            return None
+        return numbers.setdefault(find(node), len(numbers))
+
+    left = [group(("L", tuple(r))) for r in before_rids]
+    right = [group(("R", r)) for r in right_rids]
+    result = [
+        group(("L", tuple(r[:-1]))) if s == "matched" else None
+        for r, s in zip(after_rids, statuses, strict=True)
+    ]
+    every_pair = len(pairs) > 0 and len(pairs) == len(before_rids) * len(right_rids)
+    return {"left": left, "right": right, "result": result, "colorable": not every_pair}

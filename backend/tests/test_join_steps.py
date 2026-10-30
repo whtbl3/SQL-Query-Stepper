@@ -101,3 +101,24 @@ def test_huge_join_step_is_refused():
     engine.load_tables([ParsedTable("a", ["x"], rows), ParsedTable("b", ["y"], rows)])
     with pytest.raises(ValueError, match=f"{MAX_STEP_ROWS:,}"):
         build_steps(engine, "SELECT * FROM a CROSS JOIN b")
+
+
+def test_join_detail_has_the_right_input_and_match_colours(engine):
+    _, join_step, _ = build_steps(engine, f"SELECT * FROM customers c LEFT JOIN orders o {ON}")
+    right = join_step.detail["right"]
+    assert right["columns"] == ["o.order_id", "o.customer_id", "o.status"]
+    assert right["rids"] == [1, 2, 3, 4, 5]
+    assert right["rows"][4] == [5, None, "Completed"]
+    match = join_step.detail["match"]
+    assert match["left"] == [0, 1, 2, None]  # Alice, Bob, Carol, Dan (no match)
+    assert match["right"] == [0, 0, 1, 2, None]  # orders 1-2 → Alice; order 5 unmatched
+    by_source = dict(zip(map(tuple, join_step.sources), match["result"], strict=True))
+    assert by_source[(1, 1)] == by_source[(1, 2)] == 0
+    assert by_source[(4, None)] is None
+    assert join_step.detail["colorable"] is True
+
+
+def test_cross_join_is_not_coloured(engine):
+    _, join_step, _ = build_steps(engine, "SELECT * FROM customers CROSS JOIN orders")
+    assert join_step.detail["colorable"] is False
+    assert "every row pairs with every row" in join_step.detail["notes"][0]

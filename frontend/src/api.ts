@@ -29,6 +29,10 @@ export interface Step {
 export interface StepDetail {
   join_type?: string;
   unmatched?: UnmatchedRow[];
+  /** Join: the joined table (shown beside the previous step) and colour groups per row. */
+  right?: { columns: string[]; rows: Cell[][]; rids: number[] };
+  match?: { left: (number | null)[]; right: (number | null)[]; result: (number | null)[] };
+  colorable?: boolean;
   /** WHERE: top-level parts of the condition and how they combine. */
   parts?: string[];
   combinator?: "AND" | "OR" | "NOT" | null;
@@ -50,6 +54,9 @@ export interface StepDetail {
   inputs?: (Cell[] | null)[][];
   /** Per aggregate: whether inputs line up with member rows (not with FILTER). */
   inputs_per_row?: boolean[];
+  /** GROUP BY: member columns read by the keys, and by each aggregate. */
+  key_columns?: string[];
+  aggregate_columns?: string[][];
 }
 
 export class ApiError extends Error {

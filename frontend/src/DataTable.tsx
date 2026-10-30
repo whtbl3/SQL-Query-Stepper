@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
@@ -16,6 +17,12 @@ interface Props {
   checks?: TruthColumn[];
   /** Rows to show, by index; row numbers stay those of the full step. */
   rowIndexes?: number[];
+  /** Per row: a colour (join match), or null for grey; omit to leave rows uncoloured. */
+  rowColors?: (string | null)[];
+  /** While a row is hovered elsewhere: which rows to emphasise (the rest fade). */
+  emphasized?: ((r: number) => boolean) | null;
+  /** Called with the row index when a row is pointed at or focused, null when left. */
+  onRowHover?: (r: number | null) => void;
 }
 
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
@@ -45,8 +52,21 @@ export function DataTable({
   reasons,
   checks = [],
   rowIndexes,
+  rowColors,
+  emphasized,
+  onRowHover,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
+  const rowClass = (r: number) =>
+    [
+      rowStatus ? `status-${rowStatus[r]}` : "",
+      rowColors ? "colored" : "",
+      emphasized ? (emphasized(r) ? "emphasized" : "faded") : "",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const rowStyle = (r: number) =>
+    rowColors ? ({ "--row-color": rowColors[r] ?? "var(--faint)" } as CSSProperties) : undefined;
 
   // Numeric columns align right as a whole (header and NULLs too), so digits line up.
   const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
@@ -94,7 +114,17 @@ export function DataTable({
       <tbody>
         {shown.map((r) => (
           // Rows have no stable id in the API yet; the index is stable per step.
-          <tr key={r} className={rowStatus ? `status-${rowStatus[r]}` : undefined}>
+          <tr
+            key={r}
+            className={rowClass(r)}
+            style={rowStyle(r)}
+            // Rows can be focused so keyboard users get the same emphasis as on hover.
+            tabIndex={onRowHover ? 0 : undefined}
+            onMouseEnter={onRowHover && (() => onRowHover(r))}
+            onMouseLeave={onRowHover && (() => onRowHover(null))}
+            onFocus={onRowHover && (() => onRowHover(r))}
+            onBlur={onRowHover && (() => onRowHover(null))}
+          >
             <td className="rownum">{r + 1}</td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
