@@ -6,6 +6,7 @@ import { UnmatchedList } from "./UnmatchedList";
 import { WindowView } from "./WindowView";
 import type { RowStatus, Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { formatCell } from "./format";
 import { type Hover, emphasis } from "./matchColors";
 import {
   cteResultStep,
@@ -95,10 +96,10 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
       {step.kind === "per_row" && (
-        <p className="cte-banner">
-          The steps after this one run {step.detail?.subquery} for outer row #
-          {(step.detail?.chosen ?? 0) + 1}
-          {onChooseOuterRow ? "; choose another row to see its run." : "."}
+        <p className="cte-banner per-row-banner">
+          <span className="chosen-chip">▶ outer row #{(step.detail?.chosen ?? 0) + 1}</span>{" "}
+          {chosenValues(step)}: the steps after this one run {step.detail?.subquery} for this row.
+          {onChooseOuterRow && " Click another row to see its run."}
         </p>
       )}
       <div className="result-scroll">
@@ -110,7 +111,7 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
           <DataTable
             columns={step.columns}
             rows={step.rows}
-            rowStatus={step.row_status}
+            rowStatus={step.kind === "per_row" ? undefined : step.row_status}
             sourceNames={step.source_names}
             sources={step.sources}
             reasons={step.reasons}
@@ -152,6 +153,14 @@ function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void
     onRowHover: (r: number | null) =>
       setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),
   };
+}
+
+/** "customer_id = 102": the outer values of the chosen row of a per_row step. */
+function chosenValues(step: Step): string {
+  const row = step.rows[step.detail?.chosen ?? 0] ?? [];
+  return (step.detail?.outer_columns ?? [])
+    .map((c) => `${c} = ${formatCell(row[step.columns.indexOf(c)] ?? null)}`)
+    .join(", ");
 }
 
 const STATUS_TEXT: Record<RowStatus, string> = {
