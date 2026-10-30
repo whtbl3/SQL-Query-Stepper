@@ -9,9 +9,9 @@ main query read it by name. Learners lose track of what each name holds at the p
 is used, and of the order things happen. Today any query with WITH is rejected.
 
 ## Outcome
-Each CTE appears as one step, in the order written, before the main query's steps. Its
-step shows the table it produced under its name, and can be opened to show its own
-steps (FROM, JOIN, WHERE, GROUP BY, … as for any query). The main query then reads that
+Each CTE's own steps (FROM, JOIN, WHERE, GROUP BY, … as for any query) appear in the
+pipeline under its name, in the order written, before the main query's steps; the last
+of them holds the CTE's table. The main query then reads that
 name like a table, and its steps say when a source is a CTE.
 
 ## Users and scenarios
@@ -20,11 +20,11 @@ name like a table, and its steps say when a source is a CTE.
 - Me, reusing one CTE twice (a self-join) and seeing it is computed once.
 
 ## Acceptance criteria
-- [x] Given WITH and one or more CTEs, then there is one CTE step per CTE, in written order,
+- [x] Given WITH and one or more CTEs, then each CTE's steps form a group, in written order,
       before the main query's steps.
-- [x] Given a CTE step, then it shows the CTE's resulting table under the CTE's name, and
-      its own steps can be opened; they work like the steps of any query (all features of
-      specs 001–007 inside a CTE).
+- [x] Given a CTE, then its own steps appear in the pipeline under its name and work like
+      the steps of any query (all features of specs 001–007 inside a CTE); its last step
+      says its rows are the CTE's table.
 - [x] Given a CTE that reads an earlier CTE, then its FROM/JOIN step names that CTE as the
       source and shows the earlier CTE's rows.
 - [x] Given the main query reads a CTE, then its FROM/JOIN steps say the source is a CTE
@@ -48,8 +48,12 @@ name like a table, and its steps say when a source is a CTE.
 - None (implements the intent decision on CTEs).
 
 ## Decisions (resolved open questions, 2026-10-30)
-1. **A CTE's own steps** show inside its CTE step, as a small pipeline that opens and
-   closes; the main pipeline has one box per CTE, and the CTE step's table is its result.
+1. **A CTE's own steps** are steps of the one pipeline, grouped under "WITH name", before
+   the main query's group. Changed 2026-10-30 after user review: a single CTE box that
+   opened a nested pipeline hid WHERE's removed rows and GROUP BY's groups, looked like a
+   different tool, and did not show which CTE reads which. Each group now says which CTEs
+   it reads (a link to the step holding that CTE's rows); the last step of a CTE says its
+   rows are the CTE's table and who reads it.
 2. **Row numbers** of a CTE's rows, when the main query reads it, are the CTE's own row
    numbers (row #k of the CTE), so "from" links stay meaningful.
 
