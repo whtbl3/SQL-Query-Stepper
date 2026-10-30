@@ -96,18 +96,19 @@ export function GroupOutline({ step }: Props) {
               <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
                 {a}
                 {uses[j]?.length ? (
+                  // Compact: "→ deliveries, on_time_pct, HAVING". Output columns are mono chips
+                  // so an alias is not read as a table; the full wording is in the tooltip.
                   <span
                     className="uses"
+                    title={`used in ${uses[j].map(describeUse).join(", ")}`}
                     aria-label={`used in ${uses[j].map(describeUse).join(", ")}`}
                   >
-                    used in:{" "}
+                    →{" "}
                     {uses[j].map((u, k) => (
                       <span key={`${u.kind}-${u.name}`}>
                         {k > 0 && ", "}
                         {u.kind === "column" ? (
-                          <>
-                            → <code className="use-column">{u.name}</code> (column)
-                          </>
+                          <code className="use-column">{u.name}</code>
                         ) : (
                           u.name
                         )}
