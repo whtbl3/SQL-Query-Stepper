@@ -63,8 +63,9 @@ def test_a_cte_reading_an_earlier_cte(engine):
 def test_main_query_notes_its_cte_sources(engine):
     from_step = build_steps(engine, CHAINED)[6]
     assert from_step.detail["cte_source"] == "per_customer"
-    assert "per_customer is a CTE (the result of WITH per_customer), not a loaded table" in (
-        from_step.detail["notes"]
+    assert (
+        "per_customer is a CTE (the result of WITH per_customer), not a loaded table"
+        in (from_step.detail["notes"])
     )
     assert from_step.rows == [[2, 1], [3, 1], [None, 1]]
 

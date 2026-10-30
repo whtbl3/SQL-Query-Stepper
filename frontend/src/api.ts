@@ -23,6 +23,18 @@ export interface Step {
   source_names: string[];
   sources: (number | null)[][];
   detail: StepDetail | null;
+  /** CTE queries: the CTE this step builds; null for the main query. */
+  scope?: string | null;
+}
+
+/** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
+export interface CteResult {
+  name: string;
+  columns: string[];
+  rows: number;
+  reads: number;
+  read_by: (string | null)[];
+  notes: string[];
 }
 
 /** Where an aggregate is used: an output column of SELECT (by alias) or a clause. */
@@ -79,10 +91,9 @@ export interface StepDetail {
   frame_text?: string;
   explanations?: string[][];
   functions?: string[];
-  /** CTE: its name, its own steps, and how often the rest of the query reads it. */
-  name?: string;
-  steps?: Step[];
-  reads?: number;
+  /** CTE queries: the last step of a CTE holds its table; FROM / JOIN name a CTE they read. */
+  cte_result?: CteResult;
+  cte_source?: string;
   /** Window: per function, where the query uses it (SELECT outputs, QUALIFY). */
   uses?: AggregateUse[][];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */

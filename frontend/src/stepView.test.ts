@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
 import {
   calculationNote,
+  cteResultStep,
   filtersRows,
   headerNotes,
   keptCount,
+  scopeGroups,
   tailColumns,
   truthColumns,
   visibleRows,
@@ -157,5 +159,52 @@ describe("headerNotes", () => {
     };
     expect(headerNotes(select)).toEqual([null, "← customer_id * 10"]);
     expect(headerNotes({ ...select, kind: "order" })).toBeUndefined();
+  });
+});
+
+describe("CTE steps in the pipeline", () => {
+  const step = (scope: string | null, kind: string, detail: Step["detail"] = null): Step => ({
+    kind,
+    label: kind.toUpperCase(),
+    sql: "",
+    columns: [],
+    rows: [],
+    row_status: [],
+    reasons: [],
+    source_names: [],
+    sources: [],
+    detail,
+    scope,
+  });
+  const result = (name: string) => ({
+    cte_result: { name, columns: [], rows: 0, reads: 1, read_by: [], notes: [] },
+  });
+  const steps = [
+    step("big", "from"),
+    step("big", "where", result("big")),
+    step("totals", "from", { cte_source: "big" }),
+    step("totals", "group", result("totals")),
+    step(null, "from", { cte_source: "totals" }),
+    step(null, "select"),
+  ];
+
+  it("groups consecutive steps by the CTE they build, with the CTEs each group reads", () => {
+    expect(scopeGroups(steps)).toEqual([
+      { scope: "big", start: 0, end: 2, reads: [] },
+      { scope: "totals", start: 2, end: 4, reads: ["big"] },
+      { scope: null, start: 4, end: 6, reads: ["totals"] },
+    ]);
+  });
+
+  it("is one group for a query without CTEs", () => {
+    expect(scopeGroups([step(null, "from"), step(null, "select")])).toEqual([
+      { scope: null, start: 0, end: 2, reads: [] },
+    ]);
+  });
+
+  it("finds the step whose rows are a CTE's table", () => {
+    expect(cteResultStep(steps, "big", 4)).toBe(1);
+    expect(cteResultStep(steps, "totals", 4)).toBe(3);
+    expect(cteResultStep(steps, "missing", 4)).toBeNull();
   });
 });

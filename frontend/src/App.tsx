@@ -306,6 +306,7 @@ export function App() {
           <StepBody
             steps={steps}
             current={current}
+            onSelect={setCurrent}
             footer={
               <p className="result-foot">
                 Step {current + 1} of {steps.length}. Use ← and → to move between steps.

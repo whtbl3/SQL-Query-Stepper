@@ -1469,29 +1469,87 @@ kbd {
 
 /* ---------- CTE steps (spec 008) ---------- */
 
-.cte-summary {
-  margin: 0;
-  padding: 10px 14px;
-  font-size: 13px;
+/* Steps that build a CTE sit in a group named after it; the main query is the last group. */
+.pipeline-groups {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.pipeline-group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.pipeline-group.main {
+  flex: 1 0 auto;
+  border-style: solid;
+}
+
+.pipeline-group .pipeline {
+  overflow: visible;
+}
+
+.pipeline-group .pipeline li {
+  flex: none;
+  width: 160px;
+}
+
+.pipeline-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.cte-summary code,
-.cte-steps code {
-  font: 600 12.5px var(--font-mono);
+.pipeline-group-name code,
+.reads code,
+.cte-banner code {
+  font: 600 12px var(--font-mono);
   color: var(--text);
 }
 
-.cte-steps {
-  padding: 8px 14px 12px;
-  border-top: 1px solid var(--border);
+.reads {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
 }
 
-.cte-nested {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
-  padding-left: 12px;
-  border-left: 2px solid var(--clause-other);
+.reads:hover:not(:disabled) {
+  border-color: var(--faint);
+  color: var(--text);
+}
+
+.reads-step {
+  color: var(--faint);
+}
+
+.cte-tag {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.cte-banner {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
 }
