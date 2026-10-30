@@ -267,6 +267,7 @@ export function App() {
       <Dialog
         open={viewed !== undefined}
         wide
+        flush
         title={
           viewed && (
             <>
@@ -279,11 +280,7 @@ export function App() {
         }
         onClose={() => setViewing(null)}
       >
-        {viewed && (
-          <div className="dialog-table">
-            <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />
-          </div>
-        )}
+        {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
 
       <main className="workspace">

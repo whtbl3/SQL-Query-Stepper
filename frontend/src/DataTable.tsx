@@ -1,5 +1,5 @@
 import type { Cell, RowStatus } from "./api";
-import { formatCell } from "./format";
+import { formatCell, isNumericColumn } from "./format";
 
 interface Props {
   columns: string[];
@@ -13,13 +13,12 @@ function CellView({ value }: { value: Cell }) {
   return <>{formatCell(value)}</>;
 }
 
-function cellClass(value: Cell): string {
-  if (typeof value === "number") return "num";
-  if (typeof value === "boolean") return "bool";
-  return "";
-}
-
 export function DataTable({ columns, rows, types, rowStatus }: Props) {
+  // Numeric columns align right as a whole (header and NULLs too), so digits line up.
+  const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
+  const cellClass = (value: Cell, column: number) =>
+    numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
+
   return (
     <table className="data">
       <thead>
@@ -30,7 +29,7 @@ export function DataTable({ columns, rows, types, rowStatus }: Props) {
           {columns.map((c, i) => (
             // Columns may repeat a name (SELECT a, a); position is the identity.
             // biome-ignore lint/suspicious/noArrayIndexKey: see above
-            <th key={i} scope="col">
+            <th key={i} scope="col" className={numeric[i] ? "num" : undefined}>
               {c}
               {types && <span className="type">{types[i]}</span>}
             </th>
@@ -45,7 +44,7 @@ export function DataTable({ columns, rows, types, rowStatus }: Props) {
             <td className="rownum">{r + 1}</td>
             {row.map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-              <td key={c} className={cellClass(cell)}>
+              <td key={c} className={cellClass(cell, c)}>
                 <CellView value={cell} />
               </td>
             ))}

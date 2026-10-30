@@ -5,11 +5,13 @@ interface Props {
   title: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  /** No padding: the content (e.g. a table with a sticky header) fills the body. */
+  flush?: boolean;
   children: ReactNode;
 }
 
 /** Native modal dialog: traps focus, closes on Esc or a click on the backdrop. */
-export function Dialog({ open, title, onClose, wide, children }: Props) {
+export function Dialog({ open, title, onClose, wide, flush, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function Dialog({ open, title, onClose, wide, children }: Props) {
           ×
         </button>
       </header>
-      <div className="dialog-body">{children}</div>
+      <div className={flush ? "dialog-body flush" : "dialog-body"}>{children}</div>
     </dialog>
   );
 }

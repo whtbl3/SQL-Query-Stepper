@@ -592,8 +592,8 @@ kbd {
   min-height: 0;
 }
 
-.dialog-table {
-  margin: -16px -18px -18px;
+.dialog-body.flush {
+  padding: 0;
 }
 
 /* ---------- Editor ---------- */
@@ -873,6 +873,10 @@ kbd {
   text-align: right;
   font-variant-numeric: tabular-nums;
   border-left: 3px solid transparent;
+}
+
+.data th.num {
+  text-align: right;
 }
 
 .data .num {
