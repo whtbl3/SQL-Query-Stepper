@@ -8,7 +8,7 @@ import duckdb
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
@@ -37,6 +37,8 @@ class CsvIn(BaseModel):
 
 class StepsIn(BaseModel):
     sql: str
+    # Correlated subqueries (spec 010): per subquery number, the outer row to step through.
+    outer_rows: dict[int, int] = Field(default_factory=dict)
 
 
 class _TooLarge(ValueError):
@@ -97,7 +99,7 @@ def delete_table(name: str):
 @app.post("/api/steps")
 def steps(body: StepsIn):
     try:
-        result = build_steps(engine, body.sql)
+        result = build_steps(engine, body.sql, outer_rows=body.outer_rows)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:

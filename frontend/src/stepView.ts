@@ -38,6 +38,16 @@ export function tailColumns(step: Step): { header: string; values: Cell[] }[] {
 
 /** SELECT: the expression under each computed column's header (`← price * 2`). */
 export function headerNotes(step: Step): (string | null)[] | undefined {
+  if (step.kind === "per_row") {
+    const kind = step.detail?.answer_kind;
+    const note =
+      kind === "exists"
+        ? "rows it returns"
+        : kind === "scalar"
+          ? "its value"
+          : "the values it returns";
+    return step.columns.map((_, i) => (i === step.columns.length - 1 ? note : null));
+  }
   const expressions = step.detail?.expressions;
   if (step.kind !== "select" || !expressions) return undefined;
   return expressions.map((e) => (e === null ? null : e.slice(e.indexOf("←"))));
@@ -138,4 +148,10 @@ export function cteResultText(result: CteResult): string {
     return `These rows are the subquery ${table}: ${size}, read by the query around it.`;
   }
   return `These rows are the table ${table}: ${size}, ${readersText(result.read_by ?? [], result.reads ?? 0)}.`;
+}
+
+/** A per_row step: indexes of the outer columns its subquery reads. */
+export function perRowMarks(step: Step): number[] {
+  const outer = step.detail?.outer_columns ?? [];
+  return step.columns.flatMap((c, i) => (outer.includes(c) ? [i] : []));
 }

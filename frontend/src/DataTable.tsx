@@ -32,6 +32,9 @@ interface Props {
   headerNotes?: (string | null)[];
   /** Columns marked in the header as sort keys. */
   markedColumns?: number[];
+  /** Rows can be chosen (correlated subqueries: the outer row whose steps are shown). */
+  onRowClick?: (r: number) => void;
+  selectedRow?: number | null;
 }
 
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
@@ -68,6 +71,8 @@ export function DataTable({
   extraColumns = [],
   headerNotes,
   markedColumns = [],
+  onRowClick,
+  selectedRow = null,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -141,10 +146,24 @@ export function DataTable({
           // Rows have no stable id in the API yet; the index is stable per step.
           <tr
             key={r}
-            className={rowClass(r)}
+            className={
+              [rowClass(r), r === selectedRow ? "chosen" : ""].filter(Boolean).join(" ") ||
+              undefined
+            }
             style={rowStyle(r)}
+            aria-selected={onRowClick ? r === selectedRow : undefined}
+            onClick={onRowClick && (() => onRowClick(r))}
+            onKeyDown={
+              onRowClick &&
+              ((e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onRowClick(r);
+                }
+              })
+            }
             // Rows can be focused so keyboard users get the same highlight as on hover.
-            tabIndex={onRowHover ? 0 : undefined}
+            tabIndex={onRowHover || onRowClick ? 0 : undefined}
             onMouseEnter={onRowHover && (() => onRowHover(r))}
             onMouseLeave={onRowHover && (() => onRowHover(null))}
             onFocus={onRowHover && (() => onRowHover(r))}

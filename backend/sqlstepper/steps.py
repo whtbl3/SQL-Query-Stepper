@@ -10,6 +10,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import ParseError
 
+from sqlstepper.correlated import correlated_in, per_row_steps
 from sqlstepper.cte import build_cte_steps
 from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
@@ -937,19 +938,27 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
 
-def build_steps(engine: Engine, sql: str, numbering: Iterator[int] | None = None) -> list[Step]:
+def build_steps(
+    engine: Engine,
+    sql: str,
+    numbering: Iterator[int] | None = None,
+    outer_rows: dict[int, int] | None = None,
+) -> list[Step]:
+    """The steps of `sql`. `outer_rows` chooses, per correlated subquery number, the outer
+    row whose own steps are shown (spec 010; the first row by default)."""
     select = _parse_select(sql)
     # Subqueries are numbered in reading order across the whole request (spec 009).
     numbering = numbering or itertools.count(1)
+    outer_rows = outer_rows or {}
 
     def build(body: str) -> list[Step]:
-        return build_steps(engine, body, numbering)
+        return build_steps(engine, body, numbering, outer_rows)
 
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
         return build_cte_steps(engine, select, build)
     if has_subqueries(select):
-        return build_subquery_steps(engine, select, build, numbering)
+        return build_subquery_steps(engine, select, build, numbering, outer_rows)
     steps = _build_steps(engine, sql)
     _shown_sql(select, steps)
     return steps
@@ -975,6 +984,7 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         source_columns = [c for s in sources for c in s.columns]
         if where:
             base = _so_far(select, sources, len(joins))
+            steps += _per_row(engine, base, where.this)
             steps.append(
                 _where_step(
                     engine,
@@ -1001,6 +1011,7 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         source_columns = [c for c in columns if not is_hidden(c)]
         if where:
             base = exp.select("*").from_(source.copy()).order_by(RID)
+            steps += _per_row(engine, base, where.this)
             steps.append(_where_step(engine, select, base, source_columns, []))
         rid = exp.column(RID)
 
@@ -1012,16 +1023,16 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
     windows = find_windows(select)  # also rejects window forms we cannot show
     if grouping is None:
+        # "Rows so far" after WHERE, the input of window functions, QUALIFY and SELECT.
+        base = (
+            _so_far(select, sources, len(joins))
+            if joins_ast
+            else exp.select("*").from_(select.args["from_"].this.copy()).order_by(RID)
+        )
+        if where:
+            lowered = {c.lower() for c in source_columns}
+            base = base.where(expand_aliases(where.this, select, lowered)[0])
         if windows or qualify:
-            # "Rows so far" after WHERE, the input of window functions and of QUALIFY.
-            base = (
-                _so_far(select, sources, len(joins))
-                if joins_ast
-                else exp.select("*").from_(select.args["from_"].this.copy()).order_by(RID)
-            )
-            if where:
-                lowered = {c.lower() for c in source_columns}
-                base = base.where(expand_aliases(where.this, select, lowered)[0])
             names = [s.alias for s in sources] if joins_ast else []
             for group in group_windows(windows):
                 steps.append(_window_step(engine, group, base, rid, names))
@@ -1032,7 +1043,8 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
                         engine, select, base, source_columns, names, owner, clause="QUALIFY"
                     )
                 )
-        steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
+        steps += _per_row(engine, base, *select.expressions)
+        steps += _tail_steps(engine, select, _last_main(steps), row_id_exprs, None)
         return steps
 
     if qualify:
@@ -1041,8 +1053,25 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     if where:
         condition, _ = expand_aliases(where.this, select, {c.lower() for c in source_columns})
     steps.append(_group_step(engine, select, grouping, steps[-1], rid, condition))
+    base = _group_query(select, grouping, rid, condition)
     if having:
-        base = _group_query(select, grouping, rid, condition)
+        steps += _per_row(engine, base, having.this)
         steps.append(_where_step(engine, select, base, source_columns, [], clause="HAVING"))
-    steps += _tail_steps(engine, select, steps[-1], row_id_exprs, grouping.keys)
+        base = base.having(having.this.copy())
+    steps += _per_row(engine, base, *select.expressions)
+    steps += _tail_steps(engine, select, _last_main(steps), row_id_exprs, grouping.keys)
     return steps
+
+
+def _per_row(engine: Engine, base: exp.Select, *nodes: exp.Expression) -> list[Step]:
+    """For each correlated subquery in `nodes` (spec 010): its answers for every row of
+    `base`, then its own steps for the chosen row."""
+    steps: list[Step] = []
+    for entry in correlated_in(*nodes):
+        steps += per_row_steps(engine, entry, base, lambda q: _fetch(engine, q), Step)
+    return steps
+
+
+def _last_main(steps: list[Step]) -> Step:
+    """The last step of this query itself, not of a subquery shown before a clause."""
+    return next(s for s in reversed(steps) if s.scope is None)

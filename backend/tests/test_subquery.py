@@ -162,12 +162,12 @@ def test_scalar_subquery_with_many_rows(engine):
         build_steps(engine, "SELECT * FROM payments WHERE amount > (SELECT amount FROM payments)")
 
 
-def test_correlated_subquery_is_not_supported_yet(engine):
-    with pytest.raises(UnsupportedFeature, match="correlated subquery"):
+def test_correlated_subquery_in_from_is_not_supported(engine):
+    with pytest.raises(UnsupportedFeature, match="correlated subquery in FROM"):
         build_steps(
             engine,
-            "SELECT name FROM customers c WHERE EXISTS "
-            "(SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
+            "SELECT * FROM customers c, "
+            "(SELECT * FROM orders o WHERE o.customer_id = c.customer_id) t",
         )
 
 

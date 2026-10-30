@@ -7,6 +7,7 @@ import {
   filtersRows,
   headerNotes,
   keptCount,
+  perRowMarks,
   scopeGroups,
   tailColumns,
   truthColumns,
@@ -252,5 +253,35 @@ describe("cteResultText", () => {
     expect(cteResultText({ ...sub, returns: { kind: "rows", count: 0 } })).toBe(
       "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row.",
     );
+  });
+});
+
+describe("per_row steps (spec 010)", () => {
+  const perRow = (answerKind: string): Step => ({
+    kind: "per_row",
+    label: "EACH ROW subquery 1",
+    sql: "",
+    columns: ["customer_id", "name", "subquery 1"],
+    rows: [[1, "Alice", 2]],
+    row_status: ["added"],
+    reasons: [null],
+    source_names: [],
+    sources: [],
+    detail: {
+      subquery: "subquery 1",
+      answer_kind: answerKind,
+      outer_columns: ["customer_id"],
+      chosen: 0,
+    },
+  });
+
+  it("notes what the answer column holds", () => {
+    expect(headerNotes(perRow("exists"))).toEqual([null, null, "rows it returns"]);
+    expect(headerNotes(perRow("scalar"))).toEqual([null, null, "its value"]);
+    expect(headerNotes(perRow("list"))).toEqual([null, null, "the values it returns"]);
+  });
+
+  it("marks the outer columns the subquery reads", () => {
+    expect(perRowMarks(perRow("exists"))).toEqual([0]);
   });
 });

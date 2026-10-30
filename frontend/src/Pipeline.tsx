@@ -90,6 +90,10 @@ export function Pipeline({ steps, current, onSelect }: Props) {
 /** "Main query", "WITH big", "subquery p" (in FROM / JOIN), "subquery 1 (WHERE)". */
 function groupTitle(group: ScopeGroup, steps: Step[]) {
   if (group.scope === null) return "Main query";
+  const first = steps[group.start];
+  if (first.kind === "per_row") {
+    return `${group.scope}, once per row: outer row #${(first.detail?.chosen ?? 0) + 1}`;
+  }
   const kind = steps[group.end - 1].detail?.cte_result?.kind;
   if (kind === "subquery") return group.scope;
   return (

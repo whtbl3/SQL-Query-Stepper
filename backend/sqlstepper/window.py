@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlglot import exp
 
+from sqlstepper.astutil import find_outside_subqueries
 from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.grouping import calculation
 from sqlstepper.joins import sql_literal
@@ -80,7 +81,7 @@ def find_windows(select: exp.Select) -> list[WindowFn]:
     found: list[WindowFn] = []
     seen: set[str] = set()
     for expression in select.expressions:
-        for node in expression.find_all(exp.Window):
+        for node in find_outside_subqueries(expression, exp.Window):
             _check_supported(node)
             label = node.sql("duckdb")
             if label in seen:

@@ -53,6 +53,9 @@ export function App() {
   const [sql, setSql] = useState("SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
   const [current, setCurrent] = useState(0);
+  // Correlated subqueries (spec 010): the query that ran and, per subquery, the chosen row.
+  const [ranSql, setRanSql] = useState("");
+  const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
@@ -160,12 +163,29 @@ export function App() {
     setTables(await listTables());
   }
 
+  /** Show a correlated subquery's steps for another outer row; stay on its answers. */
+  async function chooseOuterRow(subquery: string, row: number) {
+    const n = Number(subquery.replace(/^subquery /, ""));
+    const next = { ...outerRows, [n]: row };
+    try {
+      const fresh = await runSteps(ranSql, next);
+      setOuterRows(next);
+      setSteps(fresh);
+      const at = fresh.findIndex((s) => s.kind === "per_row" && s.detail?.subquery === subquery);
+      if (at >= 0) setCurrent(at);
+    } catch (e) {
+      setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
+    }
+  }
+
   async function onRun() {
     setQueryError(null);
     setRunning(true);
     await ensureTables();
     try {
       setSteps(await runSteps(sql));
+      setRanSql(sql);
+      setOuterRows({});
       setCurrent(0);
     } catch (e) {
       setSteps([]);
@@ -307,6 +327,7 @@ export function App() {
             steps={steps}
             current={current}
             onSelect={setCurrent}
+            onChooseOuterRow={chooseOuterRow}
             footer={
               <p className="result-foot">
                 Step {current + 1} of {steps.length}. Use ← and → to move between steps.

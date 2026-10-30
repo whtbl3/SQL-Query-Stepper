@@ -142,20 +142,18 @@ def test_where_step_over_http(client):
     assert any("padded" in (r or "") for r in where["reasons"])
 
 
-def test_correlated_subquery_is_unsupported_over_http(client):
+def test_choosing_an_outer_row_over_http(client):
     client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
-    response = client.post(
-        "/api/steps",
-        json={
-            "sql": "SELECT * FROM customers c WHERE customer_id IN "
-            "(SELECT customer_id FROM customers d WHERE d.name = c.name)"
-        },
+    sql = (
+        "SELECT * FROM customers c WHERE customer_id IN "
+        "(SELECT customer_id FROM customers d WHERE d.name = c.name)"
     )
-    assert response.status_code == 400
-    assert response.json() == {
-        "error": "correlated subquery (roadmap item 10) is not supported yet.",
-        "kind": "unsupported",
-    }
+    response = client.post("/api/steps", json={"sql": sql, "outer_rows": {"1": 2}})
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    answers = next(s for s in steps if s["kind"] == "per_row")
+    assert answers["detail"]["chosen"] == 2
+    assert any(s["label"] == "WHERE d.name = 'Carol'" for s in steps)
 
 
 def test_group_and_having_steps_over_http(client):
