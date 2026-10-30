@@ -1047,3 +1047,67 @@ kbd {
     gap: 2px;
   }
 }
+
+/* ---------- WHERE step ---------- */
+
+.data .check {
+  text-align: center;
+  white-space: nowrap;
+  border-left: 1px solid var(--border);
+}
+
+.data th.check {
+  font-weight: 500;
+  color: var(--muted);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.truth {
+  display: inline-block;
+  min-width: 46px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.truth-true {
+  color: var(--status-added);
+  background: color-mix(in srgb, var(--status-added) 14%, transparent);
+}
+
+.truth-false {
+  color: var(--status-removed);
+  background: color-mix(in srgb, var(--status-removed) 14%, transparent);
+}
+
+.truth-null,
+.truth-unknown {
+  color: var(--status-null);
+  background: color-mix(in srgb, var(--status-null) 14%, transparent);
+}
+
+/* Removed rows are struck through, but their verdict and reason stay readable. */
+.data tr.status-removed td.check,
+.data tr.status-removed td.why {
+  text-decoration: none;
+  opacity: 1;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.result-note {
+  padding: 8px 14px 0;
+  font-size: 13px;
+  color: var(--muted);
+}

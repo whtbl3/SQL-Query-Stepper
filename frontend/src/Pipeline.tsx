@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Step } from "./api";
 import { barWidths, clauseOf, stepDetail, stepKeyword } from "./clause";
+import { keptCount } from "./stepView";
 
 interface Props {
   steps: Step[];
@@ -10,7 +11,8 @@ interface Props {
 
 /** The query's logical steps in order; bar length shows how many rows each step holds. */
 export function Pipeline({ steps, current, onSelect }: Props) {
-  const widths = barWidths(steps.map((s) => s.rows.length));
+  const counts = steps.map(keptCount);
+  const widths = barWidths(counts);
   return (
     <ol className="pipeline" aria-label="Query steps">
       {steps.map((step, i) => {
@@ -31,7 +33,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
                 <span style={{ width: `${widths[i]}%` }} />
               </span>
               <span className="step-count">
-                {step.rows.length} {step.rows.length === 1 ? "row" : "rows"}
+                {counts[i]} {counts[i] === 1 ? "row" : "rows"}
               </span>
             </button>
           </li>
