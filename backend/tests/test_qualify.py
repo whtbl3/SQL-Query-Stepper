@@ -54,6 +54,6 @@ def test_qualify_with_group_by_is_unsupported_for_now(engine):
 def test_shown_sql_for_window_and_qualify(engine_s):
     steps = build_steps(engine_s, "SELECT id, SUM(x) OVER (ORDER BY id) AS t FROM s QUALIFY t > 10")
     assert [(s.kind, s.sql) for s in steps[1:3]] == [
-        ("window", "SUM(x) OVER (ORDER BY id)"),
+        ("window", ""),
         ("qualify", "FROM s QUALIFY t > 10"),
     ]

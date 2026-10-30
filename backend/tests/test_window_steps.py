@@ -33,14 +33,37 @@ def ids(step):
     return [row[0] for row in step.rows]
 
 
-def test_one_step_per_window_function_before_select(engine_s):
+def test_one_step_per_window_before_select(engine_s):
+    # User review: functions over the same window are one step, as DuckDB runs them.
     steps = build_steps(
         engine_s,
         "SELECT id, SUM(x) OVER (PARTITION BY g ORDER BY x) AS run, "
         "RANK() OVER (PARTITION BY g ORDER BY x) AS r FROM s",
     )
-    assert [s.kind for s in steps] == ["from", "window", "window", "select"]
-    assert steps[1].label == "SUM(x) OVER (PARTITION BY g ORDER BY x)"
+    assert [s.kind for s in steps] == ["from", "window", "select"]
+    window = steps[1]
+    assert window.label == "OVER (PARTITION BY g ORDER BY x)"
+    assert window.columns == ["id", "g", "x", "SUM(x)", "RANK()"]
+    assert window.detail["result_columns"] == [3, 4]
+    assert window.sql == ""
+
+
+def test_different_windows_are_different_steps(engine_s):
+    steps = build_steps(
+        engine_s, "SELECT id, SUM(x) OVER (PARTITION BY g), COUNT(*) OVER () FROM s"
+    )
+    assert [s.label for s in steps if s.kind == "window"] == ["OVER (PARTITION BY g)", "OVER ()"]
+
+
+def test_explanations_name_each_function(engine_s):
+    (step,) = window_steps(
+        engine_s, "SELECT id, SUM(x) OVER w, ROW_NUMBER() OVER w FROM s WINDOW w AS (ORDER BY id)"
+    )
+    assert step.detail["explanations"][1] == [
+        "SUM(x) = 10 + 20 = 30",
+        "ROW_NUMBER(): row 2 of 6 in its partition",
+    ]
+    assert any("frames do not apply to ROW_NUMBER" in n for n in step.detail["notes"])
 
 
 def test_rows_grouped_by_partition_and_sorted_inside(engine_s):
@@ -48,8 +71,9 @@ def test_rows_grouped_by_partition_and_sorted_inside(engine_s):
         engine_s, "SELECT id, SUM(x) OVER (PARTITION BY g ORDER BY x) AS run FROM s"
     )
     assert ids(step) == [4, 1, 2, 3, 5, 6]
-    assert step.columns == ["id", "g", "x", "run"]
-    assert step.detail["result_column"] == 3
+    assert step.columns == ["id", "g", "x", "SUM(x)"]
+    assert step.detail["result_columns"] == [3]
+    assert step.detail["partition_columns"] == [1]
     assert step.detail["partitions"] == [
         {"label": "g = 'a'", "rows": [0, 1, 2, 3]},
         {"label": "g = 'b'", "rows": [4, 5]},

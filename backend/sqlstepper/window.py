@@ -287,3 +287,59 @@ def explain_window(
             "FOLLOWING for the partition's last value"
         )
     return reasons, notes
+
+
+@dataclass
+class WindowGroup:
+    """Window functions over the same window: DuckDB computes them together, one step."""
+
+    functions: list[WindowFn]
+
+    @property
+    def label(self) -> str:
+        """The window alone: "OVER (PARTITION BY department)"."""
+        return self.functions[0].over("COUNT(*)").removeprefix("COUNT(*) ")
+
+
+def group_windows(functions: list[WindowFn]) -> list[WindowGroup]:
+    """Group functions by their resolved window, in order of first appearance."""
+    groups: dict[str, WindowGroup] = {}
+    for fn in functions:
+        groups.setdefault(fn.window_key(), WindowGroup([])).functions.append(fn)
+    return list(groups.values())
+
+
+_PER_FUNCTION = ("__val", "__arg", "__src")
+
+
+def group_projections(group: WindowGroup, rid_sql: str) -> dict[str, str]:
+    """Hidden columns for a window step: per-function ones get a `_j` suffix, the rest
+    (partition, order, frame, ties) are the same for every function and computed once."""
+    merged: dict[str, str] = {}
+    for j, fn in enumerate(group.functions):
+        for name, sql in window_projections(fn, rid_sql).items():
+            if name in _PER_FUNCTION:
+                merged[f"{name}_{j}"] = sql
+            else:
+                merged.setdefault(name, sql)
+    return merged
+
+
+def function_view(named: list[dict[str, Any]], j: int) -> list[dict[str, Any]]:
+    """DuckDB's rows as `explain_window` expects them for the j-th function."""
+    view = []
+    for r in named:
+        row = {k: v for k, v in r.items() if not k.startswith(_PER_FUNCTION)}
+        for name in _PER_FUNCTION:
+            if f"{name}_{j}" in r:
+                row[name] = r[f"{name}_{j}"]
+        view.append(row)
+    return view
+
+
+def with_name(fn: WindowFn, text: str) -> str:
+    """Prefix an explanation with its function unless it already starts with it."""
+    shown = fn.func.sql("duckdb")
+    if text.startswith((shown, function_name(fn.func) + " ")):
+        return text
+    return f"{shown}: {text}"
