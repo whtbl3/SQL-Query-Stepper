@@ -25,6 +25,7 @@
   --clause-order: #f2a06b;
   --clause-limit: #a3adc2;
   --clause-other: #a3adc2;
+  --clause-subquery: #c6d96b;
 
   --syntax-keyword: #c3a0ff;
   --syntax-string: #a5d6a7;
@@ -85,6 +86,7 @@
   --clause-order: #c25a1c;
   --clause-limit: #5d6679;
   --clause-other: #5d6679;
+  --clause-subquery: #6b7f12;
 
   --syntax-keyword: #7a4fd0;
   --syntax-string: #2e7d32;
@@ -1556,8 +1558,9 @@ kbd {
 
 /* ---------- Correlated subqueries (spec 010) ---------- */
 
-/* Outer rows can be clicked. The chosen row is tinted, not shouted: what stands out is
-   its input (the outer columns) and its answer, the two ends of the subquery's run. */
+/* Outer rows can be clicked. The chosen row takes the subquery's colour (--clause of the
+   step), tinted, not shouted: what stands out is its input (the outer columns) and its
+   answer, the two ends of the subquery's run. */
 .data tbody tr[aria-selected] {
   cursor: pointer;
 }
@@ -1571,25 +1574,25 @@ kbd {
 }
 
 .data tbody tr[aria-selected]:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--clause);
   outline-offset: -1px;
 }
 
 .data tbody tr.chosen td,
 .data tbody tr.chosen:hover td {
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  background: color-mix(in srgb, var(--clause) 12%, transparent);
 }
 
 .data tbody tr.chosen .rownum {
-  box-shadow: inset 2px 0 0 var(--accent);
-  color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--clause);
+  color: var(--clause);
 }
 
 .data tbody tr.chosen td.io {
-  color: var(--accent);
+  color: var(--clause);
   font-weight: 600;
 }
 
 .cte-banner strong {
-  color: var(--accent);
+  color: var(--clause);
 }
