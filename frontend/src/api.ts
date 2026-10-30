@@ -50,10 +50,12 @@ export interface StepDetail {
   member_columns?: string[];
   /** Per group, per aggregate: how DuckDB arrived at the value. */
   calculations?: (string | null)[][];
-  /** Per group, per aggregate: the values passed in, in member order (null for COUNT(*)). */
-  inputs?: (Cell[] | null)[][];
-  /** Per aggregate: whether inputs line up with member rows (not with FILTER). */
-  inputs_per_row?: boolean[];
+  /** Per group, per aggregate, per member row: the value passed in (1 for COUNT(*)). */
+  inputs?: Cell[][][];
+  /** Per group, per aggregate: whether each member row passed FILTER (null: no FILTER). */
+  passed?: ((boolean | null)[] | null)[][];
+  /** Per aggregate: where the query uses it (SELECT alias or expression, or "HAVING"). */
+  aggregate_uses?: string[][];
   /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */
   key_columns?: string[];
   aggregate_columns?: string[][];

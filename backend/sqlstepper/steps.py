@@ -422,13 +422,22 @@ def _group_query(
         sqlglot.parse_one(f"LIST({rid_sql} ORDER BY {rid_sql})", read="duckdb").as_("__members")
     )
     for j, agg in enumerate(grouping.aggregates):
+        # Per member row: the value it passes in (1 for COUNT(*)) and, with FILTER, whether it
+        # passed the filter, so each row can show what it contributed.
         arg = aggregate_argument(agg)
-        if arg is None:
-            continue
-        inputs = sqlglot.parse_one(f"LIST({arg.sql('duckdb')} ORDER BY {rid_sql})", read="duckdb")
+        value_sql = arg.sql("duckdb") if arg is not None else "1"
+        projections.append(
+            sqlglot.parse_one(f"LIST({value_sql} ORDER BY {rid_sql})", read="duckdb").as_(
+                f"__in_{j}"
+            )
+        )
         if isinstance(agg, exp.Filter):
-            inputs = exp.Filter(this=inputs, expression=agg.expression.copy())
-        projections.append(inputs.as_(f"__in_{j}"))
+            condition_sql = agg.expression.this.sql("duckdb")
+            projections.append(
+                sqlglot.parse_one(f"LIST(({condition_sql}) ORDER BY {rid_sql})", read="duckdb").as_(
+                    f"__pass_{j}"
+                )
+            )
 
     query = exp.select(*projections).from_(select.args["from_"].this.copy())
     for join in select.args.get("joins") or []:
@@ -463,16 +472,27 @@ def _group_step(
         for g in named
     ]
     inputs = [[g.get(f"__in_{j}") or [] for j in range(len(grouping.aggregates))] for g in named]
-    has_input = [aggregate_argument(a) is not None for a in grouping.aggregates]
-    # FILTER drops rows from an aggregate's inputs, so they no longer match member rows.
-    inputs_per_row = [
-        has and not isinstance(a, exp.Filter)
-        for a, has in zip(grouping.aggregates, has_input, strict=True)
+    passed = [
+        [
+            (g.get(f"__pass_{j}") or []) if isinstance(agg, exp.Filter) else None
+            for j, agg in enumerate(grouping.aggregates)
+        ]
+        for g in named
     ]
+
+    def counted(i: int, j: int) -> list[Any]:
+        """The inputs the aggregate actually used: those that passed FILTER, if any."""
+        ok = passed[i][j]
+        return (
+            inputs[i][j]
+            if ok is None
+            else [v for v, p in zip(inputs[i][j], ok, strict=True) if p is True]
+        )
+
     key_count = len(grouping.keys)
     calculations = [
         [
-            calculation(agg, row[key_count + j], inputs[i][j], len(members[i]))
+            calculation(agg, row[key_count + j], counted(i, j), len(members[i]))
             for j, agg in enumerate(grouping.aggregates)
         ]
         for i, row in enumerate(table["rows"])
@@ -494,12 +514,12 @@ def _group_step(
             "members": members,
             "member_columns": previous.columns,
             "calculations": calculations,
-            # Per group, per aggregate: the values DuckDB passed in (None for COUNT(*)).
-            "inputs": [
-                [vals if has else None for vals, has in zip(group, has_input, strict=True)]
-                for group in inputs
-            ],
-            "inputs_per_row": inputs_per_row,
+            # Per group, per aggregate, per member row: the value passed in (1 for COUNT(*)),
+            # and whether the row passed FILTER (None when the aggregate has no FILTER).
+            "inputs": inputs,
+            "passed": passed,
+            # Where each aggregate is used: SELECT aliases or expressions, and "HAVING".
+            "aggregate_uses": grouping.uses,
             # Member columns the keys and each aggregate read, for highlighting.
             "key_columns": [c for k in grouping.keys for c in columns_read(k, previous.columns)],
             "aggregate_columns": [

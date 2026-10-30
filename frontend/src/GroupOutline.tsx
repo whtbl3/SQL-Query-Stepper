@@ -20,6 +20,7 @@ export function GroupOutline({ step }: Props) {
   const d = step.detail ?? {};
   const memberColumns = d.member_columns ?? [];
   const aggregates = d.aggregates ?? [];
+  const uses = d.aggregate_uses ?? [];
   const groupCount = step.rows.length;
   const [closed, setClosed] = useState<Set<number>>(new Set());
 
@@ -38,8 +39,8 @@ export function GroupOutline({ step }: Props) {
     const dot = c.indexOf(".");
     return dot > 0 ? [c.slice(0, dot)] : [];
   });
-  // Key columns take the GROUP BY colour; each aggregate shares its colour with the
-  // member column it reads (spec 005).
+  // Headers only: key columns get the GROUP BY colour and each aggregate shares its colour
+  // with the member column it reads (spec 005). Body cells stay neutral to keep them readable.
   const roles = columnRoles(memberColumns, d.key_columns ?? [], d.aggregate_columns ?? []);
   const memberTint = (i: number, extra?: string) => {
     const role = roles[i];
@@ -94,6 +95,9 @@ export function GroupOutline({ step }: Props) {
             {aggregates.map((a, j) => (
               <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
                 {a}
+                {uses[j]?.length ? (
+                  <span className="uses">used in: {uses[j].join(", ")}</span>
+                ) : null}
               </th>
             ))}
           </tr>
@@ -116,11 +120,11 @@ export function GroupOutline({ step }: Props) {
                   </span>
                 </th>
                 <td className="rownum" />
-                {memberColumns.map((c, i) => (
-                  <td key={c} {...memberTint(i)} />
+                {memberColumns.map((c) => (
+                  <td key={c} />
                 ))}
                 {r.aggregates.map((a, j) => (
-                  <td key={aggregates[j]} {...aggregateTint(j, "num aggregate")}>
+                  <td key={aggregates[j]} className="num aggregate">
                     <Value value={a.value} />
                     {a.note && <span className="cell-note">{a.note}</span>}
                   </td>
@@ -132,13 +136,17 @@ export function GroupOutline({ step }: Props) {
                 <td className="rownum">{r.row}</td>
                 {r.values.map((v, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-                  <td key={i} {...memberTint(i, numeric[i] ? "num" : undefined)}>
+                  <td key={i} className={numeric[i] ? "num" : undefined}>
                     <Value value={v} />
                   </td>
                 ))}
-                {r.contributions.map((v, j) => (
-                  <td key={aggregates[j]} {...aggregateTint(j, "num aggregate contribution")}>
-                    {v === undefined ? null : <Value value={v} />}
+                {r.contributions.map((c, j) => (
+                  <td key={aggregates[j]} className="num aggregate contribution">
+                    {c.filteredOut ? (
+                      <span className="filtered-out">filtered out</span>
+                    ) : (
+                      <Value value={c.value} />
+                    )}
                   </td>
                 ))}
               </tr>

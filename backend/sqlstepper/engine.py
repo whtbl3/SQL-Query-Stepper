@@ -190,7 +190,9 @@ def is_rid(column: str) -> bool:
 
 def is_hidden(column: str) -> bool:
     """Columns we add for our own bookkeeping (row ids, WHERE results); never shown."""
-    return is_rid(column) or column.startswith(("__where", "__part_", "__members", "__in_"))
+    return is_rid(column) or column.startswith(
+        ("__where", "__part_", "__members", "__in_", "__pass_")
+    )
 
 
 def strip_rid(columns: list[str], rows: list[tuple[Any, ...]]) -> dict[str, Any]:

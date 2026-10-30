@@ -68,6 +68,11 @@ step then shows every group with its TRUE / FALSE / NULL result, like the WHERE 
    resolved grouping expressions ("GROUP BY ALL → customer_id").
 4. **Written calculations** for COUNT, SUM, AVG, MIN, MAX (with DISTINCT and FILTER);
    other aggregates show their value and input values only.
+5. **Added 2026-10-30 after user review:** every member row shows what it passes to each
+   aggregate (1 for COUNT(*)), and for FILTER whether it passed ("filtered out" if not), so
+   "kept 1 of 3" points at the rows. Each aggregate header says where the query uses it
+   ("used in: deliveries, on_time_pct, HAVING"). Colour sits only in the headers. This also
+   fixed "kept 0 of N" for COUNT(*) FILTER, which counted no inputs.
 
 ## Open questions
 - None.

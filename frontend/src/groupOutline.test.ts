@@ -32,10 +32,16 @@ const step: Step = {
       ["COUNT(*) = 1 row", "SUM(p.amount) is NULL: every value is NULL"],
     ],
     inputs: [
-      [null, [20.5, 5, null]],
-      [null, [null]],
+      [
+        [1, 1, 1],
+        [20.5, 5, null],
+      ],
+      [[1], [null]],
     ],
-    inputs_per_row: [false, true],
+    passed: [
+      [null, null],
+      [null, null],
+    ],
     notes: [],
   },
 };
@@ -67,11 +73,30 @@ describe("groupOutline", () => {
     });
   });
 
-  it("shows what each member row contributes, when inputs line up", () => {
+  it("shows what each member row contributes", () => {
     const member = groupOutline(step, () => true)[1];
     expect(member).toMatchObject({ kind: "member", row: 1, values: [1, 1, 20.5] });
-    // COUNT(*) has no per-row input; SUM(p.amount) gets 20.5 from this row.
-    expect(member.kind === "member" && member.contributions).toEqual([undefined, 20.5]);
+    // COUNT(*) counts 1 for this row; SUM(p.amount) gets 20.5 from it.
+    expect(member.kind === "member" && member.contributions).toEqual([
+      { value: 1, filteredOut: false },
+      { value: 20.5, filteredOut: false },
+    ]);
+  });
+
+  it("marks member rows that FILTER left out", () => {
+    const filtered: Step = {
+      ...step,
+      detail: {
+        ...step.detail,
+        passed: [
+          [null, [true, false, null]],
+          [null, [false]],
+        ],
+      },
+    };
+    const rows = groupOutline(filtered, () => true);
+    const contributions = rows.flatMap((r) => (r.kind === "member" ? [r.contributions[1]] : []));
+    expect(contributions.map((c) => c?.filteredOut)).toEqual([false, true, true, true]);
   });
 
   it("leaves out members of collapsed groups", () => {

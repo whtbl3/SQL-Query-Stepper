@@ -101,15 +101,47 @@ def test_inputs_per_member_row(engine):
         "SELECT o.customer_id, COUNT(*), SUM(p.amount) FROM orders o "
         "LEFT JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id",
     )
-    # Per group, per aggregate: the value each member row passed in (None for COUNT(*)).
-    assert group.detail["inputs"][0] == [None, [20.5, 5.0, None]]
+    # Per group, per aggregate: the value each member row passed in (1 for COUNT(*)).
+    assert group.detail["inputs"][0] == [[1, 1, 1], [20.5, 5.0, None]]
+    assert group.detail["passed"][0] == [None, None]
 
 
-def test_filtered_inputs_do_not_line_up_with_members(engine):
+def test_filter_says_which_member_rows_passed(engine):
     group = group_step(engine, "SELECT SUM(order_id) FILTER (WHERE order_id > 3) FROM orders")
-    # Only rows that passed FILTER are inputs, so they cannot be shown per member row.
-    assert group.detail["inputs"][0] == [[4, 5]]
-    assert group.detail["inputs_per_row"] == [False]
+    # Every member row's input, and whether it passed FILTER (spec 004, user review).
+    assert group.detail["inputs"][0] == [[1, 2, 3, 4, 5]]
+    assert group.detail["passed"][0] == [[False, False, False, True, True]]
+    assert group.detail["calculations"][0] == [
+        "SUM(order_id) FILTER(WHERE order_id > 3) = 4 + 5 = 9 (FILTER kept 2 of 5 rows)"
+    ]
+
+
+def test_count_star_filter_counts_the_rows_that_passed(engine):
+    group = group_step(
+        engine,
+        "SELECT status, COUNT(*), COUNT(*) FILTER (WHERE customer_id > 1) "
+        "FROM orders GROUP BY status",
+    )
+    # Cancelled: orders 2 (customer 1) and 3 (customer 2) → one passes.
+    assert group.rows[0] == ["Cancelled", 2, 1]
+    assert group.detail["inputs"][0] == [[1, 1], [1, 1]]  # COUNT(*) reads 1 per row
+    assert group.detail["passed"][0] == [None, [False, True]]
+    assert group.detail["calculations"][0][1] == (
+        "COUNT(*) FILTER(WHERE customer_id > 1) = 1 row (FILTER kept 1 of 2 rows)"
+    )
+
+
+def test_aggregate_uses_name_where_each_aggregate_appears(engine):
+    group = group_step(
+        engine,
+        "SELECT status, COUNT(*) AS n, ROUND(100.0 * COUNT(*) FILTER (WHERE order_id > 2) "
+        "/ COUNT(*), 1) AS pct FROM orders GROUP BY status HAVING COUNT(*) > 1",
+    )
+    assert group.detail["aggregates"] == [
+        "COUNT(*)",
+        "COUNT(*) FILTER(WHERE order_id > 2)",
+    ]
+    assert group.detail["aggregate_uses"] == [["n", "pct", "HAVING"], ["pct"]]
 
 
 def test_columns_read_by_keys_and_aggregates_single_table(engine):
