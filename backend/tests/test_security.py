@@ -25,8 +25,10 @@ def test_file_access_is_blocked(engine):
 
 
 def test_unsupported_clause_is_named(engine):
-    # QUALIFY belongs to window functions (roadmap item 7), still unsupported.
-    with pytest.raises(UnsupportedFeature, match="QUALIFY"):
+    # GROUPS frames stay out of scope (spec 007).
+    with pytest.raises(UnsupportedFeature, match="GROUPS frame"):
         build_steps(
-            engine, "SELECT status FROM orders QUALIFY ROW_NUMBER() OVER (ORDER BY order_id) = 1"
+            engine,
+            "SELECT SUM(order_id) OVER (ORDER BY order_id GROUPS BETWEEN 1 PRECEDING "
+            "AND CURRENT ROW) FROM orders",
         )

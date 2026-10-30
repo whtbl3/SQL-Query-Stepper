@@ -73,10 +73,10 @@ _SUPPORTED_ARGS = {
     "order",
     "limit",
     "offset",
+    "windows",
+    "qualify",
 }
 _CLAUSE_NAMES = {
-    "qualify": "QUALIFY",
-    "windows": "WINDOW",
     "with_": "WITH (CTE)",
 }
 
@@ -619,11 +619,8 @@ def _where_step(
             exact = False
             query = base
             columns, rows = _fetch(engine, base)
-            filtered = (
-                base.where(original.copy(), copy=True)
-                if clause == "WHERE"
-                else base.having(original.copy(), copy=True)
-            )
+            add = {"WHERE": base.where, "HAVING": base.having, "QUALIFY": base.qualify}[clause]
+            filtered = add(original.copy(), copy=True)
             _, kept_rows = _fetch(engine, filtered)
             kept = {tuple(r) for r in row_ids(columns, kept_rows)}
             results = [True if tuple(r) in kept else None for r in row_ids(columns, rows)]
@@ -883,11 +880,13 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
         if step.kind == "join":
             query = query.join(joins[joined].copy())
             joined += 1
-        elif step.kind in ("where", "group", "having"):
+        elif step.kind in ("where", "group", "having", "qualify"):
             node = select.args.get(step.kind)
             if node is not None:
                 query.set(step.kind, node.copy())
-        if step.kind in _TAIL_CLAUSES:
+        if step.kind == "window":
+            step.sql = step.label
+        elif step.kind in _TAIL_CLAUSES:
             # SELECT, then DISTINCT, ORDER BY and LIMIT/OFFSET join one at a time.
             shown = select.copy()
             for later in _TAIL_CLAUSES[_TAIL_CLAUSES.index(step.kind) + 1 :]:
@@ -912,6 +911,9 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         check_supported(where.this)
     if having:
         check_supported(having.this, "HAVING")
+    qualify = select.args.get("qualify")
+    if qualify:
+        check_supported(qualify.this, "QUALIFY")
 
     joins_ast = select.args.get("joins")
     if joins_ast:
@@ -958,25 +960,31 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
     windows = find_windows(select)  # also rejects window forms we cannot show
     if grouping is None:
-        if windows:
-            condition = (
-                expand_aliases(where.this, select, {c.lower() for c in source_columns})[0]
-                if where
-                else None
+        if windows or qualify:
+            # "Rows so far" after WHERE, the input of window functions and of QUALIFY.
+            base = (
+                _so_far(select, sources, len(joins))
+                if joins_ast
+                else exp.select("*").from_(select.args["from_"].this.copy()).order_by(RID)
             )
-            if joins_ast:
-                base = _so_far(select, sources, len(joins))
-                names = [s.alias for s in sources]
-            else:
-                base = exp.select("*").from_(select.args["from_"].this.copy())
-                names = []
-            if condition is not None:
-                base = base.where(condition.copy())
+            if where:
+                lowered = {c.lower() for c in source_columns}
+                base = base.where(expand_aliases(where.this, select, lowered)[0])
+            names = [s.alias for s in sources] if joins_ast else []
             for fn in windows:
                 steps.append(_window_step(engine, fn, base, rid, names))
+            if qualify:
+                owner = _owner_of(sources) if joins_ast else (lambda _: None)
+                steps.append(
+                    _where_step(
+                        engine, select, base, source_columns, names, owner, clause="QUALIFY"
+                    )
+                )
         steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
         return steps
 
+    if qualify:
+        raise UnsupportedFeature("QUALIFY with GROUP BY")
     condition = None
     if where:
         condition, _ = expand_aliases(where.this, select, {c.lower() for c in source_columns})
