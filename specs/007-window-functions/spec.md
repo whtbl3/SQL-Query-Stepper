@@ -43,6 +43,13 @@ filters on the results like WHERE.
       the value was taken from, or why it is NULL / the default.
 - [ ] Given a named window (WINDOW w AS …) or several functions sharing a window, then
       each function still gets its own step, showing the resolved window.
+- [ ] Given an aggregate used as a window function (SUM(x) OVER …), then it is computed
+      over the frame of each row, not over a GROUP BY group, and the step says so.
+- [ ] Given a window function over GROUP BY aggregates (SUM(SUM(amount)) OVER (),
+      RANK() OVER (ORDER BY COUNT(*) DESC)), then the inner aggregate is computed in the
+      GROUP BY step, the window step's rows are the groups (one per group, with that
+      aggregate's value), and the calculation uses the group values, e.g.
+      "SUM over all groups = 40 + 20 + 25 = 85".
 - [ ] Given QUALIFY, then a QUALIFY step after the window steps lists every row with its
       TRUE / FALSE / NULL result and reason, like WHERE, with the hide switch.
 - [ ] Given any window query in the correctness corpus, then the last step matches
