@@ -63,7 +63,8 @@ filters on the results like WHERE.
 
 ## Decisions (resolved open questions, 2026-10-30)
 1. **Choosing a row:** hovering shows its frame; clicking pins it so the calculation can
-   be read; the first row is pinned when the step opens.
+   be read. Changed 2026-10-30 after user review: no row is pinned when the step opens
+   (a pinned first row looked like it meant something).
 2. **Partition layout:** like the GROUP BY outline, one header row per partition with its
    rows below; every row stays visible.
 3. **QUALIFY** is included now, as a step after the window steps.

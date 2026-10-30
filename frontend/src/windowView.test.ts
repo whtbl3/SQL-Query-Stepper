@@ -29,6 +29,10 @@ const step: Step = {
 };
 
 describe("frameState", () => {
+  it("highlights nothing until a row is pointed at or pinned", () => {
+    expect(frameState(step, null, null)).toEqual(["", "", "", ""]);
+  });
+
   it("marks the chosen row and the rest of its frame", () => {
     expect(frameState(step, 1, null)).toEqual(["in-frame", "current", "", ""]);
   });
