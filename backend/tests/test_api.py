@@ -187,3 +187,21 @@ def test_ungrouped_column_error_has_a_hint(client):
         "Hint: every selected column must be in GROUP BY or inside an aggregate "
         "such as COUNT or MAX."
     )
+
+
+def test_select_distinct_order_limit_steps_over_http(client):
+    client.post("/api/tables", json={"markdown": f"orders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={"sql": "SELECT DISTINCT status FROM orders ORDER BY status DESC LIMIT 1"},
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["from", "select", "distinct", "order", "limit"]
+    select, distinct, order, limit = steps[1:]
+    assert select["detail"]["previous_rows"] == [1, 2, 3, 4, 5]
+    assert distinct["row_status"].count("kept") == 2
+    assert order["rows"] == [["Completed"], ["Cancelled"]]
+    assert order["detail"]["previous_rows"] == [1, 2]
+    assert limit["row_status"] == ["kept", "removed"]
+    assert limit["sql"] == "SELECT DISTINCT status FROM orders ORDER BY status DESC LIMIT 1"
