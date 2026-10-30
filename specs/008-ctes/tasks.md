@@ -6,5 +6,5 @@
       notes, display-name rewrite, RECURSIVE / UNION body unsupported.
 - [x] T3 Correctness corpus 052–057 and API test.
 - [x] T4 Frontend: `StepBody` extraction (no behaviour change), `CteView` with nested pipeline.
-- [ ] T5 `make check`, docs, spec Implemented, merge; browser check by user.
+- [x] T5 `make check`, docs, spec Implemented, merge; browser check by user.
 

@@ -1,5 +1,5 @@
 # Spec 008: CTE steps (WITH)
-Status: Approved · Intent: roadmap item 8, intent decision "CTEs as nested pipelines" · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 8, intent decision "CTEs as nested pipelines" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -20,22 +20,22 @@ name like a table, and its steps say when a source is a CTE.
 - Me, reusing one CTE twice (a self-join) and seeing it is computed once.
 
 ## Acceptance criteria
-- [ ] Given WITH and one or more CTEs, then there is one CTE step per CTE, in written order,
+- [x] Given WITH and one or more CTEs, then there is one CTE step per CTE, in written order,
       before the main query's steps.
-- [ ] Given a CTE step, then it shows the CTE's resulting table under the CTE's name, and
+- [x] Given a CTE step, then it shows the CTE's resulting table under the CTE's name, and
       its own steps can be opened; they work like the steps of any query (all features of
       specs 001–007 inside a CTE).
-- [ ] Given a CTE that reads an earlier CTE, then its FROM/JOIN step names that CTE as the
+- [x] Given a CTE that reads an earlier CTE, then its FROM/JOIN step names that CTE as the
       source and shows the earlier CTE's rows.
-- [ ] Given the main query reads a CTE, then its FROM/JOIN steps say the source is a CTE
+- [x] Given the main query reads a CTE, then its FROM/JOIN steps say the source is a CTE
       (not a loaded table) and show its rows.
-- [ ] Given a CTE with a column list (name(a, b)), then its table uses those column names.
-- [ ] Given a CTE read more than once, then it is computed once and its step says how many
+- [x] Given a CTE with a column list (name(a, b)), then its table uses those column names.
+- [x] Given a CTE read more than once, then it is computed once and its step says how many
       times it is read.
-- [ ] Given a CTE with the same name as a loaded table, then the CTE is used, and the step
+- [x] Given a CTE with the same name as a loaded table, then the CTE is used, and the step
       notes that it hides the table of the same name.
-- [ ] Given a CTE that is never read, then its step still appears, marked "not used".
-- [ ] Given any CTE query in the correctness corpus, then the last step matches DuckDB
+- [x] Given a CTE that is never read, then its step still appears, marked "not used".
+- [x] Given any CTE query in the correctness corpus, then the last step matches DuckDB
       (chained CTEs, a CTE read twice, a CTE hiding a table, column lists, CTEs with joins,
       GROUP BY, windows and ORDER BY/LIMIT inside).
 
