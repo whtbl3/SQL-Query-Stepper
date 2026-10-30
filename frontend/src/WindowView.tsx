@@ -11,10 +11,11 @@ function Value({ value }: { value: Cell }) {
 
 /** A window step: partitions with their rows in window order and the function's value.
  *  Pointing at a row shows its frame; clicking (or Enter) pins it so its calculation can be
- *  read below the table. The first row is pinned when the step opens. */
+ *  read below the table. Nothing is chosen until the user points at or clicks a row. */
 export function WindowView({ step }: { step: Step }) {
   const d = step.detail ?? {};
-  const [pinned, setPinned] = useState<number | null>(step.rows.length > 0 ? 0 : null);
+  // Nothing is chosen until the user points at or clicks a row (spec 007, user review).
+  const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const states = frameState(step, pinned, hovered);
   const chosen = hovered ?? pinned;
@@ -103,19 +104,20 @@ export function WindowView({ step }: { step: Step }) {
           ))}
         </tbody>
       </table>
-      {chosen !== null && (
-        <div className="window-explain" aria-live="polite">
+      <div className="window-explain" aria-live="polite">
+        {chosen !== null ? (
           <p>
             <strong>Row #{chosen + 1}</strong>
             {hovered === null ? " (pinned)" : ""}: {step.reasons[chosen]}
           </p>
-          {d.frame_text && <p className="hint">Frame: {d.frame_text}</p>}
-          {d.shared_with && d.shared_with.length > 0 && (
-            <p className="hint">Same window as: {d.shared_with.join(", ")}</p>
-          )}
-          <p className="hint">Point at a row to see its frame; click a row to pin it.</p>
-        </div>
-      )}
+        ) : (
+          <p>Point at a row to see its frame and how its value was computed; click to pin it.</p>
+        )}
+        {d.frame_text && <p className="hint">Frame: {d.frame_text}</p>}
+        {d.shared_with && d.shared_with.length > 0 && (
+          <p className="hint">Same window as: {d.shared_with.join(", ")}</p>
+        )}
+      </div>
     </div>
   );
 }
