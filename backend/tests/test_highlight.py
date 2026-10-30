@@ -77,3 +77,123 @@ def test_paths_of_derived_and_nested(engine):
     by_scope = {s: n for k, s, n in found}
     assert by_scope["query 2"].sql() == "SELECT customer_id FROM customers"
     assert by_scope["t"].sql() == "SELECT COUNT(*) AS n FROM ids"
+
+
+def shown(engine, sql: str) -> list[tuple[str, str, list[str], list[str], list[str]]]:
+    """Per step: kind, scope, and the text of its main, reads and context spans."""
+    out = []
+    for step in build_steps(engine, sql):
+        h = step.highlight or {"main": [], "reads": [], "context": []}
+        out.append(
+            (
+                step.kind,
+                step.scope or "main",
+                *([sql[a:b] for a, b in h[part]] for part in ("main", "reads", "context")),
+            )
+        )
+    return out
+
+
+def mains(engine, sql: str) -> dict[str, list[str]]:
+    return {f"{k}:{s}": m for k, s, m, _, _ in shown(engine, sql)}
+
+
+def test_each_clause_of_a_query(engine):
+    sql = (
+        "SELECT DISTINCT c.name, COUNT(*) AS n FROM customers c "
+        "LEFT JOIN orders o ON o.customer_id = c.customer_id "
+        "WHERE c.customer_id < 4 GROUP BY c.name HAVING COUNT(*) >= 0 "
+        "ORDER BY n DESC, c.name LIMIT 3 OFFSET 1"
+    )
+    assert [(k, m) for k, _, m, _, _ in shown(engine, sql)] == [
+        ("from", ["FROM customers c"]),
+        ("join", ["LEFT JOIN orders o ON o.customer_id = c.customer_id"]),
+        ("where", ["WHERE c.customer_id < 4"]),
+        ("group", ["GROUP BY c.name"]),
+        ("having", ["HAVING COUNT(*) >= 0"]),
+        ("select", ["SELECT DISTINCT c.name, COUNT(*) AS n"]),
+        ("distinct", ["DISTINCT"]),
+        ("order", ["ORDER BY n DESC, c.name"]),
+        ("limit", ["LIMIT 3 OFFSET 1"]),
+    ]
+
+
+def test_group_by_reads_its_aggregates(engine):
+    sql = (
+        "SELECT customer_id, COUNT(*) AS n, SUM(order_id + 1) FROM orders "
+        "GROUP BY customer_id HAVING MAX(order_id) > 0"
+    )
+    group = next(r for r in shown(engine, sql) if r[0] == "group")
+    assert group[3] == ["COUNT(*)", "SUM(order_id + 1)", "MAX(order_id)"]
+
+
+def test_window_step_marks_its_functions(engine):
+    sql = (
+        "SELECT order_id, SUM(order_id) OVER (PARTITION BY customer_id) AS s, "
+        "ROW_NUMBER() OVER (ORDER BY order_id) AS r FROM orders"
+    )
+    windows = [m for k, _, m, _, _ in shown(engine, sql) if k == "window"]
+    assert windows == [
+        ["SUM(order_id) OVER (PARTITION BY customer_id)"],
+        ["ROW_NUMBER() OVER (ORDER BY order_id)"],
+    ]
+
+
+def test_steps_inside_a_cte_and_the_same_keyword_twice(engine):
+    sql = (
+        "WITH big AS (SELECT * FROM orders WHERE order_id > 2)\n"
+        "SELECT customer_id FROM big WHERE customer_id > 1"
+    )
+    rows = shown(engine, sql)
+    assert rows[1] == (
+        "where",
+        "big",
+        ["WHERE order_id > 2"],
+        [],
+        ["(SELECT * FROM orders WHERE order_id > 2)"],
+    )
+    assert rows[4][:3] == ("where", "main", ["WHERE customer_id > 1"])
+    assert rows[4][4] == []
+
+
+def test_correlated_subquery_steps(engine):
+    sql = (
+        "SELECT name FROM customers c WHERE EXISTS "
+        "(SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)"
+    )
+    per_row = next(r for r in shown(engine, sql) if r[0] == "per_row")
+    assert per_row[2] == ["EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)"]
+    assert per_row[3] == ["c.customer_id"]
+    inner_where = next(r for r in shown(engine, sql) if r[:2] == ("where", "subquery 1 (WHERE)"))
+    assert inner_where[2] == ["WHERE o.customer_id = c.customer_id"]
+
+
+def test_combine_steps_mark_their_operator_and_sides(engine):
+    sql = (
+        "SELECT customer_id FROM customers UNION "
+        "SELECT customer_id FROM orders INTERSECT ALL (SELECT order_id FROM payments) ORDER BY 1"
+    )
+    combines = [r for r in shown(engine, sql) if r[0] == "setop"]
+    assert combines[0][2:4] == (
+        ["INTERSECT ALL"],
+        ["SELECT customer_id FROM orders", "(SELECT order_id FROM payments)"],
+    )
+    assert combines[1][2] == ["UNION"]
+    assert mains(engine, sql)["order:main"] == ["ORDER BY 1"]
+    assert mains(engine, sql)["select:query 3"] == ["SELECT order_id"]
+
+
+def test_comments_and_odd_spacing(engine):
+    sql = (
+        "-- top\nSELECT  name\n  FROM   customers  /* c */\n"
+        "WHERE\n   customer_id  >  1 -- more\n  AND name <> 'x'\nORDER BY name"
+    )
+    found = mains(engine, sql)
+    assert found["where:main"] == ["WHERE\n   customer_id  >  1 -- more\n  AND name <> 'x'"]
+    assert found["from:main"] == ["FROM   customers"]
+    assert found["order:main"] == ["ORDER BY name"]
+
+
+def test_offsets_count_characters_not_bytes(engine):
+    sql = "SELECT name AS \"tên\" FROM customers WHERE name <> 'Đức'"
+    assert mains(engine, sql)["where:main"] == ["WHERE name <> 'Đức'"]

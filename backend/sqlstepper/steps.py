@@ -22,6 +22,7 @@ from sqlstepper.grouping import (
     group_notes,
     parse_grouping,
 )
+from sqlstepper.highlight import add_highlights
 from sqlstepper.joins import (
     JoinSpec,
     Source,
@@ -111,6 +112,8 @@ class Step:
     detail: dict[str, Any] | None = None
     # CTE queries: the CTE this step builds (None: the main query).
     scope: str | None = None
+    # The part of the user's SQL this step runs (spec 012): {main, reads, context}.
+    highlight: dict[str, list[list[int]]] | None = None
 
 
 def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
@@ -982,7 +985,9 @@ def build_steps(engine: Engine, sql: str, outer_rows: dict[int, int] | None = No
     row whose own steps are shown (spec 010; the first row by default)."""
     # Subqueries and the parts of set operations are numbered in reading order across the
     # whole request (specs 009, 011).
-    return _build_query(engine, sql, (), itertools.count(1), outer_rows or {}, itertools.count(1))
+    steps = _build_query(engine, sql, (), itertools.count(1), outer_rows or {}, itertools.count(1))
+    add_highlights(sql, steps)
+    return steps
 
 
 def _build_query(
