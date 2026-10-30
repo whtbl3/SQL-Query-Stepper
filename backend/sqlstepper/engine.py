@@ -175,8 +175,13 @@ class Engine:
         described = self.con.execute(f'DESCRIBE "{table}"').fetchall()
         return [c for c, *_ in described if not is_rid(c)]
 
+    def table_names(self) -> list[str]:
+        """Loaded tables; temp tables of CTEs (`__cte_…`) are never listed."""
+        return self._table_names()
+
     def _table_names(self) -> list[str]:
-        return [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
+        names = [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
+        return [n for n in names if not n.startswith("__cte_")]
 
     def run(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
         result = self.con.execute(sql)

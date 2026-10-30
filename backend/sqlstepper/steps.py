@@ -9,6 +9,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import ParseError
 
+from sqlstepper.cte import build_cte_steps
 from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
 from sqlstepper.grouping import (
@@ -79,10 +80,9 @@ _SUPPORTED_ARGS = {
     "offset",
     "windows",
     "qualify",
+    "with_",
 }
-_CLAUSE_NAMES = {
-    "with_": "WITH (CTE)",
-}
+_CLAUSE_NAMES = {}
 
 
 class TooManyRows(StepError):
@@ -926,8 +926,12 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
 
 
 def build_steps(engine: Engine, sql: str) -> list[Step]:
+    select = _parse_select(sql)
+    if select.args.get("with_"):
+        # Each CTE is built by this same function on its own body (spec 008).
+        return build_cte_steps(engine, select, lambda body: build_steps(engine, body), Step)
     steps = _build_steps(engine, sql)
-    _shown_sql(_parse_select(sql), steps)
+    _shown_sql(select, steps)
     return steps
 
 
