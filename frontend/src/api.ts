@@ -32,7 +32,7 @@ export interface Step {
 export interface CteResult {
   name: string;
   /** A WITH, a subquery in FROM / JOIN, or a subquery inside an expression (spec 009). */
-  kind: "cte" | "from" | "subquery";
+  kind: "cte" | "from" | "subquery" | "query" | "set";
   columns: string[];
   rows: number;
   /** CTEs only: how often, and by whom, they are read. */
@@ -103,6 +103,14 @@ export interface StepDetail {
   /** CTE queries: the last step of a CTE holds its table; FROM / JOIN name a CTE they read. */
   cte_result?: CteResult;
   cte_source?: string;
+  /** Set operations (spec 011): the operator, the sides it reads (left first) and, per
+   *  row, which side it comes from (0 left, 1 right). */
+  set_op?: {
+    operator: string;
+    name: string;
+    inputs: { name: string; rows: number }[];
+    sides: number[];
+  };
   /** Correlated subqueries (per_row step): the subquery, what its answer is, the outer
    *  columns it reads, the outer row whose steps are shown, and how many inputs it ran for (input_count). */
   subquery?: string;

@@ -31,6 +31,7 @@ from sqlstepper.joins import (
     parse_sources,
     sql_literal,
 )
+from sqlstepper.setop import build_setop_steps
 from sqlstepper.subquery import build_subquery_steps, has_subqueries
 from sqlstepper.tail import (
     TailRows,
@@ -87,6 +88,7 @@ _SUPPORTED_ARGS = {
     "with_",
 }
 _CLAUSE_NAMES = {}
+_SET_OPERATION_ARGS = {"this", "expression", "distinct", "with_", "order", "limit", "offset"}
 
 
 class TooManyRows(StepError):
@@ -110,22 +112,58 @@ class Step:
     scope: str | None = None
 
 
-def _parse_select(sql: str) -> exp.Select:
+def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
+    """One SELECT, or a set operation whose every part is a SELECT (spec 011)."""
     try:
         statements = [s for s in sqlglot.parse(sql, read="duckdb") if s is not None]
     except ParseError as e:
         raise SqlParseError(str(e)) from e
     if len(statements) != 1:
         raise NotSelect("Enter exactly one statement.")
-    select = statements[0]
-    if not isinstance(select, exp.Select):
+    query = statements[0]
+    if isinstance(query, exp.SetOperation):
+        _check_set_operation(query)
+    elif isinstance(query, exp.Select):
+        _check_select(query)
+    else:
         raise NotSelect("Only SELECT queries can be visualized.")
+    return query
+
+
+def _parse_select(sql: str) -> exp.Select:
+    query = _parse_query(sql)
+    if not isinstance(query, exp.Select):
+        raise NotSelect("Only SELECT queries can be visualized.")
+    return query
+
+
+def _check_select(select: exp.Select) -> None:
     for arg, value in select.args.items():
         if value and arg not in _SUPPORTED_ARGS:
             raise UnsupportedFeature(_CLAUSE_NAMES.get(arg, arg.upper()))
     if not select.args.get("from_"):
         raise UnsupportedFeature("SELECT without FROM")
-    return select
+    sources = [select.args["from_"], *(select.args.get("joins") or [])]
+    if any(isinstance(s.this, exp.Values) for s in sources):
+        raise UnsupportedFeature("VALUES lists")
+
+
+def _check_set_operation(node: exp.SetOperation) -> None:
+    if node.args.get("by_name"):
+        raise UnsupportedFeature(f"{node.key.upper()} BY NAME")
+    for arg, value in node.args.items():
+        if value and arg not in _SET_OPERATION_ARGS:
+            raise UnsupportedFeature(f"{arg.upper()} in {node.key.upper()}")
+    for side in (node.this, node.expression):
+        part = side.this if isinstance(side, exp.Subquery) else side
+        if isinstance(part, exp.SetOperation):
+            if any(part.args.get(a) for a in ("order", "limit", "offset")):
+                raise UnsupportedFeature("ORDER BY / LIMIT on a parenthesised set operation")
+            _check_set_operation(part)
+        elif isinstance(part, exp.Select):
+            _check_select(part)
+        else:
+            raise NotSelect("Every part of UNION / INTERSECT / EXCEPT must be a SELECT.")
 
 
 def _projects_rid(select: exp.Select) -> bool:
@@ -943,20 +981,25 @@ def build_steps(
     sql: str,
     numbering: Iterator[int] | None = None,
     outer_rows: dict[int, int] | None = None,
+    query_numbering: Iterator[int] | None = None,
 ) -> list[Step]:
     """The steps of `sql`. `outer_rows` chooses, per correlated subquery number, the outer
     row whose own steps are shown (spec 010; the first row by default)."""
-    select = _parse_select(sql)
+    select = _parse_query(sql)
     # Subqueries are numbered in reading order across the whole request (spec 009).
     numbering = numbering or itertools.count(1)
     outer_rows = outer_rows or {}
+    # So are the parts of set operations ("query 1", "query 2", …; spec 011).
+    query_numbering = query_numbering or itertools.count(1)
 
     def build(body: str) -> list[Step]:
-        return build_steps(engine, body, numbering, outer_rows)
+        return build_steps(engine, body, numbering, outer_rows, query_numbering)
 
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
         return build_cte_steps(engine, select, build)
+    if isinstance(select, exp.SetOperation):
+        return build_setop_steps(engine, select, build, query_numbering, _run_text(engine), Step)
     if has_subqueries(select):
         return build_subquery_steps(engine, select, build, numbering, outer_rows)
     steps = _build_steps(engine, sql)

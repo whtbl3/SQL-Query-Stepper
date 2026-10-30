@@ -146,6 +146,8 @@ def note_sources(
 ) -> None:
     """FROM / JOIN steps of `select` (scope None) whose source is a CTE or a subquery say so,
     and name it for the UI to link. `what(name)` describes the source."""
+    if not isinstance(select, exp.Select):
+        return  # a set operation: its queries are groups of their own (spec 011)
     sources = [select.args["from_"].this, *(j.this for j in select.args.get("joins") or [])]
     reading = [s for s in steps if s.scope is None and s.kind in ("from", "join")]
     for step, source in zip(reading, sources, strict=False):
@@ -194,8 +196,6 @@ def build_cte_steps(
             name = cte.alias
             if name.startswith("__"):
                 raise UnsupportedFeature("CTE names starting with __")
-            if not isinstance(cte.this, exp.Select):
-                raise UnsupportedFeature("set operation in a CTE")
             known = dict(ctes)
             body_sql = _rewrite(cte.this.copy(), ctes, reads, name).sql("duckdb")
             own_steps = build(body_sql)

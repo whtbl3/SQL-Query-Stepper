@@ -14,6 +14,8 @@ import {
   filtersRows,
   headerNotes,
   perRowMarks,
+  setOpBands,
+  setOpRanges,
   tailColumns,
   truthColumns,
   visibleRows,
@@ -47,7 +49,11 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
   const sourceKind = sourceStep !== null ? steps[sourceStep].detail?.cte_result?.kind : undefined;
   const madeBy = sourceKind === "from" ? "its subquery" : `WITH ${source}`;
   const statusText = (s: RowStatus) =>
-    s === "added" && source ? `Rows of ${source}, the result of ${madeBy}` : STATUS_TEXT[s];
+    s === "added" && source
+      ? `Rows of ${source}, the result of ${madeBy}`
+      : step.kind === "setop"
+        ? SET_OP_STATUS_TEXT[s]
+        : STATUS_TEXT[s];
 
   return (
     <section
@@ -95,6 +101,7 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
         </p>
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
+      {step.detail?.set_op && <SetOpBanner steps={steps} current={current} onSelect={onSelect} />}
       {step.kind === "per_row" && (
         <p className="cte-banner">
           The next steps run {step.detail?.subquery} for row{" "}
@@ -125,6 +132,7 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
             selectedColumns={
               step.kind === "per_row" ? [...perRowMarks(step), step.columns.length - 1] : []
             }
+            bands={setOpBands(step)}
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)
@@ -158,6 +166,37 @@ function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void
   };
 }
 
+/** A set operation step: which rows come from which side, with links to the steps that
+ *  made each side's rows. */
+function SetOpBanner({ steps, current, onSelect }: Omit<Props, "footer" | "onChooseOuterRow">) {
+  const step = steps[current];
+  const ranges = setOpRanges(step);
+  return (
+    <p className="cte-banner">
+      {step.label} combines{" "}
+      {ranges.map((r, i) => {
+        const target = cteResultStep(steps, r.name, current);
+        return (
+          <span key={r.name}>
+            {i > 0 && " with "}
+            <strong>{r.name}</strong> ({r.to < r.from ? "no rows" : `rows ${r.from}–${r.to}`}
+            {target !== null && onSelect && (
+              <>
+                ,{" "}
+                <button type="button" className="link" onClick={() => onSelect(target)}>
+                  step {target + 1}
+                </button>
+              </>
+            )}
+            )
+          </span>
+        );
+      })}
+      . Columns are matched by position.
+    </p>
+  );
+}
+
 /** "customer_id = 102": the outer values of the chosen row of a per_row step. */
 function chosenValues(step: Step): string {
   const row = step.rows[step.detail?.chosen ?? 0] ?? [];
@@ -165,6 +204,15 @@ function chosenValues(step: Step): string {
     .map((c) => `${c} = ${formatCell(row[step.columns.indexOf(c)] ?? null)}`)
     .join(", ");
 }
+
+// A combine step reads two sides: its rows are not "from the previous step".
+const SET_OP_STATUS_TEXT: Record<RowStatus, string> = {
+  added: "Rows of both sides",
+  kept: "Rows in the result",
+  removed: "Rows left out of the result",
+  matched: "Rows in the result",
+  null_extended: "Rows in the result",
+};
 
 const STATUS_TEXT: Record<RowStatus, string> = {
   added: "Rows read from the table",

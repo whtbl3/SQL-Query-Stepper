@@ -79,14 +79,14 @@ def _kind(node: exp.Expression) -> str:
     return "scalar"
 
 
-def _body(node: exp.Expression) -> exp.Select:
+def _body(node: exp.Expression) -> exp.Select | exp.SetOperation:
     body = node if isinstance(node, exp.Select) else node.this
-    if not isinstance(body, exp.Select):
-        raise UnsupportedFeature("set operation in a subquery")
+    if not isinstance(body, exp.Select | exp.SetOperation):
+        raise UnsupportedFeature(f"{body.key.upper()} in a subquery")
     return body
 
 
-def _is_correlated(engine: Engine, body: exp.Select, whole: exp.Select) -> bool:
+def _is_correlated(engine: Engine, body: exp.Select | exp.SetOperation, whole: exp.Select) -> bool:
     """DuckDB decides: a body that cannot run alone while the whole query can reads the
     outer row (correlated). Anything else wrong is the user's error, reported as is."""
     try:
@@ -181,6 +181,8 @@ def build_subquery_steps(
         for node, kind, clause in found:
             body = _body(node)
             if _is_correlated(engine, body, select):
+                if isinstance(body, exp.SetOperation):
+                    raise UnsupportedFeature("set operation in a correlated subquery")
                 if kind == "from":
                     raise UnsupportedFeature("correlated subquery in FROM (LATERAL)")
                 if clause == "QUALIFY":

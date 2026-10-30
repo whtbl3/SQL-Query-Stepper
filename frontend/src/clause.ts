@@ -20,6 +20,7 @@ const CLAUSES: Record<string, ClauseStyle> = {
   cte: { keyword: "WITH", colorVar: "--clause-other" },
   subquery: { keyword: "SUBQUERY", colorVar: "--clause-subquery" },
   per_row: { keyword: "EACH ROW", colorVar: "--clause-subquery" },
+  setop: { keyword: "SET OPERATION", colorVar: "--clause-setop" },
 };
 
 export function clauseOf(kind: string): ClauseStyle {
@@ -34,12 +35,15 @@ interface StepLike {
 
 /** The keyword shown for a step: the clause, or the join type ("LEFT JOIN") for joins. */
 export function stepKeyword(step: StepLike): string {
+  // Set operations: the label is the operator ("UNION ALL").
+  if (step.kind === "setop") return step.label;
   return step.detail?.join_type ?? clauseOf(step.kind).keyword;
 }
 
 /** The part of a step label after its keyword: "FROM customers" → "customers". */
 export function stepDetail(step: StepLike): string {
   const keyword = stepKeyword(step);
+  if (step.label === keyword) return "";
   return step.label.startsWith(`${keyword} `) ? step.label.slice(keyword.length + 1) : step.label;
 }
 

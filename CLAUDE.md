@@ -11,7 +11,7 @@ Full spec: docs/project-spec.md (read when needed; not loaded every session).
 - Node comes from nvm and is not on PATH in non-interactive shells; the Makefile adds it. Prefer `make` targets over raw `npm`/`npx`.
 
 ## Rules that are easy to break
-- IMPORTANT: User SQL is untrusted. Accept only a single SELECT (checked on the sqlglot AST) and run it on a DuckDB connection with `enable_external_access = false`. Never weaken this.
+- IMPORTANT: User SQL is untrusted. Accept only a single query whose parts are all SELECTs (one SELECT, or UNION / INTERSECT / EXCEPT of SELECTs; checked on the sqlglot AST) and run it on a DuckDB connection with `enable_external_access = false`. Never weaken this.
 - Never read or edit `.env` or other secret files; use `.env.example`.
 - If a test fails, fix the code, not the test.
 - Every intermediate table is computed by DuckDB from a derived query (ADR 0001). Never re-implement SQL semantics in Python or TS; unsupported SQL raises `UnsupportedFeature`.

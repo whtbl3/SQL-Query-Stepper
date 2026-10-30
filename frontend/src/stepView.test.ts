@@ -9,6 +9,8 @@ import {
   keptCount,
   perRowMarks,
   scopeGroups,
+  setOpBands,
+  setOpRanges,
   tailColumns,
   truthColumns,
   visibleRows,
@@ -216,6 +218,71 @@ describe("CTE steps in the pipeline", () => {
     expect(cteResultStep(steps, "big", 4)).toBe(1);
     expect(cteResultStep(steps, "totals", 4)).toBe(3);
     expect(cteResultStep(steps, "missing", 4)).toBeNull();
+  });
+});
+
+describe("set operations", () => {
+  const setop: Step = {
+    kind: "setop",
+    label: "UNION",
+    sql: "",
+    columns: ["id"],
+    rows: [[1], [2], [1]],
+    row_status: ["kept", "kept", "removed"],
+    reasons: [null, null, "same as row #1"],
+    source_names: [],
+    sources: [],
+    scope: null,
+    detail: {
+      set_op: {
+        operator: "UNION",
+        name: "query 1 UNION query 2",
+        inputs: [
+          { name: "query 1", rows: 2 },
+          { name: "query 2", rows: 1 },
+        ],
+        sides: [0, 0, 1],
+      },
+    },
+  };
+
+  it("hides removed rows like WHERE", () => {
+    expect(filtersRows(setop)).toBe(true);
+  });
+
+  it("bands rows by the side they come from", () => {
+    expect(setOpBands(setop)).toEqual([
+      { label: "query 1", band: 0, first: true },
+      { label: "query 1", band: 0, first: false },
+      { label: "query 2", band: 1, first: true },
+    ]);
+    expect(setOpBands({ ...setop, detail: null })).toBeUndefined();
+  });
+
+  it("gives each side its row range", () => {
+    expect(setOpRanges(setop)).toEqual([
+      { name: "query 1", from: 1, to: 2 },
+      { name: "query 2", from: 3, to: 3 },
+    ]);
+  });
+
+  it("lists the sides a combine step reads in its group", () => {
+    const leaf = (scope: string): Step => ({ ...setop, kind: "select", scope, detail: null });
+    expect(scopeGroups([leaf("query 1"), leaf("query 2"), setop])).toEqual([
+      { scope: "query 1", start: 0, end: 1, reads: [] },
+      { scope: "query 2", start: 1, end: 2, reads: [] },
+      { scope: null, start: 2, end: 3, reads: ["query 1", "query 2"] },
+    ]);
+  });
+
+  it("says what a query's rows are for", () => {
+    const base = { columns: ["id"], rows: 2, notes: [], read_by: ["UNION"] };
+    expect(cteResultText({ ...base, name: "query 1", kind: "query" })).toBe(
+      "These rows are query 1 (id): 2 rows, combined by UNION in a later step.",
+    );
+    expect(cteResultText({ ...base, name: "query 2 INTERSECT query 3", kind: "set" })).toBe(
+      "These rows are the result of query 2 INTERSECT query 3 (id): 2 rows, combined by UNION in a later step.",
+    );
   });
 });
 
