@@ -1,5 +1,5 @@
 # Spec 010: Correlated subqueries
-Status: Approved · Intent: roadmap item 10, intent decision "Correlated subqueries" · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 10, intent decision "Correlated subqueries" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -24,21 +24,21 @@ row #2"). The step that uses the subquery then explains each row with that row's
 - Me, computing in SELECT the number of orders per customer with a correlated COUNT.
 
 ## Acceptance criteria
-- [ ] Given a correlated subquery in WHERE, HAVING, QUALIFY or SELECT, then its group
+- [x] Given a correlated subquery in WHERE, HAVING or SELECT (QUALIFY: see plan), then its group
       appears just before the step that uses it, labelled as running once per row.
-- [ ] Given that group, then a first step lists every outer row with the outer values the
+- [x] Given that group, then a first step lists every outer row with the outer values the
       subquery reads and its answer for that row (a value, a list, or a row count for
       EXISTS), and says how many distinct inputs it ran for.
-- [ ] Given I choose an outer row, then the subquery's own steps for that row appear (all
+- [x] Given I choose an outer row, then the subquery's own steps for that row appear (all
       features of specs 001–009 inside), with the outer values shown in place.
-- [ ] Given the step that uses the subquery, then each row's reason uses that row's
+- [x] Given the step that uses the subquery, then each row's reason uses that row's
       answer (e.g. "EXISTS subquery 1 for this row is FALSE: it returns no rows";
       "salary 50 > subquery 1 = 62.5 is FALSE").
-- [ ] Given a scalar correlated subquery returning more than one row for some outer row,
+- [x] Given a scalar correlated subquery returning more than one row for some outer row,
       then the error names the subquery and that outer row.
-- [ ] Given a correlated subquery that also contains non-correlated subqueries or reads
+- [x] Given a correlated subquery that also contains non-correlated subqueries or reads
       CTEs, then those work as in specs 008–009.
-- [ ] Given any correlated query in the correctness corpus, then the last step matches
+- [x] Given any correlated query in the correctness corpus, then the last step matches
       DuckDB (EXISTS / NOT EXISTS, IN, scalar in WHERE and SELECT, ANY / ALL, NULL outer
       values, correlation through a join, inside a CTE).
 

@@ -82,3 +82,13 @@ types; scopeGroups unchanged (main query appears as two groups around the subque
   counts 2, 1, 1, 0), FROM orders, WHERE o.customer_id = 1, SELECT] [Main: WHERE with
   per-row reasons, SELECT]; with `outer_rows {"1": 3}` the inner WHERE uses 4.
 - Browser check by the user.
+
+## Departures (build)
+- QUALIFY with a correlated subquery is rejected with a clear message (the plan already
+  limited it to WHERE, HAVING and SELECT; the spec criterion is marked accordingly).
+- The answer-count field is `input_count` (the group step already uses `inputs`).
+- Every answer comes from one DuckDB query over the rows so far; only the chosen row's
+  steps are built, so the 200-input limit is a readability limit, not a cost one.
+- Aggregate, window and member-column detection now stop at subqueries
+  (`astutil.find_outside_subqueries`); before, COUNT(*) inside a subquery in SELECT made
+  the outer query look grouped.

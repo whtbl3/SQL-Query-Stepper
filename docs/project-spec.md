@@ -63,8 +63,9 @@ HTTP API (JSON):
 - Table errors: 400 `{kind: "table" | "too_large", error}`; messages name table and line.
 - `POST /api/steps` — body `{sql}` → StepTree, or `{error, position}` on parse /
   unsupported-feature / DuckDB error.
-- `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
-  for one outer row (later phase).
+- `POST /api/steps` also takes `outer_rows: {"<subquery number>": row}` to choose, per
+  correlated subquery, the outer row whose own steps are shown (spec 010; replaces the
+  planned separate endpoint).
 
 Implemented so far: `[WITH ...] SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
 [WHERE ...] [GROUP BY ...] [HAVING ...] [WINDOW ...] [QUALIFY ...] [ORDER BY ...]
@@ -104,7 +105,13 @@ alias (`cte_result.kind` `from`); a subquery in WHERE, HAVING, QUALIFY or SELECT
 `{kind: list, values, has_null}` or `{kind: rows, count}`; the query reads it through a
 reference DuckDB evaluates per row, and reasons name it ("customer_id 2 is not in
 subquery 1 (1, 3, NULL), …"). Correlated subqueries and subqueries in ON, ORDER BY or
-GROUP BY are unsupported.
+GROUP BY are unsupported. Spec 010: a correlated subquery in WHERE, HAVING or SELECT
+is a group just before the step that uses it: a `per_row` step (the rows so far, each with
+the subquery's answer computed by DuckDB; `detail` = `{subquery, answer_kind, outer_refs,
+outer_columns, chosen, input_count}`), then the subquery's own steps for the chosen outer
+row, its outer values written in. Reasons use each row's answer. More than 200 distinct
+outer inputs, correlation in FROM / QUALIFY, and two levels of correlation are
+unsupported.
 `children` arrives with later roadmap items.
 
 The browser remembers loaded tables (localStorage) and re-sends them when the server
