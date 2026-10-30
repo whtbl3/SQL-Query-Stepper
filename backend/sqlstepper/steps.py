@@ -18,7 +18,14 @@ from sqlstepper.grouping import (
     group_notes,
     parse_grouping,
 )
-from sqlstepper.joins import JoinSpec, Source, StepTable, explain_join, parse_sources
+from sqlstepper.joins import (
+    JoinSpec,
+    Source,
+    StepTable,
+    explain_join,
+    match_groups,
+    parse_sources,
+)
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
 )
@@ -200,6 +207,9 @@ def _run_join_queries(
             status = [_join_status(r) for r in after.rids]
             right = _source_table(engine, select.args["joins"][count - 1].this, spec.source)
             reasons, unmatched = explain_join(spec, sources[:count], before, after, right, status)
+            right_rids = [r[0] for r in right.rids]
+            match = match_groups(before.rids, right_rids, after.rids, status)
+            colorable = match.pop("colorable")
             step = Step(
                 "join",
                 spec.label,
@@ -210,7 +220,18 @@ def _run_join_queries(
                 reasons,
                 names,
                 after.rids,
-                {"join_type": spec.join_type, "unmatched": unmatched},
+                {
+                    "join_type": spec.join_type,
+                    "unmatched": unmatched,
+                    # The joined table, shown beside "rows so far" (the previous step).
+                    "right": {"columns": right.columns, "rows": right.rows, "rids": right_rids},
+                    # Colour group per row of each input and of the result (None = no match).
+                    "match": match,
+                    "colorable": colorable,
+                    "notes": []
+                    if colorable
+                    else ["every row pairs with every row, so there are no matches to colour"],
+                },
             )
         steps.append(step)
         before = after
