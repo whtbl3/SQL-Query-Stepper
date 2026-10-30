@@ -1,7 +1,7 @@
 # Tasks 005: Match colours and column highlights
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1 `match_groups`: one-to-many, many-to-many, unmatched both sides, padded, chained.
+- [x] T1 `match_groups`: one-to-many, many-to-many, unmatched both sides, padded, chained.
 - [ ] T2 Join detail: `right`, `match`, `colorable` (+ CROSS / always-true note).
 - [ ] T3 `columns_read` + `key_columns` / `aggregate_columns` (single table and joins).
 - [ ] T4 Frontend helpers `matchColor`, `columnRoles` (tests first).
