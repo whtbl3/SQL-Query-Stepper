@@ -1,4 +1,5 @@
-export type Cell = string | number | boolean | null;
+/** A cell value; a list comes from a correlated IN / ANY / ALL subquery (spec 010). */
+export type Cell = string | number | boolean | null | Cell[];
 
 export type RowStatus = "added" | "kept" | "removed" | "matched" | "null_extended";
 
@@ -102,6 +103,14 @@ export interface StepDetail {
   /** CTE queries: the last step of a CTE holds its table; FROM / JOIN name a CTE they read. */
   cte_result?: CteResult;
   cte_source?: string;
+  /** Correlated subqueries (per_row step): the subquery, what its answer is, the outer
+   *  columns it reads, the outer row whose steps are shown, and how many inputs it ran for (input_count). */
+  subquery?: string;
+  answer_kind?: string;
+  outer_refs?: string[];
+  outer_columns?: string[];
+  chosen?: number;
+  input_count?: number;
   /** Window: per function, where the query uses it (SELECT outputs, QUALIFY). */
   uses?: AggregateUse[][];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
@@ -170,7 +179,10 @@ export async function deleteTable(name: string): Promise<void> {
   await request("DELETE", `/api/tables/${encodeURIComponent(name)}`);
 }
 
-export async function runSteps(sql: string): Promise<Step[]> {
-  const data = await post<{ steps: Step[] }>("/api/steps", { sql });
+export async function runSteps(
+  sql: string,
+  outerRows: Record<number, number> = {},
+): Promise<Step[]> {
+  const data = await post<{ steps: Step[] }>("/api/steps", { sql, outer_rows: outerRows });
   return data.steps;
 }

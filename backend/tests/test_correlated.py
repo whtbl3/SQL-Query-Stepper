@@ -38,7 +38,7 @@ def test_answers_for_every_outer_row(engine):
     assert answers.detail["outer_columns"] == ["customer_id"]
     assert answers.detail["outer_refs"] == ["c.customer_id"]
     assert answers.detail["chosen"] == 0
-    assert answers.detail["inputs"] == 4
+    assert answers.detail["input_count"] == 4
 
 
 def test_steps_for_the_chosen_outer_row(engine):

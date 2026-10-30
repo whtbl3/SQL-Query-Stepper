@@ -166,7 +166,8 @@ def test_correlated_subquery_in_from_is_not_supported(engine):
     with pytest.raises(UnsupportedFeature, match="correlated subquery in FROM"):
         build_steps(
             engine,
-            "SELECT * FROM customers c, (SELECT * FROM orders o WHERE o.customer_id = c.customer_id) t",
+            "SELECT * FROM customers c, "
+            "(SELECT * FROM orders o WHERE o.customer_id = c.customer_id) t",
         )
 
 

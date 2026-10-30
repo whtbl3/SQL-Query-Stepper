@@ -4,6 +4,7 @@ import type { Cell } from "./api";
 export function formatCell(value: Cell): string {
   if (value === null) return "NULL";
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+  if (Array.isArray(value)) return `[${value.map(formatCell).join(", ")}]`;
   return String(value);
 }
 

@@ -12,6 +12,7 @@ import {
   cteResultText,
   filtersRows,
   headerNotes,
+  perRowMarks,
   tailColumns,
   truthColumns,
   visibleRows,
@@ -23,11 +24,13 @@ interface Props {
   footer?: ReactNode;
   /** Move to another step (links from a CTE to the steps that build or read it). */
   onSelect?: (index: number) => void;
+  /** Correlated subqueries: show the steps of `subquery` for outer row `row`. */
+  onChooseOuterRow?: (subquery: string, row: number) => void;
 }
 
 /** One step of the pipeline: its header, its table (or outline / window view), notes and
  *  rows without a match. */
-export function StepBody({ steps, current, footer, onSelect }: Props) {
+export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }: Props) {
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
@@ -67,7 +70,7 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
             Hide removed rows
           </label>
         )}
-        {!["window", "group"].includes(step.kind) && (
+        {!["window", "group", "per_row"].includes(step.kind) && (
           <ul className="legend">
             {statuses.map((s) => (
               <li key={s} className={`status-${s}`}>
@@ -91,6 +94,13 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
         </p>
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
+      {step.kind === "per_row" && (
+        <p className="cte-banner">
+          The steps after this one run {step.detail?.subquery} for outer row #
+          {(step.detail?.chosen ?? 0) + 1}
+          {onChooseOuterRow ? "; choose another row to see its run." : "."}
+        </p>
+      )}
       <div className="result-scroll">
         {step.kind === "group" ? (
           <GroupOutline key={current} step={step} />
@@ -109,7 +119,13 @@ export function StepBody({ steps, current, footer, onSelect }: Props) {
             {...joinColoring(step, hover, setHover)}
             extraColumns={tailColumns(step)}
             headerNotes={headerNotes(step)}
-            markedColumns={step.detail?.sort_columns}
+            markedColumns={step.kind === "per_row" ? perRowMarks(step) : step.detail?.sort_columns}
+            selectedRow={step.kind === "per_row" ? (step.detail?.chosen ?? 0) : null}
+            onRowClick={
+              step.kind === "per_row" && onChooseOuterRow
+                ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)
+                : undefined
+            }
           />
         )}
       </div>

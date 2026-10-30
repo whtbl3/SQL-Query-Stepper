@@ -30,3 +30,10 @@ describe("isNumericColumn", () => {
     expect(isNumericColumn([[null], [null]], 0)).toBe(false);
   });
 });
+
+describe("formatCell with lists", () => {
+  it("shows a list from a subquery as [a, b]", () => {
+    expect(formatCell([1, null, "x"])).toBe("[1, NULL, x]");
+    expect(formatCell([])).toBe("[]");
+  });
+});

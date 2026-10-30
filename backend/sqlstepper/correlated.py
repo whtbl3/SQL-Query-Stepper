@@ -170,7 +170,7 @@ def per_row_steps(
             "outer_refs": ref_sql,
             "outer_columns": outer_columns,
             "chosen": entry.chosen,
-            "inputs": inputs,
+            "input_count": inputs,
             "notes": [
                 f"{entry.label} reads {', '.join(ref_sql)} from the outer row, so it runs "
                 f"once for each row ({inputs} different "

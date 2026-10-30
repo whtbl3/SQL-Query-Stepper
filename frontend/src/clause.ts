@@ -19,6 +19,7 @@ const CLAUSES: Record<string, ClauseStyle> = {
   limit: { keyword: "LIMIT", colorVar: "--clause-limit" },
   cte: { keyword: "WITH", colorVar: "--clause-other" },
   subquery: { keyword: "SUBQUERY", colorVar: "--clause-other" },
+  per_row: { keyword: "EACH ROW", colorVar: "--clause-other" },
 };
 
 export function clauseOf(kind: string): ClauseStyle {
