@@ -66,8 +66,8 @@ HTTP API (JSON):
 - `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
   for one outer row (later phase).
 
-Implemented so far: `SELECT <projection> FROM <table> [JOIN ...]* [WHERE ...]
-[GROUP BY ...] [HAVING ...]` with INNER,
+Implemented so far: `SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
+[WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ...] [LIMIT ...] [OFFSET ...]` with INNER,
 LEFT, RIGHT, FULL, CROSS (and comma) joins, ON or USING (spec 002). The WHERE step (spec
 003) lists every previous row with `row_status` kept/removed and `detail` = `{parts,
 combinator, part_values, results, exact, notes}`; SELECT aliases in WHERE resolve as in
@@ -77,7 +77,11 @@ notes}`) and a `having` step shaped like WHERE; GROUP BY ALL, positions and alia
 as in DuckDB; ROLLUP / CUBE / GROUPING SETS are unsupported. Spec 005: join steps also
 return `detail.right` (the joined table), `detail.match` (colour group per row of each input
 and of the result, from the pairs DuckDB produced) and `colorable`; group steps return
-`key_columns` and `aggregate_columns` for highlighting. Join queries show qualified
+`key_columns` and `aggregate_columns` for highlighting. Spec 006: SELECT, DISTINCT, ORDER BY
+and LIMIT/OFFSET are steps of their own (kinds `select`, `distinct`, `order`, `limit`); the
+last step's kept rows are the result. `detail.previous_rows` links rows to the step before;
+SELECT adds `expressions`; ORDER BY adds `sort_columns`, `extra` (keys not selected), `ties`
+and `tie_groups`; LIMIT PERCENT is unsupported. Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
 functions in join queries, and all later clauses return `kind: unsupported`.

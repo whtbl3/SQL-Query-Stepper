@@ -60,6 +60,15 @@ export interface StepDetail {
   inputs?: Cell[][][];
   /** Per group, per aggregate: whether each member row passed FILTER (null: no FILTER). */
   passed?: ((boolean | null)[] | null)[][];
+  /** SELECT / DISTINCT / ORDER BY / LIMIT: each row's number in the step before. */
+  previous_rows?: (number | null)[];
+  /** SELECT: `alias ← expression` per output column, null for plain columns. */
+  expressions?: (string | null)[];
+  /** ORDER BY: indexes of output columns that are sort keys, keys not selected, ties. */
+  sort_columns?: number[];
+  extra?: { header: string; values: Cell[] }[];
+  ties?: boolean[];
+  tie_groups?: number[];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
   aggregate_uses?: AggregateUse[][];
   /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */

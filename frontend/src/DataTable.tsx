@@ -26,6 +26,12 @@ interface Props {
   keyColumns?: string[];
   /** Called with the row index when a row is pointed at or focused, null when left. */
   onRowHover?: (r: number | null) => void;
+  /** Extra columns after the data (e.g. "from #k", "was #k · tie"). */
+  extraColumns?: { header: string; values: Cell[] }[];
+  /** Small text under a column's header (e.g. "← price * 2"). */
+  headerNotes?: (string | null)[];
+  /** Columns marked in the header as sort keys. */
+  markedColumns?: number[];
 }
 
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
@@ -59,6 +65,9 @@ export function DataTable({
   emphasized = null,
   keyColumns = [],
   onRowHover,
+  extraColumns = [],
+  headerNotes,
+  markedColumns = [],
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -87,12 +96,21 @@ export function DataTable({
           {columns.map((c, i) => {
             const { prefix, name } = splitQualified(c, sourceNames);
             return (
-              // Columns may repeat a name (SELECT a, a); position is the identity.
-              // biome-ignore lint/suspicious/noArrayIndexKey: see above
-              <th key={i} scope="col" className={numeric[i] ? "num" : undefined}>
+              <th
+                // Columns may repeat a name (SELECT a, a); position is the identity.
+                // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                key={i}
+                scope="col"
+                className={
+                  [numeric[i] ? "num" : "", markedColumns.includes(i) ? "sort-key" : ""]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+              >
                 {prefix && <span className="alias">{prefix}</span>}
                 {name}
                 {types && <span className="type">{types[i]}</span>}
+                {headerNotes?.[i] && <span className="type">{headerNotes[i]}</span>}
               </th>
             );
           })}
@@ -101,6 +119,11 @@ export function DataTable({
               from
             </th>
           )}
+          {extraColumns.map((e) => (
+            <th key={e.header} scope="col" className="extra">
+              {e.header}
+            </th>
+          ))}
           {checks.map((c) => (
             <th key={c.header} scope="col" className="check">
               {c.header}
@@ -141,6 +164,11 @@ export function DataTable({
               </td>
             ))}
             {showFrom && <td className="from">{sourceLabel(sourceNames, sources[r] ?? [])}</td>}
+            {extraColumns.map((e) => (
+              <td key={e.header} className="extra">
+                <CellView value={e.values[r] ?? null} />
+              </td>
+            ))}
             {checks.map((c) => (
               <td key={c.header} className="check">
                 <Truth value={c.values[r]} />

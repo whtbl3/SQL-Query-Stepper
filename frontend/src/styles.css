@@ -1337,3 +1337,22 @@ kbd {
   font: 600 11px var(--font-mono);
   color: var(--text);
 }
+
+/* ---------- SELECT / DISTINCT / ORDER BY / LIMIT (spec 006) ---------- */
+
+.data th.sort-key {
+  box-shadow: inset 0 -3px 0 var(--clause-order);
+}
+
+.data th.extra,
+.data td.extra {
+  color: var(--muted);
+  font-size: 12px;
+  border-left: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data tr.status-removed td.extra {
+  text-decoration: none;
+  opacity: 1;
+}

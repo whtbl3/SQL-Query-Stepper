@@ -27,6 +27,17 @@ from sqlstepper.joins import (
     match_groups,
     parse_sources,
 )
+from sqlstepper.tail import (
+    TailRows,
+    build_tail,
+    distinct_rows,
+    distinct_window,
+    expressions_shown,
+    order_rows,
+    ordered_sql,
+    previous_rows,
+    select_rows,
+)
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
 )
@@ -43,14 +54,21 @@ __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeatur
 MAX_STEP_ROWS = 10_000
 
 # Select args we can step through; any other non-empty arg is unsupported.
-_SUPPORTED_ARGS = {"expressions", "from_", "joins", "where", "group", "having"}
+_SUPPORTED_ARGS = {
+    "expressions",
+    "from_",
+    "joins",
+    "where",
+    "group",
+    "having",
+    "distinct",
+    "order",
+    "limit",
+    "offset",
+}
 _CLAUSE_NAMES = {
     "qualify": "QUALIFY",
     "windows": "WINDOW",
-    "order": "ORDER BY",
-    "limit": "LIMIT",
-    "offset": "OFFSET",
-    "distinct": "DISTINCT",
     "with_": "WITH (CTE)",
 }
 
@@ -105,6 +123,281 @@ def _fetch(engine: Engine, query: exp.Select) -> tuple[list[str], list[tuple[Any
             "Use smaller tables or a narrower join condition."
         )
     return columns, rows
+
+
+def _run_text(engine: Engine) -> Callable[[str], tuple[list[str], list[tuple[Any, ...]]]]:
+    """Run SQL text (already ordered), refusing steps too large to read."""
+
+    def run(sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
+        columns, rows = engine.run(f"{sql} LIMIT {MAX_STEP_ROWS + 1}")
+        if len(rows) > MAX_STEP_ROWS:
+            raise TooManyRows(
+                f"This step has more than {MAX_STEP_ROWS:,} rows. "
+                "Use smaller tables or a narrower join condition."
+            )
+        return columns, rows
+
+    return run
+
+
+def _select_step(
+    engine: Engine,
+    select: exp.Select,
+    previous: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """Output columns computed for every row (or group) of the previous step."""
+    run = _run_text(engine)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
+    values, identities, _ = select_rows(run, tail)
+    key_count = None if group_keys is None else len(group_keys)
+    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
+    return Step(
+        "select",
+        f"SELECT {projection}",
+        "",
+        tail.names,
+        values,
+        ["kept"] * len(values),
+        [None] * len(values),
+        [],
+        [],
+        {
+            "previous_rows": previous_rows(identities, previous.sources, previous.rows, key_count),
+            "expressions": expressions_shown(select) or [None] * len(tail.names),
+        },
+    )
+
+
+def _ordering(select: exp.Select) -> list[exp.Ordered]:
+    order = select.args.get("order")
+    return list(order.expressions) if order else []
+
+
+def _distinct_on(select: exp.Select) -> list[exp.Expression] | None:
+    distinct = select.args.get("distinct")
+    on = distinct.args.get("on") if distinct else None
+    return list(on.expressions) if on is not None else None
+
+
+def _tail(
+    engine: Engine,
+    select: exp.Select,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> TailRows:
+    """T for this query, with the ORDER BY keys first and then any DISTINCT ON keys."""
+    keys = [o.this for o in _ordering(select)] + (_distinct_on(select) or [])
+    return build_tail(
+        lambda sql: engine.run(f"{sql} LIMIT 0")[0], select, row_id_exprs, group_keys, keys
+    )
+
+
+def _distinct_step(
+    engine: Engine,
+    select: exp.Select,
+    select_step: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """Every row of the SELECT step; rows equal to an earlier kept row are removed."""
+    run = _run_text(engine)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
+    ordering = _ordering(select)
+    on = _distinct_on(select)
+    order_refs = tail.keys[: len(ordering)]
+    on_refs = tail.keys[len(ordering) :] if on is not None else None
+    ranks, firsts = distinct_rows(run, tail, on_refs, ordered_sql(order_refs, ordering))
+
+    kept = [r == 1 for r in ranks]
+    if on is None:
+        label = "DISTINCT"
+        reasons = [None if k else f"same as row #{f}" for k, f in zip(kept, firsts, strict=True)]
+    else:
+        on_text = ", ".join(e.sql("duckdb") for e in on)
+        label = f"DISTINCT ON ({on_text})"
+        reasons = [
+            None if k else f"row #{f} comes first for the same {on_text}"
+            for k, f in zip(kept, firsts, strict=True)
+        ]
+
+    notes: list[str] = []
+    removed_with_null = any(
+        not k and any(v is None for v in row) for k, row in zip(kept, select_step.rows, strict=True)
+    )
+    if on is None and removed_with_null:
+        notes.append(
+            "DISTINCT treats NULLs as equal, so rows that differ only in NULLs count as "
+            "duplicates (unlike WHERE, where NULL = NULL is not TRUE)"
+        )
+    if on is not None and not ordering:
+        notes.append("without ORDER BY, which row comes first for each key is not guaranteed")
+    return Step(
+        "distinct",
+        label,
+        "",
+        select_step.columns,
+        select_step.rows,
+        ["kept" if k else "removed" for k in kept],
+        reasons,
+        [],
+        [],
+        {"notes": notes},
+    )
+
+
+def _order_step(
+    engine: Engine,
+    select: exp.Select,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """The rows still in the query (after DISTINCT), in ORDER BY order."""
+    run = _run_text(engine)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
+    ordering = _ordering(select)
+    key_refs = tail.keys[: len(ordering)]
+    order_by = ordered_sql(key_refs, ordering)
+    distinct = None
+    if select.args.get("distinct"):
+        on = _distinct_on(select)
+        on_refs = tail.keys[len(ordering) :] if on is not None else None
+        distinct = distinct_window(tail, on_refs, order_by)
+    rows = order_rows(run, tail, key_refs, order_by, distinct)
+
+    key_columns = [tail.outputs.index(r) for r in key_refs if r in tail.outputs]
+    extra_keys = [
+        o.this.sql("duckdb")
+        for o, r in zip(ordering, key_refs, strict=True)
+        if r.startswith("__ord_")
+    ]
+    ties = [n > 1 for n in rows.tie_counts]
+
+    # Which sort keys hold a NULL in some row, read from the values DuckDB returned.
+    def key_values(k: int) -> list[Any]:
+        ref = key_refs[k]
+        if ref in tail.outputs:
+            return [row[tail.outputs.index(ref)] for row in rows.values]
+        return rows.extra[[r for r in key_refs if r.startswith("__ord_")].index(ref)]
+
+    notes: list[str] = []
+    if any(None in key_values(k) and not o.args.get("nulls_first") for k, o in enumerate(ordering)):
+        notes.append(
+            "DuckDB puts NULLs last in both directions, also with DESC (PostgreSQL puts them "
+            "first with DESC); write NULLS FIRST to change it"
+        )
+    if any(ties):
+        notes.append(
+            "rows marked tie have equal values in every sort key, so their order among "
+            "themselves is not guaranteed; add another sort key to fix it"
+        )
+    return Step(
+        "order",
+        "ORDER BY " + ", ".join(o.sql("duckdb") for o in ordering),
+        "",
+        tail.names,
+        rows.values,
+        ["kept"] * len(rows.values),
+        [None] * len(rows.values),
+        [],
+        [],
+        {
+            "previous_rows": rows.positions,
+            "sort_columns": key_columns,
+            "extra": [
+                {"header": h, "values": v} for h, v in zip(extra_keys, rows.extra, strict=True)
+            ],
+            "ties": ties,
+            "tie_groups": rows.tie_groups,
+            "notes": notes,
+        },
+    )
+
+
+def _limit_step(engine: Engine, select: exp.Select, previous: Step) -> Step:
+    """The rows still in the query, in order, each skipped by OFFSET, kept, or past LIMIT."""
+    run = _run_text(engine)
+    limit_node, offset_node = select.args.get("limit"), select.args.get("offset")
+    if limit_node is not None and limit_node.args.get("limit_options"):
+        raise UnsupportedFeature("LIMIT PERCENT")
+
+    def value(node: exp.Expression | None) -> int | None:
+        # DuckDB evaluates the expression (LIMIT 1 + 1); Python only compares positions.
+        return None if node is None else run(f"SELECT {node.expression.sql('duckdb')}")[1][0][0]
+
+    limit, offset = value(limit_node), value(offset_node) or 0
+    remaining = [i for i, st in enumerate(previous.row_status) if st != "removed"]
+    statuses, reasons = [], []
+    for p in range(1, len(remaining) + 1):
+        if p <= offset:
+            statuses.append("removed")
+            reasons.append(f"skipped by OFFSET {offset}")
+        elif limit is None or p <= offset + limit:
+            statuses.append("kept")
+            reasons.append("kept")
+        else:
+            statuses.append("removed")
+            reasons.append(f"beyond LIMIT {limit}")
+
+    notes: list[str] = []
+    if previous.kind != "order":
+        notes.append(
+            "there is no ORDER BY, so which rows are kept is not guaranteed and may change "
+            "between runs"
+        )
+    else:
+        groups = [previous.detail["tie_groups"][i] for i in remaining]
+        keys = previous.label.removeprefix("ORDER BY ")
+        for cut, clause, verb in [
+            (offset, "OFFSET", "skips"),
+            (None if limit is None else offset + limit, "LIMIT", "keeps"),
+        ]:
+            if cut and 0 < cut < len(groups) and groups[cut - 1] == groups[cut]:
+                notes.append(
+                    f"rows #{cut} and #{cut + 1} tie on {keys}; {clause} {verb} one of them "
+                    "arbitrarily"
+                )
+
+    label = " ".join(
+        part
+        for part in (
+            f"LIMIT {limit_node.expression.sql('duckdb')}" if limit_node else "",
+            f"OFFSET {offset_node.expression.sql('duckdb')}" if offset_node else "",
+        )
+        if part
+    )
+    return Step(
+        "limit",
+        label,
+        "",
+        previous.columns,
+        [previous.rows[i] for i in remaining],
+        statuses,
+        list(reasons),
+        [],
+        [],
+        {"previous_rows": [i + 1 for i in remaining], "notes": notes},
+    )
+
+
+def _tail_steps(
+    engine: Engine,
+    select: exp.Select,
+    previous: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> list[Step]:
+    """SELECT, then DISTINCT, ORDER BY and LIMIT / OFFSET when the query has them."""
+    select_step = _select_step(engine, select, previous, row_id_exprs, group_keys)
+    steps = [select_step]
+    if select.args.get("distinct"):
+        steps.append(_distinct_step(engine, select, select_step, row_id_exprs, group_keys))
+    if select.args.get("order"):
+        steps.append(_order_step(engine, select, row_id_exprs, group_keys))
+    if select.args.get("limit") or select.args.get("offset"):
+        steps.append(_limit_step(engine, select, steps[-1]))
+    return steps
 
 
 def _run_step(
@@ -246,38 +539,6 @@ def _run_join_queries(
         steps.append(step)
         before = after
     return steps
-
-
-def _final_select(engine: Engine, select: exp.Select, sources: list[Source]) -> Step:
-    executed = select.copy()
-    if not _projects_rid(executed):
-        executed = executed.select(
-            *(
-                exp.column(RID, table=s.alias, quoted=True).as_(_rid_alias(i))
-                for i, s in enumerate(sources)
-            ),
-            append=True,
-        )
-    executed = executed.order_by(
-        *(
-            exp.column(RID, table=s.alias, quoted=True).sql("duckdb") + " NULLS LAST"
-            for s in sources
-        )
-    )
-    columns, rows = _fetch(engine, executed)
-    table = strip_rid(columns, rows)
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    return Step(
-        "select",
-        f"SELECT {projection}",
-        select.sql("duckdb"),
-        table["columns"],
-        table["rows"],
-        ["kept"] * len(rows),
-        [None] * len(rows),
-        [s.alias for s in sources],
-        row_ids(columns, rows),
-    )
 
 
 # ---------- WHERE ----------
@@ -530,22 +791,13 @@ def _group_step(
     )
 
 
-def _grouped_final(engine: Engine, select: exp.Select) -> Step:
-    """The user's grouped query as written, in a stable order (no row ids: they would
-    break GROUP BY)."""
-    query = sqlglot.parse_one(f"{select.sql('duckdb')} ORDER BY ALL NULLS LAST", read="duckdb")
-    assert isinstance(query, exp.Select)
-    columns, rows = _fetch(engine, query)
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    return Step(
-        "select",
-        f"SELECT {projection}",
-        select.sql("duckdb"),
-        columns,
-        [list(r) for r in rows],
-        ["kept"] * len(rows),
-        [None] * len(rows),
-    )
+_TAIL_CLAUSES = ["select", "distinct", "order", "limit"]
+_TAIL_ARGS = {
+    "select": [],
+    "distinct": ["distinct"],
+    "order": ["order"],
+    "limit": ["limit", "offset"],
+}
 
 
 def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
@@ -562,8 +814,13 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             node = select.args.get(step.kind)
             if node is not None:
                 query.set(step.kind, node.copy())
-        if step.kind == "select":
-            step.sql = select.sql("duckdb")
+        if step.kind in _TAIL_CLAUSES:
+            # SELECT, then DISTINCT, ORDER BY and LIMIT/OFFSET join one at a time.
+            shown = select.copy()
+            for later in _TAIL_CLAUSES[_TAIL_CLAUSES.index(step.kind) + 1 :]:
+                for arg in _TAIL_ARGS[later]:
+                    shown.set(arg, None)
+            step.sql = shown.sql("duckdb")
         else:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
@@ -620,13 +877,14 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
             steps.append(_where_step(engine, select, base, source_columns, []))
         rid = exp.column(RID)
 
+    row_id_exprs = (
+        [exp.column(RID, table=s.alias, quoted=True) for s in sources]
+        if joins_ast
+        else [exp.column(RID)]
+    )
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
     if grouping is None:
-        if joins_ast:
-            steps.append(_final_select(engine, select, sources))
-        else:
-            projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-            steps.append(_run_step(engine, "select", f"SELECT {projection}", select, "kept"))
+        steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
         return steps
 
     condition = None
@@ -636,5 +894,5 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     if having:
         base = _group_query(select, grouping, rid, condition)
         steps.append(_where_step(engine, select, base, source_columns, [], clause="HAVING"))
-    steps.append(_grouped_final(engine, select))
+    steps += _tail_steps(engine, select, steps[-1], row_id_exprs, grouping.keys)
     return steps
