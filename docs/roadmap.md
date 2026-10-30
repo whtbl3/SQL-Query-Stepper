@@ -5,7 +5,7 @@
 | 1 | Walking skeleton: paste one Markdown table, run `SELECT * FROM t`, see FROM step + result; one test vs DuckDB; `make check` passes | Implemented | — |
 | 2 | Table input: several Markdown tables + CSV upload, NULL handling, row ids | Implemented | [001](../specs/001-table-input/spec.md) |
 | 3 | FROM + JOIN steps (INNER, LEFT, RIGHT, FULL, CROSS), row lineage, NULL-padded rows marked | Implemented | [002](../specs/002-join-steps/spec.md) |
-| 4 | WHERE step with per-row reason (TRUE / FALSE / NULL for each predicate) | Planned | — |
+| 4 | WHERE step with per-row reason (TRUE / FALSE / NULL for each predicate) | Implemented | [003](../specs/003-where-step/spec.md) |
 | 5 | GROUP BY + aggregates + HAVING (show groups, which groups are dropped) | Planned | — |
 | 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Planned | — |
 | 7 | Window functions: partition → order → frame view per row | Planned | — |

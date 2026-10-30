@@ -12,6 +12,22 @@ interface Props {
   sources?: (number | null)[][];
   /** Per row, why it is in this step ("why" column, shown when any row has one). */
   reasons?: (string | null)[];
+  /** TRUE/FALSE/NULL columns (WHERE parts and result), shown before "why". */
+  checks?: TruthColumn[];
+  /** Rows to show, by index; row numbers stay those of the full step. */
+  rowIndexes?: number[];
+}
+
+/** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
+export interface TruthColumn {
+  header: string;
+  values: (boolean | null | "unknown")[];
+}
+
+function Truth({ value }: { value: boolean | null | "unknown" }) {
+  if (value === "unknown") return <span className="truth truth-unknown">not TRUE</span>;
+  const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
+  return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
 }
 
 function CellView({ value }: { value: Cell }) {
@@ -27,7 +43,10 @@ export function DataTable({
   sourceNames = [],
   sources,
   reasons,
+  checks = [],
+  rowIndexes,
 }: Props) {
+  const shown = rowIndexes ?? rows.map((_, i) => i);
   // Numeric columns align right as a whole (header and NULLs too), so digits line up.
   const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
   const cellClass = (value: Cell, column: number) =>
@@ -59,6 +78,11 @@ export function DataTable({
               from
             </th>
           )}
+          {checks.map((c) => (
+            <th key={c.header} scope="col" className="check">
+              {c.header}
+            </th>
+          ))}
           {showWhy && (
             <th scope="col" className="why">
               why
@@ -67,18 +91,22 @@ export function DataTable({
         </tr>
       </thead>
       <tbody>
-        {rows.map((row, r) => (
-          // Rows have no stable id in the API yet; order is stable per table.
-          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+        {shown.map((r) => (
+          // Rows have no stable id in the API yet; the index is stable per step.
           <tr key={r} className={rowStatus ? `status-${rowStatus[r]}` : undefined}>
             <td className="rownum">{r + 1}</td>
-            {row.map((cell, c) => (
+            {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={cellClass(cell, c)}>
                 <CellView value={cell} />
               </td>
             ))}
             {showFrom && <td className="from">{sourceLabel(sourceNames, sources[r] ?? [])}</td>}
+            {checks.map((c) => (
+              <td key={c.header} className="check">
+                <Truth value={c.values[r]} />
+              </td>
+            ))}
             {showWhy && <td className="why">{reasons?.[r]}</td>}
           </tr>
         ))}

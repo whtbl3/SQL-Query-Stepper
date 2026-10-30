@@ -188,9 +188,14 @@ def is_rid(column: str) -> bool:
     return column == RID or column.startswith(f"{RID}_")
 
 
+def is_hidden(column: str) -> bool:
+    """Columns we add for our own bookkeeping (row ids, WHERE results); never shown."""
+    return is_rid(column) or column.startswith(("__where", "__part_"))
+
+
 def strip_rid(columns: list[str], rows: list[tuple[Any, ...]]) -> dict[str, Any]:
-    """Drop hidden row-id columns before showing a table to the user."""
-    keep = [i for i, c in enumerate(columns) if not is_rid(c)]
+    """Drop hidden columns (row ids, WHERE results) before showing a table to the user."""
+    keep = [i for i, c in enumerate(columns) if not is_hidden(c)]
     return {
         "columns": [columns[i] for i in keep],
         "rows": [[row[i] for i in keep] for row in rows],

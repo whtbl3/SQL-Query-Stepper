@@ -1,24 +1,35 @@
 """Turn a SELECT into logical steps; every step's table is computed by DuckDB (ADR 0001)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import duckdb
 import sqlglot
 from sqlglot import exp
 from sqlglot.errors import ParseError
 
-from sqlstepper.engine import RID, Engine, row_ids, strip_rid
+from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
 from sqlstepper.errors import NotSelect, SqlParseError, StepError, UnsupportedFeature
 from sqlstepper.joins import JoinSpec, Source, StepTable, explain_join, parse_sources
+from sqlstepper.where import (
+    COMPARISONS as _COMPARISONS,
+)
+from sqlstepper.where import (
+    WhereValues,
+    check_supported,
+    expand_aliases,
+    explain_where,
+    split_parts,
+)
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
 MAX_STEP_ROWS = 10_000
 
 # Select args we can step through; any other non-empty arg is unsupported.
-_SUPPORTED_ARGS = {"expressions", "from_", "joins"}
+_SUPPORTED_ARGS = {"expressions", "from_", "joins", "where"}
 _CLAUSE_NAMES = {
-    "where": "WHERE",
     "group": "GROUP BY",
     "having": "HAVING",
     "qualify": "QUALIFY",
@@ -226,19 +237,151 @@ def _final_select(engine: Engine, select: exp.Select, sources: list[Source]) -> 
     )
 
 
+# ---------- WHERE ----------
+
+
+def _where_projections(
+    condition: exp.Expression, parts: list[exp.Expression], with_parts: bool
+) -> list[exp.Expression]:
+    projections: list[exp.Expression] = [exp.Paren(this=condition.copy()).as_("__where")]
+    if with_parts:
+        for i, part in enumerate(parts):
+            projections.append(exp.Paren(this=part.copy()).as_(f"__part_{i}"))
+            if isinstance(part, _COMPARISONS):
+                projections.append(exp.Paren(this=part.this.copy()).as_(f"__part_{i}_l"))
+                projections.append(exp.Paren(this=part.expression.copy()).as_(f"__part_{i}_r"))
+    return projections
+
+
+def _where_values(
+    columns: list[str], rows: list[tuple[Any, ...]], parts: list[exp.Expression], with_parts: bool
+) -> WhereValues:
+    named = [dict(zip(columns, row, strict=True)) for row in rows]
+    results = [r["__where"] for r in named]
+    if not with_parts:
+        return WhereValues(results, None, None)
+    part_values = [[r[f"__part_{i}"] for i in range(len(parts))] for r in named]
+    operands = [
+        [
+            (r[f"__part_{i}_l"], r[f"__part_{i}_r"]) if isinstance(p, _COMPARISONS) else None
+            for i, p in enumerate(parts)
+        ]
+        for r in named
+    ]
+    return WhereValues(results, part_values, operands)
+
+
+def _where_step(
+    engine: Engine,
+    select: exp.Select,
+    base: exp.Select,
+    source_columns: list[str],
+    source_names: list[str],
+    owner_of: Callable[[exp.Column], str | None] = lambda _: None,
+) -> Step:
+    """Every row of the previous step, with the WHERE condition evaluated but not applied."""
+    original = select.args["where"].this
+    condition, notes = expand_aliases(original, select, {c.lower() for c in source_columns})
+    combinator, parts = split_parts(condition)
+
+    # Evaluating the condition as columns can fail where filtering does not, because a
+    # filter may skip the failing branch (x = 0 OR CAST(s AS INTEGER) = 1). Fall back step
+    # by step: parts + whole → whole only → which rows the real WHERE keeps.
+    exact = True
+    try:
+        query = base.select(*_where_projections(condition, parts, True), append=True, copy=True)
+        columns, rows = _fetch(engine, query)
+        values = _where_values(columns, rows, parts, True)
+    except duckdb.Error:
+        try:
+            query = base.select(
+                *_where_projections(condition, parts, False), append=True, copy=True
+            )
+            columns, rows = _fetch(engine, query)
+            values = _where_values(columns, rows, parts, False)
+        except duckdb.Error:
+            exact = False
+            query = base
+            columns, rows = _fetch(engine, base)
+            _, kept_rows = _fetch(engine, base.where(original.copy(), copy=True))
+            kept = {tuple(r) for r in row_ids(columns, kept_rows)}
+            results = [True if tuple(r) in kept else None for r in row_ids(columns, rows)]
+            values = WhereValues(results, None, None)
+
+    table = strip_rid(columns, rows)
+    rids = row_ids(columns, rows)
+    padded = (
+        [{name for name, rid in zip(source_names, r, strict=True) if rid is None} for r in rids]
+        if source_names
+        else [set() for _ in rows]
+    )
+    reasons = explain_where(combinator, parts, values, exact, padded, owner_of)
+    return Step(
+        "where",
+        f"WHERE {original.sql('duckdb')}",
+        query.sql("duckdb"),
+        table["columns"],
+        table["rows"],
+        ["kept" if r is True else "removed" for r in values.results],
+        list(reasons),
+        source_names,
+        rids if source_names else [],
+        {
+            "parts": [p.sql("duckdb") for p in parts],
+            "combinator": combinator,
+            "part_values": values.part_values,
+            "results": values.results,
+            # False when only "kept or not" is known: removed rows were FALSE or NULL.
+            "exact": exact,
+            "notes": notes,
+        },
+    )
+
+
+def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
+    """The alias a column reference belongs to (qualified, or unique by name)."""
+
+    def owner(column: exp.Column) -> str | None:
+        if column.table:
+            return column.table
+        name = column.name.lower()
+        owners = [s.alias for s in sources if name in (c.lower() for c in s.columns)]
+        return owners[0] if len(owners) == 1 else None
+
+    return owner
+
+
 def build_steps(engine: Engine, sql: str) -> list[Step]:
     select = _parse_select(sql)
+    where = select.args.get("where")
+    if where:
+        check_supported(where.this)
+
     if select.args.get("joins"):
         first, joins = parse_sources(select, engine.columns_of)
+        sources = [first, *(j.source for j in joins)]
         steps = _run_join_queries(engine, select, first, joins)
-        steps.append(_final_select(engine, select, [first, *(j.source for j in joins)]))
+        if where:
+            base = _so_far(select, sources, len(joins))
+            columns = [c for s in sources for c in s.columns]
+            steps.append(
+                _where_step(
+                    engine, select, base, columns, [s.alias for s in sources], _owner_of(sources)
+                )
+            )
+        steps.append(_final_select(engine, select, sources))
         return steps
 
     # Single table: DuckDB reads FROM as written (and blocks table functions on files).
     source = select.args["from_"].this
     from_query = exp.select("*").from_(source.copy())
     projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    return [
-        _run_step(engine, "from", f"FROM {source.sql('duckdb')}", from_query, "added"),
-        _run_step(engine, "select", f"SELECT {projection}", select, "kept"),
-    ]
+    steps = [_run_step(engine, "from", f"FROM {source.sql('duckdb')}", from_query, "added")]
+    if where:
+        columns, _ = engine.run(from_query.limit(0).sql("duckdb"))
+        base = exp.select("*").from_(source.copy()).order_by(RID)
+        steps.append(
+            _where_step(engine, select, base, [c for c in columns if not is_hidden(c)], [])
+        )
+    steps.append(_run_step(engine, "select", f"SELECT {projection}", select, "kept"))
+    return steps

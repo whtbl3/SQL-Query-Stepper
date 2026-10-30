@@ -19,6 +19,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -61,6 +62,7 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [hideRemoved, setHideRemoved] = useState(false);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -317,6 +319,16 @@ export function App() {
                 <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
               </h2>
               <code>{step.sql}</code>
+              {step.kind === "where" && (
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={hideRemoved}
+                    onChange={(e) => setHideRemoved(e.target.checked)}
+                  />
+                  Hide removed rows
+                </label>
+              )}
               <ul className="legend">
                 {statuses.map((s) => (
                   <li key={s} className={`status-${s}`}>
@@ -333,8 +345,15 @@ export function App() {
                 sourceNames={step.source_names}
                 sources={step.sources}
                 reasons={step.reasons}
+                checks={truthColumns(step)}
+                rowIndexes={visibleRows(step, hideRemoved && step.kind === "where")}
               />
             </div>
+            {step.detail?.notes?.map((note) => (
+              <p key={note} className="result-note">
+                Note: {note}
+              </p>
+            ))}
             <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
             <p className="result-foot">
               Step {current + 1} of {steps.length}. Use ← and → to move between steps.
