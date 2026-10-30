@@ -911,6 +911,10 @@ kbd {
   --status: var(--status-removed);
 }
 
+.status-matched {
+  --status: var(--clause-join);
+}
+
 .status-null_extended {
   --status: var(--status-null);
 }
@@ -960,5 +964,86 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* ---------- Join steps ---------- */
+
+.data th .alias {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.data .from {
+  color: var(--muted);
+  font-size: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.data .why {
+  font: 12.5px / 1.4 var(--font-ui);
+  color: var(--muted);
+  white-space: normal;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.data tr.status-null_extended .why {
+  color: var(--status-null);
+}
+
+.unmatched {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.unmatched h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.unmatched ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unmatched li {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-left: 3px solid var(--status-removed);
+  border-radius: 4px;
+  background: var(--raised);
+  font-size: 13px;
+}
+
+.unmatched-source {
+  font: 600 12.5px var(--font-mono);
+}
+
+.unmatched-values {
+  font: 12.5px var(--font-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.unmatched-reason {
+  color: var(--status-removed);
+}
+
+@media (max-width: 800px) {
+  .unmatched li {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }

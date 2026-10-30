@@ -5,6 +5,7 @@ import { Dialog } from "./Dialog";
 import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
 import { TablesPanel } from "./TablesPanel";
+import { UnmatchedList } from "./UnmatchedList";
 import {
   ApiError,
   type LoadResult,
@@ -17,7 +18,7 @@ import {
   loadMarkdown,
   runSteps,
 } from "./api";
-import { clauseOf, stepDetail } from "./clause";
+import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import {
   type LoadEntry,
   needsRestore,
@@ -313,7 +314,7 @@ export function App() {
           >
             <header className="result-head">
               <h2>
-                <span className="result-keyword">{clause.keyword}</span> {stepDetail(step)}
+                <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
               </h2>
               <code>{step.sql}</code>
               <ul className="legend">
@@ -325,8 +326,16 @@ export function App() {
               </ul>
             </header>
             <div className="result-scroll">
-              <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
+              <DataTable
+                columns={step.columns}
+                rows={step.rows}
+                rowStatus={step.row_status}
+                sourceNames={step.source_names}
+                sources={step.sources}
+                reasons={step.reasons}
+              />
             </div>
+            <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
             <p className="result-foot">
               Step {current + 1} of {steps.length}. Use ← and → to move between steps.
             </p>
@@ -350,5 +359,6 @@ const STATUS_TEXT: Record<RowStatus, string> = {
   added: "Rows read from the table",
   kept: "Rows kept from the previous step",
   removed: "Rows removed at this step",
-  null_extended: "Rows padded with NULL",
+  matched: "Rows that found a match",
+  null_extended: "Rows with no match, padded with NULL",
 };

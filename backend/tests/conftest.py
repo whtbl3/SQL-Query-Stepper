@@ -31,7 +31,21 @@ PRODUCTS_CSV = """product_id,name,price,in_stock,released
 4,Ruler,0.75,NULL,2024-03-01
 """
 
-FIXTURE_TABLES = {"customers": CUSTOMERS, "orders": ORDERS, "products": PRODUCTS_CSV}
+PAYMENTS = """
+| order_id | amount |
+|----------|--------|
+| 1        | 20.5   |
+| 1        | 5      |
+| 4        | 12     |
+| 9        | 3      |
+"""
+
+FIXTURE_TABLES = {
+    "customers": CUSTOMERS,
+    "orders": ORDERS,
+    "products": PRODUCTS_CSV,
+    "payments": PAYMENTS,
+}
 
 
 @pytest.fixture
@@ -42,6 +56,7 @@ def engine() -> Engine:
             ParsedTable("customers", *parse_markdown_table(CUSTOMERS)),
             ParsedTable("orders", *parse_markdown_table(ORDERS)),
             parse_csv(PRODUCTS_CSV, "products"),
+            ParsedTable("payments", *parse_markdown_table(PAYMENTS)),
         ]
     )
     return eng

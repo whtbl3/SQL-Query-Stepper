@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Step } from "./api";
-import { barWidths, clauseOf, stepDetail } from "./clause";
+import { barWidths, clauseOf, stepDetail, stepKeyword } from "./clause";
 
 interface Props {
   steps: Step[];
@@ -25,7 +25,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
               onClick={() => onSelect(i)}
             >
               <span className="step-order">{i + 1}</span>
-              <span className="step-keyword">{clause.keyword}</span>
+              <span className="step-keyword">{stepKeyword(step)}</span>
               <span className="step-detail">{stepDetail(step)}</span>
               <span className="step-bar" aria-hidden="true">
                 <span style={{ width: `${widths[i]}%` }} />

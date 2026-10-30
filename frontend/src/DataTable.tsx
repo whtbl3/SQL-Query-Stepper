@@ -1,4 +1,5 @@
 import type { Cell, RowStatus } from "./api";
+import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
 
 interface Props {
@@ -6,6 +7,11 @@ interface Props {
   rows: Cell[][];
   types?: string[];
   rowStatus?: RowStatus[];
+  /** Join queries: source aliases, and per row its source row numbers ("from" column). */
+  sourceNames?: string[];
+  sources?: (number | null)[][];
+  /** Per row, why it is in this step ("why" column, shown when any row has one). */
+  reasons?: (string | null)[];
 }
 
 function CellView({ value }: { value: Cell }) {
@@ -13,11 +19,21 @@ function CellView({ value }: { value: Cell }) {
   return <>{formatCell(value)}</>;
 }
 
-export function DataTable({ columns, rows, types, rowStatus }: Props) {
+export function DataTable({
+  columns,
+  rows,
+  types,
+  rowStatus,
+  sourceNames = [],
+  sources,
+  reasons,
+}: Props) {
   // Numeric columns align right as a whole (header and NULLs too), so digits line up.
   const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
   const cellClass = (value: Cell, column: number) =>
     numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
+  const showFrom = sourceNames.length > 1 && sources !== undefined;
+  const showWhy = reasons?.some((r) => r !== null) ?? false;
 
   return (
     <table className="data">
@@ -26,14 +42,28 @@ export function DataTable({ columns, rows, types, rowStatus }: Props) {
           <th className="rownum" scope="col">
             #
           </th>
-          {columns.map((c, i) => (
-            // Columns may repeat a name (SELECT a, a); position is the identity.
-            // biome-ignore lint/suspicious/noArrayIndexKey: see above
-            <th key={i} scope="col" className={numeric[i] ? "num" : undefined}>
-              {c}
-              {types && <span className="type">{types[i]}</span>}
+          {columns.map((c, i) => {
+            const { prefix, name } = splitQualified(c, sourceNames);
+            return (
+              // Columns may repeat a name (SELECT a, a); position is the identity.
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              <th key={i} scope="col" className={numeric[i] ? "num" : undefined}>
+                {prefix && <span className="alias">{prefix}</span>}
+                {name}
+                {types && <span className="type">{types[i]}</span>}
+              </th>
+            );
+          })}
+          {showFrom && (
+            <th scope="col" className="from">
+              from
             </th>
-          ))}
+          )}
+          {showWhy && (
+            <th scope="col" className="why">
+              why
+            </th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -48,6 +78,8 @@ export function DataTable({ columns, rows, types, rowStatus }: Props) {
                 <CellView value={cell} />
               </td>
             ))}
+            {showFrom && <td className="from">{sourceLabel(sourceNames, sources[r] ?? [])}</td>}
+            {showWhy && <td className="why">{reasons?.[r]}</td>}
           </tr>
         ))}
       </tbody>
