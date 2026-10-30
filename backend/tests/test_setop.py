@@ -141,3 +141,106 @@ def test_no_temp_table_names_reach_the_user(engine):
 
     steps = build_steps(engine, f"{ORDERS_IDS} UNION {CUSTOMER_IDS} ORDER BY 1 LIMIT 2")
     assert "__set_" not in json.dumps([asdict(s) for s in steps], default=str)
+
+
+def test_order_by_and_limit_apply_to_the_whole_result(engine):
+    steps = build_steps(
+        engine, f"{ORDERS_IDS} UNION {CUSTOMER_IDS} ORDER BY customer_id DESC LIMIT 2"
+    )
+    assert [s.kind for s in steps[-3:]] == ["setop", "order", "limit"]
+    order, limit = steps[-2], steps[-1]
+    assert order.scope is None and limit.scope is None
+    assert order.label == "ORDER BY customer_id DESC"
+    assert [r[0] for r in order.rows] == [4, 3, 2, 1, None]
+    # Linked back to the combine step's rows: 4 is row #9 there, NULL row #5.
+    assert order.detail["previous_rows"] == [9, 4, 3, 1, 5]
+    assert [r[0] for r, st in zip(limit.rows, limit.row_status, strict=True) if st == "kept"] == [
+        4,
+        3,
+    ]
+    assert "UNION" in order.sql and "LIMIT" not in order.sql
+    assert not any("order of the result" in n for n in steps[-3].detail["notes"])
+
+
+def test_order_by_position(engine):
+    order = build_steps(engine, f"{CUSTOMER_IDS} UNION ALL {ORDERS_IDS} ORDER BY 1")[-1]
+    assert [r[0] for r in order.rows] == [1, 1, 1, 2, 2, 3, 3, 4, None]
+
+
+def test_without_order_by_the_order_is_not_guaranteed(engine):
+    last = build_steps(engine, f"{ORDERS_IDS} UNION {CUSTOMER_IDS}")[-1]
+    assert any("order of the result is not guaranteed" in n for n in last.detail["notes"])
+
+
+def test_a_parenthesised_query_keeps_its_own_limit(engine):
+    steps = build_steps(
+        engine, f"({ORDERS_IDS} ORDER BY customer_id LIMIT 1) UNION ALL {CUSTOMER_IDS}"
+    )
+    assert [s.kind for s in steps if s.scope == "query 1"] == ["from", "select", "order", "limit"]
+    assert [r[0] for r in combine(steps).rows] == [1, 1, 2, 3, 4]
+
+
+def test_order_by_on_a_parenthesised_set_operation_is_unsupported(engine):
+    with pytest.raises(UnsupportedFeature, match="parenthesised set operation"):
+        build_steps(
+            engine,
+            f"{CUSTOMER_IDS} UNION ({ORDERS_IDS} UNION {ORDERS_IDS} LIMIT 1)",
+        )
+
+
+def test_parts_that_do_not_fit_give_duckdbs_error(engine):
+    with pytest.raises(duckdb.Error, match="(?i)number of result columns|same number"):
+        build_steps(engine, f"{ORDERS_IDS} UNION SELECT customer_id, name FROM customers")
+
+
+def test_set_operation_inside_a_cte(engine):
+    steps = build_steps(
+        engine,
+        f"WITH ids AS ({ORDERS_IDS} UNION {CUSTOMER_IDS}) SELECT COUNT(*) AS n FROM ids",
+    )
+    setop = next(s for s in steps if s.kind == "setop")
+    assert setop.scope == "ids"
+    assert setop.detail["cte_result"]["name"] == "ids"
+    assert [s.scope for s in steps if s.kind == "from"][:2] == ["query 1", "query 2"]
+    assert steps[-1].rows == [[5]]
+
+
+def test_set_operation_in_a_main_query_with_ctes(engine):
+    steps = build_steps(
+        engine,
+        "WITH big AS (SELECT * FROM orders WHERE order_id > 2) "
+        "SELECT customer_id FROM big UNION SELECT customer_id FROM customers",
+    )
+    assert [s.scope for s in steps if s.kind == "setop"] == [None]
+    kept = [
+        r[0] for r, st in zip(steps[-1].rows, steps[-1].row_status, strict=True) if st == "kept"
+    ]
+    assert sorted(kept, key=lambda v: (v is None, v)) == [1, 2, 3, 4, None]
+
+
+def test_set_operation_inside_subqueries(engine):
+    steps = build_steps(
+        engine,
+        "SELECT name FROM customers WHERE customer_id IN "
+        "(SELECT customer_id FROM orders INTERSECT SELECT order_id FROM payments)",
+    )
+    setop = next(s for s in steps if s.kind == "setop")
+    assert setop.scope == "subquery 1 (WHERE)"
+    assert setop.detail["cte_result"]["returns"]["values"] == [1]
+    assert steps[-1].rows == [["Alice"]]
+
+    derived = build_steps(
+        engine,
+        f"SELECT COUNT(*) AS n FROM ({ORDERS_IDS} UNION ALL {CUSTOMER_IDS}) AS ids",
+    )
+    assert next(s for s in derived if s.kind == "setop").scope == "ids"
+    assert derived[-1].rows == [[9]]
+
+
+def test_set_operation_in_a_correlated_subquery_is_unsupported(engine):
+    with pytest.raises(UnsupportedFeature, match="set operation in a correlated subquery"):
+        build_steps(
+            engine,
+            "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o "
+            "WHERE o.customer_id = c.customer_id UNION SELECT 1 FROM payments)",
+        )
