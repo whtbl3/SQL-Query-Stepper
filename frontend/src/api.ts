@@ -1,6 +1,15 @@
 export type Cell = string | number | boolean | null;
 
-export type RowStatus = "added" | "kept" | "removed" | "null_extended";
+export type RowStatus = "added" | "kept" | "removed" | "matched" | "null_extended";
+
+/** A row that found no partner in a join and was dropped. */
+export interface UnmatchedRow {
+  side: "left" | "right";
+  sources: { name: string; row: number }[];
+  columns: string[];
+  values: Cell[];
+  reason: string;
+}
 
 export interface Step {
   kind: string;
@@ -9,6 +18,11 @@ export interface Step {
   columns: string[];
   rows: Cell[][];
   row_status: RowStatus[];
+  reasons: (string | null)[];
+  /** Join queries: alias of each source table, and per row its row number in each. */
+  source_names: string[];
+  sources: (number | null)[][];
+  detail: { join_type?: string; unmatched?: UnmatchedRow[] } | null;
 }
 
 export class ApiError extends Error {

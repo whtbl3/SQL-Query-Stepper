@@ -9,6 +9,6 @@
 - [x] T4 Correctness corpus 004–011 vs DuckDB (+ payments fixture).
 - [x] T5 API: join query returns new fields; old single-table response still valid.
 - [x] T6 Frontend logic tests (`clause.ts`) → implement.
-- [ ] T7 Frontend UI: why/from columns, alias prefix, UnmatchedList, legend; browser check by user.
+- [x] T7 Frontend UI: why/from columns, alias prefix, UnmatchedList, legend; browser check by user.
 - [ ] T8 `make check`, docs, spec status Implemented; commit per task.
 
