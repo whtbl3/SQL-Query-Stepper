@@ -1,7 +1,7 @@
 # Tasks 004: GROUP BY and HAVING steps
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1 `parse_grouping`: keys (column, expression, position, alias, ALL), aggregates
+- [x] T1 `parse_grouping`: keys (column, expression, position, alias, ALL), aggregates
       (SELECT + HAVING, FILTER), grouped detection, ROLLUP/CUBE/SETS rejected.
 - [ ] T2 GROUP BY step: one row per group, order, members, notes, empty input ×2.
 - [ ] T3 Calculations for COUNT/SUM/AVG/MIN/MAX, DISTINCT, FILTER, NULLs, truncation.
