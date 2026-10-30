@@ -1,5 +1,5 @@
 # Spec 004: GROUP BY and HAVING steps
-Status: Approved · Intent: roadmap item 5 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 5 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -21,30 +21,30 @@ step then shows every group with its TRUE / FALSE / NULL result, like the WHERE 
 - Me, adding HAVING COUNT(*) > 1 and seeing which customers were dropped and why.
 
 ## Acceptance criteria
-- [ ] Given a query with GROUP BY, when I run it, then a GROUP BY step follows the last
+- [x] Given a query with GROUP BY, when I run it, then a GROUP BY step follows the last
       FROM / JOIN / WHERE step and has one row per group, in a stable order.
-- [ ] Given the GROUP BY step, then I can see which rows of the previous step belong to
+- [x] Given the GROUP BY step, then I can see which rows of the previous step belong to
       each group (by row number and by their values).
-- [ ] Given rows whose grouping key is NULL, then they form one group, and the step says
+- [x] Given rows whose grouping key is NULL, then they form one group, and the step says
       that NULL keys are grouped together.
-- [ ] Given each aggregate used in SELECT or HAVING, then the group row shows its value and
+- [x] Given each aggregate used in SELECT or HAVING, then the group row shows its value and
       its calculation, e.g. "SUM(amount) = 10 + 5 = 15", "COUNT(amount) = 1 (1 NULL
       skipped)", "SUM(amount) is NULL: every value is NULL".
-- [ ] Given COUNT(*) next to COUNT(column), then the difference is explained by the NULLs
+- [x] Given COUNT(*) next to COUNT(column), then the difference is explained by the NULLs
       skipped.
-- [ ] Given aggregates without GROUP BY, then the whole input is one group; given that
+- [x] Given aggregates without GROUP BY, then the whole input is one group; given that
       input is empty, there is still one row, and the step says why (with GROUP BY over
       empty input there are no groups, and the step says that too).
-- [ ] Given HAVING, then a HAVING step lists every group with its result and reason (same
+- [x] Given HAVING, then a HAVING step lists every group with its result and reason (same
       rules as WHERE, including NULL), keeps only TRUE groups, and has the same "Hide
       removed rows" switch.
-- [ ] Given aliases and GROUP BY ALL as DuckDB allows them, then they work and the step
+- [x] Given aliases and GROUP BY ALL as DuckDB allows them, then they work and the step
       names the grouping expressions it used.
-- [ ] Given DISTINCT aggregates and FILTER clauses, then values are shown and the
+- [x] Given DISTINCT aggregates and FILTER clauses, then values are shown and the
       calculation says which values were counted.
-- [ ] Given a selected column that is neither grouped nor aggregated, then DuckDB's own
+- [x] Given a selected column that is neither grouped nor aggregated, then DuckDB's own
       error is shown, with a one-line hint about why.
-- [ ] Given any grouping query in the correctness corpus, then the last step matches
+- [x] Given any grouping query in the correctness corpus, then the last step matches
       DuckDB (NULL keys, COUNT(*) vs COUNT(col), all-NULL SUM, no GROUP BY, empty input,
       HAVING, aliases, GROUP BY ALL, after a JOIN and a WHERE).
 

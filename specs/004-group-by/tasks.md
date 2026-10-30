@@ -10,5 +10,5 @@
 - [x] T6 API: shapes + GROUP BY error hint.
 - [x] T7 Frontend logic tests (stepView for HAVING) → implement.
 - [x] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
-- [ ] T9 `make check`, docs, spec Implemented, merge to main.
+- [x] T9 `make check`, docs, spec Implemented, merge to main.
 
