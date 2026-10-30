@@ -1556,38 +1556,40 @@ kbd {
 
 /* ---------- Correlated subqueries (spec 010) ---------- */
 
-/* Outer rows can be clicked; the chosen one is the row whose run the next steps show. */
+/* Outer rows can be clicked. The chosen row is tinted, not shouted: what stands out is
+   its input (the outer columns) and its answer, the two ends of the subquery's run. */
 .data tbody tr[aria-selected] {
   cursor: pointer;
 }
 
 .data tbody tr[aria-selected]:hover td {
-  background: var(--raised);
+  background: var(--active-line);
+}
+
+.data tbody tr[aria-selected]:focus {
+  outline: none;
+}
+
+.data tbody tr[aria-selected]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .data tbody tr.chosen td,
 .data tbody tr.chosen:hover td {
-  background: color-mix(in srgb, var(--accent) 22%, var(--panel));
-  color: var(--text);
-  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 
 .data tbody tr.chosen .rownum {
-  box-shadow: inset 4px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
   color: var(--accent);
-  white-space: nowrap;
 }
 
-.chosen-chip {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-text);
+.data tbody tr.chosen td.io {
+  color: var(--accent);
   font-weight: 600;
-  font-size: 12px;
 }
 
-.per-row-banner {
-  color: var(--text);
+.cte-banner strong {
+  color: var(--accent);
 }
