@@ -23,6 +23,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
             <button
               type="button"
               className="step"
+              title={`${stepKeyword(step)} ${stepDetail(step)}`}
               aria-current={i === current ? "step" : undefined}
               onClick={() => onSelect(i)}
             >

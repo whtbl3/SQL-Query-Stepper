@@ -180,7 +180,9 @@ def expressions_shown(select: exp.Select) -> list[str | None] | None:
     shown: list[str | None] = []
     for e in select.expressions:
         if isinstance(e, exp.Alias):
-            inner = e.this
+            # A window function was computed by its WINDOW step, where its column is named by
+            # the function alone; show it the same way here so the two steps line up.
+            inner = e.this.transform(lambda n: n.this.copy() if isinstance(n, exp.Window) else n)
             same = isinstance(inner, exp.Column) and inner.name == e.alias
             shown.append(None if same else f"{e.alias} ← {inner.sql('duckdb')}")
         else:

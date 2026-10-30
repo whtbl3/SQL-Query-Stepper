@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UsesLine } from "./UsesLine";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
@@ -61,6 +62,7 @@ export function WindowView({ step }: { step: Step }) {
                   {prefix && <span className="alias">{prefix}</span>}
                   {name}
                   {added.has(i) && <span className="new-tag">new</span>}
+                  {added.has(i) && <UsesLine uses={d.uses?.[i - firstAdded]} />}
                 </th>
               );
             })}
