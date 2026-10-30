@@ -79,6 +79,8 @@ export interface StepDetail {
   frame_text?: string;
   explanations?: string[][];
   functions?: string[];
+  /** Window: per function, where the query uses it (SELECT outputs, QUALIFY). */
+  uses?: AggregateUse[][];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
   aggregate_uses?: AggregateUse[][];
   /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */

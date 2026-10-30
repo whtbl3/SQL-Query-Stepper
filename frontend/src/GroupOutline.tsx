@@ -1,8 +1,9 @@
 import { type CSSProperties, useState } from "react";
+import { UsesLine } from "./UsesLine";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
-import { describeUse, groupOutline } from "./groupOutline";
+import { groupOutline } from "./groupOutline";
 import { aggregateColor, columnRoles } from "./matchColors";
 
 interface Props {
@@ -95,27 +96,7 @@ export function GroupOutline({ step }: Props) {
             {aggregates.map((a, j) => (
               <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
                 {a}
-                {uses[j]?.length ? (
-                  // Compact: "→ deliveries, on_time_pct, HAVING". Output columns are mono chips
-                  // so an alias is not read as a table; the full wording is in the tooltip.
-                  <span
-                    className="uses"
-                    title={`used in ${uses[j].map(describeUse).join(", ")}`}
-                    aria-label={`used in ${uses[j].map(describeUse).join(", ")}`}
-                  >
-                    →{" "}
-                    {uses[j].map((u, k) => (
-                      <span key={`${u.kind}-${u.name}`}>
-                        {k > 0 && ", "}
-                        {u.kind === "column" ? (
-                          <code className="use-column">{u.name}</code>
-                        ) : (
-                          u.name
-                        )}
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
+                <UsesLine uses={uses[j]} />
               </th>
             ))}
           </tr>

@@ -1307,7 +1307,7 @@ kbd {
   color: var(--col-color);
 }
 
-.outline-table thead .uses {
+.data thead .uses {
   display: block;
   margin-top: 2px;
   font: 400 11px var(--font-ui);
@@ -1333,7 +1333,7 @@ kbd {
   color: var(--muted);
 }
 
-.outline-table thead .uses .use-column {
+.data thead .uses .use-column {
   padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 4px;

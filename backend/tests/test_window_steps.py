@@ -136,3 +136,44 @@ def test_grouped_queries_get_no_window_step_yet(engine):
 def test_hidden_columns_never_shown(engine_s):
     (step,) = window_steps(engine_s, "SELECT id, LAG(x) OVER (ORDER BY id) FROM s")
     assert not any(c.startswith("__") for c in step.columns)
+
+
+EMPLOYEES = """employees
+| name | department | salary |
+|---|---|---|
+| Ann | IT | 5000 |
+| Bob | IT | 7000 |
+| Dee | HR | 4000 |
+"""
+LINKED = """SELECT name,
+ ROUND(AVG(salary) OVER (PARTITION BY department), 1) AS dept_avg,
+ ROUND(salary - AVG(salary) OVER (PARTITION BY department), 1) AS diff_from_avg,
+ COUNT(*) OVER (PARTITION BY department) AS dept_headcount
+FROM employees"""
+
+
+@pytest.fixture
+def engine_e() -> Engine:
+    engine = Engine()
+    engine.load_tables(parse_markdown_tables(EMPLOYEES, ""))
+    return engine
+
+
+def test_window_columns_say_where_the_query_uses_them(engine_e):
+    window = next(s for s in build_steps(engine_e, LINKED) if s.kind == "window")
+    assert window.columns[-2:] == ["AVG(salary)", "COUNT(*)"]
+    assert window.detail["uses"] == [
+        [{"kind": "column", "name": "dept_avg"}, {"kind": "column", "name": "diff_from_avg"}],
+        [{"kind": "column", "name": "dept_headcount"}],
+    ]
+
+
+def test_select_step_reads_window_results_as_columns(engine_e):
+    select = next(s for s in build_steps(engine_e, LINKED) if s.kind == "select")
+    assert select.label == "SELECT name, dept_avg, diff_from_avg, dept_headcount"
+    assert select.detail["expressions"] == [
+        None,
+        "dept_avg ← ROUND(AVG(salary), 1)",
+        "diff_from_avg ← ROUND(salary - AVG(salary), 1)",
+        "dept_headcount ← COUNT(*)",
+    ]

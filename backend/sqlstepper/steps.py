@@ -164,10 +164,10 @@ def _select_step(
     tail = _tail(engine, select, row_id_exprs, group_keys)
     values, identities, _ = select_rows(run, tail)
     key_count = None if group_keys is None else len(group_keys)
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
     return Step(
         "select",
-        f"SELECT {projection}",
+        # Output names, not expressions: short, and the same names the user will read.
+        f"SELECT {', '.join(tail.names)}",
         "",
         tail.names,
         values,
@@ -756,6 +756,7 @@ def _window_step(
             "ties": [bool(first.order) and r["__peers"] > 1 for r in named],
             "explanations": explanations,
             "functions": [fn.label for fn in fns],
+            "uses": [fn.uses for fn in fns],
             "notes": notes,
         },
     )

@@ -26,6 +26,8 @@ class WindowFn:
     label: str  # as written: "SUM(x) OVER (PARTITION BY g ORDER BY x)"
     result_name: str  # the SELECT alias, or the label
     shared_with: list[str] = field(default_factory=list)
+    # Where the query uses this function: SELECT outputs (by alias) and QUALIFY.
+    uses: list[dict[str, str]] = field(default_factory=list)
 
     def over(self, func_sql: str) -> str:
         """`func_sql` over this function's resolved window, e.g. a LIST of row ids."""
@@ -109,7 +111,17 @@ def find_windows(select: exp.Select) -> list[WindowFn]:
                     result_name=alias or label,
                 )
             )
+    qualify = select.args.get("qualify")
     for fn in found:
+        fn.uses = [
+            {"kind": "column", "name": e.alias if isinstance(e, exp.Alias) else e.sql("duckdb")}
+            for e in select.expressions
+            if any(w.sql("duckdb") == fn.label for w in e.find_all(exp.Window))
+        ]
+        if qualify is not None and any(
+            w.sql("duckdb") == fn.label for w in qualify.find_all(exp.Window)
+        ):
+            fn.uses.append({"kind": "clause", "name": "QUALIFY"})
         fn.shared_with = [
             other.label
             for other in found
