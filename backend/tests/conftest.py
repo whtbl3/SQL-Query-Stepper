@@ -1,7 +1,8 @@
 import duckdb
 import pytest
 
-from sqlstepper.engine import RID, Engine
+from sqlstepper.csvfile import parse_csv
+from sqlstepper.engine import RID, Engine, ParsedTable
 from sqlstepper.markdown import parse_markdown_table
 
 CUSTOMERS = """
@@ -23,14 +24,26 @@ ORDERS = """
 | 5        | NULL        | Completed |
 """
 
-FIXTURE_TABLES = {"customers": CUSTOMERS, "orders": ORDERS}
+PRODUCTS_CSV = """product_id,name,price,in_stock,released
+1,"Pen, blue",1.5,true,2024-01-15
+2,Notebook,3,false,2023-11-02
+3,Stapler,,TRUE,
+4,Ruler,0.75,NULL,2024-03-01
+"""
+
+FIXTURE_TABLES = {"customers": CUSTOMERS, "orders": ORDERS, "products": PRODUCTS_CSV}
 
 
 @pytest.fixture
 def engine() -> Engine:
     eng = Engine()
-    for name, markdown in FIXTURE_TABLES.items():
-        eng.load_table(name, *parse_markdown_table(markdown))
+    eng.load_tables(
+        [
+            ParsedTable("customers", *parse_markdown_table(CUSTOMERS)),
+            ParsedTable("orders", *parse_markdown_table(ORDERS)),
+            parse_csv(PRODUCTS_CSV, "products"),
+        ]
+    )
     return eng
 
 
