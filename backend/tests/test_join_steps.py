@@ -85,7 +85,8 @@ def test_select_step_after_joins_hides_row_ids(engine):
     *_, select = build_steps(engine, f"SELECT c.name, o.status FROM customers c JOIN orders o {ON}")
     assert select.columns == ["name", "status"]
     assert "__rid" not in select.sql
-    assert len(select.sources) == len(select.rows) == 4
+    # Spec 006: the SELECT step links each row to the join step's row it came from.
+    assert select.detail["previous_rows"] == [1, 2, 3, 4]
 
 
 def test_single_table_queries_are_unchanged(engine):

@@ -27,6 +27,7 @@ from sqlstepper.joins import (
     match_groups,
     parse_sources,
 )
+from sqlstepper.tail import build_tail, expressions_shown, previous_rows, select_rows
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
 )
@@ -105,6 +106,51 @@ def _fetch(engine: Engine, query: exp.Select) -> tuple[list[str], list[tuple[Any
             "Use smaller tables or a narrower join condition."
         )
     return columns, rows
+
+
+def _run_text(engine: Engine) -> Callable[[str], tuple[list[str], list[tuple[Any, ...]]]]:
+    """Run SQL text (already ordered), refusing steps too large to read."""
+
+    def run(sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
+        columns, rows = engine.run(f"{sql} LIMIT {MAX_STEP_ROWS + 1}")
+        if len(rows) > MAX_STEP_ROWS:
+            raise TooManyRows(
+                f"This step has more than {MAX_STEP_ROWS:,} rows. "
+                "Use smaller tables or a narrower join condition."
+            )
+        return columns, rows
+
+    return run
+
+
+def _select_step(
+    engine: Engine,
+    select: exp.Select,
+    previous: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """Output columns computed for every row (or group) of the previous step."""
+    run = _run_text(engine)
+    tail = build_tail(lambda sql: engine.run(f"{sql} LIMIT 0")[0], select, row_id_exprs, group_keys)
+    values, identities, _ = select_rows(run, tail)
+    key_count = None if group_keys is None else len(group_keys)
+    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
+    return Step(
+        "select",
+        f"SELECT {projection}",
+        "",
+        tail.names,
+        values,
+        ["kept"] * len(values),
+        [None] * len(values),
+        [],
+        [],
+        {
+            "previous_rows": previous_rows(identities, previous.sources, previous.rows, key_count),
+            "expressions": expressions_shown(select) or [None] * len(tail.names),
+        },
+    )
 
 
 def _run_step(
@@ -246,38 +292,6 @@ def _run_join_queries(
         steps.append(step)
         before = after
     return steps
-
-
-def _final_select(engine: Engine, select: exp.Select, sources: list[Source]) -> Step:
-    executed = select.copy()
-    if not _projects_rid(executed):
-        executed = executed.select(
-            *(
-                exp.column(RID, table=s.alias, quoted=True).as_(_rid_alias(i))
-                for i, s in enumerate(sources)
-            ),
-            append=True,
-        )
-    executed = executed.order_by(
-        *(
-            exp.column(RID, table=s.alias, quoted=True).sql("duckdb") + " NULLS LAST"
-            for s in sources
-        )
-    )
-    columns, rows = _fetch(engine, executed)
-    table = strip_rid(columns, rows)
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    return Step(
-        "select",
-        f"SELECT {projection}",
-        select.sql("duckdb"),
-        table["columns"],
-        table["rows"],
-        ["kept"] * len(rows),
-        [None] * len(rows),
-        [s.alias for s in sources],
-        row_ids(columns, rows),
-    )
 
 
 # ---------- WHERE ----------
@@ -530,24 +544,6 @@ def _group_step(
     )
 
 
-def _grouped_final(engine: Engine, select: exp.Select) -> Step:
-    """The user's grouped query as written, in a stable order (no row ids: they would
-    break GROUP BY)."""
-    query = sqlglot.parse_one(f"{select.sql('duckdb')} ORDER BY ALL NULLS LAST", read="duckdb")
-    assert isinstance(query, exp.Select)
-    columns, rows = _fetch(engine, query)
-    projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-    return Step(
-        "select",
-        f"SELECT {projection}",
-        select.sql("duckdb"),
-        columns,
-        [list(r) for r in rows],
-        ["kept"] * len(rows),
-        [None] * len(rows),
-    )
-
-
 def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
     """Replace each step's SQL with the part of the user's query it has run so far
     (`FROM a JOIN b ON …`), instead of the query we built to compute it."""
@@ -620,13 +616,14 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
             steps.append(_where_step(engine, select, base, source_columns, []))
         rid = exp.column(RID)
 
+    row_id_exprs = (
+        [exp.column(RID, table=s.alias, quoted=True) for s in sources]
+        if joins_ast
+        else [exp.column(RID)]
+    )
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
     if grouping is None:
-        if joins_ast:
-            steps.append(_final_select(engine, select, sources))
-        else:
-            projection = ", ".join(e.sql("duckdb") for e in select.expressions)
-            steps.append(_run_step(engine, "select", f"SELECT {projection}", select, "kept"))
+        steps.append(_select_step(engine, select, steps[-1], row_id_exprs, None))
         return steps
 
     condition = None
@@ -636,5 +633,5 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     if having:
         base = _group_query(select, grouping, rid, condition)
         steps.append(_where_step(engine, select, base, source_columns, [], clause="HAVING"))
-    steps.append(_grouped_final(engine, select))
+    steps.append(_select_step(engine, select, steps[-1], row_id_exprs, grouping.keys))
     return steps

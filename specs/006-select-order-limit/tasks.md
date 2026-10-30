@@ -1,7 +1,7 @@
 # Tasks 006: SELECT, DISTINCT, ORDER BY and LIMIT / OFFSET steps
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1 S0/T building + SELECT step (plain, `*`, joins, grouped; previous_rows; expressions).
+- [x] T1 S0/T building + SELECT step (plain, `*`, joins, grouped; previous_rows; expressions).
 - [ ] T2 DISTINCT and DISTINCT ON (NULL note, "same as row #k").
 - [ ] T3 ORDER BY (alias/position/expression/not-selected keys, DESC, NULLS, ties, note).
 - [ ] T4 LIMIT/OFFSET (statuses, expressions, no-ORDER-BY note, tie-boundary note, PERCENT).
