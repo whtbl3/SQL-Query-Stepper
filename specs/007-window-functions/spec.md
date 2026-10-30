@@ -47,8 +47,7 @@ filters on the results like WHERE.
       TRUE / FALSE / NULL result and reason, like WHERE, with the hide switch.
 - [ ] Given any window query in the correctness corpus, then the last step matches
       DuckDB (default frames with ties, ROWS frames, no ORDER BY, ranking with ties,
-      LAG/LEAD defaults, LAST_VALUE, named windows, QUALIFY, windows over GROUP BY
-      aggregates).
+      LAG/LEAD defaults, LAST_VALUE, named windows, QUALIFY, after GROUP BY).
 
 ## Out of scope
 - Window functions inside ORDER BY or inside another window's arguments.
