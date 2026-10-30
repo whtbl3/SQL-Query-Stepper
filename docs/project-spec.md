@@ -47,9 +47,11 @@ matching order → right side is NULL".
 - **StepTree**: ordered list of Steps for one query.
 - **Step**: `kind` (from, join, where, group, having, window, select, distinct,
   order, limit, cte, subquery), `label`, `sql_fragment` (part of the user's query),
-  `columns`, `rows`, `row_status[]` (kept, removed, added, null_extended),
-  `reasons[]` (per row, short text), `children` (nested StepTree for CTE/subquery),
-  `detail` (kind-specific: groups for GROUP BY; partitions, order, frames for windows).
+  `columns`, `rows`, `row_status[]` (added, kept, removed, matched, null_extended),
+  `reasons[]` (per row, short text or null), `source_names` + `sources[]` (join queries:
+  each source alias, and per row its row number in each source), `children` (nested
+  StepTree for CTE/subquery), `detail` (kind-specific: `join_type` and `unmatched` rows
+  for joins; groups for GROUP BY; partitions, order, frames for windows).
 
 ## 5. Interfaces (APIs, files, UIs)
 HTTP API (JSON):
@@ -64,9 +66,12 @@ HTTP API (JSON):
 - `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
   for one outer row (later phase).
 
-Implemented so far (walking skeleton): Step = `kind, label, sql, columns, rows, row_status`;
-only `SELECT <projection> FROM <one table>`; other clauses return `kind: unsupported`.
-`reasons`, `children` and `detail` arrive with later roadmap items.
+Implemented so far: `SELECT <projection> FROM <table> [JOIN ...]*` with INNER, LEFT,
+RIGHT, FULL, CROSS (and comma) joins, ON or USING (spec 002). Join queries show qualified
+`alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
+`kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
+functions in join queries, and all later clauses return `kind: unsupported`.
+`children` arrives with later roadmap items.
 
 The browser remembers loaded tables (localStorage) and re-sends them when the server
 has lost them, e.g. after a restart; the server itself still keeps nothing on disk.
