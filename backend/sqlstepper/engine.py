@@ -1,5 +1,6 @@
 """In-memory DuckDB holding the user's tables. User SQL never gets file or network access."""
 
+import datetime
 import re
 from typing import Any
 
@@ -13,25 +14,51 @@ class TableError(ValueError):
     pass
 
 
-def _parse_number(value: str) -> int | float | None:
-    try:
-        return int(value)
-    except ValueError:
-        pass
-    try:
-        return float(value)
-    except ValueError:
-        return None
+_INTEGER = re.compile(r"^-?\d+$")
+_DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_BOOLEANS = {"true": True, "false": False}
+
+
+def _to_date(value: str) -> datetime.date:
+    if not _DATE.match(value):
+        raise ValueError(value)
+    return datetime.date.fromisoformat(value)
+
+
+def _to_boolean(value: str) -> bool:
+    return _BOOLEANS[value.lower()]
+
+
+def _to_integer(value: str) -> int:
+    if not _INTEGER.match(value):
+        raise ValueError(value)
+    return int(value)
+
+
+def _to_decimal(value: str) -> float:
+    if not _DECIMAL.match(value):
+        raise ValueError(value)
+    return float(value)
+
+
+# Tried in order; the first type that fits every non-NULL value wins, else VARCHAR.
+_TYPES = [
+    ("BIGINT", _to_integer),
+    ("DOUBLE", _to_decimal),
+    ("BOOLEAN", _to_boolean),
+    ("DATE", _to_date),
+]
 
 
 def _infer_column(values: list[str | None]) -> tuple[str, list[Any]]:
-    """Pick BIGINT, DOUBLE or VARCHAR for a column and convert its values."""
-    present = [v for v in values if v is not None]
-    numbers = [_parse_number(v) for v in present]
-    if present and all(isinstance(n, int) for n in numbers):
-        return "BIGINT", [None if v is None else int(v) for v in values]
-    if present and all(n is not None for n in numbers):
-        return "DOUBLE", [None if v is None else float(v) for v in values]
+    """Pick a column type (same rules for Markdown and CSV) and convert its values."""
+    if any(v is not None for v in values):
+        for type_name, convert in _TYPES:
+            try:
+                return type_name, [None if v is None else convert(v) for v in values]
+            except (ValueError, KeyError):
+                continue
     return "VARCHAR", list(values)
 
 
