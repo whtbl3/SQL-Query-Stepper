@@ -30,7 +30,27 @@ class TailRows:
     names: list[str]
     outputs: list[str]  # positional names in T, one per output column
     ids: list[str]  # identity columns in T (row ids, or group keys)
+    keys: list[str]  # T column for each key passed to build_tail (ORDER BY, DISTINCT ON)
     sql: str
+
+
+def _resolve_key(key: exp.Expression, select: exp.Select) -> int | None:
+    """The output column a sort or DISTINCT ON key names, as DuckDB reads it: a position,
+    a SELECT alias (which wins over a source column), or a SELECT expression. None when
+    the key is something else, to be computed from the source rows."""
+    if isinstance(key, exp.Literal) and key.is_int:
+        return int(key.this) - 1
+    if any(isinstance(e, exp.Star) for e in select.expressions):
+        return None
+    if isinstance(key, exp.Column) and not key.table:
+        for i, e in enumerate(select.expressions):
+            if isinstance(e, exp.Alias) and e.alias.lower() == key.name.lower():
+                return i
+    text = key.sql("duckdb")
+    for i, e in enumerate(select.expressions):
+        if (e.this if isinstance(e, exp.Alias) else e).sql("duckdb") == text:
+            return i
+    return None
 
 
 def build_tail(
@@ -38,9 +58,13 @@ def build_tail(
     select: exp.Select,
     row_ids: list[exp.Expression],
     group_keys: list[exp.Expression] | None,
+    keys: list[exp.Expression] | None = None,
 ) -> TailRows:
     """`row_ids` identify source rows in a plain query; `group_keys` identify groups in a
-    grouped one (None when the query does not group)."""
+    grouped one (None when the query does not group). `keys` (ORDER BY, DISTINCT ON) are
+    resolved to output columns, or computed as hidden columns."""
+    keys = keys or []
+    resolved = [_resolve_key(k, select) for k in keys]
     s0 = select.copy()
     for arg in ("distinct", "order", "limit", "offset"):
         s0.set(arg, None)
@@ -50,6 +74,7 @@ def build_tail(
         hidden = []  # `*` already brings every source's row id
     else:
         hidden = [r.copy().as_(f"__rid_{i}") for i, r in enumerate(row_ids)]
+    hidden += [k.copy().as_(f"__ord_{i}") for i, k in enumerate(keys) if resolved[i] is None]
     if hidden:
         s0 = s0.select(*hidden, append=True)
     s0_sql = s0.sql("duckdb")
@@ -64,6 +89,8 @@ def build_tail(
         if is_rid(column) or column.startswith("__gk_"):
             renamed.append(f"__id_{len(ids)}")
             ids.append(renamed[-1])
+        elif column.startswith("__ord_"):
+            renamed.append(column)
         else:
             renamed.append(f"__out_{len(outputs)}")
             outputs.append(renamed[-1])
@@ -73,7 +100,33 @@ def build_tail(
     numbered = f"ROW_NUMBER() OVER ({'ORDER BY ' + order if order else ''}) AS __pos"
     aliases = ", ".join(_quote(n) for n in renamed)
     sql = f"SELECT *, {numbered} FROM ({s0_sql}) AS __s({aliases})"
-    return TailRows(names, outputs, ids, sql)
+    key_refs = [outputs[r] if r is not None else f"__ord_{i}" for i, r in enumerate(resolved)]
+    return TailRows(names, outputs, ids, key_refs, sql)
+
+
+def ordered_sql(refs: list[str], ordering: list[exp.Ordered]) -> list[str]:
+    """`ref DESC NULLS LAST` for each sort key, as the user wrote the direction."""
+    return [
+        f"{ref} {'DESC' if o.args.get('desc') else 'ASC'} "
+        f"NULLS {'FIRST' if o.args.get('nulls_first') else 'LAST'}"
+        for ref, o in zip(refs, ordering, strict=True)
+    ]
+
+
+def distinct_rows(
+    run: Run, tail: TailRows, on_refs: list[str] | None, order_by: list[str]
+) -> tuple[list[int], list[int]]:
+    """Per SELECT row (in `__pos` order): its rank among equal rows and the position of
+    the row that is kept. DISTINCT compares every output column (NULLs equal, as
+    PARTITION BY does); DISTINCT ON compares its keys and keeps the first in ORDER BY."""
+    partition = ", ".join(on_refs or tail.outputs)
+    order = ", ".join([*(order_by if on_refs else []), "__pos"])
+    window = f"(PARTITION BY {partition} ORDER BY {order})"
+    _, rows = run(
+        f"SELECT ROW_NUMBER() OVER {window} AS __rank, FIRST_VALUE(__pos) OVER {window} "
+        f"AS __first FROM ({tail.sql}) AS __t ORDER BY __pos"
+    )
+    return [r[0] for r in rows], [r[1] for r in rows]
 
 
 def expressions_shown(select: exp.Select) -> list[str | None] | None:

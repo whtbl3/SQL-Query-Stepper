@@ -27,7 +27,15 @@ from sqlstepper.joins import (
     match_groups,
     parse_sources,
 )
-from sqlstepper.tail import build_tail, expressions_shown, previous_rows, select_rows
+from sqlstepper.tail import (
+    TailRows,
+    build_tail,
+    distinct_rows,
+    expressions_shown,
+    ordered_sql,
+    previous_rows,
+    select_rows,
+)
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
 )
@@ -44,14 +52,21 @@ __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeatur
 MAX_STEP_ROWS = 10_000
 
 # Select args we can step through; any other non-empty arg is unsupported.
-_SUPPORTED_ARGS = {"expressions", "from_", "joins", "where", "group", "having"}
+_SUPPORTED_ARGS = {
+    "expressions",
+    "from_",
+    "joins",
+    "where",
+    "group",
+    "having",
+    "distinct",
+    "order",
+}
 _CLAUSE_NAMES = {
     "qualify": "QUALIFY",
     "windows": "WINDOW",
-    "order": "ORDER BY",
     "limit": "LIMIT",
     "offset": "OFFSET",
-    "distinct": "DISTINCT",
     "with_": "WITH (CTE)",
 }
 
@@ -132,7 +147,7 @@ def _select_step(
 ) -> Step:
     """Output columns computed for every row (or group) of the previous step."""
     run = _run_text(engine)
-    tail = build_tail(lambda sql: engine.run(f"{sql} LIMIT 0")[0], select, row_id_exprs, group_keys)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
     values, identities, _ = select_rows(run, tail)
     key_count = None if group_keys is None else len(group_keys)
     projection = ", ".join(e.sql("duckdb") for e in select.expressions)
@@ -151,6 +166,98 @@ def _select_step(
             "expressions": expressions_shown(select) or [None] * len(tail.names),
         },
     )
+
+
+def _ordering(select: exp.Select) -> list[exp.Ordered]:
+    order = select.args.get("order")
+    return list(order.expressions) if order else []
+
+
+def _distinct_on(select: exp.Select) -> list[exp.Expression] | None:
+    distinct = select.args.get("distinct")
+    on = distinct.args.get("on") if distinct else None
+    return list(on.expressions) if on is not None else None
+
+
+def _tail(
+    engine: Engine,
+    select: exp.Select,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> TailRows:
+    """T for this query, with the ORDER BY keys first and then any DISTINCT ON keys."""
+    keys = [o.this for o in _ordering(select)] + (_distinct_on(select) or [])
+    return build_tail(
+        lambda sql: engine.run(f"{sql} LIMIT 0")[0], select, row_id_exprs, group_keys, keys
+    )
+
+
+def _distinct_step(
+    engine: Engine,
+    select: exp.Select,
+    select_step: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> Step:
+    """Every row of the SELECT step; rows equal to an earlier kept row are removed."""
+    run = _run_text(engine)
+    tail = _tail(engine, select, row_id_exprs, group_keys)
+    ordering = _ordering(select)
+    on = _distinct_on(select)
+    order_refs = tail.keys[: len(ordering)]
+    on_refs = tail.keys[len(ordering) :] if on is not None else None
+    ranks, firsts = distinct_rows(run, tail, on_refs, ordered_sql(order_refs, ordering))
+
+    kept = [r == 1 for r in ranks]
+    if on is None:
+        label = "DISTINCT"
+        reasons = [None if k else f"same as row #{f}" for k, f in zip(kept, firsts, strict=True)]
+    else:
+        on_text = ", ".join(e.sql("duckdb") for e in on)
+        label = f"DISTINCT ON ({on_text})"
+        reasons = [
+            None if k else f"row #{f} comes first for the same {on_text}"
+            for k, f in zip(kept, firsts, strict=True)
+        ]
+
+    notes: list[str] = []
+    removed_with_null = any(
+        not k and any(v is None for v in row) for k, row in zip(kept, select_step.rows, strict=True)
+    )
+    if on is None and removed_with_null:
+        notes.append(
+            "DISTINCT treats NULLs as equal, so rows that differ only in NULLs count as "
+            "duplicates (unlike WHERE, where NULL = NULL is not TRUE)"
+        )
+    if on is not None and not ordering:
+        notes.append("without ORDER BY, which row comes first for each key is not guaranteed")
+    return Step(
+        "distinct",
+        label,
+        "",
+        select_step.columns,
+        select_step.rows,
+        ["kept" if k else "removed" for k in kept],
+        reasons,
+        [],
+        [],
+        {"notes": notes},
+    )
+
+
+def _tail_steps(
+    engine: Engine,
+    select: exp.Select,
+    previous: Step,
+    row_id_exprs: list[exp.Expression],
+    group_keys: list[exp.Expression] | None,
+) -> list[Step]:
+    """SELECT, then DISTINCT, ORDER BY and LIMIT / OFFSET when the query has them."""
+    select_step = _select_step(engine, select, previous, row_id_exprs, group_keys)
+    steps = [select_step]
+    if select.args.get("distinct"):
+        steps.append(_distinct_step(engine, select, select_step, row_id_exprs, group_keys))
+    return steps
 
 
 def _run_step(
@@ -623,7 +730,7 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     )
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
     if grouping is None:
-        steps.append(_select_step(engine, select, steps[-1], row_id_exprs, None))
+        steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
         return steps
 
     condition = None
@@ -633,5 +740,5 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
     if having:
         base = _group_query(select, grouping, rid, condition)
         steps.append(_where_step(engine, select, base, source_columns, [], clause="HAVING"))
-    steps.append(_select_step(engine, select, steps[-1], row_id_exprs, grouping.keys))
+    steps += _tail_steps(engine, select, steps[-1], row_id_exprs, grouping.keys)
     return steps

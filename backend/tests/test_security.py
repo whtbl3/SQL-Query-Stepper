@@ -25,5 +25,8 @@ def test_file_access_is_blocked(engine):
 
 
 def test_unsupported_clause_is_named(engine):
-    with pytest.raises(UnsupportedFeature, match="ORDER BY"):
-        build_steps(engine, "SELECT status FROM orders ORDER BY status")
+    # QUALIFY belongs to window functions (roadmap item 7), still unsupported.
+    with pytest.raises(UnsupportedFeature, match="QUALIFY"):
+        build_steps(
+            engine, "SELECT status FROM orders QUALIFY ROW_NUMBER() OVER (ORDER BY order_id) = 1"
+        )
