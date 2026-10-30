@@ -102,6 +102,8 @@ class Step:
     source_names: list[str] = field(default_factory=list)
     sources: list[list[int | None]] = field(default_factory=list)
     detail: dict[str, Any] | None = None
+    # CTE queries: the CTE this step builds (None: the main query).
+    scope: str | None = None
 
 
 def _parse_select(sql: str) -> exp.Select:
@@ -929,7 +931,7 @@ def build_steps(engine: Engine, sql: str) -> list[Step]:
     select = _parse_select(sql)
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
-        return build_cte_steps(engine, select, lambda body: build_steps(engine, body), Step)
+        return build_cte_steps(engine, select, lambda body: build_steps(engine, body))
     steps = _build_steps(engine, sql)
     _shown_sql(select, steps)
     return steps
