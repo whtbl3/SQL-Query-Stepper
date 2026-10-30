@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
+import { GroupMembers } from "./GroupMembers";
 import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
 import { TablesPanel } from "./TablesPanel";
@@ -19,7 +20,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
-import { truthColumns, visibleRows } from "./stepView";
+import { calculationNote, filtersRows, truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -319,7 +320,7 @@ export function App() {
                 <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
               </h2>
               <code>{step.sql}</code>
-              {step.kind === "where" && (
+              {filtersRows(step) && (
                 <label className="switch">
                   <input
                     type="checkbox"
@@ -346,7 +347,9 @@ export function App() {
                 sources={step.sources}
                 reasons={step.reasons}
                 checks={truthColumns(step)}
-                rowIndexes={visibleRows(step, hideRemoved && step.kind === "where")}
+                rowIndexes={visibleRows(step, hideRemoved && filtersRows(step))}
+                cellNotes={groupNotes(step)}
+                details={groupDetails(step)}
               />
             </div>
             {step.detail?.notes?.map((note) => (
@@ -372,6 +375,28 @@ export function App() {
       </main>
     </div>
   );
+}
+
+/** GROUP BY: each aggregate's calculation under its value. */
+function groupNotes(step: Step): (string | null)[][] | undefined {
+  const d = step.detail;
+  if (step.kind !== "group" || !d?.calculations) return undefined;
+  const keyCount = d.keys?.length ?? 0;
+  return step.rows.map((_, r) =>
+    step.columns.map((column, c) =>
+      c < keyCount ? null : calculationNote(column, d.calculations?.[r]?.[c - keyCount] ?? null),
+    ),
+  );
+}
+
+/** GROUP BY: each group expands to the rows it was built from. */
+function groupDetails(step: Step) {
+  const d = step.detail;
+  if (step.kind !== "group" || !d?.members) return undefined;
+  return d.members.map((members, g) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: one entry per group, in order
+    <GroupMembers key={g} columns={d.member_columns ?? []} members={members} />
+  ));
 }
 
 const STATUS_TEXT: Record<RowStatus, string> = {

@@ -29,3 +29,9 @@ export function truthColumns(step: Step): TruthColumn[] {
   const values = d.part_values;
   return [...parts.map((header, i) => ({ header, values: values.map((row) => row[i]) })), result];
 }
+
+/** A calculation shown under its value; the column header already names the aggregate. */
+export function calculationNote(column: string, calculation: string | null): string | null {
+  if (calculation === null) return null;
+  return calculation.startsWith(`${column} `) ? calculation.slice(column.length + 1) : calculation;
+}

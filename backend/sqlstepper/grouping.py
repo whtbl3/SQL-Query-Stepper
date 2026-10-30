@@ -149,9 +149,9 @@ def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -
         why = "every value is NULL" if inputs else "there are no rows"
         return f"{name} is NULL: {why}{kept}"
 
+    if isinstance(inner, (exp.Sum, exp.Avg)) and len(present) == 1:
+        return f"{name} = {_show(value)}: the only value{skipped}{kept}"
     if isinstance(inner, exp.Sum):
-        if len(present) == 1 and kept:
-            return f"{name} = {_show(value)}{skipped}{kept}"
         return (
             f"{name} = {_listing(present, ' + ')} = {_show(value)}"
             f"{_count_note(present, 'values')}{skipped}{kept}"

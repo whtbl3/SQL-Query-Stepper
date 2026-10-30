@@ -1111,3 +1111,68 @@ kbd {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ---------- GROUP BY step ---------- */
+
+.data .cell-note {
+  display: block;
+  margin-top: 2px;
+  font: 11.5px / 1.35 var(--font-ui);
+  color: var(--muted);
+  white-space: normal;
+  max-width: 320px;
+  text-align: left;
+}
+
+.data .expand {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.data .expand::before {
+  content: "▸ ";
+  font-size: 10px;
+}
+
+.data .expand[aria-expanded="true"]::before {
+  content: "▾ ";
+}
+
+.data tr.detail-row > td {
+  padding: 8px 12px 12px 36px;
+  background: var(--bg);
+}
+
+.members {
+  border-collapse: collapse;
+  font: 12.5px / 1.4 var(--font-mono);
+}
+
+.members caption {
+  text-align: left;
+  padding-bottom: 6px;
+  font: 12px var(--font-ui);
+  color: var(--muted);
+}
+
+.members th,
+.members td {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.members th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.members .null-text {
+  color: var(--status-null);
+  font-style: italic;
+}

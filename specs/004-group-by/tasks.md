@@ -9,6 +9,6 @@
 - [x] T5 Correctness corpus 022–031 vs DuckDB.
 - [x] T6 API: shapes + GROUP BY error hint.
 - [x] T7 Frontend logic tests (stepView for HAVING) → implement.
-- [ ] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
+- [x] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
 - [ ] T9 `make check`, docs, spec Implemented, merge to main.
 

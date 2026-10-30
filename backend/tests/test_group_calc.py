@@ -56,7 +56,7 @@ def agg(text: str):
             5.0,
             [5.0],
             3,
-            "SUM(amount) FILTER(WHERE id > 1) = 5 (FILTER kept 1 of 3 rows)",
+            "SUM(amount) FILTER(WHERE id > 1) = 5: the only value (FILTER kept 1 of 3 rows)",
         ),
         (
             "STRING_AGG(name, ',')",
@@ -92,3 +92,14 @@ def test_calculations_reach_the_group_step(engine):
         "COUNT(*) = 3 rows",
         "SUM(p.amount) = 20.5 + 5 = 25.5 (1 NULL skipped)",
     ]
+
+
+@pytest.mark.parametrize(
+    ("aggregate", "inputs", "expected"),
+    [
+        ("SUM(amount)", [12.0], "SUM(amount) = 12: the only value"),
+        ("AVG(amount)", [12.0, None], "AVG(amount) = 12: the only value (1 NULL skipped)"),
+    ],
+)
+def test_a_single_value_is_said_plainly(aggregate, inputs, expected):
+    assert calculation(agg(aggregate), 12.0, inputs, len(inputs)) == expected
