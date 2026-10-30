@@ -60,8 +60,9 @@ key columns are highlighted.
    step (rows linked through matches share a colour), never re-derived from the condition.
 5. **Changed 2026-10-30 after user review:** rows are not coloured until pointed at.
    Permanent row tints, then dots and key chips, were hard to read on both themes. Pointing
-   at (or focusing) a row lights up every row of its key group in all three tables, with
-   the key cells underlined in the group colour, and dims the rest. Step SQL shows the
+   at (or focusing) a row lights up that row and the rows it was paired with in all three
+   tables (not its whole key group: the user confirmed the pair behaviour after briefly
+   asking for key groups), with the key cells underlined in the row colour; the rest dim. Step SQL shows the
    user's query up to that step instead of the internal query.
 
 ## Open questions
