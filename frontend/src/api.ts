@@ -38,6 +38,14 @@ export interface StepDetail {
   /** False when only "kept or not" is known; removed rows were FALSE or NULL. */
   exact?: boolean;
   notes?: string[];
+  /** GROUP BY: grouping keys and aggregates (the step's columns, in that order). */
+  keys?: string[];
+  aggregates?: string[];
+  /** Per group: its member rows, by row number in the previous step. */
+  members?: { row: number; values: Cell[] }[][];
+  member_columns?: string[];
+  /** Per group, per aggregate: how DuckDB arrived at the value. */
+  calculations?: (string | null)[][];
 }
 
 export class ApiError extends Error {

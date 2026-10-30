@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
-import { keptCount, truthColumns, visibleRows } from "./stepView";
+import { calculationNote, filtersRows, keptCount, truthColumns, visibleRows } from "./stepView";
 
 const where: Step = {
   kind: "where",
@@ -74,5 +74,33 @@ describe("truthColumns", () => {
 
   it("is empty for steps that are not WHERE", () => {
     expect(truthColumns({ ...where, kind: "from", detail: null })).toEqual([]);
+  });
+});
+
+describe("HAVING steps", () => {
+  const having: Step = { ...where, kind: "having", label: "HAVING COUNT(*) > 1" };
+
+  it("filter rows like WHERE", () => {
+    expect(filtersRows(having)).toBe(true);
+    expect(filtersRows(where)).toBe(true);
+    expect(filtersRows({ ...where, kind: "group" })).toBe(false);
+  });
+
+  it("get the same truth columns as WHERE", () => {
+    expect(truthColumns(having)).toEqual(truthColumns(where));
+  });
+});
+
+describe("calculationNote", () => {
+  it("drops the aggregate name the column header already shows", () => {
+    expect(calculationNote("SUM(amount)", "SUM(amount) = 10 + 5 = 15")).toBe("= 10 + 5 = 15");
+    expect(calculationNote("SUM(amount)", "SUM(amount) is NULL: every value is NULL")).toBe(
+      "is NULL: every value is NULL",
+    );
+  });
+
+  it("keeps notes that do not start with the name", () => {
+    expect(calculationNote("n", "COUNT(*) = 2 rows")).toBe("COUNT(*) = 2 rows");
+    expect(calculationNote("n", null)).toBe(null);
   });
 });

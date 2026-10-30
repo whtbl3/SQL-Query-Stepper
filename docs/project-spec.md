@@ -66,11 +66,15 @@ HTTP API (JSON):
 - `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
   for one outer row (later phase).
 
-Implemented so far: `SELECT <projection> FROM <table> [JOIN ...]* [WHERE ...]` with INNER,
+Implemented so far: `SELECT <projection> FROM <table> [JOIN ...]* [WHERE ...]
+[GROUP BY ...] [HAVING ...]` with INNER,
 LEFT, RIGHT, FULL, CROSS (and comma) joins, ON or USING (spec 002). The WHERE step (spec
 003) lists every previous row with `row_status` kept/removed and `detail` = `{parts,
 combinator, part_values, results, exact, notes}`; SELECT aliases in WHERE resolve as in
-DuckDB; subqueries in WHERE are unsupported. Join queries show qualified
+DuckDB; subqueries in WHERE are unsupported. GROUP BY (spec 004) adds a `group` step (one
+row per group; `detail` = `{keys, aggregates, members, member_columns, calculations,
+notes}`) and a `having` step shaped like WHERE; GROUP BY ALL, positions and aliases resolve
+as in DuckDB; ROLLUP / CUBE / GROUPING SETS are unsupported. Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
 functions in join queries, and all later clauses return `kind: unsupported`.
