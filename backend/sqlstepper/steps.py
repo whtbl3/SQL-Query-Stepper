@@ -15,6 +15,7 @@ from sqlstepper.grouping import (
     GroupingSpec,
     aggregate_argument,
     calculation,
+    columns_read,
     group_notes,
     parse_grouping,
 )
@@ -490,6 +491,11 @@ def _group_step(
                 for group in inputs
             ],
             "inputs_per_row": inputs_per_row,
+            # Member columns the keys and each aggregate read, for highlighting.
+            "key_columns": [c for k in grouping.keys for c in columns_read(k, previous.columns)],
+            "aggregate_columns": [
+                columns_read(aggregate_argument(a), previous.columns) for a in grouping.aggregates
+            ],
             "notes": notes,
         },
     )
