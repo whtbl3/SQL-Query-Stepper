@@ -1,4 +1,4 @@
-"""CTEs (spec 008): each CTE becomes a step with its own steps, then a table the rest reads.
+"""CTEs (spec 008): each CTE's own steps come first in the pipeline, then the rest reads it.
 
 Every CTE's table is the result of its own steps, which DuckDB computed (ADR 0001). It is
 kept as a temp table `__cte_<n>_<name>` for the rest of the query and dropped afterwards;
@@ -14,7 +14,7 @@ from typing import Any
 
 from sqlglot import exp
 
-from sqlstepper.engine import RID, Engine, is_hidden, row_ids, strip_rid
+from sqlstepper.engine import RID, Engine, is_hidden
 from sqlstepper.errors import UnsupportedFeature
 
 _counter = itertools.count()
@@ -24,14 +24,19 @@ def _quote(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def _rewrite(node: exp.Expression, ctes: dict[str, tuple[str, str]], reads: dict[str, int]):
+def _rewrite(
+    node: exp.Expression,
+    ctes: dict[str, tuple[str, str]],
+    reads: dict[str, list[str | None]],
+    reader: str | None,
+):
     """Point table references named like a CTE at its temp table, keeping the CTE's name as
-    alias; count reads per CTE."""
+    alias; record who reads each CTE (`reader`: a CTE's name, None for the main query)."""
 
     def replace(n: exp.Expression) -> exp.Expression:
         if isinstance(n, exp.Table) and not n.args.get("db") and n.name.lower() in ctes:
             internal, name = ctes[n.name.lower()]
-            reads[n.name.lower()] = reads.get(n.name.lower(), 0) + 1
+            reads.setdefault(n.name.lower(), []).append(reader)
             table = n.copy()
             table.set("this", exp.to_identifier(internal))
             if not table.alias:
@@ -62,21 +67,40 @@ def _display(value: Any, names: list[tuple[str, str]]) -> Any:
     return value
 
 
+def _note_sources(steps: list[Any], select: exp.Select, ctes: dict[str, tuple[str, str]]):
+    """FROM / JOIN steps whose source is a CTE say so, and name it for the UI to link."""
+    sources = [select.args["from_"].this, *(j.this for j in select.args.get("joins") or [])]
+    reading = [s for s in steps if s.kind in ("from", "join")]
+    for step, source in zip(reading, sources, strict=False):
+        if isinstance(source, exp.Table) and not source.args.get("db"):
+            if source.name.lower() not in ctes:
+                continue
+            name = ctes[source.name.lower()][1]
+            detail = step.detail or {}
+            note = f"{name} is a CTE (the result of WITH {name}), not a loaded table"
+            step.detail = {
+                **detail,
+                "cte_source": name,
+                "notes": [*(detail.get("notes") or []), note],
+            }
+
+
 def build_cte_steps(
-    engine: Engine,
-    select: exp.Select,
-    build: Callable[[str], list[Any]],
-    make_step: Callable[..., Any],
+    engine: Engine, select: exp.Select, build: Callable[[str], list[Any]]
 ) -> list[Any]:
-    """One step per CTE, in written order, then the main query's steps."""
+    """Each CTE's own steps, in written order, then the main query's steps, in one list.
+
+    Every step carries `scope` (the CTE it builds, None for the main query); the last step
+    of a CTE carries `cte_result` (its table's name, columns, size and readers)."""
     with_ = select.args["with_"]
     if with_.args.get("recursive"):
         raise UnsupportedFeature("WITH RECURSIVE")
     loaded = {n.lower() for n in engine.table_names()}
     ctes: dict[str, tuple[str, str]] = {}
-    reads: dict[str, int] = {}
+    reads: dict[str, list[str | None]] = {}
     created: list[str] = []
     steps: list[Any] = []
+    results: list[tuple[str, dict[str, Any]]] = []
     try:
         for cte in with_.expressions:
             name = cte.alias
@@ -84,9 +108,15 @@ def build_cte_steps(
                 raise UnsupportedFeature("CTE names starting with __")
             if not isinstance(cte.this, exp.Select):
                 raise UnsupportedFeature("set operation in a CTE")
-            body = _rewrite(cte.this.copy(), ctes, reads)
+            known = dict(ctes)
+            body = _rewrite(cte.this.copy(), ctes, reads, name)
             body_sql = body.sql("duckdb")
             own_steps = build(body_sql)
+            _note_sources(own_steps, cte.this, known)
+            for step in own_steps:
+                # Steps of a WITH nested in this body keep their inner name.
+                if step.scope is None:
+                    step.scope = name
 
             # The CTE's table: its last step's kept rows, in that step's order, with the types
             # DuckDB gives the body (and the column list, when there is one).
@@ -118,51 +148,34 @@ def build_cte_steps(
                     [[i + 1, *row] for i, row in enumerate(values)],
                 )
             ctes[name.lower()] = (internal, name)
-            columns, rows = engine.run(f"SELECT * FROM {_quote(internal)} ORDER BY {RID}")
-            table = strip_rid(columns, rows)
             notes = []
             if name.lower() in loaded:
                 notes.append(f"this CTE hides the loaded table {name} for this query")
-            steps.append(
-                make_step(
-                    "cte",
-                    f"WITH {name}",
-                    "",
-                    table["columns"],
-                    table["rows"],
-                    ["added"] * len(rows),
-                    [None] * len(rows),
-                    [],
-                    row_ids(columns, rows),
-                    {"name": name, "steps": own_steps, "notes": notes},
-                )
-            )
+            result = {
+                "name": name,
+                "columns": [d[0] for d in described],
+                "rows": len(values),
+                "notes": notes,
+            }
+            last.detail = {**(last.detail or {}), "cte_result": result}
+            results.append((name.lower(), result))
+            steps.extend(own_steps)
 
         main = select.copy()
         main.set("with_", None)
-        main = _rewrite(main, ctes, reads)
+        main = _rewrite(main, ctes, reads, None)
         main_steps = build(main.sql("duckdb"))
+        _note_sources(main_steps, select, ctes)
     finally:
         for internal in created:
             engine.con.execute(f"DROP TABLE IF EXISTS {_quote(internal)}")
 
-    for step in steps:
-        key = step.detail["name"].lower()
-        step.detail["reads"] = reads.get(key, 0)
-        if step.detail["reads"] == 0:
-            step.detail["notes"].append("not used: nothing in the query reads this CTE")
-
-    # FROM / JOIN steps of the main query whose source is a CTE say so.
-    sources = [select.args["from_"].this, *(j.this for j in select.args.get("joins") or [])]
-    position = {name.lower(): i + 1 for i, name in enumerate(s.detail["name"] for s in steps)}
-    reading = [s for s in main_steps if s.kind in ("from", "join")]
-    for step, source in zip(reading, sources, strict=False):
-        if isinstance(source, exp.Table) and source.name.lower() in position:
-            note = f"{source.name} is the CTE from step {position[source.name.lower()]}"
-            step.detail = {
-                **(step.detail or {}),
-                "notes": [*((step.detail or {}).get("notes") or []), note],
-            }
+    for key, result in results:
+        readers = reads.get(key, [])
+        result["reads"] = len(readers)
+        result["read_by"] = list(dict.fromkeys(readers))
+        if not readers:
+            result["notes"].append("not used: nothing in the query reads this CTE")
 
     names = [(internal, name) for internal, name in ctes.values()]
     return _display([*steps, *main_steps], names)

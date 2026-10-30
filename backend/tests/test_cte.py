@@ -1,4 +1,4 @@
-"""CTE steps (spec 008): one step per CTE with its own steps, read like a table."""
+"""CTE steps (spec 008): each CTE's own steps, in one pipeline, then read like a table."""
 
 import pytest
 
@@ -20,31 +20,54 @@ def all_text(steps) -> str:
     return json.dumps([asdict(s) for s in steps], default=str)
 
 
-def test_one_step_per_cte_before_the_main_query(engine):
+def test_cte_steps_come_first_in_one_pipeline(engine):
     steps = build_steps(engine, CHAINED)
-    assert [s.kind for s in steps] == ["cte", "cte", "from", "select", "order"]
-    assert [s.label for s in steps[:3]] == ["WITH big", "WITH per_customer", "FROM per_customer"]
+    assert [s.kind for s in steps] == [
+        *["from", "where", "select"],
+        *["from", "group", "select"],
+        *["from", "select", "order"],
+    ]
+    assert [s.scope for s in steps] == [*["big"] * 3, *["per_customer"] * 3, *[None] * 3]
+    assert [s.label for s in steps[::3]] == ["FROM orders", "FROM big", "FROM per_customer"]
 
 
-def test_cte_step_shows_its_table_and_its_own_steps(engine):
-    big = build_steps(engine, CHAINED)[0]
-    assert big.columns == ["order_id", "customer_id", "status"]
-    assert [r[0] for r in big.rows] == [3, 4, 5]
-    assert [s.kind for s in big.detail["steps"]] == ["from", "where", "select"]
-    assert big.detail["reads"] == 1
+def test_a_ctes_steps_show_what_happens_inside_it(engine):
+    steps = build_steps(engine, CHAINED)
+    where = steps[1]
+    assert where.row_status.count("removed") == 2
+    group = steps[4]
+    assert group.detail["members"]
+
+
+def test_last_step_of_a_cte_is_its_table(engine):
+    last = build_steps(engine, CHAINED)[2]
+    kept = [r[0] for r, st in zip(last.rows, last.row_status, strict=True) if st != "removed"]
+    assert kept == [3, 4, 5]
+    assert last.detail["cte_result"] == {
+        "name": "big",
+        "columns": ["order_id", "customer_id", "status"],
+        "rows": 3,
+        "reads": 1,
+        "read_by": ["per_customer"],
+        "notes": [],
+    }
 
 
 def test_a_cte_reading_an_earlier_cte(engine):
-    per_customer = build_steps(engine, CHAINED)[1]
-    inner = per_customer.detail["steps"]
-    assert inner[0].label == "FROM big"
-    assert [r[0] for r in inner[0].rows] == [3, 4, 5]
-    assert per_customer.rows == [[2, 1], [3, 1], [None, 1]]
+    from_big = build_steps(engine, CHAINED)[3]
+    assert from_big.label == "FROM big"
+    assert from_big.detail["cte_source"] == "big"
+    assert [r[0] for r in from_big.rows] == [3, 4, 5]
 
 
 def test_main_query_notes_its_cte_sources(engine):
-    from_step = build_steps(engine, CHAINED)[2]
-    assert "per_customer is the CTE from step 2" in from_step.detail["notes"]
+    from_step = build_steps(engine, CHAINED)[6]
+    assert from_step.detail["cte_source"] == "per_customer"
+    assert (
+        "per_customer is a CTE (the result of WITH per_customer), not a loaded table"
+        in (from_step.detail["notes"])
+    )
+    assert from_step.rows == [[2, 1], [3, 1], [None, 1]]
 
 
 def test_internal_names_never_show(engine):
@@ -55,7 +78,7 @@ def test_internal_names_never_show(engine):
         "JOIN orders o ON c.customer_id = o.customer_id",
     )
     assert "__cte" not in all_text(joined)
-    assert joined[2].label == "JOIN orders o ON c.customer_id = o.customer_id"
+    assert "JOIN orders o ON c.customer_id = o.customer_id" in [s.label for s in joined]
 
 
 def test_temp_tables_are_dropped(engine):
@@ -68,7 +91,9 @@ def test_column_list_renames_columns(engine):
     steps = build_steps(
         engine, "WITH t(who, n) AS (SELECT name, customer_id FROM customers) SELECT who FROM t"
     )
-    assert steps[0].columns == ["who", "n"]
+    last = [s for s in steps if s.scope == "t"][-1]
+    assert last.detail["cte_result"]["columns"] == ["who", "n"]
+    assert [s for s in steps if s.scope is None][0].columns == ["who", "n"]
 
 
 def test_read_twice_unused_and_hiding_a_table(engine):
@@ -77,18 +102,19 @@ def test_read_twice_unused_and_hiding_a_table(engine):
         "WITH orders AS (SELECT * FROM customers), spare AS (SELECT 1 AS x FROM customers) "
         "SELECT a.name FROM orders a JOIN orders b ON a.customer_id = b.customer_id",
     )
-    hiding, spare = steps[0], steps[1]
-    assert hiding.detail["reads"] == 2
-    assert any("hides the loaded table orders" in n for n in hiding.detail["notes"])
-    assert spare.detail["reads"] == 0
-    assert any("not used" in n for n in spare.detail["notes"])
+    hiding = [s for s in steps if s.scope == "orders"][-1].detail["cte_result"]
+    spare = [s for s in steps if s.scope == "spare"][-1].detail["cte_result"]
+    assert hiding["reads"] == 2
+    assert hiding["read_by"] == [None]
+    assert any("hides the loaded table orders" in n for n in hiding["notes"])
+    assert spare["reads"] == 0
+    assert any("not used" in n for n in spare["notes"])
 
 
 def test_cte_row_numbers_follow_the_cte_order(engine):
     steps = build_steps(
         engine, "WITH t AS (SELECT name FROM customers ORDER BY name DESC) SELECT * FROM t"
     )
-    assert [r[0] for r in steps[0].rows] == ["Dan", "Carol", "Bob", "Alice"]
     assert [r[0] for r in steps[-1].rows] == ["Dan", "Carol", "Bob", "Alice"]
 
 

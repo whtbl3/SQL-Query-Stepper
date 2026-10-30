@@ -88,8 +88,10 @@ indexes from DuckDB's LIST over the window; null for ranking and LAG/LEAD), `fra
 `ties` and `shared_with`; a `qualify` step shaped like WHERE. GROUPS frames, EXCLUDE,
 FILTER / IGNORE NULLS on windows, windows in ORDER BY, and QUALIFY with GROUP BY are
 unsupported; windows in grouped queries have no step yet (their results are correct). Spec
-008: `WITH` gives one `cte` step per CTE, in written order, before the main query's steps;
-`detail` = `{name, steps (the CTE's own steps), reads, notes}`. Each CTE is kept for the
+008: with `WITH`, each CTE's own steps come first, in written order, then the main query's;
+every step has `scope` (the CTE it builds, null for the main query); a CTE's last step has
+`detail.cte_result` = `{name, columns, rows, reads, read_by, notes}`; FROM / JOIN steps
+reading a CTE have `detail.cte_source`. Each CTE is kept for the
 request as a temp table filled from its last step's rows and dropped afterwards; internal
 names never reach the client. WITH RECURSIVE and set operations in a CTE are unsupported.
 Join queries show qualified

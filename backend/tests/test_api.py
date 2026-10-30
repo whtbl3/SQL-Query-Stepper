@@ -241,10 +241,9 @@ def test_cte_steps_over_http(client):
     )
     assert response.status_code == 200
     steps = response.json()["steps"]
-    assert [s["kind"] for s in steps] == ["cte", "from", "group", "select"]
-    cte = steps[0]
-    assert cte["label"] == "WITH done"
-    assert [s["kind"] for s in cte["detail"]["steps"]] == ["from", "where", "select"]
-    assert cte["detail"]["reads"] == 1
+    assert [s["kind"] for s in steps] == ["from", "where", "select", "from", "group", "select"]
+    assert [s["scope"] for s in steps] == ["done"] * 3 + [None] * 3
+    assert steps[2]["detail"]["cte_result"]["reads"] == 1
+    assert steps[3]["detail"]["cte_source"] == "done"
     assert steps[-1]["rows"] == [[3]]
     assert "__cte" not in response.text

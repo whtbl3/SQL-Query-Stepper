@@ -61,3 +61,38 @@ export function calculationNote(column: string, calculation: string | null): str
   if (calculation === null) return null;
   return calculation.startsWith(`${column} `) ? calculation.slice(column.length + 1) : calculation;
 }
+
+export interface ScopeGroup {
+  /** The CTE these steps build; null for the main query. */
+  scope: string | null;
+  start: number;
+  end: number;
+  /** CTEs read by FROM / JOIN steps of this group. */
+  reads: string[];
+}
+
+/** Consecutive steps that build the same CTE (or the main query), in pipeline order. */
+export function scopeGroups(steps: Step[]): ScopeGroup[] {
+  const groups: ScopeGroup[] = [];
+  steps.forEach((step, i) => {
+    const scope = step.scope ?? null;
+    let group = groups[groups.length - 1];
+    if (!group || group.scope !== scope) {
+      group = { scope, start: i, end: i, reads: [] };
+      groups.push(group);
+    }
+    group.end = i + 1;
+    const source = step.detail?.cte_source;
+    if (source && !group.reads.includes(source)) group.reads.push(source);
+  });
+  return groups;
+}
+
+/** Index of the step whose rows are the CTE `name`'s table: the last such step before
+ *  `before` (a later WITH of the same name inside another CTE does not count). */
+export function cteResultStep(steps: Step[], name: string, before: number): number | null {
+  for (let i = Math.min(before, steps.length) - 1; i >= 0; i--) {
+    if (steps[i].detail?.cte_result?.name === name) return i;
+  }
+  return null;
+}
