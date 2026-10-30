@@ -12,6 +12,9 @@ from sqlglot import exp
 from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.joins import sql_literal
 
+# Where an aggregate is used: {"kind": "column" | "clause", "name": "deliveries" | "HAVING"}.
+Use = dict[str, str]
+
 _GROUPING_SETS = {exp.Rollup: "ROLLUP", exp.Cube: "CUBE", exp.GroupingSets: "GROUPING SETS"}
 
 
@@ -21,7 +24,7 @@ class GroupingSpec:
     aggregates: list[exp.Expression]
     label: str
     # Per aggregate: where the query uses it (SELECT alias or expression, or "HAVING").
-    uses: list[list[str]] = field(default_factory=list)
+    uses: list[list[Use]] = field(default_factory=list)
 
 
 def _aggregates_in(node: exp.Expression) -> list[exp.Expression]:
@@ -35,19 +38,23 @@ def _aggregates_in(node: exp.Expression) -> list[exp.Expression]:
     return found
 
 
-def _aggregate_uses(select: exp.Select, aggregates: list[exp.Expression]) -> list[list[str]]:
-    """For each aggregate, the SELECT outputs (by alias) and clauses that use it."""
+def _aggregate_uses(select: exp.Select, aggregates: list[exp.Expression]) -> list[list[Use]]:
+    """For each aggregate, the SELECT output columns (by alias) and clauses that use it.
+
+    The kind is kept apart from the name so an alias like `deliveries` cannot be mistaken
+    for a table of the same name.
+    """
     having = select.args.get("having")
-    uses: list[list[str]] = []
+    uses: list[list[Use]] = []
     for agg in aggregates:
         text = agg.sql("duckdb")
-        found = [
-            e.alias if isinstance(e, exp.Alias) else e.sql("duckdb")
+        found: list[Use] = [
+            {"kind": "column", "name": e.alias if isinstance(e, exp.Alias) else e.sql("duckdb")}
             for e in select.expressions
             if any(a.sql("duckdb") == text for a in _aggregates_in(e))
         ]
         if having is not None and any(a.sql("duckdb") == text for a in _aggregates_in(having.this)):
-            found.append("HAVING")
+            found.append({"kind": "clause", "name": "HAVING"})
         uses.append(found)
     return uses
 

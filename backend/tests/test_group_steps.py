@@ -141,7 +141,16 @@ def test_aggregate_uses_name_where_each_aggregate_appears(engine):
         "COUNT(*)",
         "COUNT(*) FILTER(WHERE order_id > 2)",
     ]
-    assert group.detail["aggregate_uses"] == [["n", "pct", "HAVING"], ["pct"]]
+    # Output columns and clauses are told apart, so an alias like `deliveries` is not
+    # mistaken for the table of the same name.
+    assert group.detail["aggregate_uses"] == [
+        [
+            {"kind": "column", "name": "n"},
+            {"kind": "column", "name": "pct"},
+            {"kind": "clause", "name": "HAVING"},
+        ],
+        [{"kind": "column", "name": "pct"}],
+    ]
 
 
 def test_columns_read_by_keys_and_aggregates_single_table(engine):

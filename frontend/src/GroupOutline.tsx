@@ -2,7 +2,7 @@ import { type CSSProperties, useState } from "react";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
-import { groupOutline } from "./groupOutline";
+import { describeUse, groupOutline } from "./groupOutline";
 import { aggregateColor, columnRoles } from "./matchColors";
 
 interface Props {
@@ -96,7 +96,24 @@ export function GroupOutline({ step }: Props) {
               <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
                 {a}
                 {uses[j]?.length ? (
-                  <span className="uses">used in: {uses[j].join(", ")}</span>
+                  <span
+                    className="uses"
+                    aria-label={`used in ${uses[j].map(describeUse).join(", ")}`}
+                  >
+                    used in:{" "}
+                    {uses[j].map((u, k) => (
+                      <span key={`${u.kind}-${u.name}`}>
+                        {k > 0 && ", "}
+                        {u.kind === "column" ? (
+                          <>
+                            → <code className="use-column">{u.name}</code> (column)
+                          </>
+                        ) : (
+                          u.name
+                        )}
+                      </span>
+                    ))}
+                  </span>
                 ) : null}
               </th>
             ))}
