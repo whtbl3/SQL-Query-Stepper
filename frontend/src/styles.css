@@ -26,6 +26,7 @@
   --clause-limit: #a3adc2;
   --clause-other: #a3adc2;
   --clause-subquery: #c6d96b;
+  --clause-setop: #f0d264;
 
   --syntax-keyword: #c3a0ff;
   --syntax-string: #a5d6a7;
@@ -87,6 +88,7 @@
   --clause-limit: #5d6679;
   --clause-other: #5d6679;
   --clause-subquery: #6b7f12;
+  --clause-setop: #8a6a00;
 
   --syntax-keyword: #7a4fd0;
   --syntax-string: #2e7d32;
@@ -1595,4 +1597,27 @@ kbd {
 
 .cte-banner strong {
   color: var(--clause);
+}
+
+/* Set operations: a band at the left names the side each row comes from (left side
+   strong, right side light, like window partitions), with a rule where the right starts. */
+.data th.band,
+.data td.band {
+  width: 1%;
+  padding: 0 8px;
+  font: 11px var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.data td.band-0 {
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--clause) 70%, transparent);
+}
+
+.data td.band-1 {
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--clause) 30%, transparent);
+}
+
+.data tbody tr.side-start td {
+  border-top: 1px solid color-mix(in srgb, var(--clause) 50%, var(--border));
 }

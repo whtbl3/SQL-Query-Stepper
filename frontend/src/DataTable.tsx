@@ -37,6 +37,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
+  /** Set operations: per row, the side it comes from, drawn as a band at the left. */
+  bands?: { label: string; band: number; first: boolean }[];
 }
 
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
@@ -76,6 +78,7 @@ export function DataTable({
   onRowClick,
   selectedRow = null,
   selectedColumns = [],
+  bands,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -102,6 +105,11 @@ export function DataTable({
     <table className="data">
       <thead>
         <tr>
+          {bands && (
+            <th scope="col" className="band">
+              side
+            </th>
+          )}
           <th className="rownum" scope="col">
             #
           </th>
@@ -154,8 +162,13 @@ export function DataTable({
           <tr
             key={r}
             className={
-              [rowClass(r), r === selectedRow ? "chosen" : ""].filter(Boolean).join(" ") ||
-              undefined
+              [
+                rowClass(r),
+                r === selectedRow ? "chosen" : "",
+                bands?.[r].first && r > 0 ? "side-start" : "",
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
             }
             style={rowStyle(r)}
             aria-selected={onRowClick ? r === selectedRow : undefined}
@@ -176,6 +189,11 @@ export function DataTable({
             onFocus={onRowHover && (() => onRowHover(r))}
             onBlur={onRowHover && (() => onRowHover(null))}
           >
+            {bands && (
+              <td className={`band band-${bands[r].band}`} title={bands[r].label}>
+                {bands[r].first ? bands[r].label : ""}
+              </td>
+            )}
             <td className="rownum">{r + 1}</td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order

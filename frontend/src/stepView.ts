@@ -12,9 +12,9 @@ export function visibleRows(step: Step, hideRemoved: boolean): number[] {
   return step.rows.flatMap((_, i) => (hideRemoved && step.row_status[i] === "removed" ? [] : [i]));
 }
 
-/** WHERE, HAVING, QUALIFY, DISTINCT and LIMIT keep some rows and strike the others through. */
+/** WHERE, HAVING, QUALIFY, DISTINCT, LIMIT and set operations keep some rows and strike the others through. */
 export function filtersRows(step: Step): boolean {
-  return ["where", "having", "qualify", "distinct", "limit"].includes(step.kind);
+  return ["where", "having", "qualify", "distinct", "limit", "setop"].includes(step.kind);
 }
 
 /** Extra columns for the last steps: where each row came from, and for ORDER BY its
@@ -93,8 +93,13 @@ export function scopeGroups(steps: Step[]): ScopeGroup[] {
       groups.push(group);
     }
     group.end = i + 1;
-    const source = step.detail?.cte_source;
-    if (source && !group.reads.includes(source)) group.reads.push(source);
+    const sources = [
+      step.detail?.cte_source,
+      ...(step.detail?.set_op?.inputs ?? []).map((i) => i.name),
+    ];
+    for (const source of sources) {
+      if (source && !group.reads.includes(source)) group.reads.push(source);
+    }
   });
   return groups;
 }
@@ -142,6 +147,11 @@ export function cteResultText(result: CteResult): string {
       ? "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row."
       : `This subquery returns ${r.count} ${r.count === 1 ? "row" : "rows"}, so EXISTS is TRUE (and NOT EXISTS FALSE) for every row.`;
   }
+  if (result.kind === "query" || result.kind === "set") {
+    const what = result.kind === "set" ? `the result of ${result.name}` : result.name;
+    const by = (result.read_by ?? []).join(" and ");
+    return `These rows are ${what} (${result.columns.join(", ")}): ${result.rows} ${result.rows === 1 ? "row" : "rows"}, combined by ${by} in a later step.`;
+  }
   const table = `${result.name}${result.columns.length ? ` (${result.columns.join(", ")})` : ""}`;
   const size = `${result.rows} ${result.rows === 1 ? "row" : "rows"}`;
   if (result.kind === "from") {
@@ -154,4 +164,27 @@ export function cteResultText(result: CteResult): string {
 export function perRowMarks(step: Step): number[] {
   const outer = step.detail?.outer_columns ?? [];
   return step.columns.flatMap((c, i) => (outer.includes(c) ? [i] : []));
+}
+
+/** A set operation step: per row, the side it comes from, for the band at the left. */
+export function setOpBands(
+  step: Step,
+): { label: string; band: number; first: boolean }[] | undefined {
+  const op = step.detail?.set_op;
+  if (!op) return undefined;
+  return op.sides.map((side, i) => ({
+    label: op.inputs[side]?.name ?? "",
+    band: side,
+    first: i === 0 || op.sides[i - 1] !== side,
+  }));
+}
+
+/** A set operation step: the rows (1-based, inclusive) each side fills. */
+export function setOpRanges(step: Step): { name: string; from: number; to: number }[] {
+  let start = 1;
+  return (step.detail?.set_op?.inputs ?? []).map((input) => {
+    const range = { name: input.name, from: start, to: start + input.rows - 1 };
+    start += input.rows;
+    return range;
+  });
 }

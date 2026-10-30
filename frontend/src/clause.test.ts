@@ -62,6 +62,15 @@ describe("join steps", () => {
   });
 });
 
+describe("set operation steps", () => {
+  it("use the operator as keyword, with no detail, and their own colour", () => {
+    const step = { kind: "setop", label: "EXCEPT ALL" };
+    expect(stepKeyword(step)).toBe("EXCEPT ALL");
+    expect(stepDetail(step)).toBe("");
+    expect(clauseOf("setop").colorVar).toBe("--clause-setop");
+  });
+});
+
 describe("sourceLabel", () => {
   it("names the source rows of a combined row, skipping padded sides", () => {
     expect(sourceLabel(["c", "o"], [1, 2])).toBe("c #1 + o #2");

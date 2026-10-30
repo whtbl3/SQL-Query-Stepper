@@ -248,3 +248,24 @@ def test_cte_steps_over_http(client):
     assert steps[3]["detail"]["cte_source"] == "done"
     assert steps[-1]["rows"] == [[3]]
     assert "__cte" not in response.text
+
+
+def test_set_operation_over_http(client):
+    client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
+    sql = "SELECT name FROM customers UNION ALL SELECT name FROM customers ORDER BY name"
+    response = client.post("/api/steps", json={"sql": sql})
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["scope"] for s in steps] == ["query 1"] * 2 + ["query 2"] * 2 + [None] * 2
+    setop = steps[4]
+    assert setop["detail"]["set_op"]["sides"] == [0] * (len(setop["rows"]) // 2) + [1] * (
+        len(setop["rows"]) // 2
+    )
+
+
+def test_set_operation_column_mismatch_over_http(client):
+    client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
+    sql = "SELECT name FROM customers UNION SELECT name, name FROM customers"
+    response = client.post("/api/steps", json={"sql": sql})
+    assert response.status_code == 400
+    assert "column" in response.json()["error"].lower()

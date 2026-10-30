@@ -4,5 +4,5 @@
 - [x] T2 Leaf groups and combine steps for the six operators, chains, notes (+ corpus).
 - [x] T3 ORDER BY / LIMIT on the result, DuckDB errors, set operations in CTEs and
       subqueries (+ corpus).
-- [ ] T4 Frontend: side band, combine banner with links, group titles, colour; tests.
+- [x] T4 Frontend: side band, combine banner with links, group titles, colour; tests.
 - [ ] T5 `make check`, docs (project spec, roadmap, spec status), merge; browser check.
