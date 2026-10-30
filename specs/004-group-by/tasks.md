@@ -1,7 +1,14 @@
-# Tasks NNN: <feature name>
+# Tasks 004: GROUP BY and HAVING steps
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1: write failing test for criterion 1
-- [ ] T2: implement until T1 passes
-- [ ] T3: `make check` green
-- [ ] T4: update docs/project-spec.md and docs/roadmap.md
+- [ ] T1 `parse_grouping`: keys (column, expression, position, alias, ALL), aggregates
+      (SELECT + HAVING, FILTER), grouped detection, ROLLUP/CUBE/SETS rejected.
+- [ ] T2 GROUP BY step: one row per group, order, members, notes, empty input ×2.
+- [ ] T3 Calculations for COUNT/SUM/AVG/MIN/MAX, DISTINCT, FILTER, NULLs, truncation.
+- [ ] T4 HAVING step (generalised WHERE) + grouped final SELECT.
+- [ ] T5 Correctness corpus 022–031 vs DuckDB.
+- [ ] T6 API: shapes + GROUP BY error hint.
+- [ ] T7 Frontend logic tests (stepView for HAVING) → implement.
+- [ ] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
+- [ ] T9 `make check`, docs, spec Implemented, merge to main.
+
