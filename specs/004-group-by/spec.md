@@ -57,8 +57,11 @@ step then shows every group with its TRUE / FALSE / NULL result, like the WHERE 
 - None.
 
 ## Decisions (resolved open questions, 2026-10-30)
-1. **Groups:** the GROUP BY step's table has one row per group; each group row expands to
-   show its member rows (row numbers and values) underneath.
+1. **Groups** are shown as an outline, like grouped rows in a spreadsheet: each group's row
+   (key values and aggregates with their calculations) followed by its member rows, which
+   show what they pass to each aggregate. Groups collapse one by one or all at once
+   ("Groups only" / "Groups and rows"). Changed 2026-10-30 at the user's request; it was
+   "one row per group, expand to see members".
 2. **Calculations** list up to 10 values ("10 + 5 + … + 7 = 120, 25 values"), then
    summarize.
 3. **GROUP BY ALL and alias grouping** are supported as in DuckDB; the step shows the

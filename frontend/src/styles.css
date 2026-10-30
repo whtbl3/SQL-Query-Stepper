@@ -1124,55 +1124,77 @@ kbd {
   text-align: left;
 }
 
-.data .expand {
-  padding: 0 4px;
-  border: 0;
+/* Outline: grouped rows like a spreadsheet's Subtotal / Group view. */
+.outline-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.outline-bar button {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--accent);
-  font: inherit;
+  color: var(--muted);
+  font-size: 12px;
   cursor: pointer;
 }
 
-.data .expand::before {
-  content: "▸ ";
-  font-size: 10px;
+.outline-bar button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--clause-group);
 }
 
-.data .expand[aria-expanded="true"]::before {
-  content: "▾ ";
+.outline-table tr.group-head > * {
+  background: color-mix(in srgb, var(--clause-group) 12%, var(--panel));
+  border-top: 1px solid color-mix(in srgb, var(--clause-group) 45%, transparent);
+  vertical-align: top;
 }
 
-.data tr.detail-row > td {
-  padding: 8px 12px 12px 36px;
-  background: var(--bg);
-}
-
-.members {
-  border-collapse: collapse;
-  font: 12.5px / 1.4 var(--font-mono);
-}
-
-.members caption {
+.outline-table .group-label {
   text-align: left;
-  padding-bottom: 6px;
-  font: 12px var(--font-ui);
-  color: var(--muted);
-}
-
-.members th,
-.members td {
-  padding: 3px 10px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.members th {
-  color: var(--muted);
-  font-weight: 500;
+.outline-table .expand {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.members .null-text {
-  color: var(--status-null);
-  font-style: italic;
+.outline-table .expand::before {
+  content: "▸ ";
+  color: var(--clause-group);
+  font-size: 10px;
+}
+
+.outline-table .expand[aria-expanded="true"]::before {
+  content: "▾ ";
+}
+
+.outline-table .group-size {
+  display: block;
+  font: 11.5px var(--font-ui);
+  font-weight: 400;
+  color: var(--muted);
+  padding-left: 14px;
+}
+
+.outline-table tr.group-member td:first-child {
+  border-left: 3px solid color-mix(in srgb, var(--clause-group) 55%, transparent);
+}
+
+.outline-table .aggregate {
+  border-left: 1px solid var(--border);
+}
+
+.outline-table .contribution {
+  color: var(--muted);
 }

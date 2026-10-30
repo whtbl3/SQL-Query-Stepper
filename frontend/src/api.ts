@@ -46,6 +46,10 @@ export interface StepDetail {
   member_columns?: string[];
   /** Per group, per aggregate: how DuckDB arrived at the value. */
   calculations?: (string | null)[][];
+  /** Per group, per aggregate: the values passed in, in member order (null for COUNT(*)). */
+  inputs?: (Cell[] | null)[][];
+  /** Per aggregate: whether inputs line up with member rows (not with FILTER). */
+  inputs_per_row?: boolean[];
 }
 
 export class ApiError extends Error {
