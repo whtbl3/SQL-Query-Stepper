@@ -58,6 +58,11 @@ key columns are highlighted.
    GROUP BY colour.
 4. **Which rows share a colour** is decided from the pairs DuckDB actually produced in the
    step (rows linked through matches share a colour), never re-derived from the condition.
+5. **Changed 2026-10-30 after user review:** rows are not coloured until pointed at.
+   Permanent row tints, then dots and key chips, were hard to read on both themes. Pointing
+   at (or focusing) a row lights up every row of its key group in all three tables, with
+   the key cells underlined in the group colour, and dims the rest. Step SQL shows the
+   user's query up to that step instead of the internal query.
 
 ## Open questions
 - None.

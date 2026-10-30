@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
+import { highlight, matchColor } from "./matchColors";
 
 interface Props {
   columns: string[];
@@ -17,12 +18,12 @@ interface Props {
   checks?: TruthColumn[];
   /** Rows to show, by index; row numbers stay those of the full step. */
   rowIndexes?: number[];
-  /** Per row: a colour (join match), or null for grey; omit to leave rows uncoloured. */
-  rowColors?: (string | null)[];
-  /** Columns whose cells carry the row colour as a chip (the join keys). */
+  /** Join steps: each row's match group (null when it matched nothing). */
+  rowGroups?: (number | null)[];
+  /** The hovered match group: its rows light up in every table, the rest dim. */
+  hoverGroup?: number | null;
+  /** Columns the join compares; their cells stand out in lit-up rows. */
   keyColumns?: string[];
-  /** While a row is hovered elsewhere: which rows to emphasise (the rest fade). */
-  emphasized?: ((r: number) => boolean) | null;
   /** Called with the row index when a row is pointed at or focused, null when left. */
   onRowHover?: (r: number | null) => void;
 }
@@ -54,22 +55,20 @@ export function DataTable({
   reasons,
   checks = [],
   rowIndexes,
-  rowColors,
+  rowGroups,
+  hoverGroup = null,
   keyColumns = [],
-  emphasized,
   onRowHover,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
+  const lit = (r: number) => rowGroups !== undefined && highlight(rowGroups[r], hoverGroup);
   const rowClass = (r: number) =>
-    [
-      rowStatus ? `status-${rowStatus[r]}` : "",
-      rowColors ? "colored" : "",
-      emphasized ? (emphasized(r) ? "emphasized" : "faded") : "",
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
-  const rowStyle = (r: number) =>
-    rowColors ? ({ "--row-color": rowColors[r] ?? "var(--faint)" } as CSSProperties) : undefined;
+    [rowStatus ? `status-${rowStatus[r]}` : "", lit(r) || ""].filter(Boolean).join(" ") ||
+    undefined;
+  const rowStyle = (r: number) => {
+    const color = lit(r) === "highlighted" ? matchColor(rowGroups?.[r]) : null;
+    return color ? ({ "--row-color": color } as CSSProperties) : undefined;
+  };
 
   // Numeric columns align right as a whole (header and NULLs too), so digits line up.
   const numeric = columns.map((_, i) => isNumericColumn(rows, i, types?.[i]));
@@ -121,7 +120,7 @@ export function DataTable({
             key={r}
             className={rowClass(r)}
             style={rowStyle(r)}
-            // Rows can be focused so keyboard users get the same emphasis as on hover.
+            // Rows can be focused so keyboard users get the same highlight as on hover.
             tabIndex={onRowHover ? 0 : undefined}
             onMouseEnter={onRowHover && (() => onRowHover(r))}
             onMouseLeave={onRowHover && (() => onRowHover(null))}
@@ -132,8 +131,8 @@ export function DataTable({
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={cellClass(cell, c)}>
-                {rowColors && keyColumns.includes(columns[c]) ? (
-                  <span className="key-chip">
+                {lit(r) === "highlighted" && keyColumns.includes(columns[c]) ? (
+                  <span className="key-hit">
                     <CellView value={cell} />
                   </span>
                 ) : (

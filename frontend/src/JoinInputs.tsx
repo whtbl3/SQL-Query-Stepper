@@ -1,7 +1,7 @@
 import { DataTable } from "./DataTable";
 import type { Step } from "./api";
 import { stepDetail } from "./clause";
-import { type Hover, emphasis, matchColor } from "./matchColors";
+import type { Hover } from "./matchColors";
 
 interface Props {
   /** The join step and the step before it ("rows so far"). */
@@ -11,18 +11,26 @@ interface Props {
   onHover: (hover: Hover) => void;
 }
 
-/** The two inputs of a join side by side; rows that matched each other share a colour. */
+/** The two inputs of a join side by side. Pointing at a row lights up every row with the
+ *  same key in both inputs and in the result. */
 export function JoinInputs({ step, previous, hover, onHover }: Props) {
   const d = step.detail;
   const right = d?.right;
   const match = d?.match;
   if (!right || !match) return null;
   const colorable = d?.colorable !== false;
-  const emph = emphasis(hover, step.sources);
   const joined = stepDetail(step).split(/ (ON|USING) /)[0];
+  const hoverGroup = hover?.group ?? null;
+  const pointAt = (group: number | null | undefined) =>
+    onHover(group === null || group === undefined ? null : { group });
 
   return (
     <div className="join-inputs">
+      {colorable && (
+        <p className="join-hint">
+          Point at a row to light up the rows it matches in all three tables.
+        </p>
+      )}
       <section aria-label="Rows so far">
         <h3>
           Rows so far <span className="count">{previous.rows.length}</span>
@@ -33,12 +41,10 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             rows={previous.rows}
             sourceNames={previous.source_names}
             sources={previous.sources}
-            rowColors={colorable ? match.left.map(matchColor) : undefined}
+            rowGroups={colorable ? match.left : undefined}
+            hoverGroup={hoverGroup}
             keyColumns={d?.key_columns}
-            emphasized={emph.active ? (r) => emph.left(previous.sources[r] ?? []) : null}
-            onRowHover={(r) =>
-              onHover(r === null ? null : { side: "left", rids: previous.sources[r] ?? [] })
-            }
+            onRowHover={colorable ? (r) => pointAt(r === null ? null : match.left[r]) : undefined}
           />
         </div>
       </section>
@@ -51,10 +57,10 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             columns={right.columns}
             rows={right.rows}
             sourceNames={step.source_names}
-            rowColors={colorable ? match.right.map(matchColor) : undefined}
+            rowGroups={colorable ? match.right : undefined}
+            hoverGroup={hoverGroup}
             keyColumns={d?.key_columns}
-            emphasized={emph.active ? (r) => emph.right(right.rids[r]) : null}
-            onRowHover={(r) => onHover(r === null ? null : { side: "right", rid: right.rids[r] })}
+            onRowHover={colorable ? (r) => pointAt(r === null ? null : match.right[r]) : undefined}
           />
         </div>
       </section>

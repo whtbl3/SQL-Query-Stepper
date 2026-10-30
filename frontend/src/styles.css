@@ -1257,44 +1257,30 @@ kbd {
   border-radius: var(--radius);
 }
 
-/* Match colours sit only where they carry meaning: a dot in the row-number cell and a chip
-   around the join key values. Rows keep a neutral background so the data stays readable;
-   the "from" column and hover emphasis say the same thing for colour-blind readers. */
-.data tr.colored .rownum::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--row-color);
-  vertical-align: 1px;
+/* Join steps start plain. Pointing at a row lights up every row with the same key in all
+   three tables (tint + bar in the row colour); the other rows dim. */
+.data tbody tr.highlighted td {
+  background: color-mix(in srgb, var(--row-color) 22%, var(--raised));
 }
 
-.data tr.colored .key-chip {
-  display: inline-block;
-  min-width: 26px;
-  padding: 0 6px;
-  border: 1.5px solid var(--row-color);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--row-color) 18%, transparent);
+.data tbody tr.highlighted .rownum {
+  box-shadow: inset 4px 0 0 var(--row-color);
+}
+
+.data tbody tr.highlighted .key-hit {
   color: var(--text);
-  font-weight: 600;
-  text-align: center;
+  font-weight: 700;
+  text-decoration: underline 2px var(--row-color);
+  text-underline-offset: 3px;
 }
 
-.data tbody tr.colored:focus-visible {
+.data tbody tr.dimmed td {
+  opacity: 0.4;
+}
+
+.data tbody tr[tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-}
-
-/* While a row is hovered: tint it and the rows it paired with, fade the rest. */
-.data tbody tr.emphasized td {
-  background: color-mix(in srgb, var(--row-color, var(--accent)) 16%, transparent);
-}
-
-.data tbody tr.faded td {
-  opacity: 0.35;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1332,4 +1318,17 @@ kbd {
 
 .outline-table .col-aggregate .cell-note {
   font-weight: 400;
+}
+
+/* Workspace blocks keep their natural height; the workspace scrolls instead. Without this,
+   the SQL editor (overflow: hidden) shrank when a join step added its input tables. */
+.workspace > * {
+  flex-shrink: 0;
+}
+
+.join-inputs .join-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
 }
