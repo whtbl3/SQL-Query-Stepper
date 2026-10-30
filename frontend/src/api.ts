@@ -54,7 +54,7 @@ export interface StepDetail {
   inputs?: (Cell[] | null)[][];
   /** Per aggregate: whether inputs line up with member rows (not with FILTER). */
   inputs_per_row?: boolean[];
-  /** GROUP BY: member columns read by the keys, and by each aggregate. */
+  /** Join: the columns an equi-join compares. GROUP BY: member columns the keys read. */
   key_columns?: string[];
   aggregate_columns?: string[][];
 }

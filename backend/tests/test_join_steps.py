@@ -122,3 +122,17 @@ def test_cross_join_is_not_coloured(engine):
     _, join_step, _ = build_steps(engine, "SELECT * FROM customers CROSS JOIN orders")
     assert join_step.detail["colorable"] is False
     assert "every row pairs with every row" in join_step.detail["notes"][0]
+
+
+def test_join_detail_names_the_key_columns(engine):
+    _, join_step, _ = build_steps(engine, f"SELECT * FROM customers c JOIN orders o {ON}")
+    assert join_step.detail["key_columns"] == ["c.customer_id", "o.customer_id"]
+
+
+def test_using_and_non_equi_key_columns(engine):
+    _, using, _ = build_steps(engine, "SELECT * FROM customers JOIN orders USING (customer_id)")
+    assert using.detail["key_columns"] == ["customers.customer_id", "orders.customer_id"]
+    _, other, _ = build_steps(
+        engine, "SELECT * FROM customers c JOIN orders o ON c.customer_id > o.customer_id"
+    )
+    assert other.detail["key_columns"] == []

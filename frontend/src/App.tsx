@@ -401,6 +401,7 @@ function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void
   const emph = emphasis(hover, step.sources);
   return {
     rowColors: step.detail?.colorable === false ? undefined : match.result.map(matchColor),
+    keyColumns: step.detail?.key_columns,
     emphasized: emph.active ? (r: number) => emph.result(step.sources[r] ?? []) : null,
     onRowHover: (r: number | null) =>
       setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),

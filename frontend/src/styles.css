@@ -38,20 +38,20 @@
   --status-null: #e3a857;
 
   /* Join match colours and GROUP BY aggregate colours (spec 005). */
-  --match-0: #f2a06b;
-  --match-1: #72a8ff;
-  --match-2: #6fcf97;
-  --match-3: #e98cc4;
-  --match-4: #e3c85a;
-  --match-5: #8fd3f4;
-  --match-6: #b694f0;
-  --match-7: #f07f7f;
-  --agg-0: #e3c85a;
-  --agg-1: #e98cc4;
-  --agg-2: #8fd3f4;
-  --agg-3: #f2a06b;
-  --agg-4: #b694f0;
-  --agg-5: #6fcf97;
+  --match-0: #f0a35e;
+  --match-1: #6ea8fe;
+  --match-2: #5fd09a;
+  --match-3: #d68be8;
+  --match-4: #e6c44f;
+  --match-5: #4cc9d6;
+  --match-6: #a3a3ff;
+  --match-7: #c9a27e;
+  --agg-0: #e6c44f;
+  --agg-1: #d68be8;
+  --agg-2: #4cc9d6;
+  --agg-3: #f0a35e;
+  --agg-4: #a3a3ff;
+  --agg-5: #5fd09a;
 
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas,
@@ -97,20 +97,20 @@
   --status-removed: #c43b3b;
   --status-null: #b4741c;
 
-  --match-0: #c25a1c;
-  --match-1: #2f6fde;
-  --match-2: #1f8a4c;
-  --match-3: #b8427f;
-  --match-4: #9a7a00;
-  --match-5: #1f7aa8;
-  --match-6: #7a4fd0;
-  --match-7: #c43b3b;
-  --agg-0: #9a7a00;
-  --agg-1: #b8427f;
-  --agg-2: #1f7aa8;
-  --agg-3: #c25a1c;
-  --agg-4: #7a4fd0;
-  --agg-5: #1f8a4c;
+  --match-0: #b85c12;
+  --match-1: #2563c9;
+  --match-2: #17804f;
+  --match-3: #9b3fb8;
+  --match-4: #8a6d00;
+  --match-5: #0b7f8c;
+  --match-6: #5b4fd0;
+  --match-7: #7d5a3c;
+  --agg-0: #8a6d00;
+  --agg-1: #9b3fb8;
+  --agg-2: #0b7f8c;
+  --agg-3: #b85c12;
+  --agg-4: #5b4fd0;
+  --agg-5: #17804f;
   color-scheme: light;
 }
 
@@ -1257,14 +1257,30 @@ kbd {
   border-radius: var(--radius);
 }
 
-/* Coloured rows: a tint plus a solid bar in the row-number cell (not colour alone:
-   the "from" column and hover emphasis say the same thing). */
-.data tbody tr.colored td {
-  background: color-mix(in srgb, var(--row-color) 14%, transparent);
+/* Match colours sit only where they carry meaning: a dot in the row-number cell and a chip
+   around the join key values. Rows keep a neutral background so the data stays readable;
+   the "from" column and hover emphasis say the same thing for colour-blind readers. */
+.data tr.colored .rownum::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--row-color);
+  vertical-align: 1px;
 }
 
-.data tr.colored .rownum {
-  border-left: 4px solid var(--row-color);
+.data tr.colored .key-chip {
+  display: inline-block;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 1.5px solid var(--row-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--row-color) 18%, transparent);
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
 }
 
 .data tbody tr.colored:focus-visible {
@@ -1272,12 +1288,13 @@ kbd {
   outline-offset: -2px;
 }
 
+/* While a row is hovered: tint it and the rows it paired with, fade the rest. */
 .data tbody tr.emphasized td {
-  background: color-mix(in srgb, var(--row-color, var(--accent)) 32%, transparent);
+  background: color-mix(in srgb, var(--row-color, var(--accent)) 16%, transparent);
 }
 
 .data tbody tr.faded td {
-  opacity: 0.32;
+  opacity: 0.35;
 }
 
 @media (prefers-reduced-motion: no-preference) {
