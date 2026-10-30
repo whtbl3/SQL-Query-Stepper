@@ -121,3 +121,35 @@ def test_too_large_join_is_a_clear_error(client):
     response = client.post("/api/steps", json={"sql": "SELECT * FROM a CROSS JOIN b"})
     assert response.status_code == 400
     assert response.json()["kind"] == "too_large"
+
+
+def test_where_step_over_http(client):
+    client.post("/api/tables", json={"markdown": f"customers{CUSTOMERS}\norders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={
+            "sql": "SELECT c.name FROM customers c LEFT JOIN orders o "
+            "ON c.customer_id = o.customer_id WHERE o.status = 'Completed'"
+        },
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["from", "join", "where", "select"]
+    where = steps[2]
+    assert where["row_status"].count("kept") == len(steps[3]["rows"]) == 2
+    assert where["detail"]["parts"] == ["o.status = 'Completed'"]
+    assert where["detail"]["exact"] is True
+    assert any("padded" in (r or "") for r in where["reasons"])
+
+
+def test_subquery_in_where_is_unsupported_over_http(client):
+    client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
+    response = client.post(
+        "/api/steps",
+        json={"sql": "SELECT * FROM customers WHERE customer_id IN (SELECT 1)"},
+    )
+    assert response.status_code == 400
+    assert response.json() == {
+        "error": "subquery in WHERE is not supported yet.",
+        "kind": "unsupported",
+    }
