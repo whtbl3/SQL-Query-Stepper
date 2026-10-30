@@ -1,18 +1,13 @@
 export type Theme = "dark" | "light";
 
-// v2: earlier builds saved the theme even when the user never chose one.
-const KEY = "sqlstepper.theme.v2";
+const KEY = "sqlstepper.theme";
 
-/** The saved choice, else the system preference. */
 export function readTheme(): Theme {
-  let saved: string | null = null;
   try {
-    saved = localStorage.getItem(KEY);
+    return localStorage.getItem(KEY) === "light" ? "light" : "dark";
   } catch {
-    // Storage blocked: fall back to the system preference.
+    return "dark";
   }
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 const SIDEBAR_KEY = "sqlstepper.sidebar";
@@ -35,10 +30,6 @@ export function writeSidebarOpen(open: boolean): void {
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
-}
-
-/** Remember an explicit choice from the theme toggle. */
-export function saveTheme(theme: Theme): void {
   try {
     localStorage.setItem(KEY, theme);
   } catch {
