@@ -22,7 +22,22 @@ export interface Step {
   /** Join queries: alias of each source table, and per row its row number in each. */
   source_names: string[];
   sources: (number | null)[][];
-  detail: { join_type?: string; unmatched?: UnmatchedRow[] } | null;
+  detail: StepDetail | null;
+}
+
+/** Kind-specific extras: joins fill the first two, WHERE the rest. */
+export interface StepDetail {
+  join_type?: string;
+  unmatched?: UnmatchedRow[];
+  /** WHERE: top-level parts of the condition and how they combine. */
+  parts?: string[];
+  combinator?: "AND" | "OR" | "NOT" | null;
+  /** Per row, per part: TRUE/FALSE/NULL; null when parts could not be evaluated alone. */
+  part_values?: (boolean | null)[][] | null;
+  results?: (boolean | null)[];
+  /** False when only "kept or not" is known; removed rows were FALSE or NULL. */
+  exact?: boolean;
+  notes?: string[];
 }
 
 export class ApiError extends Error {
