@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { DataTable } from "./DataTable";
+import { Pipeline } from "./Pipeline";
+import { SqlEditor } from "./SqlEditor";
 import { type PendingCsv, TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type LoadResult,
+  type RowStatus,
   type Step,
   type TableInfo,
   deleteTable,
@@ -12,6 +15,7 @@ import {
   loadMarkdown,
   runSteps,
 } from "./api";
+import { clauseOf, stepDetail } from "./clause";
 import {
   type LoadEntry,
   needsRestore,
@@ -21,9 +25,9 @@ import {
   restore,
   writeMemory,
 } from "./storage";
+import { type Theme, applyTheme, readTheme } from "./theme";
 
 function errorText(e: unknown): string {
-  if (e instanceof ApiError) return `${e.kind}: ${e.message}`;
   return e instanceof Error ? e.message : String(e);
 }
 
@@ -48,7 +52,11 @@ export function App() {
   const [sql, setSql] = useState("SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
   const [current, setCurrent] = useState(0);
-  const [queryError, setQueryError] = useState<string | null>(null);
+  const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
+  const [running, setRunning] = useState(false);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+
+  useEffect(() => applyTheme(theme), [theme]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
@@ -130,20 +138,64 @@ export function App() {
 
   async function onRun() {
     setQueryError(null);
+    setRunning(true);
     await ensureTables();
     try {
       setSteps(await runSteps(sql));
       setCurrent(0);
     } catch (e) {
       setSteps([]);
-      setQueryError(errorText(e));
+      setQueryError({
+        kind: e instanceof ApiError ? e.kind : "error",
+        message: errorText(e),
+      });
+    } finally {
+      setRunning(false);
     }
   }
 
+  // ←/→ move between steps, unless the user is typing somewhere.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, .cm-editor, [contenteditable]")) return;
+      if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, Math.max(steps.length - 1, 0)));
+      if (e.key === "ArrowLeft") setCurrent((i) => Math.max(i - 1, 0));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+
   const step = steps[current];
+  const clause = step ? clauseOf(step.kind) : null;
+  const statuses = step ? [...new Set(step.row_status)] : [];
+  const nextTheme = theme === "dark" ? "light" : "dark";
 
   return (
-    <div className="layout">
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
+            <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
+            <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
+          </svg>
+          <h1>SQL Query Stepper</h1>
+        </div>
+        <span className="engine" title="Every step is computed by DuckDB">
+          DuckDB
+        </span>
+        <button
+          type="button"
+          className="icon-button theme-toggle"
+          aria-label={`Switch to ${nextTheme} theme`}
+          title={`Switch to ${nextTheme} theme`}
+          onClick={() => setTheme(nextTheme)}
+        >
+          {theme === "dark" ? "☀" : "☾"}
+        </button>
+      </header>
+
       <TablesPanel
         tables={tables}
         notice={notice}
@@ -154,44 +206,72 @@ export function App() {
         onError={setTableError}
       />
 
-      <main className="main">
-        <h1>SQL Query Stepper</h1>
-        <textarea
-          className="sql"
-          rows={4}
-          value={sql}
-          onChange={(e) => setSql(e.target.value)}
-          spellCheck={false}
-        />
-        <button type="button" onClick={onRun}>
-          Run
-        </button>
+      <main className="workspace">
+        <section className="editor" aria-label="Query">
+          <SqlEditor initialValue={sql} onChange={setSql} onRun={onRun} />
+          <div className="editor-bar">
+            <span className="hint">
+              <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
+            </span>
+            <button type="button" className="primary run" onClick={onRun} disabled={running}>
+              {running ? "Running…" : "Run query"}
+            </button>
+          </div>
+        </section>
 
-        {queryError && <p className="error">{queryError}</p>}
-
-        {steps.length > 0 && (
-          <nav className="steps">
-            {steps.map((s, i) => (
-              <button
-                type="button"
-                key={`${s.kind}-${i}`}
-                className={i === current ? "active" : ""}
-                onClick={() => setCurrent(i)}
-              >
-                {i + 1}. {s.label}
-              </button>
-            ))}
-          </nav>
+        {queryError && (
+          <div className="query-error" role="alert">
+            <span className="kind">{queryError.kind.replace("_", " ")}</span>
+            <p>{queryError.message}</p>
+          </div>
         )}
 
-        {step && (
-          <section>
-            <code className="muted">{step.sql}</code>
-            <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
-            <p className="muted">{step.rows.length} rows</p>
+        {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+
+        {step && clause ? (
+          <section
+            className="result"
+            style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
+            aria-label={`Step ${current + 1}: ${step.label}`}
+          >
+            <header className="result-head">
+              <h2>
+                <span className="result-keyword">{clause.keyword}</span> {stepDetail(step)}
+              </h2>
+              <code>{step.sql}</code>
+              <ul className="legend">
+                {statuses.map((s) => (
+                  <li key={s} className={`status-${s}`}>
+                    {STATUS_TEXT[s]}
+                  </li>
+                ))}
+              </ul>
+            </header>
+            <div className="result-scroll">
+              <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
+            </div>
+            <p className="result-foot">
+              Step {current + 1} of {steps.length}. Use ← and → to move between steps.
+            </p>
           </section>
+        ) : (
+          !queryError && (
+            <div className="empty">
+              <p>Load tables on the left, write a SELECT above, then run it.</p>
+              <p className="hint">
+                Each logical step of the query will show up here as its own table.
+              </p>
+            </div>
+          )
         )}
       </main>
     </div>
   );
 }
+
+const STATUS_TEXT: Record<RowStatus, string> = {
+  added: "Rows read from the table",
+  kept: "Rows kept from the previous step",
+  removed: "Rows removed at this step",
+  null_extended: "Rows padded with NULL",
+};
