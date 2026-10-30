@@ -11,10 +11,15 @@ export function visibleRows(step: Step, hideRemoved: boolean): number[] {
   return step.rows.flatMap((_, i) => (hideRemoved && step.row_status[i] === "removed" ? [] : [i]));
 }
 
-/** WHERE: one TRUE/FALSE/NULL column per top-level part (if compound), then the result. */
+/** WHERE and HAVING keep some rows and strike the others through. */
+export function filtersRows(step: Step): boolean {
+  return step.kind === "where" || step.kind === "having";
+}
+
+/** WHERE/HAVING: one TRUE/FALSE/NULL column per top-level part (if compound), then the result. */
 export function truthColumns(step: Step): TruthColumn[] {
   const d = step.detail;
-  if (step.kind !== "where" || !d?.results) return [];
+  if (!filtersRows(step) || !d?.results) return [];
   if (d.exact === false) {
     return [{ header: "result", values: d.results.map((v) => (v === true ? true : "unknown")) }];
   }

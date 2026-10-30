@@ -8,7 +8,7 @@
 - [x] T4 HAVING step (generalised WHERE) + grouped final SELECT.
 - [x] T5 Correctness corpus 022–031 vs DuckDB.
 - [x] T6 API: shapes + GROUP BY error hint.
-- [ ] T7 Frontend logic tests (stepView for HAVING) → implement.
+- [x] T7 Frontend logic tests (stepView for HAVING) → implement.
 - [ ] T8 Frontend UI: calculations under values, expandable members, notes; browser check.
 - [ ] T9 `make check`, docs, spec Implemented, merge to main.
 

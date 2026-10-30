@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
-import { keptCount, truthColumns, visibleRows } from "./stepView";
+import { filtersRows, keptCount, truthColumns, visibleRows } from "./stepView";
 
 const where: Step = {
   kind: "where",
@@ -74,5 +74,19 @@ describe("truthColumns", () => {
 
   it("is empty for steps that are not WHERE", () => {
     expect(truthColumns({ ...where, kind: "from", detail: null })).toEqual([]);
+  });
+});
+
+describe("HAVING steps", () => {
+  const having: Step = { ...where, kind: "having", label: "HAVING COUNT(*) > 1" };
+
+  it("filter rows like WHERE", () => {
+    expect(filtersRows(having)).toBe(true);
+    expect(filtersRows(where)).toBe(true);
+    expect(filtersRows({ ...where, kind: "group" })).toBe(false);
+  });
+
+  it("get the same truth columns as WHERE", () => {
+    expect(truthColumns(having)).toEqual(truthColumns(where));
   });
 });
