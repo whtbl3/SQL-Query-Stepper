@@ -1,5 +1,6 @@
 import type { TruthColumn } from "./DataTable";
-import type { Cell, Step } from "./api";
+import type { Cell, CteResult, Step } from "./api";
+import { formatCell } from "./format";
 
 /** Rows a step holds after it runs: everything except rows it removed (WHERE). */
 export function keptCount(step: Step): number {
@@ -95,4 +96,46 @@ export function cteResultStep(steps: Step[], name: string, before: number): numb
     if (steps[i].detail?.cte_result?.name === name) return i;
   }
   return null;
+}
+
+/** "t and the main query" / "not read by the rest of the query". */
+function readersText(readBy: (string | null)[], reads: number): string {
+  if (reads === 0) return "not read by the rest of the query";
+  const names = readBy.map((r) => r ?? "the main query");
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  return `read by ${list}${reads > names.length ? ` (${reads} times)` : ""}`;
+}
+
+function valuesText(values: Cell[]): string {
+  const shown = [...new Set(values)].map(formatCell);
+  return shown.length > 10
+    ? `${shown.slice(0, 9).join(", ")}, … (${shown.length} values)`
+    : shown.join(", ");
+}
+
+/** The sentence over the last step of a CTE or subquery: what the rest of the query gets. */
+export function cteResultText(result: CteResult): string {
+  const r = result.returns;
+  if (r?.kind === "value") {
+    return result.rows === 0
+      ? "This subquery returns no row, so its value is NULL."
+      : `This subquery returns one value: ${formatCell(r.value)}. The query uses it in place of the subquery.`;
+  }
+  if (r?.kind === "list") {
+    if (r.values.length === 0)
+      return "This subquery returns no rows: IN is FALSE and NOT IN TRUE for every row.";
+    const text = `This subquery returns the list (${valuesText(r.values)}).`;
+    return r.has_null ? `${text} It contains NULL: NOT IN can never be TRUE.` : text;
+  }
+  if (r?.kind === "rows") {
+    return r.count === 0
+      ? "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row."
+      : `This subquery returns ${r.count} ${r.count === 1 ? "row" : "rows"}, so EXISTS is TRUE (and NOT EXISTS FALSE) for every row.`;
+  }
+  const table = `${result.name}${result.columns.length ? ` (${result.columns.join(", ")})` : ""}`;
+  const size = `${result.rows} ${result.rows === 1 ? "row" : "rows"}`;
+  if (result.kind === "from") {
+    return `These rows are the subquery ${table}: ${size}, read by the query around it.`;
+  }
+  return `These rows are the table ${table}: ${size}, ${readersText(result.read_by ?? [], result.reads ?? 0)}.`;
 }

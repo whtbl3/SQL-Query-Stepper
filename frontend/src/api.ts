@@ -30,10 +30,18 @@ export interface Step {
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
 export interface CteResult {
   name: string;
+  /** A WITH, a subquery in FROM / JOIN, or a subquery inside an expression (spec 009). */
+  kind: "cte" | "from" | "subquery";
   columns: string[];
   rows: number;
-  reads: number;
-  read_by: (string | null)[];
+  /** CTEs only: how often, and by whom, they are read. */
+  reads?: number;
+  read_by?: (string | null)[];
+  /** Expression subqueries: what the query using it gets. */
+  returns?:
+    | { kind: "value"; value: Cell }
+    | { kind: "list"; values: Cell[]; has_null: boolean }
+    | { kind: "rows"; count: number };
   notes: string[];
 }
 
