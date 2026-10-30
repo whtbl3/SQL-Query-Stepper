@@ -1,5 +1,5 @@
 # Spec 009: Non-correlated subqueries
-Status: Draft · Intent: roadmap item 9, intent decision "CTEs and non-correlated subqueries" · Author: koldbreaks@gmail.com
+Status: Approved · Intent: roadmap item 9, intent decision "CTEs and non-correlated subqueries" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -54,10 +54,12 @@ HAVING or SELECT, each row's reason shows the value or the list put in its place
 - Intent "each is a collapsible nested pipeline": as for CTEs after the 008 review, a
   subquery's steps are steps of the one pipeline, grouped under its name.
 
-## Open questions (with my recommendation)
-1. **Where the group goes.** Recommend: all subquery groups before the main query (like
-   CTEs), since a non-correlated subquery runs once and does not depend on outer rows.
-   This also contrasts with item 10, where the subquery runs per outer row.
-2. **Names of groups.** Recommend: the alias for FROM / JOIN subqueries; otherwise
-   "subquery 1 (WHERE)", "subquery 2 (SELECT)", numbered in reading order.
-3. **ANY / ALL / EXISTS.** Recommend: include them now (small cost, same machinery).
+## Decisions (resolved open questions, 2026-10-30)
+1. **Where the group goes:** all subquery groups come before the main query, like CTEs: a
+   non-correlated subquery runs once and does not depend on outer rows.
+2. **Names of groups:** the alias for FROM / JOIN subqueries; otherwise "subquery 1
+   (WHERE)", "subquery 2 (SELECT)", numbered in reading order.
+3. **ANY / ALL / EXISTS** are included now.
+
+## Open questions
+- None.
