@@ -1310,7 +1310,7 @@ kbd {
 .data thead .uses {
   display: block;
   margin-top: 2px;
-  font: 400 11px var(--font-ui);
+  font: 400 12px var(--font-ui);
   color: var(--muted);
   white-space: normal;
 }
@@ -1333,12 +1333,9 @@ kbd {
   color: var(--muted);
 }
 
+/* Plain mono names, no chip box: the box padding pushed commas away from the names. */
 .data thead .uses .use-column {
-  padding: 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg);
-  font: 600 11px var(--font-mono);
+  font: 600 12px var(--font-mono);
   color: var(--text);
 }
 

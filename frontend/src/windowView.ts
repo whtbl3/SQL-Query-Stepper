@@ -36,5 +36,18 @@ export function windowSummary(step: Step): string {
     keys.length > 0
       ? `${partitions} ${partitions === 1 ? "partition" : "partitions"} by ${keys.join(", ")}.`
       : "All rows form one partition.";
-  return `${rows} in, ${rows} out: the window adds ${columns} to every row and groups nothing. ${split}`;
+  const resultColumns = step.detail?.result_columns ?? [];
+  const used = (step.detail?.uses ?? [])
+    .map((uses, j) => ({ column: step.columns[resultColumns[j]], names: uses.map((u) => u.name) }))
+    .filter((u) => u.column !== undefined && u.names.length > 0)
+    .map((u) => `${u.column} is used by ${andList(u.names)}`);
+  const usage = used.length > 0 ? ` ${used.join("; ")}.` : "";
+  return `${rows} in, ${rows} out: the window adds ${columns} to every row and groups nothing. ${split}${usage}`;
+}
+
+/** "a", "a and b", "a, b and c". */
+function andList(items: string[]): string {
+  return items.length < 2
+    ? (items[0] ?? "")
+    : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
