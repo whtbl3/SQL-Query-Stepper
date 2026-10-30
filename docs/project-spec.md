@@ -1,0 +1,94 @@
+# Project spec: SQL Query Stepper
+Status: approved · Derived from: docs/intent.md
+
+<!-- The long-lived spec. Each feature in specs/NNN-*/ updates it when implemented. -->
+
+## 1. Goal
+A localhost web tool that shows how a SELECT query is evaluated, step by step, in
+logical order, on small user-supplied tables. Each step shows the intermediate table,
+which rows entered or left, and why. The final step always matches DuckDB.
+
+## 2. Scope (in / out)
+**In**
+- Define tables by pasting Markdown tables or uploading CSV files. `NULL` (any case)
+  and empty cells are SQL NULL. Column types are inferred by DuckDB.
+- SELECT queries in DuckDB dialect: all JOIN types, WHERE, GROUP BY, aggregates,
+  HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET, CTEs,
+  subqueries (non-correlated and correlated).
+- Per-step explanation of row changes.
+
+**Out:** real database connections, INSERT/UPDATE/DELETE/DDL, large data,
+auth, multi-user, deployment (see intent).
+
+## 3. Architecture (box level)
+```
+Browser (React + Vite + TS)
+  table editor · SQL editor · step timeline · table view with row highlights
+        │  JSON over HTTP (127.0.0.1 only)
+FastAPI backend (Python)
+  ├─ tables:   parse Markdown / CSV → load into DuckDB (in-memory)
+  ├─ planner:  sqlglot parse → logical step list (FROM, JOIN, WHERE, ...)
+  ├─ executor: for each step, build a SQL query for "the table so far", run it in DuckDB
+  └─ explainer: diff consecutive steps by row id → row status + reason
+DuckDB (in-memory, one connection per process)
+```
+Core idea (ADR 0001): every intermediate table is computed **by DuckDB**, from a SQL
+query that the planner derives from the user's query. We never re-implement SQL
+semantics; we only decompose the query and compare results.
+
+Row lineage: each loaded table gets a hidden `__rid` column (1..n). Joined rows carry
+the `__rid` of every source table, so the explainer can say "customer 4 (Dan) had no
+matching order → right side is NULL".
+
+## 4. Key data entities
+- **Table**: name, columns (name, DuckDB type), rows. Lives in DuckDB.
+- **StepTree**: ordered list of Steps for one query.
+- **Step**: `kind` (from, join, where, group, having, window, select, distinct,
+  order, limit, cte, subquery), `label`, `sql_fragment` (part of the user's query),
+  `columns`, `rows`, `row_status[]` (kept, removed, added, null_extended),
+  `reasons[]` (per row, short text), `children` (nested StepTree for CTE/subquery),
+  `detail` (kind-specific: groups for GROUP BY; partitions, order, frames for windows).
+
+## 5. Interfaces (APIs, files, UIs)
+HTTP API (JSON):
+- `POST /api/tables` — body `{name, markdown}` or multipart CSV upload → table schema.
+- `GET /api/tables` — list tables with schema and rows.
+- `DELETE /api/tables/{name}`
+- `POST /api/steps` — body `{sql}` → StepTree, or `{error, position}` on parse /
+  unsupported-feature / DuckDB error.
+- `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
+  for one outer row (later phase).
+
+Implemented so far (walking skeleton): Step = `kind, label, sql, columns, rows, row_status`;
+only `SELECT <projection> FROM <one table>`; other clauses return `kind: unsupported`.
+`reasons`, `children` and `detail` arrive with later roadmap items.
+
+UI: left panel = tables; top = SQL editor; middle = step timeline (click or ←/→);
+main = table of the current step with row colors (kept / removed / added / NULL-padded)
+and the reason on hover. Windows: click a row to highlight its frame.
+
+Run: one command (`make dev`) starts the backend, which also serves the built frontend.
+
+## 6. Non-functional requirements
+- **Correctness:** for every query in the test corpus, the last step's rows equal
+  DuckDB's result for the original query (as a multiset; ordered when ORDER BY is used).
+- **Performance:** a query on tables of ≤ 500 rows returns its StepTree in < 1 s.
+- **Security:** bind to 127.0.0.1 only. Only a single SELECT is accepted (checked on the
+  sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,
+  so `read_csv('/etc/passwd')`, `ATTACH`, `COPY`, `INSTALL`/`LOAD` fail. Uploaded CSVs are
+  parsed before they reach that connection. No network calls besides localhost.
+- **Persistence:** none in v1; tables live for the server's lifetime.
+- **Errors:** unsupported syntax gives a clear message naming the feature, never a
+  silent wrong step.
+
+## 7. Definition of Done
+- [ ] `make check` passes
+- [ ] Every acceptance criterion has a test
+- [ ] Docs and this spec updated
+- [ ] No secrets in the diff
+- [ ] New SQL features: at least one corpus query compared against DuckDB
+
+## 8. Decision log
+<!-- One line per decision, link to docs/decisions/NNNN-*.md. Status: Proposed | Final | Superseded -->
+- [0001](decisions/0001-steps-computed-by-duckdb.md) Steps are computed by DuckDB via query decomposition (sqlglot) — Final
+- [0002](decisions/0002-python-backend-react-frontend.md) Python (FastAPI) backend + React/Vite/TS frontend — Final

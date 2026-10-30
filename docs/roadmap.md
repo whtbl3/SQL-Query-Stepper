@@ -1,0 +1,19 @@
+# Roadmap
+
+| # | Feature | Status | Spec |
+|---|---|---|---|
+| 1 | Walking skeleton: paste one Markdown table, run `SELECT * FROM t`, see FROM step + result; one test vs DuckDB; `make check` passes | Implemented | — |
+| 2 | Table input: several Markdown tables + CSV upload, NULL handling, row ids | Planned | — |
+| 3 | FROM + JOIN steps (INNER, LEFT, RIGHT, FULL, CROSS), row lineage, NULL-padded rows marked | Planned | — |
+| 4 | WHERE step with per-row reason (TRUE / FALSE / NULL for each predicate) | Planned | — |
+| 5 | GROUP BY + aggregates + HAVING (show groups, which groups are dropped) | Planned | — |
+| 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Planned | — |
+| 7 | Window functions: partition → order → frame view per row | Planned | — |
+| 8 | CTEs (multiple, chained) as nested pipelines | Planned | — |
+| 9 | Non-correlated subqueries (in FROM, IN, scalar) | Planned | — |
+| 10 | Correlated subqueries: pick an outer row, step through the inner query | Planned | — |
+
+Later, not committed: highlight SQL fragment per step, recursive CTEs,
+UNION / INTERSECT / EXCEPT, JSON / Excel input.
+
+Status: Planned · In spec · In progress · Implemented

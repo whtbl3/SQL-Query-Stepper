@@ -1,0 +1,57 @@
+# Intent: SQL Query Stepper
+Author: koldbreaks@gmail.com · Date: 2026-10-30 · Status: approved
+
+## Problem
+When a SQL query returns a surprising result, it is hard to see *why*. The database only
+shows the final table, not what happened at each logical step (FROM, JOIN, WHERE,
+GROUP BY, ...). Subtle behaviour such as NULLs in join keys or in WHERE comparisons,
+LEFT vs INNER JOIN, or how HAVING and window functions see rows, stays invisible.
+
+## Users
+One person (the author), on their own machine, learning and debugging SQL.
+
+## Desired outcome
+A local web tool (localhost) where I:
+1. Define small tables, either by pasting them as Markdown tables like
+   `| customer_id | name |` or by loading a file.
+2. Type a SELECT query.
+3. Step through the query in logical execution order and see the intermediate table
+   at each step: FROM, JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT,
+   DISTINCT, ORDER BY, LIMIT. CTEs and subqueries are stepped through as well.
+4. At each step, see which rows were added, removed, matched or turned to NULL, and
+   why (e.g. "NULL = 1 is not true, so the row is dropped").
+
+## Out of scope
+- Connecting to a real database server (Postgres, MySQL, ...).
+- INSERT / UPDATE / DELETE and DDL. Only SELECT queries are visualized.
+- Large data. Tables are small (tens to a few hundred rows); no performance tuning.
+- Login, multiple users, deployment. It runs on localhost for one user only.
+
+## Constraints
+- Runs locally with a single command; no external services.
+- Must support advanced SQL: all JOIN types, GROUP BY / HAVING, CTEs (incl. multiple
+  CTEs), window functions, subqueries.
+
+## Success measures
+- **Correct:** for every supported query, the final step's result equals the result
+  of a real SQL engine on the same data (checked by automated tests).
+- **Explains why:** every step shows which rows entered or left, and the reason.
+- **Fast to try:** paste tables + type a query → steps visible within a few seconds,
+  no setup.
+
+## Decisions
+- **Reference dialect:** DuckDB. "Correct" means: same final result as DuckDB.
+- **File loading:** CSV first. Other formats later, if ever.
+- **Delivery in phases:** FROM / JOIN / WHERE → GROUP BY / HAVING → SELECT / ORDER BY /
+  LIMIT → window functions → CTEs and subqueries.
+- **Window functions:** one step per window function, in three layers: partition
+  (rows colored by PARTITION BY), order (sorted inside each partition), frame (pick a
+  row to highlight its frame and see the calculation, e.g. `SUM = 10 + 20 + 5 = 35`).
+- **Correlated subqueries:** show the outer table; picking an outer row substitutes its
+  values into the subquery and steps through it as a nested query; then show the
+  resulting column for all outer rows.
+- **CTEs and non-correlated subqueries:** each is a collapsible nested pipeline whose
+  result becomes a named table used by the main query.
+
+## Open questions
+- Should each step highlight the SQL fragment it corresponds to in the editor?
