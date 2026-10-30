@@ -8,6 +8,7 @@ from typing import Any
 import duckdb
 
 RID = "__rid"
+MAX_ROWS = 1000
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
@@ -79,37 +80,98 @@ def _check_identifier(name: str, what: str) -> None:
         raise TableError(f"{RID!r} is reserved.")
 
 
+@dataclass
+class LoadResult:
+    name: str
+    replaced: bool
+    row_count: int
+
+
+@dataclass
+class _TypedTable:
+    name: str
+    column_defs: str
+    values: list[list[Any]]
+
+
+def _prepare(table: ParsedTable) -> _TypedTable:
+    """Validate a parsed table and convert its cells; raises TableError naming the table."""
+    try:
+        _check_identifier(table.name, "table")
+        for column in table.columns:
+            _check_identifier(column, "column")
+    except TableError as e:
+        raise TableError(f"Table {table.name!r}: {e}") from e
+    if len({c.lower() for c in table.columns}) != len(table.columns):
+        raise TableError(f"Table {table.name!r}: column names must be unique.")
+    if len(table.rows) > MAX_ROWS:
+        raise TableError(
+            f"Table {table.name!r} has {len(table.rows):,} rows; the limit is {MAX_ROWS:,}."
+        )
+
+    typed = [_infer_column([row[i] for row in table.rows]) for i in range(len(table.columns))]
+    column_defs = ", ".join(
+        [f'"{RID}" BIGINT'] + [f'"{c}" {t}' for c, (t, _) in zip(table.columns, typed, strict=True)]
+    )
+    values = [
+        [rid, *(col_values[i] for _, col_values in typed)]
+        for i, rid in enumerate(range(1, len(table.rows) + 1))
+    ]
+    return _TypedTable(table.name, column_defs, values)
+
+
 class Engine:
     def __init__(self) -> None:
         self.con = duckdb.connect(config={"enable_external_access": False})
 
     def load_table(self, name: str, columns: list[str], rows: list[list[str | None]]) -> None:
-        _check_identifier(name, "table")
-        for column in columns:
-            _check_identifier(column, "column")
-        if len({c.lower() for c in columns}) != len(columns):
-            raise TableError("Column names must be unique.")
+        self.load_tables([ParsedTable(name, columns, rows)])
 
-        typed = [_infer_column([row[i] for row in rows]) for i in range(len(columns))]
-        column_defs = ", ".join(
-            [f'"{RID}" BIGINT'] + [f'"{c}" {t}' for c, (t, _) in zip(columns, typed, strict=True)]
-        )
-        values = [
-            [rid, *(col_values[i] for _, col_values in typed)]
-            for i, rid in enumerate(range(1, len(rows) + 1))
-        ]
-        self.con.execute(f'CREATE OR REPLACE TABLE "{name}" ({column_defs})')
-        if values:
-            placeholders = ", ".join("?" * (len(columns) + 1))
-            self.con.executemany(f'INSERT INTO "{name}" VALUES ({placeholders})', values)
+    def load_tables(self, tables: list[ParsedTable]) -> list[LoadResult]:
+        """Create or replace all tables, or none of them if any is invalid."""
+        prepared = [_prepare(t) for t in tables]
+        existing = {n.lower() for n in self._table_names()}
+        self.con.begin()
+        try:
+            for t in prepared:
+                self.con.execute(f'CREATE OR REPLACE TABLE "{t.name}" ({t.column_defs})')
+                if t.values:
+                    placeholders = ", ".join("?" * len(t.values[0]))
+                    self.con.executemany(
+                        f'INSERT INTO "{t.name}" VALUES ({placeholders})', t.values
+                    )
+        except Exception:
+            self.con.rollback()
+            raise
+        self.con.commit()
+        return [LoadResult(t.name, t.name.lower() in existing, len(t.values)) for t in prepared]
+
+    def drop_table(self, name: str) -> None:
+        matches = [n for n in self._table_names() if n.lower() == name.lower()]
+        if not matches:
+            raise TableError(f"No table named {name!r}.")
+        self.con.execute(f'DROP TABLE "{matches[0]}"')
 
     def list_tables(self) -> list[dict[str, Any]]:
-        names = [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
         tables = []
-        for name in names:
+        for name in self._table_names():
+            types = [
+                t for c, t, *_ in self.con.execute(f'DESCRIBE "{name}"').fetchall() if c != RID
+            ]
             columns, rows = self.run(f'SELECT * FROM "{name}" ORDER BY "{RID}"')
-            tables.append({"name": name, **strip_rid(columns, rows)})
+            visible = strip_rid(columns, rows)
+            tables.append(
+                {
+                    "name": name,
+                    "columns": visible["columns"],
+                    "types": types,
+                    "rows": visible["rows"],
+                }
+            )
         return tables
+
+    def _table_names(self) -> list[str]:
+        return [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
 
     def run(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
         result = self.con.execute(sql)
