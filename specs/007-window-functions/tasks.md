@@ -1,7 +1,7 @@
 # Tasks 007: Window function steps (and QUALIFY)
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1 Find/resolve windows, named windows, unsupported forms.
+- [x] T1 Find/resolve windows, named windows, unsupported forms.
 - [ ] T2 Window step query: partitions, order in partition, frames, ties, result column.
 - [ ] T3 Explanations: aggregates, ranking, navigation, frame text, default-frame note.
 - [ ] T4 QUALIFY step; step order; shown SQL.
