@@ -163,7 +163,7 @@ def note_sources(
 
 
 def build_cte_steps(
-    engine: Engine, select: exp.Select, build: Callable[[str], list[Any]]
+    engine: Engine, select: exp.Select, build: Callable[..., list[Any]]
 ) -> list[Any]:
     """Each CTE's own steps, in written order, then the main query's steps, in one list.
 
@@ -192,13 +192,13 @@ def build_cte_steps(
         return f"a CTE (the result of WITH {name})"
 
     try:
-        for cte in with_.expressions:
+        for i, cte in enumerate(with_.expressions):
             name = cte.alias
             if name.startswith("__"):
                 raise UnsupportedFeature("CTE names starting with __")
             known = dict(ctes)
             body_sql = _rewrite(cte.this.copy(), ctes, reads, name).sql("duckdb")
-            own_steps = build(body_sql)
+            own_steps = build(body_sql, (("with_", None), ("expressions", i), ("this", None)))
             note_sources(own_steps, cte.this, cte_name(known), what)
             set_scope(own_steps, name)
             column_list = [c.name for c in cte.args["alias"].columns or []]
