@@ -432,6 +432,12 @@ def _group_step(
         for g in named
     ]
     inputs = [[g.get(f"__in_{j}") or [] for j in range(len(grouping.aggregates))] for g in named]
+    has_input = [aggregate_argument(a) is not None for a in grouping.aggregates]
+    # FILTER drops rows from an aggregate's inputs, so they no longer match member rows.
+    inputs_per_row = [
+        has and not isinstance(a, exp.Filter)
+        for a, has in zip(grouping.aggregates, has_input, strict=True)
+    ]
     key_count = len(grouping.keys)
     calculations = [
         [
@@ -457,6 +463,12 @@ def _group_step(
             "members": members,
             "member_columns": previous.columns,
             "calculations": calculations,
+            # Per group, per aggregate: the values DuckDB passed in (None for COUNT(*)).
+            "inputs": [
+                [vals if has else None for vals, has in zip(group, has_input, strict=True)]
+                for group in inputs
+            ],
+            "inputs_per_row": inputs_per_row,
             "notes": notes,
         },
     )

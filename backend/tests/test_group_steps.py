@@ -93,3 +93,20 @@ def test_group_by_all_and_alias(engine):
 def test_hidden_columns_never_shown(engine):
     group = group_step(engine, "SELECT status, SUM(order_id) FROM orders GROUP BY status")
     assert not any(c.startswith("__") for c in group.columns)
+
+
+def test_inputs_per_member_row(engine):
+    group = group_step(
+        engine,
+        "SELECT o.customer_id, COUNT(*), SUM(p.amount) FROM orders o "
+        "LEFT JOIN payments p ON o.order_id = p.order_id GROUP BY o.customer_id",
+    )
+    # Per group, per aggregate: the value each member row passed in (None for COUNT(*)).
+    assert group.detail["inputs"][0] == [None, [20.5, 5.0, None]]
+
+
+def test_filtered_inputs_do_not_line_up_with_members(engine):
+    group = group_step(engine, "SELECT SUM(order_id) FILTER (WHERE order_id > 3) FROM orders")
+    # Only rows that passed FILTER are inputs, so they cannot be shown per member row.
+    assert group.detail["inputs"][0] == [[4, 5]]
+    assert group.detail["inputs_per_row"] == [False]
