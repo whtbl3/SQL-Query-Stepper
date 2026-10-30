@@ -528,7 +528,33 @@ def _grouped_final(engine: Engine, select: exp.Select) -> Step:
     )
 
 
+def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
+    """Replace each step's SQL with the part of the user's query it has run so far
+    (`FROM a JOIN b ON …`), instead of the query we built to compute it."""
+    query = exp.select("*").from_(select.args["from_"].this.copy())
+    joins = list(select.args.get("joins") or [])
+    joined = 0
+    for step in steps:
+        if step.kind == "join":
+            query = query.join(joins[joined].copy())
+            joined += 1
+        elif step.kind in ("where", "group", "having"):
+            node = select.args.get(step.kind)
+            if node is not None:
+                query.set(step.kind, node.copy())
+        if step.kind == "select":
+            step.sql = select.sql("duckdb")
+        else:
+            step.sql = query.sql("duckdb").removeprefix("SELECT * ")
+
+
 def build_steps(engine: Engine, sql: str) -> list[Step]:
+    steps = _build_steps(engine, sql)
+    _shown_sql(_parse_select(sql), steps)
+    return steps
+
+
+def _build_steps(engine: Engine, sql: str) -> list[Step]:
     select = _parse_select(sql)
     where = select.args.get("where")
     having = select.args.get("having")

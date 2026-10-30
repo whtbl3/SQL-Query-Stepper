@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateColor, columnRoles, emphasis, matchColor } from "./matchColors";
+import { aggregateColor, columnRoles, highlight, matchColor } from "./matchColors";
 
 describe("matchColor", () => {
   it("cycles through the palette and leaves unmatched rows uncoloured", () => {
@@ -24,38 +24,15 @@ describe("columnRoles", () => {
   });
 });
 
-describe("emphasis", () => {
-  // Result rows of customers c JOIN orders o: Alice (c1) with o1 and o2, Bob (c2) with o3.
-  const result = [
-    [1, 1],
-    [1, 2],
-    [2, 3],
-  ];
-
-  it("emphasises nothing without a hovered row", () => {
-    const e = emphasis(null, result);
-    expect(e.active).toBe(false);
+describe("highlight", () => {
+  it("leaves every row plain while nothing is hovered", () => {
+    expect(highlight(0, null)).toBe("");
+    expect(highlight(null, null)).toBe("");
   });
 
-  it("hovering a left row shows its pairs", () => {
-    const e = emphasis({ side: "left", rids: [1] }, result);
-    expect(e.left([1])).toBe(true);
-    expect(e.left([2])).toBe(false);
-    expect([1, 2, 3].map(e.right)).toEqual([true, true, false]);
-    expect(result.map(e.result)).toEqual([true, true, false]);
-  });
-
-  it("hovering a right row shows the left rows it paired with", () => {
-    const e = emphasis({ side: "right", rid: 3 }, result);
-    expect(e.left([2])).toBe(true);
-    expect(e.left([1])).toBe(false);
-    expect(result.map(e.result)).toEqual([false, false, true]);
-  });
-
-  it("hovering a result row shows exactly its two sources", () => {
-    const e = emphasis({ side: "result", rids: [1, 2] }, result);
-    expect(e.left([1])).toBe(true);
-    expect([1, 2, 3].map(e.right)).toEqual([false, true, false]);
-    expect(result.map(e.result)).toEqual([false, true, false]);
+  it("lights up every row of the hovered key group and dims the rest", () => {
+    expect(highlight(2, 2)).toBe("highlighted");
+    expect(highlight(1, 2)).toBe("dimmed");
+    expect(highlight(null, 2)).toBe("dimmed");
   });
 });

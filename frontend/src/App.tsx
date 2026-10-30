@@ -21,7 +21,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
-import { type Hover, emphasis, matchColor } from "./matchColors";
+import type { Hover } from "./matchColors";
 import { filtersRows, truthColumns, visibleRows } from "./stepView";
 import {
   type LoadEntry,
@@ -394,17 +394,18 @@ export function App() {
   );
 }
 
-/** Join steps: result rows carry their match colour and join in the hover emphasis. */
+/** Join steps: result rows light up with the hovered key group, and can be pointed at too. */
 function joinColoring(step: Step, hover: Hover, setHover: (hover: Hover) => void) {
   const match = step.detail?.match;
-  if (step.kind !== "join" || !match) return {};
-  const emph = emphasis(hover, step.sources);
+  if (step.kind !== "join" || !match || step.detail?.colorable === false) return {};
   return {
-    rowColors: step.detail?.colorable === false ? undefined : match.result.map(matchColor),
+    rowGroups: match.result,
+    hoverGroup: hover?.group ?? null,
     keyColumns: step.detail?.key_columns,
-    emphasized: emph.active ? (r: number) => emph.result(step.sources[r] ?? []) : null,
-    onRowHover: (r: number | null) =>
-      setHover(r === null ? null : { side: "result", rids: step.sources[r] ?? [] }),
+    onRowHover: (r: number | null) => {
+      const group = r === null ? null : match.result[r];
+      setHover(group === null ? null : { group });
+    },
   };
 }
 
