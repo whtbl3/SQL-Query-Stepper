@@ -96,8 +96,15 @@ request as a temp table filled from its last step's rows and dropped afterwards;
 names never reach the client. WITH RECURSIVE and set operations in a CTE are unsupported.
 Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
-`kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
-functions in join queries, and all later clauses return `kind: unsupported`.
+`kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, table functions and
+all later clauses return `kind: unsupported`. Spec 009: non-correlated subqueries are built
+like CTEs, before the query using them: a subquery in FROM / JOIN is a group named by its
+alias (`cte_result.kind` `from`); a subquery in WHERE, HAVING, QUALIFY or SELECT is a group
+"subquery N (CLAUSE)" (`kind` `subquery`) whose `returns` is `{kind: value, value}`,
+`{kind: list, values, has_null}` or `{kind: rows, count}`; the query reads it through a
+reference DuckDB evaluates per row, and reasons name it ("customer_id 2 is not in
+subquery 1 (1, 3, NULL), …"). Correlated subqueries and subqueries in ON, ORDER BY or
+GROUP BY are unsupported.
 `children` arrives with later roadmap items.
 
 The browser remembers loaded tables (localStorage) and re-sends them when the server

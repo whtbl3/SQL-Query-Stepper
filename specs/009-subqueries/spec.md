@@ -1,5 +1,5 @@
 # Spec 009: Non-correlated subqueries
-Status: Approved · Intent: roadmap item 9, intent decision "CTEs and non-correlated subqueries" · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 9, intent decision "CTEs and non-correlated subqueries" · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -23,25 +23,25 @@ HAVING or SELECT, each row's reason shows the value or the list put in its place
 - Me, ranking inside a derived table in FROM and filtering the rank outside.
 
 ## Acceptance criteria
-- [ ] Given a subquery in FROM or JOIN, then its steps form a group named by its alias,
+- [x] Given a subquery in FROM or JOIN, then its steps form a group named by its alias,
       and the FROM / JOIN step reads its rows like a CTE's.
-- [ ] Given a scalar subquery (in WHERE, HAVING or SELECT), then its group ends by saying
+- [x] Given a scalar subquery (in WHERE, HAVING or SELECT), then its group ends by saying
       "returns one value: 25.5", and the reasons of the step that uses it show 25.5 in
       its place.
-- [ ] Given a scalar subquery that returns no row, then its value is NULL and the step
+- [x] Given a scalar subquery that returns no row, then its value is NULL and the step
       says so; given more than one row, then the error says which subquery and how many.
-- [ ] Given IN / NOT IN with a subquery, then its group ends with the list of values, and
+- [x] Given IN / NOT IN with a subquery, then its group ends with the list of values, and
       each row's reason says whether its value is in the list; a NULL in the list makes
       NOT IN NULL for values not found, and the reason says that.
-- [ ] Given EXISTS / NOT EXISTS with a non-correlated subquery, then the step says it is
+- [x] Given EXISTS / NOT EXISTS with a non-correlated subquery, then the step says it is
       TRUE (or FALSE) for every row, because the subquery does not depend on the row.
-- [ ] Given ANY / ALL with a subquery, then the reason names the list and the comparison
+- [x] Given ANY / ALL with a subquery, then the reason names the list and the comparison
       (ALL over an empty list is TRUE, and the reason says so).
-- [ ] Given several subqueries, or a subquery inside a subquery or a CTE, then each has
+- [x] Given several subqueries, or a subquery inside a subquery or a CTE, then each has
       its own group, in the order they appear, and nothing is computed twice.
-- [ ] Given a correlated subquery, then it is rejected with a message that it comes with
+- [x] Given a correlated subquery, then it is rejected with a message that it comes with
       roadmap item 10.
-- [ ] Given any subquery query in the correctness corpus, then the last step matches
+- [x] Given any subquery query in the correctness corpus, then the last step matches
       DuckDB (scalar in WHERE and SELECT, IN / NOT IN with NULLs, EXISTS, ANY / ALL,
       derived tables in FROM and JOIN, nested subqueries, subquery reading a CTE).
 

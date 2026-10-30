@@ -10,7 +10,7 @@
 | 6 | SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET | Implemented | [006](../specs/006-select-order-limit/spec.md) |
 | 7 | Window functions: partition → order → frame view per row | Implemented | [007](../specs/007-window-functions/spec.md) |
 | 8 | CTEs (multiple, chained) as nested pipelines | Implemented | [008](../specs/008-ctes/spec.md) |
-| 9 | Non-correlated subqueries (in FROM, IN, scalar) | Planned | — |
+| 9 | Non-correlated subqueries (in FROM, IN, scalar) | Implemented | [009](../specs/009-subqueries/spec.md) |
 | 10 | Correlated subqueries: pick an outer row, step through the inner query | Planned | — |
 
 Later, not committed: highlight SQL fragment per step, recursive CTEs,

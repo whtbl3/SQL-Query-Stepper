@@ -6,4 +6,4 @@
       hoisting, errors, numbering, nesting (+ corpus).
 - [x] T4 Reasons and SELECT note; `returns`.
 - [x] T5 Frontend group headers, banners, legend; tests.
-- [ ] T6 `make check`, docs, merge; browser check by user.
+- [x] T6 `make check`, docs, merge; browser check by user.

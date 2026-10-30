@@ -88,3 +88,12 @@ One mechanism (spec 008's temp tables + scopes + display names) serves both.
   WHERE with "30 > 25.5 is TRUE", SELECT]; NOT IN with a NULL keeps 0 rows with that
   reason; correlated query → message naming roadmap item 10.
 - Browser check by the user.
+
+## Departures (build)
+- Subquery references are `(SELECT * EXCLUDE (__rid) FROM <table>)` (and `SELECT 1` for
+  EXISTS); they are told apart from CTE tables by the results registry, not by name.
+- SELECT expressions holding a subquery without an alias get DuckDB's own column name as
+  alias before hoisting, so the result keeps the name the original query gives.
+- Old tests asserting "subquery in WHERE / HAVING is unsupported" end to end were replaced
+  by tests of the new behaviour (spec 009 changes that); the unit tests of the parsing
+  layer, which still rejects raw subqueries, stay.
