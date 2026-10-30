@@ -121,6 +121,7 @@ def test_three_table_chain_in_order():
         ),
         ("SELECT * FROM customers c JOIN (SELECT 1 AS x) s ON true", "subquery in JOIN"),
         ("SELECT * FROM (SELECT 1 AS x) s", "subquery in FROM"),
+        ("SELECT * FROM read_csv('/etc/passwd') JOIN orders ON true", "table function in FROM"),
     ],
 )
 def test_unsupported_forms_are_named(sql, feature):

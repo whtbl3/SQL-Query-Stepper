@@ -51,6 +51,8 @@ def _source(node: exp.Expression, where: str, columns_of: ColumnsOf) -> Source:
         raise UnsupportedFeature("LATERAL")
     if not isinstance(node, exp.Table):
         raise UnsupportedFeature(f"subquery in {where}")
+    if not isinstance(node.this, exp.Identifier):
+        raise UnsupportedFeature(f"table function in {where}")
     return Source(node.alias_or_name, node.name, columns_of(node.name))
 
 

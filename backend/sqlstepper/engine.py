@@ -170,6 +170,11 @@ class Engine:
             )
         return tables
 
+    def columns_of(self, table: str) -> list[str]:
+        """Visible column names of a table; raises duckdb.CatalogException if it is missing."""
+        described = self.con.execute(f'DESCRIBE "{table}"').fetchall()
+        return [c for c, *_ in described if not is_rid(c)]
+
     def _table_names(self) -> list[str]:
         return [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
 
@@ -178,10 +183,21 @@ class Engine:
         return [d[0] for d in result.description], result.fetchall()
 
 
+def is_rid(column: str) -> bool:
+    """Hidden row-id columns: `__rid`, or `__rid_<n>` per source in join queries."""
+    return column == RID or column.startswith(f"{RID}_")
+
+
 def strip_rid(columns: list[str], rows: list[tuple[Any, ...]]) -> dict[str, Any]:
     """Drop hidden row-id columns before showing a table to the user."""
-    keep = [i for i, c in enumerate(columns) if c != RID]
+    keep = [i for i, c in enumerate(columns) if not is_rid(c)]
     return {
         "columns": [columns[i] for i in keep],
         "rows": [[row[i] for i in keep] for row in rows],
     }
+
+
+def row_ids(columns: list[str], rows: list[tuple[Any, ...]]) -> list[list[int | None]]:
+    """Per row, the hidden row ids in column order (one per source table)."""
+    rid_at = [i for i, c in enumerate(columns) if is_rid(c)]
+    return [[row[i] for i in rid_at] for row in rows]

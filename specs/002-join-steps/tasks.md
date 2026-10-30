@@ -2,7 +2,7 @@
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
 - [x] T1 Join parsing: tests for each join form → `parse_joins` (+ unsupported forms).
-- [ ] T2 Steps: tests for step count/order, qualified headers, rid columns, statuses,
+- [x] T2 Steps: tests for step count/order, qualified headers, rid columns, statuses,
       sources → steps.py + strip_rid change.
 - [ ] T3 Reasons + unmatched: tests (NULL key, no partner, repeats, generic, cross) →
       `explain_join`.
