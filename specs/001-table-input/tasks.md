@@ -9,4 +9,4 @@
 - [x] T6 API: tests → new/changed endpoints, size limit.
 - [x] T7 Frontend pure logic: tests for `tableName.ts`, `storage.ts` (replay/prune) → implement.
 - [x] T8 Frontend UI: `TablesPanel`, `DataTable`, `App` wiring; manual check in browser. (browser check: by the user)
-- [ ] T9 `make check` green; docs + spec status; commit per task group.
+- [x] T9 `make check` green; docs + spec status; commit per task group.

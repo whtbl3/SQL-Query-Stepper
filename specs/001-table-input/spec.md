@@ -1,5 +1,5 @@
 # Spec 001: Table input (several Markdown tables + CSV upload)
-Status: Approved · Intent: roadmap item 2 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap item 2 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -20,30 +20,30 @@ paste or from CSV files, and always see which tables exist, their columns, types
 - Me, fixing a typo in a table and loading it again under the same name.
 
 ## Acceptance criteria
-- [ ] Given a paste with a name line above each of two Markdown tables, when I load it,
+- [x] Given a paste with a name line above each of two Markdown tables, when I load it,
       then both tables exist under those names with all their rows.
-- [ ] Given a paste with one Markdown table and no name line, when I load it, then the
+- [x] Given a paste with one Markdown table and no name line, when I load it, then the
       table gets the name typed in the name field.
-- [ ] Given a CSV file with a header row, when I upload it, then a table named after the
+- [x] Given a CSV file with a header row, when I upload it, then a table named after the
       file (without extension) exists with the same rows; I can change the name first.
-- [ ] Given the same data as Markdown and as CSV, when both are loaded, then the two
+- [x] Given the same data as Markdown and as CSV, when both are loaded, then the two
       tables have identical column types and values.
-- [ ] Given cells that are empty or `NULL` (any case), in Markdown or CSV, when loaded,
+- [x] Given cells that are empty or `NULL` (any case), in Markdown or CSV, when loaded,
       then they are SQL NULL and are shown as NULL.
-- [ ] Given columns of whole numbers, decimals, `true`/`false`, `YYYY-MM-DD` dates or
+- [x] Given columns of whole numbers, decimals, `true`/`false`, `YYYY-MM-DD` dates or
       anything else, when loaded, then they get integer, decimal, boolean, date or text
       type; a column with any value that doesn't fit becomes text.
-- [ ] Given a table name that already exists, when I load a new one with that name,
+- [x] Given a table name that already exists, when I load a new one with that name,
       then it replaces the old table, and I am told it was replaced.
-- [ ] Given loaded tables, when I look at the tables panel, then I see every table with
+- [x] Given loaded tables, when I look at the tables panel, then I see every table with
       its columns, types and rows, and can delete any of them.
-- [ ] Given a malformed input (ragged row, missing header, duplicate column, invalid
+- [x] Given a malformed input (ragged row, missing header, duplicate column, invalid
       name, file too large), when I load it, then nothing is loaded and the message says
       which table and which line is wrong.
-- [ ] Given loaded tables, when the server restarts (e.g. code reload) and I run a
+- [x] Given loaded tables, when the server restarts (e.g. code reload) and I run a
       query or refresh the page, then the browser re-sends the remembered tables and the
       same tables are available again without any action from me.
-- [ ] Given a query on any loaded table, when it runs, then the result still matches
+- [x] Given a query on any loaded table, when it runs, then the result still matches
       DuckDB on the same data (correctness corpus extended with CSV-loaded tables).
 
 ## Out of scope
