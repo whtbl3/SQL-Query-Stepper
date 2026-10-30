@@ -15,7 +15,7 @@ describe("clauseOf", () => {
   });
 
   it("falls back for unknown kinds", () => {
-    expect(clauseOf("qualify")).toEqual({ keyword: "QUALIFY", colorVar: "--clause-other" });
+    expect(clauseOf("pivot")).toEqual({ keyword: "PIVOT", colorVar: "--clause-other" });
   });
 });
 
