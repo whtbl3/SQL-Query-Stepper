@@ -1,46 +1,142 @@
-import { useState } from "react";
-import { ApiError, type Step, loadTable, runSteps } from "./api";
-import { formatCell } from "./format";
-
-const SAMPLE_TABLE = `| customer_id | name  |
-|-------------|-------|
-| 1           | Alice |
-| 2           | Bob   |
-| 3           | Carol |
-| 4           | Dan   |`;
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DataTable } from "./DataTable";
+import { type PendingCsv, TablesPanel } from "./TablesPanel";
+import {
+  ApiError,
+  type LoadResult,
+  type Step,
+  type TableInfo,
+  deleteTable,
+  listTables,
+  loadCsv,
+  loadMarkdown,
+  runSteps,
+} from "./api";
+import {
+  type LoadEntry,
+  needsRestore,
+  readMemory,
+  recordDelete,
+  recordLoad,
+  restore,
+  writeMemory,
+} from "./storage";
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) return `${e.kind}: ${e.message}`;
   return e instanceof Error ? e.message : String(e);
 }
 
+function describe(results: LoadResult[]): string {
+  return results
+    .map((r) => `${r.replaced ? "Replaced" : "Loaded"} ${r.name} (${r.row_count} rows)`)
+    .join(", ");
+}
+
+function sendLoad(entry: LoadEntry): Promise<LoadResult[]> {
+  return entry.kind === "markdown"
+    ? loadMarkdown(entry.text, entry.name)
+    : loadCsv(entry.name, entry.text);
+}
+
 export function App() {
-  const [tableName, setTableName] = useState("customers");
-  const [markdown, setMarkdown] = useState(SAMPLE_TABLE);
-  const [loaded, setLoaded] = useState<string[]>([]);
+  const memory = useRef(readMemory());
+  const restoring = useRef<Promise<void> | null>(null);
+  const [tables, setTables] = useState<TableInfo[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [tableError, setTableError] = useState<string | null>(null);
   const [sql, setSql] = useState("SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
   const [current, setCurrent] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [queryError, setQueryError] = useState<string | null>(null);
 
-  async function onLoad() {
-    setError(null);
+  /** Bring back remembered tables if the server lost them (e.g. it restarted). */
+  const ensureTables = useCallback(async () => {
+    restoring.current ??= (async () => {
+      try {
+        const onServer = await listTables();
+        if (
+          needsRestore(
+            memory.current,
+            onServer.map((t) => t.name),
+          )
+        ) {
+          await restore(memory.current, {
+            load: async (entry) => (await sendLoad(entry)).map((r) => r.name),
+            remove: deleteTable,
+          });
+          setNotice("Restored remembered tables after a server restart.");
+        }
+        setTables(await listTables());
+      } catch (e) {
+        setTableError(`Could not restore remembered tables: ${errorText(e)}`);
+      } finally {
+        restoring.current = null;
+      }
+    })();
+    return restoring.current;
+  }, []);
+
+  useEffect(() => {
+    ensureTables();
+  }, [ensureTables]);
+
+  function remember(next: typeof memory.current) {
+    memory.current = next;
+    writeMemory(next);
+  }
+
+  /** Load several entries in order; stops at the first error. Returns true if all loaded. */
+  async function load(entries: Omit<LoadEntry, "tables">[]): Promise<boolean> {
+    setNotice(null);
+    setTableError(null);
+    const loaded: LoadResult[] = [];
     try {
-      const result = await loadTable(tableName.trim(), markdown);
-      setLoaded((names) => [...names.filter((n) => n !== result.name), result.name]);
+      for (const entry of entries) {
+        const results = await sendLoad({ ...entry, tables: [] });
+        remember(recordLoad(memory.current, { ...entry, tables: results.map((r) => r.name) }));
+        loaded.push(...results);
+      }
+      return true;
     } catch (e) {
-      setError(errorText(e));
+      setTableError(errorText(e));
+      return false;
+    } finally {
+      if (loaded.length > 0) setNotice(describe(loaded));
+      setTables(await listTables());
     }
   }
 
+  function onLoadMarkdown(markdown: string, defaultName: string) {
+    return load([{ kind: "markdown", text: markdown, name: defaultName.trim() }]);
+  }
+
+  function onLoadCsv(files: PendingCsv[]) {
+    return load(files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })));
+  }
+
+  async function onDelete(name: string) {
+    setNotice(null);
+    setTableError(null);
+    try {
+      await deleteTable(name);
+      remember(recordDelete(memory.current, name));
+      setNotice(`Deleted ${name}`);
+    } catch (e) {
+      setTableError(errorText(e));
+    }
+    setTables(await listTables());
+  }
+
   async function onRun() {
-    setError(null);
+    setQueryError(null);
+    await ensureTables();
     try {
       setSteps(await runSteps(sql));
       setCurrent(0);
     } catch (e) {
       setSteps([]);
-      setError(errorText(e));
+      setQueryError(errorText(e));
     }
   }
 
@@ -48,26 +144,15 @@ export function App() {
 
   return (
     <div className="layout">
-      <aside className="panel">
-        <h2>Tables</h2>
-        <label>
-          Name
-          <input value={tableName} onChange={(e) => setTableName(e.target.value)} />
-        </label>
-        <label>
-          Markdown table
-          <textarea
-            rows={10}
-            value={markdown}
-            onChange={(e) => setMarkdown(e.target.value)}
-            spellCheck={false}
-          />
-        </label>
-        <button type="button" onClick={onLoad}>
-          Load table
-        </button>
-        {loaded.length > 0 && <p className="muted">Loaded: {loaded.join(", ")}</p>}
-      </aside>
+      <TablesPanel
+        tables={tables}
+        notice={notice}
+        error={tableError}
+        onLoadMarkdown={onLoadMarkdown}
+        onLoadCsv={onLoadCsv}
+        onDelete={onDelete}
+        onError={setTableError}
+      />
 
       <main className="main">
         <h1>SQL Query Stepper</h1>
@@ -82,7 +167,7 @@ export function App() {
           Run
         </button>
 
-        {error && <p className="error">{error}</p>}
+        {queryError && <p className="error">{queryError}</p>}
 
         {steps.length > 0 && (
           <nav className="steps">
@@ -102,28 +187,7 @@ export function App() {
         {step && (
           <section>
             <code className="muted">{step.sql}</code>
-            <table>
-              <thead>
-                <tr>
-                  {step.columns.map((c) => (
-                    <th key={c}>{c}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {step.rows.map((row, r) => (
-                  // Rows have no stable id in the API yet; order is stable per step.
-                  // biome-ignore lint/suspicious/noArrayIndexKey: see above
-                  <tr key={r} className={step.row_status[r]}>
-                    {row.map((cell, c) => (
-                      <td key={step.columns[c]} className={cell === null ? "null" : ""}>
-                        {formatCell(cell)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
             <p className="muted">{step.rows.length} rows</p>
           </section>
         )}

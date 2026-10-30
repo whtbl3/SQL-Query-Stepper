@@ -1,11 +1,14 @@
 """In-memory DuckDB holding the user's tables. User SQL never gets file or network access."""
 
+import datetime
 import re
+from dataclasses import dataclass
 from typing import Any
 
 import duckdb
 
 RID = "__rid"
+MAX_ROWS = 1000
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
@@ -13,25 +16,60 @@ class TableError(ValueError):
     pass
 
 
-def _parse_number(value: str) -> int | float | None:
-    try:
-        return int(value)
-    except ValueError:
-        pass
-    try:
-        return float(value)
-    except ValueError:
-        return None
+@dataclass
+class ParsedTable:
+    """A table as read from Markdown or CSV: raw text cells, None for NULL."""
+
+    name: str
+    columns: list[str]
+    rows: list[list[str | None]]
+
+
+_INTEGER = re.compile(r"^-?\d+$")
+_DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_BOOLEANS = {"true": True, "false": False}
+
+
+def _to_date(value: str) -> datetime.date:
+    if not _DATE.match(value):
+        raise ValueError(value)
+    return datetime.date.fromisoformat(value)
+
+
+def _to_boolean(value: str) -> bool:
+    return _BOOLEANS[value.lower()]
+
+
+def _to_integer(value: str) -> int:
+    if not _INTEGER.match(value):
+        raise ValueError(value)
+    return int(value)
+
+
+def _to_decimal(value: str) -> float:
+    if not _DECIMAL.match(value):
+        raise ValueError(value)
+    return float(value)
+
+
+# Tried in order; the first type that fits every non-NULL value wins, else VARCHAR.
+_TYPES = [
+    ("BIGINT", _to_integer),
+    ("DOUBLE", _to_decimal),
+    ("BOOLEAN", _to_boolean),
+    ("DATE", _to_date),
+]
 
 
 def _infer_column(values: list[str | None]) -> tuple[str, list[Any]]:
-    """Pick BIGINT, DOUBLE or VARCHAR for a column and convert its values."""
-    present = [v for v in values if v is not None]
-    numbers = [_parse_number(v) for v in present]
-    if present and all(isinstance(n, int) for n in numbers):
-        return "BIGINT", [None if v is None else int(v) for v in values]
-    if present and all(n is not None for n in numbers):
-        return "DOUBLE", [None if v is None else float(v) for v in values]
+    """Pick a column type (same rules for Markdown and CSV) and convert its values."""
+    if any(v is not None for v in values):
+        for type_name, convert in _TYPES:
+            try:
+                return type_name, [None if v is None else convert(v) for v in values]
+            except (ValueError, KeyError):
+                continue
     return "VARCHAR", list(values)
 
 
@@ -42,37 +80,98 @@ def _check_identifier(name: str, what: str) -> None:
         raise TableError(f"{RID!r} is reserved.")
 
 
+@dataclass
+class LoadResult:
+    name: str
+    replaced: bool
+    row_count: int
+
+
+@dataclass
+class _TypedTable:
+    name: str
+    column_defs: str
+    values: list[list[Any]]
+
+
+def _prepare(table: ParsedTable) -> _TypedTable:
+    """Validate a parsed table and convert its cells; raises TableError naming the table."""
+    try:
+        _check_identifier(table.name, "table")
+        for column in table.columns:
+            _check_identifier(column, "column")
+    except TableError as e:
+        raise TableError(f"Table {table.name!r}: {e}") from e
+    if len({c.lower() for c in table.columns}) != len(table.columns):
+        raise TableError(f"Table {table.name!r}: column names must be unique.")
+    if len(table.rows) > MAX_ROWS:
+        raise TableError(
+            f"Table {table.name!r} has {len(table.rows):,} rows; the limit is {MAX_ROWS:,}."
+        )
+
+    typed = [_infer_column([row[i] for row in table.rows]) for i in range(len(table.columns))]
+    column_defs = ", ".join(
+        [f'"{RID}" BIGINT'] + [f'"{c}" {t}' for c, (t, _) in zip(table.columns, typed, strict=True)]
+    )
+    values = [
+        [rid, *(col_values[i] for _, col_values in typed)]
+        for i, rid in enumerate(range(1, len(table.rows) + 1))
+    ]
+    return _TypedTable(table.name, column_defs, values)
+
+
 class Engine:
     def __init__(self) -> None:
         self.con = duckdb.connect(config={"enable_external_access": False})
 
     def load_table(self, name: str, columns: list[str], rows: list[list[str | None]]) -> None:
-        _check_identifier(name, "table")
-        for column in columns:
-            _check_identifier(column, "column")
-        if len({c.lower() for c in columns}) != len(columns):
-            raise TableError("Column names must be unique.")
+        self.load_tables([ParsedTable(name, columns, rows)])
 
-        typed = [_infer_column([row[i] for row in rows]) for i in range(len(columns))]
-        column_defs = ", ".join(
-            [f'"{RID}" BIGINT'] + [f'"{c}" {t}' for c, (t, _) in zip(columns, typed, strict=True)]
-        )
-        values = [
-            [rid, *(col_values[i] for _, col_values in typed)]
-            for i, rid in enumerate(range(1, len(rows) + 1))
-        ]
-        self.con.execute(f'CREATE OR REPLACE TABLE "{name}" ({column_defs})')
-        if values:
-            placeholders = ", ".join("?" * (len(columns) + 1))
-            self.con.executemany(f'INSERT INTO "{name}" VALUES ({placeholders})', values)
+    def load_tables(self, tables: list[ParsedTable]) -> list[LoadResult]:
+        """Create or replace all tables, or none of them if any is invalid."""
+        prepared = [_prepare(t) for t in tables]
+        existing = {n.lower() for n in self._table_names()}
+        self.con.begin()
+        try:
+            for t in prepared:
+                self.con.execute(f'CREATE OR REPLACE TABLE "{t.name}" ({t.column_defs})')
+                if t.values:
+                    placeholders = ", ".join("?" * len(t.values[0]))
+                    self.con.executemany(
+                        f'INSERT INTO "{t.name}" VALUES ({placeholders})', t.values
+                    )
+        except Exception:
+            self.con.rollback()
+            raise
+        self.con.commit()
+        return [LoadResult(t.name, t.name.lower() in existing, len(t.values)) for t in prepared]
+
+    def drop_table(self, name: str) -> None:
+        matches = [n for n in self._table_names() if n.lower() == name.lower()]
+        if not matches:
+            raise TableError(f"No table named {name!r}.")
+        self.con.execute(f'DROP TABLE "{matches[0]}"')
 
     def list_tables(self) -> list[dict[str, Any]]:
-        names = [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
         tables = []
-        for name in names:
+        for name in self._table_names():
+            types = [
+                t for c, t, *_ in self.con.execute(f'DESCRIBE "{name}"').fetchall() if c != RID
+            ]
             columns, rows = self.run(f'SELECT * FROM "{name}" ORDER BY "{RID}"')
-            tables.append({"name": name, **strip_rid(columns, rows)})
+            visible = strip_rid(columns, rows)
+            tables.append(
+                {
+                    "name": name,
+                    "columns": visible["columns"],
+                    "types": types,
+                    "rows": visible["rows"],
+                }
+            )
         return tables
+
+    def _table_names(self) -> list[str]:
+        return [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
 
     def run(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
         result = self.con.execute(sql)

@@ -1,5 +1,6 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 
@@ -9,42 +10,85 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from sqlstepper.engine import Engine, TableError
-from sqlstepper.markdown import MarkdownTableError, parse_markdown_table
+from sqlstepper.csvfile import CsvError, parse_csv
+from sqlstepper.engine import Engine, ParsedTable, TableError
+from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.steps import StepError, build_steps
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+MAX_BYTES = 1_000_000
 
 app = FastAPI(title="SQL Query Stepper")
 engine = Engine()
 
 
-class TableIn(BaseModel):
-    name: str
+class MarkdownIn(BaseModel):
     markdown: str
+    default_name: str = ""
+
+
+class CsvIn(BaseModel):
+    name: str
+    csv: str
 
 
 class StepsIn(BaseModel):
     sql: str
 
 
+class _TooLarge(ValueError):
+    pass
+
+
 def _error(kind: str, message: str) -> JSONResponse:
     return JSONResponse(status_code=400, content={"error": message, "kind": kind})
 
 
-@app.post("/api/tables")
-def load_table(body: TableIn):
+def _check_size(text: str) -> None:
+    if len(text.encode()) > MAX_BYTES:
+        raise _TooLarge(f"Input is larger than {MAX_BYTES // 1_000_000} MB.")
+
+
+def _load(parse: Callable[[], list[ParsedTable]]):
     try:
-        columns, rows = parse_markdown_table(body.markdown)
-        engine.load_table(body.name, columns, rows)
-    except (MarkdownTableError, TableError) as e:
+        results = engine.load_tables(parse())
+    except _TooLarge as e:
+        return _error("too_large", str(e))
+    except (MarkdownTableError, CsvError, TableError) as e:
         return _error("table", str(e))
-    return {"name": body.name, "columns": columns, "row_count": len(rows)}
+    return {"tables": [asdict(r) for r in results]}
+
+
+@app.post("/api/tables")
+def load_markdown(body: MarkdownIn):
+    def parse() -> list[ParsedTable]:
+        _check_size(body.markdown)
+        return parse_markdown_tables(body.markdown, body.default_name)
+
+    return _load(parse)
+
+
+@app.post("/api/tables/csv")
+def load_csv(body: CsvIn):
+    def parse() -> list[ParsedTable]:
+        _check_size(body.csv)
+        return [parse_csv(body.csv, body.name.strip())]
+
+    return _load(parse)
 
 
 @app.get("/api/tables")
 def list_tables():
     return {"tables": engine.list_tables()}
+
+
+@app.delete("/api/tables/{name}")
+def delete_table(name: str):
+    try:
+        engine.drop_table(name)
+    except TableError as e:
+        return _error("table", str(e))
+    return {"deleted": name}
 
 
 @app.post("/api/steps")

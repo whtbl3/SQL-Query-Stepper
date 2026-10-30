@@ -10,8 +10,10 @@ which rows entered or left, and why. The final step always matches DuckDB.
 
 ## 2. Scope (in / out)
 **In**
-- Define tables by pasting Markdown tables or uploading CSV files. `NULL` (any case)
-  and empty cells are SQL NULL. Column types are inferred by DuckDB.
+- Define tables by pasting Markdown tables (several per paste, a name line above each)
+  or uploading CSV files. `NULL` (any case) and empty cells are SQL NULL. Column types
+  follow one rule for both formats: BIGINT → DOUBLE → BOOLEAN (`true`/`false`) →
+  DATE (`YYYY-MM-DD`) → VARCHAR (spec 001). Limits: 1 MB per input, 1,000 rows per table.
 - SELECT queries in DuckDB dialect: all JOIN types, WHERE, GROUP BY, aggregates,
   HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT/OFFSET, CTEs,
   subqueries (non-correlated and correlated).
@@ -51,9 +53,12 @@ matching order → right side is NULL".
 
 ## 5. Interfaces (APIs, files, UIs)
 HTTP API (JSON):
-- `POST /api/tables` — body `{name, markdown}` or multipart CSV upload → table schema.
-- `GET /api/tables` — list tables with schema and rows.
+- `POST /api/tables` — body `{markdown, default_name}` → `{tables: [{name, replaced, row_count}]}`.
+  All tables in a paste load together or not at all.
+- `POST /api/tables/csv` — body `{name, csv}` (CSV text; the browser reads the file).
+- `GET /api/tables` — `{tables: [{name, columns, types, rows}]}`.
 - `DELETE /api/tables/{name}`
+- Table errors: 400 `{kind: "table" | "too_large", error}`; messages name table and line.
 - `POST /api/steps` — body `{sql}` → StepTree, or `{error, position}` on parse /
   unsupported-feature / DuckDB error.
 - `POST /api/steps/correlated` — body `{sql, subquery_id, outer_row}` → nested StepTree
@@ -62,6 +67,9 @@ HTTP API (JSON):
 Implemented so far (walking skeleton): Step = `kind, label, sql, columns, rows, row_status`;
 only `SELECT <projection> FROM <one table>`; other clauses return `kind: unsupported`.
 `reasons`, `children` and `detail` arrive with later roadmap items.
+
+The browser remembers loaded tables (localStorage) and re-sends them when the server
+has lost them, e.g. after a restart; the server itself still keeps nothing on disk.
 
 UI: left panel = tables; top = SQL editor; middle = step timeline (click or ←/→);
 main = table of the current step with row colors (kept / removed / added / NULL-padded)
