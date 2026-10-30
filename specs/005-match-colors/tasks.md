@@ -7,5 +7,5 @@
 - [x] T4 Frontend helpers `matchColor`, `columnRoles` (tests first).
 - [x] T5 DataTable row colours + hover; JoinInputs; palette for both themes.
 - [x] T6 GroupOutline column highlights.
-- [ ] T7 `make check`, docs, spec Implemented, merge to main; browser check by user.
+- [x] T7 `make check`, docs, spec Implemented, merge to main; browser check by user.
 

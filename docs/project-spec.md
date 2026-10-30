@@ -74,7 +74,10 @@ combinator, part_values, results, exact, notes}`; SELECT aliases in WHERE resolv
 DuckDB; subqueries in WHERE are unsupported. GROUP BY (spec 004) adds a `group` step (one
 row per group; `detail` = `{keys, aggregates, members, member_columns, calculations,
 notes}`) and a `having` step shaped like WHERE; GROUP BY ALL, positions and aliases resolve
-as in DuckDB; ROLLUP / CUBE / GROUPING SETS are unsupported. Join queries show qualified
+as in DuckDB; ROLLUP / CUBE / GROUPING SETS are unsupported. Spec 005: join steps also
+return `detail.right` (the joined table), `detail.match` (colour group per row of each input
+and of the result, from the pairs DuckDB produced) and `colorable`; group steps return
+`key_columns` and `aggregate_columns` for highlighting. Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
 functions in join queries, and all later clauses return `kind: unsupported`.
