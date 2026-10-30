@@ -1,7 +1,11 @@
-# Tasks NNN: <feature name>
+# Tasks 005: Match colours and column highlights
 
 <!-- Small, independently testable. Test first. Tick as you go. -->
-- [ ] T1: write failing test for criterion 1
-- [ ] T2: implement until T1 passes
-- [ ] T3: `make check` green
-- [ ] T4: update docs/project-spec.md and docs/roadmap.md
+- [ ] T1 `match_groups`: one-to-many, many-to-many, unmatched both sides, padded, chained.
+- [ ] T2 Join detail: `right`, `match`, `colorable` (+ CROSS / always-true note).
+- [ ] T3 `columns_read` + `key_columns` / `aggregate_columns` (single table and joins).
+- [ ] T4 Frontend helpers `matchColor`, `columnRoles` (tests first).
+- [ ] T5 DataTable row colours + hover; JoinInputs; palette for both themes.
+- [ ] T6 GroupOutline column highlights.
+- [ ] T7 `make check`, docs, spec Implemented, merge to main; browser check by user.
+
