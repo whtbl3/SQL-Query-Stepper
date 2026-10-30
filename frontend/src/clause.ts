@@ -12,6 +12,7 @@ const CLAUSES: Record<string, ClauseStyle> = {
   group: { keyword: "GROUP BY", colorVar: "--clause-group" },
   having: { keyword: "HAVING", colorVar: "--clause-having" },
   window: { keyword: "WINDOW", colorVar: "--clause-window" },
+  qualify: { keyword: "QUALIFY", colorVar: "--clause-window" },
   select: { keyword: "SELECT", colorVar: "--clause-select" },
   distinct: { keyword: "DISTINCT", colorVar: "--clause-select" },
   order: { keyword: "ORDER BY", colorVar: "--clause-order" },

@@ -11,9 +11,9 @@ export function visibleRows(step: Step, hideRemoved: boolean): number[] {
   return step.rows.flatMap((_, i) => (hideRemoved && step.row_status[i] === "removed" ? [] : [i]));
 }
 
-/** WHERE, HAVING, DISTINCT and LIMIT keep some rows and strike the others through. */
+/** WHERE, HAVING, QUALIFY, DISTINCT and LIMIT keep some rows and strike the others through. */
 export function filtersRows(step: Step): boolean {
-  return ["where", "having", "distinct", "limit"].includes(step.kind);
+  return ["where", "having", "qualify", "distinct", "limit"].includes(step.kind);
 }
 
 /** Extra columns for the last steps: where each row came from, and for ORDER BY its

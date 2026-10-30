@@ -67,7 +67,8 @@ HTTP API (JSON):
   for one outer row (later phase).
 
 Implemented so far: `SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
-[WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ...] [LIMIT ...] [OFFSET ...]` with INNER,
+[WHERE ...] [GROUP BY ...] [HAVING ...] [WINDOW ...] [QUALIFY ...] [ORDER BY ...]
+[LIMIT ...] [OFFSET ...]` with INNER,
 LEFT, RIGHT, FULL, CROSS (and comma) joins, ON or USING (spec 002). The WHERE step (spec
 003) lists every previous row with `row_status` kept/removed and `detail` = `{parts,
 combinator, part_values, results, exact, notes}`; SELECT aliases in WHERE resolve as in
@@ -81,7 +82,12 @@ and of the result, from the pairs DuckDB produced) and `colorable`; group steps 
 and LIMIT/OFFSET are steps of their own (kinds `select`, `distinct`, `order`, `limit`); the
 last step's kept rows are the result. `detail.previous_rows` links rows to the step before;
 SELECT adds `expressions`; ORDER BY adds `sort_columns`, `extra` (keys not selected), `ties`
-and `tie_groups`; LIMIT PERCENT is unsupported. Join queries show qualified
+and `tie_groups`; LIMIT PERCENT is unsupported. Spec 007: one `window` step per window
+function (after WHERE, before SELECT) with `result_column`, `partitions`, `frames` (row
+indexes from DuckDB's LIST over the window; null for ranking and LAG/LEAD), `frame_text`,
+`ties` and `shared_with`; a `qualify` step shaped like WHERE. GROUPS frames, EXCLUDE,
+FILTER / IGNORE NULLS on windows, windows in ORDER BY, and QUALIFY with GROUP BY are
+unsupported; windows in grouped queries have no step yet (their results are correct). Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, subqueries and table
 functions in join queries, and all later clauses return `kind: unsupported`.

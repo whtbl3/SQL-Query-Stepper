@@ -1360,3 +1360,57 @@ kbd {
   text-decoration: none;
   opacity: 1;
 }
+
+/* ---------- Window steps (spec 007) ---------- */
+
+.window-table tr.partition-head > th {
+  text-align: left;
+  font-weight: 600;
+  background: var(--raised);
+  border-top: 1px solid var(--border);
+  position: static;
+}
+
+.window-table thead th.result-col {
+  box-shadow: inset 0 -3px 0 var(--clause-window);
+  color: var(--clause-window);
+}
+
+.window-table td.result-col {
+  font-weight: 600;
+}
+
+.window-table tbody tr[tabindex] {
+  cursor: pointer;
+}
+
+/* The chosen row and the rest of its frame. */
+.window-table tbody tr.in-frame td {
+  background: color-mix(in srgb, var(--clause-window) 12%, transparent);
+}
+
+.window-table tbody tr.current td {
+  background: color-mix(in srgb, var(--clause-window) 26%, transparent);
+}
+
+.window-table tbody tr.pinned .rownum {
+  box-shadow: inset 4px 0 0 var(--clause-window);
+}
+
+.window-table .tie {
+  margin-left: 6px;
+  font: 600 10px var(--font-ui);
+  color: var(--status-null);
+}
+
+.window-explain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.window-explain p {
+  margin: 0;
+}

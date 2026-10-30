@@ -191,7 +191,21 @@ def is_rid(column: str) -> bool:
 def is_hidden(column: str) -> bool:
     """Columns we add for our own bookkeeping (row ids, WHERE results); never shown."""
     return is_rid(column) or column.startswith(
-        ("__where", "__part_", "__members", "__in_", "__pass_")
+        (
+            "__where",
+            "__part",
+            "__members",
+            "__in_",
+            "__pass_",
+            "__val",
+            "__frame",
+            "__arg",
+            "__pk_",
+            "__size",
+            "__peers",
+            "__rank",
+            "__src",
+        )
     )
 
 

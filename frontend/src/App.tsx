@@ -8,6 +8,7 @@ import { Pipeline } from "./Pipeline";
 import { SqlEditor } from "./SqlEditor";
 import { TablesPanel } from "./TablesPanel";
 import { UnmatchedList } from "./UnmatchedList";
+import { WindowView } from "./WindowView";
 import {
   ApiError,
   type LoadResult,
@@ -355,6 +356,8 @@ export function App() {
             <div className="result-scroll">
               {step.kind === "group" ? (
                 <GroupOutline key={current} step={step} />
+              ) : step.kind === "window" ? (
+                <WindowView key={current} step={step} />
               ) : (
                 <DataTable
                   columns={step.columns}

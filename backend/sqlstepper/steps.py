@@ -26,6 +26,7 @@ from sqlstepper.joins import (
     explain_join,
     match_groups,
     parse_sources,
+    sql_literal,
 )
 from sqlstepper.tail import (
     TailRows,
@@ -48,6 +49,13 @@ from sqlstepper.where import (
     explain_where,
     split_parts,
 )
+from sqlstepper.window import (
+    WindowFn,
+    explain_window,
+    find_windows,
+    frame_text,
+    window_projections,
+)
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
@@ -65,10 +73,10 @@ _SUPPORTED_ARGS = {
     "order",
     "limit",
     "offset",
+    "windows",
+    "qualify",
 }
 _CLAUSE_NAMES = {
-    "qualify": "QUALIFY",
-    "windows": "WINDOW",
     "with_": "WITH (CTE)",
 }
 
@@ -611,11 +619,8 @@ def _where_step(
             exact = False
             query = base
             columns, rows = _fetch(engine, base)
-            filtered = (
-                base.where(original.copy(), copy=True)
-                if clause == "WHERE"
-                else base.having(original.copy(), copy=True)
-            )
+            add = {"WHERE": base.where, "HAVING": base.having, "QUALIFY": base.qualify}[clause]
+            filtered = add(original.copy(), copy=True)
             _, kept_rows = _fetch(engine, filtered)
             kept = {tuple(r) for r in row_ids(columns, kept_rows)}
             results = [True if tuple(r) in kept else None for r in row_ids(columns, rows)]
@@ -662,6 +667,71 @@ def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
         return owners[0] if len(owners) == 1 else None
 
     return owner
+
+
+# ---------- Window functions ----------
+
+
+def _window_step(
+    engine: Engine,
+    fn: WindowFn,
+    base: exp.Select,
+    rid: exp.Expression,
+    source_names: list[str],
+) -> Step:
+    """The rows so far, by partition and in the window's order, with the function's value
+    and, per row, the rows of its frame (all computed by DuckDB)."""
+    hidden = window_projections(fn, rid.sql("duckdb"))
+    query = base.select(
+        *(exp.maybe_parse(sql, dialect="duckdb").as_(name) for name, sql in hidden.items()),
+        append=True,
+        copy=True,
+    )
+    query.set("order", None)
+    query = query.order_by("__part", "__in_part")
+    columns, rows = _fetch(engine, query)
+    named = [dict(zip(columns, row, strict=True)) for row in rows]
+    table = strip_rid(columns, rows)
+    rids = row_ids(columns, rows)
+    index = {tuple(r): i for i, r in enumerate(rids)}
+
+    def row_of(member: Any) -> int:
+        return index[tuple(member) if isinstance(member, list) else (member,)]
+
+    frames = (
+        [[row_of(m) for m in (r["__frame"] or [])] for r in named] if "__frame" in columns else None
+    )
+    partitions: list[dict[str, Any]] = []
+    for i, r in enumerate(named):
+        if not partitions or partitions[-1]["part"] != r["__part"]:
+            label = ", ".join(
+                f"{p.sql('duckdb')} = {sql_literal(r[f'__pk_{k}'])}"
+                for k, p in enumerate(fn.partition)
+            )
+            partitions.append({"part": r["__part"], "label": label or "all rows", "rows": []})
+        partitions[-1]["rows"].append(i)
+
+    reasons, notes = explain_window(fn, named, frames, row_of)
+    return Step(
+        "window",
+        fn.label,
+        "",
+        [*table["columns"], fn.result_name],
+        [[*values, r["__val"]] for values, r in zip(table["rows"], named, strict=True)],
+        ["kept"] * len(rows),
+        list(reasons),
+        source_names,
+        rids,
+        {
+            "result_column": len(table["columns"]),
+            "frame_text": frame_text(fn),
+            "partitions": [{"label": p["label"], "rows": p["rows"]} for p in partitions],
+            "frames": frames,
+            "ties": [bool(fn.order) and r["__peers"] > 1 for r in named],
+            "shared_with": fn.shared_with,
+            "notes": notes,
+        },
+    )
 
 
 # ---------- GROUP BY ----------
@@ -810,11 +880,13 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
         if step.kind == "join":
             query = query.join(joins[joined].copy())
             joined += 1
-        elif step.kind in ("where", "group", "having"):
+        elif step.kind in ("where", "group", "having", "qualify"):
             node = select.args.get(step.kind)
             if node is not None:
                 query.set(step.kind, node.copy())
-        if step.kind in _TAIL_CLAUSES:
+        if step.kind == "window":
+            step.sql = step.label
+        elif step.kind in _TAIL_CLAUSES:
             # SELECT, then DISTINCT, ORDER BY and LIMIT/OFFSET join one at a time.
             shown = select.copy()
             for later in _TAIL_CLAUSES[_TAIL_CLAUSES.index(step.kind) + 1 :]:
@@ -839,6 +911,9 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         check_supported(where.this)
     if having:
         check_supported(having.this, "HAVING")
+    qualify = select.args.get("qualify")
+    if qualify:
+        check_supported(qualify.this, "QUALIFY")
 
     joins_ast = select.args.get("joins")
     if joins_ast:
@@ -883,10 +958,33 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         else [exp.column(RID)]
     )
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
+    windows = find_windows(select)  # also rejects window forms we cannot show
     if grouping is None:
+        if windows or qualify:
+            # "Rows so far" after WHERE, the input of window functions and of QUALIFY.
+            base = (
+                _so_far(select, sources, len(joins))
+                if joins_ast
+                else exp.select("*").from_(select.args["from_"].this.copy()).order_by(RID)
+            )
+            if where:
+                lowered = {c.lower() for c in source_columns}
+                base = base.where(expand_aliases(where.this, select, lowered)[0])
+            names = [s.alias for s in sources] if joins_ast else []
+            for fn in windows:
+                steps.append(_window_step(engine, fn, base, rid, names))
+            if qualify:
+                owner = _owner_of(sources) if joins_ast else (lambda _: None)
+                steps.append(
+                    _where_step(
+                        engine, select, base, source_columns, names, owner, clause="QUALIFY"
+                    )
+                )
         steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
         return steps
 
+    if qualify:
+        raise UnsupportedFeature("QUALIFY with GROUP BY")
     condition = None
     if where:
         condition, _ = expand_aliases(where.this, select, {c.lower() for c in source_columns})
