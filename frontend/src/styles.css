@@ -1334,6 +1334,10 @@ kbd {
 }
 
 .outline-table thead .uses .use-column {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
   font: 600 11px var(--font-mono);
   color: var(--text);
 }
