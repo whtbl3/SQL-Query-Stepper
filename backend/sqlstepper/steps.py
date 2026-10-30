@@ -290,11 +290,15 @@ def _where_step(
     source_columns: list[str],
     source_names: list[str],
     owner_of: Callable[[exp.Column], str | None] = lambda _: None,
+    clause: str = "WHERE",
 ) -> Step:
-    """Every row of the previous step, with the WHERE condition evaluated but not applied."""
-    original = select.args["where"].this
+    """Every row of the previous step, with the WHERE (or HAVING, over groups) condition
+    evaluated but not applied."""
+    original = select.args[clause.lower()].this
     condition, notes = expand_aliases(original, select, {c.lower() for c in source_columns})
     combinator, parts = split_parts(condition)
+    # Show and explain the parts as the user wrote them; evaluate the alias-expanded ones.
+    _, written_parts = split_parts(original)
 
     # Evaluating the condition as columns can fail where filtering does not, because a
     # filter may skip the failing branch (x = 0 OR CAST(s AS INTEGER) = 1). Fall back step
@@ -315,7 +319,12 @@ def _where_step(
             exact = False
             query = base
             columns, rows = _fetch(engine, base)
-            _, kept_rows = _fetch(engine, base.where(original.copy(), copy=True))
+            filtered = (
+                base.where(original.copy(), copy=True)
+                if clause == "WHERE"
+                else base.having(original.copy(), copy=True)
+            )
+            _, kept_rows = _fetch(engine, filtered)
             kept = {tuple(r) for r in row_ids(columns, kept_rows)}
             results = [True if tuple(r) in kept else None for r in row_ids(columns, rows)]
             values = WhereValues(results, None, None)
@@ -327,10 +336,10 @@ def _where_step(
         if source_names
         else [set() for _ in rows]
     )
-    reasons = explain_where(combinator, parts, values, exact, padded, owner_of)
+    reasons = explain_where(combinator, written_parts, values, exact, padded, owner_of)
     return Step(
-        "where",
-        f"WHERE {original.sql('duckdb')}",
+        clause.lower(),
+        f"{clause} {original.sql('duckdb')}",
         query.sql("duckdb"),
         table["columns"],
         table["rows"],
@@ -339,7 +348,7 @@ def _where_step(
         source_names,
         rids,
         {
-            "parts": [p.sql("duckdb") for p in parts],
+            "parts": [p.sql("duckdb") for p in written_parts],
             "combinator": combinator,
             "part_values": values.part_values,
             "results": values.results,
@@ -530,5 +539,8 @@ def build_steps(engine: Engine, sql: str) -> list[Step]:
     if where:
         condition, _ = expand_aliases(where.this, select, {c.lower() for c in source_columns})
     steps.append(_group_step(engine, select, grouping, steps[-1], rid, condition))
+    if having:
+        base = _group_query(select, grouping, rid, condition)
+        steps.append(_where_step(engine, select, base, source_columns, [], clause="HAVING"))
     steps.append(_grouped_final(engine, select))
     return steps
