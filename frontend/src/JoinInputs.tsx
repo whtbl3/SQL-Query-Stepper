@@ -1,7 +1,7 @@
 import { DataTable } from "./DataTable";
 import type { Step } from "./api";
 import { stepDetail } from "./clause";
-import type { Hover } from "./matchColors";
+import { type Hover, emphasis } from "./matchColors";
 
 interface Props {
   /** The join step and the step before it ("rows so far"). */
@@ -20,15 +20,13 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
   if (!right || !match) return null;
   const colorable = d?.colorable !== false;
   const joined = stepDetail(step).split(/ (ON|USING) /)[0];
-  const hoverGroup = hover?.group ?? null;
-  const pointAt = (group: number | null | undefined) =>
-    onHover(group === null || group === undefined ? null : { group });
+  const emph = emphasis(hover, step.sources);
 
   return (
     <div className="join-inputs">
       {colorable && (
         <p className="join-hint">
-          Point at a row to light up the rows it matches in all three tables.
+          Point at a row to light up the rows it was paired with, in all three tables.
         </p>
       )}
       <section aria-label="Rows so far">
@@ -42,9 +40,14 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             sourceNames={previous.source_names}
             sources={previous.sources}
             rowGroups={colorable ? match.left : undefined}
-            hoverGroup={hoverGroup}
+            emphasized={emph.active ? (r) => emph.left(previous.sources[r] ?? []) : null}
             keyColumns={d?.key_columns}
-            onRowHover={colorable ? (r) => pointAt(r === null ? null : match.left[r]) : undefined}
+            onRowHover={
+              colorable
+                ? (r) =>
+                    onHover(r === null ? null : { side: "left", rids: previous.sources[r] ?? [] })
+                : undefined
+            }
           />
         </div>
       </section>
@@ -58,9 +61,13 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
             rows={right.rows}
             sourceNames={step.source_names}
             rowGroups={colorable ? match.right : undefined}
-            hoverGroup={hoverGroup}
+            emphasized={emph.active ? (r) => emph.right(right.rids[r]) : null}
             keyColumns={d?.key_columns}
-            onRowHover={colorable ? (r) => pointAt(r === null ? null : match.right[r]) : undefined}
+            onRowHover={
+              colorable
+                ? (r) => onHover(r === null ? null : { side: "right", rid: right.rids[r] })
+                : undefined
+            }
           />
         </div>
       </section>

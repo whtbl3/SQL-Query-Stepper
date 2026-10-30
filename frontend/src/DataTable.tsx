@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
-import { highlight, matchColor } from "./matchColors";
+import { matchColor } from "./matchColors";
 
 interface Props {
   columns: string[];
@@ -18,10 +18,10 @@ interface Props {
   checks?: TruthColumn[];
   /** Rows to show, by index; row numbers stay those of the full step. */
   rowIndexes?: number[];
-  /** Join steps: each row's match group (null when it matched nothing). */
+  /** Join steps: each row's match group, which gives a lit-up row its colour. */
   rowGroups?: (number | null)[];
-  /** The hovered match group: its rows light up in every table, the rest dim. */
-  hoverGroup?: number | null;
+  /** While a row is pointed at: which rows light up (it and its pairs); the rest dim. */
+  emphasized?: ((r: number) => boolean) | null;
   /** Columns the join compares; their cells stand out in lit-up rows. */
   keyColumns?: string[];
   /** Called with the row index when a row is pointed at or focused, null when left. */
@@ -56,12 +56,12 @@ export function DataTable({
   checks = [],
   rowIndexes,
   rowGroups,
-  hoverGroup = null,
+  emphasized = null,
   keyColumns = [],
   onRowHover,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
-  const lit = (r: number) => rowGroups !== undefined && highlight(rowGroups[r], hoverGroup);
+  const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
   const rowClass = (r: number) =>
     [rowStatus ? `status-${rowStatus[r]}` : "", lit(r) || ""].filter(Boolean).join(" ") ||
     undefined;
