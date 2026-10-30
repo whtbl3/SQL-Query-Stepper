@@ -46,3 +46,13 @@ def test_no_internal_names_are_shown(engine):
     ]:
         for kind, text in shown(engine, sql):
             assert "__" not in text, (kind, text)
+
+
+def test_tail_steps_add_their_clause(engine):
+    sql = "SELECT DISTINCT status FROM orders ORDER BY status LIMIT 1"
+    assert shown(engine, sql)[1:] == [
+        ("select", "SELECT status FROM orders"),
+        ("distinct", "SELECT DISTINCT status FROM orders"),
+        ("order", "SELECT DISTINCT status FROM orders ORDER BY status"),
+        ("limit", sql),
+    ]

@@ -791,6 +791,15 @@ def _group_step(
     )
 
 
+_TAIL_CLAUSES = ["select", "distinct", "order", "limit"]
+_TAIL_ARGS = {
+    "select": [],
+    "distinct": ["distinct"],
+    "order": ["order"],
+    "limit": ["limit", "offset"],
+}
+
+
 def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
     """Replace each step's SQL with the part of the user's query it has run so far
     (`FROM a JOIN b ON …`), instead of the query we built to compute it."""
@@ -805,8 +814,13 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             node = select.args.get(step.kind)
             if node is not None:
                 query.set(step.kind, node.copy())
-        if step.kind == "select":
-            step.sql = select.sql("duckdb")
+        if step.kind in _TAIL_CLAUSES:
+            # SELECT, then DISTINCT, ORDER BY and LIMIT/OFFSET join one at a time.
+            shown = select.copy()
+            for later in _TAIL_CLAUSES[_TAIL_CLAUSES.index(step.kind) + 1 :]:
+                for arg in _TAIL_ARGS[later]:
+                    shown.set(arg, None)
+            step.sql = shown.sql("duckdb")
         else:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
