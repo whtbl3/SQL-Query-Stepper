@@ -26,6 +26,7 @@ from sqlstepper.joins import (
     explain_join,
     match_groups,
     parse_sources,
+    sql_literal,
 )
 from sqlstepper.tail import (
     TailRows,
@@ -48,6 +49,7 @@ from sqlstepper.where import (
     explain_where,
     split_parts,
 )
+from sqlstepper.window import WindowFn, find_windows, window_projections
 
 __all__ = ["NotSelect", "SqlParseError", "Step", "StepError", "UnsupportedFeature", "build_steps"]
 
@@ -664,6 +666,69 @@ def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:
     return owner
 
 
+# ---------- Window functions ----------
+
+
+def _window_step(
+    engine: Engine,
+    fn: WindowFn,
+    base: exp.Select,
+    rid: exp.Expression,
+    source_names: list[str],
+) -> Step:
+    """The rows so far, by partition and in the window's order, with the function's value
+    and, per row, the rows of its frame (all computed by DuckDB)."""
+    hidden = window_projections(fn, rid.sql("duckdb"))
+    query = base.select(
+        *(exp.maybe_parse(sql, dialect="duckdb").as_(name) for name, sql in hidden.items()),
+        append=True,
+        copy=True,
+    )
+    query.set("order", None)
+    query = query.order_by("__part", "__in_part")
+    columns, rows = _fetch(engine, query)
+    named = [dict(zip(columns, row, strict=True)) for row in rows]
+    table = strip_rid(columns, rows)
+    rids = row_ids(columns, rows)
+    index = {tuple(r): i for i, r in enumerate(rids)}
+
+    def row_of(member: Any) -> int:
+        return index[tuple(member) if isinstance(member, list) else (member,)]
+
+    frames = (
+        [[row_of(m) for m in (r["__frame"] or [])] for r in named] if "__frame" in columns else None
+    )
+    partitions: list[dict[str, Any]] = []
+    for i, r in enumerate(named):
+        if not partitions or partitions[-1]["part"] != r["__part"]:
+            label = ", ".join(
+                f"{p.sql('duckdb')} = {sql_literal(r[f'__pk_{k}'])}"
+                for k, p in enumerate(fn.partition)
+            )
+            partitions.append({"part": r["__part"], "label": label or "all rows", "rows": []})
+        partitions[-1]["rows"].append(i)
+
+    return Step(
+        "window",
+        fn.label,
+        "",
+        [*table["columns"], fn.result_name],
+        [[*values, r["__val"]] for values, r in zip(table["rows"], named, strict=True)],
+        ["kept"] * len(rows),
+        [None] * len(rows),
+        source_names,
+        rids,
+        {
+            "result_column": len(table["columns"]),
+            "partitions": [{"label": p["label"], "rows": p["rows"]} for p in partitions],
+            "frames": frames,
+            "ties": [bool(fn.order) and r["__peers"] > 1 for r in named],
+            "shared_with": fn.shared_with,
+            "notes": [],
+        },
+    )
+
+
 # ---------- GROUP BY ----------
 
 
@@ -883,7 +948,24 @@ def _build_steps(engine: Engine, sql: str) -> list[Step]:
         else [exp.column(RID)]
     )
     grouping = parse_grouping(select, {c.lower() for c in source_columns})
+    windows = find_windows(select)  # also rejects window forms we cannot show
     if grouping is None:
+        if windows:
+            condition = (
+                expand_aliases(where.this, select, {c.lower() for c in source_columns})[0]
+                if where
+                else None
+            )
+            if joins_ast:
+                base = _so_far(select, sources, len(joins))
+                names = [s.alias for s in sources]
+            else:
+                base = exp.select("*").from_(select.args["from_"].this.copy())
+                names = []
+            if condition is not None:
+                base = base.where(condition.copy())
+            for fn in windows:
+                steps.append(_window_step(engine, fn, base, rid, names))
         steps += _tail_steps(engine, select, steps[-1], row_id_exprs, None)
         return steps
 

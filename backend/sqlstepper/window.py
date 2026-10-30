@@ -113,3 +113,44 @@ def find_windows(select: exp.Select) -> list[WindowFn]:
             if other is not fn and other.window_key() == fn.window_key()
         ]
     return found
+
+
+RANKING = {"ROW_NUMBER", "RANK", "DENSE_RANK", "NTILE", "PERCENT_RANK", "CUME_DIST"}
+NAVIGATION = {"LAG", "LEAD"}
+VALUE_PICKERS = {"FIRST_VALUE", "LAST_VALUE", "NTH_VALUE"}
+
+
+def function_name(func: exp.Expression) -> str:
+    return func.name.upper() if isinstance(func, exp.Anonymous) else func.sql_name().upper()
+
+
+def uses_frame(fn: WindowFn) -> bool:
+    """Ranking and LAG/LEAD ignore the frame; aggregates and *_VALUE read it."""
+    return function_name(fn.func) not in RANKING | NAVIGATION
+
+
+def window_projections(fn: WindowFn, rid_sql: str) -> dict[str, str]:
+    """Hidden columns DuckDB computes for a window step, by name."""
+    partition = ", ".join(p.sql("duckdb") for p in fn.partition)
+    by = f"PARTITION BY {partition} " if partition else ""
+    order = ", ".join(o.sql("duckdb") for o in fn.order)
+    keys = ", ".join(o.this.sql("duckdb") for o in fn.order)
+    # Partitions numbered in a stable order, NULL partition last.
+    partition_order = ", ".join(f"{p.sql('duckdb')} NULLS LAST" for p in fn.partition)
+    hidden = {
+        "__val": fn.over(fn.func.sql("duckdb")),
+        "__part": f"DENSE_RANK() OVER (ORDER BY {partition_order})" if partition else "1",
+        "__in_part": f"ROW_NUMBER() OVER ({by}ORDER BY {order + ', ' if order else ''}{rid_sql})",
+        "__size": f"COUNT(*) OVER ({by.strip()})",
+        "__peers": f"COUNT(*) OVER (PARTITION BY {', '.join(filter(None, [partition, keys]))})"
+        if keys
+        else "1",
+    }
+    if uses_frame(fn):
+        hidden["__frame"] = fn.over(f"LIST({rid_sql})")
+    arg = fn.func.this if isinstance(fn.func.this, exp.Expression) else None
+    if arg is not None and not isinstance(arg, exp.Star):
+        hidden["__arg"] = arg.sql("duckdb")
+    for i, p in enumerate(fn.partition):
+        hidden[f"__pk_{i}"] = p.sql("duckdb")
+    return hidden
