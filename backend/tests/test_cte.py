@@ -45,6 +45,7 @@ def test_last_step_of_a_cte_is_its_table(engine):
     assert kept == [3, 4, 5]
     assert last.detail["cte_result"] == {
         "name": "big",
+        "kind": "cte",
         "columns": ["order_id", "customer_id", "status"],
         "rows": 3,
         "reads": 1,

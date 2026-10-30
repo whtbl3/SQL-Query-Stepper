@@ -125,7 +125,7 @@ def aggregate_argument(agg: exp.Expression) -> exp.Expression | None:
     return arg
 
 
-def _show(value: Any) -> str:
+def show_value(value: Any) -> str:
     """A value as SQL would write it, with whole doubles shown without `.0`."""
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
@@ -134,7 +134,7 @@ def _show(value: Any) -> str:
 
 def _listing(values: list[Any], separator: str) -> str:
     """Up to 10 values in full; longer lists keep the first three and the last."""
-    shown = [_show(v) for v in values]
+    shown = [show_value(v) for v in values]
     if len(shown) > 10:
         shown = [*shown[:3], "…", shown[-1]]
     return separator.join(shown)
@@ -177,21 +177,21 @@ def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -
         return f"{name} is NULL: {why}{kept}"
 
     if isinstance(inner, (exp.Sum, exp.Avg)) and len(present) == 1:
-        return f"{name} = {_show(value)}: the only value{skipped}{kept}"
+        return f"{name} = {show_value(value)}: the only value{skipped}{kept}"
     if isinstance(inner, exp.Sum):
         return (
-            f"{name} = {_listing(present, ' + ')} = {_show(value)}"
+            f"{name} = {_listing(present, ' + ')} = {show_value(value)}"
             f"{_count_note(present, 'values')}{skipped}{kept}"
         )
     if isinstance(inner, exp.Avg):
         return (
-            f"{name} = ({_listing(present, ' + ')}) / {len(present)} = {_show(value)}"
+            f"{name} = ({_listing(present, ' + ')}) / {len(present)} = {show_value(value)}"
             f"{skipped}{kept}"
         )
     if isinstance(inner, (exp.Min, exp.Max)):
         word = "smallest" if isinstance(inner, exp.Min) else "largest"
-        return f"{name} = {_show(value)}: {word} of {_listing(present, ', ')}{skipped}{kept}"
-    return f"{name} = {_show(value)} from {_listing(inputs, ', ')}{kept}"
+        return f"{name} = {show_value(value)}: {word} of {_listing(present, ', ')}{skipped}{kept}"
+    return f"{name} = {show_value(value)} from {_listing(inputs, ', ')}{kept}"
 
 
 def group_notes(grouping: GroupingSpec, rows: list[list[Any]], empty: bool) -> list[str]:

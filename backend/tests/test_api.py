@@ -142,15 +142,18 @@ def test_where_step_over_http(client):
     assert any("padded" in (r or "") for r in where["reasons"])
 
 
-def test_subquery_in_where_is_unsupported_over_http(client):
+def test_correlated_subquery_is_unsupported_over_http(client):
     client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
     response = client.post(
         "/api/steps",
-        json={"sql": "SELECT * FROM customers WHERE customer_id IN (SELECT 1)"},
+        json={
+            "sql": "SELECT * FROM customers c WHERE customer_id IN "
+            "(SELECT customer_id FROM customers d WHERE d.name = c.name)"
+        },
     )
     assert response.status_code == 400
     assert response.json() == {
-        "error": "subquery in WHERE is not supported yet.",
+        "error": "correlated subquery (roadmap item 10) is not supported yet.",
         "kind": "unsupported",
     }
 

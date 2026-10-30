@@ -1,6 +1,7 @@
 """Turn a SELECT into logical steps; every step's table is computed by DuckDB (ADR 0001)."""
 
-from collections.abc import Callable
+import itertools
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -29,6 +30,7 @@ from sqlstepper.joins import (
     parse_sources,
     sql_literal,
 )
+from sqlstepper.subquery import build_subquery_steps, has_subqueries
 from sqlstepper.tail import (
     TailRows,
     build_tail,
@@ -48,6 +50,7 @@ from sqlstepper.where import (
     check_supported,
     expand_aliases,
     explain_where,
+    left_operand,
     split_parts,
 )
 from sqlstepper.window import (
@@ -565,7 +568,10 @@ def _where_projections(
     if with_parts:
         for i, part in enumerate(parts):
             projections.append(exp.Paren(this=part.copy()).as_(f"__part_{i}"))
-            if isinstance(part, _COMPARISONS):
+            left = left_operand(part)
+            if left is not None:
+                projections.append(exp.Paren(this=left.copy()).as_(f"__part_{i}_l"))
+            elif isinstance(part, _COMPARISONS):
                 projections.append(exp.Paren(this=part.this.copy()).as_(f"__part_{i}_l"))
                 projections.append(exp.Paren(this=part.expression.copy()).as_(f"__part_{i}_r"))
     return projections
@@ -581,7 +587,11 @@ def _where_values(
     part_values = [[r[f"__part_{i}"] for i in range(len(parts))] for r in named]
     operands = [
         [
-            (r[f"__part_{i}_l"], r[f"__part_{i}_r"]) if isinstance(p, _COMPARISONS) else None
+            (r[f"__part_{i}_l"], None)
+            if left_operand(p) is not None
+            else (r[f"__part_{i}_l"], r[f"__part_{i}_r"])
+            if isinstance(p, _COMPARISONS)
+            else None
             for i, p in enumerate(parts)
         ]
         for r in named
@@ -927,11 +937,19 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
 
-def build_steps(engine: Engine, sql: str) -> list[Step]:
+def build_steps(engine: Engine, sql: str, numbering: Iterator[int] | None = None) -> list[Step]:
     select = _parse_select(sql)
+    # Subqueries are numbered in reading order across the whole request (spec 009).
+    numbering = numbering or itertools.count(1)
+
+    def build(body: str) -> list[Step]:
+        return build_steps(engine, body, numbering)
+
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
-        return build_cte_steps(engine, select, lambda body: build_steps(engine, body))
+        return build_cte_steps(engine, select, build)
+    if has_subqueries(select):
+        return build_subquery_steps(engine, select, build, numbering)
     steps = _build_steps(engine, sql)
     _shown_sql(select, steps)
     return steps
