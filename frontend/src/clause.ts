@@ -24,10 +24,41 @@ export function clauseOf(kind: string): ClauseStyle {
   return CLAUSES[kind] ?? { keyword: kind.toUpperCase(), colorVar: "--clause-other" };
 }
 
+interface StepLike {
+  kind: string;
+  label: string;
+  detail?: { join_type?: string } | null;
+}
+
+/** The keyword shown for a step: the clause, or the join type ("LEFT JOIN") for joins. */
+export function stepKeyword(step: StepLike): string {
+  return step.detail?.join_type ?? clauseOf(step.kind).keyword;
+}
+
 /** The part of a step label after its keyword: "FROM customers" → "customers". */
-export function stepDetail(step: { kind: string; label: string }): string {
-  const { keyword } = clauseOf(step.kind);
+export function stepDetail(step: StepLike): string {
+  const keyword = stepKeyword(step);
   return step.label.startsWith(`${keyword} `) ? step.label.slice(keyword.length + 1) : step.label;
+}
+
+/** The source rows a combined row came from: `c #1 + o #2`; padded (NULL) sides are left out. */
+export function sourceLabel(names: string[], rows: (number | null)[]): string {
+  return names
+    .map((name, i) => (rows[i] === null ? null : `${name} #${rows[i]}`))
+    .filter((part) => part !== null)
+    .join(" + ");
+}
+
+/** Split `alias.column` into its alias prefix and column name, for known aliases only. */
+export function splitQualified(
+  column: string,
+  aliases: string[],
+): { prefix: string; name: string } {
+  const dot = column.indexOf(".");
+  if (dot > 0 && aliases.includes(column.slice(0, dot))) {
+    return { prefix: column.slice(0, dot + 1), name: column.slice(dot + 1) };
+  }
+  return { prefix: "", name: column };
 }
 
 /** Bar widths in percent of the largest row count; tiny non-zero counts stay visible. */
