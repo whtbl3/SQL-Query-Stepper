@@ -6,3 +6,13 @@ export function formatCell(value: Cell): string {
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   return String(value);
 }
+
+const NUMERIC_TYPE =
+  /^(TINYINT|SMALLINT|INTEGER|BIGINT|HUGEINT|U\w*INT|FLOAT|REAL|DOUBLE|DECIMAL|NUMERIC)/i;
+
+/** Whether a column holds numbers, so its header and cells align right. */
+export function isNumericColumn(rows: Cell[][], index: number, type?: string): boolean {
+  if (type) return NUMERIC_TYPE.test(type);
+  const values = rows.map((r) => r[index]).filter((v) => v !== null);
+  return values.length > 0 && values.every((v) => typeof v === "number");
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCell } from "./format";
+import { formatCell, isNumericColumn } from "./format";
 
 describe("formatCell", () => {
   it("spells out SQL NULL", () => {
@@ -14,5 +14,19 @@ describe("formatCell", () => {
     expect(formatCell(42)).toBe("42");
     expect(formatCell(1.5)).toBe("1.5");
     expect(formatCell(true)).toBe("TRUE");
+  });
+});
+
+describe("isNumericColumn", () => {
+  it("uses the column type when known", () => {
+    expect(isNumericColumn([], 0, "BIGINT")).toBe(true);
+    expect(isNumericColumn([], 0, "DECIMAL(10,2)")).toBe(true);
+    expect(isNumericColumn([[1]], 0, "VARCHAR")).toBe(false);
+  });
+
+  it("otherwise looks at the values, ignoring NULL", () => {
+    expect(isNumericColumn([[1], [null], [2.5]], 0)).toBe(true);
+    expect(isNumericColumn([[1], ["x"]], 0)).toBe(false);
+    expect(isNumericColumn([[null], [null]], 0)).toBe(false);
   });
 });

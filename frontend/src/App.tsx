@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
-import { type PendingCsv, TablesPanel } from "./TablesPanel";
+import { Dialog } from "./Dialog";
+import { Pipeline } from "./Pipeline";
+import { SqlEditor } from "./SqlEditor";
+import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type LoadResult,
+  type RowStatus,
   type Step,
   type TableInfo,
   deleteTable,
@@ -12,6 +17,7 @@ import {
   loadMarkdown,
   runSteps,
 } from "./api";
+import { clauseOf, stepDetail } from "./clause";
 import {
   type LoadEntry,
   needsRestore,
@@ -21,9 +27,9 @@ import {
   restore,
   writeMemory,
 } from "./storage";
+import { type Theme, applyTheme, readSidebarOpen, readTheme, writeSidebarOpen } from "./theme";
 
 function errorText(e: unknown): string {
-  if (e instanceof ApiError) return `${e.kind}: ${e.message}`;
   return e instanceof Error ? e.message : String(e);
 }
 
@@ -48,7 +54,14 @@ export function App() {
   const [sql, setSql] = useState("SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
   const [current, setCurrent] = useState(0);
-  const [queryError, setQueryError] = useState<string | null>(null);
+  const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
+  const [running, setRunning] = useState(false);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const [addOpen, setAddOpen] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
+
+  useEffect(() => applyTheme(theme), [theme]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
@@ -107,12 +120,32 @@ export function App() {
     }
   }
 
+  async function loadAndClose(entries: Omit<LoadEntry, "tables">[]) {
+    const ok = await load(entries);
+    if (ok) setAddOpen(false);
+    return ok;
+  }
+
   function onLoadMarkdown(markdown: string, defaultName: string) {
-    return load([{ kind: "markdown", text: markdown, name: defaultName.trim() }]);
+    return loadAndClose([{ kind: "markdown", text: markdown, name: defaultName.trim() }]);
   }
 
   function onLoadCsv(files: PendingCsv[]) {
-    return load(files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })));
+    return loadAndClose(
+      files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })),
+    );
+  }
+
+  function openAdd() {
+    setTableError(null);
+    setAddOpen(true);
+  }
+
+  function toggleSidebar() {
+    setSidebarOpen((open) => {
+      writeSidebarOpen(!open);
+      return !open;
+    });
   }
 
   async function onDelete(name: string) {
@@ -130,68 +163,192 @@ export function App() {
 
   async function onRun() {
     setQueryError(null);
+    setRunning(true);
     await ensureTables();
     try {
       setSteps(await runSteps(sql));
       setCurrent(0);
     } catch (e) {
       setSteps([]);
-      setQueryError(errorText(e));
+      setQueryError({
+        kind: e instanceof ApiError ? e.kind : "error",
+        message: errorText(e),
+      });
+    } finally {
+      setRunning(false);
     }
   }
 
+  // ←/→ move between steps, unless the user is typing somewhere.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, dialog, .cm-editor, [contenteditable]")) return;
+      if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, Math.max(steps.length - 1, 0)));
+      if (e.key === "ArrowLeft") setCurrent((i) => Math.max(i - 1, 0));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+
   const step = steps[current];
+  const clause = step ? clauseOf(step.kind) : null;
+  const statuses = step ? [...new Set(step.row_status)] : [];
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const viewed = tables.find((t) => t.name === viewing);
 
   return (
-    <div className="layout">
-      <TablesPanel
-        tables={tables}
-        notice={notice}
-        error={tableError}
-        onLoadMarkdown={onLoadMarkdown}
-        onLoadCsv={onLoadCsv}
-        onDelete={onDelete}
-        onError={setTableError}
-      />
-
-      <main className="main">
-        <h1>SQL Query Stepper</h1>
-        <textarea
-          className="sql"
-          rows={4}
-          value={sql}
-          onChange={(e) => setSql(e.target.value)}
-          spellCheck={false}
-        />
-        <button type="button" onClick={onRun}>
-          Run
+    <div className={sidebarOpen ? "app" : "app sidebar-closed"}>
+      <header className="topbar">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
+          aria-expanded={sidebarOpen}
+          aria-controls="tables-panel"
+          title={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
+          onClick={toggleSidebar}
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" />
+            <rect
+              x="2.5"
+              y="3.5"
+              width="5.5"
+              height="13"
+              rx="2"
+              fill="currentColor"
+              opacity={sidebarOpen ? 0.6 : 0.15}
+            />
+          </svg>
         </button>
+        <div className="brand">
+          <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
+            <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
+            <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
+          </svg>
+          <h1>SQL Query Stepper</h1>
+        </div>
+        <span className="engine" title="Every step is computed by DuckDB">
+          DuckDB
+        </span>
+        <button
+          type="button"
+          className="icon-button theme-toggle"
+          aria-label={`Switch to ${nextTheme} theme`}
+          title={`Switch to ${nextTheme} theme`}
+          onClick={() => setTheme(nextTheme)}
+        >
+          {theme === "dark" ? "☀" : "☾"}
+        </button>
+      </header>
 
-        {queryError && <p className="error">{queryError}</p>}
+      {sidebarOpen && (
+        <TablesPanel
+          tables={tables}
+          notice={notice}
+          error={addOpen ? null : tableError}
+          onAdd={openAdd}
+          onView={setViewing}
+          onDelete={onDelete}
+        />
+      )}
 
-        {steps.length > 0 && (
-          <nav className="steps">
-            {steps.map((s, i) => (
-              <button
-                type="button"
-                key={`${s.kind}-${i}`}
-                className={i === current ? "active" : ""}
-                onClick={() => setCurrent(i)}
-              >
-                {i + 1}. {s.label}
-              </button>
-            ))}
-          </nav>
+      <Dialog open={addOpen} title="Add tables" onClose={() => setAddOpen(false)}>
+        <AddTablesForm
+          error={tableError}
+          onLoadMarkdown={onLoadMarkdown}
+          onLoadCsv={onLoadCsv}
+          onError={setTableError}
+        />
+      </Dialog>
+
+      <Dialog
+        open={viewed !== undefined}
+        wide
+        flush
+        title={
+          viewed && (
+            <>
+              <span className="table-name">{viewed.name}</span>{" "}
+              <span className="count">
+                {viewed.rows.length} {viewed.rows.length === 1 ? "row" : "rows"}
+              </span>
+            </>
+          )
+        }
+        onClose={() => setViewing(null)}
+      >
+        {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
+      </Dialog>
+
+      <main className="workspace">
+        <section className="editor" aria-label="Query">
+          <SqlEditor initialValue={sql} onChange={setSql} onRun={onRun} />
+          <div className="editor-bar">
+            <span className="hint">
+              <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
+            </span>
+            <button type="button" className="primary run" onClick={onRun} disabled={running}>
+              {running ? "Running…" : "Run query"}
+            </button>
+          </div>
+        </section>
+
+        {queryError && (
+          <div className="query-error" role="alert">
+            <span className="kind">{queryError.kind.replace("_", " ")}</span>
+            <p>{queryError.message}</p>
+          </div>
         )}
 
-        {step && (
-          <section>
-            <code className="muted">{step.sql}</code>
-            <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
-            <p className="muted">{step.rows.length} rows</p>
+        {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+
+        {step && clause ? (
+          <section
+            className="result"
+            style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
+            aria-label={`Step ${current + 1}: ${step.label}`}
+          >
+            <header className="result-head">
+              <h2>
+                <span className="result-keyword">{clause.keyword}</span> {stepDetail(step)}
+              </h2>
+              <code>{step.sql}</code>
+              <ul className="legend">
+                {statuses.map((s) => (
+                  <li key={s} className={`status-${s}`}>
+                    {STATUS_TEXT[s]}
+                  </li>
+                ))}
+              </ul>
+            </header>
+            <div className="result-scroll">
+              <DataTable columns={step.columns} rows={step.rows} rowStatus={step.row_status} />
+            </div>
+            <p className="result-foot">
+              Step {current + 1} of {steps.length}. Use ← and → to move between steps.
+            </p>
           </section>
+        ) : (
+          !queryError && (
+            <div className="empty">
+              <p>Load tables on the left, write a SELECT above, then run it.</p>
+              <p className="hint">
+                Each logical step of the query will show up here as its own table.
+              </p>
+            </div>
+          )
         )}
       </main>
     </div>
   );
 }
+
+const STATUS_TEXT: Record<RowStatus, string> = {
+  added: "Rows read from the table",
+  kept: "Rows kept from the previous step",
+  removed: "Rows removed at this step",
+  null_extended: "Rows padded with NULL",
+};
