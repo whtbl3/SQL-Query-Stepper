@@ -94,7 +94,7 @@ every step has `scope` (the CTE it builds, null for the main query); a CTE's las
 `detail.cte_result` = `{name, columns, rows, reads, read_by, notes}`; FROM / JOIN steps
 reading a CTE have `detail.cte_source`. Each CTE is kept for the
 request as a temp table filled from its last step's rows and dropped afterwards; internal
-names never reach the client. WITH RECURSIVE and set operations in a CTE are unsupported.
+names never reach the client. WITH RECURSIVE is unsupported.
 Join queries show qualified
 `alias.column` headers in FROM/JOIN steps; a step over 10,000 rows returns
 `kind: too_large`. NATURAL/ASOF/POSITIONAL/SEMI/ANTI joins, LATERAL, table functions and
@@ -111,7 +111,17 @@ the subquery's answer computed by DuckDB; `detail` = `{subquery, answer_kind, ou
 outer_columns, chosen, input_count}`), then the subquery's own steps for the chosen outer
 row, its outer values written in. Reasons use each row's answer. More than 200 distinct
 outer inputs, correlation in FROM / QUALIFY, and two levels of correlation are
-unsupported.
+unsupported. Spec 011: UNION, INTERSECT and EXCEPT (with or without ALL), also chained,
+inside a CTE or a non-correlated subquery: each query is a group "query k" (scope; its last
+step has `cte_result.kind` `query`), then one `setop` step per operator in DuckDB's order,
+labelled by the operator, listing the left side's rows then the right side's with
+`row_status`, reasons and `detail.set_op` = `{operator, name, inputs: [{name, rows}],
+sides}`; an intermediate combine step has `cte_result.kind` `set`. Statuses come from
+counts DuckDB computes over both sides (PARTITION BY every column, NULLs equal); for
+equal rows the first in written order is shown as kept. ORDER BY / LIMIT / OFFSET after
+the last query are `order` / `limit` steps over the result. BY NAME, a set operation in a
+correlated subquery, ORDER BY / LIMIT on a parenthesised set operation, and VALUES lists
+are unsupported.
 `children` arrives with later roadmap items.
 
 The browser remembers loaded tables (localStorage) and re-sends them when the server
@@ -127,8 +137,8 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 - **Correctness:** for every query in the test corpus, the last step's rows equal
   DuckDB's result for the original query (as a multiset; ordered when ORDER BY is used).
 - **Performance:** a query on tables of ≤ 500 rows returns its StepTree in < 1 s.
-- **Security:** bind to 127.0.0.1 only. Only a single SELECT is accepted (checked on the
-  sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,
+- **Security:** bind to 127.0.0.1 only. Only a single query is accepted whose parts are all
+  SELECTs (one SELECT, or UNION / INTERSECT / EXCEPT of SELECTs; checked on the sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,
   so `read_csv('/etc/passwd')`, `ATTACH`, `COPY`, `INSTALL`/`LOAD` fail. Uploaded CSVs are
   parsed before they reach that connection. No network calls besides localhost.
 - **Persistence:** none in v1; tables live for the server's lifetime.

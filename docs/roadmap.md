@@ -12,8 +12,9 @@
 | 8 | CTEs (multiple, chained) as nested pipelines | Implemented | [008](../specs/008-ctes/spec.md) |
 | 9 | Non-correlated subqueries (in FROM, IN, scalar) | Implemented | [009](../specs/009-subqueries/spec.md) |
 | 10 | Correlated subqueries: pick an outer row, step through the inner query | Implemented | [010](../specs/010-correlated-subqueries/spec.md) |
+| 11 | UNION / INTERSECT / EXCEPT: a group per query, a combine step per operator | Implemented | [011](../specs/011-set-operations/spec.md) |
 
 Later, not committed: highlight SQL fragment per step, recursive CTEs,
-UNION / INTERSECT / EXCEPT, JSON / Excel input.
+JSON / Excel input.
 
 Status: Planned · In spec · In progress · Implemented

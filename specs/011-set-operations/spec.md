@@ -1,5 +1,5 @@
 # Spec 011: Set operations (UNION, INTERSECT, EXCEPT)
-Status: Approved · Intent: roadmap "Later" item, chosen by the user 2026-10-30 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap "Later" item, chosen by the user 2026-10-30 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -24,29 +24,29 @@ written after the last query are steps of their own after the combine step.
 - Me, chaining three queries and seeing which pair is combined first.
 
 ## Acceptance criteria
-- [ ] Given a set operation, then each query's steps form a group in written order, and
+- [x] Given a set operation, then each query's steps form a group in written order, and
       all features of specs 001–010 work inside each query.
-- [ ] Given UNION ALL, then the combine step keeps every row of both sides and says so.
-- [ ] Given UNION, then rows equal to an earlier row (from either side) are removed, and
+- [x] Given UNION ALL, then the combine step keeps every row of both sides and says so.
+- [x] Given UNION, then rows equal to an earlier row (from either side) are removed, and
       each says which earlier row it repeats.
-- [ ] Given INTERSECT, then a row is kept when the other side has an equal row, removed
+- [x] Given INTERSECT, then a row is kept when the other side has an equal row, removed
       otherwise, with the reason; given EXCEPT, the reverse; duplicates are removed.
-- [ ] Given INTERSECT ALL or EXCEPT ALL, then each row's reason counts copies (e.g. "copy
+- [x] Given INTERSECT ALL or EXCEPT ALL, then each row's reason counts copies (e.g. "copy
       2 of 3 on the left; the right has 1 copy, so it is removed").
-- [ ] Given rows that differ only by NULLs in the same columns, then they count as equal,
+- [x] Given rows that differ only by NULLs in the same columns, then they count as equal,
       and the step notes that set operations treat NULLs as equal (unlike WHERE).
-- [ ] Given column names that differ between queries, then the result uses the first
+- [x] Given column names that differ between queries, then the result uses the first
       query's names, and the combine step notes that columns match by position.
-- [ ] Given three or more queries, then there is one combine step per operator, in the
+- [x] Given three or more queries, then there is one combine step per operator, in the
       order DuckDB applies them (INTERSECT before UNION and EXCEPT, otherwise left to
       right), each naming which groups or earlier combine step it reads.
-- [ ] Given ORDER BY / LIMIT after the last query, then they are steps after the last
+- [x] Given ORDER BY / LIMIT after the last query, then they are steps after the last
       combine step and apply to the whole result.
-- [ ] Given a set operation inside a CTE or a non-correlated subquery, then it works the
+- [x] Given a set operation inside a CTE or a non-correlated subquery, then it works the
       same way inside that group.
-- [ ] Given queries with a different number of columns or incompatible types, then the
+- [x] Given queries with a different number of columns or incompatible types, then the
       error DuckDB gives is shown.
-- [ ] Given any set-operation query in the correctness corpus, then the last step matches
+- [x] Given any set-operation query in the correctness corpus, then the last step matches
       DuckDB (all six operators, chains, NULLs, duplicates, ORDER BY / LIMIT, inside a
       CTE and a subquery).
 

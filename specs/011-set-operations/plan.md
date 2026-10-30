@@ -1,5 +1,5 @@
 # Plan 011: Set operations (UNION, INTERSECT, EXCEPT)
-From: spec.md (Approved 2026-10-30) · Approved by:
+From: spec.md (Approved 2026-10-30) · Approved by: koldbreaks@gmail.com (2026-10-30)
 
 ## Design
 **Parsing (`steps.py`).** `_parse_select` accepts a set operation whose every leaf is a
@@ -77,3 +77,8 @@ query 2 (rows 4–6)" with Go to step links; `cteResultText` for kinds `query` /
 - Criterion 10 (CTE, subquery): `test_setop.py` + corpus.
 - Criterion 11 (errors): `test_setop.py`, `test_api.py`.
 - Criterion 12: corpus 081–092 in `test_corpus.py`.
+
+## Departures (during the build)
+- `FROM (VALUES …)` crashed with a raw DuckDB error (also before this feature); VALUES
+  lists are now refused with a clear message, in a set operation or not.
+- Combine steps' legend reads "Rows in the result" / "Rows left out of the result".
