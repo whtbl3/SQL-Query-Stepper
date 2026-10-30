@@ -82,3 +82,42 @@ def test_errors_are_400_with_kind(client):
     missing = client.post("/api/steps", json={"sql": "SELECT * FROM nope"})
     assert missing.status_code == 400
     assert missing.json()["kind"] == "duckdb"
+
+
+def test_join_steps_over_http(client):
+    client.post("/api/tables", json={"markdown": f"customers{CUSTOMERS}\norders{ORDERS}"})
+    response = client.post(
+        "/api/steps",
+        json={
+            "sql": "SELECT c.name, o.status FROM customers c "
+            "JOIN orders o ON c.customer_id = o.customer_id"
+        },
+    )
+    assert response.status_code == 200
+    steps = response.json()["steps"]
+    assert [s["kind"] for s in steps] == ["from", "join", "select"]
+    join = steps[1]
+    assert join["source_names"] == ["c", "o"]
+    assert len(join["sources"]) == len(join["reasons"]) == len(join["rows"]) == 4
+    assert join["detail"]["join_type"] == "JOIN"
+    assert {u["reason"] for u in join["detail"]["unmatched"]} == {
+        "no orders row has customer_id = 4",
+        "cannot match: o.customer_id is NULL",
+    }
+
+
+def test_single_table_steps_keep_their_shape(client):
+    client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
+    steps = client.post("/api/steps", json={"sql": "SELECT name FROM customers"}).json()["steps"]
+    assert steps[0]["source_names"] == [] and steps[0]["detail"] is None
+    assert steps[0]["reasons"] == [None] * 4
+
+
+def test_too_large_join_is_a_clear_error(client):
+    rows = "\n".join(f"| {i} |" for i in range(150))
+    client.post(
+        "/api/tables", json={"markdown": f"a\n| x |\n|---|\n{rows}\nb\n| y |\n|---|\n{rows}"}
+    )
+    response = client.post("/api/steps", json={"sql": "SELECT * FROM a CROSS JOIN b"})
+    assert response.status_code == 400
+    assert response.json()["kind"] == "too_large"
