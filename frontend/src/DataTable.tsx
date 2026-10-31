@@ -37,6 +37,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
+  /** Cells not known yet (a correlated subquery's answer for a row not run yet). */
+  pendingCells?: (r: number, c: number) => boolean;
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
   bands?: { label: string; band: number; first: boolean }[];
 }
@@ -44,10 +46,12 @@ interface Props {
 /** A column of condition results; "unknown" means "not TRUE" when FALSE/NULL is unknown. */
 export interface TruthColumn {
   header: string;
-  values: (boolean | null | "unknown")[];
+  /** "pending": not known yet (shown as a dash). */
+  values: (boolean | null | "unknown" | "pending")[];
 }
 
-function Truth({ value }: { value: boolean | null | "unknown" }) {
+function Truth({ value }: { value: boolean | null | "unknown" | "pending" }) {
+  if (value === "pending") return <span className="truth truth-pending">—</span>;
   if (value === "unknown") return <span className="truth truth-unknown">not TRUE</span>;
   const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
   return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
@@ -79,6 +83,7 @@ export function DataTable({
   selectedRow = null,
   selectedColumns = [],
   bands,
+  pendingCells,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -198,7 +203,9 @@ export function DataTable({
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={bodyCellClass(cell, r, c)}>
-                {lit(r) === "highlighted" && keyColumns.includes(columns[c]) ? (
+                {pendingCells?.(r, c) ? (
+                  <span className="pending">not run yet</span>
+                ) : lit(r) === "highlighted" && keyColumns.includes(columns[c]) ? (
                   <span className="key-hit">
                     <CellView value={cell} />
                   </span>
