@@ -1,5 +1,5 @@
 # Spec 013: Click the SQL to go to its step
-Status: Approved · Intent: roadmap "Later" item (the reverse of spec 012) · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: roadmap "Later" item (the reverse of spec 012) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -21,18 +21,18 @@ is before clicking.
 - Me, clicking a window function to open its window step.
 
 ## Acceptance criteria
-- [ ] Given a run, when I click inside the part a step runs (its highlighted text), then
+- [x] Given a run, when I click inside the part a step runs (its highlighted text), then
       that step becomes the current step.
-- [ ] Given parts nested in each other (a window function inside the SELECT list, DISTINCT
+- [x] Given parts nested in each other (a window function inside the SELECT list, DISTINCT
       inside SELECT, a subquery's WHERE inside the main WHERE), then the click goes to the
       step with the smallest part containing the click.
-- [ ] Given a click on text no step runs (a keyword between clauses, a comment outside any
+- [x] Given a click on text no step runs (a keyword between clauses, a comment outside any
       clause), then the current step does not change.
-- [ ] Given I edited the query after running it, then clicking does not change the step
+- [x] Given I edited the query after running it, then clicking does not change the step
       (the parts no longer match the text).
-- [ ] Given I point at a part a step runs, then a hint names the step (e.g. "Step 5:
+- [x] Given I point at a part a step runs, then a hint names the step (e.g. "Step 5:
       HAVING COUNT(*) > 1") before I click.
-- [ ] Given a click that goes to a step, then the editor keeps the cursor where I clicked,
+- [x] Given a click that goes to a step, then the editor keeps the cursor where I clicked,
       so editing still works as before.
 
 ## Out of scope
