@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
+from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -107,7 +108,8 @@ def steps(body: StepsIn):
         if "must appear in the GROUP BY clause" in message:
             message += f"\n\n{_GROUP_BY_HINT}"
         return _error("duckdb", message)
-    return {"steps": [asdict(step) for step in result]}
+    # The tables the query reads and the columns it uses (spec 019): metadata only.
+    return {"steps": [asdict(step) for step in result], "tables": tables_used(body.sql, engine)}
 
 
 if FRONTEND_DIST.is_dir():
