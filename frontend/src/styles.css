@@ -2809,18 +2809,17 @@ kbd {
   width: 100%;
   background: var(--accent);
   transform-origin: left;
-  animation-name: toast-timer;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+}
+
+/* The time bar always runs out, motion on or off: it says how long Undo is left, it is not
+   decoration. (Higher specificity than the motion-off rule, which sets every animation to
+   none, duration included.) */
+:root .toast .toast-timer {
+  animation: toast-timer var(--undo-ms, 6s) linear forwards !important;
 }
 
 @keyframes toast-timer {
   to {
     transform: scaleX(0);
   }
-}
-
-/* The time bar still runs out with motion off: it is information, not decoration. */
-:root:not([data-motion="on"]) .toast-timer {
-  animation-name: toast-timer !important;
 }

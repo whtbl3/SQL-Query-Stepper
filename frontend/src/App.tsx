@@ -690,7 +690,7 @@ export function App() {
           <button type="button" className="link" onClick={undoDelete}>
             Undo
           </button>
-          <span className="toast-timer" style={{ animationDuration: `${UNDO_MS}ms` }} />
+          <span className="toast-timer" style={{ "--undo-ms": `${UNDO_MS}ms` } as CSSProperties} />
         </output>
       )}
     </div>
