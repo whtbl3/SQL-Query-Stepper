@@ -122,6 +122,18 @@ export interface StepDetail {
     name: string;
     inputs: { name: string; rows: number }[];
     sides: number[];
+    /** Per row: whether the other side has an equal row (for the diagram). */
+    other?: boolean[];
+  };
+  /** WHERE over `x [NOT] IN (subquery)` (spec 024 diagram): the subquery's values and
+   *  each row's x. */
+  in_subquery?: {
+    part: number;
+    subquery: string;
+    negated: boolean;
+    values: Cell[];
+    has_null: boolean;
+    left: Cell[];
   };
   /** Correlated subqueries (per_row step): the subquery, what its answer is, the outer
    *  columns it reads, the outer row whose steps are shown, and how many inputs it ran for (input_count). */

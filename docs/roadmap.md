@@ -25,6 +25,7 @@
 | 21 | WITH RECURSIVE, one round at a time | Implemented | [021](../specs/021-recursive-ctes/spec.md) |
 | 22 | Motion that shows what changed | Implemented | [022](../specs/022-motion/spec.md) |
 | 23 | A results grid like a SQL workbench's, thin scrollbars | Implemented | [023](../specs/023-results-grid/spec.md) |
+| 24 | A diagram for each step (Venn, sieve, baskets, lanes) | Implemented | [024](../specs/024-step-diagrams/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

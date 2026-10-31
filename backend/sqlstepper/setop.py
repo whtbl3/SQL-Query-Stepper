@@ -312,6 +312,8 @@ def _combine(
                     {"name": right.name, "rows": right.count},
                 ],
                 "sides": [r.side for r in rows],
+                # Per row: whether the other side has an equal row (spec 024 diagram).
+                "other": [(r.right_n if r.side == 0 else r.left_n) > 0 for r in rows],
             },
             "notes": _notes(operator, rows, statuses, left, right),
         },

@@ -89,3 +89,22 @@ export function applyMotion(on: boolean, remember: boolean): void {
 export function motionOn(): boolean {
   return document.documentElement.dataset.motion === "on";
 }
+
+const DIAGRAMS_KEY = "sqlstepper.diagrams";
+
+/** Step diagrams (spec 024): on unless the user hid them. */
+export function readDiagrams(): boolean {
+  try {
+    return localStorage.getItem(DIAGRAMS_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function writeDiagrams(on: boolean): void {
+  try {
+    localStorage.setItem(DIAGRAMS_KEY, on ? "on" : "off");
+  } catch {
+    // Not remembered; the choice still applies for this visit.
+  }
+}

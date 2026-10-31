@@ -56,6 +56,7 @@ from sqlstepper.where import (
     expand_aliases,
     explain_where,
     left_operand,
+    own_result,
     split_parts,
 )
 from sqlstepper.window import (
@@ -704,6 +705,7 @@ def _where_step(
         else [set() for _ in rows]
     )
     reasons = explain_where(combinator, written_parts, values, exact, padded, owner_of)
+    in_subquery = _in_subquery(parts, values, combinator == "NOT")
     return Step(
         clause.lower(),
         f"{clause} {original.sql('duckdb')}",
@@ -722,8 +724,35 @@ def _where_step(
             # False when only "kept or not" is known: removed rows were FALSE or NULL.
             "exact": exact,
             "notes": notes,
+            **({"in_subquery": in_subquery} if in_subquery else {}),
         },
     )
+
+
+def _in_subquery(
+    parts: list[exp.Expression], values: WhereValues, negated_whole: bool
+) -> dict[str, Any] | None:
+    """For a diagram (spec 024): the first part `x [NOT] IN (subquery)` over a non-correlated
+    subquery: the subquery's values and each row's value of x, as DuckDB computed them."""
+    if values.operands is None:
+        return None
+    for i, part in enumerate(parts):
+        inner = part.this if isinstance(part, exp.Not) else part
+        if not isinstance(inner, exp.In) or inner.args.get("query") is None:
+            continue
+        returned = own_result(inner.args["query"])
+        if not returned or returned.get("kind") != "list" or returned.get("per_row"):
+            continue
+        return {
+            "part": i,
+            "subquery": returned["label"],
+            # NOT IN is split as NOT over one part, or kept as a NOT inside a part.
+            "negated": isinstance(part, exp.Not) or negated_whole,
+            "values": returned["values"],
+            "has_null": returned["has_null"],
+            "left": [row[i][0] if row[i] is not None else None for row in values.operands],
+        }
+    return None
 
 
 def _owner_of(sources: list[Source]) -> Callable[[exp.Column], str | None]:

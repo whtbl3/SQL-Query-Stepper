@@ -2823,3 +2823,302 @@ kbd {
     transform: scaleX(0);
   }
 }
+
+/* Step diagrams (spec 024): a small picture above the table, drawn from the step's data;
+   each part is a button that filters the table to its rows. */
+.diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.diagram {
+  flex: 1 1 380px;
+  margin: 0;
+  min-width: 0;
+}
+
+.diagram figcaption {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.diagram button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.part-label {
+  font: 600 12px var(--font-mono);
+}
+
+.part-count {
+  font: 11px var(--font-mono);
+  color: var(--muted);
+}
+
+.part-note {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 11px / 1.5 var(--font-mono);
+  background: color-mix(in srgb, var(--clause) 22%, transparent);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.chip-kept {
+  background: color-mix(in srgb, var(--status-kept) 24%, transparent);
+}
+
+.chip-removed {
+  background: color-mix(in srgb, var(--status-removed) 22%, transparent);
+}
+
+.chip-null {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-null, #e3a857) 70%, transparent);
+  color: var(--muted);
+}
+
+.chip-more {
+  background: transparent;
+  color: var(--muted);
+}
+
+.chip.in-frame {
+  outline: 2px solid var(--accent);
+}
+
+/* Venn: two overlapping ellipses; the kept part shaded in the step's colour. */
+.venn {
+  position: relative;
+  height: 172px;
+}
+
+.venn-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.venn-shapes .ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--clause) 70%, var(--border));
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.venn-shapes .fill {
+  fill: color-mix(in srgb, var(--clause) 16%, transparent);
+}
+
+.venn-name {
+  position: absolute;
+  top: 0;
+  font: 600 12px var(--font-mono);
+  color: var(--muted);
+}
+
+.venn-name.left {
+  left: 4%;
+}
+
+.venn-name.right {
+  right: 4%;
+  text-align: right;
+}
+
+.venn-part {
+  position: absolute;
+  top: 24px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.venn-part.left {
+  left: 9%;
+  width: 22%;
+}
+
+.venn-part.both {
+  left: 35%;
+  width: 30%;
+  align-items: center;
+  text-align: center;
+}
+
+.venn-part.both .chips {
+  justify-content: center;
+}
+
+.venn-part.right {
+  right: 9%;
+  width: 22%;
+}
+
+.venn-part.dropped .chip {
+  opacity: 0.6;
+}
+
+.venn-part:hover,
+.venn-part.selected {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.venn-part.selected {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* Sieve: TRUE passes, FALSE and NULL are removed, NULL kept apart. */
+.sieve {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.sieve-part,
+.basket,
+.lane {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.sieve-true {
+  border-color: color-mix(in srgb, var(--status-kept, #72a8ff) 60%, var(--border));
+}
+
+.sieve-false,
+.sieve-not-true {
+  border-color: color-mix(in srgb, var(--status-removed) 55%, var(--border));
+}
+
+.sieve-null {
+  border-style: dashed;
+}
+
+.sieve-part.dropped .chip,
+.basket.dropped .chip {
+  opacity: 0.8;
+}
+
+/* Baskets: one per group, open at the top. */
+.baskets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.basket {
+  flex: 0 1 180px;
+  border-top-style: dashed;
+  border-radius: 2px 2px 14px 14px;
+}
+
+/* Lanes: one per partition, rows in window order. */
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 4px 10px;
+}
+
+.lane .part-head {
+  grid-row: span 2;
+}
+
+.lane .chips {
+  margin-top: 0;
+}
+
+.sieve-part:hover,
+.basket:hover,
+.lane:hover {
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
+}
+
+.sieve-part.selected,
+.basket.selected,
+.lane.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.diagram-toggle {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.diagram-toggle.on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--clause) 60%, var(--border));
+}
+
+.filter-bar {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-motion="on"] .chip {
+  animation: chip-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

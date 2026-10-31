@@ -252,3 +252,14 @@ def test_set_operation_in_a_correlated_subquery_is_unsupported(engine):
             "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o "
             "WHERE o.customer_id = c.customer_id UNION SELECT 1 FROM payments)",
         )
+
+
+def test_rows_say_whether_the_other_side_has_them(engine):
+    last = combine(build_steps(engine, f"{ORDERS_IDS} INTERSECT {CUSTOMER_IDS}"))
+    # orders: 1, 1, 2, 3, NULL; customers: 1, 2, 3, 4
+    assert last.detail["set_op"]["other"] == [True, True, True, True, False] + [
+        True,
+        True,
+        True,
+        False,
+    ]
