@@ -1,5 +1,5 @@
 # Spec 016: Split view for a correlated subquery
-Status: Draft · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
+Status: Approved · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
 screen in two) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -57,11 +57,13 @@ its row count and change), and under it the current step's table as today.
 - Spec 010: the EACH ROW table no longer shows every answer at once while stepping
   through rows; the answers are still all computed by DuckDB up front.
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Split ratio:** about 40 % outer rows, 60 % the run; the divider can be dragged.
+2. **Vertical step list:** in the style of the example the user showed (a circle per step
+   in its clause colour, ticked when done, the current step stressed, later steps
+   numbered and grey, row count and change under each).
+3. **Answers when not playing:** the same rule as playing: rows before the marked row are
+   answered, the marked row once its run has ended.
+
 ## Open questions
-1. **Split ratio.** Recommended: about 40 % outer rows, 60 % the run (its tables are the
-   ones being read); the divider can be dragged.
-2. **The vertical step list.** Recommended: the style of the example the user showed
-   (circle per step in its clause colour with a tick when done, current step stressed,
-   later steps numbered and grey, row count and change under each).
-3. **Answers when not playing.** Recommended: the same rule as playing (rows up to the
-   marked row are answered), so the picture never depends on how I got there.
+- None.
