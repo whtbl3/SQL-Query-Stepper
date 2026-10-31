@@ -30,6 +30,11 @@ def load_column(values: list[str | None]) -> tuple[str, list]:
             ],
         ),
         (
+            ["2026-10-01T08:30:00Z", "2026-10-01T15:45:12+07:00"],
+            "TIMESTAMP",
+            [datetime.datetime(2026, 10, 1, 8, 30), datetime.datetime(2026, 10, 1, 8, 45, 12)],
+        ),
+        (
             ["2026-10-01", "2026-10-02 09:15"],
             "TIMESTAMP",
             [datetime.datetime(2026, 10, 1), datetime.datetime(2026, 10, 2, 9, 15)],

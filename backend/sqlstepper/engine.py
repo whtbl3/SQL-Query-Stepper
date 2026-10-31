@@ -29,8 +29,11 @@ _INTEGER = re.compile(r"^-?\d+$")
 _DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A date and a time of day ("2026-10-01 08:30:00", "2026-10-01T08:30", seconds and
-# fractions optional); a plain date may be mixed in (midnight).
-_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?)?$")
+# fractions optional), maybe with a zone ("Z", "+07:00"); a plain date may be mixed in
+# (midnight).
+_TIMESTAMP = re.compile(
+    r"^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})?)?$"
+)
 _BOOLEANS = {"true": True, "false": False}
 
 
@@ -41,9 +44,14 @@ def _to_date(value: str) -> datetime.date:
 
 
 def _to_timestamp(value: str) -> datetime.datetime:
+    """A TIMESTAMP; a value with a zone is turned into UTC (the column then holds UTC
+    times), since a zone-aware column would show in each viewer's own time zone."""
     if not _TIMESTAMP.match(value):
         raise ValueError(value)
-    return datetime.datetime.fromisoformat(value)
+    moment = datetime.datetime.fromisoformat(value)
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(datetime.UTC).replace(tzinfo=None)
+    return moment
 
 
 def _to_boolean(value: str) -> bool:
