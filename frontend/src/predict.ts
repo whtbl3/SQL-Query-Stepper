@@ -103,7 +103,8 @@ export function check(steps: Step[], i: number, answer: Answer): Verdict {
   const prev = steps[question.previous];
   const source = firstSource(steps, i, question.previous);
   const first = source === null ? "" : ` (row #${source + 1} of the step before)`;
-  const said = `the first row is ${JSON.stringify(step.rows[0])}${first}`;
+  const values = step.rows[0].map((v) => (v === null ? "NULL" : String(v))).join(", ");
+  const said = `the first row is ${values}${first}`;
   if (answer.kind !== "first") return { right: false, wrong: none, text: `${keyword}: ${said}.` };
   // Equal rows are interchangeable: picking any copy of the first row is right.
   const right =
