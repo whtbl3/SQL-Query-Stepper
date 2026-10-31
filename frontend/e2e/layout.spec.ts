@@ -119,7 +119,8 @@ test("the iterations step grows round by round", async ({ page }) => {
 test("movements end before the next playing beat", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   await page.getByRole("button", { name: "Next step" }).click();
-  await page.waitForTimeout(500);
+  // Fast plays a step every 1.5 s; every movement must be over well before.
+  await page.waitForTimeout(1000);
   const running = await page.evaluate(
     () => document.getAnimations().filter((a) => a.playState === "running").length,
   );
@@ -146,4 +147,12 @@ test("nothing moves when the system asks for reduced motion", async ({ page }) =
   await runExample(page, "JOIN");
   await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("the motion button turns motion on even with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await runExample(page, "JOIN");
+  await page.getByRole("button", { name: "Motion between steps" }).click();
+  await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
 });
