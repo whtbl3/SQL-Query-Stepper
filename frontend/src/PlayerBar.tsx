@@ -1,5 +1,6 @@
 import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
 import type { Step } from "./api";
+import { ClauseIcon } from "./icons";
 import { SPEEDS, type Speed, announcement, stepAt } from "./playback";
 import { type Entry, barSegments } from "./timeline";
 
@@ -192,6 +193,9 @@ export function PlayerBar({
             aria-hidden="true"
             style={{ left: `${((pointed + 0.5) / parts.length) * 100}%` }}
           >
+            <span style={{ color: `var(${parts[pointed].colorVar})` }}>
+              <ClauseIcon kind={parts[pointed].kind} label={parts[pointed].stepLabel} size={13} />
+            </span>{" "}
             {parts[pointed].label}
           </span>
         )}

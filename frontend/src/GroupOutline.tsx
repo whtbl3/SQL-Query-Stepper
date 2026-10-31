@@ -5,6 +5,7 @@ import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
 import { groupOutline } from "./groupOutline";
 import { aggregateColor, columnRoles } from "./matchColors";
+import { aggregateSymbol } from "./stepSummary";
 
 interface Props {
   step: Step;
@@ -95,6 +96,11 @@ export function GroupOutline({ step }: Props) {
             })}
             {aggregates.map((a, j) => (
               <th key={a} scope="col" {...aggregateTint(j, "num aggregate")}>
+                {aggregateSymbol(a) && (
+                  <span className="agg-symbol" aria-hidden="true">
+                    {aggregateSymbol(a)}
+                  </span>
+                )}
                 {a}
                 <UsesLine uses={uses[j]} />
               </th>

@@ -19,7 +19,9 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
+import { ClauseIcon } from "./icons";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
+import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
 import {
   type LoadEntry,
@@ -199,16 +201,16 @@ export function App() {
     }
   }
 
-  async function onRun() {
+  async function onRun(query: string = sql) {
     setPlaying(false);
     setQueryError(null);
     setRunning(true);
     await ensureTables();
     try {
-      const fresh = await runSteps(sql);
+      const fresh = await runSteps(query);
       fetched.current = new Map([[JSON.stringify({}), Promise.resolve(fresh)]]);
       setSteps(fresh);
-      setRanSql(sql);
+      setRanSql(query);
       setOuterRows({});
       setCurrent(0);
     } catch (e) {
@@ -220,6 +222,25 @@ export function App() {
     } finally {
       setRunning(false);
     }
+  }
+
+  // The sample shop and its example queries (spec 018).
+  const missingSamples = samples.tables.filter((t) => !tables.some((have) => have.name === t.name));
+
+  /** Load the sample tables not loaded yet (tables of the same name are kept). */
+  async function loadSamples(): Promise<boolean> {
+    if (missingSamples.length === 0) return true;
+    const ok = await load(
+      missingSamples.map((t) => ({ kind: "markdown" as const, text: t.markdown, name: t.name })),
+    );
+    setTables(await listTables());
+    return ok;
+  }
+
+  async function tryExample(query: string) {
+    if (!(await loadSamples())) return;
+    setSql(query);
+    await onRun(query);
   }
 
   function onEdit(next: string) {
@@ -382,6 +403,7 @@ export function App() {
             <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
           </svg>
           <h1>SQL Query Stepper</h1>
+          <span className="brand-sub">steps through SELECT queries</span>
         </div>
         <span className="engine" title="Every step is computed by DuckDB">
           DuckDB
@@ -451,6 +473,7 @@ export function App() {
           <section className="editor" aria-label="Query">
             <SqlEditor
               initialValue={sql}
+              value={sql}
               onChange={onEdit}
               onRun={onRun}
               // Spans point into the text that ran; after an edit they would point astray.
@@ -464,7 +487,12 @@ export function App() {
               <span className="hint">
                 <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
               </span>
-              <button type="button" className="primary run" onClick={onRun} disabled={running}>
+              <button
+                type="button"
+                className="primary run"
+                onClick={() => onRun()}
+                disabled={running}
+              >
                 {running ? "Running…" : "Run query"}
               </button>
             </div>
@@ -526,11 +554,36 @@ export function App() {
             />
           ) : (
             !queryError && (
-              <div className="empty">
-                <p>Load tables on the left, write a SELECT in the editor, then run it.</p>
+              <div className="empty welcome">
+                <h2>Watch a SELECT run, one clause at a time</h2>
                 <p className="hint">
-                  Each logical step of the query will show up here as its own table.
+                  Load your own tables on the left, or the sample shop. Then pick an example or
+                  write a query in the editor.
                 </p>
+                <div className="welcome-load">
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={loadSamples}
+                    disabled={missingSamples.length === 0}
+                  >
+                    {missingSamples.length === 0 ? "Sample tables loaded" : "Load sample tables"}
+                  </button>
+                  <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
+                </div>
+                <ul className="examples" aria-label="Example queries">
+                  {samples.examples.map((e) => (
+                    <li key={e.title}>
+                      <button type="button" className="example" onClick={() => tryExample(e.sql)}>
+                        <span className="example-icon">
+                          <ClauseIcon kind={e.icon} label={e.iconLabel ?? ""} size={18} />
+                        </span>
+                        <span className="example-title">{e.title}</span>
+                        <span className="example-text">{e.description}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )
           )}
