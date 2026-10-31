@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 export type Theme = "dark" | "light";
 
 const KEY = "sqlstepper.theme";
@@ -126,4 +128,18 @@ export function writeOrderBadges(on: boolean): void {
   } catch {
     // No storage: the choice lasts until the page closes.
   }
+}
+
+/** Whether a media query matches, kept up to date (responsive layout, spec 032). */
+export function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const list = window.matchMedia?.(query);
+    if (!list) return;
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
+  return matches;
 }

@@ -407,3 +407,41 @@ test("the Meaning panel gives the purpose and one sentence per step", async ({ p
   await page.keyboard.type(" ");
   await expect(panel).toHaveClass(/stale/);
 });
+
+test("below 1280 px the tables panel is a drawer", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await runExample(page, "GROUP BY + HAVING");
+  await expect(page.locator(".sidebar")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show tables panel" }).click();
+  await expect(page.locator(".sidebar")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".sidebar")).toHaveCount(0);
+});
+
+test("in one column the editor and the meaning keep their height", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await runExample(page, "GROUP BY + HAVING");
+  expect((await box(page.locator(".sql-editor"))).height).toBeGreaterThan(150);
+  expect((await box(page.locator(".meaning-summary"))).height).toBeGreaterThan(40);
+  // The steps' sentences fold away until asked for.
+  await expect(page.locator(".meaning-steps")).toBeHidden();
+  await page.getByRole("button", { name: /What each step does/ }).click();
+  await expect(page.locator(".meaning-steps")).toBeVisible();
+});
+
+test("a phone does not scroll sideways and the examples fit the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await runExample(page, "GROUP BY + HAVING");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+  await page.locator(".examples-menu summary").click();
+  const sheet = await box(page.locator(".examples-popover"));
+  expect(sheet.x).toBeGreaterThanOrEqual(0);
+  expect(sheet.x + sheet.width).toBeLessThanOrEqual(390);
+  expect(sheet.y + sheet.height).toBeLessThanOrEqual(844);
+});

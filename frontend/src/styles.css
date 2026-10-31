@@ -1049,21 +1049,13 @@ kbd {
 /* ---------- Small screens and motion ---------- */
 
 @media (max-width: 800px) {
+  /* Phones: the page scrolls as a whole; the tables panel is the drawer (below). */
   .app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "top"
-      "side"
-      "main";
-    grid-template-rows: auto auto 1fr;
     height: auto;
+    min-height: 100vh;
     overflow: visible;
-  }
-
-  .sidebar {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    max-height: 45vh;
+    /* A step sliding in (spec 022) must not make the page scroll sideways. */
+    overflow-x: clip;
   }
 
   .workspace {
@@ -3399,4 +3391,77 @@ kbd {
   margin-right: 2px;
   font: 700 11.5px var(--font-mono);
   color: var(--clause);
+}
+
+/* ---------- Responsive layout (spec 032) ---------- */
+
+/* Below 1280 px the tables panel is a drawer over the page, opened from the top bar. */
+@media (max-width: 1279px) {
+  .app.drawer-open .sidebar {
+    position: fixed;
+    top: var(--topbar-h, 45px);
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(320px, 86vw);
+    box-shadow: 8px 0 24px rgb(0 0 0 / 35%);
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: var(--topbar-h, 45px) 0 0 0;
+    z-index: 39;
+    background: rgb(0 0 0 / 35%);
+  }
+}
+
+/* One column (below 1000 px): the editor and the meaning keep their height instead of
+   being squeezed by the steps below them. */
+@media (max-width: 999px) {
+  .editor-pane > .editor,
+  .editor-pane > .meaning {
+    flex-shrink: 0;
+  }
+
+  .meaning {
+    max-height: none;
+  }
+
+  /* The examples open as a sheet at the bottom of the screen. */
+  .examples-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 60vh;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 40%);
+  }
+}
+
+.meaning-fold {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* The player wraps by its own width: the progress bar takes a line of its own. */
+.player {
+  container-type: inline-size;
+}
+
+@container (max-width: 720px) {
+  .player-bar {
+    order: 10;
+    flex-basis: 100%;
+  }
+}
+
+.meaning-steps[hidden] {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .engine {
+    display: none;
+  }
 }

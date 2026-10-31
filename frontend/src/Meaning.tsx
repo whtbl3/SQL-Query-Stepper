@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import type { QueryMeaning, Step } from "./api";
 import { clauseOf, stepKeyword } from "./clause";
+import { useMedia } from "./theme";
 
 /** Text with `pieces of SQL` in backticks, the pieces shown as code. */
 export function Words({ text }: { text: string }) {
@@ -31,6 +32,10 @@ interface Props {
  *  returns), what each CTE holds, then one sentence per step in run order. */
 export function Meaning({ meaning, steps, current, stale, onSelect, onPoint }: Props) {
   const said = steps.flatMap((step, i) => (step.meaning ? [i] : []));
+  // On narrow screens the steps' sentences fold away, so the steps come sooner (spec 032).
+  const narrow = useMedia("(max-width: 999px)");
+  const [unfolded, setUnfolded] = useState(false);
+  const listed = !narrow || unfolded;
   if (!meaning && said.length === 0) return null;
   return (
     <section className={stale ? "meaning stale" : "meaning"} aria-label="What the query means">
@@ -52,7 +57,17 @@ export function Meaning({ meaning, steps, current, stale, onSelect, onPoint }: P
           <code className="meaning-name">{part.name}</code> <Words text={part.text} />
         </p>
       ))}
-      <ol className="meaning-steps">
+      {narrow && said.length > 0 && (
+        <button
+          type="button"
+          className="link meaning-fold"
+          aria-expanded={unfolded}
+          onClick={() => setUnfolded(!unfolded)}
+        >
+          {unfolded ? "Hide the steps" : `What each step does (${said.length})`}
+        </button>
+      )}
+      <ol className="meaning-steps" hidden={!listed}>
         {said.map((i) => (
           <li
             key={i}
