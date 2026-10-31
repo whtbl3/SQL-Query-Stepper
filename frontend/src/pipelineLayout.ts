@@ -6,9 +6,12 @@ export const WIDTHS = {
   /** A full step: alone (no groups) and inside a group. */
   step: 118,
   groupedStep: 160,
-  /** A step shrunk to its circle, keyword and row change. */
+  /** The current step while the others are shrunk. */
+  currentStep: 110,
+  /** A step shrunk to its circle, keyword and row change; then to circle and change. */
   compactStep: 64,
-  /** A folded group's node, and each group's frame (padding and gap). */
+  tinyStep: 38,
+  /** A folded group's node, and each group's frame (padding, border and gap). */
   folded: 170,
   frame: 30,
 };
@@ -21,17 +24,23 @@ export function folded(groups: ScopeGroup[], current: number, opened: Set<number
   );
 }
 
-/** Whether the open steps must shrink to fit `width`. */
-export function compact(groups: ScopeGroup[], isFolded: boolean[], width: number): boolean {
-  if (width <= 0) return false;
+export type Density = "full" | "compact" | "tiny";
+
+/** How much the open steps must shrink to fit `width`: not at all, to circle, keyword and
+ *  row change, or to circle and row change; the current step keeps its label. */
+export function density(groups: ScopeGroup[], isFolded: boolean[], width: number): Density {
+  if (width <= 0) return "full";
   const grouped = groups.length > 1 || groups[0]?.scope !== null;
-  const stepWidth = grouped ? WIDTHS.groupedStep : WIDTHS.step;
-  const needed = groups.reduce(
-    (sum, g, i) =>
-      sum +
-      (grouped ? WIDTHS.frame : 0) +
-      (isFolded[i] ? WIDTHS.folded : (g.end - g.start) * stepWidth),
+  const open = groups.reduce((n, g, i) => n + (isFolded[i] ? 0 : g.end - g.start), 0);
+  const fixed = groups.reduce(
+    (sum, _, i) => sum + (grouped ? WIDTHS.frame : 0) + (isFolded[i] ? WIDTHS.folded : 0),
     0,
   );
-  return needed > width;
+  const fits = (each: number, current: number) =>
+    fixed + (open > 0 ? current + (open - 1) * each : 0) <= width;
+  const full = grouped ? WIDTHS.groupedStep : WIDTHS.step;
+  if (fits(full, full)) return "full";
+  if (fits(WIDTHS.compactStep, WIDTHS.currentStep)) return "compact";
+  // The narrowest the steps go; past it the pipeline scrolls as a last resort.
+  return "tiny";
 }

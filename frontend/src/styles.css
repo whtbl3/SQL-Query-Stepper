@@ -2422,3 +2422,29 @@ kbd {
   width: 140px;
   min-width: 0;
 }
+
+/* In a compact pipeline the current step is narrower too, so the whole line fits. */
+.pipeline:has(li.compact) li:not(.compact):not(.folded-node) {
+  min-width: 110px;
+}
+
+/* Tiny steps: circle and row change only (keyword on hover), when compact still does
+   not fit a narrow window. */
+.pipeline li.tiny,
+.pipeline-group .pipeline li.tiny {
+  min-width: 38px;
+}
+
+.pipeline li.tiny .step-keyword,
+.pipeline li.tiny .rows-word {
+  display: none;
+}
+
+.pipeline li.tiny .step {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.pipeline:has(li.tiny) li:not(.compact):not(.folded-node) {
+  min-width: 96px;
+}

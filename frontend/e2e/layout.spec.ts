@@ -4,7 +4,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 async function runExample(page: Page, title: string) {
   await page.goto("/");
   await page
-    .getByRole("button", { name: new RegExp(`^${title}`) })
+    .getByRole("button", { name: new RegExp(`^${title.replace(/[+]/g, "\\+")}`) })
     .first()
     .click();
   await expect(page.locator(".result")).toBeVisible();
@@ -78,3 +78,16 @@ test("playing moves to the next step on its own", async ({ page }) => {
   await page.getByRole("button", { name: "Play" }).click();
   await expect(page.locator(".player-count")).toHaveText(/^2 \//, { timeout: 4000 });
 });
+
+for (const width of [1280, 1100]) {
+  test(`the CTE pipeline fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await runExample(page, "CTE");
+    const groups = page.locator(".pipeline-groups");
+    const { scroll, client } = await groups.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client + 1);
+  });
+}

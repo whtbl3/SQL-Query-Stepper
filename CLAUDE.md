@@ -6,6 +6,7 @@ Full spec: docs/project-spec.md (read when needed; not loaded every session).
 
 ## Commands
 - Check everything (the only quality gate, there is no CI): `make check`
+- Browser layout tests (Playwright; run after any UI change): `make e2e`
 - Lint: `make lint` · Test: `make test` · Format: `make format`
 - Install deps: `make install` · Run app: `make dev` → http://127.0.0.1:8000 · UI hot reload: `make dev-ui` (next to `make dev`)
 - Node comes from nvm and is not on PATH in non-interactive shells; the Makefile adds it. Prefer `make` targets over raw `npm`/`npx`.
@@ -20,7 +21,7 @@ Full spec: docs/project-spec.md (read when needed; not loaded every session).
 - New feature: run `/new-feature`. Do not write code before the spec is approved.
 - One-sentence change (typo, small fix, docs): just do it, no spec.
 - Non-trivial change: use plan mode first.
-- Before saying "done": run `make check` and paste the output.
+- Before saying "done": run `make check` (and `make e2e` for UI changes) and paste the output.
 - Commits: small, imperative mood, in English.
 
 ## Language
