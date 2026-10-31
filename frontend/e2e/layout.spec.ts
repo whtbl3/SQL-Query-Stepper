@@ -30,11 +30,10 @@ test("a pipeline with groups fits without scrolling sideways", async ({ page }) 
   await runExample(page, "CTE");
   const groups = page.locator(".pipeline-groups");
   await expect(groups).toBeVisible();
-  const { scroll, client } = await groups.evaluate((el) => ({
-    scroll: el.scrollWidth,
-    client: el.clientWidth,
-  }));
-  expect(scroll).toBeLessThanOrEqual(client + 1);
+  // The pipeline measures its width once laid out; give it a moment to settle.
+  await expect
+    .poll(() => groups.evaluate((el) => el.scrollWidth - el.clientWidth), { timeout: 3000 })
+    .toBeLessThanOrEqual(1);
   // The main query's steps spread over its box instead of sitting at the left.
   const main = await box(page.locator(".pipeline-group.main"));
   const last = await box(page.locator(".pipeline-group.main .pipeline > li").last());
@@ -244,4 +243,16 @@ test("an opened group's fold button folds it", async ({ page }) => {
   await expect(fold).toBeVisible();
   await fold.click();
   await expect(page.locator(".folded-node")).toHaveCount(1);
+});
+
+test("a table that fits never gets a sideways scrollbar", async ({ page }) => {
+  for (const width of [1440, 2300]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await runExample(page, "Correlated subquery");
+    await page.waitForTimeout(1200);
+    const scroll = page.locator(".result-scroll").first();
+    const { sw, cw } = await scroll.evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }));
+    expect(sw).toBeLessThanOrEqual(cw);
+    await expect(scroll).not.toHaveClass(/wide/);
+  }
 });
