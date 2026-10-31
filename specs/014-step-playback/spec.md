@@ -46,7 +46,7 @@ the pipeline, the SQL highlight of spec 012) follows it.
 ## Out of scope
 - Animating rows inside a step (rows sliding out when removed, joining pairs moving).
 - Exporting a playback as video or GIF.
-- Playing the steps of every outer row of a correlated subquery in turn.
+- Playing the steps of every outer row of a correlated subquery in turn (added by spec 015).
 
 ## Decisions that change
 - None.

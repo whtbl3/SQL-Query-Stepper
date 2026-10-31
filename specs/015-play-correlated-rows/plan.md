@@ -1,5 +1,5 @@
 # Plan 015: Play a correlated subquery row by row
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 Frontend only. The server already returns the steps for any choice of outer rows
@@ -54,3 +54,7 @@ banner adds "same input as row #2, same answer" when it applies.
 - Criteria 1, 3, 4, 5, 6 (order, back / forward across rows, bar, skip, two subqueries):
   `timeline.test.ts`.
 - Criterion 2, 7, 8 (row shown, no wait, manual row choice): code review + browser check.
+
+## Departures (during the build)
+- The progress-bar segments moved from `playback.ts` to `timeline.ts` (they follow the
+  play order now); `playback.ts` keeps ticks, speeds and the announcement.

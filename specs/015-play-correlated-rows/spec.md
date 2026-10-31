@@ -1,5 +1,5 @@
 # Spec 015: Play a correlated subquery row by row
-Status: Approved · Intent: user request 2026-10-31 ("the correlated part should also go row
+Status: Implemented · Intent: user request 2026-10-31 ("the correlated part should also go row
 by row") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -23,21 +23,21 @@ along the same row-by-row timeline.
 - Me, skipping the remaining rows once I have understood the pattern.
 
 ## Acceptance criteria
-- [ ] Given a query with a correlated subquery, when playing reaches its EACH ROW step,
+- [x] Given a query with a correlated subquery, when playing reaches its EACH ROW step,
       then it plays, for each outer row in order: the EACH ROW step with that row marked,
       then the subquery's steps for that row; after the last row it continues with the
       step after the subquery.
-- [ ] Given playing is on outer row k, then the pipeline group header and the player say
+- [x] Given playing is on outer row k, then the pipeline group header and the player say
       which row it is (e.g. "outer row 3 of 6").
-- [ ] Given forward on the subquery's last step for row k, then it goes to row k + 1's
+- [x] Given forward on the subquery's last step for row k, then it goes to row k + 1's
       EACH ROW step; back on row k's EACH ROW step goes to row k − 1's last subquery step.
-- [ ] Given the progress bar, then it shows the subquery's steps once per outer row, with
+- [x] Given the progress bar, then it shows the subquery's steps once per outer row, with
       a divider per row, and clicking any of them goes there (that row's steps).
-- [ ] Given a "skip rows" control while inside the subquery, then it goes to the step
+- [x] Given a "skip rows" control while inside the subquery, then it goes to the step
       after the subquery.
-- [ ] Given two correlated subqueries, then each is played row by row when reached.
-- [ ] Given changing rows while playing, then there is no visible wait between rows.
-- [ ] Given I stop playing and click a row in the EACH ROW step, then it still shows that
+- [x] Given two correlated subqueries, then each is played row by row when reached.
+- [x] Given changing rows while playing, then there is no visible wait between rows.
+- [x] Given I stop playing and click a row in the EACH ROW step, then it still shows that
       row's steps as today.
 
 ## Out of scope
