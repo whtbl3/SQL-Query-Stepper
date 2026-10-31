@@ -80,63 +80,81 @@ function Venn({
   onSelect,
 }: Props & { diagram: Extract<Diagram, { kind: "venn" }> }) {
   const id = useId();
-  const [left, both, right] = diagram.regions;
+  const [hover, setHover] = useState<string | null>(null);
+  const regions = diagram.regions;
+  const [left, both, right] = regions;
+  // Two true circles; the kept parts filled. Each part is also a target to pick it.
+  const shape = (region: Region, props: React.SVGProps<SVGCircleElement>) => (
+    <circle
+      {...props}
+      className={[
+        "venn-area",
+        region.kept ? "kept" : "dropped",
+        selected === region.id ? "selected" : "",
+        hover === region.id ? "hover" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      onClick={() => onSelect(selected === region.id ? null : region)}
+      onPointerEnter={() => setHover(region.id)}
+      onPointerLeave={() => setHover(null)}
+    />
+  );
   return (
     <div className="venn">
-      <svg
-        className="venn-shapes"
-        viewBox="0 0 600 170"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
+      <svg className="venn-shapes" viewBox="0 0 300 150" aria-hidden="true">
         <defs>
           <clipPath id={`${id}-r`}>
-            <ellipse cx="380" cy="85" rx="180" ry="80" />
+            <circle cx="185" cy="80" r="62" />
           </clipPath>
           <mask id={`${id}-not-r`}>
-            <rect width="600" height="170" fill="white" />
-            <ellipse cx="380" cy="85" rx="180" ry="80" fill="black" />
+            <rect width="300" height="150" fill="white" />
+            <circle cx="185" cy="80" r="62" fill="black" />
           </mask>
           <mask id={`${id}-not-l`}>
-            <rect width="600" height="170" fill="white" />
-            <ellipse cx="220" cy="85" rx="180" ry="80" fill="black" />
+            <rect width="300" height="150" fill="white" />
+            <circle cx="115" cy="80" r="62" fill="black" />
           </mask>
         </defs>
-        {left.kept && (
-          <ellipse className="fill" cx="220" cy="85" rx="180" ry="80" mask={`url(#${id}-not-r)`} />
-        )}
-        {both.kept && (
-          <ellipse className="fill" cx="220" cy="85" rx="180" ry="80" clipPath={`url(#${id}-r)`} />
-        )}
-        {right.kept && (
-          <ellipse className="fill" cx="380" cy="85" rx="180" ry="80" mask={`url(#${id}-not-l)`} />
-        )}
-        <ellipse className="ring" cx="220" cy="85" rx="180" ry="80" />
-        <ellipse className="ring" cx="380" cy="85" rx="180" ry="80" />
+        {shape(left, { cx: 115, cy: 80, r: 62, mask: `url(#${id}-not-r)` })}
+        {shape(right, { cx: 185, cy: 80, r: 62, mask: `url(#${id}-not-l)` })}
+        {shape(both, { cx: 115, cy: 80, r: 62, clipPath: `url(#${id}-r)` })}
+        <circle className="venn-ring" cx="115" cy="80" r="62" />
+        <circle className="venn-ring" cx="185" cy="80" r="62" />
+        <text className="venn-name" x="50" y="34" textAnchor="end">
+          {diagram.left}
+        </text>
+        <text className="venn-name" x="250" y="34" textAnchor="start">
+          {diagram.right}
+        </text>
+        {[
+          [left, 88],
+          [both, 150],
+          [right, 212],
+        ].map(([region, x]) => (
+          <text
+            key={(region as Region).id}
+            className={`venn-count${(region as Region).kept ? " kept" : ""}`}
+            x={x as number}
+            y="89"
+            textAnchor="middle"
+          >
+            {(region as Region).chips.length}
+          </text>
+        ))}
       </svg>
-      <span className="venn-name left">{diagram.left}</span>
-      <span className="venn-name right">{diagram.right}</span>
-      <Part
-        region={left}
-        selected={selected}
-        onSelect={onSelect}
-        className="venn-part left"
-        max={10}
-      />
-      <Part
-        region={both}
-        selected={selected}
-        onSelect={onSelect}
-        className="venn-part both"
-        max={14}
-      />
-      <Part
-        region={right}
-        selected={selected}
-        onSelect={onSelect}
-        className="venn-part right"
-        max={10}
-      />
+      <div className="venn-columns">
+        {regions.map((region) => (
+          <Part
+            key={region.id}
+            region={region}
+            selected={selected}
+            onSelect={onSelect}
+            className={`venn-part ${region.id}${hover === region.id ? " hover" : ""}`}
+            max={24}
+          />
+        ))}
+      </div>
     </div>
   );
 }

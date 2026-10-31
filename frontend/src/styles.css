@@ -2913,92 +2913,106 @@ kbd {
   outline: 2px solid var(--accent);
 }
 
-/* Venn: two overlapping ellipses; the kept part shaded in the step's colour. */
+/* Venn: two true circles with one big count per part, the kept parts filled; the rows
+   of each part listed as chips in three columns underneath. Parts are picked from either. */
 .venn {
-  position: relative;
-  height: 172px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .venn-shapes {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  max-width: 340px;
+  height: 140px;
+  margin: 0 auto;
+  overflow: visible;
 }
 
-.venn-shapes .ring {
+.venn-area {
+  fill: transparent;
+  cursor: pointer;
+  transition: fill 150ms ease;
+}
+
+.venn-area.kept {
+  fill: color-mix(in srgb, var(--clause) 30%, transparent);
+}
+
+.venn-area.hover {
+  fill: color-mix(in srgb, var(--clause) 18%, transparent);
+}
+
+.venn-area.kept.hover {
+  fill: color-mix(in srgb, var(--clause) 42%, transparent);
+}
+
+.venn-area.selected {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.venn-ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--clause) 70%, var(--border));
+  stroke: color-mix(in srgb, var(--clause) 75%, var(--border));
   stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.venn-shapes .fill {
-  fill: color-mix(in srgb, var(--clause) 16%, transparent);
+  pointer-events: none;
 }
 
 .venn-name {
-  position: absolute;
-  top: 0;
-  font: 600 12px var(--font-mono);
-  color: var(--muted);
+  font: 600 11px var(--font-mono);
+  fill: var(--muted);
 }
 
-.venn-name.left {
-  left: 4%;
+.venn-count {
+  font: 700 22px var(--font-ui);
+  fill: var(--muted);
+  pointer-events: none;
 }
 
-.venn-name.right {
-  right: 4%;
-  text-align: right;
+.venn-count.kept {
+  fill: var(--text);
+}
+
+.venn-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .venn-part {
-  position: absolute;
-  top: 24px;
-  bottom: 18px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  padding: 4px 6px;
-  border: 0;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: transparent;
 }
 
-.venn-part.left {
-  left: 9%;
-  width: 22%;
+.venn-part.kept {
+  border-color: color-mix(in srgb, var(--clause) 45%, var(--border));
+  background: color-mix(in srgb, var(--clause) 6%, transparent);
 }
 
-.venn-part.both {
-  left: 35%;
-  width: 30%;
-  align-items: center;
-  text-align: center;
-}
-
-.venn-part.both .chips {
-  justify-content: center;
-}
-
-.venn-part.right {
-  right: 9%;
-  width: 22%;
+.venn-part.dropped {
+  border-style: dashed;
 }
 
 .venn-part.dropped .chip {
-  opacity: 0.6;
+  opacity: 0.65;
 }
 
 .venn-part:hover,
-.venn-part.selected {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
+.venn-part.hover {
+  border-color: color-mix(in srgb, var(--clause) 70%, var(--border));
 }
 
 .venn-part.selected {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 /* Sieve: TRUE passes, FALSE and NULL are removed, NULL kept apart. */
