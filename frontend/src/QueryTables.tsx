@@ -5,7 +5,8 @@ interface Props {
   tables: QueryTable[];
   /** The editor's text is no longer the text that ran. */
   stale: boolean;
-  onOpenTable: (name: string) => void;
+  /** Open the tables dialog (at one table, or at the first). */
+  onOpenTable: (name: string | null) => void;
   onOpenSource: (name: string) => void;
 }
 
@@ -35,6 +36,11 @@ export function QueryTables({ tables, stale, onOpenTable, onOpenSource }: Props)
         ))}
       </ul>
       {stale && <span className="hint">from the last run</span>}
+      {tables.some((t) => t.kind === "table") && (
+        <button type="button" className="link view-all" onClick={() => onOpenTable(null)}>
+          View tables
+        </button>
+      )}
     </div>
   );
 }
