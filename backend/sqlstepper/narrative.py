@@ -21,6 +21,9 @@ from sqlstepper.meaning import (
     code,
     column_words,
     condition,
+    expression_words,
+    share,
+    strip_default,
 )
 
 Schema = dict[str, dict[str, str]]
@@ -340,6 +343,95 @@ def _work(aggs: list[exp.Expression], g: Grouping, select: exp.Select, ctx: Cont
     return out
 
 
+def _bare(e: exp.Expression) -> exp.Expression:
+    return e.this if isinstance(e, exp.Alias) else e
+
+
+def _unqualified(node: exp.Expression) -> exp.Expression:
+    """l.monetary → monetary: inside a purpose the table is already said."""
+    return node.copy().transform(
+        lambda n: exp.column(n.name) if isinstance(n, exp.Column) and n.table else n
+    )
+
+
+def _counted_noun(column: exp.Expression) -> str | None:
+    """customer_id → customers: what counting an id column counts."""
+    if isinstance(column, exp.Column) and column.name.lower().endswith("_id"):
+        return plural(noun(column.name[:-3]))
+    return None
+
+
+def _output_phrases(
+    select: exp.Select, g: Grouping, ctx: Context, each: str
+) -> list[tuple[str, str]]:
+    """Per output column of a grouped query: ("count", "the customers (named …)") or
+    ("work out", "their total `monetary` (named …)")."""
+    out = []
+    for e in select.expressions:
+        node = _bare(e)
+        if any(node == k for k in g.keys):
+            continue
+        named = f" (named {code(e.alias)})" if isinstance(e, exp.Alias) else ""
+        plain = strip_default(node)
+        found = share(node)
+        if _is_count_star(plain):
+            out.append(("count", f"the {ctx.things(g.counted.table)}{named}"))
+        elif isinstance(plain, exp.Count) and isinstance(plain.this, exp.Distinct):
+            things = _counted_noun(plain.this.expressions[0]) if plain.this.expressions else None
+            words = f"different {things}" if things else (_aggregate(plain) or code(plain))
+            out.append(("work out", f"the number of {words.removeprefix('the number of ')}{named}"))
+        elif isinstance(plain, exp.Count) and _counted_noun(plain.this):
+            out.append(("count", f"the {_counted_noun(plain.this)}{named}"))
+        elif found:
+            part, percent = found
+            name = next(
+                (
+                    code(o.alias)
+                    for o in select.expressions
+                    if isinstance(o, exp.Alias) and strip_default(o.this) == strip_default(part)
+                ),
+                None,
+            ) or expression_words(_unqualified(strip_default(part))).removeprefix("the ")
+            pct = " in percent" if percent else ""
+            out.append(("work out", f"each {each}'s share of the overall {name}{pct}{named}"))
+        elif isinstance(plain, exp.AggFunc) and _aggregate(plain):
+            words = _aggregate(_unqualified(plain)) or ""
+            if g.joined:
+                words = "their " + words.removeprefix("the ")
+            out.append(("work out", f"{words}{named}"))
+        else:
+            out.append(("work out", f"{expression_words(node)}{named}"))
+    return out
+
+
+def _verbs(phrases: list[tuple[str, str]]) -> str:
+    """count A, work out B and C: phrases with the same verb after each other share it."""
+    runs: list[tuple[str, list[str]]] = []
+    for verb, words in phrases:
+        if runs and runs[-1][0] == verb:
+            runs[-1][1].append(words)
+        else:
+            runs.append((verb, [words]))
+    return _join_words([f"{verb} {_join_words(words)}" for verb, words in runs])
+
+
+def _order_with_helpers(
+    select: exp.Select, helpers: list[exp.Expression], each: str, ctx: Context
+) -> str:
+    """ORDER BY a grouped column kept only to sort by: 'the segment's sort key'."""
+    items = []
+    for o in select.args["order"].expressions:
+        target = o.this if isinstance(o, exp.Ordered) else o
+        if any(target == h for h in helpers) and isinstance(target, exp.Column):
+            words = f"the {each}'s {noun(target.name)}"
+        else:
+            words = column_noun(target, select, ctx)
+        if isinstance(o, exp.Ordered) and o.args.get("desc"):
+            words += ", highest first"
+        items.append(words)
+    return ", then by ".join(items)
+
+
 def _agg_words(a: exp.Expression, rows: Source, ctx: Context) -> str:
     if _is_count_star(a):
         return f"the number of {ctx.things(rows.table)}"
@@ -390,24 +482,39 @@ def purpose(tree: exp.Expression, ctx: Context) -> str | None:
             if where is not None:
                 parts.append(f"counting only rows {_whose(where.this)}")
         else:
-            words = [w.removeprefix("count ").removeprefix("work out ") for w in work]
-            words = [
-                f"the number of {w.removeprefix('the ')}" if w0.startswith("count ") else w
-                for w, w0 in zip(words, work, strict=True)
-            ]
-            text = f"For each {g.each(ctx, tree)}, work out {_join_words(words)}"
-            if g.joined:
-                text += f" of its {ctx.described(g.counted.table)}"
+            shown = [k for k in g.keys if any(_bare(e) == k for e in tree.expressions)]
+            helpers = [k for k in g.keys if k not in shown]
+            if not shown:
+                shown, helpers = g.keys, []
+            each = _join_words([column_noun(k, tree, ctx) for k in shown])
+            phrases = _output_phrases(tree, g, ctx, each)
+            text = f"For each {each}"
+            joins = tree.args.get("joins") or []
+            left = joins and (joins[0].side or "").upper() == "LEFT"
+            if g.joined and left and srcs[0].table == g.key_table:
+                # LEFT JOIN from the keys' table: groups with nothing to count stay.
+                counted = next(
+                    (
+                        w.removeprefix("the ").split(" (named")[0]
+                        for v, w in phrases
+                        if v == "count"
+                    ),
+                    ctx.things(g.counted.table),
+                )
+                text += f" (including {plural(each)} with no {counted})"
+            text += f", {_verbs(phrases)}" if phrases else ""
             if where is not None:
                 text += f", counting only rows {_whose(where.this)}"
             parts = [text]
             if having is not None:
                 bound = _count_bound(having.this)
                 parts.append(
-                    f"keep only the {g.all(ctx, tree)} with {bound} {ctx.things(g.counted.table)}"
+                    f"keep only the {plural(each)} with {bound} {ctx.things(g.counted.table)}"
                     if bound
-                    else f"keep only the {g.all(ctx, tree)} where {condition(having.this)}"
+                    else f"keep only the {plural(each)} where {condition(having.this)}"
                 )
+            if helpers and tree.args.get("order") is not None:
+                tail = [f"sort by {_order_with_helpers(tree, helpers, each, ctx)}"]
         return _sentence(parts + tail, limit)
 
     if aggs:

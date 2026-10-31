@@ -266,6 +266,81 @@ def _window(window: exp.Window) -> str:
     return f"{words} {over}".strip()
 
 
+def case_words(node: exp.Case) -> str:
+    """'Champions' when `r_score` is 3 and …, 'Loyal' when …, otherwise 'Lost'."""
+    subject = node.this
+    parts = []
+    for when in node.args.get("ifs") or []:
+        test = when.this
+        if subject is not None:
+            test = exp.EQ(this=subject.copy(), expression=test.copy())
+        parts.append(f"{_value(when.args['true'])} when {condition(test)}")
+    default = node.args.get("default")
+    if default is not None:
+        parts.append(f"otherwise {_value(default)}")
+    return ", ".join(parts)
+
+
+def share(node: exp.Expression) -> tuple[exp.Expression, bool] | None:
+    """X / SUM(X) OVER () (times 100, rounded): the part X of an overall total. Returns X
+    and whether it is in percent."""
+    if isinstance(node, exp.Round):
+        node = node.this
+    node = node.unnest() if isinstance(node, exp.Paren) else node
+    if not isinstance(node, exp.Div):
+        return None
+    den = node.expression.unnest() if isinstance(node.expression, exp.Paren) else node.expression
+    if isinstance(den, exp.Nullif):
+        den = den.this
+    if not (
+        isinstance(den, exp.Window)
+        and isinstance(den.this, exp.Sum)
+        and not den.args.get("partition_by")
+        and den.args.get("order") is None
+    ):
+        return None
+    num = node.this.unnest() if isinstance(node.this, exp.Paren) else node.this
+    percent = False
+    if isinstance(num, exp.Mul):
+        for a, b in ((num.this, num.expression), (num.expression, num.this)):
+            if isinstance(a, exp.Literal) and a.this in ("100", "100.0"):
+                num, percent = b, True
+                break
+    return num, percent
+
+
+def strip_default(node: exp.Expression) -> exp.Expression:
+    """COALESCE(x, 0) → x: the 0 only stands in when there is nothing to add up."""
+    if (
+        isinstance(node, exp.Coalesce)
+        and len(node.expressions) == 1
+        and isinstance(node.expressions[0], exp.Literal)
+    ):
+        return node.this
+    return node
+
+
+def expression_words(node: exp.Expression) -> str:
+    """A computed value in words where a rule knows it, else its SQL."""
+    plain = strip_default(node)
+    if plain is not node:
+        return f"{expression_words(plain)} (0 if there is none)"
+    if isinstance(node, exp.Case):
+        return case_words(node)
+    if isinstance(node, exp.Window):
+        return _window(node)
+    found = share(node)
+    if found:
+        part, percent = found
+        return (
+            f"{expression_words(strip_default(part))} as a share of the overall total"
+            f"{', in percent' if percent else ''}"
+        )
+    if isinstance(node, (exp.Column, exp.Literal)):
+        return _value(node)
+    return _aggregate(node) or code(node)
+
+
 def column_words(node: exp.Expression) -> str:
     """An output column: what it shows, with its name when it has one."""
     alias = None
@@ -276,12 +351,9 @@ def column_words(node: exp.Expression) -> str:
         return "all columns"
     if isinstance(node, exp.Column) and isinstance(node.this, exp.Star):
         return f"all columns of {code(node.table)}"
-    if isinstance(node, exp.Window):
-        words = _window(node)
-    elif isinstance(node, (exp.Column, exp.Literal)):
-        words = _value(node)
-    else:
-        words = _aggregate(node) or code(node)
+    if isinstance(node, exp.Case) and alias:
+        return f"{code(alias)} ({case_words(node)})"
+    words = expression_words(node)
     return f"{words} (as {code(alias)})" if alias else words
 
 
@@ -313,7 +385,9 @@ def _table(node: exp.Expression | None) -> str:
         inner = subquery_words(node.this)
         return f"{code(alias)}, which is ({inner})" if alias else f"({inner})"
     if isinstance(node, exp.Values):
-        return f"the listed values{f' (as {code(alias)})' if alias else ''}"
+        n = len(node.expressions)
+        named = f" (as {code(alias)})" if alias and alias != "_values" else ""
+        return f"a fixed list of {n} row{'s' if n != 1 else ''}{named}"
     return code(node)
 
 
@@ -547,6 +621,22 @@ def query_meaning(
         return None
 
 
+def values_list(cte: exp.CTE) -> str | None:
+    """A CTE that is a VALUES list: 'A fixed list of 5 rows (`segment`, `sort_key`).'"""
+    body = cte.this
+    if isinstance(body, exp.Select) and isinstance(body.expressions[0], exp.Star):
+        from_ = body.args.get("from_")
+        body = from_.this if from_ is not None else body
+    if not isinstance(body, exp.Values):
+        return None
+    names = [c.name for c in cte.args["alias"].columns or []] or [
+        c.name for c in (body.args.get("alias") and body.args["alias"].columns) or []
+    ]
+    n = len(body.expressions)
+    columns = f" ({', '.join(code(c) for c in names)})" if names else ""
+    return f"A fixed list of {n} row{'s' if n != 1 else ''}{columns}."
+
+
 def _query_meaning(tree: exp.Expression) -> dict[str, Any]:
     parts = []
     with_ = tree.args.get("with_")
@@ -556,7 +646,9 @@ def _query_meaning(tree: exp.Expression) -> dict[str, Any]:
             reads_itself = recursive and any(
                 t.name.lower() == cte.alias.lower() for t in cte.this.find_all(exp.Table)
             )
-            text = _recursive_summary(cte) if reads_itself else query_summary(cte.this)
+            text = values_list(cte) or (
+                _recursive_summary(cte) if reads_itself else query_summary(cte.this)
+            )
             parts.append({"name": cte.alias, "text": text})
     return {"summary": query_summary(tree), "parts": parts}
 
@@ -615,6 +707,8 @@ def _step_sentence(select: exp.Expression, step: Any, joins: int, windows: int) 
             return None
         source = (step.detail or {}).get("cte_source")
         made = " (made by its WITH query)" if source and isinstance(from_.this, exp.Table) else ""
+        if isinstance(from_.this, exp.Values):
+            return f"Start from {_table(from_.this)}."
         return f"Start from the rows of {_table(from_.this)}{made}."
     if kind == "join":
         all_joins = args.get("joins") or []
