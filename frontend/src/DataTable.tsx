@@ -38,8 +38,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
-  /** Step tables (spec 023): an empty last column takes the spare width, so columns keep
-   *  their content's width while rows and lines run across the whole box. */
+  /** Step tables (spec 023): columns share the whole width, like a workbench's grid, and
+   *  can be resized by dragging a header's right edge. */
   fill?: boolean;
   /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
   moveFrom?: (number | null)[];
@@ -271,7 +271,6 @@ export function DataTable({
               why
             </th>
           )}
-          {fill && <th className="filler" aria-hidden="true" />}
         </tr>
       </thead>
       <tbody ref={body}>
@@ -337,7 +336,6 @@ export function DataTable({
               </td>
             ))}
             {showWhy && <td className="why">{reasons?.[r]}</td>}
-            {fill && <td className="filler" aria-hidden="true" />}
           </tr>
         ))}
       </tbody>

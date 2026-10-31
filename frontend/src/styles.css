@@ -2550,21 +2550,15 @@ kbd {
 
 /* Step tables size to their content instead of spreading a few columns over the whole
    width (values far from their headers); wide tables still scroll. */
-/* Rows and lines run across the box; an empty last column takes the spare width, so
-   the real columns keep their content's width (like a workbench results grid). */
+/* Columns share the whole width of the box, like a workbench results grid. */
 .result-scroll > .data {
   width: 100%;
 }
 
-.result-scroll > .data .filler {
-  width: 100%;
-  padding: 0;
-}
-
 .result-scroll > .data th,
 .result-scroll > .data td {
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 /* `width: 1%` on the row-number and band columns makes an auto-width table grow to fill
@@ -2672,9 +2666,10 @@ kbd {
 
 /* In a content-sized step table the reason column gets room for one or two lines, so
    rows stay short. */
+/* The reason column wraps within the box instead of pushing the table wider (which only
+   brought a scrollbar for a few pixels). */
 .result-scroll > .data .why {
-  min-width: 360px;
-  max-width: 520px;
+  min-width: 160px;
 }
 
 /* The small tables beside a join are narrow: no kind icons there, so their columns fit. */

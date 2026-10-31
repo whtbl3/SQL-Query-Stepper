@@ -211,3 +211,15 @@ test("a short table's box reaches the bottom with an empty grid", async ({ page 
   expect(pane.y + pane.height - (card.y + card.height)).toBeLessThan(48);
   await expect(page.locator(".result-scroll.fill-grid")).toHaveCount(1);
 });
+
+test("a join table that fits has no sideways scrollbar", async ({ page }) => {
+  await page.setViewportSize({ width: 2400, height: 1000 });
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "JOIN" }).first().click();
+  await page.waitForTimeout(1200);
+  const scroll = page.locator(".result-scroll").first();
+  await expect(scroll).not.toHaveClass(/wide/);
+  // Columns share the whole width.
+  const table = await box(page.locator(".result-scroll > .data"));
+  expect(table.width).toBeGreaterThan((await box(scroll)).width - 2);
+});
