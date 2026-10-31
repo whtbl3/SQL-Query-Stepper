@@ -160,7 +160,8 @@ their sorted place in tables ≤ 100 rows); transform / opacity only, ≤ 320 ms
 reduced motion.
 Spec 023: step tables read like a workbench results grid: lines between columns, a kind
 icon per column (#, A, date, true/false), a size bar; a table that fits scrolls with the
-pane; thin scrollbars. step timeline (click or ←/→);
+pane; thin scrollbars. The step's panel is docked at the bottom of the steps pane with a
+splitter (remembered); step table columns can be resized by dragging header edges. step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,

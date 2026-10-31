@@ -1,4 +1,4 @@
-import { type CSSProperties, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { type ColumnKind, columnKind, formatCell, isNumericColumn } from "./format";
@@ -136,6 +136,12 @@ export function DataTable({
   fill = false,
 }: Props) {
   const body = useRef<HTMLTableSectionElement>(null);
+  // Column widths set by dragging a header's right edge (step tables); a double click on
+  // the edge gives the column its natural width back.
+  const [widths, setWidths] = useState<Record<number, number>>({});
+  const drag = useRef<{ column: number; x: number; width: number } | null>(null);
+  const sized = (i: number): CSSProperties | undefined =>
+    widths[i] ? { width: widths[i], minWidth: widths[i], maxWidth: widths[i] } : undefined;
   // Sorted rows move from their old place to their new one: small tables only, and not
   // when the system asks for reduced motion (transform only, so no layout work).
   useLayoutEffect(() => {
@@ -174,6 +180,9 @@ export function DataTable({
     [cellClass(value, c), r === selectedRow && selectedColumns.includes(c) ? "io" : ""]
       .filter(Boolean)
       .join(" ") || undefined;
+  // A resized column clips its long values with an ellipsis.
+  const dataCellClass = (value: Cell, r: number, c: number) =>
+    widths[c] ? `${bodyCellClass(value, r, c) ?? ""} clipped`.trim() : bodyCellClass(value, r, c);
   const showFrom = sourceNames.length > 1 && sources !== undefined;
   const showWhy = reasons?.some((r) => r !== null) ?? false;
 
@@ -197,6 +206,7 @@ export function DataTable({
                 // biome-ignore lint/suspicious/noArrayIndexKey: see above
                 key={i}
                 scope="col"
+                style={sized(i)}
                 className={
                   [numeric[i] ? "num" : "", markedColumns.includes(i) ? "sort-key" : ""]
                     .filter(Boolean)
@@ -208,6 +218,34 @@ export function DataTable({
                   {prefix && <span className="alias">{prefix}</span>}
                   {name}
                 </span>
+                {fill && (
+                  <span
+                    className="col-resize"
+                    aria-hidden="true"
+                    title="Drag to resize; double-click to fit"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      const th = e.currentTarget.parentElement as HTMLElement;
+                      drag.current = { column: i, x: e.clientX, width: th.offsetWidth };
+                    }}
+                    onPointerMove={(e) => {
+                      const d = drag.current;
+                      if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                      const width = Math.max(48, Math.round(d.width + e.clientX - d.x));
+                      setWidths((w) => ({ ...w, [d.column]: width }));
+                    }}
+                    onPointerUp={() => {
+                      drag.current = null;
+                    }}
+                    onDoubleClick={() =>
+                      setWidths((w) => {
+                        const { [i]: _, ...rest } = w;
+                        return rest;
+                      })
+                    }
+                  />
+                )}
                 {types && <span className="type">{types[i]}</span>}
                 {headerNotes?.[i] && <span className="type">{headerNotes[i]}</span>}
               </th>
@@ -277,7 +315,7 @@ export function DataTable({
             <td className="rownum">{r + 1}</td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-              <td key={c} className={bodyCellClass(cell, r, c)}>
+              <td key={c} className={dataCellClass(cell, r, c)} style={sized(c)}>
                 {lit(r) === "highlighted" && keyColumns.includes(columns[c]) ? (
                   <span className="key-hit">
                     <CellView value={cell} />
