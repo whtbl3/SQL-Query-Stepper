@@ -156,6 +156,20 @@ def test_windows_limits_and_set_operations(shop):
     assert union[-1] == ("order", "Sort the combined rows by `name`.")
 
 
+def test_case_values_and_shares_read_in_words(shop):
+    meaning = query_meaning(
+        "WITH s(name, n) AS (VALUES ('a', 1), ('b', 2)) "
+        "SELECT order_id, CASE WHEN amount >= 100 THEN 'big' ELSE 'small' END AS size, "
+        "ROUND(100.0 * amount / SUM(amount) OVER (), 1) AS pct FROM orders"
+    )
+    assert meaning["parts"] == [{"name": "s", "text": "A fixed list of 2 rows (`name`, `n`)."}]
+    assert meaning["summary"] == (
+        "One row per row of `orders`, showing `order_id`, `size` ('big' when `amount` is at "
+        "least 100, otherwise 'small') and `amount` as a share of the overall total, in "
+        "percent (as `pct`)."
+    )
+
+
 def test_unknown_expressions_are_quoted_as_sql(shop):
     steps = build_steps(shop, "SELECT order_id FROM orders WHERE length(status) = 4")
     assert steps[1].meaning == "Keep the rows where `LENGTH(status)` is 4."

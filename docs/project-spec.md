@@ -190,6 +190,8 @@ of `orders`" (SQLGlot's qualify on a copy of the tree; the query is not rewritte
 Spec 030: the panel opens with the query's purpose, said as a person would (for shapes
 the rules recognise; the summary otherwise); the per-step list stays; `meaning` adds
 `purpose`.
+Spec 031: id counts read as their things, CASE / COALESCE(…, 0) / shares of the overall
+total / VALUES lists in words, grouping keys kept only to sort by go to the order.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

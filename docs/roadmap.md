@@ -32,6 +32,7 @@
 | 28 | What the query means, in plain words | Implemented | [028](../specs/028-query-meaning/spec.md) |
 | 29 | Name the table of a column in the meaning | Implemented | [029](../specs/029-meaning-owners/spec.md) |
 | 30 | The query's purpose in plain words | Implemented | [030](../specs/030-meaning-narrative/spec.md) |
+| 31 | More of the purpose in plain words (CASE, shares, VALUES) | Implemented | [031](../specs/031-purpose-rules/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

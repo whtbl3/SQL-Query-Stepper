@@ -42,10 +42,10 @@ def test_the_cte_example_reads_like_a_person_would_say_it(shop):
 def test_per_key_groups(shop):
     result = told(shop, EXAMPLES["GROUP BY + HAVING"])
     assert result["purpose"] == (
-        "For each city, work out the number of orders (named `orders`) and the total "
-        "`o.amount` (named `total`) of its orders, counting only rows whose `o.status` is "
-        "'paid', keep only the cities where the total `o.amount` is more than 100, and sort "
-        "by total, highest first."
+        "For each city, count the orders (named `orders`) and work out their total `amount` "
+        "(named `total`), counting only rows whose `o.status` is 'paid', keep only the "
+        "cities where the total `o.amount` is more than 100, and sort by total, highest "
+        "first."
     )
 
 
@@ -72,13 +72,35 @@ def test_per_key_groups(shop):
         ),
         (
             "SELECT status, COUNT(*) AS n FROM orders GROUP BY status HAVING COUNT(*) > 1",
-            "For each order status, work out the number of orders (named `n`), and keep only "
-            "the order statuses with more than 1 orders.",
+            "For each order status, count the orders (named `n`), and keep only the order "
+            "statuses with more than 1 orders.",
         ),
     ],
 )
 def test_purposes_of_recognised_shapes(shop, sql, purpose):
     assert told(shop, sql)["purpose"] == purpose
+
+
+RFM = """
+| customer_id | monetary | r_score | f_score |
+|-------------|----------|---------|---------|
+| 1           | 500      | 3       | 3       |
+| 2           | 120      | 2       | 2       |
+| 3           | 40       | 1       | 1       |
+"""
+
+
+def test_per_segment_counts_totals_and_shares(shop):
+    """A user's query: segments from a VALUES list, LEFT JOIN, a key kept only to sort
+    by, COUNT of an id, COALESCE(SUM), and a share of the overall total."""
+    shop.load_tables([ParsedTable("customer_rfm", *parse_markdown_table(RFM))])
+    sql = (Path(__file__).parent / "rfm_segments.sql").read_text()
+    assert told(shop, sql)["purpose"] == (
+        "For each segment (including segments with no customers), count the customers "
+        "(named `customers`) and work out their total `monetary` (named `revenue`) and each "
+        "segment's share of the overall `revenue` in percent (named `revenue_pct`), and sort "
+        "by the segment's sort key."
+    )
 
 
 def test_no_purpose_for_shapes_it_does_not_know(shop):
