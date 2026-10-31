@@ -1,12 +1,13 @@
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, keymap } from "@codemirror/view";
+import { Decoration, type DecorationSet, EditorView, keymap, showTooltip } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { Highlight } from "./api";
-import { editorMarks } from "./highlight";
+import { editorMarks, toUtf16 } from "./highlight";
+import { codePoints } from "./sqlTarget";
 
 // Colours come from CSS variables, so the editor follows the light/dark theme.
 const syntaxStyle = HighlightStyle.define([
@@ -52,6 +53,49 @@ const stepMarks = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
+// The step under the pointer (spec 013): its part underlined and a tooltip naming it.
+interface Pointed {
+  from: number;
+  to: number;
+  at: number;
+  label: string;
+}
+const setPointed = StateEffect.define<Pointed | null>();
+const pointedStep = StateField.define<Pointed | null>({
+  create: () => null,
+  update(value, tr) {
+    for (const e of tr.effects) if (e.is(setPointed)) return e.value;
+    return tr.docChanged ? null : value;
+  },
+  provide: (field) => [
+    EditorView.decorations.from(field, (p) =>
+      p
+        ? Decoration.set([Decoration.mark({ class: "cm-step-pointed" }).range(p.from, p.to)])
+        : Decoration.none,
+    ),
+    showTooltip.from(field, (p) =>
+      p
+        ? {
+            pos: p.at,
+            above: true,
+            create: () => {
+              const dom = document.createElement("div");
+              dom.className = "cm-step-tip";
+              dom.textContent = p.label;
+              return { dom };
+            },
+          }
+        : null,
+    ),
+  ],
+});
+
+/** A step a place in the query belongs to: its label and its part (code points). */
+export interface Pick {
+  label: string;
+  span: number[];
+}
+
 interface Props {
   initialValue: string;
   onChange: (value: string) => void;
@@ -60,14 +104,26 @@ interface Props {
   highlight?: Highlight | null;
   /** CSS custom property holding the current step's clause colour. */
   colorVar?: string;
+  /** The step at a code-point offset of the text, while the text is the one that ran. */
+  pick?: (offset: number) => Pick | null;
+  /** A click at a code-point offset (not a drag that selects text). */
+  onPick?: (offset: number) => void;
 }
 
-export function SqlEditor({ initialValue, onChange, onRun, highlight, colorVar }: Props) {
+export function SqlEditor({
+  initialValue,
+  onChange,
+  onRun,
+  highlight,
+  colorVar,
+  pick,
+  onPick,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   // Keep the latest callbacks without recreating the editor.
-  const callbacks = useRef({ onChange, onRun });
-  callbacks.current = { onChange, onRun };
+  const callbacks = useRef({ onChange, onRun, pick, onPick });
+  callbacks.current = { onChange, onRun, pick, onPick };
   const initial = useRef(initialValue);
 
   useEffect(() => {
@@ -91,6 +147,33 @@ export function SqlEditor({ initialValue, onChange, onRun, highlight, colorVar }
         sql(),
         syntaxHighlighting(syntaxStyle),
         stepMarks,
+        pointedStep,
+        EditorView.domEventHandlers({
+          mousemove(e, v) {
+            const at = v.posAtCoords({ x: e.clientX, y: e.clientY });
+            const text = v.state.doc.toString();
+            const found = at !== null ? callbacks.current.pick?.(codePoints(text, at)) : null;
+            const [from, to] = found ? toUtf16(text, found.span) : [0, 0];
+            const was = v.state.field(pointedStep);
+            const same = was && found && was.from === from && was.to === to;
+            if (!same && (was || found)) {
+              const next = found && at !== null ? { from, to, at, label: found.label } : null;
+              v.dispatch({ effects: setPointed.of(next) });
+            }
+            return false;
+          },
+          mouseleave(_, v) {
+            if (v.state.field(pointedStep)) v.dispatch({ effects: setPointed.of(null) });
+            return false;
+          },
+          click(e, v) {
+            // A drag that selects text is not a pick; the click still places the cursor.
+            if (!v.state.selection.main.empty) return false;
+            const at = v.posAtCoords({ x: e.clientX, y: e.clientY });
+            if (at !== null) callbacks.current.onPick?.(codePoints(v.state.doc.toString(), at));
+            return false;
+          },
+        }),
         editorTheme,
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-label": "SQL query" }),
