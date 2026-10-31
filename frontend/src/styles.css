@@ -3229,3 +3229,38 @@ kbd {
 .window-table tbody tr.traced td:not(.band) {
   background: color-mix(in srgb, var(--trace) 14%, transparent);
 }
+
+/* ---------- Execution order badges (spec 026) ---------- */
+
+.order-toggle.on {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.cm-order-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  padding: 0 4px;
+  border: 1.5px solid var(--clause);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--clause);
+  font: 700 10.5px / 1 var(--font-mono);
+  vertical-align: 2px;
+  cursor: pointer;
+}
+
+.cm-order-badge.current {
+  background: var(--clause);
+  color: var(--bg);
+}
+
+.cm-order-badge:hover {
+  background: color-mix(in srgb, var(--clause) 22%, transparent);
+}
+
+.cm-order-badge.current:hover {
+  background: var(--clause);
+}

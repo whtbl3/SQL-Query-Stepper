@@ -1,12 +1,19 @@
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, keymap, showTooltip } from "@codemirror/view";
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  WidgetType,
+  keymap,
+  showTooltip,
+} from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { Highlight } from "./api";
-import { editorMarks, toUtf16 } from "./highlight";
+import { type Badge, editorMarks, toUtf16 } from "./highlight";
 import { codePoints } from "./sqlTarget";
 
 // Colours come from CSS variables, so the editor follows the light/dark theme.
@@ -49,6 +56,51 @@ const stepMarks = StateField.define<DecorationSet>({
   update(marks, tr) {
     for (const e of tr.effects) if (e.is(setMarks)) return e.value;
     return marks.map(tr.changes);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
+// Execution order (spec 026): a numbered badge before each step's part. The badges are
+// widgets, not text, so copying the query copies no numbers.
+class OrderBadge extends WidgetType {
+  constructor(
+    readonly badge: Badge,
+    readonly current: boolean,
+    readonly go: (step: number) => void,
+  ) {
+    super();
+  }
+
+  eq(other: OrderBadge) {
+    return (
+      other.current === this.current &&
+      other.badge.colorVar === this.badge.colorVar &&
+      other.badge.steps.join() === this.badge.steps.join()
+    );
+  }
+
+  toDOM() {
+    const dom = document.createElement("button");
+    dom.type = "button";
+    dom.className = this.current ? "cm-order-badge current" : "cm-order-badge";
+    dom.style.setProperty("--clause", `var(${this.badge.colorVar})`);
+    const numbers = this.badge.steps.map((i) => i + 1);
+    dom.textContent = numbers.join("·");
+    dom.title = `Runs as step ${numbers.join(" and ")}`;
+    dom.setAttribute("aria-label", `Go to step ${numbers[0]}`);
+    dom.addEventListener("mousedown", (e) => e.preventDefault());
+    dom.addEventListener("click", () => this.go(this.badge.steps[0]));
+    return dom;
+  }
+}
+
+const setBadges = StateEffect.define<DecorationSet>();
+const orderBadges = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(badges, tr) {
+    for (const e of tr.effects) if (e.is(setBadges)) return e.value;
+    // The numbers belong to the text that ran: an edit takes them away.
+    return tr.docChanged ? Decoration.none : badges;
   },
   provide: (field) => EditorView.decorations.from(field),
 });
@@ -111,6 +163,10 @@ interface Props {
   pick?: (offset: number) => Pick | null;
   /** A click at a code-point offset (not a drag that selects text). */
   onPick?: (offset: number) => void;
+  /** Execution order badges (spec 026), the current step, and a badge's click. */
+  badges?: Badge[];
+  current?: number;
+  onBadge?: (step: number) => void;
 }
 
 export function SqlEditor({
@@ -122,12 +178,15 @@ export function SqlEditor({
   colorVar,
   pick,
   onPick,
+  badges,
+  current,
+  onBadge,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   // Keep the latest callbacks without recreating the editor.
-  const callbacks = useRef({ onChange, onRun, pick, onPick });
-  callbacks.current = { onChange, onRun, pick, onPick };
+  const callbacks = useRef({ onChange, onRun, pick, onPick, onBadge });
+  callbacks.current = { onChange, onRun, pick, onPick, onBadge };
   const initial = useRef(initialValue);
 
   useEffect(() => {
@@ -151,6 +210,7 @@ export function SqlEditor({
         sql(),
         syntaxHighlighting(syntaxStyle),
         stepMarks,
+        orderBadges,
         pointedStep,
         EditorView.domEventHandlers({
           mousemove(e, v) {
@@ -218,6 +278,21 @@ export function SqlEditor({
       ],
     });
   }, [highlight]);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor) return;
+    const go = (step: number) => callbacks.current.onBadge?.(step);
+    const set = Decoration.set(
+      (badges ?? []).map((b) =>
+        Decoration.widget({
+          widget: new OrderBadge(b, current !== undefined && b.steps.includes(current), go),
+          side: -1,
+        }).range(b.at),
+      ),
+    );
+    editor.dispatch({ effects: setBadges.of(set) });
+  }, [badges, current]);
 
   return (
     <div

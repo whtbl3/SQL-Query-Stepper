@@ -355,3 +355,29 @@ test("a row can be followed through the steps until WHERE removes it", async ({ 
   await page.keyboard.press("Escape");
   await expect(trail).toHaveCount(0);
 });
+
+test("the editor numbers each clause in run order; a badge goes to its step", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  const badges = page.locator(".cm-order-badge");
+  await expect(badges.first()).toHaveText("6");
+  await expect(badges.nth(1)).toHaveText("1");
+  await badges.nth(1).click();
+  await expect(page.locator(".pipeline li.current .step-keyword")).toContainText("FROM");
+  await expect(page.locator(".cm-order-badge.current")).toHaveText("1");
+  // The numbers are not part of the query.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+c");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.startsWith("SELECT c.city")).toBe(true);
+  await page.getByRole("button", { name: "Order", exact: true }).click();
+  await expect(badges).toHaveCount(0);
+  await page.getByRole("button", { name: "Order", exact: true }).click();
+  await expect(badges).not.toHaveCount(0);
+  // An edit takes them away until the next run.
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" ");
+  await expect(badges).toHaveCount(0);
+});
