@@ -183,7 +183,8 @@ export function Pipeline({ steps, current, onSelect }: Props) {
           >
             <header className="pipeline-group-head">
               <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
-              {opened.has(group.start) && (
+              {/* Only a group that would fold: not the one holding the current step. */}
+              {opened.has(group.start) && !(current >= group.start && current < group.end) && (
                 <button
                   type="button"
                   className="icon-button fold"
