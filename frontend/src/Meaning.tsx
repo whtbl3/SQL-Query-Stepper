@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { QueryMeaning, Step } from "./api";
-import { clauseOf, stepKeyword } from "./clause";
+import { clauseOf } from "./clause";
 
 /** Text with `pieces of SQL` in backticks, the pieces shown as code. */
 export function Words({ text }: { text: string }) {
@@ -23,56 +23,58 @@ interface Props {
   /** The text in the editor is not the one that ran. */
   stale: boolean;
   onSelect: (step: number) => void;
-  /** Pointing at a step's sentence (null: none) lights its part of the SQL. */
-  onPoint: (step: number | null) => void;
+  /** Pointing at a sentence (null: none) lights the SQL of the steps it tells. */
+  onPoint: (steps: number[] | null) => void;
 }
 
-/** What the query means, in plain words (spec 028): what it returns, what each CTE
- *  holds, then one sentence per step in run order. */
+/** What the query means, in plain words: its purpose (or, for shapes the rules do not
+ *  know, a summary), then the steps told in order (specs 028, 030). */
 export function Meaning({ meaning, steps, current, stale, onSelect, onPoint }: Props) {
-  const said = steps.flatMap((step, i) => (step.meaning ? [i] : []));
-  if (!meaning && said.length === 0) return null;
+  if (!meaning) return null;
+  const told = meaning.steps ?? [];
   return (
     <section className={stale ? "meaning stale" : "meaning"} aria-label="What the query means">
       <h2>
-        Meaning
+        Purpose
         {stale && (
           <span className="meaning-stale">for the query that ran; run again to update</span>
         )}
       </h2>
-      {meaning && (
-        <p className="meaning-summary">
-          <Words text={meaning.summary} />
-        </p>
-      )}
-      {meaning?.parts.map((part) => (
-        <p key={part.name} className="meaning-part">
-          <code className="meaning-name">{part.name}</code> <Words text={part.text} />
-        </p>
-      ))}
+      <p className="meaning-summary">
+        <Words text={meaning.purpose ?? meaning.summary} />
+      </p>
+      {told.length > 0 && <h2>Steps</h2>}
       <ol className="meaning-steps">
-        {said.map((i) => (
-          <li
-            key={i}
-            className={i === current ? "current" : undefined}
-            style={{ "--clause": `var(${clauseOf(steps[i].kind).colorVar})` } as CSSProperties}
-          >
-            <button
-              type="button"
-              onClick={() => onSelect(i)}
-              onMouseEnter={() => onPoint(i)}
-              onMouseLeave={() => onPoint(null)}
-              onFocus={() => onPoint(i)}
-              onBlur={() => onPoint(null)}
+        {told.map((item) => {
+          const first = item.steps[0] ?? 0;
+          const here = item.steps.includes(current);
+          return (
+            <li
+              key={item.text}
+              className={here ? "current" : undefined}
+              style={
+                {
+                  "--clause": `var(${clauseOf(steps[first]?.kind ?? "").colorVar})`,
+                } as CSSProperties
+              }
             >
-              <span className="meaning-number">{i + 1}</span>
-              <span className="meaning-text">
-                <span className="meaning-keyword">{stepKeyword(steps[i])}</span>{" "}
-                <Words text={steps[i].meaning ?? ""} />
-              </span>
-            </button>
-          </li>
-        ))}
+              <button
+                type="button"
+                onClick={() => onSelect(first)}
+                onMouseEnter={() => onPoint(item.steps)}
+                onMouseLeave={() => onPoint(null)}
+                onFocus={() => onPoint(item.steps)}
+                onBlur={() => onPoint(null)}
+                title={`Steps ${item.steps.map((i) => i + 1).join(", ")}`}
+              >
+                <span className="meaning-number">{first + 1}</span>
+                <span className="meaning-text">
+                  <Words text={item.text} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
