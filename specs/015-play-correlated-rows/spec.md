@@ -1,5 +1,5 @@
 # Spec 015: Play a correlated subquery row by row
-Status: Draft · Intent: user request 2026-10-31 ("the correlated part should also go row
+Status: Approved · Intent: user request 2026-10-31 ("the correlated part should also go row
 by row") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -47,12 +47,12 @@ along the same row-by-row timeline.
 ## Decisions that change
 - Spec 014 listed "playing every outer row in turn" as out of scope; this spec adds it.
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Many outer rows:** every row is on the timeline; "skip rows" and the progress bar
+   make it quick to leave.
+2. **Rows with the same outer values:** every row is played; its EACH ROW step says "same
+   input as row #k, same answer".
+3. **The EACH ROW step** is shown before each row's steps, with the row marked.
+
 ## Open questions
-1. **Many outer rows.** A table of 50 rows with 4 steps each is 200 steps. Recommended:
-   every row is on the timeline; the "skip rows" control and the progress bar make it
-   quick to leave. Alternative: only the first N rows (e.g. 10), then a note.
-2. **Rows with the same outer values.** Recommended: play every row (it matches "once for
-   each row"), and say on its EACH ROW step "same input as row #2, same answer".
-   Alternative: play each distinct input once, as DuckDB computes it.
-3. **The EACH ROW step for every row.** Recommended: yes, shown before each row's steps,
-   with the row marked and its answer, so each run starts from "this row, this input".
+- None.
