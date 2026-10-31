@@ -18,6 +18,7 @@
 | 14 | Play the steps like a recording (play / pause / back / forward, speed) | Implemented | [014](../specs/014-step-playback/spec.md) |
 | 15 | Play a correlated subquery once per outer row | Implemented | [015](../specs/015-play-correlated-rows/spec.md) |
 | 16 | Split view for a correlated subquery | Withdrawn (misread request; reverted) | [016](../specs/016-split-correlated-view/spec.md) |
+| 17 | The SQL editor on the right of the steps | Implemented | [017](../specs/017-editor-on-the-right/spec.md) |
 
 Later, not committed: recursive CTEs,
 JSON / Excel input.

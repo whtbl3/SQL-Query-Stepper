@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
@@ -29,7 +29,16 @@ import {
   restore,
   writeMemory,
 } from "./storage";
-import { type Theme, applyTheme, readSidebarOpen, readTheme, writeSidebarOpen } from "./theme";
+import {
+  type Theme,
+  applyTheme,
+  clampEditorShare,
+  readEditorShare,
+  readSidebarOpen,
+  readTheme,
+  writeEditorShare,
+  writeSidebarOpen,
+} from "./theme";
 import { afterBlock, blocks, positionOf, timeline } from "./timeline";
 
 function errorText(e: unknown): string {
@@ -62,6 +71,9 @@ export function App() {
   // Playing the steps like a recording (spec 014).
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(readSpeed);
+  // The editor's share of the work area when it sits on the right (spec 017).
+  const [editorShare, setEditorShare] = useState(readEditorShare);
+  const workspace = useRef<HTMLElement>(null);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
@@ -270,6 +282,12 @@ export function App() {
     }
   }
 
+  function resizeEditor(share: number) {
+    const next = clampEditorShare(share);
+    setEditorShare(next);
+    writeEditorShare(next);
+  }
+
   function chooseSpeed(next: Speed) {
     setSpeed(next);
     writeSpeed(next);
@@ -299,6 +317,8 @@ export function App() {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, dialog, .cm-editor, [contenteditable]")) return;
+      // A focused divider uses ← / → to resize.
+      if (target?.closest("[role=separator]")) return;
       const { goTo, position, last } = latest.current;
       if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
       if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
@@ -404,69 +424,102 @@ export function App() {
         {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
 
-      <main className="workspace">
-        <section className="editor" aria-label="Query">
-          <SqlEditor
-            initialValue={sql}
-            onChange={onEdit}
-            onRun={onRun}
-            // Spans point into the text that ran; after an edit they would point astray.
-            highlight={step && sql === ranSql ? step.highlight : null}
-            colorVar={step ? clauseOf(step.kind).colorVar : undefined}
-          />
-          <div className="editor-bar">
-            <span className="hint">
-              <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
-            </span>
-            <button type="button" className="primary run" onClick={onRun} disabled={running}>
-              {running ? "Running…" : "Run query"}
-            </button>
-          </div>
-        </section>
-
-        {queryError && (
-          <div className="query-error" role="alert">
-            <span className="kind">{queryError.kind.replace("_", " ")}</span>
-            <p>{queryError.message}</p>
-          </div>
-        )}
-
-        {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
-        {steps.length > 0 && (
-          <PlayerBar
-            steps={steps}
-            entries={entries}
-            position={position}
-            playing={playing}
-            speed={speed}
-            onGo={goTo}
-            onPlayPause={playPause}
-            onSpeed={chooseSpeed}
-            onSkipRows={
-              afterBlock(entries, position) !== null
-                ? () => goTo(afterBlock(entries, position) ?? position)
-                : undefined
-            }
-          />
-        )}
-
-        {step ? (
-          <StepBody
-            steps={steps}
-            current={current}
-            onSelect={setCurrent}
-            onChooseOuterRow={chooseOuterRow}
-          />
-        ) : (
-          !queryError && (
-            <div className="empty">
-              <p>Load tables on the left, write a SELECT above, then run it.</p>
-              <p className="hint">
-                Each logical step of the query will show up here as its own table.
-              </p>
+      <main
+        ref={workspace}
+        className="workspace"
+        style={
+          {
+            "--steps-share": `${1 - editorShare}fr`,
+            "--editor-share": `${editorShare}fr`,
+          } as CSSProperties
+        }
+      >
+        {/* First in the page, so it stacks on top on narrow screens; on the right when wide. */}
+        <div className="editor-pane">
+          <section className="editor" aria-label="Query">
+            <SqlEditor
+              initialValue={sql}
+              onChange={onEdit}
+              onRun={onRun}
+              // Spans point into the text that ran; after an edit they would point astray.
+              highlight={step && sql === ranSql ? step.highlight : null}
+              colorVar={step ? clauseOf(step.kind).colorVar : undefined}
+            />
+            <div className="editor-bar">
+              <span className="hint">
+                <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
+              </span>
+              <button type="button" className="primary run" onClick={onRun} disabled={running}>
+                {running ? "Running…" : "Run query"}
+              </button>
             </div>
-          )
-        )}
+          </section>
+
+          {queryError && (
+            <div className="query-error" role="alert">
+              <span className="kind">{queryError.kind.replace("_", " ")}</span>
+              <p>{queryError.message}</p>
+            </div>
+          )}
+        </div>
+        <div
+          className="pane-divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize the editor"
+          aria-valuemin={25}
+          aria-valuemax={60}
+          aria-valuenow={Math.round(editorShare * 100)}
+          tabIndex={0}
+          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerMove={(e) => {
+            const box = workspace.current?.getBoundingClientRect();
+            if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            resizeEditor((box.right - e.clientX) / box.width);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") resizeEditor(editorShare + 0.05);
+            if (e.key === "ArrowRight") resizeEditor(editorShare - 0.05);
+          }}
+        />
+        <div className="steps-pane">
+          {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+          {steps.length > 0 && (
+            <PlayerBar
+              steps={steps}
+              entries={entries}
+              position={position}
+              playing={playing}
+              speed={speed}
+              onGo={goTo}
+              onPlayPause={playPause}
+              onSpeed={chooseSpeed}
+              onSkipRows={
+                afterBlock(entries, position) !== null
+                  ? () => goTo(afterBlock(entries, position) ?? position)
+                  : undefined
+              }
+            />
+          )}
+
+          {step ? (
+            <StepBody
+              steps={steps}
+              current={current}
+              onSelect={setCurrent}
+              onChooseOuterRow={chooseOuterRow}
+            />
+          ) : (
+            !queryError && (
+              <div className="empty">
+                <p>Load tables on the left, write a SELECT in the editor, then run it.</p>
+                <p className="hint">
+                  Each logical step of the query will show up here as its own table.
+                </p>
+              </div>
+            )
+          )}
+        </div>
       </main>
     </div>
   );
