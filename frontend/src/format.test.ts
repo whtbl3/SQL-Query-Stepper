@@ -42,6 +42,8 @@ describe("columnKind", () => {
   it("reads the kind from the DuckDB type", () => {
     expect(columnKind([], 0, "BIGINT")).toBe("number");
     expect(columnKind([], 0, "DATE")).toBe("date");
+    expect(columnKind([], 0, "TIMESTAMP")).toBe("time");
+    expect(columnKind([], 0, "TIME")).toBe("time");
     expect(columnKind([], 0, "BOOLEAN")).toBe("bool");
     expect(columnKind([], 0, "VARCHAR")).toBe("text");
   });
@@ -49,6 +51,8 @@ describe("columnKind", () => {
   it("reads the kind from the values, NULLs left out", () => {
     expect(columnKind([[1], [null], [2.5]], 0)).toBe("number");
     expect(columnKind([["2024-01-05"], ["2024-02-01"]], 0)).toBe("date");
+    expect(columnKind([["2024-01-05 10:30:00"], ["2024-02-01T08:00:00"]], 0)).toBe("time");
+    expect(columnKind([["10:30:00"]], 0)).toBe("time");
     expect(columnKind([[true], [false]], 0)).toBe("bool");
     expect(columnKind([["An"], [null]], 0)).toBe("text");
     expect(columnKind([[[1, 2]]], 0)).toBe("list");

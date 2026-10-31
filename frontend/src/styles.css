@@ -2137,7 +2137,7 @@ kbd {
 }
 
 .examples.compact {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
 }
@@ -2595,10 +2595,12 @@ kbd {
   font-size: 12.5px;
 }
 
+/* Icon and name on one line, whatever the icon. */
 .data .col-name {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .col-kind {
@@ -2618,7 +2620,8 @@ kbd {
   color: var(--syntax-number, var(--clause-from));
 }
 
-.col-kind.kind-date {
+.col-kind.kind-date,
+.col-kind.kind-time {
   color: var(--clause-window);
 }
 
@@ -2677,4 +2680,14 @@ kbd {
 /* The small tables beside a join are narrow: no kind icons there, so their columns fit. */
 .join-inputs .col-kind {
   display: none;
+}
+
+/* The menu sits in the editor bar, whose buttons do not wrap; its example cards must. */
+.examples-popover .example {
+  white-space: normal;
+}
+
+.col-kind.kind-bool {
+  font-size: 10px;
+  letter-spacing: -0.5px;
 }
