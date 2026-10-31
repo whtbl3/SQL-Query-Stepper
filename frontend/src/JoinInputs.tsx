@@ -26,7 +26,8 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
     <div className="join-inputs">
       {colorable && (
         <p className="join-hint">
-          Point at a row to light up the rows it was paired with, in all three tables.
+          Point at a row to light up the rows it was paired with, in all three tables; click a row
+          of the result to keep them lit.
         </p>
       )}
       <section aria-label="Rows so far">

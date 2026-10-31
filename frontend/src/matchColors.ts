@@ -1,3 +1,5 @@
+import type { Step } from "./api";
+
 /** Colours that show which rows a join paired, and which columns GROUP BY reads. */
 
 const MATCH_HUES = 8;
@@ -74,4 +76,21 @@ export function emphasis(hover: Hover, resultSources: Rids[]) {
     right: (rid: number) => rid === rightPart(hover.rids),
     result: (rids: Rids) => same(rids, hover.rids),
   };
+}
+
+/** The traced rows of a join step as a pointed-at row: one pair, or the input row that
+ *  all of them share (a row that paired several times). */
+export function traceHover(
+  step: Pick<Step, "kind" | "sources">,
+  rows: Set<number> | undefined,
+): Hover {
+  if (step.kind !== "join" || !rows?.size) return null;
+  const rids = [...rows].map((r) => step.sources[r] ?? []);
+  if (rids.length === 1) return { side: "result", rids: rids[0] };
+  const left = rids[0].slice(0, -1);
+  if (rids.every((r) => r.slice(0, -1).join() === left.join())) return { side: "left", rids: left };
+  const right = rids[0].at(-1);
+  if (typeof right === "number" && rids.every((r) => r.at(-1) === right))
+    return { side: "right", rid: right };
+  return { side: "result", rids: rids[0] };
 }

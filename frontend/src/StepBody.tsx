@@ -12,7 +12,7 @@ import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { type Region, diagramFor, inVenn } from "./diagrams";
 import { formatCell } from "./format";
 import { ClauseIcon } from "./icons";
-import { type Hover, emphasis } from "./matchColors";
+import { type Hover, emphasis, traceHover } from "./matchColors";
 import { previousInScope, rowsInOut, stepSummary } from "./stepSummary";
 import {
   cteResultStep,
@@ -100,6 +100,9 @@ export function StepBody({
   // A hovered row belongs to one step; forget it when the step changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
   useEffect(() => setHover(null), [current, steps]);
+  // A traced row lights its pairs in the join's inputs as pointing at it would (spec 025);
+  // pointing at another row still wins while the pointer is there.
+  const shown = hover ?? traceHover(step, trace?.rows.get(current));
   if (!step) return null;
   const diagrams = [diagramFor(step), inVenn(step)].filter((d) => d !== null);
   const only = picked?.region.rows ?? null;
@@ -178,7 +181,7 @@ export function StepBody({
         )}
       </header>
       {step.kind === "join" && steps[current - 1] && (
-        <JoinInputs step={step} previous={steps[current - 1]} hover={hover} onHover={setHover} />
+        <JoinInputs step={step} previous={steps[current - 1]} hover={shown} onHover={setHover} />
       )}
       {source && sourceStep !== null && (
         <p className="cte-banner">
@@ -273,7 +276,7 @@ export function StepBody({
             rowIndexes={visibleRows(step, hideRemoved && filtersRows(step)).filter(
               (r) => only === null || only.includes(r),
             )}
-            {...joinColoring(step, hover, setHover)}
+            {...joinColoring(step, shown, setHover)}
             extraColumns={tailColumns(step)}
             headerNotes={headerNotes(step)}
             markedColumns={step.kind === "per_row" ? perRowMarks(step) : step.detail?.sort_columns}
