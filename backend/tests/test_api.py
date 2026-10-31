@@ -280,7 +280,10 @@ def test_steps_name_the_tables_the_query_uses(client):
 
 
 def test_choosing_a_round_over_http(client):
-    sql = "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t WHERE n < 4) SELECT n FROM t"
+    sql = (
+        "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t WHERE n < 4) "
+        "SELECT n FROM t"
+    )
     response = client.post("/api/steps", json={"sql": sql, "rounds": {"t": 2}})
     assert response.status_code == 200
     steps = response.json()["steps"]
