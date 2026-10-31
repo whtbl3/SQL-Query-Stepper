@@ -3,6 +3,7 @@ import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
 import { matchColor } from "./matchColors";
+import { motionOn } from "./theme";
 
 interface Props {
   columns: string[];
@@ -95,7 +96,7 @@ export function DataTable({
   useLayoutEffect(() => {
     const tbody = body.current;
     if (!moveFrom || !tbody || rows.length > 100) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!motionOn()) return;
     const trs = Array.from(tbody.rows);
     const height = trs[0]?.getBoundingClientRect().height ?? 0;
     trs.forEach((tr, i) => {
@@ -103,7 +104,7 @@ export function DataTable({
       const dy = from == null ? 0 : (from - 1 - i) * height;
       if (dy !== 0) {
         tr.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
-          duration: 320,
+          duration: 520,
           easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
         });
       }
@@ -114,9 +115,10 @@ export function DataTable({
   const rowClass = (r: number) =>
     [rowStatus ? `status-${rowStatus[r]}` : "", lit(r) || ""].filter(Boolean).join(" ") ||
     undefined;
-  const rowStyle = (r: number) => {
+  const rowStyle = (r: number, k: number) => {
     const color = lit(r) === "highlighted" ? matchColor(rowGroups?.[r]) : null;
-    return color ? ({ "--row-color": color } as CSSProperties) : undefined;
+    // Each row's place in the entrance cascade (spec 022): the first rows one after another.
+    return { "--i": Math.min(k, 14), ...(color ? { "--row-color": color } : {}) } as CSSProperties;
   };
 
   // Numeric columns align right as a whole (header and NULLs too), so digits line up.
@@ -197,7 +199,7 @@ export function DataTable({
         </tr>
       </thead>
       <tbody ref={body}>
-        {shown.map((r) => (
+        {shown.map((r, k) => (
           // Rows have no stable id in the API yet; the index is stable per step.
           <tr
             key={r}
@@ -210,7 +212,7 @@ export function DataTable({
                 .filter(Boolean)
                 .join(" ") || undefined
             }
-            style={rowStyle(r)}
+            style={rowStyle(r, k)}
             aria-selected={onRowClick ? r === selectedRow : undefined}
             onClick={onRowClick && (() => onRowClick(r))}
             onKeyDown={

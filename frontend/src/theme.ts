@@ -60,3 +60,32 @@ export function writeEditorShare(share: number): void {
     // Not remembered; the width still applies for this visit.
   }
 }
+
+const MOTION_KEY = "sqlstepper.motion";
+
+/** Motion (spec 022): on or off. Without a choice of the user, the system's reduced-motion
+ *  setting decides (Windows "Animation effects" off counts as reduced). */
+export function readMotion(): boolean {
+  try {
+    const stored = localStorage.getItem(MOTION_KEY);
+    if (stored === "on" || stored === "off") return stored === "on";
+  } catch {
+    // No storage: follow the system.
+  }
+  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function applyMotion(on: boolean, remember: boolean): void {
+  if (on) document.documentElement.dataset.motion = "on";
+  else delete document.documentElement.dataset.motion;
+  if (!remember) return;
+  try {
+    localStorage.setItem(MOTION_KEY, on ? "on" : "off");
+  } catch {
+    // Not remembered; the setting still applies for this visit.
+  }
+}
+
+export function motionOn(): boolean {
+  return document.documentElement.dataset.motion === "on";
+}

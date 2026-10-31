@@ -40,9 +40,11 @@ import {
 } from "./storage";
 import {
   type Theme,
+  applyMotion,
   applyTheme,
   clampEditorShare,
   readEditorShare,
+  readMotion,
   readSidebarOpen,
   readTheme,
   writeEditorShare,
@@ -80,6 +82,15 @@ export function App() {
   // Playing the steps like a recording (spec 014).
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(readSpeed);
+  // Motion on or off (spec 022); the system decides until the user chooses.
+  const [motion, setMotion] = useState(readMotion);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: applied once, then on toggle
+  useEffect(() => applyMotion(motion, false), []);
+  function toggleMotion() {
+    applyMotion(!motion, true);
+    setMotion(!motion);
+  }
+
   // The editor's share of the work area when it sits on the right (spec 017).
   const [editorShare, setEditorShare] = useState(readEditorShare);
   const workspace = useRef<HTMLElement>(null);
@@ -448,6 +459,26 @@ export function App() {
         <span className="engine" title="Every step is computed by DuckDB">
           DuckDB
         </span>
+        <button
+          type="button"
+          className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
+          aria-pressed={motion}
+          aria-label="Motion between steps"
+          title={
+            motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"
+          }
+          onClick={toggleMotion}
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <path
+              d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
         <button
           type="button"
           className="icon-button theme-toggle"

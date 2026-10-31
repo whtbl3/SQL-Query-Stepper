@@ -1055,11 +1055,10 @@ kbd {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
+/* Motion off (the user's choice, or the system's reduced-motion setting): nothing moves. */
+:root:not([data-motion="on"]) * {
+  transition: none !important;
+  animation: none !important;
 }
 
 /* ---------- Join steps ---------- */
@@ -2568,69 +2567,93 @@ kbd {
   font-weight: 400;
 }
 
-/* Motion that shows what changed (spec 022): short, transform and opacity only, ending
-   before the next playing beat; off under reduced motion (the rule above). */
-@media (prefers-reduced-motion: no-preference) {
-  .result.enter-forward {
-    animation: step-in-forward 200ms ease-out;
-  }
+/* Motion that shows what changed (spec 022): transform and opacity only, ending well
+   before the next playing beat; on unless turned off (the rule above). */
+:root[data-motion="on"] .result.enter-forward {
+  animation: step-in-forward 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  .result.enter-back {
-    animation: step-in-back 200ms ease-out;
-  }
+:root[data-motion="on"] .result.enter-back {
+  animation: step-in-back 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  .animate-rows .data tr.status-removed td:not(.rownum) {
-    animation: row-removed 240ms ease-out 140ms backwards;
-  }
+/* The rows arrive one after another (the first 15), so the eye follows the new table. */
+:root[data-motion="on"] .animate-rows .data tbody tr {
+  animation: row-in 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms + 80ms);
+}
 
-  .iterations-table tbody.input td {
-    animation: round-in 240ms ease-out backwards;
-  }
+/* Removed rows first arrive like the others, then flash and fade to their struck look. */
+:root[data-motion="on"] .animate-rows .data tr.status-removed td:not(.rownum) {
+  animation: row-removed 700ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 22ms + 260ms);
+}
 
-  .step[aria-current="step"] .step-node {
-    animation: node-pulse 420ms ease-out;
-  }
+:root[data-motion="on"] .iterations-table tbody.input td {
+  animation: round-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
 
-  .pipeline li::before,
-  .pipeline li::after {
-    transition: border-color 250ms ease;
-  }
+:root[data-motion="on"] .step[aria-current="step"] .step-node {
+  animation: node-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
-  .player-segment {
-    transition: transform 200ms ease, background-color 200ms ease;
-  }
+:root[data-motion="on"] .pipeline li::before,
+:root[data-motion="on"] .pipeline li::after {
+  transition: border-color 350ms ease;
+}
+
+:root[data-motion="on"] .player-segment {
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 300ms ease;
 }
 
 @keyframes step-in-forward {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(48px);
   }
 }
 
 @keyframes step-in-back {
   from {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-48px);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 
 @keyframes row-removed {
-  from {
+  0% {
     opacity: 1;
     text-decoration-color: transparent;
+    background: transparent;
+  }
+  35% {
+    opacity: 1;
+    text-decoration-color: transparent;
+    background: color-mix(in srgb, var(--status-removed) 28%, transparent);
   }
 }
 
 @keyframes round-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px);
   }
 }
 
-@keyframes node-pulse {
+@keyframes node-pop {
   from {
+    transform: scale(0.7);
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--clause) 70%, transparent);
   }
+}
+
+.motion-toggle.on {
+  color: var(--accent);
 }

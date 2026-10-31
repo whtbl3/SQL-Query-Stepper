@@ -29,3 +29,12 @@ Frontend only; CSS animations on transform / opacity, one Web Animations call fo
 ## Proof
 - e2e: reduced motion → `document.getAnimations()` empty after a step change; ORDER BY rows
   in sorted order after the move; all animations finished 400 ms after a step change.
+
+## Departures (after user review: "barely visible")
+- Frames captured with Playwright showed the 16 px / 200 ms slide was over in ~60 ms.
+  Movements are now larger and longer but still end within ~1 s of a step change:
+  48 px / 360 ms slide, rows cascading in (first 15, 22 ms apart), removed rows flashing
+  red then fading, a pop on the current circle, ORDER BY rows moving over 520 ms.
+- A motion button in the top bar turns motion on or off (remembered); without a choice
+  the system's reduced-motion setting decides (Windows "Animation effects" off counts as
+  reduced, which turned every movement off).
