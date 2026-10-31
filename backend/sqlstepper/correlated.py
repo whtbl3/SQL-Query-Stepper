@@ -32,7 +32,10 @@ class Correlated:
     clause: str
     body: exp.Select
     outer_refs: list[exp.Column]
-    build: Callable[[str], list[Any]]
+    build: Callable[..., list[Any]]
+    # Paths (spec 012), from the query using it: the body, and the subquery itself.
+    body_path: tuple = ()
+    holder_path: tuple = ()
     chosen: int = 0
     # Per row of the clause's base: the subquery's answer (a value, a list, a row count).
     answers: list[Any] = field(default_factory=list)
@@ -188,12 +191,15 @@ def per_row_steps(
         },
     )
     answers.scope = entry.scope
+    answers._rel = entry.holder_path
     if not rows:
         return [answers]
 
     chosen = rows[entry.chosen]
     values = [chosen[i] for i in out_at]
-    own_steps = entry.build(_substitute(entry.body, entry.outer_refs, values).sql("duckdb"))
+    own_steps = entry.build(
+        _substitute(entry.body, entry.outer_refs, values).sql("duckdb"), entry.body_path
+    )
     for step in own_steps:
         if step.scope is None:
             step.scope = entry.scope

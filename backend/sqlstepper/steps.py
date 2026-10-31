@@ -22,6 +22,7 @@ from sqlstepper.grouping import (
     group_notes,
     parse_grouping,
 )
+from sqlstepper.highlight import add_highlights
 from sqlstepper.joins import (
     JoinSpec,
     Source,
@@ -31,6 +32,7 @@ from sqlstepper.joins import (
     parse_sources,
     sql_literal,
 )
+from sqlstepper.paths import Path
 from sqlstepper.setop import build_setop_steps
 from sqlstepper.subquery import build_subquery_steps, has_subqueries
 from sqlstepper.tail import (
@@ -110,6 +112,8 @@ class Step:
     detail: dict[str, Any] | None = None
     # CTE queries: the CTE this step builds (None: the main query).
     scope: str | None = None
+    # The part of the user's SQL this step runs (spec 012): {main, reads, context}.
+    highlight: dict[str, list[list[int]]] | None = None
 
 
 def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
@@ -976,25 +980,46 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
 
-def build_steps(
-    engine: Engine,
-    sql: str,
-    numbering: Iterator[int] | None = None,
-    outer_rows: dict[int, int] | None = None,
-    query_numbering: Iterator[int] | None = None,
-) -> list[Step]:
+def build_steps(engine: Engine, sql: str, outer_rows: dict[int, int] | None = None) -> list[Step]:
     """The steps of `sql`. `outer_rows` chooses, per correlated subquery number, the outer
     row whose own steps are shown (spec 010; the first row by default)."""
+    # Subqueries and the parts of set operations are numbered in reading order across the
+    # whole request (specs 009, 011).
+    steps = _build_query(engine, sql, (), itertools.count(1), outer_rows or {}, itertools.count(1))
+    add_highlights(sql, steps)
+    return steps
+
+
+def _build_query(
+    engine: Engine,
+    sql: str,
+    path: Path,
+    numbering: Iterator[int],
+    outer_rows: dict[int, int],
+    query_numbering: Iterator[int],
+) -> list[Step]:
+    """The steps of `sql`, which sits at `path` in the user's tree; each step not placed
+    by a deeper level gets that path (plus its own `_rel`, if it set one)."""
+
+    def build(body: str, rel: Path = ()) -> list[Step]:
+        return _build_query(engine, body, path + rel, numbering, outer_rows, query_numbering)
+
+    steps = _route(engine, sql, build, numbering, outer_rows, query_numbering)
+    for step in steps:
+        if getattr(step, "_path", None) is None:
+            step._path = path + getattr(step, "_rel", ())
+    return steps
+
+
+def _route(
+    engine: Engine,
+    sql: str,
+    build: Callable[..., list[Step]],
+    numbering: Iterator[int],
+    outer_rows: dict[int, int],
+    query_numbering: Iterator[int],
+) -> list[Step]:
     select = _parse_query(sql)
-    # Subqueries are numbered in reading order across the whole request (spec 009).
-    numbering = numbering or itertools.count(1)
-    outer_rows = outer_rows or {}
-    # So are the parts of set operations ("query 1", "query 2", …; spec 011).
-    query_numbering = query_numbering or itertools.count(1)
-
-    def build(body: str) -> list[Step]:
-        return build_steps(engine, body, numbering, outer_rows, query_numbering)
-
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
         return build_cte_steps(engine, select, build)

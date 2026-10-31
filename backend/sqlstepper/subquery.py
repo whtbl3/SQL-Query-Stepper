@@ -26,6 +26,7 @@ from sqlstepper.cte import (
 from sqlstepper.engine import RID, Engine
 from sqlstepper.errors import StepError, UnsupportedFeature
 from sqlstepper.grouping import show_value
+from sqlstepper.paths import Path, path_of
 
 _HOLDERS = (exp.Subquery, exp.Exists)
 
@@ -58,6 +59,15 @@ def subqueries_in(node: exp.Expression | None) -> list[exp.Expression]:
             if not _is_own(n):
                 found.append(n)
     return found
+
+
+def _original_path(node: exp.Expression, main: exp.Select, wrapped: dict[int, str]) -> Path:
+    """`node`'s path in the query as written: without the aliases put around unnamed
+    SELECT subqueries (spec 012)."""
+    path = path_of(node, main)
+    if len(path) > 1 and path[0][0] == "expressions" and path[0][1] in wrapped:
+        return (path[0], *path[2:])
+    return path
 
 
 def has_subqueries(select: exp.Select) -> bool:
@@ -154,7 +164,8 @@ def build_subquery_steps(
             raise UnsupportedFeature("subquery in JOIN ON")
 
     main = select.copy()
-    for i, name in _output_names(engine, select).items():
+    wrapped = _output_names(engine, select)
+    for i, name in wrapped.items():
         # exp.alias_ would set a Subquery's own (table) alias; wrap it instead.
         e = main.expressions[i]
         e.replace(exp.Alias(this=e.copy(), alias=exp.to_identifier(name, quoted=True)))
@@ -180,6 +191,7 @@ def build_subquery_steps(
     try:
         for node, kind, clause in found:
             body = _body(node)
+            body_path = _original_path(body, main, wrapped)
             if _is_correlated(engine, body, select):
                 if isinstance(body, exp.SetOperation):
                     raise UnsupportedFeature("set operation in a correlated subquery")
@@ -198,6 +210,8 @@ def build_subquery_steps(
                     body=body.copy(),
                     outer_refs=outer_refs(engine, body),
                     build=build,
+                    body_path=body_path,
+                    holder_path=_original_path(node, main, wrapped),
                     chosen=outer_rows.get(n, 0),
                 )
                 correlated.append(key)
@@ -217,7 +231,7 @@ def build_subquery_steps(
                 scope = f"{label} ({clause})"
                 column_list = []
             body_sql = body.sql("duckdb")
-            own_steps = build(body_sql)
+            own_steps = build(body_sql, body_path)
             set_scope(own_steps, scope)
             done = materialise(
                 engine,

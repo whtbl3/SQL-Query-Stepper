@@ -18,6 +18,7 @@ from sqlglot import exp
 from sqlstepper.cte import quote
 from sqlstepper.engine import RID, Engine, is_hidden
 from sqlstepper.errors import UnsupportedFeature
+from sqlstepper.paths import Path, path_of
 
 _counter = itertools.count()
 
@@ -56,11 +57,12 @@ def _leaf(
     engine: Engine,
     node: exp.Select,
     name: str,
-    build: Callable[[str], list[Any]],
+    build: Callable[..., list[Any]],
     created: list[str],
+    rel: Path,
 ) -> tuple[_Side, list[Any]]:
     sql = node.sql("duckdb")
-    steps = build(sql)
+    steps = build(sql, rel)
     for step in steps:
         if step.scope is None:
             step.scope = name
@@ -328,7 +330,7 @@ def _part(node: exp.Expression) -> exp.Expression:
 def build_setop_steps(
     engine: Engine,
     query: exp.SetOperation,
-    build: Callable[[str], list[Any]],
+    build: Callable[..., list[Any]],
     numbering: Iterator[int],
     run: Run,
     make_step: Callable[..., Any],
@@ -343,13 +345,16 @@ def build_setop_steps(
     def walk(node: exp.Expression) -> _Side:
         part = _part(node)
         if isinstance(part, exp.Select):
-            side, own = _leaf(engine, part, f"query {next(numbering)}", build, created)
+            name = f"query {next(numbering)}"
+            side, own = _leaf(engine, part, name, build, created, path_of(part, query))
             steps.extend(own)
             return side
         assert isinstance(part, exp.SetOperation)
         left = walk(part.this)
         right = walk(part.expression)
         side, step = _combine(engine, part, left, right, run, make_step, created)
+        # The operator node: its keyword, and the sides it reads (spec 012).
+        step._rel = path_of(part, query)
         steps.append(step)
         return side
 
@@ -367,7 +372,7 @@ def build_setop_steps(
     return steps
 
 
-def _tail_steps(query: exp.SetOperation, result: _Side, build: Callable[[str], list[Any]]):
+def _tail_steps(query: exp.SetOperation, result: _Side, build: Callable[..., list[Any]]):
     """ORDER BY / LIMIT / OFFSET over the whole result: the same steps as for any query,
     over the result's rows, linked back to the combine step's kept rows."""
     if not any(query.args.get(a) for a in ("order", "limit", "offset")):

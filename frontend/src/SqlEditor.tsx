@@ -1,13 +1,15 @@
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { Prec } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { Prec, StateEffect, StateField } from "@codemirror/state";
+import { Decoration, type DecorationSet, EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import type { Highlight } from "./api";
+import { editorMarks } from "./highlight";
 
 // Colours come from CSS variables, so the editor follows the light/dark theme.
-const highlight = HighlightStyle.define([
+const syntaxStyle = HighlightStyle.define([
   { tag: tags.keyword, color: "var(--syntax-keyword)", fontWeight: "600" },
   { tag: [tags.string, tags.special(tags.string)], color: "var(--syntax-string)" },
   { tag: [tags.number, tags.bool, tags.null], color: "var(--syntax-number)" },
@@ -39,14 +41,30 @@ const editorTheme = EditorView.theme({
   },
 });
 
+// The current step's part of the query (spec 012), drawn as mark decorations.
+const setMarks = StateEffect.define<DecorationSet>();
+const stepMarks = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    for (const e of tr.effects) if (e.is(setMarks)) return e.value;
+    return marks.map(tr.changes);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 interface Props {
   initialValue: string;
   onChange: (value: string) => void;
   onRun: () => void;
+  /** The current step's spans of the query; null when the text is not the one that ran. */
+  highlight?: Highlight | null;
+  /** CSS custom property holding the current step's clause colour. */
+  colorVar?: string;
 }
 
-export function SqlEditor({ initialValue, onChange, onRun }: Props) {
+export function SqlEditor({ initialValue, onChange, onRun, highlight, colorVar }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
   // Keep the latest callbacks without recreating the editor.
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
@@ -54,7 +72,7 @@ export function SqlEditor({ initialValue, onChange, onRun }: Props) {
 
   useEffect(() => {
     if (!host.current) return;
-    const view = new EditorView({
+    const editor = new EditorView({
       parent: host.current,
       doc: initial.current,
       extensions: [
@@ -71,7 +89,8 @@ export function SqlEditor({ initialValue, onChange, onRun }: Props) {
         ),
         basicSetup,
         sql(),
-        syntaxHighlighting(highlight),
+        syntaxHighlighting(syntaxStyle),
+        stepMarks,
         editorTheme,
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({ "aria-label": "SQL query" }),
@@ -80,8 +99,36 @@ export function SqlEditor({ initialValue, onChange, onRun }: Props) {
         }),
       ],
     });
-    return () => view.destroy();
+    view.current = editor;
+    return () => {
+      editor.destroy();
+      view.current = null;
+    };
   }, []);
 
-  return <div className="sql-editor" ref={host} />;
+  // Draw the step's marks and bring its part into view.
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor) return;
+    const marks = editorMarks(editor.state.doc.toString(), highlight);
+    const set = Decoration.set(
+      marks.map((m) => Decoration.mark({ class: m.className }).range(m.from, m.to)),
+      true,
+    );
+    const target = marks.find((m) => m.className === "cm-step-main") ?? marks.at(-1);
+    editor.dispatch({
+      effects: [
+        setMarks.of(set),
+        ...(target ? [EditorView.scrollIntoView(target.from, { y: "nearest" })] : []),
+      ],
+    });
+  }, [highlight]);
+
+  return (
+    <div
+      className="sql-editor"
+      ref={host}
+      style={colorVar ? ({ "--step-color": `var(${colorVar})` } as CSSProperties) : undefined}
+    />
+  );
 }
