@@ -21,6 +21,7 @@ const CLAUSES: Record<string, ClauseStyle> = {
   subquery: { keyword: "SUBQUERY", colorVar: "--clause-subquery" },
   per_row: { keyword: "EACH ROW", colorVar: "--clause-subquery" },
   setop: { keyword: "SET OPERATION", colorVar: "--clause-setop" },
+  iterations: { keyword: "ITERATIONS", colorVar: "--clause-subquery" },
 };
 
 export function clauseOf(kind: string): ClauseStyle {

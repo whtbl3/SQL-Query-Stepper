@@ -26,7 +26,7 @@ export function vennRegion(operator: string): "both" | "overlap" | "left" {
 }
 
 /** Steps that list every row they read and mark the ones they drop. */
-const LISTS_ALL = ["where", "having", "qualify", "distinct", "limit", "setop"];
+const LISTS_ALL = ["where", "having", "qualify", "distinct", "limit", "setop", "iterations"];
 
 /** Rows a step reads and rows it passes on; `in` is null when it reads a table (FROM)
  *  or has no step before it. */
@@ -95,6 +95,10 @@ export function stepSummary(step: Step, previous: Step | undefined): string {
       const inputs = step.detail?.input_count;
       const runs = `Runs ${step.detail?.subquery ?? "the subquery"} once for each of the ${rows(step.rows.length)}`;
       return inputs !== undefined ? `${runs} (${inputs} different inputs).` : `${runs}.`;
+    }
+    case "iterations": {
+      const rounds = step.detail?.rounds ?? [];
+      return `Ran ${rows(Math.max(rounds.length - 1, 0), "round")} after the starting part and found ${rows(out)}.`;
     }
     case "setop":
       return out === all

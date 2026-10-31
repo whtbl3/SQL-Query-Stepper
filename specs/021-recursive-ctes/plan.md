@@ -1,5 +1,5 @@
 # Plan 021: WITH RECURSIVE, one iteration at a time
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 **Backend (new `recursive.py`, called from `cte.py`).** A CTE of WITH RECURSIVE whose body
@@ -57,3 +57,10 @@ round, fetched with `rounds`. Pipeline title "WITH RECURSIVE t, round k of n".
 ## Proof
 - Criteria 1, 2, 4, 5, 6: `test_recursive.py`; criterion 7: corpus.
 - Criterion 3: `timeline.test.ts` + e2e.
+
+## Departures (during the build)
+- The play order repeats the iterations step with each round (as the EACH ROW step is
+  repeated per outer row, spec 015); round 0 rows are not clickable (no recursive run).
+- The sample employees table gained `manager_id`, with an org-chart example.
+- Each round's produced rows are kept in a temp table once, so the checks and the kept
+  rows read the same rows in the same order.

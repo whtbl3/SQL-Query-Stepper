@@ -1,5 +1,5 @@
 # Spec 021: WITH RECURSIVE, one iteration at a time
-Status: Approved · Intent: roadmap "Later" item, chosen by the user 2026-10-31 · Author:
+Status: Implemented · Intent: roadmap "Later" item, chosen by the user 2026-10-31 · Author:
 koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -25,22 +25,22 @@ table is all rounds together, and the main query reads it as any CTE.
 - Me, following a graph with a cycle and seeing UNION drop the repeated rows, so it stops.
 
 ## Acceptance criteria
-- [ ] Given WITH RECURSIVE, then the CTE's group shows the starting part's steps, then one
+- [x] Given WITH RECURSIVE, then the CTE's group shows the starting part's steps, then one
       iterations step, then (for the chosen round) the recursive part's steps.
-- [ ] Given the iterations step, then each round shows its number, the rows it read (the
+- [x] Given the iterations step, then each round shows its number, the rows it read (the
       previous round's new rows), the rows it added and, with UNION, the rows it dropped
       as duplicates of earlier rows; the last round says it added nothing, so the loop
       stopped.
-- [ ] Given I choose a round (click, or while playing), then the recursive part's steps
+- [x] Given I choose a round (click, or while playing), then the recursive part's steps
       show for that round's input; playing goes through every round in turn, like a
       correlated subquery's rows (spec 015).
-- [ ] Given UNION ALL, then no row is dropped; given UNION, then repeated rows are dropped
+- [x] Given UNION ALL, then no row is dropped; given UNION, then repeated rows are dropped
       with "already found in round k".
-- [ ] Given the CTE's last step, then its table is every round's added rows, in round
+- [x] Given the CTE's last step, then its table is every round's added rows, in round
       order, and the main query reads it like any CTE (spec 008).
-- [ ] Given a loop that would not stop, then the steps stop after a set number of rounds or
+- [x] Given a loop that would not stop, then the steps stop after a set number of rounds or
       rows with a clear message, instead of running forever.
-- [ ] Given any recursive query in the correctness corpus, then the last step matches
+- [x] Given any recursive query in the correctness corpus, then the last step matches
       DuckDB (counting, a tree, a graph with a cycle under UNION, several columns, a
       recursive CTE read by another CTE).
 

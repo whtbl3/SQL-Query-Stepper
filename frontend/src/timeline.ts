@@ -7,27 +7,47 @@ import { clauseOf } from "./clause";
 
 export interface Block {
   subquery: string;
-  /** The subquery's number, the key of `outer_rows`. */
+  /** The subquery's number, the key of `outer_rows` (0 for a recursive CTE's block). */
   n: number;
+  /** A recursive CTE's block (spec 021): its name, the key of `rounds`. */
+  cte?: string;
   start: number;
   end: number;
+  /** The rows (outer rows, or rounds) the block repeats for: from `first`, `rows` of them. */
+  first: number;
   rows: number;
-  /** The outer row whose steps are shown now. */
+  /** The outer row (or round) whose steps are shown now. */
   chosen: number;
 }
 
 export function blocks(steps: Step[]): Block[] {
   const found: Block[] = [];
   steps.forEach((step, i) => {
-    if (step.kind !== "per_row") return;
+    if (step.kind !== "per_row" && step.kind !== "iterations") return;
     let end = i + 1;
     while (end < steps.length && steps[end].scope === step.scope) end++;
+    if (step.kind === "iterations") {
+      // A recursive CTE: its rounds 1 … last (round 0 is the starting part).
+      const last = (step.detail?.rounds?.length ?? 1) - 1;
+      found.push({
+        subquery: "",
+        n: 0,
+        cte: step.detail?.cte ?? "",
+        start: i,
+        end,
+        first: 1,
+        rows: Math.max(last, 0),
+        chosen: step.detail?.chosen ?? 1,
+      });
+      return;
+    }
     const subquery = step.detail?.subquery ?? "";
     found.push({
       subquery,
       n: Number(subquery.replace(/^subquery /, "")),
       start: i,
       end,
+      first: 0,
       rows: step.rows.length,
       chosen: step.detail?.chosen ?? 0,
     });
@@ -37,9 +57,18 @@ export function blocks(steps: Step[]): Block[] {
 
 export interface Entry {
   step: number;
-  /** Inside a correlated subquery's block: its number and the outer row. */
+  /** Inside a correlated subquery's block: its number and the outer row; inside a
+   *  recursive CTE's block: its name and the round. */
   subquery?: number;
+  cte?: string;
   row?: number;
+}
+
+/** Which block an entry is in, if any. */
+export function blockOf(e: Entry | undefined): string | undefined {
+  if (e?.subquery !== undefined) return `subquery ${e.subquery}`;
+  if (e?.cte !== undefined) return `cte ${e.cte}`;
+  return undefined;
 }
 
 export function timeline(steps: Step[]): Entry[] {
@@ -53,9 +82,10 @@ export function timeline(steps: Step[]): Entry[] {
       i++;
       continue;
     }
-    for (let row = 0; row < Math.max(block.rows, 1); row++) {
+    const id = block.cte !== undefined ? { cte: block.cte } : { subquery: block.n };
+    for (let row = block.first; row < block.first + Math.max(block.rows, 1); row++) {
       for (let s = block.start; s < block.end; s++) {
-        entries.push({ step: s, subquery: block.n, row });
+        entries.push({ step: s, ...id, row });
       }
     }
     i = block.end;
@@ -74,10 +104,10 @@ export function positionOf(entries: Entry[], steps: Step[], current: number): nu
 
 /** "Skip rows": the first entry after the block entry `t` is in; null outside a block. */
 export function afterBlock(entries: Entry[], t: number): number | null {
-  const n = entries[t]?.subquery;
+  const n = blockOf(entries[t]);
   if (n === undefined) return null;
   let i = t;
-  while (i < entries.length && entries[i].subquery === n) i++;
+  while (i < entries.length && blockOf(entries[i]) === n) i++;
   return i < entries.length ? i : entries.length - 1;
 }
 
@@ -112,15 +142,20 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
   const label = (e: Entry) => {
     const step = steps[e.step];
     const scope = step.scope ? ` (${step.scope})` : "";
-    const row = e.row !== undefined ? `, outer row ${e.row + 1}` : "";
+    const row =
+      e.cte !== undefined
+        ? `, round ${e.row}`
+        : e.row !== undefined
+          ? `, outer row ${e.row + 1}`
+          : "";
     return `Step ${e.step + 1}: ${step.label}${scope}${row}`;
   };
   const collapse = entries.length > MAX_SEGMENTS;
   const segs: BarSegment[] = [];
   entries.forEach((e, t) => {
     const prev = entries[t - 1];
-    const newRow = prev !== undefined && (prev.row !== e.row || prev.subquery !== e.subquery);
-    if (collapse && e.subquery !== undefined && !newRow && segs.length > 0) {
+    const newRow = prev !== undefined && (prev.row !== e.row || blockOf(prev) !== blockOf(e));
+    if (collapse && blockOf(e) !== undefined && !newRow && segs.length > 0) {
       segs[segs.length - 1].to = t + 1;
       return;
     }
@@ -134,9 +169,11 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
       kind: step.kind,
       stepLabel: step.label,
       label:
-        collapse && e.subquery !== undefined
-          ? `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`
-          : label(e),
+        collapse && e.cte !== undefined
+          ? `${e.cte}, round ${e.row}`
+          : collapse && e.subquery !== undefined
+            ? `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`
+            : label(e),
       groupStart: newGroup || newRow,
     });
   });

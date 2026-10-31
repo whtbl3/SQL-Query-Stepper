@@ -147,7 +147,14 @@ rows chip and a one-sentence summary, and an empty page with sample tables and e
 queries (spec 018); under the editor, "Tables in this query" chips open a table with the columns
 the query reads stressed (or go to a CTE's step), and the tables panel marks them "used"
 (spec 019); the pipeline always fits its width: groups away from the current step fold
-into one node and, if needed, steps other than the current one shrink (spec 020); step timeline (click or ←/→);
+into one node and, if needed, steps other than the current one shrink (spec 020);
+Spec 021: WITH RECURSIVE: a recursive CTE's group shows its starting part's steps (round
+0), an `iterations` step (every row of every round with `round`, kept / removed "already
+found in round k"; `detail` = `{cte, union, rounds: [{round, read, added, dropped}],
+round_of_row, chosen}`; its kept rows are the CTE's table), then the recursive part's
+steps for the chosen round (`POST /api/steps` takes `rounds: {"<cte>": k}`). Every round
+is computed by DuckDB; past 100 rounds or 10,000 rows the steps stop with a message;
+playing goes through the rounds. SELECT without FROM is one SELECT step. step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
