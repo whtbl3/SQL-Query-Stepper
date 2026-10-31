@@ -1,14 +1,7 @@
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec, StateEffect, StateField } from "@codemirror/state";
-import {
-  Decoration,
-  type DecorationSet,
-  EditorView,
-  WidgetType,
-  keymap,
-  showTooltip,
-} from "@codemirror/view";
+import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { type CSSProperties, useEffect, useRef } from "react";
@@ -105,7 +98,7 @@ const orderBadges = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-// The step under the pointer (spec 013): its part underlined and a tooltip naming it.
+// The step under the pointer (spec 013): its part lit (no tooltip: it covered the text).
 interface Pointed {
   from: number;
   to: number;
@@ -119,27 +112,12 @@ const pointedStep = StateField.define<Pointed | null>({
     for (const e of tr.effects) if (e.is(setPointed)) return e.value;
     return tr.docChanged ? null : value;
   },
-  provide: (field) => [
+  provide: (field) =>
     EditorView.decorations.from(field, (p) =>
       p
         ? Decoration.set([Decoration.mark({ class: "cm-step-pointed" }).range(p.from, p.to)])
         : Decoration.none,
     ),
-    showTooltip.from(field, (p) =>
-      p
-        ? {
-            pos: p.at,
-            above: true,
-            create: () => {
-              const dom = document.createElement("div");
-              dom.className = "cm-step-tip";
-              dom.textContent = p.label;
-              return { dom };
-            },
-          }
-        : null,
-    ),
-  ],
 });
 
 /** A step a place in the query belongs to: its label and its part (code points). */
