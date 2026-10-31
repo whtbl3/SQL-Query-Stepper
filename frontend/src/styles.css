@@ -1935,17 +1935,11 @@ kbd {
   }
 }
 
-/* The step under the pointer in the editor (spec 013): a pointer cursor and a tooltip,
-   no background (it darkened the step's own highlight). */
+/* The step under the pointer in the editor (spec 013): a light background. */
 .sql-editor .cm-step-pointed {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 3px;
   cursor: pointer;
-}
-
-.cm-step-tip {
-  padding: 3px 8px;
-  font-size: 12px;
-  color: var(--text);
-  white-space: nowrap;
 }
 
 /* Step header (spec 018): a badge with the clause icon, then a line with the rows chip
