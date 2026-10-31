@@ -124,7 +124,8 @@ counts DuckDB computes over both sides (PARTITION BY every column, NULLs equal);
 equal rows the first in written order is shown as kept. ORDER BY / LIMIT / OFFSET after
 the last query are `order` / `limit` steps over the result. BY NAME, a set operation in a
 correlated subquery, ORDER BY / LIMIT on a parenthesised set operation, and VALUES lists
-are unsupported. Spec 012: every step has `highlight` = `{main, reads, context}`, spans
+are unsupported (VALUES lists were later supported: each is kept as a table with row ids
+first, shown as "VALUES (n rows)", also as a CTE body). Spec 012: every step has `highlight` = `{main, reads, context}`, spans
 `[start, end)` in code points of the submitted SQL: the clause the step runs (a combine
 step: its operator; per_row: the subquery; window: its functions), what it reads
 (GROUP BY: its aggregates; per_row: the outer columns; combine: both sides), and for

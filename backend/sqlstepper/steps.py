@@ -46,6 +46,7 @@ from sqlstepper.tail import (
     previous_rows,
     select_rows,
 )
+from sqlstepper.values import build_values_steps, has_values
 from sqlstepper.where import (
     COMPARISONS as _COMPARISONS,
 )
@@ -147,9 +148,6 @@ def _check_select(select: exp.Select) -> None:
             raise UnsupportedFeature(_CLAUSE_NAMES.get(arg, arg.upper()))
     if not select.args.get("from_"):
         raise UnsupportedFeature("SELECT without FROM")
-    sources = [select.args["from_"], *(select.args.get("joins") or [])]
-    if any(isinstance(s.this, exp.Values) for s in sources):
-        raise UnsupportedFeature("VALUES lists")
 
 
 def _check_set_operation(node: exp.SetOperation) -> None:
@@ -1025,6 +1023,9 @@ def _route(
         return build_cte_steps(engine, select, build)
     if isinstance(select, exp.SetOperation):
         return build_setop_steps(engine, select, build, query_numbering, _run_text(engine), Step)
+    if has_values(select):
+        # A VALUES list is kept as a table with row ids first.
+        return build_values_steps(engine, select, build)
     if has_subqueries(select):
         return build_subquery_steps(engine, select, build, numbering, outer_rows)
     steps = _build_steps(engine, sql)
