@@ -1,4 +1,4 @@
-import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import type { Step } from "./api";
 import { ClauseIcon } from "./icons";
 import { SPEEDS, type Speed, announcement, stepAt } from "./playback";
@@ -52,6 +52,23 @@ export function PlayerBar({
   onSkipRows,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
+  // With dozens of steps a segment is a thin target: over the bar the wheel moves one step
+  // at a time (a native listener, so the pane does not scroll as well).
+  const wheel = useRef({ position, last: entries.length - 1, onGo });
+  wheel.current = { position, last: entries.length - 1, onGo };
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (delta === 0) return;
+      e.preventDefault();
+      const { position: at, last: end, onGo: go } = wheel.current;
+      go(Math.min(Math.max(at + (delta > 0 ? 1 : -1), 0), end));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
   const [pointed, setPointed] = useState<number | null>(null);
   const count = entries.length;
   const parts = barSegments(entries, steps);
@@ -188,6 +205,7 @@ export function PlayerBar({
               "player-segment",
               i <= here ? "done" : "",
               i === here ? "current" : "",
+              i === pointed ? "pointed" : "",
               part.groupStart ? "group-start" : "",
             ]
               .filter(Boolean)
@@ -205,6 +223,7 @@ export function PlayerBar({
               <ClauseIcon kind={parts[pointed].kind} label={parts[pointed].stepLabel} size={13} />
             </span>{" "}
             {parts[pointed].label}
+            <span className="player-tip-hint">click · scroll or ← → for one step</span>
           </span>
         )}
       </div>

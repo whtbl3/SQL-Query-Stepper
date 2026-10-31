@@ -223,3 +223,25 @@ test("a join table that fits has no sideways scrollbar", async ({ page }) => {
   const table = await box(page.locator(".result-scroll > .data"));
   expect(table.width).toBeGreaterThan((await box(scroll)).width - 2);
 });
+
+test("the wheel over the progress bar moves one step", async ({ page }) => {
+  await runExample(page, "Recursive CTE");
+  const bar = page.locator(".player-bar");
+  await bar.hover();
+  await page.mouse.wheel(0, 120);
+  await expect(page.locator(".player-count")).toHaveText(/^2 \//);
+  await page.mouse.wheel(0, -120);
+  await expect(page.locator(".player-count")).toHaveText(/^1 \//);
+});
+
+test("an opened group's fold button folds it", async ({ page }) => {
+  await runExample(page, "CTE");
+  // Go to the main query: the CTE's group folds; open it, then fold it with its button.
+  await page.locator(".pipeline-group.main .step").last().click();
+  const folded = page.locator(".folded-node button").first();
+  await folded.click();
+  const fold = page.locator(".pipeline-group-head .fold");
+  await expect(fold).toBeVisible();
+  await fold.click();
+  await expect(page.locator(".folded-node")).toHaveCount(1);
+});
