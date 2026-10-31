@@ -2383,3 +2383,12 @@ kbd {
 .data td.dim {
   opacity: 0.4;
 }
+
+/* A step's row count and change stay on one line; compact steps drop the word "rows". */
+.step-count {
+  white-space: nowrap;
+}
+
+.pipeline li.compact .rows-word {
+  display: none;
+}
