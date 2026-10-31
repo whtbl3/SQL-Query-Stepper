@@ -44,6 +44,8 @@ interface Props {
   /** Following a row (spec 025): the rows related to it, the traced row itself, and how
    *  to start tracing a row (its number becomes a button). */
   traced?: Set<number>;
+  /** Predict mode (spec 027): rows the guess got wrong. */
+  wrongRows?: Set<number>;
   traceOrigin?: number | null;
   onTrace?: (r: number) => void;
   /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
@@ -140,6 +142,7 @@ export function DataTable({
   moveFrom,
   fill = false,
   traced,
+  wrongRows,
   traceOrigin = null,
   onTrace,
 }: Props) {
@@ -292,6 +295,7 @@ export function DataTable({
                 r === selectedRow ? "chosen" : "",
                 bands?.[r].first && r > 0 ? "side-start" : "",
                 traced?.has(r) ? "traced" : "",
+                wrongRows?.has(r) ? "guess-wrong" : "",
                 r === traceOrigin ? "trace-origin" : "",
                 onTrace && !onRowClick ? "traceable" : "",
               ]
