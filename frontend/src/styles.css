@@ -713,11 +713,12 @@ kbd {
   overflow-x: auto;
 }
 
+/* Steps share the whole width, so a short pipeline does not leave the right side empty;
+   inside groups they keep a cap (below). */
 .pipeline li {
   position: relative;
   flex: 1 1 0;
   min-width: 118px;
-  max-width: 220px;
   display: flex;
 }
 
@@ -2257,6 +2258,7 @@ kbd {
   flex: 1 1 0;
   width: auto;
   min-width: 160px;
+  max-width: 220px;
 }
 
 .pipeline-group .pipeline li.compact,
@@ -2514,6 +2516,12 @@ kbd {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* The tables the query reads are tinted boxes: a small gap keeps them apart. */
+.table-tree.in-query {
+  display: grid;
+  gap: 4px;
 }
 
 .table-tree.in-query > li > details > summary {
