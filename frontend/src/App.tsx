@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
+import { ExampleList, ExamplesMenu } from "./Examples";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
 import { SqlEditor } from "./SqlEditor";
@@ -19,7 +20,6 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
-import { ClauseIcon } from "./icons";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
@@ -487,6 +487,7 @@ export function App() {
               <span className="hint">
                 <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
               </span>
+              <ExamplesMenu onPick={tryExample} />
               <button
                 type="button"
                 className="primary run"
@@ -571,19 +572,7 @@ export function App() {
                   </button>
                   <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
                 </div>
-                <ul className="examples" aria-label="Example queries">
-                  {samples.examples.map((e) => (
-                    <li key={e.title}>
-                      <button type="button" className="example" onClick={() => tryExample(e.sql)}>
-                        <span className="example-icon">
-                          <ClauseIcon kind={e.icon} label={e.iconLabel ?? ""} size={18} />
-                        </span>
-                        <span className="example-title">{e.title}</span>
-                        <span className="example-text">{e.description}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <ExampleList onPick={tryExample} />
               </div>
             )
           )}
