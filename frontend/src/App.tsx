@@ -24,6 +24,7 @@ import {
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
+import { type Answer, type Verdict, check, questionFor } from "./predict";
 import { usedAliases } from "./queryTables";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
@@ -44,10 +45,12 @@ import {
   readEditorShare,
   readMotion,
   readOrderBadges,
+  readPredict,
   readSidebarOpen,
   readTheme,
   writeEditorShare,
   writeOrderBadges,
+  writePredict,
   writeSidebarOpen,
 } from "./theme";
 import { afterBlock, blocks, positionOf, timeline } from "./timeline";
@@ -88,6 +91,9 @@ export function App() {
   // Motion on or off (spec 022); the system decides until the user chooses.
   const [motion, setMotion] = useState(readMotion);
   const [showOrder, setShowOrder] = useState(readOrderBadges);
+  // Predict mode (spec 027): the verdict of each answered step; new steps start over.
+  const [predict, setPredict] = useState(readPredict);
+  const [verdicts, setVerdicts] = useState<Map<number, Verdict>>(new Map());
   // biome-ignore lint/correctness/useExhaustiveDependencies: applied once, then on toggle
   useEffect(() => applyMotion(motion, false), []);
   function toggleMotion() {
@@ -460,6 +466,32 @@ export function App() {
     [showOrder, sql, ranSql, steps],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new step list starts over
+  useEffect(() => setVerdicts(new Map()), [steps]);
+  const question = predict ? questionFor(steps, current) : null;
+  const pending = question !== null && !verdicts.has(current);
+  // Playing stops at a question.
+  useEffect(() => {
+    if (pending && playing) setPlaying(false);
+  }, [pending, playing]);
+  // Row counts from the first unanswered question on would give its answer away.
+  const hiddenCounts = useMemo(() => {
+    if (!predict) return undefined;
+    const first = steps.findIndex((_, i) => questionFor(steps, i) !== null && !verdicts.has(i));
+    return new Set(first < 0 ? [] : steps.map((_, i) => i).filter((i) => i >= first));
+  }, [predict, steps, verdicts]);
+  const score = predict
+    ? { right: [...verdicts.values()].filter((v) => v.right).length, answered: verdicts.size }
+    : null;
+  function togglePredict() {
+    writePredict(!predict);
+    setPredict(!predict);
+    setVerdicts(new Map());
+  }
+  function answer(a: Answer) {
+    setVerdicts((was) => new Map(was).set(current, check(steps, current, a)));
+  }
+
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
     if (!found) return null;
@@ -676,6 +708,7 @@ export function App() {
               onSelect={setCurrent}
               traceSteps={trace ? new Set(trace.rows.keys()) : undefined}
               traceRemoved={trace?.removed?.step ?? null}
+              hiddenCounts={hiddenCounts}
             />
           )}
           {steps.length > 0 && (
@@ -688,6 +721,9 @@ export function App() {
               onGo={goTo}
               onPlayPause={playPause}
               onSpeed={chooseSpeed}
+              predict={predict}
+              onPredict={togglePredict}
+              score={score}
               onSkipRows={
                 afterBlock(entries, position) !== null
                   ? () => goTo(afterBlock(entries, position) ?? position)
@@ -704,6 +740,11 @@ export function App() {
               onChooseOuterRow={chooseOuterRow}
               onChooseRound={chooseRound}
               trace={trace}
+              predict={
+                question
+                  ? { question, verdict: verdicts.get(current) ?? null, onAnswer: answer }
+                  : null
+              }
               onTrace={(node) =>
                 setTraceOrigin((was) =>
                   node && was && was.step === node.step && was.row === node.row ? null : node,

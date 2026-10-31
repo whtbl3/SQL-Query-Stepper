@@ -28,6 +28,7 @@
 | 24 | A diagram for each step (Venn, sieve, baskets, lanes) | Implemented | [024](../specs/024-step-diagrams/spec.md) |
 | 25 | Follow one row through every step | Implemented | [025](../specs/025-row-trace/spec.md) |
 | 26 | Execution order numbers in the editor | Implemented | [026](../specs/026-order-badges/spec.md) |
+| 27 | Predict a step, then reveal it | Implemented | [027](../specs/027-predict-reveal/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

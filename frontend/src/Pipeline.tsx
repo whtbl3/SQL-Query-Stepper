@@ -13,12 +13,21 @@ interface Props {
   /** Following a row (spec 025): the steps it passes, and the one that removed it. */
   traceSteps?: Set<number>;
   traceRemoved?: number | null;
+  /** Predict mode (spec 027): steps whose row counts would give the answer away. */
+  hiddenCounts?: Set<number>;
 }
 
 /** The query's logical steps in order; bar length shows how many rows each step holds.
  *  With CTEs, the steps that build each CTE are grouped under its name, and each group
  *  says which CTEs it reads (a link to the step holding that CTE's table). */
-export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = null }: Props) {
+export function Pipeline({
+  steps,
+  current,
+  onSelect,
+  traceSteps,
+  traceRemoved = null,
+  hiddenCounts,
+}: Props) {
   const counts = steps.map(keptCount);
   const groups = scopeGroups(steps);
   const host = useRef<HTMLDivElement>(null);
@@ -123,16 +132,20 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
                 {stepKeyword(step)}
               </span>
               <span className="step-detail">{stepDetail(step)}</span>
-              <span className="step-count">
-                {counts[i]}
-                <span className="rows-word"> {counts[i] === 1 ? "row" : "rows"}</span>
-                {change !== 0 && (
-                  <span className={change < 0 ? "fewer" : "more"}>
-                    {" "}
-                    {change > 0 ? `+${change}` : `−${-change}`}
-                  </span>
-                )}
-              </span>
+              {hiddenCounts?.has(i) ? (
+                <span className="step-count">? rows</span>
+              ) : (
+                <span className="step-count">
+                  {counts[i]}
+                  <span className="rows-word"> {counts[i] === 1 ? "row" : "rows"}</span>
+                  {change !== 0 && (
+                    <span className={change < 0 ? "fewer" : "more"}>
+                      {" "}
+                      {change > 0 ? `+${change}` : `−${-change}`}
+                    </span>
+                  )}
+                </span>
+              )}
             </button>
           </li>
         );

@@ -389,3 +389,28 @@ test("a traced join row lights its pair in both inputs without pointing", async 
   await page.mouse.move(0, 0);
   await expect(page.locator(".join-inputs tbody tr.highlighted")).toHaveCount(2);
 });
+
+test("predict mode hides a step behind a question, then reveals it with the verdict", async ({
+  page,
+}) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.getByRole("button", { name: "Predict", exact: true }).click();
+  await page.locator(".pipeline .step", { hasText: "GROUP BY" }).first().click();
+  await expect(page.locator(".predict-ask")).toContainText("How many groups");
+  await expect(page.locator(".result-scroll")).toHaveCount(0);
+  await expect(page.locator(".pipeline li.current .step-count")).toHaveText("? rows");
+  await page.locator(".predict-count").fill("3");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".predict-verdict.right")).toContainText("3 groups");
+  await expect(page.locator(".predict-score")).toHaveText("1 / 1");
+  // WHERE: leave every row ticked; the removed ones come back marked wrong.
+  await page.locator(".pipeline .step", { hasText: "WHERE" }).first().click();
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".predict-verdict.wrong")).toBeVisible();
+  await expect(page.locator(".result-scroll > .data tbody tr.guess-wrong")).toHaveCount(3);
+  await expect(page.locator(".predict-score")).toHaveText("1 / 2");
+  // Off: everything shows again.
+  await page.getByRole("button", { name: "Predict", exact: true }).click();
+  await expect(page.locator(".predict-score")).toHaveCount(0);
+  await expect(page.locator(".predict-verdict")).toHaveCount(0);
+});

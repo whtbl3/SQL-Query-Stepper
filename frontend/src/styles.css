@@ -1773,7 +1773,7 @@ kbd {
 .player-bar {
   position: relative;
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 160px;
   gap: 2px;
   height: 22px;
   align-items: center;
@@ -3270,4 +3270,103 @@ kbd {
 
 .cm-order-badge.current:hover {
   background: var(--clause);
+}
+
+/* ---------- Predict, then reveal (spec 027) ---------- */
+
+.player-predict {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.predict-toggle.on {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.predict-score {
+  font: 600 12px var(--font-mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.predict {
+  display: grid;
+  gap: 12px;
+  padding: 16px 14px;
+}
+
+.predict-ask {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.predict-count {
+  width: 120px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: 600 15px var(--font-mono);
+}
+
+.predict-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.predict-table {
+  overflow-x: auto;
+}
+
+.predict-table .hint {
+  margin: 0 0 6px;
+}
+
+.predict-table tr.choosable {
+  cursor: pointer;
+}
+
+.predict-table tr.unticked td:not(.predict-pick) {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.predict-table tr.picked td {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.predict-pick {
+  width: 1%;
+  text-align: center;
+}
+
+.predict-verdict {
+  display: block;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.predict-verdict.right {
+  color: var(--status-kept, #5fd38d);
+  background: color-mix(in srgb, var(--status-kept, #5fd38d) 12%, transparent);
+}
+
+.predict-verdict.wrong {
+  color: var(--status-removed);
+  background: color-mix(in srgb, var(--status-removed) 12%, transparent);
+}
+
+.data tbody tr.guess-wrong td.rownum {
+  color: var(--status-removed);
+  font-weight: 700;
+}
+
+.data tbody tr.guess-wrong td.rownum::after {
+  content: " ✕";
 }

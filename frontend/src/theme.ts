@@ -127,3 +127,22 @@ export function writeOrderBadges(on: boolean): void {
     // No storage: the choice lasts until the page closes.
   }
 }
+
+const PREDICT_KEY = "sqlstepper.predict";
+
+/** Predict mode (spec 027): off unless turned on. */
+export function readPredict(): boolean {
+  try {
+    return localStorage.getItem(PREDICT_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function writePredict(on: boolean): void {
+  try {
+    localStorage.setItem(PREDICT_KEY, on ? "on" : "off");
+  } catch {
+    // No storage: the choice lasts until the page closes.
+  }
+}
