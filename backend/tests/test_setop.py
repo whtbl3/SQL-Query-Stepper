@@ -12,7 +12,13 @@ CUSTOMER_IDS = "SELECT customer_id FROM customers"  # 1, 2, 3, 4
 
 def test_every_part_must_be_a_select(engine):
     with pytest.raises((NotSelect, UnsupportedFeature)):
-        build_steps(engine, f"{ORDERS_IDS} UNION VALUES (1)")
+        build_steps(engine, f"{ORDERS_IDS} UNION (PIVOT orders ON status USING count(*))")
+
+
+def test_a_values_part_is_a_select_over_a_list(engine):
+    # VALUES lists are supported since the VALUES fix; sqlglot reads them as SELECT * FROM.
+    last = build_steps(engine, f"{ORDERS_IDS} UNION VALUES (7)")[-1]
+    assert [7] in last.rows
 
 
 def test_files_stay_blocked_in_any_part(engine):

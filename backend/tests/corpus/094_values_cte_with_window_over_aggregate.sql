@@ -1,0 +1,1 @@
+WITH st(status, k) AS (VALUES ('Completed', 1), ('Cancelled', 2), ('Pending', 3)) SELECT st.status, COUNT(o.order_id) AS n, ROUND(100.0 * COUNT(o.order_id) / SUM(COUNT(o.order_id)) OVER (), 1) AS pct FROM st LEFT JOIN orders o ON o.status = st.status GROUP BY st.status, st.k ORDER BY st.k
