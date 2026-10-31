@@ -173,6 +173,8 @@ export function Pipeline({ steps, current, onSelect }: Props) {
           <section
             key={group.start}
             className={`pipeline-group${group.scope === null ? " main" : ""}${isFolded[gi] ? " folded" : ""}`}
+            // Groups share the width by how many steps they show, so no side is left empty.
+            style={isFolded[gi] ? undefined : { flexGrow: group.end - group.start }}
             aria-label={group.scope ?? "Main query"}
           >
             <header className="pipeline-group-head">
