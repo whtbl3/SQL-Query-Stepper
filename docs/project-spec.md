@@ -121,14 +121,21 @@ counts DuckDB computes over both sides (PARTITION BY every column, NULLs equal);
 equal rows the first in written order is shown as kept. ORDER BY / LIMIT / OFFSET after
 the last query are `order` / `limit` steps over the result. BY NAME, a set operation in a
 correlated subquery, ORDER BY / LIMIT on a parenthesised set operation, and VALUES lists
-are unsupported.
+are unsupported. Spec 012: every step has `highlight` = `{main, reads, context}`, spans
+`[start, end)` in code points of the submitted SQL: the clause the step runs (a combine
+step: its operator; per_row: the subquery; window: its functions), what it reads
+(GROUP BY: its aggregates; per_row: the outer columns; combine: both sides), and for
+steps with a scope the CTE / subquery / part they belong to. Found by the path of each
+step's query in the user's tree and sqlglot's token offsets; a part that cannot be found
+is left out. The editor shows them while its text is the text that ran.
 `children` arrives with later roadmap items.
 
 The browser remembers loaded tables (localStorage) and re-sends them when the server
 has lost them, e.g. after a restart; the server itself still keeps nothing on disk.
 
 UI: left panel = tables; top = SQL editor; middle = step timeline (click or ←/→);
-main = table of the current step with row colors (kept / removed / added / NULL-padded)
+main = table of the current step with row colors; the editor highlights the
+current step's part of the query (spec 012); (kept / removed / added / NULL-padded)
 and the reason on hover. Windows: click a row to highlight its frame.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.

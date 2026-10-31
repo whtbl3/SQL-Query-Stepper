@@ -1,5 +1,5 @@
 # Plan 012: Highlight the SQL of each step
-From: spec.md (Approved 2026-10-30) · Approved by:
+From: spec.md (Approved 2026-10-30) · Approved by: koldbreaks@gmail.com (2026-10-30)
 
 ## Context
 Steps are built level by level from SQL text that sqlglot regenerates (CTE bodies,
@@ -69,3 +69,10 @@ run. Offsets are converted from code points to UTF-16 (`highlight.ts`, tested).
 - Criteria 1, 7, 9: `test_highlight.py` (each kind; CTE + main WHERE; comments/spacing).
 - Criteria 2–5: `test_highlight.py` (reads, context, per_row, combine).
 - Criterion 6, 8: frontend (scroll call, highlight dropped when text differs) + browser.
+
+## Departures (during the build)
+- Paths live in a small module of their own (`paths.py`), shared by the step builders
+  and `highlight.py`.
+- A clause with no positioned leaf (GROUP BY ALL, WHERE TRUE, LIMIT NULL) gets no span,
+  as planned; a GROUP BY step without GROUP BY (aggregates only) highlights only its
+  aggregates (reads), and the editor scrolls to them.
