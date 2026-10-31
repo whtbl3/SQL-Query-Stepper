@@ -163,3 +163,19 @@ test("the motion button turns motion on even with reduced motion", async ({ page
   await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
   expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
 });
+
+test("a pointed window row is clearly lit", async ({ page }) => {
+  await runExample(page, "Window");
+  await page.locator(".pipeline .step", { hasText: "WINDOW" }).first().click();
+  await page.waitForTimeout(1200); // the step's entrance motion
+  const row = page.locator(".window-table tbody tr").nth(1);
+  await row.hover();
+  await expect(row).toHaveClass(/current/);
+  await page.waitForTimeout(300); // the colour's short transition
+  const alpha = await row.evaluate((tr) => {
+    const bg = getComputedStyle(tr.querySelectorAll("td")[3]).backgroundColor;
+    const parts = bg.match(/[\d.]+/g) ?? [];
+    return parts.length === 4 ? Number(parts[3]) : 1;
+  });
+  expect(alpha).toBeGreaterThan(0.2);
+});

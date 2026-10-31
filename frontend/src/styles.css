@@ -881,16 +881,16 @@ kbd {
   margin: 0 0 0 auto;
   padding: 0;
   display: flex;
-  gap: 12px;
-  font-size: 12px;
+  gap: 14px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 
 .legend li::before {
   content: "";
   display: inline-block;
-  width: 3px;
-  height: 11px;
+  width: 4px;
+  height: 13px;
   margin-right: 6px;
   vertical-align: -1px;
   border-radius: 1px;
@@ -1486,12 +1486,20 @@ kbd {
 }
 
 /* The chosen row and the rest of its frame. */
-.window-table tbody tr.in-frame td:not(.band) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+.window-table tbody tr.in-frame td:not(.band),
+.window-table tbody tr.in-frame:hover td:not(.band) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
-.window-table tbody tr.current td:not(.band) {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
+/* The pointed (or pinned) row: clearly lit, with a bar by its number. */
+.window-table tbody tr.current td:not(.band),
+.window-table tbody tr.current:hover td:not(.band) {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.window-table tbody tr.current .rownum {
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--text);
 }
 
 .window-table tbody tr.pinned .rownum {
@@ -1626,7 +1634,8 @@ kbd {
   cursor: pointer;
 }
 
-.data tbody tr[aria-selected]:hover td {
+/* Correlated subqueries' rows (choosable); window rows keep their frame colours. */
+.data:not(.window-table) tbody tr[aria-selected]:hover td {
   background: var(--active-line);
 }
 
