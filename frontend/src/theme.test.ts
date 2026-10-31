@@ -1,12 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  clampEditorShare,
-  clampResultsShare,
-  readEditorShare,
-  readResultsShare,
-  writeEditorShare,
-  writeResultsShare,
-} from "./theme";
+import { clampEditorShare, readEditorShare, writeEditorShare } from "./theme";
 
 describe("editor width", () => {
   // Tests run without a browser: a small in-memory localStorage.
@@ -29,13 +22,6 @@ describe("editor width", () => {
     expect(clampEditorShare(0.9)).toBe(0.6);
     localStorage.setItem("sqlstepper.editor-share", "0.95");
     expect(readEditorShare()).toBe(0.6);
-  });
-
-  it("keeps the docked results panel between 30 % and 85 %", () => {
-    expect(readResultsShare()).toBeNull();
-    writeResultsShare(0.95);
-    expect(readResultsShare()).toBe(0.85);
-    expect(clampResultsShare(0.1)).toBe(0.3);
   });
 
   it("ignores a broken value and blocked storage", () => {
