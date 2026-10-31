@@ -59,3 +59,10 @@ describe("columnKind", () => {
     expect(columnKind([[null]], 0)).toBe("text");
   });
 });
+
+describe("formatCell for timestamps", () => {
+  it("shows a timestamp with a space between date and time", () => {
+    expect(formatCell("2026-10-01T08:30:00")).toBe("2026-10-01 08:30:00");
+    expect(formatCell("checkout")).toBe("checkout");
+  });
+});

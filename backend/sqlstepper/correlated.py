@@ -94,6 +94,9 @@ def _ref_text(column: exp.Column) -> str:
 
 
 def _literal(value: Any) -> exp.Expression:
+    # A datetime is also a date: test it first.
+    if isinstance(value, datetime.datetime):
+        return sqlglot.parse_one(f"TIMESTAMP '{value.isoformat(sep=' ')}'", read="duckdb")
     if isinstance(value, datetime.date):
         return sqlglot.parse_one(f"DATE '{value.isoformat()}'", read="duckdb")
     return sqlglot.parse_one(sql_literal(value), read="duckdb")

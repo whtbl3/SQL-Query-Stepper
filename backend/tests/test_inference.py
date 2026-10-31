@@ -20,6 +20,20 @@ def load_column(values: list[str | None]) -> tuple[str, list]:
         (["1", "2.5"], "DOUBLE", [1.0, 2.5]),
         (["true", "FALSE", None], "BOOLEAN", [True, False, None]),
         (["2024-01-31", None], "DATE", [datetime.date(2024, 1, 31), None]),
+        (
+            ["2026-10-01 08:30:00", "2026-10-01T08:45:12", None],
+            "TIMESTAMP",
+            [
+                datetime.datetime(2026, 10, 1, 8, 30),
+                datetime.datetime(2026, 10, 1, 8, 45, 12),
+                None,
+            ],
+        ),
+        (
+            ["2026-10-01", "2026-10-02 09:15"],
+            "TIMESTAMP",
+            [datetime.datetime(2026, 10, 1), datetime.datetime(2026, 10, 2, 9, 15)],
+        ),
         (["Alice", "Bob"], "VARCHAR", ["Alice", "Bob"]),
     ],
 )
@@ -34,6 +48,8 @@ def test_column_types(values, expected_type, expected_values):
         ["true", "1"],  # boolean + number
         ["2024-01-31", "2024-02-30"],  # impossible date
         ["2024-1-5"],  # not strict YYYY-MM-DD
+        ["2026-10-01 25:00:00"],  # impossible time
+        ["2026-10-01 8:30"],  # not strict HH:MM
         ["yes", "no"],  # only true/false are booleans
     ],
 )

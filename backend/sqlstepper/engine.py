@@ -28,6 +28,9 @@ class ParsedTable:
 _INTEGER = re.compile(r"^-?\d+$")
 _DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# A date and a time of day ("2026-10-01 08:30:00", "2026-10-01T08:30", seconds and
+# fractions optional); a plain date may be mixed in (midnight).
+_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?)?$")
 _BOOLEANS = {"true": True, "false": False}
 
 
@@ -35,6 +38,12 @@ def _to_date(value: str) -> datetime.date:
     if not _DATE.match(value):
         raise ValueError(value)
     return datetime.date.fromisoformat(value)
+
+
+def _to_timestamp(value: str) -> datetime.datetime:
+    if not _TIMESTAMP.match(value):
+        raise ValueError(value)
+    return datetime.datetime.fromisoformat(value)
 
 
 def _to_boolean(value: str) -> bool:
@@ -59,6 +68,7 @@ _TYPES = [
     ("DOUBLE", _to_decimal),
     ("BOOLEAN", _to_boolean),
     ("DATE", _to_date),
+    ("TIMESTAMP", _to_timestamp),
 ]
 
 

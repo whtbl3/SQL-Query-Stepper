@@ -150,3 +150,25 @@ def test_comments_do_not_leak_into_notes(engine):
     answers = group(steps, SUB)[0]
     assert answers.detail["outer_refs"] == ["c.customer_id"]
     assert "--" not in answers.detail["notes"][0] and "/*" not in answers.detail["notes"][0]
+
+
+def test_a_timestamp_from_the_outer_row_is_written_in():
+    from sqlstepper.engine import Engine
+
+    engine = Engine()
+    engine.load_table(
+        "events",
+        ["event_id", "user_id", "created_at"],
+        [
+            ["1", "101", "2026-10-01 08:30:00"],
+            ["2", "101", "2026-10-01 08:45:12"],
+            ["3", "102", "2026-10-01 09:15:30"],
+        ],
+    )
+    sql = (
+        "SELECT e.event_id FROM events e WHERE EXISTS (SELECT 1 FROM events l "
+        "WHERE l.user_id = e.user_id AND l.created_at < e.created_at)"
+    )
+    steps = build_steps(engine, sql)
+    assert steps[-1].rows == [[2]]
+    assert any("'2026-10-01 08:30:00' AS TIMESTAMP" in s.label for s in steps)
