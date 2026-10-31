@@ -41,6 +41,11 @@ interface Props {
   /** Step tables (spec 023): columns share the whole width, like a workbench's grid, and
    *  can be resized by dragging a header's right edge. */
   fill?: boolean;
+  /** Following a row (spec 025): the rows related to it, the traced row itself, and how
+   *  to start tracing a row (its number becomes a button). */
+  traced?: Set<number>;
+  traceOrigin?: number | null;
+  onTrace?: (r: number) => void;
   /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
   moveFrom?: (number | null)[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
@@ -134,6 +139,9 @@ export function DataTable({
   bands,
   moveFrom,
   fill = false,
+  traced,
+  traceOrigin = null,
+  onTrace,
 }: Props) {
   const body = useRef<HTMLTableSectionElement>(null);
   // Column widths set by dragging a header's right edge (step tables); a double click on
@@ -283,6 +291,8 @@ export function DataTable({
                 rowClass(r),
                 r === selectedRow ? "chosen" : "",
                 bands?.[r].first && r > 0 ? "side-start" : "",
+                traced?.has(r) ? "traced" : "",
+                r === traceOrigin ? "trace-origin" : "",
               ]
                 .filter(Boolean)
                 .join(" ") || undefined
@@ -291,16 +301,20 @@ export function DataTable({
             aria-selected={onRowClick ? r === selectedRow : undefined}
             onClick={onRowClick && (() => onRowClick(r))}
             onKeyDown={
-              onRowClick &&
+              (onRowClick || onTrace) &&
               ((e) => {
-                if (e.key === "Enter" || e.key === " ") {
+                if (onRowClick && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   onRowClick(r);
+                }
+                if (onTrace && (e.key === "t" || e.key === "T")) {
+                  e.preventDefault();
+                  onTrace(r);
                 }
               })
             }
             // Rows can be focused so keyboard users get the same highlight as on hover.
-            tabIndex={onRowHover || onRowClick ? 0 : undefined}
+            tabIndex={onRowHover || onRowClick || onTrace ? 0 : undefined}
             onMouseEnter={onRowHover && (() => onRowHover(r))}
             onMouseLeave={onRowHover && (() => onRowHover(null))}
             onFocus={onRowHover && (() => onRowHover(r))}
@@ -311,7 +325,24 @@ export function DataTable({
                 {bands[r].first ? bands[r].label : ""}
               </td>
             )}
-            <td className="rownum">{r + 1}</td>
+            <td className="rownum">
+              {onTrace ? (
+                <button
+                  type="button"
+                  className="trace-button"
+                  title="Follow this row through the query (T)"
+                  aria-label={`Follow row ${r + 1} through the query`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTrace(r);
+                  }}
+                >
+                  {r + 1}
+                </button>
+              ) : (
+                r + 1
+              )}
+            </td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={dataCellClass(cell, r, c)} style={sized(c)}>

@@ -1,5 +1,5 @@
 # Spec 025: Follow one row through the query
-Status: Draft · Intent: user request 2026-10-31 (make the tool easier to understand; the
+Status: Implemented · Intent: user request 2026-10-31 (make the tool easier to understand; the
 first of three proposals) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -50,12 +50,13 @@ group Hanoi → result row 2".
 ## Decisions that change
 - None.
 
+## Decisions (2026-10-31, the recommendations approved)
+1. **Starting a trace:** a "trace" target on each row's number, and the T key on a focused
+   row; clicking a row elsewhere keeps its current meaning.
+2. **Marks:** a coloured bar on the row number and a light tint across the row, the same
+   colour in every step; other rows unchanged.
+3. **Trail:** one line above the step's table, a chain of steps with the row's number in
+   each, the current step stressed.
+
 ## Open questions
-1. **How a trace starts.** Recommended: a small "trace" icon at the start of each row
-   when it is pointed at, and the T key on a focused row; clicking a row elsewhere keeps
-   its current meaning (pinning a window frame, choosing an outer row).
-2. **How related rows are marked.** Recommended: a coloured bar on the row number and a
-   light tint across the row, the same colour in every step; other rows stay as they are
-   (not dimmed), so the step still reads normally.
-3. **Where the trail sits.** Recommended: one line above the step's table, a chain of
-   steps with the row's number in each, the current step stressed.
+- None.

@@ -17,11 +17,14 @@ function Value({ value }: { value: Cell }) {
  *  it so its calculations can be read below. Nothing is chosen until the user does so. */
 export function WindowView({
   step,
+  traced,
   onlyRows = null,
 }: {
   step: Step;
   /** Show only these rows (a partition picked in the step's diagram, spec 024). */
   onlyRows?: number[] | null;
+  /** Rows related to the traced row (spec 025). */
+  traced?: Set<number>;
 }) {
   const d = step.detail ?? {};
   const [pinned, setPinned] = useState<number | null>(null);
@@ -92,6 +95,7 @@ export function WindowView({
                   [
                     states[r],
                     r === pinned ? "pinned" : "",
+                    traced?.has(r) ? "traced" : "",
                     bands[r].first && r > 0 ? "partition-start" : "",
                   ]
                     .filter(Boolean)

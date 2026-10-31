@@ -147,6 +147,15 @@ rows chip and a one-sentence summary, and an empty page with sample tables and e
 queries (spec 018); the tables panel lists the tables the last run read first ("Used by this
 query", with their aliases) and the others below, faded (spec 019); the pipeline always fits its width: groups away from the current step fold
 into one node and, if needed, steps other than the current one shrink (spec 020);
+step timeline (click or ←/→);
+main = table of the current step with row colors; the editor highlights the
+current step's part of the query (spec 012); a player bar under the pipeline plays the
+steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
+remembered; a progress bar with one segment per step to click or drag; Space, Home, End)
+(spec 014); a correlated subquery plays once per outer row: its EACH ROW step and steps
+repeat for each row, fetched with `outer_rows` (cached, the next row fetched ahead), with
+"row k / n", "Skip rows" and a same-input note (spec 015); (kept / removed / added / NULL-padded)
+and the reason on hover. Windows: click a row to highlight its frame.
 Spec 021: WITH RECURSIVE: a recursive CTE's group shows its starting part's steps (round
 0), an `iterations` step (every row of every round with `round`, kept / removed "already
 found in round k"; `detail` = `{cte, union, rounds: [{round, read, added, dropped}],
@@ -164,15 +173,11 @@ pane; thin scrollbars; step table columns can be resized by dragging header edge
 Spec 024: a diagram above each step that changes rows (join Venn, WHERE / HAVING / QUALIFY
 sieve, GROUP BY baskets, window lanes, set operation Venn, IN Venn) drawn from the step's
 data; a part filters the table; a switch hides them. The API adds `set_op.other` and
-`detail.in_subquery`. step timeline (click or ←/→);
-main = table of the current step with row colors; the editor highlights the
-current step's part of the query (spec 012); a player bar under the pipeline plays the
-steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
-remembered; a progress bar with one segment per step to click or drag; Space, Home, End)
-(spec 014); a correlated subquery plays once per outer row: its EACH ROW step and steps
-repeat for each row, fetched with `outer_rows` (cached, the next row fetched ahead), with
-"row k / n", "Skip rows" and a same-input note (spec 015); (kept / removed / added / NULL-padded)
-and the reason on hover. Windows: click a row to highlight its frame.
+`detail.in_subquery`.
+Spec 025: the row number of a step table follows that row through the query (or T): a
+trail above the table lists its row in every step (or its group), where it was removed
+and why; related rows are marked in every step and the pipeline rings the steps it
+reaches. Escape or a new run clears it.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
