@@ -196,6 +196,25 @@ export async function deleteTable(name: string): Promise<void> {
   await request("DELETE", `/api/tables/${encodeURIComponent(name)}`);
 }
 
+/** A table, CTE or subquery the query reads, and the columns it uses (spec 019). */
+export interface QueryTable {
+  name: string;
+  alias: string | null;
+  kind: "table" | "cte" | "subquery";
+  columns: string[];
+}
+
+export async function runQuery(
+  sql: string,
+  outerRows: Record<number, number> = {},
+): Promise<{ steps: Step[]; tables: QueryTable[] }> {
+  const data = await post<{ steps: Step[]; tables?: QueryTable[] }>("/api/steps", {
+    sql,
+    outer_rows: outerRows,
+  });
+  return { steps: data.steps, tables: data.tables ?? [] };
+}
+
 export async function runSteps(
   sql: string,
   outerRows: Record<number, number> = {},

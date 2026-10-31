@@ -5,24 +5,29 @@ import { Dialog } from "./Dialog";
 import { ExampleList, ExamplesMenu } from "./Examples";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
+import { QueryTables } from "./QueryTables";
 import { SqlEditor } from "./SqlEditor";
 import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type LoadResult,
+  type QueryTable,
   type Step,
   type TableInfo,
   deleteTable,
   listTables,
   loadCsv,
   loadMarkdown,
+  runQuery,
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
+import { usedColumnsByTable, usedIndexes } from "./queryTables";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
+import { cteResultStep } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -84,6 +89,10 @@ export function App() {
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
+  // The tables the last run read (spec 019); a table opened from them stresses the
+  // columns the query uses.
+  const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
+  const [viewUsed, setViewUsed] = useState(false);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -207,7 +216,8 @@ export function App() {
     setRunning(true);
     await ensureTables();
     try {
-      const fresh = await runSteps(query);
+      const { steps: fresh, tables: read } = await runQuery(query);
+      setQueryTables(read);
       fetched.current = new Map([[JSON.stringify({}), Promise.resolve(fresh)]]);
       setSteps(fresh);
       setRanSql(query);
@@ -215,6 +225,7 @@ export function App() {
       setCurrent(0);
     } catch (e) {
       setSteps([]);
+      setQueryTables([]);
       setQueryError({
         kind: e instanceof ApiError ? e.kind : "error",
         message: errorText(e),
@@ -370,6 +381,7 @@ export function App() {
   }
   const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
+  const usedColumns = viewed ? (usedColumnsByTable(queryTables).get(viewed.name) ?? []) : [];
 
   return (
     <div className={sidebarOpen ? "app" : "app sidebar-closed"}>
@@ -425,7 +437,11 @@ export function App() {
           notice={notice}
           error={addOpen ? null : tableError}
           onAdd={openAdd}
-          onView={setViewing}
+          onView={(name) => {
+            setViewUsed(false);
+            setViewing(name);
+          }}
+          used={[...usedColumnsByTable(queryTables).keys()]}
           onDelete={onDelete}
         />
       )}
@@ -455,7 +471,27 @@ export function App() {
         }
         onClose={() => setViewing(null)}
       >
-        {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
+        {viewed && viewUsed && usedColumns.length > 0 && (
+          <p className="dialog-note">
+            This query reads <strong>{usedColumns.join(", ")}</strong> from {viewed.name}; the other
+            columns are faint.
+          </p>
+        )}
+        {viewed && (
+          <DataTable
+            columns={viewed.columns}
+            types={viewed.types}
+            rows={viewed.rows}
+            markedColumns={viewUsed ? usedIndexes(viewed.columns, usedColumns) : []}
+            dimmedColumns={
+              viewUsed && usedColumns.length > 0
+                ? viewed.columns.flatMap((_, i) =>
+                    usedIndexes(viewed.columns, usedColumns).includes(i) ? [] : [i],
+                  )
+                : []
+            }
+          />
+        )}
       </Dialog>
 
       <main
@@ -482,6 +518,18 @@ export function App() {
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
+            />
+            <QueryTables
+              tables={queryTables}
+              stale={sql !== ranSql}
+              onOpenTable={(name) => {
+                setViewUsed(true);
+                setViewing(name);
+              }}
+              onOpenSource={(name) => {
+                const at = cteResultStep(steps, name, steps.length);
+                if (at !== null) setCurrent(at);
+              }}
             />
             <div className="editor-bar">
               <span className="hint">
