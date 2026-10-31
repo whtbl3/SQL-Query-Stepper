@@ -96,6 +96,9 @@ export interface StepDetail {
   expressions?: (string | null)[];
   /** ORDER BY: indexes of output columns that are sort keys, keys not selected, ties. */
   sort_columns?: number[];
+  /** Per sort column: DESC or not, and its place among the sort keys (1 = first). */
+  sort_desc?: boolean[];
+  sort_rank?: number[];
   extra?: { header: string; values: Cell[] }[];
   ties?: boolean[];
   tie_groups?: number[];

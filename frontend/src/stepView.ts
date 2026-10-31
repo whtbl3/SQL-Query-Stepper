@@ -38,6 +38,18 @@ export function tailColumns(step: Step): { header: string; values: Cell[] }[] {
 
 /** SELECT: the expression under each computed column's header (`← price * 2`). */
 export function headerNotes(step: Step): (string | null)[] | undefined {
+  if (step.kind === "order") {
+    // Name the sort keys under their headers: "↑ sorted by (1st)".
+    const cols = step.detail?.sort_columns ?? [];
+    if (cols.length === 0) return undefined;
+    const several = cols.length > 1;
+    return step.columns.map((_, i) => {
+      const k = cols.indexOf(i);
+      if (k < 0) return null;
+      const arrow = step.detail?.sort_desc?.[k] ? "↓ sorted, descending" : "↑ sorted, ascending";
+      return several ? `${arrow} (key ${step.detail?.sort_rank?.[k] ?? k + 1})` : arrow;
+    });
+  }
   if (step.kind === "per_row") {
     const kind = step.detail?.answer_kind;
     const note =

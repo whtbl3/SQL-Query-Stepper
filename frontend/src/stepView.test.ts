@@ -352,3 +352,25 @@ describe("per_row steps (spec 010)", () => {
     expect(perRowMarks(perRow("exists"))).toEqual([0]);
   });
 });
+
+describe("sort key notes", () => {
+  it("name each sort column's direction, and its rank when there are several", () => {
+    const order: Step = {
+      kind: "order",
+      label: "ORDER BY status DESC, id",
+      sql: "",
+      columns: ["id", "status", "amount"],
+      rows: [],
+      row_status: [],
+      reasons: [],
+      source_names: [],
+      sources: [],
+      detail: { sort_columns: [1, 0], sort_desc: [true, false], sort_rank: [1, 2] },
+    };
+    expect(headerNotes(order)).toEqual([
+      "↑ sorted, ascending (key 2)",
+      "↓ sorted, descending (key 1)",
+      null,
+    ]);
+  });
+});
