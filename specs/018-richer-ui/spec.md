@@ -1,5 +1,5 @@
 # Spec 018: A richer interface (icons, stepper, step headers, examples)
-Status: Draft · Intent: user request 2026-10-31 ("the interface is still too minimal") ·
+Status: Approved · Intent: user request 2026-10-31 ("the interface is still too minimal") ·
 Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -53,11 +53,12 @@ did; and the empty page offers sample tables and example queries in one click.
 ## Decisions that change
 - None (the pipeline keeps the same information, drawn as a stepper).
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Stepper direction:** horizontal, across the top of the steps pane.
+2. **Sample data:** a small shop (customers, orders, products, payments, employees with
+   departments), 5–12 rows each, with NULLs and ties where they teach something; tables
+   already loaded under the same name are kept, not replaced.
+3. **Icons:** simple one-colour line icons drawn in the app, no icon library.
+
 ## Open questions
-1. **Stepper direction.** Recommended: horizontal, across the top of the steps pane, as
-   the pipeline is today (a vertical list would take width from the tables).
-2. **Sample data.** Recommended: a small shop (customers, orders, products, payments,
-   employees with departments for window examples), 5–12 rows each, with NULLs and ties
-   where they teach something; loading it replaces nothing already loaded.
-3. **Icons.** Recommended: drawn in the app (simple line icons, one colour), no icon
-   library to download.
+- None.
