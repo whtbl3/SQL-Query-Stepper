@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
+import { CorrelatedView } from "./CorrelatedView";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { Pipeline } from "./Pipeline";
@@ -62,6 +63,8 @@ export function App() {
   // Playing the steps like a recording (spec 014).
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(readSpeed);
+  // On a correlated subquery row's closing beat ("returns 50 to row 3"; spec 016).
+  const [answer, setAnswer] = useState(false);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
@@ -179,8 +182,9 @@ export function App() {
       const fresh = await stepsFor(next);
       setOuterRows(next);
       setSteps(fresh);
+      // The row's run starts with the step after its EACH ROW step.
       const at = fresh.findIndex((s) => s.kind === "per_row" && s.detail?.subquery === subquery);
-      if (at >= 0) setCurrent(at);
+      if (at >= 0) select(Math.min(at + 1, fresh.length - 1));
     } catch (e) {
       setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
     }
@@ -197,7 +201,7 @@ export function App() {
       setSteps(fresh);
       setRanSql(sql);
       setOuterRows({});
-      setCurrent(0);
+      select(0);
     } catch (e) {
       setSteps([]);
       setQueryError({
@@ -216,7 +220,13 @@ export function App() {
 
   // The play order: a correlated subquery's steps once per outer row (spec 015).
   const entries = useMemo(() => timeline(steps), [steps]);
-  const position = positionOf(entries, steps, current);
+  const position = positionOf(entries, steps, current, answer);
+
+  /** Show step `i` of the steps as they are (pipeline, links); not a closing beat. */
+  function select(i: number) {
+    setCurrent(i);
+    setAnswer(false);
+  }
 
   // Step lists fetched for other outer rows during this run, by choice of rows.
   const fetched = useRef(new Map<string, Promise<Step[]>>());
@@ -248,6 +258,7 @@ export function App() {
     const rows = rowsFor(t);
     if (rows === null) {
       setCurrent(entry.step);
+      setAnswer(entry.beat === "answer");
       return;
     }
     try {
@@ -255,6 +266,7 @@ export function App() {
       setOuterRows(rows);
       setSteps(fresh);
       setCurrent(entry.step);
+      setAnswer(entry.beat === "answer");
     } catch (e) {
       setPlaying(false);
       setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
@@ -315,6 +327,7 @@ export function App() {
   }, []);
 
   const step = steps[current];
+  const block = blocks(steps).find((b) => current >= b.start && current < b.end);
   const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
 
@@ -431,7 +444,7 @@ export function App() {
           </div>
         )}
 
-        {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+        {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={select} />}
         {steps.length > 0 && (
           <PlayerBar
             steps={steps}
@@ -450,11 +463,20 @@ export function App() {
           />
         )}
 
-        {step ? (
+        {step && block ? (
+          <CorrelatedView
+            steps={steps}
+            current={current}
+            block={block}
+            entry={entries[position]}
+            onSelect={select}
+            onChooseOuterRow={chooseOuterRow}
+          />
+        ) : step ? (
           <StepBody
             steps={steps}
             current={current}
-            onSelect={setCurrent}
+            onSelect={select}
             onChooseOuterRow={chooseOuterRow}
           />
         ) : (
