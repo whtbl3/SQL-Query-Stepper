@@ -27,6 +27,14 @@ export interface Step {
   /** CTE queries: the CTE this step builds; null for the main query. */
   scope?: string | null;
   highlight?: Highlight | null;
+  /** What the step does, in one plain sentence (spec 028). */
+  meaning?: string | null;
+}
+
+/** What the query returns, in plain words (spec 028), and each CTE's table. */
+export interface QueryMeaning {
+  summary: string;
+  parts: { name: string; text: string }[];
 }
 
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
@@ -229,13 +237,12 @@ export async function runQuery(
   sql: string,
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
-): Promise<{ steps: Step[]; tables: QueryTable[] }> {
-  const data = await post<{ steps: Step[]; tables?: QueryTable[] }>("/api/steps", {
-    sql,
-    outer_rows: outerRows,
-    rounds,
-  });
-  return { steps: data.steps, tables: data.tables ?? [] };
+): Promise<{ steps: Step[]; tables: QueryTable[]; meaning: QueryMeaning | null }> {
+  const data = await post<{ steps: Step[]; tables?: QueryTable[]; meaning?: QueryMeaning | null }>(
+    "/api/steps",
+    { sql, outer_rows: outerRows, rounds },
+  );
+  return { steps: data.steps, tables: data.tables ?? [], meaning: data.meaning ?? null };
 }
 
 export async function runSteps(

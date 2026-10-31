@@ -29,6 +29,7 @@
 | 25 | Follow one row through every step | Implemented | [025](../specs/025-row-trace/spec.md) |
 | 26 | Execution order numbers in the editor | Implemented | [026](../specs/026-order-badges/spec.md) |
 | 27 | Predict a step, then reveal it | Withdrawn (not needed) | [027](../specs/027-predict-reveal/spec.md) |
+| 28 | What the query means, in plain words | Implemented | [028](../specs/028-query-meaning/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

@@ -3283,3 +3283,119 @@ kbd {
 .cm-order-badge.current:hover {
   background: var(--clause);
 }
+
+/* ---------- What the query means (spec 028) ---------- */
+
+.meaning {
+  flex: 0 1 auto;
+  max-height: 48%;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.meaning h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.meaning-stale {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.meaning.stale .meaning-summary,
+.meaning.stale .meaning-part,
+.meaning.stale .meaning-steps {
+  opacity: 0.55;
+}
+
+.meaning code {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--active-line);
+  font: 12.5px var(--font-mono);
+}
+
+.meaning-summary {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.meaning-part {
+  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.meaning code.meaning-name {
+  font-weight: 700;
+  color: var(--clause-other);
+}
+
+.meaning-steps {
+  display: grid;
+  gap: 1px;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.meaning-steps button {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  align-items: start;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meaning-steps button:hover,
+.meaning-steps button:focus-visible {
+  outline: none;
+  background: var(--active-line);
+}
+
+.meaning-steps li.current button {
+  background: color-mix(in srgb, var(--clause) 14%, transparent);
+}
+
+/* The step's number as in the pipeline and the editor badges. */
+.meaning-number {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--clause);
+  border-radius: 999px;
+  color: var(--clause);
+  font: 700 10px / 1 var(--font-mono);
+}
+
+.meaning-steps li.current .meaning-number {
+  background: var(--clause);
+  color: var(--bg);
+}
+
+.meaning-keyword {
+  margin-right: 2px;
+  font: 700 11.5px var(--font-mono);
+  color: var(--clause);
+}
