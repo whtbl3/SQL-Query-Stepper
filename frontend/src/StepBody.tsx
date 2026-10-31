@@ -50,6 +50,24 @@ export function StepBody({
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
+  // Whether the step's table is wider than its box (spec 023).
+  const scroller = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for a new step
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const measure = () => {
+      const table = box.firstElementChild as HTMLElement | null;
+      setWide(table !== null && table.scrollWidth > box.clientWidth + 1);
+    };
+    measure();
+    // The table settles after fonts and the entrance motion: watch it as well as its box.
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, [current, steps]);
   // Which way the view slides in (spec 022): forward to a later step, back to an earlier.
   const last = useRef(current);
   const direction = useRef<"forward" | "back">("forward");
@@ -144,8 +162,20 @@ export function StepBody({
           {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
       )}
-      {/* Rows move one by one only in small tables, so motion never costs a large one. */}
-      <div className={step.rows.length <= 200 ? "result-scroll animate-rows" : "result-scroll"}>
+      <p className="grid-bar">{gridText(step)}</p>
+      {/* Rows move one by one only in small tables, so motion never costs a large one.
+          A table wider than its box scrolls inside it; otherwise the pane scrolls and the
+          header stays in view (spec 023). */}
+      <div
+        ref={scroller}
+        className={[
+          "result-scroll",
+          step.rows.length <= 200 ? "animate-rows" : "",
+          wide ? "wide" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         {step.kind === "iterations" ? (
           <IterationsView step={step} onChooseRound={onChooseRound} />
         ) : step.kind === "group" ? (
@@ -213,6 +243,20 @@ function RowsChip({ step, previous }: { step: Step; previous: Step | undefined }
       )}
     </span>
   );
+}
+
+/** "11 rows · 4 columns · 3 removed": the size of the step's table (spec 023). */
+function gridText(step: Step): string {
+  const removed = step.row_status.filter((s) => s === "removed").length;
+  const rows = step.rows.length;
+  const columns = step.columns.length;
+  return [
+    `${rows} ${rows === 1 ? "row" : "rows"}`,
+    `${columns} ${columns === 1 ? "column" : "columns"}`,
+    removed > 0 ? `${removed} removed` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Join steps: result rows light up with the pointed-at row's pairs, and can be pointed at. */

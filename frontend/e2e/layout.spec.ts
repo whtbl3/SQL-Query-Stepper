@@ -179,3 +179,13 @@ test("a pointed window row is clearly lit", async ({ page }) => {
   });
   expect(alpha).toBeGreaterThan(0.2);
 });
+
+test("a step table that fits scrolls with the pane and shows column kinds", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
+  const scroll = page.locator(".result-scroll").first();
+  await expect(scroll).not.toHaveClass(/wide/);
+  expect(await scroll.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
+  await expect(page.locator(".result .col-kind").first()).toBeVisible();
+  await expect(page.locator(".grid-bar")).toContainText("columns");
+});

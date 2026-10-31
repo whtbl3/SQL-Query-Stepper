@@ -17,3 +17,24 @@ export function isNumericColumn(rows: Cell[][], index: number, type?: string): b
   const values = rows.map((r) => r[index]).filter((v) => v !== null);
   return values.length > 0 && values.every((v) => typeof v === "number");
 }
+
+export type ColumnKind = "number" | "text" | "date" | "bool" | "list";
+
+/** What a column holds, for the icon in its header (spec 023): from its DuckDB type when
+ *  known, otherwise from its values. */
+export function columnKind(rows: Cell[][], index: number, type?: string): ColumnKind {
+  if (type) {
+    if (NUMERIC_TYPE.test(type)) return "number";
+    if (/^(DATE|TIME|TIMESTAMP)/i.test(type)) return "date";
+    if (/^BOOL/i.test(type)) return "bool";
+    if (/\[\]$|^LIST/i.test(type)) return "list";
+    return "text";
+  }
+  const values = rows.map((r) => r[index]).filter((v) => v !== null);
+  if (values.length === 0) return "text";
+  if (values.every((v) => typeof v === "number")) return "number";
+  if (values.every((v) => typeof v === "boolean")) return "bool";
+  if (values.every((v) => Array.isArray(v))) return "list";
+  if (values.every((v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v))) return "date";
+  return "text";
+}

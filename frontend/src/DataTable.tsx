@@ -1,7 +1,7 @@
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
-import { formatCell, isNumericColumn } from "./format";
+import { type ColumnKind, columnKind, formatCell, isNumericColumn } from "./format";
 import { matchColor } from "./matchColors";
 import { motionOn } from "./theme";
 
@@ -54,6 +54,24 @@ function Truth({ value }: { value: boolean | null | "unknown" }) {
   if (value === "unknown") return <span className="truth truth-unknown">not TRUE</span>;
   const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
   return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
+}
+
+const KIND_TITLE: Record<ColumnKind, string> = {
+  number: "number",
+  text: "text",
+  date: "date or time",
+  bool: "true / false",
+  list: "list",
+};
+
+/** A column's kind as a small icon before its name (spec 023). */
+function KindIcon({ kind }: { kind: ColumnKind }) {
+  const glyph = { number: "#", text: "A", date: "◷", bool: "✓", list: "[]" }[kind];
+  return (
+    <span className={`col-kind kind-${kind}`} title={KIND_TITLE[kind]} aria-hidden="true">
+      {glyph}
+    </span>
+  );
 }
 
 function CellView({ value }: { value: Cell }) {
@@ -152,8 +170,11 @@ export function DataTable({
                     .join(" ") || undefined
                 }
               >
-                {prefix && <span className="alias">{prefix}</span>}
-                {name}
+                <span className="col-name">
+                  <KindIcon kind={columnKind(rows, i, types?.[i])} />
+                  {prefix && <span className="alias">{prefix}</span>}
+                  {name}
+                </span>
                 {types && <span className="type">{types[i]}</span>}
                 {headerNotes?.[i] && <span className="type">{headerNotes[i]}</span>}
               </th>
