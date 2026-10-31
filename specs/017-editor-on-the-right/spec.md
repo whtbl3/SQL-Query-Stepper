@@ -1,5 +1,5 @@
 # Spec 017: The SQL editor on the right
-Status: Draft · Intent: user request 2026-10-31 ("split the screen in two: the query input
+Status: Implemented · Intent: user request 2026-10-31 ("split the screen in two: the query input
 on the right, the rest as it is") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -21,15 +21,15 @@ visible whatever step is shown or however far the table is scrolled.
 - Me, scrolling down a long WHERE table and still seeing the WHERE in the editor.
 
 ## Acceptance criteria
-- [ ] Given a wide window, then the editor is on the right of the steps, about a third of
+- [x] Given a wide window, then the editor is on the right of the steps, about a third of
       the work area wide, and the steps fill the rest; the tables panel stays on the far
       left as today.
-- [ ] Given I scroll the steps, then the editor stays in view and uses the full height.
-- [ ] Given the divider between the two halves, when I drag it (or use the arrow keys on
+- [x] Given I scroll the steps, then the editor stays in view and uses the full height.
+- [x] Given the divider between the two halves, when I drag it (or use the arrow keys on
       it), then the widths change, within limits, and are remembered next time.
-- [ ] Given a query error, then it shows under the editor on the right.
-- [ ] Given a narrow window, then the editor goes back above the steps, as today.
-- [ ] Given everything on the left (pipeline, player, step views, highlight, row choice),
+- [x] Given a query error, then it shows under the editor on the right.
+- [x] Given a narrow window, then the editor goes back above the steps, as today.
+- [x] Given everything on the left (pipeline, player, step views, highlight, row choice),
       then it works as before.
 
 ## Out of scope

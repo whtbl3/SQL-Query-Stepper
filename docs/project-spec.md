@@ -133,7 +133,9 @@ is left out. The editor shows them while its text is the text that ran.
 The browser remembers loaded tables (localStorage) and re-sends them when the server
 has lost them, e.g. after a restart; the server itself still keeps nothing on disk.
 
-UI: left panel = tables; top = SQL editor; middle = step timeline (click or ←/→);
+UI: left panel = tables; on wide windows the work area is split: steps on the left, the
+SQL editor on the right at full height (about 35 %, divider draggable and remembered;
+spec 017), on narrow windows the editor is on top; step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,

@@ -1,5 +1,5 @@
 # Plan 017: The SQL editor on the right
-From: spec.md · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 Frontend only, layout only.
