@@ -70,10 +70,12 @@ export function StepBody({
   const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts unfiltered
   useEffect(() => setPicked(null), [current, steps]);
+  // Predict mode (spec 027): the step's table is not there until the question is answered.
+  const asking = predict !== null && !predict.verdict;
   // Whether the step's table is wider than its box (spec 023).
   const scroller = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for a new step
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for a new step, or once revealed
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
@@ -94,7 +96,7 @@ export function StepBody({
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);
     return () => observer.disconnect();
-  }, [current, steps]);
+  }, [current, steps, asking]);
   // Which way the view slides in (spec 022): forward to a later step, back to an earlier.
   const last = useRef(current);
   const direction = useRef<"forward" | "back">("forward");

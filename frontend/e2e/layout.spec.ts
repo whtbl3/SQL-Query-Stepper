@@ -408,6 +408,15 @@ test("predict mode hides a step behind a question, then reveals it with the verd
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.locator(".predict-verdict.wrong")).toBeVisible();
   await expect(page.locator(".result-scroll > .data tbody tr.guess-wrong")).toHaveCount(3);
+  // The revealed table is measured again, so the empty grid below lines up with its rows.
+  await expect
+    .poll(() =>
+      page.locator(".result-scroll").evaluate((el) => {
+        const row = el.querySelector("tbody tr") as HTMLElement;
+        return el.style.getPropertyValue("--row-h") === `${row.offsetHeight}px`;
+      }),
+    )
+    .toBe(true);
   await expect(page.locator(".predict-score")).toHaveText("1 / 2");
   // Off: everything shows again.
   await page.getByRole("button", { name: "Predict", exact: true }).click();

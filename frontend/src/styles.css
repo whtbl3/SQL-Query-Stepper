@@ -3353,8 +3353,8 @@ kbd {
 }
 
 .predict-verdict.right {
-  color: var(--status-kept, #5fd38d);
-  background: color-mix(in srgb, var(--status-kept, #5fd38d) 12%, transparent);
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
 
 .predict-verdict.wrong {
