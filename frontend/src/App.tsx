@@ -20,6 +20,7 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
+import { stepAtOffset } from "./sqlTarget";
 import {
   type LoadEntry,
   needsRestore,
@@ -335,6 +336,17 @@ export function App() {
   }, []);
 
   const step = steps[current];
+
+  function pickStep(offset: number) {
+    const found = stepAtOffset(steps, offset);
+    if (!found) return null;
+    return { label: `Step ${found.index + 1}: ${steps[found.index].label}`, span: found.span };
+  }
+
+  function pickClick(offset: number) {
+    const found = stepAtOffset(steps, offset);
+    if (found) setCurrent(found.index);
+  }
   const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
 
@@ -444,6 +456,9 @@ export function App() {
               // Spans point into the text that ran; after an edit they would point astray.
               highlight={step && sql === ranSql ? step.highlight : null}
               colorVar={step ? clauseOf(step.kind).colorVar : undefined}
+              // Clicking a part of the query goes to its step (spec 013), while the text ran.
+              pick={sql === ranSql ? pickStep : undefined}
+              onPick={sql === ranSql ? pickClick : undefined}
             />
             <div className="editor-bar">
               <span className="hint">
