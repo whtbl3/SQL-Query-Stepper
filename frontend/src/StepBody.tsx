@@ -20,6 +20,7 @@ import {
   truthColumns,
   visibleRows,
 } from "./stepView";
+import { sameInputAs } from "./timeline";
 
 interface Props {
   steps: Step[];
@@ -42,6 +43,7 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
   useEffect(() => setHover(null), [current, steps]);
   if (!step) return null;
   const clause = clauseOf(step.kind);
+  const sameInput = step.kind === "per_row" ? sameInputAs(step, step.detail?.chosen ?? 0) : null;
   const statuses = [...new Set(step.row_status)];
   const source = step.detail?.cte_source;
   const sourceStep = source ? cteResultStep(steps, source, current) : null;
@@ -106,6 +108,7 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
         <p className="cte-banner">
           The next steps run {step.detail?.subquery} for row{" "}
           <strong>{(step.detail?.chosen ?? 0) + 1}</strong> ({chosenValues(step)}).
+          {sameInput !== null && ` Same input as row ${sameInput + 1}, so the same answer.`}
           {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
       )}
