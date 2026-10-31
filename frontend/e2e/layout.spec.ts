@@ -202,3 +202,12 @@ test("a column can be widened by dragging its header edge", async ({ page }) => 
   await page.mouse.up();
   expect((await box(th)).width).toBeGreaterThan(start.width + 80);
 });
+
+test("a short table's box reaches the bottom with an empty grid", async ({ page }) => {
+  await runExample(page, "Recursive CTE");
+  await page.waitForTimeout(1200);
+  const pane = await box(page.locator(".steps-pane"));
+  const card = await box(page.locator(".steps-pane > .result"));
+  expect(pane.y + pane.height - (card.y + card.height)).toBeLessThan(48);
+  await expect(page.locator(".result-scroll.fill-grid")).toHaveCount(1);
+});

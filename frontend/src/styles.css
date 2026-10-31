@@ -2718,3 +2718,35 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A short table does not leave a blank pane (spec 023): the step's box reaches the bottom
+   and, under the last row, the grid goes on as faint empty rows (stripes and lines only,
+   no numbers), like a workbench's results grid. Long tables are unchanged. */
+.steps-pane > .result {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.steps-pane > .result > .result-scroll.fill-grid {
+  flex: 1 0 auto;
+  --stripe: color-mix(in srgb, var(--text) 2.5%, transparent);
+  --line: color-mix(in srgb, var(--border) 55%, transparent);
+  background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--row-h, 29px) - 1px),
+      var(--line) calc(var(--row-h, 29px) - 1px),
+      var(--line) var(--row-h, 29px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--row-h, 29px),
+      var(--stripe) var(--row-h, 29px),
+      var(--stripe) calc(var(--row-h, 29px) * 2)
+    );
+  background-position: 0 var(--grid-top, 0);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
