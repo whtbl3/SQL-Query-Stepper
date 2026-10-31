@@ -1,16 +1,12 @@
-"""The meaning as a purpose and a short story of steps (spec 030).
+"""What the query is for, said as a person would (spec 030).
 
-Built on the wording of `meaning.py`, by fixed rules over the user's parsed query:
-- a purpose sentence for the shapes recognised here (a list with conditions, a top-N, a
-  total over all rows, per-group counts and totals, two simple queries combined); None
-  otherwise, and the panel shows the plain summary instead;
-- the steps told in order: one sentence per CTE (and per side of a set operation), FROM
-  with its joins, GROUP BY with what it works out, then the other clauses; each sentence
-  lists the steps it tells, so the panel can light them and go to them.
-Names read as plain nouns ("big orders"), the written name in backticks the first time.
+Built on the wording of `meaning.py`, by fixed rules over the user's parsed query: a
+purpose sentence for the shapes recognised here (a list with conditions, a top-N, a total
+over all rows, per-group counts and totals, two simple queries combined); None otherwise,
+and the panel shows the plain summary instead. Names read as plain nouns ("big orders").
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import sqlglot
@@ -22,13 +18,10 @@ from sqlstepper.meaning import (
     _join_words,
     _limit_words,
     _value,
-    _window,
     code,
     column_words,
     condition,
-    query_summary,
 )
-from sqlstepper.paths import Path, path_of
 
 Schema = dict[str, dict[str, str]]
 
@@ -78,8 +71,8 @@ class Source:
 
 
 class Context:
-    """What the rules need across one query: CTE names and what they hold, which table
-    an unqualified column comes from, and the names already given in full."""
+    """What the rules need across one query: CTE names and what they hold, and which
+    table an unqualified column comes from."""
 
     def __init__(self, tree: exp.Expression, schema: Schema | None) -> None:
         self.ctes: dict[str, exp.CTE] = {}
@@ -87,7 +80,6 @@ class Context:
         if with_ is not None:
             self.ctes = {c.alias.lower(): c for c in with_.expressions}
         self.columns = _column_owners(tree, schema)
-        self.seen: set[str] = set()
 
     def is_cte(self, table: str) -> bool:
         return table.lower() in self.ctes
@@ -98,13 +90,6 @@ class Context:
 
     def thing(self, table: str) -> str:
         return singular(self.things(table))
-
-    def first(self, written: str, words: str) -> str:
-        """Plain words, with the written name in backticks the first time."""
-        if written in self.seen:
-            return words
-        self.seen.add(written)
-        return code(written) if words == written else f"{words} ({code(written)})"
 
     def described(self, table: str) -> str:
         """big orders (orders whose `amount` is at least 75): a CTE with what it holds."""
@@ -196,10 +181,6 @@ def _alias_of(node: exp.Expression, select: exp.Select) -> str | None:
 def _named(node: exp.Expression, select: exp.Select) -> str:
     name = _alias_of(node, select)
     return f" (named {code(name)})" if name else ""
-
-
-def _lower(text: str) -> str:
-    return text[:1].lower() + text[1:]
 
 
 # ---------- Shapes ----------
@@ -523,261 +504,11 @@ def _sentence(parts: list[str], limit: str | None) -> str:
     return text
 
 
-# ---------- The story of steps ----------
-
-
-@dataclass
-class Telling:
-    text: str
-    path: Path
-    kinds: set[str] | None  # None: every step of the part at `path` and below
-    steps: list[int] = field(default_factory=list)
-
-
-def _connect(i: int, n: int) -> str:
-    if n == 1:
-        return ""
-    if i == 0:
-        return "First, "
-    if i == n - 1:
-        return "Finally, "
-    return "Then, " if i % 2 else "Next, "
-
-
-def _rows_words(node: exp.Expression, ctx: Context) -> str:
-    """A query's rows in a few words, for the parts of a recursive CTE."""
-    shape = _simple_filter(node)
-    if shape:
-        table, cond = shape
-        return f"the {ctx.things(table)}" + (f" {_whose(cond)}" if cond is not None else "")
-    if isinstance(node, exp.Select) and node.args.get("joins"):
-        srcs = sources(node)
-        others = [s for s in srcs[1:] if not ctx.is_cte(s.table)]
-        first = srcs[0]
-        join = node.args["joins"][0]
-        on = join.args.get("on")
-        linked = f" (where {condition(on)})" if on is not None else ""
-        if ctx.is_cte(srcs[1].table) and not others:
-            return f"the {ctx.things(first.table)} linked to the rows of the round before{linked}"
-    return _lower(query_summary(node)).rstrip(".")
-
-
-def _cte_telling(cte: exp.CTE, ctx: Context, recursive: bool) -> str:
-    name = ctx.first(cte.alias, noun(cte.alias))
-    body = cte.this
-    if recursive and isinstance(body, exp.Union):
-        return (
-            f"build the {name} round by round: start with {_rows_words(body.this, ctx)}, "
-            f"then keep adding {_rows_words(body.expression, ctx)}, until a round adds "
-            "nothing."
-        )
-    shape = _simple_filter(body)
-    if shape:
-        table, cond = shape
-        source = ctx.first(table, ctx.things(table))
-        if cond is not None:
-            return f"take the {name} from {source}: those {_whose(cond)}."
-        return f"take the {name}: all the {source}."
-    return f"work out the {name}: {_lower(query_summary(body))}"
-
-
-def _start_telling(select: exp.Select, ctx: Context) -> str:
-    srcs = sources(select)
-    first = srcs[0]
-    joins = select.args.get("joins") or []
-    if not joins:
-        return f"take the {ctx.first(first.table, ctx.things(first.table))}"
-    one = ctx.first(first.table, ctx.thing(first.table))
-    each = ctx.thing(first.table)
-    texts = []
-    for j, src in zip(joins, srcs[1:], strict=False):
-        them = ctx.first(src.table, ctx.things(src.table))
-        on, using = j.args.get("on"), j.args.get("using")
-        side = (j.side or "").upper()
-        if (j.kind or "").upper() == "CROSS" or (on is None and not using):
-            texts.append(f"pair every {one} with every one of the {them}")
-            continue
-        if using:
-            key = f", on {_join_words([code(u) for u in using])}"
-        elif (
-            isinstance(on, exp.EQ)
-            and isinstance(on.left, exp.Column)
-            and isinstance(on.right, exp.Column)
-            and on.left.name == on.right.name
-        ):
-            key = f", on {code(on.left.name)}"
-        else:
-            key = f", where {condition(on)}"
-        if side == "RIGHT":
-            text = (
-                f"match each of the {them} with its {ctx.things(first.table)}{key}, "
-                "keeping the ones that have none"
-            )
-        else:
-            text = f"match each {one} with their {them}{key}"
-            if side == "LEFT":
-                text += f", keeping the {ctx.things(first.table)} that have none"
-            elif side == "FULL":
-                text += ", keeping rows without a match on either side"
-        texts.append(text)
-        one = each
-    return _join_words(texts)
-
-
-def tell(tree: exp.Expression, ctx: Context) -> list[Telling]:
-    out: list[Telling] = []
-    with_ = tree.args.get("with_")
-    if with_ is not None:
-        recursive = bool(with_.args.get("recursive"))
-        for cte in with_.expressions:
-            out.append(Telling(_cte_telling(cte, ctx, recursive), path_of(cte.this, tree), None))
-    if isinstance(tree, exp.SetOperation):
-        for side in (tree.this, tree.expression):
-            words = _simple_list(side, ctx) or _lower(query_summary(side)).rstrip(".")
-            out.append(Telling(f"take the {words}.", path_of(side, tree), None))
-        distinct = bool(tree.args.get("distinct"))
-        how = {
-            exp.Union: "put the two together" + (", each row once" if distinct else ""),
-            exp.Intersect: "keep the rows found in both",
-            exp.Except: "keep the rows of the first that the second does not have",
-        }
-        verb = next((w for k, w in how.items() if isinstance(tree, k)), "combine the two")
-        out.append(Telling(f"{verb}.", (), {"setop"}))
-        order = _order_words(tree, ctx)
-        if order:
-            out.append(Telling(f"sort the result by {order}.", (), {"order"}))
-        limit = _limit_words(tree)
-        if limit:
-            out.append(Telling(_lower(limit), (), {"limit"}))
-        return out
-    if not isinstance(tree, exp.Select):
-        return out
-
-    select = tree
-    where = select.args.get("where")
-    start = _start_telling(select, ctx)
-    if where is not None and not select.args.get("joins"):
-        out.append(Telling(f"{start} {_whose(where.this)}.", (), {"from", "where", "per_row"}))
-        where = None
-    else:
-        out.append(Telling(f"{start}.", (), {"from", "join"}))
-    if where is not None:
-        out.append(Telling(f"keep only the rows {_whose(where.this)}.", (), {"where", "per_row"}))
-
-    aggs = _aggregates_of(select)
-    g = grouping(select, ctx)
-    if select.args.get("group") is not None:
-        keys = list(select.args["group"].expressions)
-        per = _join_words(
-            [ctx.first(k.sql(dialect="duckdb"), column_noun(k, select, ctx)) for k in keys]
-        )
-        text = f"group by {per}" if keys else "group the rows"
-        if g is not None and aggs:
-            work = _work(aggs, g, select, ctx)
-            each = g.each(ctx, select)
-            if g.per_thing and g.joined:
-                work = [w.replace("count their ", f"count each {each}'s ", 1) for w in work]
-                text += f" and {_join_words(work)}"
-            else:
-                text += f", then {_join_words(work)} for each {each}"
-        elif aggs:
-            words = [f"{_aggregate(a) or code(a)}{_named(a, select)}" for a in _unique_nodes(aggs)]
-            text += f" and work out {_join_words(words)} for each group"
-        out.append(Telling(text + ".", (), {"group", "select"}))
-    elif aggs:
-        first = sources(select)[0] if sources(select) else None
-        words = [
-            f"{_agg_words(a, first, ctx) if first else _aggregate(a) or code(a)}{_named(a, select)}"
-            for a in _unique_nodes(aggs)
-        ]
-        out.append(
-            Telling(f"work out {_join_words(words)} over all of them.", (), {"group", "select"})
-        )
-
-    having = select.args.get("having")
-    if having is not None:
-        bound = _count_bound(having.this)
-        if bound and g is not None:
-            text = f"keep only the {g.all(ctx, select)} with {bound} of them"
-        elif g is not None:
-            text = f"keep only the {g.all(ctx, select)} where {condition(having.this)}"
-        else:
-            text = f"keep only the groups where {condition(having.this)}"
-        out.append(Telling(text + ".", (), {"having", "per_row"}))
-
-    windows = [w for e in select.expressions for w in e.find_all(exp.Window)]
-    if windows:
-        words = [f"{_window(w)}{_named(w, select)}" for w in windows]
-        out.append(Telling(f"work out {_join_words(words)}.", (), {"window"}))
-    qualify = select.args.get("qualify")
-    if qualify is not None:
-        out.append(Telling(f"keep only the rows where {condition(qualify.this)}.", (), {"qualify"}))
-    if select.args.get("group") is None and not aggs:
-        shown = _join_words([_shown(e) for e in select.expressions])
-        out.append(Telling(f"show {shown}.", (), {"select"}))
-    if select.args.get("distinct") is not None:
-        out.append(Telling("remove repeated rows.", (), {"distinct"}))
-    order = _order_words(select, ctx)
-    if order:
-        out.append(Telling(f"sort the result by {order}.", (), {"order"}))
-    limit = _limit_words(select)
-    if limit:
-        out.append(Telling(_lower(limit), (), {"limit"}))
-    return out
-
-
-def _within(path: Path, prefix: Path) -> bool:
-    return path[: len(prefix)] == prefix
-
-
-def assign(tellings: list[Telling], steps: list[Any]) -> None:
-    """Which steps each telling tells: a part (CTE, side of a set operation) all the steps
-    at its path and below; a clause its kinds at the query's path. A step no telling
-    claims (a subquery's) goes with the next telling that has a step."""
-    waiting: list[int] = []
-    for i, step in enumerate(steps):
-        path = getattr(step, "_path", None)
-        found = None
-        if path is not None:
-            parts = [t for t in tellings if t.kinds is None and _within(path, t.path)]
-            if parts:
-                found = max(parts, key=lambda t: len(t.path))
-            else:
-                found = next(
-                    (
-                        t
-                        for t in tellings
-                        if t.kinds is not None and t.path == path and step.kind in t.kinds
-                    ),
-                    None,
-                )
-        if found is None:
-            waiting.append(i)
-            continue
-        found.steps.extend([*waiting, i])
-        waiting = []
-    if waiting and tellings:
-        tellings[-1].steps.extend(waiting)
-    for t in tellings:
-        t.steps.sort()
-
-
-def narrate(
-    sql: str, steps: list[Any], schema: Schema | None = None, strict: bool = False
-) -> dict[str, Any] | None:
-    """{purpose (None: not a recognised shape), steps: [{text, steps}]}."""
+def narrate(sql: str, schema: Schema | None = None, strict: bool = False) -> dict[str, Any] | None:
+    """{purpose}: what the query is for; None for shapes the rules do not know."""
     try:
         tree = sqlglot.parse_one(sql, read="duckdb")
-        ctx = Context(tree, schema)
-        tellings = tell(tree, ctx)
-        assign(tellings, steps)
-        told = [t for t in tellings if t.steps]
-        items = []
-        for i, t in enumerate(told):
-            lead = _connect(i, len(told))
-            text = lead + t.text if lead else t.text[:1].upper() + t.text[1:]
-            items.append({"text": text, "steps": t.steps})
-        return {"purpose": purpose(tree, Context(tree, schema)), "steps": items}
+        return {"purpose": purpose(tree, Context(tree, schema))}
     except Exception:  # noqa: BLE001 - a wording bug must never break the steps
         if strict:
             raise

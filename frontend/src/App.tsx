@@ -114,7 +114,7 @@ export function App() {
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
   // What the query means (spec 028), and the step whose sentence is pointed at.
   const [meaning, setMeaning] = useState<QueryMeaning | null>(null);
-  const [pointedSteps, setPointedSteps] = useState<number[] | null>(null);
+  const [pointedStep, setPointedStep] = useState<number | null>(null);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -290,7 +290,7 @@ export function App() {
     try {
       const { steps: fresh, tables: read, meaning: said } = await runQuery(query);
       setMeaning(said);
-      setPointedSteps(null);
+      setPointedStep(null);
       setQueryTables(read);
       fetched.current = new Map([
         [JSON.stringify({ outerRows: {}, rounds: {} }), Promise.resolve(fresh)],
@@ -468,18 +468,8 @@ export function App() {
     [showOrder, sql, ranSql, steps],
   );
 
-  // The editor lights the steps whose sentence is pointed at (their own parts together),
-  // else the current step.
-  const pointedAt = (pointedSteps ?? []).map((i) => steps[i]).filter(Boolean);
-  const shownStep = pointedAt[0] ?? step;
-  const shownHighlight =
-    pointedAt.length > 0
-      ? {
-          main: pointedAt.flatMap((s) => s.highlight?.main ?? []),
-          reads: [],
-          context: [],
-        }
-      : step?.highlight;
+  // The editor lights the step whose sentence is pointed at, else the current one.
+  const shownStep = (pointedStep !== null ? steps[pointedStep] : undefined) ?? step;
 
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
@@ -622,7 +612,7 @@ export function App() {
               onChange={onEdit}
               onRun={onRun}
               // Spans point into the text that ran; after an edit they would point astray.
-              highlight={shownStep && sql === ranSql ? shownHighlight : null}
+              highlight={shownStep && sql === ranSql ? shownStep.highlight : null}
               colorVar={shownStep ? clauseOf(shownStep.kind).colorVar : undefined}
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
@@ -669,7 +659,7 @@ export function App() {
               current={current}
               stale={sql !== ranSql}
               onSelect={setCurrent}
-              onPoint={setPointedSteps}
+              onPoint={setPointedStep}
             />
           )}
           {queryError && (

@@ -187,10 +187,9 @@ model; unknown parts quoted as SQL); pointing at a sentence lights its SQL, a cl
 to its step. The API adds `Step.meaning` and `meaning: {summary, parts}`.
 Spec 029: in queries with joins, a column written without its table reads as "`amount`
 of `orders`" (SQLGlot's qualify on a copy of the tree; the query is not rewritten).
-Spec 030: the panel opens with the query's purpose (for shapes the rules recognise; the
-summary otherwise) and tells the steps in order (First, Then, Finally; one sentence per
-CTE, FROM with joins, GROUP BY with its counts); `meaning` adds `purpose` and
-`steps: [{text, steps}]`.
+Spec 030: the panel opens with the query's purpose, said as a person would (for shapes
+the rules recognise; the summary otherwise); the per-step list stays; `meaning` adds
+`purpose`.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

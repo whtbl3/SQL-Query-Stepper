@@ -3399,13 +3399,3 @@ kbd {
   font: 700 11.5px var(--font-mono);
   color: var(--clause);
 }
-
-.meaning h2 ~ h2 {
-  margin-top: 12px;
-}
-
-.meaning h2 ~ .meaning-steps {
-  margin-top: 4px;
-  padding-top: 0;
-  border-top: 0;
-}
