@@ -21,6 +21,8 @@ From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com
   lights the SQL of all its steps; a click goes to its first step.
 
 ## Departures
+- After use, the story of steps (`tell`, `assign`) was removed at the user's request:
+  the numbered per-step list of spec 028 stays, and only the purpose is new.
 - The panel's per-step sentences (spec 028) are replaced by the story; `Step.meaning`
   stays in the API.
 

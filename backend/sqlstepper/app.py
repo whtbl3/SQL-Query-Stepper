@@ -101,14 +101,13 @@ def delete_table(name: str):
     return {"deleted": name}
 
 
-def _meaning(sql: str, steps: list) -> dict | None:
-    """The summary and CTE texts (spec 028), the purpose and the story of steps (030)."""
+def _meaning(sql: str) -> dict | None:
+    """The summary and CTE texts (spec 028) and the purpose (spec 030)."""
     schema = schema_of(engine)
     meaning = query_meaning(sql, schema=schema)
     if meaning is None:
         return None
-    told = narrate(sql, steps, schema)
-    return {**meaning, **(told or {"purpose": None, "steps": []})}
+    return {**meaning, **(narrate(sql, schema) or {"purpose": None})}
 
 
 @app.post("/api/steps")
@@ -127,7 +126,7 @@ def steps(body: StepsIn):
         "steps": [asdict(step) for step in result],
         "tables": tables_used(body.sql, engine),
         # What the query returns, in plain words (spec 028).
-        "meaning": _meaning(body.sql, result),
+        "meaning": _meaning(body.sql),
     }
 
 

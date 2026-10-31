@@ -21,7 +21,7 @@ customer (`customers`) with their big orders, on `customer_id`. …".
       total over all rows, per-group counts and totals with conditions on the groups),
       then a purpose sentence is written; otherwise the current summary is shown instead,
       never a guess.
-- [ ] Given the steps, then they are told in order with linking words (First, Then, Next,
+- [ ] (removed after use, see below) Given the steps, then they are told in order with linking words (First, Then, Next,
       Finally); a CTE or a subquery's steps become one sentence; FROM with its joins, and
       GROUP BY with what it counts, are told together.
 - [ ] Given table, CTE and column names, then they read as plain nouns ("big orders",
@@ -42,6 +42,11 @@ customer (`customers`) with their big orders, on `customer_id`. …".
 1. Purpose only for recognised shapes, the summary otherwise.
 2. One sentence per CTE / subquery; FROM + joins and GROUP BY + its counts told together.
 3. Plain nouns from names, the written name in brackets the first time.
+
+## Changed after use (2026-10-31, user feedback)
+- Only the top text changes: the panel keeps its numbered list of one sentence per step
+  (spec 028). The story of steps was removed; the purpose replaces the summary at the
+  top (the summary stays for shapes the rules do not know).
 
 ## Open questions
 - None.

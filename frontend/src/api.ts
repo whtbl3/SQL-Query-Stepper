@@ -35,10 +35,8 @@ export interface Step {
 export interface QueryMeaning {
   summary: string;
   parts: { name: string; text: string }[];
-  /** Spec 030: what the query is for (null: not a shape the rules know), and the steps
-   *  told in order, each with the steps it tells. */
+  /** Spec 030: what the query is for (null: not a shape the rules know). */
   purpose?: string | null;
-  steps?: { text: string; steps: number[] }[];
 }
 
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
