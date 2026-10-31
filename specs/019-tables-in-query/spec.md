@@ -49,6 +49,6 @@ uses are marked, so the rest can be ignored.
    this query: …"), so it sits next to the SQL it describes.
 2. **Which columns count as used.** Recommended: every column of that table the query
    names anywhere (SELECT, ON, WHERE, GROUP BY, ORDER BY, …), and all of them for `*`;
-   DuckDB's binder decides, so aliases and unqualified names resolve as DuckDB does.
+   aliases and unqualified names are resolved against the loaded tables' columns.
 3. **Opening a table.** Recommended: the same dialog as "View rows" in the tables panel,
    with the used columns stressed.
