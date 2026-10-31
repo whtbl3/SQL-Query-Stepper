@@ -5,6 +5,10 @@ export function formatCell(value: Cell): string {
   if (value === null) return "NULL";
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   if (Array.isArray(value)) return `[${value.map(formatCell).join(", ")}]`;
+  // Timestamps arrive as ISO text ("2026-10-01T08:30:00"); show them as they were written.
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
+    return value.replace("T", " ");
+  }
   return String(value);
 }
 

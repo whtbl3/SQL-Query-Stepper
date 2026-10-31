@@ -161,6 +161,8 @@ def sql_literal(value: Any) -> str:
         return "TRUE" if value else "FALSE"
     if isinstance(value, str):
         return "'" + value.replace("'", "''") + "'"
+    if isinstance(value, datetime.datetime):
+        return f"'{value.isoformat(sep=' ')}'"
     if isinstance(value, datetime.date):
         return f"'{value.isoformat()}'"
     return str(value)
