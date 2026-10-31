@@ -2760,3 +2760,9 @@ kbd {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* The last column's grip stays inside the table (half of it stuck out by 4 px, which
+   made every table "wider than its box" and brought a useless scrollbar). */
+.data th:last-child .col-resize {
+  right: 0;
+}
