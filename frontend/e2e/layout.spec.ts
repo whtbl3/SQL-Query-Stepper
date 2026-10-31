@@ -294,3 +294,21 @@ test("without undo the table is deleted when the time is up", async ({ page, req
   ).map((t) => t.name);
   expect(names).not.toContain("payments");
 });
+
+test("the undo time bar runs with motion on and off", async ({ page }) => {
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+    await runExample(page, "JOIN");
+    await page.locator(".table-tree summary", { hasText: "products" }).click();
+    await page
+      .locator(".table-tree li", { hasText: "products" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    const bar = page.locator(".toast-timer");
+    const first = (await bar.boundingBox())?.width ?? 0;
+    await page.waitForTimeout(1500);
+    const later = (await bar.boundingBox())?.width ?? 0;
+    expect(later).toBeLessThan(first - 10);
+    await page.locator(".toast").getByRole("button", { name: "Undo" }).click();
+  }
+});
