@@ -2154,111 +2154,9 @@ kbd {
   width: auto;
 }
 
-/* Tables in this query (spec 019): chips under the editor; the tables panel marks them. */
-.query-tables {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--border);
-}
-
-.query-tables-title {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.query-tables ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.query-table {
-  padding: 2px 9px;
-  border: 1px solid color-mix(in srgb, var(--clause-from) 45%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--clause-from) 10%, transparent);
-  color: var(--clause-from);
-  font: 12px var(--font-mono);
-  cursor: pointer;
-}
-
-.query-table.cte,
-.query-table.subquery {
-  border-color: var(--border);
-  background: transparent;
-  color: var(--muted);
-}
-
-.query-table:hover,
-.query-table:focus-visible {
-  border-color: var(--clause-from);
-  outline: none;
-}
-
-.used-tag {
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  color: var(--clause-from);
-  background: color-mix(in srgb, var(--clause-from) 14%, transparent);
-}
-
-.table-tree.has-used > li:not(.used) .table-name {
-  opacity: 0.75;
-}
-
-.data th.dim,
-.data td.dim {
-  opacity: 0.35;
-}
-
-.dialog-note {
-  margin: 0;
-  padding: 10px 14px;
-  font-size: 13px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-}
-
 .steps-pane .pipeline,
 .steps-pane .pipeline-groups {
   flex-shrink: 0;
-}
-
-/* "View tables": every table of the query in one dialog, one section each. */
-.query-tables .view-all {
-  margin-left: auto;
-}
-
-.query-table-section + .query-table-section {
-  border-top: 1px solid var(--border);
-}
-
-.query-table-section h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  padding: 12px 14px 4px;
-  font: 600 14px var(--font-mono);
-  color: var(--clause-from);
-}
-
-.query-table-section h3 .count {
-  font: 12px var(--font-sans, inherit);
-  color: var(--muted);
-}
-
-.query-table-section .dialog-note {
-  border-bottom: 0;
-  padding-top: 0;
 }
 
 /* A pipeline that fits (spec 020): steps away from the current one shrink to circle,
@@ -2308,80 +2206,6 @@ kbd {
   width: 22px;
   height: 22px;
   margin-left: auto;
-}
-
-/* Tables in this query: one table at a time, a tab per table; each column tagged. */
-.table-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 8px 12px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.table-tab {
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: transparent;
-  color: var(--muted);
-  font: 13px var(--font-mono);
-  cursor: pointer;
-}
-
-.table-tab .alias {
-  color: var(--faint);
-}
-
-.table-tab .count {
-  margin-left: 8px;
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.table-tab[aria-selected="true"] {
-  border-color: var(--border);
-  background: var(--panel);
-  color: var(--clause-from);
-  margin-bottom: -1px;
-}
-
-.column-tag {
-  display: block;
-  width: fit-content;
-  margin-top: 3px;
-  padding: 0 6px;
-  border-radius: 999px;
-  font: 10.5px var(--font-sans, inherit);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.num .column-tag {
-  margin-left: auto;
-}
-
-.column-tag.used {
-  color: var(--clause-from);
-  background: color-mix(in srgb, var(--clause-from) 16%, transparent);
-}
-
-.column-tag.unused {
-  color: var(--faint);
-  border: 1px solid var(--border);
-}
-
-.data th.dim {
-  opacity: 1;
-}
-
-.data th.dim > :not(.column-tag) {
-  opacity: 0.5;
-}
-
-.data td.dim {
-  opacity: 0.4;
 }
 
 /* A step's row count and change stay on one line; compact steps drop the word "rows". */
@@ -2656,4 +2480,32 @@ kbd {
 
 .motion-toggle.on {
   color: var(--accent);
+}
+
+/* Tables the last run read (spec 019): first, under their own heading, with a bar and
+   their aliases; the other tables below, faded. */
+.table-section {
+  margin: 10px 12px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.table-tree.in-query > li {
+  box-shadow: inset 3px 0 0 var(--clause-from);
+}
+
+.table-alias {
+  margin-left: 6px;
+  font: 11.5px var(--font-mono);
+  color: var(--clause-from);
+}
+
+.table-tree.others > li {
+  opacity: 0.6;
+}
+
+.table-tree.others > li:hover,
+.table-tree.others > li:focus-within {
+  opacity: 1;
 }

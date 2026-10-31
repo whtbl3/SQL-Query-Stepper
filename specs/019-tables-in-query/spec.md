@@ -45,6 +45,13 @@ uses are marked, so the rest can be ignored.
 - None.
 
 ## Decisions (resolved open questions, 2026-10-31)
+0. **Changed 2026-10-31 after user review:** the strip of chips under the editor, the
+   tabbed dialog and the used / not used column tags were more than the need ("which of
+   the tables on the left does my query use?") and repeated tables (one chip per alias,
+   CTEs that are not on the left). They are removed. The tables panel now lists the
+   tables the last run read first, under "Used by this query" ("Used by the last run"
+   after an edit), each once with its aliases and a bar, and the other tables below,
+   faded. Decisions 1–3 below are replaced by this.
 1. **Strip placement:** under the editor, above the Run bar.
 2. **Used columns:** every column of the table named anywhere in the query, all of them
    for `*`; aliases and unqualified names resolved against the loaded tables' columns.

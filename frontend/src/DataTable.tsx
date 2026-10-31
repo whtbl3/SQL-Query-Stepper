@@ -38,12 +38,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
-  /** A small tag under a column's header (spec 019: "used" / "not used" by the query). */
-  columnTags?: ({ text: string; tone: "used" | "unused" } | null)[];
   /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
   moveFrom?: (number | null)[];
-  /** Columns drawn faint (a table's columns the query does not read; spec 019). */
-  dimmedColumns?: number[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
   bands?: { label: string; band: number; first: boolean }[];
 }
@@ -86,8 +82,6 @@ export function DataTable({
   selectedRow = null,
   selectedColumns = [],
   bands,
-  dimmedColumns = [],
-  columnTags,
   moveFrom,
 }: Props) {
   const body = useRef<HTMLTableSectionElement>(null);
@@ -126,11 +120,7 @@ export function DataTable({
   const cellClass = (value: Cell, column: number) =>
     numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
   const bodyCellClass = (value: Cell, r: number, c: number) =>
-    [
-      cellClass(value, c),
-      r === selectedRow && selectedColumns.includes(c) ? "io" : "",
-      dimmedColumns.includes(c) ? "dim" : "",
-    ]
+    [cellClass(value, c), r === selectedRow && selectedColumns.includes(c) ? "io" : ""]
       .filter(Boolean)
       .join(" ") || undefined;
   const showFrom = sourceNames.length > 1 && sources !== undefined;
@@ -157,11 +147,7 @@ export function DataTable({
                 key={i}
                 scope="col"
                 className={
-                  [
-                    numeric[i] ? "num" : "",
-                    markedColumns.includes(i) ? "sort-key" : "",
-                    dimmedColumns.includes(i) ? "dim" : "",
-                  ]
+                  [numeric[i] ? "num" : "", markedColumns.includes(i) ? "sort-key" : ""]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }
@@ -170,9 +156,6 @@ export function DataTable({
                 {name}
                 {types && <span className="type">{types[i]}</span>}
                 {headerNotes?.[i] && <span className="type">{headerNotes[i]}</span>}
-                {columnTags?.[i] && (
-                  <span className={`column-tag ${columnTags[i]?.tone}`}>{columnTags[i]?.text}</span>
-                )}
               </th>
             );
           })}
