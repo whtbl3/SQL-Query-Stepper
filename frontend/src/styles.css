@@ -907,9 +907,15 @@ kbd {
   background: var(--status, var(--faint));
 }
 
+/* A step's table: the pane scrolls (the header sticks to its top); only a table wider
+   than its box scrolls inside it (spec 023). */
 .result-scroll {
+  overflow: visible;
+}
+
+.result-scroll.wide {
   overflow: auto;
-  max-height: 60vh;
+  max-height: 70vh;
 }
 
 .result-foot {
@@ -1324,7 +1330,7 @@ kbd {
 }
 
 .join-input-scroll {
-  max-height: 260px;
+  max-height: 360px;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -2558,4 +2564,100 @@ kbd {
 .result-scroll > .data th.band,
 .result-scroll > .data td.band {
   width: auto;
+}
+
+/* A results grid like a SQL workbench's (spec 023): thin lines between columns, headers
+   in the interface font with a kind icon, a size bar above. */
+.result-scroll > .data th,
+.result-scroll > .data td {
+  border-right: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.result-scroll > .data th:last-child,
+.result-scroll > .data td:last-child {
+  border-right: 0;
+}
+
+.data thead th {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+}
+
+.data .col-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.col-kind {
+  display: inline-grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 2px;
+  border-radius: 3px;
+  font: 600 10px var(--font-mono);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  align-self: center;
+}
+
+.col-kind.kind-number {
+  color: var(--syntax-number, var(--clause-from));
+}
+
+.col-kind.kind-date {
+  color: var(--clause-window);
+}
+
+.col-kind.kind-bool {
+  color: var(--clause-group);
+}
+
+.grid-bar {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbars (spec 023): thin, rounded and quiet; stronger while pointed at. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 16%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 34%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+  }
+}
+
+/* In a content-sized step table the reason column gets room for one or two lines, so
+   rows stay short. */
+.result-scroll > .data .why {
+  min-width: 360px;
+  max-width: 520px;
 }

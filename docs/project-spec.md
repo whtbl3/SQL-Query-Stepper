@@ -157,7 +157,10 @@ playing goes through the rounds. SELECT without FROM is one SELECT step.
 Spec 022: motion that shows what changed (step view slides in the direction travelled,
 removed rows fade, a round's input slides in, the stepper pulses, ORDER BY rows move to
 their sorted place in tables ≤ 100 rows); transform / opacity only, ≤ 320 ms, none under
-reduced motion. step timeline (click or ←/→);
+reduced motion.
+Spec 023: step tables read like a workbench results grid: lines between columns, a kind
+icon per column (#, A, date, true/false), a size bar; a table that fits scrolls with the
+pane; thin scrollbars. step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
