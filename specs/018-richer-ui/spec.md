@@ -1,5 +1,5 @@
 # Spec 018: A richer interface (icons, stepper, step headers, examples)
-Status: Approved · Intent: user request 2026-10-31 ("the interface is still too minimal") ·
+Status: Implemented · Intent: user request 2026-10-31 ("the interface is still too minimal") ·
 Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -24,26 +24,26 @@ did; and the empty page offers sample tables and example queries in one click.
 - A friend opening the tool for the first time and clicking "Try: correlated subquery".
 
 ## Acceptance criteria
-- [ ] Given any step, then its clause has an icon in its clause colour next to its keyword
+- [x] Given any step, then its clause has an icon in its clause colour next to its keyword
       in the pipeline, the player's progress hint and the step header (FROM, JOIN, WHERE,
       GROUP BY, HAVING, window, QUALIFY, SELECT, DISTINCT, ORDER BY, LIMIT, EACH ROW,
       subquery / CTE, set operation).
-- [ ] Given a set operation step, then its icon is a Venn diagram of its operator
+- [x] Given a set operation step, then its icon is a Venn diagram of its operator
       (UNION: both circles, INTERSECT: the overlap, EXCEPT: the left part only).
-- [ ] Given a GROUP BY or window step, then each aggregate shows its symbol (Σ SUM, x̄ AVG,
+- [x] Given a GROUP BY or window step, then each aggregate shows its symbol (Σ SUM, x̄ AVG,
       # COUNT, ↓ MIN, ↑ MAX) next to its name.
-- [ ] Given the pipeline, then steps are circles on a line: done steps ticked, the current
+- [x] Given the pipeline, then steps are circles on a line: done steps ticked, the current
       one stressed, later ones numbered; under each, its keyword, detail, row count and
       the change from the step before (fewer in red, more in green); groups (CTE,
       subquery, query k) stay grouped as today.
-- [ ] Given a step, then its header shows a badge (icon + keyword), a chip "6 → 3 rows
+- [x] Given a step, then its header shows a badge (icon + keyword), a chip "6 → 3 rows
       (−3)", and one plain sentence with the step's own numbers (e.g. "kept 3 of 6
       rows", "made 4 groups", "sorted by amount, descending").
-- [ ] Given no query has run yet, then the page offers to load sample tables in one click
+- [x] Given no query has run yet, then the page offers to load sample tables in one click
       and lists example queries (join, GROUP BY, window, correlated subquery, UNION,
       CTE); clicking one puts it in the editor and runs it.
-- [ ] Given the top bar, then it shows the app's name with a small mark.
-- [ ] Given light theme, keyboard use and a screen reader, then all of the above work
+- [x] Given the top bar, then it shows the app's name with a small mark.
+- [x] Given light theme, keyboard use and a screen reader, then all of the above work
       (icons decorative with text kept, contrast kept, focus visible).
 
 ## Out of scope

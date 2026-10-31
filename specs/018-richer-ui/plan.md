@@ -1,5 +1,5 @@
 # Plan 018: A richer interface
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 Frontend only; the step data from the server is unchanged.
@@ -57,3 +57,13 @@ Frontend only; the step data from the server is unchanged.
 - Criteria 2, 3, 5 (Venn choice, symbols, sentence and chip): unit tests.
 - Criterion 6 (examples correct): backend corpus.
 - Criteria 1, 4, 7, 8: browser check by the user.
+
+## Departures (during the build)
+- Every stepper circle shows its clause icon (later steps in grey) and the step number
+  sits before the keyword, so the icon is visible for every step (the spec's "later ones
+  numbered" is kept by the number).
+- The sample tables and examples live in one JSON file that the frontend imports and a
+  backend test reads, so the examples are checked against DuckDB on the same data.
+- Row changes compare a step with the previous step of the same query, skipping a
+  correlated subquery's steps shown in between; FROM has no change.
+- The old row-count bars in the pipeline were dropped for the count and its change.

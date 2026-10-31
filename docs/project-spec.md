@@ -137,7 +137,10 @@ UI: left panel = tables; on wide windows the work area is split: steps on the le
 SQL editor on the right at full height (about 35 %, divider draggable and remembered;
 spec 017), on narrow windows the editor is on top; pointing at a part of the query that a
 step runs names that step and clicking it goes there, while the text is the one that ran
-(spec 013); step timeline (click or ←/→);
+(spec 013); clause icons (Venn diagrams for set operations, Σ x̄ # ↓ ↑ for aggregates),
+a stepper pipeline (circles on a line, ticks, row changes), step headers with a badge, a
+rows chip and a one-sentence summary, and an empty page with sample tables and example
+queries (spec 018); step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
