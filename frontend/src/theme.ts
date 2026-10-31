@@ -89,3 +89,28 @@ export function applyMotion(on: boolean, remember: boolean): void {
 export function motionOn(): boolean {
   return document.documentElement.dataset.motion === "on";
 }
+
+const RESULTS_SHARE_KEY = "sqlstepper.results-share";
+
+/** The results panel's share of the steps pane when docked at the bottom. */
+export function clampResultsShare(share: number): number {
+  return Math.min(Math.max(share, 0.3), 0.85);
+}
+
+/** null until the user drags the splitter: the top part then takes what it needs. */
+export function readResultsShare(): number | null {
+  try {
+    const stored = Number.parseFloat(localStorage.getItem(RESULTS_SHARE_KEY) ?? "");
+    return Number.isFinite(stored) ? clampResultsShare(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeResultsShare(share: number): void {
+  try {
+    localStorage.setItem(RESULTS_SHARE_KEY, String(clampResultsShare(share)));
+  } catch {
+    // Not remembered; the height still applies for this visit.
+  }
+}

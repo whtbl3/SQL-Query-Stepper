@@ -180,12 +180,34 @@ test("a pointed window row is clearly lit", async ({ page }) => {
   expect(alpha).toBeGreaterThan(0.2);
 });
 
-test("a step table that fits scrolls with the pane and shows column kinds", async ({ page }) => {
+test("results are docked at the bottom and the splitter resizes them", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
-  const scroll = page.locator(".result-scroll").first();
-  await expect(scroll).not.toHaveClass(/wide/);
-  expect(await scroll.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
+  const pane = await box(page.locator(".steps-pane"));
+  const panel = page.locator(".steps-bottom");
+  const before = await box(panel);
+  // The panel reaches the bottom of the pane (no empty space below it).
+  expect(pane.y + pane.height - (before.y + before.height)).toBeLessThan(24);
   await expect(page.locator(".result .col-kind").first()).toBeVisible();
   await expect(page.locator(".grid-bar")).toContainText("columns");
+  // Dragging the splitter down makes the panel shorter.
+  const splitter = await box(page.locator(".results-splitter"));
+  await page.mouse.move(splitter.x + 100, splitter.y + splitter.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(splitter.x + 100, splitter.y + 160, { steps: 5 });
+  await page.mouse.up();
+  expect((await box(panel)).height).toBeLessThan(before.height - 100);
+});
+
+test("a column can be widened by dragging its header edge", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.waitForTimeout(1200);
+  const th = page.locator(".result-scroll > .data thead th").nth(1);
+  const start = await box(th);
+  const grip = await box(th.locator(".col-resize"));
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 120, grip.y + grip.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect((await box(th)).width).toBeGreaterThan(start.width + 80);
 });
