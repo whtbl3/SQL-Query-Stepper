@@ -53,7 +53,6 @@ along the same row-by-row timeline.
 2. **Rows with the same outer values:** every row is played; its EACH ROW step says "same
    input as row #k, same answer".
 3. **The EACH ROW step** is shown before each row's steps, with the row marked.
-   (Replaced by spec 016: an overview once, then each row's steps and a closing beat.)
 
 ## Open questions
 - None.

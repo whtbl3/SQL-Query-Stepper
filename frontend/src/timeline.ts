@@ -1,11 +1,9 @@
-/** The order steps play in (specs 015, 016): every step once, except a correlated
- *  subquery's block (its EACH ROW step and the steps after it with the same scope): an
- *  overview (the EACH ROW step), then for each outer row its own steps and a closing beat
- *  ("returns 50 to row 3"). The server gives the steps for one choice of outer rows at a
- *  time; an entry names the row its block needs. */
+/** The order steps play in (spec 015): every step once, except a correlated subquery's
+ *  steps (its EACH ROW step and the steps after it with the same scope), which repeat
+ *  once per outer row. The server gives the steps for one choice of outer rows at a time;
+ *  an entry names the row its block needs. */
 import type { Cell, Step } from "./api";
 import { clauseOf } from "./clause";
-import { formatCell } from "./format";
 
 export interface Block {
   subquery: string;
@@ -42,8 +40,6 @@ export interface Entry {
   /** Inside a correlated subquery's block: its number and the outer row. */
   subquery?: number;
   row?: number;
-  /** The block's overview (no row yet), or a row's closing beat. */
-  beat?: "overview" | "answer";
 }
 
 export function timeline(steps: Step[]): Entry[] {
@@ -57,71 +53,23 @@ export function timeline(steps: Step[]): Entry[] {
       i++;
       continue;
     }
-    entries.push({ step: block.start, subquery: block.n, beat: "overview" });
-    for (let row = 0; row < block.rows; row++) {
-      for (let s = block.start + 1; s < block.end; s++) {
+    for (let row = 0; row < Math.max(block.rows, 1); row++) {
+      for (let s = block.start; s < block.end; s++) {
         entries.push({ step: s, subquery: block.n, row });
       }
-      entries.push({ step: block.end - 1, subquery: block.n, row, beat: "answer" });
     }
     i = block.end;
   }
   return entries;
 }
 
-/** The entry for step `current` as shown: in a block, for the row its steps are for, on
- *  its closing beat when `answer`. */
-export function positionOf(
-  entries: Entry[],
-  steps: Step[],
-  current: number,
-  answer = false,
-): number {
+/** The entry for step `current` as shown: in a block, for the row its steps are for. */
+export function positionOf(entries: Entry[], steps: Step[], current: number): number {
   const block = blocks(steps).find((b) => current >= b.start && current < b.end);
   const at = entries.findIndex(
-    (e) =>
-      e.step === current &&
-      (block === undefined ||
-        e.beat === "overview" ||
-        (e.row === block.chosen && (e.beat === "answer") === answer)),
+    (e) => e.step === current && (block === undefined || e.row === block.chosen),
   );
   return Math.max(at, 0);
-}
-
-/** Which outer rows have their answer at `entry`: none on the overview, the rows before
- *  the running one, the running one too on its closing beat, all outside the block. */
-export function answeredRows(entry: Entry, rows: number): boolean[] {
-  return Array.from({ length: rows }, (_, r) => {
-    if (entry.beat === "overview") return false;
-    if (entry.row === undefined) return true;
-    return r < entry.row || (r === entry.row && entry.beat === "answer");
-  });
-}
-
-/** Each outer row's result in the clause using the subquery (WHERE / HAVING), from the
- *  step after the block; null when there is none or its rows do not line up. */
-export function rowResults(
-  steps: Step[],
-  block: Block,
-): { values: (boolean | null)[]; reasons: (string | null)[] } | null {
-  const after = steps[block.end];
-  const perRow = steps[block.start];
-  const values = after?.detail?.results;
-  if (!after || !["where", "having"].includes(after.kind) || !values) return null;
-  if (after.rows.length !== perRow.rows.length) return null;
-  return { values, reasons: after.reasons };
-}
-
-/** What a run returns to its outer row: "returns 50 to row 3". */
-export function closingText(perRow: Step, row: number): string {
-  const answer = perRow.rows[row]?.at(-1) ?? null;
-  const to = `to row ${row + 1}`;
-  if (perRow.detail?.answer_kind === "exists") {
-    const n = Number(answer ?? 0);
-    return `returns ${n === 0 ? "no rows" : n === 1 ? "1 row" : `${n} rows`} ${to}`;
-  }
-  if (Array.isArray(answer)) return `returns (${answer.map(formatCell).join(", ")}) ${to}`;
-  return `returns ${formatCell(answer)} ${to}`;
 }
 
 /** "Skip rows": the first entry after the block entry `t` is in; null outside a block. */
@@ -161,10 +109,7 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
   const label = (e: Entry) => {
     const step = steps[e.step];
     const scope = step.scope ? ` (${step.scope})` : "";
-    if (e.beat === "answer")
-      return `subquery ${e.subquery} returns to outer row ${(e.row ?? 0) + 1}`;
-    const row =
-      e.beat === "overview" ? ", overview" : e.row !== undefined ? `, outer row ${e.row + 1}` : "";
+    const row = e.row !== undefined ? `, outer row ${e.row + 1}` : "";
     return `Step ${e.step + 1}: ${step.label}${scope}${row}`;
   };
   const collapse = entries.length > MAX_SEGMENTS;
