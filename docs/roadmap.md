@@ -31,6 +31,7 @@
 | 27 | Predict a step, then reveal it | Withdrawn (not needed) | [027](../specs/027-predict-reveal/spec.md) |
 | 28 | What the query means, in plain words | Implemented | [028](../specs/028-query-meaning/spec.md) |
 | 29 | Name the table of a column in the meaning | Implemented | [029](../specs/029-meaning-owners/spec.md) |
+| 30 | The meaning as a purpose and a story of steps | Implemented | [030](../specs/030-meaning-narrative/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

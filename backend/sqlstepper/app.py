@@ -14,6 +14,7 @@ from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.meaning import query_meaning, schema_of
+from sqlstepper.narrative import narrate
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
@@ -100,6 +101,16 @@ def delete_table(name: str):
     return {"deleted": name}
 
 
+def _meaning(sql: str, steps: list) -> dict | None:
+    """The summary and CTE texts (spec 028), the purpose and the story of steps (030)."""
+    schema = schema_of(engine)
+    meaning = query_meaning(sql, schema=schema)
+    if meaning is None:
+        return None
+    told = narrate(sql, steps, schema)
+    return {**meaning, **(told or {"purpose": None, "steps": []})}
+
+
 @app.post("/api/steps")
 def steps(body: StepsIn):
     try:
@@ -116,7 +127,7 @@ def steps(body: StepsIn):
         "steps": [asdict(step) for step in result],
         "tables": tables_used(body.sql, engine),
         # What the query returns, in plain words (spec 028).
-        "meaning": query_meaning(body.sql, schema=schema_of(engine)),
+        "meaning": _meaning(body.sql, result),
     }
 
 
