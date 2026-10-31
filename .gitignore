@@ -21,3 +21,7 @@ build/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# Playwright output
+frontend/test-results/
+frontend/playwright-report/
