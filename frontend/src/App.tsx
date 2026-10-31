@@ -17,6 +17,7 @@ import {
   loadMarkdown,
   runSteps,
 } from "./api";
+import { clauseOf } from "./clause";
 import {
   type LoadEntry,
   needsRestore,
@@ -302,7 +303,14 @@ export function App() {
 
       <main className="workspace">
         <section className="editor" aria-label="Query">
-          <SqlEditor initialValue={sql} onChange={setSql} onRun={onRun} />
+          <SqlEditor
+            initialValue={sql}
+            onChange={setSql}
+            onRun={onRun}
+            // Spans point into the text that ran; after an edit they would point astray.
+            highlight={step && sql === ranSql ? step.highlight : null}
+            colorVar={step ? clauseOf(step.kind).colorVar : undefined}
+          />
           <div className="editor-bar">
             <span className="hint">
               <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query

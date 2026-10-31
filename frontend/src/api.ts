@@ -26,9 +26,18 @@ export interface Step {
   detail: StepDetail | null;
   /** CTE queries: the CTE this step builds; null for the main query. */
   scope?: string | null;
+  highlight?: Highlight | null;
 }
 
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
+/** The part of the user's SQL a step runs, reads and belongs to (spec 012): [start, end)
+ *  spans in code points. */
+export interface Highlight {
+  main: number[][];
+  reads: number[][];
+  context: number[][];
+}
+
 export interface CteResult {
   name: string;
   /** A WITH, a subquery in FROM / JOIN, or a subquery inside an expression (spec 009). */

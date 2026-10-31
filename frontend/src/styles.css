@@ -1621,3 +1621,20 @@ kbd {
 .data tbody tr.side-start td {
   border-top: 1px solid color-mix(in srgb, var(--clause) 50%, var(--border));
 }
+
+/* The current step's part of the query (spec 012): its own part tinted in the clause
+   colour, the parts it reads underlined, the query it belongs to faintly tinted. */
+.sql-editor .cm-step-context {
+  background: color-mix(in srgb, var(--step-color, var(--accent)) 7%, transparent);
+}
+
+.sql-editor .cm-step-reads {
+  text-decoration: underline dotted var(--step-color, var(--accent));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sql-editor .cm-step-main {
+  background: color-mix(in srgb, var(--step-color, var(--accent)) 24%, transparent);
+  border-radius: 2px;
+}
