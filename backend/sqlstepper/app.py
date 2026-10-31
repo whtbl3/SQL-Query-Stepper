@@ -40,6 +40,8 @@ class StepsIn(BaseModel):
     sql: str
     # Correlated subqueries (spec 010): per subquery number, the outer row to step through.
     outer_rows: dict[int, int] = Field(default_factory=dict)
+    # Per recursive CTE (by name), the round whose steps are shown (spec 021).
+    rounds: dict[str, int] = Field(default_factory=dict)
 
 
 class _TooLarge(ValueError):
@@ -100,7 +102,7 @@ def delete_table(name: str):
 @app.post("/api/steps")
 def steps(body: StepsIn):
     try:
-        result = build_steps(engine, body.sql, outer_rows=body.outer_rows)
+        result = build_steps(engine, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:

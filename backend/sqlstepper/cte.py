@@ -148,7 +148,8 @@ def note_sources(
     and name it for the UI to link. `what(name)` describes the source."""
     if not isinstance(select, exp.Select):
         return  # a set operation: its queries are groups of their own (spec 011)
-    sources = [select.args["from_"].this, *(j.this for j in select.args.get("joins") or [])]
+    holders = [select.args.get("from_"), *(select.args.get("joins") or [])]
+    sources = [h.this for h in holders if h is not None]
     reading = [s for s in steps if s.scope is None and s.kind in ("from", "join")]
     for step, source in zip(reading, sources, strict=False):
         name = name_of(source)
@@ -162,22 +163,44 @@ def note_sources(
         }
 
 
+def _recursive():
+    # Imported here: recursive.py builds on this module's helpers.
+    from sqlstepper import recursive
+
+    return recursive
+
+
+def is_recursive(cte: exp.CTE) -> bool:
+    return _recursive().is_recursive(cte)
+
+
+def build_recursive(*args: Any) -> Any:
+    return _recursive().build_recursive(*args)
+
+
 def build_cte_steps(
-    engine: Engine, select: exp.Select, build: Callable[..., list[Any]]
+    engine: Engine,
+    select: exp.Select,
+    build: Callable[..., list[Any]],
+    rounds: dict[str, int] | None = None,
+    make_step: Callable[..., Any] | None = None,
 ) -> list[Any]:
     """Each CTE's own steps, in written order, then the main query's steps, in one list.
 
     Every step carries `scope` (the CTE it builds, None for the main query); the last step
     of a CTE carries `cte_result` (its table's name, columns, size and readers)."""
     with_ = select.args["with_"]
-    if with_.args.get("recursive"):
-        raise UnsupportedFeature("WITH RECURSIVE")
+    if with_.args.get("search") or with_.args.get("cycle"):
+        raise UnsupportedFeature("SEARCH / CYCLE in WITH RECURSIVE")
+    rounds = rounds or {}
     loaded = {n.lower() for n in engine.table_names()}
     ctes: dict[str, tuple[str, str]] = {}
     reads: dict[str, list[str | None]] = {}
     created: list[str] = []
     steps: list[Any] = []
     results: list[tuple[str, dict[str, Any]]] = []
+    # Recursive CTEs: the temp tables holding each round's input, shown under its name.
+    inputs: list[tuple[str, str]] = []
 
     def cte_name(known: dict[str, tuple[str, str]]):
         def name_of(source: exp.Expression) -> str | None:
@@ -197,6 +220,25 @@ def build_cte_steps(
             if name.startswith("__"):
                 raise UnsupportedFeature("CTE names starting with __")
             known = dict(ctes)
+            if with_.args.get("recursive") and is_recursive(cte):
+                # A recursive CTE: round by round (spec 021).
+                done_r = build_recursive(
+                    engine,
+                    cte,
+                    (("with_", None), ("expressions", i), ("this", None)),
+                    ctes,
+                    reads,
+                    build,
+                    make_step,
+                    rounds.get(name.lower()),
+                    created,
+                )
+                note_sources(done_r.steps, cte.this, cte_name(known), what)
+                ctes[name.lower()] = (done_r.internal, name)
+                inputs.extend((t, name) for t in done_r.inputs)
+                results.append((name.lower(), done_r.result))
+                steps.extend(done_r.steps)
+                continue
             body_sql = _rewrite(cte.this.copy(), ctes, reads, name).sql("duckdb")
             own_steps = build(body_sql, (("with_", None), ("expressions", i), ("this", None)))
             note_sources(own_steps, cte.this, cte_name(known), what)
@@ -226,5 +268,5 @@ def build_cte_steps(
         if not readers:
             result["notes"].append("not used: nothing in the query reads this CTE")
 
-    names = [(internal, name) for internal, name in ctes.values()]
+    names = [(internal, name) for internal, name in ctes.values()] + inputs
     return display([*steps, *main_steps], names)
