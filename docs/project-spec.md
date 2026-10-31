@@ -181,11 +181,6 @@ reaches. Escape or a new run clears it.
 Spec 026: after a run each step's part of the query carries a badge with the step's
 number in the pipeline (current one filled); clicking a badge goes to the step; an edit
 clears them; an "Order" switch in the editor bar hides them (remembered).
-Spec 027: a "Predict" switch by the player (remembered) hides each step that has a
-question until it is answered: tick the rows WHERE / HAVING / QUALIFY / DISTINCT / LIMIT
-keep, type GROUP BY's groups or a JOIN's rows, pick ORDER BY's first row; then the step
-is shown with a verdict and wrong rows marked; a score "right / answered"; pipeline counts
-show "?" from the first unanswered question on; playing stops at a question.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

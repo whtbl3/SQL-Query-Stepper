@@ -3,7 +3,6 @@ import { DataTable } from "./DataTable";
 import { GroupOutline } from "./GroupOutline";
 import { IterationsView } from "./IterationsView";
 import { JoinInputs } from "./JoinInputs";
-import { PredictCard, PredictVerdict } from "./Predict";
 import { StepDiagram } from "./StepDiagram";
 import { TraceTrail } from "./TraceTrail";
 import { UnmatchedList } from "./UnmatchedList";
@@ -14,7 +13,6 @@ import { type Region, diagramFor, inVenn } from "./diagrams";
 import { formatCell } from "./format";
 import { ClauseIcon } from "./icons";
 import { type Hover, emphasis, traceHover } from "./matchColors";
-import type { Answer, Question, Verdict } from "./predict";
 import { previousInScope, rowsInOut, stepSummary } from "./stepSummary";
 import {
   cteResultStep,
@@ -45,8 +43,6 @@ interface Props {
   /** Following one row (spec 025): the trace, and how to start or clear one. */
   trace?: Trace | null;
   onTrace?: (node: TraceNode | null) => void;
-  /** Predict mode (spec 027): the step's question, the verdict once answered. */
-  predict?: { question: Question; verdict: Verdict | null; onAnswer: (a: Answer) => void } | null;
 }
 
 /** One step of the pipeline: its header, its table (or outline / window view), notes and
@@ -60,7 +56,6 @@ export function StepBody({
   onChooseRound,
   trace = null,
   onTrace,
-  predict = null,
 }: Props) {
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
@@ -70,12 +65,10 @@ export function StepBody({
   const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts unfiltered
   useEffect(() => setPicked(null), [current, steps]);
-  // Predict mode (spec 027): the step's table is not there until the question is answered.
-  const asking = predict !== null && !predict.verdict;
   // Whether the step's table is wider than its box (spec 023).
   const scroller = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for a new step, or once revealed
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure for a new step
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
@@ -96,7 +89,7 @@ export function StepBody({
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);
     return () => observer.disconnect();
-  }, [current, steps, asking]);
+  }, [current, steps]);
   // Which way the view slides in (spec 022): forward to a later step, back to an earlier.
   const last = useRef(current);
   const direction = useRef<"forward" | "back">("forward");
@@ -131,38 +124,6 @@ export function StepBody({
         : step.kind === "iterations"
           ? ITERATION_STATUS_TEXT[s]
           : STATUS_TEXT[s];
-
-  // Predict mode: until answered, only the step's clause and its question; nothing that
-  // gives the answer away (counts, statuses, diagrams).
-  if (predict && !predict.verdict) {
-    return (
-      <section
-        key={current}
-        className={`result enter-${direction.current}`}
-        style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
-        aria-label={`Step ${current + 1}: ${step.label}, predict`}
-      >
-        <header className="result-head">
-          <h2>
-            <span className="result-badge">
-              <ClauseIcon kind={step.kind} label={step.label} />
-              {stepKeyword(step)}
-            </span>{" "}
-            {stepDetail(step)}
-          </h2>
-          {step.sql && <code>{step.sql}</code>}
-        </header>
-        <PredictCard
-          key={current}
-          steps={steps}
-          current={current}
-          question={predict.question}
-          onAnswer={predict.onAnswer}
-        />
-        {footer}
-      </section>
-    );
-  }
 
   return (
     <section
@@ -219,7 +180,6 @@ export function StepBody({
           </ul>
         )}
       </header>
-      {predict?.verdict && <PredictVerdict verdict={predict.verdict} />}
       {step.kind === "join" && steps[current - 1] && (
         <JoinInputs step={step} previous={steps[current - 1]} hover={shown} onHover={setHover} />
       )}
@@ -327,7 +287,6 @@ export function StepBody({
             bands={setOpBands(step)}
             moveFrom={step.kind === "order" ? step.detail?.previous_rows : undefined}
             traced={trace?.rows.get(current)}
-            wrongRows={predict?.verdict?.wrong}
             traceOrigin={trace?.origin.step === current ? trace.origin.row : null}
             onTrace={onTrace ? (r) => onTrace({ step: current, row: r }) : undefined}
             fill

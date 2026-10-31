@@ -1,5 +1,5 @@
 # Spec 027: Predict, then reveal
-Status: Implemented · Intent: user request 2026-10-31 (make the tool easier to understand; the
+Status: Withdrawn (2026-10-31: removed after use, the user found it not needed) · Intent: user request 2026-10-31 (make the tool easier to understand; the
 third of three proposals) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->

@@ -16,10 +16,6 @@ interface Props {
   onSpeed: (speed: Speed) => void;
   /** Inside a correlated subquery: leave its remaining rows. */
   onSkipRows?: () => void;
-  /** Predict mode (spec 027): the switch and the score so far. */
-  predict?: boolean;
-  onPredict?: () => void;
-  score?: { right: number; answered: number } | null;
 }
 
 const ICONS = {
@@ -54,9 +50,6 @@ export function PlayerBar({
   onPlayPause,
   onSpeed,
   onSkipRows,
-  predict = false,
-  onPredict,
-  score = null,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   // With dozens of steps a segment is a thin target: over the bar the wheel moves one step
@@ -248,26 +241,6 @@ export function PlayerBar({
           </button>
         ))}
       </fieldset>
-      {onPredict && (
-        <div className="player-predict">
-          <button
-            type="button"
-            className={
-              predict ? "diagram-toggle predict-toggle on" : "diagram-toggle predict-toggle"
-            }
-            aria-pressed={predict}
-            title="Guess each step's result before it is shown"
-            onClick={onPredict}
-          >
-            Predict
-          </button>
-          {score && (
-            <span className="predict-score" aria-label="Right answers / answered">
-              {score.right} / {score.answered}
-            </span>
-          )}
-        </div>
-      )}
       <p className="visually-hidden" aria-live="polite">
         {entry && steps[entry.step]
           ? announcement(steps[entry.step], entry.step, steps.length) +
