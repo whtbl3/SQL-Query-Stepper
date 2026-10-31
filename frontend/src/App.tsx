@@ -84,6 +84,8 @@ export function App() {
   const [editorShare, setEditorShare] = useState(readEditorShare);
   const workspace = useRef<HTMLElement>(null);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
+  // Per recursive CTE, the round whose steps are shown (spec 021).
+  const [rounds, setRounds] = useState<Record<string, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
@@ -201,11 +203,26 @@ export function App() {
     const next = { ...outerRows, [n]: row };
     try {
       setPlaying(false);
-      const fresh = await stepsFor(next);
+      const fresh = await stepsFor({ outerRows: next, rounds });
       setOuterRows(next);
       setSteps(fresh);
       const at = fresh.findIndex((s) => s.kind === "per_row" && s.detail?.subquery === subquery);
       if (at >= 0) setCurrent(at);
+    } catch (e) {
+      setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
+    }
+  }
+
+  /** Show a recursive CTE's steps for another round; go to that round's first step. */
+  async function chooseRound(cte: string, round: number) {
+    const next = { ...rounds, [cte]: round };
+    try {
+      setPlaying(false);
+      const fresh = await stepsFor({ outerRows, rounds: next });
+      setRounds(next);
+      setSteps(fresh);
+      const at = fresh.findIndex((s) => s.kind === "iterations" && s.detail?.cte === cte);
+      if (at >= 0) setCurrent(Math.min(at + 1, fresh.length - 1));
     } catch (e) {
       setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
     }
@@ -219,10 +236,13 @@ export function App() {
     try {
       const { steps: fresh, tables: read } = await runQuery(query);
       setQueryTables(read);
-      fetched.current = new Map([[JSON.stringify({}), Promise.resolve(fresh)]]);
+      fetched.current = new Map([
+        [JSON.stringify({ outerRows: {}, rounds: {} }), Promise.resolve(fresh)],
+      ]);
       setSteps(fresh);
       setRanSql(query);
       setOuterRows({});
+      setRounds({});
       setCurrent(0);
     } catch (e) {
       setSteps([]);
@@ -264,13 +284,14 @@ export function App() {
   const entries = useMemo(() => timeline(steps), [steps]);
   const position = positionOf(entries, steps, current);
 
-  // Step lists fetched for other outer rows during this run, by choice of rows.
+  // Step lists fetched for other outer rows or rounds during this run, by choice.
+  type Choice = { outerRows: Record<number, number>; rounds: Record<string, number> };
   const fetched = useRef(new Map<string, Promise<Step[]>>());
-  function stepsFor(rows: Record<number, number>): Promise<Step[]> {
-    const key = JSON.stringify(rows);
+  function stepsFor(choice: Choice): Promise<Step[]> {
+    const key = JSON.stringify(choice);
     let found = fetched.current.get(key);
     if (!found) {
-      found = runSteps(ranSql, rows);
+      found = runSteps(ranSql, choice.outerRows, choice.rounds);
       // A failed fetch is not kept: the next try asks again.
       found.catch(() => fetched.current.delete(key));
       fetched.current.set(key, found);
@@ -278,27 +299,33 @@ export function App() {
     return found;
   }
 
-  /** The outer rows an entry needs, or null when the steps shown already fit it. */
-  function rowsFor(t: number): Record<number, number> | null {
+  /** The choice an entry needs, or null when the steps shown already fit it. */
+  function rowsFor(t: number): Choice | null {
     const entry = entries[t];
-    if (entry?.subquery === undefined) return null;
-    const block = blocks(steps).find((b) => b.n === entry.subquery);
+    if (entry === undefined || entry.row === undefined) return null;
+    const block = blocks(steps).find((b) =>
+      entry.cte !== undefined ? b.cte === entry.cte : b.n === entry.subquery,
+    );
     if (!block || block.chosen === entry.row) return null;
-    return { ...outerRows, [entry.subquery]: entry.row ?? 0 };
+    if (entry.cte !== undefined) {
+      return { outerRows, rounds: { ...rounds, [entry.cte]: entry.row } };
+    }
+    return { outerRows: { ...outerRows, [entry.subquery ?? 0]: entry.row }, rounds };
   }
 
-  /** Go to entry `t` of the play order, fetching another outer row's steps if needed. */
+  /** Go to entry `t` of the play order, fetching another row's or round's steps if needed. */
   async function goTo(t: number) {
     const entry = entries[t];
     if (!entry) return;
-    const rows = rowsFor(t);
-    if (rows === null) {
+    const choice = rowsFor(t);
+    if (choice === null) {
       setCurrent(entry.step);
       return;
     }
     try {
-      const fresh = await stepsFor(rows);
-      setOuterRows(rows);
+      const fresh = await stepsFor(choice);
+      setOuterRows(choice.outerRows);
+      setRounds(choice.rounds);
       setSteps(fresh);
       setCurrent(entry.step);
     } catch (e) {
@@ -581,6 +608,7 @@ export function App() {
               current={current}
               onSelect={setCurrent}
               onChooseOuterRow={chooseOuterRow}
+              onChooseRound={chooseRound}
             />
           ) : (
             !queryError && (

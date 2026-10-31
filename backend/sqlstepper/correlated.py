@@ -60,7 +60,8 @@ def _body_columns(body: exp.Select):
 def outer_refs(engine: Engine, body: exp.Select) -> list[exp.Column]:
     """Columns the body reads from the outer row: a qualifier that is not one of its own
     sources, or an unqualified name none of its sources has."""
-    sources = [body.args["from_"].this, *(j.this for j in body.args.get("joins") or [])]
+    holders = [body.args.get("from_"), *(body.args.get("joins") or [])]
+    sources = [h.this for h in holders if h is not None]
     aliases = {s.alias_or_name.lower() for s in sources}
     names: set[str] = {e.alias.lower() for e in body.expressions if e.alias}
     for source in sources:

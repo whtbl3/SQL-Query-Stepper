@@ -20,6 +20,7 @@ const PATHS: Record<string, string> = {
 
 const ALIASES: Record<string, string> = {
   having: "where",
+  iterations: "per_row",
   qualify: "where",
   cte: "nested",
   subquery: "nested",

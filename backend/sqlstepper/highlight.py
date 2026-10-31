@@ -288,7 +288,7 @@ def add_highlights(sql: str, steps: list[Any]) -> None:
             # EXISTS (…), or the parentheses of an IN / scalar subquery.
             main = [text.span([node], {T.EXISTS} if isinstance(node, exp.Exists) else {T.L_PAREN})]
             reads = _outer_columns(text, node, (step.detail or {}).get("outer_refs") or [])
-        elif step.kind == "setop" and isinstance(node, exp.SetOperation):
+        elif step.kind in ("setop", "iterations") and isinstance(node, exp.SetOperation):
             main = [_operator(text, node)]
             reads = [text.query(node.this), text.query(node.expression)]
         elif step.kind == "window":

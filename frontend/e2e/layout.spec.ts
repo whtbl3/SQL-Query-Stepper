@@ -91,3 +91,15 @@ for (const width of [1280, 1100]) {
     expect(scroll).toBeLessThanOrEqual(client + 1);
   });
 }
+
+test("a recursive CTE plays round by round", async ({ page }) => {
+  await runExample(page, "Recursive CTE");
+  await expect(page.locator(".pipeline-group-name", { hasText: "round 1 of" })).toBeVisible();
+  // Forward through round 1's steps into round 2.
+  const title = page.locator(".pipeline-group-name", { hasText: "WITH RECURSIVE" });
+  for (let i = 0; i < 8 && !(await title.textContent())?.includes("round 2"); i++) {
+    await page.getByRole("button", { name: "Next step" }).click();
+    await page.waitForTimeout(150);
+  }
+  await expect(title).toContainText("round 2 of");
+});

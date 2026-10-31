@@ -31,9 +31,11 @@ def test_union_by_name_is_unsupported(engine):
         build_steps(engine, f"{ORDERS_IDS} UNION BY NAME {CUSTOMER_IDS}")
 
 
-def test_a_part_without_from_is_named(engine):
-    with pytest.raises(UnsupportedFeature, match="SELECT without FROM"):
-        build_steps(engine, f"{ORDERS_IDS} UNION SELECT 9")
+def test_a_part_without_from_is_one_select_step(engine):
+    # SELECT without FROM is supported since spec 021 (it was rejected before).
+    steps = build_steps(engine, f"{ORDERS_IDS} UNION SELECT 9")
+    assert [s.kind for s in steps if s.scope == "query 2"] == ["select"]
+    assert [9] in steps[-1].rows
 
 
 def combine(steps):

@@ -18,7 +18,7 @@ _counter = itertools.count()
 
 
 def _holders(select: exp.Select) -> list[exp.Expression]:
-    return [select.args["from_"], *(select.args.get("joins") or [])]
+    return [h for h in [select.args.get("from_"), *(select.args.get("joins") or [])] if h]
 
 
 def has_values(select: exp.Expression) -> bool:

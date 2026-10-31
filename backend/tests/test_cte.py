@@ -122,7 +122,6 @@ def test_cte_row_numbers_follow_the_cte_order(engine):
 @pytest.mark.parametrize(
     ("sql", "feature"),
     [
-        ("WITH RECURSIVE r(n) AS (SELECT 1) SELECT * FROM r", "WITH RECURSIVE"),
         ("WITH __x AS (SELECT 1 AS x) SELECT * FROM __x", "CTE names starting with __"),
     ],
 )

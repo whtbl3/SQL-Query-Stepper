@@ -32,11 +32,20 @@ interface Props {
   onSelect?: (index: number) => void;
   /** Correlated subqueries: show the steps of `subquery` for outer row `row`. */
   onChooseOuterRow?: (subquery: string, row: number) => void;
+  /** Recursive CTEs: show the recursive part's steps for round `round` of `cte`. */
+  onChooseRound?: (cte: string, round: number) => void;
 }
 
 /** One step of the pipeline: its header, its table (or outline / window view), notes and
  *  rows without a match. */
-export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }: Props) {
+export function StepBody({
+  steps,
+  current,
+  footer,
+  onSelect,
+  onChooseOuterRow,
+  onChooseRound,
+}: Props) {
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
@@ -59,7 +68,9 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
       ? `Rows of ${source}, the result of ${madeBy}`
       : step.kind === "setop"
         ? SET_OP_STATUS_TEXT[s]
-        : STATUS_TEXT[s];
+        : step.kind === "iterations"
+          ? ITERATION_STATUS_TEXT[s]
+          : STATUS_TEXT[s];
 
   return (
     <section
@@ -116,6 +127,14 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
       {step.detail?.set_op && <SetOpBanner steps={steps} current={current} onSelect={onSelect} />}
+      {step.kind === "iterations" && (
+        <p className="cte-banner">
+          {roundsText(step)}{" "}
+          {step.detail?.chosen != null &&
+            `The next steps run the recursive part for round ${step.detail.chosen}.`}
+          {onChooseRound && " Click a row of another round to follow that round."}
+        </p>
+      )}
       {step.kind === "per_row" && (
         <p className="cte-banner">
           The next steps run {step.detail?.subquery} for row{" "}
@@ -147,11 +166,17 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
             selectedColumns={
               step.kind === "per_row" ? [...perRowMarks(step), step.columns.length - 1] : []
             }
-            bands={setOpBands(step)}
+            bands={setOpBands(step) ?? roundBands(step)}
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)
-                : undefined
+                : step.kind === "iterations" && onChooseRound
+                  ? (r) => {
+                      const round = step.detail?.round_of_row?.[r] ?? 0;
+                      // Round 0 is the starting part: it has no recursive run of its own.
+                      if (round >= 1) onChooseRound(step.detail?.cte ?? "", round);
+                    }
+                  : undefined
             }
           />
         )}
@@ -236,6 +261,37 @@ function chosenValues(step: Step): string {
   return (step.detail?.outer_columns ?? [])
     .map((c) => `${c} = ${formatCell(row[step.columns.indexOf(c)] ?? null)}`)
     .join(", ");
+}
+
+// The rows every round produced: kept ones are the CTE's table.
+const ITERATION_STATUS_TEXT: Record<RowStatus, string> = {
+  added: "Rows the recursion found",
+  kept: "Rows the recursion found",
+  removed: "Rows dropped as already found",
+  matched: "Rows the recursion found",
+  null_extended: "Rows the recursion found",
+};
+
+/** "UNION ALL: round 0: 1 row · round 1: 2 rows · … · round 4: nothing new, so it stops." */
+function roundsText(step: Step): string {
+  const rounds = step.detail?.rounds ?? [];
+  const parts = rounds.map((r) =>
+    r.added === 0 && r.round > 0
+      ? `round ${r.round}: nothing new, so it stops`
+      : `round ${r.round}: ${r.added} ${r.added === 1 ? "row" : "rows"}${r.dropped ? ` (${r.dropped} dropped)` : ""}`,
+  );
+  return `${step.detail?.union ?? "UNION"}: ${parts.join(" · ")}.`;
+}
+
+/** An iterations step: a band per round at the left. */
+function roundBands(step: Step) {
+  const of = step.detail?.round_of_row;
+  if (!of) return undefined;
+  return of.map((k, i) => ({
+    label: `round ${k}`,
+    band: k % 2,
+    first: i === 0 || of[i - 1] !== k,
+  }));
 }
 
 // A combine step reads two sides: its rows are not "from the previous step".

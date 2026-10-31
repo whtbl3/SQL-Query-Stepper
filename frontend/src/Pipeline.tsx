@@ -232,6 +232,16 @@ export function Pipeline({ steps, current, onSelect }: Props) {
  *  "query 1" (a query of a set operation). */
 function groupTitle(group: ScopeGroup, steps: Step[]) {
   if (group.scope === null) return "Main query";
+  const iterations = steps.slice(group.start, group.end).find((s) => s.kind === "iterations");
+  if (iterations) {
+    const last = (iterations.detail?.rounds?.length ?? 1) - 1;
+    return (
+      <>
+        WITH RECURSIVE <code>{group.scope}</code>
+        {iterations.detail?.chosen != null && `, round ${iterations.detail.chosen} of ${last}`}
+      </>
+    );
+  }
   const first = steps[group.start];
   if (first.kind === "per_row") {
     return `${group.scope}, once per row: outer row ${(first.detail?.chosen ?? 0) + 1} of ${first.rows.length}`;

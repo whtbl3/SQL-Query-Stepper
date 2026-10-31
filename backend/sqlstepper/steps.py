@@ -117,6 +117,12 @@ class Step:
     highlight: dict[str, list[list[int]]] | None = None
 
 
+@dataclass
+class Choices:
+    outer_rows: dict[int, int]
+    rounds: dict[str, int]
+
+
 def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
     """One SELECT, or a set operation whose every part is a SELECT (spec 011)."""
     try:
@@ -146,8 +152,6 @@ def _check_select(select: exp.Select) -> None:
     for arg, value in select.args.items():
         if value and arg not in _SUPPORTED_ARGS:
             raise UnsupportedFeature(_CLAUSE_NAMES.get(arg, arg.upper()))
-    if not select.args.get("from_"):
-        raise UnsupportedFeature("SELECT without FROM")
 
 
 def _check_set_operation(node: exp.SetOperation) -> None:
@@ -978,12 +982,20 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
             step.sql = query.sql("duckdb").removeprefix("SELECT * ")
 
 
-def build_steps(engine: Engine, sql: str, outer_rows: dict[int, int] | None = None) -> list[Step]:
+def build_steps(
+    engine: Engine,
+    sql: str,
+    outer_rows: dict[int, int] | None = None,
+    rounds: dict[str, int] | None = None,
+) -> list[Step]:
     """The steps of `sql`. `outer_rows` chooses, per correlated subquery number, the outer
     row whose own steps are shown (spec 010; the first row by default)."""
     # Subqueries and the parts of set operations are numbered in reading order across the
     # whole request (specs 009, 011).
-    steps = _build_query(engine, sql, (), itertools.count(1), outer_rows or {}, itertools.count(1))
+    # Choices of the user, threaded through every level: per correlated subquery its
+    # outer row (spec 010), per recursive CTE its round (spec 021).
+    choices = Choices(outer_rows or {}, {k.lower(): v for k, v in (rounds or {}).items()})
+    steps = _build_query(engine, sql, (), itertools.count(1), choices, itertools.count(1))
     add_highlights(sql, steps)
     return steps
 
@@ -993,16 +1005,16 @@ def _build_query(
     sql: str,
     path: Path,
     numbering: Iterator[int],
-    outer_rows: dict[int, int],
+    choices: "Choices",
     query_numbering: Iterator[int],
 ) -> list[Step]:
     """The steps of `sql`, which sits at `path` in the user's tree; each step not placed
     by a deeper level gets that path (plus its own `_rel`, if it set one)."""
 
     def build(body: str, rel: Path = ()) -> list[Step]:
-        return _build_query(engine, body, path + rel, numbering, outer_rows, query_numbering)
+        return _build_query(engine, body, path + rel, numbering, choices, query_numbering)
 
-    steps = _route(engine, sql, build, numbering, outer_rows, query_numbering)
+    steps = _route(engine, sql, build, numbering, choices, query_numbering)
     for step in steps:
         if getattr(step, "_path", None) is None:
             step._path = path + getattr(step, "_rel", ())
@@ -1014,23 +1026,44 @@ def _route(
     sql: str,
     build: Callable[..., list[Step]],
     numbering: Iterator[int],
-    outer_rows: dict[int, int],
+    choices: "Choices",
     query_numbering: Iterator[int],
 ) -> list[Step]:
     select = _parse_query(sql)
     if select.args.get("with_"):
         # Each CTE is built by this same function on its own body (spec 008).
-        return build_cte_steps(engine, select, build)
+        return build_cte_steps(engine, select, build, choices.rounds, Step)
     if isinstance(select, exp.SetOperation):
         return build_setop_steps(engine, select, build, query_numbering, _run_text(engine), Step)
     if has_values(select):
         # A VALUES list is kept as a table with row ids first.
         return build_values_steps(engine, select, build)
     if has_subqueries(select):
-        return build_subquery_steps(engine, select, build, numbering, outer_rows)
+        return build_subquery_steps(engine, select, build, numbering, choices.outer_rows)
+    if not select.args.get("from_"):
+        return [_no_from_step(engine, select)]
     steps = _build_steps(engine, sql)
     _shown_sql(select, steps)
     return steps
+
+
+def _no_from_step(engine: Engine, select: exp.Select) -> Step:
+    """SELECT without FROM (e.g. `SELECT 1`): no table to step through, one SELECT step
+    with DuckDB's result."""
+    sql = select.sql("duckdb")
+    columns, rows = _run_text(engine)(sql)
+    return Step(
+        "select",
+        "SELECT " + ", ".join(columns),
+        sql,
+        columns,
+        [list(r) for r in rows],
+        ["kept"] * len(rows),
+        [None] * len(rows),
+        [],
+        [],
+        {"notes": ["there is no FROM, so the SELECT list is computed once, with no rows read"]},
+    )
 
 
 def _build_steps(engine: Engine, sql: str) -> list[Step]:

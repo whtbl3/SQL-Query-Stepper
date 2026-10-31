@@ -1,0 +1,1 @@
+WITH RECURSIVE s(x) AS (SELECT customer_id FROM orders WHERE customer_id IS NOT NULL UNION SELECT x + 1 FROM s WHERE x < 4) SELECT x FROM s ORDER BY x

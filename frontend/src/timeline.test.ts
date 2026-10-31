@@ -42,7 +42,7 @@ const steps = [
 describe("blocks", () => {
   it("finds each correlated subquery's steps and its outer rows", () => {
     expect(blocks(steps)).toEqual([
-      { subquery: "subquery 1", n: 1, start: 1, end: 4, rows: 3, chosen: 0 },
+      { subquery: "subquery 1", n: 1, start: 1, end: 4, first: 0, rows: 3, chosen: 0 },
     ]);
   });
 });
@@ -132,5 +132,45 @@ describe("barSegments", () => {
     const segs = barSegments(entries, many);
     expect(segs).toHaveLength(203);
     expect(segs[2]).toMatchObject({ from: 4, to: 7, label: "subquery 1, outer row 2" });
+  });
+});
+
+describe("recursive CTE blocks", () => {
+  const anchor = { ...step("select", "t"), rows: [[1]] };
+  const iterations: Step = {
+    ...step("iterations", "t"),
+    detail: {
+      cte: "t",
+      chosen: 1,
+      rounds: [
+        { round: 0, read: 0, added: 1, dropped: 0 },
+        { round: 1, read: 1, added: 1, dropped: 0 },
+        { round: 2, read: 1, added: 0, dropped: 0 },
+      ],
+    },
+  };
+  const rsteps = [
+    anchor,
+    iterations,
+    step("from", "t"),
+    step("select", "t"),
+    step("from"),
+    step("select"),
+  ];
+
+  it("plays the recursive part once per round, from round 1", () => {
+    const order = timeline(rsteps).map((e) => [e.step, e.cte ?? null, e.row ?? null]);
+    expect(order).toEqual([
+      [0, null, null],
+      [1, "t", 1],
+      [2, "t", 1],
+      [3, "t", 1],
+      [1, "t", 2],
+      [2, "t", 2],
+      [3, "t", 2],
+      [4, null, null],
+      [5, null, null],
+    ]);
+    expect(afterBlock(timeline(rsteps), 2)).toBe(7);
   });
 });

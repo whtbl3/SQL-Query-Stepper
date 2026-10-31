@@ -18,7 +18,7 @@
     },
     {
       "name": "employees",
-      "markdown": "| employee_id | name  | department | salary |\n|---|---|---|---|\n| 1 | Hoa   | sales   | 1200 |\n| 2 | Khanh | sales   | 1500 |\n| 3 | Lan   | sales   | 1500 |\n| 4 | Minh  | support | 900  |\n| 5 | Nam   | support | 1100 |\n| 6 | Oanh  | tech    | 2000 |\n| 7 | Phuc  | tech    | 1800 |\n| 8 | Quang | tech    | NULL |\n"
+      "markdown": "| employee_id | name  | department | salary | manager_id |\n|---|---|---|---|---|\n| 1 | Hoa   | sales   | 1200 | NULL |\n| 2 | Khanh | sales   | 1500 | 1 |\n| 3 | Lan   | sales   | 1500 | 1 |\n| 4 | Minh  | support | 900  | 6 |\n| 5 | Nam   | support | 1100 | 4 |\n| 6 | Oanh  | tech    | 2000 | 1 |\n| 7 | Phuc  | tech    | 1800 | 6 |\n| 8 | Quang | tech    | NULL | 7 |\n"
     }
   ],
   "examples": [
@@ -58,6 +58,12 @@
       "description": "Customers with at least two big orders",
       "sql": "WITH big_orders AS (\n  SELECT * FROM orders WHERE amount >= 75\n)\nSELECT c.name, COUNT(*) AS big\nFROM customers c\nJOIN big_orders b ON b.customer_id = c.customer_id\nGROUP BY c.name\nHAVING COUNT(*) >= 2\nORDER BY c.name",
       "icon": "cte"
+    },
+    {
+      "title": "Recursive CTE",
+      "description": "The org chart, level by level, from the head down",
+      "sql": "WITH RECURSIVE chain AS (\n  SELECT employee_id, name, 0 AS depth\n  FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.depth + 1\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.employee_id\n)\nSELECT name, depth FROM chain\nORDER BY depth, name",
+      "icon": "iterations"
     }
   ]
 }

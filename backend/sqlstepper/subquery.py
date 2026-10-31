@@ -171,7 +171,7 @@ def build_subquery_steps(
         e.replace(exp.Alias(this=e.copy(), alias=exp.to_identifier(name, quoted=True)))
 
     found: list[tuple[exp.Expression, str, str | None]] = []
-    for holder in [main.args["from_"], *(main.args.get("joins") or [])]:
+    for holder in [h for h in [main.args.get("from_"), *(main.args.get("joins") or [])] if h]:
         if isinstance(holder.this, exp.Subquery):
             found.append((holder.this, "from", None))
         elif not isinstance(holder.this, exp.Table):
@@ -276,7 +276,8 @@ def build_subquery_steps(
         for key in correlated:
             REGISTRY.pop(key, None)
 
-    sources = [main.args["from_"].this, *(j.this for j in main.args.get("joins") or [])]
+    holders = [main.args.get("from_"), *(main.args.get("joins") or [])]
+    sources = [h.this for h in holders if h is not None]
     by_position = {i: derived.get(id(s)) for i, s in enumerate(sources)}
     position = {id(s): i for i, s in enumerate(sources)}
     note_sources(

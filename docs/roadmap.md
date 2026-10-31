@@ -22,8 +22,9 @@
 | 18 | Richer interface: icons, stepper, step headers, samples and examples | Implemented | [018](../specs/018-richer-ui/spec.md) |
 | 19 | See the tables a query uses (chips, used columns, panel marks) | Implemented | [019](../specs/019-tables-in-query/spec.md) |
 | 20 | A pipeline that fits without scrolling (folded groups, compact steps) | Implemented | [020](../specs/020-compact-pipeline/spec.md) |
+| 21 | WITH RECURSIVE, one round at a time | Implemented | [021](../specs/021-recursive-ctes/spec.md) |
 
-Later, not committed: recursive CTEs,
+Later, not committed:
 JSON / Excel input.
 
 Status: Planned · In spec · In progress · Implemented · Withdrawn

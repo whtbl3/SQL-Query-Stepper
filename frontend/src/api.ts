@@ -128,6 +128,12 @@ export interface StepDetail {
   outer_columns?: string[];
   chosen?: number;
   input_count?: number;
+  /** Recursive CTEs (iterations step, spec 021): the CTE, UNION or UNION ALL, per round
+   *  its counts, each row's round. `chosen` is then the round whose steps follow. */
+  cte?: string;
+  union?: string;
+  rounds?: { round: number; read: number; added: number; dropped: number }[];
+  round_of_row?: number[];
   /** Window: per function, where the query uses it (SELECT outputs, QUALIFY). */
   uses?: AggregateUse[][];
   /** Per aggregate: where the query uses it, an output column (alias) or a clause. */
@@ -207,10 +213,12 @@ export interface QueryTable {
 export async function runQuery(
   sql: string,
   outerRows: Record<number, number> = {},
+  rounds: Record<string, number> = {},
 ): Promise<{ steps: Step[]; tables: QueryTable[] }> {
   const data = await post<{ steps: Step[]; tables?: QueryTable[] }>("/api/steps", {
     sql,
     outer_rows: outerRows,
+    rounds,
   });
   return { steps: data.steps, tables: data.tables ?? [] };
 }
@@ -218,7 +226,7 @@ export async function runQuery(
 export async function runSteps(
   sql: string,
   outerRows: Record<number, number> = {},
+  rounds: Record<string, number> = {},
 ): Promise<Step[]> {
-  const data = await post<{ steps: Step[] }>("/api/steps", { sql, outer_rows: outerRows });
-  return data.steps;
+  return (await runQuery(sql, outerRows, rounds)).steps;
 }
