@@ -394,7 +394,17 @@ kbd {
 }
 
 .table-tree summary:hover {
-  background: var(--raised);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* A click opens the table; only keyboard focus draws a ring. */
+.table-tree summary:focus {
+  outline: none;
+}
+
+.table-tree summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .table-tree details[open] {
@@ -2500,8 +2510,13 @@ kbd {
   color: var(--muted);
 }
 
-.table-tree.in-query > li {
+.table-tree.in-query > li > details > summary {
   box-shadow: inset 3px 0 0 var(--clause-from);
+  background: color-mix(in srgb, var(--clause-from) 8%, transparent);
+}
+
+.table-tree.in-query > li > details > summary:hover {
+  background: color-mix(in srgb, var(--clause-from) 14%, transparent);
 }
 
 .table-alias {
@@ -2510,11 +2525,37 @@ kbd {
   color: var(--clause-from);
 }
 
-.table-tree.others > li {
-  opacity: 0.6;
+/* Other tables: names in a quiet colour (not faded as a whole, which turned them
+   muddy); pointing at one brings its colour back. */
+.table-tree.others .table-name {
+  color: var(--muted);
 }
 
-.table-tree.others > li:hover,
-.table-tree.others > li:focus-within {
-  opacity: 1;
+.table-tree.others summary:hover .table-name,
+.table-tree.others details[open] .table-name {
+  color: var(--clause-from);
+}
+
+/* Step tables size to their content instead of spreading a few columns over the whole
+   width (values far from their headers); wide tables still scroll. */
+.result-scroll > .data {
+  width: auto;
+  min-width: min(100%, 560px);
+}
+
+.result-scroll > .data th,
+.result-scroll > .data td {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* `width: 1%` on the row-number and band columns makes an auto-width table grow to fill
+   its box; give them a fixed width in step tables instead. */
+.result-scroll > .data .rownum {
+  width: 3.5em;
+}
+
+.result-scroll > .data th.band,
+.result-scroll > .data td.band {
+  width: auto;
 }
