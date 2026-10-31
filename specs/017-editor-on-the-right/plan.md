@@ -10,9 +10,8 @@ Frontend only, layout only.
   says "write a SELECT on the right".
 - Divider: a `role="separator"` element; dragging (pointer capture) or ← / → change the
   editor's share (25–60 %, default 35 %), stored with the other layout settings in
-  localStorage (`theme.ts`, try/catch). The step keys (← / →) already skip focused
-  separators and sliders? They do not: the window key handler gets a check for
-  `[role=separator]` like the one for sliders.
+  localStorage (`theme.ts`, try/catch). The window key handler skips a focused divider
+  (`[role=separator]`), so ← / → there resize instead of changing the step.
 - CSS: the work area becomes a grid (steps | divider | editor) above 1000 px; the steps
   pane scrolls on its own, the editor pane fills the height and the editor inside it
   grows to fill it (no 320 px cap there); below 1000 px, one column, as today.
