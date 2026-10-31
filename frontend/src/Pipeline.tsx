@@ -1,7 +1,8 @@
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { ClauseIcon } from "./icons";
+import { compact, folded } from "./pipelineLayout";
 import { previousInScope, rowsInOut } from "./stepSummary";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
 
@@ -18,6 +19,21 @@ export function Pipeline({ steps, current, onSelect }: Props) {
   const counts = steps.map(keptCount);
   const groups = scopeGroups(steps);
   const host = useRef<HTMLDivElement>(null);
+  // Fitting the width without scrolling (spec 020): groups away from the current step
+  // fold into one node, and steps shrink when the open ones still do not fit.
+  const [width, setWidth] = useState(0);
+  const [opened, setOpened] = useState<Set<number>>(new Set());
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new step list resets it
+  useEffect(() => setOpened(new Set()), [steps]);
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const isFolded = folded(groups, current, opened);
+  const isCompact = compact(groups, isFolded, width);
 
   // Keep the current step in view, e.g. while the steps play (spec 014). Only sideways,
   // inside the pipeline: the page itself must not jump while someone reads the table.
@@ -51,7 +67,11 @@ export function Pipeline({ steps, current, onSelect }: Props) {
         const { in: before, out } = rowsInOut(step, previousInScope(steps, i));
         const change = before === null ? 0 : out - before;
         return (
-          <li key={`${step.kind}-${i}`} style={style} className={state}>
+          <li
+            key={`${step.kind}-${i}`}
+            style={style}
+            className={isCompact && i !== current ? `${state} compact` : state}
+          >
             <button
               type="button"
               className="step"
@@ -95,6 +115,47 @@ export function Pipeline({ steps, current, onSelect }: Props) {
     </ol>
   );
 
+  // A folded group: one node with its size; clicking opens it (the current step stays).
+  const foldedNode = (group: ScopeGroup) => {
+    const passed = group.end <= current;
+    const n = group.end - group.start;
+    const rows = counts[group.end - 1];
+    return (
+      <ol className="pipeline stepper">
+        <li className={passed ? "done folded-node" : "later folded-node"}>
+          <button
+            type="button"
+            className="step"
+            title={`Show the ${n} steps of ${group.scope}`}
+            onClick={() => setOpened((o) => new Set([...o, group.start]))}
+          >
+            <span className="step-node" aria-hidden="true">
+              <ClauseIcon kind="nested" />
+              {passed && (
+                <span className="step-tick">
+                  <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
+                    <path
+                      d="M2.5 6.2 5 8.5l4.5-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </span>
+              )}
+            </span>
+            <span className="step-keyword">
+              {n} {n === 1 ? "step" : "steps"}
+            </span>
+            <span className="step-count">
+              {rows} {rows === 1 ? "row" : "rows"}
+            </span>
+          </button>
+        </li>
+      </ol>
+    );
+  };
+
   if (groups.length === 1 && groups[0].scope === null) {
     return (
       <div ref={host} className="pipeline-host">
@@ -105,16 +166,25 @@ export function Pipeline({ steps, current, onSelect }: Props) {
 
   return (
     <div ref={host} className="pipeline-groups" aria-label="Query steps">
-      {groups.map((group) => {
+      {groups.map((group, gi) => {
         const name = group.scope ?? "main query";
         return (
           <section
             key={group.start}
-            className={`pipeline-group${group.scope === null ? " main" : ""}`}
+            className={`pipeline-group${group.scope === null ? " main" : ""}${isFolded[gi] ? " folded" : ""}`}
             aria-label={group.scope ?? "Main query"}
           >
             <header className="pipeline-group-head">
               <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
+              {opened.has(group.start) && (
+                <button
+                  type="button"
+                  className="link fold"
+                  onClick={() => setOpened((o) => new Set([...o].filter((s) => s !== group.start)))}
+                >
+                  fold
+                </button>
+              )}
               {group.reads.map((source) => {
                 const target = cteResultStep(steps, source, group.start);
                 return (
@@ -132,7 +202,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
                 );
               })}
             </header>
-            {boxes(group)}
+            {isFolded[gi] ? foldedNode(group) : boxes(group)}
           </section>
         );
       })}
