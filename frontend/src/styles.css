@@ -2100,3 +2100,40 @@ kbd {
 .editor:has(.examples-menu[open]) {
   overflow: visible;
 }
+
+/* Panes are scroll containers: their children must keep their height instead of being
+   squeezed (the pipeline, itself scrollable sideways, was shrunk away). */
+.steps-pane > *,
+.editor-pane > * {
+  flex-shrink: 0;
+}
+
+.editor-pane > .editor {
+  flex-shrink: 1;
+}
+
+/* The editor bar wraps instead of squeezing its buttons; the examples menu opens across
+   the whole editor width, so the pane never clips it. */
+.editor-bar {
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.editor-bar .hint {
+  flex: 1 1 140px;
+}
+
+.editor-bar button,
+.examples-menu summary {
+  white-space: nowrap;
+}
+
+.examples-menu {
+  position: static;
+}
+
+.examples-popover {
+  left: 8px;
+  right: 8px;
+  width: auto;
+}
