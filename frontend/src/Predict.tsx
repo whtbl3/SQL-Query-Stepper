@@ -100,10 +100,9 @@ export function PredictCard({ steps, current, question, onAnswer }: Props) {
           <table className="data">
             <thead>
               <tr>
-                {question.kind !== "count" && <th aria-label="Your answer" />}
                 <th className="rownum">#</th>
                 {table.columns.map((c) => (
-                  <th key={c}>{c}</th>
+                  <th key={c}>{breakable(c)}</th>
                 ))}
               </tr>
             </thead>
@@ -134,8 +133,9 @@ export function PredictCard({ steps, current, question, onAnswer }: Props) {
                     }
                     onClick={choose}
                   >
-                    {question.kind !== "count" && (
-                      <td className="predict-pick">
+                    {/* The answer control shares the row number's cell. */}
+                    <td className={question.kind === "count" ? "rownum" : "rownum predict-pick"}>
+                      {question.kind !== "count" && (
                         <input
                           type={question.kind === "keep" ? "checkbox" : "radio"}
                           name="predict-first"
@@ -144,9 +144,9 @@ export function PredictCard({ steps, current, question, onAnswer }: Props) {
                           onChange={choose}
                           onClick={(e) => e.stopPropagation()}
                         />
-                      </td>
-                    )}
-                    <td className="rownum">{r + 1}</td>
+                      )}
+                      {r + 1}
+                    </td>
                     {row.map((v, c) => (
                       // Columns are fixed per table; the index is their id.
                       // biome-ignore lint/suspicious/noArrayIndexKey: see above
@@ -169,7 +169,7 @@ export function PredictCard({ steps, current, question, onAnswer }: Props) {
               <tr>
                 <th className="rownum">#</th>
                 {right.columns.map((c) => (
-                  <th key={c}>{c}</th>
+                  <th key={c}>{breakable(c)}</th>
                 ))}
               </tr>
             </thead>
@@ -192,6 +192,17 @@ export function PredictCard({ steps, current, question, onAnswer }: Props) {
       )}
     </div>
   );
+}
+
+/** A column name that may wrap only after "." or "_" (o.customer_id → o. customer_ id). */
+function breakable(name: string) {
+  return name.split(/(?<=[._])/).map((part, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed name
+    <span key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </span>
+  ));
 }
 
 /** After the answer: how it went, above the revealed step. */
