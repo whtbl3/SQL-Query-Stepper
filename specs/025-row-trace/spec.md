@@ -63,6 +63,9 @@ group Hanoi → result row 2".
   already choose something (an EACH ROW step) keep that. T still works on a focused row.
 - The pipeline ring is in the text colour, apart from every clause colour; the step that
   removes the row has a red ring and a cross instead of its tick.
+- In a JOIN step the traced row lights its pair in both input tables, as pointing at it
+  does. Traced rows are framed in the trace colour rather than tinted, so they stand
+  apart from the hover tint and the pair colours.
 
 ## Open questions
 - None.

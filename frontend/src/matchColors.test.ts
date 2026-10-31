@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateColor, columnRoles, emphasis, matchColor } from "./matchColors";
+import { aggregateColor, columnRoles, emphasis, matchColor, traceHover } from "./matchColors";
 
 describe("matchColor", () => {
   it("cycles through the palette and leaves unmatched rows uncoloured", () => {
@@ -57,5 +57,34 @@ describe("emphasis", () => {
     expect(e.left([1])).toBe(true);
     expect([1, 2, 3].map(e.right)).toEqual([false, true, false]);
     expect(result.map(e.result)).toEqual([false, true, false]);
+  });
+});
+
+describe("traceHover", () => {
+  const join = {
+    kind: "join",
+    sources: [
+      [1, 1],
+      [2, 1],
+      [3, 2],
+      [3, 4],
+    ],
+  };
+
+  it("is one pair when one row of the join is traced", () => {
+    expect(traceHover(join, new Set([1]))).toEqual({ side: "result", rids: [2, 1] });
+  });
+
+  it("is the shared left row when it paired several times", () => {
+    expect(traceHover(join, new Set([2, 3]))).toEqual({ side: "left", rids: [3] });
+  });
+
+  it("is the shared right row when several left rows paired with it", () => {
+    expect(traceHover(join, new Set([0, 1]))).toEqual({ side: "right", rid: 1 });
+  });
+
+  it("is nothing outside a join or without a trace", () => {
+    expect(traceHover({ kind: "where", sources: [[1]] }, new Set([0]))).toBeNull();
+    expect(traceHover(join, undefined)).toBeNull();
   });
 });

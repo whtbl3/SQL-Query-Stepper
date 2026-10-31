@@ -381,3 +381,11 @@ test("the editor numbers each clause in run order; a badge goes to its step", as
   await page.keyboard.type(" ");
   await expect(badges).toHaveCount(0);
 });
+
+test("a traced join row lights its pair in both inputs without pointing", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.locator(".pipeline .step", { hasText: "JOIN" }).first().click();
+  await page.locator(".result-scroll > .data tbody tr").nth(1).click();
+  await page.mouse.move(0, 0);
+  await expect(page.locator(".join-inputs tbody tr.highlighted")).toHaveCount(2);
+});
