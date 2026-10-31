@@ -1686,7 +1686,8 @@ kbd {
 
 /* Pipeline wrapper with no box of its own (it only finds the current step). */
 .pipeline-host {
-  display: contents;
+  /* A real box, so the steps pane does not squeeze the pipeline inside it. */
+  display: block;
 }
 
 /* The player (spec 014): buttons, the step counter, a progress bar with one segment per
@@ -2209,4 +2210,38 @@ kbd {
   font-size: 13px;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
+}
+
+.steps-pane .pipeline,
+.steps-pane .pipeline-groups {
+  flex-shrink: 0;
+}
+
+/* "View tables": every table of the query in one dialog, one section each. */
+.query-tables .view-all {
+  margin-left: auto;
+}
+
+.query-table-section + .query-table-section {
+  border-top: 1px solid var(--border);
+}
+
+.query-table-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 4px;
+  font: 600 14px var(--font-mono);
+  color: var(--clause-from);
+}
+
+.query-table-section h3 .count {
+  font: 12px var(--font-sans, inherit);
+  color: var(--muted);
+}
+
+.query-table-section .dialog-note {
+  border-bottom: 0;
+  padding-top: 0;
 }

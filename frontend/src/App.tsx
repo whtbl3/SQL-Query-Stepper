@@ -6,6 +6,7 @@ import { ExampleList, ExamplesMenu } from "./Examples";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
 import { QueryTables } from "./QueryTables";
+import { QueryTablesDialog } from "./QueryTablesDialog";
 import { SqlEditor } from "./SqlEditor";
 import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
@@ -24,7 +25,7 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
-import { usedColumnsByTable, usedIndexes } from "./queryTables";
+import { usedColumnsByTable } from "./queryTables";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
 import { cteResultStep } from "./stepView";
@@ -92,7 +93,7 @@ export function App() {
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
-  const [viewUsed, setViewUsed] = useState(false);
+  const [viewQuery, setViewQuery] = useState<string | null>(null);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -381,7 +382,6 @@ export function App() {
   }
   const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
-  const usedColumns = viewed ? (usedColumnsByTable(queryTables).get(viewed.name) ?? []) : [];
 
   return (
     <div className={sidebarOpen ? "app" : "app sidebar-closed"}>
@@ -437,10 +437,7 @@ export function App() {
           notice={notice}
           error={addOpen ? null : tableError}
           onAdd={openAdd}
-          onView={(name) => {
-            setViewUsed(false);
-            setViewing(name);
-          }}
+          onView={setViewing}
           used={[...usedColumnsByTable(queryTables).keys()]}
           onDelete={onDelete}
         />
@@ -471,28 +468,15 @@ export function App() {
         }
         onClose={() => setViewing(null)}
       >
-        {viewed && viewUsed && usedColumns.length > 0 && (
-          <p className="dialog-note">
-            This query reads <strong>{usedColumns.join(", ")}</strong> from {viewed.name}; the other
-            columns are faint.
-          </p>
-        )}
-        {viewed && (
-          <DataTable
-            columns={viewed.columns}
-            types={viewed.types}
-            rows={viewed.rows}
-            markedColumns={viewUsed ? usedIndexes(viewed.columns, usedColumns) : []}
-            dimmedColumns={
-              viewUsed && usedColumns.length > 0
-                ? viewed.columns.flatMap((_, i) =>
-                    usedIndexes(viewed.columns, usedColumns).includes(i) ? [] : [i],
-                  )
-                : []
-            }
-          />
-        )}
+        {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
+
+      <QueryTablesDialog
+        at={viewQuery}
+        queryTables={queryTables}
+        tables={tables}
+        onClose={() => setViewQuery(null)}
+      />
 
       <main
         ref={workspace}
@@ -522,10 +506,7 @@ export function App() {
             <QueryTables
               tables={queryTables}
               stale={sql !== ranSql}
-              onOpenTable={(name) => {
-                setViewUsed(true);
-                setViewing(name);
-              }}
+              onOpenTable={(name) => setViewQuery(name ?? "")}
               onOpenSource={(name) => {
                 const at = cteResultStep(steps, name, steps.length);
                 if (at !== null) setCurrent(at);
