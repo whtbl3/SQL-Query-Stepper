@@ -1,5 +1,5 @@
 # Rule: `make check` is the only quality gate (no CI). Run it before every commit.
-.PHONY: install format lint test check e2e dev dev-ui
+.PHONY: install format lint test check e2e media dev dev-ui
 
 # Node is installed with nvm locally; non-interactive shells don't load it.
 NVM_NODE_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v20*/bin)))
@@ -30,6 +30,13 @@ check: lint test
 # chromium` once, and its system libraries (`sudo npx playwright install-deps`).
 e2e:
 	cd frontend && npm run build && npx playwright test
+
+# README screenshots and GIF (docs/media), taken from the running app with Playwright.
+media:
+	cd frontend && npm run build && npx playwright test --config playwright.media.config.ts
+	cd docs/media && ffmpeg -y -loglevel error -ss 1.5 -i video/*.webm \
+	  -vf "fps=10,crop=1140:860:300:0,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+	  playing.gif && rm -rf video
 
 # Build the UI, then serve API + UI on http://127.0.0.1:8000
 dev:

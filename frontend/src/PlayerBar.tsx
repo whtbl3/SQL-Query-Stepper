@@ -59,6 +59,12 @@ export function PlayerBar({
   const here = parts.findIndex((p) => position >= p.from && position < p.to);
   const entry = entries[position];
   const rows = entry?.subquery !== undefined ? rowCount(steps, entry) : 0;
+  // A recursive CTE's block: its rounds (the iterations step's last round).
+  const rounds =
+    entry?.cte !== undefined
+      ? (steps.find((s) => s.kind === "iterations" && s.detail?.cte === entry.cte)?.detail?.rounds
+          ?.length ?? 1) - 1
+      : 0;
 
   // The segment under the pointer; a click goes to its first entry.
   const at = (e: PointerEvent<HTMLDivElement>) => {
@@ -129,7 +135,9 @@ export function PlayerBar({
       </span>
       {entry?.row !== undefined && (
         <span className="player-row">
-          row {entry.row + 1} / {rows}
+          {entry.cte !== undefined
+            ? `round ${entry.row} / ${rounds}`
+            : `row ${entry.row + 1} / ${rows}`}
           {onSkipRows && (
             <button type="button" className="link" onClick={onSkipRows}>
               Skip rows
@@ -217,7 +225,11 @@ export function PlayerBar({
       <p className="visually-hidden" aria-live="polite">
         {entry && steps[entry.step]
           ? announcement(steps[entry.step], entry.step, steps.length) +
-            (entry.row !== undefined ? `, outer row ${entry.row + 1} of ${rows}` : "")
+            (entry.cte !== undefined
+              ? `, round ${entry.row} of ${rounds}`
+              : entry.row !== undefined
+                ? `, outer row ${entry.row + 1} of ${rows}`
+                : "")
           : ""}
       </p>
     </div>

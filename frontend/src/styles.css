@@ -2385,7 +2385,7 @@ kbd {
   box-shadow: inset 3px 0 0 var(--clause);
 }
 
-.iterations-table tbody.pending .round-head th {
+.iterations-table tbody.round-later .round-head th {
   color: var(--faint);
   background: transparent;
   font-weight: 400;

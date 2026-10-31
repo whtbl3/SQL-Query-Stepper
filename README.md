@@ -1,72 +1,120 @@
-# Claude Project Template
+# SQL Query Stepper
 
-A reusable starting point for any new project built with Claude Code, following
-[Claude Code best practices](https://code.claude.com/docs/en/best-practices) and the
-[AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
+Watch a SELECT run, one clause at a time. Paste a few small tables, write a query, and
+step through it in the order the database really evaluates it — FROM, JOIN, WHERE,
+GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT — seeing the
+table after every step and, for every row, why it was kept, removed, matched or grouped.
 
-Stack-agnostic: works for Python, Node, dbt, Go, anything with a `Makefile`.
+Every intermediate table is computed by [DuckDB](https://duckdb.org), so what you see is
+what the engine does, not an imitation of it.
 
-## Quick start (Hướng dẫn nhanh)
+![Playing a GROUP BY + HAVING query step by step](docs/media/playing.gif)
+
+## What it shows
+
+**Every row's reason.** WHERE, HAVING and QUALIFY list every row with the TRUE / FALSE /
+NULL value of each condition and why; removed rows fade out instead of vanishing.
+
+![WHERE step with a reason per row](docs/media/where.png)
+
+**Joins, pair by pair.** The two inputs side by side; point at a row to light up the rows
+it was paired with. Rows without a match are listed, LEFT / RIGHT / FULL padding is marked.
+
+![JOIN step](docs/media/join.png)
+
+**Groups you can open.** GROUP BY shows each group with the rows that make it up and how
+every aggregate was computed (`SUM = 120 + 80 = 200`).
+
+![GROUP BY step](docs/media/group-by.png)
+
+**Window functions.** Partitions, order and, for the row you pick, its frame and the
+calculation that produced its value; ties under the default frame are marked.
+
+![Window function step](docs/media/window.png)
+
+**Correlated subqueries, row by row.** The subquery runs once per outer row: see its
+answer for every row, and its own steps for the row you choose (or play them all).
+
+![Correlated subquery](docs/media/correlated.png)
+
+**Set operations.** UNION, INTERSECT and EXCEPT (with or without ALL) as a combine step:
+both sides' rows, which ones survive, and why (duplicates, copies counted, NULLs equal).
+
+![UNION step](docs/media/union.png)
+
+**Recursive CTEs, round by round.** The starting part, then each round of the recursion
+growing the table, the input of the next round marked, until a round adds nothing.
+
+![Recursive CTE iterations](docs/media/recursive.png)
+
+And around it:
+
+- **The SQL each step runs is highlighted** in the editor; click a part of the query to
+  jump to its step.
+- **Play it like a recording**: play / pause, step back and forward, three speeds, a
+  progress bar to scrub.
+- **CTEs and subqueries** appear as groups in one pipeline, with links to the step that
+  holds a CTE's rows.
+- **The tables panel** puts the tables your query reads first.
+- **Sample tables and example queries** are one click away (Examples).
+
+## Quick start
+
+Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 20.
 
 ```bash
-cp -r claude-project-template my-new-project   # or: GitHub "Use this template"
-cd my-new-project && git init
-claude
-> /bootstrap-project
+make install     # backend (uv) and frontend (npm) dependencies
+make dev         # builds the UI and serves everything on http://127.0.0.1:8000
 ```
 
-`/bootstrap-project` interviews you, writes `docs/intent.md`, proposes a tech stack,
-then fills every `{{PLACEHOLDER}}` in this template for your stack. It stops for your
-approval after the intent and after the spec.
+Open http://127.0.0.1:8000, click **Load sample tables** and pick an example, or add your
+own tables (paste Markdown tables or upload CSV files) and write a query.
+<kbd>Ctrl</kbd> <kbd>Enter</kbd> runs it; <kbd>←</kbd> <kbd>→</kbd> move between steps,
+<kbd>Space</kbd> plays.
 
-After bootstrap, each new feature: `/new-feature <one-line intent or issue #>`.
+## What SQL works
 
-## What's inside
+One SELECT (or UNION / INTERSECT / EXCEPT of SELECTs), in DuckDB's dialect:
 
-| Path | Purpose | Advice or enforced? |
-|---|---|---|
-| `CLAUDE.md` | Claude's day-one notes: commands, rules, workflow | Advice |
-| `.claude/rules/` | Path-scoped rules, loaded only when relevant | Advice |
-| `.claude/settings.json` | Permissions: deny / ask / allow | **Enforced** |
-| `.claude/hooks/protect_secrets.py` | Blocks edits to secret files (exit 2) | **Enforced** |
-| `.claude/hooks/format_after_edit.py` | Formats + lints the edited file only | **Enforced** |
-| `.claude/skills/bootstrap-project/` | One-time: interview → intent → spec → fill template | Skill (`/bootstrap-project`) |
-| `.claude/skills/new-feature/` | Per feature: spec → plan → tasks, with 2 approval stops | Skill (`/new-feature`) |
-| `.claude/agents/spec-reviewer.md` | Subagent: checks a diff against its spec | Subagent |
-| `docs/` | Intent, project spec, tech stack, roadmap, ADRs | Long-lived spec |
-| `specs/_template/` | `spec.md`, `plan.md`, `tasks.md` (Spec Kit-compatible names) | Per-feature artifacts |
-| `Makefile` | `make check` = the quality gate (no CI in this project) | Feedback loop |
-| `.github/` | PR template (Definition of Done), Intent issue form | Gate |
-| `REVIEW.md` | Instructions for Claude PR review | Review |
-| `scripts/test_hooks.sh` | Tests the hooks without opening Claude | Self-check |
+- `WITH` (several CTEs, `WITH RECURSIVE`), subqueries in FROM, WHERE, HAVING and SELECT
+  (correlated ones too), `VALUES` lists
+- INNER, LEFT, RIGHT, FULL, CROSS and comma joins, `ON` or `USING`
+- WHERE, GROUP BY (with `ALL`, positions, aliases), HAVING
+- window functions (ranking, offsets, aggregates over frames), named windows, QUALIFY
+- SELECT, DISTINCT, DISTINCT ON, ORDER BY, LIMIT / OFFSET
 
-## The three principles
+Not yet: ROLLUP / CUBE / GROUPING SETS, NATURAL / ASOF / SEMI / ANTI joins, LATERAL,
+table functions, GROUPS frames, window steps over GROUP BY results (their values are
+right, computed in the SELECT step). Unsupported syntax is named in a clear message.
 
-1. **Write it down.** Claude forgets between sessions; files don't.
-2. **Advice vs. law.** `CLAUDE.md` and skills advise. Hooks and permissions enforce.
-3. **Every stage commits a file the next stage reads.** intent → spec → plan → tasks → PR.
+The tool is made for small tables (up to ~500 rows): every step is a table you read.
 
-## Order of adoption for a new project
+## Safety
 
-| # | Step | When | Output |
-|---|---|---|---|
-| 1 | Project intent | Hour one | `docs/intent.md` |
-| 2 | Project spec | Day 1 | `docs/project-spec.md`, `tech-stack.md`, `roadmap.md`, ADRs |
-| 3 | Walking skeleton | Day 1–2 | Thinnest end-to-end slice + test + `make check` |
-| 4 | Minimal CLAUDE.md | Day 2 | ~20–40 lines; grows when Claude repeats a mistake |
-| 5 | Minimal guardrails | Day 2 | Already here: settings + 2 hooks. Add more as risks appear |
-| 6 | Feature loop | Feature 2+ | `specs/NNN-*/` via `/new-feature` |
-| 7 | Review + operations | Team or production | `REVIEW.md`, alerts, runbook |
+Queries are untrusted input. Only a single SELECT query is accepted (checked on the parsed
+syntax tree), and it runs on a DuckDB connection with external access turned off, so it
+cannot read files, attach databases or reach the network. The server listens on
+127.0.0.1 only and keeps tables in memory.
 
-## Manual setup on GitHub (cannot be done from files)
+## How it works
 
-- [ ] Settings → Rules: protect `main`, require one approval.
-- [ ] Create an `intent` label.
-- [ ] (Optional) Settings → General → tick "Template repository" if this is your template repo.
+- **Backend** (Python, FastAPI): [sqlglot](https://github.com/tobymao/sqlglot) parses the
+  query and splits it into logical steps; for each step a query is built and run by
+  DuckDB, which returns the step's table plus hidden bookkeeping columns (row ids,
+  condition results, group members, frames). Python only formats and explains them.
+- **Frontend** (React, TypeScript, CodeMirror): the pipeline, the step views, the player
+  and the editor.
+- A correctness corpus checks that the last step of every query equals DuckDB's own
+  result.
 
-## Maintenance rules
+## Development
 
-- Claude makes the same mistake twice → add one line to `CLAUDE.md`.
-- A rule must never be broken → make it a hook or a `deny` permission, not a sentence.
-- `CLAUDE.md` stays under ~100 lines. For each line ask: "Would removing this cause mistakes?"
-- Procedures (checklists, workflows) go in skills, not in `CLAUDE.md`.
+```bash
+make check   # lint + tests (backend pytest, frontend vitest)
+make e2e     # browser layout tests (Playwright, Chromium)
+make media   # re-take the screenshots and the GIF in docs/media
+make format
+```
+
+Design documents live in `docs/` (intent, project spec, roadmap, decisions) and each
+feature's spec, plan and tasks in `specs/`.
