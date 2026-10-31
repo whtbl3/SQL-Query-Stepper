@@ -25,32 +25,39 @@
     {
       "title": "JOIN",
       "description": "Every customer with their orders, also customers with none",
-      "sql": "SELECT c.name, o.order_id, o.amount\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.name, o.order_id"
+      "sql": "SELECT c.name, o.order_id, o.amount\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.name, o.order_id",
+      "icon": "join"
     },
     {
       "title": "GROUP BY + HAVING",
       "description": "Cities whose paid orders add up to more than 100",
-      "sql": "SELECT c.city, COUNT(*) AS orders, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'paid'\nGROUP BY c.city\nHAVING SUM(o.amount) > 100\nORDER BY total DESC"
+      "sql": "SELECT c.city, COUNT(*) AS orders, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'paid'\nGROUP BY c.city\nHAVING SUM(o.amount) > 100\nORDER BY total DESC",
+      "icon": "group"
     },
     {
       "title": "Window",
       "description": "Rank employees by salary inside their department (ties share a rank)",
-      "sql": "SELECT name, department, salary,\n  RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS salary_rank\nFROM employees\nORDER BY department, salary_rank, name"
+      "sql": "SELECT name, department, salary,\n  RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS salary_rank\nFROM employees\nORDER BY department, salary_rank, name",
+      "icon": "window"
     },
     {
       "title": "Correlated subquery",
       "description": "Orders above their customer's own average",
-      "sql": "SELECT o1.order_id, o1.customer_id, o1.amount\nFROM orders o1\nWHERE o1.amount > (\n  SELECT AVG(o2.amount)\n  FROM orders o2\n  WHERE o2.customer_id = o1.customer_id\n)\nORDER BY o1.order_id"
+      "sql": "SELECT o1.order_id, o1.customer_id, o1.amount\nFROM orders o1\nWHERE o1.amount > (\n  SELECT AVG(o2.amount)\n  FROM orders o2\n  WHERE o2.customer_id = o1.customer_id\n)\nORDER BY o1.order_id",
+      "icon": "per_row"
     },
     {
       "title": "UNION",
       "description": "Everyone's name, customers and employees, without duplicates",
-      "sql": "SELECT name FROM customers\nUNION\nSELECT name FROM employees\nORDER BY name"
+      "sql": "SELECT name FROM customers\nUNION\nSELECT name FROM employees\nORDER BY name",
+      "icon": "setop",
+      "iconLabel": "UNION"
     },
     {
       "title": "CTE",
       "description": "Customers with at least two big orders",
-      "sql": "WITH big_orders AS (\n  SELECT * FROM orders WHERE amount >= 75\n)\nSELECT c.name, COUNT(*) AS big\nFROM customers c\nJOIN big_orders b ON b.customer_id = c.customer_id\nGROUP BY c.name\nHAVING COUNT(*) >= 2\nORDER BY c.name"
+      "sql": "WITH big_orders AS (\n  SELECT * FROM orders WHERE amount >= 75\n)\nSELECT c.name, COUNT(*) AS big\nFROM customers c\nJOIN big_orders b ON b.customer_id = c.customer_id\nGROUP BY c.name\nHAVING COUNT(*) >= 2\nORDER BY c.name",
+      "icon": "cte"
     }
   ]
 }

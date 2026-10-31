@@ -98,6 +98,9 @@ export interface Pick {
 
 interface Props {
   initialValue: string;
+  /** The text to show; when it differs from the editor's (an example was chosen), the
+   *  editor takes it. */
+  value?: string;
   onChange: (value: string) => void;
   onRun: () => void;
   /** The current step's spans of the query; null when the text is not the one that ran. */
@@ -112,6 +115,7 @@ interface Props {
 
 export function SqlEditor({
   initialValue,
+  value,
   onChange,
   onRun,
   highlight,
@@ -188,6 +192,14 @@ export function SqlEditor({
       view.current = null;
     };
   }, []);
+
+  // Take a text set from outside (an example query); typing never gets here, because
+  // the parent's value then already equals the editor's text.
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || value === undefined || value === editor.state.doc.toString()) return;
+    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+  }, [value]);
 
   // Draw the step's marks and bring its part into view.
   useEffect(() => {
