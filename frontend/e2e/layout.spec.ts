@@ -265,3 +265,32 @@ test("a folded group's node is centred in its box", async ({ page }) => {
   const offset = node.x + node.width / 2 - (group.x + group.width / 2);
   expect(Math.abs(offset)).toBeLessThan(4);
 });
+
+test("a deleted table can be brought back before the time runs out", async ({ page }) => {
+  await runExample(page, "JOIN");
+  const products = page.locator(".table-tree summary", { hasText: "products" });
+  await products.click();
+  await page
+    .locator(".table-tree li", { hasText: "products" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.locator(".toast")).toContainText("Deleted products");
+  await expect(page.locator(".table-tree .table-name", { hasText: "products" })).toHaveCount(0);
+  await page.locator(".toast").getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".toast")).toHaveCount(0);
+  await expect(page.locator(".table-tree .table-name", { hasText: "products" })).toHaveCount(1);
+});
+
+test("without undo the table is deleted when the time is up", async ({ page, request }) => {
+  await runExample(page, "JOIN");
+  await page.locator(".table-tree summary", { hasText: "payments" }).click();
+  await page
+    .locator(".table-tree li", { hasText: "payments" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.locator(".toast")).toHaveCount(0, { timeout: 9000 });
+  const names = (
+    (await (await request.get("/api/tables")).json()).tables as { name: string }[]
+  ).map((t) => t.name);
+  expect(names).not.toContain("payments");
+});

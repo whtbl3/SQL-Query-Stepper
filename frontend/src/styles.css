@@ -2771,3 +2771,56 @@ kbd {
 .pipeline-group.folded .pipeline {
   justify-content: center;
 }
+
+/* Undo for a delete: a small notice at the bottom with a bar running out its time. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 12px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 13.5px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.toast strong {
+  font-family: var(--font-mono);
+  color: var(--clause-from);
+}
+
+.toast .link {
+  font-weight: 600;
+}
+
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation-name: toast-timer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* The time bar still runs out with motion off: it is information, not decoration. */
+:root:not([data-motion="on"]) .toast-timer {
+  animation-name: toast-timer !important;
+}
