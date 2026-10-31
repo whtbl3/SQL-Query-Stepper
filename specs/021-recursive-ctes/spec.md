@@ -56,7 +56,12 @@ table is all rounds together, and the main query reads it as any CTE.
 1. **Limit:** 100 rounds or 10,000 rows in total, whichever comes first, with a message.
 2. **A round's steps:** the iterations step works like the EACH ROW step of a correlated
    subquery: choosing a round shows the recursive part's steps for it; playing goes
-   through the rounds.
+   through the rounds. Changed 2026-10-31 after user review: the iterations step showed
+   the same full table for every round (the loop did not move, and later rounds gave the
+   answer away). It now grows round by round: on round k it shows the rows found in
+   rounds 0 … k−1, grouped under a header per round, with round k−1's rows stressed as
+   "input of round k" and later rounds "not run yet"; a strip of rounds (circle and rows
+   added, later rounds hidden) replaces the long summary and chooses a round.
 3. **Round 0** is the starting part's rows.
 
 ## Open questions

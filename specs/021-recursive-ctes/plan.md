@@ -64,3 +64,6 @@ round, fetched with `rounds`. Pipeline title "WITH RECURSIVE t, round k of n".
 - The sample employees table gained `manager_id`, with an org-chart example.
 - Each round's produced rows are kept in a temp table once, so the checks and the kept
   rows read the same rows in the same order.
+- After user review the iterations step grows round by round (`IterationsView`): a
+  strip of rounds chooses a round and stays on the step; rows are grouped by round with
+  the chosen round's input stressed and later rounds not run yet.
