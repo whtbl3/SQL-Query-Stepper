@@ -381,16 +381,21 @@ kbd {
   display: none;
 }
 
+/* The open / closed chevron: drawn with borders so it stays crisp at any zoom. */
 .table-tree summary::before {
-  content: "▸";
-  color: var(--faint);
-  font-size: 11px;
-  width: 10px;
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 2px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: rotate(-45deg);
   transition: transform 120ms ease;
 }
 
 .table-tree details[open] > summary::before {
-  transform: rotate(90deg);
+  transform: rotate(45deg) translate(-1px, -1px);
 }
 
 .table-tree summary:hover {
@@ -2517,7 +2522,8 @@ kbd {
 }
 
 .table-tree.in-query > li > details > summary {
-  box-shadow: inset 3px 0 0 var(--clause-from);
+  border-left: 3px solid var(--clause-from);
+  border-radius: 0 var(--radius) var(--radius) 0;
   background: color-mix(in srgb, var(--clause-from) 8%, transparent);
 }
 
@@ -2598,11 +2604,11 @@ kbd {
 .col-kind {
   display: inline-grid;
   place-items: center;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 2px;
-  border-radius: 3px;
-  font: 600 10px var(--font-mono);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font: 700 11.5px var(--font-mono);
   color: var(--muted);
   background: color-mix(in srgb, var(--text) 8%, transparent);
   align-self: center;
@@ -2666,4 +2672,9 @@ kbd {
 .result-scroll > .data .why {
   min-width: 360px;
   max-width: 520px;
+}
+
+/* The small tables beside a join are narrow: no kind icons there, so their columns fit. */
+.join-inputs .col-kind {
+  display: none;
 }

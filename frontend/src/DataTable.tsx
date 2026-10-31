@@ -69,7 +69,25 @@ const KIND_TITLE: Record<ColumnKind, string> = {
 
 /** A column's kind as a small icon before its name (spec 023). */
 function KindIcon({ kind }: { kind: ColumnKind }) {
-  const glyph = { number: "#", text: "A", date: "◷", bool: "✓", list: "[]" }[kind];
+  // Letters where they read well; small drawn icons for date and true / false.
+  const glyph =
+    kind === "date" ? (
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <path
+          d="M3 4.5h10v8.5H3z M3 7.5h10 M5.5 3v3 M10.5 3v3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ) : kind === "bool" ? (
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    ) : (
+      { number: "#", text: "A", list: "[]" }[kind]
+    );
   return (
     <span className={`col-kind kind-${kind}`} title={KIND_TITLE[kind]} aria-hidden="true">
       {glyph}
