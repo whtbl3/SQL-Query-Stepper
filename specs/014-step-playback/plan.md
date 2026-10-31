@@ -1,5 +1,5 @@
 # Plan 014: Play the steps like a recording
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 Frontend only; the step list from the server is unchanged.
@@ -51,3 +51,9 @@ playing pipeline wider than the screen follows along.
 - Criteria 1–3, 6 (logic, speed memory): `playback.test.ts`.
 - Criterion 5 (segments, stepAt): `playback.test.ts`.
 - Criteria 4, 7–10: code review of the effect and handlers + browser check by the user.
+
+## Departures (during the build)
+- The pipeline follows the current step by scrolling only sideways inside itself, never
+  the page, so reading the step table while it plays is not interrupted.
+- The bar's hint is a small tooltip drawn above the pointed segment (a native title does
+  not update while the pointer moves).

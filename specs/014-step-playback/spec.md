@@ -1,5 +1,5 @@
 # Spec 014: Play the steps like a recording
-Status: Approved · Intent: user request 2026-10-31 ("show the steps one by one automatically,
+Status: Implemented · Intent: user request 2026-10-31 ("show the steps one by one automatically,
 like audio, with forward / back / pause") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -23,24 +23,24 @@ the pipeline, the SQL highlight of spec 012) follows it.
 - Me, speeding up through FROM and SELECT steps I already understand.
 
 ## Acceptance criteria
-- [ ] Given steps, when I press play, then the next step becomes current after a set
+- [x] Given steps, when I press play, then the next step becomes current after a set
       time, again and again, until the last step, where playing stops.
-- [ ] Given playing, when I press pause, then the current step stays; play continues from it.
-- [ ] Given the last step is current, when I press play, then it starts again from step 1.
-- [ ] Given back / forward, first / last, then the current step changes accordingly,
+- [x] Given playing, when I press pause, then the current step stays; play continues from it.
+- [x] Given the last step is current, when I press play, then it starts again from step 1.
+- [x] Given back / forward, first / last, then the current step changes accordingly,
       whether playing or not; while playing, the timer restarts from the new step.
-- [ ] Given the progress bar, then it shows one mark per step in its clause colour, the
+- [x] Given the progress bar, then it shows one mark per step in its clause colour, the
       current position, and the groups (CTE, subquery, query k); clicking or dragging on
       it goes to that step.
-- [ ] Given the speed setting (slow, normal, fast), then the time per step changes, takes
+- [x] Given the speed setting (slow, normal, fast), then the time per step changes, takes
       effect at once, and is remembered next time.
-- [ ] Given I choose a step another way (pipeline, ← / →, a link), then playing continues
+- [x] Given I choose a step another way (pipeline, ← / →, a link), then playing continues
       from that step if it was playing.
-- [ ] Given I run a new query, choose another outer row, or start editing the SQL, then
+- [x] Given I run a new query, choose another outer row, or start editing the SQL, then
       playing stops.
-- [ ] Given the keyboard, then Space plays / pauses and Home / End go to the first / last
+- [x] Given the keyboard, then Space plays / pauses and Home / End go to the first / last
       step, except while typing in the editor or a form.
-- [ ] Given a screen reader, then the controls have names, and the current step is
+- [x] Given a screen reader, then the controls have names, and the current step is
       announced when it changes.
 
 ## Out of scope
