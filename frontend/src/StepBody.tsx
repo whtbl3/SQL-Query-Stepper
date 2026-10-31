@@ -202,6 +202,7 @@ export function StepBody({
             }
             bands={setOpBands(step)}
             moveFrom={step.kind === "order" ? step.detail?.previous_rows : undefined}
+            fill
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)

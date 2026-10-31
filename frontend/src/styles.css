@@ -2544,9 +2544,15 @@ kbd {
 
 /* Step tables size to their content instead of spreading a few columns over the whole
    width (values far from their headers); wide tables still scroll. */
+/* Rows and lines run across the box; an empty last column takes the spare width, so
+   the real columns keep their content's width (like a workbench results grid). */
 .result-scroll > .data {
-  width: auto;
-  min-width: min(100%, 560px);
+  width: 100%;
+}
+
+.result-scroll > .data .filler {
+  width: 100%;
+  padding: 0;
 }
 
 .result-scroll > .data th,

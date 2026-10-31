@@ -38,6 +38,9 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
+  /** Step tables (spec 023): an empty last column takes the spare width, so columns keep
+   *  their content's width while rows and lines run across the whole box. */
+  fill?: boolean;
   /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
   moveFrom?: (number | null)[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
@@ -101,6 +104,7 @@ export function DataTable({
   selectedColumns = [],
   bands,
   moveFrom,
+  fill = false,
 }: Props) {
   const body = useRef<HTMLTableSectionElement>(null);
   // Sorted rows move from their old place to their new one: small tables only, and not
@@ -200,6 +204,7 @@ export function DataTable({
               why
             </th>
           )}
+          {fill && <th className="filler" aria-hidden="true" />}
         </tr>
       </thead>
       <tbody ref={body}>
@@ -265,6 +270,7 @@ export function DataTable({
               </td>
             ))}
             {showWhy && <td className="why">{reasons?.[r]}</td>}
+            {fill && <td className="filler" aria-hidden="true" />}
           </tr>
         ))}
       </tbody>
