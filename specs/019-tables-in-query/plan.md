@@ -1,5 +1,5 @@
 # Plan 019: See the tables a query uses
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 **Backend (new `sources.py`).** `tables_used(sql, columns_of)`: parse the user's query,
@@ -44,3 +44,8 @@ steps are unchanged. Plain metadata about the user's query: no data is read.
 ## Proof
 - Criteria 1, 2 (list, kinds, order), 3 (columns): `test_sources.py`, `test_api.py`.
 - Criteria 3–6 (dialog, panel, stale, cleared): frontend helper test + browser check.
+
+## Departures (during the build)
+- A subquery's entry has no alias of its own (its name is its alias).
+- The tables panel fades the names of tables the last run did not read, besides the
+  "used" mark on the others.

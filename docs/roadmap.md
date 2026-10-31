@@ -20,6 +20,7 @@
 | 16 | Split view for a correlated subquery | Withdrawn (misread request; reverted) | [016](../specs/016-split-correlated-view/spec.md) |
 | 17 | The SQL editor on the right of the steps | Implemented | [017](../specs/017-editor-on-the-right/spec.md) |
 | 18 | Richer interface: icons, stepper, step headers, samples and examples | Implemented | [018](../specs/018-richer-ui/spec.md) |
+| 19 | See the tables a query uses (chips, used columns, panel marks) | Implemented | [019](../specs/019-tables-in-query/spec.md) |
 
 Later, not committed: recursive CTEs,
 JSON / Excel input.

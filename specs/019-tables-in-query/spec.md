@@ -1,5 +1,5 @@
 # Spec 019: See the tables a query uses
-Status: Approved · Intent: user request 2026-10-31 ("a place to click and see which tables
+Status: Implemented · Intent: user request 2026-10-31 ("a place to click and see which tables
 our query uses; the table panel only shows whole tables") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -23,18 +23,18 @@ uses are marked, so the rest can be ignored.
 - Me, loading many tables and spotting the two the query uses in the panel.
 
 ## Acceptance criteria
-- [ ] Given a run, then a strip by the editor lists each table the query reads, once per
+- [x] Given a run, then a strip by the editor lists each table the query reads, once per
       alias, in the order written, including tables read only inside CTEs or subqueries.
-- [ ] Given a CTE or subquery name in the strip, then it is marked (CTE / subquery) and
+- [x] Given a CTE or subquery name in the strip, then it is marked (CTE / subquery) and
       clicking it goes to the step holding its rows.
-- [ ] Given I click a loaded table in the strip, then its rows open with the columns the
+- [x] Given I click a loaded table in the strip, then its rows open with the columns the
       query reads from it stressed (header and cells) and the other columns dimmed, and
       a line naming those columns.
-- [ ] Given the tables panel after a run, then the tables the query uses are marked
+- [x] Given the tables panel after a run, then the tables the query uses are marked
       ("used") and the others are not.
-- [ ] Given I edit the query, then the strip and marks stay those of the last run until
+- [x] Given I edit the query, then the strip and marks stay those of the last run until
       I run again, and say so ("from the last run").
-- [ ] Given a query error, then the strip and marks are cleared.
+- [x] Given a query error, then the strip and marks are cleared.
 
 ## Out of scope
 - Showing which rows of a table the query ends up using (the FROM / JOIN / WHERE steps do

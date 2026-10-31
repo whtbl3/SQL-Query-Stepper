@@ -66,6 +66,9 @@ HTTP API (JSON):
 - `POST /api/steps` also takes `outer_rows: {"<subquery number>": row}` to choose, per
   correlated subquery, the outer row whose own steps are shown (spec 010; replaces the
   planned separate endpoint).
+- `POST /api/steps` also returns `tables`: per table, CTE or subquery the query reads, in
+  written order, `{name, alias, kind: table | cte | subquery, columns}` (the columns it
+  uses; found by qualifying the query against the loaded tables; spec 019).
 
 Implemented so far: `[WITH ...] SELECT [DISTINCT [ON (...)]] <projection> FROM <table> [JOIN ...]*
 [WHERE ...] [GROUP BY ...] [HAVING ...] [WINDOW ...] [QUALIFY ...] [ORDER BY ...]
@@ -140,7 +143,9 @@ step runs names that step and clicking it goes there, while the text is the one 
 (spec 013); clause icons (Venn diagrams for set operations, Σ x̄ # ↓ ↑ for aggregates),
 a stepper pipeline (circles on a line, ticks, row changes), step headers with a badge, a
 rows chip and a one-sentence summary, and an empty page with sample tables and example
-queries (spec 018); step timeline (click or ←/→);
+queries (spec 018); under the editor, "Tables in this query" chips open a table with the columns
+the query reads stressed (or go to a CTE's step), and the tables panel marks them "used"
+(spec 019); step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
