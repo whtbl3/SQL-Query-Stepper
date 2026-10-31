@@ -180,23 +180,14 @@ test("a pointed window row is clearly lit", async ({ page }) => {
   expect(alpha).toBeGreaterThan(0.2);
 });
 
-test("results are docked at the bottom and the splitter resizes them", async ({ page }) => {
+test("a step table that fits scrolls with the pane and shows column kinds", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
-  const pane = await box(page.locator(".steps-pane"));
-  const panel = page.locator(".steps-bottom");
-  const before = await box(panel);
-  // The panel reaches the bottom of the pane (no empty space below it).
-  expect(pane.y + pane.height - (before.y + before.height)).toBeLessThan(24);
+  const scroll = page.locator(".result-scroll").first();
+  await expect(scroll).not.toHaveClass(/wide/);
+  expect(await scroll.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
   await expect(page.locator(".result .col-kind").first()).toBeVisible();
   await expect(page.locator(".grid-bar")).toContainText("columns");
-  // Dragging the splitter down makes the panel shorter.
-  const splitter = await box(page.locator(".results-splitter"));
-  await page.mouse.move(splitter.x + 100, splitter.y + splitter.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(splitter.x + 100, splitter.y + 160, { steps: 5 });
-  await page.mouse.up();
-  expect((await box(panel)).height).toBeLessThan(before.height - 100);
 });
 
 test("a column can be widened by dragging its header edge", async ({ page }) => {

@@ -40,14 +40,11 @@ import {
   applyMotion,
   applyTheme,
   clampEditorShare,
-  clampResultsShare,
   readEditorShare,
   readMotion,
-  readResultsShare,
   readSidebarOpen,
   readTheme,
   writeEditorShare,
-  writeResultsShare,
   writeSidebarOpen,
 } from "./theme";
 import { afterBlock, blocks, positionOf, timeline } from "./timeline";
@@ -94,14 +91,6 @@ export function App() {
   // The editor's share of the work area when it sits on the right (spec 017).
   const [editorShare, setEditorShare] = useState(readEditorShare);
   const workspace = useRef<HTMLElement>(null);
-  // The results panel docked at the bottom of the steps pane, like a workbench's.
-  const [resultsShare, setResultsShare] = useState(readResultsShare);
-  const stepsPane = useRef<HTMLDivElement>(null);
-  function resizeResults(share: number) {
-    const next = clampResultsShare(share);
-    setResultsShare(next);
-    writeResultsShare(next);
-  }
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   // Per recursive CTE, the round whose steps are shown (spec 021).
   const [rounds, setRounds] = useState<Record<string, number>>({});
@@ -606,97 +595,57 @@ export function App() {
             if (e.key === "ArrowRight") resizeEditor(editorShare - 0.05);
           }}
         />
-        <div
-          ref={stepsPane}
-          className={step ? "steps-pane docked" : "steps-pane"}
-          // Until the splitter is dragged, the top takes what it needs and results the rest.
-          style={
-            {
-              "--top-share": resultsShare === null ? "auto" : `minmax(0, ${1 - resultsShare}fr)`,
-              "--results-share": resultsShare === null ? "1fr" : `${resultsShare}fr`,
-            } as CSSProperties
-          }
-        >
-          <div className="steps-top">
-            {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
-            {steps.length > 0 && (
-              <PlayerBar
-                steps={steps}
-                entries={entries}
-                position={position}
-                playing={playing}
-                speed={speed}
-                onGo={goTo}
-                onPlayPause={playPause}
-                onSpeed={chooseSpeed}
-                onSkipRows={
-                  afterBlock(entries, position) !== null
-                    ? () => goTo(afterBlock(entries, position) ?? position)
-                    : undefined
-                }
-              />
-            )}
-          </div>
-          {step && (
-            <div
-              className="results-splitter"
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label="Resize the results panel"
-              aria-valuemin={30}
-              aria-valuemax={85}
-              aria-valuenow={resultsShare === null ? undefined : Math.round(resultsShare * 100)}
-              tabIndex={0}
-              onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-              onPointerMove={(e) => {
-                const box = stepsPane.current?.getBoundingClientRect();
-                if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-                resizeResults((box.bottom - e.clientY) / box.height);
-              }}
-              onKeyDown={(e) => {
-                const box = stepsPane.current?.getBoundingClientRect();
-                const bottom = stepsPane.current?.querySelector(".steps-bottom");
-                const now =
-                  resultsShare ??
-                  (box && bottom ? bottom.getBoundingClientRect().height / box.height : 0.68);
-                if (e.key === "ArrowUp") resizeResults(now + 0.05);
-                if (e.key === "ArrowDown") resizeResults(now - 0.05);
-              }}
+        <div className="steps-pane">
+          {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+          {steps.length > 0 && (
+            <PlayerBar
+              steps={steps}
+              entries={entries}
+              position={position}
+              playing={playing}
+              speed={speed}
+              onGo={goTo}
+              onPlayPause={playPause}
+              onSpeed={chooseSpeed}
+              onSkipRows={
+                afterBlock(entries, position) !== null
+                  ? () => goTo(afterBlock(entries, position) ?? position)
+                  : undefined
+              }
             />
           )}
-          <div className="steps-bottom">
-            {step ? (
-              <StepBody
-                steps={steps}
-                current={current}
-                onSelect={setCurrent}
-                onChooseOuterRow={chooseOuterRow}
-                onChooseRound={chooseRound}
-              />
-            ) : (
-              !queryError && (
-                <div className="empty welcome">
-                  <h2>Watch a SELECT run, one clause at a time</h2>
-                  <p className="hint">
-                    Load your own tables on the left, or the sample shop. Then pick an example or
-                    write a query in the editor.
-                  </p>
-                  <div className="welcome-load">
-                    <button
-                      type="button"
-                      className="primary"
-                      onClick={loadSamples}
-                      disabled={missingSamples.length === 0}
-                    >
-                      {missingSamples.length === 0 ? "Sample tables loaded" : "Load sample tables"}
-                    </button>
-                    <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
-                  </div>
-                  <ExampleList onPick={tryExample} />
+
+          {step ? (
+            <StepBody
+              steps={steps}
+              current={current}
+              onSelect={setCurrent}
+              onChooseOuterRow={chooseOuterRow}
+              onChooseRound={chooseRound}
+            />
+          ) : (
+            !queryError && (
+              <div className="empty welcome">
+                <h2>Watch a SELECT run, one clause at a time</h2>
+                <p className="hint">
+                  Load your own tables on the left, or the sample shop. Then pick an example or
+                  write a query in the editor.
+                </p>
+                <div className="welcome-load">
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={loadSamples}
+                    disabled={missingSamples.length === 0}
+                  >
+                    {missingSamples.length === 0 ? "Sample tables loaded" : "Load sample tables"}
+                  </button>
+                  <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
                 </div>
-              )
-            )}
-          </div>
+                <ExampleList onPick={tryExample} />
+              </div>
+            )
+          )}
         </div>
       </main>
     </div>

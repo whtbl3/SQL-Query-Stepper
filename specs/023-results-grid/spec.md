@@ -43,12 +43,9 @@ table no longer scrolls inside a pane that also scrolls when it can be avoided.
 1. **No column profiles** (the user's answer).
 2. **Fonts:** values keep the monospace font; headers use the interface font.
 
-3. **Changed 2026-10-31 after user review:** the step's panel is docked at the bottom of
-   the steps pane (like a workbench's results), under the pipeline and the player, with
-   a splitter to change the heights (remembered); the top part takes what it needs until
-   the splitter is dragged. The table scrolls inside the panel, header kept on top
-   (this replaces "the page pane scrolls"). Columns of step tables can be widened or
-   narrowed by dragging a header's right edge (double-click gives the natural width).
+3. **Added 2026-10-31:** columns of step tables can be widened or narrowed by dragging a
+   header's right edge (double-click gives the natural width). A results panel docked at
+   the bottom was tried and withdrawn (not what the user meant).
 
 ## Open questions
 - None.
