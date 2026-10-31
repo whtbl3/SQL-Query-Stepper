@@ -179,10 +179,21 @@ export function Pipeline({ steps, current, onSelect }: Props) {
               {opened.has(group.start) && (
                 <button
                   type="button"
-                  className="link fold"
+                  className="icon-button fold"
+                  aria-label={`Fold ${group.scope}`}
+                  title="Fold this group back into one node"
                   onClick={() => setOpened((o) => new Set([...o].filter((s) => s !== group.start)))}
                 >
-                  fold
+                  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+                    <path
+                      d="M3 5l4.5 5L3 15 M17 5l-4.5 5 4.5 5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
               )}
               {group.reads.map((source) => {

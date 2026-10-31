@@ -37,6 +37,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
+  /** A small tag under a column's header (spec 019: "used" / "not used" by the query). */
+  columnTags?: ({ text: string; tone: "used" | "unused" } | null)[];
   /** Columns drawn faint (a table's columns the query does not read; spec 019). */
   dimmedColumns?: number[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
@@ -82,6 +84,7 @@ export function DataTable({
   selectedColumns = [],
   bands,
   dimmedColumns = [],
+  columnTags,
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -142,6 +145,9 @@ export function DataTable({
                 {name}
                 {types && <span className="type">{types[i]}</span>}
                 {headerNotes?.[i] && <span className="type">{headerNotes[i]}</span>}
+                {columnTags?.[i] && (
+                  <span className={`column-tag ${columnTags[i]?.tone}`}>{columnTags[i]?.text}</span>
+                )}
               </th>
             );
           })}

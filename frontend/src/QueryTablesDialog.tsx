@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import type { QueryTable, TableInfo } from "./api";
@@ -12,55 +12,68 @@ interface Props {
   onClose: () => void;
 }
 
-/** Every loaded table the last run read, one after another, with the columns the query
- *  uses stressed and the rest faint (spec 019). */
+/** The loaded tables the last run read (spec 019), one at a time with a tab per table;
+ *  each column is tagged "used" or "not used" by the query, and unused ones are faint. */
 export function QueryTablesDialog({ at, queryTables, tables, onClose }: Props) {
   const used = usedColumnsByTable(queryTables);
   const shown = [...used.keys()]
     .map((name) => tables.find((t) => t.name === name))
     .filter((t): t is TableInfo => t !== undefined);
+  const [active, setActive] = useState<string | null>(null);
 
-  // Opened from one table's chip: bring that table into view.
+  // Opened from a table's chip: that table; from "View tables": the first.
   useEffect(() => {
-    if (at) document.getElementById(`query-table-${at}`)?.scrollIntoView({ block: "start" });
+    if (at !== null) setActive(at || null);
   }, [at]);
+
+  const table = shown.find((t) => t.name === active) ?? shown[0];
+  const columns = table ? (used.get(table.name) ?? []) : [];
+  const marked = table ? usedIndexes(table.columns, columns) : [];
+  const aliases = (name: string) =>
+    queryTables.filter((q) => q.kind === "table" && q.name === name && q.alias).map((q) => q.alias);
 
   return (
     <Dialog open={at !== null} wide flush title="Tables in this query" onClose={onClose}>
-      {shown.map((t) => {
-        const columns = used.get(t.name) ?? [];
-        const marked = usedIndexes(t.columns, columns);
-        const aliases = queryTables
-          .filter((q) => q.kind === "table" && q.name === t.name && q.alias)
-          .map((q) => q.alias);
-        return (
-          <section key={t.name} id={`query-table-${t.name}`} className="query-table-section">
-            <h3>
-              {t.name}
-              {aliases.length > 0 && <span className="count">as {aliases.join(", ")}</span>}
-              <span className="count">
-                {t.rows.length} {t.rows.length === 1 ? "row" : "rows"}
-              </span>
-            </h3>
-            {columns.length > 0 && (
-              <p className="dialog-note">
-                This query reads <strong>{columns.join(", ")}</strong>; the other columns are faint.
-              </p>
+      <div className="table-tabs" role="tablist" aria-label="Tables in this query">
+        {shown.map((t) => (
+          <button
+            key={t.name}
+            type="button"
+            role="tab"
+            aria-selected={t === table}
+            className="table-tab"
+            onClick={() => setActive(t.name)}
+          >
+            {t.name}
+            {aliases(t.name).length > 0 && (
+              <span className="alias"> {aliases(t.name).join(", ")}</span>
             )}
-            <DataTable
-              columns={t.columns}
-              types={t.types}
-              rows={t.rows}
-              markedColumns={marked}
-              dimmedColumns={
-                columns.length > 0
-                  ? t.columns.flatMap((_, i) => (marked.includes(i) ? [] : [i]))
-                  : []
-              }
-            />
-          </section>
-        );
-      })}
+            <span className="count">{t.rows.length}</span>
+          </button>
+        ))}
+      </div>
+      {table && (
+        <div role="tabpanel">
+          <p className="dialog-note">
+            {columns.length === 0
+              ? "This query reads no column of this table by name."
+              : marked.length === table.columns.length
+                ? `This query reads every column of ${table.name}.`
+                : `This query reads ${columns.join(", ")} from ${table.name}; the other columns are faded.`}
+          </p>
+          <DataTable
+            columns={table.columns}
+            types={table.types}
+            rows={table.rows}
+            columnTags={table.columns.map((_, i) =>
+              marked.includes(i)
+                ? { text: "used", tone: "used" }
+                : { text: "not used", tone: "unused" },
+            )}
+            dimmedColumns={table.columns.flatMap((_, i) => (marked.includes(i) ? [] : [i]))}
+          />
+        </div>
+      )}
     </Dialog>
   );
 }
