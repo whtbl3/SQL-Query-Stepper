@@ -1,5 +1,5 @@
 # Spec 020: A pipeline that fits without scrolling
-Status: Approved (2026-10-31, the user approved the proposal) · Intent: user question
+Status: Implemented (approved 2026-10-31 with the proposal) · Intent: user question
 2026-10-31 ("with many steps, is dragging sideways to the last step OK?") · Author:
 koldbreaks@gmail.com
 
@@ -19,16 +19,16 @@ steps other than the current one shrink to their circle, keyword and row change,
 their detail on hover; the current step always shows in full.
 
 ## Acceptance criteria
-- [ ] Given groups, then each group without the current step shows as one node with its
+- [x] Given groups, then each group without the current step shows as one node with its
       name, its number of steps and the rows of its last step; the main query's steps and
       the current step's group are shown step by step.
-- [ ] Given I click a folded group, then it opens (its steps show) without changing the
+- [x] Given I click a folded group, then it opens (its steps show) without changing the
       current step; moving into a group opens it.
-- [ ] Given the open steps would not fit the width, then all steps but the current one
+- [x] Given the open steps would not fit the width, then all steps but the current one
       show compact (circle, keyword, row change; detail and full label on hover).
-- [ ] Given they fit, then steps show in full as today.
-- [ ] Given the window is resized, then the choice between full and compact follows.
-- [ ] Given playing, keyboard or the progress bar moves into another group, then that
+- [x] Given they fit, then steps show in full as today.
+- [x] Given the window is resized, then the choice between full and compact follows.
+- [x] Given playing, keyboard or the progress bar moves into another group, then that
       group opens and the one left folds again (unless I opened it myself).
 
 ## Out of scope

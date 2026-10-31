@@ -27,3 +27,8 @@ Frontend only.
 ## Proof
 - Criteria 1, 3, 4 (fold choice, compact choice): `pipelineLayout.test.ts`.
 - Criteria 2, 5, 6: browser check by the user.
+
+## Departures (during the build)
+- An opened group gets a "fold" link in its header to fold it again.
+- The line between steps is drawn in two halves per step (edge to circle), so steps of
+  different widths (full, compact, folded) still join up.
