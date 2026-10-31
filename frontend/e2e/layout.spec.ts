@@ -339,3 +339,19 @@ test("a join step shows a Venn whose middle filters to the matched pairs", async
   const rows = page.locator(".result-scroll > .data tbody tr");
   await expect(rows).toHaveCount(9);
 });
+
+test("a row can be followed through the steps until WHERE removes it", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.locator(".pipeline .step", { hasText: "WHERE" }).first().click();
+  const removed = page.locator(".result-scroll > .data tbody tr.status-removed").first();
+  await removed.locator(".trace-button").click();
+  const trail = page.locator(".trace-trail");
+  await expect(trail).toBeVisible();
+  await expect(trail.locator(".trace-end")).toContainText("removed by WHERE");
+  await expect(page.locator(".pipeline .traced").first()).toBeVisible();
+  // Back in FROM the same row is marked.
+  await trail.getByRole("button", { name: /FROM/ }).first().click();
+  await expect(page.locator(".result-scroll > .data tbody tr.traced")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(trail).toHaveCount(0);
+});

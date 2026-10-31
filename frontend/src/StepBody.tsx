@@ -4,6 +4,7 @@ import { GroupOutline } from "./GroupOutline";
 import { IterationsView } from "./IterationsView";
 import { JoinInputs } from "./JoinInputs";
 import { StepDiagram } from "./StepDiagram";
+import { TraceTrail } from "./TraceTrail";
 import { UnmatchedList } from "./UnmatchedList";
 import { WindowView } from "./WindowView";
 import type { RowStatus, Step } from "./api";
@@ -27,6 +28,7 @@ import {
 } from "./stepView";
 import { readDiagrams, writeDiagrams } from "./theme";
 import { sameInputAs } from "./timeline";
+import type { Trace, Node as TraceNode } from "./trace";
 
 interface Props {
   steps: Step[];
@@ -38,6 +40,9 @@ interface Props {
   onChooseOuterRow?: (subquery: string, row: number) => void;
   /** Recursive CTEs: show the recursive part's steps for round `round` of `cte`. */
   onChooseRound?: (cte: string, round: number) => void;
+  /** Following one row (spec 025): the trace, and how to start or clear one. */
+  trace?: Trace | null;
+  onTrace?: (node: TraceNode | null) => void;
 }
 
 /** One step of the pipeline: its header, its table (or outline / window view), notes and
@@ -49,6 +54,8 @@ export function StepBody({
   onSelect,
   onChooseOuterRow,
   onChooseRound,
+  trace = null,
+  onTrace,
 }: Props) {
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
@@ -218,6 +225,15 @@ export function StepBody({
           </button>
         </p>
       )}
+      {trace && (
+        <TraceTrail
+          steps={steps}
+          trace={trace}
+          current={current}
+          onSelect={onSelect}
+          onClear={() => onTrace?.(null)}
+        />
+      )}
       <p className="grid-bar">{gridText(step)}</p>
       {/* Rows move one by one only in small tables, so motion never costs a large one.
           A table wider than its box scrolls inside it; otherwise the pane scrolls and the
@@ -237,9 +253,14 @@ export function StepBody({
         {step.kind === "iterations" ? (
           <IterationsView step={step} onChooseRound={onChooseRound} />
         ) : step.kind === "group" ? (
-          <GroupOutline key={current} step={step} onlyGroup={only ? (only[0] ?? null) : null} />
+          <GroupOutline
+            key={current}
+            step={step}
+            onlyGroup={only ? (only[0] ?? null) : null}
+            traced={trace?.rows.get(current)}
+          />
         ) : step.kind === "window" ? (
-          <WindowView key={current} step={step} onlyRows={only} />
+          <WindowView key={current} step={step} onlyRows={only} traced={trace?.rows.get(current)} />
         ) : (
           <DataTable
             columns={step.columns}
@@ -262,6 +283,9 @@ export function StepBody({
             }
             bands={setOpBands(step)}
             moveFrom={step.kind === "order" ? step.detail?.previous_rows : undefined}
+            traced={trace?.rows.get(current)}
+            traceOrigin={trace?.origin.step === current ? trace.origin.row : null}
+            onTrace={onTrace ? (r) => onTrace({ step: current, row: r }) : undefined}
             fill
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow

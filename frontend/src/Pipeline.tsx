@@ -10,12 +10,15 @@ interface Props {
   steps: Step[];
   current: number;
   onSelect: (index: number) => void;
+  /** Following a row (spec 025): the steps it passes, and the one that removed it. */
+  traceSteps?: Set<number>;
+  traceRemoved?: number | null;
 }
 
 /** The query's logical steps in order; bar length shows how many rows each step holds.
  *  With CTEs, the steps that build each CTE are grouped under its name, and each group
  *  says which CTEs it reads (a link to the step holding that CTE's table). */
-export function Pipeline({ steps, current, onSelect }: Props) {
+export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = null }: Props) {
   const counts = steps.map(keptCount);
   const groups = scopeGroups(steps);
   const host = useRef<HTMLDivElement>(null);
@@ -70,11 +73,15 @@ export function Pipeline({ steps, current, onSelect }: Props) {
           <li
             key={`${step.kind}-${i}`}
             style={style}
-            className={
-              shrink !== "full" && i !== current
-                ? `${state} compact${shrink === "tiny" ? " tiny" : ""}`
-                : state
-            }
+            className={[
+              state,
+              shrink !== "full" && i !== current ? "compact" : "",
+              shrink === "tiny" && i !== current ? "tiny" : "",
+              traceSteps?.has(i) ? "traced" : "",
+              traceRemoved === i ? "trace-removed" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
             <button
               type="button"

@@ -27,6 +27,7 @@
   --clause-other: #a3adc2;
   --clause-subquery: #c6d96b;
   --clause-setop: #f0d264;
+  --trace: #f5c451;
 
   --syntax-keyword: #c3a0ff;
   --syntax-string: #a5d6a7;
@@ -89,6 +90,7 @@
   --clause-other: #5d6679;
   --clause-subquery: #6b7f12;
   --clause-setop: #8a6a00;
+  --trace: #a86b00;
 
   --syntax-keyword: #7a4fd0;
   --syntax-string: #2e7d32;
@@ -3135,4 +3137,106 @@ kbd {
     opacity: 0;
     transform: translateY(-6px);
   }
+}
+
+/* Following one row (spec 025): its rows carry a bar and a tint in every step; the
+   trail above the table lists its stops. */
+.data tbody tr.traced td {
+  background: color-mix(in srgb, var(--trace, #f2c94c) 14%, transparent);
+}
+
+.data tbody tr.traced td.rownum {
+  box-shadow: inset 3px 0 0 var(--trace, #f2c94c);
+}
+
+.data tbody tr.trace-origin td {
+  background: color-mix(in srgb, var(--trace, #f2c94c) 24%, transparent);
+}
+
+.data .trace-button {
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.data .trace-button:hover,
+.data .trace-button:focus-visible {
+  outline: none;
+  color: var(--bg);
+  background: var(--trace, #f2c94c);
+}
+
+.data tbody tr:hover .trace-button::after {
+  content: " ⌖";
+}
+
+.pipeline li.traced .step-node {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--trace, #f2c94c) 70%, transparent);
+}
+
+.pipeline li.trace-removed .step-node {
+  box-shadow: 0 0 0 3px var(--status-removed);
+}
+
+.trace-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--trace, #f2c94c) 8%, transparent);
+  font-size: 12.5px;
+}
+
+.trace-title {
+  font-weight: 600;
+  color: var(--trace, #f2c94c);
+}
+
+.trace-trail ol {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trace-trail li + li::before {
+  content: "→";
+  margin-right: 4px;
+  color: var(--muted);
+}
+
+.trace-trail li.here .link {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.trace-keyword {
+  font: 600 11.5px var(--font-mono);
+}
+
+.trace-end {
+  color: var(--status-removed);
+}
+
+.trace-clear {
+  margin-left: auto;
+}
+
+.outline-table tr.group-head.traced th,
+.outline-table tr.group-head.traced td {
+  background: color-mix(in srgb, var(--trace) 16%, transparent);
+}
+
+.window-table tbody tr.traced td:not(.band) {
+  background: color-mix(in srgb, var(--trace) 14%, transparent);
 }

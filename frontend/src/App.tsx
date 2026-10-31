@@ -48,6 +48,7 @@ import {
   writeSidebarOpen,
 } from "./theme";
 import { afterBlock, blocks, positionOf, timeline } from "./timeline";
+import { type Node as TraceNode, edges, traceRow } from "./trace";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -78,6 +79,8 @@ export function App() {
   const [ranSql, setRanSql] = useState("");
   // Playing the steps like a recording (spec 014).
   const [playing, setPlaying] = useState(false);
+  // Following one row through the query (spec 025).
+  const [traceOrigin, setTraceOrigin] = useState<TraceNode | null>(null);
   const [speed, setSpeed] = useState<Speed>(readSpeed);
   // Motion on or off (spec 022); the system decides until the user chooses.
   const [motion, setMotion] = useState(readMotion);
@@ -269,6 +272,7 @@ export function App() {
 
   async function onRun(query: string = sql) {
     setPlaying(false);
+    setTraceOrigin(null);
     // A table waiting to be deleted is gone for the query too.
     await commitPendingDelete();
     setQueryError(null);
@@ -422,6 +426,7 @@ export function App() {
       // A focused divider uses ← / → to resize.
       if (target?.closest("[role=separator]")) return;
       const { goTo, position, last } = latest.current;
+      if (e.key === "Escape") setTraceOrigin(null);
       if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
       if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
       if (e.key === "Home") goTo(0);
@@ -437,6 +442,14 @@ export function App() {
   }, []);
 
   const step = steps[current];
+  const traceLinks = useMemo(() => edges(steps), [steps]);
+  const trace = useMemo(
+    () =>
+      traceOrigin && traceOrigin.step < steps.length
+        ? traceRow(steps, traceOrigin, traceLinks)
+        : null,
+    [steps, traceLinks, traceOrigin],
+  );
 
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
@@ -629,7 +642,15 @@ export function App() {
           }}
         />
         <div className="steps-pane">
-          {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+          {steps.length > 0 && (
+            <Pipeline
+              steps={steps}
+              current={current}
+              onSelect={setCurrent}
+              traceSteps={trace ? new Set(trace.rows.keys()) : undefined}
+              traceRemoved={trace?.removed?.step ?? null}
+            />
+          )}
           {steps.length > 0 && (
             <PlayerBar
               steps={steps}
@@ -655,6 +676,12 @@ export function App() {
               onSelect={setCurrent}
               onChooseOuterRow={chooseOuterRow}
               onChooseRound={chooseRound}
+              trace={trace}
+              onTrace={(node) =>
+                setTraceOrigin((was) =>
+                  node && was && was.step === node.step && was.row === node.row ? null : node,
+                )
+              }
             />
           ) : (
             !queryError && (

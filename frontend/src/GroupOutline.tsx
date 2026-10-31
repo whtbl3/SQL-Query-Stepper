@@ -11,6 +11,8 @@ interface Props {
   step: Step;
   /** Show only this group (picked in the step's diagram, spec 024). */
   onlyGroup?: number | null;
+  /** Groups related to the traced row (spec 025). */
+  traced?: Set<number>;
 }
 
 function Value({ value }: { value: Cell }) {
@@ -20,7 +22,7 @@ function Value({ value }: { value: Cell }) {
 
 /** The GROUP BY step as grouped rows, like a spreadsheet outline: each group's row with its
  *  aggregates, followed by the rows that make it up. */
-export function GroupOutline({ step, onlyGroup = null }: Props) {
+export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
   const d = step.detail ?? {};
   const memberColumns = d.member_columns ?? [];
   const aggregates = d.aggregates ?? [];
@@ -114,7 +116,10 @@ export function GroupOutline({ step, onlyGroup = null }: Props) {
         <tbody>
           {rows.map((r) =>
             r.kind === "group" ? (
-              <tr key={`g${r.group}`} className="group-head">
+              <tr
+                key={`g${r.group}`}
+                className={traced?.has(r.group) ? "group-head traced" : "group-head"}
+              >
                 <th scope="row" className="group-label">
                   <button
                     type="button"
