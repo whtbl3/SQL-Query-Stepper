@@ -25,3 +25,4 @@ build/
 # Playwright output
 frontend/test-results/
 frontend/playwright-report/
+docs/media/video/

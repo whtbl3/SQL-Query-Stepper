@@ -76,7 +76,7 @@ export function IterationsView({ step, onChooseRound }: Props) {
           </tbody>
         ))}
         {chosen !== null && (
-          <tbody className="round-group pending">
+          <tbody className="round-group round-later">
             <tr className="round-head">
               <th scope="rowgroup" colSpan={columns.length + 2}>
                 round {chosen}{" "}
