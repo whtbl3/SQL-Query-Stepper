@@ -405,6 +405,10 @@ test("predict mode hides a step behind a question, then reveals it with the verd
   await expect(page.locator(".predict-score")).toHaveText("1 / 1");
   // WHERE: leave every row ticked; the removed ones come back marked wrong.
   await page.locator(".pipeline .step", { hasText: "WHERE" }).first().click();
+  // The rows to tick fit the pane without scrolling sideways.
+  expect(
+    await page.locator(".predict-table").evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.locator(".predict-verdict.wrong")).toBeVisible();
   await expect(page.locator(".result-scroll > .data tbody tr.guess-wrong")).toHaveCount(3);

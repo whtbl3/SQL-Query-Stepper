@@ -3199,10 +3199,22 @@ kbd {
   flex: 1 1 0;
   min-width: 0;
   flex-wrap: wrap;
+  align-items: center;
   gap: 2px 4px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Stops are buttons and the ending is text: centre both on one line. */
+.trace-trail li {
+  display: inline-flex;
+  align-items: center;
+  line-height: 20px;
+}
+
+.trace-trail li .link {
+  line-height: 20px;
 }
 
 .trace-trail li + li::before {
@@ -3318,8 +3330,14 @@ kbd {
   gap: 14px;
 }
 
+/* The tables run to the card's edges, like the step tables do. */
 .predict-table {
+  margin: 0 -14px;
   overflow-x: auto;
+}
+
+.predict-table .hint {
+  padding: 0 14px;
 }
 
 .predict-table .hint {
@@ -3339,9 +3357,38 @@ kbd {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.predict-pick {
-  width: 1%;
-  text-align: center;
+.predict-table .data td.predict-pick {
+  text-align: left;
+}
+
+.predict-pick input {
+  width: 17px;
+  height: 17px;
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* The question's tables are compact so they fit the pane without scrolling sideways. */
+.predict-table .data {
+  width: 100%;
+  font-size: 12px;
+}
+
+.predict-table .data th,
+.predict-table .data td {
+  padding: 4px 5px;
+}
+
+.predict-table .data th:first-child,
+.predict-table .data td:first-child {
+  padding-left: 14px;
+}
+
+.predict-table .data th {
+  white-space: normal;
+  font-size: 11px;
 }
 
 .predict-verdict {
