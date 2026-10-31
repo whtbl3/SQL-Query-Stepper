@@ -1,5 +1,5 @@
 # Rule: `make check` is the only quality gate (no CI). Run it before every commit.
-.PHONY: install format lint test check dev dev-ui
+.PHONY: install format lint test check e2e dev dev-ui
 
 # Node is installed with nvm locally; non-interactive shells don't load it.
 NVM_NODE_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v20*/bin)))
@@ -25,6 +25,11 @@ test:
 
 check: lint test
 	@echo "check: all green"
+
+# Browser tests of the layout (Playwright, Chromium). Needs `npx playwright install
+# chromium` once, and its system libraries (`sudo npx playwright install-deps`).
+e2e:
+	cd frontend && npm run build && npx playwright test
 
 # Build the UI, then serve API + UI on http://127.0.0.1:8000
 dev:

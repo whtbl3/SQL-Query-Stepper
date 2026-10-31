@@ -1,0 +1,93 @@
+import { type Locator, type Page, expect, test } from "@playwright/test";
+
+/** Run one of the example queries from the empty page (loads the sample tables). */
+async function runExample(page: Page, title: string) {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: new RegExp(`^${title.replace(/[+]/g, "\\+")}`) })
+    .first()
+    .click();
+  await expect(page.locator(".result")).toBeVisible();
+}
+
+async function box(locator: Locator) {
+  const b = await locator.boundingBox();
+  if (!b) throw new Error("not visible");
+  return b;
+}
+
+test("the pipeline keeps its height above the player", async ({ page }) => {
+  await runExample(page, "JOIN");
+  const node = page.locator(".step-node").first();
+  await expect(node).toBeVisible();
+  expect((await box(node)).height).toBeGreaterThan(28);
+  const pipeline = await box(page.locator(".pipeline").first());
+  const player = await box(page.locator(".player"));
+  expect(pipeline.y + pipeline.height).toBeLessThanOrEqual(player.y + 1);
+});
+
+test("a pipeline with groups fits without scrolling sideways", async ({ page }) => {
+  await runExample(page, "CTE");
+  const groups = page.locator(".pipeline-groups");
+  await expect(groups).toBeVisible();
+  const { scroll, client } = await groups.evaluate((el) => ({
+    scroll: el.scrollWidth,
+    client: el.clientWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(client + 1);
+  // The main query's steps spread over its box instead of sitting at the left.
+  const main = await box(page.locator(".pipeline-group.main"));
+  const last = await box(page.locator(".pipeline-group.main .pipeline > li").last());
+  expect(main.x + main.width - (last.x + last.width)).toBeLessThan(40);
+});
+
+test("row counts and their change stay on one line", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  for (const count of await page.locator(".step-count").all()) {
+    expect((await box(count)).height).toBeLessThan(20);
+  }
+});
+
+test("the editor sits on the right of the steps on a wide window", async ({ page }) => {
+  await runExample(page, "JOIN");
+  const editor = await box(page.locator(".editor-pane"));
+  const steps = await box(page.locator(".steps-pane"));
+  expect(editor.x).toBeGreaterThan(steps.x + steps.width - 1);
+});
+
+test("the examples menu opens inside the editor pane", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.getByText("Examples", { exact: true }).click();
+  const popover = await box(page.locator(".examples-popover"));
+  const pane = await box(page.locator(".editor-pane"));
+  expect(popover.x).toBeGreaterThanOrEqual(pane.x - 1);
+  expect(popover.x + popover.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
+  await expect(page.locator(".examples-popover .example-icon").first()).toBeVisible();
+});
+
+test("a table chip opens that table's tab", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.locator(".query-table", { hasText: "orders" }).click();
+  await expect(page.getByRole("tab", { selected: true })).toContainText("orders");
+  await expect(page.locator(".column-tag.used").first()).toBeVisible();
+});
+
+test("playing moves to the next step on its own", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.getByRole("button", { name: "Fast" }).click();
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.locator(".player-count")).toHaveText(/^2 \//, { timeout: 4000 });
+});
+
+for (const width of [1280, 1100]) {
+  test(`the CTE pipeline fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await runExample(page, "CTE");
+    const groups = page.locator(".pipeline-groups");
+    const { scroll, client } = await groups.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client + 1);
+  });
+}

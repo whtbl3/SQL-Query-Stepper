@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { ClauseIcon } from "./icons";
-import { compact, folded } from "./pipelineLayout";
+import { density, folded } from "./pipelineLayout";
 import { previousInScope, rowsInOut } from "./stepSummary";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
 
@@ -33,7 +33,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
     return () => observer.disconnect();
   }, []);
   const isFolded = folded(groups, current, opened);
-  const isCompact = compact(groups, isFolded, width);
+  const shrink = density(groups, isFolded, width);
 
   // Keep the current step in view, e.g. while the steps play (spec 014). Only sideways,
   // inside the pipeline: the page itself must not jump while someone reads the table.
@@ -70,7 +70,11 @@ export function Pipeline({ steps, current, onSelect }: Props) {
           <li
             key={`${step.kind}-${i}`}
             style={style}
-            className={isCompact && i !== current ? `${state} compact` : state}
+            className={
+              shrink !== "full" && i !== current
+                ? `${state} compact${shrink === "tiny" ? " tiny" : ""}`
+                : state
+            }
           >
             <button
               type="button"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compact, folded } from "./pipelineLayout";
+import { density, folded } from "./pipelineLayout";
 import type { ScopeGroup } from "./stepView";
 
 const g = (scope: string | null, start: number, end: number): ScopeGroup => ({
@@ -23,18 +23,22 @@ describe("folded", () => {
   });
 });
 
-describe("compact", () => {
+describe("density", () => {
   it("keeps full steps when they fit", () => {
-    expect(compact([g(null, 0, 7)], [false], 1000)).toBe(false);
-    expect(compact(groups, [true, true, false], 1100)).toBe(false);
+    expect(density([g(null, 0, 7)], [false], 1000)).toBe("full");
+    expect(density(groups, [true, true, false], 1100)).toBe("full");
   });
 
   it("shrinks steps when they would not fit", () => {
-    expect(compact([g(null, 0, 12)], [false], 1000)).toBe(true);
-    expect(compact(groups, [false, false, false], 1100)).toBe(true);
+    expect(density([g(null, 0, 12)], [false], 1000)).toBe("compact");
+    expect(density(groups, [false, false, false], 1100)).toBe("compact");
+  });
+
+  it("shrinks further when compact steps still do not fit", () => {
+    expect(density(groups, [false, true, false], 480)).toBe("tiny");
   });
 
   it("does nothing before the width is known", () => {
-    expect(compact([g(null, 0, 40)], [false], 0)).toBe(false);
+    expect(density([g(null, 0, 40)], [false], 0)).toBe("full");
   });
 });

@@ -8,5 +8,6 @@ export default defineConfig({
     host: "127.0.0.1",
     proxy: { "/api": "http://127.0.0.1:8000" },
   },
-  test: { environment: "node" },
+  // Browser tests in e2e/ run with Playwright (`make e2e`), not Vitest.
+  test: { environment: "node", include: ["src/**/*.test.ts"] },
 });
