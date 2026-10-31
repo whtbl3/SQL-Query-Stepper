@@ -23,6 +23,7 @@
 | 19 | See the tables a query uses (chips, used columns, panel marks) | Implemented | [019](../specs/019-tables-in-query/spec.md) |
 | 20 | A pipeline that fits without scrolling (folded groups, compact steps) | Implemented | [020](../specs/020-compact-pipeline/spec.md) |
 | 21 | WITH RECURSIVE, one round at a time | Implemented | [021](../specs/021-recursive-ctes/spec.md) |
+| 22 | Motion that shows what changed | Implemented | [022](../specs/022-motion/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

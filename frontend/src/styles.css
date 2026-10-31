@@ -1058,6 +1058,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -1767,7 +1768,7 @@ kbd {
 }
 
 .player-segment.current {
-  height: 14px;
+  transform: scaleY(2.3);
   box-shadow: 0 0 0 2px var(--bg);
 }
 
@@ -2565,4 +2566,71 @@ kbd {
   color: var(--faint);
   background: transparent;
   font-weight: 400;
+}
+
+/* Motion that shows what changed (spec 022): short, transform and opacity only, ending
+   before the next playing beat; off under reduced motion (the rule above). */
+@media (prefers-reduced-motion: no-preference) {
+  .result.enter-forward {
+    animation: step-in-forward 200ms ease-out;
+  }
+
+  .result.enter-back {
+    animation: step-in-back 200ms ease-out;
+  }
+
+  .animate-rows .data tr.status-removed td:not(.rownum) {
+    animation: row-removed 240ms ease-out 140ms backwards;
+  }
+
+  .iterations-table tbody.input td {
+    animation: round-in 240ms ease-out backwards;
+  }
+
+  .step[aria-current="step"] .step-node {
+    animation: node-pulse 420ms ease-out;
+  }
+
+  .pipeline li::before,
+  .pipeline li::after {
+    transition: border-color 250ms ease;
+  }
+
+  .player-segment {
+    transition: transform 200ms ease, background-color 200ms ease;
+  }
+}
+
+@keyframes step-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes row-removed {
+  from {
+    opacity: 1;
+    text-decoration-color: transparent;
+  }
+}
+
+@keyframes round-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes node-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--clause) 70%, transparent);
+  }
 }
