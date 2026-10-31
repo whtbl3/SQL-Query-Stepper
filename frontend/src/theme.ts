@@ -108,3 +108,22 @@ export function writeDiagrams(on: boolean): void {
     // Not remembered; the choice still applies for this visit.
   }
 }
+
+const ORDER_KEY = "sqlstepper.order";
+
+/** Execution order badges in the editor (spec 026): on unless turned off. */
+export function readOrderBadges(): boolean {
+  try {
+    return localStorage.getItem(ORDER_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function writeOrderBadges(on: boolean): void {
+  try {
+    localStorage.setItem(ORDER_KEY, on ? "on" : "off");
+  } catch {
+    // No storage: the choice lasts until the page closes.
+  }
+}

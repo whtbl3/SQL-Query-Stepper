@@ -178,6 +178,9 @@ Spec 025: clicking a row of a step table follows it through the query (or T): a
 trail above the table lists its row in every step (or its group), where it was removed
 and why; related rows are marked in every step and the pipeline rings the steps it
 reaches. Escape or a new run clears it.
+Spec 026: after a run each step's part of the query carries a badge with the step's
+number in the pipeline (current one filled); clicking a badge goes to the step; an edit
+clears them; an "Order" switch in the editor bar hides them (remembered).
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

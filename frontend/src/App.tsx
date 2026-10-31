@@ -22,6 +22,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
+import { orderBadges } from "./highlight";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
 import samples from "./samples.json";
@@ -42,9 +43,11 @@ import {
   clampEditorShare,
   readEditorShare,
   readMotion,
+  readOrderBadges,
   readSidebarOpen,
   readTheme,
   writeEditorShare,
+  writeOrderBadges,
   writeSidebarOpen,
 } from "./theme";
 import { afterBlock, blocks, positionOf, timeline } from "./timeline";
@@ -84,6 +87,7 @@ export function App() {
   const [speed, setSpeed] = useState<Speed>(readSpeed);
   // Motion on or off (spec 022); the system decides until the user chooses.
   const [motion, setMotion] = useState(readMotion);
+  const [showOrder, setShowOrder] = useState(readOrderBadges);
   // biome-ignore lint/correctness/useExhaustiveDependencies: applied once, then on toggle
   useEffect(() => applyMotion(motion, false), []);
   function toggleMotion() {
@@ -451,6 +455,11 @@ export function App() {
     [steps, traceLinks, traceOrigin],
   );
 
+  const badges = useMemo(
+    () => (showOrder && sql === ranSql ? orderBadges(ranSql, steps) : undefined),
+    [showOrder, sql, ranSql, steps],
+  );
+
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
     if (!found) return null;
@@ -597,11 +606,29 @@ export function App() {
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
+              // Execution order badges (spec 026), while the text is the one that ran.
+              badges={badges}
+              current={current}
+              onBadge={setCurrent}
             />
             <div className="editor-bar">
               <span className="hint">
                 <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
               </span>
+              <button
+                type="button"
+                className={
+                  showOrder ? "diagram-toggle order-toggle on" : "diagram-toggle order-toggle"
+                }
+                aria-pressed={showOrder}
+                title="Number each clause in the order it runs"
+                onClick={() => {
+                  writeOrderBadges(!showOrder);
+                  setShowOrder(!showOrder);
+                }}
+              >
+                Order
+              </button>
               <ExamplesMenu onPick={tryExample} />
               <button
                 type="button"
