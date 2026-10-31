@@ -98,6 +98,9 @@ export interface BarSegment {
   to: number;
   colorVar: string;
   label: string;
+  /** The step's kind and label, for its icon. */
+  kind: string;
+  stepLabel: string;
   /** A divider before it: a new group or a new outer row. */
   groupStart: boolean;
 }
@@ -128,6 +131,8 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
       from: t,
       to: t + 1,
       colorVar: clauseOf(step.kind).colorVar,
+      kind: step.kind,
+      stepLabel: step.label,
       label:
         collapse && e.subquery !== undefined
           ? `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`

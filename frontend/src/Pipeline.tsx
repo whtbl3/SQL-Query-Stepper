@@ -1,6 +1,8 @@
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { Step } from "./api";
-import { barWidths, clauseOf, stepDetail, stepKeyword } from "./clause";
+import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { ClauseIcon } from "./icons";
+import { rowsInOut } from "./stepSummary";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
 
 interface Props {
@@ -14,7 +16,6 @@ interface Props {
  *  says which CTEs it reads (a link to the step holding that CTE's table). */
 export function Pipeline({ steps, current, onSelect }: Props) {
   const counts = steps.map(keptCount);
-  const widths = barWidths(counts);
   const groups = scopeGroups(steps);
   const host = useRef<HTMLDivElement>(null);
 
@@ -38,14 +39,19 @@ export function Pipeline({ steps, current, onSelect }: Props) {
     }
   }, [current]);
 
+  // A stepper (spec 018): a circle per step (its clause icon; ticked once passed), joined
+  // by a line; under it the keyword, detail, row count and the change in rows.
   const boxes = (group: ScopeGroup) => (
-    <ol className="pipeline" aria-label={groups.length > 1 ? undefined : "Query steps"}>
+    <ol className="pipeline stepper" aria-label={groups.length > 1 ? undefined : "Query steps"}>
       {steps.slice(group.start, group.end).map((step, k) => {
         const i = group.start + k;
         const clause = clauseOf(step.kind);
         const style = { "--clause": `var(${clause.colorVar})` } as CSSProperties;
+        const state = i < current ? "done" : i === current ? "current" : "later";
+        const { in: before, out } = rowsInOut(step, steps[i - 1]);
+        const change = before === null ? 0 : out - before;
         return (
-          <li key={`${step.kind}-${i}`} style={style}>
+          <li key={`${step.kind}-${i}`} style={style} className={state}>
             <button
               type="button"
               className="step"
@@ -53,14 +59,34 @@ export function Pipeline({ steps, current, onSelect }: Props) {
               aria-current={i === current ? "step" : undefined}
               onClick={() => onSelect(i)}
             >
-              <span className="step-order">{i + 1}</span>
-              <span className="step-keyword">{stepKeyword(step)}</span>
-              <span className="step-detail">{stepDetail(step)}</span>
-              <span className="step-bar" aria-hidden="true">
-                <span style={{ width: `${widths[i]}%` }} />
+              <span className="step-node" aria-hidden="true">
+                <ClauseIcon kind={step.kind} label={step.label} />
+                {state === "done" && (
+                  <span className="step-tick">
+                    <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
+                      <path
+                        d="M2.5 6.2 5 8.5l4.5-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    </svg>
+                  </span>
+                )}
               </span>
+              <span className="step-keyword">
+                <span className="step-order">{i + 1}</span>
+                {stepKeyword(step)}
+              </span>
+              <span className="step-detail">{stepDetail(step)}</span>
               <span className="step-count">
                 {counts[i]} {counts[i] === 1 ? "row" : "rows"}
+                {change !== 0 && (
+                  <span className={change < 0 ? "fewer" : "more"}>
+                    {" "}
+                    {change > 0 ? `+${change}` : `−${-change}`}
+                  </span>
+                )}
               </span>
             </button>
           </li>
