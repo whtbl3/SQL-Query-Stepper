@@ -1,5 +1,5 @@
 # Spec 016: Split view for a correlated subquery
-Status: Approved · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
+Status: Implemented · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
 screen in two) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -27,25 +27,25 @@ its row count and change), and under it the current step's table as today.
 - Me, pausing on row 4 and seeing at a glance which rows are done and what they got.
 
 ## Acceptance criteria
-- [ ] Given a step of a correlated subquery's block, then the view is split: outer rows on
+- [x] Given a step of a correlated subquery's block, then the view is split: outer rows on
       the left, the run for the marked row on the right.
-- [ ] Given the left half, then rows run so far show their answer, the marked row is the
+- [x] Given the left half, then rows run so far show their answer, the marked row is the
       one running, and later rows show that they have not run yet.
-- [ ] Given a subquery used in WHERE or HAVING, then each answered row also shows the
+- [x] Given a subquery used in WHERE or HAVING, then each answered row also shows the
       comparison's result (TRUE / FALSE / NULL) with its reason.
-- [ ] Given the right half, then it names the run ("subquery 1 for row 3: customer_id =
+- [x] Given the right half, then it names the run ("subquery 1 for row 3: customer_id =
       2"), lists the subquery's steps vertically with done / current / later states and
       row counts, and shows the current step's table under the list.
-- [ ] Given a run's last step, then a closing beat shows the value returned to the row
+- [x] Given a run's last step, then a closing beat shows the value returned to the row
       ("returns 50 to row 3") before the next row starts.
-- [ ] Given playing, then the block plays: once an overview (all outer rows, none run yet,
+- [x] Given playing, then the block plays: once an overview (all outer rows, none run yet,
       "runs once for each row"), then for each row its steps and its closing beat; the
       EACH ROW step is no longer repeated before every row.
-- [ ] Given I click a row on the left (not playing), then the right half shows that row's
+- [x] Given I click a row on the left (not playing), then the right half shows that row's
       run, and the rows before it show their answers.
-- [ ] Given "Skip rows" or the step after the block, then every row shows its answer.
-- [ ] Given a narrow window, then the halves stack (outer rows on top).
-- [ ] Given steps outside a correlated subquery, then the view is unchanged.
+- [x] Given "Skip rows" or the step after the block, then every row shows its answer.
+- [x] Given a narrow window, then the halves stack (outer rows on top).
+- [x] Given steps outside a correlated subquery, then the view is unchanged.
 
 ## Out of scope
 - Icons for clauses and aggregate symbols (next spec).

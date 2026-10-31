@@ -140,7 +140,11 @@ steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 
 remembered; a progress bar with one segment per step to click or drag; Space, Home, End)
 (spec 014); a correlated subquery plays once per outer row: its EACH ROW step and steps
 repeat for each row, fetched with `outer_rows` (cached, the next row fetched ahead), with
-"row k / n", "Skip rows" and a same-input note (spec 015); (kept / removed / added / NULL-padded)
+"row k / n", "Skip rows" and a same-input note (spec 015);
+while the current step is in a correlated subquery's block the view splits (spec 016):
+outer rows on the left (answers and WHERE / HAVING results fill in as rows are run), the
+marked row's run on the right (a vertical step list, then the current step); the block
+plays as an overview, then each row's steps and a closing "returns v to row k" beat; (kept / removed / added / NULL-padded)
 and the reason on hover. Windows: click a row to highlight its frame.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.

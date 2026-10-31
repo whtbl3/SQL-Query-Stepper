@@ -1,5 +1,5 @@
 # Plan 016: Split view for a correlated subquery
-From: spec.md (Approved 2026-10-31) · Approved by:
+From: spec.md (Approved 2026-10-31) · Approved by: koldbreaks@gmail.com (2026-10-31)
 
 ## Design
 Frontend only: the steps for one outer row already hold everything needed. The block's
@@ -54,3 +54,8 @@ other move); choosing an outer row goes to that row's first inner step.
 - Criteria 2, 3, 5, 6, 7, 8: `timeline.test.ts` / `stepView.test.ts` (order, answered
   rows, result column, closing text, row choice target, skip).
 - Criteria 1, 4, 9, 10: browser check by the user.
+
+## Departures (during the build)
+- Choosing an outer row (left half) goes to that row's first inner step, not to the EACH
+  ROW step as in spec 010, so the right half shows the run at once.
+- The result column marks rows not run yet with a dash ("pending" in the truth column).
