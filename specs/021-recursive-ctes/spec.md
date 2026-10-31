@@ -1,5 +1,5 @@
 # Spec 021: WITH RECURSIVE, one iteration at a time
-Status: Draft · Intent: roadmap "Later" item, chosen by the user 2026-10-31 · Author:
+Status: Approved · Intent: roadmap "Later" item, chosen by the user 2026-10-31 · Author:
 koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -52,11 +52,12 @@ table is all rounds together, and the main query reads it as any CTE.
 ## Decisions that change
 - Spec 008: WITH RECURSIVE becomes supported.
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Limit:** 100 rounds or 10,000 rows in total, whichever comes first, with a message.
+2. **A round's steps:** the iterations step works like the EACH ROW step of a correlated
+   subquery: choosing a round shows the recursive part's steps for it; playing goes
+   through the rounds.
+3. **Round 0** is the starting part's rows.
+
 ## Open questions
-1. **Limit.** Recommended: stop at 100 rounds or 10,000 rows in total, whichever comes
-   first, and say so.
-2. **Showing a round's steps.** Recommended: the iterations step works like the EACH ROW
-   step of a correlated subquery (click a round, the recursive part's steps follow),
-   so playing and the step list behave the same.
-3. **Round 0.** Recommended: call the starting part's rows "round 0", so the numbering
-   matches "the rows found at depth k" in a tree.
+- None.
