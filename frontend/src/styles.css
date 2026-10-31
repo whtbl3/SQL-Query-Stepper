@@ -2766,3 +2766,8 @@ kbd {
 .data th:last-child .col-resize {
   right: 0;
 }
+
+/* A folded group's single node sits in the middle of its box (its title may be wider). */
+.pipeline-group.folded .pipeline {
+  justify-content: center;
+}

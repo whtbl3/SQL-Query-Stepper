@@ -256,3 +256,12 @@ test("a table that fits never gets a sideways scrollbar", async ({ page }) => {
     await expect(scroll).not.toHaveClass(/wide/);
   }
 });
+
+test("a folded group's node is centred in its box", async ({ page }) => {
+  await runExample(page, "CTE");
+  await page.locator(".pipeline-group.main .step").last().click();
+  const group = await box(page.locator(".pipeline-group.folded").first());
+  const node = await box(page.locator(".pipeline-group.folded .step-node").first());
+  const offset = node.x + node.width / 2 - (group.x + group.width / 2);
+  expect(Math.abs(offset)).toBeLessThan(4);
+});
