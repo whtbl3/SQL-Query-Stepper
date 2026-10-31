@@ -7,10 +7,12 @@ interface Props {
   onAdd: () => void;
   onView: (name: string) => void;
   onDelete: (name: string) => void;
+  /** Tables the last run read (spec 019). */
+  used?: string[];
 }
 
 /** Sidebar: the loaded tables. Adding tables happens in a dialog so this list never moves. */
-export function TablesPanel({ tables, notice, error, onAdd, onView, onDelete }: Props) {
+export function TablesPanel({ tables, notice, error, onAdd, onView, onDelete, used = [] }: Props) {
   return (
     <aside className="sidebar" id="tables-panel" aria-labelledby="tables-heading">
       <div className="sidebar-head">
@@ -36,12 +38,17 @@ export function TablesPanel({ tables, notice, error, onAdd, onView, onDelete }: 
             <p className="hint">Paste Markdown tables or upload CSV files to start.</p>
           </div>
         ) : (
-          <ul className="table-tree">
+          <ul className={used.length > 0 ? "table-tree has-used" : "table-tree"}>
             {tables.map((t) => (
-              <li key={t.name}>
+              <li key={t.name} className={used.includes(t.name) ? "used" : undefined}>
                 <details>
                   <summary>
                     <span className="table-name">{t.name}</span>
+                    {used.includes(t.name) && (
+                      <span className="used-tag" title="The last query run reads this table">
+                        used
+                      </span>
+                    )}
                     <span className="table-rows">
                       {t.rows.length} {t.rows.length === 1 ? "row" : "rows"}
                     </span>

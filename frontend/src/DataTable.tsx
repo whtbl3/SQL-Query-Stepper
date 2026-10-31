@@ -37,6 +37,8 @@ interface Props {
   selectedRow?: number | null;
   /** Cells of the selected row to stress (a subquery's outer inputs and its answer). */
   selectedColumns?: number[];
+  /** Columns drawn faint (a table's columns the query does not read; spec 019). */
+  dimmedColumns?: number[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
   bands?: { label: string; band: number; first: boolean }[];
 }
@@ -79,6 +81,7 @@ export function DataTable({
   selectedRow = null,
   selectedColumns = [],
   bands,
+  dimmedColumns = [],
 }: Props) {
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
@@ -95,7 +98,11 @@ export function DataTable({
   const cellClass = (value: Cell, column: number) =>
     numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
   const bodyCellClass = (value: Cell, r: number, c: number) =>
-    [cellClass(value, c), r === selectedRow && selectedColumns.includes(c) ? "io" : ""]
+    [
+      cellClass(value, c),
+      r === selectedRow && selectedColumns.includes(c) ? "io" : "",
+      dimmedColumns.includes(c) ? "dim" : "",
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   const showFrom = sourceNames.length > 1 && sources !== undefined;
@@ -122,7 +129,11 @@ export function DataTable({
                 key={i}
                 scope="col"
                 className={
-                  [numeric[i] ? "num" : "", markedColumns.includes(i) ? "sort-key" : ""]
+                  [
+                    numeric[i] ? "num" : "",
+                    markedColumns.includes(i) ? "sort-key" : "",
+                    dimmedColumns.includes(i) ? "dim" : "",
+                  ]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }

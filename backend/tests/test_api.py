@@ -269,3 +269,11 @@ def test_set_operation_column_mismatch_over_http(client):
     response = client.post("/api/steps", json={"sql": sql})
     assert response.status_code == 400
     assert "column" in response.json()["error"].lower()
+
+
+def test_steps_name_the_tables_the_query_uses(client):
+    client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
+    response = client.post("/api/steps", json={"sql": "SELECT name FROM customers c"})
+    assert response.json()["tables"] == [
+        {"name": "customers", "alias": "c", "kind": "table", "columns": ["name"]}
+    ]
