@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import type { Step } from "./api";
 import { barWidths, clauseOf, stepDetail, stepKeyword } from "./clause";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
@@ -16,6 +16,27 @@ export function Pipeline({ steps, current, onSelect }: Props) {
   const counts = steps.map(keptCount);
   const widths = barWidths(counts);
   const groups = scopeGroups(steps);
+  const host = useRef<HTMLDivElement>(null);
+
+  // Keep the current step in view, e.g. while the steps play (spec 014). Only sideways,
+  // inside the pipeline: the page itself must not jump while someone reads the table.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the step changes
+  useEffect(() => {
+    const box = host.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    for (
+      let el = box?.parentElement;
+      box && el && el !== host.current?.parentElement;
+      el = el.parentElement
+    ) {
+      if (el.scrollWidth > el.clientWidth) {
+        const left = box.getBoundingClientRect().left - el.getBoundingClientRect().left;
+        if (left < 0 || left + box.offsetWidth > el.clientWidth) {
+          el.scrollLeft += left - (el.clientWidth - box.offsetWidth) / 2;
+        }
+        break;
+      }
+    }
+  }, [current]);
 
   const boxes = (group: ScopeGroup) => (
     <ol className="pipeline" aria-label={groups.length > 1 ? undefined : "Query steps"}>
@@ -48,10 +69,16 @@ export function Pipeline({ steps, current, onSelect }: Props) {
     </ol>
   );
 
-  if (groups.length === 1 && groups[0].scope === null) return boxes(groups[0]);
+  if (groups.length === 1 && groups[0].scope === null) {
+    return (
+      <div ref={host} className="pipeline-host">
+        {boxes(groups[0])}
+      </div>
+    );
+  }
 
   return (
-    <div className="pipeline-groups" aria-label="Query steps">
+    <div ref={host} className="pipeline-groups" aria-label="Query steps">
       {groups.map((group) => {
         const name = group.scope ?? "main query";
         return (

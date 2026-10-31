@@ -14,8 +14,10 @@
 | 10 | Correlated subqueries: pick an outer row, step through the inner query | Implemented | [010](../specs/010-correlated-subqueries/spec.md) |
 | 11 | UNION / INTERSECT / EXCEPT: a group per query, a combine step per operator | Implemented | [011](../specs/011-set-operations/spec.md) |
 | 12 | Highlight the SQL each step runs, reads and belongs to | Implemented | [012](../specs/012-sql-highlight/spec.md) |
+| 13 | Click the SQL to go to its step | In spec | [013](../specs/013-click-sql-to-step/spec.md) |
+| 14 | Play the steps like a recording (play / pause / back / forward, speed) | Implemented | [014](../specs/014-step-playback/spec.md) |
 
-Later, not committed: click the SQL to go to its step, recursive CTEs,
+Later, not committed: recursive CTEs,
 JSON / Excel input.
 
 Status: Planned · In spec · In progress · Implemented

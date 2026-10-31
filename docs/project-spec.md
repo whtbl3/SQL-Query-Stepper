@@ -135,7 +135,10 @@ has lost them, e.g. after a restart; the server itself still keeps nothing on di
 
 UI: left panel = tables; top = SQL editor; middle = step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
-current step's part of the query (spec 012); (kept / removed / added / NULL-padded)
+current step's part of the query (spec 012); a player bar under the pipeline plays the
+steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
+remembered; a progress bar with one segment per step to click or drag; Space, Home, End)
+(spec 014); (kept / removed / added / NULL-padded)
 and the reason on hover. Windows: click a row to highlight its frame.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.

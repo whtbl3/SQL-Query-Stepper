@@ -3,6 +3,7 @@ import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { Pipeline } from "./Pipeline";
+import { PlayerBar } from "./PlayerBar";
 import { SqlEditor } from "./SqlEditor";
 import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
@@ -18,6 +19,7 @@ import {
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
+import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import {
   type LoadEntry,
   needsRestore,
@@ -56,6 +58,9 @@ export function App() {
   const [current, setCurrent] = useState(0);
   // Correlated subqueries (spec 010): the query that ran and, per subquery, the chosen row.
   const [ranSql, setRanSql] = useState("");
+  // Playing the steps like a recording (spec 014).
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<Speed>(readSpeed);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
@@ -169,6 +174,7 @@ export function App() {
     const n = Number(subquery.replace(/^subquery /, ""));
     const next = { ...outerRows, [n]: row };
     try {
+      setPlaying(false);
       const fresh = await runSteps(ranSql, next);
       setOuterRows(next);
       setSteps(fresh);
@@ -180,6 +186,7 @@ export function App() {
   }
 
   async function onRun() {
+    setPlaying(false);
     setQueryError(null);
     setRunning(true);
     await ensureTables();
@@ -199,13 +206,54 @@ export function App() {
     }
   }
 
-  // ←/→ move between steps, unless the user is typing somewhere.
+  function onEdit(next: string) {
+    setSql(next);
+    setPlaying(false);
+  }
+
+  function playPause() {
+    if (playing) setPlaying(false);
+    else if (steps.length > 0) {
+      setCurrent((i) => play(i, steps.length));
+      setPlaying(true);
+    }
+  }
+
+  function chooseSpeed(next: Speed) {
+    setSpeed(next);
+    writeSpeed(next);
+  }
+
+  // The key handler below is set up once per step list; it calls the latest playPause.
+  const playPauseRef = useRef(playPause);
+  playPauseRef.current = playPause;
+
+  // While playing, each step stays SPEEDS[speed] ms; any move restarts the wait.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      const next = tick(current, steps.length);
+      setCurrent(next.current);
+      if (!next.playing) setPlaying(false);
+    }, SPEEDS[speed]);
+    return () => window.clearTimeout(timer);
+  }, [playing, current, speed, steps.length]);
+
+  // ←/→, Home/End move between steps and Space plays, unless the user is typing.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, dialog, .cm-editor, [contenteditable]")) return;
-      if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, Math.max(steps.length - 1, 0)));
+      const last = Math.max(steps.length - 1, 0);
+      if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, last));
       if (e.key === "ArrowLeft") setCurrent((i) => Math.max(i - 1, 0));
+      if (e.key === "Home") setCurrent(0);
+      if (e.key === "End") setCurrent(last);
+      // A focused button or slider handles Space itself.
+      if (e.key === " " && !target?.closest("button, [role=slider]")) {
+        e.preventDefault();
+        playPauseRef.current();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -305,7 +353,7 @@ export function App() {
         <section className="editor" aria-label="Query">
           <SqlEditor
             initialValue={sql}
-            onChange={setSql}
+            onChange={onEdit}
             onRun={onRun}
             // Spans point into the text that ran; after an edit they would point astray.
             highlight={step && sql === ranSql ? step.highlight : null}
@@ -329,6 +377,17 @@ export function App() {
         )}
 
         {steps.length > 0 && <Pipeline steps={steps} current={current} onSelect={setCurrent} />}
+        {steps.length > 0 && (
+          <PlayerBar
+            steps={steps}
+            current={current}
+            playing={playing}
+            speed={speed}
+            onSelect={setCurrent}
+            onPlayPause={playPause}
+            onSpeed={chooseSpeed}
+          />
+        )}
 
         {step ? (
           <StepBody
@@ -336,11 +395,6 @@ export function App() {
             current={current}
             onSelect={setCurrent}
             onChooseOuterRow={chooseOuterRow}
-            footer={
-              <p className="result-foot">
-                Step {current + 1} of {steps.length}. Use ← and → to move between steps.
-              </p>
-            }
           />
         ) : (
           !queryError && (
