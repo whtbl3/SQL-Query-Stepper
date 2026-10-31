@@ -48,6 +48,7 @@ import {
   readOrderBadges,
   readSidebarOpen,
   readTheme,
+  useMedia,
   writeEditorShare,
   writeOrderBadges,
   writeSidebarOpen,
@@ -196,7 +197,16 @@ export function App() {
     setAddOpen(true);
   }
 
+  // Below 1280 px the tables panel is a drawer over the page, closed until asked for
+  // (spec 032); wider, it is a column whose open / closed state is remembered.
+  const compact = useMedia("(max-width: 1279px)");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const panelOpen = compact ? drawerOpen : sidebarOpen;
   function toggleSidebar() {
+    if (compact) {
+      setDrawerOpen((open) => !open);
+      return;
+    }
     setSidebarOpen((open) => {
       writeSidebarOpen(!open);
       return !open;
@@ -438,7 +448,10 @@ export function App() {
       // A focused divider uses ← / → to resize.
       if (target?.closest("[role=separator]")) return;
       const { goTo, position, last } = latest.current;
-      if (e.key === "Escape") setTraceOrigin(null);
+      if (e.key === "Escape") {
+        setTraceOrigin(null);
+        setDrawerOpen(false);
+      }
       if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
       if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
       if (e.key === "Home") goTo(0);
@@ -485,15 +498,23 @@ export function App() {
   const viewed = tables.find((t) => t.name === viewing);
 
   return (
-    <div className={sidebarOpen ? "app" : "app sidebar-closed"}>
+    <div
+      className={
+        compact
+          ? `app sidebar-closed${drawerOpen ? " drawer-open" : ""}`
+          : sidebarOpen
+            ? "app"
+            : "app sidebar-closed"
+      }
+    >
       <header className="topbar">
         <button
           type="button"
           className="icon-button"
-          aria-label={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
-          aria-expanded={sidebarOpen}
+          aria-label={panelOpen ? "Hide tables panel" : "Show tables panel"}
+          aria-expanded={panelOpen}
           aria-controls="tables-panel"
-          title={sidebarOpen ? "Hide tables panel" : "Show tables panel"}
+          title={panelOpen ? "Hide tables panel" : "Show tables panel"}
           onClick={toggleSidebar}
         >
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -505,7 +526,7 @@ export function App() {
               height="13"
               rx="2"
               fill="currentColor"
-              opacity={sidebarOpen ? 0.6 : 0.15}
+              opacity={panelOpen ? 0.6 : 0.15}
             />
           </svg>
         </button>
@@ -552,7 +573,12 @@ export function App() {
         </button>
       </header>
 
-      {sidebarOpen && (
+      {compact && drawerOpen && (
+        // A click beside the drawer closes it (Escape and the top-bar button do too).
+        // biome-ignore lint/a11y/useKeyWithClickEvents: see above
+        <div className="drawer-backdrop" aria-hidden="true" onClick={() => setDrawerOpen(false)} />
+      )}
+      {panelOpen && (
         <TablesPanel
           tables={tables.filter((t) => t.name !== pendingDelete)}
           notice={notice}

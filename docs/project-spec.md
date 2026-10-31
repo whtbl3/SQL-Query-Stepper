@@ -192,6 +192,9 @@ the rules recognise; the summary otherwise); the per-step list stays; `meaning` 
 `purpose`.
 Spec 031: id counts read as their things, CASE / COALESCE(…, 0) / shares of the overall
 total / VALUES lists in words, grouping keys kept only to sort by go to the order.
+Spec 032: below 1280 px the tables panel is a drawer; below 1000 px one column (editor,
+meaning with folded step sentences, steps); the examples are a bottom sheet; the player's
+progress bar wraps onto its own line.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
