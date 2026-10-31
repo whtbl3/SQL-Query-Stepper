@@ -329,6 +329,13 @@ def _order_step(
     rows = order_rows(run, tail, key_refs, order_by, distinct)
 
     key_columns = [tail.outputs.index(r) for r in key_refs if r in tail.outputs]
+    # Per sort column above: DESC or not, and its place among the sort keys (1 = first).
+    sort_desc = [
+        bool(o.args.get("desc"))
+        for o, r in zip(ordering, key_refs, strict=True)
+        if r in tail.outputs
+    ]
+    sort_rank = [k + 1 for k, r in enumerate(key_refs) if r in tail.outputs]
     extra_keys = [
         o.this.sql("duckdb")
         for o, r in zip(ordering, key_refs, strict=True)
@@ -367,6 +374,8 @@ def _order_step(
         {
             "previous_rows": rows.positions,
             "sort_columns": key_columns,
+            "sort_desc": sort_desc,
+            "sort_rank": sort_rank,
             "extra": [
                 {"header": h, "values": v} for h, v in zip(extra_keys, rows.extra, strict=True)
             ],

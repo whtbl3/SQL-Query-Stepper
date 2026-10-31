@@ -71,3 +71,14 @@ def test_grouped_query(engine):
     )
     assert order.rows[0] == [1, 2]
     assert order.rows[-1] == [None, 1]
+
+
+def test_sort_columns_say_their_direction_and_rank(engine):
+    from sqlstepper.steps import build_steps
+
+    order = build_steps(
+        engine, "SELECT order_id, status FROM orders ORDER BY status DESC, order_id"
+    )[-1]
+    assert order.detail["sort_columns"] == [1, 0]
+    assert order.detail["sort_desc"] == [True, False]
+    assert order.detail["sort_rank"] == [1, 2]
