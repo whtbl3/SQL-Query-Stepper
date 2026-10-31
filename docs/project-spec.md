@@ -144,9 +144,8 @@ step runs names that step and clicking it goes there, while the text is the one 
 (spec 013); clause icons (Venn diagrams for set operations, Σ x̄ # ↓ ↑ for aggregates),
 a stepper pipeline (circles on a line, ticks, row changes), step headers with a badge, a
 rows chip and a one-sentence summary, and an empty page with sample tables and example
-queries (spec 018); under the editor, "Tables in this query" chips open a table with the columns
-the query reads stressed (or go to a CTE's step), and the tables panel marks them "used"
-(spec 019); the pipeline always fits its width: groups away from the current step fold
+queries (spec 018); the tables panel lists the tables the last run read first ("Used by this
+query", with their aliases) and the others below, faded (spec 019); the pipeline always fits its width: groups away from the current step fold
 into one node and, if needed, steps other than the current one shrink (spec 020);
 Spec 021: WITH RECURSIVE: a recursive CTE's group shows its starting part's steps (round
 0), an `iterations` step (every row of every round with `round`, kept / removed "already

@@ -1,32 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { QueryTable } from "./api";
-import { chipLabel, usedColumnsByTable, usedIndexes } from "./queryTables";
+import { usedAliases } from "./queryTables";
 
-const t = (name: string, alias: string | null, kind: QueryTable["kind"], columns: string[]) => ({
+const t = (name: string, alias: string | null, kind: QueryTable["kind"]): QueryTable => ({
   name,
   alias,
   kind,
-  columns,
+  columns: [],
 });
 
-describe("query tables", () => {
-  it("labels tables, CTEs and subqueries", () => {
-    expect(chipLabel(t("customers", "c", "table", []))).toBe("customers c");
-    expect(chipLabel(t("orders", null, "table", []))).toBe("orders");
-    expect(chipLabel(t("big_orders", "b", "cte", []))).toBe("big_orders b · CTE");
-    expect(chipLabel(t("t", null, "subquery", []))).toBe("t · subquery");
-  });
-
-  it("finds the used columns of a table", () => {
-    expect(usedIndexes(["customer_id", "name", "city"], ["Name", "customer_id"])).toEqual([0, 1]);
-  });
-
-  it("joins the columns a table is read through under several aliases", () => {
-    const used = usedColumnsByTable([
-      t("customers", "a", "table", ["customer_id", "name"]),
-      t("customers", "b", "table", ["customer_id", "city"]),
-      t("big", "x", "cte", ["n"]),
+describe("usedAliases", () => {
+  it("lists each loaded table once with its aliases, leaving CTEs out", () => {
+    const used = usedAliases([
+      t("employees", null, "table"),
+      t("employees", "e", "table"),
+      t("chain", "c", "cte"),
+      t("customers", "a", "table"),
+      t("customers", "b", "table"),
     ]);
-    expect([...used.entries()]).toEqual([["customers", ["customer_id", "name", "city"]]]);
+    expect([...used.entries()]).toEqual([
+      ["employees", ["e"]],
+      ["customers", ["a", "b"]],
+    ]);
   });
 });

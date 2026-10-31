@@ -65,11 +65,13 @@ test("the examples menu opens inside the editor pane", async ({ page }) => {
   await expect(page.locator(".examples-popover .example-icon").first()).toBeVisible();
 });
 
-test("a table chip opens that table's tab", async ({ page }) => {
+test("the tables panel puts the query's tables first", async ({ page }) => {
   await runExample(page, "JOIN");
-  await page.locator(".query-table", { hasText: "orders" }).click();
-  await expect(page.getByRole("tab", { selected: true })).toContainText("orders");
-  await expect(page.locator(".column-tag.used").first()).toBeVisible();
+  await expect(page.locator(".table-section").first()).toHaveText("Used by this query");
+  const used = page.locator(".table-tree.in-query .table-name");
+  await expect(used).toHaveText(["customers", "orders"]);
+  await expect(page.locator(".table-tree.in-query .table-alias").first()).toHaveText("as c");
+  await expect(page.locator(".query-tables")).toHaveCount(0);
 });
 
 test("playing moves to the next step on its own", async ({ page }) => {

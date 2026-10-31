@@ -5,8 +5,6 @@ import { Dialog } from "./Dialog";
 import { ExampleList, ExamplesMenu } from "./Examples";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
-import { QueryTables } from "./QueryTables";
-import { QueryTablesDialog } from "./QueryTablesDialog";
 import { SqlEditor } from "./SqlEditor";
 import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
@@ -25,10 +23,9 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
-import { usedColumnsByTable } from "./queryTables";
+import { usedAliases } from "./queryTables";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
-import { cteResultStep } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -106,7 +103,6 @@ export function App() {
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
-  const [viewQuery, setViewQuery] = useState<string | null>(null);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -497,7 +493,8 @@ export function App() {
           error={addOpen ? null : tableError}
           onAdd={openAdd}
           onView={setViewing}
-          used={[...usedColumnsByTable(queryTables).keys()]}
+          used={usedAliases(queryTables)}
+          stale={sql !== ranSql}
           onDelete={onDelete}
         />
       )}
@@ -530,13 +527,6 @@ export function App() {
         {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
 
-      <QueryTablesDialog
-        at={viewQuery}
-        queryTables={queryTables}
-        tables={tables}
-        onClose={() => setViewQuery(null)}
-      />
-
       <main
         ref={workspace}
         className="workspace"
@@ -561,15 +551,6 @@ export function App() {
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
-            />
-            <QueryTables
-              tables={queryTables}
-              stale={sql !== ranSql}
-              onOpenTable={(name) => setViewQuery(name ?? "")}
-              onOpenSource={(name) => {
-                const at = cteResultStep(steps, name, steps.length);
-                if (at !== null) setCurrent(at);
-              }}
             />
             <div className="editor-bar">
               <span className="hint">
