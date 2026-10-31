@@ -6,18 +6,70 @@ returns, with one for each CTE. Pieces of SQL stay inside backticks; anything wi
 wording is quoted as SQL, never dropped or guessed.
 """
 
+from contextvars import ContextVar
 from typing import Any
 
 import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
+from sqlglot.optimizer.qualify import qualify
 
 from sqlstepper.astutil import find_outside_subqueries
 from sqlstepper.paths import resolve
 from sqlstepper.window import find_windows, group_windows
 
+# Spec 029: per column written without its table (by its place in the text), the table
+# it comes from, in queries that read more than one. Set for the length of one call.
+_owners: ContextVar[dict[tuple[int, int], str] | None] = ContextVar("owners", default=None)
+
+Schema = dict[str, dict[str, str]]
+
+
+def owners(tree: exp.Expression, schema: Schema | None) -> dict[tuple[int, int], str]:
+    """SQLGlot's qualify on a copy tells each unqualified column's table; columns keep
+    their place in the text, so the original tree (which keeps its USING, stars and
+    names for the wording) can look them up. Unknown or ambiguous columns are left out."""
+    if not schema:
+        return {}
+    wanted = {
+        (c.this.meta["start"], c.this.meta["end"])
+        for c in tree.find_all(exp.Column)
+        if not c.table and "start" in c.this.meta
+    }
+    if not wanted:
+        return {}
+    try:
+        qualified = qualify(
+            tree.copy(),
+            schema=schema,
+            dialect="duckdb",
+            identify=False,
+            validate_qualify_columns=False,
+            quote_identifiers=False,
+        )
+    except Exception:  # noqa: BLE001 - no table names is better than a wrong one
+        return {}
+    found: dict[tuple[int, int], str] = {}
+    for column in qualified.find_all(exp.Column):
+        place = (column.this.meta.get("start"), column.this.meta.get("end"))
+        if place not in wanted or not column.table:
+            continue
+        select = column.find_ancestor(exp.Select)
+        if select is None or not select.args.get("joins"):
+            continue  # one table: nothing to tell apart
+        sources = [select.args["from_"].this, *(j.this for j in select.args["joins"])]
+        named = [s for s in sources if s.alias_or_name == column.table]
+        if len(named) == 1:
+            source = named[0]
+            found[place] = source.name if isinstance(source, exp.Table) else column.table
+    return found
+
 
 def code(node: exp.Expression | str) -> str:
+    if isinstance(node, exp.Column) and not node.table:
+        owner = (_owners.get() or {}).get((node.this.meta.get("start"), node.this.meta.get("end")))
+        if owner:
+            return f"`{node.sql(dialect='duckdb')}` of `{owner}`"
     text = node if isinstance(node, str) else node.sql(dialect="duckdb")
     return f"`{text}`"
 
@@ -477,11 +529,18 @@ def _recursive_summary(cte: exp.CTE) -> str:
     return query_summary(body)
 
 
-def query_meaning(sql: str, strict: bool = False) -> dict[str, Any] | None:
+def query_meaning(
+    sql: str, strict: bool = False, schema: Schema | None = None
+) -> dict[str, Any] | None:
     """{summary, parts: [{name, text}]}: the query's result and each CTE's table.
     `strict` (tests) lets a wording bug raise instead of leaving the text out."""
     try:
-        return _query_meaning(sqlglot.parse_one(sql, read="duckdb"))
+        tree = sqlglot.parse_one(sql, read="duckdb")
+        token = _owners.set(owners(tree, schema))
+        try:
+            return _query_meaning(tree)
+        finally:
+            _owners.reset(token)
     except Exception:  # noqa: BLE001 - a wording bug must never break the steps
         if strict:
             raise
@@ -594,12 +653,27 @@ def _step_sentence(select: exp.Expression, step: Any, joins: int, windows: int) 
     return None
 
 
-def add_meanings(sql: str, steps: list[Any], strict: bool = False) -> None:
+def schema_of(engine: Any) -> Schema:
+    """The loaded tables' columns, for telling which table a column comes from."""
+    return {t: {c: "VARCHAR" for c in engine.columns_of(t)} for t in engine.table_names()}
+
+
+def add_meanings(
+    sql: str, steps: list[Any], strict: bool = False, schema: Schema | None = None
+) -> None:
     """Set each step's `meaning`: one sentence about what it does to the rows."""
     try:
         tree = sqlglot.parse_one(sql, read="duckdb")
     except SqlglotError:
         return
+    token = _owners.set(owners(tree, schema))
+    try:
+        _add_meanings(tree, steps, strict)
+    finally:
+        _owners.reset(token)
+
+
+def _add_meanings(tree: exp.Expression, steps: list[Any], strict: bool) -> None:
     joins: dict[tuple, int] = {}
     windows: dict[tuple, int] = {}
     for step in steps:

@@ -7,7 +7,7 @@ import pytest
 
 from sqlstepper.engine import Engine, ParsedTable
 from sqlstepper.markdown import parse_markdown_table
-from sqlstepper.meaning import add_meanings, query_meaning
+from sqlstepper.meaning import add_meanings, query_meaning, schema_of
 from sqlstepper.steps import build_steps
 
 CORPUS = sorted((Path(__file__).parent / "corpus").glob("*.sql"))
@@ -161,13 +161,44 @@ def test_unknown_expressions_are_quoted_as_sql(shop):
     assert steps[1].meaning == "Keep the rows where `LENGTH(status)` is 4."
 
 
+def test_columns_without_their_table_name_it_when_several_tables_are_read(shop):
+    sql = (
+        "SELECT name, amount FROM customers c JOIN orders o ON o.customer_id = c.customer_id "
+        "WHERE amount > 50"
+    )
+    steps = build_steps(shop, sql)
+    assert steps[2].meaning == "Keep the rows where `amount` of `orders` is more than 50."
+    summary = query_meaning(sql, schema=schema_of(shop))["summary"]
+    assert summary.startswith(
+        "One row per row of `customers` (as `c`) paired with `orders` (as `o`), showing "
+        "`name` of `customers` and `amount` of `orders`."
+    )
+    # Written with their alias: as written.
+    assert "`o.customer_id` is `c.customer_id`" in steps[1].meaning
+
+
+def test_a_cte_is_named_as_the_table_and_one_table_reads_as_written(shop):
+    sql = (
+        "WITH big AS (SELECT * FROM orders WHERE amount >= 75) "
+        "SELECT name, amount FROM customers c JOIN big USING (customer_id)"
+    )
+    steps = build_steps(shop, sql)
+    select = [m for k, m in ((s.kind, s.meaning) for s in steps) if k == "select"]
+    # The CTE's own query reads one table: `amount` as written there.
+    assert steps[1].meaning == "Keep the rows where `amount` is at least 75."
+    assert select[-1] == "Show `name` of `customers` and `amount` of `big`."
+    # USING keeps its wording (the query itself is not rewritten).
+    join = next(s.meaning for s in steps if s.kind == "join")
+    assert "`customer_id` is the same on both sides" in join
+
+
 @pytest.mark.parametrize("path", CORPUS, ids=[p.stem for p in CORPUS])
 def test_every_corpus_query_reads_without_errors(path, engine):
     sql = path.read_text()
-    meaning = query_meaning(sql, strict=True)
+    meaning = query_meaning(sql, strict=True, schema=schema_of(engine))
     assert meaning is not None and meaning["summary"]
     steps = build_steps(engine, sql)
-    add_meanings(sql, steps, strict=True)
+    add_meanings(sql, steps, strict=True, schema=schema_of(engine))
     # Every step whose clause is found in the text has its sentence.
     missing = [s.kind for s in steps if s.highlight and s.highlight["main"] and not s.meaning]
     assert missing == []

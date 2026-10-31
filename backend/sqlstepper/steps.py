@@ -32,7 +32,7 @@ from sqlstepper.joins import (
     parse_sources,
     sql_literal,
 )
-from sqlstepper.meaning import add_meanings
+from sqlstepper.meaning import add_meanings, schema_of
 from sqlstepper.paths import Path
 from sqlstepper.setop import build_setop_steps
 from sqlstepper.subquery import build_subquery_steps, has_subqueries
@@ -1038,7 +1038,7 @@ def build_steps(
     choices = Choices(outer_rows or {}, {k.lower(): v for k, v in (rounds or {}).items()})
     steps = _build_query(engine, sql, (), itertools.count(1), choices, itertools.count(1))
     add_highlights(sql, steps)
-    add_meanings(sql, steps)
+    add_meanings(sql, steps, schema=schema_of(engine))
     return steps
 
 

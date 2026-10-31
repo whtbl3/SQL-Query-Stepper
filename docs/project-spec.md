@@ -185,6 +185,8 @@ Spec 028: a "Meaning" panel under the editor: what the query returns in plain wo
 one text per CTE, and one sentence per step (from fixed rules over the parsed query, no
 model; unknown parts quoted as SQL); pointing at a sentence lights its SQL, a click goes
 to its step. The API adds `Step.meaning` and `meaning: {summary, parts}`.
+Spec 029: in queries with joins, a column written without its table reads as "`amount`
+of `orders`" (SQLGlot's qualify on a copy of the tree; the query is not rewritten).
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
