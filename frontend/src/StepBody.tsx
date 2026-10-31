@@ -7,7 +7,9 @@ import { WindowView } from "./WindowView";
 import type { RowStatus, Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { formatCell } from "./format";
+import { ClauseIcon } from "./icons";
 import { type Hover, emphasis } from "./matchColors";
+import { previousInScope, rowsInOut, stepSummary } from "./stepSummary";
 import {
   cteResultStep,
   cteResultText,
@@ -43,6 +45,8 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
   useEffect(() => setHover(null), [current, steps]);
   if (!step) return null;
   const clause = clauseOf(step.kind);
+  const previous = previousInScope(steps, current);
+  const summary = stepSummary(step, previous);
   const sameInput = step.kind === "per_row" ? sameInputAs(step, step.detail?.chosen ?? 0) : null;
   const statuses = [...new Set(step.row_status)];
   const source = step.detail?.cte_source;
@@ -65,9 +69,17 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
     >
       <header className="result-head">
         <h2>
-          <span className="result-keyword">{stepKeyword(step)}</span> {stepDetail(step)}
+          <span className="result-badge">
+            <ClauseIcon kind={step.kind} label={step.label} />
+            {stepKeyword(step)}
+          </span>{" "}
+          {stepDetail(step)}
           {source && <span className="cte-tag">{sourceKind === "from" ? "subquery" : "CTE"}</span>}
         </h2>
+        <p className="result-summary">
+          <RowsChip step={step} previous={previous} />
+          {summary}
+        </p>
         {step.sql && <code>{step.sql}</code>}
         {filtersRows(step) && (
           <label className="switch">
@@ -152,6 +164,24 @@ export function StepBody({ steps, current, footer, onSelect, onChooseOuterRow }:
       <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
       {footer}
     </section>
+  );
+}
+
+/** "6 → 3 rows (−3)": rows the step reads and passes on. */
+function RowsChip({ step, previous }: { step: Step; previous: Step | undefined }) {
+  const { in: before, out } = rowsInOut(step, previous);
+  const change = before === null ? 0 : out - before;
+  return (
+    <span className="result-rows">
+      {before !== null && <>{before} → </>}
+      {out} {out === 1 ? "row" : "rows"}
+      {change !== 0 && (
+        <span className={change < 0 ? "fewer" : "more"}>
+          {" "}
+          ({change > 0 ? `+${change}` : `−${-change}`})
+        </span>
+      )}
+    </span>
   );
 }
 

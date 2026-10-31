@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RowStatus, Step } from "./api";
-import { aggregateSymbol, rowsInOut, stepSummary, vennRegion } from "./stepSummary";
+import {
+  aggregateSymbol,
+  previousInScope,
+  rowsInOut,
+  stepSummary,
+  vennRegion,
+} from "./stepSummary";
 
 const step = (kind: string, label: string, n: number, extra: Partial<Step> = {}): Step => ({
   kind,
@@ -48,6 +54,7 @@ describe("rowsInOut", () => {
   it("compares other steps with the step before", () => {
     expect(rowsInOut(step("group", "GROUP BY a", 2), from)).toEqual({ in: 6, out: 2 });
     expect(rowsInOut(from, undefined)).toEqual({ in: null, out: 6 });
+    expect(rowsInOut(step("from", "FROM payments", 4), from)).toEqual({ in: null, out: 4 });
   });
 
   it("counts both sides of a set operation", () => {
@@ -116,5 +123,19 @@ describe("stepSummary", () => {
       row_status: [...Array(5).fill("kept"), ...Array(4).fill("removed")],
     });
     expect(stepSummary(union, from)).toBe("Kept 5 of the 9 rows of both sides.");
+  });
+});
+
+describe("previousInScope", () => {
+  it("skips the steps of another query shown in between", () => {
+    const steps = [
+      step("from", "FROM orders", 6),
+      { ...step("per_row", "EACH ROW subquery 1", 6), scope: "subquery 1 (SELECT)" },
+      { ...step("from", "FROM payments", 4), scope: "subquery 1 (SELECT)" },
+      step("select", "SELECT a", 6),
+    ];
+    expect(previousInScope(steps, 3)).toBe(steps[0]);
+    expect(previousInScope(steps, 2)).toBe(steps[1]);
+    expect(previousInScope(steps, 0)).toBeUndefined();
   });
 });

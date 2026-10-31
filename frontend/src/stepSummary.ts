@@ -28,14 +28,27 @@ export function vennRegion(operator: string): "both" | "overlap" | "left" {
 /** Steps that list every row they read and mark the ones they drop. */
 const LISTS_ALL = ["where", "having", "qualify", "distinct", "limit", "setop"];
 
-/** Rows a step reads and rows it passes on; `in` is null for the first step. */
+/** Rows a step reads and rows it passes on; `in` is null when it reads a table (FROM)
+ *  or has no step before it. */
 export function rowsInOut(
   step: Step,
   previous: Step | undefined,
 ): { in: number | null; out: number } {
   const out = keptCount(step);
   if (LISTS_ALL.includes(step.kind)) return { in: step.rows.length, out };
+  // FROM reads a table, not the step before.
+  if (step.kind === "from") return { in: null, out };
   return { in: previous ? keptCount(previous) : null, out };
+}
+
+/** The step before step `i` in the same query (CTE, subquery, part), skipping the steps
+ *  of other queries shown in between (a correlated subquery before its clause). */
+export function previousInScope(steps: Step[], i: number): Step | undefined {
+  const scope = steps[i]?.scope ?? null;
+  for (let j = i - 1; j >= 0; j--) {
+    if ((steps[j].scope ?? null) === scope) return steps[j];
+  }
+  return undefined;
 }
 
 function rows(n: number, word = "row"): string {

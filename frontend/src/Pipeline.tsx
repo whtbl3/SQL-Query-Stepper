@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import type { Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { ClauseIcon } from "./icons";
-import { rowsInOut } from "./stepSummary";
+import { previousInScope, rowsInOut } from "./stepSummary";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
 
 interface Props {
@@ -48,7 +48,7 @@ export function Pipeline({ steps, current, onSelect }: Props) {
         const clause = clauseOf(step.kind);
         const style = { "--clause": `var(${clause.colorVar})` } as CSSProperties;
         const state = i < current ? "done" : i === current ? "current" : "later";
-        const { in: before, out } = rowsInOut(step, steps[i - 1]);
+        const { in: before, out } = rowsInOut(step, previousInScope(steps, i));
         const change = before === null ? 0 : out - before;
         return (
           <li key={`${step.kind}-${i}`} style={style} className={state}>

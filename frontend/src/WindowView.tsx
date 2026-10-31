@@ -3,6 +3,7 @@ import { UsesLine } from "./UsesLine";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
+import { aggregateSymbol } from "./stepSummary";
 import { frameState, partitionBands, windowSummary } from "./windowView";
 
 function Value({ value }: { value: Cell }) {
@@ -60,6 +61,11 @@ export function WindowView({ step }: { step: Step }) {
                   className={columnClass(i)}
                 >
                   {prefix && <span className="alias">{prefix}</span>}
+                  {added.has(i) && aggregateSymbol(name) && (
+                    <span className="agg-symbol" aria-hidden="true">
+                      {aggregateSymbol(name)}
+                    </span>
+                  )}
                   {name}
                   {added.has(i) && <span className="new-tag">new</span>}
                   {added.has(i) && <UsesLine uses={d.uses?.[i - firstAdded]} />}
