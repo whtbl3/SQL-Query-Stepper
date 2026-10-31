@@ -704,17 +704,32 @@ kbd {
   display: flex;
 }
 
-.pipeline li + li::before {
+/* The line: each step draws its half from its left edge to its circle and from its
+   circle to its right edge, so steps of any width (full, compact, folded) join up. */
+.pipeline li::before,
+.pipeline li::after {
   content: "";
   position: absolute;
   top: 21px;
-  left: calc(-50% + 22px);
-  right: calc(50% + 22px);
+  width: calc(50% - 17px);
   border-top: 2px solid var(--border);
 }
 
-.pipeline li.done + li::before,
-.pipeline li.done + li.current::before {
+.pipeline li::before {
+  left: 0;
+}
+
+.pipeline li::after {
+  right: 0;
+}
+
+.pipeline li:first-child::before,
+.pipeline li:last-child::after {
+  display: none;
+}
+
+.pipeline li.done::after,
+.pipeline li.done + li::before {
   border-top-color: color-mix(in srgb, var(--clause) 60%, var(--border));
 }
 
@@ -2244,4 +2259,46 @@ kbd {
 .query-table-section .dialog-note {
   border-bottom: 0;
   padding-top: 0;
+}
+
+/* A pipeline that fits (spec 020): steps away from the current one shrink to circle,
+   keyword and row change (detail on hover); groups away from it fold into one node. */
+.pipeline li.compact {
+  flex: 0 0 64px;
+  min-width: 64px;
+  width: 64px;
+}
+
+.pipeline li.compact .step-detail,
+.pipeline li.compact .step-order {
+  display: none;
+}
+
+.pipeline li.compact .step-keyword {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+
+.pipeline li.compact .step-count {
+  font-size: 10.5px;
+}
+
+.pipeline li.compact .step-count .fewer,
+.pipeline li.compact .step-count .more {
+  display: inline;
+}
+
+.pipeline-group.folded {
+  flex: none;
+}
+
+.pipeline-group .pipeline li.folded-node {
+  width: 140px;
+  --clause: var(--clause-other);
+}
+
+.pipeline-group-head .fold {
+  font-size: 11px;
 }

@@ -145,7 +145,8 @@ a stepper pipeline (circles on a line, ticks, row changes), step headers with a 
 rows chip and a one-sentence summary, and an empty page with sample tables and example
 queries (spec 018); under the editor, "Tables in this query" chips open a table with the columns
 the query reads stressed (or go to a CTE's step), and the tables panel marks them "used"
-(spec 019); step timeline (click or ←/→);
+(spec 019); the pipeline always fits its width: groups away from the current step fold
+into one node and, if needed, steps other than the current one shrink (spec 020); step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,
