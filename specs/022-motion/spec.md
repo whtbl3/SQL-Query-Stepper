@@ -1,5 +1,5 @@
 # Spec 022: Motion that shows what changed
-Status: Approved (2026-10-31, the user approved the proposal, the ORDER BY move included) ·
+Status: Implemented (approved 2026-10-31 with the proposal, the ORDER BY move included) ·
 Intent: user question 2026-10-31 ("can the motion be smoother, or will it lag?") ·
 Author: koldbreaks@gmail.com
 
@@ -20,18 +20,18 @@ opacity move, row-by-row motion is limited to small tables, and motion is off wh
 system asks for reduced motion.
 
 ## Acceptance criteria
-- [ ] Given I go to the next / previous step, then the step view slides in from the right
+- [x] Given I go to the next / previous step, then the step view slides in from the right
       / left and fades in, in under 250 ms.
-- [ ] Given a step that removes rows (WHERE, HAVING, QUALIFY, DISTINCT, LIMIT, set
+- [x] Given a step that removes rows (WHERE, HAVING, QUALIFY, DISTINCT, LIMIT, set
       operations, iterations) with at most 200 rows, then its removed rows fade to their
       struck look after the view appears.
-- [ ] Given a round of a recursive CTE, then the input rows of the round slide in.
-- [ ] Given the current step changes, then the stepper's line toward it fills and its
+- [x] Given a round of a recursive CTE, then the input rows of the round slide in.
+- [x] Given the current step changes, then the stepper's line toward it fills and its
       circle pulses once; the progress bar's current marker moves smoothly.
-- [ ] Given an ORDER BY step with at most 100 rows, then each row moves from its place in
+- [x] Given an ORDER BY step with at most 100 rows, then each row moves from its place in
       the step before to its sorted place (about 300 ms); larger tables appear at once.
-- [ ] Given the system setting for reduced motion, then none of this moves.
-- [ ] Given playing at the fast speed, then every movement ends before the next step.
+- [x] Given the system setting for reduced motion, then none of this moves.
+- [x] Given playing at the fast speed, then every movement ends before the next step.
 
 ## Out of scope
 - Motion for joins (rows pairing up) and GROUP BY (rows gathering into groups).

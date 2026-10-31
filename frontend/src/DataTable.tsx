@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
@@ -39,6 +39,8 @@ interface Props {
   selectedColumns?: number[];
   /** A small tag under a column's header (spec 019: "used" / "not used" by the query). */
   columnTags?: ({ text: string; tone: "used" | "unused" } | null)[];
+  /** ORDER BY (spec 022): each row's position in the step before; rows move from there. */
+  moveFrom?: (number | null)[];
   /** Columns drawn faint (a table's columns the query does not read; spec 019). */
   dimmedColumns?: number[];
   /** Set operations: per row, the side it comes from, drawn as a band at the left. */
@@ -85,7 +87,28 @@ export function DataTable({
   bands,
   dimmedColumns = [],
   columnTags,
+  moveFrom,
 }: Props) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  // Sorted rows move from their old place to their new one: small tables only, and not
+  // when the system asks for reduced motion (transform only, so no layout work).
+  useLayoutEffect(() => {
+    const tbody = body.current;
+    if (!moveFrom || !tbody || rows.length > 100) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const trs = Array.from(tbody.rows);
+    const height = trs[0]?.getBoundingClientRect().height ?? 0;
+    trs.forEach((tr, i) => {
+      const from = moveFrom[i];
+      const dy = from == null ? 0 : (from - 1 - i) * height;
+      if (dy !== 0) {
+        tr.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+          duration: 320,
+          easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        });
+      }
+    });
+  }, [moveFrom, rows]);
   const shown = rowIndexes ?? rows.map((_, i) => i);
   const lit = (r: number) => (emphasized ? (emphasized(r) ? "highlighted" : "dimmed") : "");
   const rowClass = (r: number) =>
@@ -173,7 +196,7 @@ export function DataTable({
           )}
         </tr>
       </thead>
-      <tbody>
+      <tbody ref={body}>
         {shown.map((r) => (
           // Rows have no stable id in the API yet; the index is stable per step.
           <tr

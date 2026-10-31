@@ -154,7 +154,11 @@ found in round k"; `detail` = `{cte, union, rounds: [{round, read, added, droppe
 round_of_row, chosen}`; its kept rows are the CTE's table), then the recursive part's
 steps for the chosen round (`POST /api/steps` takes `rounds: {"<cte>": k}`). Every round
 is computed by DuckDB; past 100 rounds or 10,000 rows the steps stop with a message;
-playing goes through the rounds. SELECT without FROM is one SELECT step. step timeline (click or ←/→);
+playing goes through the rounds. SELECT without FROM is one SELECT step.
+Spec 022: motion that shows what changed (step view slides in the direction travelled,
+removed rows fade, a round's input slides in, the stepper pulses, ORDER BY rows move to
+their sorted place in tables ≤ 100 rows); transform / opacity only, ≤ 320 ms, none under
+reduced motion. step timeline (click or ←/→);
 main = table of the current step with row colors; the editor highlights the
 current step's part of the query (spec 012); a player bar under the pipeline plays the
 steps (play / pause, back / forward, first / last, speed fast 1.5 s · normal 3 s · slow 5 s,

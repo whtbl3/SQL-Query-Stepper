@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { DataTable } from "./DataTable";
 import { GroupOutline } from "./GroupOutline";
 import { IterationsView } from "./IterationsView";
@@ -50,6 +50,13 @@ export function StepBody({
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
+  // Which way the view slides in (spec 022): forward to a later step, back to an earlier.
+  const last = useRef(current);
+  const direction = useRef<"forward" | "back">("forward");
+  if (last.current !== current) {
+    direction.current = current > last.current ? "forward" : "back";
+    last.current = current;
+  }
   // A hovered row belongs to one step; forget it when the step changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
   useEffect(() => setHover(null), [current, steps]);
@@ -75,7 +82,8 @@ export function StepBody({
 
   return (
     <section
-      className="result"
+      key={current}
+      className={`result enter-${direction.current}`}
       style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
       aria-label={`Step ${current + 1}: ${step.label}`}
     >
@@ -136,7 +144,8 @@ export function StepBody({
           {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
       )}
-      <div className="result-scroll">
+      {/* Rows move one by one only in small tables, so motion never costs a large one. */}
+      <div className={step.rows.length <= 200 ? "result-scroll animate-rows" : "result-scroll"}>
         {step.kind === "iterations" ? (
           <IterationsView step={step} onChooseRound={onChooseRound} />
         ) : step.kind === "group" ? (
@@ -162,6 +171,7 @@ export function StepBody({
               step.kind === "per_row" ? [...perRowMarks(step), step.columns.length - 1] : []
             }
             bands={setOpBands(step)}
+            moveFrom={step.kind === "order" ? step.detail?.previous_rows : undefined}
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)

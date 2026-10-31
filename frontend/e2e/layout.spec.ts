@@ -115,3 +115,35 @@ test("the iterations step grows round by round", async ({ page }) => {
   await expect(page.locator(".input-tag")).toHaveText("input of round 3");
   await expect(page.locator(".iterations-table tbody.round-group:not(.pending)")).toHaveCount(3);
 });
+
+test("movements end before the next playing beat", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.waitForTimeout(500);
+  const running = await page.evaluate(
+    () => document.getAnimations().filter((a) => a.playState === "running").length,
+  );
+  expect(running).toBe(0);
+});
+
+test("ORDER BY rows move into their sorted places", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
+  // The rows are moving right after the click...
+  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+  // ...and soon all in their sorted places.
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 2000 })
+    .toBe(0);
+  const ys = await page
+    .locator(".result .data tbody tr")
+    .evaluateAll((trs) => trs.map((tr) => tr.getBoundingClientRect().top));
+  expect(ys).toEqual([...ys].sort((a, b) => a - b));
+});
+
+test("nothing moves when the system asks for reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
