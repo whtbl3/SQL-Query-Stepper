@@ -1,0 +1,56 @@
+{
+  "tables": [
+    {
+      "name": "customers",
+      "markdown": "| customer_id | name  | city   |\n|---|---|---|\n| 1 | An    | Hanoi  |\n| 2 | Binh  | Hue    |\n| 3 | Chi   | Hanoi  |\n| 4 | Dung  | Da Nang |\n| 5 | Em    | NULL   |\n| 6 | Giang | Hue    |\n"
+    },
+    {
+      "name": "orders",
+      "markdown": "| order_id | customer_id | amount | status    | ordered_at |\n|---|---|---|---|---|\n| 101 | 1    | 120 | paid      | 2024-01-05 |\n| 102 | 1    | 80  | paid      | 2024-01-20 |\n| 103 | 2    | 50  | cancelled | 2024-02-02 |\n| 104 | 2    | 50  | paid      | 2024-02-10 |\n| 105 | 3    | 300 | paid      | 2024-02-14 |\n| 106 | 3    | 40  | paid      | 2024-03-01 |\n| 107 | 3    | 200 | pending   | 2024-03-03 |\n| 108 | 4    | 75  | paid      | 2024-03-10 |\n| 109 | NULL | 60  | paid      | 2024-03-12 |\n| 110 | 1    | 120 | pending   | 2024-03-15 |\n"
+    },
+    {
+      "name": "products",
+      "markdown": "| product_id | name     | category | price |\n|---|---|---|---|\n| 1 | Pen      | office   | 1.5  |\n| 2 | Notebook | office   | 3    |\n| 3 | Mug      | kitchen  | 6    |\n| 4 | Kettle   | kitchen  | 25   |\n| 5 | Lamp     | home     | 18   |\n| 6 | Rug      | home     | NULL |\n"
+    },
+    {
+      "name": "payments",
+      "markdown": "| payment_id | order_id | paid    |\n|---|---|---|\n| 1 | 101 | 120 |\n| 2 | 102 | 50  |\n| 3 | 102 | 30  |\n| 4 | 104 | 50  |\n| 5 | 105 | 300 |\n| 6 | 999 | 10  |\n"
+    },
+    {
+      "name": "employees",
+      "markdown": "| employee_id | name  | department | salary |\n|---|---|---|---|\n| 1 | Hoa   | sales   | 1200 |\n| 2 | Khanh | sales   | 1500 |\n| 3 | Lan   | sales   | 1500 |\n| 4 | Minh  | support | 900  |\n| 5 | Nam   | support | 1100 |\n| 6 | Oanh  | tech    | 2000 |\n| 7 | Phuc  | tech    | 1800 |\n| 8 | Quang | tech    | NULL |\n"
+    }
+  ],
+  "examples": [
+    {
+      "title": "JOIN",
+      "description": "Every customer with their orders, also customers with none",
+      "sql": "SELECT c.name, o.order_id, o.amount\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.name, o.order_id"
+    },
+    {
+      "title": "GROUP BY + HAVING",
+      "description": "Cities whose paid orders add up to more than 100",
+      "sql": "SELECT c.city, COUNT(*) AS orders, SUM(o.amount) AS total\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'paid'\nGROUP BY c.city\nHAVING SUM(o.amount) > 100\nORDER BY total DESC"
+    },
+    {
+      "title": "Window",
+      "description": "Rank employees by salary inside their department (ties share a rank)",
+      "sql": "SELECT name, department, salary,\n  RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS salary_rank\nFROM employees\nORDER BY department, salary_rank, name"
+    },
+    {
+      "title": "Correlated subquery",
+      "description": "Orders above their customer's own average",
+      "sql": "SELECT o1.order_id, o1.customer_id, o1.amount\nFROM orders o1\nWHERE o1.amount > (\n  SELECT AVG(o2.amount)\n  FROM orders o2\n  WHERE o2.customer_id = o1.customer_id\n)\nORDER BY o1.order_id"
+    },
+    {
+      "title": "UNION",
+      "description": "Everyone's name, customers and employees, without duplicates",
+      "sql": "SELECT name FROM customers\nUNION\nSELECT name FROM employees\nORDER BY name"
+    },
+    {
+      "title": "CTE",
+      "description": "Customers with at least two big orders",
+      "sql": "WITH big_orders AS (\n  SELECT * FROM orders WHERE amount >= 75\n)\nSELECT c.name, COUNT(*) AS big\nFROM customers c\nJOIN big_orders b ON b.customer_id = c.customer_id\nGROUP BY c.name\nHAVING COUNT(*) >= 2\nORDER BY c.name"
+    }
+  ]
+}
