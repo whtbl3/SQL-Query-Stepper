@@ -17,9 +17,9 @@
 | 13 | Click the SQL to go to its step | In spec | [013](../specs/013-click-sql-to-step/spec.md) |
 | 14 | Play the steps like a recording (play / pause / back / forward, speed) | Implemented | [014](../specs/014-step-playback/spec.md) |
 | 15 | Play a correlated subquery once per outer row | Implemented | [015](../specs/015-play-correlated-rows/spec.md) |
-| 16 | Split view for a correlated subquery (outer rows / the row's run) | Implemented | [016](../specs/016-split-correlated-view/spec.md) |
+| 16 | Split view for a correlated subquery | Withdrawn (misread request; reverted) | [016](../specs/016-split-correlated-view/spec.md) |
 
 Later, not committed: recursive CTEs,
 JSON / Excel input.
 
-Status: Planned · In spec · In progress · Implemented
+Status: Planned · In spec · In progress · Implemented · Withdrawn

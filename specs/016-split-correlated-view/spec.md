@@ -1,8 +1,12 @@
 # Spec 016: Split view for a correlated subquery
-Status: Implemented · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
+Status: Withdrawn · Intent: user request 2026-10-31 (redesign the row-by-row part, split the
 screen in two) · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
+
+> Withdrawn 2026-10-31: built from a misreading of the request. The user meant the whole
+> screen split in two with the SQL editor on the right (spec 017), not a split inside the
+> step view. Implemented, merged and then reverted (revert of merge c6eba5a).
 
 ## Problem
 Playing a correlated subquery row by row (spec 015) works but teaches it badly:
