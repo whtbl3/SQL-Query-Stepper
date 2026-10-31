@@ -60,17 +60,30 @@ And around it:
 
 ## Quick start
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 20.
+You need [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(it fetches Python 3.12 by itself if you do not have it) and
+[Node.js](https://nodejs.org) 20 or newer, with `npm`.
 
 ```bash
-make install     # backend (uv) and frontend (npm) dependencies
+git clone https://github.com/whtbl3/SQL-Query-Stepper.git
+cd SQL-Query-Stepper
+make install     # backend (uv sync) and frontend (npm ci) dependencies
 make dev         # builds the UI and serves everything on http://127.0.0.1:8000
+```
+
+Without `make` (e.g. on Windows without WSL), run the same steps by hand:
+
+```bash
+cd backend && uv sync && cd ..
+cd frontend && npm ci && npm run build && cd ..
+cd backend && uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://127.0.0.1:8000, click **Load sample tables** and pick an example, or add your
 own tables (paste Markdown tables or upload CSV files) and write a query.
 <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs it; <kbd>←</kbd> <kbd>→</kbd> move between steps,
-<kbd>Space</kbd> plays.
+<kbd>Space</kbd> plays. Tables live in the server's memory (and are re-sent by your
+browser after a restart); nothing is written to disk.
 
 ## What SQL works
 
@@ -111,7 +124,7 @@ cannot read files, attach databases or reach the network. The server listens on
 
 ```bash
 make check   # lint + tests (backend pytest, frontend vitest)
-make e2e     # browser layout tests (Playwright, Chromium)
+make e2e     # browser layout tests (Playwright; once: cd frontend && npx playwright install chromium)
 make media   # re-take the screenshots and the GIF in docs/media
 make format
 ```
