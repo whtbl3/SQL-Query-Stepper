@@ -92,17 +92,30 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
             >
               <span className="step-node" aria-hidden="true">
                 <ClauseIcon kind={step.kind} label={step.label} />
-                {state === "done" && (
-                  <span className="step-tick">
+                {traceRemoved === i ? (
+                  <span className="step-tick trace-cross">
                     <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
                       <path
-                        d="M2.5 6.2 5 8.5l4.5-5"
+                        d="M3 3l6 6M9 3 3 9"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
                       />
                     </svg>
                   </span>
+                ) : (
+                  state === "done" && (
+                    <span className="step-tick">
+                      <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true">
+                        <path
+                          d="M2.5 6.2 5 8.5l4.5-5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        />
+                      </svg>
+                    </span>
+                  )
                 )}
               </span>
               <span className="step-keyword">
