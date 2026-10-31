@@ -58,5 +58,11 @@ group Hanoi → result row 2".
 3. **Trail:** one line above the step's table, a chain of steps with the row's number in
    each, the current step stressed.
 
+## Changed after use (2026-10-31, user feedback)
+- A click on the row itself follows it (no mark by the row number); tables whose rows
+  already choose something (an EACH ROW step) keep that. T still works on a focused row.
+- The pipeline ring is in the text colour, apart from every clause colour; the step that
+  removes the row has a red ring and a cross instead of its tick.
+
 ## Open questions
 - None.

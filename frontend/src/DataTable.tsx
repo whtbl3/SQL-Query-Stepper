@@ -293,19 +293,29 @@ export function DataTable({
                 bands?.[r].first && r > 0 ? "side-start" : "",
                 traced?.has(r) ? "traced" : "",
                 r === traceOrigin ? "trace-origin" : "",
+                onTrace && !onRowClick ? "traceable" : "",
               ]
                 .filter(Boolean)
                 .join(" ") || undefined
             }
             style={rowStyle(r, k)}
             aria-selected={onRowClick ? r === selectedRow : undefined}
-            onClick={onRowClick && (() => onRowClick(r))}
+            // A click follows the row (spec 025), unless the table's rows already choose
+            // something (an EACH ROW step's outer row); selecting text is not a click.
+            onClick={
+              onRowClick
+                ? () => onRowClick(r)
+                : onTrace &&
+                  (() => {
+                    if (!window.getSelection()?.toString()) onTrace(r);
+                  })
+            }
             onKeyDown={
               (onRowClick || onTrace) &&
               ((e) => {
-                if (onRowClick && (e.key === "Enter" || e.key === " ")) {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onRowClick(r);
+                  (onRowClick ?? onTrace)?.(r);
                 }
                 if (onTrace && (e.key === "t" || e.key === "T")) {
                   e.preventDefault();
@@ -325,24 +335,7 @@ export function DataTable({
                 {bands[r].first ? bands[r].label : ""}
               </td>
             )}
-            <td className="rownum">
-              {onTrace ? (
-                <button
-                  type="button"
-                  className="trace-button"
-                  title="Follow this row through the query (T)"
-                  aria-label={`Follow row ${r + 1} through the query`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onTrace(r);
-                  }}
-                >
-                  {r + 1}
-                </button>
-              ) : (
-                r + 1
-              )}
-            </td>
+            <td className="rownum">{r + 1}</td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={dataCellClass(cell, r, c)} style={sized(c)}>

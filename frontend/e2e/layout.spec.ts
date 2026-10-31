@@ -344,7 +344,7 @@ test("a row can be followed through the steps until WHERE removes it", async ({ 
   await runExample(page, "GROUP BY + HAVING");
   await page.locator(".pipeline .step", { hasText: "WHERE" }).first().click();
   const removed = page.locator(".result-scroll > .data tbody tr.status-removed").first();
-  await removed.locator(".trace-button").click();
+  await removed.click();
   const trail = page.locator(".trace-trail");
   await expect(trail).toBeVisible();
   await expect(trail.locator(".trace-end")).toContainText("removed by WHERE");

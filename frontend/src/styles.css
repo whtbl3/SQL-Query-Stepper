@@ -3153,33 +3153,22 @@ kbd {
   background: color-mix(in srgb, var(--trace, #f2c94c) 24%, transparent);
 }
 
-.data .trace-button {
-  padding: 0 4px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
+.data tbody tr.traceable {
   cursor: pointer;
 }
 
-.data .trace-button:hover,
-.data .trace-button:focus-visible {
-  outline: none;
-  color: var(--bg);
-  background: var(--trace, #f2c94c);
-}
-
-.data tbody tr:hover .trace-button::after {
-  content: " ⌖";
-}
-
+/* Steps the traced row passes: a ring in the text colour, apart from every clause colour. */
 .pipeline li.traced .step-node {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--trace, #f2c94c) 70%, transparent);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
 }
 
 .pipeline li.trace-removed .step-node {
-  box-shadow: 0 0 0 3px var(--status-removed);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--status-removed);
+}
+
+.step-tick.trace-cross {
+  color: #fff;
+  background: var(--status-removed);
 }
 
 .trace-trail {

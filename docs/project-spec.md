@@ -174,7 +174,7 @@ Spec 024: a diagram above each step that changes rows (join Venn, WHERE / HAVING
 sieve, GROUP BY baskets, window lanes, set operation Venn, IN Venn) drawn from the step's
 data; a part filters the table; a switch hides them. The API adds `set_op.other` and
 `detail.in_subquery`.
-Spec 025: the row number of a step table follows that row through the query (or T): a
+Spec 025: clicking a row of a step table follows it through the query (or T): a
 trail above the table lists its row in every step (or its group), where it was removed
 and why; related rows are marked in every step and the pipeline rings the steps it
 reaches. Escape or a new run clears it.
