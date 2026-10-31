@@ -3,6 +3,7 @@ import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { ExampleList, ExamplesMenu } from "./Examples";
+import { Meaning } from "./Meaning";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
 import { SqlEditor } from "./SqlEditor";
@@ -11,6 +12,7 @@ import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type LoadResult,
+  type QueryMeaning,
   type QueryTable,
   type Step,
   type TableInfo,
@@ -110,6 +112,9 @@ export function App() {
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
+  // What the query means (spec 028), and the step whose sentence is pointed at.
+  const [meaning, setMeaning] = useState<QueryMeaning | null>(null);
+  const [pointedStep, setPointedStep] = useState<number | null>(null);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -283,7 +288,9 @@ export function App() {
     setRunning(true);
     await ensureTables();
     try {
-      const { steps: fresh, tables: read } = await runQuery(query);
+      const { steps: fresh, tables: read, meaning: said } = await runQuery(query);
+      setMeaning(said);
+      setPointedStep(null);
       setQueryTables(read);
       fetched.current = new Map([
         [JSON.stringify({ outerRows: {}, rounds: {} }), Promise.resolve(fresh)],
@@ -296,6 +303,7 @@ export function App() {
     } catch (e) {
       setSteps([]);
       setQueryTables([]);
+      setMeaning(null);
       setQueryError({
         kind: e instanceof ApiError ? e.kind : "error",
         message: errorText(e),
@@ -460,6 +468,9 @@ export function App() {
     [showOrder, sql, ranSql, steps],
   );
 
+  // The editor lights the step whose sentence is pointed at, else the current one.
+  const shownStep = (pointedStep !== null ? steps[pointedStep] : undefined) ?? step;
+
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
     if (!found) return null;
@@ -601,8 +612,8 @@ export function App() {
               onChange={onEdit}
               onRun={onRun}
               // Spans point into the text that ran; after an edit they would point astray.
-              highlight={step && sql === ranSql ? step.highlight : null}
-              colorVar={step ? clauseOf(step.kind).colorVar : undefined}
+              highlight={shownStep && sql === ranSql ? shownStep.highlight : null}
+              colorVar={shownStep ? clauseOf(shownStep.kind).colorVar : undefined}
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
@@ -641,6 +652,16 @@ export function App() {
             </div>
           </section>
 
+          {steps.length > 0 && !queryError && (
+            <Meaning
+              meaning={meaning}
+              steps={steps}
+              current={current}
+              stale={sql !== ranSql}
+              onSelect={setCurrent}
+              onPoint={setPointedStep}
+            />
+          )}
           {queryError && (
             <div className="query-error" role="alert">
               <span className="kind">{queryError.kind.replace("_", " ")}</span>

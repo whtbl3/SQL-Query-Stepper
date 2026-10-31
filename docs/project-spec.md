@@ -181,6 +181,10 @@ reaches. Escape or a new run clears it.
 Spec 026: after a run each step's part of the query carries a badge with the step's
 number in the pipeline (current one filled); clicking a badge goes to the step; an edit
 clears them; an "Order" switch in the editor bar hides them (remembered).
+Spec 028: a "Meaning" panel under the editor: what the query returns in plain words,
+one text per CTE, and one sentence per step (from fixed rules over the parsed query, no
+model; unknown parts quoted as SQL); pointing at a sentence lights its SQL, a click goes
+to its step. The API adds `Step.meaning` and `meaning: {summary, parts}`.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

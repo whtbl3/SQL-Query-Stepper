@@ -389,3 +389,21 @@ test("a traced join row lights its pair in both inputs without pointing", async 
   await page.mouse.move(0, 0);
   await expect(page.locator(".join-inputs tbody tr.highlighted")).toHaveCount(2);
 });
+
+test("the Meaning panel says what the query returns and what each step does", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  const panel = page.locator(".meaning");
+  await expect(panel.locator(".meaning-summary")).toContainText("One row per c.city");
+  await expect(panel.locator(".meaning-steps li")).toHaveCount(7);
+  // Pointing at a sentence lights its SQL; clicking it goes to its step.
+  const having = panel.locator(".meaning-steps button", { hasText: "Keep the groups" });
+  await having.hover();
+  await expect(page.locator(".cm-step-main").first()).toContainText("HAVING");
+  await having.click();
+  await expect(page.locator(".pipeline li.current .step-keyword")).toContainText("HAVING");
+  // An edit marks the text as out of date.
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" ");
+  await expect(panel).toHaveClass(/stale/);
+});
