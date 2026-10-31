@@ -3,10 +3,12 @@ import { DataTable } from "./DataTable";
 import { GroupOutline } from "./GroupOutline";
 import { IterationsView } from "./IterationsView";
 import { JoinInputs } from "./JoinInputs";
+import { StepDiagram } from "./StepDiagram";
 import { UnmatchedList } from "./UnmatchedList";
 import { WindowView } from "./WindowView";
 import type { RowStatus, Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { type Region, diagramFor, inVenn } from "./diagrams";
 import { formatCell } from "./format";
 import { ClauseIcon } from "./icons";
 import { type Hover, emphasis } from "./matchColors";
@@ -23,6 +25,7 @@ import {
   truthColumns,
   visibleRows,
 } from "./stepView";
+import { readDiagrams, writeDiagrams } from "./theme";
 import { sameInputAs } from "./timeline";
 
 interface Props {
@@ -50,6 +53,11 @@ export function StepBody({
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
+  // Step diagrams (spec 024): shown unless hidden; a picked part filters the table.
+  const [diagramsOn, setDiagramsOn] = useState(readDiagrams);
+  const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts unfiltered
+  useEffect(() => setPicked(null), [current, steps]);
   // Whether the step's table is wider than its box (spec 023).
   const scroller = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
@@ -86,6 +94,8 @@ export function StepBody({
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
   useEffect(() => setHover(null), [current, steps]);
   if (!step) return null;
+  const diagrams = [diagramFor(step), inVenn(step)].filter((d) => d !== null);
+  const only = picked?.region.rows ?? null;
   const clause = clauseOf(step.kind);
   const previous = previousInScope(steps, current);
   const summary = stepSummary(step, previous);
@@ -136,6 +146,20 @@ export function StepBody({
             Hide removed rows
           </label>
         )}
+        {diagrams.length > 0 && (
+          <button
+            type="button"
+            className={diagramsOn ? "diagram-toggle on" : "diagram-toggle"}
+            aria-pressed={diagramsOn}
+            onClick={() => {
+              writeDiagrams(!diagramsOn);
+              setDiagramsOn(!diagramsOn);
+              setPicked(null);
+            }}
+          >
+            Diagram
+          </button>
+        )}
         {!["window", "group", "per_row"].includes(step.kind) && (
           <ul className="legend">
             {statuses.map((s) => (
@@ -169,6 +193,31 @@ export function StepBody({
           {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
       )}
+      {diagramsOn && diagrams.length > 0 && (
+        <div className="diagrams">
+          {diagrams.map((d, k) => (
+            <StepDiagram
+              // Two diagrams at most (a sieve and an IN Venn), in a fixed order.
+              // biome-ignore lint/suspicious/noArrayIndexKey: see above
+              key={k}
+              diagram={d}
+              selected={picked?.key.startsWith(`${k}:`) ? picked.region.id : null}
+              onSelect={(region) => setPicked(region ? { key: `${k}:${region.id}`, region } : null)}
+              frames={step.detail?.frames}
+            />
+          ))}
+        </div>
+      )}
+      {picked && (
+        <p className="filter-bar">
+          {picked.region.rows.length === 0
+            ? `“${picked.region.label}”: these rows are not in this step's result${step.kind === "join" ? " (see Rows without a match below)" : ""}.`
+            : `Showing the ${picked.region.rows.length} ${step.kind === "group" ? "group" : picked.region.rows.length === 1 ? "row" : "rows"} of “${picked.region.label}”.`}{" "}
+          <button type="button" className="link" onClick={() => setPicked(null)}>
+            Show all
+          </button>
+        </p>
+      )}
       <p className="grid-bar">{gridText(step)}</p>
       {/* Rows move one by one only in small tables, so motion never costs a large one.
           A table wider than its box scrolls inside it; otherwise the pane scrolls and the
@@ -188,9 +237,9 @@ export function StepBody({
         {step.kind === "iterations" ? (
           <IterationsView step={step} onChooseRound={onChooseRound} />
         ) : step.kind === "group" ? (
-          <GroupOutline key={current} step={step} />
+          <GroupOutline key={current} step={step} onlyGroup={only ? (only[0] ?? null) : null} />
         ) : step.kind === "window" ? (
-          <WindowView key={current} step={step} />
+          <WindowView key={current} step={step} onlyRows={only} />
         ) : (
           <DataTable
             columns={step.columns}
@@ -200,7 +249,9 @@ export function StepBody({
             sources={step.sources}
             reasons={step.reasons}
             checks={truthColumns(step)}
-            rowIndexes={visibleRows(step, hideRemoved && filtersRows(step))}
+            rowIndexes={visibleRows(step, hideRemoved && filtersRows(step)).filter(
+              (r) => only === null || only.includes(r),
+            )}
             {...joinColoring(step, hover, setHover)}
             extraColumns={tailColumns(step)}
             headerNotes={headerNotes(step)}

@@ -182,3 +182,17 @@ def test_correlated_subquery_in_from_is_not_supported(engine):
 def test_subqueries_elsewhere_are_not_supported(engine, sql):
     with pytest.raises(UnsupportedFeature, match="subquery in"):
         build_steps(engine, sql)
+
+
+def test_where_in_subquery_gives_values_for_a_diagram(engine):
+    steps = build_steps(
+        engine,
+        "SELECT name FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders)",
+    )
+    where = next(s for s in steps if s.kind == "where" and s.scope is None)
+    d = where.detail["in_subquery"]
+    assert d["negated"] is True
+    assert d["subquery"] == "subquery 1"
+    assert d["has_null"] is True
+    assert d["left"] == [1, 2, 3, 4]
+    assert sorted(v for v in d["values"] if v is not None) == [1, 1, 2, 3]

@@ -15,7 +15,14 @@ function Value({ value }: { value: Cell }) {
  *  partition and window order, and each function over this window adds a column. A band at
  *  the left marks the partitions. Pointing at a row shows its frame; clicking (or Enter) pins
  *  it so its calculations can be read below. Nothing is chosen until the user does so. */
-export function WindowView({ step }: { step: Step }) {
+export function WindowView({
+  step,
+  onlyRows = null,
+}: {
+  step: Step;
+  /** Show only these rows (a partition picked in the step's diagram, spec 024). */
+  onlyRows?: number[] | null;
+}) {
   const d = step.detail ?? {};
   const [pinned, setPinned] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -75,49 +82,51 @@ export function WindowView({ step }: { step: Step }) {
           </tr>
         </thead>
         <tbody>
-          {step.rows.map((row, r) => (
-            <tr
-              // Rows have no stable id; the index is stable per step.
-              // biome-ignore lint/suspicious/noArrayIndexKey: see above
-              key={r}
-              className={
-                [
-                  states[r],
-                  r === pinned ? "pinned" : "",
-                  bands[r].first && r > 0 ? "partition-start" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ") || undefined
-              }
-              tabIndex={0}
-              aria-selected={r === pinned}
-              onMouseEnter={() => setHovered(r)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(r)}
-              onBlur={() => setHovered(null)}
-              onClick={() => setPinned(r)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setPinned(r);
+          {step.rows.map((row, r) =>
+            onlyRows !== null && !onlyRows.includes(r) ? null : (
+              <tr
+                // Rows have no stable id; the index is stable per step.
+                // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                key={r}
+                className={
+                  [
+                    states[r],
+                    r === pinned ? "pinned" : "",
+                    bands[r].first && r > 0 ? "partition-start" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
                 }
-              }}
-            >
-              <td className={`band band-${bands[r].band}`} title={partitionOf(r)}>
-                {bands[r].first ? partitionOf(r).replace(/^.* = /, "") : ""}
-              </td>
-              <td className="rownum">
-                {r + 1}
-                {d.ties?.[r] && <span className="tie">tie</span>}
-              </td>
-              {row.map((cell, c) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
-                <td key={c} className={columnClass(c)}>
-                  <Value value={cell} />
+                tabIndex={0}
+                aria-selected={r === pinned}
+                onMouseEnter={() => setHovered(r)}
+                onMouseLeave={() => setHovered(null)}
+                onFocus={() => setHovered(r)}
+                onBlur={() => setHovered(null)}
+                onClick={() => setPinned(r)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setPinned(r);
+                  }
+                }}
+              >
+                <td className={`band band-${bands[r].band}`} title={partitionOf(r)}>
+                  {bands[r].first ? partitionOf(r).replace(/^.* = /, "") : ""}
                 </td>
-              ))}
-            </tr>
-          ))}
+                <td className="rownum">
+                  {r + 1}
+                  {d.ties?.[r] && <span className="tie">tie</span>}
+                </td>
+                {row.map((cell, c) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
+                  <td key={c} className={columnClass(c)}>
+                    <Value value={cell} />
+                  </td>
+                ))}
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
       <div className="window-explain" aria-live="polite">

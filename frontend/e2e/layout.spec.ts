@@ -312,3 +312,30 @@ test("the undo time bar runs with motion on and off", async ({ page }) => {
     await page.locator(".toast").getByRole("button", { name: "Undo" }).click();
   }
 });
+
+test("a diagram part filters the table, and the diagram can be hidden", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  await page.locator(".pipeline .step", { hasText: "WHERE" }).first().click();
+  await page.waitForTimeout(800);
+  await expect(page.locator(".diagram-sieve")).toBeVisible();
+  const table = page.locator(".result-scroll > .data tbody tr");
+  const all = await table.count();
+  await page.locator(".sieve-false").click();
+  await expect(page.locator(".filter-bar")).toContainText("FALSE");
+  expect(await table.count()).toBeLessThan(all);
+  await page.locator(".filter-bar").getByRole("button", { name: "Show all" }).click();
+  expect(await table.count()).toBe(all);
+  await page.getByRole("button", { name: "Diagram" }).click();
+  await expect(page.locator(".diagrams")).toHaveCount(0);
+  await page.getByRole("button", { name: "Diagram" }).click();
+  await expect(page.locator(".diagrams")).toHaveCount(1);
+});
+
+test("a join step shows a Venn whose middle filters to the matched pairs", async ({ page }) => {
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "JOIN" }).first().click();
+  await page.waitForTimeout(800);
+  await page.locator(".venn-part.both").click();
+  const rows = page.locator(".result-scroll > .data tbody tr");
+  await expect(rows).toHaveCount(9);
+});

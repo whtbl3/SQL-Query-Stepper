@@ -9,6 +9,8 @@ import { aggregateSymbol } from "./stepSummary";
 
 interface Props {
   step: Step;
+  /** Show only this group (picked in the step's diagram, spec 024). */
+  onlyGroup?: number | null;
 }
 
 function Value({ value }: { value: Cell }) {
@@ -18,7 +20,7 @@ function Value({ value }: { value: Cell }) {
 
 /** The GROUP BY step as grouped rows, like a spreadsheet outline: each group's row with its
  *  aggregates, followed by the rows that make it up. */
-export function GroupOutline({ step }: Props) {
+export function GroupOutline({ step, onlyGroup = null }: Props) {
   const d = step.detail ?? {};
   const memberColumns = d.member_columns ?? [];
   const aggregates = d.aggregates ?? [];
@@ -34,7 +36,9 @@ export function GroupOutline({ step }: Props) {
       return next;
     });
   const allClosed = closed.size === groupCount && groupCount > 0;
-  const rows = groupOutline(step, (g) => !closed.has(g));
+  const rows = groupOutline(step, (g) => !closed.has(g)).filter(
+    (r) => onlyGroup === null || r.group === onlyGroup,
+  );
   const memberValues = (d.members ?? []).flat().map((m) => m.values);
   const numeric = memberColumns.map((_, i) => isNumericColumn(memberValues, i));
   const aliases = memberColumns.flatMap((c) => {
