@@ -1935,9 +1935,10 @@ kbd {
   }
 }
 
-/* The step under the pointer in the editor (spec 013): a pointer cursor and a tooltip,
-   no background (it darkened the step's own highlight). */
+/* The step under the pointer in the editor (spec 013): a light background and a tooltip. */
 .sql-editor .cm-step-pointed {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 3px;
   cursor: pointer;
 }
 
