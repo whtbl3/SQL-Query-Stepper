@@ -27,7 +27,7 @@
   --clause-other: #a3adc2;
   --clause-subquery: #c6d96b;
   --clause-setop: #f0d264;
-  --trace: #f5c451;
+  --trace: var(--text);
 
   --syntax-keyword: #c3a0ff;
   --syntax-string: #a5d6a7;
@@ -90,7 +90,7 @@
   --clause-other: #5d6679;
   --clause-subquery: #6b7f12;
   --clause-setop: #8a6a00;
-  --trace: #a86b00;
+  --trace: var(--text);
 
   --syntax-keyword: #7a4fd0;
   --syntax-string: #2e7d32;
