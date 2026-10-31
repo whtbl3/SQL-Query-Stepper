@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
@@ -30,6 +30,7 @@ import {
   writeMemory,
 } from "./storage";
 import { type Theme, applyTheme, readSidebarOpen, readTheme, writeSidebarOpen } from "./theme";
+import { afterBlock, blocks, positionOf, timeline } from "./timeline";
 
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -175,7 +176,7 @@ export function App() {
     const next = { ...outerRows, [n]: row };
     try {
       setPlaying(false);
-      const fresh = await runSteps(ranSql, next);
+      const fresh = await stepsFor(next);
       setOuterRows(next);
       setSteps(fresh);
       const at = fresh.findIndex((s) => s.kind === "per_row" && s.detail?.subquery === subquery);
@@ -191,7 +192,9 @@ export function App() {
     setRunning(true);
     await ensureTables();
     try {
-      setSteps(await runSteps(sql));
+      const fresh = await runSteps(sql);
+      fetched.current = new Map([[JSON.stringify({}), Promise.resolve(fresh)]]);
+      setSteps(fresh);
       setRanSql(sql);
       setOuterRows({});
       setCurrent(0);
@@ -211,10 +214,58 @@ export function App() {
     setPlaying(false);
   }
 
+  // The play order: a correlated subquery's steps once per outer row (spec 015).
+  const entries = useMemo(() => timeline(steps), [steps]);
+  const position = positionOf(entries, steps, current);
+
+  // Step lists fetched for other outer rows during this run, by choice of rows.
+  const fetched = useRef(new Map<string, Promise<Step[]>>());
+  function stepsFor(rows: Record<number, number>): Promise<Step[]> {
+    const key = JSON.stringify(rows);
+    let found = fetched.current.get(key);
+    if (!found) {
+      found = runSteps(ranSql, rows);
+      // A failed fetch is not kept: the next try asks again.
+      found.catch(() => fetched.current.delete(key));
+      fetched.current.set(key, found);
+    }
+    return found;
+  }
+
+  /** The outer rows an entry needs, or null when the steps shown already fit it. */
+  function rowsFor(t: number): Record<number, number> | null {
+    const entry = entries[t];
+    if (entry?.subquery === undefined) return null;
+    const block = blocks(steps).find((b) => b.n === entry.subquery);
+    if (!block || block.chosen === entry.row) return null;
+    return { ...outerRows, [entry.subquery]: entry.row ?? 0 };
+  }
+
+  /** Go to entry `t` of the play order, fetching another outer row's steps if needed. */
+  async function goTo(t: number) {
+    const entry = entries[t];
+    if (!entry) return;
+    const rows = rowsFor(t);
+    if (rows === null) {
+      setCurrent(entry.step);
+      return;
+    }
+    try {
+      const fresh = await stepsFor(rows);
+      setOuterRows(rows);
+      setSteps(fresh);
+      setCurrent(entry.step);
+    } catch (e) {
+      setPlaying(false);
+      setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
+    }
+  }
+
   function playPause() {
     if (playing) setPlaying(false);
-    else if (steps.length > 0) {
-      setCurrent((i) => play(i, steps.length));
+    else if (entries.length > 0) {
+      const from = play(position, entries.length);
+      if (from !== position) goTo(from);
       setPlaying(true);
     }
   }
@@ -224,40 +275,44 @@ export function App() {
     writeSpeed(next);
   }
 
-  // The key handler below is set up once per step list; it calls the latest playPause.
-  const playPauseRef = useRef(playPause);
-  playPauseRef.current = playPause;
+  // The key handler below is set up once; it calls the latest functions.
+  const latest = useRef({ playPause, goTo, position, last: entries.length - 1 });
+  latest.current = { playPause, goTo, position, last: entries.length - 1 };
 
-  // While playing, each step stays SPEEDS[speed] ms; any move restarts the wait.
+  // While playing, each step stays SPEEDS[speed] ms; any move restarts the wait. The next
+  // outer row's steps are fetched ahead, so the switch does not wait for the server.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: goTo and stepsFor read this render
   useEffect(() => {
     if (!playing) return;
+    const next = tick(position, entries.length);
+    const ahead = rowsFor(next.current);
+    if (ahead) stepsFor(ahead).catch(() => {});
     const timer = window.setTimeout(() => {
-      const next = tick(current, steps.length);
-      setCurrent(next.current);
+      goTo(next.current);
       if (!next.playing) setPlaying(false);
     }, SPEEDS[speed]);
     return () => window.clearTimeout(timer);
-  }, [playing, current, speed, steps.length]);
+  }, [playing, position, speed, entries]);
 
-  // ←/→, Home/End move between steps and Space plays, unless the user is typing.
+  // ←/→, Home/End move along the play order and Space plays, unless the user is typing.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, dialog, .cm-editor, [contenteditable]")) return;
-      const last = Math.max(steps.length - 1, 0);
-      if (e.key === "ArrowRight") setCurrent((i) => Math.min(i + 1, last));
-      if (e.key === "ArrowLeft") setCurrent((i) => Math.max(i - 1, 0));
-      if (e.key === "Home") setCurrent(0);
-      if (e.key === "End") setCurrent(last);
+      const { goTo, position, last } = latest.current;
+      if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
+      if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
+      if (e.key === "Home") goTo(0);
+      if (e.key === "End") goTo(last);
       // A focused button or slider handles Space itself.
       if (e.key === " " && !target?.closest("button, [role=slider]")) {
         e.preventDefault();
-        playPauseRef.current();
+        latest.current.playPause();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [steps.length]);
+  }, []);
 
   const step = steps[current];
   const nextTheme = theme === "dark" ? "light" : "dark";
@@ -380,12 +435,18 @@ export function App() {
         {steps.length > 0 && (
           <PlayerBar
             steps={steps}
-            current={current}
+            entries={entries}
+            position={position}
             playing={playing}
             speed={speed}
-            onSelect={setCurrent}
+            onGo={goTo}
             onPlayPause={playPause}
             onSpeed={chooseSpeed}
+            onSkipRows={
+              afterBlock(entries, position) !== null
+                ? () => goTo(afterBlock(entries, position) ?? position)
+                : undefined
+            }
           />
         )}
 

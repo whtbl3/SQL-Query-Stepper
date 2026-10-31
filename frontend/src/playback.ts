@@ -1,7 +1,6 @@
 /** Playing the steps like a recording (spec 014): which step comes next, how fast, and
  *  how the progress bar is drawn. The timer itself lives in App. */
 import type { Step } from "./api";
-import { clauseOf } from "./clause";
 
 export type Speed = "fast" | "normal" | "slow";
 
@@ -41,21 +40,6 @@ export function tick(current: number, count: number): { current: number; playing
 /** The step at `fraction` (0 to 1) of the progress bar's width. */
 export function stepAt(fraction: number, count: number): number {
   return Math.min(Math.max(Math.floor(fraction * count), 0), count - 1);
-}
-
-export interface Segment {
-  colorVar: string;
-  label: string;
-  /** The first step of a group (CTE, subquery, query k, or the main query after one). */
-  groupStart: boolean;
-}
-
-export function segments(steps: Step[]): Segment[] {
-  return steps.map((step, i) => ({
-    colorVar: clauseOf(step.kind).colorVar,
-    label: `Step ${i + 1}: ${step.label}${step.scope ? ` (${step.scope})` : ""}`,
-    groupStart: i > 0 && (steps[i - 1].scope ?? null) !== (step.scope ?? null),
-  }));
 }
 
 /** What a screen reader hears when the current step changes. */

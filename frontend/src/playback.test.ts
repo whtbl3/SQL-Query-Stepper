@@ -1,15 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Step } from "./api";
-import {
-  SPEEDS,
-  announcement,
-  play,
-  readSpeed,
-  segments,
-  stepAt,
-  tick,
-  writeSpeed,
-} from "./playback";
+import { SPEEDS, announcement, play, readSpeed, stepAt, tick, writeSpeed } from "./playback";
 
 const step = (kind: string, label: string, scope: string | null = null): Step => ({
   kind,
@@ -48,23 +39,6 @@ describe("stepAt", () => {
   it("clamps positions outside the bar", () => {
     expect(stepAt(-0.5, 4)).toBe(0);
     expect(stepAt(1.5, 4)).toBe(3);
-  });
-});
-
-describe("segments", () => {
-  it("gives each step its clause colour, label and where a group starts", () => {
-    const steps = [
-      step("from", "FROM orders", "big"),
-      step("where", "WHERE x > 1", "big"),
-      step("from", "FROM big"),
-      step("setop", "UNION"),
-    ];
-    expect(segments(steps)).toEqual([
-      { colorVar: "--clause-from", label: "Step 1: FROM orders (big)", groupStart: false },
-      { colorVar: "--clause-where", label: "Step 2: WHERE x > 1 (big)", groupStart: false },
-      { colorVar: "--clause-from", label: "Step 3: FROM big", groupStart: true },
-      { colorVar: "--clause-setop", label: "Step 4: UNION", groupStart: false },
-    ]);
   });
 });
 

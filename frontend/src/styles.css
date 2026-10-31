@@ -1755,3 +1755,16 @@ kbd {
   color: var(--text);
   font-weight: 600;
 }
+
+/* Inside a correlated subquery while playing (spec 015): which outer row, and a way out. */
+.player-row {
+  display: inline-flex;
+  gap: 8px;
+  align-items: baseline;
+  font: 12px var(--font-mono);
+  color: var(--clause-subquery);
+}
+
+.player-row .link {
+  font-family: inherit;
+}

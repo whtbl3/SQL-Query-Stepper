@@ -120,7 +120,7 @@ function groupTitle(group: ScopeGroup, steps: Step[]) {
   if (group.scope === null) return "Main query";
   const first = steps[group.start];
   if (first.kind === "per_row") {
-    return `${group.scope}, once per row: outer row #${(first.detail?.chosen ?? 0) + 1}`;
+    return `${group.scope}, once per row: outer row ${(first.detail?.chosen ?? 0) + 1} of ${first.rows.length}`;
   }
   const kind = steps[group.end - 1].detail?.cte_result?.kind;
   // Subqueries in expressions and the queries of a set operation are named by number.
