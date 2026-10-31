@@ -191,17 +191,48 @@ export function App() {
     });
   }
 
-  async function onDelete(name: string) {
-    setNotice(null);
-    setTableError(null);
+  // Deleting waits a few seconds so it can be undone: the table leaves the list at once
+  // and is removed from the server when the time is up (or when a query runs).
+  const UNDO_MS = 6000;
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const pendingTimer = useRef<number | null>(null);
+
+  async function deleteNow(name: string) {
     try {
       await deleteTable(name);
       remember(recordDelete(memory.current, name));
-      setNotice(`Deleted ${name}`);
     } catch (e) {
       setTableError(errorText(e));
     }
     setTables(await listTables());
+  }
+
+  /** Carry out the delete waiting for its undo time, if any. */
+  async function commitPendingDelete() {
+    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    const name = pendingDelete;
+    setPendingDelete(null);
+    if (name) await deleteNow(name);
+  }
+
+  async function onDelete(name: string) {
+    setNotice(null);
+    setTableError(null);
+    // One delete waits at a time: an earlier one is carried out now.
+    await commitPendingDelete();
+    setPendingDelete(name);
+    pendingTimer.current = window.setTimeout(() => {
+      pendingTimer.current = null;
+      setPendingDelete(null);
+      deleteNow(name);
+    }, UNDO_MS);
+  }
+
+  function undoDelete() {
+    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    setPendingDelete(null);
   }
 
   /** Show a correlated subquery's steps for another outer row; stay on its answers. */
@@ -238,6 +269,8 @@ export function App() {
 
   async function onRun(query: string = sql) {
     setPlaying(false);
+    // A table waiting to be deleted is gone for the query too.
+    await commitPendingDelete();
     setQueryError(null);
     setRunning(true);
     await ensureTables();
@@ -488,7 +521,7 @@ export function App() {
 
       {sidebarOpen && (
         <TablesPanel
-          tables={tables}
+          tables={tables.filter((t) => t.name !== pendingDelete)}
           notice={notice}
           error={addOpen ? null : tableError}
           onAdd={openAdd}
@@ -648,6 +681,18 @@ export function App() {
           )}
         </div>
       </main>
+
+      {pendingDelete && (
+        <output className="toast">
+          <span>
+            Deleted <strong>{pendingDelete}</strong>
+          </span>
+          <button type="button" className="link" onClick={undoDelete}>
+            Undo
+          </button>
+          <span className="toast-timer" style={{ animationDuration: `${UNDO_MS}ms` }} />
+        </output>
+      )}
     </div>
   );
 }
