@@ -100,7 +100,8 @@ export function Pipeline({ steps, current, onSelect }: Props) {
               </span>
               <span className="step-detail">{stepDetail(step)}</span>
               <span className="step-count">
-                {counts[i]} {counts[i] === 1 ? "row" : "rows"}
+                {counts[i]}
+                <span className="rows-word"> {counts[i] === 1 ? "row" : "rows"}</span>
                 {change !== 0 && (
                   <span className={change < 0 ? "fewer" : "more"}>
                     {" "}
