@@ -45,7 +45,10 @@ table no longer scrolls inside a pane that also scrolls when it can be avoided.
 
 3. **Added 2026-10-31:** columns of step tables can be widened or narrowed by dragging a
    header's right edge (double-click gives the natural width). A results panel docked at
-   the bottom was tried and withdrawn (not what the user meant).
+   the bottom was tried and withdrawn (not what the user meant). Instead, on the user's
+   request for a recommendation: a short table's box reaches the bottom of the pane and
+   its grid goes on below the last row as faint empty rows (stripes and lines, no row
+   numbers), so the pane never looks blank.
 
 ## Open questions
 - None.

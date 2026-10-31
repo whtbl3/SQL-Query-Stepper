@@ -60,6 +60,13 @@ export function StepBody({
     const measure = () => {
       const table = box.firstElementChild as HTMLElement | null;
       setWide(table !== null && table.scrollWidth > box.clientWidth + 1);
+      // The empty grid below a short table (spec 023) starts right under its last row and
+      // repeats its row height.
+      const row = table?.querySelector("tbody tr") as HTMLElement | null;
+      if (table && row) {
+        box.style.setProperty("--grid-top", `${table.offsetHeight}px`);
+        box.style.setProperty("--row-h", `${row.offsetHeight}px`);
+      }
     };
     measure();
     // The table settles after fonts and the entrance motion: watch it as well as its box.
@@ -172,6 +179,8 @@ export function StepBody({
           "result-scroll",
           step.rows.length <= 200 ? "animate-rows" : "",
           wide ? "wide" : "",
+          // Plain step tables continue as an empty grid down to the bottom of the pane.
+          isGrid(step) ? "fill-grid" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -244,6 +253,11 @@ function RowsChip({ step, previous }: { step: Step; previous: Step | undefined }
       )}
     </span>
   );
+}
+
+/** Steps shown as a plain table (not the group, window or iterations views). */
+function isGrid(step: Step): boolean {
+  return !["group", "window", "iterations"].includes(step.kind);
 }
 
 /** "11 rows · 4 columns · 3 removed": the size of the step's table (spec 023). */
