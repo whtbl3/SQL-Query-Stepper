@@ -36,3 +36,27 @@ export function applyTheme(theme: Theme): void {
     // Not remembered; the theme still applies for this visit.
   }
 }
+
+const EDITOR_SHARE_KEY = "sqlstepper.editor-share";
+
+/** The editor's share of the work area when it sits on the right (spec 017). */
+export function clampEditorShare(share: number): number {
+  return Math.min(Math.max(share, 0.25), 0.6);
+}
+
+export function readEditorShare(): number {
+  try {
+    const stored = Number.parseFloat(localStorage.getItem(EDITOR_SHARE_KEY) ?? "");
+    return Number.isFinite(stored) ? clampEditorShare(stored) : 0.35;
+  } catch {
+    return 0.35;
+  }
+}
+
+export function writeEditorShare(share: number): void {
+  try {
+    localStorage.setItem(EDITOR_SHARE_KEY, String(clampEditorShare(share)));
+  } catch {
+    // Not remembered; the width still applies for this visit.
+  }
+}

@@ -1768,3 +1768,76 @@ kbd {
 .player-row .link {
   font-family: inherit;
 }
+
+/* The work area (spec 017): steps on the left, the editor on the right at full height,
+   a divider between; each side scrolls on its own. Narrow windows keep one column with
+   the editor on top (the panes then add no box of their own). */
+.editor-pane,
+.steps-pane {
+  display: contents;
+}
+
+.pane-divider {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, var(--steps-share)) 12px minmax(0, var(--editor-share));
+    grid-template-areas: "steps divider editor";
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .steps-pane,
+  .editor-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .steps-pane {
+    grid-area: steps;
+    padding: 20px 8px 32px 24px;
+  }
+
+  .editor-pane {
+    grid-area: editor;
+    padding: 20px 24px 20px 8px;
+  }
+
+  .editor-pane .editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 240px;
+  }
+
+  .editor-pane .sql-editor {
+    flex: 1;
+    max-height: none;
+  }
+
+  .editor-pane .sql-editor .cm-editor {
+    height: 100%;
+  }
+
+  .pane-divider {
+    display: block;
+    grid-area: divider;
+    cursor: col-resize;
+    touch-action: none;
+    background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat;
+  }
+
+  .pane-divider:hover,
+  .pane-divider:focus-visible {
+    outline: none;
+    background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+  }
+}
