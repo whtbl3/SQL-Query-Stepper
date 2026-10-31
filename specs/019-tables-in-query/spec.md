@@ -1,5 +1,5 @@
 # Spec 019: See the tables a query uses
-Status: Draft · Intent: user request 2026-10-31 ("a place to click and see which tables
+Status: Approved · Intent: user request 2026-10-31 ("a place to click and see which tables
 our query uses; the table panel only shows whole tables") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -44,11 +44,11 @@ uses are marked, so the rest can be ignored.
 ## Decisions that change
 - None.
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Strip placement:** under the editor, above the Run bar.
+2. **Used columns:** every column of the table named anywhere in the query, all of them
+   for `*`; aliases and unqualified names resolved against the loaded tables' columns.
+3. **Opening a table:** the "View rows" dialog of the tables panel, used columns stressed.
+
 ## Open questions
-1. **Where the strip goes.** Recommended: under the editor, above the Run bar ("Tables in
-   this query: …"), so it sits next to the SQL it describes.
-2. **Which columns count as used.** Recommended: every column of that table the query
-   names anywhere (SELECT, ON, WHERE, GROUP BY, ORDER BY, …), and all of them for `*`;
-   aliases and unqualified names are resolved against the loaded tables' columns.
-3. **Opening a table.** Recommended: the same dialog as "View rows" in the tables panel,
-   with the used columns stressed.
+- None.
