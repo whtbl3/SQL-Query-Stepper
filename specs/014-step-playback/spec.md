@@ -1,5 +1,5 @@
 # Spec 014: Play the steps like a recording
-Status: Draft · Intent: user request 2026-10-31 ("show the steps one by one automatically,
+Status: Approved · Intent: user request 2026-10-31 ("show the steps one by one automatically,
 like audio, with forward / back / pause") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
@@ -51,11 +51,13 @@ the pipeline, the SQL highlight of spec 012) follows it.
 ## Decisions that change
 - None.
 
+## Decisions (resolved open questions, 2026-10-31)
+1. **Time per step:** the same for every step; the speed starts at fast (1.5 s), with
+   normal (3 s) and slow (5 s) to choose from.
+2. **No automatic pausing:** I pause myself.
+3. **Bar placement:** right under the pipeline, above the step table, replacing the
+   "Step 5 of 17" line.
+4. **Spec 013** follows this one, with a plain click (only while the SQL is unchanged).
+
 ## Open questions
-1. **Time per step.** Recommended: the same for every step (slow 5 s, normal 3 s, fast
-   1.5 s). Alternative: longer for steps with more rows or reasons to read.
-2. **Pause on interesting steps.** Recommended: no automatic pausing; I pause myself.
-   Alternative: pause on steps that remove rows (WHERE, HAVING, …).
-3. **Where the bar goes.** Recommended: right under the pipeline, above the step table,
-   always visible once there are steps (it replaces the "Step 5 of 17" line).
-4. **Spec 013 (click the SQL).** Stays a draft; resumed after this one.
+- None.
