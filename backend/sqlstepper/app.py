@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
-from sqlstepper.meaning import query_meaning
+from sqlstepper.meaning import query_meaning, schema_of
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
@@ -116,7 +116,7 @@ def steps(body: StepsIn):
         "steps": [asdict(step) for step in result],
         "tables": tables_used(body.sql, engine),
         # What the query returns, in plain words (spec 028).
-        "meaning": query_meaning(body.sql),
+        "meaning": query_meaning(body.sql, schema=schema_of(engine)),
     }
 
 
