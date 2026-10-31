@@ -103,3 +103,15 @@ test("a recursive CTE plays round by round", async ({ page }) => {
   }
   await expect(title).toContainText("round 2 of");
 });
+
+test("the iterations step grows round by round", async ({ page }) => {
+  await runExample(page, "Recursive CTE");
+  const iterations = page.locator(".pipeline .step", { hasText: "ITERATIONS" }).first();
+  await iterations.click();
+  // Round 1: only round 0's row is found so far, and it is round 1's input.
+  await expect(page.locator(".iterations-table tbody.round-group:not(.pending)")).toHaveCount(1);
+  await expect(page.locator(".input-tag")).toHaveText("input of round 1");
+  await page.locator(".round-strip button", { hasText: "3" }).first().click();
+  await expect(page.locator(".input-tag")).toHaveText("input of round 3");
+  await expect(page.locator(".iterations-table tbody.round-group:not(.pending)")).toHaveCount(3);
+});

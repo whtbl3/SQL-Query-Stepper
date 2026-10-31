@@ -213,7 +213,7 @@ export function App() {
     }
   }
 
-  /** Show a recursive CTE's steps for another round; go to that round's first step. */
+  /** Show a recursive CTE's steps for another round (from the iterations step's strip). */
   async function chooseRound(cte: string, round: number) {
     const next = { ...rounds, [cte]: round };
     try {
@@ -222,7 +222,8 @@ export function App() {
       setRounds(next);
       setSteps(fresh);
       const at = fresh.findIndex((s) => s.kind === "iterations" && s.detail?.cte === cte);
-      if (at >= 0) setCurrent(Math.min(at + 1, fresh.length - 1));
+      // Stay on the iterations step: it now shows that round's rows and input.
+      if (at >= 0) setCurrent(at);
     } catch (e) {
       setQueryError({ kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) });
     }

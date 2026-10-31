@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { DataTable } from "./DataTable";
 import { GroupOutline } from "./GroupOutline";
+import { IterationsView } from "./IterationsView";
 import { JoinInputs } from "./JoinInputs";
 import { UnmatchedList } from "./UnmatchedList";
 import { WindowView } from "./WindowView";
@@ -127,14 +128,6 @@ export function StepBody({
       )}
       {result && <p className="cte-banner">{cteResultText(result)}</p>}
       {step.detail?.set_op && <SetOpBanner steps={steps} current={current} onSelect={onSelect} />}
-      {step.kind === "iterations" && (
-        <p className="cte-banner">
-          {roundsText(step)}{" "}
-          {step.detail?.chosen != null &&
-            `The next steps run the recursive part for round ${step.detail.chosen}.`}
-          {onChooseRound && " Click a row of another round to follow that round."}
-        </p>
-      )}
       {step.kind === "per_row" && (
         <p className="cte-banner">
           The next steps run {step.detail?.subquery} for row{" "}
@@ -144,7 +137,9 @@ export function StepBody({
         </p>
       )}
       <div className="result-scroll">
-        {step.kind === "group" ? (
+        {step.kind === "iterations" ? (
+          <IterationsView step={step} onChooseRound={onChooseRound} />
+        ) : step.kind === "group" ? (
           <GroupOutline key={current} step={step} />
         ) : step.kind === "window" ? (
           <WindowView key={current} step={step} />
@@ -166,7 +161,7 @@ export function StepBody({
             selectedColumns={
               step.kind === "per_row" ? [...perRowMarks(step), step.columns.length - 1] : []
             }
-            bands={setOpBands(step) ?? roundBands(step)}
+            bands={setOpBands(step)}
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)
@@ -271,28 +266,6 @@ const ITERATION_STATUS_TEXT: Record<RowStatus, string> = {
   matched: "Rows the recursion found",
   null_extended: "Rows the recursion found",
 };
-
-/** "UNION ALL: round 0: 1 row · round 1: 2 rows · … · round 4: nothing new, so it stops." */
-function roundsText(step: Step): string {
-  const rounds = step.detail?.rounds ?? [];
-  const parts = rounds.map((r) =>
-    r.added === 0 && r.round > 0
-      ? `round ${r.round}: nothing new, so it stops`
-      : `round ${r.round}: ${r.added} ${r.added === 1 ? "row" : "rows"}${r.dropped ? ` (${r.dropped} dropped)` : ""}`,
-  );
-  return `${step.detail?.union ?? "UNION"}: ${parts.join(" · ")}.`;
-}
-
-/** An iterations step: a band per round at the left. */
-function roundBands(step: Step) {
-  const of = step.detail?.round_of_row;
-  if (!of) return undefined;
-  return of.map((k, i) => ({
-    label: `round ${k}`,
-    band: k % 2,
-    first: i === 0 || of[i - 1] !== k,
-  }));
-}
 
 // A combine step reads two sides: its rows are not "from the previous step".
 const SET_OP_STATUS_TEXT: Record<RowStatus, string> = {

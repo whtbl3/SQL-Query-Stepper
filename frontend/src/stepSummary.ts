@@ -97,8 +97,12 @@ export function stepSummary(step: Step, previous: Step | undefined): string {
       return inputs !== undefined ? `${runs} (${inputs} different inputs).` : `${runs}.`;
     }
     case "iterations": {
+      const k = step.detail?.chosen;
       const rounds = step.detail?.rounds ?? [];
-      return `Ran ${rows(Math.max(rounds.length - 1, 0), "round")} after the starting part and found ${rows(out)}.`;
+      if (k == null) return `The starting part found ${rows(out)}; nothing to recurse on.`;
+      const input = rounds[k - 1]?.added ?? 0;
+      const found = rounds.filter((r) => r.round < k).reduce((n, r) => n + r.added, 0);
+      return `Round ${k} runs the recursive part on the ${rows(input)} round ${k - 1} added; ${rows(found)} found so far.`;
     }
     case "setop":
       return out === all

@@ -126,7 +126,7 @@ export interface StepDetail {
   answer_kind?: string;
   outer_refs?: string[];
   outer_columns?: string[];
-  chosen?: number;
+  chosen?: number | null;
   input_count?: number;
   /** Recursive CTEs (iterations step, spec 021): the CTE, UNION or UNION ALL, per round
    *  its counts, each row's round. `chosen` is then the round whose steps follow. */

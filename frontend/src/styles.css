@@ -2448,3 +2448,121 @@ kbd {
 .pipeline:has(li.tiny) li:not(.compact):not(.folded-node) {
   min-width: 96px;
 }
+
+/* Recursive CTE rounds (spec 021): a strip of rounds, then the rows found so far grouped
+   by round; the input of the round being run is stressed. */
+.round-strip {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 12px 14px 8px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.round-strip li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 70px;
+  max-width: 140px;
+}
+
+.round-strip li + li::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: calc(-50% + 16px);
+  right: calc(50% + 16px);
+  border-top: 2px solid var(--border);
+}
+
+.round-strip li.done + li::before {
+  border-top-color: color-mix(in srgb, var(--clause) 60%, var(--border));
+}
+
+.round-strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.round-strip button:disabled {
+  cursor: default;
+}
+
+.round-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--clause);
+  color: var(--clause);
+  background: color-mix(in srgb, var(--clause) 14%, var(--bg));
+  font: 600 12px var(--font-mono);
+}
+
+.round-strip li.current .round-dot {
+  background: var(--clause);
+  color: var(--bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--clause) 28%, transparent);
+}
+
+.round-strip li.later .round-dot {
+  border-color: var(--border);
+  color: var(--faint);
+  background: var(--bg);
+}
+
+.round-text {
+  font: 11.5px var(--font-mono);
+  color: var(--muted);
+}
+
+.round-strip li.current .round-text {
+  color: var(--clause);
+}
+
+.iterations-table .round-head th {
+  padding: 8px 12px 4px;
+  text-align: left;
+  font: 600 12px var(--font-mono);
+  color: var(--clause);
+  background: color-mix(in srgb, var(--clause) 6%, transparent);
+  border-top: 1px solid var(--border);
+}
+
+.iterations-table .round-source {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.iterations-table .input-tag {
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--bg);
+  background: var(--clause);
+  font-size: 11px;
+}
+
+.iterations-table tbody.input td {
+  background: color-mix(in srgb, var(--clause) 10%, transparent);
+}
+
+.iterations-table tbody.input td.rownum {
+  box-shadow: inset 3px 0 0 var(--clause);
+}
+
+.iterations-table tbody.pending .round-head th {
+  color: var(--faint);
+  background: transparent;
+  font-weight: 400;
+}
