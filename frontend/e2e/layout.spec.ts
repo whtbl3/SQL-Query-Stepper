@@ -499,3 +499,28 @@ test("deleting tables one after another keeps an undo for each", async ({ page, 
   expect(names).toContain("products");
   expect(names).not.toContain("payments");
 });
+
+test("a local model's wording of the purpose replaces the rules' when it passes", async ({
+  page,
+}) => {
+  await page.route("**/api/llm", (route) =>
+    route.fulfill({ json: { available: true, model: "test-model" } }),
+  );
+  await page.route("**/api/meaning/natural", (route) =>
+    route.fulfill({
+      json: {
+        text: "Cities with more than 100 in paid orders, biggest first.",
+        model: "test-model",
+      },
+    }),
+  );
+  await runExample(page, "GROUP BY + HAVING");
+  const summary = page.locator(".meaning-summary");
+  await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
+  await expect(page.locator(".natural-note")).toContainText("Worded by test-model");
+  await page.getByRole("button", { name: "Show the rules' wording" }).click();
+  await expect(summary).toContainText("For each city");
+  // Off: the rules' wording only.
+  await page.getByRole("button", { name: "Natural wording" }).click();
+  await expect(page.locator(".natural-note")).toHaveCount(0);
+});

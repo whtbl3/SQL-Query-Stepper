@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import type { QueryMeaning, Step } from "./api";
+import type { NaturalMeaning, QueryMeaning, Step } from "./api";
 import { clauseOf, stepKeyword } from "./clause";
 import { useMedia } from "./theme";
 
@@ -26,12 +26,32 @@ interface Props {
   onSelect: (step: number) => void;
   /** Pointing at a step's sentence (null: none) lights its part of the SQL. */
   onPoint: (step: number | null) => void;
+  /** The purpose worded by a local model (spec 034), when one is on this computer. */
+  natural?: {
+    model: string;
+    on: boolean;
+    onToggle: () => void;
+    /** "pending" while the model writes; null when off or not asked yet. */
+    result: NaturalMeaning | "pending" | null;
+  } | null;
 }
 
 /** What the query means, in plain words (specs 028, 030): its purpose (or what it
  *  returns), what each CTE holds, then one sentence per step in run order. */
-export function Meaning({ meaning, steps, current, stale, onSelect, onPoint }: Props) {
+export function Meaning({
+  meaning,
+  steps,
+  current,
+  stale,
+  onSelect,
+  onPoint,
+  natural = null,
+}: Props) {
   const said = steps.flatMap((step, i) => (step.meaning ? [i] : []));
+  const [rulesWording, setRulesWording] = useState(false);
+  const result = natural?.on ? natural.result : null;
+  const written = result && result !== "pending" && result.text ? result.text : null;
+  const shownNatural = written !== null && !rulesWording;
   // On narrow screens the steps' sentences fold away, so the steps come sooner (spec 032).
   const narrow = useMedia("(max-width: 999px)");
   const [unfolded, setUnfolded] = useState(false);
@@ -44,12 +64,43 @@ export function Meaning({ meaning, steps, current, stale, onSelect, onPoint }: P
         {stale && (
           <span className="meaning-stale">for the query that ran; run again to update</span>
         )}
+        {natural && (
+          <button
+            type="button"
+            className={
+              natural.on ? "diagram-toggle natural-toggle on" : "diagram-toggle natural-toggle"
+            }
+            aria-pressed={natural.on}
+            title={`Let ${natural.model}, running on this computer, word the purpose naturally`}
+            onClick={natural.onToggle}
+          >
+            Natural wording
+          </button>
+        )}
       </h2>
       {meaning && (
-        <p className="meaning-summary">
+        <p className={shownNatural ? "meaning-summary natural" : "meaning-summary"}>
           {/* What the query is for (spec 030), or what it returns for shapes the rules do
-              not know. */}
-          <Words text={meaning.purpose ?? meaning.summary} />
+              not know; the local model's wording of it when that passed its check. */}
+          {shownNatural ? written : <Words text={meaning.purpose ?? meaning.summary} />}
+        </p>
+      )}
+      {natural?.on && meaning && (
+        <p className="natural-note">
+          {result === "pending" ? (
+            `${natural.model} is rewording this…`
+          ) : written ? (
+            <>
+              {shownNatural
+                ? `Worded by ${natural.model} on this computer, from the facts below. `
+                : "The rules' wording. "}
+              <button type="button" className="link" onClick={() => setRulesWording(!rulesWording)}>
+                {shownNatural ? "Show the rules' wording" : `Show ${natural.model}'s wording`}
+              </button>
+            </>
+          ) : result ? (
+            `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`
+          ) : null}
         </p>
       )}
       {meaning?.parts.map((part) => (

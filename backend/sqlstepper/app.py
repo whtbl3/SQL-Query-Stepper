@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from sqlstepper import llm
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
@@ -50,6 +51,10 @@ class GridIn(BaseModel):
     name: str
     columns: list[GridColumn]
     rows: list[list[str | None]]
+
+
+class NaturalIn(BaseModel):
+    sql: str
 
 
 class StepsIn(BaseModel):
@@ -144,6 +149,26 @@ def _meaning(sql: str) -> dict | None:
     if meaning is None:
         return None
     return {**meaning, **(narrate(sql, schema) or {"purpose": None})}
+
+
+def meaning_facts(meaning: dict) -> str:
+    """What the rules say the query means, as the text the local model rewrites."""
+    head = meaning.get("purpose") or meaning["summary"]
+    return head + "".join(f"\n{p['name']}: {p['text']}" for p in meaning["parts"])
+
+
+@app.get("/api/llm")
+def llm_status():
+    """Whether a local model can write the purpose in natural words (spec 034)."""
+    return llm.status()
+
+
+@app.post("/api/meaning/natural")
+def natural_meaning(body: NaturalIn):
+    meaning = _meaning(body.sql)
+    if meaning is None:
+        return {"text": None, "model": llm.MODEL, "reason": "no meaning for this query"}
+    return llm.natural(body.sql, meaning_facts(meaning))
 
 
 @app.post("/api/steps")

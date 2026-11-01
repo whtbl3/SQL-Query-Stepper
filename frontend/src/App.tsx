@@ -12,16 +12,20 @@ import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type GridTable,
+  type LlmStatus,
   type LoadResult,
+  type NaturalMeaning,
   type QueryMeaning,
   type QueryTable,
   type Step,
   type TableInfo,
   deleteTable,
   listTables,
+  llmStatus,
   loadCsv,
   loadGrid,
   loadMarkdown,
+  naturalMeaning,
   runQuery,
   runSteps,
 } from "./api";
@@ -47,11 +51,13 @@ import {
   clampEditorShare,
   readEditorShare,
   readMotion,
+  readNatural,
   readOrderBadges,
   readSidebarOpen,
   readTheme,
   useMedia,
   writeEditorShare,
+  writeNatural,
   writeOrderBadges,
   writeSidebarOpen,
 } from "./theme";
@@ -119,6 +125,33 @@ export function App() {
   // What the query means (spec 028), and the step whose sentence is pointed at.
   const [meaning, setMeaning] = useState<QueryMeaning | null>(null);
   const [pointedStep, setPointedStep] = useState<number | null>(null);
+  // The purpose worded by a local model (spec 034): asked once per query that ran.
+  const [llm, setLlm] = useState<LlmStatus | null>(null);
+  const [naturalOn, setNaturalOn] = useState(readNatural);
+  const [natural, setNatural] = useState<{
+    sql: string;
+    result: NaturalMeaning | "pending";
+  } | null>(null);
+  useEffect(() => {
+    llmStatus()
+      .then(setLlm)
+      .catch(() => setLlm(null));
+  }, []);
+  useEffect(() => {
+    if (!llm?.available || !naturalOn || !meaning || !ranSql) return;
+    if (natural?.sql === ranSql) return;
+    const asked = ranSql;
+    setNatural({ sql: asked, result: "pending" });
+    naturalMeaning(asked)
+      .then((result) => setNatural((was) => (was?.sql === asked ? { sql: asked, result } : was)))
+      .catch(() =>
+        setNatural((was) =>
+          was?.sql === asked
+            ? { sql: asked, result: { text: null, model: llm.model, reason: "not reachable" } }
+            : was,
+        ),
+      );
+  }, [llm, naturalOn, meaning, ranSql, natural?.sql]);
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -701,6 +734,19 @@ export function App() {
               stale={sql !== ranSql}
               onSelect={setCurrent}
               onPoint={setPointedStep}
+              natural={
+                llm?.available
+                  ? {
+                      model: llm.model,
+                      on: naturalOn,
+                      onToggle: () => {
+                        writeNatural(!naturalOn);
+                        setNaturalOn(!naturalOn);
+                      },
+                      result: natural?.sql === ranSql ? natural.result : null,
+                    }
+                  : null
+              }
             />
           )}
           {queryError && (

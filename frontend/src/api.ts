@@ -230,6 +230,28 @@ export async function loadGrid(table: GridTable): Promise<LoadResult[]> {
   return data.tables;
 }
 
+/** A model on this computer that can word the purpose naturally (spec 034). */
+export interface LlmStatus {
+  available: boolean;
+  model: string;
+  reason?: string;
+}
+
+export interface NaturalMeaning {
+  /** The model's sentence, or null when it was not used. */
+  text: string | null;
+  model: string;
+  reason?: string;
+}
+
+export async function llmStatus(): Promise<LlmStatus> {
+  return request<LlmStatus>("GET", "/api/llm");
+}
+
+export async function naturalMeaning(sql: string): Promise<NaturalMeaning> {
+  return post<NaturalMeaning>("/api/meaning/natural", { sql });
+}
+
 export async function listTables(): Promise<TableInfo[]> {
   const data = await request<{ tables: TableInfo[] }>("GET", "/api/tables");
   return data.tables;
