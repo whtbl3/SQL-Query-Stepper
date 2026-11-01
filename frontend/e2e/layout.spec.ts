@@ -85,11 +85,10 @@ for (const width of [1280, 1100]) {
     await page.setViewportSize({ width, height: 900 });
     await runExample(page, "CTE");
     const groups = page.locator(".pipeline-groups");
-    const { scroll, client } = await groups.evaluate((el) => ({
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
-    }));
-    expect(scroll).toBeLessThanOrEqual(client + 1);
+    // The pipeline fits itself once laid out (as in the test above): let it settle.
+    await expect
+      .poll(() => groups.evaluate((el) => el.scrollWidth - el.clientWidth), { timeout: 3000 })
+      .toBeLessThanOrEqual(1);
   });
 }
 
@@ -517,7 +516,7 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   await runExample(page, "GROUP BY + HAVING");
   const summary = page.locator(".meaning-summary");
   await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
-  await expect(page.locator(".natural-note")).toContainText("Worded by test-model");
+  await expect(page.locator(".natural-note")).toContainText("Purpose by test-model");
   await page.getByRole("button", { name: "Show the rules' wording" }).click();
   await expect(summary).toContainText("For each city");
   // Off: the rules' wording only.

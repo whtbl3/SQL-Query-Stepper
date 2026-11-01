@@ -111,7 +111,7 @@ export function Meaning({
           ) : written ? (
             <>
               {shownNatural
-                ? `Worded by ${natural.model} on this computer, from the facts below. `
+                ? `Purpose by ${natural.model} on this computer, checked against the query's conditions. `
                 : "The rules' wording. "}
               <button type="button" className="link" onClick={() => setRulesWording(!rulesWording)}>
                 {shownNatural ? "Show the rules' wording" : `Show ${natural.model}'s wording`}
