@@ -18,11 +18,13 @@ class TableError(ValueError):
 
 @dataclass
 class ParsedTable:
-    """A table as read from Markdown or CSV: raw text cells, None for NULL."""
+    """A table as read from Markdown, CSV or the grid: raw text cells, None for NULL.
+    `types` (the grid, spec 033): per column a chosen type, or "auto" to infer it."""
 
     name: str
     columns: list[str]
     rows: list[list[str | None]]
+    types: list[str] | None = None
 
 
 _INTEGER = re.compile(r"^-?\d+$")
@@ -80,6 +82,35 @@ _TYPES = [
 ]
 
 
+# Types a grid column can be given (spec 033): SQL type, converter, what a bad cell is not.
+CHOSEN_TYPES: dict[str, tuple[str, Any, str]] = {
+    "integer": ("BIGINT", _to_integer, "an integer"),
+    "decimal": ("DOUBLE", _to_decimal, "a decimal number"),
+    "text": ("VARCHAR", str, "text"),
+    "date": ("DATE", _to_date, "a date (YYYY-MM-DD)"),
+    "timestamp": ("TIMESTAMP", _to_timestamp, "a timestamp (YYYY-MM-DD HH:MM)"),
+    "boolean": ("BOOLEAN", _to_boolean, "true or false"),
+}
+
+
+def _chosen_column(
+    values: list[str | None], chosen: str, column: str, errors: list[str]
+) -> tuple[str, list[Any]]:
+    """Convert a column to the type the user chose; each bad cell adds an error."""
+    type_name, convert, word = CHOSEN_TYPES[chosen]
+    out: list[Any] = []
+    for i, v in enumerate(values):
+        if v is None:
+            out.append(None)
+            continue
+        try:
+            out.append(convert(v))
+        except (ValueError, KeyError):
+            errors.append(f"row {i + 1}, column {column}: {v!r} is not {word}")
+            out.append(None)
+    return type_name, out
+
+
 def _infer_column(values: list[str | None]) -> tuple[str, list[Any]]:
     """Pick a column type (same rules for Markdown and CSV) and convert its values."""
     if any(v is not None for v in values):
@@ -127,7 +158,17 @@ def _prepare(table: ParsedTable) -> _TypedTable:
             f"Table {table.name!r} has {len(table.rows):,} rows; the limit is {MAX_ROWS:,}."
         )
 
-    typed = [_infer_column([row[i] for row in table.rows]) for i in range(len(table.columns))]
+    chosen = table.types or ["auto"] * len(table.columns)
+    errors: list[str] = []
+    typed = [
+        _infer_column([row[i] for row in table.rows])
+        if chosen[i] in (None, "auto")
+        else _chosen_column([row[i] for row in table.rows], chosen[i], column, errors)
+        for i, column in enumerate(table.columns)
+    ]
+    if errors:
+        more = f" (and {len(errors) - 5} more)" if len(errors) > 5 else ""
+        raise TableError(f"Table {table.name!r}: " + "; ".join(errors[:5]) + more + ".")
     column_defs = ", ".join(
         [f'"{RID}" BIGINT'] + [f'"{c}" {t}' for c, (t, _) in zip(table.columns, typed, strict=True)]
     )

@@ -514,7 +514,8 @@ kbd {
 
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 3px;
   gap: 3px;
   border-radius: calc(var(--radius) + 2px);
@@ -3460,4 +3461,143 @@ kbd {
   .engine {
     display: none;
   }
+}
+
+/* ---------- Building a table in a grid (spec 033) ---------- */
+
+.builder {
+  display: grid;
+  gap: 12px;
+}
+
+.builder .field {
+  max-width: 320px;
+}
+
+.field-problem {
+  margin: 0;
+  font-size: 13px;
+  color: var(--status-removed);
+}
+
+.builder-scroll {
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.builder-grid {
+  width: max-content;
+  min-width: 100%;
+}
+
+.builder-grid th,
+.builder-grid td {
+  padding: 0;
+  border-right: 1px solid var(--border);
+}
+
+.builder-grid th {
+  padding: 4px;
+  vertical-align: top;
+}
+
+.builder-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.builder-grid input,
+.builder-grid select {
+  width: 100%;
+  min-width: 120px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.builder-grid .builder-name {
+  font-weight: 600;
+}
+
+.builder-grid .builder-type {
+  margin-top: 2px;
+  padding: 3px 6px;
+  font: 12.5px var(--font-ui);
+  color: var(--muted);
+  border-color: var(--border);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.builder-grid input:focus,
+.builder-grid select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.builder-grid input::placeholder {
+  color: var(--faint);
+  font-style: italic;
+}
+
+.builder-grid [aria-invalid="true"],
+.builder-grid td.bad input {
+  border-color: var(--status-removed);
+  background: color-mix(in srgb, var(--status-removed) 10%, transparent);
+}
+
+.builder-grid .rownum,
+.builder-grid .builder-add {
+  width: 52px;
+  min-width: 52px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.builder-x {
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 16px;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.builder-grid th:hover .builder-x,
+.builder-grid tr:hover .builder-x,
+.builder-x:focus-visible {
+  visibility: visible;
+}
+
+.builder-x:hover {
+  color: var(--status-removed);
+}
+
+.builder-add button {
+  width: 32px;
+  height: 28px;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.builder-add button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.builder .form-row {
+  justify-content: space-between;
+  align-items: center;
 }

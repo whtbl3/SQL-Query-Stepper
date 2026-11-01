@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
+from typing import Literal
 
 import duckdb
 from fastapi import FastAPI
@@ -36,6 +37,19 @@ class MarkdownIn(BaseModel):
 class CsvIn(BaseModel):
     name: str
     csv: str
+
+
+class GridColumn(BaseModel):
+    name: str
+    type: Literal["auto", "integer", "decimal", "text", "date", "timestamp", "boolean"] = "auto"
+
+
+class GridIn(BaseModel):
+    """A table typed in the grid (spec 033): cells as text, None for NULL."""
+
+    name: str
+    columns: list[GridColumn]
+    rows: list[list[str | None]]
 
 
 class StepsIn(BaseModel):
@@ -83,6 +97,28 @@ def load_csv(body: CsvIn):
     def parse() -> list[ParsedTable]:
         _check_size(body.csv)
         return [parse_csv(body.csv, body.name.strip())]
+
+    return _load(parse)
+
+
+@app.post("/api/tables/grid")
+def load_grid(body: GridIn):
+    def parse() -> list[ParsedTable]:
+        _check_size(body.model_dump_json())
+        width = len(body.columns)
+        for i, row in enumerate(body.rows):
+            if len(row) != width:
+                raise TableError(
+                    f"Table {body.name!r}: row {i + 1} has {len(row)} cells, not {width}."
+                )
+        return [
+            ParsedTable(
+                body.name.strip(),
+                [c.name.strip() for c in body.columns],
+                body.rows,
+                [c.type for c in body.columns],
+            )
+        ]
 
     return _load(parse)
 

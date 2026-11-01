@@ -5,9 +5,10 @@
  */
 
 export interface LoadEntry {
-  kind: "markdown" | "csv";
+  kind: "markdown" | "csv" | "grid";
+  /** The Markdown or CSV text; for a grid table (spec 033), its JSON. */
   text: string;
-  /** default_name for Markdown, table name for CSV */
+  /** default_name for Markdown, table name for CSV and grid */
   name: string;
   /** tables this load still provides (not replaced or deleted since) */
   tables: string[];

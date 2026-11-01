@@ -218,6 +218,18 @@ export async function loadCsv(name: string, csv: string): Promise<LoadResult[]> 
   return data.tables;
 }
 
+/** A table typed in the grid (spec 033): a type per column ("auto" infers it). */
+export interface GridTable {
+  name: string;
+  columns: { name: string; type: string }[];
+  rows: (string | null)[][];
+}
+
+export async function loadGrid(table: GridTable): Promise<LoadResult[]> {
+  const data = await post<{ tables: LoadResult[] }>("/api/tables/grid", table);
+  return data.tables;
+}
+
 export async function listTables(): Promise<TableInfo[]> {
   const data = await request<{ tables: TableInfo[] }>("GET", "/api/tables");
   return data.tables;

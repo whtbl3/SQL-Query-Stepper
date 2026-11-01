@@ -445,3 +445,33 @@ test("a phone does not scroll sideways and the examples fit the screen", async (
   expect(sheet.x + sheet.width).toBeLessThanOrEqual(390);
   expect(sheet.y + sheet.height).toBeLessThanOrEqual(844);
 });
+
+test("a table can be built in the grid with a type per column", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Add tables" }).first().click();
+  await page.getByRole("button", { name: "Build a table" }).click();
+  await page.getByPlaceholder("e.g. orders").last().fill("visits");
+  await page.getByLabel("Name of column 1").fill("visit_id");
+  await page.getByLabel("Name of column 2").fill("code");
+  await page.getByLabel("Name of column 3").fill("visited_on");
+  const cell = (r: number, c: number) => page.locator(`[data-cell="${r}:${c}"]`);
+  await cell(0, 0).fill("1");
+  await cell(0, 1).fill("007");
+  await cell(0, 2).fill("2024-01-05");
+  await cell(1, 0).fill("2");
+  await cell(1, 1).fill("042");
+  await cell(1, 2).fill("2024-02-31");
+  await page.getByLabel("Type of column code").selectOption("text");
+  await page.getByLabel("Type of column visited_on").selectOption("date");
+  // A cell that does not fit its type is marked and named.
+  await expect(page.locator(".builder .field-problem")).toContainText("'2024-02-31' is not a date");
+  await cell(1, 2).fill("2024-02-28");
+  await page.getByRole("button", { name: "Add table", exact: true }).click();
+  await expect(page.locator(".sidebar")).toContainText("visits");
+  // Text kept the leading zeros.
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("SELECT code FROM visits");
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(page.locator(".result-scroll > .data tbody")).toContainText("007");
+});
