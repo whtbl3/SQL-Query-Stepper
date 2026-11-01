@@ -164,12 +164,6 @@ def _meaning(sql: str) -> dict | None:
     return {**meaning, **(narrate(sql, schema) or {"purpose": None})}
 
 
-def meaning_facts(meaning: dict) -> str:
-    """What the rules say the query means, as the text the local model rewrites."""
-    head = meaning.get("purpose") or meaning["summary"]
-    return head + "".join(f"\n{p['name']}: {p['text']}" for p in meaning["parts"])
-
-
 @app.get("/api/llm")
 def llm_status():
     """Whether a local model can write the purpose in natural words (spec 034)."""
@@ -178,10 +172,8 @@ def llm_status():
 
 @app.post("/api/meaning/natural")
 def natural_meaning(body: NaturalIn):
-    meaning = _meaning(body.sql)
-    if meaning is None:
-        return {"text": None, "model": llm.MODEL, "reason": "no meaning for this query"}
-    return llm.natural(body.sql, meaning_facts(meaning), body.language)
+    """The query's purpose in one natural sentence by the local model (specs 034-036)."""
+    return llm.natural(body.sql, body.language)
 
 
 @app.post("/api/steps")

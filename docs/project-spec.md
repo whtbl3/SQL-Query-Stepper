@@ -202,6 +202,8 @@ naturally; a check keeps every value and adds none, else the rules' wording stay
 `GET /api/llm`, `POST /api/meaning/natural`. Nothing leaves the computer.
 Spec 035: an EN / VI switch for the model's wording (`language` in the request); the
 rules stay in English. Requests using DuckDB take one lock (one shared connection).
+Spec 036: the model gets the SQL and key facts and says the purpose in one sentence
+(not the clauses); it must keep the values of conditions and LIMIT, one retry.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
