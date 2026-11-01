@@ -197,3 +197,11 @@ def test_comments_and_odd_spacing(engine):
 def test_offsets_count_characters_not_bytes(engine):
     sql = "SELECT name AS \"tên\" FROM customers WHERE name <> 'Đức'"
     assert mains(engine, sql)["where:main"] == ["WHERE name <> 'Đức'"]
+
+
+def test_an_aggregate_without_group_by_owns_its_aggregates(engine):
+    """A total over all rows has no GROUP BY to point at: its own part is the aggregates,
+    so it gets a place in the editor (and its execution-order badge, spec 026)."""
+    sql = "SELECT COUNT(*) AS n, MAX(order_id) FROM orders"
+    group = next(s for s in build_steps(engine, sql) if s.kind == "group")
+    assert [sql[a:b] for a, b in group.highlight["main"]] == ["COUNT(*)", "MAX(order_id)"]

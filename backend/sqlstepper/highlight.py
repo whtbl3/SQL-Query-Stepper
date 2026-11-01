@@ -300,6 +300,9 @@ def add_highlights(sql: str, steps: list[Any]) -> None:
                 joins[path] += 1
             if step.kind == "group":
                 reads = _aggregates(text, node)
+                # A total over all rows has no GROUP BY: its own part is its aggregates.
+                if not main:
+                    main, reads = reads, []
         if step.scope is not None and step.kind != "per_row":
             context = [text.query(node)]
         highlight = {"main": _spans(main), "reads": _spans(reads), "context": _spans(context)}
