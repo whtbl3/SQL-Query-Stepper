@@ -203,7 +203,24 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
           >
             <header className="pipeline-group-head">
               <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
-              {/* Only a group that would fold: not the one holding the current step. */}
+              {group.reads.map((source) => {
+                const target = cteResultStep(steps, source, group.start);
+                return (
+                  <button
+                    key={source}
+                    type="button"
+                    className="reads"
+                    title={`${name} reads ${source}: go to the step that holds its rows`}
+                    disabled={target === null}
+                    onClick={() => target !== null && onSelect(target)}
+                  >
+                    reads <code>{source}</code>
+                    {target !== null && <span className="reads-step"> (step {target + 1})</span>}
+                  </button>
+                );
+              })}
+              {/* Last, at the right edge. Only a group that would fold: not the one holding the
+                  current step. */}
               {opened.has(group.start) && !(current >= group.start && current < group.end) && (
                 <button
                   type="button"
@@ -224,22 +241,6 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
                   </svg>
                 </button>
               )}
-              {group.reads.map((source) => {
-                const target = cteResultStep(steps, source, group.start);
-                return (
-                  <button
-                    key={source}
-                    type="button"
-                    className="reads"
-                    title={`${name} reads ${source}: go to the step that holds its rows`}
-                    disabled={target === null}
-                    onClick={() => target !== null && onSelect(target)}
-                  >
-                    reads <code>{source}</code>
-                    {target !== null && <span className="reads-step"> (step {target + 1})</span>}
-                  </button>
-                );
-              })}
             </header>
             {isFolded[gi] ? foldedNode(group) : boxes(group)}
           </section>
