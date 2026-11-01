@@ -335,7 +335,10 @@ export function DataTable({
                 {bands[r].first ? bands[r].label : ""}
               </td>
             )}
-            <td className="rownum">{r + 1}</td>
+            <td className="rownum">
+              {/* The traced row's number as a chip, like the step numbers (spec 025). */}
+              {traced?.has(r) ? <span className="trace-chip">{r + 1}</span> : r + 1}
+            </td>
             {rows[r].map((cell, c) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
               <td key={c} className={dataCellClass(cell, r, c)} style={sized(c)}>

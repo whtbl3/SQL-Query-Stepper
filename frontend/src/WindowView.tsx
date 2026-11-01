@@ -119,7 +119,7 @@ export function WindowView({
                   {bands[r].first ? partitionOf(r).replace(/^.* = /, "") : ""}
                 </td>
                 <td className="rownum">
-                  {r + 1}
+                  {traced?.has(r) ? <span className="trace-chip">{r + 1}</span> : r + 1}
                   {d.ties?.[r] && <span className="tie">tie</span>}
                 </td>
                 {row.map((cell, c) => (
