@@ -76,7 +76,7 @@ export function stepSummary(step: Step, previous: Step | undefined): string {
     case "having":
       return `Kept ${out} of ${rows(all, "group")}: those where ${detail} is TRUE.`;
     case "group":
-      return step.label.startsWith("no GROUP BY")
+      return step.label.startsWith("AGGREGATE")
         ? `All ${rows(all)} form one group.`
         : `Made ${rows(out, "group")} from ${rows(all)}.`;
     case "window": {

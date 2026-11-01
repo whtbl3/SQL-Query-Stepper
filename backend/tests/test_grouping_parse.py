@@ -67,7 +67,7 @@ def test_group_by_all_uses_every_non_aggregate_expression():
 def test_aggregates_without_group_by_form_one_group():
     spec = grouping("SELECT COUNT(*), SUM(amount) FROM orders")
     assert spec.keys == []
-    assert spec.label == "no GROUP BY: all rows form one group"
+    assert spec.label == "AGGREGATE COUNT(*), SUM(amount)"
 
 
 @pytest.mark.parametrize(

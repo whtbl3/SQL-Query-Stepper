@@ -78,7 +78,7 @@ describe("stepSummary", () => {
     const having = step("having", "HAVING COUNT(*) > 1", 2, statuses("kept", "removed"));
     expect(stepSummary(having, from)).toBe("Kept 1 of 2 groups: those where COUNT(*) > 1 is TRUE.");
     expect(stepSummary(step("group", "GROUP BY a", 4), from)).toBe("Made 4 groups from 6 rows.");
-    expect(stepSummary(step("group", "no GROUP BY: all rows form one group", 1), from)).toBe(
+    expect(stepSummary(step("group", "AGGREGATE COUNT(*)", 1), from)).toBe(
       "All 6 rows form one group.",
     );
     expect(stepSummary(step("select", "SELECT a, b", 6), from)).toBe(
