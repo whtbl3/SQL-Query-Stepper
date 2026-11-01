@@ -475,3 +475,27 @@ test("a table can be built in the grid with a type per column", async ({ page })
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(page.locator(".result-scroll > .data tbody")).toContainText("007");
 });
+
+test("deleting tables one after another keeps an undo for each", async ({ page, request }) => {
+  await runExample(page, "JOIN");
+  for (const name of ["products", "payments"]) {
+    await page.locator(".table-tree summary", { hasText: name }).click();
+    await page
+      .locator(".table-tree li", { hasText: name })
+      .getByRole("button", { name: "Delete" })
+      .click();
+  }
+  await expect(page.locator(".toast")).toHaveCount(2);
+  // Undo the first one only: the second still runs out.
+  await page
+    .locator(".toast", { hasText: "products" })
+    .getByRole("button", { name: "Undo" })
+    .click();
+  await expect(page.locator(".table-tree .table-name", { hasText: "products" })).toHaveCount(1);
+  await expect(page.locator(".toast")).toHaveCount(0, { timeout: 9000 });
+  const names = (
+    (await (await request.get("/api/tables")).json()).tables as { name: string }[]
+  ).map((t) => t.name);
+  expect(names).toContain("products");
+  expect(names).not.toContain("payments");
+});
