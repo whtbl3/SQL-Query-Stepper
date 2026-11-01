@@ -73,3 +73,21 @@ def test_without_a_model_nothing_breaks(client, monkeypatch):
     answer = client.post("/api/meaning/natural", json={"sql": "SELECT * FROM orders"}).json()
     assert answer["text"] is None
     assert "did not answer" in answer["reason"]
+
+
+def test_vietnamese_is_asked_in_vietnamese_and_kept_apart(client, monkeypatch):
+    prompts = []
+
+    def fake(prompt: str) -> str:
+        prompts.append(prompt)
+        return "Dựa trên dữ kiện, các đơn hàng, mỗi đơn một dòng."
+
+    monkeypatch.setattr(llm, "_generate", fake)
+    client.post("/api/tables", json={"default_name": "orders", "markdown": ORDERS})
+    sql = "SELECT order_id FROM orders"
+    vi = client.post("/api/meaning/natural", json={"sql": sql, "language": "vi"}).json()
+    # The opening the model adds anyway is cut.
+    assert vi["text"] == "Các đơn hàng, mỗi đơn một dòng."
+    assert "tiếng Việt" in prompts[0]
+    client.post("/api/meaning/natural", json={"sql": sql, "language": "en"})
+    assert len(prompts) == 2 and "plain English" in prompts[1]

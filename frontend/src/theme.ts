@@ -162,3 +162,22 @@ export function writeNatural(on: boolean): void {
     // No storage: the choice lasts until the page closes.
   }
 }
+
+const LANGUAGE_KEY = "sqlstepper.naturalLanguage";
+
+/** The language the local model writes the purpose in (spec 035). */
+export function readNaturalLanguage(): "en" | "vi" {
+  try {
+    return localStorage.getItem(LANGUAGE_KEY) === "vi" ? "vi" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function writeNaturalLanguage(language: "en" | "vi"): void {
+  try {
+    localStorage.setItem(LANGUAGE_KEY, language);
+  } catch {
+    // No storage: the choice lasts until the page closes.
+  }
+}

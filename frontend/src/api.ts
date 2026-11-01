@@ -248,8 +248,10 @@ export async function llmStatus(): Promise<LlmStatus> {
   return request<LlmStatus>("GET", "/api/llm");
 }
 
-export async function naturalMeaning(sql: string): Promise<NaturalMeaning> {
-  return post<NaturalMeaning>("/api/meaning/natural", { sql });
+export type Language = "en" | "vi";
+
+export async function naturalMeaning(sql: string, language: Language): Promise<NaturalMeaning> {
+  return post<NaturalMeaning>("/api/meaning/natural", { sql, language });
 }
 
 export async function listTables(): Promise<TableInfo[]> {

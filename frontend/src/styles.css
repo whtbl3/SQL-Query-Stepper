@@ -3681,3 +3681,27 @@ select option {
 .natural-note .link {
   font-size: inherit;
 }
+
+/* The language of the model's wording (spec 035): two small segments. */
+.natural-language {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.natural-language button {
+  padding: 1px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 11px var(--font-mono);
+  cursor: pointer;
+}
+
+.natural-language button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+}

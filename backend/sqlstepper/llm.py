@@ -17,7 +17,9 @@ from typing import Any
 MODEL = os.environ.get("SQLSTEPPER_OLLAMA_MODEL", "qwen2.5-coder:3b")
 MAX_CHARS = 700
 
-PROMPT = """Rewrite the facts below about a SQL query as one or two plain English \
+# Per language (spec 035): the same task and rules; the facts stay in English.
+PROMPTS = {
+    "en": """Rewrite the facts below about a SQL query as one or two plain English \
 sentences saying what the query returns.
 Rules: use only the facts; keep every number and quoted value; do not add anything; no \
 SQL; no preamble.
@@ -28,11 +30,25 @@ SQL:
 Facts:
 {facts}
 
-Sentence:"""
+Sentence:""",
+    "vi": """Viết lại các dữ kiện dưới đây về một câu truy vấn SQL thành một hoặc hai câu \
+tiếng Việt tự nhiên, nói câu truy vấn trả về gì.
+Quy tắc: chỉ dùng các dữ kiện; giữ nguyên tên bảng, tên cột, mọi con số và giá trị trong \
+dấu nháy; không thêm gì; không viết SQL; không mở đầu.
+
+SQL:
+{sql}
+
+Dữ kiện:
+{facts}
+
+Câu tiếng Việt:""",
+}
+PROMPT = PROMPTS["en"]
 
 _url: str | None = None
 _cpu_only = os.environ.get("SQLSTEPPER_OLLAMA_CPU") == "1"
-_cache: dict[tuple[str, str], dict[str, Any]] = {}
+_cache: dict[tuple[str, str, str], dict[str, Any]] = {}
 
 
 def _gateway() -> str | None:
@@ -143,18 +159,29 @@ def _in_name(number: str, facts: str) -> bool:
     return any(number in name for name in re.findall(r"`([^`]*)`", facts))
 
 
+# Openings the model adds although told not to ("Based on the facts, …").
+_PREAMBLE = re.compile(
+    r"^(based on the (given |above )?facts,?\s*"
+    r"|dựa (trên|vào) (các )?dữ kiện( đã cho| trên)?,?\s*)",
+    re.IGNORECASE,
+)
+
+
 def _clean(text: str) -> str:
-    text = text.strip().strip('"').strip()
-    return re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s+", " ", text.strip().strip('"').strip())
+    text = _PREAMBLE.sub("", text)
+    return text[:1].upper() + text[1:]
 
 
-def natural(sql: str, facts: str) -> dict[str, Any]:
-    """{text, model} when the rewrite passes the check; {text: None, reason} otherwise."""
-    key = (sql, facts)
+def natural(sql: str, facts: str, language: str = "en") -> dict[str, Any]:
+    """{text, model} when the rewrite passes the check; {text: None, reason} otherwise.
+    `language` "en" or "vi" (spec 035): the language the model writes in."""
+    key = (sql, facts, language)
     if key in _cache:
         return _cache[key]
     try:
-        text = _clean(_generate(PROMPT.format(sql=sql, facts=facts)))
+        prompt = PROMPTS.get(language, PROMPTS["en"])
+        text = _clean(_generate(prompt.format(sql=sql, facts=facts)))
     except (ConnectionError, OSError, ValueError) as e:
         return {"text": None, "model": MODEL, "reason": f"the local model did not answer ({e})"}
     problem = check(text, facts, sql)

@@ -200,6 +200,8 @@ Spec 033: "Build a table" in the Add tables dialog: a grid of named columns, eac
 Spec 034: an optional local model (Ollama, qwen2.5-coder:3b) rewords the rules' purpose
 naturally; a check keeps every value and adds none, else the rules' wording stays;
 `GET /api/llm`, `POST /api/meaning/natural`. Nothing leaves the computer.
+Spec 035: an EN / VI switch for the model's wording (`language` in the request); the
+rules stay in English. Requests using DuckDB take one lock (one shared connection).
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

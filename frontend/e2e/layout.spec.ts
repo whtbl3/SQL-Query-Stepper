@@ -524,3 +524,27 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   await page.getByRole("button", { name: "Natural wording" }).click();
   await expect(page.locator(".natural-note")).toHaveCount(0);
 });
+
+test("the local model can word the purpose in Vietnamese", async ({ page }) => {
+  await page.route("**/api/llm", (route) =>
+    route.fulfill({ json: { available: true, model: "test-model" } }),
+  );
+  const asked: string[] = [];
+  await page.route("**/api/meaning/natural", (route) => {
+    const language = route.request().postDataJSON().language as string;
+    asked.push(language);
+    route.fulfill({
+      json: {
+        text: language === "vi" ? "Các thành phố có đơn đã trả trên 100." : "Cities over 100.",
+        model: "test-model",
+      },
+    });
+  });
+  await runExample(page, "GROUP BY + HAVING");
+  await expect(page.locator(".meaning-summary")).toHaveText("Cities over 100.");
+  await page.getByRole("button", { name: "VI", exact: true }).click();
+  await expect(page.locator(".meaning-summary")).toHaveText(
+    "Các thành phố có đơn đã trả trên 100.",
+  );
+  expect(asked).toEqual(["en", "vi"]);
+});
