@@ -1,5 +1,6 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
+import threading
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -55,6 +56,8 @@ class GridIn(BaseModel):
 
 class NaturalIn(BaseModel):
     sql: str
+    # The language the local model writes in (spec 035); the rules stay in English.
+    language: Literal["en", "vi"] = "en"
 
 
 class StepsIn(BaseModel):
@@ -78,9 +81,16 @@ def _check_size(text: str) -> None:
         raise _TooLarge(f"Input is larger than {MAX_BYTES // 1_000_000} MB.")
 
 
+# One DuckDB connection serves every request, and requests run in threads: whatever uses
+# it takes this lock, so two never run on it at once (the natural wording of spec 034 asks
+# for the meaning while the steps are being built). The local model is asked outside it.
+_engine_lock = threading.RLock()
+
+
 def _load(parse: Callable[[], list[ParsedTable]]):
     try:
-        results = engine.load_tables(parse())
+        with _engine_lock:
+            results = engine.load_tables(parse())
     except _TooLarge as e:
         return _error("too_large", str(e))
     except (MarkdownTableError, CsvError, TableError) as e:
@@ -130,13 +140,15 @@ def load_grid(body: GridIn):
 
 @app.get("/api/tables")
 def list_tables():
-    return {"tables": engine.list_tables()}
+    with _engine_lock:
+        return {"tables": engine.list_tables()}
 
 
 @app.delete("/api/tables/{name}")
 def delete_table(name: str):
     try:
-        engine.drop_table(name)
+        with _engine_lock:
+            engine.drop_table(name)
     except TableError as e:
         return _error("table", str(e))
     return {"deleted": name}
@@ -144,7 +156,8 @@ def delete_table(name: str):
 
 def _meaning(sql: str) -> dict | None:
     """The summary and CTE texts (spec 028) and the purpose (spec 030)."""
-    schema = schema_of(engine)
+    with _engine_lock:
+        schema = schema_of(engine)
     meaning = query_meaning(sql, schema=schema)
     if meaning is None:
         return None
@@ -168,11 +181,16 @@ def natural_meaning(body: NaturalIn):
     meaning = _meaning(body.sql)
     if meaning is None:
         return {"text": None, "model": llm.MODEL, "reason": "no meaning for this query"}
-    return llm.natural(body.sql, meaning_facts(meaning))
+    return llm.natural(body.sql, meaning_facts(meaning), body.language)
 
 
 @app.post("/api/steps")
 def steps(body: StepsIn):
+    with _engine_lock:
+        return _steps(body)
+
+
+def _steps(body: StepsIn):
     try:
         result = build_steps(engine, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
     except StepError as e:

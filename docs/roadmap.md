@@ -36,6 +36,7 @@
 | 32 | A layout for every screen width | Implemented | [032](../specs/032-responsive/spec.md) |
 | 33 | Build a table by typing it | Implemented | [033](../specs/033-table-builder/spec.md) |
 | 34 | The purpose in natural words from a local model | Implemented | [034](../specs/034-local-llm-wording/spec.md) |
+| 35 | The local model's wording in Vietnamese | Implemented | [035](../specs/035-vietnamese-wording/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

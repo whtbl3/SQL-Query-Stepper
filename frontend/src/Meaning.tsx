@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import type { NaturalMeaning, QueryMeaning, Step } from "./api";
+import type { Language, NaturalMeaning, QueryMeaning, Step } from "./api";
 import { clauseOf, stepKeyword } from "./clause";
 import { useMedia } from "./theme";
 
@@ -33,6 +33,9 @@ interface Props {
     onToggle: () => void;
     /** "pending" while the model writes; null when off or not asked yet. */
     result: NaturalMeaning | "pending" | null;
+    /** The language the model writes in (spec 035); the rules stay in English. */
+    language: Language;
+    onLanguage: (language: Language) => void;
   } | null;
 }
 
@@ -77,12 +80,28 @@ export function Meaning({
             Natural wording
           </button>
         )}
+        {natural?.on && (
+          <fieldset className="natural-language">
+            <legend className="visually-hidden">Language of the natural wording</legend>
+            {(["en", "vi"] as const).map((language) => (
+              <button
+                key={language}
+                type="button"
+                aria-pressed={natural.language === language}
+                title={language === "en" ? "English" : "Tiếng Việt"}
+                onClick={() => natural.onLanguage(language)}
+              >
+                {language.toUpperCase()}
+              </button>
+            ))}
+          </fieldset>
+        )}
       </h2>
       {meaning && (
         <p className={shownNatural ? "meaning-summary natural" : "meaning-summary"}>
           {/* What the query is for (spec 030), or what it returns for shapes the rules do
               not know; the local model's wording of it when that passed its check. */}
-          {shownNatural ? written : <Words text={meaning.purpose ?? meaning.summary} />}
+          <Words text={shownNatural && written ? written : (meaning.purpose ?? meaning.summary)} />
         </p>
       )}
       {natural?.on && meaning && (
