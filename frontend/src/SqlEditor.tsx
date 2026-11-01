@@ -20,7 +20,7 @@ const syntaxStyle = HighlightStyle.define([
 ]);
 
 const editorTheme = EditorView.theme({
-  "&": { backgroundColor: "transparent", color: "var(--text)", fontSize: "15px" },
+  "&": { backgroundColor: "transparent", color: "var(--text)", fontSize: "16.5px" },
   ".cm-content": { fontFamily: "var(--font-mono)", padding: "12px 0", caretColor: "var(--text)" },
   ".cm-gutters": {
     backgroundColor: "transparent",
