@@ -816,7 +816,11 @@ kbd {
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* The step's number hangs to the left of its keyword, outside the centring, so the
+   keyword sits right under its circle. */
 .step-order {
+  position: absolute;
+  right: 100%;
   margin-right: 5px;
   font: 12px var(--font-mono);
   color: var(--faint);
@@ -824,6 +828,7 @@ kbd {
 }
 
 .step-keyword {
+  position: relative;
   font: 600 14px var(--font-mono);
   color: var(--clause);
   white-space: nowrap;
@@ -3136,18 +3141,27 @@ kbd {
 
 /* Following one row (spec 025): its rows carry a bar and a tint in every step; the
    trail above the table lists its stops. */
-/* A traced row: a light wash across the row and its number in bold, nothing else (the
-   status bar at the left stays the only bar); hover keeps its own blue tint. */
+/* A traced row (spec 025): its number becomes a filled chip, like the step numbers in
+   the editor and the meaning panel, over the faintest wash; no frame, no second bar. */
 .data tbody tr.traced td {
   background-image: linear-gradient(
-    color-mix(in srgb, var(--trace, #f2c94c) 10%, transparent),
-    color-mix(in srgb, var(--trace, #f2c94c) 10%, transparent)
+    color-mix(in srgb, var(--trace, #f2c94c) 5%, transparent),
+    color-mix(in srgb, var(--trace, #f2c94c) 5%, transparent)
   );
 }
 
-.data tbody tr.traced td.rownum {
-  color: var(--trace, #f2c94c);
+.trace-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--trace, #f2c94c);
+  color: var(--bg);
   font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
 }
 
 .data tbody tr.traceable {
@@ -3230,13 +3244,18 @@ kbd {
   margin-left: auto;
 }
 
-.outline-table tr.group-head.traced th,
-.outline-table tr.group-head.traced td {
-  box-shadow: inset 0 2px 0 var(--trace), inset 0 -2px 0 var(--trace);
+/* A traced group: its label in a pill outlined in the trace colour, no lines. */
+.outline-table tr.group-head.traced .expand {
+  padding: 1px 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--trace);
 }
 
 .window-table tbody tr.traced td:not(.band) {
-  box-shadow: inset 0 2px 0 var(--trace), inset 0 -2px 0 var(--trace);
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--trace) 5%, transparent),
+    color-mix(in srgb, var(--trace) 5%, transparent)
+  );
 }
 
 /* ---------- Execution order badges (spec 026) ---------- */
