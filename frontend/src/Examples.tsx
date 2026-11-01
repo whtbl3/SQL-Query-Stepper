@@ -33,6 +33,15 @@ export function ExamplesMenu({ onPick }: { onPick: (sql: string) => void }) {
     <details
       ref={menu}
       className="examples-menu"
+      // Open towards the side with more room, so no example is cut off at the pane's top
+      // or bottom; the list scrolls within that room.
+      onToggle={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        const above = box.top;
+        const below = window.innerHeight - box.bottom;
+        e.currentTarget.classList.toggle("below", below > above);
+        e.currentTarget.style.setProperty("--room", `${Math.max(above, below) - 16}px`);
+      }}
       onKeyDown={(e) => e.key === "Escape" && close()}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
