@@ -34,6 +34,7 @@
 | 30 | The query's purpose in plain words | Implemented | [030](../specs/030-meaning-narrative/spec.md) |
 | 31 | More of the purpose in plain words (CASE, shares, VALUES) | Implemented | [031](../specs/031-purpose-rules/spec.md) |
 | 32 | A layout for every screen width | Implemented | [032](../specs/032-responsive/spec.md) |
+| 33 | Build a table by typing it | Implemented | [033](../specs/033-table-builder/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

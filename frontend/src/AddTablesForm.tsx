@@ -1,4 +1,6 @@
 import { type DragEvent, useState } from "react";
+import { TableBuilder } from "./TableBuilder";
+import type { GridTable } from "./api";
 import { fileToTableName } from "./tableName";
 
 const MAX_BYTES = 1_000_000;
@@ -30,12 +32,14 @@ interface Props {
   error: string | null;
   onLoadMarkdown: (markdown: string, defaultName: string) => Promise<boolean>;
   onLoadCsv: (files: PendingCsv[]) => Promise<boolean>;
+  /** A table typed in the grid (spec 033). */
+  onLoadGrid: (table: GridTable) => Promise<boolean>;
   onError: (message: string) => void;
 }
 
-type Source = "paste" | "csv";
+type Source = "paste" | "csv" | "build";
 
-export function AddTablesForm({ error, onLoadMarkdown, onLoadCsv, onError }: Props) {
+export function AddTablesForm({ error, onLoadMarkdown, onLoadCsv, onLoadGrid, onError }: Props) {
   const [source, setSource] = useState<Source>("paste");
   const [markdown, setMarkdown] = useState(SAMPLE_PASTE);
   const [defaultName, setDefaultName] = useState("");
@@ -90,9 +94,14 @@ export function AddTablesForm({ error, onLoadMarkdown, onLoadCsv, onError }: Pro
         <button type="button" aria-pressed={source === "csv"} onClick={() => setSource("csv")}>
           Upload CSV
         </button>
+        <button type="button" aria-pressed={source === "build"} onClick={() => setSource("build")}>
+          Build a table
+        </button>
       </div>
 
-      {source === "paste" ? (
+      {source === "build" ? (
+        <TableBuilder onAdd={onLoadGrid} />
+      ) : source === "paste" ? (
         <>
           <p className="hint">
             Put a line with the table name above each table. Rows start with <code>|</code>; empty

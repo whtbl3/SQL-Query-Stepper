@@ -11,6 +11,7 @@ import { StepBody } from "./StepBody";
 import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
+  type GridTable,
   type LoadResult,
   type QueryMeaning,
   type QueryTable,
@@ -19,6 +20,7 @@ import {
   deleteTable,
   listTables,
   loadCsv,
+  loadGrid,
   loadMarkdown,
   runQuery,
   runSteps,
@@ -67,6 +69,7 @@ function describe(results: LoadResult[]): string {
 }
 
 function sendLoad(entry: LoadEntry): Promise<LoadResult[]> {
+  if (entry.kind === "grid") return loadGrid(JSON.parse(entry.text) as GridTable);
   return entry.kind === "markdown"
     ? loadMarkdown(entry.text, entry.name)
     : loadCsv(entry.name, entry.text);
@@ -190,6 +193,10 @@ export function App() {
     return loadAndClose(
       files.map((f) => ({ kind: "csv" as const, text: f.text, name: f.name.trim() })),
     );
+  }
+
+  function onLoadGrid(table: GridTable) {
+    return loadAndClose([{ kind: "grid", text: JSON.stringify(table), name: table.name }]);
   }
 
   function openAdd() {
@@ -591,11 +598,12 @@ export function App() {
         />
       )}
 
-      <Dialog open={addOpen} title="Add tables" onClose={() => setAddOpen(false)}>
+      <Dialog open={addOpen} title="Add tables" wide onClose={() => setAddOpen(false)}>
         <AddTablesForm
           error={tableError}
           onLoadMarkdown={onLoadMarkdown}
           onLoadCsv={onLoadCsv}
+          onLoadGrid={onLoadGrid}
           onError={setTableError}
         />
       </Dialog>
