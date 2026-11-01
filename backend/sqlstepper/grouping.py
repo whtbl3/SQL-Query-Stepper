@@ -4,6 +4,7 @@ DuckDB forms the groups, lists each group's member rows and computes every aggre
 (ADR 0001); this module only decides what to ask for and puts the answers into words.
 """
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -127,9 +128,15 @@ def aggregate_argument(agg: exp.Expression) -> exp.Expression | None:
 
 
 def show_value(value: Any) -> str:
-    """A value as SQL would write it, with whole doubles shown without `.0`."""
+    """A value as SQL would write it, for reading: whole doubles without `.0`, others to
+    two decimals (three significant digits when smaller), marked ≈ when that rounded them.
+    Only for display; the steps compare the full values."""
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
+    if isinstance(value, float) and math.isfinite(value):
+        short = f"{value:.2f}" if abs(value) >= 0.01 else f"{value:.3g}"
+        short = short.rstrip("0").rstrip(".") if "." in short and "e" not in short else short
+        return short if float(short) == value else f"≈{short}"
     return sql_literal(value)
 
 

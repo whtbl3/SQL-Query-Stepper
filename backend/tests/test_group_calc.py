@@ -103,3 +103,12 @@ def test_calculations_reach_the_group_step(engine):
 )
 def test_a_single_value_is_said_plainly(aggregate, inputs, expected):
     assert calculation(agg(aggregate), 12.0, inputs, len(inputs)) == expected
+
+
+def test_long_decimals_are_rounded_for_reading_and_marked():
+    from sqlstepper.grouping import show_value
+
+    assert show_value(106.66666666666667) == "≈106.67"
+    assert show_value(2.25) == "2.25"
+    assert show_value(180.0) == "180"
+    assert show_value(0.004567) == "≈0.00457"
