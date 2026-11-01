@@ -95,7 +95,9 @@ def parse_grouping(select: exp.Select, source_columns: set[str]) -> GroupingSpec
     if group is None:
         if not aggregates:
             return None
-        return GroupingSpec([], aggregates, "no GROUP BY: all rows form one group", uses)
+        # No GROUP BY: the step only works out its aggregates over all the rows (one group).
+        label = "AGGREGATE " + ", ".join(a.sql("duckdb") for a in aggregates)
+        return GroupingSpec([], aggregates, label, uses)
 
     for item in group.expressions:
         for node_type, name in _GROUPING_SETS.items():

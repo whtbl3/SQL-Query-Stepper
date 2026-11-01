@@ -38,6 +38,8 @@ interface StepLike {
 export function stepKeyword(step: StepLike): string {
   // Set operations: the label is the operator ("UNION ALL").
   if (step.kind === "setop") return step.label;
+  // Aggregates without GROUP BY: all rows are one group; no GROUP BY to name.
+  if (step.kind === "group" && step.label.startsWith("AGGREGATE")) return "AGGREGATE";
   return step.detail?.join_type ?? clauseOf(step.kind).keyword;
 }
 

@@ -61,7 +61,7 @@ def test_after_a_join(engine):
 
 def test_no_group_by_is_one_group(engine):
     group = group_step(engine, "SELECT COUNT(*), MAX(order_id) FROM orders")
-    assert group.label == "no GROUP BY: all rows form one group"
+    assert group.label == "AGGREGATE COUNT(*), MAX(order_id)"
     assert group.rows == [[5, 5]]
     assert member_rows(group, 0) == [1, 2, 3, 4, 5]
     assert "no GROUP BY: all rows form one group" in group.detail["notes"]
