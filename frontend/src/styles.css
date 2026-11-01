@@ -3135,25 +3135,18 @@ kbd {
 
 /* Following one row (spec 025): its rows carry a bar and a tint in every step; the
    trail above the table lists its stops. */
-/* A traced row: a faint wash of the trace colour and a bar at its left, no frame (it cut
-   across the column lines); the hover tint and a join's pair colours stay distinct. */
+/* A traced row: a light wash across the row and its number in bold, nothing else (the
+   status bar at the left stays the only bar); hover keeps its own blue tint. */
 .data tbody tr.traced td {
   background-image: linear-gradient(
-    color-mix(in srgb, var(--trace, #f2c94c) 7%, transparent),
-    color-mix(in srgb, var(--trace, #f2c94c) 7%, transparent)
+    color-mix(in srgb, var(--trace, #f2c94c) 10%, transparent),
+    color-mix(in srgb, var(--trace, #f2c94c) 10%, transparent)
   );
 }
 
 .data tbody tr.traced td.rownum {
   color: var(--trace, #f2c94c);
   font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--trace, #f2c94c);
-}
-
-.data tbody tr.trace-origin td.rownum::before {
-  content: "● ";
-  font-size: 10px;
-  vertical-align: 1px;
 }
 
 .data tbody tr.traceable {
