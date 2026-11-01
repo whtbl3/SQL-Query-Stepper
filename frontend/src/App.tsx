@@ -223,8 +223,9 @@ export function App() {
   // Deleting waits a few seconds so it can be undone: the table leaves the list at once
   // and is removed from the server when the time is up (or when a query runs).
   const UNDO_MS = 6000;
-  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
-  const pendingTimer = useRef<number | null>(null);
+  // Several deletes can wait at once, each with its own time and Undo.
+  const [pendingDeletes, setPendingDeletes] = useState<string[]>([]);
+  const pendingTimers = useRef(new Map<string, number>());
 
   async function deleteNow(name: string) {
     try {
@@ -236,32 +237,38 @@ export function App() {
     setTables(await listTables());
   }
 
-  /** Carry out the delete waiting for its undo time, if any. */
-  async function commitPendingDelete() {
-    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
-    pendingTimer.current = null;
-    const name = pendingDelete;
-    setPendingDelete(null);
-    if (name) await deleteNow(name);
+  function forget(names: string[]) {
+    for (const name of names) {
+      const timer = pendingTimers.current.get(name);
+      if (timer !== undefined) window.clearTimeout(timer);
+      pendingTimers.current.delete(name);
+    }
+    setPendingDeletes((list) => list.filter((n) => !names.includes(n)));
   }
 
-  async function onDelete(name: string) {
+  /** Carry out every delete still waiting for its undo time (before a query runs). */
+  async function commitPendingDelete() {
+    const names = [...pendingTimers.current.keys()];
+    forget(names);
+    for (const name of names) await deleteNow(name);
+  }
+
+  function onDelete(name: string) {
     setNotice(null);
     setTableError(null);
-    // One delete waits at a time: an earlier one is carried out now.
-    await commitPendingDelete();
-    setPendingDelete(name);
-    pendingTimer.current = window.setTimeout(() => {
-      pendingTimer.current = null;
-      setPendingDelete(null);
-      deleteNow(name);
-    }, UNDO_MS);
+    if (pendingTimers.current.has(name)) return;
+    setPendingDeletes((list) => [...list, name]);
+    pendingTimers.current.set(
+      name,
+      window.setTimeout(() => {
+        forget([name]);
+        deleteNow(name);
+      }, UNDO_MS),
+    );
   }
 
-  function undoDelete() {
-    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
-    pendingTimer.current = null;
-    setPendingDelete(null);
+  function undoDelete(names: string[]) {
+    forget(names);
   }
 
   /** Show a correlated subquery's steps for another outer row; stay on its answers. */
@@ -587,7 +594,7 @@ export function App() {
       )}
       {panelOpen && (
         <TablesPanel
-          tables={tables.filter((t) => t.name !== pendingDelete)}
+          tables={tables.filter((t) => !pendingDeletes.includes(t.name))}
           notice={notice}
           error={addOpen ? null : tableError}
           onAdd={openAdd}
@@ -791,16 +798,39 @@ export function App() {
         </div>
       </main>
 
-      {pendingDelete && (
-        <output className="toast">
-          <span>
-            Deleted <strong>{pendingDelete}</strong>
-          </span>
-          <button type="button" className="link" onClick={undoDelete}>
-            Undo
-          </button>
-          <span className="toast-timer" style={{ "--undo-ms": `${UNDO_MS}ms` } as CSSProperties} />
-        </output>
+      {pendingDeletes.length > 0 && (
+        // The newest three deletes have their own notice; older ones share a line.
+        <div className="toasts">
+          {pendingDeletes.length > 3 && (
+            <output className="toast toast-more">
+              <span>
+                Deleted {pendingDeletes.length - 3} more{" "}
+                {pendingDeletes.length - 3 === 1 ? "table" : "tables"}
+              </span>
+              <button
+                type="button"
+                className="link"
+                onClick={() => undoDelete(pendingDeletes.slice(0, -3))}
+              >
+                Undo
+              </button>
+            </output>
+          )}
+          {pendingDeletes.slice(-3).map((name) => (
+            <output className="toast" key={name}>
+              <span>
+                Deleted <strong>{name}</strong>
+              </span>
+              <button type="button" className="link" onClick={() => undoDelete([name])}>
+                Undo
+              </button>
+              <span
+                className="toast-timer"
+                style={{ "--undo-ms": `${UNDO_MS}ms` } as CSSProperties}
+              />
+            </output>
+          ))}
+        </div>
       )}
     </div>
   );
