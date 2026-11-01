@@ -128,7 +128,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 14px / 1.5 var(--font-ui);
+  font: 15.5px / 1.5 var(--font-ui);
 }
 
 h1,
@@ -150,7 +150,7 @@ textarea {
 }
 
 kbd {
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   padding: 1px 5px;
   border: 1px solid var(--border);
   border-bottom-width: 2px;
@@ -201,13 +201,13 @@ kbd {
 }
 
 .brand h1 {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .engine {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   padding: 2px 8px;
   border: 1px solid var(--border);
@@ -246,7 +246,7 @@ kbd {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 16px;
+  font-size: 17.5px;
   line-height: 1;
 }
 
@@ -276,14 +276,14 @@ kbd {
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -298,13 +298,13 @@ kbd {
 }
 
 .paste {
-  font: 12.5px / 1.45 var(--font-mono);
+  font: 14px / 1.45 var(--font-mono);
   resize: vertical;
 }
 
 .banner {
   display: block;
-  font-size: 13px;
+  font-size: 14.5px;
   padding: 8px 10px;
   border-radius: var(--radius);
   border-left: 3px solid;
@@ -331,7 +331,7 @@ kbd {
 }
 
 .sidebar-head h2 {
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 600;
   display: flex;
   align-items: baseline;
@@ -358,7 +358,7 @@ kbd {
 
 .count {
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -420,7 +420,7 @@ kbd {
 
 .table-name {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 15.5px;
   color: var(--clause-from);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -430,7 +430,7 @@ kbd {
 .table-rows {
   margin-left: auto;
   flex: none;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -440,7 +440,7 @@ kbd {
   margin: 2px 0 0 26px;
   padding: 4px 0 4px 10px;
   border-left: 1px solid var(--border);
-  font: 13px / 1.6 var(--font-mono);
+  font: 14.5px / 1.6 var(--font-mono);
 }
 
 .columns li {
@@ -483,7 +483,7 @@ kbd {
   border-radius: 4px;
   background: transparent;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 14.5px;
   cursor: pointer;
 }
 
@@ -497,7 +497,7 @@ kbd {
 
 .primary.small {
   padding: 5px 10px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 /* ---------- Add tables form (in a dialog) ---------- */
@@ -564,7 +564,7 @@ kbd {
 .dropzone strong {
   color: var(--text);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .dropzone:hover,
@@ -631,7 +631,7 @@ kbd {
 }
 
 .dialog-head h2 {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   display: flex;
   align-items: baseline;
@@ -689,13 +689,13 @@ kbd {
 
 .query-error .kind {
   flex: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--bad);
 }
 
 .query-error p {
-  font: 13px / 1.5 var(--font-mono);
+  font: 14.5px / 1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -817,13 +817,13 @@ kbd {
 
 .step-order {
   margin-right: 5px;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
 
 .step-keyword {
-  font: 600 12.5px var(--font-mono);
+  font: 600 14px var(--font-mono);
   color: var(--clause);
   white-space: nowrap;
 }
@@ -834,7 +834,7 @@ kbd {
 
 .step-detail {
   max-width: 100%;
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -846,7 +846,7 @@ kbd {
 }
 
 .step-count {
-  font: 11.5px var(--font-mono);
+  font: 12.5px var(--font-mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -881,7 +881,7 @@ kbd {
 }
 
 .result-head h2 {
-  font: 600 15px var(--font-mono);
+  font: 600 16.5px var(--font-mono);
 }
 
 .result-keyword {
@@ -889,7 +889,7 @@ kbd {
 }
 
 .result-head code {
-  font: 12.5px var(--font-mono);
+  font: 14px var(--font-mono);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -900,7 +900,7 @@ kbd {
   padding: 0;
   display: flex;
   gap: 14px;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -929,7 +929,7 @@ kbd {
 .result-foot {
   padding: 8px 14px;
   border-top: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -949,7 +949,7 @@ kbd {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font: 13px / 1.4 var(--font-mono);
+  font: 14.5px / 1.4 var(--font-mono);
 }
 
 .data th {
@@ -967,7 +967,7 @@ kbd {
 .data th .type {
   display: block;
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1008,7 +1008,7 @@ kbd {
 }
 
 .data .null {
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 6px;
   border-radius: 4px;
   color: var(--status-null);
@@ -1086,12 +1086,12 @@ kbd {
 
 .data .from {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   border-left: 1px solid var(--border);
 }
 
 .data .why {
-  font: 12.5px / 1.4 var(--font-ui);
+  font: 14px / 1.4 var(--font-ui);
   color: var(--muted);
   white-space: normal;
   min-width: 220px;
@@ -1109,7 +1109,7 @@ kbd {
 
 .unmatched h3 {
   margin: 0 0 2px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   display: flex;
   gap: 8px;
@@ -1134,15 +1134,15 @@ kbd {
   border-left: 3px solid var(--status-removed);
   border-radius: 4px;
   background: var(--raised);
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 .unmatched-source {
-  font: 600 12.5px var(--font-mono);
+  font: 600 14px var(--font-mono);
 }
 
 .unmatched-values {
-  font: 12.5px var(--font-mono);
+  font: 14px var(--font-mono);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -1179,7 +1179,7 @@ kbd {
   min-width: 46px;
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-align: center;
 }
@@ -1211,14 +1211,14 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
   cursor: pointer;
 }
 
 .result-note {
   padding: 8px 14px 0;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -1227,7 +1227,7 @@ kbd {
 .data .cell-note {
   display: block;
   margin-top: 2px;
-  font: 11.5px / 1.35 var(--font-ui);
+  font: 12.5px / 1.35 var(--font-ui);
   color: var(--muted);
   white-space: normal;
   max-width: 320px;
@@ -1248,7 +1248,7 @@ kbd {
   border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1282,7 +1282,7 @@ kbd {
 .outline-table .expand::before {
   content: "▸ ";
   color: var(--clause-group);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .outline-table .expand[aria-expanded="true"]::before {
@@ -1291,7 +1291,7 @@ kbd {
 
 .outline-table .group-size {
   display: block;
-  font: 11.5px var(--font-ui);
+  font: 12.5px var(--font-ui);
   font-weight: 400;
   color: var(--muted);
   padding-left: 14px;
@@ -1321,7 +1321,7 @@ kbd {
 
 .join-inputs h3 {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   display: flex;
   gap: 8px;
@@ -1389,13 +1389,13 @@ kbd {
 .data thead .uses {
   display: block;
   margin-top: 2px;
-  font: 400 12px var(--font-ui);
+  font: 400 13px var(--font-ui);
   color: var(--muted);
   white-space: normal;
 }
 
 .outline-table .filtered-out {
-  font: italic 11.5px var(--font-ui);
+  font: italic 12.5px var(--font-ui);
   color: var(--faint);
 }
 
@@ -1408,13 +1408,13 @@ kbd {
 .join-inputs .join-hint {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 /* Plain mono names, no chip box: the box padding pushed commas away from the names. */
 .data thead .uses .use-column {
-  font: 600 12px var(--font-mono);
+  font: 600 13px var(--font-mono);
   color: var(--text);
 }
 
@@ -1427,7 +1427,7 @@ kbd {
 .data th.extra,
 .data td.extra {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   border-left: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -1442,7 +1442,7 @@ kbd {
 .window-summary {
   margin: 0;
   padding: 10px 14px 0;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -1452,7 +1452,7 @@ kbd {
 .window-table td.band {
   width: 1%;
   padding: 0 8px;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1492,7 +1492,7 @@ kbd {
   margin-left: 6px;
   padding: 0 4px;
   border-radius: 3px;
-  font: 600 10px var(--font-ui);
+  font: 600 11px var(--font-ui);
   color: var(--bg);
   background: var(--clause-window);
 }
@@ -1524,7 +1524,7 @@ kbd {
 
 .window-table .tie {
   margin-left: 6px;
-  font: 600 10px var(--font-ui);
+  font: 600 11px var(--font-ui);
   color: var(--status-null);
 }
 
@@ -1551,7 +1551,7 @@ kbd {
 .window-explain ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 /* ---------- CTE steps (spec 008) ---------- */
@@ -1592,14 +1592,14 @@ kbd {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .pipeline-group-name code,
 .reads code,
 .cte-banner code {
-  font: 600 12px var(--font-mono);
+  font: 600 13px var(--font-mono);
   color: var(--text);
 }
 
@@ -1609,7 +1609,7 @@ kbd {
   border-radius: 999px;
   background: none;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1627,7 +1627,7 @@ kbd {
   padding: 0 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
   vertical-align: middle;
@@ -1636,7 +1636,7 @@ kbd {
 .cte-banner {
   margin: 0;
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }
@@ -1689,7 +1689,7 @@ kbd {
 .data td.band {
   width: 1%;
   padding: 0 8px;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1758,7 +1758,7 @@ kbd {
 
 .player-count {
   min-width: 52px;
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1810,7 +1810,7 @@ kbd {
   border-radius: var(--radius);
   background: var(--raised);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1832,7 +1832,7 @@ kbd {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -1847,7 +1847,7 @@ kbd {
   display: inline-flex;
   gap: 8px;
   align-items: baseline;
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--clause-subquery);
 }
 
@@ -1956,7 +1956,7 @@ kbd {
   align-items: baseline;
   gap: 4px 10px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--text);
 }
 
@@ -1964,7 +1964,7 @@ kbd {
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  font: 12px var(--font-mono);
+  font: 13px var(--font-mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1993,7 +1993,7 @@ kbd {
 }
 
 .welcome h2 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -2054,17 +2054,17 @@ kbd {
 
 .example-title {
   grid-area: title;
-  font: 600 13px var(--font-mono);
+  font: 600 14.5px var(--font-mono);
 }
 
 .example-text {
   grid-area: text;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .brand-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -2090,7 +2090,7 @@ kbd {
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--text);
   cursor: pointer;
 }
@@ -2194,11 +2194,11 @@ kbd {
   max-width: 60px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pipeline li.compact .step-count {
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .pipeline li.compact .step-count .fewer,
@@ -2216,7 +2216,7 @@ kbd {
 }
 
 .pipeline-group-head .fold {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* The fold button of an opened group: a small icon button. */
@@ -2349,7 +2349,7 @@ kbd {
   border: 2px solid var(--clause);
   color: var(--clause);
   background: color-mix(in srgb, var(--clause) 14%, var(--bg));
-  font: 600 12px var(--font-mono);
+  font: 600 13px var(--font-mono);
 }
 
 .round-strip li.current .round-dot {
@@ -2365,7 +2365,7 @@ kbd {
 }
 
 .round-text {
-  font: 11.5px var(--font-mono);
+  font: 12.5px var(--font-mono);
   color: var(--muted);
 }
 
@@ -2376,7 +2376,7 @@ kbd {
 .iterations-table .round-head th {
   padding: 8px 12px 4px;
   text-align: left;
-  font: 600 12px var(--font-mono);
+  font: 600 13px var(--font-mono);
   color: var(--clause);
   background: color-mix(in srgb, var(--clause) 6%, transparent);
   border-top: 1px solid var(--border);
@@ -2393,7 +2393,7 @@ kbd {
   border-radius: 999px;
   color: var(--bg);
   background: var(--clause);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .iterations-table tbody.input td {
@@ -2505,7 +2505,7 @@ kbd {
    their aliases; the other tables below, faded. */
 .table-section {
   margin: 10px 12px 4px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -2528,7 +2528,7 @@ kbd {
 
 .table-alias {
   margin-left: 6px;
-  font: 11.5px var(--font-mono);
+  font: 12.5px var(--font-mono);
   color: var(--clause-from);
 }
 
@@ -2552,8 +2552,9 @@ kbd {
 
 .result-scroll > .data th,
 .result-scroll > .data td {
-  padding-left: 12px;
-  padding-right: 12px;
+  /* 8 px since the text grew by a tenth: tables keep the width they had. */
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 /* `width: 1%` on the row-number and band columns makes an auto-width table grow to fill
@@ -2581,7 +2582,7 @@ kbd {
 
 .data thead th {
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 /* Icon and name on one line, whatever the icon. */
@@ -2599,7 +2600,7 @@ kbd {
   height: 18px;
   padding: 0 3px;
   border-radius: 4px;
-  font: 700 11.5px var(--font-mono);
+  font: 700 12.5px var(--font-mono);
   color: var(--muted);
   background: color-mix(in srgb, var(--text) 8%, transparent);
   align-self: center;
@@ -2621,7 +2622,7 @@ kbd {
 .grid-bar {
   margin: 0;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
@@ -2678,7 +2679,7 @@ kbd {
 }
 
 .col-kind.kind-bool {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: -0.5px;
 }
 
@@ -2752,7 +2753,7 @@ kbd {
 .player-tip-hint {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -2783,7 +2784,7 @@ kbd {
   border-radius: var(--radius);
   background: var(--raised);
   color: var(--text);
-  font-size: 13.5px;
+  font-size: 15px;
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
 }
 
@@ -2837,7 +2838,7 @@ kbd {
 
 .diagram figcaption {
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -2855,17 +2856,17 @@ kbd {
 }
 
 .part-label {
-  font: 600 12px var(--font-mono);
+  font: 600 13px var(--font-mono);
 }
 
 .part-count {
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   color: var(--muted);
 }
 
 .part-note {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -2879,7 +2880,7 @@ kbd {
 .chip {
   padding: 1px 6px;
   border-radius: 999px;
-  font: 11px / 1.5 var(--font-mono);
+  font: 12px / 1.5 var(--font-mono);
   background: color-mix(in srgb, var(--clause) 22%, transparent);
   color: var(--text);
   white-space: nowrap;
@@ -2956,12 +2957,12 @@ kbd {
 }
 
 .venn-name {
-  font: 600 11px var(--font-mono);
+  font: 600 12px var(--font-mono);
   fill: var(--muted);
 }
 
 .venn-count {
-  font: 700 22px var(--font-ui);
+  font: 700 24px var(--font-ui);
   fill: var(--muted);
   pointer-events: none;
 }
@@ -3103,7 +3104,7 @@ kbd {
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -3115,7 +3116,7 @@ kbd {
 .filter-bar {
   margin: 0;
   padding: 6px 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-bottom: 1px solid var(--border);
@@ -3151,7 +3152,7 @@ kbd {
 
 .data tbody tr.trace-origin td.rownum::before {
   content: "● ";
-  font-size: 9px;
+  font-size: 10px;
   vertical-align: 1px;
 }
 
@@ -3181,7 +3182,7 @@ kbd {
   padding: 6px 14px;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--trace, #f2c94c) 8%, transparent);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .trace-title {
@@ -3224,7 +3225,7 @@ kbd {
 }
 
 .trace-keyword {
-  font: 600 11.5px var(--font-mono);
+  font: 600 12.5px var(--font-mono);
 }
 
 .trace-end {
@@ -3261,7 +3262,7 @@ kbd {
   border-radius: 999px;
   background: transparent;
   color: var(--clause);
-  font: 700 10.5px / 1 var(--font-mono);
+  font: 700 11.5px / 1 var(--font-mono);
   vertical-align: 2px;
   cursor: pointer;
 }
@@ -3289,7 +3290,7 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -3298,13 +3299,13 @@ kbd {
   align-items: baseline;
   gap: 10px;
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
 .meaning-stale {
   font-weight: 400;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--faint);
 }
 
@@ -3318,12 +3319,12 @@ kbd {
   padding: 0 3px;
   border-radius: 3px;
   background: var(--active-line);
-  font: 12.5px var(--font-mono);
+  font: 14px var(--font-mono);
 }
 
 .meaning-summary {
   margin: 0 0 8px;
-  font-size: 14.5px;
+  font-size: 16px;
   color: var(--text);
 }
 
@@ -3381,7 +3382,7 @@ kbd {
   border: 1.5px solid var(--clause);
   border-radius: 999px;
   color: var(--clause);
-  font: 700 10px / 1 var(--font-mono);
+  font: 700 11px / 1 var(--font-mono);
 }
 
 .meaning-steps li.current .meaning-number {
@@ -3391,7 +3392,7 @@ kbd {
 
 .meaning-keyword {
   margin-right: 2px;
-  font: 700 11.5px var(--font-mono);
+  font: 700 12.5px var(--font-mono);
   color: var(--clause);
 }
 
@@ -3443,7 +3444,7 @@ kbd {
 
 .meaning-fold {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14.5px;
 }
 
 /* The player wraps by its own width: the progress bar takes a line of its own. */
