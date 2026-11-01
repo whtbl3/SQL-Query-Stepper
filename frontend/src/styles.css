@@ -3656,3 +3656,28 @@ select option {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ---------- The purpose worded by a local model (spec 034) ---------- */
+
+.natural-toggle {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.natural-toggle.on {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.meaning-summary.natural {
+  font-size: 16px;
+}
+
+.natural-note {
+  margin: -2px 0 8px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.natural-note .link {
+  font-size: inherit;
+}

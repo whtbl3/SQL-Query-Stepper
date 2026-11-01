@@ -143,3 +143,22 @@ export function useMedia(query: string): boolean {
   }, [query]);
   return matches;
 }
+
+const NATURAL_KEY = "sqlstepper.natural";
+
+/** The purpose worded by a local model (spec 034): on unless turned off. */
+export function readNatural(): boolean {
+  try {
+    return localStorage.getItem(NATURAL_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function writeNatural(on: boolean): void {
+  try {
+    localStorage.setItem(NATURAL_KEY, on ? "on" : "off");
+  } catch {
+    // No storage: the choice lasts until the page closes.
+  }
+}

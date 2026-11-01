@@ -197,6 +197,9 @@ meaning with folded step sentences, steps); the examples are a bottom sheet; the
 progress bar wraps onto its own line.
 Spec 033: "Build a table" in the Add tables dialog: a grid of named columns, each Auto
 (inferred) or a chosen type, cells (empty = NULL); `POST /api/tables/grid`.
+Spec 034: an optional local model (Ollama, qwen2.5-coder:3b) rewords the rules' purpose
+naturally; a check keeps every value and adds none, else the rules' wording stays;
+`GET /api/llm`, `POST /api/meaning/natural`. Nothing leaves the computer.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

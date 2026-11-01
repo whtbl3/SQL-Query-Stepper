@@ -14,7 +14,9 @@ export default defineConfig({
     colorScheme: "dark",
   },
   webServer: {
-    command: "cd ../backend && uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
+    // No local model in browser tests (spec 034): they fake its answers where needed.
+    command:
+      "cd ../backend && SQLSTEPPER_OLLAMA_URL=http://127.0.0.1:9 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
     url: "http://127.0.0.1:8765",
     reuseExistingServer: false,
     timeout: 60_000,
