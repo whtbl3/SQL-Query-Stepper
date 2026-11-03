@@ -61,7 +61,7 @@ export function Meaning({
   if (!meaning && said.length === 0) return null;
   return (
     <section className={stale ? "meaning stale" : "meaning"} aria-label="What the query means">
-      {/* The head and the purpose stay in view; the steps below scroll under them. */}
+      {/* The head and the purpose stay in view; only the block below them scrolls. */}
       <div className="meaning-top">
         <h2>
           Purpose
@@ -127,45 +127,47 @@ export function Meaning({
           </p>
         )}
       </div>
-      {meaning?.parts.map((part) => (
-        <p key={part.name} className="meaning-part">
-          <code className="meaning-name">{part.name}</code> <Words text={part.text} />
-        </p>
-      ))}
-      {narrow && said.length > 0 && (
-        <button
-          type="button"
-          className="link meaning-fold"
-          aria-expanded={unfolded}
-          onClick={() => setUnfolded(!unfolded)}
-        >
-          {unfolded ? "Hide the steps" : `What each step does (${said.length})`}
-        </button>
-      )}
-      <ol className="meaning-steps" hidden={!listed}>
-        {said.map((i) => (
-          <li
-            key={i}
-            className={i === current ? "current" : undefined}
-            style={{ "--clause": `var(${clauseOf(steps[i].kind).colorVar})` } as CSSProperties}
-          >
-            <button
-              type="button"
-              onClick={() => onSelect(i)}
-              onMouseEnter={() => onPoint(i)}
-              onMouseLeave={() => onPoint(null)}
-              onFocus={() => onPoint(i)}
-              onBlur={() => onPoint(null)}
-            >
-              <span className="meaning-number">{i + 1}</span>
-              <span className="meaning-text">
-                <span className="meaning-keyword">{stepKeyword(steps[i])}</span>{" "}
-                <Words text={steps[i].meaning ?? ""} />
-              </span>
-            </button>
-          </li>
+      <div className="meaning-scroll">
+        {meaning?.parts.map((part) => (
+          <p key={part.name} className="meaning-part">
+            <code className="meaning-name">{part.name}</code> <Words text={part.text} />
+          </p>
         ))}
-      </ol>
+        {narrow && said.length > 0 && (
+          <button
+            type="button"
+            className="link meaning-fold"
+            aria-expanded={unfolded}
+            onClick={() => setUnfolded(!unfolded)}
+          >
+            {unfolded ? "Hide the steps" : `What each step does (${said.length})`}
+          </button>
+        )}
+        <ol className="meaning-steps" hidden={!listed}>
+          {said.map((i) => (
+            <li
+              key={i}
+              className={i === current ? "current" : undefined}
+              style={{ "--clause": `var(${clauseOf(steps[i].kind).colorVar})` } as CSSProperties}
+            >
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                onMouseEnter={() => onPoint(i)}
+                onMouseLeave={() => onPoint(null)}
+                onFocus={() => onPoint(i)}
+                onBlur={() => onPoint(null)}
+              >
+                <span className="meaning-number">{i + 1}</span>
+                <span className="meaning-text">
+                  <span className="meaning-keyword">{stepKeyword(steps[i])}</span>{" "}
+                  <Words text={steps[i].meaning ?? ""} />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
