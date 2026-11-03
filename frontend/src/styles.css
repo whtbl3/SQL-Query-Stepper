@@ -4087,3 +4087,11 @@ select option {
     overflow-y: auto;
   }
 }
+
+/* One column: the purpose panel keeps its height too (it sits in .editor-lower, which adds
+   no box there), so its fold button is never clipped. */
+@media (max-width: 999px) {
+  .editor-lower > .meaning {
+    flex-shrink: 0;
+  }
+}
