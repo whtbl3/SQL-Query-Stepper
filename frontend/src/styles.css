@@ -3875,3 +3875,50 @@ select option {
 :root .natural-note.is-writing::after {
   animation: purpose-dots 1.2s steps(4, end) infinite !important;
 }
+
+/* Beside a lesson (spec 040): one column. The query and its purpose share a strip on top;
+   the pipeline and the step's table take the whole width below, so the data is large
+   and nothing sits empty beside it. The sandbox keeps its two panes. */
+@media (min-width: 1000px) {
+  .app.embedded .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 20px 24px;
+    overflow-y: auto;
+  }
+
+  .app.embedded .pane-divider,
+  .app.embedded .editor-pane > .pane-split {
+    display: none;
+  }
+
+  .app.embedded .editor-pane,
+  .app.embedded .editor-pane.solo {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto;
+    gap: 16px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .app.embedded .editor-pane.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app.embedded .editor-pane > .editor {
+    min-height: 0;
+    height: 196px;
+  }
+
+  .app.embedded .editor-lower {
+    max-height: 196px;
+    overflow-y: auto;
+  }
+
+  .app.embedded .steps-pane {
+    padding: 0;
+    overflow: visible;
+  }
+}

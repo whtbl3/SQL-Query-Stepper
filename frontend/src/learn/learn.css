@@ -934,19 +934,26 @@
   color: var(--color-success);
 }
 
+.step-item.is-done .step-name {
+  color: var(--color-text);
+}
+
 .step-item.is-skipped .step-state,
 .step-item.is-unavailable .step-state,
 .step-item.is-no-content .step-state {
   color: var(--color-faint);
 }
 
+/* The current step: a raised background and an accent line; its number keeps the colour of
+   its state, so a done step looks the same whether or not it is the current one. */
 .step-item.is-current a,
 .step-item.is-current a:hover {
-  background: var(--color-accent-soft);
+  background: var(--color-surface-3);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
   color: var(--color-text);
 }
 
-.step-item.is-current .step-no {
+.step-item.is-current:not(.is-done) .step-no {
   background: var(--color-accent);
   color: var(--color-accent-ink);
 }
