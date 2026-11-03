@@ -631,82 +631,93 @@ export function Stepper({
           : `app${sidebarOpen ? "" : " sidebar-closed"}${embedded ? " embedded" : ""}`
       }
     >
-      <header className="topbar">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={panelOpen ? "Hide tables panel" : "Show tables panel"}
-          aria-expanded={panelOpen}
-          aria-controls="tables-panel"
-          title={panelOpen ? "Hide tables panel" : "Show tables panel"}
-          onClick={toggleSidebar}
-        >
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-            <rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" />
-            <rect
-              x="2.5"
-              y="3.5"
-              width="5.5"
-              height="13"
-              rx="2"
-              fill="currentColor"
-              opacity={panelOpen ? 0.6 : 0.15}
-            />
-          </svg>
-        </button>
-        <div className="brand">
-          <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
-            <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
-            <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
-            <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
-          </svg>
-          {embedded ? (
-            <span className="brand-title">Stepper</span>
-          ) : (
-            <>
-              <h1>SQL Query Stepper</h1>
-              <span className="brand-sub">steps through SELECT queries</span>
-            </>
+      {/* Beside a lesson the page's own bar is the only bar (spec 040): no second header. */}
+      {!embedded && (
+        <header className="topbar">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={panelOpen ? "Hide tables panel" : "Show tables panel"}
+            aria-expanded={panelOpen}
+            aria-controls="tables-panel"
+            title={panelOpen ? "Hide tables panel" : "Show tables panel"}
+            onClick={toggleSidebar}
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <rect
+                x="2.5"
+                y="3.5"
+                width="15"
+                height="13"
+                rx="2"
+                fill="none"
+                stroke="currentColor"
+              />
+              <rect
+                x="2.5"
+                y="3.5"
+                width="5.5"
+                height="13"
+                rx="2"
+                fill="currentColor"
+                opacity={panelOpen ? 0.6 : 0.15}
+              />
+            </svg>
+          </button>
+          <div className="brand">
+            <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
+              <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
+              <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
+            </svg>
+            {embedded ? (
+              <span className="brand-title">Stepper</span>
+            ) : (
+              <>
+                <h1>SQL Query Stepper</h1>
+                <span className="brand-sub">steps through SELECT queries</span>
+              </>
+            )}
+          </div>
+          {!embedded && (
+            <a className="topbar-link" href="/">
+              Courses
+            </a>
           )}
-        </div>
-        {!embedded && (
-          <a className="topbar-link" href="/">
-            Courses
-          </a>
-        )}
-        <span className="engine" title="Every step is computed by DuckDB">
-          DuckDB
-        </span>
-        <button
-          type="button"
-          className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
-          aria-pressed={motion}
-          aria-label="Motion between steps"
-          title={
-            motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"
-          }
-          onClick={toggleMotion}
-        >
-          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-            <path
-              d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="icon-button theme-toggle"
-          aria-label={`Switch to ${nextTheme} theme`}
-          title={`Switch to ${nextTheme} theme`}
-          onClick={() => setTheme(nextTheme)}
-        >
-          <ThemeIcon theme={theme} />
-        </button>
-      </header>
+          <span className="engine" title="Every step is computed by DuckDB">
+            DuckDB
+          </span>
+          <button
+            type="button"
+            className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
+            aria-pressed={motion}
+            aria-label="Motion between steps"
+            title={
+              motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"
+            }
+            onClick={toggleMotion}
+          >
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path
+                d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            aria-label={`Switch to ${nextTheme} theme`}
+            title={`Switch to ${nextTheme} theme`}
+            onClick={() => setTheme(nextTheme)}
+          >
+            <ThemeIcon theme={theme} />
+          </button>
+        </header>
+      )}
 
       {compact && drawerOpen && (
         // A click beside the drawer closes it (Escape and the top-bar button do too).
@@ -806,7 +817,7 @@ export function Stepper({
               >
                 Order
               </button>
-              <ExamplesMenu onPick={tryExample} />
+              {!embedded && <ExamplesMenu onPick={tryExample} />}
               <button
                 type="button"
                 className="primary run"
@@ -941,7 +952,15 @@ export function Stepper({
               }
             />
           ) : (
-            !queryError && (
+            !queryError &&
+            (embedded ? (
+              <div className="empty embedded-empty">
+                <p className="hint">
+                  Run a query to step through it here, one clause at a time. The lesson's examples
+                  load the sample tables for you.
+                </p>
+              </div>
+            ) : (
               <div className="empty welcome">
                 <h2>Watch a SELECT run, one clause at a time</h2>
                 <p className="hint">
@@ -961,7 +980,7 @@ export function Stepper({
                 </div>
                 <ExampleList onPick={tryExample} />
               </div>
-            )
+            ))
           )}
         </div>
       </main>

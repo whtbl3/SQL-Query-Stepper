@@ -171,6 +171,14 @@ kbd {
 /* Beside a lesson (spec 040): as tall as the lesson's work area, not the window. */
 .app.embedded {
   height: 100%;
+  grid-template-rows: 0 1fr;
+}
+
+.embedded-empty {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  text-align: center;
 }
 
 .app.sidebar-closed {

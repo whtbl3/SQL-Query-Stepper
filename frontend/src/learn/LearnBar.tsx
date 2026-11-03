@@ -1,10 +1,38 @@
 import { useState } from "react";
 import { ThemeIcon } from "../icons";
-import { type Theme, applyTheme, readTheme } from "../theme";
+import { type Theme, applyMotion, applyTheme, readMotion, readTheme } from "../theme";
 import { Title } from "./bits";
 import { continueTarget } from "./curriculum";
 import type { Progress } from "./progress";
 import { type Route, hrefOf, lessonHref } from "./router";
+
+/** Motion between steps, for the Stepper beside a lesson (its own bar is not shown there). */
+function MotionToggle() {
+  const [on, setOn] = useState(readMotion);
+  return (
+    <button
+      type="button"
+      className={on ? "icon-btn on" : "icon-btn"}
+      aria-pressed={on}
+      aria-label="Motion between steps"
+      title={on ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"}
+      onClick={() => {
+        applyMotion(!on, true);
+        setOn(!on);
+      }}
+    >
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path
+          d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </button>
+  );
+}
 
 /** The top bar of the learning screens (spec 040). */
 export function LearnBar({ route, progress }: { route: Route; progress: Progress }) {
@@ -40,7 +68,8 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
             </span>
           </a>
         )}
-        {route.name !== "lesson" && (
+        {route.name === "lesson" && <MotionToggle />}
+        {
           <button
             type="button"
             className="icon-btn"
@@ -53,7 +82,7 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
           >
             <ThemeIcon theme={theme} />
           </button>
-        )}
+        }
       </div>
     </header>
   );

@@ -41,6 +41,28 @@ export const lessonHref = (lesson: string) => hrefOf({ name: "lesson", lesson })
 export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
   hrefOf({ name: "course", course, tab });
 
+const ROUTE_EVENT = "sqlstepper:route";
+
+/** Go to a learning screen without leaving the page: the address changes and the screen
+ *  follows at once, whether or not the browser fires `hashchange` for it. */
+export function navigate(href: string): void {
+  const url = new URL(href, window.location.href);
+  if (url.href !== window.location.href) window.history.pushState(null, "", url.href);
+  window.dispatchEvent(new Event(ROUTE_EVENT));
+}
+
+/** A click on a link to a learning screen (`/#/…`) is routed here instead of by the
+ *  browser; other links, and clicks with a modifier key, are left alone. */
+export function routeClick(event: MouseEvent): void {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element | null)?.closest?.("a[href]");
+  const href = link?.getAttribute("href");
+  if (!href?.startsWith("/#/") || link?.getAttribute("target")) return;
+  event.preventDefault();
+  navigate(href);
+}
+
 /** The route in the address bar, kept up to date. */
 export function useRoute(): Route {
   const [route, setRoute] = useState(() =>
@@ -51,9 +73,13 @@ export function useRoute(): Route {
     // `popstate` too: back and forward, and history changes that fire no `hashchange`.
     window.addEventListener("hashchange", update);
     window.addEventListener("popstate", update);
+    window.addEventListener(ROUTE_EVENT, update);
+    document.addEventListener("click", routeClick);
     return () => {
       window.removeEventListener("hashchange", update);
       window.removeEventListener("popstate", update);
+      window.removeEventListener(ROUTE_EVENT, update);
+      document.removeEventListener("click", routeClick);
     };
   }, []);
   return route;

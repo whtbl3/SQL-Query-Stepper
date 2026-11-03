@@ -143,3 +143,23 @@ test("the sandbox links back to the courses", async ({ page }) => {
   await page.getByRole("link", { name: "Courses" }).click();
   await expect(page.locator(".course-card")).toHaveCount(3);
 });
+
+test("links switch screens in the page, without a reload, and Back returns", async ({ page }) => {
+  await fresh(page, "#/lesson/basic-01");
+  await page.evaluate(() => {
+    (window as unknown as { stayed: boolean }).stayed = true;
+  });
+  await page.getByRole("link", { name: /^Next:/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Các bảng dữ liệu");
+  await page.locator(".crumbs a").click();
+  await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Knowledge map" }).click();
+  await expect(page.locator(".station")).toHaveCount(10);
+  await page.goBack();
+  await expect(page.locator(".lesson-row")).toHaveCount(50);
+  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
+  // Beside a lesson there is one bar: the Stepper's own is not shown.
+  await page.goto("/#/lesson/basic-09");
+  await expect(page.locator(".lesson-stepper .topbar")).toHaveCount(0);
+  await expect(page.locator(".lesson-stepper .welcome")).toHaveCount(0);
+});

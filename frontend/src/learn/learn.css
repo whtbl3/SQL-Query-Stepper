@@ -112,6 +112,10 @@
     var(--ease-out);
 }
 
+.ui .icon-btn.on {
+  color: var(--color-accent);
+}
+
 .ui .icon-btn:hover {
   background: var(--color-surface-2);
   color: var(--color-text);

@@ -11,6 +11,7 @@ import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { LessonPage } from "./learn/LessonPage";
+import { ScreenError } from "./learn/ScreenError";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 
@@ -32,18 +33,20 @@ export function Shell() {
   return (
     <div className="learn">
       <LearnBar route={route} progress={progress} />
-      {route.name === "home" && <Home progress={progress} />}
-      {route.name === "course" && (
-        <CoursePage courseId={route.course} tab={route.tab} progress={progress} />
-      )}
-      {route.name === "lesson" && (
-        <LessonPage
-          key={route.lesson}
-          lessonId={route.lesson}
-          progress={progress}
-          update={update}
-        />
-      )}
+      <ScreenError key={JSON.stringify(route)}>
+        {route.name === "home" && <Home progress={progress} />}
+        {route.name === "course" && (
+          <CoursePage courseId={route.course} tab={route.tab} progress={progress} />
+        )}
+        {route.name === "lesson" && (
+          <LessonPage
+            key={route.lesson}
+            lessonId={route.lesson}
+            progress={progress}
+            update={update}
+          />
+        )}
+      </ScreenError>
     </div>
   );
 }
