@@ -38,6 +38,7 @@
 | 34 | The purpose in natural words from a local model | Implemented | [034](../specs/034-local-llm-wording/spec.md) |
 | 35 | The local model's wording in Vietnamese | Implemented | [035](../specs/035-vietnamese-wording/spec.md) |
 | 36 | The model says the purpose, not the clauses | Implemented | [036](../specs/036-purpose-not-mechanics/spec.md) |
+| 37 | The right pane split up and down; waiting effect | Implemented | [037](../specs/037-right-pane-split/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

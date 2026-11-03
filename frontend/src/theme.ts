@@ -181,3 +181,27 @@ export function writeNaturalLanguage(language: "en" | "vi"): void {
     // No storage: the choice lasts until the page closes.
   }
 }
+
+const EDITOR_HEIGHT_KEY = "sqlstepper.editor-height";
+
+/** The editor's share of the right pane's height, above the meaning (spec 037). */
+export function clampEditorHeight(share: number): number {
+  return Math.min(Math.max(share, 0.2), 0.85);
+}
+
+export function readEditorHeight(): number {
+  try {
+    const stored = Number.parseFloat(localStorage.getItem(EDITOR_HEIGHT_KEY) ?? "");
+    return Number.isFinite(stored) ? clampEditorHeight(stored) : 0.55;
+  } catch {
+    return 0.55;
+  }
+}
+
+export function writeEditorHeight(share: number): void {
+  try {
+    localStorage.setItem(EDITOR_HEIGHT_KEY, String(clampEditorHeight(share)));
+  } catch {
+    // Not remembered; the height still applies for this visit.
+  }
+}

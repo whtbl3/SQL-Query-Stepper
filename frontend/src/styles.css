@@ -3705,3 +3705,137 @@ select option {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--text);
 }
+
+/* ---------- The right pane split up and down (spec 037) ---------- */
+
+/* Narrow screens (one column): the lower block adds no box of its own. */
+.editor-lower {
+  display: contents;
+}
+
+.pane-split {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  /* The editor on top, the meaning below, a divider between; each scrolls on its own,
+     so the pane itself never scrolls (no scrollbar inside a scrollbar). */
+  .editor-pane {
+    display: grid;
+    grid-template-rows: minmax(180px, calc(var(--editor-height, 0.55) * 100%)) 14px minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .editor-pane.solo {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .editor-pane > .editor {
+    min-height: 0;
+  }
+
+  .editor-lower {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .editor-lower > .meaning {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .pane-split {
+    display: block;
+    cursor: row-resize;
+    touch-action: none;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+  }
+
+  .pane-split:hover,
+  .pane-split:focus-visible {
+    outline: none;
+    background: linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat;
+  }
+
+  /* The examples always open below their button, over the meaning. */
+  .examples-menu .examples-popover {
+    top: calc(100% + 6px);
+    bottom: auto;
+    max-height: var(--room, 60vh);
+  }
+}
+
+/* ---------- Waiting for the model's purpose (spec 037) ---------- */
+
+/* While the model writes, a light sweeps across the rules' sentence. */
+.meaning-summary.is-writing {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--accent) 22%, transparent) 50%,
+      transparent 70%
+    )
+    0 0 / 250% 100% no-repeat;
+  border-radius: 4px;
+  animation: purpose-sweep 1.4s linear infinite;
+}
+
+@keyframes purpose-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.natural-note.is-writing::after {
+  content: "";
+  animation: purpose-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes purpose-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
+  }
+}
+
+/* The model's sentence arrives. */
+.meaning-summary.natural {
+  animation: purpose-in 360ms ease-out;
+}
+
+@keyframes purpose-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Waiting says the model is still at work: it runs with motion on or off (like the undo
+   time bar). */
+:root .meaning-summary.is-writing {
+  animation: purpose-sweep 1.4s linear infinite !important;
+}
+
+:root .natural-note.is-writing::after {
+  animation: purpose-dots 1.2s steps(4, end) infinite !important;
+}

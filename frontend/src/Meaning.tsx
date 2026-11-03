@@ -51,10 +51,9 @@ export function Meaning({
   natural = null,
 }: Props) {
   const said = steps.flatMap((step, i) => (step.meaning ? [i] : []));
-  const [rulesWording, setRulesWording] = useState(false);
   const result = natural?.on ? natural.result : null;
   const written = result && result !== "pending" && result.text ? result.text : null;
-  const shownNatural = written !== null && !rulesWording;
+  const shownNatural = written !== null;
   // On narrow screens the steps' sentences fold away, so the steps come sooner (spec 032).
   const narrow = useMedia("(max-width: 999px)");
   const [unfolded, setUnfolded] = useState(false);
@@ -98,28 +97,29 @@ export function Meaning({
         )}
       </h2>
       {meaning && (
-        <p className={shownNatural ? "meaning-summary natural" : "meaning-summary"}>
+        <p
+          // A new sentence fades in; while the model writes, the rules' text shimmers.
+          key={shownNatural ? "natural" : "rules"}
+          className={[
+            "meaning-summary",
+            shownNatural ? "natural" : "",
+            result === "pending" ? "is-writing" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
           {/* What the query is for (spec 030), or what it returns for shapes the rules do
               not know; the local model's wording of it when that passed its check. */}
           <Words text={shownNatural && written ? written : (meaning.purpose ?? meaning.summary)} />
         </p>
       )}
-      {natural?.on && meaning && (
-        <p className="natural-note">
-          {result === "pending" ? (
-            `${natural.model} is rewording this…`
-          ) : written ? (
-            <>
-              {shownNatural
-                ? `Purpose by ${natural.model} on this computer, checked against the query's conditions. `
-                : "The rules' wording. "}
-              <button type="button" className="link" onClick={() => setRulesWording(!rulesWording)}>
-                {shownNatural ? "Show the rules' wording" : `Show ${natural.model}'s wording`}
-              </button>
-            </>
-          ) : result ? (
-            `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`
-          ) : null}
+      {natural?.on && meaning && result !== null && (
+        <p className={result === "pending" ? "natural-note is-writing" : "natural-note"}>
+          {result === "pending"
+            ? `${natural.model} is writing the purpose`
+            : written
+              ? `Purpose by ${natural.model} on this computer, checked against the query's conditions.`
+              : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
         </p>
       )}
       {meaning?.parts.map((part) => (
