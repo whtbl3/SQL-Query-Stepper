@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { ThemeIcon } from "../icons";
-import { type Theme, applyMotion, applyTheme, readMotion, readTheme } from "../theme";
+import { applyMotion, readMotion } from "../theme";
 import { Title } from "./bits";
 import { continueTarget } from "./curriculum";
 import { hasContent } from "./lesson";
@@ -35,24 +34,18 @@ function MotionToggle() {
   );
 }
 
-/** The top bar of the learning screens (spec 040). */
+/** The floating pill bar of the learning screens (spec 042): the wordmark, the two
+ *  destinations, and Continue when the learner is elsewhere. */
 export function LearnBar({ route, progress }: { route: Route; progress: Progress }) {
   const target = continueTarget(hasContent, progress);
   const here = route.name === "unit" && target?.unit.id === route.unit;
-  const [theme, setTheme] = useState<Theme>(readTheme);
-  const nextTheme = theme === "dark" ? "light" : "dark";
 
   return (
     <header className="learn-bar ui">
-      <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="SQL Stepper, home">
-        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
-          <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
-          <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
-          <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
-        </svg>
-        SQL Stepper
-      </a>
-      <nav aria-label="Main">
+      <nav className="pill-nav" aria-label="Main">
+        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Stepwise, home">
+          Stepwise
+        </a>
         <a
           href={hrefOf({ name: "home" })}
           aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
@@ -60,10 +53,8 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
           Courses
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-      </nav>
-      <div className="learn-bar-end">
         {target && !here && route.name !== "home" && (
-          <a className="btn btn-primary" href={unitHref(target.unit, target.step)}>
+          <a className="nav-continue" href={unitHref(target.unit, target.step)}>
             <span className="btn-label">
               Continue:{" "}
               {target.unit.kind === "review" ? (
@@ -75,21 +66,7 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
           </a>
         )}
         {route.name === "unit" && <MotionToggle />}
-        {
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={`Switch to ${nextTheme} theme`}
-            title={`Switch to ${nextTheme} theme`}
-            onClick={() => {
-              applyTheme(nextTheme);
-              setTheme(nextTheme);
-            }}
-          >
-            <ThemeIcon theme={theme} />
-          </button>
-        }
-      </div>
+      </nav>
     </header>
   );
 }
