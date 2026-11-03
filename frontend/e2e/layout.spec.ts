@@ -2,7 +2,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 /** Run one of the example queries from the empty page (loads the sample tables). */
 async function runExample(page: Page, title: string) {
-  await page.goto("/");
+  await page.goto("/sandbox");
   await page
     .getByRole("button", { name: new RegExp(`^${title.replace(/[+]/g, "\\+")}`) })
     .first()
@@ -446,7 +446,7 @@ test("a phone does not scroll sideways and the examples fit the screen", async (
 });
 
 test("a table can be built in the grid with a type per column", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/sandbox");
   await page.getByRole("button", { name: "Add tables" }).first().click();
   await page.getByRole("button", { name: "Build a table" }).click();
   await page.getByPlaceholder("e.g. orders").last().fill("visits");

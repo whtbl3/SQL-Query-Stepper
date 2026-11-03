@@ -8,7 +8,7 @@ from typing import Literal
 
 import duckdb
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -221,6 +221,12 @@ def check(body: CheckIn):
     except duckdb.Error as e:
         return _error("duckdb", str(e))
     return asdict(result)
+
+
+@app.get("/sandbox")
+def sandbox():
+    """The Stepper on its own (spec 040): the same page, routed by its path."""
+    return FileResponse(FRONTEND_DIST / "index.html")
 
 
 if FRONTEND_DIST.is_dir():

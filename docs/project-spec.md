@@ -210,7 +210,7 @@ SQLSTEPPER_LLM_URL, SQLSTEPPER_LLM_MODEL; `make dev` reads a git-ignored .env.
 
 Spec 040: screens by hash route: `#/` knowledge map (topics on the clause they teach,
 Advanced "beyond SELECT"), `#/learn/<topic>/<part>` lesson (theory, quiz, practice) beside
-an embedded Stepper, `#/sandbox` the Stepper screen as before. `POST /api/check`
+an embedded Stepper, `/sandbox` the Stepper screen as before. `POST /api/check`
 `{sql, reference, ordered}` → `{correct, columns, missing, extra, order_ok}`: both queries
 pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by position when
 ordered). Progress in localStorage (`sqlstepper.progress`); lessons are JSON files checked

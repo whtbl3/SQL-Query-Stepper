@@ -171,6 +171,11 @@ kbd {
   overflow: hidden;
 }
 
+/* Beside a lesson (spec 040): as tall as the lesson's work area, not the window. */
+.app.embedded {
+  height: 100%;
+}
+
 .app.sidebar-closed {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -204,6 +209,19 @@ kbd {
   font-size: 16.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+
+.brand-title {
+  font-weight: 600;
+}
+
+.topbar-link {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.topbar-link:hover {
+  color: var(--text);
 }
 
 .engine {

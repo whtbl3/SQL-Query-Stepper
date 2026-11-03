@@ -9,7 +9,8 @@ describe("hash routes", () => {
   });
 
   it("reads the sandbox, a picked topic and a lesson part", () => {
-    expect(parseRoute("#/sandbox")).toEqual({ name: "sandbox" });
+    expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
+    expect(parseRoute("#/map/ctes", "/sandbox/")).toEqual({ name: "sandbox" });
     expect(parseRoute("#/map/where-null")).toEqual({ name: "map", topic: "where-null" });
     expect(parseRoute("#/learn/where-null/2")).toEqual({
       name: "lesson",
@@ -25,8 +26,9 @@ describe("hash routes", () => {
   });
 
   it("writes back what it reads", () => {
-    for (const hash of ["#/", "#/sandbox", "#/map/ctes", "#/learn/ctes/1"]) {
-      expect(hrefOf(parseRoute(hash))).toBe(hash);
+    for (const hash of ["#/", "#/map/ctes", "#/learn/ctes/1"]) {
+      expect(hrefOf(parseRoute(hash))).toBe(`/${hash}`);
     }
+    expect(hrefOf(parseRoute("", "/sandbox"))).toBe("/sandbox");
   });
 });

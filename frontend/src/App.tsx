@@ -88,13 +88,46 @@ function sendLoad(entry: LoadEntry): Promise<LoadResult[]> {
     : loadCsv(entry.name, entry.text);
 }
 
-export function App() {
+/** What a lesson asks of an embedded Stepper (spec 040): show this query, and run it. */
+export interface StepperRequest {
+  sql: string;
+  run: boolean;
+  /** A new number makes the same request again. */
+  nonce: number;
+}
+
+/** The outcome of a run, for a lesson beside the Stepper. */
+export interface StepperRan {
+  sql: string;
+  ok: boolean;
+  /** Rows in the last step's table; null when the run failed. */
+  rows: number | null;
+  error: { kind: string; message: string } | null;
+}
+
+export interface StepperProps {
+  /** Inside a lesson: the tables panel starts closed and nothing is remembered about it. */
+  embedded?: boolean;
+  request?: StepperRequest | null;
+  onSqlChange?: (sql: string) => void;
+  onRunningChange?: (running: boolean) => void;
+  onRan?: (ran: StepperRan) => void;
+}
+
+/** The SQL Query Stepper: the whole tool, on its own (the sandbox) or beside a lesson. */
+export function Stepper({
+  embedded = false,
+  request = null,
+  onSqlChange,
+  onRunningChange,
+  onRan,
+}: StepperProps = {}) {
   const memory = useRef(readMemory());
   const restoring = useRef<Promise<void> | null>(null);
   const [tables, setTables] = useState<TableInfo[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [tableError, setTableError] = useState<string | null>(null);
-  const [sql, setSql] = useState("SELECT name FROM customers");
+  const [sql, setSql] = useState(request?.sql ?? "SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
   const [current, setCurrent] = useState(0);
   // Correlated subqueries (spec 010): the query that ran and, per subquery, the chosen row.
@@ -126,7 +159,7 @@ export function App() {
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
   const [theme, setTheme] = useState<Theme>(readTheme);
-  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
+  const [sidebarOpen, setSidebarOpen] = useState(() => (embedded ? false : readSidebarOpen()));
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   // The tables the last run read (spec 019); a table opened from them stresses the
@@ -261,7 +294,7 @@ export function App() {
       return;
     }
     setSidebarOpen((open) => {
-      writeSidebarOpen(!open);
+      if (!embedded) writeSidebarOpen(!open);
       return !open;
     });
   }
@@ -370,14 +403,14 @@ export function App() {
       setOuterRows({});
       setRounds({});
       setCurrent(0);
+      onRan?.({ sql: query, ok: true, rows: fresh.at(-1)?.rows.length ?? 0, error: null });
     } catch (e) {
+      const error = { kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) };
       setSteps([]);
       setQueryTables([]);
       setMeaning(null);
-      setQueryError({
-        kind: e instanceof ApiError ? e.kind : "error",
-        message: errorText(e),
-      });
+      setQueryError(error);
+      onRan?.({ sql: query, ok: false, rows: null, error });
     } finally {
       setRunning(false);
     }
@@ -410,6 +443,23 @@ export function App() {
     setSql(query);
     await onRun(query);
   }
+
+  // A lesson's request: show its query on the sample tables, and run it when asked.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request counts
+  useEffect(() => {
+    if (!request) return;
+    if (request.run) tryExample(request.sql);
+    else {
+      setSql(request.sql);
+      setPlaying(false);
+      loadSamples();
+    }
+  }, [request?.nonce]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the callback is the lesson's
+  useEffect(() => onSqlChange?.(sql), [sql]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the callback is the lesson's
+  useEffect(() => onRunningChange?.(running), [running]);
 
   function onEdit(next: string) {
     setSql(next);
@@ -576,10 +626,8 @@ export function App() {
     <div
       className={
         compact
-          ? `app sidebar-closed${drawerOpen ? " drawer-open" : ""}`
-          : sidebarOpen
-            ? "app"
-            : "app sidebar-closed"
+          ? `app sidebar-closed${drawerOpen ? " drawer-open" : ""}${embedded ? " embedded" : ""}`
+          : `app${sidebarOpen ? "" : " sidebar-closed"}${embedded ? " embedded" : ""}`
       }
     >
       <header className="topbar">
@@ -611,9 +659,20 @@ export function App() {
             <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
             <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
           </svg>
-          <h1>SQL Query Stepper</h1>
-          <span className="brand-sub">steps through SELECT queries</span>
+          {embedded ? (
+            <span className="brand-title">Stepper</span>
+          ) : (
+            <>
+              <h1>SQL Query Stepper</h1>
+              <span className="brand-sub">steps through SELECT queries</span>
+            </>
+          )}
         </div>
+        {!embedded && (
+          <a className="topbar-link" href="/">
+            Knowledge map
+          </a>
+        )}
         <span className="engine" title="Every step is computed by DuckDB">
           DuckDB
         </span>

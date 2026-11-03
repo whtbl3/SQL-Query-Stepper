@@ -6,7 +6,10 @@ export type Route =
   | { name: "lesson"; topic: string; part: number }
   | { name: "sandbox" };
 
-export function parseRoute(hash: string): Route {
+/** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
+ *  the learning screens are hash routes on `/`. */
+export function parseRoute(hash: string, pathname = "/"): Route {
+  if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
   const parts = hash
     .replace(/^#\/?/, "")
     .split("/")
@@ -24,19 +27,21 @@ export function parseRoute(hash: string): Route {
 export function hrefOf(route: Route): string {
   switch (route.name) {
     case "sandbox":
-      return "#/sandbox";
+      return "/sandbox";
     case "lesson":
-      return `#/learn/${encodeURIComponent(route.topic)}/${route.part}`;
+      return `/#/learn/${encodeURIComponent(route.topic)}/${route.part}`;
     case "map":
-      return route.topic ? `#/map/${encodeURIComponent(route.topic)}` : "#/";
+      return route.topic ? `/#/map/${encodeURIComponent(route.topic)}` : "/#/";
   }
 }
 
 /** The route in the address bar, kept up to date. */
 export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parseRoute(window.location.hash));
+  const [route, setRoute] = useState(() =>
+    parseRoute(window.location.hash, window.location.pathname),
+  );
   useEffect(() => {
-    const update = () => setRoute(parseRoute(window.location.hash));
+    const update = () => setRoute(parseRoute(window.location.hash, window.location.pathname));
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);

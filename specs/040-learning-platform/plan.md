@@ -9,7 +9,7 @@ lesson screen end to end, and every other topic shows "no content yet". Desktop 
 The Stepper's logic, behaviour and interactive UI stay as they are.
 
 User decisions in this conversation: "/" becomes the knowledge map, the Stepper moves to
-`#/sandbox`, and the e2e suite may change **only** its `page.goto("/")` URLs (no assertion
+`/sandbox`, and the e2e suite may change **only** its `page.goto("/")` URLs (no assertion
 changes). Recommendations accepted: sample tables as datasets, content as repo files checked
 against DuckDB, lessons in English, set comparison unless an order is asked, no hard locks.
 
@@ -46,7 +46,7 @@ task list below as `tasks.md`.
 |---|---|
 | `#/` (and empty) | Knowledge map |
 | `#/learn/<topic>/<part>` | Lesson: lesson column (Wayfind) left, embedded Stepper right |
-| `#/sandbox` | The current Stepper screen, unchanged except one "Map" link in its header |
+| `/sandbox` | The current Stepper screen, unchanged except one "Map" link in its header |
 
 Shell top bar on map and lesson (ink bar): wordmark, Map, Sandbox, Continue (last part
 in progress, hidden when none), theme toggle, motion toggle — both calling the existing
@@ -106,7 +106,7 @@ wrong answer, correct.
 ## Files
 - **Edit:** `frontend/src/App.tsx` (props + embedded + header link), `frontend/src/main.tsx`
   (render the shell), `frontend/src/styles.css` (only `.app.embedded`),
-  `frontend/e2e/layout.spec.ts` (only `goto("/")` → `goto("/#/sandbox")`, 2 places),
+  `frontend/e2e/layout.spec.ts` (only `goto("/")` → `goto("//sandbox")`, 2 places),
   `frontend/package.json` (+ `@fontsource/chivo-mono`), `backend/sqlstepper/app.py`
   (route), `backend/sqlstepper/steps.py` (expose `parse_query`), `docs/intent.md`,
   `docs/project-spec.md`, `docs/roadmap.md`.
@@ -123,7 +123,7 @@ wrong answer, correct.
    extra, ordered, empty, not-a-SELECT rejected, DuckDB error).
 3. `router.ts`, `curriculum.ts`, `progress.ts` + vitest tests.
 4. Stepper props (`embedded`, `request`, `onSqlChange`, `onRan`) with defaults; `Shell.tsx`
-   routes; sandbox at `#/sandbox`; e2e `goto` URL change; `make e2e` must stay green.
+   routes; sandbox at `/sandbox`; e2e `goto` URL change; `make e2e` must stay green.
 5. Scaffold Wayfind, scope base, fonts; shell top bar.
 6. Knowledge map + topic panel (all four topic states, course filter, continue).
 7. Lesson page: part strip, theory, quiz, practice + feedback; `where-null.json`;
@@ -135,7 +135,7 @@ wrong answer, correct.
 
 ## Risks and rollback
 - **Stepper regressions from the props:** every prop optional with today's default; the 42
-  layout tests run on `#/sandbox` unchanged. Rollback: revert the App.tsx commit; Shell can
+  layout tests run on `/sandbox` unchanged. Rollback: revert the App.tsx commit; Shell can
   render `<Stepper/>` alone.
 - **Global CSS leaking** from Wayfind base into the Stepper: everything scoped to `.learn`;
   the sandbox e2e catches layout drift.
@@ -146,10 +146,15 @@ wrong answer, correct.
 
 ## Verification
 - `make check` (ruff, biome, tsc, pytest incl. `test_check.py` / `test_lessons.py`, vitest)
-  and `make e2e` (42 existing tests on `#/sandbox` + `learn.spec.ts`); outputs pasted.
+  and `make e2e` (42 existing tests on `/sandbox` + `learn.spec.ts`); outputs pasted.
 - Manual on `make dev` at 1440×900 and 1280×800, dark and light: map → topic → lesson →
   run example → wrong answer → fix → correct → back to map shows learned count.
 - Hallmark: `sloplint frontend/src/learn --genre modern-minimal --scope app --render --url
   http://127.0.0.1:8000/` clean of FAIL; REFLEX fixed or waived on the stamp.
 - Report: what changed, what was kept, what is not implemented (content beyond one lesson,
   practice for Advanced, mobile, Stepper restyle).
+
+## Departures from the plan
+- T4: the sandbox is the path `/sandbox` (served by the backend), not the hash `#/sandbox`:
+  `page.goto` to the same hash URL twice does not reload the page, so tests that open the
+  sandbox twice found the old screen. The e2e change is still the URL only.
