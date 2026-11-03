@@ -34,6 +34,7 @@ import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
+import { sampleShape } from "./sampleTables";
 import samples from "./samples.json";
 import { stepAtOffset } from "./sqlTarget";
 import {
@@ -382,10 +383,19 @@ export function App() {
     }
   }
 
-  // The sample shop and its example queries (spec 018).
-  const missingSamples = samples.tables.filter((t) => !tables.some((have) => have.name === t.name));
+  // The sample shop and its example queries (spec 018). A sample table that is missing,
+  // or was changed (other columns or another number of rows), is loaded again as it was,
+  // so the examples always run on the data they were written for (spec 039).
+  const missingSamples = samples.tables.filter((t) => {
+    const have = tables.find((loaded) => loaded.name === t.name);
+    if (!have) return true;
+    const sample = sampleShape(t.markdown);
+    return (
+      have.rows.length !== sample.rows || have.columns.join("\n") !== sample.columns.join("\n")
+    );
+  });
 
-  /** Load the sample tables not loaded yet (tables of the same name are kept). */
+  /** Load the sample tables that are missing or changed, as the samples have them. */
   async function loadSamples(): Promise<boolean> {
     if (missingSamples.length === 0) return true;
     const ok = await load(
