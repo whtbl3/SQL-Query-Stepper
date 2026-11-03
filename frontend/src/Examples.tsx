@@ -33,16 +33,19 @@ export function ExamplesMenu({ onPick }: { onPick: (sql: string) => void }) {
     <details
       ref={menu}
       className="examples-menu"
-      // Opens below the button, over the meaning, always in the same place; the list
-      // scrolls within the room down to the bottom of the window.
+      // Opens below the editor's bar, over the meaning, when there is room for a few
+      // examples there; else above it, over the SQL. Either way it fits in the window and
+      // its list scrolls.
       onToggle={(e) => {
         const menu = e.currentTarget;
-        menu.classList.add("below");
-        // Measured from where the list itself starts (it is placed by the editor's box).
-        const top = menu.querySelector(".examples-popover")?.getBoundingClientRect().top;
-        if (top !== undefined) {
-          menu.style.setProperty("--room", `${Math.max(window.innerHeight - top - 12, 220)}px`);
-        }
+        const bar = (menu.closest(".editor-bar") ?? menu).getBoundingClientRect();
+        // Above, the list must stay inside the pane that holds the editor (it clips).
+        const pane = menu.closest(".editor-pane")?.getBoundingClientRect();
+        const below = window.innerHeight - bar.bottom - 18;
+        const above = bar.top - Math.max(pane?.top ?? 0, 0) - 12;
+        const down = below >= 260 || below >= above;
+        menu.classList.toggle("below", down);
+        menu.style.setProperty("--room", `${Math.max(down ? below : above, 120)}px`);
       }}
       onKeyDown={(e) => e.key === "Escape" && close()}
       onBlur={(e) => {

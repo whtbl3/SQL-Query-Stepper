@@ -566,3 +566,20 @@ test("the right pane splits up and down, each part scrolling on its own", async 
   expect(menu.y).toBeGreaterThan(button.y);
   expect(menu.y + menu.height).toBeLessThanOrEqual(900);
 });
+
+test("the examples open where they fit, even with a tall editor", async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 800 });
+  await runExample(page, "GROUP BY + HAVING");
+  const split = await box(page.locator(".pane-split"));
+  await page.mouse.move(split.x + 50, split.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(split.x + 50, 700, { steps: 5 });
+  await page.mouse.up();
+  await page.locator(".examples-menu summary").click();
+  const menu = await box(page.locator(".examples-popover"));
+  const pane = await box(page.locator(".editor-pane"));
+  // Little room below the bar: it opens above, inside the pane and the window.
+  expect(menu.y).toBeGreaterThanOrEqual(pane.y);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(800);
+  await expect(page.locator(".examples-popover .example").first()).toBeVisible();
+});
