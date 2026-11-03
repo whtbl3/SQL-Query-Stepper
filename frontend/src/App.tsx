@@ -964,7 +964,7 @@ export function Stepper({
             (embedded ? (
               <div className="empty embedded-empty">
                 <p className="hint">
-                  Run a query to step through it here, one clause at a time. The lesson's examples
+                  Run a query to step through it here, one clause at a time. The lesson’s examples
                   load the sample tables for you.
                 </p>
               </div>

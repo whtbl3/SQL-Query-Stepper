@@ -26,6 +26,9 @@
 
   --font-sans: "Be Vietnam Pro", ui-sans-serif, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-outlier: var(--font-code);
 
   --space-2xs: 4px;
   --space-xs: 8px;

@@ -1,8 +1,7 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (the platform's, learn/learn.css) · redesign: restyle · the Stepper keeps its layout; colours, faces, radius, row tints and disabled states follow spec 040
- * axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Tokens. Dark is the default; [data-theme="light"] overrides. The base colours point at
-   the platform palette in learn/tokens.css (spec 040), so the Stepper and the lessons
-   share one look; clause, status and match colours are the Stepper's own. */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Chalkline (by request) · redesign: restyle · the Stepper keeps its layout; its surfaces group by tone, not lines, its radii are the theme's, labels take the body face
+ * wayfind: n/a · chalkline: slate (dark), daylight (light) · axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, a restyle keeps the layout by request; the material is the one Chalkline was written from */
+/* Hallmark · waive 64 · the text is code (column names, TRUE and FALSE, row ids #n, run-order numbers, partition values) · Chalkline sets queries, column names and figures in the outlier face */
 :root {
   --bg: var(--color-bg);
   --panel: var(--color-surface);
@@ -62,7 +61,13 @@
 
   --font-ui: var(--font-sans, "Be Vietnam Pro"), ui-sans-serif, sans-serif;
   --font-mono: var(--font-code, "JetBrains Mono"), ui-monospace, monospace;
-  --radius: 10px;
+  /* Chalkline's outlier face: queries, column names, figures. */
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-inline: 4px;
+  --radius-pill: 999px;
+  --radius: var(--radius-control);
 
   /* Overlays and the row trace (lifted out of the rules below). */
   --overlay-shadow: var(--color-shadow);
@@ -134,6 +139,11 @@ p {
   margin: 0;
 }
 
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 button,
 input,
 textarea {
@@ -151,7 +161,7 @@ kbd {
   padding: 1px 5px;
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: var(--raised);
 }
 
@@ -233,8 +243,9 @@ kbd {
   font-size: 13px;
   color: var(--muted);
   padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 0;
+  background: var(--raised);
+  border-radius: var(--radius-inline);
 }
 
 .sidebar {
@@ -331,8 +342,7 @@ kbd {
   font-size: 14.5px;
   padding: 8px 10px;
   border-radius: var(--radius);
-  border-left: 3px solid;
-  background: var(--raised);
+  background: color-mix(in oklch, currentColor 12%, var(--raised));
 }
 
 .banner.ok {
@@ -504,7 +514,7 @@ kbd {
 .link {
   padding: 3px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: transparent;
   color: var(--accent);
   font-size: 14.5px;
@@ -544,7 +554,8 @@ kbd {
   gap: 3px;
   border-radius: calc(var(--radius) + 2px);
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
 }
 
 .segmented button {
@@ -626,7 +637,7 @@ kbd {
   width: min(640px, calc(100% - 32px));
   max-height: calc(100vh - 64px);
   padding: 0;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: calc(var(--radius) + 4px);
   background: var(--panel);
   color: var(--text);
@@ -676,7 +687,6 @@ kbd {
 /* ---------- Editor ---------- */
 
 .editor {
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
   overflow: hidden;
@@ -706,10 +716,8 @@ kbd {
   gap: 12px;
   align-items: baseline;
   padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--bad);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: color-mix(in oklch, var(--bad) 13%, var(--panel));
 }
 
 .query-error .kind {
@@ -894,7 +902,6 @@ kbd {
 /* ---------- Result ---------- */
 
 .result {
-  border: 1px solid var(--border);
   border-top: 2px solid var(--clause);
   border-radius: var(--radius);
   background: var(--panel);
@@ -941,7 +948,7 @@ kbd {
   height: 13px;
   margin-right: 6px;
   vertical-align: -1px;
-  border-radius: 1px;
+  border-radius: var(--radius-inline);
   background: var(--status, var(--faint));
 }
 
@@ -1040,7 +1047,7 @@ kbd {
 .data .null {
   font-size: 12px;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   color: var(--status-null);
   background: color-mix(in srgb, var(--status-null) 14%, transparent);
   font-style: italic;
@@ -1176,9 +1183,8 @@ kbd {
   gap: 12px;
   align-items: baseline;
   padding: 6px 10px;
-  border-left: 3px solid var(--status-removed);
-  border-radius: 4px;
-  background: var(--raised);
+  border-radius: var(--radius-inline);
+  background: color-mix(in oklch, var(--status-removed) 11%, var(--raised));
   font-size: 14.5px;
 }
 
@@ -1223,7 +1229,7 @@ kbd {
   display: inline-block;
   min-width: 46px;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -1289,7 +1295,8 @@ kbd {
 
 .outline-bar button {
   padding: 3px 10px;
-  border: 1px solid var(--border);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
   border-radius: var(--radius);
   background: transparent;
   color: var(--muted);
@@ -1377,7 +1384,6 @@ kbd {
 .join-input-scroll {
   max-height: 360px;
   overflow: auto;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
@@ -1536,7 +1542,7 @@ kbd {
 .window-table .new-tag {
   margin-left: 6px;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--radius-inline);
   font: 600 11px var(--font-ui);
   color: var(--bg);
   background: var(--clause-window);
@@ -1650,8 +1656,9 @@ kbd {
 
 .reads {
   padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
+  border-radius: var(--radius-control);
   background: none;
   color: var(--muted);
   font-size: 13px;
@@ -1670,8 +1677,9 @@ kbd {
 .cte-tag {
   margin-left: 8px;
   padding: 0 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 0;
+  background: var(--raised);
+  border-radius: var(--radius-inline);
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
@@ -1761,12 +1769,12 @@ kbd {
   /* Parts the step reads: a thin outline like a chip, not an underline (read as a link). */
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--step-color, var(--accent)) 55%, transparent);
   background: color-mix(in srgb, var(--step-color, var(--accent)) 8%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-inline);
 }
 
 .sql-editor .cm-step-main {
   background: color-mix(in srgb, var(--step-color, var(--accent)) 24%, transparent);
-  border-radius: 2px;
+  border-radius: var(--radius-inline);
 }
 
 /* Pipeline wrapper with no box of its own (it only finds the current step). */
@@ -1830,7 +1838,7 @@ kbd {
 .player-segment {
   flex: 1;
   height: 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-inline);
   background: color-mix(in srgb, var(--clause) 25%, transparent);
 }
 
@@ -1853,7 +1861,7 @@ kbd {
   transform: translateX(-50%);
   max-width: 320px;
   padding: 3px 8px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
   background: var(--raised);
   color: var(--text);
@@ -1869,7 +1877,8 @@ kbd {
   display: flex;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -1978,7 +1987,7 @@ kbd {
 /* The step under the pointer in the editor (spec 013): a light background. */
 .sql-editor .cm-step-pointed {
   background: color-mix(in srgb, var(--text) 10%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-inline);
   cursor: pointer;
 }
 
@@ -1989,7 +1998,7 @@ kbd {
   align-items: center;
   gap: 6px;
   padding: 2px 9px 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--clause);
   background: color-mix(in srgb, var(--clause) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--clause) 40%, transparent);
@@ -2009,8 +2018,9 @@ kbd {
 
 .result-rows {
   padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  border-radius: var(--radius-inline);
+  border: 0;
+  background: var(--raised);
   font: 13px var(--font-mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -2074,7 +2084,6 @@ kbd {
   width: 100%;
   height: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
   color: inherit;
@@ -2094,9 +2103,7 @@ kbd {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .example-title {
@@ -2135,7 +2142,8 @@ kbd {
 .examples-menu summary {
   list-style: none;
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
   border-radius: var(--radius);
   font-size: 14.5px;
   color: var(--text);
@@ -2165,7 +2173,7 @@ kbd {
   max-height: min(70vh, var(--room, 70vh));
   overflow-y: auto;
   padding: 8px;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
   background: var(--raised);
   box-shadow: 0 8px 24px var(--overlay-shadow);
@@ -2423,7 +2431,7 @@ kbd {
 .iterations-table .round-head th {
   padding: 8px 12px 4px;
   text-align: left;
-  font: 600 13px var(--font-mono);
+  font: 600 13px var(--font-ui);
   color: var(--clause);
   background: color-mix(in srgb, var(--clause) 6%, transparent);
   border-top: 1px solid var(--border);
@@ -2437,7 +2445,7 @@ kbd {
 .iterations-table .input-tag {
   margin-left: 10px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--bg);
   background: var(--clause);
   font-size: 12px;
@@ -2564,8 +2572,7 @@ kbd {
 }
 
 .table-tree.in-query > li > details > summary {
-  border-left: 3px solid var(--clause-from);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--clause-from) 8%, transparent);
 }
 
@@ -2646,7 +2653,7 @@ kbd {
   min-width: 18px;
   height: 18px;
   padding: 0 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   font: 700 12.5px var(--font-mono);
   color: var(--muted);
   background: color-mix(in srgb, var(--text) 8%, transparent);
@@ -2688,7 +2695,7 @@ kbd {
 
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--text) 16%, transparent) padding-box;
 }
 
@@ -2838,7 +2845,7 @@ kbd {
   min-width: min(360px, calc(100% - 32px));
   padding: 10px 16px 12px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
   background: var(--raised);
   color: var(--text);
@@ -2937,7 +2944,7 @@ kbd {
 
 .chip {
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font: 12px / 1.5 var(--font-mono);
   background: color-mix(in srgb, var(--clause) 22%, transparent);
   color: var(--text);
@@ -3080,7 +3087,6 @@ kbd {
 .basket,
 .lane {
   padding: 8px 10px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--text) 3%, transparent);
 }
@@ -3158,8 +3164,9 @@ kbd {
 
 .diagram-toggle {
   padding: 2px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--muted);
   font-size: 13px;
@@ -3208,7 +3215,7 @@ kbd {
   min-width: 22px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--trace, var(--trace-mark));
   color: var(--bg);
   font-weight: 700;
@@ -3299,7 +3306,7 @@ kbd {
 /* A traced group: its label in a pill outlined in the trace colour, no lines. */
 .outline-table tr.group-head.traced .expand {
   padding: 1px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1.5px var(--trace);
 }
 
@@ -3324,7 +3331,7 @@ kbd {
   margin-right: 4px;
   padding: 0 4px;
   border: 1.5px solid var(--clause);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--clause);
   font: 700 11.5px / 1 var(--font-mono);
@@ -3382,7 +3389,7 @@ kbd {
 
 .meaning code {
   padding: 0 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-inline);
   background: var(--active-line);
   font: 14px var(--font-mono);
 }
@@ -3420,7 +3427,7 @@ kbd {
   width: 100%;
   padding: 4px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -3445,7 +3452,7 @@ kbd {
   height: 18px;
   margin-top: 1px;
   border: 1.5px solid var(--clause);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--clause);
   font: 700 11px / 1 var(--font-mono);
 }
@@ -3554,7 +3561,6 @@ kbd {
 .builder-scroll {
   max-height: 50vh;
   overflow: auto;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
@@ -3586,7 +3592,7 @@ kbd {
   min-width: 120px;
   padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -3656,7 +3662,7 @@ kbd {
   width: 32px;
   height: 28px;
   border: 1px dashed var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: transparent;
   color: var(--muted);
   font-size: 16px;
@@ -3720,7 +3726,7 @@ select option {
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
@@ -3817,7 +3823,7 @@ select option {
       transparent 70%
     )
     0 0 / 250% 100% no-repeat;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   animation: purpose-sweep 1.4s linear infinite;
 }
 
@@ -3943,8 +3949,7 @@ select option {
 }
 
 .meaning-stale {
-  order: 10;
-  flex-basis: 100%;
+  margin: -4px 0 8px;
   font-size: 12.5px;
   font-weight: 400;
   line-height: 1.4;
@@ -3977,7 +3982,7 @@ select option {
   top: 50%;
   width: 30px;
   height: 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--border);
   transform: translateY(-50%);
@@ -3991,7 +3996,7 @@ select option {
   top: 50%;
   width: 12px;
   height: 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--muted);
   transform: translateY(-50%);
   transition: transform 150ms ease, background-color 150ms ease;
@@ -4015,14 +4020,14 @@ select option {
   gap: 2px;
   padding: 2px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--raised);
 }
 
 .meaning .natural-language button {
   min-height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   font: 600 11.5px var(--font-ui);
 }
 
@@ -4102,7 +4107,6 @@ select option {
   max-width: 100%;
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
 }
@@ -4154,8 +4158,9 @@ select option {
   max-width: 100%;
   min-height: 28px;
   padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
+  border-radius: var(--radius-control);
   background: var(--raised);
   color: var(--text);
   font: 600 13.5px var(--font-mono);
