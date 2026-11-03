@@ -3632,15 +3632,6 @@ kbd {
   align-items: center;
 }
 
-/* Opened downwards when there is more room below (set when it opens); narrow screens
-   use the bottom sheet instead. */
-@media (min-width: 1000px) {
-  .examples-menu.below .examples-popover {
-    top: calc(100% + 6px);
-    bottom: auto;
-  }
-}
-
 /* The menu's list fills its box (the empty page's list has a reading width). */
 .examples-popover .examples {
   max-width: none;
@@ -3762,11 +3753,15 @@ select option {
     background: linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat;
   }
 
-  /* The examples always open below their button, over the meaning. */
+  /* The examples open below the editor's bar when there is room, else above it; always
+     inside the window. */
   .examples-menu .examples-popover {
+    max-height: var(--room, 60vh);
+  }
+
+  .examples-menu.below .examples-popover {
     top: calc(100% + 6px);
     bottom: auto;
-    max-height: var(--room, 60vh);
   }
 }
 
