@@ -248,12 +248,19 @@ export function CoursePage({
   const marks = marksFor(course, progress);
   const target = continueTarget(hasContent, progress, course.id);
   return (
-    <main className="ui page course">
+    <main
+      className="ui page course"
+      style={{ "--level": `var(--level-${course.id})` } as CSSProperties}
+    >
       <header className="course-head">
         <div className="course-title">
           <a className="back" href={hrefOf({ name: "home" })}>
             All courses
           </a>
+          <p className="tagline">
+            <span className="subject-tag">sql</span>
+            <span className="level">{course.title}</span>
+          </p>
           <h1>{course.title}</h1>
           <p className="meta">
             {n.lessons} lessons and {n.reviews} chapter reviews in {course.sections.length}{" "}
@@ -261,7 +268,12 @@ export function CoursePage({
           </p>
         </div>
         <div className="course-progress">
-          <ProgressBar done={n.done} total={n.lessons} label={`${course.title} progress`} large />
+          <ProgressBar
+            done={n.done}
+            total={n.lessons}
+            label={`${course.title} progress`}
+            tone="course"
+          />
           <p className="meta">
             {n.done} of {n.lessons} lessons done
           </p>
