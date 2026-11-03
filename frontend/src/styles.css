@@ -3922,3 +3922,124 @@ select option {
     overflow: visible;
   }
 }
+
+/* The purpose panel's head (spec 040 restyle): the title and its two controls on one
+   line, the "for the query that ran" note on its own line below; the natural wording is
+   a switch that never wraps. */
+.meaning {
+  border: 0;
+  padding: 14px 16px;
+}
+
+.meaning h2 {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+  column-gap: 10px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.meaning-stale {
+  order: 10;
+  flex-basis: 100%;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.meaning .natural-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin-left: auto;
+  padding: 0 0 0 38px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 13px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.meaning .natural-toggle:hover {
+  color: var(--text);
+}
+
+.meaning .natural-toggle::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transform: translateY(-50%);
+  transition: background-color 150ms ease;
+}
+
+.meaning .natural-toggle::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--muted);
+  transform: translateY(-50%);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.meaning .natural-toggle.on {
+  color: var(--text);
+}
+
+.meaning .natural-toggle.on::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.meaning .natural-toggle.on::after {
+  background: var(--accent-text);
+  transform: translate(12px, -50%);
+}
+
+.meaning .natural-language {
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+.meaning .natural-language button {
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font: 600 11.5px var(--font-ui);
+}
+
+.meaning .natural-language button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.meaning .natural-language button:focus-visible,
+.meaning .natural-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meaning .natural-toggle::before,
+  .meaning .natural-toggle::after {
+    transition: none;
+  }
+}
