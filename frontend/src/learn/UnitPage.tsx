@@ -114,7 +114,8 @@ export function UnitPage({
   useEffect(() => {
     setCheck({ state: "idle" });
     awaiting.current = null;
-    if (step === "practice" && current?.starter !== undefined) ask(current.starter, false);
+    // Without a starter the editor starts empty, so no other query looks like a hint.
+    if (step === "practice" && current) ask(current.starter ?? "", false);
   }, [step, current, ask]);
 
   const onRan = useCallback(
