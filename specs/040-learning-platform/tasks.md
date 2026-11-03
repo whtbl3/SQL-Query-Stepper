@@ -9,4 +9,4 @@
 - [x] T6: knowledge map + topic panel (topic states, course filter, continue)
 - [x] T7: lesson page (part strip, theory, quiz, practice + feedback), where-null.json, test_lessons.py
 - [x] T8: learn.spec.ts (map at `/`, continue, run example, wrong → feedback, correct → done, no content, Advanced)
-- [ ] T9: Hallmark sweep, `make check`, `make e2e`; docs/roadmap Implemented
+- [x] T9: Hallmark sweep, `make check`, `make e2e`; docs/roadmap Implemented

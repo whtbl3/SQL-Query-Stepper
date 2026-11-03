@@ -1,5 +1,5 @@
 # Spec 040: Learning platform around the Stepper
-Status: Approved · Intent: chat 2026-11-03 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: chat 2026-11-03 · Author: koldbreaks@gmail.com
 
 ## Problem
 The Stepper shows *why* a query returns what it does, but it only helps someone who

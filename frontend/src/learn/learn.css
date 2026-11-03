@@ -2,12 +2,17 @@
  * nav: top bar, wordmark with map, sandbox and continue · signature: the knowledge map drawn as the SELECT line, topics hung on the clause they teach · states: not started, in progress, learned, no content yet, practice not available, running, query error, wrong answer, correct, empty result · wayfind: night for the dark theme, platform for the light
  * axes: light/mono/cool · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the embedded Stepper keeps its own look beside the Wayfind column; kept on purpose (spec 040 keeps its UI) and the seam is a single 2px rule */
-/* Hallmark · waive 64 · mono is Wayfind's material and the product's: queries, tables and the board face share one cell */
+/* Hallmark · waive 64 · Wayfind names mono as its material (theme Type: waive 64) · queries, tables and labels share the board's one face */
 @import url("./tokens.css");
 @import url("./base.css");
 
 .learn {
   min-height: 100vh;
+}
+
+.wf,
+.lesson-column {
+  scrollbar-color: var(--color-muted) var(--color-paper);
 }
 
 .wf .muted {
