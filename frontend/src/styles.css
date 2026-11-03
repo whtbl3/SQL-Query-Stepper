@@ -4044,28 +4044,28 @@ select option {
   }
 }
 
-/* The purpose stays put while the list of steps scrolls under it. */
+/* The purpose stays put while the block below it (the parts and the steps) scrolls in its
+   own box: the panel itself never scrolls, so nothing needs to stick. */
 .meaning {
-  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .meaning-top {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0 -16px;
-  padding: 14px 16px 2px;
-  background: var(--panel);
-  box-shadow: 0 1px 0 var(--border);
+  flex: none;
+}
+
+.meaning-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .meaning-top .natural-note,
 .meaning-top .meaning-summary:last-child {
   margin-bottom: 10px;
-}
-
-.meaning-top + .meaning-part {
-  margin-top: 10px;
 }
 
 .meaning-steps {
@@ -4084,7 +4084,6 @@ select option {
     flex: 1;
     min-height: 0;
     max-height: none;
-    overflow-y: auto;
   }
 }
 
@@ -4109,10 +4108,6 @@ select option {
 }
 
 .column-diagram-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--panel);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
   min-width: 520px;
@@ -4268,5 +4263,82 @@ code.col-chip-note {
   .col-chip,
   .column-line {
     transition: none;
+  }
+}
+
+/* Beside a lesson the purpose shares a short strip with the editor: a taller strip, a
+   smaller purpose (three lines at most), compact steps, and a fade at the bottom that says
+   more steps are below. */
+@media (min-width: 1000px) {
+  .app.embedded .editor-pane > .editor {
+    height: 232px;
+  }
+
+  .app.embedded .editor-lower {
+    max-height: 232px;
+  }
+
+  .app.embedded .editor-lower > .meaning {
+    padding-bottom: 10px;
+  }
+
+  .meaning-scroll {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--bg) 10px,
+      var(--bg) calc(100% - 16px),
+      transparent
+    );
+  }
+
+  .app.embedded .meaning h2 {
+    margin-bottom: 6px;
+  }
+
+  .app.embedded .meaning-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin-bottom: 6px;
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .app.embedded .meaning code {
+    font-size: 13px;
+  }
+
+  .app.embedded .natural-note {
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .app.embedded .meaning-steps {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .app.embedded .meaning-steps button {
+    padding: 3px 6px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+}
+
+/* Wide windows: the purpose panel shrinks to the room it has, so only its lower block
+   scrolls and its head stays in view (in the sandbox as beside a lesson). */
+@media (min-width: 1000px) {
+  .editor-pane .editor-lower > .meaning {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app.embedded .natural-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
