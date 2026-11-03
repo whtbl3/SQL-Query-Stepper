@@ -1,36 +1,27 @@
-/** The shape of a lesson file in `lessons/` (spec 040), named by its lesson id. Results are
- *  never written here: every example and expected result is computed by DuckDB at run time. */
+import type { StepId, Unit } from "./curriculum";
+
+/** The shape of a lesson or review file (spec 040, revision 3), named by its unit id.
+ *  Results are never written here: every example and expected result is computed by
+ *  DuckDB when it runs. */
 
 export interface QuizOption {
   text: string;
   correct?: boolean;
-  /** Why this option is right or wrong; shown once it is picked. */
+  /** Why this option is right or wrong; shown once it is submitted. */
   why: string;
 }
 
 export interface Question {
   question: string;
   sql?: string;
+  hint?: string;
   options: QuizOption[];
 }
 
-export type Block = { text: string } | { sql: string; caption?: string } | { check: Question };
+export type Block = { text: string } | { sql: string; caption?: string };
 
-export interface LessonContent {
-  lesson: string;
-  kind: "lesson";
-  blocks: Block[];
-}
-
-export interface QuizContent {
-  lesson: string;
-  kind: "quiz";
-  questions: Question[];
-}
-
-export interface PracticeContent {
-  lesson: string;
-  kind: "practice";
+export interface Exercise {
+  title: string;
   task: string;
   /** The sample tables the task is about. */
   tables: string[];
@@ -41,17 +32,34 @@ export interface PracticeContent {
   hint?: string;
 }
 
-export type Content = LessonContent | QuizContent | PracticeContent;
-
-const files = import.meta.glob<Content>("./lessons/*.json", { eager: true, import: "default" });
-
-/** Every written lesson, by lesson id. */
-export const CONTENT: Record<string, Content> = Object.fromEntries(
-  Object.values(files).map((content) => [content.lesson, content]),
-);
-
-export function hasContent(id: string): boolean {
-  return id in CONTENT;
+export interface Content {
+  unit: string;
+  learn?: { blocks: Block[] };
+  quiz?: { questions: Question[] };
+  practice?: { exercises: Exercise[] };
 }
 
-export const KIND_NAMES = { lesson: "Lesson", quiz: "Quiz", practice: "Practice" } as const;
+const files = import.meta.glob<Content>(["./lessons/*.json", "./reviews/*.json"], {
+  eager: true,
+  import: "default",
+});
+
+/** Every written lesson and review, by unit id. */
+export const CONTENT: Record<string, Content> = Object.fromEntries(
+  Object.values(files).map((content) => [content.unit, content]),
+);
+
+/** Whether a step of a unit has been written. */
+export function hasContent(unit: Unit, step: StepId): boolean {
+  const content = CONTENT[unit.id];
+  if (!content) return false;
+  if (step === "learn") return (content.learn?.blocks.length ?? 0) > 0;
+  if (step === "quiz") return (content.quiz?.questions.length ?? 0) > 0;
+  return (content.practice?.exercises.length ?? 0) > 0;
+}
+
+export const STEP_NAMES: Record<StepId, string> = {
+  learn: "Learn",
+  quiz: "Quiz",
+  practice: "Practice",
+};

@@ -3,8 +3,9 @@ import { ThemeIcon } from "../icons";
 import { type Theme, applyMotion, applyTheme, readMotion, readTheme } from "../theme";
 import { Title } from "./bits";
 import { continueTarget } from "./curriculum";
+import { hasContent } from "./lesson";
 import type { Progress } from "./progress";
-import { type Route, hrefOf, lessonHref } from "./router";
+import { type Route, hrefOf, unitHref } from "./router";
 
 /** Motion between steps, for the Stepper beside a lesson (its own bar is not shown there). */
 function MotionToggle() {
@@ -36,8 +37,8 @@ function MotionToggle() {
 
 /** The top bar of the learning screens (spec 040). */
 export function LearnBar({ route, progress }: { route: Route; progress: Progress }) {
-  const target = continueTarget(progress);
-  const here = route.name === "lesson" && target?.id === route.lesson;
+  const target = continueTarget(hasContent, progress);
+  const here = route.name === "unit" && target?.unit.id === route.unit;
   const [theme, setTheme] = useState<Theme>(readTheme);
   const nextTheme = theme === "dark" ? "light" : "dark";
 
@@ -62,13 +63,18 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
       </nav>
       <div className="learn-bar-end">
         {target && !here && route.name !== "home" && (
-          <a className="btn btn-primary" href={lessonHref(target.id)}>
+          <a className="btn btn-primary" href={unitHref(target.unit, target.step)}>
             <span className="btn-label">
-              Continue: <Title text={target.title} />
+              Continue:{" "}
+              {target.unit.kind === "review" ? (
+                "Chapter review"
+              ) : (
+                <Title text={target.unit.title} />
+              )}
             </span>
           </a>
         )}
-        {route.name === "lesson" && <MotionToggle />}
+        {route.name === "unit" && <MotionToggle />}
         {
           <button
             type="button"

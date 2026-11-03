@@ -1,43 +1,35 @@
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { clauseOf } from "../clause";
 import { Check, ProgressBar, Title } from "./bits";
 import {
   type Course,
-  type Lesson,
-  type LessonKind,
   STATIONS,
+  type Unit,
   continueTarget,
   courseById,
   courseCounts,
-  lessonState,
-  nextLesson,
+  nextUnit,
   sectionCounts,
+  stepState,
+  unitState,
 } from "./curriculum";
-import { KIND_NAMES, hasContent } from "./lesson";
+import { STEP_NAMES, hasContent } from "./lesson";
 import type { Progress } from "./progress";
-import { courseHref, hrefOf, lessonHref } from "./router";
-
-type Filter = "all" | LessonKind;
-
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "lesson", label: "Lessons" },
-  { id: "quiz", label: "Quizzes" },
-  { id: "practice", label: "Practice" },
-];
+import { courseHref, hrefOf, unitHref } from "./router";
 
 interface Marks {
-  current: Lesson | null;
-  next: Lesson | null;
+  current: Unit | null;
+  next: Unit | null;
 }
 
 function marksFor(course: Course, progress: Progress): Marks {
-  const current = continueTarget(progress, course.id);
-  return { current, next: current ? nextLesson(course.id, progress, current.id) : null };
+  const target = continueTarget(hasContent, progress, course.id);
+  const current = target?.unit ?? null;
+  return { current, next: current ? nextUnit(course.id, hasContent, progress, current.id) : null };
 }
 
-function stateWord(lesson: Lesson, progress: Progress, marks: Marks) {
-  const state = lessonState(lesson, hasContent, progress);
+function stateWord(unit: Unit, progress: Progress, marks: Marks) {
+  const state = unitState(unit, hasContent, progress);
   if (state === "done") {
     return (
       <span className="state done">
@@ -45,28 +37,51 @@ function stateWord(lesson: Lesson, progress: Progress, marks: Marks) {
       </span>
     );
   }
-  if (lesson.id === marks.current?.id) {
+  if (state === "skipped") return <span className="state skipped">Done, quiz skipped</span>;
+  if (unit.id === marks.current?.id) {
     return (
       <span className="state current">
         {state === "in-progress" ? "In progress" : "Start here"}
       </span>
     );
   }
-  if (lesson.id === marks.next?.id) return <span className="state next">Next up</span>;
+  if (unit.id === marks.next?.id) return <span className="state next">Next up</span>;
+  if (state === "in-progress") return <span className="state">In progress</span>;
   if (state === "no-content") return <span className="state">No content yet</span>;
   return <span className="state">Not started</span>;
 }
 
-function rowClass(lesson: Lesson, progress: Progress, marks: Marks, base: string): string {
-  const state = lessonState(lesson, hasContent, progress);
+function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): string {
   return [
     base,
-    `is-${state}`,
-    lesson.id === marks.current?.id ? "is-current" : "",
-    lesson.id === marks.next?.id ? "is-next" : "",
+    `is-${unitState(unit, hasContent, progress)}`,
+    unit.id === marks.current?.id ? "is-current" : "",
+    unit.id === marks.next?.id ? "is-next" : "",
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** Three small marks: the state of each step of a lesson or review. */
+function StepMarks({ unit, progress }: { unit: Unit; progress: Progress }) {
+  return (
+    <span className="step-marks">
+      {unit.steps.map((s) => {
+        const state = stepState(unit, s, hasContent, progress);
+        return (
+          <span
+            key={s}
+            className={`step-mark is-${state}`}
+            title={`${STEP_NAMES[s]}: ${state.replace("-", " ")}`}
+          >
+            <span className="visually-hidden">
+              {STEP_NAMES[s]} {state.replace("-", " ")}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 function Outline({
@@ -74,26 +89,9 @@ function Outline({
   progress,
   marks,
 }: { course: Course; progress: Progress; marks: Marks }) {
-  const [filter, setFilter] = useState<Filter>("all");
   return (
     <div className="outline">
-      <fieldset className="segmented" aria-label="Lesson type">
-        {FILTERS.map((f) => (
-          <label key={f.id} className={filter === f.id ? "chosen" : undefined}>
-            <input
-              type="radio"
-              name="lesson-type"
-              value={f.id}
-              checked={filter === f.id}
-              onChange={() => setFilter(f.id)}
-            />
-            {f.label}
-          </label>
-        ))}
-      </fieldset>
       {course.sections.map((section) => {
-        const lessons = section.lessons.filter((l) => filter === "all" || l.kind === filter);
-        if (lessons.length === 0) return null;
         const n = sectionCounts(section, hasContent, progress);
         return (
           <section
@@ -105,29 +103,43 @@ function Outline({
               <h2 id={`${section.id}-title`}>{section.title}</h2>
               <div className="section-progress">
                 <span className="meta">
-                  {n.done} of {n.lessons} done
+                  {n.done} of {n.lessons} lessons done
                 </span>
                 <ProgressBar done={n.done} total={n.lessons} label={`${section.title} progress`} />
               </div>
             </header>
             <ol className="lesson-rows">
-              {lessons.map((lesson) => (
+              {section.lessons.map((lesson) => (
                 <li key={lesson.id}>
                   <a
                     className={rowClass(lesson, progress, marks, "lesson-row")}
-                    href={lessonHref(lesson.id)}
+                    href={unitHref(lesson)}
                   >
                     <span className="lesson-no">{String(lesson.number).padStart(2, "0")}</span>
                     <span className="lesson-title">
                       <Title text={lesson.title} />
                     </span>
-                    <span className="lesson-kind">
-                      {lesson.kind === "lesson" ? "" : KIND_NAMES[lesson.kind]}
-                    </span>
+                    <StepMarks unit={lesson} progress={progress} />
                     {stateWord(lesson, progress, marks)}
                   </a>
                 </li>
               ))}
+              {section.review && (
+                <li>
+                  <a
+                    className={rowClass(section.review, progress, marks, "lesson-row review-row")}
+                    href={unitHref(section.review)}
+                  >
+                    <span className="lesson-no" />
+                    <span className="lesson-title">
+                      Chapter review
+                      <span className="meta"> {reviewSummary(section.review)}</span>
+                    </span>
+                    <StepMarks unit={section.review} progress={progress} />
+                    {stateWord(section.review, progress, marks)}
+                  </a>
+                </li>
+              )}
             </ol>
           </section>
         );
@@ -136,19 +148,26 @@ function Outline({
   );
 }
 
-function MapChip({
-  lesson,
-  progress,
-  marks,
-}: { lesson: Lesson; progress: Progress; marks: Marks }) {
-  const state = lessonState(lesson, hasContent, progress);
+function reviewSummary(review: Unit): string {
+  const items = review.items ?? [];
+  const quiz = items.filter((i) => i.kind === "quiz").length;
+  const practice = items.filter((i) => i.kind === "practice").length;
+  const parts = [
+    quiz ? `${quiz} quiz` : "",
+    practice ? `${practice} practice ${practice === 1 ? "task" : "tasks"}` : "",
+  ].filter(Boolean);
+  return parts.join(" and ");
+}
+
+function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress; marks: Marks }) {
+  const state = unitState(lesson, hasContent, progress);
   return (
-    <a className={rowClass(lesson, progress, marks, "map-chip")} href={lessonHref(lesson.id)}>
+    <a className={rowClass(lesson, progress, marks, "map-chip")} href={unitHref(lesson)}>
       <span className="lesson-no">{String(lesson.number).padStart(2, "0")}</span>
       <span className="chip-title">
         <Title text={lesson.title} />
       </span>
-      {state === "done" && (
+      {(state === "done" || state === "skipped") && (
         <span className="chip-mark">
           <Check />
           <span className="visually-hidden">Done</span>
@@ -172,8 +191,8 @@ function CourseMap({
   return (
     <div className="course-map">
       <p className="lead">
-        The course’s lessons on the clause they teach, in the order a SELECT runs. Quizzes and
-        practice are in the outline.
+        The course’s lessons on the clause they teach, in the order a SELECT runs. Chapter reviews
+        are in the outline.
       </p>
       <ol className="stations">
         {STATIONS.map((station, i) => {
@@ -239,6 +258,7 @@ export function CoursePage({
   }
   const n = courseCounts(course, hasContent, progress);
   const marks = marksFor(course, progress);
+  const target = continueTarget(hasContent, progress, course.id);
   return (
     <main className="ui page course">
       <header className="course-head">
@@ -248,8 +268,8 @@ export function CoursePage({
           </a>
           <h1>{course.title}</h1>
           <p className="meta">
-            {n.lessons} lessons in {course.sections.length} sections,{" "}
-            {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
+            {n.lessons} lessons and {n.reviews} chapter reviews in {course.sections.length}{" "}
+            chapters, {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
           </p>
         </div>
         <div className="course-progress">
@@ -257,9 +277,9 @@ export function CoursePage({
           <p className="meta">
             {n.done} of {n.lessons} lessons done
           </p>
-          {marks.current && (
-            <a className="btn btn-primary btn-large" href={lessonHref(marks.current.id)}>
-              {n.done === 0 && marks.current.number === 1 ? "Start the course" : "Continue"}
+          {target && (
+            <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>
+              {n.done === 0 && !progress.last ? "Start the course" : "Continue"}
             </a>
           )}
         </div>

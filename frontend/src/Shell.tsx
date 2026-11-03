@@ -10,8 +10,8 @@ import { Stepper } from "./App";
 import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
-import { LessonPage } from "./learn/LessonPage";
 import { ScreenError } from "./learn/ScreenError";
+import { UnitPage } from "./learn/UnitPage";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 
@@ -36,15 +36,17 @@ export function Shell() {
   return (
     <div className="learn">
       <LearnBar route={route} progress={progress} />
-      <ScreenError key={JSON.stringify(route)}>
+      {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
+      <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
         {route.name === "home" && <Home progress={progress} />}
         {route.name === "course" && (
           <CoursePage courseId={route.course} tab={route.tab} progress={progress} />
         )}
-        {route.name === "lesson" && (
-          <LessonPage
-            key={route.lesson}
-            lessonId={route.lesson}
+        {route.name === "unit" && (
+          <UnitPage
+            key={route.unit}
+            unitId={route.unit}
+            routeStep={route.step}
             progress={progress}
             update={update}
           />

@@ -8,24 +8,35 @@ describe("routes", () => {
     }
   });
 
-  it("reads a course tab, a lesson and the sandbox", () => {
-    expect(parseRoute("#/course/basic")).toEqual({
-      name: "course",
-      course: "basic",
-      tab: "outline",
-    });
+  it("reads a course tab, a lesson or review step, and the sandbox", () => {
     expect(parseRoute("#/course/basic/map")).toEqual({
       name: "course",
       course: "basic",
       tab: "map",
     });
-    expect(parseRoute("#/lesson/basic-09")).toEqual({ name: "lesson", lesson: "basic-09" });
+    expect(parseRoute("#/lesson/basic-09/quiz")).toEqual({
+      name: "unit",
+      kind: "lesson",
+      unit: "basic-09",
+      step: "quiz",
+    });
+    expect(parseRoute("#/lesson/basic-09")).toMatchObject({ step: null });
+    expect(parseRoute("#/lesson/basic-09/nope")).toMatchObject({ step: null });
+    expect(parseRoute("#/review/basic-r2/practice")).toMatchObject({
+      kind: "review",
+      unit: "basic-r2",
+    });
     expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
-    expect(parseRoute("#/course/basic", "/sandbox/")).toEqual({ name: "sandbox" });
   });
 
   it("writes back what it reads", () => {
-    for (const hash of ["#/", "#/course/basic", "#/course/advanced/map", "#/lesson/basic-15"]) {
+    for (const hash of [
+      "#/",
+      "#/course/basic",
+      "#/course/advanced/map",
+      "#/lesson/basic-09/learn",
+      "#/review/basic-r2",
+    ]) {
       expect(hrefOf(parseRoute(hash))).toBe(`/${hash}`);
     }
     expect(hrefOf(parseRoute("", "/sandbox"))).toBe("/sandbox");

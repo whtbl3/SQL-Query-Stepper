@@ -1,10 +1,9 @@
-# Tasks 040: Learning platform around the Stepper (revision 2)
+# Tasks 040: Learning platform around the Stepper (revision 3)
 
-<!-- First build (T1-T9 of revision 1) is in the branch history. -->
-- [x] R1: spec revised, plan and tasks updated
-- [x] R2: curriculum from the outline, helpers, progress by lesson id, vitest tests
-- [x] R3: routes, Shell, Home, Course (outline, filter, map tab), Lesson page, lessons basic-09 / basic-15, test_lessons.py
-- [x] R4: custom tokens / base / learn.css, fonts, top bar
-- [x] R5: Stepper restyle (tokens, row tints, Floor fixes); layout suite green
-- [x] R6: learn.spec.ts for the new screens
-- [x] R7: sweep, `make check`, `make e2e`, docs
+<!-- Revisions 1 and 2 are in the branch history. -->
+- [x] T1: curriculum (lessons + chapter reviews), content types, progress by step, routes, vitest
+- [x] T2: unit page (step bar, Learn, Quiz, Practice, kept Stepper, empty states), merged basic-09, test_lessons.py
+- [x] T3: outline with step marks and reviews; map, Home, top bar on the new ids
+- [x] T4: styles; screenshots at 1280 and 1440
+- [x] T5: learn.spec.ts for the three steps, quiz, practice, reviews, empty and Advanced
+- [x] T6: sweep, `make check`, `make e2e`, docs

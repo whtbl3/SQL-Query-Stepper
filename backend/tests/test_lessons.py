@@ -14,26 +14,30 @@ from sqlstepper import app as app_module
 from sqlstepper.engine import Engine
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "src"
-LESSONS = sorted((FRONTEND / "learn" / "lessons").glob("*.json"))
+LESSONS = sorted(
+    [
+        *(FRONTEND / "learn" / "lessons").glob("*.json"),
+        *(FRONTEND / "learn" / "reviews").glob("*.json"),
+    ]
+)
 SAMPLES = json.loads((FRONTEND / "samples.json").read_text())
 
 
-def _questions(lesson: dict) -> list[dict]:
-    if lesson["kind"] == "quiz":
-        return lesson["questions"]
-    if lesson["kind"] == "lesson":
-        return [b["check"] for b in lesson["blocks"] if "check" in b]
-    return []
+def _questions(unit: dict) -> list[dict]:
+    return unit.get("quiz", {}).get("questions", [])
 
 
-def _queries(lesson: dict) -> list[str]:
-    found = [q["sql"] for q in _questions(lesson) if q.get("sql")]
-    if lesson["kind"] == "lesson":
-        found += [b["sql"] for b in lesson["blocks"] if "sql" in b]
-    elif lesson["kind"] == "practice":
-        found.append(lesson["reference"])
-        if lesson.get("starter"):
-            found.append(lesson["starter"])
+def _exercises(unit: dict) -> list[dict]:
+    return unit.get("practice", {}).get("exercises", [])
+
+
+def _queries(unit: dict) -> list[str]:
+    found = [b["sql"] for b in unit.get("learn", {}).get("blocks", []) if "sql" in b]
+    found += [q["sql"] for q in _questions(unit) if q.get("sql")]
+    for exercise in _exercises(unit):
+        found.append(exercise["reference"])
+        if exercise.get("starter"):
+            found.append(exercise["starter"])
     return found
 
 
@@ -55,15 +59,16 @@ def test_there_are_lessons():
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_lesson_file_shape(path: Path):
-    lesson = json.loads(path.read_text())
-    assert lesson["lesson"] == path.stem
-    assert lesson["kind"] in {"lesson", "quiz", "practice"}
-    for question in _questions(lesson):
+    unit = json.loads(path.read_text())
+    assert unit["unit"] == path.stem
+    assert set(unit) <= {"unit", "learn", "quiz", "practice"}
+    for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])
-    if lesson["kind"] == "practice":
-        names = {t["name"] for t in SAMPLES["tables"]}
-        assert set(lesson["tables"]) <= names
+    names = {t["name"] for t in SAMPLES["tables"]}
+    for exercise in _exercises(unit):
+        assert exercise["title"] and exercise["task"]
+        assert set(exercise["tables"]) <= names
 
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
@@ -75,13 +80,11 @@ def test_every_lesson_query_steps_through(client, path: Path):
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_reference_is_its_own_answer(client, path: Path):
-    lesson = json.loads(path.read_text())
-    if lesson["kind"] != "practice":
-        return
-    body = {"sql": lesson["reference"], "reference": lesson["reference"]}
-    result = client.post("/api/check", json={**body, "ordered": lesson.get("ordered", False)})
-    assert result.json()["correct"] is True
-    if lesson.get("starter"):
-        starter = {"sql": lesson["starter"], "reference": lesson["reference"]}
-        # A starter is where the learner begins, never the answer itself.
-        assert client.post("/api/check", json=starter).json()["correct"] is False
+    for exercise in _exercises(json.loads(path.read_text())):
+        reference = exercise["reference"]
+        body = {"sql": reference, "reference": reference, "ordered": exercise.get("ordered", False)}
+        assert client.post("/api/check", json=body).json()["correct"] is True
+        if exercise.get("starter"):
+            starter = {"sql": exercise["starter"], "reference": reference}
+            # A starter is where the learner begins, never the answer itself.
+            assert client.post("/api/check", json=starter).json()["correct"] is False

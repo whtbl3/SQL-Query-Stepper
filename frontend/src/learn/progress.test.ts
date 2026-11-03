@@ -1,29 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { emptyProgress, markDone, parseProgress, visit } from "./progress";
+import { emptyProgress, markDone, markSkipped, parseProgress, visit } from "./progress";
 
 describe("progress", () => {
-  it("reads nothing, broken text or another shape as no progress", () => {
+  it("reads nothing, broken text or an earlier build's shape as no progress", () => {
     expect(parseProgress(null)).toEqual(emptyProgress());
     expect(parseProgress("{nope")).toEqual(emptyProgress());
-    // The first build stored parts per topic.
-    expect(
-      parseProgress('{"done": {"where-null": [0]}, "last": {"topic": "where-null", "part": 0}}'),
-    ).toEqual(emptyProgress());
+    expect(parseProgress('{"done": ["basic-09"], "last": "basic-09"}')).toEqual(emptyProgress());
   });
 
-  it("keeps lesson ids once each", () => {
-    expect(parseProgress('{"done": ["basic-01", 3, "basic-01"], "last": "basic-02"}')).toEqual({
-      done: ["basic-01"],
-      last: "basic-02",
+  it("keeps step keys once each; done wins over skipped", () => {
+    const read = parseProgress(
+      '{"done": ["basic-09/learn", 3, "basic-09/learn"], "skipped": ["basic-09/learn", "basic-09/quiz"], "last": "basic-09/quiz"}',
+    );
+    expect(read).toEqual({
+      done: ["basic-09/learn"],
+      skipped: ["basic-09/quiz"],
+      last: "basic-09/quiz",
     });
   });
 
-  it("marks a lesson done once and remembers the one opened last", () => {
-    const p = markDone(emptyProgress(), "basic-09");
-    expect(p.done).toEqual(["basic-09"]);
-    expect(markDone(p, "basic-09")).toBe(p);
-    const v = visit(p, "basic-10");
-    expect(v.last).toBe("basic-10");
-    expect(visit(v, "basic-10")).toBe(v);
+  it("marks a step done or skipped once; doing a skipped step makes it done", () => {
+    let p = markSkipped(emptyProgress(), "basic-09/quiz");
+    expect(p.skipped).toEqual(["basic-09/quiz"]);
+    expect(markSkipped(p, "basic-09/quiz")).toBe(p);
+    p = markDone(p, "basic-09/quiz");
+    expect(p).toMatchObject({ done: ["basic-09/quiz"], skipped: [] });
+    expect(markSkipped(p, "basic-09/quiz")).toBe(p);
+  });
+
+  it("remembers the step opened last", () => {
+    const p = visit(emptyProgress(), "basic-09/practice");
+    expect(p.last).toBe("basic-09/practice");
+    expect(visit(p, "basic-09/practice")).toBe(p);
   });
 });

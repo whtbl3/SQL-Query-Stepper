@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import type { StepId } from "./curriculum";
+
+const STEPS: StepId[] = ["learn", "quiz", "practice"];
 
 /** The screens of the learning platform (spec 040). */
 export type Route =
   | { name: "home" }
   | { name: "course"; course: string; tab: "outline" | "map" }
-  | { name: "lesson"; lesson: string }
+  | { name: "unit"; kind: "lesson" | "review"; unit: string; step: StepId | null }
   | { name: "sandbox" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
@@ -20,7 +23,10 @@ export function parseRoute(hash: string, pathname = "/"): Route {
   if (parts[0] === "course" && parts[1]) {
     return { name: "course", course: parts[1], tab: parts[2] === "map" ? "map" : "outline" };
   }
-  if (parts[0] === "lesson" && parts[1]) return { name: "lesson", lesson: parts[1] };
+  if ((parts[0] === "lesson" || parts[0] === "review") && parts[1]) {
+    const step = STEPS.find((s) => s === parts[2]) ?? null;
+    return { name: "unit", kind: parts[0], unit: parts[1], step };
+  }
   return { name: "home" };
 }
 
@@ -32,12 +38,14 @@ export function hrefOf(route: Route): string {
       return "/#/";
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
-    case "lesson":
-      return `/#/lesson/${encodeURIComponent(route.lesson)}`;
+    case "unit":
+      return `/#/${route.kind}/${encodeURIComponent(route.unit)}${route.step ? `/${route.step}` : ""}`;
   }
 }
 
-export const lessonHref = (lesson: string) => hrefOf({ name: "lesson", lesson });
+/** The address of a lesson or review, at one step or at its first open step. */
+export const unitHref = (unit: { id: string; kind: "lesson" | "review" }, step?: StepId) =>
+  hrefOf({ name: "unit", kind: unit.kind, unit: unit.id, step: step ?? null });
 export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
   hrefOf({ name: "course", course, tab });
 

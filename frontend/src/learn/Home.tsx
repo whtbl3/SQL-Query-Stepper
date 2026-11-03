@@ -5,53 +5,57 @@ import {
   continueTarget,
   courseById,
   courseCounts,
-  nextLesson,
+  courseLessons,
+  nextUnit,
   sectionOf,
 } from "./curriculum";
-import { KIND_NAMES, hasContent } from "./lesson";
+import { STEP_NAMES, hasContent } from "./lesson";
 import type { Progress } from "./progress";
-import { courseHref, lessonHref } from "./router";
+import { courseHref, unitHref } from "./router";
 
-/** Home (spec 040): the lesson to continue, then the three courses. */
+/** Home (spec 040): the step to continue, then the three courses. */
 export function Home({ progress }: { progress: Progress }) {
-  const target = continueTarget(progress);
-  const course = target ? courseById(target.course) : undefined;
+  const target = continueTarget(hasContent, progress);
+  const unit = target?.unit;
+  const course = unit ? courseById(unit.course) : undefined;
   const counts = course ? courseCounts(course, hasContent, progress) : null;
-  const after = target ? nextLesson(target.course, progress, target.id) : null;
+  const after = unit ? nextUnit(unit.course, hasContent, progress, unit.id) : null;
 
   return (
     <main className="ui page home">
-      {target && course && counts ? (
+      {target && unit && course && counts ? (
         <section className="continue-card" aria-labelledby="continue-title">
           <div className="continue-main">
             <h1 id="continue-title">
-              <Title text={target.title} />
+              {unit.kind === "review" ? "Chapter review" : <Title text={unit.title} />}
             </h1>
             <p className="meta">
-              {course.title}, {sectionOf(target)?.title}
+              {course.title}, {sectionOf(unit)?.title}
             </p>
             <p className="meta">
-              {KIND_NAMES[target.kind]} {target.number} of {counts.lessons}
-              {hasContent(target.id) ? "" : ", no content yet"}
+              {unit.kind === "review"
+                ? `${STEP_NAMES[target.step]} of the chapter review`
+                : `${STEP_NAMES[target.step]}, lesson ${unit.number} of ${courseLessons(unit.course).length}`}
             </p>
             <div className="actions">
-              <a className="btn btn-primary btn-large" href={lessonHref(target.id)}>
-                Continue lesson
+              <a className="btn btn-primary btn-large" href={unitHref(unit, target.step)}>
+                Continue: {STEP_NAMES[target.step]}
               </a>
               {after && (
-                <a className="btn btn-quiet" href={lessonHref(after.id)}>
+                <a className="btn btn-quiet" href={unitHref(after)}>
                   <span className="btn-label">
-                    Then: <Title text={after.title} />
+                    Then:{" "}
+                    {after.kind === "review" ? "Chapter review" : <Title text={after.title} />}
                   </span>
                 </a>
               )}
             </div>
           </div>
           <div className="continue-side">
-            {target.clause && target.clause !== "beyond" && (
+            {unit.clause && unit.clause !== "beyond" && (
               <p className="clause-big">
-                <code style={{ color: `var(${clauseOf(target.clause).colorVar})` }}>
-                  {clauseOf(target.clause).keyword}
+                <code style={{ color: `var(${clauseOf(unit.clause).colorVar})` }}>
+                  {clauseOf(unit.clause).keyword}
                 </code>
               </p>
             )}
@@ -71,7 +75,7 @@ export function Home({ progress }: { progress: Progress }) {
           <div className="continue-main">
             <h1 id="continue-title">Learn SQL one clause at a time</h1>
             <p className="lead">
-              Every query in a lesson runs in the Stepper, step by step, on real tables.
+              Each lesson is Learn, Quiz and Practice, and every query runs in the Stepper.
             </p>
             <div className="actions">
               <a className="btn btn-primary btn-large" href={courseHref("basic")}>
@@ -95,7 +99,7 @@ export function Home({ progress }: { progress: Progress }) {
                   <a href={courseHref(c.id)}>{c.title}</a>
                 </h3>
                 <p className="meta">
-                  {n.lessons} lessons in {c.sections.length} sections
+                  {n.lessons} lessons and {n.reviews} chapter reviews
                 </p>
                 <p className="meta">
                   {n.withContent === 0
