@@ -17,7 +17,7 @@ body {
 }
 .ui {
   color: var(--color-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--text-md);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -38,24 +38,23 @@ body {
 }
 .ui :is(h1, h2, h3) {
   margin: 0;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-synthesis: none;
   letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.1;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
 }
 .ui h1 {
   font-size: var(--text-3xl);
-  letter-spacing: -0.025em;
 }
 .ui h2 {
   font-size: var(--text-xl);
 }
 .ui h3 {
   font-size: var(--text-lg);
-  font-weight: 600;
 }
 .ui p {
   margin: 0;

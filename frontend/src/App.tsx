@@ -32,7 +32,6 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
-import { ThemeIcon } from "./icons";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
 import { sampleShape } from "./sampleTables";
@@ -48,9 +47,7 @@ import {
   writeMemory,
 } from "./storage";
 import {
-  type Theme,
   applyMotion,
-  applyTheme,
   clampEditorHeight,
   clampEditorShare,
   readEditorHeight,
@@ -60,7 +57,6 @@ import {
   readNaturalLanguage,
   readOrderBadges,
   readSidebarOpen,
-  readTheme,
   useMedia,
   writeEditorHeight,
   writeEditorShare,
@@ -161,7 +157,6 @@ export function Stepper({
   const [rounds, setRounds] = useState<Record<string, number>>({});
   const [queryError, setQueryError] = useState<{ kind: string; message: string } | null>(null);
   const [running, setRunning] = useState(false);
-  const [theme, setTheme] = useState<Theme>(readTheme);
   const [sidebarOpen, setSidebarOpen] = useState(() => (embedded ? false : readSidebarOpen()));
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -201,10 +196,6 @@ export function Stepper({
         ),
       );
   }, [llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
@@ -628,7 +619,6 @@ export function Stepper({
     const found = stepAtOffset(steps, offset);
     if (found) setCurrent(found.index);
   }
-  const nextTheme = theme === "dark" ? "light" : "dark";
   const viewed = tables.find((t) => t.name === viewing);
 
   return (
@@ -688,7 +678,7 @@ export function Stepper({
             )}
           </div>
           {!embedded && (
-            <a className="topbar-link" href="/">
+            <a className="topbar-link" href="/" title="Stepwise courses">
               Courses
             </a>
           )}
@@ -714,15 +704,6 @@ export function Stepper({
                 strokeLinecap="round"
               />
             </svg>
-          </button>
-          <button
-            type="button"
-            className="icon-button theme-toggle"
-            aria-label={`Switch to ${nextTheme} theme`}
-            title={`Switch to ${nextTheme} theme`}
-            onClick={() => setTheme(nextTheme)}
-          >
-            <ThemeIcon theme={theme} />
           </button>
         </header>
       )}

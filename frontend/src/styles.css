@@ -1,7 +1,9 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Chalkline (by request) · redesign: restyle · the Stepper keeps its layout; its surfaces group by tone, not lines, its radii are the theme's, labels take the body face
- * wayfind: n/a · chalkline: slate (dark), daylight (light) · axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, a restyle keeps the layout by request; the material is the one Chalkline was written from */
-/* Hallmark · waive 64 · the text is code (column names, TRUE and FALSE, row ids #n, run-order numbers, partition values) · Chalkline sets queries, column names and figures in the outlier face */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (Quarry, from the brief) · redesign: full · scope: app · the Stepper keeps its layout (its layout tests measure it) and takes Quarry through the shared tokens: ink-navy lifts, glacier for actions, Geist and Geist Mono
+ * axes: dark/serif-display/cool · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, the Stepper's composition is kept on purpose; the learning screens carry the redesign */
+/* Hallmark · waive 24b · the off-scale values are the Stepper's own measured layout (its 45 layout tests read them) · a full redesign of the learning screens keeps the Stepper's composition by plan */
+/* Hallmark · dismissed F4 · the buttons in the top bar are icon buttons (the tables panel, motion) with no text, not two filled actions */
+/* Hallmark · waive 64 · the text is code (column names, TRUE and FALSE, row ids #n, run-order numbers, partition values) · queries, column names and figures are the outlier face's material */
 :root {
   --bg: var(--color-bg);
   --panel: var(--color-surface);
@@ -12,7 +14,7 @@
   --faint: var(--color-faint);
   --accent: var(--color-accent);
   --accent-text: var(--color-accent-ink);
-  --active-line: #ffffff08;
+  --active-line: oklch(96% 0.008 250 / 0.03);
   --selection: var(--color-accent-soft);
   --ok: var(--color-success);
   --bad: var(--color-error);
@@ -59,11 +61,11 @@
   --agg-4: #a3a3ff;
   --agg-5: #5fd09a;
 
-  --font-ui: var(--font-sans, "Be Vietnam Pro"), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-code, "JetBrains Mono"), ui-monospace, monospace;
+  --font-ui: var(--font-body, "Geist"), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-code, "Geist Mono"), ui-monospace, monospace;
   /* Chalkline's outlier face: queries, column names, figures. */
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 16px;
+  --font-outlier: var(--font-code);
+  --radius-card: 10px;
   --radius-control: 10px;
   --radius-inline: 4px;
   --radius-pill: 999px;
@@ -75,51 +77,6 @@
   --trace-mark: var(--color-trace);
   --on-strong: var(--color-on-strong);
   color-scheme: dark;
-}
-
-:root[data-theme="light"] {
-  --active-line: #2f6fde0d;
-
-  --clause-from: #b4741c;
-  --clause-join: #7a4fd0;
-  --clause-where: #c43b3b;
-  --clause-group: #1d8a76;
-  --clause-having: #b8427f;
-  --clause-window: #1f7aa8;
-  --clause-select: #2f6fde;
-  --clause-order: #c25a1c;
-  --clause-limit: #5d6679;
-  --clause-other: #5d6679;
-  --clause-subquery: #6b7f12;
-  --clause-setop: #8a6a00;
-  --trace: var(--text);
-
-  --syntax-keyword: #7a4fd0;
-  --syntax-string: #2e7d32;
-  --syntax-number: #c25a1c;
-  --syntax-punct: #5d6679;
-  --syntax-fn: #1f7aa8;
-
-  --status-added: #1f8a4c;
-  --status-kept: #2f6fde;
-  --status-removed: #c43b3b;
-  --status-null: #b4741c;
-
-  --match-0: #b85c12;
-  --match-1: #2563c9;
-  --match-2: #17804f;
-  --match-3: #9b3fb8;
-  --match-4: #8a6d00;
-  --match-5: #0b7f8c;
-  --match-6: #5b4fd0;
-  --match-7: #7d5a3c;
-  --agg-0: #8a6d00;
-  --agg-1: #9b3fb8;
-  --agg-2: #0b7f8c;
-  --agg-3: #b85c12;
-  --agg-4: #5b4fd0;
-  --agg-5: #17804f;
-  color-scheme: light;
 }
 
 * {
@@ -2084,6 +2041,7 @@ kbd {
   width: 100%;
   height: 100%;
   padding: 10px 12px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
   color: inherit;

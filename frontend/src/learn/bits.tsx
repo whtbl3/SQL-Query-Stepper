@@ -16,16 +16,24 @@ export function Title({ text }: { text: string }) {
   );
 }
 
-/** How much of a course or section is done, as a native progress bar. */
+/** How much of a course or section is done, as a native progress bar. A course's own
+ *  progress fills in its level colour; a lesson's steps fill in lime (spec 042). */
 export function ProgressBar({
   done,
   total,
   label,
   large = false,
-}: { done: number; total: number; label: string; large?: boolean }) {
+  tone = "done",
+}: {
+  done: number;
+  total: number;
+  label: string;
+  large?: boolean;
+  tone?: "done" | "course";
+}) {
   return (
     <progress
-      className={large ? "progress large" : "progress"}
+      className={`progress tone-${tone}${large ? " large" : ""}`}
       aria-label={label}
       value={done}
       max={Math.max(total, 1)}

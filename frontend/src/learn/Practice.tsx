@@ -80,7 +80,7 @@ export function Practice({
       <h2>{exercise.title}</h2>
       <p className="question">{exercise.task}</p>
       <p className="meta">
-        Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right
+        Tables: {exercise.tables.join(", ")}. Write your query in the editor on the left
         {exercise.ordered ? "; the order of the rows counts" : ""}.
       </p>
       <button

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
@@ -273,7 +273,10 @@ export function UnitPage({
   }
 
   return (
-    <main className={`unit step-${step}${withStepper ? " with-stepper" : ""}`}>
+    <main
+      className={`unit step-${step}${withStepper ? " with-stepper" : ""}`}
+      style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
+    >
       <header className="unit-head ui">
         <div className="unit-title">
           <nav className="crumbs" aria-label="Breadcrumb">
@@ -299,28 +302,38 @@ export function UnitPage({
             )}
           </p>
         </div>
-        <StepBar unit={unit} current={step} hasContent={hasContent} progress={progress} />
-        <div className="unit-course">
-          <ProgressBar
-            done={steps.finished}
-            total={steps.total}
-            label={`${steps.finished} of ${steps.total} steps done`}
-          />
-          <span className="meta">
-            {steps.finished} of {steps.total} steps done, {steps.percent}%
-          </span>
-          {counts && (
+        {counts && course && (
+          <div className="unit-course-progress">
+            <span className="level">{course.title}</span>
+            <ProgressBar
+              done={counts.done}
+              total={counts.lessons}
+              label={`${course.title} progress`}
+              tone="course"
+            />
             <span className="meta">
-              {counts.done} of {counts.lessons} lessons done in {course?.title}
+              {counts.done} of {counts.lessons} lessons,{" "}
+              {counts.lessons ? Math.round((counts.done / counts.lessons) * 100) : 0}%
             </span>
-          )}
+          </div>
+        )}
+        <div className="unit-steps">
+          <StepBar unit={unit} current={step} hasContent={hasContent} progress={progress} />
+          <div className="unit-course">
+            <ProgressBar
+              done={steps.finished}
+              total={steps.total}
+              label={`${steps.finished} of ${steps.total} steps done`}
+            />
+            <span className="meta">
+              {steps.finished} of {steps.total} steps done, {steps.percent}%
+            </span>
+          </div>
         </div>
       </header>
 
       <div className="unit-body">
-        <section className="unit-column ui" aria-labelledby="unit-title">
-          {body}
-        </section>
+        {/* The Stepper leads (spec 042): it comes first, on the left; the text is beside it. */}
         {withStepper && (
           <div className="unit-stepper">
             <Stepper
@@ -333,6 +346,9 @@ export function UnitPage({
             />
           </div>
         )}
+        <section className="unit-column ui" aria-labelledby="unit-title">
+          {body}
+        </section>
       </div>
     </main>
   );
