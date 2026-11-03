@@ -15,3 +15,10 @@ an outside API, free, Gemini) · Author: koldbreaks@gmail.com
 - [x] Only the SQL and its key facts are sent, never the tables' rows; the panel's switch
       says so.
 - [x] `make dev` reads a git-ignored .env if there is one; .env.example shows the keys.
+- [x] Models are tried in order (default gemini-3.8-flash, then gemini-3.5-flash-lite):
+      a busy (503) or out-of-quota (429) model hands over to the next; the note names the
+      model that wrote the sentence; the service's own short reason is shown otherwise.
+
+## Tried with the real service (2026-11-03)
+- gemini-3.8-flash answered 503 / 429 at the time; gemini-3.5-flash-lite wrote all 16
+  example purposes (8 English, 8 Vietnamese), each passing the check, 1-3 s each.
