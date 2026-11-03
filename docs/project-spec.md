@@ -224,7 +224,12 @@ pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by positio
 ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
 `<unit>/<step>`, the last step opened); lesson and review files
 `frontend/src/learn/{lessons,reviews}/<id>.json`, checked by a test that runs every query.
-One palette for the app (`learn/tokens.css`), Be Vietnam Pro and JetBrains Mono, self-hosted.
+Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
+dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
+and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green
+for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is the lesson to
+continue, then a shelf of subjects (`learn/catalog.ts`): SQL's three courses, Python and
+Spark planned (no lessons); filters by subject and level. Lessons put the Stepper left.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
