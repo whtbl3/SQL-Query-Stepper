@@ -15,6 +15,7 @@ SQL and its key facts are sent, never the tables' rows.
 import json
 import os
 import re
+import threading
 import urllib.error
 import urllib.request
 from typing import Any
@@ -28,7 +29,15 @@ from sqlstepper.meaning import _aggregates_of, _join_words, _limit_words, code, 
 URL = os.environ.get(
     "SQLSTEPPER_LLM_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
 ).rstrip("/")
-MODEL = os.environ.get("SQLSTEPPER_LLM_MODEL", "gemini-3.8-flash")
+# Tried in order: when one is overloaded (503) or out of its free quota (429), the next.
+MODELS = [
+    m.strip()
+    for m in os.environ.get("SQLSTEPPER_LLM_MODEL", "gemini-3.8-flash,gemini-3.5-flash-lite").split(
+        ","
+    )
+    if m.strip()
+]
+MODEL = MODELS[0]
 MAX_CHARS = 320
 
 # Per language (spec 035); the purpose, not the mechanics, with two examples for a small
@@ -105,14 +114,24 @@ def status() -> dict[str, Any]:
     return {"available": True, "model": MODEL}
 
 
-def _generate(prompt: str) -> str:
-    """One chat completion; little thinking, since the answer is one sentence."""
-    key = _key()
-    if not key:
-        raise ConnectionError("no API key set")
+_answered_by = threading.local()
+
+
+def _service_message(error: urllib.error.HTTPError) -> str:
+    """The service's own short reason ("The model is overloaded."), never the request."""
+    try:
+        body = json.loads(error.read() or b"{}")
+    except (ValueError, OSError):
+        return ""
+    detail = body[0] if isinstance(body, list) and body else body
+    message = (detail.get("error") or {}).get("message", "") if isinstance(detail, dict) else ""
+    return str(message).strip()[:160]
+
+
+def _ask(model: str, prompt: str, key: str) -> str:
     body = json.dumps(
         {
-            "model": MODEL,
+            "model": model,
             "messages": [{"role": "user", "content": prompt}],
             "reasoning_effort": "low",
         }
@@ -122,17 +141,37 @@ def _generate(prompt: str) -> str:
         data=body,
         headers={"content-type": "application/json", "authorization": f"Bearer {key}"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            answer = json.load(response)
-    except urllib.error.HTTPError as e:
-        if e.code == 429:
-            raise QuotaError("the free quota is used up for now; try again later") from e
-        if e.code in (401, 403):
-            raise ConnectionError("the API key was refused") from e
-        raise ConnectionError(f"the model service answered {e.code}") from e
+    with urllib.request.urlopen(request, timeout=60) as response:
+        answer = json.load(response)
     choices = answer.get("choices") or []
     return str((choices[0].get("message") or {}).get("content") or "") if choices else ""
+
+
+def _generate(prompt: str) -> str:
+    """One chat completion, with little thinking since the answer is one sentence; the
+    next model is tried when one is busy or out of quota."""
+    key = _key()
+    if not key:
+        raise ConnectionError("no API key set")
+    problems: list[str] = []
+    quota_only = True
+    for model in MODELS:
+        try:
+            text = _ask(model, prompt, key)
+            _answered_by.model = model
+            return text
+        except urllib.error.HTTPError as e:
+            message = _service_message(e)
+            if e.code in (401, 403):
+                raise ConnectionError("the API key was refused") from e
+            if e.code in (429, 503):
+                quota_only = quota_only and e.code == 429
+                problems.append(f"{model}: {message or e.code}")
+                continue
+            raise ConnectionError(f"{model} answered {e.code}: {message}") from e
+    if quota_only:
+        raise QuotaError("the free quota is used up for now; try again later")
+    raise ConnectionError("busy, try again later (" + "; ".join(problems) + ")")
 
 
 _NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w|\.\d)")
@@ -245,6 +284,7 @@ def _clean(text: str) -> str:
 def natural(sql: str, language: str = "en") -> dict[str, Any]:
     """{text, model} when the purpose passes the check; {text: None, reason} otherwise.
     `language` "en" or "vi" (spec 035). One retry names a value that was left out."""
+    _answered_by.model = MODEL
     key = (sql, language)
     if key in _cache:
         return _cache[key]
@@ -259,10 +299,11 @@ def natural(sql: str, language: str = "en") -> dict[str, Any]:
         # Not kept: the next run may succeed (quota back, network back).
         return {"text": None, "model": MODEL, "reason": f"the model did not answer: {e}"}
     problem = check(text, sql)
+    model = getattr(_answered_by, "model", MODEL)
     result = (
-        {"text": text, "model": MODEL}
+        {"text": text, "model": model}
         if problem is None
-        else {"text": None, "model": MODEL, "reason": f"not used: {problem}"}
+        else {"text": None, "model": model, "reason": f"not used: {problem}"}
     )
     _cache[key] = result
     return result

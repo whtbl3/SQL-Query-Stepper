@@ -1,5 +1,6 @@
 """The query's purpose from a hosted model (specs 034-038); the model is faked."""
 
+import io
 import json
 import urllib.error
 
@@ -166,3 +167,45 @@ def test_a_used_up_free_quota_says_so_and_is_not_kept(client, monkeypatch):
     assert "free quota is used up" in answer["reason"]
     # Asked again on the next run, when the quota may be back.
     assert llm._cache == {}
+
+
+def test_a_busy_model_hands_over_to_the_next(client, monkeypatch):
+    asked = []
+
+    def busy_then_fine(request, timeout):
+        model = json.loads(request.data)["model"]
+        asked.append(model)
+        if model == llm.MODELS[0]:
+            raise urllib.error.HTTPError(
+                request.full_url,
+                503,
+                "Unavailable",
+                None,
+                io.BytesIO(b'{"error": {"message": "The model is overloaded."}}'),
+            )
+        return _Answer({"choices": [{"message": {"content": "List the 'x' rows."}}]})
+
+    monkeypatch.setenv("SQLSTEPPER_LLM_KEY", "secret")
+    monkeypatch.setattr(llm, "MODELS", ["first-model", "second-model"])
+    monkeypatch.setattr(llm.urllib.request, "urlopen", busy_then_fine)
+    sql = "SELECT a FROM t WHERE b = 'x'"
+    answer = client.post("/api/meaning/natural", json={"sql": sql}).json()
+    assert asked == ["first-model", "second-model"]
+    assert answer == {"text": "List the 'x' rows.", "model": "second-model"}
+
+
+def test_every_model_busy_names_the_reason(monkeypatch):
+    def busy(request, timeout):
+        raise urllib.error.HTTPError(
+            request.full_url,
+            503,
+            "Unavailable",
+            None,
+            io.BytesIO(b'{"error": {"message": "The model is overloaded."}}'),
+        )
+
+    monkeypatch.setenv("SQLSTEPPER_LLM_KEY", "secret")
+    monkeypatch.setattr(llm, "MODELS", ["only-model"])
+    monkeypatch.setattr(llm.urllib.request, "urlopen", busy)
+    with pytest.raises(ConnectionError, match="only-model: The model is overloaded."):
+        llm._generate("Say it.")
