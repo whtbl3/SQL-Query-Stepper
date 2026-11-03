@@ -608,3 +608,62 @@ test("an example reloads a changed sample table and the new examples run", async
   expect(tables.map((t) => t.name)).toEqual(expect.arrayContaining(["sales", "customer_rfm"]));
   await expect(page.locator(".meaning-summary")).toContainText("segment");
 });
+
+test("the SELECT step draws its columns: kept, dropped and computed (spec 041)", async ({
+  page,
+}) => {
+  await runExample(page, "JOIN");
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type(
+    "SELECT c.name, o.amount * 2 AS twice FROM customers c JOIN orders o ON o.customer_id = c.customer_id",
+  );
+  await page.getByRole("button", { name: "Run query" }).click();
+  await expect(page.locator(".pipeline")).toContainText("twice");
+  await page.locator(".pipeline .step", { hasText: "SELECT" }).last().click();
+  const diagram = page.locator(".column-diagram");
+  await expect(diagram).toBeVisible();
+  await expect(diagram.locator(".col-chip.dropped")).toHaveCount(6);
+  await expect(diagram.locator(".col-chip.kind-computed")).toContainText("o.amount * 2");
+  await expect(diagram.locator(".column-line")).toHaveCount(2);
+  await expect(diagram).toHaveAttribute(
+    "aria-label",
+    /2 of 8 columns selected, 1 computed: twice from o.amount/,
+  );
+
+  // Pointing at an output lights the column it reads and the same column in the table.
+  await diagram.locator(".col-chip.out", { hasText: "twice" }).hover();
+  await expect(
+    diagram.locator(".col-chip.lit .col-chip-name").getByText("o.amount", { exact: true }),
+  ).toHaveCount(1);
+  await expect(page.locator(".data th.col-lit")).toContainText("twice");
+
+  // The dropped columns join the table on request, struck through, and stay on.
+  await page.getByLabel("Show dropped columns").check();
+  await expect(page.locator(".data th.extra.dropped")).toHaveCount(6);
+  await page.reload();
+  await expect(page.getByLabel("Show dropped columns")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("sqlstepper.dropped-columns"))).toBe("on");
+
+  // The Diagram switch hides it with the other diagrams.
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "SELECT" }).last().click();
+  await page.getByRole("button", { name: "Diagram" }).click();
+  await expect(page.locator(".column-diagram")).toHaveCount(0);
+  await page.getByRole("button", { name: "Diagram" }).click();
+  await expect(page.locator(".column-diagram")).toBeVisible();
+});
+
+test("the SELECT diagram fits beside a lesson", async ({ page }) => {
+  // Measured at rest: the step's slide-in moves it sideways while it plays.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#/lesson/basic-04/learn");
+  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
+  const diagram = page.locator(".unit-stepper .column-diagram");
+  await expect(diagram).toBeVisible();
+  const pane = await box(page.locator(".unit-stepper"));
+  const picture = await box(diagram);
+  expect(picture.x + picture.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
+  await expect(diagram.locator(".col-chip.dropped")).toContainText("customer_id");
+});

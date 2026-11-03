@@ -1,5 +1,5 @@
 # Spec 041: A picture of the SELECT step
-Status: Approved · Intent: chat 2026-11-03 ("hiển thị SELECT trực quan hơn") · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: chat 2026-11-03 ("hiển thị SELECT trực quan hơn") · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. No file names, no code, no SQL. Target: under ~80 lines. -->
 
@@ -16,32 +16,32 @@ the left, the columns it returns on the right, a line from each column read to e
 it feeds. And a switch in the table to show the dropped columns beside the kept ones.
 
 ## Acceptance criteria
-- [ ] Given a SELECT step, then a column diagram shows every column of the step before it
+- [x] Given a SELECT step, then a column diagram shows every column of the step before it
       and every column SELECT returns, in their order.
-- [ ] Given a column that is selected as it is, then a line joins it to its output column,
+- [x] Given a column that is selected as it is, then a line joins it to its output column,
       in the SELECT clause colour.
-- [ ] Given a column that is not selected, then it is shown faded and labelled "not selected".
-- [ ] Given a computed column (an expression, a function, a CASE), then its output shows the
+- [x] Given a column that is not selected, then it is shown faded and labelled "not selected".
+- [x] Given a computed column (an expression, a function, a CASE), then its output shows the
       expression and lines from every column it reads; one with no column read (a constant)
       says so.
-- [ ] Given a renamed column (an alias), then its output shows the new name and the column
+- [x] Given a renamed column (an alias), then its output shows the new name and the column
       it came from.
-- [ ] Given SELECT *, then every column is joined to itself, none faded.
-- [ ] Given I point at a column on either side, then the columns joined to it and the same
+- [x] Given SELECT *, then every column is joined to itself, none faded.
+- [x] Given I point at a column on either side, then the columns joined to it and the same
       column in the table below are lit; given I click it, the lighting stays until I click
       again.
-- [ ] Given "Show dropped columns" in the SELECT table, then the columns not selected appear
+- [x] Given "Show dropped columns" in the SELECT table, then the columns not selected appear
       in the table, faded and struck through, after the selected ones; off by default, the
       choice remembered like the other table switches.
-- [ ] Given a SELECT after GROUP BY or a window, then the diagram's left side is that step's
+- [x] Given a SELECT after GROUP BY or a window, then the diagram's left side is that step's
       columns (group keys, aggregates, window values).
-- [ ] Given SELECT inside a CTE or a subquery, then its step has the same diagram.
-- [ ] Given more than 12 columns on a side, then the diagram stays readable (it scrolls
+- [x] Given SELECT inside a CTE or a subquery, then its step has the same diagram.
+- [x] Given more than 12 columns on a side, then the diagram stays readable (it scrolls
       inside its own box, the lines kept).
-- [ ] Given the diagrams switch (spec 024) is off, then this diagram is hidden too.
-- [ ] Given a screen reader, then the diagram has a text summary ("3 of 5 columns selected,
+- [x] Given the diagrams switch (spec 024) is off, then this diagram is hidden too.
+- [x] Given a screen reader, then the diagram has a text summary ("3 of 5 columns selected,
       1 computed: total from price and qty").
-- [ ] Which columns each output reads is taken from the query's parsed form, never by
+- [x] Which columns each output reads is taken from the query's parsed form, never by
       matching names in the browser; the table values still come from DuckDB.
 
 ## Out of scope

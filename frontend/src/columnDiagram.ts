@@ -87,7 +87,7 @@ export function droppedColumns(
   const model = columnDiagram(step);
   const from = step.detail?.previous_rows;
   if (!model || !previous || !from) return [];
-  return model.inputs.flatMap((input, i) => {
+  return model.inputs.flatMap((input) => {
     if (input.kept) return [];
     const at = previous.columns.indexOf(input.name);
     if (at < 0) return [];

@@ -174,6 +174,11 @@ Spec 024: a diagram above each step that changes rows (join Venn, WHERE / HAVING
 sieve, GROUP BY baskets, window lanes, set operation Venn, IN Venn) drawn from the step's
 data; a part filters the table; a switch hides them. The API adds `set_op.other` and
 `detail.in_subquery`.
+Spec 041: the SELECT step's column diagram: the step before's columns on the left, the
+outputs on the right, a line per column read (dashed for computed ones), dropped columns
+faded "not selected"; pointing lights the joined columns and the table column; "Show
+dropped columns" adds them to the table, struck through (remembered). The API adds
+`detail.columns_in` and `detail.lineage` (`reads`, `kind`, `expression`), read from the AST.
 Spec 025: clicking a row of a step table follows it through the query (or T): a
 trail above the table lists its row in every step (or its group), where it was removed
 and why; related rows are marked in every step and the pipeline rings the steps it

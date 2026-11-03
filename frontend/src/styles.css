@@ -4095,3 +4095,178 @@ select option {
     flex-shrink: 0;
   }
 }
+
+/* ---------- The SELECT step as a picture (spec 041) ---------- */
+
+.column-diagram {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.column-diagram-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  min-width: 520px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.column-diagram-head > :first-child {
+  text-align: right;
+}
+
+/* Past 12 rows the picture scrolls in its own box, lines and all. */
+.column-diagram-scroll {
+  max-height: calc(12 * 34px + 4px);
+  overflow: auto;
+}
+
+.column-diagram-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  min-width: 520px;
+}
+
+.column-side {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column-side li {
+  display: flex;
+  align-items: center;
+}
+
+.column-side.inputs li {
+  justify-content: flex-end;
+}
+
+.col-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+  font: 600 13.5px var(--font-mono);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.col-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-chip.kept,
+.col-chip.out {
+  border-color: color-mix(in oklch, var(--clause-select) 55%, var(--border));
+}
+
+.col-chip.dropped {
+  color: var(--faint);
+  border-style: dashed;
+  background: transparent;
+}
+
+.col-chip.dropped .col-chip-name {
+  text-decoration: line-through;
+}
+
+.col-chip-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font: 400 12px var(--font-ui);
+}
+
+code.col-chip-note {
+  font: 400 12px var(--font-mono);
+}
+
+.col-chip.out.kind-computed,
+.col-chip.out.kind-constant {
+  border-color: color-mix(in oklch, var(--clause-select) 80%, var(--border));
+  background: color-mix(in oklch, var(--clause-select) 12%, var(--raised));
+}
+
+.col-chip.lit {
+  border-color: var(--clause-select);
+  background: color-mix(in oklch, var(--clause-select) 22%, var(--raised));
+}
+
+.col-chip.dim {
+  opacity: 0.45;
+}
+
+.col-chip.pinned {
+  box-shadow: 0 0 0 2px var(--clause-select);
+}
+
+.col-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.column-lines {
+  display: block;
+  overflow: visible;
+}
+
+.column-line {
+  fill: none;
+  stroke: color-mix(in oklch, var(--clause-select) 70%, transparent);
+  stroke-width: 2;
+  transition: opacity 120ms ease;
+}
+
+.column-line.computed {
+  stroke-dasharray: 5 4;
+}
+
+.column-line.lit {
+  stroke: var(--clause-select);
+  stroke-width: 3;
+}
+
+.column-line.dim {
+  opacity: 0.2;
+}
+
+/* The table below: a lit column, and the dropped columns shown after the kept ones. */
+.data th.col-lit,
+.data td.col-lit {
+  background-color: color-mix(in oklch, var(--clause-select) 16%, transparent);
+}
+
+.data th.extra.dropped,
+.data td.extra.dropped {
+  color: var(--faint);
+}
+
+.data td.extra.dropped {
+  text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .col-chip,
+  .column-line {
+    transition: none;
+  }
+}

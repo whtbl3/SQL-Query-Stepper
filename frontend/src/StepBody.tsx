@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { ColumnDiagram } from "./ColumnDiagram";
 import { DataTable } from "./DataTable";
 import { GroupOutline } from "./GroupOutline";
 import { IterationsView } from "./IterationsView";
@@ -9,6 +10,7 @@ import { UnmatchedList } from "./UnmatchedList";
 import { WindowView } from "./WindowView";
 import type { RowStatus, Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
+import { columnDiagram, droppedColumns } from "./columnDiagram";
 import { type Region, diagramFor, inVenn } from "./diagrams";
 import { formatCell } from "./format";
 import { ClauseIcon } from "./icons";
@@ -26,7 +28,7 @@ import {
   truthColumns,
   visibleRows,
 } from "./stepView";
-import { readDiagrams, writeDiagrams } from "./theme";
+import { readDiagrams, readDroppedColumns, writeDiagrams, writeDroppedColumns } from "./theme";
 import { sameInputAs } from "./timeline";
 import type { Trace, Node as TraceNode } from "./trace";
 
@@ -63,6 +65,9 @@ export function StepBody({
   // Step diagrams (spec 024): shown unless hidden; a picked part filters the table.
   const [diagramsOn, setDiagramsOn] = useState(readDiagrams);
   const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
+  // SELECT (spec 041): output columns lit from the column diagram, and dropped columns shown.
+  const [litCols, setLitCols] = useState<number[]>([]);
+  const [showDropped, setShowDropped] = useState(readDroppedColumns);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts unfiltered
   useEffect(() => {
     setPicked(null);
@@ -109,6 +114,8 @@ export function StepBody({
   const shown = hover ?? traceHover(step, trace?.rows.get(current));
   if (!step) return null;
   const diagrams = [diagramFor(step), inVenn(step)].filter((d) => d !== null);
+  const columns = columnDiagram(step);
+  const hasDiagram = diagrams.length > 0 || columns !== null;
   const only = picked?.region.rows ?? null;
   const clause = clauseOf(step.kind);
   const previous = previousInScope(steps, current);
@@ -160,7 +167,20 @@ export function StepBody({
             Hide removed rows
           </label>
         )}
-        {diagrams.length > 0 && (
+        {columns?.inputs.some((c) => !c.kept) && (
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={showDropped}
+              onChange={(e) => {
+                writeDroppedColumns(e.target.checked);
+                setShowDropped(e.target.checked);
+              }}
+            />
+            Show dropped columns
+          </label>
+        )}
+        {hasDiagram && (
           <button
             type="button"
             className={diagramsOn ? "diagram-toggle on" : "diagram-toggle"}
@@ -206,6 +226,9 @@ export function StepBody({
           {sameInput !== null && ` Same input as row ${sameInput + 1}, so the same answer.`}
           {onChooseOuterRow && " Click another row to follow it instead."}
         </p>
+      )}
+      {diagramsOn && columns && (
+        <ColumnDiagram key={`${current}-${step.sql}`} step={step} onLight={setLitCols} />
       )}
       {diagramsOn && diagrams.length > 0 && (
         <div className="diagrams">
@@ -281,7 +304,11 @@ export function StepBody({
               (r) => only === null || only.includes(r),
             )}
             {...joinColoring(step, shown, setHover)}
-            extraColumns={tailColumns(step)}
+            extraColumns={[
+              ...tailColumns(step),
+              ...(showDropped ? droppedColumns(step, previous ?? undefined) : []),
+            ]}
+            litColumns={columns && diagramsOn ? litCols : []}
             headerNotes={headerNotes(step)}
             markedColumns={step.kind === "per_row" ? perRowMarks(step) : step.detail?.sort_columns}
             selectedRow={step.kind === "per_row" ? (step.detail?.chosen ?? 0) : null}

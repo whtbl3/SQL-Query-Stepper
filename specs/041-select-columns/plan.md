@@ -85,3 +85,8 @@ plain names after FROM. `expressions_shown()` (`backend/sqlstepper/tail.py:176`)
 ## Verification
 `make check` and `make e2e` pasted; screenshots of the diagram in the sandbox (JOIN example,
 GROUP BY example) and in lesson basic-04 at 1440 and 1280; report what changed and what not.
+
+## Departures from the plan
+- The diagram has its own side labels ("Columns in", "SELECT returns"), sticky in its box.
+- The lesson-fit e2e measures with reduced motion: the step's slide-in moves the card 48px
+  sideways while it plays (it was so before this feature).
