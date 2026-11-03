@@ -142,7 +142,9 @@ export function Stepper({
   const [motion, setMotion] = useState(readMotion);
   const [showOrder, setShowOrder] = useState(readOrderBadges);
   // biome-ignore lint/correctness/useExhaustiveDependencies: applied once, then on toggle
-  useEffect(() => applyMotion(motion, false), []);
+  useEffect(() => {
+    applyMotion(motion, false);
+  }, []);
   function toggleMotion() {
     applyMotion(!motion, true);
     setMotion(!motion);
@@ -200,7 +202,9 @@ export function Stepper({
       );
   }, [llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
 
-  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
@@ -458,9 +462,13 @@ export function Stepper({
   }, [request?.nonce]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the callback is the lesson's
-  useEffect(() => onSqlChange?.(sql), [sql]);
+  useEffect(() => {
+    onSqlChange?.(sql);
+  }, [sql]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the callback is the lesson's
-  useEffect(() => onRunningChange?.(running), [running]);
+  useEffect(() => {
+    onRunningChange?.(running);
+  }, [running]);
 
   function onEdit(next: string) {
     setSql(next);

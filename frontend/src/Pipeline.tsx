@@ -27,7 +27,9 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
   const [width, setWidth] = useState(0);
   const [opened, setOpened] = useState<Set<number>>(new Set());
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step list resets it
-  useEffect(() => setOpened(new Set()), [steps]);
+  useEffect(() => {
+    setOpened(new Set());
+  }, [steps]);
   useEffect(() => {
     const box = host.current;
     if (!box) return;

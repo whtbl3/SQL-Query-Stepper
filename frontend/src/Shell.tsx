@@ -25,9 +25,12 @@ export function Shell() {
       route.name === "sandbox" ? "SQL Query Stepper" : "SQL Stepper: learn SQL step by step";
   }, [route.name]);
 
-  // A new screen starts at its top.
+  // A new screen starts at its top. The body is a statement: newer browsers return a
+  // Promise from scrollTo, and an effect must return nothing or its cleanup function.
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on every route change
-  useEffect(() => window.scrollTo(0, 0), [JSON.stringify(route)]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [JSON.stringify(route)]);
 
   if (route.name === "sandbox") return <Stepper />;
   return (

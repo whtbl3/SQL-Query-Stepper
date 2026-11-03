@@ -163,3 +163,26 @@ test("links switch screens in the page, without a reload, and Back returns", asy
   await expect(page.locator(".lesson-stepper .topbar")).toHaveCount(0);
   await expect(page.locator(".lesson-stepper .welcome")).toHaveCount(0);
 });
+
+test("screens keep switching when scrollTo returns a Promise, as in newer Chrome", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    const scroll = window.scrollTo.bind(window);
+    window.scrollTo = ((...args: Parameters<typeof window.scrollTo>) => {
+      scroll(...args);
+      return Promise.resolve();
+    }) as typeof window.scrollTo;
+  });
+  await fresh(page, "#/lesson/basic-01");
+  await page.getByRole("link", { name: /^Next:/ }).click();
+  await page.getByRole("link", { name: /^Next:/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kiểu dữ liệu");
+  await page.locator(".crumbs a").click();
+  await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Courses", exact: true }).click();
+  await expect(page.locator(".course-card")).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
