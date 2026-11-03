@@ -19,6 +19,14 @@
     {
       "name": "employees",
       "markdown": "| employee_id | name  | department | salary | manager_id |\n|---|---|---|---|---|\n| 1 | Hoa   | sales   | 1200 | NULL |\n| 2 | Khanh | sales   | 1500 | 1 |\n| 3 | Lan   | sales   | 1500 | 1 |\n| 4 | Minh  | support | 900  | 6 |\n| 5 | Nam   | support | 1100 | 4 |\n| 6 | Oanh  | tech    | 2000 | 1 |\n| 7 | Phuc  | tech    | 1800 | 6 |\n| 8 | Quang | tech    | NULL | 7 |\n"
+    },
+    {
+      "name": "sales",
+      "markdown": "| sale_id | category    | product      | amount | sold_at    |\n|---|---|---|---|---|\n| 1  | Books       | SQL Basics   | 40  | 2024-03-01 |\n| 2  | Books       | Data Stories | 25  | 2024-03-02 |\n| 3  | Electronics | Headphones   | 120 | 2024-03-02 |\n| 4  | Electronics | Keyboard     | 80  | 2024-03-04 |\n| 5  | Electronics | Monitor      | 210 | 2024-03-05 |\n| 6  | Home        | Lamp         | 35  | 2024-03-05 |\n| 7  | Home        | Chair        | 90  | 2024-03-06 |\n| 8  | Toys        | Puzzle       | 15  | 2024-03-07 |\n| 9  | Toys        | Robot Kit    | 60  | 2024-03-08 |\n| 10 | Food        | Coffee Beans | 18  | 2024-03-08 |\n| 11 | Food        | Green Tea    | 12  | 2024-03-09 |\n| 12 | Electronics | Webcam       | 55  | 2024-03-10 |\n"
+    },
+    {
+      "name": "customer_rfm",
+      "markdown": "| customer_id | recency_days | frequency | monetary | r_score | f_score |\n|---|---|---|---|---|---|\n| 1  | 5   | 12 | 980 | 3 | 3 |\n| 2  | 12  | 9  | 640 | 3 | 3 |\n| 3  | 30  | 6  | 420 | 2 | 2 |\n| 4  | 45  | 5  | 310 | 2 | 2 |\n| 5  | 8   | 1  | 60  | 3 | 1 |\n| 6  | 3   | 1  | 45  | 3 | 1 |\n| 7  | 120 | 7  | 380 | 1 | 2 |\n| 8  | 150 | 4  | 150 | 1 | 2 |\n| 9  | 200 | 1  | 30  | 1 | 1 |\n| 10 | 60  | 2  | 90  | 2 | 1 |\n"
     }
   ],
   "examples": [
@@ -64,6 +72,18 @@
       "description": "The org chart, level by level, from the head down",
       "sql": "WITH RECURSIVE chain AS (\n  SELECT employee_id, name, 0 AS depth\n  FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.employee_id, e.name, c.depth + 1\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.employee_id\n)\nSELECT name, depth FROM chain\nORDER BY depth, name",
       "icon": "iterations"
+    },
+    {
+      "title": "Above-average categories",
+      "description": "Categories that sold more than the average category",
+      "sql": "SELECT\n  category,\n  SUM(amount) AS revenue\nFROM sales\nGROUP BY category\nHAVING SUM(amount) > (\n  SELECT AVG(total_amount)\n  FROM (\n    SELECT SUM(amount) AS total_amount\n    FROM sales\n    GROUP BY category\n  )\n)\nORDER BY revenue DESC, category ASC",
+      "icon": "having"
+    },
+    {
+      "title": "RFM segments",
+      "description": "Customers labelled by recency and frequency, then counted and summed per segment",
+      "sql": "WITH labeled AS (\n  SELECT\n    customer_id,\n    monetary,\n    CASE\n        WHEN r_score = 3 AND f_score = 3 THEN 'Champions'\n        WHEN r_score >= 2 AND f_score >= 2 THEN 'Loyal'\n        WHEN r_score = 3 AND f_score = 1 THEN 'New'\n        WHEN r_score = 1 AND f_score >= 2 THEN 'At Risk'\n        ELSE 'Lost'\n    END AS segment\n  FROM customer_rfm\n),\nsegments(segment, sort_key) AS (\n  VALUES ('Champions', 1), ('Loyal', 2), ('New', 3), ('At Risk', 4), ('Lost', 5)\n)\nSELECT\n  s.segment,\n  COUNT(l.customer_id) AS customers,\n  COALESCE(SUM(l.monetary), 0) AS revenue,\n  ROUND(100.0 * COALESCE(SUM(l.monetary), 0)\n             / NULLIF(SUM(SUM(l.monetary)) OVER (), 0), 1) AS revenue_pct\nFROM segments s\n  LEFT JOIN labeled l ON l.segment = s.segment\nGROUP BY s.segment, s.sort_key\nORDER BY s.sort_key",
+      "icon": "group"
     }
   ]
 }

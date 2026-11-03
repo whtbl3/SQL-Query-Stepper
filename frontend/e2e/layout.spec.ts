@@ -583,3 +583,28 @@ test("the examples open where they fit, even with a tall editor", async ({ page 
   expect(menu.y + menu.height).toBeLessThanOrEqual(800);
   await expect(page.locator(".examples-popover .example").first()).toBeVisible();
 });
+
+test("an example reloads a changed sample table and the new examples run", async ({
+  page,
+  request,
+}) => {
+  await runExample(page, "JOIN");
+  // Someone changes the sample customers: one row only.
+  await request.post("/api/tables", {
+    data: { default_name: "customers", markdown: "| customer_id | name |\n|---|---|\n| 1 | X |" },
+  });
+  await page.reload();
+  await page.locator(".examples-menu summary").click();
+  await page
+    .locator(".examples-popover")
+    .getByRole("button", { name: /^RFM segments/ })
+    .click();
+  await expect(page.locator(".result")).toBeVisible();
+  const tables = (await (await request.get("/api/tables")).json()).tables as {
+    name: string;
+    rows: unknown[];
+  }[];
+  expect(tables.find((t) => t.name === "customers")?.rows.length).toBe(6);
+  expect(tables.map((t) => t.name)).toEqual(expect.arrayContaining(["sales", "customer_rfm"]));
+  await expect(page.locator(".meaning-summary")).toContainText("segment");
+});

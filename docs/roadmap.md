@@ -40,6 +40,7 @@
 | 36 | The model says the purpose, not the clauses | Implemented | [036](../specs/036-purpose-not-mechanics/spec.md) |
 | 37 | The right pane split up and down; waiting effect | Implemented | [037](../specs/037-right-pane-split/spec.md) |
 | 38 | The purpose from a hosted model (Gemini free tier) | Implemented | [038](../specs/038-gemini/spec.md) |
+| 39 | More examples, always on their own data | Implemented | [039](../specs/039-more-examples/spec.md) |
 
 Later, not committed:
 JSON / Excel input.
