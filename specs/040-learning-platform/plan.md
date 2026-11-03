@@ -158,3 +158,7 @@ wrong answer, correct.
 - T4: the sandbox is the path `/sandbox` (served by the backend), not the hash `#/sandbox`:
   `page.goto` to the same hash URL twice does not reload the page, so tests that open the
   sandbox twice found the old screen. The e2e change is still the URL only.
+- T5: the Wayfind base is scoped to `.wf` (the bar, the map, the lesson column), not to the
+  whole `.learn` tree: inherited font and colour otherwise reached the embedded Stepper.
+- T6/T7: the topic panel lives in `KnowledgeMap.tsx` and the three part kinds in
+  `LessonPage.tsx` (no separate files); answer wording is `feedback.ts` with its own tests.

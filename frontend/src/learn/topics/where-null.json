@@ -1,0 +1,62 @@
+{
+  "topic": "where-null",
+  "parts": [
+    {
+      "kind": "theory",
+      "title": "WHERE keeps rows whose condition is true",
+      "blocks": [
+        {
+          "text": "WHERE runs right after FROM. It tests its condition on every row and keeps a row only when the condition is TRUE."
+        },
+        {
+          "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'Hanoi' or NULL <> 'Hanoi', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
+        },
+        {
+          "sql": "SELECT name, city\nFROM customers\nWHERE city = 'Hanoi'",
+          "caption": "Customers in Hanoi. Step to WHERE and read why each row is kept or dropped."
+        },
+        {
+          "sql": "SELECT name, city\nFROM customers\nWHERE city <> 'Hanoi'",
+          "caption": "The opposite condition. Look for the customer whose city is NULL: is the row here?"
+        },
+        {
+          "text": "To ask for unknown values, use IS NULL or IS NOT NULL. They always answer TRUE or FALSE, never NULL."
+        },
+        {
+          "sql": "SELECT name, city\nFROM customers\nWHERE city IS NULL",
+          "caption": "Customers whose city is unknown."
+        }
+      ]
+    },
+    {
+      "kind": "quiz",
+      "title": "NULL in a comparison",
+      "question": "Which customers does this query keep?",
+      "sql": "SELECT name\nFROM customers\nWHERE city <> 'Hanoi'",
+      "options": [
+        {
+          "text": "Every customer not in Hanoi, including those with no city",
+          "why": "For a customer with no city, NULL <> 'Hanoi' is NULL, not TRUE, so WHERE drops the row."
+        },
+        {
+          "text": "Every customer whose city is known and is not Hanoi",
+          "correct": true,
+          "why": "Rows with a known city other than Hanoi make the condition TRUE; a NULL city makes it NULL, and NULL is dropped."
+        },
+        {
+          "text": "No one: <> cannot compare text",
+          "why": "<> compares text like any other value; only NULL makes the answer unknown."
+        }
+      ]
+    },
+    {
+      "kind": "practice",
+      "title": "Not in Hanoi, unknown cities included",
+      "task": "List the name of every customer who is not in Hanoi, including the customers whose city is unknown.",
+      "tables": ["customers"],
+      "starter": "SELECT name\nFROM customers\nWHERE city <> 'Hanoi'",
+      "reference": "SELECT name FROM customers WHERE city <> 'Hanoi' OR city IS NULL",
+      "hint": "A NULL city makes city <> 'Hanoi' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL."
+    }
+  ]
+}

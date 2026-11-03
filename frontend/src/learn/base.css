@@ -1,0 +1,86 @@
+/* Hallmark base, scoped to `.wf`: the learning screens' own surfaces (the lesson's
+   Stepper is not inside one, so it keeps its own base from styles.css). */
+html,
+body {
+  overflow-x: clip;
+}
+.wf,
+.wf *,
+.wf *::before,
+.wf *::after {
+  box-sizing: border-box;
+}
+.learn {
+  background: var(--color-paper);
+}
+.wf {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent);
+}
+.wf ::selection {
+  background: var(--color-accent-2);
+  color: var(--color-paper-3);
+}
+.wf :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.wf a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.wf :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.wf h1 {
+  max-width: 20ch;
+  font-size: var(--text-display);
+}
+.wf h2 {
+  max-width: 30ch;
+  font-size: var(--text-section);
+}
+.wf h3 {
+  max-width: 40ch;
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+.wf p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.wf :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.wf .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf *,
+  .wf *::before,
+  .wf *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

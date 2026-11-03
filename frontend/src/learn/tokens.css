@@ -1,0 +1,81 @@
+/* Wayfind tokens (Hallmark), scoped to the learning screens so the Stepper's own tokens
+   and colour scheme stay as they are. Night is the app's dark theme, platform its light. */
+.learn {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --container: 1440px;
+  --gutter: 40px;
+  --gap-columns: 32px;
+  --z-raised: 10;
+  --z-sticky-nav: 300;
+  --radius-card: 0;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --shadow-card: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
+  --tracking-display: -0.03em;
+  --display-weight: 800;
+  --font-display: "Chivo Mono", ui-monospace, monospace;
+  --font-body: var(--font-display);
+  --shell-h: 56px;
+
+  /* night */
+  --color-paper: oklch(15% 0.012 262);
+  --color-paper-2: oklch(19% 0.013 262);
+  --color-paper-3: oklch(12% 0.012 262);
+  --color-ink: oklch(96% 0.005 250);
+  --color-ink-2: oklch(86% 0.008 250);
+  --color-muted: oklch(72% 0.014 255);
+  --color-rule: oklch(31% 0.014 262);
+  --color-ink-rule: oklch(80% 0.011 250);
+  --color-accent: oklch(66% 0.18 264);
+  --color-accent-2: oklch(81% 0.16 82);
+  --color-accent-ink: oklch(15% 0.012 262);
+  --color-focus: oklch(72% 0.16 264);
+  --color-error: oklch(72% 0.16 27);
+  --color-success: oklch(76% 0.14 150);
+  --color-error-ink: oklch(15% 0.012 262);
+}
+
+:root[data-theme="light"] .learn {
+  color-scheme: light;
+  /* platform */
+  --color-paper: oklch(95.5% 0.006 250);
+  --color-paper-2: oklch(91% 0.009 250);
+  --color-paper-3: oklch(99.5% 0.005 250);
+  --color-ink: oklch(16% 0.014 262);
+  --color-ink-2: oklch(29% 0.014 262);
+  --color-muted: oklch(47% 0.016 260);
+  --color-rule: oklch(80% 0.011 250);
+  --color-ink-rule: oklch(34% 0.014 262);
+  --color-accent: oklch(51% 0.22 264);
+  --color-accent-2: oklch(81% 0.16 82);
+  --color-accent-ink: oklch(99.5% 0.003 250);
+  --color-focus: oklch(51% 0.22 264);
+  --color-error: oklch(52% 0.19 27);
+  --color-success: oklch(50% 0.12 150);
+  --color-error-ink: oklch(99.5% 0.003 250);
+}
