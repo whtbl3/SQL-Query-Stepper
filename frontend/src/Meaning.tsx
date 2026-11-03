@@ -65,9 +65,6 @@ export function Meaning({
       <div className="meaning-top">
         <h2>
           Purpose
-          {stale && (
-            <span className="meaning-stale">for the query that ran; run again to update</span>
-          )}
           {natural && (
             <button
               type="button"
@@ -98,6 +95,7 @@ export function Meaning({
             </fieldset>
           )}
         </h2>
+        {stale && <p className="meaning-stale">for the query that ran; run again to update</p>}
         {meaning && (
           <p
             // A new sentence fades in; while the model writes, the rules' text shimmers.
