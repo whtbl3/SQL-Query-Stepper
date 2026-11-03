@@ -4043,3 +4043,47 @@ select option {
     transition: none;
   }
 }
+
+/* The purpose stays put while the list of steps scrolls under it. */
+.meaning {
+  padding-top: 0;
+}
+
+.meaning-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 14px 16px 2px;
+  background: var(--panel);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.meaning-top .natural-note,
+.meaning-top .meaning-summary:last-child {
+  margin-bottom: 10px;
+}
+
+.meaning-top + .meaning-part {
+  margin-top: 10px;
+}
+
+.meaning-steps {
+  border-top: 0;
+}
+
+/* Beside a lesson the purpose box scrolls itself, so the head sticks inside it. */
+@media (min-width: 1000px) {
+  .app.embedded .editor-lower {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .app.embedded .editor-lower > .meaning {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}

@@ -61,67 +61,72 @@ export function Meaning({
   if (!meaning && said.length === 0) return null;
   return (
     <section className={stale ? "meaning stale" : "meaning"} aria-label="What the query means">
-      <h2>
-        Purpose
-        {stale && (
-          <span className="meaning-stale">for the query that ran; run again to update</span>
-        )}
-        {natural && (
-          <button
-            type="button"
-            className={
-              natural.on ? "diagram-toggle natural-toggle on" : "diagram-toggle natural-toggle"
-            }
-            aria-pressed={natural.on}
-            title={`Let ${natural.model} word the purpose naturally (only the SQL is sent to it, never the tables' rows)`}
-            onClick={natural.onToggle}
+      {/* The head and the purpose stay in view; the steps below scroll under them. */}
+      <div className="meaning-top">
+        <h2>
+          Purpose
+          {stale && (
+            <span className="meaning-stale">for the query that ran; run again to update</span>
+          )}
+          {natural && (
+            <button
+              type="button"
+              className={
+                natural.on ? "diagram-toggle natural-toggle on" : "diagram-toggle natural-toggle"
+              }
+              aria-pressed={natural.on}
+              title={`Let ${natural.model} word the purpose naturally (only the SQL is sent to it, never the tables' rows)`}
+              onClick={natural.onToggle}
+            >
+              Natural wording
+            </button>
+          )}
+          {natural?.on && (
+            <fieldset className="natural-language">
+              <legend className="visually-hidden">Language of the natural wording</legend>
+              {(["en", "vi"] as const).map((language) => (
+                <button
+                  key={language}
+                  type="button"
+                  aria-pressed={natural.language === language}
+                  title={language === "en" ? "English" : "Tiếng Việt"}
+                  onClick={() => natural.onLanguage(language)}
+                >
+                  {language.toUpperCase()}
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </h2>
+        {meaning && (
+          <p
+            // A new sentence fades in; while the model writes, the rules' text shimmers.
+            key={shownNatural ? "natural" : "rules"}
+            className={[
+              "meaning-summary",
+              shownNatural ? "natural" : "",
+              result === "pending" ? "is-writing" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
-            Natural wording
-          </button>
-        )}
-        {natural?.on && (
-          <fieldset className="natural-language">
-            <legend className="visually-hidden">Language of the natural wording</legend>
-            {(["en", "vi"] as const).map((language) => (
-              <button
-                key={language}
-                type="button"
-                aria-pressed={natural.language === language}
-                title={language === "en" ? "English" : "Tiếng Việt"}
-                onClick={() => natural.onLanguage(language)}
-              >
-                {language.toUpperCase()}
-              </button>
-            ))}
-          </fieldset>
-        )}
-      </h2>
-      {meaning && (
-        <p
-          // A new sentence fades in; while the model writes, the rules' text shimmers.
-          key={shownNatural ? "natural" : "rules"}
-          className={[
-            "meaning-summary",
-            shownNatural ? "natural" : "",
-            result === "pending" ? "is-writing" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {/* What the query is for (spec 030), or what it returns for shapes the rules do
+            {/* What the query is for (spec 030), or what it returns for shapes the rules do
               not know; the local model's wording of it when that passed its check. */}
-          <Words text={shownNatural && written ? written : (meaning.purpose ?? meaning.summary)} />
-        </p>
-      )}
-      {natural?.on && meaning && result !== null && (
-        <p className={result === "pending" ? "natural-note is-writing" : "natural-note"}>
-          {result === "pending"
-            ? `${natural.model} is writing the purpose`
-            : written
-              ? `Purpose by ${natural.model}, checked against the query's conditions.`
-              : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
-        </p>
-      )}
+            <Words
+              text={shownNatural && written ? written : (meaning.purpose ?? meaning.summary)}
+            />
+          </p>
+        )}
+        {natural?.on && meaning && result !== null && (
+          <p className={result === "pending" ? "natural-note is-writing" : "natural-note"}>
+            {result === "pending"
+              ? `${natural.model} is writing the purpose`
+              : written
+                ? `Purpose by ${natural.model}, checked against the query's conditions.`
+                : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
+          </p>
+        )}
+      </div>
       {meaning?.parts.map((part) => (
         <p key={part.name} className="meaning-part">
           <code className="meaning-name">{part.name}</code> <Words text={part.text} />
