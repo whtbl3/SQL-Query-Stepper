@@ -204,6 +204,9 @@ Spec 035: an EN / VI switch for the model's wording (`language` in the request);
 rules stay in English. Requests using DuckDB take one lock (one shared connection).
 Spec 036: the model gets the SQL and key facts and says the purpose in one sentence
 (not the clauses); it must keep the values of conditions and LIMIT, one retry.
+Spec 038: the model is hosted, not local: any OpenAI-compatible chat completions API
+(default Gemini, gemini-3.8-flash, free tier) from SQLSTEPPER_LLM_KEY / GEMINI_API_KEY,
+SQLSTEPPER_LLM_URL, SQLSTEPPER_LLM_MODEL; `make dev` reads a git-ignored .env.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

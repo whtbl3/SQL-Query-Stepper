@@ -166,13 +166,13 @@ def _meaning(sql: str) -> dict | None:
 
 @app.get("/api/llm")
 def llm_status():
-    """Whether a local model can write the purpose in natural words (spec 034)."""
+    """Whether a model can write the purpose in natural words (specs 034, 038)."""
     return llm.status()
 
 
 @app.post("/api/meaning/natural")
 def natural_meaning(body: NaturalIn):
-    """The query's purpose in one natural sentence by the local model (specs 034-036)."""
+    """The query's purpose in one natural sentence by the model (specs 034-038)."""
     return llm.natural(body.sql, body.language)
 
 
