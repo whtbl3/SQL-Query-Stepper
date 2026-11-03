@@ -1,164 +1,136 @@
-# Plan 040 — Learning platform around the Stepper (interface first)
+# Plan 040 (revision 2) — Courses, sections and lessons; a new look; the Stepper restyled
 
 ## Context
-Spec `specs/040-learning-platform/spec.md` (Approved 2026-11-03) turns the single-screen
-SQL Query Stepper into a local learning platform: a knowledge map, three courses, and
-lessons whose every query opens in the existing Stepper. This round builds the
-**interface**; content comes later, so exactly one short lesson (WHERE and NULL) proves the
-lesson screen end to end, and every other topic shows "no content yet". Desktop only.
-The Stepper's logic, behaviour and interactive UI stay as they are.
+The first build of spec 040 (branch `feat/040-learning-platform`, not merged) made a
+knowledge map the home screen with abstract topics, in the Wayfind theme (mono, square
+borders). The user rejected it: a learning platform is organised as **course → section →
+lesson** (as most platforms are), the map had no relation to the three courses, and the
+theme is ugly. They supplied the full outline (Basic 50, Intermediate 50, Advanced 50
+lessons in sections, each lesson a plain lesson, a QUIZ or a PRACTICE) and a design brief:
+calm dark theme, rounded cards with generous spacing, one accent colour, large clear
+sans-serif, visible progress bars; sans for headings and text, monospace only for SQL and
+clause labels; fewer borders (group by background, space, weight); good contrast in every
+selected, hover and focus state; no stars, dots, italic labels or decoration; the Stepper
+is the centrepiece and its data changes must be easy to see; no invented numbers or
+features; desktop only (≥1280px).
 
-User decisions in this conversation: "/" becomes the knowledge map, the Stepper moves to
-`/sandbox`, and the e2e suite may change **only** its `page.goto("/")` URLs (no assertion
-changes). Recommendations accepted: sample tables as datasets, content as repo files checked
-against DuckDB, lessons in English, set comparison unless an order is asked, no hard locks.
+Answers given now: UI in **English**, lesson and section titles **verbatim Vietnamese** from
+the outline; knowledge map becomes **a tab inside each course**; the Stepper is
+**restyled, layout kept**. Unchanged: no hard locks, progress in localStorage, `/sandbox`,
+`/api/check`, sample tables as data, results always from DuckDB.
 
-First action after approval: write this plan as `specs/040-learning-platform/plan.md` and the
-task list below as `tasks.md`.
-
-## Design (Hallmark, app scope)
-- **Theme: Wayfind** (dealt 1/3, seed `local-sql-learning-platform-d779·095119f7·2026-11-03·r0`):
-  signage on cool grey paper, blue-black ink, Chivo Mono throughout, square 2px borders,
-  cobalt for what is live, amber for figures on ink. Colourway follows the app's existing
-  theme toggle: `night` for dark (the default), `platform` for light.
-- **Signature: the map is the SELECT line.** One horizontal line of ten stations in logical
-  order (FROM, JOIN, WHERE, GROUP BY, HAVING, window, SELECT, DISTINCT, ORDER BY, LIMIT),
-  each station marked with the Stepper's own clause colour as a small square (the theme's
-  "network line colour"). Topics hang under the station they teach as bordered plates;
-  non-clause topics (functions, CASE, subqueries, CTEs, set operators) hang under the clause
-  they are used in. Advanced topics are a separate "Beyond SELECT" block of rows below.
-  The current topic is the one cobalt station ("you are here"). Not Hyperskill's tree,
-  cards and spaghetti graph.
-- Picking a topic opens a detail panel on the right: state, course, direct prerequisites
-  and what it leads to (as links), its parts, and Start / Continue. A course choice set
-  (All, Basic, Intermediate, Advanced; square cells) dims topics outside the course and
-  shows that course's learned count, computed from stored progress.
-- **The Stepper is not restyled** in this feature (Wayfind applies to the new screens only;
-  a Stepper restyle is a later, separate change).
-- Fonts self-hosted (local-only constraint): `@fontsource/chivo-mono` (400/500/800), pinned.
-- Hallmark tokens/base from `theme.mjs scaffold wayfind --scope app` into `src/learn/`;
-  every base rule **scoped under `.learn`** so the Stepper's global styles and body never
-  change. Stamp + critique at the top of `src/learn/learn.css`; sweep with
-  `sloplint --scope app --url http://127.0.0.1:8000/`.
-
-## Screens and routes (hash routing, no new router dependency)
+## Information architecture
 | Route | Screen |
 |---|---|
-| `#/` (and empty) | Knowledge map |
-| `#/learn/<topic>/<part>` | Lesson: lesson column (Wayfind) left, embedded Stepper right |
-| `/sandbox` | The current Stepper screen, unchanged except one "Map" link in its header |
+| `/#/` | Home: the lesson to continue, and the three courses with their progress |
+| `/#/course/<basic\|intermediate\|advanced>` | Course: header with progress and Continue; tab **Outline** (default) |
+| `/#/course/<id>/map` | Course: tab **Knowledge map** |
+| `/#/lesson/<lesson-id>` | Lesson: lesson column + embedded Stepper |
+| `/sandbox` | The Stepper alone (as now) |
+Old `#/map/…` and `#/learn/…` hashes fall back to Home.
 
-Shell top bar on map and lesson (ink bar): wordmark, Map, Sandbox, Continue (last part
-in progress, hidden when none), theme toggle, motion toggle — both calling the existing
-`applyTheme` / `applyMotion` in `src/theme.ts`.
+- **Home:** a large Continue card (course, section, lesson title, type, the course's progress
+  bar "n of 50 done", primary "Continue lesson", the next lesson named); with no progress it
+  offers the first lesson of Basic. Below, three course cards: title, "50 lessons in 6
+  sections", how many have content, progress bar, "Open course".
+- **Course, Outline:** h1, counts, large progress bar, primary Continue (last lesson opened in
+  this course, else first not done). Type filter (All, Lessons, Quizzes, Practice) as a
+  segmented control. Each section is a rounded card: title, "k of n done", thin bar; lesson
+  rows: number, title, type word for Quiz / Practice, state at the right (Done with a check
+  icon, In progress, Next up, No content yet). The current lesson row is tinted with the
+  accent, the next one carries "Next up", lessons without content are dimmed (muted text,
+  still clickable).
+- **Course, Knowledge map:** keeps the idea: the course's teaching lessons placed on the
+  clause they teach, in the order a SELECT runs (FROM … LIMIT), clause names in mono in the
+  Stepper's clause colours. Current lesson highlighted, next lesson outlined, no-content
+  lessons dimmed, one primary Continue. Lessons outside SELECT (most of Advanced) sit in a
+  "Beyond SELECT" group by section. Quizzes and practice stay in the Outline (said once).
+- **Lesson:** left column: breadcrumb (course › section), "Lesson 9 of 50", title, type, the
+  content, prev / next lesson. Right: the embedded Stepper for Basic and Intermediate (also
+  on a lesson without content, which says "No content yet" and invents nothing). Advanced
+  lessons: no Stepper, centred column, "Practice is not available yet" on practice lessons.
+  Kinds: *lesson* (text, SQL blocks with "Run in Stepper", an optional check question; done
+  via "Mark as done" or Next), *quiz* (one or more questions; done when all are right),
+  *practice* (task, Check my query → `/api/check`, feedback as now; done when correct).
 
-**Lesson screen:** part strip at the top of the lesson column (square cells, one per part,
-each labelled Theory / Quiz / Practice with its done state). States drawn: in progress,
-done, no content yet, practice not available (Advanced), running, query error, empty result,
-wrong answer, correct.
-- *Theory:* short text + SQL example blocks, each with "Run in Stepper".
-- *Quiz:* one question, options as a square choice set, Check; a wrong pick shows that
-  option's explanation; correct marks the part done.
-- *Practice:* task text, the tables it uses, "Check my query". It runs the editor's SQL in
-  the Stepper (so its steps stay open) and calls `/api/check`; feedback names columns that
-  differ, missing rows, extra rows (count + up to 3 rows each, from DuckDB), wrong order
-  when the exercise is ordered, or the Stepper's own error / "no rows".
+## Data
+- `learn/curriculum.ts` rewritten: `COURSES[{id, title, sections[{id, title, lessons[{id,
+  number, title, kind: lesson|quiz|practice, clause?}]}]}]`, typed in verbatim from the
+  outline (150 lessons). Stripped from titles: the ✅ ↪️ 🆕 marks, the book references
+  "(ChX)" and author notes such as "(tách từ bài 09 cũ)", "(giờ đã học hàm ngày ở bài 27)",
+  "(MySQL 8.0.31 trở lên)" (the engine is DuckDB). `clause` set on teaching lessons only
+  (e.g. basic-05..09 WHERE, basic-16/17 ORDER BY, basic-18/19 LIMIT, basic-20 DISTINCT,
+  basic-32..36 GROUP BY, basic-43 HAVING, inter JOIN lessons JOIN, window lessons WINDOW,
+  set operators on DISTINCT, CTE lessons FROM, Advanced "beyond", ROLLUP GROUP BY).
+  Helpers: `lessonById`, `lessonState`, `nextLesson`, `continueTarget`, `courseCounts`,
+  `sectionCounts`, `isRunnable(course)`.
+- Lesson files `learn/lessons/<lesson-id>.json`. The existing where-null content moves:
+  its theory and NULL question → `basic-09` ("NULL: vì sao `= NULL` không chạy"), its
+  exercise → `basic-15` ("Thực hành: Tìm dữ liệu NULL"). Content text stays English. All
+  other 148 lessons: no content yet.
+- `progress.ts`: `{done: string[] (lesson ids), last: string | null}`; the old shape is read
+  as empty progress (one local user; noted in the handoff).
 
-## Stepper integration (move, do not rewrite)
-`src/App.tsx` keeps all its state and handlers. Changes:
-1. Rename the component to `Stepper` (keep `App` as a thin router in a new `src/Shell.tsx`
-   or keep the file name and export both — decided at task 1; no logic moves).
-2. Props, all optional, defaults = today's behaviour:
-   - `embedded?: boolean` — hides its own top header; `.app.embedded { height: 100% }`;
-     tables panel starts closed and its open state is not written to storage.
-   - `request?: { sql: string; run: boolean; nonce: number }` — on a new nonce, either
-     `tryExample(sql)` (loads/repairs sample tables, sets SQL, runs; existing function) or
-     just `setSql(sql)`.
-   - `onSqlChange?(sql)` and `onRan?(result: { sql; ok; error? })` — so the lesson column
-     can check the editor's query and show the run state.
-3. Sandbox header gets one link to `#/`. Nothing else in the Stepper's UI changes.
+## Look (Hallmark, custom direction, app scope)
+- **Idea:** the Stepper is the classroom; every screen leads to a query you can step through.
+- **Ground** calm slate dark `oklch(21% 0.014 262)`, surfaces by lightness (25%, 29%), text
+  `oklch(95%)`, muted `oklch(75%)`; borders only where an edge is needed. **One accent:** the
+  Stepper's own blue, re-tuned `oklch(72% 0.13 258)`, for primary actions, progress, the
+  current lesson and focus; clause colours only on mono clause labels. Light theme keeps
+  working (existing toggle) with a matching light token set.
+- **Faces:** Be Vietnam Pro (drawn for Vietnamese, so the verbatim titles set cleanly; not a
+  catalog face) for everything; JetBrains Mono (already first in the Stepper's mono stack)
+  for SQL and clause labels. Self-hosted with `@fontsource/*`, pinned.
+- Radius 16px cards, 10px controls, 999px progress bars; 4px spacing scale; controls 36-40px;
+  `transform`/`opacity`/colour transitions only, reduced-motion fallback; `:focus-visible`
+  ring in accent on every control.
+- Replaces: Wayfind tokens/base/learn.css and Chivo Mono (removed).
 
-## Backend: `/api/check`
-- `POST /api/check {sql, reference, ordered}` → `{correct, columns: {expected, got},
-  missing: {count, rows}, extra: {count, rows}, order_ok}` or the existing 400 error shape.
-- Both queries validated with the existing `_parse_query` in `backend/sqlstepper/steps.py`
-  (made public as `parse_query`; still single SELECT / set op of SELECTs only). Run on the
-  existing `engine` under `_engine_lock` (`backend/sqlstepper/app.py`), external access off.
-- Comparison computed by DuckDB (ADR 0001): column names/count first; then
-  `(learner) EXCEPT ALL (reference)` and the reverse, built with sqlglot expressions, never
-  string concatenation; ordered exercises compare row lists by position in DuckDB via
-  `row_number()`. New module `backend/sqlstepper/check.py`.
-
-## Content and progress (frontend)
-- `src/learn/curriculum.ts`: courses (Basic, Intermediate, Advanced) and topics
-  `{id, title, course, station | "beyond", prerequisites[], leadsTo derived}` — the user's
-  topic list from the request, nothing more. Pure data + pure helpers (`topicState`,
-  `continueTarget`, `courseCounts`) with vitest tests.
-- `src/learn/topics/where-null.json`: the one lesson (theory with an example on the sample
-  `customers` table, one quiz, one exercise with a reference query). No result is typed in
-  the content; results always come from DuckDB at run time.
-- `src/learn/progress.ts`: localStorage `sqlstepper.progress` (`{done: {topic: [part]},
-  last: {topic, part}}`), try/catch like `src/theme.ts`.
-- Backend test `backend/tests/test_lessons.py` loads `samples.json` tables and runs every
-  example and reference query in every topic file through `build_steps` and `/api/check`
-  (reference vs itself is correct).
+## Stepper restyle (layout untouched)
+In `frontend/src/styles.css` only, plus one icon change in `App.tsx`:
+- `:root` / `[data-theme="light"]` tokens re-tuned to the same ground, surfaces, text and
+  accent; `--font-ui` Be Vietnam Pro, `--font-mono` JetBrains Mono; `--radius` 10px.
+- Data changes easier to see: rows added, removed and NULL-padded get a soft row tint in
+  their status colour (removed keeps its strike-through); raise `--faint` so later pipeline
+  steps pass 4.5:1.
+- Floor fixes from the first linter run: the ☀/☾ emoji become SVG icons (`App.tsx`), the 14
+  colour literals move into tokens, dialogs drop `100vw`, disabled buttons get fill, ink and
+  cursor, not opacity alone.
+- No structural CSS (grid, sizes, positions) changes, so the 43 layout tests hold.
 
 ## Files
-- **Edit:** `frontend/src/App.tsx` (props + embedded + header link), `frontend/src/main.tsx`
-  (render the shell), `frontend/src/styles.css` (only `.app.embedded`),
-  `frontend/e2e/layout.spec.ts` (only `goto("/")` → `goto("//sandbox")`, 2 places),
-  `frontend/package.json` (+ `@fontsource/chivo-mono`), `backend/sqlstepper/app.py`
-  (route), `backend/sqlstepper/steps.py` (expose `parse_query`), `docs/intent.md`,
-  `docs/project-spec.md`, `docs/roadmap.md`.
-- **Create:** `frontend/src/Shell.tsx`, `frontend/src/learn/{router.ts, curriculum.ts,
-  progress.ts, KnowledgeMap.tsx, TopicPanel.tsx, LessonPage.tsx, TheoryPart.tsx,
-  QuizPart.tsx, PracticePart.tsx, tokens.css, base.css, learn.css, topics/where-null.json}`
-  + their `*.test.ts`; `backend/sqlstepper/check.py`, `backend/tests/test_check.py`,
-  `backend/tests/test_lessons.py`; new e2e `frontend/e2e/learn.spec.ts`.
-- **Delete:** none.
+- **Edit:** `frontend/src/styles.css`, `frontend/src/App.tsx` (theme icon only),
+  `frontend/src/Shell.tsx`, `frontend/src/learn/{router.ts, curriculum.ts, progress.ts,
+  lesson.ts, LearnBar.tsx, LessonPage.tsx, feedback.ts}` and their tests,
+  `frontend/e2e/learn.spec.ts` (rewritten for the new screens; it tests this unmerged
+  feature), `backend/tests/test_lessons.py` (new file layout), `frontend/package.json`,
+  `specs/040-learning-platform/{spec,plan,tasks}.md`, `docs/project-spec.md`, `docs/intent.md`.
+- **Create:** `learn/Home.tsx`, `learn/CoursePage.tsx` (outline + map tabs),
+  `learn/ProgressBar.tsx`, `learn/lessons/basic-09.json`, `learn/lessons/basic-15.json`,
+  new `tokens.css`, `base.css`, `learn.css` (custom).
+- **Delete (all created on this branch):** `learn/KnowledgeMap.tsx`, `learn/topics/where-null.json`
+  (content moved), `@fontsource/chivo-mono`.
 
-## Tasks (tests first, each independently testable)
-1. Write `plan.md` / `tasks.md`; update intent, project-spec (screens), roadmap (#40 In progress).
-2. Backend `check.py` + `/api/check` with `test_check.py` (correct, wrong columns, missing,
-   extra, ordered, empty, not-a-SELECT rejected, DuckDB error).
-3. `router.ts`, `curriculum.ts`, `progress.ts` + vitest tests.
-4. Stepper props (`embedded`, `request`, `onSqlChange`, `onRan`) with defaults; `Shell.tsx`
-   routes; sandbox at `/sandbox`; e2e `goto` URL change; `make e2e` must stay green.
-5. Scaffold Wayfind, scope base, fonts; shell top bar.
-6. Knowledge map + topic panel (all four topic states, course filter, continue).
-7. Lesson page: part strip, theory, quiz, practice + feedback; `where-null.json`;
-   `test_lessons.py`.
-8. `learn.spec.ts`: map opens at `/`; continue lands on the right part; run example →
-   Stepper steps visible; wrong answer → feedback + steps open; correct → part done and map
-   updates; no-content topic page; Advanced shows "practice not available yet".
-9. Hallmark sweep (sloplint --scope app, gates, finish review), `make check`, `make e2e`.
+## Tasks
+1. Spec 040 revised (structure, map as course tab, look, Stepper restyle), plan/tasks updated.
+2. Curriculum from the outline + helpers + progress, with vitest tests (150 lessons, unique
+   ids, numbering 1..50 per course, clause only on lessons, states, next, continue, counts).
+3. Routes and Shell; Home; Course (outline, filter, map tab); Lesson page on lesson ids;
+   lessons basic-09 / basic-15; test_lessons.py.
+4. Custom tokens/base/learn.css, fonts; LearnBar restyle.
+5. Stepper restyle in styles.css + emoji icon; `make e2e` layout suite green.
+6. learn.spec.ts: home continue; course outline states, filter, current/next/dimmed; map tab
+   on clauses; lesson run in Stepper; practice wrong → feedback → correct → done and counts
+   update; quiz; no-content lesson; Advanced without Stepper; sandbox link.
+7. Sweep: sloplint `--scope app`, screenshots at 1280×800 and 1440×900 (dark, plus light
+   sanity), `make check`, `make e2e`; Picks block and handoff.
 
-## Risks and rollback
-- **Stepper regressions from the props:** every prop optional with today's default; the 42
-  layout tests run on `/sandbox` unchanged. Rollback: revert the App.tsx commit; Shell can
-  render `<Stepper/>` alone.
-- **Global CSS leaking** from Wayfind base into the Stepper: everything scoped to `.learn`;
-  the sandbox e2e catches layout drift.
-- **Shared DuckDB tables:** lessons use the sample tables through the existing
-  `loadSamples` repair (spec 039), so user tables are left alone.
-- **Mono prose readability:** Chivo Mono at ≥16px, measure ≤ 64ch; revisit if it reads poorly.
-- Each task is its own commit on `feat/040-learning-platform`; revert per commit.
+## Risks
+- Restyle tints conflicting with match / trace highlights in step tables: tints apply only to
+  the status rows and sit under the existing background-image highlights; checked in shots.
+- 150 typed titles: a test checks counts per section against the outline (50 per course).
 
 ## Verification
-- `make check` (ruff, biome, tsc, pytest incl. `test_check.py` / `test_lessons.py`, vitest)
-  and `make e2e` (42 existing tests on `/sandbox` + `learn.spec.ts`); outputs pasted.
-- Manual on `make dev` at 1440×900 and 1280×800, dark and light: map → topic → lesson →
-  run example → wrong answer → fix → correct → back to map shows learned count.
-- Hallmark: `sloplint frontend/src/learn --genre modern-minimal --scope app --render --url
-  http://127.0.0.1:8000/` clean of FAIL; REFLEX fixed or waived on the stamp.
-- Report: what changed, what was kept, what is not implemented (content beyond one lesson,
-  practice for Advanced, mobile, Stepper restyle).
-
-## Departures from the plan
-- T4: the sandbox is the path `/sandbox` (served by the backend), not the hash `#/sandbox`:
-  `page.goto` to the same hash URL twice does not reload the page, so tests that open the
-  sandbox twice found the old screen. The e2e change is still the URL only.
-- T5: the Wayfind base is scoped to `.wf` (the bar, the map, the lesson column), not to the
-  whole `.learn` tree: inherited font and colour otherwise reached the embedded Stepper.
-- T6/T7: the topic panel lives in `KnowledgeMap.tsx` and the three part kinds in
-  `LessonPage.tsx` (no separate files); answer wording is `feedback.ts` with its own tests.
+`make check` and `make e2e` pasted; sloplint clean of FAIL; screenshots of Home, Course
+outline, Course map, a lesson with the Stepper mid-steps, the practice feedback, at 1280 and
+1440; report what changed, what was kept, what is not implemented.

@@ -11,10 +11,10 @@ LEFT vs INNER JOIN, or how HAVING and window functions see rows, stays invisible
 One person (the author), on their own machine, learning and debugging SQL.
 
 ## Learning platform (added 2026-11-03, spec 040)
-The Stepper becomes the core tool of a local course from Basic to Advanced SQL: a
-knowledge map laid out on the logical execution order, three courses (Basic,
-Intermediate, Advanced), and lessons made of theory, quiz and practice parts, where every
-query opens in the Stepper and practice answers are checked against a reference query by
+The Stepper becomes the core tool of a local course from Basic to Advanced SQL: three
+courses (Basic, Intermediate, Advanced) of 50 lessons each, in sections, from the author's
+outline; each lesson is a lesson, a quiz or a practice; each course also has a knowledge
+map on the logical execution order. Every query opens in the Stepper and practice answers are checked against a reference query by
 DuckDB. Progress stays in the browser. Advanced topics that are not SELECT (DDL, DML,
 transactions, indexes, EXPLAIN) are taught as theory and quiz only; running them stays
 out of scope.

@@ -1,12 +1,10 @@
-# Tasks 040: Learning platform around the Stepper
+# Tasks 040: Learning platform around the Stepper (revision 2)
 
-<!-- Small, independently testable. Test first. Tick as you go. -->
-- [x] T1: plan.md / tasks.md; intent, project-spec (screens, /api/check), roadmap #40
-- [x] T2: test_check.py (correct, columns differ, missing, extra, ordered, empty, not a SELECT, DuckDB error) → check.py + `POST /api/check`
-- [x] T3: router / curriculum / progress vitest tests → router.ts, curriculum.ts, progress.ts
-- [x] T4: Stepper props (embedded, request, onSqlChange, onRan), Shell routes, sandbox at `/sandbox`; e2e `goto` URLs only; `make e2e` green
-- [x] T5: Wayfind scaffold scoped under `.learn`, self-hosted Chivo Mono, shell top bar
-- [x] T6: knowledge map + topic panel (topic states, course filter, continue)
-- [x] T7: lesson page (part strip, theory, quiz, practice + feedback), where-null.json, test_lessons.py
-- [x] T8: learn.spec.ts (map at `/`, continue, run example, wrong → feedback, correct → done, no content, Advanced)
-- [x] T9: Hallmark sweep, `make check`, `make e2e`; docs/roadmap Implemented
+<!-- First build (T1-T9 of revision 1) is in the branch history. -->
+- [x] R1: spec revised, plan and tasks updated
+- [ ] R2: curriculum from the outline, helpers, progress by lesson id, vitest tests
+- [ ] R3: routes, Shell, Home, Course (outline, filter, map tab), Lesson page, lessons basic-09 / basic-15, test_lessons.py
+- [ ] R4: custom tokens / base / learn.css, fonts, top bar
+- [ ] R5: Stepper restyle (tokens, row tints, Floor fixes); layout suite green
+- [ ] R6: learn.spec.ts for the new screens
+- [ ] R7: sweep, `make check`, `make e2e`, docs
