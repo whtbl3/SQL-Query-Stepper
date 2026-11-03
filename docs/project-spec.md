@@ -208,6 +208,14 @@ Spec 038: the model is hosted, not local: any OpenAI-compatible chat completions
 (default Gemini, gemini-3.8-flash, free tier) from SQLSTEPPER_LLM_KEY / GEMINI_API_KEY,
 SQLSTEPPER_LLM_URL, SQLSTEPPER_LLM_MODEL; `make dev` reads a git-ignored .env.
 
+Spec 040: screens by hash route: `#/` knowledge map (topics on the clause they teach,
+Advanced "beyond SELECT"), `#/learn/<topic>/<part>` lesson (theory, quiz, practice) beside
+an embedded Stepper, `#/sandbox` the Stepper screen as before. `POST /api/check`
+`{sql, reference, ordered}` → `{correct, columns, missing, extra, order_ok}`: both queries
+pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by position when
+ordered). Progress in localStorage (`sqlstepper.progress`); lessons are JSON files checked
+by a test that runs every query.
+
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
 ## 6. Non-functional requirements
