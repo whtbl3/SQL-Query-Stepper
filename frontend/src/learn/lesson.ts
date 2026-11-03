@@ -1,13 +1,5 @@
-/** The shape of a lesson file in `topics/` (spec 040). Results are never written here:
- *  every example and every expected result is computed by DuckDB when it runs. */
-
-export type Block = { text: string } | { sql: string; caption?: string };
-
-export interface TheoryPart {
-  kind: "theory";
-  title: string;
-  blocks: Block[];
-}
+/** The shape of a lesson file in `lessons/` (spec 040), named by its lesson id. Results are
+ *  never written here: every example and expected result is computed by DuckDB at run time. */
 
 export interface QuizOption {
   text: string;
@@ -16,17 +8,29 @@ export interface QuizOption {
   why: string;
 }
 
-export interface QuizPart {
-  kind: "quiz";
-  title: string;
+export interface Question {
   question: string;
   sql?: string;
   options: QuizOption[];
 }
 
-export interface PracticePart {
+export type Block = { text: string } | { sql: string; caption?: string } | { check: Question };
+
+export interface LessonContent {
+  lesson: string;
+  kind: "lesson";
+  blocks: Block[];
+}
+
+export interface QuizContent {
+  lesson: string;
+  kind: "quiz";
+  questions: Question[];
+}
+
+export interface PracticeContent {
+  lesson: string;
   kind: "practice";
-  title: string;
   task: string;
   /** The sample tables the task is about. */
   tables: string[];
@@ -37,22 +41,17 @@ export interface PracticePart {
   hint?: string;
 }
 
-export type Part = TheoryPart | QuizPart | PracticePart;
+export type Content = LessonContent | QuizContent | PracticeContent;
 
-export interface Lesson {
-  topic: string;
-  parts: Part[];
+const files = import.meta.glob<Content>("./lessons/*.json", { eager: true, import: "default" });
+
+/** Every written lesson, by lesson id. */
+export const CONTENT: Record<string, Content> = Object.fromEntries(
+  Object.values(files).map((content) => [content.lesson, content]),
+);
+
+export function hasContent(id: string): boolean {
+  return id in CONTENT;
 }
 
-export const PART_NAMES: Record<Part["kind"], string> = {
-  theory: "Theory",
-  quiz: "Quiz",
-  practice: "Practice",
-};
-
-const files = import.meta.glob<Lesson>("./topics/*.json", { eager: true, import: "default" });
-
-/** Every lesson in the repo, by topic id. */
-export const LESSONS: Record<string, Lesson> = Object.fromEntries(
-  Object.values(files).map((lesson) => [lesson.topic, lesson]),
-);
+export const KIND_NAMES = { lesson: "Lesson", quiz: "Quiz", practice: "Practice" } as const;

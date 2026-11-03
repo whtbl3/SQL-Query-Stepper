@@ -32,6 +32,7 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
+import { ThemeIcon } from "./icons";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
 import { sampleShape } from "./sampleTables";
@@ -670,7 +671,7 @@ export function Stepper({
         </div>
         {!embedded && (
           <a className="topbar-link" href="/">
-            Knowledge map
+            Courses
           </a>
         )}
         <span className="engine" title="Every step is computed by DuckDB">
@@ -703,7 +704,7 @@ export function Stepper({
           title={`Switch to ${nextTheme} theme`}
           onClick={() => setTheme(nextTheme)}
         >
-          {theme === "dark" ? "☀" : "☾"}
+          <ThemeIcon theme={theme} />
         </button>
       </header>
 

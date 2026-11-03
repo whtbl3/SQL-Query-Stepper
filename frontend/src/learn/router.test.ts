@@ -1,32 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { hrefOf, parseRoute } from "./router";
 
-describe("hash routes", () => {
-  it("opens the map on an empty hash or an unknown route", () => {
-    expect(parseRoute("")).toEqual({ name: "map", topic: null });
-    expect(parseRoute("#/")).toEqual({ name: "map", topic: null });
-    expect(parseRoute("#/nowhere")).toEqual({ name: "map", topic: null });
+describe("routes", () => {
+  it("opens Home on an empty, unknown or old hash", () => {
+    for (const hash of ["", "#/", "#/nowhere", "#/map/where-null", "#/learn/where-null/1"]) {
+      expect(parseRoute(hash)).toEqual({ name: "home" });
+    }
   });
 
-  it("reads the sandbox, a picked topic and a lesson part", () => {
-    expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
-    expect(parseRoute("#/map/ctes", "/sandbox/")).toEqual({ name: "sandbox" });
-    expect(parseRoute("#/map/where-null")).toEqual({ name: "map", topic: "where-null" });
-    expect(parseRoute("#/learn/where-null/2")).toEqual({
-      name: "lesson",
-      topic: "where-null",
-      part: 2,
+  it("reads a course tab, a lesson and the sandbox", () => {
+    expect(parseRoute("#/course/basic")).toEqual({
+      name: "course",
+      course: "basic",
+      tab: "outline",
     });
-  });
-
-  it("starts a lesson at its first part when the part is missing or bad", () => {
-    expect(parseRoute("#/learn/joins")).toEqual({ name: "lesson", topic: "joins", part: 0 });
-    expect(parseRoute("#/learn/joins/x")).toEqual({ name: "lesson", topic: "joins", part: 0 });
-    expect(parseRoute("#/learn/joins/-3")).toEqual({ name: "lesson", topic: "joins", part: 0 });
+    expect(parseRoute("#/course/basic/map")).toEqual({
+      name: "course",
+      course: "basic",
+      tab: "map",
+    });
+    expect(parseRoute("#/lesson/basic-09")).toEqual({ name: "lesson", lesson: "basic-09" });
+    expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
+    expect(parseRoute("#/course/basic", "/sandbox/")).toEqual({ name: "sandbox" });
   });
 
   it("writes back what it reads", () => {
-    for (const hash of ["#/", "#/map/ctes", "#/learn/ctes/1"]) {
+    for (const hash of ["#/", "#/course/basic", "#/course/advanced/map", "#/lesson/basic-15"]) {
       expect(hrefOf(parseRoute(hash))).toBe(`/${hash}`);
     }
     expect(hrefOf(parseRoute("", "/sandbox"))).toBe("/sandbox");

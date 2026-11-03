@@ -1,16 +1,20 @@
-import "@fontsource/chivo-mono/400.css";
-import "@fontsource/chivo-mono/500.css";
-import "@fontsource/chivo-mono/800.css";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
 import "./learn/learn.css";
 import { useEffect } from "react";
 import { Stepper } from "./App";
-import { KnowledgeMap } from "./learn/KnowledgeMap";
+import { CoursePage } from "./learn/CoursePage";
+import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { LessonPage } from "./learn/LessonPage";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 
-/** The screens by route (spec 040): the knowledge map, a lesson, or the Stepper alone. */
+/** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. */
 export function Shell() {
   const route = useRoute();
   const [progress, update] = useProgress();
@@ -20,17 +24,22 @@ export function Shell() {
       route.name === "sandbox" ? "SQL Query Stepper" : "SQL Stepper: learn SQL step by step";
   }, [route.name]);
 
+  // A new screen starts at its top.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on every route change
+  useEffect(() => window.scrollTo(0, 0), [JSON.stringify(route)]);
+
   if (route.name === "sandbox") return <Stepper />;
   return (
     <div className="learn">
       <LearnBar route={route} progress={progress} />
-      {route.name === "map" ? (
-        <KnowledgeMap selected={route.topic} progress={progress} />
-      ) : (
+      {route.name === "home" && <Home progress={progress} />}
+      {route.name === "course" && (
+        <CoursePage courseId={route.course} tab={route.tab} progress={progress} />
+      )}
+      {route.name === "lesson" && (
         <LessonPage
-          key={route.topic}
-          topicId={route.topic}
-          part={route.part}
+          key={route.lesson}
+          lessonId={route.lesson}
           progress={progress}
           update={update}
         />

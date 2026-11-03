@@ -1,18 +1,22 @@
-/* Tokens. Dark (IDE) is the default; [data-theme="light"] overrides. */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (the platform's, learn/learn.css) · redesign: restyle · the Stepper keeps its layout; colours, faces, radius, row tints and disabled states follow spec 040
+ * axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Tokens. Dark is the default; [data-theme="light"] overrides. The base colours point at
+   the platform palette in learn/tokens.css (spec 040), so the Stepper and the lessons
+   share one look; clause, status and match colours are the Stepper's own. */
 :root {
-  --bg: #171b24;
-  --panel: #1d2230;
-  --raised: #252b3b;
-  --border: #313849;
-  --text: #dfe3ec;
-  --muted: #8f98ad;
-  --faint: #5c6479;
-  --accent: #72a8ff;
-  --accent-text: #0e1a33;
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --raised: var(--color-surface-2);
+  --border: var(--color-line);
+  --text: var(--color-text);
+  --muted: var(--color-muted);
+  --faint: var(--color-faint);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-ink);
   --active-line: #ffffff08;
-  --selection: #72a8ff33;
-  --ok: #6fcf97;
-  --bad: #f07f7f;
+  --selection: var(--color-accent-soft);
+  --ok: var(--color-success);
+  --bad: var(--color-error);
 
   /* One colour per SQL clause; used only where it carries meaning. */
   --clause-from: #e3a857;
@@ -56,27 +60,20 @@
   --agg-4: #a3a3ff;
   --agg-5: #5fd09a;
 
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas,
-    monospace;
-  --radius: 6px;
+  --font-ui: var(--font-sans, "Be Vietnam Pro"), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-code, "JetBrains Mono"), ui-monospace, monospace;
+  --radius: 10px;
+
+  /* Overlays and the row trace (lifted out of the rules below). */
+  --overlay-shadow: var(--color-shadow);
+  --overlay-scrim: var(--color-scrim);
+  --trace-mark: var(--color-trace);
+  --on-strong: var(--color-on-strong);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --bg: #f6f7fa;
-  --panel: #eceff5;
-  --raised: #ffffff;
-  --border: #d6dae4;
-  --text: #1d2433;
-  --muted: #5d6679;
-  --faint: #9aa1b2;
-  --accent: #2f6fde;
-  --accent-text: #ffffff;
   --active-line: #2f6fde0d;
-  --selection: #2f6fde2e;
-  --ok: #1f8a4c;
-  --bad: #c43b3b;
 
   --clause-from: #b4741c;
   --clause-join: #7a4fd0;
@@ -288,7 +285,8 @@ kbd {
 }
 
 .primary:disabled {
-  opacity: 0.6;
+  background: var(--raised);
+  color: var(--muted);
   cursor: progress;
 }
 
@@ -617,18 +615,18 @@ kbd {
 /* ---------- Dialog ---------- */
 
 .dialog {
-  width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100% - 32px));
   max-height: calc(100vh - 64px);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) + 4px);
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 24px 64px #00000066;
+  box-shadow: 0 24px 64px var(--overlay-shadow);
 }
 
 .dialog.wide {
-  width: min(1100px, calc(100vw - 32px));
+  width: min(1100px, calc(100% - 32px));
 }
 
 .dialog[open] {
@@ -637,7 +635,7 @@ kbd {
 }
 
 .dialog::backdrop {
-  background: #05070b99;
+  background: var(--overlay-scrim);
 }
 
 .dialog-head {
@@ -1068,6 +1066,21 @@ kbd {
 .data tr.status-removed td:not(.rownum) {
   text-decoration: line-through;
   opacity: 0.55;
+}
+
+/* Rows that a step adds, drops or pads with NULL get a soft tint in their status colour,
+   so a change reads at a glance (spec 040); highlights drawn with background-image
+   (trace, matches) still sit on top. */
+.data tr.status-added td:not(.rownum) {
+  background-color: color-mix(in oklch, var(--status-added) 11%, transparent);
+}
+
+.data tr.status-removed td:not(.rownum) {
+  background-color: color-mix(in oklch, var(--status-removed) 10%, transparent);
+}
+
+.data tr.status-null_extended td:not(.rownum) {
+  background-color: color-mix(in oklch, var(--status-null) 10%, transparent);
 }
 
 /* ---------- Small screens and motion ---------- */
@@ -1771,8 +1784,10 @@ kbd {
 }
 
 .player .icon-button:disabled {
-  opacity: 0.35;
-  cursor: default;
+  background: transparent;
+  color: var(--faint);
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .player .icon-button.play {
@@ -2145,7 +2160,7 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--raised);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  box-shadow: 0 8px 24px var(--overlay-shadow);
 }
 
 .examples.compact {
@@ -2812,7 +2827,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  min-width: min(360px, calc(100vw - 32px));
+  min-width: min(360px, calc(100% - 32px));
   padding: 10px 16px 12px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -2820,7 +2835,7 @@ kbd {
   background: var(--raised);
   color: var(--text);
   font-size: 15px;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  box-shadow: 0 10px 30px var(--overlay-shadow);
 }
 
 .toast strong {
@@ -2931,7 +2946,7 @@ kbd {
 
 .chip-null {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-null, #e3a857) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-null) 70%, transparent);
   color: var(--muted);
 }
 
@@ -3063,7 +3078,7 @@ kbd {
 }
 
 .sieve-true {
-  border-color: color-mix(in srgb, var(--status-kept, #72a8ff) 60%, var(--border));
+  border-color: color-mix(in srgb, var(--status-kept) 60%, var(--border));
 }
 
 .sieve-false,
@@ -3174,8 +3189,8 @@ kbd {
    the editor and the meaning panel, over the faintest wash; no frame, no second bar. */
 .data tbody tr.traced td {
   background-image: linear-gradient(
-    color-mix(in srgb, var(--trace, #f2c94c) 5%, transparent),
-    color-mix(in srgb, var(--trace, #f2c94c) 5%, transparent)
+    color-mix(in srgb, var(--trace, var(--trace-mark)) 5%, transparent),
+    color-mix(in srgb, var(--trace, var(--trace-mark)) 5%, transparent)
   );
 }
 
@@ -3186,7 +3201,7 @@ kbd {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--trace, #f2c94c);
+  background: var(--trace, var(--trace-mark));
   color: var(--bg);
   font-weight: 700;
   font-size: 12px;
@@ -3207,7 +3222,7 @@ kbd {
 }
 
 .step-tick.trace-cross {
-  color: #fff;
+  color: var(--on-strong);
   background: var(--status-removed);
 }
 
@@ -3218,13 +3233,13 @@ kbd {
   gap: 4px 10px;
   padding: 6px 14px;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--trace, #f2c94c) 8%, transparent);
+  background: color-mix(in srgb, var(--trace, var(--trace-mark)) 8%, transparent);
   font-size: 14px;
 }
 
 .trace-title {
   font-weight: 600;
-  color: var(--trace, #f2c94c);
+  color: var(--trace, var(--trace-mark));
 }
 
 .trace-trail ol {
@@ -3449,14 +3464,14 @@ kbd {
     left: 0;
     z-index: 40;
     width: min(320px, 86vw);
-    box-shadow: 8px 0 24px rgb(0 0 0 / 35%);
+    box-shadow: 8px 0 24px var(--overlay-shadow);
   }
 
   .drawer-backdrop {
     position: fixed;
     inset: var(--topbar-h, 45px) 0 0 0;
     z-index: 39;
-    background: rgb(0 0 0 / 35%);
+    background: var(--overlay-scrim);
   }
 }
 
@@ -3480,7 +3495,7 @@ kbd {
     bottom: 12px;
     width: auto;
     max-height: 60vh;
-    box-shadow: 0 -8px 32px rgb(0 0 0 / 40%);
+    box-shadow: 0 -8px 32px var(--overlay-shadow);
   }
 }
 

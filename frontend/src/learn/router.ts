@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 
-/** The screens of the learning platform (spec 040), one per hash route. */
+/** The screens of the learning platform (spec 040). */
 export type Route =
-  | { name: "map"; topic: string | null }
-  | { name: "lesson"; topic: string; part: number }
+  | { name: "home" }
+  | { name: "course"; course: string; tab: "outline" | "map" }
+  | { name: "lesson"; lesson: string }
   | { name: "sandbox" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
- *  the learning screens are hash routes on `/`. */
+ *  the learning screens are hash routes on `/`. Anything unknown is Home. */
 export function parseRoute(hash: string, pathname = "/"): Route {
   if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
   const parts = hash
@@ -16,24 +17,29 @@ export function parseRoute(hash: string, pathname = "/"): Route {
     .filter((p) => p !== "")
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
-  if (parts[0] === "learn" && parts[1]) {
-    const part = Number.parseInt(parts[2] ?? "0", 10);
-    return { name: "lesson", topic: parts[1], part: Number.isFinite(part) && part > 0 ? part : 0 };
+  if (parts[0] === "course" && parts[1]) {
+    return { name: "course", course: parts[1], tab: parts[2] === "map" ? "map" : "outline" };
   }
-  if (parts[0] === "map" && parts[1]) return { name: "map", topic: parts[1] };
-  return { name: "map", topic: null };
+  if (parts[0] === "lesson" && parts[1]) return { name: "lesson", lesson: parts[1] };
+  return { name: "home" };
 }
 
 export function hrefOf(route: Route): string {
   switch (route.name) {
     case "sandbox":
       return "/sandbox";
+    case "home":
+      return "/#/";
+    case "course":
+      return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "lesson":
-      return `/#/learn/${encodeURIComponent(route.topic)}/${route.part}`;
-    case "map":
-      return route.topic ? `/#/map/${encodeURIComponent(route.topic)}` : "/#/";
+      return `/#/lesson/${encodeURIComponent(route.lesson)}`;
   }
 }
+
+export const lessonHref = (lesson: string) => hrefOf({ name: "lesson", lesson });
+export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
+  hrefOf({ name: "course", course, tab });
 
 /** The route in the address bar, kept up to date. */
 export function useRoute(): Route {

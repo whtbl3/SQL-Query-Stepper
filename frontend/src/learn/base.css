@@ -1,73 +1,75 @@
-/* Hallmark base, scoped to `.wf`: the learning screens' own surfaces (the lesson's
-   Stepper is not inside one, so it keeps its own base from styles.css). */
+/* Base for the learning screens' own surfaces (`.ui`); the lesson's Stepper is not inside
+   one, so it keeps its base from styles.css. */
 html,
 body {
   overflow-x: clip;
 }
-.wf,
-.wf *,
-.wf *::before,
-.wf *::after {
+.learn {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.ui,
+.ui *,
+.ui *::before,
+.ui *::after {
   box-sizing: border-box;
 }
-.learn {
-  background: var(--color-paper);
-}
-.wf {
-  color: var(--color-ink);
-  font-family: var(--font-body);
+.ui {
+  color: var(--color-text);
+  font-family: var(--font-sans);
   font-size: var(--text-md);
-  line-height: 1.55;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--color-line) var(--color-bg);
   caret-color: var(--color-accent);
 }
-.wf ::selection {
-  background: var(--color-accent-2);
-  color: var(--color-paper-3);
+.ui ::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
 }
-.wf :focus-visible {
+.ui :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.wf a {
+.ui a {
   color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
+  text-underline-offset: 0.2em;
 }
-.wf :is(h1, h2, h3) {
+.ui :is(h1, h2, h3) {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
+  font-weight: 700;
   font-synthesis: none;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.05;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
 }
-.wf h1 {
-  max-width: 20ch;
-  font-size: var(--text-display);
+.ui h1 {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.025em;
 }
-.wf h2 {
-  max-width: 30ch;
-  font-size: var(--text-section);
+.ui h2 {
+  font-size: var(--text-xl);
 }
-.wf h3 {
-  max-width: 40ch;
-  font-size: var(--text-title);
-  line-height: 1.2;
+.ui h3 {
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
-.wf p {
+.ui p {
   margin: 0;
   text-wrap: pretty;
 }
-.wf :is(button, input, select, textarea) {
+.ui :is(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
-.wf .visually-hidden {
+.ui code,
+.ui pre {
+  font-family: var(--font-code);
+}
+.ui .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -76,9 +78,9 @@ body {
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wf *,
-  .wf *::before,
-  .wf *::after {
+  .ui *,
+  .ui *::before,
+  .ui *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

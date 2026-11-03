@@ -1,0 +1,9 @@
+{
+  "lesson": "basic-15",
+  "kind": "practice",
+  "task": "List the name of every customer who is not in Hanoi, including the customers whose city is unknown.",
+  "tables": ["customers"],
+  "starter": "SELECT name\nFROM customers\nWHERE city <> 'Hanoi'",
+  "reference": "SELECT name FROM customers WHERE city <> 'Hanoi' OR city IS NULL",
+  "hint": "A NULL city makes city <> 'Hanoi' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL."
+}

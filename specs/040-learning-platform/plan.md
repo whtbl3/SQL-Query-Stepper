@@ -134,3 +134,9 @@ In `frontend/src/styles.css` only, plus one icon change in `App.tsx`:
 `make check` and `make e2e` pasted; sloplint clean of FAIL; screenshots of Home, Course
 outline, Course map, a lesson with the Stepper mid-steps, the practice feedback, at 1280 and
 1440; report what changed, what was kept, what is not implemented.
+
+## Departures from revision 2
+- The knowledge map runs top to bottom (one row per clause) instead of across: the
+  outline's Vietnamese titles are long and did not fit ten columns at 1280 px.
+- The sandbox link in the Stepper's bar reads "Courses" (it goes to Home).
+- Clause labels are set in `<code>` (they are SQL), which is what gives them the mono face.
