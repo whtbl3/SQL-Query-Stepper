@@ -1,0 +1,88 @@
+/* Base for the learning screens' own surfaces (`.ui`); the lesson's Stepper is not inside
+   one, so it keeps its base from styles.css. */
+html,
+body {
+  overflow-x: clip;
+}
+.learn {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.ui,
+.ui *,
+.ui *::before,
+.ui *::after {
+  box-sizing: border-box;
+}
+.ui {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--color-line) var(--color-bg);
+  caret-color: var(--color-accent);
+}
+.ui ::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+.ui :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.ui :is(h1, h2, h3) {
+  margin: 0;
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.ui h1 {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.025em;
+}
+.ui h2 {
+  font-size: var(--text-xl);
+}
+.ui h3 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.ui p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.ui :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.ui code,
+.ui pre {
+  font-family: var(--font-code);
+}
+.ui .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui *,
+  .ui *::before,
+  .ui *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

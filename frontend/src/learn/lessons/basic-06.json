@@ -1,0 +1,82 @@
+{
+  "unit": "basic-06",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "AND keeps a row only when both conditions are TRUE. OR keeps it when at least one is TRUE. NOT turns TRUE into FALSE and FALSE into TRUE."
+      },
+      {
+        "sql": "SELECT name, department, salary\nFROM employees\nWHERE department = 'sales' AND salary >= 1500",
+        "caption": "Sales people who earn at least 1500."
+      },
+      {
+        "sql": "SELECT name, department\nFROM employees\nWHERE department = 'sales' OR department = 'support'",
+        "caption": "Everyone in sales or support."
+      },
+      {
+        "sql": "SELECT name, department\nFROM employees\nWHERE NOT department = 'tech'",
+        "caption": "Everyone outside tech."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "A row has department = 'sales' and salary = 1200. Is it kept by WHERE department = 'sales' AND salary >= 1500?",
+        "hint": "AND needs both sides to be TRUE.",
+        "options": [
+          {
+            "text": "Yes",
+            "why": "The second condition, 1200 >= 1500, is FALSE, so AND is FALSE."
+          },
+          {
+            "text": "No",
+            "why": "AND is TRUE only when both conditions are TRUE; here the salary test fails.",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "question": "Which condition keeps employees in sales or in tech?",
+        "options": [
+          {
+            "text": "department = 'sales' AND department = 'tech'",
+            "why": "One row cannot be in both departments, so AND keeps none."
+          },
+          {
+            "text": "department = 'sales' OR department = 'tech'",
+            "why": "OR keeps a row when either test is TRUE.",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "question": "Review from the last lesson: where does WHERE run?",
+        "options": [
+          {
+            "text": "Right after FROM",
+            "why": "WHERE filters the rows FROM produced, before SELECT picks columns.",
+            "correct": true
+          },
+          {
+            "text": "After SELECT",
+            "why": "SELECT works on the rows WHERE has already kept."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Office products under 2",
+        "task": "List the name of the office products that cost less than 2.",
+        "tables": ["products"],
+        "reference": "SELECT name FROM products WHERE category = 'office' AND price < 2",
+        "starter": "SELECT name\nFROM products",
+        "hint": "Two conditions that must both hold: join them with AND."
+      }
+    ]
+  }
+}

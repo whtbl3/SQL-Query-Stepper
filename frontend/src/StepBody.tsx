@@ -64,7 +64,9 @@ export function StepBody({
   const [diagramsOn, setDiagramsOn] = useState(readDiagrams);
   const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step starts unfiltered
-  useEffect(() => setPicked(null), [current, steps]);
+  useEffect(() => {
+    setPicked(null);
+  }, [current, steps]);
   // Whether the step's table is wider than its box (spec 023).
   const scroller = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
@@ -99,7 +101,9 @@ export function StepBody({
   }
   // A hovered row belongs to one step; forget it when the step changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset on step change only
-  useEffect(() => setHover(null), [current, steps]);
+  useEffect(() => {
+    setHover(null);
+  }, [current, steps]);
   // A traced row lights its pairs in the join's inputs as pointing at it would (spec 025);
   // pointing at another row still wins while the pointer is there.
   const shown = hover ?? traceHover(step, trace?.rows.get(current));

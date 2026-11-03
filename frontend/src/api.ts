@@ -290,3 +290,30 @@ export async function runSteps(
 ): Promise<Step[]> {
   return (await runQuery(sql, outerRows, rounds)).steps;
 }
+
+/** Rows one result has and the other lacks (spec 040): how many, and a few of them. */
+export interface RowDiff {
+  count: number;
+  rows: Cell[][];
+}
+
+/** A practice answer compared with the exercise's reference query, by DuckDB. */
+export interface CheckResult {
+  correct: boolean;
+  columns: { expected: string[]; got: string[] };
+  /** Null when the column counts differ, so rows could not be compared. */
+  missing: RowDiff | null;
+  extra: RowDiff | null;
+  /** Null unless the exercise asks for an order. */
+  order_ok: boolean | null;
+  expected_rows: number;
+  got_rows: number;
+}
+
+export async function checkAnswer(
+  sql: string,
+  reference: string,
+  ordered: boolean,
+): Promise<CheckResult> {
+  return post<CheckResult>("/api/check", { sql, reference, ordered });
+}

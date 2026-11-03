@@ -145,6 +145,10 @@ def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
     return query
 
 
+# Public for the practice check (spec 040): the same rule decides what may run.
+parse_query = _parse_query
+
+
 def _parse_select(sql: str) -> exp.Select:
     query = _parse_query(sql)
     if not isinstance(query, exp.Select):

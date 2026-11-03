@@ -1,0 +1,80 @@
+/* The platform's tokens (spec 040, revision 2). One palette for the whole app: the learning
+   screens use these names, and the Stepper's own tokens in styles.css point at them.
+   Dark is the default; [data-theme="light"] is the light theme. */
+:root {
+  --color-bg: oklch(20.5% 0.013 262);
+  --color-surface: oklch(24.5% 0.015 262);
+  --color-surface-2: oklch(28.5% 0.017 262);
+  --color-surface-3: oklch(32.5% 0.018 262);
+  --color-line: oklch(37% 0.017 262);
+  --color-text: oklch(95% 0.006 262);
+  --color-muted: oklch(77% 0.014 262);
+  --color-faint: oklch(68% 0.014 262);
+  --color-accent: oklch(72% 0.13 258);
+  --color-accent-strong: oklch(78% 0.12 258);
+  --color-accent-ink: oklch(19% 0.03 262);
+  --color-accent-soft: oklch(72% 0.13 258 / 0.16);
+  --color-focus: oklch(82% 0.11 258);
+  --color-success: oklch(78% 0.13 155);
+  --color-success-soft: oklch(78% 0.13 155 / 0.14);
+  --color-error: oklch(74% 0.14 25);
+  --color-error-soft: oklch(74% 0.14 25 / 0.14);
+  --color-shadow: oklch(8% 0.01 262 / 0.45);
+  --color-scrim: oklch(8% 0.01 262 / 0.6);
+  --color-trace: oklch(84% 0.14 90);
+  --color-on-strong: oklch(99% 0 0);
+
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+
+  --container: 1200px;
+  --gutter: 40px;
+  --bar-h: 64px;
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="light"] {
+  --color-bg: oklch(97% 0.005 262);
+  --color-surface: oklch(100% 0 0);
+  --color-surface-2: oklch(94.5% 0.008 262);
+  --color-surface-3: oklch(91% 0.01 262);
+  --color-line: oklch(86% 0.01 262);
+  --color-text: oklch(22% 0.02 262);
+  --color-muted: oklch(44% 0.02 262);
+  --color-faint: oklch(50% 0.02 262);
+  --color-accent: oklch(52% 0.17 258);
+  --color-accent-strong: oklch(45% 0.17 258);
+  --color-accent-ink: oklch(99% 0 0);
+  --color-accent-soft: oklch(52% 0.17 258 / 0.1);
+  --color-focus: oklch(52% 0.17 258);
+  --color-success: oklch(47% 0.12 155);
+  --color-success-soft: oklch(47% 0.12 155 / 0.1);
+  --color-error: oklch(51% 0.17 25);
+  --color-error-soft: oklch(51% 0.17 25 / 0.1);
+  --color-shadow: oklch(30% 0.02 262 / 0.18);
+  --color-scrim: oklch(20% 0.02 262 / 0.4);
+  --color-trace: oklch(70% 0.15 85);
+}

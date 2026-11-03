@@ -1,0 +1,1182 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "the Stepper is the classroom: every screen leads to a query you can step through" · vibe: "calm dark study room, clear and roomy"
+ * paper: slate dark oklch(20.5% 0.013 262), surfaces by lightness · accent: the Stepper's own blue re-tuned, oklch(72% 0.13 258), the one accent (actions, progress, current lesson, focus); clause colours only on mono clause labels · faces: Be Vietnam Pro (all text; drawn for the outline's Vietnamese titles), JetBrains Mono (SQL and clause labels; already the Stepper's first mono)
+ * nav: top bar, wordmark, Courses, Sandbox, Continue · signature: the lesson beside the live Stepper, and each course's map on the SELECT clauses · states: not started, start here, in progress, next up, done, no content yet, practice not available, running, query error, wrong answer, correct, empty result
+ * axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a course outline is a familiar form; it is the user's own outline, and the clause labels and the live Stepper beside every lesson carry what is specific */
+/* Hallmark · answered F7 · cards share one recipe on purpose: the brief groups by background and space, not by borders; roles differ by size and content */
+@import url("./tokens.css");
+@import url("./base.css");
+
+.ui .meta {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.ui .lead {
+  color: var(--color-muted);
+  font-size: var(--text-lg);
+  max-width: 60ch;
+}
+
+/* ---------- Controls ---------- */
+
+.ui .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
+    var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+
+.ui .btn:hover {
+  background: var(--color-surface-2);
+}
+
+.ui .btn:active {
+  transform: translateY(1px);
+}
+
+.ui .btn-primary {
+  background: var(--color-accent);
+  box-shadow: none;
+  color: var(--color-accent-ink);
+}
+
+.ui .btn-primary:hover {
+  background: var(--color-accent-strong);
+}
+
+.ui .btn-quiet {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-muted);
+}
+
+.ui .btn-quiet:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ui .btn:disabled,
+.ui .btn:disabled:hover {
+  background: var(--color-surface-2);
+  color: var(--color-faint);
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.75;
+}
+
+.ui .btn-large {
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  font-size: var(--text-md);
+}
+
+.ui .btn-small {
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-xs);
+}
+
+.ui .btn-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui .icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
+    var(--ease-out);
+}
+
+.ui .icon-btn.on {
+  color: var(--color-accent);
+}
+
+.ui .icon-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.ui .progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+  overflow: hidden;
+  appearance: none;
+}
+
+.ui .progress.large {
+  height: 12px;
+}
+
+.ui .progress::-webkit-progress-bar {
+  background: var(--color-surface-3);
+  border-radius: var(--radius-pill);
+}
+
+.ui .progress::-webkit-progress-value {
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.ui .progress::-moz-progress-bar {
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.ui .segmented {
+  display: inline-flex;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-2xs);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.ui .segmented label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border-radius: calc(var(--radius-control) - 4px);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
+    var(--ease-out);
+}
+
+.ui .segmented label:hover {
+  color: var(--color-text);
+}
+
+.ui .segmented label.chosen {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.ui .segmented input,
+.ui .options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ui .segmented label:has(input:focus-visible),
+.ui .options label:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ui .state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-faint);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.ui .state.done {
+  color: var(--color-success);
+}
+
+.ui .state.current,
+.ui .state.next {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* ---------- Top bar ---------- */
+
+.learn-bar {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  height: var(--bar-h);
+  padding-inline: var(--gutter);
+  background: var(--color-bg);
+  box-shadow: 0 1px 0 var(--color-surface-2);
+}
+
+.learn-bar .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.learn-bar nav {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.learn-bar nav a {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
+    var(--ease-out);
+}
+
+.learn-bar nav a:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.learn-bar nav a[aria-current="page"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.learn-bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin-left: auto;
+}
+
+.learn-bar-end .btn {
+  max-width: 28rem;
+}
+
+/* ---------- Pages ---------- */
+
+.page {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--gutter) var(--space-3xl);
+}
+
+.ui .section-title {
+  margin: var(--space-3xl) 0 var(--space-lg);
+}
+
+/* Home */
+
+.continue-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: end;
+  padding: var(--space-2xl);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.continue-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.continue-main h1 {
+  max-width: 24ch;
+}
+
+.continue-main .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.continue-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ui .clause-big {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: var(--space-md);
+}
+
+.course-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.course-card:hover {
+  background: var(--color-surface-2);
+}
+
+.course-card h3 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+}
+
+.course-card h3 a {
+  text-decoration: none;
+}
+
+/* The whole card opens the course; the link stays the one focus stop. */
+.course-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.course-card .progress {
+  margin-top: var(--space-md);
+}
+
+/* Course */
+
+.course-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  gap: var(--space-2xl);
+  align-items: end;
+}
+
+.course-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.ui .back {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.ui .back:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.course-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+.course-progress .btn {
+  align-self: flex-start;
+  margin-top: var(--space-xs);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-lg);
+  margin: var(--space-2xl) 0 var(--space-xl);
+  box-shadow: inset 0 -1px 0 var(--color-surface-2);
+}
+
+.tabs a {
+  padding: var(--space-sm) 0;
+  color: var(--color-muted);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.tabs a:hover {
+  color: var(--color-text);
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.outline .segmented {
+  align-self: flex-start;
+  margin-bottom: var(--space-xs);
+}
+
+.section-card {
+  padding: var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.section-progress {
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: end;
+}
+
+.lesson-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-row {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr) 8rem 9rem;
+  gap: var(--space-md);
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.lesson-row:hover {
+  background: var(--color-surface-2);
+}
+
+.lesson-row .state {
+  justify-self: end;
+}
+
+.ui .lesson-no {
+  color: var(--color-faint);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-kind {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.lesson-row.is-no-content .lesson-title {
+  color: var(--color-muted);
+}
+
+.lesson-row.is-current {
+  background: var(--color-accent-soft);
+}
+
+.lesson-row.is-current .lesson-title {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.lesson-row.is-done .lesson-title {
+  color: var(--color-muted);
+}
+
+.ui code {
+  font-size: 0.92em;
+}
+
+.ui :is(h1, h2, h3) code {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Knowledge map: the SELECT clauses top to bottom, the course's lessons on each. */
+
+.course-map .lead {
+  margin-bottom: var(--space-xl);
+}
+
+.stations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-lg);
+  position: relative;
+  padding-bottom: var(--space-lg);
+}
+
+/* The line between clauses, in run order. */
+.station::before {
+  content: "";
+  position: absolute;
+  left: calc(0.5625rem - 1px);
+  top: 1.75rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-surface-3);
+}
+
+.station:last-child::before {
+  display: none;
+}
+
+.station-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+}
+
+.station-no {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--clause);
+  color: var(--color-accent-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.station-name {
+  color: var(--clause);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.station-lessons,
+.beyond-lessons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  min-height: 2.5rem;
+}
+
+.map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 30rem;
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.map-chip:hover {
+  background: var(--color-surface-2);
+}
+
+.map-chip.is-no-content {
+  color: var(--color-muted);
+}
+
+.map-chip.is-no-content .lesson-no {
+  color: var(--color-faint);
+}
+
+.map-chip .chip-mark {
+  display: inline-flex;
+  color: var(--color-success);
+}
+
+.map-chip.is-current {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.map-chip.is-current .lesson-no {
+  color: var(--color-accent-ink);
+}
+
+.map-chip.is-next {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.chip-tag {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.map-chip.is-next .chip-tag {
+  color: var(--color-accent);
+}
+
+.beyond {
+  margin-top: var(--space-2xl);
+}
+
+.beyond > .meta {
+  margin: var(--space-2xs) 0 var(--space-lg);
+}
+
+.beyond-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.beyond-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.beyond-group .map-chip {
+  background: var(--color-surface-2);
+}
+
+.beyond-group .map-chip:hover {
+  background: var(--color-surface-3);
+}
+
+.beyond-group .map-chip.is-current {
+  background: var(--color-accent);
+}
+
+/* ---------- Lesson and review (one page, three steps) ---------- */
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.crumbs a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.ui .question {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.sql-block {
+  margin: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.sql-block pre {
+  margin: 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.sql-block figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md) var(--space-md);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro)
+    var(--ease-out);
+}
+
+.options label:hover {
+  background: var(--color-surface-3);
+}
+
+.options label.chosen {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.result-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-self: stretch;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-control);
+  background: var(--color-error-soft);
+  line-height: 1.6;
+}
+
+.result-note.good {
+  background: var(--color-success-soft);
+}
+
+.result-note h3 {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.result-note.good h3 {
+  color: var(--color-success);
+}
+
+.result-note.bad h3 {
+  color: var(--color-error);
+}
+
+.result-note .sample ul {
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.hint-line {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.empty-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.empty-note h2 {
+  font-size: var(--text-lg);
+}
+
+.unit {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: calc(100vh - var(--bar-h));
+}
+
+.unit-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(12rem, 16rem);
+  gap: var(--space-xl);
+  align-items: center;
+  padding: var(--space-lg) var(--gutter);
+  background: var(--color-bg);
+  box-shadow: 0 1px 0 var(--color-surface-2);
+}
+
+.unit-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.unit-title h1 {
+  font-size: var(--text-2xl);
+}
+
+.unit-course {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+/* The lesson's steps as a stepper: numbered circles joined by a line that turns green
+   once the step before it is done; the current step has a ring and a bold name. */
+.step-bar {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+}
+
+.step-item + .step-item::before {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  margin: 0 var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+}
+
+.step-item.is-done + .step-item::before,
+.step-item.is-skipped + .step-item::before {
+  background: var(--color-success);
+}
+
+.step-item a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
+    var(--ease-out);
+}
+
+.step-item a:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-no {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.step-name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.step-state {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  color: var(--color-faint);
+}
+
+.step-item.is-done .step-no {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.step-item.is-done .step-name,
+.step-item.is-done .step-state {
+  color: var(--color-text);
+}
+
+.step-item.is-done .step-state {
+  color: var(--color-success);
+}
+
+.step-item.is-current a {
+  color: var(--color-text);
+}
+
+.step-item.is-current .step-name {
+  font-weight: 700;
+}
+
+.step-item.is-current .step-no {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+}
+
+.step-item.is-current:not(.is-done) .step-no {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.unit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 0;
+}
+
+.unit:not(.with-stepper) .unit-body,
+.unit.step-quiz .unit-body {
+  grid-template-columns: minmax(0, 46rem);
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.unit-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 0;
+  padding: var(--space-xl) var(--gutter) var(--space-2xl);
+  overflow-y: auto;
+}
+
+.unit.step-quiz .unit-column,
+.unit:not(.with-stepper) .unit-column {
+  overflow: visible;
+}
+
+/* The Stepper stays mounted through the quiz, so its query is kept; it is only hidden. */
+.unit.step-quiz .unit-stepper {
+  display: none;
+}
+
+.unit-stepper {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: -1px 0 0 var(--color-surface-2);
+}
+
+.learn-body,
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  line-height: 1.7;
+}
+
+.learn-body > p,
+.practice > p {
+  max-width: 64ch;
+}
+
+.practice h2 {
+  font-size: var(--text-xl);
+}
+
+.practice .btn-primary {
+  align-self: flex-start;
+}
+
+.step-end {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  box-shadow: 0 -1px 0 var(--color-surface-2);
+}
+
+.quiz-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-2xl);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.quiz-progress {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.quiz-sql {
+  margin: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  white-space: pre-wrap;
+  font-size: var(--text-sm);
+}
+
+.quiz-card .options label {
+  background: var(--color-surface-2);
+}
+
+.options:disabled label {
+  cursor: default;
+}
+
+.options label.is-right {
+  background: var(--color-success-soft);
+  box-shadow: inset 0 0 0 2px var(--color-success);
+}
+
+.options label.is-wrong {
+  background: var(--color-error-soft);
+  box-shadow: inset 0 0 0 2px var(--color-error);
+}
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.quiz-actions .push-end {
+  margin-left: auto;
+}
+
+.exercise-tabs {
+  display: flex;
+  gap: var(--space-2xs);
+  align-self: flex-start;
+  padding: var(--space-2xs);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.exercise-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: calc(var(--radius-control) - 4px);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.exercise-tabs button:hover {
+  color: var(--color-text);
+}
+
+.exercise-tabs button.chosen {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.outline-items {
+  margin: 0;
+  padding-left: var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* The outline's per-lesson progress: one bar and its percentage. */
+.unit-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5ch;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.unit-percent {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lesson-row.is-done .unit-percent {
+  color: var(--color-success);
+}
+
+.ui .draft-tag {
+  display: inline-block;
+  margin-right: var(--space-xs);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.review-row .lesson-title {
+  font-weight: 600;
+}
+
+.ui .state.skipped {
+  color: var(--color-muted);
+}

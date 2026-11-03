@@ -208,6 +208,19 @@ Spec 038: the model is hosted, not local: any OpenAI-compatible chat completions
 (default Gemini, gemini-3.8-flash, free tier) from SQLSTEPPER_LLM_KEY / GEMINI_API_KEY,
 SQLSTEPPER_LLM_URL, SQLSTEPPER_LLM_MODEL; `make dev` reads a git-ignored .env.
 
+Spec 040: a learning platform around the Stepper. Routes: `#/` Home (the lesson to
+continue, the three courses), `#/course/<id>` the course outline (sections and numbered
+lessons from the author's outline, a type filter) and `#/course/<id>/map` its knowledge map
+(teaching lessons on the clause they teach), `#/lesson/<id>/<learn|quiz|practice>` a
+lesson's three steps on one page (the Stepper kept across them) and
+`#/review/<id>/<quiz|practice>` a chapter review, `/sandbox` the Stepper on its own. `POST /api/check`
+`{sql, reference, ordered}` → `{correct, columns, missing, extra, order_ok}`: both queries
+pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by position when
+ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
+`<unit>/<step>`, the last step opened); lesson and review files
+`frontend/src/learn/{lessons,reviews}/<id>.json`, checked by a test that runs every query.
+One palette for the app (`learn/tokens.css`), Be Vietnam Pro and JetBrains Mono, self-hosted.
+
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
 ## 6. Non-functional requirements

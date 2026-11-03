@@ -1,0 +1,97 @@
+{
+  "unit": "basic-05",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "WHERE comes right after FROM. It tests a condition on each row and keeps the rows where the condition is TRUE; SELECT then works only on the rows that are left."
+      },
+      {
+        "sql": "SELECT name, salary\nFROM employees\nWHERE salary > 1400",
+        "caption": "Employees who earn more than 1400. Open the WHERE step to read why each row stays or goes."
+      },
+      {
+        "text": "Text values go in single quotes. Comparisons work with =, <>, <, <=, > and >=."
+      },
+      {
+        "sql": "SELECT name, department\nFROM employees\nWHERE department = 'tech'",
+        "caption": "Everyone in the tech department."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Which clause decides which rows a query keeps?",
+        "hint": "One clause chooses columns, another chooses rows.",
+        "options": [
+          {
+            "text": "SELECT",
+            "why": "SELECT chooses columns, not rows."
+          },
+          {
+            "text": "WHERE",
+            "why": "WHERE tests each row and keeps the ones where the condition is TRUE.",
+            "correct": true
+          },
+          {
+            "text": "FROM",
+            "why": "FROM names the table; it keeps all its rows."
+          }
+        ]
+      },
+      {
+        "question": "How do you write the text value tech in a condition?",
+        "options": [
+          {
+            "text": "department = tech",
+            "why": "Without quotes, tech is read as a column name."
+          },
+          {
+            "text": "department = 'tech'",
+            "why": "Single quotes make it a text value.",
+            "correct": true
+          },
+          {
+            "text": "department = \"tech\"",
+            "why": "Double quotes name a column in standard SQL, not a text value."
+          }
+        ]
+      },
+      {
+        "question": "Review from the last lesson: what does SELECT * return?",
+        "options": [
+          {
+            "text": "Every column",
+            "why": "* stands for all columns.",
+            "correct": true
+          },
+          {
+            "text": "The first row only",
+            "why": "SELECT never limits rows; LIMIT does."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Cheap products",
+        "task": "List the name and price of the products that cost less than 5.",
+        "tables": ["products"],
+        "reference": "SELECT name, price FROM products WHERE price < 5",
+        "starter": "SELECT name, price\nFROM products",
+        "hint": "Add a WHERE clause that compares price with 5."
+      },
+      {
+        "title": "Paid orders",
+        "task": "List the order_id and amount of the orders whose status is paid.",
+        "tables": ["orders"],
+        "reference": "SELECT order_id, amount FROM orders WHERE status = 'paid'",
+        "starter": "SELECT order_id, amount\nFROM orders",
+        "hint": "Text values need single quotes: status = 'paid'."
+      }
+    ]
+  }
+}

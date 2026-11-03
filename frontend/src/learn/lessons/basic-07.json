@@ -1,0 +1,64 @@
+{
+  "unit": "basic-07",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "When AND and OR meet, AND is worked out first, just as multiplication comes before addition. Brackets change that order."
+      },
+      {
+        "sql": "SELECT name, department, salary\nFROM employees\nWHERE department = 'sales' OR department = 'tech' AND salary > 1900",
+        "caption": "Read as: sales, or (tech and salary over 1900). Look at the WHERE step to see which rows pass."
+      },
+      {
+        "sql": "SELECT name, department, salary\nFROM employees\nWHERE (department = 'sales' OR department = 'tech') AND salary > 1900",
+        "caption": "With brackets: sales or tech first, then the salary test for both."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "How is a OR b AND c read?",
+        "hint": "AND binds tighter than OR.",
+        "options": [
+          {
+            "text": "(a OR b) AND c",
+            "why": "That needs brackets; without them AND goes first."
+          },
+          {
+            "text": "a OR (b AND c)",
+            "why": "AND is worked out before OR.",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "question": "Review from the last lesson: when does OR keep a row?",
+        "options": [
+          {
+            "text": "When at least one condition is TRUE",
+            "why": "OR needs only one TRUE side.",
+            "correct": true
+          },
+          {
+            "text": "Only when both are TRUE",
+            "why": "That is AND."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Sales or tech, well paid",
+        "task": "List the name of the employees in sales or tech who earn more than 1400.",
+        "tables": ["employees"],
+        "reference": "SELECT name FROM employees WHERE (department = 'sales' OR department = 'tech') AND salary > 1400",
+        "starter": "SELECT name\nFROM employees\nWHERE department = 'sales' OR department = 'tech' AND salary > 1400",
+        "hint": "Without brackets the salary test only applies to tech. Put brackets around the two departments."
+      }
+    ]
+  }
+}

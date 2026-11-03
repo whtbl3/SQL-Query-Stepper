@@ -1,0 +1,94 @@
+{
+  "unit": "basic-08",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "IN tests a value against a list. BETWEEN tests a range, both ends included. LIKE matches text with % for any run of characters and _ for one character. IS NULL finds missing values."
+      },
+      {
+        "sql": "SELECT name, city\nFROM customers\nWHERE city IN ('Hue', 'Da Nang')",
+        "caption": "Customers in Hue or Da Nang."
+      },
+      {
+        "sql": "SELECT name, price\nFROM products\nWHERE price BETWEEN 3 AND 18",
+        "caption": "Products from 3 to 18, both ends included."
+      },
+      {
+        "sql": "SELECT name\nFROM products\nWHERE name LIKE '%e%'",
+        "caption": "Product names that contain an e."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Does price BETWEEN 3 AND 18 keep a product that costs 18?",
+        "hint": "Think of BETWEEN as >= and <=.",
+        "options": [
+          {
+            "text": "Yes",
+            "why": "BETWEEN includes both ends: it means price >= 3 AND price <= 18.",
+            "correct": true
+          },
+          {
+            "text": "No",
+            "why": "BETWEEN is not a strict range; 18 is kept."
+          }
+        ]
+      },
+      {
+        "question": "Which pattern matches names that start with K?",
+        "options": [
+          {
+            "text": "LIKE 'K%'",
+            "why": "K, then any run of characters.",
+            "correct": true
+          },
+          {
+            "text": "LIKE '%K'",
+            "why": "That matches names that end with K."
+          },
+          {
+            "text": "LIKE 'K_'",
+            "why": "_ is exactly one character, so only two-letter names."
+          }
+        ]
+      },
+      {
+        "question": "Review from the last lesson: how is a OR b AND c read?",
+        "options": [
+          {
+            "text": "a OR (b AND c)",
+            "why": "AND goes first.",
+            "correct": true
+          },
+          {
+            "text": "(a OR b) AND c",
+            "why": "Only with brackets."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Orders in a range",
+        "task": "List the order_id and amount of the orders with an amount from 50 to 120.",
+        "tables": ["orders"],
+        "reference": "SELECT order_id, amount FROM orders WHERE amount BETWEEN 50 AND 120",
+        "starter": "SELECT order_id, amount\nFROM orders",
+        "hint": "BETWEEN includes both ends."
+      },
+      {
+        "title": "Kitchen or home",
+        "task": "List the name of the products in the kitchen or home category, using IN.",
+        "tables": ["products"],
+        "reference": "SELECT name FROM products WHERE category IN ('kitchen', 'home')",
+        "starter": "SELECT name\nFROM products",
+        "hint": "IN takes a list in brackets: IN ('kitchen', 'home')."
+      }
+    ]
+  }
+}

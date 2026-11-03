@@ -1,0 +1,80 @@
+{
+  "unit": "basic-r2",
+  "draft": true,
+  "quiz": {
+    "questions": [
+      {
+        "question": "In which order do FROM, WHERE and SELECT run?",
+        "options": [
+          {
+            "text": "FROM, WHERE, SELECT",
+            "why": "Rows come from the table, WHERE keeps some, SELECT picks the columns.",
+            "correct": true
+          },
+          {
+            "text": "SELECT, FROM, WHERE",
+            "why": "That is the order they are written in, not the order they run."
+          }
+        ]
+      },
+      {
+        "question": "Which condition finds employees without a salary?",
+        "options": [
+          {
+            "text": "salary = NULL",
+            "why": "Any comparison with NULL is NULL, so no row is kept."
+          },
+          {
+            "text": "salary IS NULL",
+            "why": "IS NULL answers TRUE for a missing value.",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "question": "Which keeps products in office with a price over 2?",
+        "options": [
+          {
+            "text": "category = 'office' AND price > 2",
+            "why": "Both conditions must hold.",
+            "correct": true
+          },
+          {
+            "text": "category = 'office' OR price > 2",
+            "why": "OR also keeps expensive products of any category."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thực hành: Truy vấn đầu tiên",
+        "task": "List the name and city of every customer.",
+        "tables": ["customers"],
+        "reference": "SELECT name, city FROM customers"
+      },
+      {
+        "title": "Thực hành: Lọc nhân viên",
+        "task": "List the name and salary of the employees in support.",
+        "tables": ["employees"],
+        "reference": "SELECT name, salary FROM employees WHERE department = 'support'"
+      },
+      {
+        "title": "Thực hành: Tìm sản phẩm",
+        "task": "List the name and price of the products whose name contains an a.",
+        "tables": ["products"],
+        "reference": "SELECT name, price FROM products WHERE name LIKE '%a%'"
+      },
+      {
+        "title": "Thực hành: Tìm dữ liệu NULL",
+        "task": "List the name of the employees whose salary is unknown.",
+        "tables": ["employees"],
+        "reference": "SELECT name FROM employees WHERE salary IS NULL",
+        "starter": "SELECT name\nFROM employees\nWHERE salary = NULL",
+        "hint": "= NULL is never TRUE. Ask with IS NULL."
+      }
+    ]
+  }
+}

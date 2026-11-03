@@ -309,3 +309,13 @@ def test_requests_at_the_same_time_do_not_share_the_connection(client, monkeypat
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert set(pool.map(run, range(40))) == {200}
+
+
+def test_the_sandbox_path_serves_the_page(client):
+    if not app_module.FRONTEND_DIST.is_dir():
+        pytest.skip("frontend not built")
+    page = client.get("/sandbox")
+    assert page.status_code == 200
+    assert page.headers["cache-control"] == "no-cache"
+    assert client.get("/").headers["cache-control"] == "no-cache"
+    assert '<div id="root">' in page.text

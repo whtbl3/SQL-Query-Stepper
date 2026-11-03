@@ -10,6 +10,15 @@ LEFT vs INNER JOIN, or how HAVING and window functions see rows, stays invisible
 ## Users
 One person (the author), on their own machine, learning and debugging SQL.
 
+## Learning platform (added 2026-11-03, spec 040)
+The Stepper becomes the core tool of a local course from Basic to Advanced SQL: three
+courses (Basic, Intermediate, Advanced) of 50 lessons each, in sections, from the author's
+outline; each lesson is a lesson, a quiz or a practice; each course also has a knowledge
+map on the logical execution order. Every query opens in the Stepper and practice answers are checked against a reference query by
+DuckDB. Progress stays in the browser. Advanced topics that are not SELECT (DDL, DML,
+transactions, indexes, EXPLAIN) are taught as theory and quiz only; running them stays
+out of scope.
+
 ## Desired outcome
 A local web tool (localhost) where I:
 1. Define small tables, either by pasting them as Markdown tables like
@@ -23,7 +32,8 @@ A local web tool (localhost) where I:
 
 ## Out of scope
 - Connecting to a real database server (Postgres, MySQL, ...).
-- INSERT / UPDATE / DELETE and DDL. Only SELECT queries are visualized.
+- Running INSERT / UPDATE / DELETE and DDL. Only SELECT queries are run and visualized
+  (they may be taught as theory and quiz, spec 040).
 - Large data. Tables are small (tens to a few hundred rows); no performance tuning.
 - Login, multiple users, deployment. It runs on localhost for one user only.
 

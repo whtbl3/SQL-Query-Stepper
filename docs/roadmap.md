@@ -41,6 +41,7 @@
 | 37 | The right pane split up and down; waiting effect | Implemented | [037](../specs/037-right-pane-split/spec.md) |
 | 38 | The purpose from a hosted model (Gemini free tier) | Implemented | [038](../specs/038-gemini/spec.md) |
 | 39 | More examples, always on their own data | Implemented | [039](../specs/039-more-examples/spec.md) |
+| 40 | Learning platform: knowledge map, courses, lessons around the Stepper | Implemented | [040](../specs/040-learning-platform/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

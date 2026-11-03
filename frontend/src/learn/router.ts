@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react";
+import type { StepId } from "./curriculum";
+
+const STEPS: StepId[] = ["learn", "quiz", "practice"];
+
+/** The screens of the learning platform (spec 040). */
+export type Route =
+  | { name: "home" }
+  | { name: "course"; course: string; tab: "outline" | "map" }
+  | { name: "unit"; kind: "lesson" | "review"; unit: string; step: StepId | null }
+  | { name: "sandbox" };
+
+/** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
+ *  the learning screens are hash routes on `/`. Anything unknown is Home. */
+export function parseRoute(hash: string, pathname = "/"): Route {
+  if (pathname.replace(/\/+$/, "") === "/sandbox") return { name: "sandbox" };
+  const parts = hash
+    .replace(/^#\/?/, "")
+    .split("/")
+    .filter((p) => p !== "")
+    .map(decodeURIComponent);
+  if (parts[0] === "sandbox") return { name: "sandbox" };
+  if (parts[0] === "course" && parts[1]) {
+    return { name: "course", course: parts[1], tab: parts[2] === "map" ? "map" : "outline" };
+  }
+  if ((parts[0] === "lesson" || parts[0] === "review") && parts[1]) {
+    const step = STEPS.find((s) => s === parts[2]) ?? null;
+    return { name: "unit", kind: parts[0], unit: parts[1], step };
+  }
+  return { name: "home" };
+}
+
+export function hrefOf(route: Route): string {
+  switch (route.name) {
+    case "sandbox":
+      return "/sandbox";
+    case "home":
+      return "/#/";
+    case "course":
+      return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
+    case "unit":
+      return `/#/${route.kind}/${encodeURIComponent(route.unit)}${route.step ? `/${route.step}` : ""}`;
+  }
+}
+
+/** The address of a lesson or review, at one step or at its first open step. */
+export const unitHref = (unit: { id: string; kind: "lesson" | "review" }, step?: StepId) =>
+  hrefOf({ name: "unit", kind: unit.kind, unit: unit.id, step: step ?? null });
+export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
+  hrefOf({ name: "course", course, tab });
+
+const ROUTE_EVENT = "sqlstepper:route";
+
+/** Go to a learning screen without leaving the page: the address changes and the screen
+ *  follows at once, whether or not the browser fires `hashchange` for it. */
+export function navigate(href: string): void {
+  const url = new URL(href, window.location.href);
+  if (url.href !== window.location.href) window.history.pushState(null, "", url.href);
+  window.dispatchEvent(new Event(ROUTE_EVENT));
+}
+
+/** A click on a link to a learning screen (`/#/…`) is routed here instead of by the
+ *  browser; other links, and clicks with a modifier key, are left alone. */
+export function routeClick(event: MouseEvent): void {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element | null)?.closest?.("a[href]");
+  const href = link?.getAttribute("href");
+  if (!href?.startsWith("/#/") || link?.getAttribute("target")) return;
+  event.preventDefault();
+  navigate(href);
+}
+
+/** The route in the address bar, kept up to date. */
+export function useRoute(): Route {
+  const [route, setRoute] = useState(() =>
+    parseRoute(window.location.hash, window.location.pathname),
+  );
+  useEffect(() => {
+    const update = () => setRoute(parseRoute(window.location.hash, window.location.pathname));
+    // `popstate` too: back and forward, and history changes that fire no `hashchange`.
+    window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    window.addEventListener(ROUTE_EVENT, update);
+    document.addEventListener("click", routeClick);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+      window.removeEventListener(ROUTE_EVENT, update);
+      document.removeEventListener("click", routeClick);
+    };
+  }, []);
+  return route;
+}

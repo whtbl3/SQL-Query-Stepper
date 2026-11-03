@@ -8,11 +8,12 @@ from typing import Literal
 
 import duckdb
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from sqlstepper import llm
+from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
@@ -29,6 +30,16 @@ _GROUP_BY_HINT = (
 
 app = FastAPI(title="SQL Query Stepper")
 engine = Engine()
+
+
+@app.middleware("http")
+async def _revalidate_pages(request, call_next):
+    """The page itself is always checked with the server: a rebuild replaces the hashed
+    scripts it names, and a page kept from before would load scripts that are gone."""
+    response = await call_next(request)
+    if response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 class MarkdownIn(BaseModel):
@@ -66,6 +77,15 @@ class StepsIn(BaseModel):
     outer_rows: dict[int, int] = Field(default_factory=dict)
     # Per recursive CTE (by name), the round whose steps are shown (spec 021).
     rounds: dict[str, int] = Field(default_factory=dict)
+
+
+class CheckIn(BaseModel):
+    """A practice answer and the exercise's reference query (spec 040)."""
+
+    sql: str
+    reference: str
+    # Whether the exercise asks for an order; otherwise rows compare as a multiset.
+    ordered: bool = False
 
 
 class _TooLarge(ValueError):
@@ -199,6 +219,24 @@ def _steps(body: StepsIn):
         # What the query returns, in plain words (spec 028).
         "meaning": _meaning(body.sql),
     }
+
+
+@app.post("/api/check")
+def check(body: CheckIn):
+    try:
+        with _engine_lock:
+            result = check_answer(engine, body.sql, body.reference, body.ordered)
+    except StepError as e:
+        return _error(e.kind, str(e))
+    except duckdb.Error as e:
+        return _error("duckdb", str(e))
+    return asdict(result)
+
+
+@app.get("/sandbox")
+def sandbox():
+    """The Stepper on its own (spec 040): the same page, routed by its path."""
+    return FileResponse(FRONTEND_DIST / "index.html")
 
 
 if FRONTEND_DIST.is_dir():
