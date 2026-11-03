@@ -48,8 +48,13 @@ export function useRoute(): Route {
   );
   useEffect(() => {
     const update = () => setRoute(parseRoute(window.location.hash, window.location.pathname));
+    // `popstate` too: back and forward, and history changes that fire no `hashchange`.
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+    };
   }, []);
   return route;
 }

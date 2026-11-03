@@ -32,6 +32,16 @@ app = FastAPI(title="SQL Query Stepper")
 engine = Engine()
 
 
+@app.middleware("http")
+async def _revalidate_pages(request, call_next):
+    """The page itself is always checked with the server: a rebuild replaces the hashed
+    scripts it names, and a page kept from before would load scripts that are gone."""
+    response = await call_next(request)
+    if response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 class MarkdownIn(BaseModel):
     markdown: str
     default_name: str = ""

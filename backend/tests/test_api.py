@@ -316,4 +316,6 @@ def test_the_sandbox_path_serves_the_page(client):
         pytest.skip("frontend not built")
     page = client.get("/sandbox")
     assert page.status_code == 200
+    assert page.headers["cache-control"] == "no-cache"
+    assert client.get("/").headers["cache-control"] == "no-cache"
     assert '<div id="root">' in page.text
