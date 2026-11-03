@@ -49,7 +49,9 @@ import {
   type Theme,
   applyMotion,
   applyTheme,
+  clampEditorHeight,
   clampEditorShare,
+  readEditorHeight,
   readEditorShare,
   readMotion,
   readNatural,
@@ -58,6 +60,7 @@ import {
   readSidebarOpen,
   readTheme,
   useMedia,
+  writeEditorHeight,
   writeEditorShare,
   writeNatural,
   writeNaturalLanguage,
@@ -112,6 +115,9 @@ export function App() {
 
   // The editor's share of the work area when it sits on the right (spec 017).
   const [editorShare, setEditorShare] = useState(readEditorShare);
+  // The editor's share of the right pane's height, the meaning below it (spec 037).
+  const [editorHeight, setEditorHeight] = useState(readEditorHeight);
+  const editorPane = useRef<HTMLDivElement>(null);
   const workspace = useRef<HTMLElement>(null);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   // Per recursive CTE, the round whose steps are shown (spec 021).
@@ -463,6 +469,12 @@ export function App() {
     }
   }
 
+  function resizeEditorHeight(share: number) {
+    const next = clampEditorHeight(share);
+    setEditorHeight(next);
+    writeEditorHeight(next);
+  }
+
   function resizeEditor(share: number) {
     const next = clampEditorShare(share);
     setEditorShare(next);
@@ -684,7 +696,11 @@ export function App() {
         }
       >
         {/* First in the page, so it stacks on top on narrow screens; on the right when wide. */}
-        <div className="editor-pane">
+        <div
+          className={steps.length > 0 || queryError ? "editor-pane" : "editor-pane solo"}
+          ref={editorPane}
+          style={{ "--editor-height": editorHeight } as CSSProperties}
+        >
           <section className="editor" aria-label="Query">
             <SqlEditor
               initialValue={sql}
@@ -732,40 +748,65 @@ export function App() {
             </div>
           </section>
 
-          {steps.length > 0 && !queryError && (
-            <Meaning
-              meaning={meaning}
-              steps={steps}
-              current={current}
-              stale={sql !== ranSql}
-              onSelect={setCurrent}
-              onPoint={setPointedStep}
-              natural={
-                llm?.available
-                  ? {
-                      model: llm.model,
-                      on: naturalOn,
-                      onToggle: () => {
-                        writeNatural(!naturalOn);
-                        setNaturalOn(!naturalOn);
-                      },
-                      result: natural?.key === naturalKey ? natural.result : null,
-                      language: naturalLanguage,
-                      onLanguage: (language: Language) => {
-                        writeNaturalLanguage(language);
-                        setNaturalLanguage(language);
-                      },
-                    }
-                  : null
-              }
+          {(steps.length > 0 || queryError) && (
+            // Drag up or down to share the pane between the editor and the meaning.
+            <div
+              className="pane-split"
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize the editor and the meaning"
+              aria-valuemin={20}
+              aria-valuemax={85}
+              aria-valuenow={Math.round(editorHeight * 100)}
+              tabIndex={0}
+              onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+              onPointerMove={(e) => {
+                const box = editorPane.current?.getBoundingClientRect();
+                if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                resizeEditorHeight((e.clientY - box.top) / box.height);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowUp") resizeEditorHeight(editorHeight - 0.05);
+                if (e.key === "ArrowDown") resizeEditorHeight(editorHeight + 0.05);
+              }}
             />
           )}
-          {queryError && (
-            <div className="query-error" role="alert">
-              <span className="kind">{queryError.kind.replace("_", " ")}</span>
-              <p>{queryError.message}</p>
-            </div>
-          )}
+          <div className="editor-lower">
+            {steps.length > 0 && !queryError && (
+              <Meaning
+                meaning={meaning}
+                steps={steps}
+                current={current}
+                stale={sql !== ranSql}
+                onSelect={setCurrent}
+                onPoint={setPointedStep}
+                natural={
+                  llm?.available
+                    ? {
+                        model: llm.model,
+                        on: naturalOn,
+                        onToggle: () => {
+                          writeNatural(!naturalOn);
+                          setNaturalOn(!naturalOn);
+                        },
+                        result: natural?.key === naturalKey ? natural.result : null,
+                        language: naturalLanguage,
+                        onLanguage: (language: Language) => {
+                          writeNaturalLanguage(language);
+                          setNaturalLanguage(language);
+                        },
+                      }
+                    : null
+                }
+              />
+            )}
+            {queryError && (
+              <div className="query-error" role="alert">
+                <span className="kind">{queryError.kind.replace("_", " ")}</span>
+                <p>{queryError.message}</p>
+              </div>
+            )}
+          </div>
         </div>
         <div
           className="pane-divider"

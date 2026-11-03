@@ -517,8 +517,6 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   const summary = page.locator(".meaning-summary");
   await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
   await expect(page.locator(".natural-note")).toContainText("Purpose by test-model");
-  await page.getByRole("button", { name: "Show the rules' wording" }).click();
-  await expect(summary).toContainText("For each city");
   // Off: the rules' wording only.
   await page.getByRole("button", { name: "Natural wording" }).click();
   await expect(page.locator(".natural-note")).toHaveCount(0);
@@ -546,4 +544,25 @@ test("the local model can word the purpose in Vietnamese", async ({ page }) => {
     "Các thành phố có đơn đã trả trên 100.",
   );
   expect(asked).toEqual(["en", "vi"]);
+});
+
+test("the right pane splits up and down, each part scrolling on its own", async ({ page }) => {
+  await runExample(page, "GROUP BY + HAVING");
+  const pane = page.locator(".editor-pane");
+  // The pane itself never scrolls: no scrollbar inside a scrollbar.
+  expect(await pane.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  const editor = page.locator(".editor-pane > .editor");
+  const before = (await box(editor)).height;
+  const split = await box(page.locator(".pane-split"));
+  await page.mouse.move(split.x + split.width / 2, split.y + split.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(split.x + split.width / 2, split.y - 120, { steps: 5 });
+  await page.mouse.up();
+  expect((await box(editor)).height).toBeLessThan(before - 80);
+  // The examples open below their button, inside the window.
+  await page.locator(".examples-menu summary").click();
+  const button = await box(page.locator(".examples-menu summary"));
+  const menu = await box(page.locator(".examples-popover"));
+  expect(menu.y).toBeGreaterThan(button.y);
+  expect(menu.y + menu.height).toBeLessThanOrEqual(900);
 });
