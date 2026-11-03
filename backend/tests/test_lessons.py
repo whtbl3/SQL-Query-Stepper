@@ -61,7 +61,7 @@ def test_there_are_lessons():
 def test_lesson_file_shape(path: Path):
     unit = json.loads(path.read_text())
     assert unit["unit"] == path.stem
-    assert set(unit) <= {"unit", "learn", "quiz", "practice"}
+    assert set(unit) <= {"unit", "draft", "learn", "quiz", "practice"}
     for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])

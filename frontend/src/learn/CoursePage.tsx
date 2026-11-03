@@ -10,10 +10,9 @@ import {
   courseCounts,
   nextUnit,
   sectionCounts,
-  stepState,
   unitState,
 } from "./curriculum";
-import { STEP_NAMES, hasContent } from "./lesson";
+import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
 import { courseHref, hrefOf, unitHref } from "./router";
 
@@ -62,24 +61,13 @@ function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): s
     .join(" ");
 }
 
-/** Three small marks: the state of each step of a lesson or review. */
-function StepMarks({ unit, progress }: { unit: Unit; progress: Progress }) {
+/** How far a lesson or review is: one bar and its percentage. */
+function UnitBar({ unit, progress }: { unit: Unit; progress: Progress }) {
+  const { finished, total, percent } = stepProgress(unit, progress);
   return (
-    <span className="step-marks">
-      {unit.steps.map((s) => {
-        const state = stepState(unit, s, hasContent, progress);
-        return (
-          <span
-            key={s}
-            className={`step-mark is-${state}`}
-            title={`${STEP_NAMES[s]}: ${state.replace("-", " ")}`}
-          >
-            <span className="visually-hidden">
-              {STEP_NAMES[s]} {state.replace("-", " ")}
-            </span>
-          </span>
-        );
-      })}
+    <span className="unit-bar">
+      <ProgressBar done={finished} total={total} label={`${finished} of ${total} steps done`} />
+      <span className="unit-percent">{percent}%</span>
     </span>
   );
 }
@@ -119,7 +107,7 @@ function Outline({
                     <span className="lesson-title">
                       <Title text={lesson.title} />
                     </span>
-                    <StepMarks unit={lesson} progress={progress} />
+                    <UnitBar unit={lesson} progress={progress} />
                     {stateWord(lesson, progress, marks)}
                   </a>
                 </li>
@@ -135,7 +123,7 @@ function Outline({
                       Chapter review
                       <span className="meta"> {reviewSummary(section.review)}</span>
                     </span>
-                    <StepMarks unit={section.review} progress={progress} />
+                    <UnitBar unit={section.review} progress={progress} />
                     {stateWord(section.review, progress, marks)}
                   </a>
                 </li>

@@ -34,6 +34,8 @@ export interface Exercise {
 
 export interface Content {
   unit: string;
+  /** Draft content written to try the screens; shown with a "Draft" tag until replaced. */
+  draft?: boolean;
   learn?: { blocks: Block[] };
   quiz?: { questions: Question[] };
   practice?: { exercises: Exercise[] };
@@ -63,3 +65,20 @@ export const STEP_NAMES: Record<StepId, string> = {
   quiz: "Quiz",
   practice: "Practice",
 };
+
+/** Steps of a unit done or skipped, of those that can be done here. */
+export function stepProgress(
+  unit: Unit,
+  progress: { done: string[]; skipped: string[] },
+): { finished: number; total: number; percent: number } {
+  const steps = unit.steps.filter((s) => s !== "practice" || unit.runnable);
+  const finished = steps.filter((s) => {
+    const key = `${unit.id}/${s}`;
+    return progress.done.includes(key) || progress.skipped.includes(key);
+  }).length;
+  return {
+    finished,
+    total: steps.length,
+    percent: steps.length === 0 ? 0 : Math.round((finished / steps.length) * 100),
+  };
+}

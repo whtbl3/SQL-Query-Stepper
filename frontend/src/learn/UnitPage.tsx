@@ -19,7 +19,7 @@ import {
   unitById,
 } from "./curriculum";
 import { feedbackFor } from "./feedback";
-import { CONTENT, type Exercise, STEP_NAMES, hasContent } from "./lesson";
+import { CONTENT, type Exercise, STEP_NAMES, hasContent, stepProgress } from "./lesson";
 import { type Progress, markDone, markSkipped, visit } from "./progress";
 import { courseHref, hrefOf, navigate, unitHref } from "./router";
 
@@ -173,6 +173,7 @@ export function UnitPage({
         }
       : { href: courseHref(unit.course), label: "Back to the course" };
   const written = unit.steps.some((s) => hasContent(unit, s));
+  const steps = stepProgress(unit, progress);
   const withStepper = unit.runnable && written;
   const solved = exercises
     .map((_, i) => i)
@@ -283,6 +284,7 @@ export function UnitPage({
             {unit.kind === "review" ? "Chapter review" : <Title text={unit.title} />}
           </h1>
           <p className="meta">
+            {content?.draft && <span className="draft-tag">Draft content</span>}
             {unit.kind === "review"
               ? `${section?.title}, after its ${section?.lessons.length} lessons`
               : `Lesson ${unit.number} of ${courseLessons(unit.course).length}`}
@@ -297,18 +299,21 @@ export function UnitPage({
           </p>
         </div>
         <StepBar unit={unit} current={step} hasContent={hasContent} progress={progress} />
-        {counts && (
-          <div className="unit-course">
-            <ProgressBar
-              done={counts.done}
-              total={counts.lessons}
-              label={`${course?.title} progress`}
-            />
+        <div className="unit-course">
+          <ProgressBar
+            done={steps.finished}
+            total={steps.total}
+            label={`${steps.finished} of ${steps.total} steps done`}
+          />
+          <span className="meta">
+            {steps.finished} of {steps.total} steps done, {steps.percent}%
+          </span>
+          {counts && (
             <span className="meta">
-              {counts.done} of {counts.lessons} lessons done
+              {counts.done} of {counts.lessons} lessons done in {course?.title}
             </span>
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
       <div className="unit-body">

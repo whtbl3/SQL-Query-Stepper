@@ -38,10 +38,7 @@ test("the outline lists each chapter's lessons with step marks, then its review"
   await expect(where.locator(".review-row")).toContainText("1 quiz and 4 practice tasks");
   await expect(page.locator(".lesson-row").first()).toContainText("Start here");
   const nullLesson = page.locator(".lesson-row", { hasText: "không chạy" });
-  await expect(nullLesson.locator(".step-mark")).toHaveCount(3);
-  await expect(
-    page.locator(".lesson-row", { hasText: "Database là gì?" }).locator(".step-mark"),
-  ).toHaveCount(2);
+  await expect(nullLesson.locator(".unit-percent")).toHaveText("0%");
 });
 
 test("a lesson's three steps switch in the page and keep the Stepper's query", async ({ page }) => {
@@ -103,6 +100,7 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(note).toContainText("Correct");
   await expect(step(page, "Practice")).toContainText("Done");
+  await expect(page.locator(".unit-course")).toContainText("1 of 3 steps done, 33%");
 
   await page.goto("/#/lesson/basic-09/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
@@ -112,6 +110,9 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
     "Done, quiz skipped",
   );
   await expect(page.locator(".course-progress")).toContainText("1 of 29 lessons done");
+  await expect(
+    page.locator(".lesson-row", { hasText: "không chạy" }).locator(".unit-percent"),
+  ).toHaveText("100%");
 });
 
 test("a query error is the Stepper's own and counts for nothing", async ({ page }) => {
@@ -136,9 +137,9 @@ test("a lesson or review without content says so, without an empty Stepper", asy
   await fresh(page, "#/lesson/basic-01");
   await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await page.goto("/#/review/basic-r2");
+  await page.goto("/#/review/basic-r3");
   await expect(page.getByRole("heading", { name: "Chapter review", level: 1 })).toBeVisible();
-  await expect(page.locator(".outline-items")).toContainText("Quiz: SELECT & WHERE");
+  await expect(page.locator(".outline-items")).toContainText("Quiz: Sắp xếp & Tìm kiếm");
 });
 
 test("an Advanced lesson beyond SELECT says practice is not available yet", async ({ page }) => {
