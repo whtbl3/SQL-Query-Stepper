@@ -120,6 +120,21 @@ cannot read files, attach databases or reach the network. The server listens on
 - A correctness corpus checks that the last step of every query equals DuckDB's own
   result.
 
+## The purpose in plain words (optional)
+
+Under the editor, the Meaning panel says what the query does. With an API key for
+Google's Gemini API (free tier), a model also says the query's purpose in one natural
+sentence, in English or Vietnamese, checked against the query's conditions:
+
+```bash
+cp .env.example .env    # then put your key after GEMINI_API_KEY=
+make dev
+```
+
+Get a key at https://aistudio.google.com/apikey. Only the SQL is sent, never the tables'
+rows; on the free tier Google may use it to improve its products. Without a key the app
+works the same, with the rules' wording only.
+
 ## Development
 
 ```bash

@@ -26,7 +26,7 @@ interface Props {
   onSelect: (step: number) => void;
   /** Pointing at a step's sentence (null: none) lights its part of the SQL. */
   onPoint: (step: number | null) => void;
-  /** The purpose worded by a local model (spec 034), when one is on this computer. */
+  /** The purpose worded by a model (specs 034, 038), when the server has an API key. */
   natural?: {
     model: string;
     on: boolean;
@@ -73,7 +73,7 @@ export function Meaning({
               natural.on ? "diagram-toggle natural-toggle on" : "diagram-toggle natural-toggle"
             }
             aria-pressed={natural.on}
-            title={`Let ${natural.model}, running on this computer, word the purpose naturally`}
+            title={`Let ${natural.model} word the purpose naturally (only the SQL is sent to it, never the tables' rows)`}
             onClick={natural.onToggle}
           >
             Natural wording
@@ -118,7 +118,7 @@ export function Meaning({
           {result === "pending"
             ? `${natural.model} is writing the purpose`
             : written
-              ? `Purpose by ${natural.model} on this computer, checked against the query's conditions.`
+              ? `Purpose by ${natural.model}, checked against the query's conditions.`
               : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
         </p>
       )}

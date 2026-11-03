@@ -39,9 +39,12 @@ media:
 	  playing.gif && rm -rf video
 
 # Build the UI, then serve API + UI on http://127.0.0.1:8000
+# A .env next to this file (git-ignored), if there is one, sets the server's environment,
+# e.g. the model's API key (spec 038); see .env.example.
 dev:
 	cd frontend && npm run build
-	cd backend && uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload
+	cd backend && set -a && { [ ! -f ../.env ] || . ../.env; } && set +a && \
+		uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload
 
 # Vite dev server with hot reload; proxies /api to `make dev`
 dev-ui:

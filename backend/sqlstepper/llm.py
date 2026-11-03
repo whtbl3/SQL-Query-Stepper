@@ -1,12 +1,15 @@
-"""The query's purpose said as a person would, by a model on this computer (specs 034-036).
+"""The query's purpose said as a person would, by a hosted model (specs 034-038).
 
 The model gets the SQL and a few key facts the rules worked out (what one row of the
 result is, which rows and groups are kept) and says in one sentence what question the
 query answers: its purpose, not its clauses. The sentence is used only when it keeps
 every value of the query's conditions ('paid', > 100, LIMIT 3) and adds no number that is
 not in the query; one retry names what was left out; else the rules' wording stays.
-Nothing leaves this computer: Ollama runs here (from WSL, the Windows host is reached
-through the default gateway).
+
+Any OpenAI-compatible chat completions API works; by default Google's Gemini API (free
+tier). Configured from the environment, never from files in the repository:
+SQLSTEPPER_LLM_KEY (or GEMINI_API_KEY), SQLSTEPPER_LLM_URL, SQLSTEPPER_LLM_MODEL. Only the
+SQL and its key facts are sent, never the tables' rows.
 """
 
 import json
@@ -22,7 +25,10 @@ from sqlglot.errors import SqlglotError
 
 from sqlstepper.meaning import _aggregates_of, _join_words, _limit_words, code, condition
 
-MODEL = os.environ.get("SQLSTEPPER_OLLAMA_MODEL", "qwen2.5-coder:3b")
+URL = os.environ.get(
+    "SQLSTEPPER_LLM_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
+).rstrip("/")
+MODEL = os.environ.get("SQLSTEPPER_LLM_MODEL", "gemini-3.8-flash")
 MAX_CHARS = 320
 
 # Per language (spec 035); the purpose, not the mechanics, with two examples for a small
@@ -81,87 +87,54 @@ RETRY = {
     "vi": "\n{previous}\nCâu đó thiếu {missing}. Hãy nói lại trong một câu và giữ nó.\nMục đích:",
 }
 
-_url: str | None = None
-_cpu_only = os.environ.get("SQLSTEPPER_OLLAMA_CPU") == "1"
 _cache: dict[tuple[str, str], dict[str, Any]] = {}
 
 
-def _gateway() -> str | None:
-    """The Windows host as seen from WSL: the default route's gateway."""
-    try:
-        with open("/proc/net/route") as routes:
-            lines = routes.read().splitlines()[1:]
-        for line in lines:
-            fields = line.split()
-            if fields[1] == "00000000":
-                raw = bytes.fromhex(fields[2])[::-1]
-                return ".".join(str(b) for b in raw)
-    except (OSError, IndexError, ValueError):
-        return None
-    return None
+class QuotaError(ConnectionError):
+    """The free tier's limit is reached for now."""
 
 
-def _candidates() -> list[str]:
-    configured = os.environ.get("SQLSTEPPER_OLLAMA_URL")
-    if configured:
-        return [configured.rstrip("/")]
-    hosts = ["http://127.0.0.1:11434"]
-    gateway = _gateway()
-    if gateway:
-        hosts.append(f"http://{gateway}:11434")
-    return hosts
-
-
-def _get(url: str, timeout: float) -> Any:
-    with urllib.request.urlopen(url, timeout=timeout) as response:
-        return json.load(response)
+def _key() -> str:
+    return os.environ.get("SQLSTEPPER_LLM_KEY") or os.environ.get("GEMINI_API_KEY") or ""
 
 
 def status() -> dict[str, Any]:
-    """Whether the model can be reached, and where; found once, then kept."""
-    global _url
-    for url in [_url] if _url else _candidates():
-        try:
-            models = [m["name"] for m in _get(f"{url}/api/tags", 1.5).get("models", [])]
-        except (OSError, ValueError, urllib.error.URLError):
-            continue
-        if MODEL in models:
-            _url = url
-            return {"available": True, "model": MODEL}
-        return {"available": False, "model": MODEL, "reason": f"{MODEL} is not pulled"}
-    _url = None
-    return {"available": False, "model": MODEL, "reason": "no local model server found"}
+    """Whether a model can be asked: an API key is set (it is never sent to the page)."""
+    if not _key():
+        return {"available": False, "model": MODEL, "reason": "no API key set"}
+    return {"available": True, "model": MODEL}
 
 
 def _generate(prompt: str) -> str:
-    """Ask the model; on a GPU error (an unsupported card), ask again on the CPU."""
-    global _cpu_only
-    if _url is None and not status()["available"]:
-        raise ConnectionError("no local model")
-    options: dict[str, Any] = {"temperature": 0, "seed": 1, "num_predict": 200}
-    for attempt in range(2):
-        if _cpu_only:
-            options["num_gpu"] = 0
-        body = json.dumps(
-            {"model": MODEL, "prompt": prompt, "stream": False, "options": options}
-        ).encode()
-        request = urllib.request.Request(
-            f"{_url}/api/generate", data=body, headers={"content-type": "application/json"}
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=120) as response:
-                return str(json.load(response).get("response", ""))
-        except urllib.error.HTTPError as e:
-            message = e.read().decode(errors="replace")
-            if attempt == 0 and not _cpu_only and "CUDA" in message:
-                _cpu_only = True
-                continue
-            raise ConnectionError(message[:200]) from e
-    raise ConnectionError("no answer")
+    """One chat completion; little thinking, since the answer is one sentence."""
+    key = _key()
+    if not key:
+        raise ConnectionError("no API key set")
+    body = json.dumps(
+        {
+            "model": MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "reasoning_effort": "low",
+        }
+    ).encode()
+    request = urllib.request.Request(
+        f"{URL}/chat/completions",
+        data=body,
+        headers={"content-type": "application/json", "authorization": f"Bearer {key}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            answer = json.load(response)
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise QuotaError("the free quota is used up for now; try again later") from e
+        if e.code in (401, 403):
+            raise ConnectionError("the API key was refused") from e
+        raise ConnectionError(f"the model service answered {e.code}") from e
+    choices = answer.get("choices") or []
+    return str((choices[0].get("message") or {}).get("content") or "") if choices else ""
 
 
-# A number on its own (a full stop after it may end the sentence): not part of a name.
-# A number on its own (a full stop after it may end the sentence): not part of a name.
 _NUMBER = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w|\.\d)")
 _SQL_WORDS = re.compile(r"\b(SELECT|FROM|WHERE|GROUP BY|HAVING|JOIN)\b")
 
@@ -283,7 +256,8 @@ def natural(sql: str, language: str = "en") -> dict[str, Any]:
             retry = RETRY.get(language, RETRY["en"])
             text = _clean(_generate(prompt + retry.format(previous=text, missing=missing[0])))
     except (ConnectionError, OSError, ValueError) as e:
-        return {"text": None, "model": MODEL, "reason": f"the local model did not answer ({e})"}
+        # Not kept: the next run may succeed (quota back, network back).
+        return {"text": None, "model": MODEL, "reason": f"the model did not answer: {e}"}
     problem = check(text, sql)
     result = (
         {"text": text, "model": MODEL}

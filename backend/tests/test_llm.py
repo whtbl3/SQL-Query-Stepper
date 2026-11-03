@@ -1,4 +1,7 @@
-"""The query's purpose from a local model (specs 034-036); the model is faked."""
+"""The query's purpose from a hosted model (specs 034-038); the model is faked."""
+
+import json
+import urllib.error
 
 import pytest
 from fastapi.testclient import TestClient
@@ -107,3 +110,59 @@ def test_without_a_model_nothing_breaks(client, monkeypatch):
     answer = client.post("/api/meaning/natural", json={"sql": "SELECT 1"}).json()
     assert answer["text"] is None
     assert "did not answer" in answer["reason"]
+
+
+def test_without_a_key_there_is_no_model(monkeypatch):
+    monkeypatch.delenv("SQLSTEPPER_LLM_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert llm.status() == {"available": False, "model": llm.MODEL, "reason": "no API key set"}
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    assert llm.status() == {"available": True, "model": llm.MODEL}
+
+
+class _Answer:
+    def __init__(self, body: dict) -> None:
+        self.body = json.dumps(body).encode()
+
+    def read(self, *args) -> bytes:
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args) -> None:
+        return None
+
+
+def test_the_request_is_an_openai_compatible_chat_completion(monkeypatch):
+    sent = {}
+
+    def fake_urlopen(request, timeout):
+        sent["url"] = request.full_url
+        sent["auth"] = request.get_header("Authorization")
+        sent["body"] = json.loads(request.data)
+        return _Answer({"choices": [{"message": {"content": "List the orders."}}]})
+
+    monkeypatch.setenv("SQLSTEPPER_LLM_KEY", "secret")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+    assert llm._generate("Say it.") == "List the orders."
+    assert sent["url"] == f"{llm.URL}/chat/completions"
+    assert sent["auth"] == "Bearer secret"
+    assert sent["body"] == {
+        "model": llm.MODEL,
+        "messages": [{"role": "user", "content": "Say it."}],
+        "reasoning_effort": "low",
+    }
+
+
+def test_a_used_up_free_quota_says_so_and_is_not_kept(client, monkeypatch):
+    def quota(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", None, None)
+
+    monkeypatch.setenv("SQLSTEPPER_LLM_KEY", "secret")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", quota)
+    answer = client.post("/api/meaning/natural", json={"sql": "SELECT 1"}).json()
+    assert answer["text"] is None
+    assert "free quota is used up" in answer["reason"]
+    # Asked again on the next run, when the quota may be back.
+    assert llm._cache == {}
