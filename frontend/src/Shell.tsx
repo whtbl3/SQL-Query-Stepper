@@ -1,9 +1,10 @@
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/geist/400.css";
+import "@fontsource/geist/500.css";
+import "@fontsource/geist/600.css";
+import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
+import "@fontsource/newsreader/400.css";
+import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { useEffect } from "react";
 import { Stepper } from "./App";
@@ -22,7 +23,7 @@ export function Shell() {
 
   useEffect(() => {
     document.title =
-      route.name === "sandbox" ? "SQL Query Stepper" : "SQL Stepper: learn SQL step by step";
+      route.name === "sandbox" ? "SQL Query Stepper, Stepwise" : "Stepwise: learn step by step";
   }, [route.name]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
