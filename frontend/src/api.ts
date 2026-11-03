@@ -72,6 +72,14 @@ export interface AggregateUse {
 }
 
 /** Kind-specific extras: joins fill the first two, WHERE the rest. */
+/** Where a SELECT output comes from (spec 041): the input columns it reads, by index. */
+export interface Lineage {
+  reads: number[];
+  kind: "same" | "renamed" | "computed" | "constant";
+  /** The expression as written, alias removed; null for a column kept as it is. */
+  expression: string | null;
+}
+
 export interface StepDetail {
   join_type?: string;
   unmatched?: UnmatchedRow[];
@@ -104,6 +112,9 @@ export interface StepDetail {
   previous_rows?: (number | null)[];
   /** SELECT: `alias ← expression` per output column, null for plain columns. */
   expressions?: (string | null)[];
+  /** SELECT (spec 041): the columns the step receives, and which of them each output reads. */
+  columns_in?: string[];
+  lineage?: Lineage[];
   /** ORDER BY: indexes of output columns that are sort keys, keys not selected, ties. */
   sort_columns?: number[];
   /** Per sort column: DESC or not, and its place among the sort keys (1 = first). */

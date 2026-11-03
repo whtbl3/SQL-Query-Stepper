@@ -28,7 +28,9 @@ interface Props {
   /** Called with the row index when a row is pointed at or focused, null when left. */
   onRowHover?: (r: number | null) => void;
   /** Extra columns after the data (e.g. "from #k", "was #k · tie"). */
-  extraColumns?: { header: string; values: Cell[] }[];
+  extraColumns?: { header: string; values: Cell[]; dropped?: boolean }[];
+  /** SELECT (spec 041): data columns lit from the column diagram. */
+  litColumns?: number[];
   /** Small text under a column's header (e.g. "← price * 2"). */
   headerNotes?: (string | null)[];
   /** Columns marked in the header as sort keys. */
@@ -136,6 +138,7 @@ export function DataTable({
   onRowClick,
   selectedRow = null,
   selectedColumns = [],
+  litColumns = [],
   bands,
   moveFrom,
   fill = false,
@@ -185,7 +188,11 @@ export function DataTable({
   const cellClass = (value: Cell, column: number) =>
     numeric[column] ? "num" : typeof value === "boolean" ? "bool" : undefined;
   const bodyCellClass = (value: Cell, r: number, c: number) =>
-    [cellClass(value, c), r === selectedRow && selectedColumns.includes(c) ? "io" : ""]
+    [
+      cellClass(value, c),
+      r === selectedRow && selectedColumns.includes(c) ? "io" : "",
+      litColumns.includes(c) ? "col-lit" : "",
+    ]
       .filter(Boolean)
       .join(" ") || undefined;
   // A resized column clips its long values with an ellipsis.
@@ -216,7 +223,11 @@ export function DataTable({
                 scope="col"
                 style={sized(i)}
                 className={
-                  [numeric[i] ? "num" : "", markedColumns.includes(i) ? "sort-key" : ""]
+                  [
+                    numeric[i] ? "num" : "",
+                    markedColumns.includes(i) ? "sort-key" : "",
+                    litColumns.includes(i) ? "col-lit" : "",
+                  ]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }
@@ -265,8 +276,9 @@ export function DataTable({
             </th>
           )}
           {extraColumns.map((e) => (
-            <th key={e.header} scope="col" className="extra">
+            <th key={e.header} scope="col" className={e.dropped ? "extra dropped" : "extra"}>
               {e.header}
+              {e.dropped && <span className="type">not selected</span>}
             </th>
           ))}
           {checks.map((c) => (
@@ -353,7 +365,7 @@ export function DataTable({
             ))}
             {showFrom && <td className="from">{sourceLabel(sourceNames, sources[r] ?? [])}</td>}
             {extraColumns.map((e) => (
-              <td key={e.header} className="extra">
+              <td key={e.header} className={e.dropped ? "extra dropped" : "extra"}>
                 <CellView value={e.values[r] ?? null} />
               </td>
             ))}

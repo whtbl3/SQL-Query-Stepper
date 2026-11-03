@@ -2,7 +2,7 @@
 
 import itertools
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import duckdb
@@ -32,6 +32,7 @@ from sqlstepper.joins import (
     parse_sources,
     sql_literal,
 )
+from sqlstepper.lineage import column_lineage
 from sqlstepper.meaning import add_meanings, schema_of
 from sqlstepper.paths import Path
 from sqlstepper.setop import build_setop_steps
@@ -236,6 +237,9 @@ def _select_step(
         {
             "previous_rows": previous_rows(identities, previous.sources, previous.rows, key_count),
             "expressions": expressions_shown(select) or [None] * len(tail.names),
+            # Spec 041: the columns this step receives, and which ones each output reads.
+            "columns_in": list(previous.columns),
+            "lineage": [asdict(x) for x in column_lineage(select, previous.columns)],
         },
     )
 

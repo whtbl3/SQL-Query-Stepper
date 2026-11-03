@@ -205,3 +205,22 @@ export function writeEditorHeight(share: number): void {
     // Not remembered; the height still applies for this visit.
   }
 }
+
+const DROPPED_KEY = "sqlstepper.dropped-columns";
+
+/** SELECT (spec 041): show the columns it did not keep beside the kept ones; off unless on. */
+export function readDroppedColumns(): boolean {
+  try {
+    return localStorage.getItem(DROPPED_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function writeDroppedColumns(on: boolean): void {
+  try {
+    localStorage.setItem(DROPPED_KEY, on ? "on" : "off");
+  } catch {
+    // No storage: the choice lasts until the page closes.
+  }
+}
