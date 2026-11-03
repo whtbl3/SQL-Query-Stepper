@@ -1,5 +1,5 @@
 # Spec 040: Learning platform around the Stepper
-Status: Implemented (revision 2, 2026-11-03) · Intent: chat 2026-11-03 · Author: koldbreaks@gmail.com
+Status: Approved (revision 3, 2026-11-03) · Intent: chat 2026-11-03 · Author: koldbreaks@gmail.com
 
 ## Problem
 The Stepper shows *why* a query returns what it does, but it only helps someone who
@@ -24,11 +24,26 @@ One learner (the author), desktop browser (1280 px and wider), on localhost.
   from the expected result, and steps through their own query to find where it went wrong.
 - Answers a quiz; a wrong choice says why it is wrong.
 
-## Courses, sections, lessons
-The outline (revision 2, 2026-11-03) is the structure, with lesson and section titles in
-Vietnamese as the author wrote them; the interface is in English. Book references and
-author notes are left out of the titles. No hard locks: lessons are suggested in order and
-any lesson opens.
+## Courses, sections, lessons (revision 3)
+The outline (2026-11-03) is the structure, titles in Vietnamese as the author wrote them;
+the interface is in English. Book references and author notes are left out of the titles.
+Learning right after a lesson, and again at the end of its chapter, keeps it from being
+forgotten, so:
+- **Every teaching lesson has three steps on one page: Learn, Quiz, Practice.** Learn is a
+  short explanation with examples run in the Stepper; Quiz is a few multiple-choice
+  questions on that lesson only (See hint, Skip, Submit; no Stepper), the last one a
+  question on the lesson before; Practice is one to three SQL exercises on that lesson,
+  checked by DuckDB, with the Stepper. A lesson with no SQL to write has no Practice;
+  an Advanced lesson beyond SELECT says practice is not available yet.
+- **Every chapter ends with a Chapter review:** the outline's chapter quiz becomes a mixed
+  review quiz, and its practice items ("Thực hành: …") are the review's exercises, since
+  they combine several lessons.
+- Lessons are numbered in order within a course; reviews take no number. A lesson is done
+  when its practice is solved and its quiz submitted (a skipped quiz shows as skipped).
+- Steps switch in the page, each with its own address, so Back and Continue return to the
+  step; the Stepper keeps its query between Learn and Practice.
+- The page shows where the learner is: the lesson's three steps with their state, and the
+  course's progress. No hard locks.
 
 ## Knowledge map (a tab of each course)
 The course's teaching lessons sit on the clause they teach, in the order a SELECT runs
@@ -47,8 +62,12 @@ does not help learning; no invented numbers or features.
 - [ ] Given a fresh browser, when the app opens, then Home offers the first Basic lesson and
   lists the three courses with 50 lessons each and their progress at 0.
 - [ ] Given a lesson in progress, when the learner clicks "Continue", then that lesson opens.
-- [ ] Given a course, then its outline shows every section and lesson in order with its
-  type and state (done, in progress, next up, no content yet), and a type filter narrows it.
+- [ ] Given a course, then its outline shows every chapter with its lessons in order, each
+  with the state of its three steps, and the chapter review at the end.
+- [ ] Given a lesson, then a step bar shows Learn, Quiz and Practice with their states, and
+  moving between them keeps the page and the Stepper's query.
+- [ ] Given a quiz, then each question has See hint, Skip and Submit; a wrong answer says why;
+  Skip marks the quiz skipped and moves on to Practice.
 - [ ] Given the course's knowledge map, then each teaching lesson is on its clause, the
   current and next lessons are marked, and lessons without content are dimmed.
 - [ ] Given a lesson with an example, when the learner runs it, then the Stepper beside the
@@ -64,8 +83,6 @@ does not help learning; no invented numbers or features.
   the Stepper's own error and the answer is not counted.
 - [ ] Given a correct answer with an empty result expected, then an empty result counts as
   correct, and an empty wrong result says "no rows" plainly.
-- [ ] Given a quiz, when a wrong option is picked, then its explanation is shown; the quiz
-  is done once every question is answered correctly.
 - [ ] Given a lesson without content, then it opens to a page saying so; nothing is made up.
 - [ ] Given an Advanced lesson, then no Stepper is shown and a practice lesson says
   "practice is not available yet".
@@ -79,8 +96,9 @@ does not help learning; no invented numbers or features.
 - Layouts under 1280 px for the new screens (the Stepper keeps its own).
 - Running DDL, DML, transactions or EXPLAIN (needs an ADR on a separate sandbox first).
 - Accounts, sync, several learners, a server-side progress store.
-- Lesson content. This feature builds the interface first: two lessons (Basic 09 and
-  Basic 15) prove the lesson screen end to end; the other 148 say "no content yet".
+- Lesson content. This feature builds the interface first: one lesson (Basic 09 with
+  its three steps) proves the lesson screen end to end; every other lesson and review says
+  "no content yet".
   Content is added lesson by lesson in later changes.
 - Hints written by a model, spaced repetition, streaks, points.
 
@@ -90,6 +108,8 @@ does not help learning; no invented numbers or features.
   UPDATE / DELETE / DDL *execution*"; teaching them as theory and quiz becomes in scope.
 - **project-spec**: the single screen becomes several screens (home, course with outline
   and map, lesson, sandbox); the existing screen becomes the sandbox.
+- **Revision 3 (2026-11-03):** a quiz and practice per lesson instead of only per chapter;
+  the chapter's own quiz and practice items become its review. Supersedes the type filter.
 - **Revision 2 (2026-11-03):** the first build's home screen (a map of abstract topics) and
   its Wayfind theme were rejected; the structure is the author's outline and the map is a
   course tab. Lesson content stays in English, titles in Vietnamese.
