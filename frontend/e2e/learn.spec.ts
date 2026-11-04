@@ -23,7 +23,10 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("29 lessons and 5 chapter reviews");
   await expect(cards.nth(2)).toContainText("31 lessons and 8 chapter reviews");
-  await page.getByRole("link", { name: "Open the Basic course" }).click();
+  // A fresh start is a welcome, not an empty Continue card.
+  await expect(page.getByText("Continue learning")).toHaveCount(0);
+  await expect(page.locator(".hero .progress")).toHaveCount(0);
+  await page.getByRole("link", { name: "Start learning" }).click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
 
@@ -210,6 +213,8 @@ test("a page-wide glow follows the mouse anywhere and fades when it leaves", asy
       document.documentElement.style.getPropertyValue("--px"),
       document.documentElement.style.getPropertyValue("--py"),
     ]);
+  // The listener is installed with the page; move only once it is there.
+  await expect(layer).toBeAttached();
   // Empty ground first, then over a card: the layer's spot is wherever the mouse is.
   await page.mouse.move(1300, 120);
   await expect.poll(at).toEqual(["1300px", "120px"]);
@@ -263,4 +268,28 @@ test("with reduced motion the page-wide glow is off; a card's glow still sits un
   if (!b) throw new Error("no card");
   await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
   await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("100px");
+});
+
+test("Home turns from the welcome into Continue learning, and counts only finished steps", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-09/learn");
+  // Opening a lesson makes it the one to continue, but completes nothing.
+  await page.goto("/#/");
+  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".hero-label")).toContainText("Continue learning");
+  await expect(page.locator(".hero h1")).toContainText("không chạy");
+  await expect(page.getByRole("link", { name: "Continue: Learn" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Course page" })).toBeVisible();
+  await expect(page.locator(".steps-line .is-done")).toHaveCount(0);
+  await expect(page.locator(".hero .course-progress-line")).toContainText("0 of 29 lessons, 0%");
+
+  // Finishing Learn moves the hero on to the quiz and marks Learn done.
+  await page.getByRole("link", { name: "Continue: Learn" }).click();
+  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.goto("/#/");
+  await expect(page.getByRole("link", { name: "Continue: Quiz" })).toBeVisible();
+  await expect(page.locator(".steps-line .is-done")).toContainText("Learn");
 });

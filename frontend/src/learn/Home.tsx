@@ -25,28 +25,24 @@ const levelStyle = (level: Level) => ({ "--level": `var(--level-${level})` }) as
 const percent = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
 const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? level;
 
-/** The hero (spec 042): the lesson to continue, set large, with its three steps. */
+/** The hero (spec 042) has two states in one place. Before any lesson has been opened it
+ *  welcomes the learner to SQL; once one has (progress.last, set when a lesson opens), it is
+ *  "Continue learning" for the most recent lesson. Opening a lesson completes nothing: the
+ *  steps and the course's count only move when a step is done or skipped. */
 function Hero({ progress }: { progress: Progress }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
   if (!target || !unit || !course) {
     return (
-      <section className="hero" aria-labelledby="continue-title">
-        <p className="hero-label">
-          <span className="now">Start learning</span>
-          <span className="sep" aria-hidden="true" />
-          <span className="level" style={levelStyle("basic")}>
-            SQL Basic
-          </span>
-        </p>
+      <section key="welcome" className="hero" aria-labelledby="continue-title">
         <h1 id="continue-title">Learn SQL one clause at a time</h1>
         <p className="lead">
           Each lesson is Learn, Quiz and Practice, and every query runs in the Stepper.
         </p>
         <div className="actions">
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
-            Open the Basic course
+            Start learning
           </a>
         </div>
       </section>
@@ -55,7 +51,12 @@ function Hero({ progress }: { progress: Progress }) {
   const counts = courseCounts(course, hasContent, progress);
   const section = sectionOf(unit);
   return (
-    <section className="hero" aria-labelledby="continue-title" style={levelStyle(course.id)}>
+    <section
+      key="continue"
+      className="hero"
+      aria-labelledby="continue-title"
+      style={levelStyle(course.id)}
+    >
       <p className="hero-label">
         <span className="now">Continue learning</span>
         <span className="sep" aria-hidden="true" />
