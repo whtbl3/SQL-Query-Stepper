@@ -30,12 +30,12 @@ each draft and its lesson file the same, so a later edit goes in the draft.
 <!-- Paragraphs, SQL examples, lists and figures, in the order they show on the page.
      A blank line ends a paragraph. -->
 
-A first paragraph of explanation. One idea per paragraph, kept short. **Bold** marks a new
-term, `backticks` mark a column, table or keyword.
-
 ### A section title
 <!-- A "### " line inside Learn starts a section; the sections are listed in the lesson's
-     contents beside the text. Use one every few paragraphs. -->
+     contents beside the text. Start Learn with one, then one every few paragraphs. -->
+
+A first paragraph of explanation. One idea per paragraph, kept short. **Bold** marks a new
+term, `backticks` mark a column, table or keyword.
 
 - A list is a paragraph whose every line starts with "- ".
 - Use it for a short summary, such as the roles to remember.
