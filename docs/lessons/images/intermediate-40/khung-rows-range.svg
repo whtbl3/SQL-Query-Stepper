@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330">
+<text x="24" y="30" font-size="11" fill="var(--color-muted)">ngày</text>
+<text x="96" y="30" font-size="11" fill="var(--color-muted)">tiền</text>
+<text x="220" y="30" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="700" class="code">ROWS</text>
+<text x="416" y="30" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="700" class="code">RANGE (mặc định)</text>
+<rect x="24" y="48" width="128" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="36" y="72" font-size="13" fill="var(--color-text)" class="code">01/12</text>
+<text x="108" y="72" font-size="13" fill="var(--color-text)" class="code">10</text>
+<rect x="176" y="48" width="88" height="38" rx="6" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="220" y="72" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">10</text>
+<rect x="372" y="48" width="88" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="416" y="72" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">10</text>
+<rect x="24" y="98" width="128" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="36" y="122" font-size="13" fill="var(--color-text)" class="code">02/12</text>
+<text x="108" y="122" font-size="13" fill="var(--color-text)" class="code">20</text>
+<rect x="176" y="98" width="88" height="38" rx="6" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="220" y="122" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">30</text>
+<rect x="372" y="98" width="88" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="416" y="122" font-size="14" fill="var(--color-trace)" text-anchor="middle" font-weight="700" class="code">35</text>
+<text x="472" y="122" font-size="11" fill="var(--color-trace)">đã gồm cả dòng dưới</text>
+<rect x="24" y="148" width="128" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="36" y="172" font-size="13" fill="var(--color-text)" class="code">02/12</text>
+<text x="108" y="172" font-size="13" fill="var(--color-text)" class="code">5</text>
+<rect x="176" y="148" width="88" height="38" rx="6" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="220" y="172" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">35</text>
+<rect x="372" y="148" width="88" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="416" y="172" font-size="14" fill="var(--color-trace)" text-anchor="middle" font-weight="700" class="code">35</text>
+<rect x="24" y="198" width="128" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="36" y="222" font-size="13" fill="var(--color-text)" class="code">03/12</text>
+<text x="108" y="222" font-size="13" fill="var(--color-text)" class="code">30</text>
+<rect x="176" y="198" width="88" height="38" rx="6" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="220" y="222" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">65</text>
+<rect x="372" y="198" width="88" height="38" rx="6" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="416" y="222" font-size="14" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">65</text>
+<path d="M160 98 h8 V186 h-8" fill="none" stroke="var(--color-trace)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="268" font-size="12" fill="var(--color-text-2)">Hai dòng cùng ngày 02/12. ROWS cộng dồn từng dòng: 30 rồi 35.</text>
+<text x="24" y="290" font-size="12" fill="var(--color-text-2)">RANGE coi các dòng cùng ngày là một: cả hai đều 35.</text>
+<text x="24" y="312" font-size="12" fill="var(--color-muted)">Muốn lũy kế từng dòng: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.</text>
+</svg>

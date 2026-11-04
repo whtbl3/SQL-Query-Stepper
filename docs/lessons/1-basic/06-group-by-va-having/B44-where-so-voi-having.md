@@ -58,6 +58,8 @@ Với điều kiện trên **cột nhóm**, đặt ở `WHERE` hay `HAVING` đ�
 
 ## Thứ tự xử lý logic đầy đủ
 
+![Bảy mệnh đề theo thứ tự xử lý: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT; WHERE lọc từng dòng trước khi gộp, HAVING lọc từng nhóm sau khi gộp; alias sinh ra ở SELECT nên chỉ ORDER BY dùng được](images/basic-44/thu-tu-xu-ly.svg)
+
 Đến đây, bạn đã biết mọi mệnh đề của một câu `SELECT` cơ bản. Đây là thứ tự chúng được xử lý:
 
 | Thứ tự | Mệnh đề | Làm gì |

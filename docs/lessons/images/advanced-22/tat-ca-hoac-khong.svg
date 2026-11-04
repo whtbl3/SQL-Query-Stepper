@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
+<rect x="24" y="40" width="92" height="40" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="70.0" y="64.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">BEGIN</text>
+<rect x="132" y="40" width="134" height="40" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="199.0" y="64.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">INSERT đơn hàng</text>
+<line x1="118" y1="60" x2="130" y2="60" stroke="var(--color-line-2)" stroke-width="1.2" stroke-linecap="round"/>
+<polygon points="130.0,60.0 122.8,63.5 122.8,56.5" fill="var(--color-line-2)"/>
+<rect x="282" y="40" width="134" height="40" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="349.0" y="64.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">INSERT dòng hàng</text>
+<line x1="268" y1="60" x2="280" y2="60" stroke="var(--color-line-2)" stroke-width="1.2" stroke-linecap="round"/>
+<polygon points="280.0,60.0 272.8,63.5 272.8,56.5" fill="var(--color-line-2)"/>
+<rect x="432" y="40" width="134" height="40" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="499.0" y="64.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">UPDATE tồn kho</text>
+<line x1="418" y1="60" x2="430" y2="60" stroke="var(--color-line-2)" stroke-width="1.2" stroke-linecap="round"/>
+<polygon points="430.0,60.0 422.8,63.5 422.8,56.5" fill="var(--color-line-2)"/>
+<path d="M566 60 h26 V122" fill="none" stroke="var(--color-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="592.0,124.0 588.5,116.8 595.5,116.8" fill="var(--color-success)"/>
+<rect x="472" y="128" width="144" height="52" rx="8" fill="var(--color-success-soft)" stroke="var(--color-success)" stroke-width="1"/>
+<text x="484" y="150" font-size="13" fill="var(--color-success)" font-weight="700" class="code">COMMIT</text>
+<text x="484" y="169" font-size="11" fill="var(--color-text-2)">lưu cả ba thay đổi</text>
+<circle cx="560" cy="38" r="9" fill="var(--color-error-soft)" stroke="var(--color-error)"/>
+<path d="M556.5 34.5 l7 7 M563.5 34.5 l-7 7" fill="none" stroke="var(--color-error)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470 82 V214 H70 V86" fill="none" stroke="var(--color-error)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polygon points="70.0,84.0 73.5,91.2 66.5,91.2" fill="var(--color-error)"/>
+<text x="86" y="204" font-size="12" fill="var(--color-error)" font-weight="600">UPDATE lỗi (hết hàng) → ROLLBACK: hai INSERT cũng bị hủy</text>
+<text x="86" y="160" font-size="11" fill="var(--color-muted)">về lại như trước BEGIN</text>
+<text x="24" y="262" font-size="12" fill="var(--color-text-2)">Không có trạng thái nửa chừng: đơn đã tạo mà tồn kho chưa trừ</text>
+<text x="24" y="282" font-size="12" fill="var(--color-text-2)">không bao giờ được lưu.</text>
+</svg>

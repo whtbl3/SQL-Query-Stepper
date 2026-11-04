@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
+<text x="24" y="28" font-size="12" fill="var(--color-muted)">customers (truy vấn ngoài)</text>
+<rect x="24" y="44" width="120" height="44" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-from)" stroke-width="1"/>
+<text x="36" y="62" font-size="10" fill="var(--color-muted)" class="code">customer_id</text>
+<text x="36" y="80" font-size="14" fill="var(--color-text)" font-weight="700" class="code">1</text>
+<line x1="150" y1="66" x2="196" y2="66" stroke="var(--clause-subquery)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="196.0,66.0 188.8,69.5 188.8,62.5" fill="var(--clause-subquery)"/>
+<rect x="202" y="44" width="300" height="44" rx="8" fill="var(--color-surface)" stroke="var(--clause-subquery)" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="214" y="62" font-size="11" fill="var(--color-text-2)" class="code">SELECT COUNT(*) FROM orders o</text>
+<text x="214" y="80" font-size="11" fill="var(--color-text-2)" class="code">WHERE o.customer_id = </text>
+<text x="364" y="80" font-size="12" fill="var(--clause-subquery)" font-weight="700" class="code">1</text>
+<line x1="508" y1="66" x2="548" y2="66" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="548.0,66.0 540.8,69.5 540.8,62.5" fill="var(--color-line-2)"/>
+<rect x="554" y="48" width="62" height="36" rx="8" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="585" y="72" font-size="15" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">5</text>
+<rect x="24" y="116" width="120" height="44" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-from)" stroke-width="1"/>
+<text x="36" y="134" font-size="10" fill="var(--color-muted)" class="code">customer_id</text>
+<text x="36" y="152" font-size="14" fill="var(--color-text)" font-weight="700" class="code">2</text>
+<line x1="150" y1="138" x2="196" y2="138" stroke="var(--clause-subquery)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="196.0,138.0 188.8,141.5 188.8,134.5" fill="var(--clause-subquery)"/>
+<rect x="202" y="116" width="300" height="44" rx="8" fill="var(--color-surface)" stroke="var(--clause-subquery)" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="214" y="134" font-size="11" fill="var(--color-text-2)" class="code">SELECT COUNT(*) FROM orders o</text>
+<text x="214" y="152" font-size="11" fill="var(--color-text-2)" class="code">WHERE o.customer_id = </text>
+<text x="364" y="152" font-size="12" fill="var(--clause-subquery)" font-weight="700" class="code">2</text>
+<line x1="508" y1="138" x2="548" y2="138" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="548.0,138.0 540.8,141.5 540.8,134.5" fill="var(--color-line-2)"/>
+<rect x="554" y="120" width="62" height="36" rx="8" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="585" y="144" font-size="15" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">4</text>
+<rect x="24" y="188" width="120" height="44" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-from)" stroke-width="1"/>
+<text x="36" y="206" font-size="10" fill="var(--color-muted)" class="code">customer_id</text>
+<text x="36" y="224" font-size="14" fill="var(--color-text)" font-weight="700" class="code">3</text>
+<line x1="150" y1="210" x2="196" y2="210" stroke="var(--clause-subquery)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="196.0,210.0 188.8,213.5 188.8,206.5" fill="var(--clause-subquery)"/>
+<rect x="202" y="188" width="300" height="44" rx="8" fill="var(--color-surface)" stroke="var(--clause-subquery)" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="214" y="206" font-size="11" fill="var(--color-text-2)" class="code">SELECT COUNT(*) FROM orders o</text>
+<text x="214" y="224" font-size="11" fill="var(--color-text-2)" class="code">WHERE o.customer_id = </text>
+<text x="364" y="224" font-size="12" fill="var(--clause-subquery)" font-weight="700" class="code">3</text>
+<line x1="508" y1="210" x2="548" y2="210" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="548.0,210.0 540.8,213.5 540.8,206.5" fill="var(--color-line-2)"/>
+<rect x="554" y="192" width="62" height="36" rx="8" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="585" y="216" font-size="15" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">4</text>
+<text x="585" y="28" font-size="11" fill="var(--color-muted)" text-anchor="middle" class="code">so_don</text>
+<text x="24" y="270" font-size="12" fill="var(--color-text-2)">Mỗi dòng ngoài chạy lại truy vấn con một lần, với giá trị của chính dòng đó.</text>
+</svg>

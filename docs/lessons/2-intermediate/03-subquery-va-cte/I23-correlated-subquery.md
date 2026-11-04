@@ -8,6 +8,8 @@ Nói cách khác, truy vấn con cần **biết** nhân viên đang được xé
 
 ## Truy vấn con "nhìn ra" truy vấn ngoài
 
+![Ba khách hàng 1, 2, 3 của truy vấn ngoài; với mỗi khách, truy vấn con SELECT COUNT(*) FROM orders WHERE o.customer_id bằng mã của khách đó chạy lại một lần, cho ra 5, 4 và 4 đơn](images/intermediate-23/truy-van-tuong-quan.svg)
+
 Đây là câu lệnh trả lời câu hỏi của phòng nhân sự:
 
 ```sql

@@ -23,19 +23,71 @@
       },
       {
         "table": [
-          ["month", "doanh_thu", "luy_ke"],
-          ["1", "2190", "2190"],
-          ["2", "640", "2830"],
-          ["3", "0", "2830"],
-          ["4", "1890", "4720"],
-          ["5", "1580", "6300"],
-          ["6", "1190", "7490"],
-          ["7", "5990", "13480"],
-          ["8", "470", "13950"],
-          ["9", "590", "14540"],
-          ["10", "9110", "23650"],
-          ["11", "5420", "29070"],
-          ["12", "7570", "36640"]
+          [
+            "month",
+            "doanh_thu",
+            "luy_ke"
+          ],
+          [
+            "1",
+            "2190",
+            "2190"
+          ],
+          [
+            "2",
+            "640",
+            "2830"
+          ],
+          [
+            "3",
+            "0",
+            "2830"
+          ],
+          [
+            "4",
+            "1890",
+            "4720"
+          ],
+          [
+            "5",
+            "1580",
+            "6300"
+          ],
+          [
+            "6",
+            "1190",
+            "7490"
+          ],
+          [
+            "7",
+            "5990",
+            "13480"
+          ],
+          [
+            "8",
+            "470",
+            "13950"
+          ],
+          [
+            "9",
+            "590",
+            "14540"
+          ],
+          [
+            "10",
+            "9110",
+            "23650"
+          ],
+          [
+            "11",
+            "5420",
+            "29070"
+          ],
+          [
+            "12",
+            "7570",
+            "36640"
+          ]
         ],
         "result": true
       },
@@ -69,19 +121,71 @@
       },
       {
         "table": [
-          ["month", "doanh_thu", "tb_3_thang"],
-          ["1", "2190", "2190.0"],
-          ["2", "640", "1415.0"],
-          ["3", "0", "943.0"],
-          ["4", "1890", "843.0"],
-          ["5", "1580", "1157.0"],
-          ["6", "1190", "1553.0"],
-          ["7", "5990", "2920.0"],
-          ["8", "470", "2550.0"],
-          ["9", "590", "2350.0"],
-          ["10", "9110", "3390.0"],
-          ["11", "5420", "5040.0"],
-          ["12", "7570", "7367.0"]
+          [
+            "month",
+            "doanh_thu",
+            "tb_3_thang"
+          ],
+          [
+            "1",
+            "2190",
+            "2190.0"
+          ],
+          [
+            "2",
+            "640",
+            "1415.0"
+          ],
+          [
+            "3",
+            "0",
+            "943.0"
+          ],
+          [
+            "4",
+            "1890",
+            "843.0"
+          ],
+          [
+            "5",
+            "1580",
+            "1157.0"
+          ],
+          [
+            "6",
+            "1190",
+            "1553.0"
+          ],
+          [
+            "7",
+            "5990",
+            "2920.0"
+          ],
+          [
+            "8",
+            "470",
+            "2550.0"
+          ],
+          [
+            "9",
+            "590",
+            "2350.0"
+          ],
+          [
+            "10",
+            "9110",
+            "3390.0"
+          ],
+          [
+            "11",
+            "5420",
+            "5040.0"
+          ],
+          [
+            "12",
+            "7570",
+            "7367.0"
+          ]
         ],
         "result": true
       },
@@ -90,6 +194,10 @@
       },
       {
         "heading": "Bẫy: frame mặc định là RANGE"
+      },
+      {
+        "figure": "intermediate-40/khung-rows-range",
+        "alt": "Bốn dòng tiền 10, 20, 5, 30, hai dòng giữa cùng ngày 02/12. Lũy kế với ROWS: 10, 30, 35, 65. Với RANGE mặc định, hai dòng cùng ngày được tính chung nên đều là 35: 10, 35, 35, 65"
       },
       {
         "text": "Nếu bạn viết `SUM(…) OVER (ORDER BY …)` mà **không** ghi frame, như ở bài I38, hệ thống dùng một frame mặc định. Bạn có thể đoán đó là `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, nhưng không phải. Theo chuẩn SQL, frame mặc định là:"
@@ -109,14 +217,62 @@
       },
       {
         "table": [
-          ["order_id", "order_date", "total_amount", "luy_ke_mac_dinh", "luy_ke_rows"],
-          ["32", "2025-11-11", "1940", "4820", "1940"],
-          ["33", "2025-11-11", "2880", "4820", "4820"],
-          ["34", "2025-11-28", "600", "5420", "5420"],
-          ["35", "2025-12-05", "5990", "11410", "11410"],
-          ["36", "2025-12-18", "660", "12070", "12070"],
-          ["37", "2025-12-22", "150", "12220", "12220"],
-          ["38", "2025-12-28", "770", "12990", "12990"]
+          [
+            "order_id",
+            "order_date",
+            "total_amount",
+            "luy_ke_mac_dinh",
+            "luy_ke_rows"
+          ],
+          [
+            "32",
+            "2025-11-11",
+            "1940",
+            "4820",
+            "1940"
+          ],
+          [
+            "33",
+            "2025-11-11",
+            "2880",
+            "4820",
+            "4820"
+          ],
+          [
+            "34",
+            "2025-11-28",
+            "600",
+            "5420",
+            "5420"
+          ],
+          [
+            "35",
+            "2025-12-05",
+            "5990",
+            "11410",
+            "11410"
+          ],
+          [
+            "36",
+            "2025-12-18",
+            "660",
+            "12070",
+            "12070"
+          ],
+          [
+            "37",
+            "2025-12-22",
+            "150",
+            "12220",
+            "12220"
+          ],
+          [
+            "38",
+            "2025-12-28",
+            "770",
+            "12990",
+            "12990"
+          ]
         ],
         "result": true
       },
@@ -153,8 +309,20 @@
             "so_dong_trong_frame_range",
             "so_dong_trong_frame_rows"
           ],
-          ["32", "2025-11-11", "1940", "2", "1"],
-          ["33", "2025-11-11", "2880", "2", "2"]
+          [
+            "32",
+            "2025-11-11",
+            "1940",
+            "2",
+            "1"
+          ],
+          [
+            "33",
+            "2025-11-11",
+            "2880",
+            "2",
+            "2"
+          ]
         ]
       },
       {
@@ -180,16 +348,86 @@
       },
       {
         "table": [
-          ["customer_id", "order_id", "order_date", "total_amount", "lan_mua", "chi_tieu_luy_ke"],
-          ["1", "1", "2024-01-05", "480", "1", "480"],
-          ["1", "4", "2024-02-14", "740", "2", "1220"],
-          ["1", "13", "2024-09-06", "840", "3", "2060"],
-          ["1", "23", "2025-04-18", "1890", "4", "3950"],
-          ["1", "32", "2025-11-11", "1940", "5", "5890"],
-          ["6", "7", "2024-04-09", "1310", "1", "1310"],
-          ["6", "16", "2024-11-11", "6240", "2", "7550"],
-          ["6", "27", "2025-07-07", "5990", "3", "13540"],
-          ["6", "38", "2025-12-28", "770", "4", "14310"]
+          [
+            "customer_id",
+            "order_id",
+            "order_date",
+            "total_amount",
+            "lan_mua",
+            "chi_tieu_luy_ke"
+          ],
+          [
+            "1",
+            "1",
+            "2024-01-05",
+            "480",
+            "1",
+            "480"
+          ],
+          [
+            "1",
+            "4",
+            "2024-02-14",
+            "740",
+            "2",
+            "1220"
+          ],
+          [
+            "1",
+            "13",
+            "2024-09-06",
+            "840",
+            "3",
+            "2060"
+          ],
+          [
+            "1",
+            "23",
+            "2025-04-18",
+            "1890",
+            "4",
+            "3950"
+          ],
+          [
+            "1",
+            "32",
+            "2025-11-11",
+            "1940",
+            "5",
+            "5890"
+          ],
+          [
+            "6",
+            "7",
+            "2024-04-09",
+            "1310",
+            "1",
+            "1310"
+          ],
+          [
+            "6",
+            "16",
+            "2024-11-11",
+            "6240",
+            "2",
+            "7550"
+          ],
+          [
+            "6",
+            "27",
+            "2025-07-07",
+            "5990",
+            "3",
+            "13540"
+          ],
+          [
+            "6",
+            "38",
+            "2025-12-28",
+            "770",
+            "4",
+            "14310"
+          ]
         ],
         "result": true
       },
@@ -330,27 +568,105 @@
             "text": "Với mọi tháng của năm 2024 và 2025, hiển thị `year`, `month`, doanh thu tháng (`doanh_thu`, đơn không bị hủy, 0 nếu không có đơn) và doanh thu lũy kế **từ đầu năm đó** (`luy_ke_nam`). Sắp theo tháng."
           }
         ],
-        "tables": ["months", "orders"],
+        "tables": [
+          "months",
+          "orders"
+        ],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n)\nSELECT year, month, doanh_thu,\n       SUM(doanh_thu) OVER (PARTITION BY year ORDER BY month_start\n                            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS luy_ke_nam\nFROM dt_thang\nORDER BY month_start",
         "ordered": true,
         "hint": "dựng doanh thu theo tháng từ bảng `months` trong một CTE, như trong bài, nhưng không lọc năm. Lũy kế cần bắt đầu lại vào tháng 1 của mỗi năm.",
         "result": {
           "table": [
-            ["year", "month", "doanh_thu", "luy_ke_nam"],
-            ["2024", "1", "6590", "6590"],
-            ["2024", "2", "2630", "9220"],
-            ["2024", "3", "8050", "17270"],
-            ["2024", "4", "1310", "18580"],
-            ["2024", "5", "1190", "19770"],
-            ["2024", "6", "8990", "28760"],
-            ["2024", "7", "1090", "29850"],
-            ["2024", "8", "0", "29850"],
-            ["2024", "9", "2950", "32800"],
-            ["2024", "10", "1090", "33890"],
-            ["2024", "11", "7070", "40960"],
-            ["2024", "12", "990", "41950"],
-            ["2025", "1", "2190", "2190"],
-            ["2025", "2", "640", "2830"]
+            [
+              "year",
+              "month",
+              "doanh_thu",
+              "luy_ke_nam"
+            ],
+            [
+              "2024",
+              "1",
+              "6590",
+              "6590"
+            ],
+            [
+              "2024",
+              "2",
+              "2630",
+              "9220"
+            ],
+            [
+              "2024",
+              "3",
+              "8050",
+              "17270"
+            ],
+            [
+              "2024",
+              "4",
+              "1310",
+              "18580"
+            ],
+            [
+              "2024",
+              "5",
+              "1190",
+              "19770"
+            ],
+            [
+              "2024",
+              "6",
+              "8990",
+              "28760"
+            ],
+            [
+              "2024",
+              "7",
+              "1090",
+              "29850"
+            ],
+            [
+              "2024",
+              "8",
+              "0",
+              "29850"
+            ],
+            [
+              "2024",
+              "9",
+              "2950",
+              "32800"
+            ],
+            [
+              "2024",
+              "10",
+              "1090",
+              "33890"
+            ],
+            [
+              "2024",
+              "11",
+              "7070",
+              "40960"
+            ],
+            [
+              "2024",
+              "12",
+              "990",
+              "41950"
+            ],
+            [
+              "2025",
+              "1",
+              "2190",
+              "2190"
+            ],
+            [
+              "2025",
+              "2",
+              "640",
+              "2830"
+            ]
           ],
           "more": 10
         },
@@ -367,25 +683,80 @@
             "text": "Chỉ tiêu doanh thu năm 2025 là 40000 (nghìn đồng). Với mỗi tháng của năm 2025, hiển thị `month`, doanh thu lũy kế (`luy_ke`) và phần trăm hoàn thành chỉ tiêu (`phan_tram`, một chữ số thập phân). Sắp theo tháng."
           }
         ],
-        "tables": ["months", "orders"],
+        "tables": [
+          "months",
+          "orders"
+        ],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.month\n),\nluy_ke AS (\n    SELECT month_start, month,\n           SUM(doanh_thu) OVER (ORDER BY month_start\n                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS luy_ke\n    FROM dt_thang\n)\nSELECT month, luy_ke, ROUND(100.0 * luy_ke / 40000, 1) AS phan_tram\nFROM luy_ke\nORDER BY month_start",
         "ordered": true,
         "hint": "tính lũy kế trong một CTE thứ hai, rồi chia cho 40000 ở câu lệnh chính. Nhớ nhân với `100.0`.",
         "result": {
           "table": [
-            ["month", "luy_ke", "phan_tram"],
-            ["1", "2190", "5.5"],
-            ["2", "2830", "7.1"],
-            ["3", "2830", "7.1"],
-            ["4", "4720", "11.8"],
-            ["5", "6300", "15.8"],
-            ["6", "7490", "18.7"],
-            ["7", "13480", "33.7"],
-            ["8", "13950", "34.9"],
-            ["9", "14540", "36.4"],
-            ["10", "23650", "59.1"],
-            ["11", "29070", "72.7"],
-            ["12", "36640", "91.6"]
+            [
+              "month",
+              "luy_ke",
+              "phan_tram"
+            ],
+            [
+              "1",
+              "2190",
+              "5.5"
+            ],
+            [
+              "2",
+              "2830",
+              "7.1"
+            ],
+            [
+              "3",
+              "2830",
+              "7.1"
+            ],
+            [
+              "4",
+              "4720",
+              "11.8"
+            ],
+            [
+              "5",
+              "6300",
+              "15.8"
+            ],
+            [
+              "6",
+              "7490",
+              "18.7"
+            ],
+            [
+              "7",
+              "13480",
+              "33.7"
+            ],
+            [
+              "8",
+              "13950",
+              "34.9"
+            ],
+            [
+              "9",
+              "14540",
+              "36.4"
+            ],
+            [
+              "10",
+              "23650",
+              "59.1"
+            ],
+            [
+              "11",
+              "29070",
+              "72.7"
+            ],
+            [
+              "12",
+              "36640",
+              "91.6"
+            ]
           ]
         },
         "after": [
@@ -401,18 +772,51 @@
             "text": "Bộ phận kho muốn xem lượng hàng \"Tai nghe Bluetooth Q2\" (sản phẩm 8) đã xuất qua từng đơn **không bị hủy**: `order_id`, `order_date`, số lượng của đơn (`quantity`) và tổng số đã xuất tính đến đơn đó (`da_xuat`). Hai đơn cùng ngày được xếp theo `order_id`. Sắp theo ngày, rồi `order_id`."
           }
         ],
-        "tables": ["order_items", "orders"],
+        "tables": [
+          "order_items",
+          "orders"
+        ],
         "reference": "SELECT o.order_id, o.order_date, oi.quantity,\n       SUM(oi.quantity) OVER (ORDER BY o.order_date, o.order_id\n                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS da_xuat\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE oi.product_id = 8\n  AND o.status <> 'cancelled'\nORDER BY o.order_date, o.order_id",
         "ordered": true,
         "hint": "nối `order_items` với `orders` để có ngày đặt và trạng thái. Đây là một bảng kiểu sổ cái, nên mỗi dòng phải có lũy kế riêng.",
         "result": {
           "table": [
-            ["order_id", "order_date", "quantity", "da_xuat"],
-            ["5", "2024-03-03", "2", "2"],
-            ["9", "2024-05-28", "1", "3"],
-            ["17", "2024-11-11", "1", "4"],
-            ["25", "2025-05-30", "1", "5"],
-            ["32", "2025-11-11", "1", "6"]
+            [
+              "order_id",
+              "order_date",
+              "quantity",
+              "da_xuat"
+            ],
+            [
+              "5",
+              "2024-03-03",
+              "2",
+              "2"
+            ],
+            [
+              "9",
+              "2024-05-28",
+              "1",
+              "3"
+            ],
+            [
+              "17",
+              "2024-11-11",
+              "1",
+              "4"
+            ],
+            [
+              "25",
+              "2025-05-30",
+              "1",
+              "5"
+            ],
+            [
+              "32",
+              "2025-11-11",
+              "1",
+              "6"
+            ]
           ]
         },
         "after": [

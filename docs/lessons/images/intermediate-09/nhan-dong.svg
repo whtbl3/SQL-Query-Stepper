@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330">
+<text x="24" y="28" font-size="12" fill="var(--color-muted)" class="code">orders</text>
+<rect x="24" y="38" width="200" height="60" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-from)" stroke-width="1"/>
+<text x="36" y="60" font-size="11" fill="var(--color-muted)" class="code">order_id</text>
+<text x="110" y="60" font-size="11" fill="var(--color-muted)" class="code">total_amount</text>
+<text x="36" y="84" font-size="13" fill="var(--color-text)" class="code">26</text>
+<text x="110" y="84" font-size="13" fill="var(--color-text)" font-weight="700" class="code">1190</text>
+<text x="24" y="128" font-size="12" fill="var(--color-muted)" class="code">order_items</text>
+<rect x="24" y="138" width="200" height="26" rx="6" fill="var(--color-surface-2)" stroke="var(--clause-join)" stroke-width="1"/>
+<text x="36" y="156" font-size="12" fill="var(--color-text)" class="code">26</text>
+<text x="110" y="156" font-size="12" fill="var(--color-text-2)" class="code">product 13</text>
+<rect x="24" y="168" width="200" height="26" rx="6" fill="var(--color-surface-2)" stroke="var(--clause-join)" stroke-width="1"/>
+<text x="36" y="186" font-size="12" fill="var(--color-text)" class="code">26</text>
+<text x="110" y="186" font-size="12" fill="var(--color-text-2)" class="code">product 14</text>
+<rect x="24" y="198" width="200" height="26" rx="6" fill="var(--color-surface-2)" stroke="var(--clause-join)" stroke-width="1"/>
+<text x="36" y="216" font-size="12" fill="var(--color-text)" class="code">26</text>
+<text x="110" y="216" font-size="12" fill="var(--color-text-2)" class="code">product 19</text>
+<line x1="232" y1="120" x2="266" y2="120" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="266.0,120.0 258.8,123.5 258.8,116.5" fill="var(--color-line-2)"/>
+<text x="249" y="108" font-size="11" fill="var(--clause-join)" text-anchor="middle" font-weight="700" class="code">JOIN</text>
+<text x="276" y="28" font-size="12" fill="var(--color-muted)">sau khi nối: 3 dòng</text>
+<text x="288" y="56" font-size="11" fill="var(--color-muted)" class="code">order_id</text>
+<text x="400" y="56" font-size="11" fill="var(--color-muted)" class="code">product_id</text>
+<text x="512" y="56" font-size="11" fill="var(--color-muted)" class="code">total_amount</text>
+<line x1="276" y1="64" x2="616" y2="64" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="288" y="90" font-size="13" fill="var(--color-text)" class="code">26</text>
+<text x="400" y="90" font-size="13" fill="var(--color-text)" class="code">13</text>
+<rect x="504" y="72" width="72" height="26" rx="5" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="540" y="90" font-size="13" fill="var(--color-error)" text-anchor="middle" font-weight="700" class="code">1190</text>
+<text x="288" y="122" font-size="13" fill="var(--color-text)" class="code">26</text>
+<text x="400" y="122" font-size="13" fill="var(--color-text)" class="code">14</text>
+<rect x="504" y="104" width="72" height="26" rx="5" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="540" y="122" font-size="13" fill="var(--color-error)" text-anchor="middle" font-weight="700" class="code">1190</text>
+<text x="288" y="154" font-size="13" fill="var(--color-text)" class="code">26</text>
+<text x="400" y="154" font-size="13" fill="var(--color-text)" class="code">19</text>
+<rect x="504" y="136" width="72" height="26" rx="5" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="540" y="154" font-size="13" fill="var(--color-error)" text-anchor="middle" font-weight="700" class="code">1190</text>
+<path d="M586 74 h10 V178 h-10" fill="none" stroke="var(--color-error)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="602" y="130" font-size="14" fill="var(--color-error)" font-weight="700">×3</text>
+<rect x="24" y="246" width="284" height="60" rx="8" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="40" y="270" font-size="12" fill="var(--color-text-2)" class="code">SUM(total_amount) sau khi nối</text>
+<text x="40" y="294" font-size="15" fill="var(--color-error)" font-weight="700">3570: gấp ba</text>
+<rect x="332" y="246" width="284" height="60" rx="8" fill="var(--color-success-soft)" stroke="var(--color-success)" stroke-width="1"/>
+<text x="348" y="270" font-size="12" fill="var(--color-text-2)">Tiền thật của đơn 26</text>
+<text x="348" y="294" font-size="15" fill="var(--color-success)" font-weight="700">1190</text>
+</svg>

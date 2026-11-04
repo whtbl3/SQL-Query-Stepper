@@ -32,6 +32,8 @@ Khi chỉ xem chi tiết, điều này hoàn toàn bình thường. Con số 805
 
 ## Cộng tiền sau khi nối: con số bị thổi phồng
 
+![Đơn 26 có total_amount 1190 và ba dòng trong order_items; sau khi nối có ba dòng, mỗi dòng đều mang 1190, nên SUM(total_amount) ra 3570, gấp ba tiền thật của đơn](images/intermediate-09/nhan-dong.svg)
+
 Đây là câu lệnh đã tạo ra con số 44 triệu:
 
 ```sql

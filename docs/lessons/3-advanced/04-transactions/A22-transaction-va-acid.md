@@ -67,6 +67,8 @@ Lần này may mắn: sự cố được phát hiện. Trong một hệ thống 
 
 ## Transaction: tất cả hoặc không gì cả
 
+![Một transaction gồm BEGIN, INSERT đơn hàng, INSERT dòng hàng, UPDATE tồn kho. Nếu mọi lệnh thành công thì COMMIT lưu cả ba; nếu UPDATE lỗi vì hết hàng thì ROLLBACK hủy cả hai INSERT, dữ liệu về như trước BEGIN](images/advanced-22/tat-ca-hoac-khong.svg)
+
 Một **transaction** là một nhóm câu lệnh được database xử lý như **một đơn vị**: hoặc mọi thay đổi trong nhóm cùng được lưu, hoặc không thay đổi nào được lưu. Bạn mở một transaction bằng `BEGIN TRANSACTION`, và kết thúc nó bằng một trong hai lệnh:
 
 - `COMMIT` để **xác nhận**: mọi thay đổi trong transaction trở thành chính thức;

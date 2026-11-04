@@ -13,6 +13,10 @@
         "heading": "Cú pháp và ý nghĩa"
       },
       {
+        "figure": "intermediate-03/cac-loai-join",
+        "alt": "Bảng trái có khóa 1, 2, 3, bảng phải có 2, 3, 4. INNER JOIN giữ 2 dòng khớp; LEFT JOIN giữ thêm dòng 1 với bên phải là NULL; RIGHT JOIN giữ thêm dòng 4 với bên trái là NULL; FULL JOIN giữ cả bốn"
+      },
+      {
         "sql": "SELECT ...\nFROM bảng_A a\nFULL OUTER JOIN bảng_B b ON a.khóa = b.khóa;",
         "run": false
       },
@@ -33,13 +37,48 @@
       },
       {
         "table": [
-          ["full_name", "phong_cua_nv", "department_id", "department_name"],
-          ["Tạ Minh Khoa", "NULL", "NULL", "NULL"],
-          ["Nguyễn Minh Quân", "1", "1", "Ban Giám đốc"],
-          ["Bùi Văn Long", "2", "2", "Kinh doanh"],
-          ["Hoàng Anh Tuấn", "2", "2", "Kinh doanh"],
-          ["Ngô Thị Hương", "2", "2", "Kinh doanh"],
-          ["Trần Thu Hà", "2", "2", "Kinh doanh"]
+          [
+            "full_name",
+            "phong_cua_nv",
+            "department_id",
+            "department_name"
+          ],
+          [
+            "Tạ Minh Khoa",
+            "NULL",
+            "NULL",
+            "NULL"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "1",
+            "1",
+            "Ban Giám đốc"
+          ],
+          [
+            "Bùi Văn Long",
+            "2",
+            "2",
+            "Kinh doanh"
+          ],
+          [
+            "Hoàng Anh Tuấn",
+            "2",
+            "2",
+            "Kinh doanh"
+          ],
+          [
+            "Ngô Thị Hương",
+            "2",
+            "2",
+            "Kinh doanh"
+          ],
+          [
+            "Trần Thu Hà",
+            "2",
+            "2",
+            "Kinh doanh"
+          ]
         ],
         "result": true,
         "more": 12
@@ -60,7 +99,20 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["full_name", "department_name"], ["NULL", "Pháp chế"], ["Tạ Minh Khoa", "NULL"]],
+        "table": [
+          [
+            "full_name",
+            "department_name"
+          ],
+          [
+            "NULL",
+            "Pháp chế"
+          ],
+          [
+            "Tạ Minh Khoa",
+            "NULL"
+          ]
+        ],
         "result": true
       },
       {
@@ -86,13 +138,48 @@
       },
       {
         "table": [
-          ["product_id", "product_name", "supplier_id", "supplier_name"],
-          ["NULL", "NULL", "6", "Linh kiện Bắc Hà"],
-          ["1", "Áo thun nam basic", "1", "Công ty May Việt"],
-          ["2", "Áo sơ mi nữ", "5", "Thời trang Lụa Xanh"],
-          ["3", "Áo khoác gió", "1", "Công ty May Việt"],
-          ["4", "Quần jean nam", "1", "Công ty May Việt"],
-          ["5", "Quần short thể thao", "5", "Thời trang Lụa Xanh"]
+          [
+            "product_id",
+            "product_name",
+            "supplier_id",
+            "supplier_name"
+          ],
+          [
+            "NULL",
+            "NULL",
+            "6",
+            "Linh kiện Bắc Hà"
+          ],
+          [
+            "1",
+            "Áo thun nam basic",
+            "1",
+            "Công ty May Việt"
+          ],
+          [
+            "2",
+            "Áo sơ mi nữ",
+            "5",
+            "Thời trang Lụa Xanh"
+          ],
+          [
+            "3",
+            "Áo khoác gió",
+            "1",
+            "Công ty May Việt"
+          ],
+          [
+            "4",
+            "Quần jean nam",
+            "1",
+            "Công ty May Việt"
+          ],
+          [
+            "5",
+            "Quần short thể thao",
+            "5",
+            "Thời trang Lụa Xanh"
+          ]
         ],
         "more": 15
       },
@@ -107,9 +194,18 @@
       },
       {
         "table": [
-          ["product_name", "supplier_name"],
-          ["NULL", "Linh kiện Bắc Hà"],
-          ["Bình giữ nhiệt 500ml", "NULL"]
+          [
+            "product_name",
+            "supplier_name"
+          ],
+          [
+            "NULL",
+            "Linh kiện Bắc Hà"
+          ],
+          [
+            "Bình giữ nhiệt 500ml",
+            "NULL"
+          ]
         ]
       },
       {
@@ -120,15 +216,31 @@
       },
       {
         "table": [
-          ["", "`FULL JOIN`", "`UNION`"],
+          [
+            "",
+            "`FULL JOIN`",
+            "`UNION`"
+          ],
           [
             "Cách ghép",
             "theo chiều **ngang**, đặt cột của hai bảng cạnh nhau",
             "theo chiều **dọc**, xếp chồng dòng"
           ],
-          ["Điều kiện", "cần `ON` để biết dòng nào ghép với dòng nào", "không cần điều kiện ghép"],
-          ["Số cột của kết quả", "cột của bảng A cộng cột của bảng B", "bằng số cột của mỗi vế"],
-          ["Dùng khi", "đối chiếu hai bảng có quan hệ với nhau", "gộp hai danh sách cùng \"khuôn\""]
+          [
+            "Điều kiện",
+            "cần `ON` để biết dòng nào ghép với dòng nào",
+            "không cần điều kiện ghép"
+          ],
+          [
+            "Số cột của kết quả",
+            "cột của bảng A cộng cột của bảng B",
+            "bằng số cột của mỗi vế"
+          ],
+          [
+            "Dùng khi",
+            "đối chiếu hai bảng có quan hệ với nhau",
+            "gộp hai danh sách cùng \"khuôn\""
+          ]
         ]
       },
       {
@@ -142,11 +254,26 @@
       },
       {
         "table": [
-          ["full_name", "department_name"],
-          ["Tạ Minh Khoa", "NULL"],
-          ["Nguyễn Minh Quân", "Ban Giám đốc"],
-          ["Châu Ngọc Ánh", "Kho vận"],
-          ["Huỳnh Văn Phúc", "Kho vận"]
+          [
+            "full_name",
+            "department_name"
+          ],
+          [
+            "Tạ Minh Khoa",
+            "NULL"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "Ban Giám đốc"
+          ],
+          [
+            "Châu Ngọc Ánh",
+            "Kho vận"
+          ],
+          [
+            "Huỳnh Văn Phúc",
+            "Kho vận"
+          ]
         ],
         "result": true,
         "more": 14
@@ -171,14 +298,46 @@
       },
       {
         "table": [
-          ["full_name", "department_name", "location"],
-          ["Nguyễn Minh Quân", "Ban Giám đốc", "Hà Nội"],
-          ["Trần Thu Hà", "Kinh doanh", "Hà Nội"],
-          ["Đặng Thị Mai", "Kinh doanh", "Hà Nội"],
-          ["Bùi Văn Long", "Kinh doanh", "Hà Nội"],
-          ["Hoàng Anh Tuấn", "Kinh doanh", "Hà Nội"],
-          ["Ngô Thị Hương", "Kinh doanh", "Hà Nội"],
-          ["NULL", "Pháp chế", "Hà Nội"]
+          [
+            "full_name",
+            "department_name",
+            "location"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "Ban Giám đốc",
+            "Hà Nội"
+          ],
+          [
+            "Trần Thu Hà",
+            "Kinh doanh",
+            "Hà Nội"
+          ],
+          [
+            "Đặng Thị Mai",
+            "Kinh doanh",
+            "Hà Nội"
+          ],
+          [
+            "Bùi Văn Long",
+            "Kinh doanh",
+            "Hà Nội"
+          ],
+          [
+            "Hoàng Anh Tuấn",
+            "Kinh doanh",
+            "Hà Nội"
+          ],
+          [
+            "Ngô Thị Hương",
+            "Kinh doanh",
+            "Hà Nội"
+          ],
+          [
+            "NULL",
+            "Pháp chế",
+            "Hà Nội"
+          ]
         ],
         "result": true
       },
@@ -226,10 +385,22 @@
           },
           {
             "table": [
-              ["product_name", "supplier_name"],
-              ["Áo thun nam basic", "Công ty May Việt"],
-              ["Áo sơ mi nữ", "Thời trang Lụa Xanh"],
-              ["Áo khoác gió", "Công ty May Việt"]
+              [
+                "product_name",
+                "supplier_name"
+              ],
+              [
+                "Áo thun nam basic",
+                "Công ty May Việt"
+              ],
+              [
+                "Áo sơ mi nữ",
+                "Thời trang Lụa Xanh"
+              ],
+              [
+                "Áo khoác gió",
+                "Công ty May Việt"
+              ]
             ],
             "more": 18
           }
@@ -334,19 +505,50 @@
             "text": "Kiểm toán muốn bảng đối soát giữa `employees` và `departments` có thêm cột `trang_thai`, với giá trị là `'khớp'`, `'nhân viên chưa có phòng'` hoặc `'phòng chưa có nhân viên'`. Hiển thị `full_name`, `department_name`, `trang_thai`, sắp theo `trang_thai`, rồi `department_name`, rồi `full_name`."
           }
         ],
-        "tables": ["departments", "employees"],
+        "tables": [
+          "departments",
+          "employees"
+        ],
         "reference": "SELECT e.full_name, d.department_name, 'khớp' AS trang_thai\nFROM employees e\nJOIN departments d ON e.department_id = d.department_id\nUNION ALL\nSELECT e.full_name, NULL, 'nhân viên chưa có phòng'\nFROM employees e\nLEFT JOIN departments d ON e.department_id = d.department_id\nWHERE d.department_id IS NULL\nUNION ALL\nSELECT NULL, d.department_name, 'phòng chưa có nhân viên'\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nWHERE e.employee_id IS NULL\nORDER BY trang_thai, department_name, full_name",
         "ordered": true,
         "hint": "bạn chưa học cách gắn nhãn theo điều kiện, nhưng đã biết một mẹo ở bài I15: mỗi trạng thái là một câu `SELECT` với một cột hằng, rồi nối chúng bằng `UNION ALL`. Tổng số dòng phải bằng kết quả `FULL JOIN` ở trên.",
         "result": {
           "table": [
-            ["full_name", "department_name", "trang_thai"],
-            ["Nguyễn Minh Quân", "Ban Giám đốc", "khớp"],
-            ["Châu Ngọc Ánh", "Kho vận", "khớp"],
-            ["Huỳnh Văn Phúc", "Kho vận", "khớp"],
-            ["Võ Đức Thịnh", "Kho vận", "khớp"],
-            ["Bùi Văn Long", "Kinh doanh", "khớp"],
-            ["Hoàng Anh Tuấn", "Kinh doanh", "khớp"]
+            [
+              "full_name",
+              "department_name",
+              "trang_thai"
+            ],
+            [
+              "Nguyễn Minh Quân",
+              "Ban Giám đốc",
+              "khớp"
+            ],
+            [
+              "Châu Ngọc Ánh",
+              "Kho vận",
+              "khớp"
+            ],
+            [
+              "Huỳnh Văn Phúc",
+              "Kho vận",
+              "khớp"
+            ],
+            [
+              "Võ Đức Thịnh",
+              "Kho vận",
+              "khớp"
+            ],
+            [
+              "Bùi Văn Long",
+              "Kinh doanh",
+              "khớp"
+            ],
+            [
+              "Hoàng Anh Tuấn",
+              "Kinh doanh",
+              "khớp"
+            ]
           ],
           "more": 12
         },
@@ -363,17 +565,40 @@
             "text": "Đối soát `categories` với `products` bằng `FULL JOIN`, và chỉ hiển thị những dòng không khớp: `category_id`, `category_name`, `product_name`. Sắp theo `category_id`. Trước khi chạy, hãy đoán: có những danh mục nào chưa có sản phẩm?"
           }
         ],
-        "tables": ["categories", "products"],
+        "tables": [
+          "categories",
+          "products"
+        ],
         "reference": "SELECT cat.category_id, cat.category_name, p.product_name\nFROM categories cat\nFULL JOIN products p ON p.category_id = cat.category_id\nWHERE cat.category_id IS NULL OR p.product_id IS NULL\nORDER BY cat.category_id",
         "ordered": true,
         "hint": "kiểm tra khóa chính của từng phía.",
         "result": {
           "table": [
-            ["category_id", "category_name", "product_name"],
-            ["1", "Thời trang", "NULL"],
-            ["2", "Điện tử", "NULL"],
-            ["3", "Gia dụng", "NULL"],
-            ["9", "Sách", "NULL"]
+            [
+              "category_id",
+              "category_name",
+              "product_name"
+            ],
+            [
+              "1",
+              "Thời trang",
+              "NULL"
+            ],
+            [
+              "2",
+              "Điện tử",
+              "NULL"
+            ],
+            [
+              "3",
+              "Gia dụng",
+              "NULL"
+            ],
+            [
+              "9",
+              "Sách",
+              "NULL"
+            ]
           ]
         },
         "after": [

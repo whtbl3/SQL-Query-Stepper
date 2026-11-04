@@ -106,6 +106,8 @@ Mỗi dòng lấy trung bình của tháng đó và hai tháng trước. Doanh t
 
 ## Bẫy: frame mặc định là RANGE
 
+![Bốn dòng tiền 10, 20, 5, 30, hai dòng giữa cùng ngày 02/12. Lũy kế với ROWS: 10, 30, 35, 65. Với RANGE mặc định, hai dòng cùng ngày được tính chung nên đều là 35: 10, 35, 35, 65](images/intermediate-40/khung-rows-range.svg)
+
 Nếu bạn viết `SUM(…) OVER (ORDER BY …)` mà **không** ghi frame, như ở bài I38, hệ thống dùng một frame mặc định. Bạn có thể đoán đó là `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, nhưng không phải. Theo chuẩn SQL, frame mặc định là:
 
 ```sql

@@ -160,6 +160,8 @@ WHERE product_id = 7;
 
 ## Khóa chết
 
+![Hai phiên theo thời gian: phiên A khóa dòng 6, phiên B khóa dòng 7; rồi A chờ dòng 7 còn B chờ dòng 6, hai bên chờ nhau mãi; DBMS hủy phiên B để phiên A chạy tiếp](images/advanced-24/khoa-chet.svg)
+
 Khóa giải quyết được một vấn đề nhưng lại tạo ra một vấn đề khác. Hãy xem hai nhân viên cùng cập nhật hai sản phẩm, theo thứ tự ngược nhau:
 
 | Thời điểm | Phiên A | Phiên B |

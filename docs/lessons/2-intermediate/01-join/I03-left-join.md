@@ -8,6 +8,8 @@
 
 ## Cú pháp và ý nghĩa
 
+![Bảng trái có khóa 1, 2, 3, bảng phải có 2, 3, 4. INNER JOIN giữ 2 dòng khớp; LEFT JOIN giữ thêm dòng 1 với bên phải là NULL; RIGHT JOIN giữ thêm dòng 4 với bên trái là NULL; FULL JOIN giữ cả bốn](images/intermediate-03/cac-loai-join.svg)
+
 ```sql
 SELECT ...
 FROM bảng_trái a

@@ -46,7 +46,20 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["kho", "so_luong"], ["Hà Nội", "20"], ["Đà Nẵng", "5"]],
+        "table": [
+          [
+            "kho",
+            "so_luong"
+          ],
+          [
+            "Hà Nội",
+            "20"
+          ],
+          [
+            "Đà Nẵng",
+            "5"
+          ]
+        ],
         "result": true
       },
       {
@@ -67,6 +80,10 @@
       },
       {
         "heading": "Transaction: tất cả hoặc không gì cả"
+      },
+      {
+        "figure": "advanced-22/tat-ca-hoac-khong",
+        "alt": "Một transaction gồm BEGIN, INSERT đơn hàng, INSERT dòng hàng, UPDATE tồn kho. Nếu mọi lệnh thành công thì COMMIT lưu cả ba; nếu UPDATE lỗi vì hết hàng thì ROLLBACK hủy cả hai INSERT, dữ liệu về như trước BEGIN"
       },
       {
         "text": "Một **transaction** là một nhóm câu lệnh được database xử lý như **một đơn vị**: hoặc mọi thay đổi trong nhóm cùng được lưu, hoặc không thay đổi nào được lưu. Bạn mở một transaction bằng `BEGIN TRANSACTION`, và kết thúc nó bằng một trong hai lệnh:"
@@ -113,7 +130,20 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["kho", "so_luong"], ["Hà Nội", "28"], ["Đà Nẵng", "4"]],
+        "table": [
+          [
+            "kho",
+            "so_luong"
+          ],
+          [
+            "Hà Nội",
+            "28"
+          ],
+          [
+            "Đà Nẵng",
+            "4"
+          ]
+        ],
         "result": true
       },
       {
@@ -152,7 +182,20 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["kho", "so_luong"], ["Đà Nẵng", "35"], ["Hà Nội", "5"]]
+        "table": [
+          [
+            "kho",
+            "so_luong"
+          ],
+          [
+            "Đà Nẵng",
+            "35"
+          ],
+          [
+            "Hà Nội",
+            "5"
+          ]
+        ]
       },
       {
         "text": "**Bước 3 – Hủy bỏ.** `ROLLBACK` xóa mọi thay đổi kể từ bước 1:"
@@ -171,7 +214,20 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["kho", "so_luong"], ["Đà Nẵng", "35"], ["Hà Nội", "20"]]
+        "table": [
+          [
+            "kho",
+            "so_luong"
+          ],
+          [
+            "Đà Nẵng",
+            "35"
+          ],
+          [
+            "Hà Nội",
+            "20"
+          ]
+        ]
       },
       {
         "text": "Không cần viết câu `UPDATE` ngược lại để \"trả\" 15 chiếc về kho Hà Nội: database đã ghi nhớ trạng thái trước transaction, và `ROLLBACK` khôi phục đúng trạng thái đó."
@@ -207,13 +263,41 @@
       },
       {
         "table": [
-          ["Thời điểm", "Phiên A: chuyển 30 tai nghe", "Phiên B: báo cáo tồn kho"],
-          ["1", "`BEGIN TRANSACTION;`", ""],
-          ["2", "Trừ 30 ở kho Hà Nội", ""],
-          ["3", "", "Tính tổng số tai nghe ở hai kho"],
-          ["4", "Cộng 30 ở kho Đà Nẵng", ""],
-          ["5", "`COMMIT;`", ""],
-          ["6", "", "Tính lại tổng số tai nghe"]
+          [
+            "Thời điểm",
+            "Phiên A: chuyển 30 tai nghe",
+            "Phiên B: báo cáo tồn kho"
+          ],
+          [
+            "1",
+            "`BEGIN TRANSACTION;`",
+            ""
+          ],
+          [
+            "2",
+            "Trừ 30 ở kho Hà Nội",
+            ""
+          ],
+          [
+            "3",
+            "",
+            "Tính tổng số tai nghe ở hai kho"
+          ],
+          [
+            "4",
+            "Cộng 30 ở kho Đà Nẵng",
+            ""
+          ],
+          [
+            "5",
+            "`COMMIT;`",
+            ""
+          ],
+          [
+            "6",
+            "",
+            "Tính lại tổng số tai nghe"
+          ]
         ]
       },
       {
@@ -374,7 +458,14 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [["tong_tai_nghe"], ["55"]],
+            "table": [
+              [
+                "tong_tai_nghe"
+              ],
+              [
+                "55"
+              ]
+            ],
             "result": true
           },
           {
@@ -413,7 +504,14 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [["tong_tai_nghe"], ["55"]],
+            "table": [
+              [
+                "tong_tai_nghe"
+              ],
+              [
+                "55"
+              ]
+            ],
             "result": true
           },
           {
@@ -482,7 +580,20 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [["kho", "so_luong"], ["Hà Nội", "23"], ["Đà Nẵng", "9"]],
+            "table": [
+              [
+                "kho",
+                "so_luong"
+              ],
+              [
+                "Hà Nội",
+                "23"
+              ],
+              [
+                "Đà Nẵng",
+                "9"
+              ]
+            ],
             "result": true
           },
           {
@@ -537,7 +648,14 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [["so_phieu"], ["1"]],
+            "table": [
+              [
+                "so_phieu"
+              ],
+              [
+                "1"
+              ]
+            ],
             "result": true
           },
           {
@@ -548,7 +666,20 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [["kho", "so_luong"], ["Hà Nội", "30"], ["Đà Nẵng", "25"]],
+            "table": [
+              [
+                "kho",
+                "so_luong"
+              ],
+              [
+                "Hà Nội",
+                "30"
+              ],
+              [
+                "Đà Nẵng",
+                "25"
+              ]
+            ],
             "result": true
           },
           {

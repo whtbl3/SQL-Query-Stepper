@@ -13,6 +13,25 @@
         "heading": "Truy vấn con \"nhìn ra\" truy vấn ngoài"
       },
       {
+        "figure": "intermediate-23/truy-van-tuong-quan",
+        "alt": "Ba khách hàng 1, 2, 3 của truy vấn ngoài; với mỗi khách, truy vấn con SELECT COUNT(*) FROM orders WHERE o.customer_id bằng mã của khách đó chạy lại một lần, cho ra 5, 4 và 4 đơn",
+        "query": "SELECT c.customer_id, (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.customer_id) AS so_don FROM customers c WHERE c.customer_id <= 3",
+        "shows": [
+          [
+            "1",
+            "5"
+          ],
+          [
+            "2",
+            "4"
+          ],
+          [
+            "3",
+            "4"
+          ]
+        ]
+      },
+      {
         "text": "Đây là câu lệnh trả lời câu hỏi của phòng nhân sự:"
       },
       {
@@ -23,12 +42,36 @@
       },
       {
         "table": [
-          ["full_name", "department_id", "salary"],
-          ["Nguyễn Minh Quân", "1", "60000"],
-          ["Trần Thu Hà", "2", "35000"],
-          ["Lê Hoàng Nam", "3", "38000"],
-          ["Phạm Ngọc Lan", "4", "32000"],
-          ["Võ Đức Thịnh", "5", "25000"]
+          [
+            "full_name",
+            "department_id",
+            "salary"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "1",
+            "60000"
+          ],
+          [
+            "Trần Thu Hà",
+            "2",
+            "35000"
+          ],
+          [
+            "Lê Hoàng Nam",
+            "3",
+            "38000"
+          ],
+          [
+            "Phạm Ngọc Lan",
+            "4",
+            "32000"
+          ],
+          [
+            "Võ Đức Thịnh",
+            "5",
+            "25000"
+          ]
         ],
         "result": true
       },
@@ -64,11 +107,36 @@
       },
       {
         "table": [
-          ["full_name", "department_id", "salary", "luong_cao_nhat_phong"],
-          ["Trần Thu Hà", "2", "35000", "35000"],
-          ["Đặng Thị Mai", "2", "15000", "35000"],
-          ["Ngô Thị Hương", "2", "13000", "35000"],
-          ["Tạ Minh Khoa", "NULL", "6000", "NULL"]
+          [
+            "full_name",
+            "department_id",
+            "salary",
+            "luong_cao_nhat_phong"
+          ],
+          [
+            "Trần Thu Hà",
+            "2",
+            "35000",
+            "35000"
+          ],
+          [
+            "Đặng Thị Mai",
+            "2",
+            "15000",
+            "35000"
+          ],
+          [
+            "Ngô Thị Hương",
+            "2",
+            "13000",
+            "35000"
+          ],
+          [
+            "Tạ Minh Khoa",
+            "NULL",
+            "6000",
+            "NULL"
+          ]
         ]
       },
       {
@@ -82,12 +150,36 @@
       },
       {
         "table": [
-          ["full_name", "department_id", "salary"],
-          ["Nguyễn Minh Quân", "1", "60000"],
-          ["Trần Thu Hà", "2", "35000"],
-          ["Lê Hoàng Nam", "3", "38000"],
-          ["Phạm Ngọc Lan", "4", "32000"],
-          ["Võ Đức Thịnh", "5", "25000"]
+          [
+            "full_name",
+            "department_id",
+            "salary"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "1",
+            "60000"
+          ],
+          [
+            "Trần Thu Hà",
+            "2",
+            "35000"
+          ],
+          [
+            "Lê Hoàng Nam",
+            "3",
+            "38000"
+          ],
+          [
+            "Phạm Ngọc Lan",
+            "4",
+            "32000"
+          ],
+          [
+            "Võ Đức Thịnh",
+            "5",
+            "25000"
+          ]
         ]
       },
       {
@@ -110,13 +202,48 @@
       },
       {
         "table": [
-          ["customer_id", "full_name", "so_don", "don_gan_nhat"],
-          ["1", "Nguyễn Văn An", "5", "2025-11-11"],
-          ["2", "trần thị bình", "4", "2025-09-02"],
-          ["3", "Lê Văn Cường", "4", "2025-11-28"],
-          ["4", "PHẠM THỊ DUNG", "4", "2025-12-18"],
-          ["5", "Hoàng  Minh Đức", "3", "2025-09-27"],
-          ["6", "Vũ Thị Em", "4", "2025-12-28"]
+          [
+            "customer_id",
+            "full_name",
+            "so_don",
+            "don_gan_nhat"
+          ],
+          [
+            "1",
+            "Nguyễn Văn An",
+            "5",
+            "2025-11-11"
+          ],
+          [
+            "2",
+            "trần thị bình",
+            "4",
+            "2025-09-02"
+          ],
+          [
+            "3",
+            "Lê Văn Cường",
+            "4",
+            "2025-11-28"
+          ],
+          [
+            "4",
+            "PHẠM THỊ DUNG",
+            "4",
+            "2025-12-18"
+          ],
+          [
+            "5",
+            "Hoàng  Minh Đức",
+            "3",
+            "2025-09-27"
+          ],
+          [
+            "6",
+            "Vũ Thị Em",
+            "4",
+            "2025-12-28"
+          ]
         ],
         "result": true,
         "more": 9
@@ -143,7 +270,18 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["full_name", "department_id", "salary"], ["Nguyễn Minh Quân", "1", "60000"]],
+        "table": [
+          [
+            "full_name",
+            "department_id",
+            "salary"
+          ],
+          [
+            "Nguyễn Minh Quân",
+            "1",
+            "60000"
+          ]
+        ],
         "result": true
       },
       {
@@ -237,9 +375,21 @@
           },
           {
             "table": [
-              ["order_id", "customer_id", "total_amount"],
-              ["18", "5", "990"],
-              ["30", "5", "990"]
+              [
+                "order_id",
+                "customer_id",
+                "total_amount"
+              ],
+              [
+                "18",
+                "5",
+                "990"
+              ],
+              [
+                "30",
+                "5",
+                "990"
+              ]
             ],
             "result": true
           }
@@ -302,19 +452,56 @@
             "text": "Với mỗi khách hàng, tìm (các) đơn có `total_amount` lớn nhất trong số các đơn của khách đó: `order_id`, `customer_id`, `order_date`, `total_amount`. Sắp theo `customer_id`, rồi `order_id`."
           }
         ],
-        "tables": ["orders"],
+        "tables": [
+          "orders"
+        ],
         "reference": "SELECT o.order_id, o.customer_id, o.order_date, o.total_amount\nFROM orders o\nWHERE o.total_amount = (\n    SELECT MAX(o2.total_amount)\n    FROM orders o2\n    WHERE o2.customer_id = o.customer_id\n)\nORDER BY o.customer_id, o.order_id",
         "ordered": true,
         "hint": "so sánh `total_amount` của mỗi đơn với giá trị lớn nhất trong các đơn **cùng khách**.",
         "result": {
           "table": [
-            ["order_id", "customer_id", "order_date", "total_amount"],
-            ["32", "1", "2025-11-11", "1940"],
-            ["2", "2", "2024-01-18", "6110"],
-            ["3", "3", "2024-02-02", "1890"],
-            ["5", "4", "2024-03-03", "8050"],
-            ["18", "5", "2024-12-20", "990"],
-            ["30", "5", "2025-09-27", "990"]
+            [
+              "order_id",
+              "customer_id",
+              "order_date",
+              "total_amount"
+            ],
+            [
+              "32",
+              "1",
+              "2025-11-11",
+              "1940"
+            ],
+            [
+              "2",
+              "2",
+              "2024-01-18",
+              "6110"
+            ],
+            [
+              "3",
+              "3",
+              "2024-02-02",
+              "1890"
+            ],
+            [
+              "5",
+              "4",
+              "2024-03-03",
+              "8050"
+            ],
+            [
+              "18",
+              "5",
+              "2024-12-20",
+              "990"
+            ],
+            [
+              "30",
+              "5",
+              "2025-09-27",
+              "990"
+            ]
           ],
           "more": 6
         },
@@ -331,19 +518,49 @@
             "text": "Với mỗi khách đã từng đặt hàng, tìm đơn hàng **đầu tiên** của họ: `customer_id`, `order_id`, `order_date`. Sắp theo `customer_id`."
           }
         ],
-        "tables": ["orders"],
+        "tables": [
+          "orders"
+        ],
         "reference": "SELECT o.customer_id, o.order_id, o.order_date\nFROM orders o\nWHERE o.order_date = (\n    SELECT MIN(o2.order_date)\n    FROM orders o2\n    WHERE o2.customer_id = o.customer_id\n)\nORDER BY o.customer_id",
         "ordered": true,
         "hint": "đơn đầu tiên là đơn có ngày đặt nhỏ nhất trong các đơn của cùng khách.",
         "result": {
           "table": [
-            ["customer_id", "order_id", "order_date"],
-            ["1", "1", "2024-01-05"],
-            ["2", "2", "2024-01-18"],
-            ["3", "3", "2024-02-02"],
-            ["4", "5", "2024-03-03"],
-            ["5", "6", "2024-03-21"],
-            ["6", "7", "2024-04-09"]
+            [
+              "customer_id",
+              "order_id",
+              "order_date"
+            ],
+            [
+              "1",
+              "1",
+              "2024-01-05"
+            ],
+            [
+              "2",
+              "2",
+              "2024-01-18"
+            ],
+            [
+              "3",
+              "3",
+              "2024-02-02"
+            ],
+            [
+              "4",
+              "5",
+              "2024-03-03"
+            ],
+            [
+              "5",
+              "6",
+              "2024-03-21"
+            ],
+            [
+              "6",
+              "7",
+              "2024-04-09"
+            ]
           ],
           "more": 5
         },
@@ -360,19 +577,57 @@
             "text": "Với **mọi** sản phẩm, hiển thị `product_id`, `product_name`, số lượt đánh giá (`so_danh_gia`) và điểm trung bình (`diem_tb`, làm tròn một chữ số thập phân). Sắp `so_danh_gia` giảm dần, rồi theo `product_id`."
           }
         ],
-        "tables": ["products", "reviews"],
+        "tables": [
+          "products",
+          "reviews"
+        ],
         "reference": "SELECT p.product_id, p.product_name,\n       (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.product_id) AS so_danh_gia,\n       (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.product_id) AS diem_tb\nFROM products p\nORDER BY so_danh_gia DESC, p.product_id",
         "ordered": true,
         "hint": "hai truy vấn con tương quan trong `SELECT`, mỗi truy vấn con tính một con số trên bảng `reviews`.",
         "result": {
           "table": [
-            ["product_id", "product_name", "so_danh_gia", "diem_tb"],
-            ["6", "Điện thoại Nova 5", "3", "4.0"],
-            ["8", "Tai nghe Bluetooth Q2", "3", "3.7"],
-            ["12", "Nồi chiên không dầu", "3", "4.7"],
-            ["1", "Áo thun nam basic", "2", "4.5"],
-            ["4", "Quần jean nam", "2", "3.5"],
-            ["15", "Máy xay sinh tố", "2", "4.5"]
+            [
+              "product_id",
+              "product_name",
+              "so_danh_gia",
+              "diem_tb"
+            ],
+            [
+              "6",
+              "Điện thoại Nova 5",
+              "3",
+              "4.0"
+            ],
+            [
+              "8",
+              "Tai nghe Bluetooth Q2",
+              "3",
+              "3.7"
+            ],
+            [
+              "12",
+              "Nồi chiên không dầu",
+              "3",
+              "4.7"
+            ],
+            [
+              "1",
+              "Áo thun nam basic",
+              "2",
+              "4.5"
+            ],
+            [
+              "4",
+              "Quần jean nam",
+              "2",
+              "3.5"
+            ],
+            [
+              "15",
+              "Máy xay sinh tố",
+              "2",
+              "4.5"
+            ]
           ],
           "more": 14
         },

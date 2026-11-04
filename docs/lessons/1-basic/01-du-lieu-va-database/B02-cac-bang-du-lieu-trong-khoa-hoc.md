@@ -46,6 +46,8 @@ Riêng bảng `order_items` dùng **hai** cột `order_id` và `product_id` làm
 
 ## Các bảng nối với nhau thế nào?
 
+![Sơ đồ mười bảng của cửa hàng: mỗi bảng ghi số dòng, khóa chính và khóa ngoại; mũi tên đi từ khóa ngoại tới khóa chính nó trỏ tới, employees và categories trỏ tới chính mình, months đứng riêng vì nối theo ngày](images/basic-02/cac-bang-va-khoa.svg)
+
 Hãy xem vài sản phẩm đầu tiên:
 
 ```sql
