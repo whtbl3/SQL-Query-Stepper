@@ -11,6 +11,9 @@ import secrets
 import threading
 
 COOKIE = "stepwise_session"
+# A readable hint of who signed in, so the page can open at once; it proves nothing: the
+# API trusts only the HTTP-only session cookie.
+HINT = "stepwise_user"
 
 _sessions: dict[str, str] = {}
 _lock = threading.Lock()

@@ -77,3 +77,14 @@ def test_the_session_cookie_is_http_only_same_site_and_for_the_browser_session(c
     assert "samesite=lax" in cookie
     assert "path=/" in cookie
     assert "max-age" not in cookie and "expires" not in cookie
+
+
+def test_a_readable_hint_names_the_learner_but_opens_nothing(client):
+    """The page reads the hint to open at once; the API trusts only the session cookie."""
+    r = client.post("/api/session", json={"name": "admin", "password": "admin"})
+    assert r.cookies.get("stepwise_user") == "admin"
+    fake = TestClient(app_module.app)
+    fake.cookies.set("stepwise_user", "admin")
+    assert fake.get("/api/tables").status_code == 401
+    # Asking without a session clears a stale hint.
+    assert "stepwise_user=" in fake.get("/api/session").headers.get("set-cookie", "")

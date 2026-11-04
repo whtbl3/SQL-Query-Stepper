@@ -258,6 +258,7 @@ def sign_in(body: SessionIn):
     response.set_cookie(
         auth.COOKIE, auth.open_session(body.name), httponly=True, samesite="lax", path="/"
     )
+    response.set_cookie(auth.HINT, body.name, samesite="lax", path="/")
     return response
 
 
@@ -265,7 +266,9 @@ def sign_in(body: SessionIn):
 def session(request: Request):
     name = auth.name_of(request.cookies.get(auth.COOKIE))
     if name is None:
-        return JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+        response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+        response.delete_cookie(auth.HINT, path="/")
+        return response
     return {"name": name}
 
 
@@ -274,6 +277,7 @@ def sign_out(request: Request):
     auth.close(request.cookies.get(auth.COOKIE))
     response = JSONResponse({"signed_out": True})
     response.delete_cookie(auth.COOKIE, path="/")
+    response.delete_cookie(auth.HINT, path="/")
     return response
 
 

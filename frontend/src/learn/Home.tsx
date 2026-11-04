@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { dayOf, readDays, streakOf, xpOf } from "./activity";
 import { ProgressBar } from "./bits";
 import {
   LEVELS,
@@ -23,7 +24,7 @@ const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? 
  *  a small card for that lesson's course: its name, its progress and "Continue learning",
  *  which opens the course page. Opening a lesson completes nothing: progress only moves
  *  when a step is done or skipped. */
-function Hero({ progress }: { progress: Progress }) {
+function Hero({ progress, name }: { progress: Progress; name: string }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
@@ -56,26 +57,63 @@ function Hero({ progress }: { progress: Progress }) {
       aria-labelledby="continue-title"
       style={levelStyle(course.id)}
     >
-      <div className="continue-card">
-        <h1 id="continue-title" className="level">
-          SQL {course.title}
-        </h1>
-        <div className="continue-progress">
-          <ProgressBar
-            done={Math.round(finished * 100)}
-            total={lessons.length * 100}
-            label={`${course.title} progress`}
-            tone="course"
-          />
-          <span className="meta">{share}%</span>
+      <div className="continue-row">
+        <div className="continue-card">
+          <h1 id="continue-title" className="level">
+            SQL {course.title}
+          </h1>
+          <div className="continue-progress">
+            <ProgressBar
+              done={Math.round(finished * 100)}
+              total={lessons.length * 100}
+              label={`${course.title} progress`}
+              tone="course"
+            />
+            <span className="meta">{share}%</span>
+          </div>
+          <div className="actions">
+            <a className="btn btn-primary btn-large" href={courseHref(course.id)}>
+              Continue learning
+            </a>
+          </div>
         </div>
-        <div className="actions">
-          <a className="btn btn-primary btn-large" href={courseHref(course.id)}>
-            Continue learning
-          </a>
-        </div>
+        <ActivityCard progress={progress} name={name} />
       </div>
     </section>
+  );
+}
+
+/** My Activity (spec 043): who is learning, their daily streak and their XP, all from
+ *  finished steps (see activity.ts); nothing here is shown unless it was earned. */
+function ActivityCard({ progress, name }: { progress: Progress; name: string }) {
+  const streak = streakOf(readDays(), dayOf(new Date()));
+  const xp = xpOf(progress);
+  return (
+    <aside className="activity-card" aria-labelledby="activity-title">
+      <h2 id="activity-title" className="activity-head">
+        My activity
+      </h2>
+      <div className="activity-body">
+        <div className="who">
+          <span className="avatar" aria-hidden="true">
+            {name.trim().charAt(0).toUpperCase() || "?"}
+          </span>
+          <span className="who-name">{name}</span>
+        </div>
+        <dl className="activity-figures">
+          <div>
+            <dt>Daily streak</dt>
+            <dd>
+              {streak} {streak === 1 ? "day" : "days"}
+            </dd>
+          </div>
+          <div>
+            <dt>Total XP</dt>
+            <dd>{xp.toLocaleString("en")} XP</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
   );
 }
 
@@ -118,7 +156,7 @@ function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progres
 }
 
 /** Home (spec 042): the hero to continue, then the catalog to browse. */
-export function Home({ progress }: { progress: Progress }) {
+export function Home({ progress, name }: { progress: Progress; name: string }) {
   const [subject, setSubject] = useState<SubjectFilter>("all");
   const [level, setLevel] = useState<LevelFilter>("all");
   const shelf = filterShelf(SUBJECTS, subject, level);
@@ -129,7 +167,7 @@ export function Home({ progress }: { progress: Progress }) {
 
   return (
     <main className="ui page home">
-      <Hero progress={progress} />
+      <Hero progress={progress} name={name} />
       <section className="catalog" aria-labelledby="courses-title">
         <div className="catalog-head">
           <h2 id="courses-title">Courses</h2>

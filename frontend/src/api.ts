@@ -209,9 +209,31 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   });
   const data = await response.json();
   if (!response.ok) {
+    // The session ended (spec 043): the app shows the sign-in screen again.
+    if (response.status === 401) window.dispatchEvent(new Event(SIGNED_OUT));
     throw new ApiError(data.error ?? response.statusText, data.kind ?? "http");
   }
   return data as T;
+}
+
+/** Sent on window when the server says there is no session (spec 043). */
+export const SIGNED_OUT = "stepwise:signed-out";
+
+/** Signs in with the local account; throws ApiError ("Wrong name or password") if wrong. */
+export function signIn(name: string, password: string): Promise<{ name: string }> {
+  return request("POST", "/api/session", { name, password });
+}
+
+export function signOut(): Promise<unknown> {
+  return request("DELETE", "/api/session");
+}
+
+/** The signed-in name, or null without a session. Never raises the signed-out event. */
+export async function currentSession(): Promise<string | null> {
+  const response = await fetch("/api/session");
+  if (!response.ok) return null;
+  const data = (await response.json()) as { name: string };
+  return data.name;
 }
 
 const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);

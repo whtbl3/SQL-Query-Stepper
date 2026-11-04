@@ -1,0 +1,64 @@
+import { type FormEvent, useState } from "react";
+import { ApiError } from "../api";
+
+/** The sign-in screen (spec 043): one account, name and password, on the page's ground. */
+export function SignIn({
+  onSignIn,
+}: { onSignIn: (name: string, password: string) => Promise<void> }) {
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await onSignIn(name, password);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not reach the server; try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="ui page home sign-in">
+      <section className="sign-in-card" aria-labelledby="sign-in-title">
+        <p className="wordmark">Stepwise</p>
+        <h1 id="sign-in-title">Sign in to Stepwise</h1>
+        <form onSubmit={submit} className="sign-in-form">
+          <label className="field">
+            <span>Name</span>
+            <input
+              id="sign-in-name"
+              name="name"
+              autoComplete="username"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            <span>Password</span>
+            <input
+              id="sign-in-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <p className="sign-in-error" role="alert">
+            {error}
+          </p>
+          <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
+            {busy ? "Signing in" : "Sign in"}
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}

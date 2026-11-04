@@ -2,7 +2,7 @@ import { type Route, hrefOf } from "./router";
 
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
  *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
-export function LearnBar({ route }: { route: Route }) {
+export function LearnBar({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
   return (
     <header className="learn-bar ui">
       <nav className="pill-nav" aria-label="Main">
@@ -16,6 +16,9 @@ export function LearnBar({ route }: { route: Route }) {
           Courses
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+        <button type="button" className="sign-out" onClick={onSignOut}>
+          Sign out
+        </button>
       </nav>
     </header>
   );

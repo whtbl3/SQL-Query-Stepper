@@ -16,6 +16,12 @@ From: spec.md (Approved 2026-11-04) · Approved by: the author, 2026-11-04
 - e2e: `global-setup.ts` signs in once (storageState); `auth.spec.ts`; an activity case.
 - Docs: `docs/intent.md`, `docs/project-spec.md`, `docs/roadmap.md`.
 
+## Departure from the first plan
+A readable `stepwise_user` cookie (the name only, no proof) is set beside the HTTP-only
+session, so the page opens signed in at once instead of waiting for the server; the server
+is still asked, and the API trusts only the session cookie. Without it a screen waited on a
+round trip, and a lesson opened and left at once was never recorded.
+
 ## Order of work
 1. Backend auth, session tests, conftest helper. 2. Frontend session, sign-in screen, gate,
 sign out, e2e setup and auth spec. 3. Activity: rule and streak with tests, day recording,

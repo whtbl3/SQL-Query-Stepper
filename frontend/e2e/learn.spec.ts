@@ -26,6 +26,7 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue learning")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
+  await expect(page.locator(".activity-card")).toHaveCount(0);
   await page.getByRole("link", { name: "Start learning" }).click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
@@ -309,4 +310,25 @@ test("the Stepper beside Learn can be hidden, and running an example brings it b
   await expect(page.locator(".unit-stepper")).toBeVisible();
   await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
   await expect(page.getByRole("button", { name: "Hide Stepper" })).toBeVisible();
+});
+
+test("My activity shows the learner, a streak and XP earned only by finished steps", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.removeItem("sqlstepper.days"));
+  await fresh(page, "#/lesson/basic-09/learn");
+  await page.goto("/#/");
+  const card = page.locator(".activity-card");
+  await expect(card.locator(".who-name")).toHaveText("admin");
+  await expect(card.locator(".avatar")).toHaveText("A");
+  // Opening a lesson earns nothing.
+  await expect(card).toContainText("0 days");
+  await expect(card).toContainText("0 XP");
+  // Finishing Learn: a day in the streak and 10 XP.
+  await page.goto("/#/lesson/basic-09/learn");
+  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.goto("/#/");
+  await expect(card).toContainText("1 day");
+  await expect(card).toContainText("10 XP");
 });

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { dayOf, readDays, recordDays, writeDays } from "./activity";
 
 /** What the learner has done (spec 040), kept in this browser only. */
 export interface Progress {
@@ -80,7 +81,13 @@ export function useProgress(): [Progress, (change: (p: Progress) => Progress) =>
   const update = useCallback((change: (p: Progress) => Progress) => {
     setProgress((was) => {
       const next = change(was);
-      if (next !== was) write(next);
+      if (next !== was) {
+        write(next);
+        // The day of each newly finished step, for the streak (spec 043).
+        const days = readDays();
+        const dated = recordDays(days, was, next, dayOf(new Date()));
+        if (dated !== days) writeDays(dated);
+      }
       return next;
     });
   }, []);

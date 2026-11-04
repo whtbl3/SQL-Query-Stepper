@@ -22,3 +22,5 @@ build/
 frontend/test-results/
 frontend/playwright-report/
 docs/media/video/
+# A signed-in browser state for the browser tests (spec 043)
+frontend/e2e/.auth.json
