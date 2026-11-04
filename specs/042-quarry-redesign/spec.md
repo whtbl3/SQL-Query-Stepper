@@ -19,8 +19,8 @@ Stepwise; the tool keeps its name, SQL Query Stepper.
 Home becomes an editorial dashboard: a margin column of section names, a spacious "Continue
 learning" feature for the lesson the learner is on, and a shelf of subjects. SQL shows its
 three real courses; Python and Spark are shown as planned, with no lessons, counts or progress.
-Browsing by subject and level is available and quiet. The lesson page puts the Stepper on the
-left and the reading on the right, with the three steps as stations on one line and the
+Browsing by subject and level is available and quiet. The lesson page puts the reading on the
+left and the Stepper on the right (changed after review, 2026-11-03), with the three steps as stations on one line and the
 course's progress as one slim bar beside the title.
 
 ## Users and scenarios
@@ -40,7 +40,7 @@ Stepper beside the text.
       Python and Spark are marked planned with no counts or progress.
 - [x] Given a subject or level filter, when it matches nothing, then Home says so and offers
       to show everything.
-- [x] Given a lesson, then Learn and Practice show the Stepper on the left and the text on
+- [x] Given a lesson, then Learn and Practice show the text on the left and the Stepper on
       the right, Quiz is one column, and the three steps sit on one line at the top.
 - [x] Given every existing test, then it passes unchanged.
 

@@ -333,7 +333,10 @@ export function UnitPage({
       </header>
 
       <div className="unit-body">
-        {/* The Stepper leads (spec 042): it comes first, on the left; the text is beside it. */}
+        <section className="unit-column ui" aria-labelledby="unit-title">
+          {body}
+        </section>
+        {/* The Stepper sits on the right of the text (spec 042). */}
         {withStepper && (
           <div className="unit-stepper">
             <Stepper
@@ -346,9 +349,6 @@ export function UnitPage({
             />
           </div>
         )}
-        <section className="unit-column ui" aria-labelledby="unit-title">
-          {body}
-        </section>
       </div>
     </main>
   );

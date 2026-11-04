@@ -1120,7 +1120,7 @@
   background: var(--color-accent);
 }
 
-/* ---------- Lesson and review: the Stepper leads, the text beside it ---------- */
+/* ---------- Lesson and review: the text on the left, the Stepper on the right ---------- */
 
 .crumbs {
   display: flex;
@@ -1461,7 +1461,7 @@
 
 .unit-body {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   min-height: 0;
 }
 
@@ -1477,7 +1477,7 @@
   flex-direction: column;
   gap: var(--space-md);
   min-height: 0;
-  padding: var(--space-xl) var(--gutter) var(--space-2xl) var(--space-xl);
+  padding: var(--space-xl) var(--space-xl) var(--space-2xl) var(--gutter);
   overflow-y: auto;
 }
 
@@ -1497,10 +1497,10 @@
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  box-shadow: 1px 0 0 var(--color-line);
+  box-shadow: -1px 0 0 var(--color-line);
 }
 
-/* Learn reads as ruled rows beside the Stepper. */
+/* Learn reads as ruled rows, the Stepper beside it. */
 .learn-body,
 .practice {
   display: flex;

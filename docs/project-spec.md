@@ -229,7 +229,7 @@ dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green
 for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is the lesson to
 continue, then a shelf of subjects (`learn/catalog.ts`): SQL's three courses, Python and
-Spark planned (no lessons); filters by subject and level. Lessons put the Stepper left.
+Spark planned (no lessons); filters by subject and level. Lessons keep the text left and the Stepper right.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
