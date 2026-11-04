@@ -443,8 +443,8 @@ def _solved(title: str, body: list[str]) -> dict:
             exercise["hint"] = field[1]
         elif _is_sql(paragraph):
             # A query the task shows: written as code inside the task.
-            # Shown as written (its semicolon too); only the reference is run.
-            task.append(f"`{' '.join(paragraph)}`")
+            # Shown as written (its semicolon too), coloured; only the reference is run.
+            task.append("```sql\n" + "\n".join(paragraph) + "\n```")
         else:
             task.append("\n".join(paragraph))
     explain: list[str] = []

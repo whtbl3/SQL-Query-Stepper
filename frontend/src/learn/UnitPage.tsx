@@ -6,6 +6,7 @@ import { LearnContents, sectionId, sectionsOf } from "./LearnContents";
 import { LessonFigure } from "./LessonFigure";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
+import { sqlSpans } from "./SqlCode";
 import { StepBar } from "./StepBar";
 import { Inline, LessonTable, ProgressBar, TextBlock, Title } from "./bits";
 import {
@@ -239,7 +240,7 @@ export function UnitPage({
           "sql" in block ? (
             <figure key={block.sql} className="sql-block">
               <pre>
-                <code>{block.sql}</code>
+                <code>{sqlSpans(block.sql)}</code>
               </pre>
               <figcaption>
                 {block.caption && (

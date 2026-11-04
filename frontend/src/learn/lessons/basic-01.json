@@ -286,7 +286,7 @@
     "exercises": [
       {
         "title": "Câu lệnh SQL đầu tiên",
-        "task": "Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:\n\n`SELECT * FROM departments;`\n\nCâu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả.\n\nSau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?",
+        "task": "Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:\n\n```sql\nSELECT * FROM departments;\n```\n\nCâu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả.\n\nSau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?",
         "tables": ["departments"],
         "reference": "SELECT * FROM departments",
         "explain": "Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban."

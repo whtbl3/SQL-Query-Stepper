@@ -2414,3 +2414,42 @@ body:has(.home) .page-spot {
   margin: 0;
   color: var(--color-text-2);
 }
+
+/* SQL in a lesson's text (2026-11-04), coloured as in the editor. */
+.lesson-sql {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.sx-keyword {
+  color: var(--syntax-keyword);
+  font-weight: 600;
+}
+
+.sx-string {
+  color: var(--syntax-string);
+}
+
+.sx-number {
+  color: var(--syntax-number);
+}
+
+.sx-punct {
+  color: var(--syntax-punct);
+}
+
+.sx-fn {
+  color: var(--syntax-fn);
+}
+
+.sx-comment {
+  color: var(--color-muted);
+}

@@ -1,3 +1,4 @@
+import { SqlCode } from "./SqlCode";
 import { Check, TextBlock } from "./bits";
 import { type Feedback, rowText } from "./feedback";
 import type { Exercise } from "./lesson";
@@ -79,9 +80,15 @@ export function Practice({
       )}
       <h2>{exercise.title}</h2>
       <div className="question task">
-        {exercise.task.split("\n\n").map((part) => (
-          <TextBlock key={part} text={part} />
-        ))}
+        {exercise.task
+          .split("\n\n")
+          .map((part) =>
+            part.startsWith("```sql\n") ? (
+              <SqlCode key={part} code={part.slice(7).replace(/\n```$/, "")} />
+            ) : (
+              <TextBlock key={part} text={part} />
+            ),
+          )}
       </div>
       <p className="meta">
         Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right

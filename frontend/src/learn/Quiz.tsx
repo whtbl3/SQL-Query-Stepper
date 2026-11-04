@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sqlSpans } from "./SqlCode";
 import { Inline } from "./bits";
 import type { Question } from "./lesson";
 
@@ -94,7 +95,7 @@ export function Quiz({
       </p>
       {question.sql && (
         <pre className="quiz-sql">
-          <code>{question.sql}</code>
+          <code>{sqlSpans(question.sql)}</code>
         </pre>
       )}
       <fieldset className="options" disabled={submitted}>

@@ -534,7 +534,8 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
         {
             "title": "Câu lệnh đầu tiên",
             "task": (
-                "Chạy câu lệnh sau:\n\n`SELECT * FROM departments;`\n\nBảng có bao nhiêu **cột**?"
+                "Chạy câu lệnh sau:\n\n```sql\nSELECT * FROM departments;\n```\n\n"
+                "Bảng có bao nhiêu **cột**?"
             ),
             "tables": ["departments"],
             "reference": "SELECT * FROM departments",
