@@ -32,10 +32,14 @@ import {
 } from "./api";
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
+import course from "./learn/course-data.json";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
 import { sampleShape } from "./sampleTables";
 import samples from "./samples.json";
+
+// The course's own tables (spec 047): what every lesson runs on, typed as the seed says.
+const COURSE_TABLES = course.tables as GridTable[];
 import { stepAtOffset } from "./sqlTarget";
 import {
   type LoadEntry,
@@ -479,15 +483,41 @@ export function Stepper({
     await onRun(query);
   }
 
-  // A lesson's request: show its query on the sample tables, and run it when asked.
+  // The course's tables, missing or changed (a sample of the same name replaced them).
+  const missingCourse = COURSE_TABLES.filter((t) => {
+    const have = tables.find((loaded) => loaded.name === t.name);
+    if (!have) return true;
+    return (
+      have.rows.length !== t.rows.length ||
+      have.columns.join("\n") !== t.columns.map((c) => c.name).join("\n")
+    );
+  });
+
+  /** Load the course's tables that are missing or changed, typed as the seed declares. */
+  async function loadCourse(): Promise<boolean> {
+    if (missingCourse.length === 0) return true;
+    const ok = await load(
+      missingCourse.map((t) => ({ kind: "grid" as const, text: JSON.stringify(t), name: t.name })),
+    );
+    setTables(await listTables());
+    return ok;
+  }
+
+  // A lesson's request: show its query on the course's tables, and run it when asked.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request counts
   useEffect(() => {
     if (!request) return;
-    if (request.run) tryExample(request.sql);
-    else {
+    const loadSet = embedded ? loadCourse : loadSamples;
+    if (request.run) {
+      loadSet().then((ok) => {
+        if (!ok) return;
+        setSql(request.sql);
+        onRun(request.sql);
+      });
+    } else {
       setSql(request.sql);
       setPlaying(false);
-      loadSamples();
+      loadSet();
     }
   }, [request?.nonce]);
 
@@ -965,7 +995,7 @@ export function Stepper({
               <div className="empty embedded-empty">
                 <p className="hint">
                   Run a query to step through it here, one clause at a time. The lesson’s examples
-                  load the sample tables for you.
+                  load the course’s tables for you.
                 </p>
               </div>
             ) : (
@@ -985,6 +1015,14 @@ export function Stepper({
                     {missingSamples.length === 0 ? "Sample tables loaded" : "Load sample tables"}
                   </button>
                   <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
+                </div>
+                <div className="welcome-load">
+                  <button type="button" onClick={loadCourse} disabled={missingCourse.length === 0}>
+                    {missingCourse.length === 0 ? "Course data loaded" : "Load the course data"}
+                  </button>
+                  <span className="hint">
+                    The tables the lessons use: {COURSE_TABLES.map((t) => t.name).join(", ")}
+                  </span>
                 </div>
                 <ExampleList onPick={tryExample} />
               </div>

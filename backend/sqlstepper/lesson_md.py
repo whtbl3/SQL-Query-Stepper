@@ -12,6 +12,7 @@ is kept from the lesson file already there.
 
 import contextlib
 import json
+import logging
 import re
 import sys
 import time
@@ -41,8 +42,18 @@ LABELS = {
 _FIELD = re.compile(r"^([^:`]{2,40}):\s*(.*)$")
 _FENCE = re.compile(r"^```(\w*)\s*$")
 _LESSON = re.compile(r"^#\s+(?:lesson|bài)\s*:\s*(\S+)", re.I)
-_QUESTION = re.compile(r"^###\s+(?:question|câu)\s*\d*\s*(?::\s*(.+)|\.?\s*)$", re.I)
-_EXERCISE = re.compile(r"^###\s+(?:exercise|bài)\s*\d*\s*[:.]\s*(.+)$", re.I)
+_QUESTION = re.compile(r"^#{3,4}\s+(?:question|câu)\s*\d*\s*(?::\s*(.+)|\.?\s*)$", re.I)
+_EXERCISE = re.compile(r"^#{2,3}\s+(?:exercise|bài|phần|part)\s*\d*\s*[:.]\s*(.+)$", re.I)
+# A chapter quiz's group of questions: "### B04 · SELECT…", "## Câu hỏi tổng hợp".
+_GROUP = re.compile(r"^#{2,3}\s+(.+?)\s*$")
+_MORE = re.compile(r"^\*…\s*(?:và|and)\s*(\d+)\s*(?:dòng|rows?)\s*(?:nữa|more)\*$", re.I)
+_MINUTES = re.compile(r"^\*(\d+)\s*(?:phút|min)[^*]*\*$", re.I)
+# A draft file named by its unit code: B07-…, I12-…, A41-….
+_CODE = re.compile(r"^([BIA])(\d{2})(?:-|$)")
+_COURSES = {"B": "basic", "I": "intermediate", "A": "advanced"}
+COURSE_DATA = LEARN / "course-data.json"
+# sqlglot warns of every statement it cannot read (EXPLAIN…); those are only shown here.
+logging.getLogger("sqlglot").setLevel(logging.ERROR)
 _OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
 # The author's own format (2026-11-04): "- A. text" options, "**Đáp án: B.** why".
 _LETTER = re.compile(r"^-\s+([A-H])[.)]\s+(.+)$")
@@ -198,6 +209,11 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
             flush()
             blocks.append({"heading": line[4:].strip()})
             i += 1
+        elif _FENCE.match(line) and _FENCE.match(line).group(1).lower() not in ("", "sql"):
+            # A fence of something else (text, python…): shown as it is written.
+            flush()
+            code, i = _fence(lines, i)
+            blocks.append({"plain": code})
         elif _FENCE.match(line):
             flush()
             sql, i = _fence(lines, i)
@@ -336,6 +352,143 @@ def _paragraphs(lines: list[str]) -> list[list[str]]:
     return [p for p in out if p]
 
 
+def _course_tables() -> set[str]:
+    if not COURSE_DATA.exists():
+        return set()
+    return {t["name"] for t in json.loads(COURSE_DATA.read_text())["tables"]}
+
+
+_KNOWN: set[str] | None = None
+
+
+def runs(sql: str) -> bool:
+    """A query the Stepper can run on the course data: one SELECT (or set operation of
+    SELECTs), reading only the course's tables and its own CTEs. Anything else is shown."""
+    import sqlglot
+    from sqlglot import exp
+
+    global _KNOWN
+    if _KNOWN is None:
+        _KNOWN = _course_tables()
+    try:
+        trees = [t for t in sqlglot.parse(_statement(sql), dialect="duckdb") if t is not None]
+    except sqlglot.errors.ParseError:
+        return False
+    if len(trees) != 1 or not isinstance(trees[0], (exp.Select, exp.SetOperation)):
+        return False
+    # A fragment ("FROM orders o JOIN …") is part of an explanation, not a query to run.
+    if not re.match(r"(?is)^\s*(\(\s*)*(select|with)\b", sql):
+        return False
+    tree = trees[0]
+    # Table functions (query('…'), read_csv…) and grouping the Stepper does not step yet.
+    if any(not isinstance(t.this, exp.Identifier) for t in tree.find_all(exp.Table)):
+        return False
+    if any(tree.find_all(exp.Rollup, exp.Cube, exp.GroupingSets)):
+        return False
+    ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
+    named = {t.name for t in tree.find_all(exp.Table) if t.name}
+    return named <= (_KNOWN | ctes)
+
+
+# A statement that may change the data: queries after it in a unit see another database.
+_CHANGES = re.compile(r"(?is)^\s*(insert|update|delete|drop|alter|truncate|merge|copy)\b")
+
+
+def changes_course_data(sql: str) -> bool:
+    """Whether a statement writes to one of the course's tables (a table the unit creates
+    itself does not count). When unsure, it does."""
+    import sqlglot
+    from sqlglot import exp
+
+    if not any(_CHANGES.match(part) for part in _statement(sql).split(";") if part.strip()):
+        return False
+    global _KNOWN
+    if _KNOWN is None:
+        _KNOWN = _course_tables()
+    try:
+        trees = [t for t in sqlglot.parse(sql, dialect="duckdb") if t is not None]
+    except sqlglot.errors.ParseError:
+        return True
+    for tree in trees:
+        if isinstance(tree, exp.Command):
+            return True
+        if isinstance(tree, (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Alter, exp.Merge)):
+            target = tree.this if isinstance(tree.this, exp.Table) else tree.find(exp.Table)
+            if target is None or target.name in _KNOWN:
+                return True
+    return False
+
+
+# Set while a unit is converted: whether a statement before has changed the data.
+_STATE = {"changed": False}
+
+
+_ERROR = re.compile(r"^\*\*(?:lỗi|error)\*\*:?$", re.I)
+
+
+def _attach(blocks: list[dict]) -> list[dict]:
+    """Ties a stated result to its query: a table after "**Kết quả:**" right after a SQL
+    block is that query's result; "*… và N dòng nữa*" after it says how many rows were left
+    out; a "**Lỗi**" and an error after a query mark a query meant to fail. A query the
+    Stepper cannot run, or that runs after the unit changed the data, is shown only."""
+    out: list[dict] = []
+    for block in blocks:
+        text = block.get("text", "")
+        last = out[-1] if out else {}
+        before = out[-2] if len(out) > 1 else {}
+        if "table" in block and _RESULT.match(last.get("text", "")) and "sql" in before:
+            block = {**block, "result": True}
+        if "plain" in block and _ERROR.match(last.get("text", "")) and "sql" in before:
+            before["fails"] = True
+        found = _MORE.match(text.strip()) if text else None
+        if found and "table" in last:
+            last["more"] = int(found.group(1))
+            continue
+        if "sql" in block:
+            if _STATE["changed"] or not runs(block["sql"]):
+                block = {**block, "run": False}
+            if changes_course_data(block["sql"]):
+                _STATE["changed"] = True
+        out.append(block)
+    return out
+
+
+def _orders(sql: str) -> bool:
+    """Whether a query sorts its result at the top: then its row order is part of it."""
+    import sqlglot
+
+    try:
+        tree = sqlglot.parse_one(_statement(sql), dialect="duckdb")
+    except sqlglot.errors.ParseError:
+        return False
+    return tree.args.get("order") is not None
+
+
+def _blocks(lines: list[str], unit: str = "") -> list[dict]:
+    """Blocks of the author's own text: paragraphs, SQL with its results, tables, notes."""
+    return _attach(_learn(lines, unit))
+
+
+def unit_of(path: Path) -> str | None:
+    """The unit a draft is for, by its file name (B07-… is basic-07), or None."""
+    found = _CODE.match(path.stem)
+    if not found:
+        return None
+    return f"{_COURSES[found.group(1)]}-{found.group(2)}"
+
+
+def drafts() -> dict[str, Path]:
+    """Every draft by its unit: the course folders' B/I/A files, and any `<unit>.md`."""
+    out: dict[str, Path] = {}
+    for path in sorted(DRAFTS.glob("[123]-*/**/*.md")):
+        unit = unit_of(path)
+        if unit:
+            out[unit] = path
+    for path in sorted(DRAFTS.glob("*.md")):
+        out.setdefault(path.stem, path)
+    return out
+
+
 def _items(lines: list[str], heading: re.Pattern) -> list[tuple[str, list[str]]]:
     items: list[tuple[str, list[str]]] = []
     for line in lines:
@@ -348,50 +501,72 @@ def _items(lines: list[str], heading: re.Pattern) -> list[tuple[str, list[str]]]
 
 
 def _lettered(text: str, body: list[str]) -> dict:
-    """A question in the author's own format: the question on the lines under its title,
-    "- A." options, and one "**Đáp án: X.**" explanation for all of them."""
+    """A question in the author's own format: the question (and any query) under its title,
+    "- A." options, then "**Đáp án: X.**" with the why for all of them; what follows the
+    why (a result, a note) is shown once the answer is given."""
+    first = next((n for n, x in enumerate(body) if _LETTER.match(x.strip())), len(body))
+    answer_at = next(n for n, x in enumerate(body) if _ANSWER.match(x.strip()))
     question: dict = {}
     words: list[str] = []
-    options: list[str] = []
-    answer = None
-    why: list[str] = []
-    for line in (x.strip() for x in body):
-        option = _LETTER.match(line)
-        found = _ANSWER.match(line)
-        if found:
-            answer = "ABCDEFGH".index(found.group(1).upper())
-            why = [found.group(2).strip()]
-        elif answer is not None:
-            if line:
-                why.append(line)
-        elif option:
-            options.append(option.group(2).strip())
-        elif line and not options:
-            words.append(line)
-    if _is_sql(words):
-        question["sql"] = "\n".join(words)
-        words = []
+    for block in _blocks(body[:first]):
+        if "sql" in block and "sql" not in question:
+            question["sql"] = block["sql"]
+        elif "text" in block:
+            words.append(block["text"].replace("\n", " "))
+        elif "table" in block or "plain" in block or "note" in block:
+            question.setdefault("blocks", []).append(block)
+    options = [
+        _LETTER.match(x.strip()).group(2).strip()
+        for x in body[first:answer_at]
+        if _LETTER.match(x.strip())
+    ]
+    found = _ANSWER.match(body[answer_at].strip())
+    answer = "ABCDEFGH".index(found.group(1).upper())
+    rest = body[answer_at + 1 :]
+    cut = next((n for n, x in enumerate(rest) if not x.strip()), len(rest))
+    why = " ".join([found.group(2).strip(), *(x.strip() for x in rest[:cut])]).strip()
     title = text or " ".join(words)
-    if answer is None or answer >= len(options):
+    if text and words:
+        question["text"] = " ".join(words)
+    if answer >= len(options):
         raise DraftError(f"question {title!r} needs a '**Đáp án: X.**' line naming an option")
-    explained = " ".join(w for w in why if w)
-    if not explained:
+    if not why:
         raise DraftError(f"question {title!r}: the Đáp án line needs a Why")
-    return {
+    after = _blocks(rest[cut:])
+    out = {
         "question": title,
         **question,
         "options": [
-            {"text": o, **({"correct": True} if n == answer else {}), "why": explained}
+            {"text": o, **({"correct": True} if n == answer else {}), "why": why}
             for n, o in enumerate(options)
         ],
     }
+    if after:
+        out["after"] = after
+    return out
 
 
 def _quiz(lines: list[str]) -> list[dict]:
     questions = []
-    for text, body in _items(lines, _QUESTION):
+    # A chapter quiz groups its questions under a heading per lesson ("### B04 · …").
+    group = None
+    items: list[tuple[str | None, str, list[str]]] = []
+    for line in lines:
+        found = _QUESTION.match(line)
+        heading = None if found else _GROUP.match(line)
+        if found:
+            items.append((group, (found.group(1) or "").strip(), []))
+        elif heading:
+            title = heading.group(1)
+            group = None if re.match(r"(?i)ôn lại", title) else title
+        elif items:
+            items[-1][2].append(line)
+    for source, text, body in items:
         if any(_ANSWER.match(x.strip()) for x in body):
-            questions.append(_lettered(text, body))
+            question = _lettered(text, body)
+            if source:
+                question = {"from": source, **question}
+            questions.append(question)
             continue
         question: dict = {"question": text}
         options: list[dict] = []
@@ -433,55 +608,59 @@ def _quiz(lines: list[str]) -> list[dict]:
 
 def _solved(title: str, body: list[str]) -> dict:
     """An exercise in the author's own format: the task, then "**Lời giải**" with the query,
-    its "**Kết quả:**" table (checked, not kept) and what the result says."""
+    its "**Kết quả:**" table, and what the result says.
+
+    When the solution starts with a query the Stepper runs, the exercise is checked against
+    it, and what follows it is shown once solved (`after`); its stated result is kept for the
+    tests (`result`), not shown. Otherwise (CREATE, INSERT, a table made in the exercise) it
+    is a worked example, read and never checked."""
     split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), len(body))
     exercise: dict = {"title": title}
-    task: list[str] = []
-    for paragraph in _paragraphs(body[:split]):
-        field = _field(paragraph[0])
-        if field and field[0] == "hint" and len(paragraph) == 1:
+    task: list[dict] = []
+    for block in _blocks(body[:split]):
+        field = _field(block.get("text", "")) if "\n" not in block.get("text", "x\n") else None
+        if field and field[0] == "hint":
             exercise["hint"] = field[1]
-        elif _is_sql(paragraph):
-            # A query the task shows: written as code inside the task.
-            # Shown as written (its semicolon too), coloured; only the reference is run.
-            task.append("```sql\n" + "\n".join(paragraph) + "\n```")
         else:
-            task.append("\n".join(paragraph))
-    explain: list[str] = []
-    for paragraph in _paragraphs(body[split + 1 :]):
-        if "reference" not in exercise and _is_sql(paragraph):
-            exercise["reference"] = _statement("\n".join(paragraph))
-        elif _RESULT.match(paragraph[0]) or _is_table(paragraph):
-            continue  # The stated result is checked by the tests, not kept.
-        elif "reference" in exercise:
-            explain.append("\n".join(paragraph))
+            task.append(block)
     if not task:
         raise DraftError(f"exercise {title!r} has no task")
-    if "reference" not in exercise:
-        raise DraftError(f"exercise {title!r} has no query under '**Lời giải**'")
-    exercise["task"] = "\n\n".join(task)
-    exercise["tables"] = _tables_of(exercise["reference"])
-    if explain:
-        exercise["explain"] = "\n\n".join(explain)
-    order = ["title", "task", "tables", "reference", "hint", "explain"]
+    solution = _blocks(body[split + 1 :])
+    if not solution:
+        raise DraftError(f"exercise {title!r} has nothing under '**Lời giải**'")
+    first = next((n for n, b in enumerate(solution) if "sql" in b), None)
+    lead = solution[first] if first is not None else {"run": False}
+    exercise["task"] = task
+    if first is not None and lead.get("run", True):
+        exercise["reference"] = _statement(lead["sql"])
+        exercise["tables"] = _tables_of(exercise["reference"])
+        if _orders(exercise["reference"]):
+            exercise["ordered"] = True
+        rest = solution[first + 1 :]
+        if len(rest) > 1 and rest[1].get("result"):
+            stated = rest[1]
+            rest = rest[2:]
+            exercise["result"] = {k: stated[k] for k in ("table", "more") if k in stated}
+        # Words before the query, and all after its result, are shown once it is solved.
+        if solution[:first] + rest:
+            exercise["after"] = solution[:first] + rest
+    else:
+        exercise["worked"] = True
+        exercise["tables"] = []
+        exercise["solution"] = solution
+    order = [
+        "title",
+        "task",
+        "tables",
+        "reference",
+        "ordered",
+        "hint",
+        "worked",
+        "solution",
+        "result",
+        "after",
+    ]
     return {k: exercise[k] for k in order if k in exercise}
-
-
-def stated_results(draft: str) -> list[tuple[str, list[list[str]]]]:
-    """Each exercise's query and the result table its draft states under "**Kết quả:**"."""
-    out = []
-    for _, body in _items(_sections(_clean(draft)).get("practice", []), _EXERCISE):
-        split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), None)
-        if split is None:
-            continue
-        reference = None
-        for paragraph in _paragraphs(body[split + 1 :]):
-            if reference is None and _is_sql(paragraph):
-                reference = _statement("\n".join(paragraph))
-            elif reference and _is_table(paragraph):
-                out.append((reference, _table(paragraph)))
-                break
-    return out
 
 
 def _practice(lines: list[str]) -> list[dict]:
@@ -524,6 +703,62 @@ def _practice(lines: list[str]) -> list[dict]:
     return exercises
 
 
+def _kind(lines: list[str]) -> str:
+    """The kind of unit a draft in the author's own format is, by its title (spec 045)."""
+    title = next((x[2:].strip() for x in lines if x.startswith("# ")), "")
+    if re.match(r"(?i)^quiz\b", title):
+        return "quiz"
+    if re.match(r"(?i)^(thực hành\s*:|bài tổng hợp|dự án cuối)", title):
+        return "practice"
+    return "lesson"
+
+
+def _whole(lines: list[str], kind: str) -> dict:
+    """A chapter quiz or practice draft: its opening, then its questions or exercises."""
+    body = [x for x in lines if not x.startswith("# ") and not _READING_TIME.match(x.strip())]
+    pattern = _QUESTION if kind == "quiz" else _EXERCISE
+    start = next(
+        (n for n, x in enumerate(body) if pattern.match(x) or (kind == "quiz" and _GROUP.match(x))),
+        len(body),
+    )
+    intro = _blocks(body[:start])
+    part: dict = {}
+    if intro:
+        part["intro"] = intro
+    rest = body[start:]
+    # After the exercises, a "## " part of its own ("Học gì tiếp?") closes the unit.
+    end = next(
+        (
+            n
+            for n, x in enumerate(rest)
+            if kind == "practice" and re.match(r"^##\s", x) and not _EXERCISE.match(x)
+        ),
+        len(rest),
+    )
+    if kind == "quiz":
+        part["questions"] = _quiz(rest)
+        return part
+    lines = rest[:end]
+    # "## Phần 1. …" with "### Bài 1. …" under it: the parts group the exercises.
+    if any(re.match(r"^###\s", x) and _EXERCISE.match(x) for x in lines):
+        exercises = []
+        group = None
+        chunk: list[str] = []
+        for line in [*lines, "## \x00"]:
+            if re.match(r"^##\s", line):
+                for exercise in _practice(chunk):
+                    exercises.append({"part": group, **exercise} if group else exercise)
+                group, chunk = line[3:].strip(), []
+            else:
+                chunk.append(line)
+        part["exercises"] = exercises
+    else:
+        part["exercises"] = _practice(lines)
+    if outro := _blocks(rest[end:]):
+        part["outro"] = outro
+    return part
+
+
 def convert(draft: str, existing: dict | None = None, unit: str | None = None) -> dict:
     """A lesson file from a draft; a data figure's query and shows come from `existing`.
     The unit is the draft's `# Lesson:` line, else `unit` (the draft's file name)."""
@@ -531,9 +766,23 @@ def convert(draft: str, existing: dict | None = None, unit: str | None = None) -
     unit = next((m.group(1) for m in map(_LESSON.match, lines) if m), None) or unit
     if not unit:
         raise DraftError("no '# Lesson: <unit id>' line")
-    parts = _sections(lines)
     out: dict = {"unit": unit}
-    learn = _learn(parts.get("learn", []), unit)
+    _STATE["changed"] = False
+    minutes = next((int(m.group(1)) for m in map(_MINUTES.match, lines[:6]) if m), None)
+    if minutes:
+        out["minutes"] = minutes
+    labelled = any(_LESSON.match(x) for x in lines) or any(_part(x) == "learn" for x in lines)
+    kind = "lesson" if labelled else _kind(lines)
+    if kind == "quiz":
+        out["quiz"] = _whole(lines, kind)
+        return out
+    if kind == "practice":
+        out["practice"] = _whole(lines, kind)
+        return out
+    parts = _sections(lines)
+    learn = (
+        _learn(parts.get("learn", []), unit) if labelled else _blocks(parts.get("learn", []), unit)
+    )
     kept = {
         b["figure"]: b for b in (existing or {}).get("learn", {}).get("blocks", []) if "figure" in b
     }
@@ -613,8 +862,9 @@ def check(units: list[str]) -> int:
     """Read drafts without writing anything: errors, a summary, and whether the lesson file
     is out of date. Returns the number of drafts with an error."""
     failed = 0
+    found = drafts()
     for unit in units:
-        draft = DRAFTS / f"{unit}.md"
+        draft = found.get(unit, DRAFTS / f"{unit}.md")
         if not draft.exists():
             print(f"{unit}: no draft at {draft.relative_to(ROOT)}")
             failed += 1
@@ -638,12 +888,22 @@ def check(units: list[str]) -> int:
 
 
 def main(units: list[str]) -> None:
-    for unit in units or sorted(p.stem for p in DRAFTS.glob("*.md")):
+    found = drafts()
+    failed = []
+    for unit in units or sorted(found):
         path = target(unit)
         existing = json.loads(path.read_text()) if path.exists() else None
-        lesson = convert((DRAFTS / f"{unit}.md").read_text(), existing, unit)
+        try:
+            lesson = convert(found[unit].read_text(), existing, unit)
+        except DraftError as e:
+            print(f"{unit}: ERROR {e}")
+            failed.append(unit)
+            continue
         path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")
         print(f"{unit} -> {path.relative_to(ROOT)}")
+    if failed:
+        print(f"{len(failed)} drafts not converted: {', '.join(failed)}")
+        sys.exit(1)
 
 
 def watch() -> None:
@@ -651,24 +911,24 @@ def watch() -> None:
     hot reload running (`make dev-ui`), the page shows the change at once. Figures already
     drawn stay; a new [Vẽ] block shows as "could not be shown" until it is drawn."""
     # The drafts as they are now are not news; a save, or a new draft, is.
-    seen = {draft: draft.stat().st_mtime for draft in DRAFTS.glob("*.md")}
-    print(f"Watching {DRAFTS.relative_to(ROOT)}/*.md (Ctrl+C to stop)", flush=True)
+    seen = {draft: draft.stat().st_mtime for draft in drafts().values()}
+    print(f"Watching the drafts in {DRAFTS.relative_to(ROOT)} (Ctrl+C to stop)", flush=True)
     while True:
-        for draft in sorted(DRAFTS.glob("*.md")):
+        for unit, draft in drafts().items():
             stamp = draft.stat().st_mtime
             if seen.get(draft) == stamp:
                 continue
             seen[draft] = stamp
-            path = target(draft.stem)
+            path = target(unit)
             existing = json.loads(path.read_text()) if path.exists() else None
             try:
-                lesson = convert(draft.read_text(), existing, draft.stem)
+                lesson = convert(draft.read_text(), existing, unit)
             except DraftError as e:
-                print(f"{draft.stem}: ERROR {e} (the lesson is unchanged)", flush=True)
+                print(f"{unit}: ERROR {e} (the lesson is unchanged)", flush=True)
                 continue
             if lesson != existing:
                 path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")
-                print(f"{draft.stem}: rebuilt", flush=True)
+                print(f"{unit}: rebuilt", flush=True)
                 for line in summary(lesson):
                     if line.startswith("  note:"):
                         print(line, flush=True)
@@ -682,6 +942,6 @@ if __name__ == "__main__":
             watch()
         sys.exit(0)
     if args[:1] == ["--check"]:
-        names = args[1:] or sorted(p.stem for p in DRAFTS.glob("*.md"))
+        names = args[1:] or sorted(drafts())
         sys.exit(1 if check(names) else 0)
     main(args)

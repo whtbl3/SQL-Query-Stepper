@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from sqlstepper import app as app_module
+from sqlstepper import lesson_md
 from sqlstepper.engine import Engine
 
 from .conftest import signed_in
@@ -119,27 +120,146 @@ def figure_problems(block: dict, svg: str | None) -> list[str]:
     return problems
 
 
-def _queries(unit: dict) -> list[str]:
-    found = [b["sql"] for b in unit.get("learn", {}).get("blocks", []) if "sql" in b]
-    found += [b["query"] for b in _figures(unit) if b.get("query")]
-    found += [q["sql"] for q in _questions(unit) if q.get("sql")]
+def _block_lists(unit: dict) -> list[list[dict]]:
+    """Every list of blocks a unit shows: Learn, intros, questions' and exercises' parts."""
+    lists = [unit.get("learn", {}).get("blocks", [])]
+    lists += [unit.get(part, {}).get("intro", []) for part in ("quiz", "practice")]
+    lists += [unit.get("practice", {}).get("outro", [])]
+    for question in _questions(unit):
+        lists += [question.get("after", []), question.get("blocks", [])]
     for exercise in _exercises(unit):
+        task = exercise["task"]
+        lists += [task if isinstance(task, list) else [], exercise.get("after", [])]
+        lists += [exercise.get("solution", [])]
+    return lists
+
+
+def _queries(unit: dict) -> list[str]:
+    """Every query a learner can run: those not marked as shown only."""
+    found = [
+        b["sql"]
+        for blocks in _block_lists(unit)
+        for b in blocks
+        if "sql" in b and b.get("run", True) and not b.get("fails")
+    ]
+    found += [b["query"] for b in _figures(unit) if b.get("query")]
+    for exercise in _exercises(unit):
+        if exercise.get("worked"):
+            continue
         found.append(exercise["reference"])
         if exercise.get("starter"):
             found.append(exercise["starter"])
     return found
 
 
+def _failing(unit: dict) -> list[str]:
+    """The queries a draft shows failing on purpose ("**Lỗi**"): they must fail."""
+    return [
+        b["sql"]
+        for blocks in _block_lists(unit)
+        for b in blocks
+        if "sql" in b and b.get("fails") and b.get("run", True)
+    ]
+
+
+def _stated(unit: dict) -> list[tuple[str, dict]]:
+    """Each query whose result the draft states, on the course data as it is (not after a
+    statement of the unit changed it), with that result table."""
+    found = []
+    for blocks in _block_lists(unit):
+        for sql, _, block in zip(blocks, blocks[1:], blocks[2:], strict=False):
+            if block.get("result") and "sql" in sql and _unchanged(sql):
+                found.append((sql["sql"], block))
+    for question in _questions(unit):
+        after = question.get("after", [])
+        sql = question.get("sql")
+        if sql and len(after) > 1 and after[1].get("result") and lesson_md.runs(sql):
+            found.append((sql, after[1]))
+    for exercise in _exercises(unit):
+        if exercise.get("result"):
+            found.append((exercise["reference"], exercise["result"]))
+    return found
+
+
+def _unchanged(block: dict) -> bool:
+    """A query that reads the course data as it is: runnable, or shown only because the
+    Stepper cannot step it yet (ROLLUP…) while DuckDB can run it."""
+    if block.get("run", True):
+        return True
+    if not re.search(r"(?i)\b(rollup|cube|grouping sets)\b", block["sql"]):
+        return False
+    # The same query without its grouping would run: it reads only the course data.
+    return lesson_md.runs(re.sub(r"(?i)\b(rollup|cube|grouping sets)\s*\(", "(", block["sql"]))
+
+
+def _same(cell: str) -> str:
+    """A cell as the author writes it and as DuckDB gives it, made comparable: the author
+    shows spaces as "·" inside quotes, and a table's cells lose their outer spaces; true
+    and TRUE, 0.30 and 0.3, 9603.0 and 9603 are the same value."""
+    from decimal import Decimal, InvalidOperation
+
+    text = str(cell)
+    if len(text) > 1 and text[0] == text[-1] == "'":
+        text = text[1:-1]
+    text = " ".join(text.replace("·", " ").split())
+    if text.lower() in ("true", "false"):
+        return text.lower()
+    try:
+        number = Decimal(text)
+    except InvalidOperation:
+        return text
+    return format(number.normalize(), "f") if number == number else text
+
+
+def stated_problem(sql: str, stated: dict, columns: list[str], rows: list[list]) -> str | None:
+    """How a stated result differs from DuckDB's, or None. A table cut short ("… và N dòng
+    nữa") shows DuckDB's first rows when the query orders them, else rows of its result."""
+    header, *shown = stated["table"]
+    if header != columns:
+        return f"columns {header} are not {columns}"
+    result = [tuple(_same(cell_text(v)) for v in row) for row in rows]
+    shown = [tuple(_same(c) for c in row) for row in shown]
+    total = len(shown) + stated.get("more", 0)
+    if total != len(result):
+        return f"{total} rows stated, DuckDB has {len(result)}"
+    missing = Counter(shown) - Counter(result)
+    if missing:
+        return f"rows not in DuckDB's result: {list(missing)[:3]}"
+    # Rows in order: those shown are DuckDB's first, rows that tie may come in any order.
+    if lesson_md._orders(sql) and Counter(shown) != Counter(result[: len(shown)]):
+        return f"rows {shown[:3]}… are not DuckDB's first {result[:3]}…"
+    return None
+
+
+COURSE = json.loads((FRONTEND / "learn" / "course-data.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def course_engine() -> Engine:
+    """One engine with the course's data (spec 047), shared: lessons only read it."""
+    shared = Engine()
+    loader = TestClient(app_module.app)
+    original, app_module.engine = app_module.engine, shared
+    try:
+        signed_in(loader)
+        for table in COURSE["tables"]:
+            loaded = loader.post("/api/tables/grid", json=table)
+            assert loaded.status_code == 200, loaded.json()
+    finally:
+        app_module.engine = original
+    return shared
+
+
 @pytest.fixture
-def client(monkeypatch) -> TestClient:
-    monkeypatch.setattr(app_module, "engine", Engine())
-    test_client = signed_in(TestClient(app_module.app))
-    for table in SAMPLES["tables"]:
-        loaded = test_client.post(
-            "/api/tables", json={"markdown": table["markdown"], "default_name": table["name"]}
-        )
-        assert loaded.status_code == 200, loaded.json()
-    return test_client
+def client(monkeypatch, course_engine) -> TestClient:
+    monkeypatch.setattr(app_module, "engine", course_engine)
+    return signed_in(TestClient(app_module.app))
+
+
+def test_the_course_data_is_the_seeds():
+    from sqlstepper import course_data
+
+    assert course_data.build(course_data.SEED.read_text()) == COURSE
 
 
 def test_there_are_lessons():
@@ -150,16 +270,23 @@ def test_there_are_lessons():
 def test_lesson_file_shape(path: Path):
     unit = json.loads(path.read_text())
     assert unit["unit"] == path.stem
-    assert set(unit) <= {"unit", "draft", "learn", "quiz", "practice"}
+    assert set(unit) <= {"unit", "draft", "minutes", "learn", "quiz", "practice"}
     for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])
-    kinds = ({"text"}, {"sql"}, {"sql", "caption"}, {"heading"}, {"note"}, {"table"}, {"plain"})
-    for block in unit.get("learn", {}).get("blocks", []):
-        assert "figure" in block or set(block) in kinds, block
-    names = {t["name"] for t in SAMPLES["tables"]}
+    kinds = ({"text"}, {"heading"}, {"note"}, {"plain"})
+    for blocks in _block_lists(unit):
+        for block in blocks:
+            if "sql" in block:
+                assert set(block) <= {"sql", "caption", "run", "fails"}, block
+            elif "table" in block:
+                assert set(block) <= {"table", "result", "more"}, block
+            else:
+                assert "figure" in block or set(block) in kinds, block
+    names = {t["name"] for t in COURSE["tables"]} | {t["name"] for t in SAMPLES["tables"]}
     for exercise in _exercises(unit):
         assert exercise["title"] and exercise["task"]
+        assert exercise.get("worked") or exercise.get("reference")
         assert set(exercise["tables"]) <= names
 
 
@@ -173,6 +300,8 @@ def test_every_lesson_query_steps_through(client, path: Path):
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_reference_is_its_own_answer(client, path: Path):
     for exercise in _exercises(json.loads(path.read_text())):
+        if exercise.get("worked"):
+            continue  # Read, never checked (spec 047).
         reference = exercise["reference"]
         body = {"sql": reference, "reference": reference, "ordered": exercise.get("ordered", False)}
         assert client.post("/api/check", json=body).json()["correct"] is True
@@ -243,26 +372,53 @@ def test_every_figure_is_drawn_in_tokens_and_shows_duckdbs_values(client, path: 
 
 
 # Drafts (spec 044): every draft in docs/lessons is what its lesson file says.
-from sqlstepper import lesson_md  # noqa: E402
 
-DRAFTS = sorted(lesson_md.DRAFTS.glob("*.md"))
+DRAFTS = sorted(lesson_md.drafts().values())
 
 
-@pytest.mark.parametrize("draft", DRAFTS, ids=lambda p: p.stem)
-def test_every_result_a_draft_states_is_duckdbs(client, draft: Path):
-    for sql, (header, *rows) in lesson_md.stated_results(draft.read_text()):
-        last = client.post("/api/steps", json={"sql": sql}).json()["steps"][-1]
-        assert [c["name"] if isinstance(c, dict) else c for c in last["columns"]] == header, sql
-        result = Counter(tuple(cell_text(v) for v in row) for row in last["rows"])
-        assert Counter(tuple(row) for row in rows) == result, sql
+@pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
+def test_every_result_a_draft_states_is_duckdbs(course_engine, path: Path):
+    problems = []
+    for sql, stated in _stated(json.loads(path.read_text())):
+        # DuckDB itself on the course data, as the learner's DuckDB would answer.
+        columns, rows = course_engine.run(lesson_md._statement(sql))
+        keep = [i for i, c in enumerate(columns) if not c.startswith("__")]
+        problem = stated_problem(
+            sql, stated, [columns[i] for i in keep], [[row[i] for i in keep] for row in rows]
+        )
+        if problem:
+            problems.append(f"{sql.splitlines()[0][:60]}: {problem}")
+    assert problems == []
+
+
+@pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
+def test_every_query_shown_failing_fails(client, path: Path):
+    for sql in _failing(json.loads(path.read_text())):
+        assert client.post("/api/steps", json={"sql": sql}).status_code == 400, sql
+
+
+def test_a_stated_result_is_checked_whole_or_cut_short():
+    rows = [[1, "An"], [2, None], [3, "Chi"]]
+    whole = {"table": [["id", "name"], ["1", "An"], ["2", "NULL"], ["3", "Chi"]]}
+    assert stated_problem("SELECT 1", whole, ["id", "name"], rows) is None
+    cut = {"table": [["id", "name"], ["1", "An"]], "more": 2}
+    assert stated_problem("SELECT 1 ORDER BY 1", cut, ["id", "name"], rows) is None
+    assert "rows stated" in stated_problem("SELECT 1", {**cut, "more": 1}, ["id", "name"], rows)
+    late = {"table": [["id", "name"], ["3", "Chi"]], "more": 2}
+    assert "first" in stated_problem("SELECT 1 ORDER BY 1", late, ["id", "name"], rows)
+    wrong = {"table": [["id", "name"], ["2", "An"]], "more": 2}
+    assert "not in" in stated_problem("SELECT 1", wrong, ["id", "name"], rows)
+    spaced = {"table": [["id", "name"], ["1", "'An'"], ["2", "NULL"], ["3", "Chi"]]}
+    assert stated_problem("SELECT 1", spaced, ["id", "name"], rows) is None
+    assert "columns" in stated_problem("SELECT 1", whole, ["id", "ten"], rows)
 
 
 @pytest.mark.parametrize("draft", DRAFTS, ids=lambda p: p.stem)
 def test_every_draft_matches_its_lesson_file(draft: Path):
-    lesson = lesson_md.target(draft.stem)
+    lesson = lesson_md.target(lesson_md.unit_of(draft) or draft.stem)
     assert lesson.exists(), f"run: uv run python -m sqlstepper.lesson_md {draft.stem}"
     existing = json.loads(lesson.read_text())
-    assert lesson_md.convert(draft.read_text(), existing, unit=draft.stem) == existing
+    assert lesson_md.convert(draft.read_text(), existing, unit=lesson_md.unit_of(draft)) == existing
 
 
 DRAFT = """# Bài: basic-99
@@ -530,20 +686,24 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             ],
         }
     ]
+    assert lesson["minutes"] == 5
     assert lesson["practice"]["exercises"] == [
         {
             "title": "Câu lệnh đầu tiên",
-            "task": (
-                "Chạy câu lệnh sau:\n\n```sql\nSELECT * FROM departments;\n```\n\n"
-                "Bảng có bao nhiêu **cột**?"
-            ),
+            "task": [
+                {"text": "Chạy câu lệnh sau:"},
+                {"sql": "SELECT * FROM departments;"},
+                {"text": "Bảng có bao nhiêu **cột**?"},
+            ],
             "tables": ["departments"],
             "reference": "SELECT * FROM departments",
-            "explain": "Bảng có **2 cột**.",
+            # Kept for the checks, not shown: the learner sees DuckDB's own result.
+            "result": {"table": [["department_id", "department_name"], ["1", "Ban Giám đốc"]]},
+            "after": [{"text": "Bảng có **2 cột**."}],
         },
         {
             "title": "Tự viết",
-            "task": "Xem bảng `suppliers`.",
+            "task": [{"text": "Xem bảng `suppliers`."}],
             "tables": ["suppliers"],
             "reference": "SELECT * FROM suppliers",
             "hint": "ô trống là `NULL`.",
@@ -557,10 +717,144 @@ def test_a_draft_names_its_unit_by_its_file_when_it_has_no_lesson_line():
     assert lesson_md.convert(DRAFT, unit="basic-01")["unit"] == "basic-99"
 
 
-def test_the_results_a_draft_states_are_read_with_their_query():
-    assert lesson_md.stated_results(PLAIN) == [
-        ("SELECT * FROM departments", [["department_id", "department_name"], ["1", "Ban Giám đốc"]])
-    ]
+CHAPTER = """# Quiz: SELECT & WHERE
+
+Ôn lại cả chương.
+
+## Ôn lại quiz của từng bài
+
+### B04 · SELECT: lấy cột và dòng
+
+#### Câu 1
+
+Bảng `products` có 20 dòng. Kết quả có mấy dòng?
+
+```sql
+SELECT product_name FROM products;
+```
+
+- A. 20
+- B. 2
+
+**Đáp án: A.** Mỗi sản phẩm một dòng.
+
+## Câu hỏi tổng hợp
+
+#### Câu 2
+
+Câu nào lọc dòng?
+
+- A. SELECT
+- B. WHERE
+
+**Đáp án: B.** WHERE lọc dòng.
+"""
+
+
+def test_a_chapter_quiz_keeps_its_opening_and_says_where_each_question_comes_from():
+    quiz = lesson_md.convert(CHAPTER, unit="basic-11")["quiz"]
+    assert quiz["intro"] == [{"text": "Ôn lại cả chương."}]
+    first, second = quiz["questions"]
+    assert first["from"] == "B04 · SELECT: lấy cột và dòng"
+    assert first["question"] == "Bảng `products` có 20 dòng. Kết quả có mấy dòng?"
+    assert first["sql"] == "SELECT product_name FROM products;"
+    assert second["from"] == "Câu hỏi tổng hợp"
+
+
+WORKED = """# Thực hành: Thiết kế dữ liệu
+
+Mở đầu.
+
+## Bài 1. Bảng chi nhánh
+
+Tạo bảng `chi_nhanh`.
+
+**Lời giải**
+
+```sql
+CREATE TABLE chi_nhanh (ma_cn INTEGER PRIMARY KEY);
+```
+
+✓ Lệnh chạy thành công.
+
+```sql
+SELECT * FROM chi_nhanh;
+```
+
+**Kết quả:**
+
+| ma_cn |
+|---|
+| 1 |
+
+## Bài 2. Đếm khách
+
+Đếm khách hàng.
+
+**Lời giải**
+
+```sql
+SELECT COUNT(*) AS so_khach FROM customers;
+```
+"""
+
+
+def test_an_exercise_that_is_not_a_select_is_a_worked_example_read_not_checked():
+    practice = lesson_md.convert(WORKED, unit="advanced-06")["practice"]
+    assert practice["intro"] == [{"text": "Mở đầu."}]
+    worked, checked = practice["exercises"]
+    assert worked["worked"] is True and "reference" not in worked
+    create, done, select, label, table = worked["solution"]
+    assert create["run"] is False and done == {"text": "✓ Lệnh chạy thành công."}
+    # It reads a table the exercise made: shown, never run.
+    assert select["run"] is False and table["result"] is True
+    # Making a table of its own leaves the course data as it was: a later query on it runs.
+    assert checked["reference"] == "SELECT COUNT(*) AS so_khach FROM customers"
+    after = lesson_md.convert(
+        WORKED.replace(
+            "CREATE TABLE chi_nhanh (ma_cn INTEGER PRIMARY KEY)",
+            "DELETE FROM customers WHERE customer_id = 1",
+        ),
+        unit="advanced-06",
+    )
+    # Once the unit has changed the course data, later queries are shown, not run.
+    assert after["practice"]["exercises"][1]["worked"] is True
+
+
+def test_a_query_shown_failing_on_purpose_is_marked():
+    draft = """# WHERE
+
+## Lỗi thường gặp
+
+```sql
+SELECT fullname FROM employees;
+```
+
+**Lỗi**
+
+```text
+Binder Error: Referenced column "fullname" not found
+```
+"""
+    sql, label, error = lesson_md.convert(draft, unit="basic-04")["learn"]["blocks"][1:]
+    assert sql == {"sql": "SELECT fullname FROM employees;", "fails": True}
+    assert label == {"text": "**Lỗi**"} and "plain" in error
+
+
+def test_a_draft_file_is_named_by_its_unit_code():
+    assert lesson_md.unit_of(Path("B07-and-or-not.md")) == "basic-07"
+    assert lesson_md.unit_of(Path("I12-x.md")) == "intermediate-12"
+    assert lesson_md.unit_of(Path("A41-rollup.md")) == "advanced-41"
+    assert lesson_md.unit_of(Path("notes.md")) is None
+
+
+def test_only_a_select_on_the_course_data_runs():
+    assert lesson_md.runs("SELECT full_name FROM customers")
+    assert not lesson_md.runs("FROM customers")  # a fragment of an explanation
+    assert not lesson_md.runs("UPDATE products SET price = 1")
+    assert not lesson_md.runs("SELECT * FROM query('SELECT 1')")
+    assert not lesson_md.runs("SELECT * FROM chi_nhanh")
+    assert not lesson_md.runs("SELECT city, COUNT(*) FROM customers GROUP BY ROLLUP (city)")
 
 
 def test_a_check_notes_a_skipped_reading_time_and_a_figure_not_drawn():

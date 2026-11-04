@@ -36,6 +36,10 @@ lesson-check:
 lesson:
 	cd backend && uv run python -m sqlstepper.lesson_md $(ID)
 
+# The course's own tables (spec 047), from docs/lessons/du-lieu/seed.sql.
+course-data:
+	cd backend && uv run python -m sqlstepper.course_data
+
 # Rebuild every lesson whose draft is saved, until Ctrl+C; pair it with `make dev-ui`.
 lesson-watch:
 	cd backend && uv run python -m sqlstepper.lesson_md --watch
