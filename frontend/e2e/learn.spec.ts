@@ -189,3 +189,15 @@ test("the sandbox links back to the courses", async ({ page }) => {
   await page.getByRole("link", { name: "Courses" }).click();
   await expect(page.locator(".course-card")).toHaveCount(3);
 });
+
+test("the bar's Continue names no lesson; the lesson's name stays in the hero", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/intermediate-05/learn");
+  await page.goto("/#/course/basic");
+  const go = page.locator(".learn-bar .nav-continue");
+  await expect(go).toHaveText("Continue learning");
+  await expect(go).toHaveAttribute("href", /intermediate-05/);
+  const bar = await page.locator(".pill-nav").boundingBox();
+  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(720);
+});

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { applyMotion, readMotion } from "../theme";
-import { Title } from "./bits";
 import { continueTarget } from "./curriculum";
 import { hasContent } from "./lesson";
 import type { Progress } from "./progress";
@@ -54,15 +53,17 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
         {target && !here && route.name !== "home" && (
-          <a className="nav-continue" href={unitHref(target.unit, target.step)}>
-            <span className="btn-label">
-              Continue:{" "}
-              {target.unit.kind === "review" ? (
-                "Chapter review"
-              ) : (
-                <Title text={target.unit.title} />
-              )}
-            </span>
+          // The lesson's name lives in the hero; the bar only offers to go back to it.
+          <a
+            className="nav-continue"
+            href={unitHref(target.unit, target.step)}
+            title={
+              target.unit.kind === "review"
+                ? "Chapter review"
+                : target.unit.title.replaceAll("`", "")
+            }
+          >
+            Continue learning
           </a>
         )}
         {route.name === "unit" && <MotionToggle />}
