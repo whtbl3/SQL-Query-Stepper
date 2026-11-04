@@ -1,10 +1,11 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
+import math
 import threading
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import duckdb
 from fastapi import FastAPI, Request
@@ -217,6 +218,18 @@ def steps(body: StepsIn):
         return _steps(body)
 
 
+def _finite(value: Any) -> Any:
+    """Values JSON can carry: DuckDB's inf, -inf and nan (a division by zero) as the text
+    DuckDB writes for them; everything else as it is."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return "nan" if math.isnan(value) else ("inf" if value > 0 else "-inf")
+    if isinstance(value, dict):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_finite(v) for v in value]
+    return value
+
+
 def _steps(body: StepsIn):
     try:
         result = build_steps(engine, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
@@ -229,7 +242,7 @@ def _steps(body: StepsIn):
         return _error("duckdb", message)
     # The tables the query reads and the columns it uses (spec 019): metadata only.
     return {
-        "steps": [asdict(step) for step in result],
+        "steps": _finite([asdict(step) for step in result]),
         "tables": tables_used(body.sql, engine),
         # What the query returns, in plain words (spec 028).
         "meaning": _meaning(body.sql),
@@ -245,7 +258,7 @@ def check(body: CheckIn):
         return _error(e.kind, str(e))
     except duckdb.Error as e:
         return _error("duckdb", str(e))
-    return asdict(result)
+    return _finite(asdict(result))
 
 
 @app.post("/api/session")

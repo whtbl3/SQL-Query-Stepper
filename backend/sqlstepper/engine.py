@@ -7,6 +7,8 @@ from typing import Any
 
 import duckdb
 
+from .errors import NotSelect
+
 RID = "__rid"
 MAX_ROWS = 1000
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -242,6 +244,17 @@ class Engine:
     def _table_names(self) -> list[str]:
         names = [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
         return [n for n in names if not n.startswith("__cte_")]
+
+    def validate(self, sql: str) -> None:
+        """DuckDB's own verdict on a query as written (spec 047): it must read as exactly one
+        SELECT statement and bind on the loaded tables, or DuckDB's error is raised. Called
+        only after the SELECT-only check on the parsed tree; this checks DuckDB agrees."""
+        statements = self.con.extract_statements(sql)
+        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+            raise NotSelect("Only SELECT queries can be visualized.")
+        # Bound, not run: errors found only while running (a subquery giving many rows) are
+        # left to the steps, which say which row caused them.
+        self.con.sql(statements[0].query)
 
     def run(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
         result = self.con.execute(sql)

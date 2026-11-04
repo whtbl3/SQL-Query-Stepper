@@ -1011,6 +1011,8 @@ def _shown_sql(select: exp.Select, steps: list[Step]) -> None:
     joins = list(select.args.get("joins") or [])
     joined = 0
     for step in steps:
+        if step.scope is not None:
+            continue  # A subquery's own steps (run once per row) keep their SQL.
         if step.kind == "join":
             query = query.join(joins[joined].copy())
             joined += 1
@@ -1044,6 +1046,10 @@ def build_steps(
     # Choices of the user, threaded through every level: per correlated subquery its
     # outer row (spec 010), per recursive CTE its round (spec 021).
     choices = Choices(outer_rows or {}, {k.lower(): v for k, v in (rounds or {}).items()})
+    # The SELECT-only rule on the tree first; then DuckDB, the reference, decides whether the
+    # query is valid, so its error (not one about a derived query) is what the learner reads.
+    _parse_query(sql)
+    engine.validate(sql)
     steps = _build_query(engine, sql, (), itertools.count(1), choices, itertools.count(1))
     add_highlights(sql, steps)
     add_meanings(sql, steps, schema=schema_of(engine))

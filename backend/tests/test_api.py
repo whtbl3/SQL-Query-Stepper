@@ -319,3 +319,15 @@ def test_the_sandbox_path_serves_the_page(client):
     assert page.headers["cache-control"] == "no-cache"
     assert client.get("/").headers["cache-control"] == "no-cache"
     assert '<div id="root">' in page.text
+
+
+def test_a_division_by_zero_shows_infinity_as_duckdb_writes_it(client):
+    """DuckDB gives inf for 1.0 / 0; JSON has no infinity, so it is sent as text (spec 047)."""
+    client.post("/api/tables", json={"default_name": "t", "markdown": "| a |\n|---|\n| 0 |\n"})
+    steps = client.post("/api/steps", json={"sql": "SELECT 1.0 / a AS x, -1.0 / a AS y FROM t"})
+    assert steps.status_code == 200
+    assert steps.json()["steps"][-1]["rows"] == [["inf", "-inf"]]
+    check = client.post(
+        "/api/check", json={"sql": "SELECT 1.0 / a FROM t", "reference": "SELECT 2"}
+    )
+    assert check.status_code == 200
