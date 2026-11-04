@@ -1,5 +1,5 @@
 # Spec 043: Sign-in and My Activity
-Status: Draft · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
+Status: Approved · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. -->
 
