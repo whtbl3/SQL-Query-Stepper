@@ -351,8 +351,66 @@ def test_a_check_counts_the_draft_and_notes_what_to_look_at_again():
     assert "the correct answer is option 2 in 3 of 3 questions" in text
 
 
-def test_a_check_notes_sql_left_outside_a_fence():
-    draft = DRAFT.replace("```sql\nSELECT 1\n```\n> Chú thích.", "SELECT 1\n\n> Chú thích.")
+def test_a_check_notes_prose_that_looks_like_sql_and_a_stray_caption():
+    draft = DRAFT.replace(
+        "```sql\nSELECT 1\n```\n> Chú thích.", "Một đoạn.\n\n> Chú thích.\n\nFROM là gì?"
+    )
     text = "\n".join(lesson_md.summary(lesson_md.convert(draft)))
     assert "SQL outside a ```sql fence" in text
     assert "a '>' caption that follows no SQL example" in text
+
+
+def test_a_figure_in_the_authors_own_labels_is_read():
+    draft = """# Bài: basic-99
+## Learn
+[Vẽ]
+Tên: hai-cot
+Bố cục: Hai cột.
+Cột trái: một bảng,
+  tô màu cảnh báo.
+Chú thích dưới hình: "Một câu."
+"""
+    figure = lesson_md.convert(draft)["learn"]["blocks"][0]
+    assert figure == {
+        "figure": "hai-cot",
+        "alt": "Hai cột. Cột trái: một bảng, tô màu cảnh báo.",
+        "caption": "Một câu.",
+    }
+    # The text alternative written when it was drawn is kept.
+    old = {"learn": {"blocks": [{"figure": "hai-cot", "alt": "Hai cột: trái sửa thẳng."}]}}
+    assert lesson_md.convert(draft, old)["learn"]["blocks"][0]["alt"] == "Hai cột: trái sửa thẳng."
+
+
+def test_sql_written_without_a_fence_is_still_an_example():
+    draft = """# Bài: basic-99
+## Learn
+Hỏi đơn 7:
+
+SELECT order_id, status
+FROM orders
+WHERE order_id = 7
+
+> Câu này hỏi đơn 7.
+
+SELECT là mệnh đề đầu tiên ta học.
+
+## Quiz
+### Câu 1: Câu này làm gì?
+
+SELECT name
+FROM customers
+
+- [x] Đọc
+  Vì: chỉ đọc
+- [ ] Sửa
+  Vì: không sửa
+"""
+    lesson = lesson_md.convert(draft)
+    blocks = lesson["learn"]["blocks"]
+    assert blocks[1] == {
+        "sql": "SELECT order_id, status\nFROM orders\nWHERE order_id = 7",
+        "caption": "Câu này hỏi đơn 7.",
+    }
+    # Prose that merely starts with a keyword stays prose.
+    assert blocks[2] == {"text": "SELECT là mệnh đề đầu tiên ta học."}
+    assert lesson["quiz"]["questions"][0]["sql"] == "SELECT name\nFROM customers"

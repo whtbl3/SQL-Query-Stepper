@@ -138,6 +138,11 @@ Hint: (optional)
   drawing advice in `Stress` or `Sketch`. `Message` / `Thông điệp` is the caption under it.
   Words that must appear in the picture go in quotes ("Họp lúc 9h"). A figure that shows
   real rows (such as customer names) is checked against DuckDB, so name the table in `Data`.
+- **Your own labels in a figure block** (Bố cục, Cột trái, Cột phải, Mũi tên, Nhánh Có…)
+  are read too, in order, as the drawing brief; `Chú thích dưới hình` is the caption.
+  Without a `Nội dung` line, Claude writes the figure's spoken description when drawing it.
+- **SQL without a fence** is read as an example when every line is a clause (SELECT, FROM,
+  WHERE…); a ```` ```sql ```` fence is still the surest way.
 - **One figure, one idea.** A figure is drawn for the text column (about 480 px wide); a
   side-by-side of four columns or more is drawn as two rows instead.
 - **Quiz answers.** Move the correct option around between questions: the app shows them in

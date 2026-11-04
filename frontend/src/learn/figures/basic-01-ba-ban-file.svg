@@ -1,30 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 212">
-<text x="84" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của chị Hà</text>
-<path d="M12 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
-<path d="M146 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
-<text x="20" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
-<text x="22" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
-<rect x="20" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
-<text x="84" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Đang đóng gói</text>
-<text x="22" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
-<text x="22" y="150" font-size="12" fill="var(--color-text-2)" class="code">0901 234 567</text>
-<text x="240" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của Lan</text>
-<path d="M168 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
-<path d="M302 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
-<text x="176" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
-<text x="178" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
-<rect x="176" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
-<text x="240" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Đã giao</text>
-<text x="178" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
-<text x="178" y="150" font-size="12" fill="var(--color-text-2)" class="code">0901 234 576</text>
-<text x="396" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của Minh</text>
-<path d="M324 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
-<path d="M458 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
-<text x="332" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
-<text x="334" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
-<rect x="332" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
-<text x="396" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Chưa giao</text>
-<text x="334" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
-<text x="334" y="150" font-size="12" fill="var(--color-text-2)" class="code">0908 111 222</text>
-<text x="240" y="196" font-size="13" fill="var(--color-accent)" text-anchor="middle">Đơn 105 đã giao chưa? Bản nào mới là thật?</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 372">
+<line x1="240" y1="14" x2="240" y2="356" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="120" y="24" font-size="13" fill="var(--color-text)" text-anchor="middle" font-weight="600">Sửa trực tiếp trong Sheet</text>
+<circle cx="40" cy="64" r="6" fill="var(--color-text-2)"/>
+<path d="M29 84 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="58" y="70" font-size="11" fill="var(--color-muted)">Người dùng</text>
+<rect x="16" y="112" width="208" height="84" rx="6" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<line x1="16" y1="138" x2="224" y2="138" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<line x1="96" y1="112" x2="96" y2="196" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="130" font-size="11" fill="var(--color-muted)">Đơn</text>
+<text x="108" y="130" font-size="11" fill="var(--color-muted)">Trạng thái</text>
+<text x="28" y="160" font-size="12" fill="var(--color-text-2)">Đơn 6</text>
+<text x="108" y="160" font-size="12" fill="var(--color-text-2)">Đang giao</text>
+<line x1="16" y1="168" x2="224" y2="168" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="188" font-size="12" fill="var(--color-text)">Đơn 7</text>
+<rect x="100" y="172" width="120" height="22" rx="4" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="108" y="188" font-size="12" fill="var(--color-error)" font-weight="600">Đã giao</text>
+<path d="M58 76 H232 V183 H226" fill="none" stroke="var(--color-error)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="221,183 229,178.5 229,187.5" fill="var(--color-error)"/>
+<path d="M24 222 l9 16 h-18 z" fill="none" stroke="var(--color-error)" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="24" y="235" font-size="10" fill="var(--color-error)" text-anchor="middle" font-weight="700">!</text>
+<text x="42" y="236" font-size="12" fill="var(--color-error)">Kho: chưa xác nhận giao</text>
+<text x="16" y="266" font-size="11" fill="var(--color-muted)">Ô đổi ngay, không ai hỏi kho.</text>
+<text x="360" y="24" font-size="13" fill="var(--color-text)" text-anchor="middle" font-weight="600">Sửa qua ứng dụng</text>
+<circle cx="360" cy="44" r="6" fill="var(--color-text-2)"/>
+<path d="M349 64 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<line x1="360" y1="70" x2="360" y2="84" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="360.0,84.0 356.5,76.8 363.5,76.8" fill="var(--color-accent)"/>
+<rect x="310" y="86" width="100" height="28" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="360.0" y="104.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="500">Ứng dụng</text>
+<line x1="360" y1="116" x2="360" y2="130" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="360.0,130.0 356.5,122.8 363.5,122.8" fill="var(--color-accent)"/>
+<path d="M360 132 L442 160 L360 188 L278 160 Z" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="360" y="164" font-size="11" fill="var(--color-text)" text-anchor="middle" font-weight="500">Kho đã xác nhận?</text>
+<line x1="296" y1="174" x2="300" y2="214" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="300.0,214.0 295.8,207.2 302.7,206.5" fill="var(--color-accent)"/>
+<text x="280" y="200" font-size="11" fill="var(--color-error)" text-anchor="end">Chưa</text>
+<rect x="252" y="216" width="104" height="52" rx="8" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="304.0" y="231.85" font-size="11" fill="var(--color-error)" text-anchor="middle">Dừng lại,</text>
+<text x="304.0" y="245.85" font-size="11" fill="var(--color-error)" text-anchor="middle">giữ nguyên</text>
+<text x="304.0" y="259.85" font-size="11" fill="var(--color-error)" text-anchor="middle">trạng thái</text>
+<line x1="424" y1="174" x2="420" y2="214" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="420.0,214.0 417.3,206.5 424.2,207.2" fill="var(--color-accent)"/>
+<text x="440" y="200" font-size="11" fill="var(--color-success)">Rồi</text>
+<rect x="372" y="216" width="96" height="30" rx="8" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="420.0" y="235.2" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">DBMS</text>
+<line x1="420" y1="248" x2="420" y2="266" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="420.0,266.0 416.5,258.8 423.5,258.8" fill="var(--color-accent)"/>
+<path d="M380 277 v42 a40.0 9 0 0 0 80 0 v-42" fill="var(--color-accent-soft)" stroke="var(--color-accent)"/>
+<ellipse cx="420.0" cy="277" rx="40.0" ry="9" fill="var(--color-surface-3)" stroke="var(--color-accent)"/>
+<text x="420.0" y="308.0" font-size="13" fill="var(--color-text)" text-anchor="middle" font-weight="600">Database</text>
 </svg>

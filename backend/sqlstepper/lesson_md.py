@@ -27,7 +27,7 @@ LABELS = {
     "shows": ("shows", "content", "nội dung"),
     "data": ("data", "dữ liệu"),
     "stress": ("stress", "nhấn mạnh"),
-    "message": ("message", "thông điệp"),
+    "message": ("message", "caption", "thông điệp", "chú thích", "chú thích dưới hình"),
     "sketch": ("sketch", "phác thảo"),
     "name": ("name", "tên"),
     "why": ("why", "vì"),
@@ -45,6 +45,30 @@ _QUESTION = re.compile(r"^###\s+(?:question|câu)\s*\d*\s*:\s*(.+)$", re.I)
 _EXERCISE = re.compile(r"^###\s+(?:exercise|bài)\s*\d*\s*:\s*(.+)$", re.I)
 _OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
 _FIGURE = re.compile(r"^\[(figure|vẽ|hình)\]$", re.I)
+_LABEL = re.compile(r"^([^:`]{2,40}):\s*(.*)$")
+# A line of SQL written without a ``` fence: every line of the block starts with a clause.
+_SQL_LINE = re.compile(
+    r"^\s*(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|OFFSET|QUALIFY|WINDOW|WITH|"
+    r"(LEFT |RIGHT |FULL |INNER |CROSS )?(OUTER )?JOIN|ON|AND|OR|UNION|INTERSECT|EXCEPT)\b"
+)
+
+
+def _is_sql(lines: list[str]) -> bool:
+    """Lines that are a query someone forgot to fence: it starts with SELECT or WITH."""
+    lines = [x for x in lines if x.strip()]
+    # Prose that starts with a keyword has Vietnamese letters, or ends a sentence.
+    bare = re.sub(r"'[^']*'", "", " ".join(lines))
+    if re.search(r"[À-ỹ]", bare) or bare.rstrip().endswith((".", ":", "?")):
+        return False
+    return (
+        bool(lines)
+        and re.match(r"^\s*(SELECT|WITH)\b", lines[0]) is not None
+        and all(_SQL_LINE.match(x) or x.startswith(("  ", "\t", ")")) for x in lines)
+    )
+
+
+def _unquote(text: str) -> str:
+    return re.sub(r'^["“](.*)["”]$', r"\1", text.strip())
 
 
 class DraftError(ValueError):
@@ -104,9 +128,17 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
     figures = 0
 
     def flush():
-        if paragraph:
-            blocks.append({"text": "\n".join(s.strip() for s in paragraph)})
-            paragraph.clear()
+        if not paragraph:
+            return
+        if _is_sql(paragraph):
+            # SQL written without a fence is still an example.
+            blocks.append({"sql": "\n".join(x.rstrip() for x in paragraph).strip()})
+        elif paragraph[0].startswith(">") and blocks and "sql" in blocks[-1]:
+            if "caption" not in blocks[-1]:
+                blocks[-1]["caption"] = " ".join(x.lstrip("> ").strip() for x in paragraph)
+        else:
+            blocks.append({"text": "\n".join(x.strip() for x in paragraph)})
+        paragraph.clear()
 
     i = 0
     while i < len(lines):
@@ -133,24 +165,39 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
             flush()
             figures += 1
             fields: dict[str, str] = {}
+            # Labels of the author's own (Bố cục, Cột trái, Nhánh Có…) describe the
+            # picture too; they are kept in order.
+            extra: list[tuple[str, str]] = []
             last = None
             i += 1
             while i < len(lines) and lines[i].strip():
-                found = _field(lines[i].strip())
+                line = lines[i].strip()
+                found = _field(line)
+                own = None if found else _LABEL.match(line)
                 if found:
                     last = found[0]
                     fields[last] = _optional(found[1])
+                elif own:
+                    extra.append((own.group(1).strip(), own.group(2).strip()))
+                    last = None
+                elif extra and last is None:
+                    extra[-1] = (extra[-1][0], f"{extra[-1][1]} {line}")
                 elif last:
-                    fields[last] = f"{fields[last]} {lines[i].strip()}".strip()
+                    fields[last] = f"{fields[last]} {line}".strip()
                 i += 1
-            if not fields.get("shows"):
+            # Read aloud in the figure's place: what it shows, or the author's own lines.
+            described = [
+                value if label.lower() in ("bố cục", "layout") else f"{label}: {value}"
+                for label, value in extra
+            ]
+            alt = fields.get("shows") or " ".join(described)
+            if not alt:
                 raise DraftError(f"figure {figures} says nothing of what it shows")
-            figure = {
-                "figure": fields.get("name") or f"{unit}-{figures}",
-                "alt": fields["shows"],
-            }
+            figure = {"figure": fields.get("name") or f"{unit}-{figures}", "alt": alt}
+            if not fields.get("shows"):
+                figure["described"] = True
             if fields.get("message"):
-                figure["caption"] = fields["message"]
+                figure["caption"] = _unquote(fields["message"])
             blocks.append(figure)
         else:
             paragraph.append(line)
@@ -175,6 +222,13 @@ def _quiz(lines: list[str]) -> list[dict]:
     for text, body in _items(lines, _QUESTION):
         question: dict = {"question": text}
         options: list[dict] = []
+        before = []
+        for line in body:
+            if _OPTION.match(line.strip()) or _FENCE.match(line.strip()):
+                break
+            before.append(line)
+        if _is_sql(before):
+            question["sql"] = "\n".join(x.rstrip() for x in before if x.strip())
         i = 0
         while i < len(body):
             line = body[i].strip()
@@ -257,6 +311,12 @@ def convert(draft: str, existing: dict | None = None) -> dict:
         old = kept.get(block.get("figure", ""))
         if old:
             block.update({k: old[k] for k in ("query", "shows") if k in old})
+            # Without a Shows line, the text alternative is written when the figure is
+            # drawn (from the drawing), and kept.
+            if block.pop("described", False) and old.get("alt"):
+                block["alt"] = old["alt"]
+    for block in learn:
+        block.pop("described", None)
     if learn:
         out["learn"] = {"blocks": learn}
     if questions := _quiz(parts.get("quiz", [])):

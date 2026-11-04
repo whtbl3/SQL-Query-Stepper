@@ -365,9 +365,17 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
 test("a lesson's sections are listed beside it, follow the reading, and fold with the Stepper", async ({
   page,
 }) => {
+  // The sections as the lesson file has them, so an edit to the lesson does not break this.
+  const lesson = JSON.parse(
+    fs.readFileSync(path.resolve("src/learn/lessons/basic-01.json"), "utf8"),
+  );
+  const titles: string[] = lesson.learn.blocks
+    .filter((b: { heading?: string }) => b.heading)
+    .map((b: { heading: string }) => b.heading);
+  const last = titles[titles.length - 1];
   await fresh(page, "#/lesson/basic-01/learn");
   const rail = page.locator(".learn-contents.rail");
-  await expect(rail.getByRole("button")).toHaveCount(4);
+  await expect(rail.getByRole("button")).toHaveCount(titles.length);
   // The lesson opens on its story, before its first section: no section is lit yet.
   await expect(rail.locator('[aria-current="location"]')).toHaveCount(0);
   await rail.getByRole("button", { name: "DBMS", exact: true }).click();
@@ -384,8 +392,8 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
   await expect(rail).toHaveCount(0);
   const folded = page.locator(".learn-contents.folded");
   await folded.getByRole("button", { name: "Contents" }).click();
-  await folded.getByRole("button", { name: "Vì sao không dùng file" }).click();
-  await expect(page.getByRole("heading", { name: "Vì sao không dùng file" })).toBeInViewport();
+  await folded.getByRole("button", { name: last, exact: true }).click();
+  await expect(page.getByRole("heading", { name: last, exact: true })).toBeInViewport();
 });
 
 test("My activity shows the learner, a streak and XP earned only by finished steps", async ({

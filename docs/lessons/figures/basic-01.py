@@ -73,67 +73,116 @@ class Fig:
         open(f"{OUT}/{name}.svg", "w").write(svg)
 
 
-# 1. Three copies of one file: order 105 says three different things.
-f = Fig(212)
-copies = [("Bản của chị Hà", "Đang đóng gói", "0901 234 567"),
-          ("Bản của Lan", "Đã giao", "0901 234 576"),
-          ("Bản của Minh", "Chưa giao", "0908 111 222")]
-for i, (owner, status, phone) in enumerate(copies):
-    x = 12 + i * 156
-    f.text(x + 72, 22, owner, 12, C("text-2"), "middle", 500)
-    f.file(x, 34, 144, 130, "don-hang.xlsx")
-    f.text(x + 10, 74, "Đơn 105", 12, C("muted"))
-    f.rect(x + 8, 84, 128, 26, C("error-soft"), C("error"), 6)
-    f.text(x + 72, 101, status, 12, C("error"), "middle", 600)
-    f.text(x + 10, 132, "SĐT khách", 10, C("muted"))
-    f.text(x + 10, 150, phone, 12, C("text-2"), code=True)
-f.text(240, 196, "Đơn 105 đã giao chưa? Bản nào mới là thật?", 13, C("accent"), "middle")
+def diamond(f, cx, cy, hw, hh, label, size=11):
+    f.add(f'<path d="M{cx} {cy - hh} L{cx + hw} {cy} L{cx} {cy + hh} L{cx - hw} {cy} Z" '
+          f'fill="{C("surface-2")}" stroke="{C("accent")}" stroke-width="1.5"/>')
+    f.text(cx, cy + 4, label, size, C("text"), "middle", 500)
+
+
+def box(f, x, y, w, h, lines, fill=C("surface-2"), stroke=C("line-2"), ink=C("text"), size=12, weight=None):
+    f.rect(x, y, w, h, fill, stroke, 8)
+    top = y + h / 2 - (len(lines) - 1) * (size + 3) / 2 + size * 0.35
+    for k, line in enumerate(lines):
+        f.text(x + w / 2, top + k * (size + 3), line, size, ink, "middle", weight)
+
+
+def small_person(f, x, y, fill=C("text-2")):
+    f.add(f'<circle cx="{x}" cy="{y - 20}" r="6" fill="{fill}"/>')
+    f.add(f'<path d="M{x - 11} {y} v-5 a11 9 0 0 1 22 0 v5 z" fill="{fill}"/>')
+
+
+# 1. The same order, edited two ways: straight into the sheet, or through an app that checks.
+f = Fig(372)
+f.line(240, 14, 240, 356, C("line"), sw=1)
+# Left: straight into the cell.
+f.text(120, 24, "Sửa trực tiếp trong Sheet", 13, C("text"), "middle", 600)
+small_person(f, 40, 84)
+f.text(58, 70, "Người dùng", 11, C("muted"))
+f.rect(16, 112, 208, 84, C("surface-2"), C("line-2"), 6)
+f.line(16, 138, 224, 138, C("line-2"), sw=1)
+f.line(96, 112, 96, 196, C("line-2"), sw=1)
+f.text(28, 130, "Đơn", 11, C("muted"))
+f.text(108, 130, "Trạng thái", 11, C("muted"))
+f.text(28, 160, "Đơn 6", 12, C("text-2"))
+f.text(108, 160, "Đang giao", 12, C("text-2"))
+f.line(16, 168, 224, 168, C("line"), sw=1)
+f.text(28, 188, "Đơn 7", 12, C("text"))
+f.rect(100, 172, 120, 22, C("error-soft"), C("error"), 4)
+f.text(108, 188, "Đã giao", 12, C("error"), weight=600)
+# Straight to the cell: round the table's edge, into order 7's status.
+f.add(f'<path d="M58 76 H232 V183 H226" fill="none" stroke="{C("error")}" stroke-width="1.6" stroke-linecap="round"/>')
+f.add(f'<polygon points="221,183 229,178.5 229,187.5" fill="{C("error")}"/>')
+f.add(f'<path d="M24 222 l9 16 h-18 z" fill="none" stroke="{C("error")}" stroke-width="1.6" stroke-linejoin="round"/>')
+f.text(24, 235, "!", 10, C("error"), "middle", 700)
+f.text(42, 236, "Kho: chưa xác nhận giao", 12, C("error"))
+f.text(16, 266, "Ô đổi ngay, không ai hỏi kho.", 11, C("muted"))
+# Right: through the app, which asks first.
+f.text(360, 24, "Sửa qua ứng dụng", 13, C("text"), "middle", 600)
+small_person(f, 360, 64)
+f.arrow(360, 70, 360, 84)
+box(f, 310, 86, 100, 28, ["Ứng dụng"], weight=500)
+f.arrow(360, 116, 360, 130)
+diamond(f, 360, 160, 82, 28, "Kho đã xác nhận?")
+f.arrow(296, 174, 300, 214)
+f.text(280, 200, "Chưa", 11, C("error"), "end")
+box(f, 252, 216, 104, 52, ["Dừng lại,", "giữ nguyên", "trạng thái"], C("error-soft"), C("error"), C("error"), 11)
+f.arrow(424, 174, 420, 214)
+f.text(440, 200, "Rồi", 11, C("success"))
+box(f, 372, 216, 96, 30, ["DBMS"], C("surface-2"), C("accent"), weight=600)
+f.arrow(420, 248, 420, 266)
+f.cylinder(380, 268, 80, 60, "Database")
 f.save("basic-01-ba-ban-file")
 
-# 2. Roles: four askers, one DBMS, one database; every arrow goes through the DBMS.
-f = Fig(250)
-askers = ["Chị Hà", "Lan", "Minh", "Trang web"]
-for i, who in enumerate(askers):
-    y = 44 + i * 52
-    if who == "Trang web":
-        f.rect(26, y - 26, 34, 26, C("surface-2"), C("text-2"), 4)
-        f.line(26, y - 19, 60, y - 19, C("text-2"), sw=1)
-    else:
-        f.add(f'<circle cx="43" cy="{y - 20}" r="6" fill="{C("text-2")}"/>')
-        f.add(f'<path d="M32 {y} v-5 a11 9 0 0 1 22 0 v5 z" fill="{C("text-2")}"/>')
-    f.text(70, y - 8, who, 12, C("text-2"))
-    f.arrow(140, y - 12, 222, 125 - 12 + i * 8)
-f.rect(228, 92, 104, 66, C("surface-2"), C("accent"), 12, sw=1.5)
-f.text(280, 131, "DBMS", 15, C("text"), "middle", 600)
-f.arrow(338, 116, 372, 116)
-f.arrow(372, 134, 338, 134, C("lime"))
-f.cylinder(378, 86, 86, 78, "Database")
-f.text(421, 186, "một bản duy nhất", 11, C("muted"), "middle")
-f.text(280, 186, "mọi yêu cầu đi qua đây", 11, C("accent"), "middle")
+# 2. Reading order 7: Lan's app asks the DBMS, the DBMS reads the database, the answer returns.
+f = Fig(270)
+small_person(f, 62, 52)
+f.text(62, 70, "Lan", 11, C("text-2"), "middle")
+f.arrow(62, 76, 62, 100)
+f.text(70, 92, "Xem đơn 7", 10, C("accent"))
+box(f, 12, 104, 100, 44, ["Ứng dụng", "bán hàng"], size=11, weight=500)
+f.arrow(114, 126, 166, 126)
+f.text(140, 106, "Yêu cầu", 10, C("accent"), "middle")
+f.text(140, 118, "đọc dữ liệu", 10, C("accent"), "middle")
+box(f, 170, 100, 92, 52, ["DBMS"], C("surface-2"), C("accent"), size=15, weight=600)
+f.arrow(264, 126, 318, 126)
+f.text(291, 106, "Đọc bảng", 10, C("accent"), "middle")
+f.text(291, 118, "orders", 10, C("accent"), "middle", code=True)
+f.cylinder(322, 90, 146, 72, "Database")
+for k, name in enumerate(("orders", "products")):
+    x = 326 + k * 72
+    f.rect(x, 176, 66, 44, C("surface-2"), C("line-2"), 4)
+    f.line(x, 190, x + 66, 190, C("line-2"), sw=1)
+    f.text(x + 33, 187, name, 10, C("text-2"), "middle", code=True)
+    for r in range(2):
+        f.line(x + 6, 200 + r * 9, x + 60, 200 + r * 9, C("line"), sw=1)
+f.line(395, 162, 395, 176, C("line-2"), sw=1)
+f.add(f'<path d="M216 154 V236 H62 V154" fill="none" stroke="{C("lime")}" stroke-width="1.6"/>')
+f.add(f'<polygon points="62,150 57,159 67,159" fill="{C("lime")}"/>')
+f.text(139, 254, "Trạng thái đơn 7", 11, C("lime"), "middle")
 f.save("basic-01-vai-tro-dbms")
 
-# 3. Two writes at once: the DBMS takes them in turn, everyone sees one result.
-f = Fig(360)
-for x, who, value in ((24, "Lan", "Đã giao"), (264, "Minh", "Đã hủy")):
-    f.rect(x, 16, 192, 54, C("surface-2"), C("line-2"), 10)
-    f.text(x + 12, 36, who + " gửi", 11, C("muted"))
-    f.text(x + 12, 57, "Đơn 105: " + value, 13, C("text"), weight=500)
-f.text(240, 96, "cùng lúc", 11, C("accent"), "middle")
-f.arrow(120, 74, 196, 108)
-f.arrow(360, 74, 284, 108)
-f.rect(96, 112, 288, 104, C("surface-2"), C("accent"), 12, sw=1.5)
-f.text(240, 134, "DBMS xếp lượt", 13, C("text"), "middle", 600)
-for i, (n, value, who) in enumerate((("1", "Đã giao", "Lan"), ("2", "Đã hủy", "Minh"))):
-    y = 148 + i * 30
-    f.add(f'<circle cx="126" cy="{y + 11}" r="10" fill="{C("surface-3")}" stroke="{C("accent")}"/>')
-    f.text(126, y + 15, n, 11, C("accent"), "middle", 600)
-    f.text(146, y + 15, f"Đơn 105: {value}", 12, C("text-2"))
-    f.text(368, y + 15, who, 11, C("muted"), "end")
-f.arrow(240, 220, 240, 250)
-f.rect(120, 254, 240, 50, C("accent-soft"), C("accent"), 10)
-f.text(136, 276, "Database", 11, C("muted"))
-f.text(136, 294, "Đơn 105", 12, C("text-2"))
-f.rect(250, 278, 96, 22, C("lime-soft"), C("lime"), 6)
-f.text(298, 293, "Đã hủy", 12, C("lime"), "middle", 600)
-f.text(240, 334, "Lan và Minh đều thấy: Đơn 105 Đã hủy", 12, C("text"), "middle")
+# 3. A transaction: both steps are saved, or neither; never half.
+f = Fig(470)
+box(f, 160, 12, 160, 30, ["Bắt đầu giao dịch"], C("accent-soft"), C("accent"), weight=600)
+f.arrow(240, 44, 240, 58)
+box(f, 150, 60, 180, 30, ["Tạo đơn 7"])
+f.arrow(240, 92, 240, 106)
+box(f, 130, 108, 220, 30, ["Trừ 1 sản phẩm khỏi tồn kho"])
+f.arrow(240, 140, 240, 154)
+diamond(f, 240, 188, 112, 32, "Cả hai bước thành công?")
+f.arrow(140, 204, 112, 240)
+f.text(116, 222, "Có", 12, C("success"), "end", 600)
+f.arrow(340, 204, 368, 240)
+f.text(364, 222, "Không", 12, C("error"), weight=600)
+box(f, 24, 244, 176, 30, ["Lưu cả hai thay đổi"], C("surface-2"), C("success"))
+f.arrow(112, 276, 112, 292)
+box(f, 24, 294, 176, 50, ["Có đơn 7;", "tồn kho giảm 1"], C("success-soft"), C("success"), C("success"), weight=600)
+box(f, 280, 244, 176, 30, ["Hủy cả hai thay đổi"], C("surface-2"), C("error"))
+f.arrow(368, 276, 368, 292)
+box(f, 280, 294, 176, 50, ["Không có đơn 7 mới;", "tồn kho giữ nguyên"], C("error-soft"), C("error"), C("error"), weight=600)
+f.rect(110, 380, 260, 56, "none", C("faint"), 8, "4 5")
+f.text(240, 403, "Đã tạo đơn, tồn kho chưa giảm", 12, C("faint"), "middle")
+f.line(132, 399, 348, 399, C("faint"), sw=1.2)
+f.text(240, 424, "kết quả này không thể xảy ra", 11, C("muted"), "middle")
+f.add(f'<path d="M352 372 l12 12 M364 372 l-12 12" stroke="{C("error")}" stroke-width="2" stroke-linecap="round"/>')
 f.save("basic-01-xep-luot")
