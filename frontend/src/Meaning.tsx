@@ -121,7 +121,9 @@ export function Meaning({
               ? `${natural.model} is writing the purpose`
               : written
                 ? `Purpose by ${natural.model}, checked against the query's conditions.`
-                : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
+                : result.reason === "sign in"
+                  ? "Sign in to have the purpose worded by a model; this is the rules' wording."
+                  : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
           </p>
         )}
       </div>

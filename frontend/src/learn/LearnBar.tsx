@@ -1,29 +1,23 @@
-import { useEffect, useState } from "react";
-import { MOTION_EVENT, applyMotion, readMotion } from "../theme";
+import { useState } from "react";
+import { applyGlow, readGlow } from "../theme";
 import { BrandLockup } from "./Brand";
 import { type Route, hrefOf } from "./router";
 
-/** One switch for the page's effects: motion between steps and the cursor glow (spec 042);
- *  where a theme switch would sit. It follows the Stepper's own switch. */
-function EffectsToggle() {
-  const [on, setOn] = useState(readMotion);
-  useEffect(() => {
-    const follow = (e: Event) => setOn((e as CustomEvent<boolean>).detail);
-    window.addEventListener(MOTION_EVENT, follow);
-    return () => window.removeEventListener(MOTION_EVENT, follow);
-  }, []);
+/** The cursor glow on Home, on or off (spec 042); where a theme switch would sit. Only
+ *  Home has it: other screens do not glow. */
+function GlowToggle() {
+  const [on, setOn] = useState(readGlow);
   return (
     <button
       type="button"
       className={on ? "icon-btn effects on" : "icon-btn effects"}
       aria-pressed={on}
-      aria-label="Motion and glow"
-      title={
-        on
-          ? "Motion and glow are on: click to turn them off"
-          : "Motion and glow are off: click to turn them on"
-      }
-      onClick={() => applyMotion(!on, true)}
+      aria-label="Glow"
+      title={on ? "The glow is on: click to turn it off" : "The glow is off: click to turn it on"}
+      onClick={() => {
+        applyGlow(!on, true);
+        setOn(!on);
+      }}
     >
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
         <path
@@ -41,7 +35,17 @@ function EffectsToggle() {
 
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
  *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
-export function LearnBar({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
+export function LearnBar({
+  route,
+  signedIn,
+  onSignIn,
+  onSignOut,
+}: {
+  route: Route;
+  signedIn: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}) {
   return (
     <header className="learn-bar ui">
       <nav className="pill-nav" aria-label="Main">
@@ -55,10 +59,16 @@ export function LearnBar({ route, onSignOut }: { route: Route; onSignOut: () => 
           Courses
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-        <EffectsToggle />
-        <button type="button" className="sign-out" onClick={onSignOut}>
-          Sign out
-        </button>
+        {route.name === "home" && <GlowToggle />}
+        {signedIn ? (
+          <button type="button" className="sign-out" onClick={onSignOut}>
+            Sign out
+          </button>
+        ) : (
+          <button type="button" className="sign-out sign-in-link" onClick={onSignIn}>
+            Sign in
+          </button>
+        )}
       </nav>
     </header>
   );

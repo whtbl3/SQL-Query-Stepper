@@ -1967,14 +1967,21 @@
   }
 }
 
-/* The effects switch off (motion off): no glow, on hover or focus, and no page lens. */
-:root:not([data-motion="on"])
+/* The glow lives on Home only, behind its switch: elsewhere, or switched off, no glow on
+   hover or focus and no page lens. */
+:root:not([data-glow="on"])
   :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
   --spot: 0 !important;
 }
 
-:root:not([data-motion="on"]) .page-spot {
+:root:not([data-glow="on"]) .page-spot,
+body:not(:has(.home:not(.sign-in))) .page-spot {
   display: none;
+}
+
+body:not(:has(.home:not(.sign-in)))
+  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
+  --spot: 0 !important;
 }
 
 /* Keyboard focus: a clear ring, and the glow resting in the middle. */
@@ -2055,4 +2062,40 @@ body:has(.home) .page-spot {
   :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
     transition: none;
   }
+}
+
+/* ---------- Locked lessons (spec 043, changed 2026-11-04) ----------
+   Intermediate and Advanced open after signing in; their syllabus stays readable, each
+   row and chip carrying a small padlock in the faint ink. */
+.lock-icon {
+  flex: none;
+}
+
+.ui .state.locked {
+  color: var(--color-muted);
+}
+
+.map-chip .chip-lock,
+.course-card .card-lock {
+  display: inline-flex;
+  color: var(--color-muted);
+}
+
+.course-card .card-lock {
+  margin-right: auto;
+  margin-left: var(--space-2xs);
+}
+
+.course-head .locked-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sign-in-reason {
+  margin-top: calc(-1 * var(--space-sm));
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
 }

@@ -56,14 +56,10 @@ export function readMotion(): boolean {
   return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Sent on window when motion is switched; every motion switch on the page follows it. */
-export const MOTION_EVENT = "stepwise:motion";
-
-/** Motion also governs the cursor glow (spec 042): one switch for every effect. */
+/** Motion between the Stepper's steps (spec 022); the Stepper's own switch sets it. */
 export function applyMotion(on: boolean, remember: boolean): void {
   if (on) document.documentElement.dataset.motion = "on";
   else delete document.documentElement.dataset.motion;
-  window.dispatchEvent(new CustomEvent(MOTION_EVENT, { detail: on }));
   if (!remember) return;
   try {
     localStorage.setItem(MOTION_KEY, on ? "on" : "off");
@@ -129,23 +125,39 @@ export function useMedia(query: string): boolean {
   return matches;
 }
 
-const NATURAL_KEY = "sqlstepper.natural";
-
-/** The purpose worded by a local model (spec 034): on unless turned off. */
+/** The purpose worded by a model (spec 034): off on every visit until switched on, since
+ *  it calls the model for signed-in learners only (spec 043, changed 2026-11-04). */
 export function readNatural(): boolean {
+  return false;
+}
+
+const GLOW_KEY = "sqlstepper.glow";
+
+/** The cursor glow on Home (spec 042): on unless turned off; with the system's
+ *  reduced-motion setting and no choice, off. */
+export function readGlow(): boolean {
   try {
-    return localStorage.getItem(NATURAL_KEY) !== "off";
+    const stored = localStorage.getItem(GLOW_KEY);
+    if (stored === "on" || stored === "off") return stored === "on";
   } catch {
-    return true;
+    // No storage: follow the system.
+  }
+  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function applyGlow(on: boolean, remember: boolean): void {
+  if (on) document.documentElement.dataset.glow = "on";
+  else delete document.documentElement.dataset.glow;
+  if (!remember) return;
+  try {
+    localStorage.setItem(GLOW_KEY, on ? "on" : "off");
+  } catch {
+    // Not remembered; the setting still applies for this visit.
   }
 }
 
-export function writeNatural(on: boolean): void {
-  try {
-    localStorage.setItem(NATURAL_KEY, on ? "on" : "off");
-  } catch {
-    // No storage: the choice lasts until the page closes.
-  }
+export function glowOn(): boolean {
+  return document.documentElement.dataset.glow === "on";
 }
 
 const LANGUAGE_KEY = "sqlstepper.naturalLanguage";

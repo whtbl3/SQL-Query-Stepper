@@ -236,8 +236,9 @@ hidden (remembered in `sqlstepper.lesson-stepper`), and running an example shows
 Spec 043: `POST /api/session {name, password}` → `{name}` and the session cookie (401
 "Wrong name or password" otherwise); `GET /api/session` → `{name}` or 401; `DELETE
 /api/session` signs out. A readable `stepwise_user` cookie names the learner so the page opens
-at once; it opens nothing. Every screen, the sandbox too, shows the sign-in screen without a
-session. Home's My Activity: the initial, the name, the daily streak (days in a row with a
+at once; it opens nothing. Without a session only Intermediate and Advanced lessons and
+reviews show the sign-in screen; their outlines show a lock on each lesson (changed
+2026-11-04). Home's glow and its switch (`sqlstepper.glow`) live on Home only. Home's My Activity: the initial, the name, the daily streak (days in a row with a
 finished step, ending today or yesterday; the day of each finished step in
 `sqlstepper.days`) and XP (10 a lesson step, 30 a chapter-review step; skips earn none).
 
@@ -247,8 +248,8 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 - **Correctness:** for every query in the test corpus, the last step's rows equal
   DuckDB's result for the original query (as a multiset; ordered when ORDER BY is used).
 - **Performance:** a query on tables of ≤ 500 rows returns its StepTree in < 1 s.
-- **Security:** bind to 127.0.0.1 only. Every `/api/*` call but `/api/session` needs a
-  signed-in session (spec 043): an HTTP-only, same-site cookie for the browser session,
+- **Security:** bind to 127.0.0.1 only. `/api/meaning/natural`, which calls the model,
+  needs a signed-in session (spec 043, changed 2026-11-04); the Stepper's API is open: an HTTP-only, same-site cookie for the browser session,
   opened by the one local account (`STEPWISE_USER` / `STEPWISE_PASSWORD`, admin / admin when
   unset) and kept in the server's memory, so a restart signs out. Only a single query is accepted whose parts are all
   SELECTs (one SELECT, or UNION / INTERSECT / EXCEPT of SELECTs; checked on the sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,

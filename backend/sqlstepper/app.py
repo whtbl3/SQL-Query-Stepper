@@ -34,10 +34,9 @@ engine = Engine()
 
 @app.middleware("http")
 async def _signed_in_only(request: Request, call_next):
-    """The API answers a signed-in browser only (spec 043); signing in itself is open, and
-    the page is public so that it can show the sign-in screen."""
-    path = request.url.path
-    gated = path.startswith("/api/") and path != "/api/session"
+    """The Stepper's API is open to everyone; only the model's wording of a query, which
+    calls the author's model, needs a signed-in browser (spec 043, changed 2026-11-04)."""
+    gated = request.url.path == "/api/meaning/natural"
     if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
         return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
     return await call_next(request)

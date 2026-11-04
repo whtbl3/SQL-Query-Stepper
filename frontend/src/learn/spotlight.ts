@@ -1,10 +1,10 @@
-import { motionOn } from "../theme";
+import { glowOn } from "../theme";
 
-/** The elements that carry a local spotlight (spec 042): course cards and buttons. */
+/** The elements that carry a local spotlight on Home (spec 042): course cards and buttons. */
 export const SPOTLIGHT =
   ".course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary";
 
-/** The cursor spotlight: one listener for the whole page.
+/** The cursor spotlight on Home: one listener for the whole page, idle on other screens.
  *
  *  - A page-wide lens (fixed, under no pointer events) that sits at the mouse, moved
  *    on every pointermove (one paint per frame), shown while the mouse is on the page and
@@ -13,8 +13,8 @@ export const SPOTLIGHT =
  *    that element (--mx, --my in px).
  *
  *  Only a mouse drives it: touch and pen are ignored. The glow follows the user's own hand,
- *  and one effects switch (motion: the top bar, the Stepper) turns it on or off with the
- *  other effects; with the system's reduced-motion setting and no choice, it starts off. CSS draws everything as backgrounds, so no layout changes. */
+ *  and the glow switch in Home's bar turns it on or off; with the system's reduced-motion
+ *  setting and no choice, it starts off. CSS draws everything as backgrounds, so no layout changes. */
 export function installSpotlight(): () => void {
   const layer = document.createElement("div");
   layer.className = "page-spot";
@@ -42,8 +42,8 @@ export function installSpotlight(): () => void {
 
   const move = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
-    // The effects switch (motion) turns the glow off too.
-    if (!motionOn()) {
+    // Only Home glows, and only while its switch is on.
+    if (!glowOn() || !document.querySelector(".home:not(.sign-in)")) {
       layer.classList.remove("is-on");
       return;
     }

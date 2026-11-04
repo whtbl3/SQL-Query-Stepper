@@ -2,10 +2,17 @@ import { type FormEvent, useState } from "react";
 import { ApiError } from "../api";
 import { BrandLockup } from "./Brand";
 
-/** The sign-in screen (spec 043): one account, name and password, on the page's ground. */
+/** The sign-in screen (spec 043): one account, name and password, on the page's ground;
+ *  why it is asked, and a way back when it was only offered. */
 export function SignIn({
   onSignIn,
-}: { onSignIn: (name: string, password: string) => Promise<void> }) {
+  reason = null,
+  onCancel = null,
+}: {
+  onSignIn: (name: string, password: string) => Promise<void>;
+  reason?: string | null;
+  onCancel?: (() => void) | null;
+}) {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +37,7 @@ export function SignIn({
           <BrandLockup height={28} />
         </p>
         <h1 id="sign-in-title">Sign in to Stepwise</h1>
+        {reason && <p className="sign-in-reason">{reason}</p>}
         <form onSubmit={submit} className="sign-in-form">
           <label className="field">
             <span>Name</span>
@@ -60,6 +68,11 @@ export function SignIn({
           <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
             {busy ? "Signing in" : "Sign in"}
           </button>
+          {onCancel && (
+            <button type="button" className="btn btn-quiet" onClick={onCancel}>
+              Not now
+            </button>
+          )}
         </form>
       </section>
     </main>

@@ -36,7 +36,8 @@ A local web tool (localhost) where I:
   (they may be taught as theory and quiz, spec 040).
 - Large data. Tables are small (tens to a few hundred rows); no performance tuning.
 - Multiple users, sign-up and deployment. It runs on localhost for one learner: one local
-  account signs in (spec 043, admin / admin unless `.env` says otherwise).
+  account signs in (spec 043, admin / admin unless `.env` says otherwise), needed only for
+  Intermediate and Advanced lessons and the model's wording; the Stepper and Basic are open.
 
 ## Constraints
 - Runs locally with a single command; no external services.

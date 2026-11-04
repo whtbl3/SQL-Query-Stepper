@@ -396,6 +396,12 @@ export const UNITS: Unit[] = COURSES.flatMap((c) =>
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
+/** Intermediate and Advanced open after signing in; Basic is open to everyone (spec 043,
+ *  changed 2026-11-04). A learning-flow gate: the lessons ship with the page. */
+export function needsSignIn(course: string): boolean {
+  return course === "intermediate" || course === "advanced";
+}
+
 export function courseById(id: string): Course | undefined {
   return COURSES.find((c) => c.id === id);
 }
