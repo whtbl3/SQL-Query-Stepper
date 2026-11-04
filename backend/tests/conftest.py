@@ -74,3 +74,10 @@ def reference(engine: Engine) -> duckdb.DuckDBPyConnection:
         if rows:
             con.executemany(f'INSERT INTO "{name}" VALUES ({", ".join("?" * len(columns))})', rows)
     return con
+
+
+def signed_in(client):
+    """Signs a test client in with the default account (spec 043): the API needs a session."""
+    r = client.post("/api/session", json={"name": "admin", "password": "admin"})
+    assert r.status_code == 200, r.text
+    return client
