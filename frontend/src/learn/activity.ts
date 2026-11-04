@@ -3,9 +3,9 @@ import type { Progress } from "./progress";
 
 /** My Activity (spec 043): XP and the daily streak, from finished steps only.
  *
- *  XP: 10 for each finished lesson step (Learn, Quiz, Practice) and 30 for each finished
- *  chapter-review step. A practice step counts once, however many exercises it holds; a
- *  skipped quiz earns nothing. The streak: the days in a row, ending today (or yesterday,
+ *  XP: 10 for each finished lesson step (Learn, Quiz, Practice) and 30 for the step of a
+ *  chapter quiz or practice (spec 045). A practice step counts once, however many
+ *  exercises it holds; a skipped quiz earns nothing. The streak: the days in a row, ending today (or yesterday,
  *  before today's first step), on which at least one step was finished. The day a step was
  *  finished is kept beside the progress, in this browser; steps finished before this existed
  *  have no day, so they earn XP but start no streak. */
@@ -26,7 +26,7 @@ export function xpOf(progress: Progress): number {
   for (const key of progress.done) {
     const step = stepOf(key);
     const unit = step && unitById(step.unit);
-    if (unit) xp += unit.kind === "review" ? 30 : 10;
+    if (unit) xp += unit.kind === "lesson" ? 10 : 30;
   }
   return xp;
 }

@@ -12,6 +12,7 @@ import {
   nextUnit,
   sectionCounts,
   unitState,
+  unitsLine,
 } from "./curriculum";
 import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
@@ -20,6 +21,8 @@ import { courseHref, hrefOf, unitHref } from "./router";
 interface Marks {
   current: Unit | null;
   next: Unit | null;
+  /** The knowledge map's next lesson: the map holds lessons only. */
+  nextLesson: Unit | null;
   /** Signed out on a course that needs a sign-in: its rows show a lock (spec 043). */
   locked: boolean;
 }
@@ -27,9 +30,17 @@ interface Marks {
 function marksFor(course: Course, progress: Progress, locked: boolean): Marks {
   const target = continueTarget(hasContent, progress, course.id);
   const current = target?.unit ?? null;
+  const lessons = course.sections.flatMap((s) => s.lessons);
+  const from = current ? lessons.findIndex((l) => l.number > current.number) : 0;
+  const nextLesson =
+    (from < 0 ? [] : lessons.slice(from)).find(
+      (l) =>
+        l.id !== current?.id && !["done", "skipped"].includes(unitState(l, hasContent, progress)),
+    ) ?? null;
   return {
     current,
     next: current ? nextUnit(course.id, hasContent, progress, current.id) : null,
+    nextLesson,
     locked,
   };
 }
@@ -76,7 +87,7 @@ function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): s
     .join(" ");
 }
 
-/** How far a lesson or review is: one bar and its percentage. */
+/** How far a unit is: one bar and its percentage. */
 function UnitBar({ unit, progress }: { unit: Unit; progress: Progress }) {
   const { finished, total, percent } = stepProgress(unit, progress);
   return (
@@ -106,43 +117,37 @@ function Outline({
               <h2 id={`${section.id}-title`}>{section.title}</h2>
               <div className="section-progress">
                 <span className="meta">
-                  {n.done} of {n.lessons} lessons done
+                  {n.done} of {n.units} done
                 </span>
-                <ProgressBar done={n.done} total={n.lessons} label={`${section.title} progress`} />
+                <ProgressBar done={n.done} total={n.units} label={`${section.title} progress`} />
               </div>
             </header>
             <ol className="lesson-rows">
-              {section.lessons.map((lesson) => (
-                <li key={lesson.id}>
+              {section.units.map((unit) => (
+                <li key={unit.id}>
                   <a
-                    className={rowClass(lesson, progress, marks, "lesson-row")}
-                    href={unitHref(lesson)}
+                    className={rowClass(
+                      unit,
+                      progress,
+                      marks,
+                      unit.kind === "lesson" ? "lesson-row" : `lesson-row ${unit.kind}-row`,
+                    )}
+                    href={unitHref(unit)}
                   >
-                    <span className="lesson-no">{String(lesson.number).padStart(2, "0")}</span>
+                    <span className="lesson-no">{String(unit.number).padStart(2, "0")}</span>
                     <span className="lesson-title">
-                      <Title text={lesson.title} />
+                      <Title text={unit.title} />
+                      {unit.kind !== "lesson" && (
+                        <span className="unit-kind">
+                          {unit.kind === "quiz" ? "Chapter quiz" : "Practice"}
+                        </span>
+                      )}
                     </span>
-                    <UnitBar unit={lesson} progress={progress} />
-                    {stateWord(lesson, progress, marks)}
+                    <UnitBar unit={unit} progress={progress} />
+                    {stateWord(unit, progress, marks)}
                   </a>
                 </li>
               ))}
-              {section.review && (
-                <li>
-                  <a
-                    className={rowClass(section.review, progress, marks, "lesson-row review-row")}
-                    href={unitHref(section.review)}
-                  >
-                    <span className="lesson-no" />
-                    <span className="lesson-title">
-                      Chapter review
-                      <span className="meta"> {reviewSummary(section.review)}</span>
-                    </span>
-                    <UnitBar unit={section.review} progress={progress} />
-                    {stateWord(section.review, progress, marks)}
-                  </a>
-                </li>
-              )}
             </ol>
           </section>
         );
@@ -151,21 +156,13 @@ function Outline({
   );
 }
 
-function reviewSummary(review: Unit): string {
-  const items = review.items ?? [];
-  const quiz = items.filter((i) => i.kind === "quiz").length;
-  const practice = items.filter((i) => i.kind === "practice").length;
-  const parts = [
-    quiz ? `${quiz} quiz` : "",
-    practice ? `${practice} practice ${practice === 1 ? "task" : "tasks"}` : "",
-  ].filter(Boolean);
-  return parts.join(" and ");
-}
-
 function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress; marks: Marks }) {
   const state = unitState(lesson, hasContent, progress);
   return (
-    <a className={rowClass(lesson, progress, marks, "map-chip")} href={unitHref(lesson)}>
+    <a
+      className={rowClass(lesson, progress, { ...marks, next: marks.nextLesson }, "map-chip")}
+      href={unitHref(lesson)}
+    >
       <span className="lesson-no">{String(lesson.number).padStart(2, "0")}</span>
       <span className="chip-title">
         <Title text={lesson.title} />
@@ -183,7 +180,7 @@ function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress
         </span>
       )}
       {lesson.id === marks.current?.id && <span className="chip-tag">Continue here</span>}
-      {lesson.id === marks.next?.id && <span className="chip-tag">Next up</span>}
+      {lesson.id === marks.nextLesson?.id && <span className="chip-tag">Next up</span>}
     </a>
   );
 }
@@ -200,8 +197,8 @@ function CourseMap({
   return (
     <div className="course-map">
       <p className="lead">
-        The course’s lessons on the clause they teach, in the order a SELECT runs. Chapter reviews
-        are in the outline.
+        The course’s lessons on the clause they teach, in the order a SELECT runs. Chapter quizzes
+        and practices are in the outline.
       </p>
       <ol className="stations">
         {STATIONS.map((station, i) => {
@@ -290,19 +287,19 @@ export function CoursePage({
           </p>
           <h1>{course.title}</h1>
           <p className="meta">
-            {n.lessons} lessons and {n.reviews} chapter reviews in {course.sections.length}{" "}
-            chapters, {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
+            {unitsLine(n)} in {course.sections.length} chapters,{" "}
+            {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
           </p>
         </div>
         <div className="course-progress">
           <ProgressBar
             done={n.done}
-            total={n.lessons}
+            total={n.units}
             label={`${course.title} progress`}
             tone="course"
           />
           <p className="meta">
-            {n.done} of {n.lessons} lessons done
+            {n.done} of {n.units} done
           </p>
           {target && (
             <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import syllabus from "../../../docs/syllabus.md?raw";
 import {
   COURSES,
   type HasContent,
@@ -6,6 +7,7 @@ import {
   STATIONS,
   UNITS,
   type Unit,
+  canBeDone,
   continueTarget,
   courseCounts,
   firstOpenStep,
@@ -25,123 +27,148 @@ function unit(id: string): Unit {
   return found;
 }
 
-describe("the outline", () => {
-  it("has the teaching lessons numbered per course, and a review per chapter", () => {
-    const lessons = COURSES.map((c) => c.sections.flatMap((s) => s.lessons).length);
-    expect(lessons).toEqual([29, 27, 31]);
-    const reviews = COURSES.map((c) => c.sections.filter((s) => s.review).length);
-    // Basic's first chapter has no quiz or practice items, so Basic has five reviews.
-    expect(reviews).toEqual([5, 6, 8]);
+describe("the outline (spec 045)", () => {
+  it("numbers each course's fifty units 01 to 50", () => {
     for (const course of COURSES) {
-      const numbers = course.sections.flatMap((s) => s.lessons.map((l) => l.number));
-      expect(numbers).toEqual(numbers.map((_, i) => i + 1));
+      const numbers = course.sections.flatMap((s) => s.units.map((u) => u.number));
+      expect(numbers).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
     }
-  });
-
-  it("keeps the outline's chapter quiz and practice items in the review", () => {
-    const review = COURSES[0].sections[1].review;
-    expect(review?.id).toBe("basic-r2");
-    expect(review?.steps).toEqual(["quiz", "practice"]);
-    expect(review?.items?.map((i) => i.title)).toEqual([
-      "Quiz: SELECT & WHERE",
-      "Thực hành: Truy vấn đầu tiên",
-      "Thực hành: Lọc nhân viên",
-      "Thực hành: Tìm sản phẩm",
-      "Thực hành: Tìm dữ liệu NULL",
+    const kinds = COURSES.map((c) => {
+      const units = c.sections.flatMap((s) => s.units);
+      return ["lesson", "quiz", "practice"].map((k) => units.filter((u) => u.kind === k).length);
+    });
+    expect(kinds).toEqual([
+      [29, 5, 16],
+      [27, 6, 17],
+      [31, 8, 11],
     ]);
-    // The first chapter has no quiz or practice items, so no review.
-    expect(COURSES[0].sections[0].review).toBeNull();
-    expect(unit("advanced-r8").items?.at(-1)?.title).toBe(
-      "Dự án cuối: Xây database từ thiết kế đến dashboard",
-    );
+    expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
   });
 
-  it("gives each lesson Learn, Quiz and Practice, but no practice without SQL", () => {
-    expect(unit("basic-09").title).toBe("NULL: vì sao `= NULL` không chạy");
-    expect(unit("basic-09").steps).toEqual(["learn", "quiz", "practice"]);
+  it("matches the author's syllabus, titles as written without its marks", () => {
+    const blocks = syllabus.split(/^## KHÓA \d · /m).slice(1, 4);
+    COURSES.forEach((course, i) => {
+      const block = blocks[i].split("\n---")[0];
+      const rows = [...block.matchAll(/^### \d+\. (.+?)(?: \*\(.*\)\*)?\n(.+)$/gm)];
+      expect(rows.map((r) => r[1])).toEqual(course.sections.map((s) => s.title));
+      const titles = rows.flatMap((r) =>
+        r[2].split(" · ").map((part: string) =>
+          part
+            .replace(/\.$/, "")
+            .replace(/^\d\d (✅|↪️|🆕) /u, "")
+            .replace(/ \*\((có phần )?khái niệm\)\*$/, ""),
+        ),
+      );
+      expect(titles).toEqual(course.sections.flatMap((s) => s.units.map((u) => u.title)));
+    });
+  });
+
+  it("gives a lesson Learn, Quiz and Practice, a chapter quiz a quiz, a practice a practice", () => {
+    expect(unit("basic-16").title).toBe("ORDER BY");
+    expect(unit("basic-17").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-01").steps).toEqual(["learn", "quiz"]);
-    expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
+    expect(unit("basic-11")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
+    expect(unit("basic-12")).toMatchObject({ kind: "practice", steps: ["practice"] });
+    expect(unit("intermediate-46").kind).toBe("quiz");
+    expect(unit("intermediate-50").kind).toBe("practice");
+    expect(unit("advanced-50").kind).toBe("practice");
   });
 
   it("puts clauses on lessons and runs the Stepper only for SELECT", () => {
     for (const lesson of LESSONS) {
       if (lesson.clause && lesson.clause !== "beyond") expect(STATIONS).toContain(lesson.clause);
     }
-    expect(unit("basic-05").clause).toBe("where");
+    for (const u of UNITS.filter((u) => u.kind !== "lesson")) expect(u.clause).toBeUndefined();
+    expect(unit("basic-06").clause).toBe("where");
     expect(unit("basic-01").runnable).toBe(true);
-    expect(unit("advanced-14").runnable).toBe(false);
-    expect(LESSONS.filter((l) => l.course === "advanced" && l.runnable).length).toBe(4);
+    expect(unit("advanced-41").runnable).toBe(true);
+    expect(unit("advanced-07").runnable).toBe(false);
+    expect(unit("advanced-48").runnable).toBe(true);
+    expect(unit("advanced-06").runnable).toBe(false);
+    expect(canBeDone(unit("advanced-06"))).toBe(false);
+    expect(canBeDone(unit("advanced-05"))).toBe(true);
   });
 
-  it("has lesson files only for units that exist", () => {
-    for (const id of Object.keys(CONTENT)) expect(unitById(id)).toBeDefined();
-    expect(hasContent(unit("basic-09"), "practice")).toBe(true);
-    expect(hasContent(unit("basic-10"), "learn")).toBe(false);
+  it("has lesson files only for units that exist, with only the unit's steps", () => {
+    for (const [id, content] of Object.entries(CONTENT)) {
+      const u = unitById(id);
+      expect(u).toBeDefined();
+      for (const step of ["learn", "quiz", "practice"] as const) {
+        if (content[step]) expect(u?.steps).toContain(step);
+      }
+    }
+    expect(hasContent(unit("basic-01"), "learn")).toBe(true);
+    expect(hasContent(unit("basic-17"), "learn")).toBe(false);
   });
 });
 
 describe("steps and units", () => {
-  const written: HasContent = (u) => u.id === "basic-09";
+  const written: HasContent = (u) => u.id === "basic-10";
 
   it("knows each step's state", () => {
-    const p = markSkipped(markDone(emptyProgress(), "basic-09/learn"), "basic-09/quiz");
-    expect(stepState(unit("basic-09"), "learn", written, p)).toBe("done");
-    expect(stepState(unit("basic-09"), "quiz", written, p)).toBe("skipped");
-    expect(stepState(unit("basic-09"), "practice", written, p)).toBe("open");
-    expect(stepState(unit("basic-10"), "learn", written, p)).toBe("no-content");
-    expect(stepState(unit("advanced-14"), "practice", written, p)).toBe("unavailable");
+    const p = markSkipped(markDone(emptyProgress(), "basic-10/learn"), "basic-10/quiz");
+    expect(stepState(unit("basic-10"), "learn", written, p)).toBe("done");
+    expect(stepState(unit("basic-10"), "quiz", written, p)).toBe("skipped");
+    expect(stepState(unit("basic-10"), "practice", written, p)).toBe("open");
+    expect(stepState(unit("basic-17"), "learn", written, p)).toBe("no-content");
+    expect(stepState(unit("advanced-07"), "practice", written, p)).toBe("unavailable");
   });
 
   it("finishes a unit when every available step is done or skipped", () => {
-    const u = unit("basic-09");
+    const u = unit("basic-10");
     expect(unitState(u, written, emptyProgress())).toBe("not-started");
-    expect(unitState(unit("basic-10"), written, emptyProgress())).toBe("no-content");
-    let p = visit(emptyProgress(), "basic-09/learn");
+    expect(unitState(unit("basic-17"), written, emptyProgress())).toBe("no-content");
+    let p = visit(emptyProgress(), "basic-10/learn");
     expect(unitState(u, written, p)).toBe("in-progress");
-    p = markDone(markDone(p, "basic-09/learn"), "basic-09/practice");
+    p = markDone(markDone(p, "basic-10/learn"), "basic-10/practice");
     expect(unitState(u, written, p)).toBe("in-progress");
-    expect(unitState(u, written, markSkipped(p, "basic-09/quiz"))).toBe("skipped");
-    expect(unitState(u, written, markDone(p, "basic-09/quiz"))).toBe("done");
+    expect(unitState(u, written, markSkipped(p, "basic-10/quiz"))).toBe("skipped");
+    expect(unitState(u, written, markDone(p, "basic-10/quiz"))).toBe("done");
     // Beyond SELECT the practice is not available, so Learn and Quiz finish the lesson.
-    const a = markDone(markDone(emptyProgress(), "advanced-14/learn"), "advanced-14/quiz");
-    expect(unitState(unit("advanced-14"), written, a)).toBe("done");
+    const a = markDone(markDone(emptyProgress(), "advanced-07/learn"), "advanced-07/quiz");
+    expect(unitState(unit("advanced-07"), written, a)).toBe("done");
   });
 
   it("opens a unit at its first step not done", () => {
-    const p = markDone(emptyProgress(), "basic-09/learn");
-    expect(firstOpenStep(unit("basic-09"), written, p)).toBe("quiz");
+    const p = markDone(emptyProgress(), "basic-10/learn");
+    expect(firstOpenStep(unit("basic-10"), written, p)).toBe("quiz");
   });
 
-  it("goes on to the next unit, the chapter review included", () => {
-    const all = ["learn", "quiz", "practice"];
+  it("goes on to the next unit, chapter quizzes included, passing over what cannot be done", () => {
     let p = emptyProgress();
-    for (const s of all) p = markDone(p, `basic-10/${s}`);
-    expect(nextUnit("basic", written, p, "basic-09")?.id).toBe("basic-r2");
+    p = markDone(p, "basic-11/quiz");
+    expect(nextUnit("basic", written, emptyProgress(), "basic-10")?.id).toBe("basic-11");
+    expect(nextUnit("basic", written, p, "basic-10")?.id).toBe("basic-12");
     expect(nextUnit("basic", written, emptyProgress())?.id).toBe("basic-01");
+    expect(nextUnit("advanced", written, emptyProgress(), "advanced-05")?.id).toBe("advanced-07");
   });
 
   it("continues at the step opened last, or the next unit once it is finished", () => {
     expect(continueTarget(written, emptyProgress())).toBeNull();
-    let p = visit(emptyProgress(), "basic-09/quiz");
-    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-09" }, step: "quiz" });
-    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-09/${s}`);
-    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-10" }, step: "learn" });
+    let p = visit(emptyProgress(), "basic-10/quiz");
+    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-10" }, step: "quiz" });
+    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
+    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-11" }, step: "quiz" });
     expect(continueTarget(written, p, "intermediate")?.unit.id).toBe("intermediate-01");
   });
 
-  it("counts lessons done in a course and in a chapter", () => {
+  it("counts units done in a course and in a chapter", () => {
     let p = emptyProgress();
-    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-09/${s}`);
+    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
     expect(courseCounts(COURSES[0], written, p)).toEqual({
-      lessons: 29,
+      units: 50,
       done: 1,
       withContent: 1,
-      reviews: 5,
+      lessons: 29,
+      quizzes: 5,
+      practices: 16,
     });
     expect(sectionCounts(COURSES[0].sections[1], written, p)).toMatchObject({
-      lessons: 7,
+      units: 12,
       done: 1,
     });
+    // Nine Advanced practices beyond SELECT cannot be done here, so they are not counted.
+    expect(courseCounts(COURSES[2], written, p).units).toBe(41);
   });
 });
 

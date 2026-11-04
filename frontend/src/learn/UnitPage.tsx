@@ -13,7 +13,6 @@ import {
   type Unit,
   courseById,
   courseCounts,
-  courseLessons,
   courseUnits,
   firstOpenStep,
   sectionOf,
@@ -27,6 +26,18 @@ import { courseHref, hrefOf, navigate, unitHref } from "./router";
 
 type Update = (change: (p: Progress) => Progress) => void;
 
+const NEXT_LABEL: Record<Unit["kind"], string> = {
+  lesson: "Next lesson",
+  quiz: "Next: chapter quiz",
+  practice: "Next: practice",
+};
+
+const KIND_NAME: Record<Unit["kind"], string> = {
+  lesson: "Lesson",
+  quiz: "Chapter quiz",
+  practice: "Practice",
+};
+
 /** The key under which one exercise of a practice step is remembered as solved. */
 const exerciseKey = (unit: string, i: number) => `${unit}/practice-${i + 1}`;
 
@@ -35,24 +46,14 @@ function NoContent({
   step,
   next,
 }: { unit: Unit; step: StepId; next: { href: string; label: string } | null }) {
-  const items = unit.items?.filter((i) => i.kind === step) ?? [];
   return (
     <div className="empty-note">
       <h2>No content yet</h2>
       <p>
-        This {unit.kind === "review" ? "review's" : "lesson's"} {STEP_NAMES[step].toLowerCase()} has
-        not been written yet.
+        {unit.kind === "lesson"
+          ? `This lesson's ${STEP_NAMES[step].toLowerCase()} has not been written yet.`
+          : "This unit has not been written yet."}
       </p>
-      {items.length > 0 && (
-        <>
-          <p className="meta">From the outline, it will hold:</p>
-          <ul className="outline-items">
-            {items.map((i) => (
-              <li key={i.title}>{i.title}</li>
-            ))}
-          </ul>
-        </>
-      )}
       <div className="quiz-actions">
         {next && (
           <a className="btn btn-primary" href={next.href}>
@@ -69,7 +70,7 @@ function NoContent({
   );
 }
 
-/** A lesson (Learn, Quiz, Practice) or a chapter review (Quiz, Practice), one step at a
+/** A unit (a lesson's Learn, Quiz and Practice, or a chapter quiz or practice), one step at a
  *  time on one page (spec 040, revision 3). The Stepper stays mounted across steps. */
 export function UnitPage({
   unitId,
@@ -178,7 +179,7 @@ export function UnitPage({
     : nextUnit
       ? {
           href: unitHref(nextUnit),
-          label: nextUnit.kind === "review" ? "Go to the chapter review" : "Next lesson",
+          label: NEXT_LABEL[nextUnit.kind],
         }
       : { href: courseHref(unit.course), label: "Back to the course" };
   const written = unit.steps.some((s) => hasContent(unit, s));
@@ -204,7 +205,10 @@ export function UnitPage({
     body = (
       <div className="empty-note">
         <h2>Practice is not available yet</h2>
-        <p>Only SELECT queries run here, so this lesson has no practice for now.</p>
+        <p>
+          Only SELECT queries run here, so this {unit.kind === "lesson" ? "lesson" : "unit"} has no
+          practice for now.
+        </p>
         <div className="quiz-actions">
           <a className="btn btn-primary" href={onward.href}>
             {onward.label}
@@ -325,13 +329,11 @@ export function UnitPage({
             <span>{section?.title}</span>
           </nav>
           <h1 id="unit-title">
-            {unit.kind === "review" ? "Chapter review" : <Title text={unit.title} />}
+            <Title text={unit.title} />
           </h1>
           <p className="meta">
             {content?.draft && <span className="draft-tag">Draft content</span>}
-            {unit.kind === "review"
-              ? `${section?.title}, after its ${section?.lessons.length} lessons`
-              : `Lesson ${unit.number} of ${courseLessons(unit.course).length}`}
+            {`${KIND_NAME[unit.kind]}, ${unit.number} of ${units.length}`}
             {unit.clause && unit.clause !== "beyond" && (
               <>
                 {", on "}
@@ -347,13 +349,13 @@ export function UnitPage({
             <span className="level">{course.title}</span>
             <ProgressBar
               done={counts.done}
-              total={counts.lessons}
+              total={counts.units}
               label={`${course.title} progress`}
               tone="course"
             />
             <span className="meta">
-              {counts.done} of {counts.lessons} lessons,{" "}
-              {counts.lessons ? Math.round((counts.done / counts.lessons) * 100) : 0}%
+              {counts.done} of {counts.units} done,{" "}
+              {counts.units ? Math.round((counts.done / counts.units) * 100) : 0}%
             </span>
           </div>
         )}
@@ -363,10 +365,11 @@ export function UnitPage({
             <ProgressBar
               done={steps.finished}
               total={steps.total}
-              label={`${steps.finished} of ${steps.total} steps done`}
+              label={`${steps.finished} of ${steps.total} ${steps.total === 1 ? "step" : "steps"} done`}
             />
             <span className="meta">
-              {steps.finished} of {steps.total} steps done, {steps.percent}%
+              {steps.finished} of {steps.total} {steps.total === 1 ? "step" : "steps"} done,{" "}
+              {steps.percent}%
             </span>
           </div>
         </div>

@@ -20,7 +20,7 @@ test("Home, a Basic lesson and the sandbox open without signing in", async ({ pa
   await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
   await expect(page.locator(".activity-card")).toContainText("0 XP");
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
   await page.goto("/sandbox");

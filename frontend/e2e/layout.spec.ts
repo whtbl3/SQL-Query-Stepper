@@ -701,7 +701,7 @@ test("the run order and the player stay in view while the step's table scrolls",
   await expect(page.locator(".player")).toBeInViewport();
 
   // Beside a lesson the whole column scrolls; the run order sticks to its top too.
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   const column = page.locator(".unit-stepper .workspace");

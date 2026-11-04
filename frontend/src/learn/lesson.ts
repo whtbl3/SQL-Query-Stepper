@@ -1,6 +1,7 @@
 import type { StepId, Unit } from "./curriculum";
+import { FIXTURES } from "./fixtures";
 
-/** The shape of a lesson or review file (spec 040, revision 3), named by its unit id.
+/** The shape of a unit's file (spec 040, revision 3), named by its unit id.
  *  Results are never written here: every example and expected result is computed by
  *  DuckDB when it runs. */
 
@@ -61,7 +62,7 @@ export interface Content {
   practice?: { exercises: Exercise[] };
 }
 
-const files = import.meta.glob<Content>(["./lessons/*.json", "./reviews/*.json"], {
+const files = import.meta.glob<Content>("./lessons/*.json", {
   eager: true,
   import: "default",
 });
@@ -77,9 +78,10 @@ export const FIGURES: Record<string, string> = Object.fromEntries(
   Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
 );
 
-/** Every written lesson and review, by unit id. */
+/** Every written unit, by unit id. In the browser tests' build the test lessons are added
+ *  and win over a real one of the same id (spec 045). */
 export const CONTENT: Record<string, Content> = Object.fromEntries(
-  Object.values(files).map((content) => [content.unit, content]),
+  [...Object.values(files), ...FIXTURES].map((content) => [content.unit, content]),
 );
 
 /** Whether a step of a unit has been written. */

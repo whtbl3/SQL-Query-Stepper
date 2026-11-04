@@ -218,12 +218,21 @@ continue, the three courses), `#/course/<id>` the course outline (sections and n
 lessons from the author's outline, a type filter) and `#/course/<id>/map` its knowledge map
 (teaching lessons on the clause they teach), `#/lesson/<id>/<learn|quiz|practice>` a
 lesson's three steps on one page (the Stepper kept across them) and
-`#/review/<id>/<quiz|practice>` a chapter review, `/sandbox` the Stepper on its own. `POST /api/check`
+`/sandbox` the Stepper on its own. `POST /api/check`
 `{sql, reference, ordered}` → `{correct, columns, missing, extra, order_ok}`: both queries
 pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by position when
 ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
-`<unit>/<step>`, the last step opened); lesson and review files
-`frontend/src/learn/{lessons,reviews}/<id>.json`, checked by a test that runs every query.
+`<unit>/<step>`, the last step opened); unit files
+`frontend/src/learn/lessons/<id>.json`, checked by a test that runs every query.
+Spec 045: each course is the author's outline (`docs/syllabus.md`, with its notes for
+writers; a test keeps the titles the same): 50 units numbered 01–50, `<course>-NN` (B17 is
+`basic-17`), each a lesson (Learn, Quiz, Practice; Learn and Quiz without SQL), a chapter
+quiz (Quiz only) or a chapter practice (Practice only), all at `#/lesson/<id>`; the chapter
+reviews and `#/review/` are gone (old addresses open Home). Advanced runs only its SELECT
+units; a practice beyond SELECT says it is not available and is left out of the counts.
+Progress stored before (no `v: 2`) is moved once to the new numbers. The browser tests use
+lessons of their own (`frontend/e2e/fixtures/lessons`), built in only by `vite build --mode
+e2e` (`make e2e`).
 Spec 044: Learn blocks are paragraphs, SQL examples and figures. A figure names
 `frontend/src/learn/figures/<name>.svg`, drawn by Claude in the page's tokens (only
 `var(--color-*)`, `var(--clause-*)`, `currentColor`; a `viewBox`, no fixed size, no font,
@@ -251,11 +260,10 @@ opened on request (spec 044), and running an example opens it.
 Spec 043: `POST /api/session {name, password}` → `{name}` and the session cookie (401
 "Wrong name or password" otherwise); `GET /api/session` → `{name}` or 401; `DELETE
 /api/session` signs out. A readable `stepwise_user` cookie names the learner so the page opens
-at once; it opens nothing. Without a session only Intermediate and Advanced lessons and
-reviews show the sign-in screen; their outlines show a lock on each lesson (changed
+at once; it opens nothing. Without a session only Intermediate and Advanced units show the sign-in screen; their outlines show a lock on each lesson (changed
 2026-11-04). Home's glow and its switch (`sqlstepper.glow`) live on Home only. Home's My Activity: the initial, the name, the daily streak (days in a row with a
 finished step, ending today or yesterday; the day of each finished step in
-`sqlstepper.days`) and XP (10 a lesson step, 30 a chapter-review step; skips earn none).
+`sqlstepper.days`) and XP (10 a lesson step, 30 a chapter quiz or practice; skips earn none).
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

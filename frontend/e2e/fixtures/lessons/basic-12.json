@@ -1,0 +1,14 @@
+{
+  "unit": "basic-12",
+  "draft": true,
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thực hành: Truy vấn đầu tiên",
+        "task": "List the name and city of every customer.",
+        "tables": ["customers"],
+        "reference": "SELECT name, city FROM customers"
+      }
+    ]
+  }
+}

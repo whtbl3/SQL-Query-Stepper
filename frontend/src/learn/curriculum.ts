@@ -20,29 +20,32 @@ export type Clause = Station | "beyond";
 export type CourseId = "basic" | "intermediate" | "advanced";
 export type StepId = "learn" | "quiz" | "practice";
 
-/** A teaching lesson (Learn, Quiz, Practice) or a chapter's review (Quiz, Practice). */
+/** One of a course's fifty numbered units (spec 045): a teaching lesson (Learn, Quiz,
+ *  Practice), a chapter quiz (Quiz only) or a chapter practice (Practice only). */
+export type UnitKind = "lesson" | "quiz" | "practice";
+
 export interface Unit {
   id: string;
-  kind: "lesson" | "review";
+  kind: UnitKind;
   course: CourseId;
   section: string;
-  /** Lessons: 1..n within the course. Reviews take no number (0). */
+  /** 1..50 within the course, the outline's number (B17 is basic-17). */
   number: number;
   title: string;
   /** Lessons only: the clause the lesson is about, for the knowledge map. */
   clause?: Clause;
   steps: StepId[];
-  /** Only SELECT runs here: false for lessons beyond SELECT (no Stepper, no practice). */
+  /** Only SELECT runs here: false for units beyond SELECT (no Stepper, no practice). */
   runnable: boolean;
-  /** Reviews: the outline's chapter quiz and practice items, in order. */
-  items?: { kind: "quiz" | "practice"; title: string }[];
 }
 
 export interface Section {
   id: string;
   title: string;
+  /** The chapter's units in order: its lessons, then its quiz and practices. */
+  units: Unit[];
+  /** The chapter's teaching lessons, for the knowledge map. */
   lessons: Unit[];
-  review: Unit | null;
 }
 
 export interface Course {
@@ -51,20 +54,20 @@ export interface Course {
   sections: Section[];
 }
 
-/** One outline row: a title, and for a teaching lesson its clause ("theory" marks a lesson
- *  with no SQL to write, so no practice). A title starting with "Quiz:" is the chapter's
- *  quiz, one starting with "Thực hành:" (or marked "practice") a chapter practice item:
- *  both belong to the chapter's review (spec 040, revision 3). */
-type Row = string | [string, Clause | "theory" | "practice"];
+/** One outline row: a title, and a mark: for a lesson its clause ("theory" marks a lesson
+ *  with no SQL to write, so no practice; "beyond" one beyond SELECT); "runs" marks an
+ *  Advanced chapter practice whose SQL is a SELECT. A title starting with "Quiz" is a
+ *  chapter quiz; "Thực hành:", "Bài tổng hợp" or "Dự án cuối" a chapter practice. */
+type Row = string | [string, Clause | "theory" | "runs"];
 
-/** The author's outline (2026-11-03), titles as written; book references and
- *  author notes are left out. */
+/** The author's outline (2026-11-04, docs/syllabus.md), titles as written without the
+ *  outline's marks; a test keeps the two the same. */
 const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> = {
   basic: {
     title: "Basic",
     sections: [
       [
-        "Giới thiệu – Dữ liệu & Database",
+        "Dữ liệu & database",
         [
           ["Database là gì?", "theory"],
           ["Các bảng dữ liệu trong khóa học", "from"],
@@ -72,15 +75,15 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         ],
       ],
       [
-        "SELECT & WHERE – Truy vấn cơ bản",
+        "SELECT & WHERE",
         [
-          ["Lấy dữ liệu với SELECT", "select"],
-          ["Lọc dữ liệu với WHERE", "where"],
-          ["Kết hợp điều kiện với AND, OR, NOT", "where"],
+          ["SELECT lấy cột và dòng", "select"],
+          ["Biểu thức và alias trong SELECT", "select"],
+          ["WHERE lọc dữ liệu", "where"],
+          ["AND, OR, NOT", "where"],
           ["Thứ tự ưu tiên và dấu ngoặc", "where"],
-          ["Toán tử nâng cao: IN, BETWEEN, LIKE, IS NULL", "where"],
-          ["NULL: vì sao `= NULL` không chạy", "where"],
-          ["Biểu thức và Alias trong SELECT", "select"],
+          ["IN, BETWEEN, LIKE, IS NULL", "where"],
+          ["NULL và logic ba giá trị: vì sao `= NULL` không đúng", "where"],
           "Quiz: SELECT & WHERE",
           "Thực hành: Truy vấn đầu tiên",
           "Thực hành: Lọc nhân viên",
@@ -89,14 +92,14 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         ],
       ],
       [
-        "Sắp xếp & Tìm kiếm",
+        "Sắp xếp & giới hạn",
         [
-          ["Sắp xếp với ORDER BY", "order"],
-          ["Sắp xếp theo nhiều cột và theo biểu thức", "order"],
-          ["Giới hạn số dòng với LIMIT", "limit"],
-          ["Phân trang với OFFSET", "limit"],
-          ["Loại bỏ trùng lặp với DISTINCT", "distinct"],
-          "Quiz: Sắp xếp & Tìm kiếm",
+          ["ORDER BY", "order"],
+          ["Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL", "order"],
+          ["LIMIT", "limit"],
+          ["OFFSET và phân trang ổn định bằng ORDER BY", "limit"],
+          ["DISTINCT", "distinct"],
+          "Quiz: Sắp xếp & giới hạn",
           "Thực hành: Top sản phẩm đắt nhất",
           "Thực hành: Danh sách thành phố",
           "Thực hành: Tìm kiếm sản phẩm",
@@ -105,23 +108,23 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Hàm xử lý dữ liệu",
         [
-          ["Hàm chuỗi: CONCAT, UPPER, SUBSTRING, TRIM, REPLACE", "select"],
+          ["Hàm chuỗi: CONCAT, `||`, UPPER, LOWER, SUBSTRING, TRIM, REPLACE", "select"],
           ["Hàm số: phép chia, ROUND, ABS", "select"],
-          ["Hàm ngày tháng: YEAR, MONTH, DATE_FORMAT, DATEDIFF, DATE_ADD", "select"],
-          ["Chuyển kiểu với CAST", "select"],
+          ["Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF", "select"],
+          ["CAST và lỗi chuyển kiểu", "select"],
           "Quiz: Hàm xử lý dữ liệu",
           "Thực hành: Chuẩn hóa tên khách hàng",
           "Thực hành: Tính số ngày giao hàng",
         ],
       ],
       [
-        "Hàm tổng hợp (Aggregate)",
+        "Hàm tổng hợp",
         [
-          ["Đếm dữ liệu với COUNT", "group"],
-          ["COUNT(*), COUNT(cột) và COUNT(DISTINCT cột)", "group"],
-          ["Tính tổng và trung bình với SUM, AVG", "group"],
-          ["Tìm giá trị nhỏ nhất, lớn nhất với MIN, MAX", "group"],
-          ["Hàm tổng hợp xử lý NULL thế nào", "group"],
+          ["COUNT", "group"],
+          ["COUNT(*), COUNT(cột), COUNT(DISTINCT cột)", "group"],
+          ["SUM, AVG", "group"],
+          ["MIN, MAX", "group"],
+          ["Hàm tổng hợp và NULL", "group"],
           "Quiz: Hàm tổng hợp",
           "Thực hành: Thống kê nhân viên",
           "Thực hành: Đếm sản phẩm",
@@ -129,15 +132,15 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         ],
       ],
       [
-        "GROUP BY & HAVING – Tổng hợp dữ liệu",
+        "GROUP BY & HAVING",
         [
-          ["Nhóm dữ liệu với GROUP BY", "group"],
-          ["Nhóm theo nhiều cột và theo biểu thức", "group"],
-          ["Lọc sau khi nhóm với HAVING", "having"],
-          ["WHERE và HAVING, thứ tự thực thi của câu SELECT", "having"],
+          ["GROUP BY", "group"],
+          ["Nhóm theo nhiều cột và biểu thức", "group"],
+          ["HAVING", "having"],
+          ["WHERE so với HAVING; thứ tự xử lý logic của SELECT", "having"],
           "Câu SELECT hoàn chỉnh",
           "Quiz: GROUP BY & HAVING",
-          "Thực hành: Thống kê theo phòng ban",
+          "Thực hành: Thống kê phòng ban",
           "Thực hành: Đơn hàng theo trạng thái",
           "Thực hành: Phòng ban lương cao",
           "Thực hành: Doanh thu theo tháng",
@@ -149,30 +152,30 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
     title: "Intermediate",
     sections: [
       [
-        "JOIN – Kết hợp nhiều bảng",
+        "JOIN",
         [
-          ["Quan hệ giữa các bảng: một-nhiều, nhiều-nhiều", "join"],
-          ["Ghép các dòng khớp bằng INNER JOIN", "join"],
-          ["Giữ trọn bảng trái với LEFT JOIN", "join"],
-          ["RIGHT JOIN", "join"],
-          ["Bẫy LEFT JOIN: điều kiện ở ON hay ở WHERE", "join"],
+          ["Quan hệ một–nhiều, nhiều–nhiều; khóa nối", "join"],
+          ["INNER JOIN", "join"],
+          ["LEFT JOIN", "join"],
+          ["RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN", "join"],
+          ["Bẫy LEFT JOIN: ON so với WHERE", "join"],
           ["JOIN nhiều bảng", "join"],
-          ["SELF JOIN: nhân viên và quản lý", "join"],
-          ["CROSS JOIN: tạo đủ tổ hợp tháng × sản phẩm", "join"],
-          ["Bẫy nhân dòng: JOIN một-nhiều rồi SUM", "join"],
+          ["SELF JOIN: nhân viên–quản lý", "join"],
+          ["CROSS JOIN: tháng × sản phẩm", "join"],
+          ["Bẫy nhân dòng khi JOIN một–nhiều rồi SUM", "join"],
           "Quiz: JOIN",
-          "Thực hành: Ghép đơn hàng với khách hàng",
+          "Thực hành: Đơn hàng và khách hàng",
           "Thực hành: Sản phẩm theo danh mục",
-          "Thực hành: Khách hàng chưa mua hàng",
+          "Thực hành: Khách hàng chưa mua",
           "Thực hành: Ai quản lý ai",
         ],
       ],
       [
         "Toán tử tập hợp",
         [
-          ["UNION và UNION ALL", "distinct"],
+          ["UNION so với UNION ALL", "distinct"],
           ["INTERSECT và EXCEPT", "distinct"],
-          ["Giả lập FULL OUTER JOIN bằng UNION", "distinct"],
+          ["FULL OUTER JOIN: hàng không khớp hai phía, phân biệt với UNION", "join"],
           "Quiz: Toán tử tập hợp",
           "Thực hành: Gộp danh sách khách hàng và nhà cung cấp",
         ],
@@ -181,51 +184,51 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Subquery & CTE",
         [
           ["Subquery trả về một giá trị", "where"],
-          ["Subquery nhiều dòng: IN, ANY, ALL và bẫy NOT IN khi có NULL", "where"],
-          ["Subquery trong FROM (bảng dẫn xuất)", "from"],
+          ["Subquery nhiều dòng: IN, ANY, ALL; bẫy NOT IN gặp NULL", "where"],
+          ["Subquery trong FROM", "from"],
           ["Correlated subquery", "where"],
-          ["Kiểm tra tồn tại với EXISTS và NOT EXISTS", "where"],
+          ["EXISTS và NOT EXISTS", "where"],
           ["CTE với WITH", "from"],
-          ["Nhiều CTE nối tiếp nhau", "from"],
+          ["Nhiều CTE nối tiếp", "from"],
           "Quiz: Subquery & CTE",
-          "Thực hành: Nhân viên lương trên trung bình",
+          "Thực hành: Lương trên trung bình",
           "Thực hành: Sản phẩm chưa có đánh giá",
-          "Thực hành: Viết lại subquery lồng nhau bằng CTE",
+          "Thực hành: Viết lại subquery bằng CTE và sửa bẫy nhân dòng",
         ],
       ],
       [
-        "CASE WHEN & Xử lý NULL",
+        "CASE & NULL",
         [
-          ["Phân nhánh điều kiện với CASE WHEN", "select"],
-          ["CASE bên trong hàm tổng hợp: đếm có điều kiện, pivot", "group"],
-          ["COALESCE, IFNULL và NULLIF để tránh chia cho 0", "select"],
-          "Quiz: CASE WHEN",
+          ["CASE WHEN", "select"],
+          ["CASE trong hàm tổng hợp: đếm có điều kiện và pivot", "group"],
+          ["COALESCE, NULLIF; tránh chia cho 0", "select"],
+          "Quiz: CASE & NULL",
           "Thực hành: Phân loại đơn hàng",
           "Thực hành: Phân tích theo tháng",
-          "Thực hành: Bảng pivot doanh thu theo quý",
+          "Thực hành: Pivot doanh thu theo quý",
         ],
       ],
       [
-        "Window Functions",
+        "Window functions",
         [
-          ["OVER và PARTITION BY", "window"],
-          ["Xếp hạng: ROW_NUMBER, RANK, DENSE_RANK", "window"],
-          ["Tổng lũy kế và window frame", "window"],
-          ["So sánh với kỳ trước bằng LAG, LEAD", "window"],
-          "Quiz: Window Functions",
+          ["OVER, PARTITION BY, ORDER BY", "window"],
+          ["ROW_NUMBER, RANK, DENSE_RANK", "window"],
+          ["Tổng lũy kế và window frame: ROWS so với RANGE", "window"],
+          ["LAG, LEAD", "window"],
+          "Quiz: Window functions",
           "Thực hành: Top 3 sản phẩm mỗi danh mục",
           "Thực hành: Tăng trưởng doanh thu theo tháng",
         ],
       ],
       [
-        "Tổng hợp & Ứng dụng thực tế",
+        "Ứng dụng thực tế",
         [
-          "Kết hợp tất cả kỹ năng",
-          "Quiz: Tổng hợp",
+          "Kết hợp các kỹ năng",
+          "Quiz tổng hợp",
           "Thực hành: Top sản phẩm bán chạy",
           "Thực hành: Phân loại khách hàng",
           "Thực hành: Dashboard doanh thu",
-          "Thực hành: Bài tổng hợp cuối khóa",
+          "Bài tổng hợp cuối khóa",
         ],
       ],
     ],
@@ -234,100 +237,109 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
     title: "Advanced",
     sections: [
       [
-        "Thiết kế & Tạo bảng",
+        "Thiết kế & tạo bảng",
         [
-          ["Thiết kế bảng: từ yêu cầu đến schema", "beyond"],
-          ["CREATE TABLE và chọn kiểu dữ liệu", "beyond"],
-          ["PRIMARY KEY và FOREIGN KEY", "beyond"],
-          ["Sửa và xóa bảng: ALTER TABLE, DROP TABLE", "beyond"],
+          ["Từ yêu cầu đến schema: tách bảng, tránh lặp dữ liệu", "beyond"],
+          ["CREATE TABLE và kiểu dữ liệu", "beyond"],
+          ["PRIMARY KEY, FOREIGN KEY và quan hệ", "beyond"],
+          ["ALTER TABLE, DROP TABLE an toàn", "beyond"],
           "Quiz: Thiết kế bảng",
-          "Thực hành: Thiết kế database cửa hàng",
+          "Thực hành: Thiết kế dữ liệu cửa hàng",
         ],
       ],
       [
-        "Thêm, sửa, xóa dữ liệu",
+        "Ghi và thay đổi dữ liệu",
         [
-          ["INSERT: một dòng, nhiều dòng, INSERT … SELECT", "beyond"],
-          ["UPDATE", "beyond"],
+          ["INSERT một/nhiều dòng, INSERT … SELECT", "beyond"],
+          ["UPDATE với WHERE", "beyond"],
           ["DELETE và TRUNCATE", "beyond"],
-          ["UPDATE và DELETE dùng subquery hoặc JOIN", "beyond"],
-          ["Cập nhật có điều kiện với CASE", "beyond"],
-          [
-            "Khi câu lệnh lỗi: trùng khóa, khóa ngoại không tồn tại, sai kiểu, sai định dạng ngày",
-            "beyond",
-          ],
-          "Quiz: INSERT, UPDATE, DELETE",
-          "Thực hành: Nhập đơn hàng mới",
+          ["UPDATE/DELETE dựa trên bảng khác", "beyond"],
+          ["UPDATE có điều kiện với CASE", "beyond"],
+          ["UPSERT: INSERT … ON CONFLICT", "beyond"],
+          ["Đọc lỗi dữ liệu: trùng khóa, sai kiểu, vi phạm CHECK và khóa ngoại", "beyond"],
+          "Quiz: DML",
+          "Thực hành: Nhập đơn hàng",
           "Thực hành: Cập nhật giá hàng loạt",
         ],
       ],
       [
-        "Ràng buộc dữ liệu (Constraints)",
+        "Chất lượng dữ liệu & ràng buộc",
         [
           ["NOT NULL, UNIQUE, DEFAULT, CHECK", "beyond"],
-          ["Khóa ngoại với ON DELETE CASCADE và SET NULL", "beyond"],
-          "Quiz: Constraints",
-          "Thực hành: Bảo vệ dữ liệu bằng ràng buộc",
+          ["Xóa dữ liệu liên quan: hành vi chặn mặc định, CASCADE, SET NULL", "beyond"],
+          ["Tìm và khử trùng lặp bằng ROW_NUMBER", "window"],
+          "Quiz: Ràng buộc & chất lượng dữ liệu",
+          "Thực hành: Bảo vệ và làm sạch dữ liệu khách hàng",
         ],
       ],
       [
         "Transactions",
         [
-          ["Transaction là gì? Tính chất ACID", "beyond"],
-          ["START TRANSACTION, COMMIT, ROLLBACK", "beyond"],
-          ["Điểm lưu với SAVEPOINT", "beyond"],
-          ["Khóa (locking) khi nhiều người dùng cùng lúc", "beyond"],
+          ["Transaction và ACID", "beyond"],
+          ["BEGIN TRANSACTION, COMMIT, ROLLBACK; chuyện gì xảy ra khi một lệnh lỗi", "beyond"],
+          ["SAVEPOINT, locking và giao dịch đồng thời", "beyond"],
           "Quiz: Transactions",
-          "Thực hành: Chuyển tiền giữa hai tài khoản",
+          "Thực hành: Chuyển tiền nguyên tử, kiểm tra cả trường hợp lỗi",
         ],
       ],
       [
-        "Index & Hiệu năng",
+        "Hiệu năng & index",
         [
-          ["Index là gì? CREATE INDEX", "beyond"],
-          ["Các loại index: unique, nhiều cột", "beyond"],
-          ["Đọc kế hoạch truy vấn với EXPLAIN", "beyond"],
-          ["Cái giá của index: khi nào không nên tạo", "beyond"],
-          "Quiz: Index",
-          "Thực hành: Tăng tốc một truy vấn chậm",
+          ["Index là gì; hệ cho ứng dụng và hệ cho phân tích; chi phí của index", "beyond"],
+          ["Đọc EXPLAIN và EXPLAIN ANALYZE", "beyond"],
+          ["Viết truy vấn hiệu quả: chỉ lấy cột cần, lọc sớm, tránh nhân dòng", "where"],
+          "Quiz: Hiệu năng",
+          "Thực hành: So sánh hai cách viết bằng EXPLAIN ANALYZE",
         ],
       ],
       [
         "Views",
         [
-          ["Tạo view với CREATE VIEW", "beyond"],
-          ["Dùng view để bảo mật, gom số liệu, che độ phức tạp", "beyond"],
-          ["View cập nhật được (updatable views)", "beyond"],
+          ["CREATE VIEW", "beyond"],
+          ["View để tái sử dụng truy vấn; phân quyền và updatable view", "beyond"],
           "Quiz: Views",
-          "Thực hành: Bộ view báo cáo cho phòng kinh doanh",
+          "Thực hành: View báo cáo kinh doanh",
         ],
       ],
       [
-        "Metadata",
+        "Metadata & SQL an toàn",
         [
-          ["information_schema", "beyond"],
-          ["Kiểm tra cấu trúc database bằng truy vấn", "beyond"],
-          ["Dynamic SQL với PREPARE và EXECUTE", "beyond"],
-          "Quiz: Metadata",
-          "Thực hành: Kiểm kê bảng, cột và index",
+          ["information_schema và các bảng hệ thống", "from"],
+          ["Truy vấn cấu trúc bảng/cột", "from"],
+          ["Truy vấn tham số hóa và SQL injection", "beyond"],
+          "Quiz: Metadata & SQL an toàn",
+          "Thực hành: Kiểm kê bảng, cột và ràng buộc",
         ],
       ],
       [
         "Chuyên đề mở rộng",
         [
           ["Dòng tổng cộng với ROLLUP", "group"],
-          ["CUBE và GROUPING SETS", "group"],
-          ["CTE đệ quy: cơ bản và cách tránh lặp vô hạn", "from"],
-          ["Duyệt cây phân cấp bằng CTE đệ quy", "from"],
-          ["CTE kết hợp INSERT, UPDATE, DELETE", "beyond"],
+          ["GROUPING SETS, CUBE và phân biệt dòng tổng với NULL dữ liệu", "group"],
+          ["CTE đệ quy và điểm dừng", "from"],
+          ["Duyệt cây phân cấp", "from"],
+          ["Chuỗi liên tiếp và khoảng trống (gaps & islands)", "window"],
+          ["Chọn kỹ thuật cho bài toán: CTE, subquery, window, bảng tạm", "from"],
           "Quiz: Chuyên đề mở rộng",
-          "Thực hành: Sơ đồ tổ chức công ty",
-          "Thực hành: Báo cáo tổng nhiều cấp",
-          ["Dự án cuối: Xây database từ thiết kế đến dashboard", "practice"],
+          ["Thực hành: Sơ đồ tổ chức", "runs"],
+          ["Thực hành: Báo cáo tổng nhiều cấp", "runs"],
+          "Dự án cuối: phía ứng dụng và phía báo cáo",
         ],
       ],
     ],
   },
+};
+
+export function kindOf(title: string): UnitKind {
+  if (title.startsWith("Quiz")) return "quiz";
+  if (/^(Thực hành:|Bài tổng hợp|Dự án cuối)/.test(title)) return "practice";
+  return "lesson";
+}
+
+const STEPS_OF: Record<UnitKind, StepId[]> = {
+  lesson: ["learn", "quiz", "practice"],
+  quiz: ["quiz"],
+  practice: ["practice"],
 };
 
 function build(id: CourseId): Course {
@@ -338,61 +350,39 @@ function build(id: CourseId): Course {
     title: outline.title,
     sections: outline.sections.map(([title, rows], s) => {
       const section = `${id}-s${s + 1}`;
-      const lessons: Unit[] = [];
-      const items: NonNullable<Unit["items"]> = [];
-      for (const row of rows) {
+      const units = rows.map((row): Unit => {
         const [rowTitle, mark] = typeof row === "string" ? [row, undefined] : row;
-        if (rowTitle.startsWith("Quiz:")) {
-          items.push({ kind: "quiz", title: rowTitle });
-          continue;
-        }
-        if (mark === "practice" || rowTitle.startsWith("Thực hành:")) {
-          items.push({ kind: "practice", title: rowTitle });
-          continue;
-        }
         number += 1;
-        const clause = mark && mark !== "theory" ? (mark as Clause) : undefined;
-        const runnable = id !== "advanced" || (clause !== undefined && clause !== "beyond");
-        lessons.push({
+        const kind = kindOf(rowTitle);
+        const clause =
+          kind === "lesson" && mark && mark !== "theory" && mark !== "runs" ? mark : undefined;
+        // Basic and Intermediate are SELECT throughout; in Advanced only a lesson on a
+        // clause, or a practice marked "runs", is a SELECT.
+        const runnable =
+          id !== "advanced" ||
+          (kind === "lesson" && clause !== undefined && clause !== "beyond") ||
+          (kind === "practice" && mark === "runs");
+        return {
           id: `${id}-${String(number).padStart(2, "0")}`,
-          kind: "lesson",
+          kind,
           course: id,
           section,
           number,
           title: rowTitle,
           ...(clause ? { clause } : {}),
-          steps: mark === "theory" ? ["learn", "quiz"] : ["learn", "quiz", "practice"],
+          steps: mark === "theory" ? ["learn", "quiz"] : STEPS_OF[kind],
           runnable,
-        });
-      }
-      const steps: StepId[] = [];
-      if (items.some((i) => i.kind === "quiz")) steps.push("quiz");
-      if (items.some((i) => i.kind === "practice")) steps.push("practice");
-      const review: Unit | null =
-        items.length === 0
-          ? null
-          : {
-              id: `${id}-r${s + 1}`,
-              kind: "review",
-              course: id,
-              section,
-              number: 0,
-              title: "Chapter review",
-              steps,
-              runnable: id !== "advanced",
-              items,
-            };
-      return { id: section, title, lessons, review };
+        };
+      });
+      return { id: section, title, units, lessons: units.filter((u) => u.kind === "lesson") };
     }),
   };
 }
 
 export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map(build);
 
-/** Every lesson and review, in course order (a chapter's lessons, then its review). */
-export const UNITS: Unit[] = COURSES.flatMap((c) =>
-  c.sections.flatMap((s) => (s.review ? [...s.lessons, s.review] : s.lessons)),
-);
+/** Every unit, in course order. */
+export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
@@ -458,6 +448,12 @@ export function unitState(unit: Unit, hasContent: HasContent, progress: Progress
 
 const finished = (state: UnitState) => state === "done" || state === "skipped";
 
+/** Whether a unit has a step that can be done here: an Advanced practice beyond SELECT has
+ *  none, so it is passed over and left out of the counts (spec 045). */
+export function canBeDone(unit: Unit): boolean {
+  return unit.steps.some((s) => s !== "practice" || unit.runnable);
+}
+
 /** The first step not done or skipped (the first step when all are). */
 export function firstOpenStep(unit: Unit, hasContent: HasContent, progress: Progress): StepId {
   return (
@@ -480,7 +476,9 @@ export function nextUnit(
   const from = after ? units.findIndex((u) => u.id === after) + 1 : 0;
   const ordered = [...units.slice(from), ...units.slice(0, from)];
   return (
-    ordered.find((u) => u.id !== after && !finished(unitState(u, hasContent, progress))) ?? null
+    ordered.find(
+      (u) => u.id !== after && canBeDone(u) && !finished(unitState(u, hasContent, progress)),
+    ) ?? null
   );
 }
 
@@ -514,20 +512,32 @@ export function continueTarget(
 }
 
 export interface Counts {
-  lessons: number;
+  /** Units that can be done here (all but Advanced practices beyond SELECT). */
+  units: number;
   done: number;
   withContent: number;
-  reviews: number;
+  lessons: number;
+  quizzes: number;
+  practices: number;
 }
 
-function counts(units: Unit[], hasContent: HasContent, progress: Progress): Counts {
-  const lessons = units.filter((u) => u.kind === "lesson");
+function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts {
+  const units = all.filter(canBeDone);
+  const of = (kind: Unit["kind"]) => all.filter((u) => u.kind === kind).length;
   return {
-    lessons: lessons.length,
-    done: lessons.filter((u) => finished(unitState(u, hasContent, progress))).length,
-    withContent: lessons.filter((u) => u.steps.some((s) => hasContent(u, s))).length,
-    reviews: units.length - lessons.length,
+    units: units.length,
+    done: units.filter((u) => finished(unitState(u, hasContent, progress))).length,
+    withContent: units.filter((u) => u.steps.some((s) => hasContent(u, s))).length,
+    lessons: of("lesson"),
+    quizzes: of("quiz"),
+    practices: of("practice"),
   };
+}
+
+/** "29 lessons, 5 chapter quizzes and 16 practices". */
+export function unitsLine(n: Counts): string {
+  const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  return `${plural(n.lessons, "lesson", "lessons")}, ${plural(n.quizzes, "chapter quiz", "chapter quizzes")} and ${plural(n.practices, "practice", "practices")}`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {
@@ -539,9 +549,5 @@ export function sectionCounts(
   hasContent: HasContent,
   progress: Progress,
 ): Counts {
-  return counts(
-    section.review ? [...section.lessons, section.review] : section.lessons,
-    hasContent,
-    progress,
-  );
+  return counts(section.units, hasContent, progress);
 }

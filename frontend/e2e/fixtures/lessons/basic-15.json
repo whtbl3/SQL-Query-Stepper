@@ -1,0 +1,16 @@
+{
+  "unit": "basic-15",
+  "draft": true,
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thực hành: Tìm dữ liệu NULL",
+        "task": "List the name of the employees whose salary is unknown.",
+        "tables": ["employees"],
+        "reference": "SELECT name FROM employees WHERE salary IS NULL",
+        "starter": "SELECT name\nFROM employees\nWHERE salary = NULL",
+        "hint": "= NULL is never TRUE. Ask with IS NULL."
+      }
+    ]
+  }
+}

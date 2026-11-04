@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { dayOf, readDays, recordDays, writeDays } from "./activity";
+import { moveDays, moveKeys, moveLast } from "./migrate";
 
 /** What the learner has done (spec 040), kept in this browser only. */
 export interface Progress {
@@ -12,6 +13,8 @@ export interface Progress {
 }
 
 const KEY = "sqlstepper.progress";
+/** The numbering progress is stored in: 2 since every unit is numbered 01–50 (spec 045). */
+const VERSION = 2;
 
 export function emptyProgress(): Progress {
   return { done: [], skipped: [], last: null };
@@ -19,8 +22,30 @@ export function emptyProgress(): Progress {
 
 const isStepKey = (v: unknown): v is string => typeof v === "string" && /^[\w-]+\/[\w-]+$/.test(v);
 
-/** Reads stored progress; anything of another shape (such as an earlier build's) is none. */
+/** Whether stored progress predates spec 045's numbering, so its keys must be moved. */
+export function isOldNumbering(text: string | null): boolean {
+  try {
+    const value = text ? JSON.parse(text) : null;
+    return Boolean(value && typeof value === "object" && value.v !== VERSION);
+  } catch {
+    return false;
+  }
+}
+
+/** Reads stored progress; anything of another shape (such as an earlier build's) is none.
+ *  Progress in the numbering before spec 045 is moved to the units it was made on. */
 export function parseProgress(text: string | null): Progress {
+  const progress = parseShape(text);
+  if (!isOldNumbering(text)) return progress;
+  const done = moveKeys(progress.done);
+  return {
+    done,
+    skipped: moveKeys(progress.skipped).filter((k) => !done.includes(k)),
+    last: moveLast(progress.last),
+  };
+}
+
+function parseShape(text: string | null): Progress {
   if (!text) return emptyProgress();
   try {
     const value = JSON.parse(text);
@@ -61,7 +86,14 @@ export function visit(progress: Progress, key: string): Progress {
 
 function read(): Progress {
   try {
-    return parseProgress(localStorage.getItem(KEY));
+    const text = localStorage.getItem(KEY);
+    const progress = parseProgress(text);
+    if (isOldNumbering(text)) {
+      // Moved once: the days of the steps move with them, and both are stored anew.
+      writeDays(moveDays(readDays()));
+      write(progress);
+    }
+    return progress;
   } catch {
     return emptyProgress();
   }
@@ -69,7 +101,7 @@ function read(): Progress {
 
 function write(progress: Progress): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
+    localStorage.setItem(KEY, JSON.stringify({ v: VERSION, ...progress }));
   } catch {
     // Not remembered; progress still counts for this visit.
   }

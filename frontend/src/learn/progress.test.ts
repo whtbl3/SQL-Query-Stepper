@@ -10,13 +10,36 @@ describe("progress", () => {
 
   it("keeps step keys once each; done wins over skipped", () => {
     const read = parseProgress(
-      '{"done": ["basic-09/learn", 3, "basic-09/learn"], "skipped": ["basic-09/learn", "basic-09/quiz"], "last": "basic-09/quiz"}',
+      '{"v": 2, "done": ["basic-09/learn", 3, "basic-09/learn"], "skipped": ["basic-09/learn", "basic-09/quiz"], "last": "basic-09/quiz"}',
     );
     expect(read).toEqual({
       done: ["basic-09/learn"],
       skipped: ["basic-09/quiz"],
       last: "basic-09/quiz",
     });
+  });
+
+  it("moves progress saved before spec 045 to the units it was made on, once", () => {
+    const old = JSON.stringify({
+      done: ["basic-05/learn", "basic-r2/practice", "basic-r2/practice-2", "intermediate-r1/quiz"],
+      skipped: ["basic-10/quiz", "basic-r3/quiz"],
+      last: "basic-09/practice",
+    });
+    const moved = parseProgress(old);
+    expect(moved).toEqual({
+      done: [
+        "basic-06/learn",
+        "basic-12/practice",
+        "basic-13/practice",
+        "basic-14/practice",
+        "basic-15/practice",
+        "basic-13/practice-1",
+      ],
+      skipped: ["basic-05/quiz", "basic-21/quiz"],
+      last: "basic-10/practice",
+    });
+    // Stored again in the new numbering, it is read as it is.
+    expect(parseProgress(JSON.stringify({ v: 2, ...moved }))).toEqual(moved);
   });
 
   it("marks a step done or skipped once; doing a skipped step makes it done", () => {

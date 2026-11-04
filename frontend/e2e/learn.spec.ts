@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 
-/** The learning screens of spec 040 (revision 3), from a fresh browser. */
+/** The learning screens of spec 040, numbered as in spec 045, from a fresh browser. The
+ *  lessons used here are the browser tests' own (e2e/fixtures), built in by `make e2e`. */
 async function fresh(page: Page, hash = "#/") {
   await page.goto("/");
   await page.evaluate(() => localStorage.removeItem("sqlstepper.progress"));
@@ -27,8 +28,8 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(page.locator(".activity-card .who-name")).toHaveText("admin");
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("29 lessons and 5 chapter reviews");
-  await expect(cards.nth(2)).toContainText("31 lessons and 8 chapter reviews");
+  await expect(cards.nth(0)).toContainText("29 lessons, 5 chapter quizzes and 16 practices");
+  await expect(cards.nth(2)).toContainText("31 lessons, 8 chapter quizzes and 11 practices");
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue learning")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
@@ -36,23 +37,39 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
 
-test("the outline lists each chapter's lessons with step marks, then its review", async ({
+test("the outline lists each chapter's fifty units in order, quizzes and practices marked", async ({
   page,
 }) => {
   await fresh(page, "#/course/basic");
   await expect(page.locator(".section-card")).toHaveCount(6);
-  await expect(page.locator(".lesson-row:not(.review-row)")).toHaveCount(29);
-  await expect(page.locator(".review-row")).toHaveCount(5);
+  await expect(page.locator(".lesson-row")).toHaveCount(50);
+  await expect(page.locator(".quiz-row")).toHaveCount(5);
+  await expect(page.locator(".practice-row")).toHaveCount(16);
   const where = page.locator(".section-card").nth(1);
-  await expect(where.locator(".review-row")).toContainText("1 quiz and 4 practice tasks");
+  await expect(where.locator(".lesson-no")).toHaveText([
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+  ]);
+  await expect(where.locator(".quiz-row")).toContainText("Quiz: SELECT & WHERE");
+  await expect(where.locator(".quiz-row .unit-kind")).toHaveText("Chapter quiz");
   await expect(page.locator(".lesson-row").first()).toContainText("Start here");
-  const nullLesson = page.locator(".lesson-row", { hasText: "không chạy" });
+  const nullLesson = page.locator(".lesson-row", { hasText: "không đúng" });
   await expect(nullLesson.locator(".unit-percent")).toHaveText("0%");
 });
 
 test("a lesson's three steps switch in the page and keep the Stepper's query", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09");
-  await expect(page).toHaveURL(/#\/lesson\/basic-09$/);
+  await fresh(page, "#/lesson/basic-10");
+  await expect(page).toHaveURL(/#\/lesson\/basic-10$/);
   await expect(step(page, "Learn")).toHaveClass(/is-current/);
   // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
   await expect(page.locator(".unit-stepper")).toBeHidden();
@@ -65,7 +82,7 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
   await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
 
   await page.getByRole("link", { name: "Start the quiz" }).click();
-  await expect(page).toHaveURL(/basic-09\/quiz$/);
+  await expect(page).toHaveURL(/basic-10\/quiz$/);
   await expect(step(page, "Learn")).toContainText("Done");
   await expect(page.locator(".unit-stepper")).toBeHidden();
 
@@ -76,7 +93,7 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
 });
 
 test("the quiz has hints, explains a wrong answer, and can be skipped", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/quiz");
+  await fresh(page, "#/lesson/basic-10/quiz");
   await expect(page.locator(".quiz-card")).toContainText("Question 1 of 2");
   await page.getByRole("button", { name: "See hint" }).click();
   await expect(page.locator(".hint-line")).toContainText("Hint:");
@@ -91,16 +108,16 @@ test("the quiz has hints, explains a wrong answer, and can be skipped", async ({
   await expect(page.locator(".quiz-card")).toContainText("1 of 2 right");
   await expect(step(page, "Quiz")).toContainText("Done");
 
-  await fresh(page, "#/lesson/basic-09/quiz");
+  await fresh(page, "#/lesson/basic-10/quiz");
   await page.getByRole("button", { name: "Skip quiz" }).click();
-  await expect(page).toHaveURL(/basic-09\/practice$/);
+  await expect(page).toHaveURL(/basic-10\/practice$/);
   await expect(step(page, "Quiz")).toContainText("Skipped");
 });
 
 test("practice: a wrong answer says what differs; solving it finishes the lesson", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-09/practice");
+  await fresh(page, "#/lesson/basic-10/practice");
   await page.getByRole("button", { name: "Check my query" }).click();
   const note = page.locator(".result-note");
   await expect(note).toContainText("Other rows");
@@ -113,21 +130,21 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   await expect(step(page, "Practice")).toContainText("Done");
   await expect(page.locator(".unit-course")).toContainText("1 of 3 steps done, 33%");
 
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await page.getByRole("button", { name: "Skip quiz" }).click();
   await page.goto("/#/course/basic");
-  await expect(page.locator(".lesson-row", { hasText: "không chạy" })).toContainText(
+  await expect(page.locator(".lesson-row", { hasText: "không đúng" })).toContainText(
     "Done, quiz skipped",
   );
-  await expect(page.locator(".course-progress")).toContainText("1 of 29 lessons done");
+  await expect(page.locator(".course-progress")).toContainText("1 of 50 done");
   await expect(
-    page.locator(".lesson-row", { hasText: "không chạy" }).locator(".unit-percent"),
+    page.locator(".lesson-row", { hasText: "không đúng" }).locator(".unit-percent"),
   ).toHaveText("100%");
 });
 
 test("a query error is the Stepper's own and counts for nothing", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/practice");
+  await fresh(page, "#/lesson/basic-10/practice");
   await typeQuery(page, "DELETE FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Your query did not run" })).toContainText(
@@ -137,39 +154,81 @@ test("a query error is the Stepper's own and counts for nothing", async ({ page 
 });
 
 test("Continue returns to the step opened last", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/quiz");
+  await fresh(page, "#/lesson/basic-10/quiz");
   await page.goto("/#/");
   // Home's card opens the course; the course page's Continue opens the step.
   await page.getByRole("link", { name: "Continue learning" }).click();
   await expect(page).toHaveURL(/#\/course\/basic$/);
   await page.locator(".course-progress").getByRole("link", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/basic-09\/quiz$/);
+  await expect(page).toHaveURL(/basic-10\/quiz$/);
 });
 
-test("a lesson or review without content says so, without an empty Stepper", async ({ page }) => {
+test("a unit without content says so, without an empty Stepper", async ({ page }) => {
   await fresh(page, "#/lesson/basic-02");
   await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await page.goto("/#/review/basic-r3");
-  await expect(page.getByRole("heading", { name: "Chapter review", level: 1 })).toBeVisible();
-  await expect(page.locator(".outline-items")).toContainText("Quiz: Sắp xếp & Tìm kiếm");
+  await page.goto("/#/lesson/basic-21");
+  await expect(
+    page.getByRole("heading", { name: "Quiz: Sắp xếp & giới hạn", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".unit-head")).toContainText("Chapter quiz, 21 of 50");
+  await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
+  await expect(step(page, "Quiz")).toBeVisible();
+  await expect(step(page, "Learn")).toHaveCount(0);
+});
+
+test("a chapter quiz and a chapter practice are units of their own (spec 045)", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-11");
+  await expect(page.locator(".quiz-card")).toContainText("Question 1 of 3");
+  await page.getByRole("button", { name: "Skip quiz" }).click();
+  await expect(page).toHaveURL(/basic-12/);
+  await expect(
+    page.getByRole("heading", { name: "Thực hành: Truy vấn đầu tiên", level: 1 }),
+  ).toBeVisible();
+  await typeQuery(page, "SELECT name, city FROM customers");
+  await page.getByRole("button", { name: "Check my query" }).click();
+  await expect(page.locator(".result-note")).toContainText("Correct");
+  await expect(step(page, "Practice")).toContainText("Done");
+});
+
+test("old addresses and progress follow the new numbering", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({ done: ["basic-05/learn"], skipped: [], last: "basic-05/learn" }),
+    ),
+  );
+  // The app reads its progress when it loads, so it loads again with the old one stored.
+  await page.goto("/#/review/basic-r2");
+  await page.reload();
+  await expect(page.locator(".course-card")).toHaveCount(3);
+  await page.goto("/#/course/basic");
+  await expect(page.locator(".lesson-row", { hasText: "WHERE lọc dữ liệu" })).toContainText(
+    "In progress",
+  );
+  const stored = await page.evaluate(() => localStorage.getItem("sqlstepper.progress"));
+  expect(JSON.parse(stored ?? "{}")).toMatchObject({ v: 2, done: ["basic-06/learn"] });
 });
 
 test("an Advanced lesson beyond SELECT says practice is not available yet", async ({ page }) => {
-  await fresh(page, "#/lesson/advanced-14/practice");
+  await fresh(page, "#/lesson/advanced-07/practice");
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Practice is not available yet" })).toBeVisible();
   await expect(step(page, "Practice")).toContainText("Not available yet");
 });
 
 test("the knowledge map puts lessons on their clause and marks the next one", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09");
+  await fresh(page, "#/lesson/basic-10");
   await page.goto("/#/course/basic/map");
   const where = page.locator(".station", {
     has: page.locator(".station-name", { hasText: "WHERE" }),
   });
   await expect(where.locator(".map-chip.is-current")).toContainText("Continue here");
-  await expect(page.locator(".map-chip.is-next")).toContainText("Biểu thức và Alias");
+  // The next lesson stands out; the chapter's quiz and practices are not on the map.
+  await expect(page.locator(".map-chip.is-next")).toContainText("ORDER BY");
 });
 
 test("screens keep switching when scrollTo returns a Promise, as in newer Chrome", async ({
@@ -184,7 +243,7 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
       return Promise.resolve();
     }) as typeof window.scrollTo;
   });
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-10/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await step(page, "Practice").click();
   await page.locator(".crumbs a").click();
@@ -278,7 +337,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   await page.waitForTimeout(100);
   expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
   // The Stepper keeps its own motion switch, still on; a lesson has no glow switch.
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
     "aria-pressed",
@@ -292,7 +351,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
 
 test("only Home glows: a course page and a lesson have no glow and no switch", async ({ page }) => {
   await fresh(page);
-  for (const at of ["/#/course/basic", "/#/lesson/basic-09/learn"]) {
+  for (const at of ["/#/course/basic", "/#/lesson/basic-10/learn"]) {
     await page.goto(at);
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Glow" })).toHaveCount(0);
@@ -318,7 +377,7 @@ test("with reduced motion and no choice yet, the glow starts off", async ({ page
 test("Home turns from the welcome into a course card, and counts only finished steps", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-10/learn");
   // Opening a lesson makes its course the one to continue, but completes nothing.
   await page.goto("/#/");
   await expect(page.getByRole("heading", { name: "Start learning today" })).toHaveCount(0);
@@ -332,7 +391,7 @@ test("Home turns from the welcome into a course card, and counts only finished s
   );
 
   // Finishing Learn (one of the lesson's three steps) moves the course on a little.
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await page.goto("/#/");
   await expect(card.locator(".continue-progress")).toContainText("1%");
@@ -341,7 +400,7 @@ test("Home turns from the welcome into a course card, and counts only finished s
 test("the Stepper beside Learn opens only when asked, and not again by itself", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-10/learn");
   await expect(page.locator(".unit-stepper")).toBeHidden();
   const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
   await page.getByRole("button", { name: "Show Stepper" }).click();
@@ -401,7 +460,7 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
 }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.removeItem("sqlstepper.days"));
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-10/learn");
   await page.goto("/#/");
   const card = page.locator(".activity-card");
   await expect(card.locator(".who-name")).toHaveText("admin");
@@ -410,7 +469,7 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card).toContainText("0 days");
   await expect(card).toContainText("0 XP");
   // Finishing Learn: a day in the streak and 10 XP.
-  await page.goto("/#/lesson/basic-09/learn");
+  await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await page.goto("/#/");
   await expect(card).toContainText("1 day");

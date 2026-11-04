@@ -1,7 +1,7 @@
 """Lesson drafts to lesson files (spec 044): an authoring tool, not part of the server.
 
 The author writes `docs/lessons/<unit>.md` from `docs/lesson-template.md`; this turns it into
-`frontend/src/learn/{lessons,reviews}/<unit>.json`. Labels may be English or Vietnamese.
+`frontend/src/learn/lessons/<unit>.json`. Labels may be English or Vietnamese.
 What a draft cannot say (a data figure's `query` and `shows`, filled in when it is drawn)
 is kept from the lesson file already there.
 
@@ -327,8 +327,7 @@ def convert(draft: str, existing: dict | None = None) -> dict:
 
 
 def target(unit: str) -> Path:
-    folder = "reviews" if re.search(r"-r\d+$", unit) else "lessons"
-    return LEARN / folder / f"{unit}.json"
+    return LEARN / "lessons" / f"{unit}.json"
 
 
 def summary(lesson: dict) -> list[str]:

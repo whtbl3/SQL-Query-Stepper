@@ -1,18 +1,22 @@
 # Lesson template
 
 Write one lesson per file and hand it to Claude, who turns it into
-`frontend/src/learn/lessons/<id>.json` (reviews: `reviews/<id>.json`, schema in
-`frontend/src/learn/lesson.ts`) with `uv run python -m sqlstepper.lesson_md <id>` (from
+`frontend/src/learn/lessons/<id>.json` (schema in `frontend/src/learn/lesson.ts`) with `uv run python -m sqlstepper.lesson_md <id>` (from
 `backend/`), draws its figures, runs every query on DuckDB and opens the lesson in the app.
 Write in Vietnamese or English, labels included; the text is kept as written. A check keeps
 each draft and its lesson file the same, so a later edit goes in the draft.
 
 ## Where to put it
-- One file per lesson in `docs/lessons/`, named by the unit id: `docs/lessons/basic-01.md`,
-  `docs/lessons/intermediate-05.md`. A chapter review: `docs/lessons/basic-r1.md`.
-- The unit id is the course and the lesson's number in the course (the address of the
-  lesson: `#/lesson/basic-01`). The step bar shows which parts a lesson has: a theory lesson
-  (such as basic-01) has Learn and Quiz only, so leave out its Practice.
+- One file per unit in `docs/lessons/`, named by the unit id: `docs/lessons/basic-01.md`,
+  `docs/lessons/intermediate-05.md`.
+- The unit id is the course and the unit's number in `docs/syllabus.md`, the outline (B17 is
+  `basic-17`, at `#/lesson/basic-17`); the outline's notes for each unit are there too. A
+  unit is one of three kinds, and its draft holds only that kind's parts:
+  - a lesson: `## Learn`, `## Quiz`, `## Practice` (a theory lesson such as basic-01 has
+    Learn and Quiz only, so leave out its Practice);
+  - a chapter quiz ("Quiz: …", such as basic-11): `## Quiz` only, questions over the chapter;
+  - a chapter practice ("Thực hành: …", such as basic-12): `## Practice` only, exercises
+    that combine the chapter's lessons.
 - Tell Claude the file is ready ("basic-01 xong"); Claude reads it, writes the lesson file,
   draws any `[Figure]` and shows a preview. The draft stays in `docs/lessons/` as the source.
 - **Changing text yourself** (no new figure): run `make lesson-dev`, open

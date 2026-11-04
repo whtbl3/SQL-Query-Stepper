@@ -10,7 +10,15 @@ import {
   type SubjectFilter,
   filterShelf,
 } from "./catalog";
-import { continueTarget, courseById, courseCounts, courseLessons, needsSignIn } from "./curriculum";
+import {
+  canBeDone,
+  continueTarget,
+  courseById,
+  courseCounts,
+  courseUnits,
+  needsSignIn,
+  unitsLine,
+} from "./curriculum";
 import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
 import { courseHref } from "./router";
@@ -63,7 +71,7 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
     );
   }
   // The course's progress, step by step: a lesson two thirds through counts two thirds.
-  const lessons = courseLessons(course.id);
+  const lessons = courseUnits(course.id).filter(canBeDone);
   const finished = lessons.reduce((sum, lesson) => {
     const p = stepProgress(lesson, progress);
     return sum + (p.total ? p.finished / p.total : 0);
@@ -163,13 +171,13 @@ function CourseCard({
       </h3>
       <p className="desc">{entry.description}</p>
       <p className="meta counts">
-        {n.lessons} lessons and {n.reviews} chapter reviews,{" "}
+        {unitsLine(n)},{" "}
         {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
       </p>
       {started && (
         <ProgressBar
           done={n.done}
-          total={n.lessons}
+          total={n.units}
           label={`${course.title} progress`}
           tone="course"
         />
@@ -178,7 +186,7 @@ function CourseCard({
         <span className={started ? "status in-progress" : "status"}>
           {started ? "In progress" : "Not started"}
         </span>
-        {started && <span className="meta">{percent(n.done, n.lessons)}%</span>}
+        {started && <span className="meta">{percent(n.done, n.units)}%</span>}
       </div>
     </li>
   );

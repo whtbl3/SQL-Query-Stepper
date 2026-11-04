@@ -22,7 +22,8 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "src"
 LESSONS = sorted(
     [
         *(FRONTEND / "learn" / "lessons").glob("*.json"),
-        *(FRONTEND / "learn" / "reviews").glob("*.json"),
+        # The browser tests' lessons (spec 045) run on DuckDB too, so they stay true.
+        *(FRONTEND.parent / "e2e" / "fixtures" / "lessons").glob("*.json"),
     ]
 )
 SAMPLES = json.loads((FRONTEND / "samples.json").read_text())
