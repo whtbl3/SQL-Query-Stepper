@@ -1,0 +1,439 @@
+{
+  "unit": "basic-04",
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Bảng `employees` của cửa hàng có 9 cột: mã nhân viên, họ tên, email, số điện thoại, phòng ban, chức danh, lương, ngày vào làm, người quản lý. Một buổi sáng, trưởng phòng nhân sự nhờ bạn: \"Cho chị danh sách họ tên, chức danh và lương của mọi người để chị mang đi họp.\" Đưa nguyên bảng 9 cột thì người đọc phải dò mãi mới thấy thứ mình cần. Điều chị ấy muốn là đúng ba cột, không hơn."
+      },
+      {
+        "text": "Câu lệnh `SELECT` sinh ra để làm đúng việc đó: lấy ra **phần dữ liệu bạn cần** từ một bảng. Đây cũng là câu lệnh bạn sẽ viết nhiều nhất trong suốt quá trình làm việc với SQL."
+      },
+      {
+        "heading": "Cấu trúc của câu lệnh SELECT"
+      },
+      {
+        "text": "Ở dạng đơn giản nhất, câu lệnh `SELECT` gồm hai phần:"
+      },
+      {
+        "sql": "SELECT danh_sách_cột\nFROM tên_bảng;",
+        "run": false
+      },
+      {
+        "text": "- Sau `SELECT` là **những cột** bạn muốn thấy trong kết quả.\n- Sau `FROM` là **bảng** chứa dữ liệu."
+      },
+      {
+        "text": "Trả lời yêu cầu của trưởng phòng nhân sự chỉ mất một câu:"
+      },
+      {
+        "sql": "SELECT full_name, job_title, salary\nFROM employees;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "job_title", "salary"],
+          ["Nguyễn Minh Quân", "Giám đốc điều hành", "60000"],
+          ["Trần Thu Hà", "Trưởng phòng Kinh doanh", "35000"],
+          ["Lê Hoàng Nam", "Trưởng phòng Kỹ thuật", "38000"],
+          ["Phạm Ngọc Lan", "Trưởng phòng Marketing", "32000"],
+          ["Võ Đức Thịnh", "Trưởng kho", "25000"],
+          ["Đặng Thị Mai", "Nhân viên kinh doanh", "15000"]
+        ],
+        "result": true,
+        "more": 11
+      },
+      {
+        "text": "Kết quả có đúng 3 cột theo thứ tự bạn viết. Nếu bạn viết `SELECT salary, full_name`, cột lương sẽ đứng trước cột tên: thứ tự cột trong kết quả **không phụ thuộc** vào thứ tự cột trong bảng."
+      },
+      {
+        "heading": "Lấy tất cả các cột"
+      },
+      {
+        "text": "Đôi khi bạn muốn xem cả bảng, chẳng hạn khi lần đầu khám phá một bảng lạ. Thay vì liệt kê từng cột, hãy dùng dấu sao `*`:"
+      },
+      {
+        "sql": "SELECT * FROM departments;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["department_id", "department_name", "location"],
+          ["1", "Ban Giám đốc", "Hà Nội"],
+          ["2", "Kinh doanh", "Hà Nội"],
+          ["3", "Kỹ thuật", "TP. Hồ Chí Minh"],
+          ["4", "Marketing", "TP. Hồ Chí Minh"],
+          ["5", "Kho vận", "Đà Nẵng"],
+          ["6", "Pháp chế", "Hà Nội"]
+        ],
+        "result": true
+      },
+      {
+        "text": "`*` nghĩa là \"tất cả các cột\". Tiện thật, nhưng hãy dùng nó đúng lúc:"
+      },
+      {
+        "text": "- `SELECT *` hợp với việc **xem nhanh**, khám phá dữ liệu.\n- Trong truy vấn dùng lâu dài (báo cáo, ứng dụng), hãy **liệt kê cột cụ thể**. Người đọc biết ngay kết quả có gì, hệ thống không phải đọc những cột thừa, và kết quả không tự dưng thay đổi khi ai đó thêm cột mới vào bảng."
+      },
+      {
+        "heading": "Còn các dòng thì sao?"
+      },
+      {
+        "text": "Bạn có thể đã để ý: kết quả ở trên có **tất cả** 17 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Kinh doanh, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FROM`. Hãy xem câu lệnh của trưởng phòng nhân sự được xử lý theo từng bước. (Đây là thứ tự **logic** để dễ hiểu, không phải cách hệ thống thực thi thật bên trong.)"
+      },
+      {
+        "text": "**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 17 dòng và 9 cột. Dưới đây là 4 dòng đầu:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          [
+            "employee_id",
+            "full_name",
+            "email",
+            "phone",
+            "department_id",
+            "job_title",
+            "salary",
+            "hire_date",
+            "manager_id"
+          ],
+          [
+            "1",
+            "Nguyễn Minh Quân",
+            "quan.nguyen@shop.vn",
+            "0903000001",
+            "1",
+            "Giám đốc điều hành",
+            "60000",
+            "2015-03-01",
+            "NULL"
+          ],
+          [
+            "2",
+            "Trần Thu Hà",
+            "ha.tran@shop.vn",
+            "0903000002",
+            "2",
+            "Trưởng phòng Kinh doanh",
+            "35000",
+            "2016-06-15",
+            "1"
+          ],
+          [
+            "3",
+            "Lê Hoàng Nam",
+            "nam.le@shop.vn",
+            "0903000003",
+            "3",
+            "Trưởng phòng Kỹ thuật",
+            "38000",
+            "2016-09-01",
+            "1"
+          ],
+          [
+            "4",
+            "Phạm Ngọc Lan",
+            "lan.pham@shop.vn",
+            "0903000004",
+            "4",
+            "Trưởng phòng Marketing",
+            "32000",
+            "2018-02-12",
+            "1"
+          ]
+        ],
+        "more": 13
+      },
+      {
+        "text": "**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 17, vì `SELECT` chọn cột chứ không lọc dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "job_title", "salary"],
+          ["Nguyễn Minh Quân", "Giám đốc điều hành", "60000"],
+          ["Trần Thu Hà", "Trưởng phòng Kinh doanh", "35000"],
+          ["Lê Hoàng Nam", "Trưởng phòng Kỹ thuật", "38000"],
+          ["Phạm Ngọc Lan", "Trưởng phòng Marketing", "32000"]
+        ],
+        "more": 13
+      },
+      {
+        "heading": "Viết câu lệnh dễ đọc"
+      },
+      {
+        "text": "Vài quy ước nhỏ giúp câu lệnh của bạn dễ đọc hơn nhiều:"
+      },
+      {
+        "text": "- **Từ khóa SQL không phân biệt hoa thường**: `select`, `Select` và `SELECT` như nhau. Khóa học viết hoa từ khóa để dễ phân biệt với tên bảng, tên cột.\n- **Khoảng trắng và xuống dòng không làm thay đổi ý nghĩa.** Viết mỗi mệnh đề (`SELECT`, `FROM`) trên một dòng giúp câu lệnh dài vẫn dễ theo dõi.\n- **Dấu chấm phẩy** `;` đánh dấu kết thúc câu lệnh."
+      },
+      {
+        "heading": "Hai lỗi hay gặp"
+      },
+      {
+        "text": "**Quên dấu phẩy giữa hai cột.** Câu lệnh dưới đây trông như lấy hai cột, nhưng thực tế chỉ trả về **một** cột tên là `salary`, và cột đó lại chứa… họ tên nhân viên:"
+      },
+      {
+        "sql": "SELECT full_name salary\nFROM employees;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["salary"], ["Nguyễn Minh Quân"], ["Trần Thu Hà"], ["Lê Hoàng Nam"]],
+        "result": true,
+        "more": 14
+      },
+      {
+        "text": "Vì sao? Khi hai tên đứng cạnh nhau, hệ thống hiểu tên thứ hai là **tên mới** đặt cho cột thứ nhất (bạn sẽ học cách đặt tên này ở bài sau). Câu lệnh không báo lỗi, nên cách phát hiện duy nhất là luôn liếc qua số cột và tên cột của kết quả."
+      },
+      {
+        "text": "**Gõ sai tên cột.** Tên cột phải viết đúng từng ký tự, kể cả dấu gạch dưới:"
+      },
+      {
+        "sql": "SELECT fullname\nFROM employees;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: Referenced column \"fullname\" not found in FROM clause!\nCandidate bindings: \"full_name\", \"phone\", \"salary\""
+      },
+      {
+        "text": "Đừng ngại thông báo lỗi: hãy đọc nó. Ở đây, hệ thống cho biết không có cột `fullname` và gợi ý các cột có tên gần giống, trong đó có `full_name`."
+      },
+      {
+        "note": "**Trên các hệ khác.** Môi trường học chấp nhận một dấu phẩy thừa ngay trước `FROM` (ví dụ `SELECT full_name, salary, FROM employees`), nhưng MySQL, PostgreSQL và SQL Server đều báo lỗi cú pháp. Đừng để dấu phẩy thừa."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`SELECT` là cách bạn \"hỏi\" database. Trong bài này, bạn đã biết:"
+      },
+      {
+        "text": "- câu lệnh cơ bản có dạng `SELECT danh_sách_cột FROM tên_bảng;`;\n- các cột trong kết quả xuất hiện theo đúng thứ tự bạn viết;\n- `SELECT *` lấy mọi cột, hợp với việc khám phá; truy vấn dùng lâu dài nên liệt kê cột cụ thể;\n- `SELECT` chọn cột, còn dòng thì lấy hết; lọc dòng là việc của `WHERE`;\n- hệ thống xử lý `FROM` trước rồi mới tới `SELECT`;\n- quên dấu phẩy không gây lỗi nhưng cho kết quả sai, còn gõ sai tên cột thì báo lỗi."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `products` có 20 dòng. Kết quả của câu lệnh sau có kích thước thế nào?",
+        "sql": "SELECT product_name, price\nFROM products;",
+        "options": [
+          {
+            "text": "2 cột, 20 dòng",
+            "correct": true,
+            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+          },
+          {
+            "text": "2 cột, 2 dòng",
+            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+          },
+          {
+            "text": "6 cột, 20 dòng",
+            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+          },
+          {
+            "text": "20 cột, 2 dòng",
+            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Áo thun nam basic", "150"],
+              ["Áo sơ mi nữ", "320"],
+              ["Áo khoác gió", "450"]
+            ],
+            "more": 17
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT full_name job_title\nFROM employees;",
+        "options": [
+          {
+            "text": "Hai cột `full_name` và `job_title`",
+            "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
+          },
+          {
+            "text": "Một cột tên `job_title`, chứa họ tên nhân viên",
+            "correct": true,
+            "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
+          },
+          {
+            "text": "Báo lỗi cú pháp",
+            "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
+          },
+          {
+            "text": "Một cột tên `full_name`, chứa chức danh",
+            "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["job_title"], ["Nguyễn Minh Quân"], ["Trần Thu Hà"], ["Lê Hoàng Nam"]],
+            "more": 14
+          }
+        ]
+      },
+      {
+        "question": "Vì sao trong truy vấn dùng lâu dài nên liệt kê cột cụ thể thay vì dùng `SELECT *`?",
+        "options": [
+          {
+            "text": "Vì `SELECT *` đôi khi trả về thiếu dòng",
+            "why": "`SELECT *` vẫn đúng và chạy ở mọi nơi, nhưng kém rõ ràng và dễ lấy thừa dữ liệu."
+          },
+          {
+            "text": "Vì liệt kê cột giúp câu lệnh rõ ràng, chỉ lấy dữ liệu cần thiết và không bị ảnh hưởng khi bảng thêm cột",
+            "correct": true,
+            "why": "`SELECT *` vẫn đúng và chạy ở mọi nơi, nhưng kém rõ ràng và dễ lấy thừa dữ liệu."
+          },
+          {
+            "text": "Vì `SELECT *` chỉ dùng được với bảng nhỏ",
+            "why": "`SELECT *` vẫn đúng và chạy ở mọi nơi, nhưng kém rõ ràng và dễ lấy thừa dữ liệu."
+          },
+          {
+            "text": "Vì `SELECT *` không chạy trên một số hệ quản trị",
+            "why": "`SELECT *` vẫn đúng và chạy ở mọi nơi, nhưng kém rõ ràng và dễ lấy thừa dữ liệu."
+          }
+        ]
+      },
+      {
+        "question": "Hệ thống xử lý câu lệnh `SELECT full_name FROM employees;` theo thứ tự logic nào?",
+        "options": [
+          {
+            "text": "`SELECT` trước, `FROM` sau",
+            "why": "Hệ thống cần biết nguồn dữ liệu (`FROM`) trước, rồi mới chọn cột (`SELECT`)."
+          },
+          {
+            "text": "`FROM` trước, `SELECT` sau",
+            "correct": true,
+            "why": "Hệ thống cần biết nguồn dữ liệu (`FROM`) trước, rồi mới chọn cột (`SELECT`)."
+          },
+          {
+            "text": "Hai phần được xử lý cùng lúc",
+            "why": "Hệ thống cần biết nguồn dữ liệu (`FROM`) trước, rồi mới chọn cột (`SELECT`)."
+          },
+          {
+            "text": "Tùy độ dài câu lệnh",
+            "why": "Hệ thống cần biết nguồn dữ liệu (`FROM`) trước, rồi mới chọn cột (`SELECT`)."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT fullname\nFROM employees;",
+        "options": [
+          {
+            "text": "Cột họ tên của nhân viên",
+            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+          },
+          {
+            "text": "Một bảng rỗng",
+            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+          },
+          {
+            "text": "Thông báo lỗi vì không có cột `fullname`",
+            "correct": true,
+            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+          },
+          {
+            "text": "Tất cả các cột",
+            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: Referenced column \"fullname\" not found in FROM clause!\nCandidate bindings: \"full_name\", \"phone\", \"salary\""
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Bảng giá sản phẩm",
+        "task": [
+          {
+            "text": "Hiển thị tên và giá của tất cả sản phẩm, đúng thứ tự cột: `product_name`, `price`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, price\nFROM products",
+        "hint": "câu lệnh cần 2 cột từ bảng `products`, cách nhau bằng dấu phẩy.",
+        "result": {
+          "table": [
+            ["product_name", "price"],
+            ["Áo thun nam basic", "150"],
+            ["Áo sơ mi nữ", "320"],
+            ["Áo khoác gió", "450"],
+            ["Quần jean nam", "420"],
+            ["Quần short thể thao", "180"]
+          ],
+          "more": 15
+        },
+        "after": [
+          {
+            "text": "Kết quả có 20 dòng. Nếu kết quả chỉ có một cột, hãy kiểm tra lại dấu phẩy giữa hai tên cột."
+          }
+        ]
+      },
+      {
+        "title": "Danh bạ khách hàng",
+        "task": [
+          {
+            "text": "Lập danh bạ khách hàng gồm 3 cột theo thứ tự: họ tên, số điện thoại, email."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT full_name, phone, email\nFROM customers",
+        "hint": "xem lại tên các cột của bảng `customers` ở bài B02. Cột họ tên của khách là `full_name`.",
+        "result": {
+          "table": [
+            ["full_name", "phone", "email"],
+            ["Nguyễn Văn An", "0901234567", "an.nguyen@mail.vn"],
+            ["trần thị bình", "0912345678", "NULL"],
+            ["Lê Văn Cường", "NULL", "cuong.le@mail.vn"],
+            ["PHẠM THỊ DUNG", "0987654321", "Dung.Pham@Mail.vn"],
+            ["Hoàng  Minh Đức", "0978123456", "duc.hoang@mail.vn"]
+          ],
+          "more": 10
+        },
+        "after": [
+          {
+            "text": "Một số khách chưa có số điện thoại hoặc email, nên bạn sẽ thấy vài ô `NULL`. Đó là dữ liệu thật của cửa hàng, không phải lỗi của câu lệnh."
+          }
+        ]
+      }
+    ]
+  }
+}

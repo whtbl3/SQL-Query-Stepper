@@ -1,0 +1,163 @@
+{
+  "unit": "basic-50",
+  "practice": {
+    "intro": [
+      {
+        "text": "Ban Giám đốc muốn nhìn lại doanh thu theo thời gian để lập kế hoạch cho năm 2026. Đây là bài thực hành cuối cùng của khóa Basic, và bạn sẽ cần đến gần như mọi thứ đã học: lọc dữ liệu, hàm ngày tháng, nhóm theo biểu thức, lọc nhóm, sắp xếp và giới hạn."
+      },
+      {
+        "text": "Quy ước cho cả bài: doanh thu được tính trên các đơn **không bị hủy** (gồm cả đơn đang giao và đang chờ), dựa vào cột `total_amount` của bảng `orders`, đơn vị nghìn đồng."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Doanh thu từng tháng",
+        "task": [
+          {
+            "text": "Hiển thị theo từng tháng: `nam`, `thang`, số đơn (`so_don`) và doanh thu (`doanh_thu`). Sắp theo thời gian."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY nam, thang",
+        "ordered": true,
+        "hint": "loại đơn hủy ở `WHERE`; nhóm theo **cả** năm và tháng.",
+        "result": {
+          "table": [
+            ["nam", "thang", "so_don", "doanh_thu"],
+            ["2024", "1", "2", "6590"],
+            ["2024", "2", "2", "2630"],
+            ["2024", "3", "1", "8050"],
+            ["2024", "4", "1", "1310"],
+            ["2024", "5", "2", "1190"],
+            ["2024", "6", "1", "8990"],
+            ["2024", "7", "1", "1090"],
+            ["2024", "9", "2", "2950"],
+            ["2024", "10", "1", "1090"],
+            ["2024", "11", "2", "7070"],
+            ["2024", "12", "1", "990"],
+            ["2025", "1", "2", "2190"],
+            ["2025", "2", "1", "640"],
+            ["2025", "4", "1", "1890"],
+            ["2025", "5", "2", "1580"],
+            ["2025", "6", "1", "1190"],
+            ["2025", "7", "1", "5990"],
+            ["2025", "8", "1", "470"],
+            ["2025", "9", "1", "590"],
+            ["2025", "10", "1", "9110"],
+            ["2025", "11", "3", "5420"],
+            ["2025", "12", "4", "7570"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Hai năm có 24 tháng, nhưng kết quả chỉ có **22** dòng: tháng 8/2024 và tháng 3/2025 không có đơn nào, nên không có nhóm. Nếu vẽ biểu đồ từ bảng này, đường biểu diễn sẽ nối thẳng từ tháng 7 sang tháng 9/2024 như thể không có chuyện gì xảy ra. Ở khóa Intermediate (bài I49), bạn sẽ dùng bảng `months` để hiện cả những tháng có doanh thu bằng 0."
+          }
+        ]
+      },
+      {
+        "title": "Ba tháng có doanh thu cao nhất",
+        "task": [
+          {
+            "text": "Hiển thị 3 tháng có doanh thu cao nhất: `nam`, `thang`, `doanh_thu`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY doanh_thu DESC\nLIMIT 3",
+        "ordered": true,
+        "hint": "dùng lại câu lệnh của Bài 1, sắp theo doanh thu giảm dần và thêm `LIMIT 3`.",
+        "result": {
+          "table": [
+            ["nam", "thang", "doanh_thu"],
+            ["2025", "10", "9110"],
+            ["2024", "6", "8990"],
+            ["2024", "3", "8050"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Ba tháng cao nhất là tháng 10/2025, tháng 6/2024 và tháng 3/2024, mỗi tháng đều có một đơn điện thoại giá trị lớn."
+          }
+        ]
+      },
+      {
+        "title": "Doanh thu theo quý",
+        "task": [
+          {
+            "text": "Hiển thị doanh thu theo từng quý: `nam`, `quy`, `doanh_thu`, sắp theo thời gian. So sánh quý 4/2025 với quý 4/2024."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(QUARTER FROM order_date) AS quy,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(QUARTER FROM order_date)\nORDER BY nam, quy",
+        "ordered": true,
+        "hint": "dùng `EXTRACT(QUARTER FROM order_date)`, và nhóm theo cả năm lẫn quý.",
+        "result": {
+          "table": [
+            ["nam", "quy", "doanh_thu"],
+            ["2024", "1", "17270"],
+            ["2024", "2", "11490"],
+            ["2024", "3", "4040"],
+            ["2024", "4", "9150"],
+            ["2025", "1", "2830"],
+            ["2025", "2", "4660"],
+            ["2025", "3", "7050"],
+            ["2025", "4", "22100"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Quý 4/2025 (22100) cao gấp hơn hai lần quý 4/2024 (9150). Nhưng hãy thận trọng khi báo cáo: một phần doanh thu quý 4/2025 đến từ những đơn **chưa giao**, và nếu có đơn nào bị hủy sau này, con số sẽ giảm."
+          }
+        ]
+      },
+      {
+        "title": "Những tháng bận rộn",
+        "task": [
+          {
+            "text": "Những tháng nào có từ 3 đơn (không hủy) trở lên? Hiển thị `nam`, `thang` và `so_don`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nHAVING COUNT(*) >= 3\nORDER BY nam, thang",
+        "ordered": true,
+        "hint": "giống Bài 1, thêm một điều kiện nhóm bằng `HAVING COUNT(*) >= 3`.",
+        "result": {
+          "table": [["nam", "thang", "so_don"], ["2025", "11", "3"], ["2025", "12", "4"]]
+        },
+        "after": [
+          {
+            "text": "Hai tháng cuối năm 2025 là những tháng bận rộn nhất."
+          }
+        ]
+      },
+      {
+        "title": "Những tháng ế ẩm",
+        "task": [
+          {
+            "text": "Những tháng nào có doanh thu dưới 1000? Hiển thị `nam`, `thang`, `doanh_thu`, sắp theo thời gian. Kết quả đã có **đầy đủ** mọi tháng doanh thu thấp chưa?"
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nHAVING SUM(total_amount) < 1000\nORDER BY nam, thang",
+        "ordered": true,
+        "hint": "dùng `HAVING SUM(total_amount) < 1000`. Rồi hãy nghĩ: một tháng không có đơn nào thì có xuất hiện trong kết quả không?",
+        "result": {
+          "table": [
+            ["nam", "thang", "doanh_thu"],
+            ["2024", "12", "990"],
+            ["2025", "2", "640"],
+            ["2025", "8", "470"],
+            ["2025", "9", "590"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Kết quả **chưa đầy đủ**. Tháng 8/2024 và tháng 3/2025 có doanh thu bằng 0, thấp nhất trong mọi tháng, nhưng lại không xuất hiện, vì không có dòng nào để tạo nhóm. Đây chính là giới hạn của `GROUP BY` mà khóa Intermediate sẽ giúp bạn vượt qua."
+          },
+          {
+            "text": "Chúc mừng bạn đã hoàn thành khóa Basic! Bạn đã có thể lấy, lọc, sắp xếp, tính toán và tổng hợp dữ liệu từ một bảng. Ở khóa Intermediate, bạn sẽ học cách kết hợp nhiều bảng với nhau, và mở ra cả một thế giới câu hỏi mới."
+          }
+        ]
+      }
+    ]
+  }
+}

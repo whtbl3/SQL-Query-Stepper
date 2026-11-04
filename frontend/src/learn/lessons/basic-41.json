@@ -1,0 +1,410 @@
+{
+  "unit": "basic-41",
+  "minutes": 3,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Ở chương trước, muốn biết mỗi thành phố có bao nhiêu khách hàng, bạn phải chạy một câu `COUNT` cho từng thành phố: một câu cho Hà Nội, một câu cho Đà Nẵng, một câu cho Cần Thơ… Với 6 thành phố đã đủ mệt, với 63 tỉnh thành thì gần như không thể."
+      },
+      {
+        "text": "`GROUP BY` giải quyết đúng vấn đề này. Nó chia dữ liệu thành từng **nhóm**, rồi tính hàm tổng hợp cho **mỗi nhóm**, tất cả trong một câu lệnh. Đây là một trong những công cụ mạnh nhất của SQL, và là nền tảng của gần như mọi báo cáo."
+      },
+      {
+        "heading": "Cú pháp"
+      },
+      {
+        "sql": "SELECT cột_nhóm, HÀM_TỔNG_HỢP(...)\nFROM bảng\nWHERE ...\nGROUP BY cột_nhóm;",
+        "run": false
+      },
+      {
+        "text": "Hệ thống chia các dòng thành **nhóm**: mỗi nhóm gồm những dòng có cùng giá trị ở `cột_nhóm`. Sau đó, hàm tổng hợp được tính **riêng cho từng nhóm**, và kết quả có **một dòng cho mỗi nhóm**."
+      },
+      {
+        "text": "Số khách hàng của từng thành phố:"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nORDER BY so_khach DESC, city;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "so_khach"],
+          ["Hà Nội", "5"],
+          ["TP. Hồ Chí Minh", "3"],
+          ["Cần Thơ", "2"],
+          ["Nha Trang", "2"],
+          ["Đà Nẵng", "2"],
+          ["Hải Phòng", "1"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Một câu lệnh, sáu thành phố, sáu con số."
+      },
+      {
+        "heading": "Quy tắc vàng của SELECT khi có GROUP BY"
+      },
+      {
+        "text": "Mỗi nhóm thu về **đúng một dòng**. Vì vậy, trong `SELECT` chỉ được có hai loại thứ:"
+      },
+      {
+        "text": "- các cột có trong `GROUP BY`, vì chúng có cùng một giá trị trong cả nhóm;\n- các hàm tổng hợp, vì chúng trả về một giá trị cho cả nhóm."
+      },
+      {
+        "text": "Một cột khác, chẳng hạn `full_name`, có rất nhiều giá trị khác nhau trong một nhóm thành phố. Hệ thống không biết nên hiển thị tên nào, nên báo lỗi:"
+      },
+      {
+        "sql": "SELECT city, full_name, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: column \"full_name\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"full_name\") if the exact value of \"full_name\" is not important."
+      },
+      {
+        "heading": "NULL cũng là một nhóm"
+      },
+      {
+        "text": "Những dòng có `NULL` ở cột nhóm được gom vào **một nhóm `NULL`** chung:"
+      },
+      {
+        "sql": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees\nGROUP BY department_id\nORDER BY department_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["department_id", "so_nv", "luong_tb"],
+          ["1", "1", "60000.0"],
+          ["2", "5", "20000.0"],
+          ["3", "4", "28500.0"],
+          ["4", "3", "22333.0"],
+          ["5", "3", "15667.0"],
+          ["NULL", "1", "6000.0"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Dòng `NULL` chính là thực tập sinh chưa có phòng ban. Còn phòng 6 (Pháp chế) thì **không** xuất hiện, vì không có nhân viên nào thuộc phòng đó: `GROUP BY` chỉ tạo nhóm từ những giá trị **thực sự có** trong dữ liệu."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem số đơn và tổng tiền theo trạng thái, cho các đơn từ ngày 01/11/2025:"
+      },
+      {
+        "sql": "SELECT status, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nWHERE order_date >= DATE '2025-11-01'\nGROUP BY status\nORDER BY so_don DESC;"
+      },
+      {
+        "text": "**Bước 1 – FROM orders.** Hệ thống lấy 38 đơn hàng."
+      },
+      {
+        "text": "**Bước 2 – WHERE order_date >= DATE '2025-11-01'.** Còn lại 7 đơn."
+      },
+      {
+        "text": "**Bước 3 – GROUP BY status.** 7 dòng được chia thành 3 nhóm theo trạng thái. Bảng dưới xếp những dòng cùng nhóm cạnh nhau để bạn dễ thấy từng nhóm:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nhom", "order_id", "total_amount"],
+          ["delivered", "32", "1940"],
+          ["delivered", "33", "2880"],
+          ["pending", "36", "660"],
+          ["pending", "37", "150"],
+          ["pending", "38", "770"],
+          ["shipping", "34", "600"],
+          ["shipping", "35", "5990"]
+        ]
+      },
+      {
+        "text": "**Bước 4 – SELECT status, COUNT(\\*), SUM(total_amount).** Mỗi nhóm thu về một dòng: đếm số đơn và cộng tiền **bên trong nhóm đó**."
+      },
+      {
+        "text": "**Bước 5 – ORDER BY so_don DESC.** Các nhóm được sắp theo số đơn giảm dần."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["status", "so_don", "tong_tien"],
+          ["pending", "3", "1580"],
+          ["delivered", "2", "4820"],
+          ["shipping", "2", "6590"]
+        ]
+      },
+      {
+        "heading": "Những điều cần nhớ"
+      },
+      {
+        "text": "**GROUP BY không sắp xếp kết quả.** Các nhóm có thể được trả về theo bất kỳ thứ tự nào, và thứ tự đó có thể thay đổi giữa các lần chạy. Hãy luôn thêm `ORDER BY` khi cần thứ tự. Bạn có thể sắp theo alias của hàm tổng hợp, như `ORDER BY so_khach DESC`."
+      },
+      {
+        "text": "**GROUP BY không tạo ra nhóm \"rỗng\".** Phòng ban chưa có nhân viên, tháng không có đơn hàng nào… sẽ không tự xuất hiện trong kết quả. Cách hiện cả những nhóm rỗng cần đến kỹ thuật nối bảng, bạn sẽ học ở khóa Intermediate."
+      },
+      {
+        "text": "**Khi gặp lỗi \"must appear in the GROUP BY clause\".** Lỗi này nghĩa là: cột đó có nhiều giá trị trong một nhóm. Bạn có hai lựa chọn: thêm cột đó vào `GROUP BY` (nếu bạn thực sự muốn chia nhóm nhỏ hơn), hoặc bọc nó trong một hàm tổng hợp."
+      },
+      {
+        "note": "**Trên các hệ khác.** MySQL ở chế độ cũ (khi tắt tùy chọn `ONLY_FULL_GROUP_BY`) cho phép đặt cột không nhóm trong `SELECT`, và trả về một giá trị **bất kỳ** của nhóm. MySQL 8 ở chế độ mặc định, PostgreSQL, SQL Server và môi trường học đều báo lỗi. Môi trường học còn có cú pháp riêng `GROUP BY ALL`, tự nhóm theo mọi cột không phải hàm tổng hợp; các hệ khác không có, nên khóa học không dùng."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`GROUP BY` biến những con số tổng hợp đơn lẻ thành cả một bảng thống kê:"
+      },
+      {
+        "text": "- `GROUP BY cột` chia dữ liệu thành các nhóm có cùng giá trị ở cột đó;\n- hàm tổng hợp được tính riêng cho từng nhóm, mỗi nhóm cho ra một dòng;\n- trong `SELECT` chỉ được có cột nhóm và hàm tổng hợp;\n- `NULL` tạo thành một nhóm riêng; giá trị không có trong dữ liệu thì không tạo nhóm;\n- `GROUP BY` không sắp xếp kết quả; hãy dùng `ORDER BY`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Đơn hàng có 4 trạng thái. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT status, COUNT(*) AS so_don\nFROM orders\nGROUP BY status;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Mỗi trạng thái là một nhóm, và mỗi nhóm cho ra một dòng."
+          },
+          {
+            "text": "4",
+            "correct": true,
+            "why": "Mỗi trạng thái là một nhóm, và mỗi nhóm cho ra một dòng."
+          },
+          {
+            "text": "38",
+            "why": "Mỗi trạng thái là một nhóm, và mỗi nhóm cho ra một dòng."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Mỗi trạng thái là một nhóm, và mỗi nhóm cho ra một dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["status", "so_don"],
+              ["delivered", "29"],
+              ["cancelled", "4"],
+              ["shipping", "2"],
+              ["pending", "3"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Nhân viên thuộc 5 phòng ban (1 đến 5), và một thực tập sinh chưa có phòng ban. Câu lệnh sau trả về gì?",
+        "sql": "SELECT department_id, COUNT(*) AS so_nv\nFROM employees\nGROUP BY department_id;",
+        "options": [
+          {
+            "text": "5 dòng",
+            "why": "`NULL` tạo thành một nhóm riêng. Phòng 6 không có nhân viên nên không xuất hiện."
+          },
+          {
+            "text": "6 dòng, trong đó có một nhóm `NULL`",
+            "correct": true,
+            "why": "`NULL` tạo thành một nhóm riêng. Phòng 6 không có nhân viên nên không xuất hiện."
+          },
+          {
+            "text": "6 dòng, gồm cả phòng 6",
+            "why": "`NULL` tạo thành một nhóm riêng. Phòng 6 không có nhân viên nên không xuất hiện."
+          },
+          {
+            "text": "17 dòng",
+            "why": "`NULL` tạo thành một nhóm riêng. Phòng 6 không có nhân viên nên không xuất hiện."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["department_id", "so_nv"],
+              ["NULL", "1"],
+              ["1", "1"],
+              ["2", "5"],
+              ["3", "4"],
+              ["4", "3"],
+              ["5", "3"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào **báo lỗi**?",
+        "options": [
+          {
+            "text": "`SELECT city, COUNT(*) FROM customers GROUP BY city;`",
+            "why": "`email` không có trong `GROUP BY` và không nằm trong hàm tổng hợp. D vẫn hợp lệ: có thể nhóm theo `city` mà không hiển thị `city`, dù kết quả khi đó khá khó hiểu."
+          },
+          {
+            "text": "`SELECT city, MAX(joined_date) FROM customers GROUP BY city;`",
+            "why": "`email` không có trong `GROUP BY` và không nằm trong hàm tổng hợp. D vẫn hợp lệ: có thể nhóm theo `city` mà không hiển thị `city`, dù kết quả khi đó khá khó hiểu."
+          },
+          {
+            "text": "`SELECT city, email FROM customers GROUP BY city;`",
+            "correct": true,
+            "why": "`email` không có trong `GROUP BY` và không nằm trong hàm tổng hợp. D vẫn hợp lệ: có thể nhóm theo `city` mà không hiển thị `city`, dù kết quả khi đó khá khó hiểu."
+          },
+          {
+            "text": "`SELECT COUNT(*) FROM customers GROUP BY city;`",
+            "why": "`email` không có trong `GROUP BY` và không nằm trong hàm tổng hợp. D vẫn hợp lệ: có thể nhóm theo `city` mà không hiển thị `city`, dù kết quả khi đó khá khó hiểu."
+          }
+        ]
+      },
+      {
+        "question": "Danh mục 4 có 4 sản phẩm (giá 150, 320, 450, `NULL`); danh mục 5 có 2 sản phẩm (giá 420, 180). Trong kết quả dưới đây, dòng của danh mục 4 có `so_sp` và `gia_tb` bằng bao nhiêu?",
+        "sql": "SELECT category_id, COUNT(*) AS so_sp, ROUND(AVG(price), 1) AS gia_tb\nFROM products\nWHERE category_id IN (4, 5)\nGROUP BY category_id\nORDER BY category_id;",
+        "options": [
+          {
+            "text": "4 và 230.0",
+            "why": "`COUNT(*)` đếm cả 4 sản phẩm, còn `AVG` bỏ qua giá `NULL` nên chia cho 3. D là kết quả khi không chia nhóm."
+          },
+          {
+            "text": "4 và 306.7",
+            "correct": true,
+            "why": "`COUNT(*)` đếm cả 4 sản phẩm, còn `AVG` bỏ qua giá `NULL` nên chia cho 3. D là kết quả khi không chia nhóm."
+          },
+          {
+            "text": "3 và 306.7",
+            "why": "`COUNT(*)` đếm cả 4 sản phẩm, còn `AVG` bỏ qua giá `NULL` nên chia cho 3. D là kết quả khi không chia nhóm."
+          },
+          {
+            "text": "6 và 304.0",
+            "why": "`COUNT(*)` đếm cả 4 sản phẩm, còn `AVG` bỏ qua giá `NULL` nên chia cho 3. D là kết quả khi không chia nhóm."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["category_id", "so_sp", "gia_tb"], ["4", "4", "306.7"], ["5", "2", "300.0"]]
+          }
+        ]
+      },
+      {
+        "question": "Phát biểu nào đúng về `GROUP BY`?",
+        "options": [
+          {
+            "text": "`GROUP BY` tự sắp xếp kết quả theo cột nhóm",
+            "why": "`GROUP BY` không sắp xếp (A sai), không tạo nhóm rỗng (B sai), và chỉ cho phép cột nhóm cùng hàm tổng hợp trong `SELECT` (D sai)."
+          },
+          {
+            "text": "`GROUP BY` tạo nhóm cho mọi giá trị có thể có, kể cả giá trị không có trong dữ liệu",
+            "why": "`GROUP BY` không sắp xếp (A sai), không tạo nhóm rỗng (B sai), và chỉ cho phép cột nhóm cùng hàm tổng hợp trong `SELECT` (D sai)."
+          },
+          {
+            "text": "Mỗi nhóm cho ra đúng một dòng trong kết quả",
+            "correct": true,
+            "why": "`GROUP BY` không sắp xếp (A sai), không tạo nhóm rỗng (B sai), và chỉ cho phép cột nhóm cùng hàm tổng hợp trong `SELECT` (D sai)."
+          },
+          {
+            "text": "Trong `SELECT` có thể đặt bất kỳ cột nào",
+            "why": "`GROUP BY` không sắp xếp (A sai), không tạo nhóm rỗng (B sai), và chỉ cho phép cột nhóm cùng hàm tổng hợp trong `SELECT` (D sai)."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Số khách theo thành phố",
+        "task": [
+          {
+            "text": "Hiển thị mỗi thành phố và số khách hàng (`so_khach`), thành phố nhiều khách nhất trước; bằng nhau thì theo tên thành phố."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nORDER BY so_khach DESC, city",
+        "ordered": true,
+        "hint": "nhóm theo `city`, đếm bằng `COUNT(*)`, sắp theo `so_khach DESC, city`.",
+        "result": {
+          "table": [
+            ["city", "so_khach"],
+            ["Hà Nội", "5"],
+            ["TP. Hồ Chí Minh", "3"],
+            ["Cần Thơ", "2"],
+            ["Nha Trang", "2"],
+            ["Đà Nẵng", "2"],
+            ["Hải Phòng", "1"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Hà Nội dẫn đầu với 5 khách. Lưu ý rằng `SELECT DISTINCT city, COUNT(*)` không thay thế được `GROUP BY`: `DISTINCT` không chia nhóm, và câu lệnh đó sẽ báo lỗi."
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm theo danh mục",
+        "task": [
+          {
+            "text": "Với mỗi danh mục có sản phẩm, hiển thị `category_id`, số sản phẩm (`so_sp`), giá thấp nhất (`gia_min`) và giá cao nhất (`gia_max`), sắp theo `category_id`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT category_id, COUNT(*) AS so_sp, MIN(price) AS gia_min, MAX(price) AS gia_max\nFROM products\nGROUP BY category_id\nORDER BY category_id",
+        "ordered": true,
+        "hint": "nhóm theo `category_id`, với ba hàm tổng hợp `COUNT`, `MIN`, `MAX`.",
+        "result": {
+          "table": [
+            ["category_id", "so_sp", "gia_min", "gia_max"],
+            ["4", "4", "150", "450"],
+            ["5", "2", "180", "420"],
+            ["6", "2", "5990", "8990"],
+            ["7", "7", "90", "2490"],
+            ["8", "5", "220", "1890"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Danh mục 7 (Phụ kiện điện tử) có nhiều sản phẩm nhất. Nếu bạn thêm `product_name` vào `SELECT`, câu lệnh sẽ báo lỗi: mỗi danh mục có nhiều sản phẩm, nên tên sản phẩm không phải giá trị chung của nhóm."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng theo phương thức thanh toán",
+        "task": [
+          {
+            "text": "Với mỗi phương thức thanh toán, hiển thị số đơn (`so_don`) và tổng tiền (`tong_tien`) của **mọi** đơn hàng, sắp tổng tiền giảm dần."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT payment_method, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY payment_method\nORDER BY tong_tien DESC",
+        "ordered": true,
+        "hint": "nhóm theo `payment_method`; dùng `COUNT(*)` và `SUM(total_amount)`.",
+        "result": {
+          "table": [
+            ["payment_method", "so_don", "tong_tien"],
+            ["card", "17", "54580"],
+            ["cod", "13", "26740"],
+            ["bank", "8", "8990"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Thanh toán bằng thẻ chiếm phần lớn số tiền. Cột dùng để nhóm luôn là cột mà câu hỏi nhắc tới bằng cụm \"theo từng…\": ở đây là \"theo từng phương thức thanh toán\"."
+          }
+        ]
+      }
+    ]
+  }
+}

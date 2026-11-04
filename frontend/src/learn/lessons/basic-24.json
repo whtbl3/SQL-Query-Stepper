@@ -1,0 +1,118 @@
+{
+  "unit": "basic-24",
+  "practice": {
+    "intro": [
+      {
+        "text": "Mỗi thao tác của khách trên website, gõ từ khóa, chọn khoảng giá, bấm \"Trang sau\", đều được ứng dụng chuyển thành một câu SQL. Bốn bài dưới đây mô phỏng chức năng tìm kiếm sản phẩm, kết hợp kiến thức của chương 2 (`LIKE`, `BETWEEN`) với chương 3 (`ORDER BY`, `LIMIT`, `OFFSET`)."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Tìm \"áo\", rẻ nhất trước",
+        "task": [
+          {
+            "text": "Khách gõ \"áo\". Tìm các sản phẩm có \"áo\" trong tên, không phân biệt hoa thường. Hiển thị `product_id`, `product_name`, `price`, sắp giá tăng dần, sản phẩm chưa có giá ở cuối."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%áo%'\nORDER BY price NULLS LAST",
+        "ordered": true,
+        "hint": "`LOWER(product_name) LIKE '%áo%'`; khi sắp theo giá, ghi rõ vị trí của `NULL`.",
+        "result": {
+          "table": [
+            ["product_id", "product_name", "price"],
+            ["1", "Áo thun nam basic", "150"],
+            ["2", "Áo sơ mi nữ", "320"],
+            ["3", "Áo khoác gió", "450"],
+            ["18", "Áo len cổ lọ", "NULL"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Có 4 sản phẩm, \"Áo len cổ lọ\" chưa có giá nằm cuối. Nếu bỏ `LOWER`, bạn không tìm được sản phẩm nào, vì tên nào cũng bắt đầu bằng chữ \"Á\" hoa. Còn nếu gõ mẫu không dấu `'%ao%'`, kết quả cũng rỗng."
+          }
+        ]
+      },
+      {
+        "title": "Danh mục phụ kiện, trang 2",
+        "task": [
+          {
+            "text": "Khách xem danh mục Phụ kiện điện tử (7), sắp giá tăng dần, mỗi trang 3 sản phẩm. Hiển thị **trang 2**: `product_id`, `product_name`, `price`. Việc phân trang phải ổn định."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE category_id = 7\nORDER BY price, product_id\nLIMIT 3 OFFSET 3",
+        "ordered": true,
+        "hint": "trang 2 với 3 sản phẩm mỗi trang là `OFFSET 3`; có hai phụ kiện cùng giá 90, nên cần khóa phụ.",
+        "result": {
+          "table": [
+            ["product_id", "product_name", "price"],
+            ["10", "Sạc nhanh 20W", "250"],
+            ["8", "Tai nghe Bluetooth Q2", "650"],
+            ["16", "Tai nghe chụp tai Studio", "1290"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Trang 2 gồm sản phẩm 10, 8 và 16. Thiếu `product_id` trong `ORDER BY`, hai sản phẩm giá 90 ở trang 1 có thể đổi chỗ cho nhau giữa các lần chạy."
+          }
+        ]
+      },
+      {
+        "title": "Tìm \"điện thoại\", đắt nhất trước",
+        "task": [
+          {
+            "text": "Khách gõ \"điện thoại\". Tìm các sản phẩm có cụm này trong tên (không phân biệt hoa thường), **còn hàng**, sắp giá giảm dần. Hiển thị `product_name`, `price`, `stock`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, price, stock\nFROM products\nWHERE LOWER(product_name) LIKE '%điện thoại%' AND stock > 0\nORDER BY price DESC",
+        "ordered": true,
+        "hint": "có ba phần, gồm từ khóa, tồn kho và sắp xếp. Kết quả có thể gồm cả phụ kiện có chữ \"điện thoại\" trong tên.",
+        "result": {
+          "table": [
+            ["product_name", "price", "stock"],
+            ["Điện thoại Nova 5 Pro", "8990", "10"],
+            ["Điện thoại Nova 5", "5990", "25"],
+            ["Ốp lưng điện thoại", "120", "500"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Ngoài hai chiếc điện thoại, kết quả còn có \"Ốp lưng điện thoại\". Đó là kết quả hợp lệ, vì khách tìm kiếm theo **từ khóa trong tên**. Nếu bạn lọc theo `category_id = 6`, bạn sẽ bỏ sót sản phẩm này."
+          }
+        ]
+      },
+      {
+        "title": "Bộ lọc khoảng giá, 5 sản phẩm đầu",
+        "task": [
+          {
+            "text": "Khách chọn khoảng giá 100–500 (tính cả hai mức), chỉ xem hàng còn trong kho, sắp giá tăng dần, và chỉ hiện 5 sản phẩm đầu. Hiển thị `product_name`, `price`, `stock`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, price, stock\nFROM products\nWHERE price BETWEEN 100 AND 500 AND stock > 0\nORDER BY price, product_id\nLIMIT 5",
+        "ordered": true,
+        "hint": "`BETWEEN` cho khoảng giá, `stock > 0` cho tồn kho; thêm khóa phụ để thứ tự luôn ổn định.",
+        "result": {
+          "table": [
+            ["product_name", "price", "stock"],
+            ["Ốp lưng điện thoại", "120", "500"],
+            ["Áo thun nam basic", "150", "120"],
+            ["Bình giữ nhiệt 500ml", "220", "75"],
+            ["Sạc nhanh 20W", "250", "150"],
+            ["Áo sơ mi nữ", "320", "45"]
+          ]
+        },
+        "after": [
+          {
+            "text": "\"Quần short thể thao\" (180) nằm trong khoảng giá nhưng không xuất hiện vì đã hết hàng. Câu lệnh sắp theo `product_id` dù cột này không có trong `SELECT`; điều đó hoàn toàn hợp lệ khi câu lệnh không có `DISTINCT`."
+          },
+          {
+            "text": "Bạn đã hoàn thành chương Sắp xếp & giới hạn. Chương tiếp theo sẽ giới thiệu các hàm xử lý chuỗi, số và ngày tháng."
+          }
+        ]
+      }
+    ]
+  }
+}

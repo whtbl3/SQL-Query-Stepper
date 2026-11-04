@@ -1,0 +1,326 @@
+{
+  "unit": "basic-33",
+  "minutes": 2,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Công ty có bao nhiêu nhân viên?\" \"Bao nhiêu người đã cập nhật số điện thoại?\" \"Nhân viên đang làm ở bao nhiêu phòng ban?\" Ba câu hỏi, cùng một bảng `employees`, nhưng là ba cách đếm hoàn toàn khác nhau. Dùng nhầm cách đếm, bạn sẽ báo cáo một con số sai mà rất có thể không ai nhận ra."
+      },
+      {
+        "text": "Bài này giúp bạn phân biệt ba dạng của `COUNT`, và chọn đúng dạng cho từng câu hỏi."
+      },
+      {
+        "heading": "Ba cách đếm"
+      },
+      {
+        "table": [
+          ["Cách viết", "Đếm gì", "Có tính dòng có `NULL` không?"],
+          ["`COUNT(*)`", "số **dòng**", "có"],
+          ["`COUNT(cột)`", "số dòng mà `cột` **có giá trị**", "không"],
+          ["`COUNT(DISTINCT cột)`", "số **giá trị khác nhau** của `cột`", "không"]
+        ]
+      },
+      {
+        "text": "Hãy đặt cả ba cạnh nhau trên bảng `employees`:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_nhan_vien,\n       COUNT(phone) AS co_so_dien_thoai,\n       COUNT(department_id) AS co_phong_ban,\n       COUNT(DISTINCT department_id) AS so_phong_ban\nFROM employees;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["so_nhan_vien", "co_so_dien_thoai", "co_phong_ban", "so_phong_ban"],
+          ["17", "13", "16", "5"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Kết quả kể cho bạn bốn điều:"
+      },
+      {
+        "text": "- công ty có 17 nhân viên;\n- 13 người đã có số điện thoại, vì 4 người có `phone` là `NULL` không được đếm;\n- 16 người đã có phòng ban, vì thực tập sinh chưa được phân phòng;\n- các nhân viên thuộc 5 phòng ban khác nhau."
+      },
+      {
+        "heading": "COUNT(DISTINCT) trả lời câu hỏi \"bao nhiêu loại\""
+      },
+      {
+        "text": "\"Có bao nhiêu khách hàng **đã từng đặt hàng**?\" Bảng `orders` có 38 đơn, nhưng một khách có thể đặt nhiều đơn, nên đếm số đơn không trả lời được câu hỏi này. Bạn cần đếm số **khách khác nhau** xuất hiện trong bảng đơn hàng:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don, COUNT(DISTINCT customer_id) AS so_khach_da_mua\nFROM orders;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don", "so_khach_da_mua"], ["38", "11"]],
+        "result": true
+      },
+      {
+        "text": "38 đơn hàng đến từ 11 khách hàng khác nhau."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_dong,\n       COUNT(email) AS co_email,\n       COUNT(DISTINCT city) AS so_thanh_pho\nFROM customers\nWHERE joined_date < DATE '2024-01-01';"
+      },
+      {
+        "text": "**Bước 1 – FROM customers, WHERE joined_date < DATE '2024-01-01'.** Còn lại 8 khách tham gia năm 2023."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "email", "city"],
+          ["1", "an.nguyen@mail.vn", "Hà Nội"],
+          ["2", "NULL", "TP. Hồ Chí Minh"],
+          ["3", "cuong.le@mail.vn", "Đà Nẵng"],
+          ["4", "Dung.Pham@Mail.vn", "Hà Nội"],
+          ["5", "duc.hoang@mail.vn", "Cần Thơ"],
+          ["6", "em.vu@mail.vn", "TP. Hồ Chí Minh"],
+          ["7", "NULL", "Hải Phòng"],
+          ["8", "hanh.bui@mail.vn", "Hà Nội"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – Tổng hợp.** Ba hàm đếm theo ba cách khác nhau trên cùng 8 dòng đó. `COUNT(*)` đếm cả 8 dòng. `COUNT(email)` bỏ qua 2 dòng có email là `NULL` (khách 2 và khách 7), nên còn 6. `COUNT(DISTINCT city)` đếm số thành phố khác nhau: Hà Nội, TP. Hồ Chí Minh, Đà Nẵng, Cần Thơ và Hải Phòng, tức là 5."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dong", "co_email", "so_thanh_pho"], ["8", "6", "5"]]
+      },
+      {
+        "heading": "Những nhầm lẫn hay gặp"
+      },
+      {
+        "text": "**Dùng COUNT(cột) để đếm số dòng.** `COUNT(email)` không phải là \"số khách hàng\" mà là \"số khách hàng **có email**\". Muốn đếm số khách, hãy dùng `COUNT(*)`, hoặc đếm một cột không bao giờ `NULL` như khóa chính."
+      },
+      {
+        "text": "**Đếm đơn online bằng COUNT(employee_id).** Đơn online là đơn có `employee_id` là `NULL`, tức là chính những dòng mà `COUNT(employee_id)` **bỏ qua**. Cách đúng là lọc bằng `WHERE employee_id IS NULL`, rồi đếm bằng `COUNT(*)`."
+      },
+      {
+        "text": "**Tưởng COUNT(DISTINCT) đếm cả NULL.** Ở bài B20, `SELECT DISTINCT department_id` trả về 6 dòng, trong đó có một dòng `NULL`. Nhưng `COUNT(DISTINCT department_id)` chỉ cho ra 5, vì nó không đếm `NULL`."
+      },
+      {
+        "note": "**Trên các hệ khác.** MySQL cho phép viết `COUNT(DISTINCT a, b)` để đếm số tổ hợp khác nhau của hai cột. PostgreSQL, SQL Server và môi trường học không hỗ trợ cách viết này. Bạn sẽ học một cách đếm tổ hợp chạy được ở mọi nơi khi gặp subquery ở khóa Intermediate."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Ba dạng của `COUNT` trả lời ba câu hỏi khác nhau:"
+      },
+      {
+        "text": "- `COUNT(*)` đếm số dòng, bất kể giá trị;\n- `COUNT(cột)` đếm số dòng mà cột có giá trị, bỏ qua `NULL`;\n- `COUNT(DISTINCT cột)` đếm số giá trị khác nhau, cũng bỏ qua `NULL`;\n- trước khi đếm, hãy tự hỏi: \"mình đang đếm dòng, đếm giá trị có mặt, hay đếm số loại?\"."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `employees` có 17 nhân viên, trong đó 4 người chưa có số điện thoại. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(phone) AS ket_qua\nFROM employees;",
+        "options": [
+          {
+            "text": "4",
+            "why": "`COUNT(cột)` chỉ đếm các dòng mà cột có giá trị: 17 − 4 = 13."
+          },
+          {
+            "text": "13",
+            "correct": true,
+            "why": "`COUNT(cột)` chỉ đếm các dòng mà cột có giá trị: 17 − 4 = 13."
+          },
+          {
+            "text": "17",
+            "why": "`COUNT(cột)` chỉ đếm các dòng mà cột có giá trị: 17 − 4 = 13."
+          },
+          {
+            "text": "21",
+            "why": "`COUNT(cột)` chỉ đếm các dòng mà cột có giá trị: 17 − 4 = 13."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["13"]]
+          }
+        ]
+      },
+      {
+        "question": "Nhân viên thuộc các phòng 1 đến 5, và một thực tập sinh chưa có phòng ban. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(DISTINCT department_id) AS ket_qua\nFROM employees;",
+        "options": [
+          {
+            "text": "5",
+            "correct": true,
+            "why": "`COUNT(DISTINCT ...)` đếm số giá trị khác nhau và **không** tính `NULL`."
+          },
+          {
+            "text": "6",
+            "why": "`COUNT(DISTINCT ...)` đếm số giá trị khác nhau và **không** tính `NULL`."
+          },
+          {
+            "text": "16",
+            "why": "`COUNT(DISTINCT ...)` đếm số giá trị khác nhau và **không** tính `NULL`."
+          },
+          {
+            "text": "17",
+            "why": "`COUNT(DISTINCT ...)` đếm số giá trị khác nhau và **không** tính `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["5"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu hỏi \"Có bao nhiêu khách hàng đã từng đặt hàng?\" nên được viết thế nào?",
+        "options": [
+          {
+            "text": "`SELECT COUNT(*) FROM orders;`",
+            "why": "A và B đếm số đơn (38). D đếm mọi khách hàng (15), kể cả người chưa mua. Chỉ C đếm số khách **khác nhau** có mặt trong bảng đơn hàng (11)."
+          },
+          {
+            "text": "`SELECT COUNT(customer_id) FROM orders;`",
+            "why": "A và B đếm số đơn (38). D đếm mọi khách hàng (15), kể cả người chưa mua. Chỉ C đếm số khách **khác nhau** có mặt trong bảng đơn hàng (11)."
+          },
+          {
+            "text": "`SELECT COUNT(DISTINCT customer_id) FROM orders;`",
+            "correct": true,
+            "why": "A và B đếm số đơn (38). D đếm mọi khách hàng (15), kể cả người chưa mua. Chỉ C đếm số khách **khác nhau** có mặt trong bảng đơn hàng (11)."
+          },
+          {
+            "text": "`SELECT COUNT(*) FROM customers;`",
+            "why": "A và B đếm số đơn (38). D đếm mọi khách hàng (15), kể cả người chưa mua. Chỉ C đếm số khách **khác nhau** có mặt trong bảng đơn hàng (11)."
+          }
+        ]
+      },
+      {
+        "question": "Có 9 đơn đặt online (`employee_id` là `NULL`) trên tổng số 38 đơn. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(employee_id) AS ket_qua\nFROM orders;",
+        "options": [
+          {
+            "text": "9",
+            "why": "`COUNT(employee_id)` bỏ qua 9 dòng `NULL`: 38 − 9 = 29. Số 4 là kết quả của `COUNT(DISTINCT employee_id)`, tức là số nhân viên khác nhau phụ trách đơn hàng."
+          },
+          {
+            "text": "29",
+            "correct": true,
+            "why": "`COUNT(employee_id)` bỏ qua 9 dòng `NULL`: 38 − 9 = 29. Số 4 là kết quả của `COUNT(DISTINCT employee_id)`, tức là số nhân viên khác nhau phụ trách đơn hàng."
+          },
+          {
+            "text": "38",
+            "why": "`COUNT(employee_id)` bỏ qua 9 dòng `NULL`: 38 − 9 = 29. Số 4 là kết quả của `COUNT(DISTINCT employee_id)`, tức là số nhân viên khác nhau phụ trách đơn hàng."
+          },
+          {
+            "text": "4",
+            "why": "`COUNT(employee_id)` bỏ qua 9 dòng `NULL`: 38 − 9 = 29. Số 4 là kết quả của `COUNT(DISTINCT employee_id)`, tức là số nhân viên khác nhau phụ trách đơn hàng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["29"]]
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn đếm số **khách hàng có email**. Cách nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT COUNT(*) FROM customers;`",
+            "why": "`COUNT(email)` bỏ qua những khách có email `NULL`. A và C đếm mọi khách; D luôn cho 0 vì so sánh `= NULL` không bao giờ đúng."
+          },
+          {
+            "text": "`SELECT COUNT(email) FROM customers;`",
+            "correct": true,
+            "why": "`COUNT(email)` bỏ qua những khách có email `NULL`. A và C đếm mọi khách; D luôn cho 0 vì so sánh `= NULL` không bao giờ đúng."
+          },
+          {
+            "text": "`SELECT COUNT(DISTINCT customer_id) FROM customers;`",
+            "why": "`COUNT(email)` bỏ qua những khách có email `NULL`. A và C đếm mọi khách; D luôn cho 0 vì so sánh `= NULL` không bao giờ đúng."
+          },
+          {
+            "text": "`SELECT COUNT(*) FROM customers WHERE email = NULL;`",
+            "why": "`COUNT(email)` bỏ qua những khách có email `NULL`. A và C đếm mọi khách; D luôn cho 0 vì so sánh `= NULL` không bao giờ đúng."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Số nhân viên phụ trách đơn hàng",
+        "task": [
+          {
+            "text": "Có bao nhiêu nhân viên **khác nhau** đã từng phụ trách ít nhất một đơn hàng? Đặt tên cột kết quả là `so_nhan_vien_ban_hang`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT COUNT(DISTINCT employee_id) AS so_nhan_vien_ban_hang\nFROM orders",
+        "hint": "thông tin nằm ở cột `employee_id` của bảng `orders`; một nhân viên phụ trách nhiều đơn, nên cần đếm giá trị khác nhau.",
+        "result": {
+          "table": [["so_nhan_vien_ban_hang"], ["4"]]
+        },
+        "after": [
+          {
+            "text": "Có 4 nhân viên. Đơn online có `employee_id` là `NULL` không ảnh hưởng tới kết quả, vì `COUNT(DISTINCT ...)` không đếm `NULL`. Nếu bạn dùng `COUNT(employee_id)`, bạn sẽ nhận con số 29, là số đơn có nhân viên phụ trách."
+          }
+        ]
+      },
+      {
+        "title": "Số đơn đặt online",
+        "task": [
+          {
+            "text": "Có bao nhiêu đơn được đặt online, tức là không có nhân viên phụ trách? Đặt tên cột kết quả là `so_don_online`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT COUNT(*) AS so_don_online\nFROM orders\nWHERE employee_id IS NULL",
+        "hint": "đơn online có `employee_id IS NULL`; hãy nghĩ xem vì sao `COUNT(employee_id)` không dùng được ở đây.",
+        "result": {
+          "table": [["so_don_online"], ["9"]]
+        },
+        "after": [
+          {
+            "text": "Có 9 đơn online. Một lỗi khá tinh vi là viết `SELECT COUNT(employee_id) FROM orders WHERE employee_id IS NULL`: bạn đã lọc đúng những dòng `NULL`, nhưng `COUNT(employee_id)` lại không đếm `NULL`, nên kết quả là 0."
+          }
+        ]
+      },
+      {
+        "title": "Hồ sơ liên lạc của khách hàng",
+        "task": [
+          {
+            "text": "Trong một câu lệnh, hãy tính tổng số khách (`so_khach`), số khách có email (`co_email`), số khách có số điện thoại (`co_sdt`) và số thành phố khác nhau (`so_thanh_pho`)."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT COUNT(*) AS so_khach,\n       COUNT(email) AS co_email,\n       COUNT(phone) AS co_sdt,\n       COUNT(DISTINCT city) AS so_thanh_pho\nFROM customers",
+        "hint": "bốn hàm `COUNT` trong cùng một `SELECT`, mỗi cột một cách đếm.",
+        "result": {
+          "table": [["so_khach", "co_email", "co_sdt", "so_thanh_pho"], ["15", "12", "12", "6"]]
+        },
+        "after": [
+          {
+            "text": "Kết quả là 15 khách, 12 người có email, 12 người có số điện thoại, ở 6 thành phố. Nếu bạn dùng `COUNT(city)` cho cột cuối, bạn sẽ nhận 15, là số khách có thành phố, chứ không phải số thành phố khác nhau."
+          }
+        ]
+      }
+    ]
+  }
+}

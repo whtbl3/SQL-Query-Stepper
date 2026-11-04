@@ -1,0 +1,374 @@
+{
+  "unit": "advanced-12",
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Mỗi tối, nhà cung cấp gửi cho cửa hàng một danh sách sản phẩm với giá và số lượng mới nhất. Danh sách đó lẫn lộn hai loại dòng: sản phẩm **đã có** trong database, cần được cập nhật giá và tồn kho, và sản phẩm **mới**, cần được thêm vào. Dùng `INSERT` thì những sản phẩm đã có sẽ vi phạm khóa chính, và cả câu lệnh bị từ chối. Dùng `UPDATE` thì những sản phẩm mới không được thêm."
+      },
+      {
+        "text": "Thứ bạn cần là \"thêm nếu chưa có, sửa nếu đã có\". Thao tác này phổ biến tới mức có hẳn một cái tên: **UPSERT**, ghép từ *update* và *insert*. Bài này dạy cách viết nó bằng `INSERT … ON CONFLICT`."
+      },
+      {
+        "heading": "ON CONFLICT DO NOTHING: bỏ qua dòng đã có"
+      },
+      {
+        "text": "Trường hợp đơn giản nhất: thêm những dòng chưa có, và lặng lẽ bỏ qua những dòng đã có. Hãy nhớ lại bảng lưu trữ đơn hủy của bài A07:"
+      },
+      {
+        "sql": "CREATE TABLE don_huy_luu_tru (\n    order_id      INTEGER PRIMARY KEY,\n    customer_id   INTEGER,\n    order_date    DATE,\n    total_amount  INTEGER\n);\n\nINSERT INTO don_huy_luu_tru (order_id, customer_id, order_date, total_amount)\nSELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE status = 'cancelled';",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 4 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Bốn đơn được lưu trữ. Ở bài A07, bạn đã thấy chạy lại câu `INSERT` này sẽ bị khóa chính chặn lại. Với `ON CONFLICT … DO NOTHING`, câu lệnh có thể chạy lại bao nhiêu lần cũng được:"
+      },
+      {
+        "sql": "INSERT INTO don_huy_luu_tru (order_id, customer_id, order_date, total_amount)\nSELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE status = 'cancelled'\nON CONFLICT (order_id) DO NOTHING;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 0 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "\"0 dòng bị ảnh hưởng\": cả bốn đơn đã có trong bảng lưu trữ, nên đều bị bỏ qua, và không có lỗi nào. Giờ giả sử đơn 38 bị khách hủy, rồi chạy lại đúng câu lệnh đó:"
+      },
+      {
+        "sql": "UPDATE orders SET status = 'cancelled' WHERE order_id = 38;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "INSERT INTO don_huy_luu_tru (order_id, customer_id, order_date, total_amount)\nSELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE status = 'cancelled'\nON CONFLICT (order_id) DO NOTHING;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "\"1 dòng bị ảnh hưởng\": chỉ đơn 38 được thêm. Một đoạn lệnh có thể chạy lại nhiều lần mà kết quả không đổi, ngoài việc cập nhật những gì mới, được gọi là **idempotent**. Đó là tính chất rất đáng có ở mọi đoạn lệnh nhập dữ liệu chạy định kỳ: nếu lần chạy tối qua bị gián đoạn giữa chừng, bạn chỉ cần chạy lại."
+      },
+      {
+        "heading": "ON CONFLICT DO UPDATE: sửa dòng đã có"
+      },
+      {
+        "text": "Giờ đến danh sách của nhà cung cấp: \"Áo thun nam basic\" (đã có, mã 1) với giá mới 155 và tồn kho 130, cùng \"Áo polo nam\" (chưa có, mã 24) với giá 280 và tồn kho 40."
+      },
+      {
+        "sql": "INSERT INTO products (product_id, product_name, category_id, supplier_id, price, stock)\nVALUES (1, 'Áo thun nam basic', 4, 1, 155, 130),\n       (24, 'Áo polo nam', 4, 1, 280, 40)\nON CONFLICT (product_id) DO UPDATE\nSET price = excluded.price,\n    stock = excluded.stock;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT product_id, product_name, price, stock\nFROM products\nWHERE product_id IN (1, 24)\nORDER BY product_id;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "price", "stock"],
+          ["1", "Áo thun nam basic", "155", "130"],
+          ["24", "Áo polo nam", "280", "40"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Một câu lệnh, hai kết quả khác nhau: sản phẩm 1 được **sửa** giá và tồn kho, sản phẩm 24 được **thêm** mới. Các thành phần của câu lệnh:"
+      },
+      {
+        "text": "- `ON CONFLICT (product_id)` cho biết \"trùng\" nghĩa là trùng ở cột nào. Cột (hoặc nhóm cột) này phải có ràng buộc khóa chính hoặc `UNIQUE`; nếu không, câu lệnh báo lỗi.\n- `DO UPDATE SET …` cho biết khi trùng thì sửa những cột nào, thành gì.\n- `excluded` là tên đặc biệt chỉ **dòng vừa định thêm mà bị trùng**. `excluded.price` là giá trong danh sách của nhà cung cấp; còn `products.price` là giá hiện có trong bảng."
+      },
+      {
+        "text": "Hãy để ý rằng `DO UPDATE` chỉ sửa những cột được liệt kê. Tên sản phẩm, danh mục và nhà cung cấp của sản phẩm 1 giữ nguyên, dù danh sách mới cũng có những cột đó."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem câu UPSERT ở trên xử lý từng dòng của danh sách."
+      },
+      {
+        "text": "**Bước 1 – Với mỗi dòng định thêm, kiểm tra xung đột.** Hệ thống tìm trong `products` một dòng có cùng `product_id`."
+      },
+      {
+        "text": "**Bước 2a – Không xung đột: thêm.** Không có sản phẩm 24, nên dòng \"Áo polo nam\" được thêm vào như một câu `INSERT` bình thường, với mọi ràng buộc được kiểm tra."
+      },
+      {
+        "text": "**Bước 2b – Có xung đột: sửa.** Sản phẩm 1 đã có, nên thay vì báo lỗi, hệ thống chạy phần `DO UPDATE` trên **dòng đang có**, với `excluded` là dòng vừa định thêm. Giá được sửa từ 150 thành 155, tồn kho từ 120 thành 130."
+      },
+      {
+        "text": "**Bước 3 – Kết quả.** \"2 dòng bị ảnh hưởng\": một dòng được thêm, một dòng được sửa."
+      },
+      {
+        "heading": "Chỉ sửa khi cần"
+      },
+      {
+        "text": "Phần `DO UPDATE` có thể có thêm `WHERE` để quyết định có sửa hay không. Chẳng hạn, chỉ cập nhật giá khi giá mới **cao hơn** giá hiện tại, phòng khi nhà cung cấp gửi nhầm một bảng giá cũ:"
+      },
+      {
+        "sql": "INSERT INTO products (product_id, product_name, price, stock)\nVALUES (1, 'Áo thun nam basic', 150, 130)\nON CONFLICT (product_id) DO UPDATE\nSET price = excluded.price\nWHERE excluded.price > products.price;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 0 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "\"0 dòng bị ảnh hưởng\": giá trong danh sách (150) thấp hơn giá hiện có (155), nên dòng không bị sửa, và cũng không có dòng mới nào được thêm."
+      },
+      {
+        "note": "**Lưu ý.** Đừng để hai dòng có **cùng khóa** trong cùng một câu UPSERT. PostgreSQL báo lỗi vì một dòng không được sửa hai lần trong một câu lệnh, còn những hệ khác có thể xử lý theo những cách khó đoán. Nếu dữ liệu nhập có thể có dòng trùng, hãy khử trùng lặp trước khi UPSERT; bạn sẽ học cách làm ở bài A19."
+      },
+      {
+        "note": "**Trên các hệ khác.** `INSERT … ON CONFLICT` có trên PostgreSQL (từ 9.5), SQLite (từ 3.24) và môi trường học. MySQL dùng cú pháp riêng: `INSERT … ON DUPLICATE KEY UPDATE price = VALUES(price);`. SQL Server và Oracle dùng câu lệnh `MERGE`, cũng là một phần của chuẩn SQL, có trên PostgreSQL từ phiên bản 15 và trên môi trường học: `MERGE INTO bảng_đích USING nguồn ON điều_kiện WHEN MATCHED THEN UPDATE … WHEN NOT MATCHED THEN INSERT …`. Một số hệ còn có `INSERT OR REPLACE` hay `REPLACE INTO`; hãy tránh chúng, vì chúng **xóa** dòng cũ rồi thêm dòng mới, làm mất những cột không được ghi lại và có thể vướng khóa ngoại."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "UPSERT gộp \"thêm nếu chưa có\" và \"sửa nếu đã có\" vào một câu lệnh:"
+      },
+      {
+        "text": "- `INSERT … ON CONFLICT (cột) DO NOTHING` thêm những dòng chưa có và bỏ qua những dòng trùng;\n- `INSERT … ON CONFLICT (cột) DO UPDATE SET cột = excluded.cột` sửa dòng đã có bằng giá trị của dòng vừa định thêm;\n- cột trong `ON CONFLICT` phải là khóa chính hoặc có ràng buộc `UNIQUE`;\n- `excluded` là dòng định thêm; tên bảng, như `products`, là dòng đang có;\n- `DO UPDATE … WHERE` cho phép chỉ sửa khi thỏa điều kiện;\n- UPSERT giúp các đoạn lệnh nhập dữ liệu chạy lại được nhiều lần mà không lỗi, tức là idempotent."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `don_huy_luu_tru` đã có đơn 6, 12, 22 và 30. Câu lệnh sau thêm bao nhiêu dòng?",
+        "sql": "INSERT INTO don_huy_luu_tru (order_id, customer_id, order_date, total_amount)\nVALUES (12, 9, DATE '2024-07-19', 1290),\n       (38, 6, DATE '2025-12-28', 770)\nON CONFLICT (order_id) DO NOTHING;",
+        "options": [
+          {
+            "text": "0",
+            "why": "Đơn 12 đã có nên bị bỏ qua; đơn 38 chưa có nên được thêm. (Trong bài, đơn 38 đã được thêm từ trước, nên nếu chạy ở cuối bài, kết quả sẽ là 0.)"
+          },
+          {
+            "text": "1",
+            "correct": true,
+            "why": "Đơn 12 đã có nên bị bỏ qua; đơn 38 chưa có nên được thêm. (Trong bài, đơn 38 đã được thêm từ trước, nên nếu chạy ở cuối bài, kết quả sẽ là 0.)"
+          },
+          {
+            "text": "2",
+            "why": "Đơn 12 đã có nên bị bỏ qua; đơn 38 chưa có nên được thêm. (Trong bài, đơn 38 đã được thêm từ trước, nên nếu chạy ở cuối bài, kết quả sẽ là 0.)"
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "Đơn 12 đã có nên bị bỏ qua; đơn 38 chưa có nên được thêm. (Trong bài, đơn 38 đã được thêm từ trước, nên nếu chạy ở cuối bài, kết quả sẽ là 0.)"
+          }
+        ]
+      },
+      {
+        "question": "Trong `ON CONFLICT (product_id) DO UPDATE SET price = excluded.price`, `excluded.price` là gì?",
+        "options": [
+          {
+            "text": "Giá hiện có trong bảng",
+            "why": "`excluded` chỉ dòng mà câu `INSERT` định thêm; dòng đang có trong bảng được gọi bằng tên bảng."
+          },
+          {
+            "text": "Giá của dòng vừa định thêm mà bị trùng",
+            "correct": true,
+            "why": "`excluded` chỉ dòng mà câu `INSERT` định thêm; dòng đang có trong bảng được gọi bằng tên bảng."
+          },
+          {
+            "text": "Giá đã bị xóa",
+            "why": "`excluded` chỉ dòng mà câu `INSERT` định thêm; dòng đang có trong bảng được gọi bằng tên bảng."
+          },
+          {
+            "text": "Giá trung bình của các dòng trùng",
+            "why": "`excluded` chỉ dòng mà câu `INSERT` định thêm; dòng đang có trong bảng được gọi bằng tên bảng."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh `INSERT INTO t (a, b) VALUES (1, 2) ON CONFLICT (a) DO NOTHING;` báo lỗi. Lý do nhiều khả năng nhất là gì?",
+        "options": [
+          {
+            "text": "Cột `a` không có khóa chính hay ràng buộc `UNIQUE`",
+            "correct": true,
+            "why": "Hệ thống chỉ phát hiện được \"trùng\" trên những cột có ràng buộc bảo đảm tính duy nhất."
+          },
+          {
+            "text": "`DO NOTHING` không hợp lệ",
+            "why": "Hệ thống chỉ phát hiện được \"trùng\" trên những cột có ràng buộc bảo đảm tính duy nhất."
+          },
+          {
+            "text": "Thiếu `DO UPDATE`",
+            "why": "Hệ thống chỉ phát hiện được \"trùng\" trên những cột có ràng buộc bảo đảm tính duy nhất."
+          },
+          {
+            "text": "Bảng `t` rỗng",
+            "why": "Hệ thống chỉ phát hiện được \"trùng\" trên những cột có ràng buộc bảo đảm tính duy nhất."
+          }
+        ]
+      },
+      {
+        "question": "Sản phẩm 1 có giá 155. Câu lệnh sau làm gì?",
+        "sql": "INSERT INTO products (product_id, product_name, price, stock)\nVALUES (1, 'Áo thun nam basic', 170, 130)\nON CONFLICT (product_id) DO UPDATE\nSET price = excluded.price\nWHERE excluded.price > products.price;",
+        "options": [
+          {
+            "text": "Thêm một sản phẩm mới mã 1",
+            "why": "170 lớn hơn 155, nên điều kiện đúng; chỉ cột `price` có trong `SET`, nên tồn kho không đổi."
+          },
+          {
+            "text": "Sửa giá sản phẩm 1 thành 170, tồn kho giữ nguyên",
+            "correct": true,
+            "why": "170 lớn hơn 155, nên điều kiện đúng; chỉ cột `price` có trong `SET`, nên tồn kho không đổi."
+          },
+          {
+            "text": "Sửa cả giá lẫn tồn kho",
+            "why": "170 lớn hơn 155, nên điều kiện đúng; chỉ cột `price` có trong `SET`, nên tồn kho không đổi."
+          },
+          {
+            "text": "Không làm gì",
+            "why": "170 lớn hơn 155, nên điều kiện đúng; chỉ cột `price` có trong `SET`, nên tồn kho không đổi."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao nên tránh `INSERT OR REPLACE` hay `REPLACE INTO` khi muốn UPSERT?",
+        "options": [
+          {
+            "text": "Vì chúng chạy chậm hơn",
+            "why": "UPSERT bằng `ON CONFLICT DO UPDATE` chỉ sửa những cột được liệt kê, và giữ nguyên dòng cũ."
+          },
+          {
+            "text": "Vì chúng xóa dòng cũ rồi thêm dòng mới, làm mất các cột không được ghi lại và có thể vướng khóa ngoại",
+            "correct": true,
+            "why": "UPSERT bằng `ON CONFLICT DO UPDATE` chỉ sửa những cột được liệt kê, và giữ nguyên dòng cũ."
+          },
+          {
+            "text": "Vì chúng không thêm được dòng mới",
+            "why": "UPSERT bằng `ON CONFLICT DO UPDATE` chỉ sửa những cột được liệt kê, và giữ nguyên dòng cũ."
+          },
+          {
+            "text": "Vì chúng chỉ có trên PostgreSQL",
+            "why": "UPSERT bằng `ON CONFLICT DO UPDATE` chỉ sửa những cột được liệt kê, và giữ nguyên dòng cũ."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Đồng bộ danh bạ khách hàng",
+        "task": [
+          {
+            "text": "Hệ thống chăm sóc khách hàng gửi sang ba dòng: khách 3 với số điện thoại mới `0905111222`, khách 11 với số điện thoại `0909333444`, và một khách mới mã 16, \"Đinh Thị Mỹ\", ở Huế, số điện thoại `0911555666`, tham gia ngày 02/01/2026. Hãy UPSERT vào bảng `customers` sao cho: khách đã có chỉ được cập nhật **số điện thoại**, khách mới được thêm với đầy đủ thông tin. Kiểm tra lại ba khách."
+          }
+        ],
+        "tables": [],
+        "hint": "những cột nào bắt buộc phải có khi **thêm** một khách mới? Những cột đó cũng phải có trong `VALUES`, kể cả với khách đã có.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "INSERT INTO customers (customer_id, full_name, phone, city, joined_date)\nVALUES (3, 'Lê Văn Cường', '0905111222', 'Đà Nẵng', DATE '2023-03-05'),\n       (11, 'Lý Văn Minh', '0909333444', 'TP. Hồ Chí Minh', DATE '2024-05-20'),\n       (16, 'Đinh Thị Mỹ', '0911555666', 'Huế', DATE '2026-01-02')\nON CONFLICT (customer_id) DO UPDATE\nSET phone = excluded.phone;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 3 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT customer_id, full_name, phone, city\nFROM customers\nWHERE customer_id IN (3, 11, 16)\nORDER BY customer_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["customer_id", "full_name", "phone", "city"],
+              ["3", "Lê Văn Cường", "0905111222", "Đà Nẵng"],
+              ["11", "Lý Văn Minh", "0909333444", "TP. Hồ Chí Minh"],
+              ["16", "Đinh Thị Mỹ", "0911555666", "Huế"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Khách 3 và 11 có số điện thoại mới, còn khách 16 được thêm vào. Hãy để ý tên của khách 3: trong `VALUES`, tên được viết \"sạch\" là `'Lê Văn Cường'`, nhưng trong bảng vẫn là tên cũ, có hai khoảng trắng ở đầu, vì `DO UPDATE` chỉ sửa cột `phone`. Nếu muốn đồng bộ cả tên, bạn phải thêm `full_name = excluded.full_name`, và nên cân nhắc kỹ: hệ thống nào là nguồn đáng tin cậy cho tên khách?"
+          }
+        ]
+      },
+      {
+        "title": "Bộ đếm lượt xem",
+        "task": [
+          {
+            "text": "Website ghi nhận lượt xem sản phẩm theo từng đợt. Tạo bảng `luot_xem` (`product_id` là khóa chính, `so_luot` bắt buộc phải có), rồi ghi nhận ba đợt dữ liệu: đợt 1 có sản phẩm 6 được xem 1 lần; đợt 2 có sản phẩm 6 được xem 1 lần; đợt 3 có sản phẩm 6 được xem 3 lần và sản phẩm 7 được xem 2 lần. Mỗi đợt là một câu UPSERT **cộng dồn** số lượt. Cuối cùng, xem lại bảng."
+          }
+        ],
+        "tables": [],
+        "hint": "khi trùng, số lượt mới bằng số lượt đang có **cộng** số lượt của đợt mới. Cả ba đợt dùng cùng một khuôn câu lệnh.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE luot_xem (\n    product_id  INTEGER PRIMARY KEY REFERENCES products (product_id),\n    so_luot     INTEGER NOT NULL\n);\n\nINSERT INTO luot_xem VALUES (6, 1)\nON CONFLICT (product_id) DO UPDATE SET so_luot = luot_xem.so_luot + excluded.so_luot;\n\nINSERT INTO luot_xem VALUES (6, 1)\nON CONFLICT (product_id) DO UPDATE SET so_luot = luot_xem.so_luot + excluded.so_luot;\n\nINSERT INTO luot_xem VALUES (6, 3), (7, 2)\nON CONFLICT (product_id) DO UPDATE SET so_luot = luot_xem.so_luot + excluded.so_luot;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT * FROM luot_xem ORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_id", "so_luot"], ["6", "5"], ["7", "2"]],
+            "result": true
+          },
+          {
+            "text": "Sản phẩm 6 có 5 lượt xem (1 + 1 + 3), sản phẩm 7 có 2 lượt. Ở đợt đầu, sản phẩm 6 chưa có trong bảng nên được thêm với 1 lượt; từ đợt thứ hai, nó đã có nên phần `DO UPDATE` cộng dồn. Đây là mẫu \"bộ đếm\" rất phổ biến: một câu lệnh duy nhất xử lý được cả lần đầu tiên lẫn những lần sau."
+          }
+        ]
+      },
+      {
+        "title": "Chỉ nhận giá mới hơn",
+        "task": [
+          {
+            "text": "Bảng giá của nhà cung cấp đôi khi gửi lặp lại những dòng cũ. Hãy UPSERT hai dòng sau vào `products`, chỉ cập nhật giá khi giá mới **khác** giá hiện có: sản phẩm 2 với giá 340, và sản phẩm 6 với giá 5990. Xem số dòng bị ảnh hưởng, rồi kiểm tra giá của hai sản phẩm."
+          }
+        ],
+        "tables": [],
+        "hint": "`DO UPDATE … WHERE excluded.price <> products.price`. Hai dòng cũng cần đủ những cột bắt buộc khi thêm mới.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "INSERT INTO products (product_id, product_name, price, stock)\nVALUES (2, 'Áo sơ mi nữ', 340, 45),\n       (6, 'Điện thoại Nova 5', 5990, 25)\nON CONFLICT (product_id) DO UPDATE\nSET price = excluded.price\nWHERE excluded.price <> products.price;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT product_id, product_name, price\nFROM products\nWHERE product_id IN (2, 6)\nORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "product_name", "price"],
+              ["2", "Áo sơ mi nữ", "340"],
+              ["6", "Điện thoại Nova 5", "5990"]
+            ],
+            "result": true
+          },
+          {
+            "text": "\"1 dòng bị ảnh hưởng\": sản phẩm 2 được sửa giá từ 320 lên 340, còn sản phẩm 6 có giá không đổi nên bị bỏ qua. Thoạt nghe, sửa một giá thành chính nó cũng chẳng hại gì. Nhưng trên hệ thống thật, mỗi lần sửa có thể kéo theo việc ghi nhật ký, gửi thông báo \"giá đã thay đổi\" cho khách, hay cập nhật bộ nhớ đệm của website; bỏ qua những lần sửa không cần thiết giúp tránh tất cả những việc thừa đó."
+          }
+        ]
+      }
+    ]
+  }
+}

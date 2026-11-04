@@ -1,0 +1,343 @@
+{
+  "unit": "intermediate-46",
+  "quiz": {
+    "intro": [
+      {
+        "text": "Bạn đã đi gần hết khóa Intermediate: nối bảng, toán tử tập hợp, truy vấn con và CTE, `CASE` và `NULL`, window function, và cuối cùng là quy trình bốn bước để đi từ một câu hỏi đến một câu lệnh. Bài quiz này bắt đầu bằng câu hỏi của bài I45, rồi đến một loạt câu hỏi tổng hợp trải khắp khóa học. Mỗi câu hỏi đều cần đến kiến thức của ít nhất hai chương, giống như những câu hỏi bạn sẽ gặp trong công việc thật."
+      }
+    ],
+    "questions": [
+      {
+        "from": "I45 · Kết hợp các kỹ năng: từ câu hỏi đến câu lệnh",
+        "question": "Câu hỏi \"Mỗi tháng của năm 2025, doanh thu theo từng phương thức thanh toán là bao nhiêu?\" có độ chi tiết (mỗi dòng của kết quả) là gì, nếu kết quả được trình bày dạng dài, không pivot?",
+        "options": [
+          {
+            "text": "Mỗi đơn hàng một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi tháng một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi cặp (tháng, phương thức thanh toán) một dòng",
+            "correct": true,
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi phương thức thanh toán một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          }
+        ]
+      },
+      {
+        "from": "I45 · Kết hợp các kỹ năng: từ câu hỏi đến câu lệnh",
+        "question": "Bạn cần tổng tiền theo khách hàng. Vì sao **không** nên nối thêm `order_items` \"cho đủ thông tin\"?",
+        "options": [
+          {
+            "text": "Vì `order_items` không có cột `customer_id`",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì mỗi đơn sẽ bị lặp lại theo số dòng hàng, làm `SUM(o.total_amount)` bị thổi phồng",
+            "correct": true,
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì câu lệnh sẽ báo lỗi",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì `JOIN` chỉ dùng được với hai bảng",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          }
+        ]
+      },
+      {
+        "from": "I45 · Kết hợp các kỹ năng: từ câu hỏi đến câu lệnh",
+        "question": "Báo cáo \"khách chi nhiều nhất mỗi thành phố\" chỉ có 5 dòng, trong khi có 6 thành phố có khách hàng. Bạn nên làm gì?",
+        "options": [
+          {
+            "text": "Thêm `DISTINCT` cho đủ 6 dòng",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Tìm xem thành phố nào bị thiếu và vì sao, rồi nêu rõ điều đó trong báo cáo hoặc điều chỉnh câu lệnh nếu định nghĩa chưa đúng ý",
+            "correct": true,
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Đổi `RANK` thành `ROW_NUMBER`",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Bỏ qua, vì câu lệnh không báo lỗi",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          }
+        ]
+      },
+      {
+        "from": "I45 · Kết hợp các kỹ năng: từ câu hỏi đến câu lệnh",
+        "question": "Cách nào là kiểm tra chéo tốt cho báo cáo doanh thu theo thành phố của năm 2025?",
+        "options": [
+          {
+            "text": "Chạy lại câu lệnh thêm một lần nữa",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "So sánh tổng doanh thu các thành phố với tổng tiền các đơn không bị hủy của năm 2025, tính bằng một câu lệnh độc lập",
+            "correct": true,
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "Đếm số cột của kết quả",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "Sắp xếp kết quả theo tên thành phố",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          }
+        ]
+      },
+      {
+        "from": "I45 · Kết hợp các kỹ năng: từ câu hỏi đến câu lệnh",
+        "question": "Trong ví dụ của bài, vì sao CTE `xep_hang` có thể tính cả hạng lẫn doanh thu thành phố mà không cần `GROUP BY`?",
+        "options": [
+          {
+            "text": "Vì window function tính trên một nhóm dòng mà không gộp các dòng lại",
+            "correct": true,
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì `RANK` tự nhóm dữ liệu",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì CTE không cho phép `GROUP BY`",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì dữ liệu đã được sắp xếp",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn cần số đơn **đã giao** của **mọi** khách hàng, kể cả khách có 0 đơn. Câu lệnh nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT c.customer_id, COUNT(*) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered' GROUP BY c.customer_id`",
+            "why": "Điều kiện trên bảng phải nằm ở `ON` để giữ mọi khách, và đếm một cột của bảng phải để khách không có đơn nào được tính là 0. A đếm ra 1 cho khách không có đơn; B rơi vào bẫy `WHERE` của bài I05; D làm mất những khách không có đơn đã giao."
+          },
+          {
+            "text": "`SELECT c.customer_id, COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.status = 'delivered' GROUP BY c.customer_id`",
+            "why": "Điều kiện trên bảng phải nằm ở `ON` để giữ mọi khách, và đếm một cột của bảng phải để khách không có đơn nào được tính là 0. A đếm ra 1 cho khách không có đơn; B rơi vào bẫy `WHERE` của bài I05; D làm mất những khách không có đơn đã giao."
+          },
+          {
+            "text": "`SELECT c.customer_id, COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered' GROUP BY c.customer_id`",
+            "correct": true,
+            "why": "Điều kiện trên bảng phải nằm ở `ON` để giữ mọi khách, và đếm một cột của bảng phải để khách không có đơn nào được tính là 0. A đếm ra 1 cho khách không có đơn; B rơi vào bẫy `WHERE` của bài I05; D làm mất những khách không có đơn đã giao."
+          },
+          {
+            "text": "`SELECT c.customer_id, COUNT(o.order_id) FROM customers c JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered' GROUP BY c.customer_id`",
+            "why": "Điều kiện trên bảng phải nằm ở `ON` để giữ mọi khách, và đếm một cột của bảng phải để khách không có đơn nào được tính là 0. A đếm ra 1 cho khách không có đơn; B rơi vào bẫy `WHERE` của bài I05; D làm mất những khách không có đơn đã giao."
+          }
+        ],
+        "after": [
+          {
+            "sql": "SELECT c.customer_id, COUNT(o.order_id) AS so_don_da_giao\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'delivered'\nGROUP BY c.customer_id\nORDER BY c.customer_id;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id", "so_don_da_giao"], ["1", "5"], ["2", "4"], ["3", "3"]],
+            "result": true,
+            "more": 12
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bảng `orders` có 38 đơn của 11 khách; bảng `reviews` có 20 đánh giá của 10 khách, và cả 10 khách này đều có đơn hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM (\n    SELECT customer_id FROM orders\n    UNION\n    SELECT customer_id FROM reviews\n) t;",
+        "options": [
+          {
+            "text": "58",
+            "why": "`UNION` loại trùng, nên kết quả là số khách khác nhau xuất hiện ở ít nhất một trong hai bảng: 11 khách. Với `UNION ALL`, con số sẽ là 38 + 20 = 58."
+          },
+          {
+            "text": "21",
+            "why": "`UNION` loại trùng, nên kết quả là số khách khác nhau xuất hiện ở ít nhất một trong hai bảng: 11 khách. Với `UNION ALL`, con số sẽ là 38 + 20 = 58."
+          },
+          {
+            "text": "11",
+            "correct": true,
+            "why": "`UNION` loại trùng, nên kết quả là số khách khác nhau xuất hiện ở ít nhất một trong hai bảng: 11 khách. Với `UNION ALL`, con số sẽ là 38 + 20 = 58."
+          },
+          {
+            "text": "10",
+            "why": "`UNION` loại trùng, nên kết quả là số khách khác nhau xuất hiện ở ít nhất một trong hai bảng: 11 khách. Với `UNION ALL`, con số sẽ là 38 + 20 = 58."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["11"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh nào **hợp lệ**?",
+        "options": [
+          {
+            "text": "`SELECT full_name FROM employees WHERE salary > AVG(salary) OVER ()`",
+            "why": "Window function dùng được trong `SELECT`, kể cả bên trong một biểu thức `CASE`. A dùng window function trong `WHERE`; C lồng hai hàm tổng hợp; D có `full_name` không nằm trong `GROUP BY` và cũng không được tổng hợp."
+          },
+          {
+            "text": "`SELECT full_name, CASE WHEN salary > AVG(salary) OVER () THEN 'Trên' ELSE 'Dưới' END AS nhom FROM employees`",
+            "correct": true,
+            "why": "Window function dùng được trong `SELECT`, kể cả bên trong một biểu thức `CASE`. A dùng window function trong `WHERE`; C lồng hai hàm tổng hợp; D có `full_name` không nằm trong `GROUP BY` và cũng không được tổng hợp."
+          },
+          {
+            "text": "`SELECT AVG(SUM(salary)) FROM employees GROUP BY department_id`",
+            "why": "Window function dùng được trong `SELECT`, kể cả bên trong một biểu thức `CASE`. A dùng window function trong `WHERE`; C lồng hai hàm tổng hợp; D có `full_name` không nằm trong `GROUP BY` và cũng không được tổng hợp."
+          },
+          {
+            "text": "`SELECT department_id, full_name FROM employees GROUP BY department_id`",
+            "why": "Window function dùng được trong `SELECT`, kể cả bên trong một biểu thức `CASE`. A dùng window function trong `WHERE`; C lồng hai hàm tổng hợp; D có `full_name` không nằm trong `GROUP BY` và cũng không được tổng hợp."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Khách 4 có 4 đơn với tổng tiền 10570, và 17 chiếc hàng trong 10 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(DISTINCT o.order_id) AS so_don,\n       SUM(oi.quantity) AS so_chiec,\n       SUM(o.total_amount) AS tong_tien\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 4;",
+        "options": [
+          {
+            "text": "4, 17, 10570",
+            "why": "`COUNT(DISTINCT …)` đếm đúng số đơn, và `SUM(oi.quantity)` đúng vì số lượng là thông tin của dòng hàng. Nhưng `SUM(o.total_amount)` bị nhân dòng: mỗi đơn được cộng một lần cho mỗi dòng hàng của nó. Cách sửa là tính tổng tiền ở một CTE riêng trên bảng `orders`, như ở bài I30."
+          },
+          {
+            "text": "10, 17, 44630",
+            "why": "`COUNT(DISTINCT …)` đếm đúng số đơn, và `SUM(oi.quantity)` đúng vì số lượng là thông tin của dòng hàng. Nhưng `SUM(o.total_amount)` bị nhân dòng: mỗi đơn được cộng một lần cho mỗi dòng hàng của nó. Cách sửa là tính tổng tiền ở một CTE riêng trên bảng `orders`, như ở bài I30."
+          },
+          {
+            "text": "4, 17, 44630",
+            "correct": true,
+            "why": "`COUNT(DISTINCT …)` đếm đúng số đơn, và `SUM(oi.quantity)` đúng vì số lượng là thông tin của dòng hàng. Nhưng `SUM(o.total_amount)` bị nhân dòng: mỗi đơn được cộng một lần cho mỗi dòng hàng của nó. Cách sửa là tính tổng tiền ở một CTE riêng trên bảng `orders`, như ở bài I30."
+          },
+          {
+            "text": "4, 10, 10570",
+            "why": "`COUNT(DISTINCT …)` đếm đúng số đơn, và `SUM(oi.quantity)` đúng vì số lượng là thông tin của dòng hàng. Nhưng `SUM(o.total_amount)` bị nhân dòng: mỗi đơn được cộng một lần cho mỗi dòng hàng của nó. Cách sửa là tính tổng tiền ở một CTE riêng trên bảng `orders`, như ở bài I30."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_don", "so_chiec", "tong_tien"], ["4", "17", "44630"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Cột `supplier_id` của bảng `products` có một giá trị `NULL`. Hai câu lệnh sau tìm nhà cung cấp chưa có sản phẩm nào; mỗi câu trả về bao nhiêu dòng?",
+        "sql": "-- Câu lệnh (1)\nSELECT supplier_name FROM suppliers\nWHERE supplier_id NOT IN (SELECT supplier_id FROM products);\n\n-- Câu lệnh (2)\nSELECT s.supplier_name FROM suppliers s\nWHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.supplier_id = s.supplier_id);",
+        "options": [
+          {
+            "text": "(1) 1 dòng, (2) 1 dòng",
+            "why": "`NOT IN` gặp một `NULL` trong danh sách thì không bao giờ đúng, nên câu (1) không trả về dòng nào. `NOT EXISTS` không bị ảnh hưởng, và tìm đúng \"Linh kiện Bắc Hà\"."
+          },
+          {
+            "text": "(1) 0 dòng, (2) 1 dòng",
+            "correct": true,
+            "why": "`NOT IN` gặp một `NULL` trong danh sách thì không bao giờ đúng, nên câu (1) không trả về dòng nào. `NOT EXISTS` không bị ảnh hưởng, và tìm đúng \"Linh kiện Bắc Hà\"."
+          },
+          {
+            "text": "(1) 1 dòng, (2) 0 dòng",
+            "why": "`NOT IN` gặp một `NULL` trong danh sách thì không bao giờ đúng, nên câu (1) không trả về dòng nào. `NOT EXISTS` không bị ảnh hưởng, và tìm đúng \"Linh kiện Bắc Hà\"."
+          },
+          {
+            "text": "(1) 0 dòng, (2) 0 dòng",
+            "why": "`NOT IN` gặp một `NULL` trong danh sách thì không bao giờ đúng, nên câu (1) không trả về dòng nào. `NOT EXISTS` không bị ảnh hưởng, và tìm đúng \"Linh kiện Bắc Hà\"."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Một báo cáo tính tỷ lệ tăng trưởng bằng `COALESCE(100.0 * (a - b) / NULLIF(b, 0), 0)`. Với một sản phẩm có `b = 0` và `a = 2580`, báo cáo hiện tăng trưởng là 0%. Nhận xét nào đúng?",
+        "options": [
+          {
+            "text": "Báo cáo đúng: sản phẩm không tăng trưởng",
+            "why": "`NULLIF` tránh được lỗi chia cho 0, nhưng `COALESCE` sau đó thay `NULL`, tức \"không xác định\", bằng một con số có nghĩa hoàn toàn khác. Hãy để `NULL`, hoặc gắn một nhãn riêng như \"Sản phẩm mới\" bằng `CASE`."
+          },
+          {
+            "text": "Báo cáo gây hiểu nhầm: tăng trưởng từ 0 là không xác định, nhưng `COALESCE` đã biến nó thành 0%, trông như \"đứng yên\"",
+            "correct": true,
+            "why": "`NULLIF` tránh được lỗi chia cho 0, nhưng `COALESCE` sau đó thay `NULL`, tức \"không xác định\", bằng một con số có nghĩa hoàn toàn khác. Hãy để `NULL`, hoặc gắn một nhãn riêng như \"Sản phẩm mới\" bằng `CASE`."
+          },
+          {
+            "text": "Câu lệnh sẽ báo lỗi chia cho 0",
+            "why": "`NULLIF` tránh được lỗi chia cho 0, nhưng `COALESCE` sau đó thay `NULL`, tức \"không xác định\", bằng một con số có nghĩa hoàn toàn khác. Hãy để `NULL`, hoặc gắn một nhãn riêng như \"Sản phẩm mới\" bằng `CASE`."
+          },
+          {
+            "text": "Kết quả phải là `inf`",
+            "why": "`NULLIF` tránh được lỗi chia cho 0, nhưng `COALESCE` sau đó thay `NULL`, tức \"không xác định\", bằng một con số có nghĩa hoàn toàn khác. Hãy để `NULL`, hoặc gắn một nhãn riêng như \"Sản phẩm mới\" bằng `CASE`."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Thực tập sinh có `department_id` là `NULL` và lương 6000. Trong câu lệnh `SELECT full_name, SUM(salary) OVER (PARTITION BY department_id) FROM employees`, dòng của thực tập sinh có giá trị bao nhiêu ở cột thứ hai?",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "`PARTITION BY` coi `NULL` là một nhóm, giống `GROUP BY`. Thực tập sinh là người duy nhất trong nhóm đó. Ngược lại, nếu bạn tính lương theo phòng trong một bảng dẫn xuất rồi `JOIN` theo `department_id`, thực tập sinh sẽ bị mất, vì `NULL` không nối được với giá trị nào."
+          },
+          {
+            "text": "6000",
+            "correct": true,
+            "why": "`PARTITION BY` coi `NULL` là một nhóm, giống `GROUP BY`. Thực tập sinh là người duy nhất trong nhóm đó. Ngược lại, nếu bạn tính lương theo phòng trong một bảng dẫn xuất rồi `JOIN` theo `department_id`, thực tập sinh sẽ bị mất, vì `NULL` không nối được với giá trị nào."
+          },
+          {
+            "text": "394000",
+            "why": "`PARTITION BY` coi `NULL` là một nhóm, giống `GROUP BY`. Thực tập sinh là người duy nhất trong nhóm đó. Ngược lại, nếu bạn tính lương theo phòng trong một bảng dẫn xuất rồi `JOIN` theo `department_id`, thực tập sinh sẽ bị mất, vì `NULL` không nối được với giá trị nào."
+          },
+          {
+            "text": "Thực tập sinh không xuất hiện",
+            "why": "`PARTITION BY` coi `NULL` là một nhóm, giống `GROUP BY`. Thực tập sinh là người duy nhất trong nhóm đó. Ngược lại, nếu bạn tính lương theo phòng trong một bảng dẫn xuất rồi `JOIN` theo `department_id`, thực tập sinh sẽ bị mất, vì `NULL` không nối được với giá trị nào."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bảng doanh thu theo tháng được nhóm thẳng từ `orders`, và thiếu tháng 8/2024 vì tháng đó không có đơn. Bạn tính tăng trưởng bằng `LAG(doanh_thu) OVER (ORDER BY nam, thang)`. Cách sửa nào đúng nhất?",
+        "options": [
+          {
+            "text": "Thay `LAG` bằng `LEAD`",
+            "why": "`LAG` lấy dòng đứng trước, không hiểu lịch. Khi mọi tháng đều có một dòng, \"dòng trước\" mới đúng là \"tháng trước\". C chỉ làm `LAG` bắt đầu lại mỗi năm, không lấp được tháng bị thiếu."
+          },
+          {
+            "text": "Bắt đầu từ bảng lịch `months`, `LEFT JOIN` doanh thu vào, và `COALESCE` tháng trống thành 0 trước khi tính `LAG`",
+            "correct": true,
+            "why": "`LAG` lấy dòng đứng trước, không hiểu lịch. Khi mọi tháng đều có một dòng, \"dòng trước\" mới đúng là \"tháng trước\". C chỉ làm `LAG` bắt đầu lại mỗi năm, không lấp được tháng bị thiếu."
+          },
+          {
+            "text": "Thêm `PARTITION BY nam`",
+            "why": "`LAG` lấy dòng đứng trước, không hiểu lịch. Khi mọi tháng đều có một dòng, \"dòng trước\" mới đúng là \"tháng trước\". C chỉ làm `LAG` bắt đầu lại mỗi năm, không lấp được tháng bị thiếu."
+          },
+          {
+            "text": "Dùng `RANK` thay cho `LAG`",
+            "why": "`LAG` lấy dòng đứng trước, không hiểu lịch. Khi mọi tháng đều có một dòng, \"dòng trước\" mới đúng là \"tháng trước\". C chỉ làm `LAG` bắt đầu lại mỗi năm, không lấp được tháng bị thiếu."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "unit": "basic-42",
+  "minutes": 3,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Số đơn hàng theo **trạng thái và phương thức thanh toán**.\" \"Doanh thu theo **năm**.\" \"Số đơn theo **từng tháng**.\" Ở bài trước, bạn đã nhóm theo một cột có sẵn trong bảng. Nhưng nhiều câu hỏi cần nhóm theo **tổ hợp** của nhiều cột, hoặc theo những giá trị không có sẵn, như năm hay tháng, mà phải tính ra từ một cột ngày."
+      },
+      {
+        "text": "Bài này mở rộng `GROUP BY` cho cả hai trường hợp đó."
+      },
+      {
+        "heading": "Nhóm theo nhiều cột"
+      },
+      {
+        "text": "Khi `GROUP BY` có nhiều cột, mỗi **tổ hợp** giá trị khác nhau tạo thành một nhóm:"
+      },
+      {
+        "sql": "SELECT status, payment_method, COUNT(*) AS so_don\nFROM orders\nGROUP BY status, payment_method\nORDER BY status, payment_method;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["status", "payment_method", "so_don"],
+          ["cancelled", "card", "2"],
+          ["cancelled", "cod", "2"],
+          ["delivered", "bank", "7"],
+          ["delivered", "card", "13"],
+          ["delivered", "cod", "9"],
+          ["pending", "bank", "1"],
+          ["pending", "card", "1"],
+          ["pending", "cod", "1"],
+          ["shipping", "card", "1"],
+          ["shipping", "cod", "1"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Có 4 trạng thái và 3 phương thức thanh toán, nhưng chỉ 10 tổ hợp thực sự xuất hiện trong dữ liệu. Kết quả trông giống `SELECT DISTINCT status, payment_method` ở bài B20, nhưng có thêm số đếm của từng tổ hợp."
+      },
+      {
+        "heading": "Nhóm theo biểu thức"
+      },
+      {
+        "text": "Số đơn và tổng tiền theo **năm** đặt hàng:"
+      },
+      {
+        "sql": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["nam", "so_don", "tong_tien"], ["2024", "18", "43690"], ["2025", "20", "46620"]],
+        "result": true
+      },
+      {
+        "text": "Biểu thức trong `SELECT` phải **giống hệt** biểu thức trong `GROUP BY`. Muốn nhóm theo **năm và tháng**, hãy nhóm theo cả hai biểu thức:"
+      },
+      {
+        "sql": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY nam, thang;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nam", "thang", "so_don"],
+          ["2024", "1", "2"],
+          ["2024", "2", "2"],
+          ["2024", "3", "2"],
+          ["2024", "4", "1"],
+          ["2024", "5", "2"],
+          ["2024", "6", "1"]
+        ],
+        "result": true,
+        "more": 16
+      },
+      {
+        "text": "Kết quả có 22 dòng cho hai năm, tức 24 tháng: tháng 8/2024 và tháng 3/2025 không có đơn nào nên không tạo nhóm."
+      },
+      {
+        "heading": "Có nên viết GROUP BY nam?"
+      },
+      {
+        "text": "Một số hệ quản trị cho phép nhóm theo alias, ví dụ `GROUP BY nam`, trong đó có PostgreSQL, MySQL và môi trường học. Nhưng SQL Server và các phiên bản Oracle cũ thì không. Để câu lệnh chạy được ở mọi nơi, hãy **viết lại biểu thức** trong `GROUP BY` như các ví dụ trên. Alias chỉ nên dùng ở `ORDER BY`."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "SELECT EXTRACT(YEAR FROM order_date) AS nam, status, COUNT(*) AS so_don\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date), status\nORDER BY nam, status;"
+      },
+      {
+        "text": "**Bước 1 – FROM orders.** Hệ thống lấy 38 đơn hàng."
+      },
+      {
+        "text": "**Bước 2 – GROUP BY EXTRACT(YEAR FROM order_date), status.** Với từng dòng, hệ thống tính **khóa nhóm** gồm năm và trạng thái. Những dòng có cùng khóa thuộc về cùng một nhóm. Bảng dưới hiện khóa nhóm của 8 đơn đầu tiên:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "order_date", "khoa_nam", "khoa_trang_thai"],
+          ["1", "2024-01-05", "2024", "delivered"],
+          ["2", "2024-01-18", "2024", "delivered"],
+          ["3", "2024-02-02", "2024", "delivered"],
+          ["4", "2024-02-14", "2024", "delivered"],
+          ["5", "2024-03-03", "2024", "delivered"],
+          ["6", "2024-03-21", "2024", "cancelled"],
+          ["7", "2024-04-09", "2024", "delivered"],
+          ["8", "2024-05-15", "2024", "delivered"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – SELECT.** Mỗi tổ hợp (năm, trạng thái) thu về một dòng với số đơn của nó."
+      },
+      {
+        "text": "**Bước 4 – ORDER BY nam, status.** Kết quả được sắp theo năm, rồi theo trạng thái. Năm 2024 chỉ có đơn đã giao và đã hủy; năm 2025 có đủ 4 trạng thái."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nam", "status", "so_don"],
+          ["2024", "cancelled", "2"],
+          ["2024", "delivered", "16"],
+          ["2025", "cancelled", "2"],
+          ["2025", "delivered", "13"],
+          ["2025", "pending", "3"],
+          ["2025", "shipping", "2"]
+        ]
+      },
+      {
+        "heading": "Những lỗi hay gặp"
+      },
+      {
+        "text": "**Nhóm quá chi tiết.** Thêm `order_id` vào `GROUP BY` khiến mỗi nhóm chỉ còn một đơn, `COUNT(*)` luôn bằng 1, và việc tổng hợp mất hết ý nghĩa."
+      },
+      {
+        "text": "**Nhóm theo ngày thay vì theo tháng.** `GROUP BY order_date` tạo một nhóm cho mỗi **ngày**. Muốn theo tháng, hãy nhóm theo năm và tháng."
+      },
+      {
+        "text": "**Chỉ nhóm theo tháng mà quên năm.** `GROUP BY EXTRACT(MONTH FROM order_date)` gộp tháng 1/2024 với tháng 1/2025 thành một nhóm."
+      },
+      {
+        "text": "**Biểu thức trong SELECT khác biểu thức trong GROUP BY.** Câu lệnh dưới đây báo lỗi, vì tháng không phải giá trị chung của một nhóm năm:"
+      },
+      {
+        "sql": "SELECT EXTRACT(MONTH FROM order_date) AS thang, COUNT(*) AS so_don\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date);",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: column \"order_date\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"order_date\") if the exact value of \"order_date\" is not important."
+      },
+      {
+        "note": "**Trên các hệ khác.** Nhóm theo alias (`GROUP BY nam`) chạy được trên MySQL, PostgreSQL và môi trường học, nhưng không chạy trên SQL Server và Oracle cũ. Nhóm theo vị trí cột (`GROUP BY 1, 2`) chạy được trên MySQL, PostgreSQL và môi trường học, nhưng không chạy trên SQL Server, và cũng khó đọc; khóa học không dùng cách này."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Nhóm theo nhiều cột và theo biểu thức giúp bạn trả lời gần như mọi câu hỏi dạng \"theo từng…\":"
+      },
+      {
+        "text": "- nhiều cột trong `GROUP BY` tạo một nhóm cho mỗi tổ hợp giá trị có trong dữ liệu;\n- có thể nhóm theo biểu thức, như năm, tháng tính từ một cột ngày;\n- biểu thức trong `SELECT` phải giống hệt biểu thức trong `GROUP BY`;\n- để chạy được ở mọi nơi, viết lại biểu thức trong `GROUP BY` thay vì dùng alias;\n- nhóm theo tháng thì phải nhóm cả theo năm."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Đơn hàng trải trên hai năm 2024 và 2025. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT EXTRACT(YEAR FROM order_date) AS nam, COUNT(*) AS so_don\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date);",
+        "options": [
+          {
+            "text": "1",
+            "why": "Mỗi năm là một nhóm."
+          },
+          {
+            "text": "2",
+            "correct": true,
+            "why": "Mỗi năm là một nhóm."
+          },
+          {
+            "text": "24",
+            "why": "Mỗi năm là một nhóm."
+          },
+          {
+            "text": "38",
+            "why": "Mỗi năm là một nhóm."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["nam", "so_don"], ["2024", "18"], ["2025", "20"]]
+          }
+        ]
+      },
+      {
+        "question": "Đơn hàng có mặt ở 22 trong 24 tháng của hai năm. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT EXTRACT(MONTH FROM order_date) AS thang, COUNT(*) AS so_don\nFROM orders\nGROUP BY EXTRACT(MONTH FROM order_date);",
+        "options": [
+          {
+            "text": "12",
+            "correct": true,
+            "why": "Câu lệnh chỉ nhóm theo tháng (1 đến 12), nên tháng 1/2024 và tháng 1/2025 bị gộp chung. Muốn có 22 nhóm theo từng tháng thực tế, phải nhóm theo cả năm và tháng."
+          },
+          {
+            "text": "22",
+            "why": "Câu lệnh chỉ nhóm theo tháng (1 đến 12), nên tháng 1/2024 và tháng 1/2025 bị gộp chung. Muốn có 22 nhóm theo từng tháng thực tế, phải nhóm theo cả năm và tháng."
+          },
+          {
+            "text": "24",
+            "why": "Câu lệnh chỉ nhóm theo tháng (1 đến 12), nên tháng 1/2024 và tháng 1/2025 bị gộp chung. Muốn có 22 nhóm theo từng tháng thực tế, phải nhóm theo cả năm và tháng."
+          },
+          {
+            "text": "38",
+            "why": "Câu lệnh chỉ nhóm theo tháng (1 đến 12), nên tháng 1/2024 và tháng 1/2025 bị gộp chung. Muốn có 22 nhóm theo từng tháng thực tế, phải nhóm theo cả năm và tháng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["thang", "so_don"],
+              ["1", "4"],
+              ["2", "3"],
+              ["3", "2"],
+              ["4", "3"],
+              ["5", "4"],
+              ["6", "2"],
+              ["7", "3"],
+              ["8", "1"],
+              ["9", "4"],
+              ["10", "2"],
+              ["11", "5"],
+              ["12", "5"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Cách viết nào chạy được **trên mọi hệ** phổ biến?",
+        "options": [
+          {
+            "text": "`SELECT EXTRACT(YEAR FROM order_date) AS nam, COUNT(*) FROM orders GROUP BY nam;`",
+            "why": "Viết lại biểu thức là cách chuẩn. A và B không chạy trên SQL Server; D là cú pháp riêng của môi trường học."
+          },
+          {
+            "text": "`SELECT EXTRACT(YEAR FROM order_date) AS nam, COUNT(*) FROM orders GROUP BY 1;`",
+            "why": "Viết lại biểu thức là cách chuẩn. A và B không chạy trên SQL Server; D là cú pháp riêng của môi trường học."
+          },
+          {
+            "text": "`SELECT EXTRACT(YEAR FROM order_date) AS nam, COUNT(*) FROM orders GROUP BY EXTRACT(YEAR FROM order_date);`",
+            "correct": true,
+            "why": "Viết lại biểu thức là cách chuẩn. A và B không chạy trên SQL Server; D là cú pháp riêng của môi trường học."
+          },
+          {
+            "text": "`SELECT EXTRACT(YEAR FROM order_date) AS nam, COUNT(*) FROM orders GROUP BY ALL;`",
+            "why": "Viết lại biểu thức là cách chuẩn. A và B không chạy trên SQL Server; D là cú pháp riêng của môi trường học."
+          }
+        ]
+      },
+      {
+        "question": "Có 10 tổ hợp (trạng thái, phương thức thanh toán) khác nhau trong dữ liệu. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT status, payment_method, COUNT(*) AS so_don\nFROM orders\nGROUP BY status, payment_method;",
+        "options": [
+          {
+            "text": "3",
+            "why": "Mỗi tổ hợp có mặt trong dữ liệu là một nhóm. Hai tổ hợp không xuất hiện thì không tạo dòng nào."
+          },
+          {
+            "text": "4",
+            "why": "Mỗi tổ hợp có mặt trong dữ liệu là một nhóm. Hai tổ hợp không xuất hiện thì không tạo dòng nào."
+          },
+          {
+            "text": "10",
+            "correct": true,
+            "why": "Mỗi tổ hợp có mặt trong dữ liệu là một nhóm. Hai tổ hợp không xuất hiện thì không tạo dòng nào."
+          },
+          {
+            "text": "12",
+            "why": "Mỗi tổ hợp có mặt trong dữ liệu là một nhóm. Hai tổ hợp không xuất hiện thì không tạo dòng nào."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["status", "payment_method", "so_don"],
+              ["delivered", "cod", "9"],
+              ["delivered", "card", "13"],
+              ["delivered", "bank", "7"],
+              ["cancelled", "cod", "2"],
+              ["cancelled", "card", "2"],
+              ["shipping", "cod", "1"],
+              ["shipping", "card", "1"],
+              ["pending", "bank", "1"],
+              ["pending", "cod", "1"],
+              ["pending", "card", "1"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Vì sao `GROUP BY order_date` không cho ra báo cáo \"theo tháng\"?",
+        "options": [
+          {
+            "text": "Vì `order_date` có kiểu ngày",
+            "why": "Muốn theo tháng, phải nhóm theo năm và tháng tính từ `order_date`."
+          },
+          {
+            "text": "Vì nó tạo một nhóm cho mỗi **ngày** khác nhau",
+            "correct": true,
+            "why": "Muốn theo tháng, phải nhóm theo năm và tháng tính từ `order_date`."
+          },
+          {
+            "text": "Vì `GROUP BY` không dùng được với ngày",
+            "why": "Muốn theo tháng, phải nhóm theo năm và tháng tính từ `order_date`."
+          },
+          {
+            "text": "Vì cần thêm `ORDER BY`",
+            "why": "Muốn theo tháng, phải nhóm theo năm và tháng tính từ `order_date`."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Nhân viên theo phòng ban và chức danh",
+        "task": [
+          {
+            "text": "Đếm số nhân viên (`so_nv`) theo từng cặp phòng ban và chức danh. Hiển thị `department_id`, `job_title`, `so_nv`, sắp theo phòng ban (người chưa có phòng ban ở cuối), rồi theo chức danh."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT department_id, job_title, COUNT(*) AS so_nv\nFROM employees\nGROUP BY department_id, job_title\nORDER BY department_id NULLS LAST, job_title",
+        "ordered": true,
+        "hint": "nhóm theo hai cột, và cả hai cột đều phải có trong `SELECT`.",
+        "result": {
+          "table": [
+            ["department_id", "job_title", "so_nv"],
+            ["1", "Giám đốc điều hành", "1"],
+            ["2", "Nhân viên kinh doanh", "3"],
+            ["2", "Trưởng nhóm kinh doanh", "1"],
+            ["2", "Trưởng phòng Kinh doanh", "1"],
+            ["3", "Kỹ sư kiểm thử", "1"],
+            ["3", "Kỹ sư phần mềm", "2"],
+            ["3", "Trưởng phòng Kỹ thuật", "1"],
+            ["4", "Chuyên viên marketing", "2"],
+            ["4", "Trưởng phòng Marketing", "1"],
+            ["5", "Nhân viên kho", "2"],
+            ["5", "Trưởng kho", "1"],
+            ["NULL", "Thực tập sinh", "1"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Có 12 cặp (phòng ban, chức danh). Nếu chỉ `GROUP BY department_id` trong khi `SELECT` vẫn có `job_title`, câu lệnh sẽ báo lỗi: một phòng có nhiều chức danh, nên chức danh cũng phải là cột nhóm."
+          }
+        ]
+      },
+      {
+        "title": "Doanh thu theo năm",
+        "task": [
+          {
+            "text": "Với các đơn **không bị hủy**, hiển thị theo từng năm: `nam`, số đơn (`so_don`), doanh thu (`doanh_thu`), sắp theo năm."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam",
+        "ordered": true,
+        "hint": "loại đơn hủy ở `WHERE`, trước khi nhóm; nhóm theo `EXTRACT(YEAR FROM order_date)`.",
+        "result": {
+          "table": [
+            ["nam", "so_don", "doanh_thu"],
+            ["2024", "16", "41950"],
+            ["2025", "18", "36640"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Viết `GROUP BY nam` cũng chạy được trong môi trường học, nhưng không chạy được trên SQL Server. Nếu quên loại đơn hủy, doanh thu sẽ bao gồm cả 4 đơn đã bị hủy."
+          }
+        ]
+      },
+      {
+        "title": "Khách hàng mới theo năm",
+        "task": [
+          {
+            "text": "Mỗi năm có bao nhiêu khách hàng mới tham gia? Hiển thị `nam_tham_gia` và `so_khach_moi`, sắp theo năm."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT EXTRACT(YEAR FROM joined_date) AS nam_tham_gia, COUNT(*) AS so_khach_moi\nFROM customers\nGROUP BY EXTRACT(YEAR FROM joined_date)\nORDER BY nam_tham_gia",
+        "ordered": true,
+        "hint": "năm tham gia lấy từ `joined_date`; nhóm theo biểu thức năm.",
+        "result": {
+          "table": [["nam_tham_gia", "so_khach_moi"], ["2023", "8"], ["2024", "4"], ["2025", "3"]]
+        },
+        "after": [
+          {
+            "text": "Cửa hàng có 8 khách mới năm 2023, 4 khách năm 2024 và 3 khách năm 2025. Nếu bạn nhóm theo `joined_date`, bạn sẽ nhận 15 nhóm, vì mỗi ngày tham gia là một nhóm riêng."
+          }
+        ]
+      }
+    ]
+  }
+}

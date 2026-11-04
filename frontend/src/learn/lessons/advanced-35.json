@@ -1,0 +1,246 @@
+{
+  "unit": "advanced-35",
+  "practice": {
+    "intro": [
+      {
+        "text": "Ban giám đốc muốn có một bảng điều khiển kinh doanh: doanh thu theo nhóm sản phẩm và theo tháng, hiệu quả của từng người bán, và bức tranh tổng quan về khách hàng. Thay vì viết mỗi báo cáo một câu truy vấn dài, bạn sẽ xây một **lớp view** theo từng tầng, giống như một tòa nhà:"
+      },
+      {
+        "text": "- **tầng nền**: một view duy nhất định nghĩa \"dòng bán hàng\", nơi duy nhất chứa quy tắc thế nào là doanh thu;\n- **tầng tổng hợp**: các view gộp tầng nền theo những góc nhìn khác nhau;\n- **tầng trình bày**: những câu truy vấn ngắn đọc từ các view tổng hợp, cho bảng điều khiển."
+      },
+      {
+        "text": "Bài cuối sẽ thử sức chịu đựng của tòa nhà: thay đổi quy tắc doanh thu, và xem mọi tầng phía trên có tự điều chỉnh theo hay không."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Tầng nền: dòng bán hàng",
+        "task": [
+          {
+            "text": "Tạo view `v_dong_ban_hang`, mỗi dòng là một dòng hàng của một đơn **đã giao**, gồm: `order_id`, `order_date`, `nam`, `thang`, `customer_id`, `employee_id`, `product_id`, `product_name`, `category_name`, `quantity`, `unit_price`, và `thanh_tien`. Sau đó, đối soát: tổng thành tiền của view phải bằng tổng `total_amount` của các đơn đã giao trong bảng `orders`."
+          }
+        ],
+        "tables": [],
+        "hint": "nối bốn bảng `order_items`, `orders`, `products`, `categories`; điều kiện trạng thái đặt trong `WHERE` của view.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_dong_ban_hang AS\nSELECT oi.order_id,\n       o.order_date,\n       EXTRACT(YEAR FROM o.order_date) AS nam,\n       EXTRACT(MONTH FROM o.order_date) AS thang,\n       o.customer_id,\n       o.employee_id,\n       p.product_id,\n       p.product_name,\n       cat.category_name,\n       oi.quantity,\n       oi.unit_price,\n       oi.quantity * oi.unit_price AS thanh_tien\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nJOIN categories cat ON cat.category_id = p.category_id\nWHERE o.status = 'delivered';",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT COUNT(*) AS so_dong,\n       COUNT(DISTINCT order_id) AS so_don,\n       SUM(thanh_tien) AS tong_thanh_tien,\n       (SELECT SUM(total_amount)\n        FROM orders\n        WHERE status = 'delivered') AS tong_theo_don\nFROM v_dong_ban_hang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["so_dong", "so_don", "tong_thanh_tien", "tong_theo_don"],
+              ["54", "29", "70420", "70420"]
+            ],
+            "result": true
+          },
+          {
+            "text": "54 dòng hàng của 29 đơn, và hai cách tính cho cùng một con số, 70420. Câu đối soát này đáng được giữ lại: nếu một ngày hai con số lệch nhau, hoặc view có lỗi, hoặc dữ liệu có vấn đề, chẳng hạn một đơn có tổng tiền không khớp với các dòng hàng của nó."
+          }
+        ]
+      },
+      {
+        "title": "Doanh thu theo nhóm và tháng",
+        "task": [
+          {
+            "text": "Tạo view `v_doanh_thu_nhom_thang` trên `v_dong_ban_hang`, với các cột `nam`, `thang`, `category_name`, `so_luong` (tổng số sản phẩm bán ra) và `doanh_thu`. Dùng nó để trả lời hai câu hỏi: nhóm Điện thoại bán được trong những tháng nào, bao nhiêu; và tổng doanh thu của từng năm."
+          }
+        ],
+        "tables": [],
+        "hint": "câu hỏi thứ hai gộp tiếp kết quả của view, theo `nam`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_doanh_thu_nhom_thang AS\nSELECT nam, thang, category_name,\n       SUM(quantity) AS so_luong,\n       SUM(thanh_tien) AS doanh_thu\nFROM v_dong_ban_hang\nGROUP BY nam, thang, category_name;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT nam, thang, so_luong, doanh_thu\nFROM v_doanh_thu_nhom_thang\nWHERE category_name = 'Điện thoại'\nORDER BY nam, thang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["nam", "thang", "so_luong", "doanh_thu"],
+              ["2024", "1", "1", "5990"],
+              ["2024", "3", "1", "5990"],
+              ["2024", "6", "1", "8990"],
+              ["2024", "11", "1", "5990"],
+              ["2025", "7", "1", "5990"],
+              ["2025", "10", "1", "8990"]
+            ],
+            "result": true
+          },
+          {
+            "sql": "SELECT nam, SUM(doanh_thu) AS doanh_thu\nFROM v_doanh_thu_nhom_thang\nGROUP BY nam\nORDER BY nam;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["nam", "doanh_thu"], ["2024", "41950"], ["2025", "28470"]],
+            "result": true
+          },
+          {
+            "text": "Nhóm Điện thoại chỉ bán được trong 6 tháng, mỗi tháng đúng một chiếc, nhưng mỗi chiếc đáng giá bằng cả chục đơn hàng nhỏ. Doanh thu năm 2025 là 28470, thấp hơn năm 2024 (41950). Để ý rằng cả hai câu truy vấn đều không nhắc gì đến trạng thái đơn hàng: quy tắc đó đã nằm ở tầng nền."
+          }
+        ]
+      },
+      {
+        "title": "Hiệu quả bán hàng",
+        "task": [
+          {
+            "text": "Tạo view `v_hieu_qua_ban_hang` trên `v_dong_ban_hang`, cho mỗi người bán: `nguoi_ban` (tên nhân viên, hoặc `'Đặt qua website'` với những đơn không có nhân viên phụ trách), `so_don`, `doanh_thu`, và `gia_tri_tb_don` (doanh thu trung bình mỗi đơn, làm tròn tới hàng đơn vị). Liệt kê theo doanh thu giảm dần."
+          }
+        ],
+        "tables": [],
+        "hint": "mỗi đơn có nhiều dòng hàng, nên đếm đơn bằng `COUNT(DISTINCT order_id)`. Với phép chia, nhân trước với `1.0` để không bị chia nguyên trên những hệ như PostgreSQL, như ở bài B26.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_hieu_qua_ban_hang AS\nSELECT COALESCE(e.full_name, 'Đặt qua website') AS nguoi_ban,\n       COUNT(DISTINCT d.order_id) AS so_don,\n       SUM(d.thanh_tien) AS doanh_thu,\n       ROUND(SUM(d.thanh_tien) * 1.0 / COUNT(DISTINCT d.order_id), 0) AS gia_tri_tb_don\nFROM v_dong_ban_hang d\nLEFT JOIN employees e ON e.employee_id = d.employee_id\nGROUP BY COALESCE(e.full_name, 'Đặt qua website');",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT nguoi_ban, so_don, doanh_thu, gia_tri_tb_don\nFROM v_hieu_qua_ban_hang\nORDER BY doanh_thu DESC;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["nguoi_ban", "so_don", "doanh_thu", "gia_tri_tb_don"],
+              ["Hoàng Anh Tuấn", "6", "29900", "4983.0"],
+              ["Đặt qua website", "6", "12870", "2145.0"],
+              ["Bùi Văn Long", "6", "10650", "1775.0"],
+              ["Ngô Thị Hương", "4", "9850", "2463.0"],
+              ["Đặng Thị Mai", "7", "7150", "1021.0"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Hoàng Anh Tuấn dẫn đầu với 29900; giá trị trung bình mỗi đơn của người này, 4983, gần gấp năm lần của Đặng Thị Mai, 1021, dù Mai có nhiều đơn hơn. Website là \"người bán\" lớn thứ hai. `LEFT JOIN` ở đây là bắt buộc: với `JOIN`, 6 đơn đặt qua website, trị giá 12870, sẽ lặng lẽ biến mất khỏi báo cáo."
+          }
+        ]
+      },
+      {
+        "title": "Tổng quan khách hàng",
+        "task": [
+          {
+            "text": "Tạo view `v_khach_tong_quan` cho **mọi** khách hàng, kể cả những người chưa có đơn nào đã giao, gồm: `customer_id`, `ho_ten` (đã bỏ khoảng trắng ở hai đầu), `city`, `so_don`, `tong_chi`, `lan_mua_cuoi`, và `hang`: `'Vàng'` nếu tổng chi từ 10000 trở lên, `'Bạc'` nếu từ 5000, `'Đồng'` nếu có mua, `'Chưa mua'` nếu chưa có đơn nào. Sau đó, đếm số khách và tổng chi của từng hạng."
+          }
+        ],
+        "tables": [],
+        "hint": "gộp `v_dong_ban_hang` theo khách trong một CTE, rồi `LEFT JOIN` từ `customers`; `COALESCE` cho những khách chưa mua. Đừng nối thẳng `customers` với `v_dong_ban_hang` rồi mới gộp, nếu bạn còn định thêm thông tin từ bảng khác.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_khach_tong_quan AS\nWITH chi_tieu AS (\n    SELECT customer_id,\n           COUNT(DISTINCT order_id) AS so_don,\n           SUM(thanh_tien) AS tong_chi,\n           MAX(order_date) AS lan_mua_cuoi\n    FROM v_dong_ban_hang\n    GROUP BY customer_id\n)\nSELECT c.customer_id,\n       TRIM(c.full_name) AS ho_ten,\n       c.city,\n       COALESCE(ct.so_don, 0) AS so_don,\n       COALESCE(ct.tong_chi, 0) AS tong_chi,\n       ct.lan_mua_cuoi,\n       CASE WHEN ct.tong_chi >= 10000 THEN 'Vàng'\n            WHEN ct.tong_chi >= 5000 THEN 'Bạc'\n            WHEN ct.tong_chi > 0 THEN 'Đồng'\n            ELSE 'Chưa mua'\n       END AS hang\nFROM customers c\nLEFT JOIN chi_tieu ct ON ct.customer_id = c.customer_id;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT hang, COUNT(*) AS so_khach, SUM(tong_chi) AS tong_chi\nFROM v_khach_tong_quan\nGROUP BY hang\nORDER BY tong_chi DESC;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["hang", "so_khach", "tong_chi"],
+              ["Vàng", "3", "34410"],
+              ["Bạc", "3", "23670"],
+              ["Đồng", "5", "12340"],
+              ["Chưa mua", "4", "0"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Ba khách hạng Vàng chi tổng cộng 34410, gần một nửa doanh thu; bốn khách chưa có đơn nào đã giao. Thứ tự các nhánh `WHEN` quan trọng: nhánh `>= 10000` phải đứng trước nhánh `>= 5000`, vì `CASE` dừng ở nhánh đúng đầu tiên. Còn những khách chưa mua có `tong_chi` là `NULL` trong CTE, nên không thỏa nhánh nào và rơi vào `ELSE`."
+          }
+        ]
+      },
+      {
+        "title": "Bảng điều khiển, và một quy tắc mới",
+        "task": [
+          {
+            "text": "Viết câu truy vấn cho dòng \"chỉ số chính\" của bảng điều khiển: tổng doanh thu, số đơn, số khách đã mua, và số khách hạng Vàng, mỗi chỉ số lấy từ view phù hợp. Sau đó, ban giám đốc quyết định: đơn thanh toán khi nhận hàng (`'cod'`) chỉ được tính doanh thu khi kế toán xác nhận đã thu tiền, nên tạm thời **không** tính. Hãy áp dụng quy tắc mới và chạy lại câu truy vấn chỉ số."
+          }
+        ],
+        "tables": [],
+        "hint": "mỗi chỉ số là một truy vấn con vô hướng. Quy tắc mới chỉ cần sửa đúng một view.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT (SELECT SUM(thanh_tien) FROM v_dong_ban_hang) AS doanh_thu,\n       (SELECT COUNT(DISTINCT order_id) FROM v_dong_ban_hang) AS so_don,\n       (SELECT COUNT(*) FROM v_khach_tong_quan WHERE so_don > 0) AS so_khach_mua,\n       (SELECT COUNT(*) FROM v_khach_tong_quan WHERE hang = 'Vàng') AS so_khach_vang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["doanh_thu", "so_don", "so_khach_mua", "so_khach_vang"],
+              ["70420", "29", "11", "3"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Áp dụng quy tắc mới ở tầng nền:"
+          },
+          {
+            "sql": "CREATE OR REPLACE VIEW v_dong_ban_hang AS\nSELECT oi.order_id,\n       o.order_date,\n       EXTRACT(YEAR FROM o.order_date) AS nam,\n       EXTRACT(MONTH FROM o.order_date) AS thang,\n       o.customer_id,\n       o.employee_id,\n       p.product_id,\n       p.product_name,\n       cat.category_name,\n       oi.quantity,\n       oi.unit_price,\n       oi.quantity * oi.unit_price AS thanh_tien\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nJOIN categories cat ON cat.category_id = p.category_id\nWHERE o.status = 'delivered'\n  AND o.payment_method <> 'cod';",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT (SELECT SUM(thanh_tien) FROM v_dong_ban_hang) AS doanh_thu,\n       (SELECT COUNT(DISTINCT order_id) FROM v_dong_ban_hang) AS so_don,\n       (SELECT COUNT(*) FROM v_khach_tong_quan WHERE so_don > 0) AS so_khach_mua,\n       (SELECT COUNT(*) FROM v_khach_tong_quan WHERE hang = 'Vàng') AS so_khach_vang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["doanh_thu", "so_don", "so_khach_mua", "so_khach_vang"],
+              ["53870", "20", "10", "1"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Doanh thu giảm từ 70420 xuống 53870, đúng bằng 16550 của 9 đơn `'cod'` đã giao; số đơn từ 29 còn 20; một khách không còn đơn nào được tính; và chỉ còn một khách hạng Vàng. Bạn chỉ sửa một view, nhưng mọi tầng phía trên đều tự điều chỉnh: `v_doanh_thu_nhom_thang`, `v_hieu_qua_ban_hang`, `v_khach_tong_quan`, và cả câu truy vấn của bảng điều khiển."
+          },
+          {
+            "text": "Năm view, một quy tắc ở một nơi, và một bảng điều khiển có thể tin cậy được. Khi số lượng bảng và view tăng lên, một câu hỏi mới xuất hiện: làm sao biết database đang có những bảng, view và ràng buộc nào? Chương tiếp theo cho bạn cách hỏi chính database về cấu trúc của nó."
+          }
+        ]
+      }
+    ]
+  }
+}

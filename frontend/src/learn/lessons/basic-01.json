@@ -1,14 +1,10 @@
 {
   "unit": "basic-01",
+  "minutes": 5,
   "learn": {
     "blocks": [
       {
         "text": "Hãy hình dung một cửa hàng quần áo nhỏ vừa khai trương. Những ngày đầu, chủ cửa hàng ghi mọi đơn hàng vào một cuốn sổ: ngày bán, tên khách, món hàng, số tiền. Vài tháng sau, cuốn sổ kín trang, chị chuyển sang ghi bằng file bảng tính trên máy. Rồi cửa hàng mở bán online, thuê thêm ba nhân viên, mỗi ngày có hàng trăm đơn. Một hôm, chị muốn biết: *\"Tháng trước, khách nào mua nhiều nhất?\"* Và chị nhận ra rằng để trả lời câu hỏi tưởng chừng đơn giản ấy, mình phải lục lại hàng chục file, mỗi file lại do một người ghi theo một kiểu khác nhau."
-      },
-      {
-        "figure": "basic-01/fig-01-tu-so-den-file",
-        "alt": "Ba chặng: từ cuốn sổ ghi tay, sang một file bảng tính, rồi thành nhiều file lộn xộn với tên và cột đặt khác nhau, kèm câu hỏi \"Tháng trước, khách nào mua nhiều nhất?\"",
-        "caption": "Hình 1. Dữ liệu tăng dần theo thời gian, và cách ghi chép cũ bắt đầu không theo kịp."
       },
       {
         "text": "Câu chuyện này không hề hiếm. Mỗi ngày có thêm rất nhiều dữ liệu mới, và điều quan trọng không chỉ là *giữ* được dữ liệu, mà là giữ cho nó **ngăn nắp, an toàn, và tìm lại được ngay khi cần**. Đó chính là việc mà database được sinh ra để làm."
@@ -55,11 +51,6 @@
         "text": "DBMS là người trung gian giữa bạn và dữ liệu. Bạn không trực tiếp mở và sửa các file dữ liệu; bạn gửi yêu cầu cho DBMS, chẳng hạn *\"cho tôi danh sách đơn hàng tháng 11\"*, và DBMS lo phần còn lại: dữ liệu nằm ở đâu, đọc theo cách nào cho nhanh, rồi trả kết quả về cho bạn. DBMS cũng là người gác cổng: nó kiểm tra bạn có được phép xem dữ liệu đó không, và dữ liệu bạn ghi vào có hợp lệ không."
       },
       {
-        "figure": "basic-01/fig-02-dbms-trung-gian",
-        "alt": "Ba người dùng ở cửa hàng, kho và nơi khác gửi câu lệnh SQL tới DBMS; DBMS kiểm tra quyền và tính hợp lệ, đọc ghi kho dữ liệu nhị phân đã khóa, rồi trả bảng kết quả về cho người dùng",
-        "caption": "Hình 2. Mọi yêu cầu đều đi qua DBMS. Người dùng không chạm trực tiếp vào file dữ liệu."
-      },
-      {
         "text": "Một số DBMS phổ biến mà bạn sẽ hay nghe tên: MySQL, PostgreSQL, Microsoft SQL Server, Oracle, SQLite. Môi trường học trong app này cũng là một DBMS."
       },
       {
@@ -79,11 +70,6 @@
       },
       {
         "text": "- Mỗi **bảng** chứa một loại đối tượng: khách hàng, sản phẩm, đơn hàng…\n- Mỗi **dòng** (row) là một đối tượng cụ thể: một khách hàng, một sản phẩm.\n- Mỗi **cột** (column) là một thuộc tính của đối tượng: tên, giá, ngày đặt hàng… Mỗi cột có một kiểu dữ liệu xác định; ví dụ, cột ngày chỉ nhận giá trị là ngày."
-      },
-      {
-        "figure": "basic-01/fig-03-bang-dong-cot",
-        "alt": "Bảng customers 4 dòng, 4 cột, có chú thích: viền ngoài là bảng, một dòng tô xanh là một khách hàng, một cột tô cam là một thuộc tính, các tag kiểu dữ liệu INTEGER, TEXT, DATE dưới tiêu đề cột",
-        "caption": "Hình 3. Dòng nằm ngang và là một đối tượng. Cột nằm dọc và là một thuộc tính, với kiểu dữ liệu riêng."
       },
       {
         "text": "Một database thường gồm nhiều bảng có liên quan với nhau. Database của khóa học này mô phỏng một cửa hàng với 10 bảng, và bạn sẽ làm quen với chúng ở bài tiếp theo."
@@ -120,11 +106,6 @@
       },
       {
         "text": "**Nhiều người cùng sửa một lúc.** Giả sử hai nhân viên cùng mở file tồn kho. Người thứ nhất ghi \"đã bán 2 áo thun\", người thứ hai ghi \"nhập thêm 50 áo thun\", rồi cả hai cùng lưu. Với file thông thường, **ai lưu sau thì người đó thắng**: một trong hai thay đổi biến mất, số tồn kho bị sai mà không ai hay biết. DBMS thì tách biệt thao tác của từng người và xử lý xung đột theo quy tắc, nên không thay đổi nào bị mất."
-      },
-      {
-        "figure": "basic-01/fig-04-hai-nguoi-cung-sua",
-        "alt": "Hai làn thời gian so sánh. Với file: tồn kho 100, nhân viên A bán 2 còn 98, nhân viên B nhập 50 thành 150, B lưu sau đè lên A, kết quả 150 là sai. Với DBMS: 100 thành 98 rồi thành 148, kết quả đúng",
-        "caption": "Hình 4. Với file, người lưu sau ghi đè thay đổi của người lưu trước. Với DBMS, cả hai thay đổi đều được giữ."
       },
       {
         "text": "**Sao lưu và khôi phục.** Nếu một file bị hỏng hoặc lỡ tay xóa nhầm, dữ liệu có thể mất vĩnh viễn. Với DBMS, bạn có thể sao lưu định kỳ và khôi phục dữ liệu về thời điểm trước khi sự cố xảy ra."
@@ -277,6 +258,72 @@
           {
             "text": "Một kiểu dữ liệu",
             "why": "Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B)."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Câu lệnh SQL đầu tiên",
+        "task": [
+          {
+            "text": "Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:"
+          },
+          {
+            "sql": "SELECT * FROM departments;"
+          },
+          {
+            "text": "Câu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả."
+          },
+          {
+            "text": "Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?"
+          }
+        ],
+        "tables": ["departments"],
+        "reference": "SELECT * FROM departments",
+        "result": {
+          "table": [
+            ["department_id", "department_name", "location"],
+            ["1", "Ban Giám đốc", "Hà Nội"],
+            ["2", "Kinh doanh", "Hà Nội"],
+            ["3", "Kỹ thuật", "TP. Hồ Chí Minh"],
+            ["4", "Marketing", "TP. Hồ Chí Minh"],
+            ["5", "Kho vận", "Đà Nẵng"],
+            ["6", "Pháp chế", "Hà Nội"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban."
+          }
+        ]
+      },
+      {
+        "title": "Tự viết câu lệnh",
+        "task": [
+          {
+            "text": "Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**."
+          }
+        ],
+        "tables": ["suppliers"],
+        "reference": "SELECT * FROM suppliers",
+        "hint": "ô không có giá trị được hiển thị là `NULL`.",
+        "result": {
+          "table": [
+            ["supplier_id", "supplier_name", "contact_name", "phone", "city"],
+            ["1", "Công ty May Việt", "Nguyễn Thị Hoa", "0241000001", "Hà Nội"],
+            ["2", "Điện máy Sao Mai", "Trần Văn Bình", "0281000002", "TP. Hồ Chí Minh"],
+            ["3", "Gia dụng An Phú", "Lê Văn Cường", "0236100003", "Đà Nẵng"],
+            ["4", "Phụ kiện Tân Tiến", "Phạm Thị Dung", "NULL", "Cần Thơ"],
+            ["5", "Thời trang Lụa Xanh", "Hoàng Thị Yến", "0234100005", "Huế"],
+            ["6", "Linh kiện Bắc Hà", "NULL", "0225100006", "Hải Phòng"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là \"không có giá trị\", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10."
           }
         ]
       }

@@ -1,0 +1,354 @@
+{
+  "unit": "basic-28",
+  "minutes": 3,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Dữ liệu từ file Excel hay từ form trên website thường về tay bạn dưới dạng chuỗi: `'150'`, `'2024-03-01'`. Trông như số, như ngày, nhưng với database, chúng vẫn chỉ là chuỗi ký tự. Muốn cộng trừ, so sánh hay sắp xếp đúng, bạn phải chuyển chúng sang đúng kiểu dữ liệu. Và khi một giá trị không thể chuyển được, câu lệnh sẽ dừng lại với một thông báo lỗi."
+      },
+      {
+        "text": "Bài này giới thiệu cách chuyển kiểu bằng `CAST`, cách đọc lỗi chuyển kiểu, và một loại dữ liệu \"trông như số nhưng không nên là số\"."
+      },
+      {
+        "heading": "Cú pháp của CAST"
+      },
+      {
+        "sql": "CAST(giá_trị AS kiểu_mới)",
+        "run": false
+      },
+      {
+        "text": "Một vài ví dụ thường gặp:"
+      },
+      {
+        "sql": "SELECT CAST('150' AS INTEGER) + 1 AS chuoi_sang_so,\n       CAST(1290 AS VARCHAR) || ' nghìn đồng' AS so_sang_chuoi,\n       CAST('2024-03-01' AS DATE) AS chuoi_sang_ngay,\n       CAST(2.7 AS INTEGER) AS thap_phan_sang_nguyen;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["chuoi_sang_so", "so_sang_chuoi", "chuoi_sang_ngay", "thap_phan_sang_nguyen"],
+          ["151", "1290 nghìn đồng", "2024-03-01", "3"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Hãy để ý cột cuối: chuyển số thập phân sang số nguyên trong môi trường học sẽ **làm tròn** (2.7 thành 3), chứ không cắt bỏ phần lẻ."
+      },
+      {
+        "heading": "Không có chuyển kiểu \"ngầm\" giữa chuỗi và số"
+      },
+      {
+        "text": "Một số hệ quản trị tự đoán ý bạn khi bạn cộng một chuỗi với một số. Môi trường học thì không, và báo lỗi:"
+      },
+      {
+        "sql": "SELECT '10' + 5 AS ket_qua;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: Could not choose a best candidate function for the function call \"+(STRING_LITERAL, INTEGER_LITERAL)\". In order to select one, please add explicit type casts.\n\tCandidate functions:\n\t\"+\"(\"left\" DATE, \"right\" INTEGER, /) -> DATE\n\t\"+\"(\"left\" INTEGER, \"right\" INTEGER, /) -> INTEGER"
+      },
+      {
+        "text": "Cách sửa là chuyển kiểu một cách tường minh: `CAST('10' AS INTEGER) + 5`. Viết rõ `CAST` có hai cái lợi: người đọc biết bạn **chủ ý** chuyển kiểu, và câu lệnh chạy giống nhau trên mọi hệ."
+      },
+      {
+        "heading": "Khi CAST thất bại"
+      },
+      {
+        "text": "Nếu một giá trị không thể chuyển sang kiểu đích, hệ thống báo **lỗi chuyển kiểu** và **dừng toàn bộ câu lệnh**:"
+      },
+      {
+        "sql": "SELECT CAST('abc' AS INTEGER) AS ket_qua;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Conversion Error: Could not convert string 'abc' to INT32"
+      },
+      {
+        "sql": "SELECT CAST('2024-13-01' AS DATE) AS ket_qua;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Conversion Error: date field value out of range: \"2024-13-01\""
+      },
+      {
+        "text": "Hãy tập đọc thông báo lỗi: tên lỗi (`Conversion Error`), giá trị gây lỗi, và kiểu đích. Khi gặp lỗi này trên dữ liệu thật, bạn cần tìm ra dòng có giá trị bất thường trước khi chuyển kiểu cả cột."
+      },
+      {
+        "note": "**Lưu ý.** Chỉ cần **một** dòng có giá trị không hợp lệ là bạn không nhận được kết quả nào, dù hàng nghìn dòng còn lại đều đúng."
+      },
+      {
+        "text": "`CAST` với `NULL` thì không có gì bất ngờ: `CAST(NULL AS INTEGER)` vẫn là `NULL`. Một giá trị chưa biết thì ở kiểu nào cũng vẫn là chưa biết."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Lấy ví dụ tạo cột mô tả cho ba đơn hàng đầu tiên:"
+      },
+      {
+        "sql": "SELECT order_id,\n       'Đơn #' || CAST(order_id AS VARCHAR) || ': ' || CAST(total_amount AS VARCHAR) || ' nghìn đồng' AS mo_ta\nFROM orders\nWHERE order_id <= 3\nORDER BY order_id;"
+      },
+      {
+        "text": "**Bước 1 – FROM orders, WHERE order_id <= 3.** Hệ thống lấy 3 đơn hàng."
+      },
+      {
+        "text": "**Bước 2 – SELECT.** Với từng dòng, `order_id` và `total_amount` được chuyển sang chuỗi, rồi ghép với các phần chữ."
+      },
+      {
+        "text": "**Bước 3 – ORDER BY order_id.**"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "mo_ta"],
+          ["1", "Đơn #1: 480 nghìn đồng"],
+          ["2", "Đơn #2: 6110 nghìn đồng"],
+          ["3", "Đơn #3: 1890 nghìn đồng"]
+        ]
+      },
+      {
+        "heading": "Số điện thoại không phải là số"
+      },
+      {
+        "text": "Số điện thoại, mã bưu chính hay số tài khoản ngân hàng trông giống số, nhưng chúng **không dùng để tính toán**, và số 0 ở đầu có ý nghĩa quan trọng. Chuyển chúng sang kiểu số sẽ làm mất số 0 đó:"
+      },
+      {
+        "sql": "SELECT CAST('0901234567' AS BIGINT) AS so_dien_thoai;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dien_thoai"], ["901234567"]],
+        "result": true
+      },
+      {
+        "text": "Quy tắc đơn giản: chỉ lưu bằng kiểu số những giá trị mà bạn sẽ cộng, trừ, hoặc so sánh lớn nhỏ."
+      },
+      {
+        "text": "Ngược lại, nếu một cột số lỡ bị lưu dạng chuỗi, việc sắp xếp sẽ sai, vì như bạn đã thấy ở bài B03, `'10' < '9'`. Khi đó, `ORDER BY CAST(cột AS INTEGER)` mới cho thứ tự đúng."
+      },
+      {
+        "note": "**Trên các hệ khác.** Khi chuyển số thập phân sang số nguyên, môi trường học, PostgreSQL và MySQL **làm tròn** (2.7 thành 3), còn SQL Server **cắt** phần lẻ (2.7 thành 2); nếu muốn chắc chắn, hãy `ROUND` hoặc `FLOOR` trước khi `CAST`. MySQL và PostgreSQL tự chuyển `'10' + 5` thành 15, môi trường học thì không. PostgreSQL và môi trường học có cách viết tắt `'150'::INTEGER`, và môi trường học cùng SQL Server có hàm `TRY_CAST` (trả `NULL` thay vì báo lỗi), nhưng các cách viết này không chạy trên mọi hệ. Riêng MySQL dùng tên kiểu khác trong `CAST`, ví dụ `CAST(x AS SIGNED)`."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Chuyển kiểu đúng cách giúp dữ liệu được xử lý đúng nghĩa:"
+      },
+      {
+        "text": "- `CAST(giá_trị AS kiểu)` chuyển giá trị sang kiểu khác;\n- môi trường học không tự chuyển kiểu giữa chuỗi và số; hãy luôn viết `CAST` tường minh;\n- giá trị không hợp lệ gây lỗi chuyển kiểu và dừng cả câu lệnh;\n- `CAST` một giá trị `NULL` vẫn cho `NULL`;\n- những giá trị như số điện thoại nên lưu dạng chuỗi, vì chuyển sang số sẽ làm mất số 0 ở đầu."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT CAST('2024-02-30' AS DATE) AS ket_qua;",
+        "options": [
+          {
+            "text": "2024-03-01",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "2024-02-29",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "Lỗi chuyển kiểu",
+            "correct": true,
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Conversion Error: date field value out of range: \"2024-02-30\""
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST(2.7 AS INTEGER) AS ket_qua;",
+        "options": [
+          {
+            "text": "2",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "3",
+            "correct": true,
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "2.7",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["3"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST('0901234567' AS BIGINT) AS ket_qua;",
+        "options": [
+          {
+            "text": "`0901234567`",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "`901234567`",
+            "correct": true,
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "Báo lỗi vì có số 0 ở đầu",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["901234567"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh `SELECT '10' + 5;` báo lỗi trong môi trường học. Cách sửa nào đúng và chạy được ở mọi hệ?",
+        "options": [
+          {
+            "text": "`SELECT \"10\" + 5;`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT CAST('10' AS INTEGER) + 5;`",
+            "correct": true,
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT '10' || 5;`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT '10' + '5';`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          }
+        ]
+      },
+      {
+        "question": "Một cột có 1000 dòng, trong đó 999 dòng là chuỗi số hợp lệ và một dòng là `'N/A'`. Chạy `SELECT CAST(cot AS INTEGER) FROM bang;` sẽ thế nào?",
+        "options": [
+          {
+            "text": "Trả về 999 dòng, bỏ qua dòng lỗi",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Trả về 1000 dòng, dòng lỗi là `NULL`",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Báo lỗi và không trả về kết quả nào",
+            "correct": true,
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Trả về 1000 dòng, dòng lỗi là 0",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Mô tả đơn hàng bị hủy",
+        "task": [
+          {
+            "text": "Tạo cột `mo_ta` cho các đơn đã hủy theo dạng `Đơn #6 - ngày 2024-03-21 - 450 nghìn đồng`. Hiển thị `order_id`, `mo_ta`, sắp theo `order_id`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id,\n       'Đơn #' || CAST(order_id AS VARCHAR)\n           || ' - ngày ' || CAST(order_date AS VARCHAR)\n           || ' - ' || CAST(total_amount AS VARCHAR) || ' nghìn đồng' AS mo_ta\nFROM orders\nWHERE status = 'cancelled'\nORDER BY order_id",
+        "ordered": true,
+        "hint": "chuyển `order_id`, `order_date`, `total_amount` sang `VARCHAR`, rồi ghép bằng `||` với các phần chữ.",
+        "result": {
+          "table": [
+            ["order_id", "mo_ta"],
+            ["6", "Đơn #6 - ngày 2024-03-21 - 450 nghìn đồng"],
+            ["12", "Đơn #12 - ngày 2024-07-19 - 1290 nghìn đồng"],
+            ["22", "Đơn #22 - ngày 2025-04-04 - 8990 nghìn đồng"],
+            ["30", "Đơn #30 - ngày 2025-09-27 - 990 nghìn đồng"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Hãy so sánh từng ký tự với mẫu trong đề, kể cả khoảng trắng hai bên dấu gạch. Và nhớ rằng `+` là phép cộng số; ghép chuỗi phải dùng `||` hoặc `CONCAT`."
+          }
+        ]
+      },
+      {
+        "title": "Lọc theo ngày nhận từ form",
+        "task": [
+          {
+            "text": "Một form báo cáo gửi lên ngày dưới dạng chuỗi `'2024-03-01'`. Viết câu lệnh lấy các đơn đặt **trước** ngày này, chuyển chuỗi sang ngày một cách tường minh. Hiển thị `order_id`, `order_date`, sắp theo `order_date`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, order_date\nFROM orders\nWHERE order_date < CAST('2024-03-01' AS DATE)\nORDER BY order_date",
+        "ordered": true,
+        "hint": "chuyển chuỗi bằng `CAST('2024-03-01' AS DATE)`; \"trước\" là `<`.",
+        "result": {
+          "table": [
+            ["order_id", "order_date"],
+            ["1", "2024-01-05"],
+            ["2", "2024-01-18"],
+            ["3", "2024-02-02"],
+            ["4", "2024-02-14"]
+          ]
+        },
+        "after": [
+          {
+            "text": "Có 4 đơn. Hãy chuyển **chuỗi về ngày**, đừng chuyển ngày về chuỗi để so sánh. Và lưu ý định dạng: `CAST('01/03/2024' AS DATE)` sẽ báo lỗi, vì dạng chuẩn để chuyển sang ngày là năm-tháng-ngày."
+          }
+        ]
+      }
+    ]
+  }
+}

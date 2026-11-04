@@ -1,0 +1,671 @@
+{
+  "unit": "intermediate-42",
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này giới thiệu một loại hàm hoàn toàn mới: window function, những hàm tính trên một nhóm dòng mà không gộp chúng lại. Bạn đã gặp `OVER`, `PARTITION BY` và `ORDER BY` trong cửa sổ; ba hàm xếp hạng `ROW_NUMBER`, `RANK`, `DENSE_RANK`; tổng lũy kế cùng window frame `ROWS` và `RANGE`; và cuối cùng là `LAG`, `LEAD` để so sánh một dòng với những dòng lân cận. Bài quiz này gom lại câu hỏi của từng bài, rồi kết thúc bằng vài câu hỏi tổng hợp."
+      }
+    ],
+    "questions": [
+      {
+        "from": "I38 · OVER, PARTITION BY, ORDER BY",
+        "question": "Bảng `employees` có 17 dòng. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT department_id, AVG(salary) OVER (PARTITION BY department_id) AS tb\nFROM employees;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Window function không gộp dòng: mỗi nhân viên vẫn là một dòng, chỉ có thêm cột `tb`. Nếu dùng `GROUP BY department_id`, bạn mới nhận được 6 dòng."
+          },
+          {
+            "text": "6",
+            "why": "Window function không gộp dòng: mỗi nhân viên vẫn là một dòng, chỉ có thêm cột `tb`. Nếu dùng `GROUP BY department_id`, bạn mới nhận được 6 dòng."
+          },
+          {
+            "text": "17",
+            "correct": true,
+            "why": "Window function không gộp dòng: mỗi nhân viên vẫn là một dòng, chỉ có thêm cột `tb`. Nếu dùng `GROUP BY department_id`, bạn mới nhận được 6 dòng."
+          },
+          {
+            "text": "5",
+            "why": "Window function không gộp dòng: mỗi nhân viên vẫn là một dòng, chỉ có thêm cột `tb`. Nếu dùng `GROUP BY department_id`, bạn mới nhận được 6 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["department_id", "tb"],
+              ["1", "60000.0"],
+              ["2", "20000.0"],
+              ["3", "28500.0"]
+            ],
+            "more": 14
+          }
+        ]
+      },
+      {
+        "from": "I38 · OVER, PARTITION BY, ORDER BY",
+        "question": "`OVER ()` với cặp ngoặc rỗng nghĩa là gì?",
+        "options": [
+          {
+            "text": "Câu lệnh báo lỗi vì thiếu `PARTITION BY`",
+            "why": "Không có `PARTITION BY`, toàn bộ kết quả là một cửa sổ duy nhất."
+          },
+          {
+            "text": "Cửa sổ gồm mọi dòng của kết quả",
+            "correct": true,
+            "why": "Không có `PARTITION BY`, toàn bộ kết quả là một cửa sổ duy nhất."
+          },
+          {
+            "text": "Cửa sổ chỉ gồm dòng hiện tại",
+            "why": "Không có `PARTITION BY`, toàn bộ kết quả là một cửa sổ duy nhất."
+          },
+          {
+            "text": "Hàm được tính trước `WHERE`",
+            "why": "Không có `PARTITION BY`, toàn bộ kết quả là một cửa sổ duy nhất."
+          }
+        ]
+      },
+      {
+        "from": "I38 · OVER, PARTITION BY, ORDER BY",
+        "question": "Vì sao câu lệnh sau báo lỗi?",
+        "sql": "SELECT full_name\nFROM employees\nWHERE salary > AVG(salary) OVER ();",
+        "options": [
+          {
+            "text": "Vì `AVG` không dùng được với `OVER`",
+            "why": "Hãy tính window function trong một CTE, rồi lọc ở câu lệnh chính."
+          },
+          {
+            "text": "Vì window function được tính sau `WHERE`, nên không dùng được trong `WHERE`",
+            "correct": true,
+            "why": "Hãy tính window function trong một CTE, rồi lọc ở câu lệnh chính."
+          },
+          {
+            "text": "Vì thiếu `GROUP BY`",
+            "why": "Hãy tính window function trong một CTE, rồi lọc ở câu lệnh chính."
+          },
+          {
+            "text": "Vì `OVER ()` cần có `ORDER BY`",
+            "why": "Hãy tính window function trong một CTE, rồi lọc ở câu lệnh chính."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: WHERE clause cannot contain window functions!"
+          }
+        ]
+      },
+      {
+        "from": "I38 · OVER, PARTITION BY, ORDER BY",
+        "question": "Trong câu lệnh `SELECT full_name, COUNT(*) OVER (ORDER BY hire_date) FROM employees`, kết quả có được sắp theo `hire_date` không?",
+        "options": [
+          {
+            "text": "Có, vì `ORDER BY` trong `OVER` sắp xếp cả kết quả",
+            "why": "Hai `ORDER BY` có hai vai trò khác nhau. Hệ thống có thể tình cờ trả về các dòng theo thứ tự đó, nhưng chỉ `ORDER BY` cuối câu lệnh mới đảm bảo điều này."
+          },
+          {
+            "text": "Không chắc chắn: `ORDER BY` trong `OVER` chỉ quyết định thứ tự tính toán; muốn sắp kết quả, cần `ORDER BY` ở cuối câu lệnh",
+            "correct": true,
+            "why": "Hai `ORDER BY` có hai vai trò khác nhau. Hệ thống có thể tình cờ trả về các dòng theo thứ tự đó, nhưng chỉ `ORDER BY` cuối câu lệnh mới đảm bảo điều này."
+          },
+          {
+            "text": "Không, kết quả luôn được sắp theo `full_name`",
+            "why": "Hai `ORDER BY` có hai vai trò khác nhau. Hệ thống có thể tình cờ trả về các dòng theo thứ tự đó, nhưng chỉ `ORDER BY` cuối câu lệnh mới đảm bảo điều này."
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "Hai `ORDER BY` có hai vai trò khác nhau. Hệ thống có thể tình cờ trả về các dòng theo thứ tự đó, nhưng chỉ `ORDER BY` cuối câu lệnh mới đảm bảo điều này."
+          }
+        ]
+      },
+      {
+        "from": "I38 · OVER, PARTITION BY, ORDER BY",
+        "question": "Thực tập sinh có `department_id` là `NULL` và lương 6000. Trong kết quả của `AVG(salary) OVER (PARTITION BY department_id)`, dòng của thực tập sinh có giá trị bao nhiêu?",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "`PARTITION BY` coi các `NULL` là một nhóm. Thực tập sinh là người duy nhất trong phân vùng `NULL`, nên mức trung bình là chính lương của người đó."
+          },
+          {
+            "text": "6000",
+            "correct": true,
+            "why": "`PARTITION BY` coi các `NULL` là một nhóm. Thực tập sinh là người duy nhất trong phân vùng `NULL`, nên mức trung bình là chính lương của người đó."
+          },
+          {
+            "text": "Mức trung bình của cả công ty",
+            "why": "`PARTITION BY` coi các `NULL` là một nhóm. Thực tập sinh là người duy nhất trong phân vùng `NULL`, nên mức trung bình là chính lương của người đó."
+          },
+          {
+            "text": "Dòng này bị loại khỏi kết quả",
+            "why": "`PARTITION BY` coi các `NULL` là một nhóm. Thực tập sinh là người duy nhất trong phân vùng `NULL`, nên mức trung bình là chính lương của người đó."
+          }
+        ]
+      },
+      {
+        "from": "I39 · ROW_NUMBER, RANK, DENSE_RANK",
+        "question": "Bốn người có lương 50, 40, 40, 30, sắp giảm dần. `RANK()` cho ra các hạng nào?",
+        "options": [
+          {
+            "text": "1, 2, 3, 4",
+            "why": "Hai người lương 40 đồng hạng 2, và hạng 3 bị bỏ qua. `DENSE_RANK()` sẽ cho 1, 2, 2, 3; `ROW_NUMBER()` sẽ cho 1, 2, 3, 4."
+          },
+          {
+            "text": "1, 2, 2, 3",
+            "why": "Hai người lương 40 đồng hạng 2, và hạng 3 bị bỏ qua. `DENSE_RANK()` sẽ cho 1, 2, 2, 3; `ROW_NUMBER()` sẽ cho 1, 2, 3, 4."
+          },
+          {
+            "text": "1, 2, 2, 4",
+            "correct": true,
+            "why": "Hai người lương 40 đồng hạng 2, và hạng 3 bị bỏ qua. `DENSE_RANK()` sẽ cho 1, 2, 2, 3; `ROW_NUMBER()` sẽ cho 1, 2, 3, 4."
+          },
+          {
+            "text": "1, 1, 2, 3",
+            "why": "Hai người lương 40 đồng hạng 2, và hạng 3 bị bỏ qua. `DENSE_RANK()` sẽ cho 1, 2, 2, 3; `ROW_NUMBER()` sẽ cho 1, 2, 3, 4."
+          }
+        ]
+      },
+      {
+        "from": "I39 · ROW_NUMBER, RANK, DENSE_RANK",
+        "question": "Với cùng dữ liệu ở Câu 1, `DENSE_RANK()` của người lương 30 là bao nhiêu?",
+        "options": [
+          {
+            "text": "2",
+            "why": "`DENSE_RANK` không bỏ hạng: các mức lương 50, 40, 30 lần lượt có hạng 1, 2, 3."
+          },
+          {
+            "text": "3",
+            "correct": true,
+            "why": "`DENSE_RANK` không bỏ hạng: các mức lương 50, 40, 30 lần lượt có hạng 1, 2, 3."
+          },
+          {
+            "text": "4",
+            "why": "`DENSE_RANK` không bỏ hạng: các mức lương 50, 40, 30 lần lượt có hạng 1, 2, 3."
+          },
+          {
+            "text": "1",
+            "why": "`DENSE_RANK` không bỏ hạng: các mức lương 50, 40, 30 lần lượt có hạng 1, 2, 3."
+          }
+        ]
+      },
+      {
+        "from": "I39 · ROW_NUMBER, RANK, DENSE_RANK",
+        "question": "Bạn cần lấy **đúng một** đơn hàng mới nhất của mỗi khách, kể cả khi một khách có hai đơn cùng ngày. Hàm nào phù hợp?",
+        "options": [
+          {
+            "text": "`RANK()`",
+            "why": "`RANK` và `DENSE_RANK` cho hai đơn cùng ngày cùng hạng 1, nên lọc `hang = 1` sẽ ra hai dòng. `ROW_NUMBER` luôn cho đúng một dòng số 1 mỗi khách."
+          },
+          {
+            "text": "`DENSE_RANK()`",
+            "why": "`RANK` và `DENSE_RANK` cho hai đơn cùng ngày cùng hạng 1, nên lọc `hang = 1` sẽ ra hai dòng. `ROW_NUMBER` luôn cho đúng một dòng số 1 mỗi khách."
+          },
+          {
+            "text": "`ROW_NUMBER()`, với một khóa sắp xếp phụ như `order_id`",
+            "correct": true,
+            "why": "`RANK` và `DENSE_RANK` cho hai đơn cùng ngày cùng hạng 1, nên lọc `hang = 1` sẽ ra hai dòng. `ROW_NUMBER` luôn cho đúng một dòng số 1 mỗi khách."
+          },
+          {
+            "text": "`COUNT(*)`",
+            "why": "`RANK` và `DENSE_RANK` cho hai đơn cùng ngày cùng hạng 1, nên lọc `hang = 1` sẽ ra hai dòng. `ROW_NUMBER` luôn cho đúng một dòng số 1 mỗi khách."
+          }
+        ]
+      },
+      {
+        "from": "I39 · ROW_NUMBER, RANK, DENSE_RANK",
+        "question": "Vì sao câu lệnh sau báo lỗi?",
+        "sql": "SELECT full_name, salary\nFROM employees\nWHERE RANK() OVER (ORDER BY salary DESC) <= 3;",
+        "options": [
+          {
+            "text": "Vì `RANK` cần tham số",
+            "why": "Window function được tính sau `WHERE`."
+          },
+          {
+            "text": "Vì window function không dùng được trong `WHERE`; cần tính trong CTE rồi lọc bên ngoài",
+            "correct": true,
+            "why": "Window function được tính sau `WHERE`."
+          },
+          {
+            "text": "Vì thiếu `PARTITION BY`",
+            "why": "Window function được tính sau `WHERE`."
+          },
+          {
+            "text": "Vì `<= 3` phải viết thành `BETWEEN 1 AND 3`",
+            "why": "Window function được tính sau `WHERE`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: WHERE clause cannot contain window functions!"
+          }
+        ]
+      },
+      {
+        "from": "I39 · ROW_NUMBER, RANK, DENSE_RANK",
+        "question": "Câu lệnh sau trả về bao nhiêu dòng? Năm mức lương cao nhất là 60000, 38000, 35000, 32000 và 28000, trong đó mức 28000 có hai người.",
+        "sql": "WITH xh AS (\n    SELECT full_name,\n           DENSE_RANK() OVER (ORDER BY salary DESC) AS hang\n    FROM employees\n)\nSELECT full_name FROM xh WHERE hang <= 5;",
+        "options": [
+          {
+            "text": "4",
+            "why": "Năm mức lương, nhưng mức thứ năm có hai người, nên có 6 dòng. Với `ROW_NUMBER`, bạn sẽ nhận đúng 5 dòng."
+          },
+          {
+            "text": "5",
+            "why": "Năm mức lương, nhưng mức thứ năm có hai người, nên có 6 dòng. Với `ROW_NUMBER`, bạn sẽ nhận đúng 5 dòng."
+          },
+          {
+            "text": "6",
+            "correct": true,
+            "why": "Năm mức lương, nhưng mức thứ năm có hai người, nên có 6 dòng. Với `ROW_NUMBER`, bạn sẽ nhận đúng 5 dòng."
+          },
+          {
+            "text": "7",
+            "why": "Năm mức lương, nhưng mức thứ năm có hai người, nên có 6 dòng. Với `ROW_NUMBER`, bạn sẽ nhận đúng 5 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name"],
+              ["Nguyễn Minh Quân"],
+              ["Lê Hoàng Nam"],
+              ["Trần Thu Hà"],
+              ["Phạm Ngọc Lan"],
+              ["Đỗ Quang Huy"],
+              ["Lý Thanh Tâm"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "I40 · Tổng lũy kế và window frame: ROWS so với RANGE",
+        "question": "Ba dòng có giá trị `x` lần lượt là 10, 20, 20 và được sắp theo `x`. `SUM(x) OVER (ORDER BY x)`, không ghi frame, cho ra gì?",
+        "options": [
+          {
+            "text": "10, 30, 50",
+            "why": "Frame mặc định là `RANGE`: hai dòng có `x = 20` có cùng giá trị sắp xếp, nên cùng được tính \"đến dòng hiện tại\", và cùng nhận tổng 10 + 20 + 20 = 50."
+          },
+          {
+            "text": "10, 50, 50",
+            "correct": true,
+            "why": "Frame mặc định là `RANGE`: hai dòng có `x = 20` có cùng giá trị sắp xếp, nên cùng được tính \"đến dòng hiện tại\", và cùng nhận tổng 10 + 20 + 20 = 50."
+          },
+          {
+            "text": "50, 50, 50",
+            "why": "Frame mặc định là `RANGE`: hai dòng có `x = 20` có cùng giá trị sắp xếp, nên cùng được tính \"đến dòng hiện tại\", và cùng nhận tổng 10 + 20 + 20 = 50."
+          },
+          {
+            "text": "10, 20, 20",
+            "why": "Frame mặc định là `RANGE`: hai dòng có `x = 20` có cùng giá trị sắp xếp, nên cùng được tính \"đến dòng hiện tại\", và cùng nhận tổng 10 + 20 + 20 = 50."
+          }
+        ]
+      },
+      {
+        "from": "I40 · Tổng lũy kế và window frame: ROWS so với RANGE",
+        "question": "Với cùng dữ liệu ở Câu 1, `SUM(x) OVER (ORDER BY x ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` cho ra gì?",
+        "options": [
+          {
+            "text": "10, 30, 50",
+            "correct": true,
+            "why": "`ROWS` đếm theo từng dòng, nên lũy kế tăng từng bước."
+          },
+          {
+            "text": "10, 50, 50",
+            "why": "`ROWS` đếm theo từng dòng, nên lũy kế tăng từng bước."
+          },
+          {
+            "text": "50, 50, 50",
+            "why": "`ROWS` đếm theo từng dòng, nên lũy kế tăng từng bước."
+          },
+          {
+            "text": "10, 20, 40",
+            "why": "`ROWS` đếm theo từng dòng, nên lũy kế tăng từng bước."
+          }
+        ]
+      },
+      {
+        "from": "I40 · Tổng lũy kế và window frame: ROWS so với RANGE",
+        "question": "Frame nào cho **trung bình trượt 3 tháng** (tháng hiện tại và hai tháng trước)?",
+        "options": [
+          {
+            "text": "`ROWS BETWEEN 3 PRECEDING AND CURRENT ROW`",
+            "why": "Hai dòng trước cộng dòng hiện tại là ba dòng. A lấy bốn dòng; C lấy tháng trước, tháng này và tháng sau; D là lũy kế từ đầu."
+          },
+          {
+            "text": "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`",
+            "correct": true,
+            "why": "Hai dòng trước cộng dòng hiện tại là ba dòng. A lấy bốn dòng; C lấy tháng trước, tháng này và tháng sau; D là lũy kế từ đầu."
+          },
+          {
+            "text": "`ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING`",
+            "why": "Hai dòng trước cộng dòng hiện tại là ba dòng. A lấy bốn dòng; C lấy tháng trước, tháng này và tháng sau; D là lũy kế từ đầu."
+          },
+          {
+            "text": "`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`",
+            "why": "Hai dòng trước cộng dòng hiện tại là ba dòng. A lấy bốn dòng; C lấy tháng trước, tháng này và tháng sau; D là lũy kế từ đầu."
+          }
+        ]
+      },
+      {
+        "from": "I40 · Tổng lũy kế và window frame: ROWS so với RANGE",
+        "question": "Với frame `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`, dòng **đầu tiên** của phân vùng được tính trên bao nhiêu dòng?",
+        "options": [
+          {
+            "text": "0",
+            "why": "Trước dòng đầu tiên không có dòng nào, nên frame chỉ gồm chính nó. Frame không tạo ra những dòng không tồn tại."
+          },
+          {
+            "text": "1",
+            "correct": true,
+            "why": "Trước dòng đầu tiên không có dòng nào, nên frame chỉ gồm chính nó. Frame không tạo ra những dòng không tồn tại."
+          },
+          {
+            "text": "2",
+            "why": "Trước dòng đầu tiên không có dòng nào, nên frame chỉ gồm chính nó. Frame không tạo ra những dòng không tồn tại."
+          },
+          {
+            "text": "3",
+            "why": "Trước dòng đầu tiên không có dòng nào, nên frame chỉ gồm chính nó. Frame không tạo ra những dòng không tồn tại."
+          }
+        ]
+      },
+      {
+        "from": "I40 · Tổng lũy kế và window frame: ROWS so với RANGE",
+        "question": "Bạn tính tổng lũy kế theo từng khách. Thành phần nào trong `OVER` khiến lũy kế bắt đầu lại từ đầu với mỗi khách?",
+        "options": [
+          {
+            "text": "`ORDER BY order_date`",
+            "why": "`PARTITION BY` chia các dòng thành từng nhóm, và frame `UNBOUNDED PRECEDING` chỉ đi ngược về tới dòng đầu tiên **của phân vùng**."
+          },
+          {
+            "text": "`PARTITION BY customer_id`",
+            "correct": true,
+            "why": "`PARTITION BY` chia các dòng thành từng nhóm, và frame `UNBOUNDED PRECEDING` chỉ đi ngược về tới dòng đầu tiên **của phân vùng**."
+          },
+          {
+            "text": "`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`",
+            "why": "`PARTITION BY` chia các dòng thành từng nhóm, và frame `UNBOUNDED PRECEDING` chỉ đi ngược về tới dòng đầu tiên **của phân vùng**."
+          },
+          {
+            "text": "`ORDER BY` ở cuối câu lệnh",
+            "why": "`PARTITION BY` chia các dòng thành từng nhóm, và frame `UNBOUNDED PRECEDING` chỉ đi ngược về tới dòng đầu tiên **của phân vùng**."
+          }
+        ]
+      },
+      {
+        "from": "I41 · LAG, LEAD",
+        "question": "Ba dòng có giá trị 10, 30, 60, sắp theo thứ tự đó. `LAG(x) OVER (ORDER BY x)` cho ra gì?",
+        "options": [
+          {
+            "text": "10, 30, 60",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "`NULL`, 10, 30",
+            "correct": true,
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "30, 60, `NULL`",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "`NULL`, 20, 30",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          }
+        ]
+      },
+      {
+        "from": "I41 · LAG, LEAD",
+        "question": "Với cùng dữ liệu, `LAG(x, 1, 0) OVER (ORDER BY x)` cho ra gì ở dòng đầu tiên?",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "0",
+            "correct": true,
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "10",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "1",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          }
+        ]
+      },
+      {
+        "from": "I41 · LAG, LEAD",
+        "question": "Bạn tính khoảng cách giữa các lần mua của mỗi khách bằng `LAG(order_date) OVER (ORDER BY order_date)`, nhưng quên `PARTITION BY customer_id`. Điều gì xảy ra?",
+        "options": [
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Mỗi đơn được so với đơn đặt ngay trước nó **của bất kỳ khách nào**, nên khoảng cách không còn ý nghĩa",
+            "correct": true,
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Kết quả vẫn đúng",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Mọi giá trị đều là `NULL`",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          }
+        ]
+      },
+      {
+        "from": "I41 · LAG, LEAD",
+        "question": "Bảng doanh thu theo tháng của bạn thiếu tháng 8 vì tháng đó không có đơn. Với dòng tháng 9, `LAG(doanh_thu) OVER (ORDER BY thang)` trả về gì?",
+        "options": [
+          {
+            "text": "0",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "`NULL`",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "Doanh thu của tháng 7",
+            "correct": true,
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "Doanh thu của tháng 10",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          }
+        ]
+      },
+      {
+        "from": "I41 · LAG, LEAD",
+        "question": "Bảng doanh thu có đủ 24 tháng, từ 01/2024 đến 12/2025, sắp theo thời gian. Bạn muốn so sánh mỗi tháng của năm 2025 với cùng tháng năm 2024. Biểu thức nào đúng?",
+        "options": [
+          {
+            "text": "`LAG(doanh_thu) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LAG(doanh_thu, 12) OVER (ORDER BY month_start)`",
+            "correct": true,
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LEAD(doanh_thu, 12) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LAG(doanh_thu, 2024) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Ghép mỗi yêu cầu với cách viết phù hợp nhất:",
+        "blocks": [
+          {
+            "plain": "1. \"Đặt lương trung bình của phòng lên dòng của từng nhân viên.\"\n2. \"Xếp hạng doanh thu các khách hàng; đồng tiền thì đồng hạng, và hạng sau bị bỏ qua.\"\n3. \"Doanh thu của tháng này chênh lệch bao nhiêu so với tháng trước?\"\n4. \"Doanh thu lũy kế từ đầu năm đến từng tháng.\""
+          }
+        ],
+        "options": [
+          {
+            "text": "1 → `RANK()`; 2 → `AVG() OVER ()`; 3 → `LEAD`; 4 → `COUNT(*)`",
+            "why": "`GROUP BY` ở C gộp mất các dòng; `ROW_NUMBER` không cho đồng hạng; `SUM() OVER ()` cho tổng cả năm trên mọi dòng, không phải lũy kế."
+          },
+          {
+            "text": "1 → `AVG(salary) OVER (PARTITION BY department_id)`; 2 → `RANK()`; 3 → `LAG`; 4 → `SUM() OVER (ORDER BY … ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`",
+            "correct": true,
+            "why": "`GROUP BY` ở C gộp mất các dòng; `ROW_NUMBER` không cho đồng hạng; `SUM() OVER ()` cho tổng cả năm trên mọi dòng, không phải lũy kế."
+          },
+          {
+            "text": "1 → `GROUP BY department_id`; 2 → `ROW_NUMBER()`; 3 → `LAG`; 4 → `SUM() OVER ()`",
+            "why": "`GROUP BY` ở C gộp mất các dòng; `ROW_NUMBER` không cho đồng hạng; `SUM() OVER ()` cho tổng cả năm trên mọi dòng, không phải lũy kế."
+          },
+          {
+            "text": "1 → `AVG(salary) OVER (ORDER BY salary)`; 2 → `DENSE_RANK()`; 3 → `LEAD`; 4 → `MAX() OVER ()`",
+            "why": "`GROUP BY` ở C gộp mất các dòng; `ROW_NUMBER` không cho đồng hạng; `SUM() OVER ()` cho tổng cả năm trên mọi dòng, không phải lũy kế."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về bao nhiêu dòng, và cột `n` có giá trị gì?",
+        "sql": "SELECT full_name, COUNT(*) OVER () AS n\nFROM employees\nWHERE department_id = 2;",
+        "options": [
+          {
+            "text": "1 dòng, `n` bằng 5",
+            "why": "`WHERE` chạy trước, để lại 5 người; cửa sổ `OVER ()` gồm cả 5 dòng đó, và không có `ORDER BY` nên không có lũy kế. C là kết quả của `COUNT(*) OVER (ORDER BY …)` khi không có giá trị trùng."
+          },
+          {
+            "text": "5 dòng, `n` bằng 5 ở mọi dòng",
+            "correct": true,
+            "why": "`WHERE` chạy trước, để lại 5 người; cửa sổ `OVER ()` gồm cả 5 dòng đó, và không có `ORDER BY` nên không có lũy kế. C là kết quả của `COUNT(*) OVER (ORDER BY …)` khi không có giá trị trùng."
+          },
+          {
+            "text": "5 dòng, `n` lần lượt là 1, 2, 3, 4, 5",
+            "why": "`WHERE` chạy trước, để lại 5 người; cửa sổ `OVER ()` gồm cả 5 dòng đó, và không có `ORDER BY` nên không có lũy kế. C là kết quả của `COUNT(*) OVER (ORDER BY …)` khi không có giá trị trùng."
+          },
+          {
+            "text": "17 dòng, `n` bằng 17",
+            "why": "`WHERE` chạy trước, để lại 5 người; cửa sổ `OVER ()` gồm cả 5 dòng đó, và không có `ORDER BY` nên không có lũy kế. C là kết quả của `COUNT(*) OVER (ORDER BY …)` khi không có giá trị trùng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "n"],
+              ["Trần Thu Hà", "5"],
+              ["Đặng Thị Mai", "5"],
+              ["Bùi Văn Long", "5"]
+            ],
+            "more": 2
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn muốn lấy sản phẩm đắt nhất của mỗi danh mục, mỗi danh mục **đúng một** sản phẩm. Cách nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT … FROM products WHERE ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY price DESC) = 1`",
+            "why": "A báo lỗi vì window function nằm trong `WHERE`. C có thể trả về nhiều sản phẩm nếu đồng giá. D lấy tên lớn nhất theo thứ tự chữ cái, không phải sản phẩm đắt nhất."
+          },
+          {
+            "text": "Tính `ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY price DESC NULLS LAST, product_id)` trong một CTE, rồi lọc `= 1` ở câu lệnh chính",
+            "correct": true,
+            "why": "A báo lỗi vì window function nằm trong `WHERE`. C có thể trả về nhiều sản phẩm nếu đồng giá. D lấy tên lớn nhất theo thứ tự chữ cái, không phải sản phẩm đắt nhất."
+          },
+          {
+            "text": "Tính `RANK() OVER (PARTITION BY category_id ORDER BY price DESC)` trong một CTE, rồi lọc `= 1`",
+            "why": "A báo lỗi vì window function nằm trong `WHERE`. C có thể trả về nhiều sản phẩm nếu đồng giá. D lấy tên lớn nhất theo thứ tự chữ cái, không phải sản phẩm đắt nhất."
+          },
+          {
+            "text": "`SELECT category_id, MAX(product_name) FROM products GROUP BY category_id`",
+            "why": "A báo lỗi vì window function nằm trong `WHERE`. C có thể trả về nhiều sản phẩm nếu đồng giá. D lấy tên lớn nhất theo thứ tự chữ cái, không phải sản phẩm đắt nhất."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Hai đơn hàng cùng ngày 11/11/2025, có tổng tiền 1940 và 2880, là hai đơn đầu tiên trong cửa sổ. Biểu thức `SUM(total_amount) OVER (ORDER BY order_date)`, không ghi frame, cho ra gì ở hai dòng này?",
+        "options": [
+          {
+            "text": "1940 và 4820",
+            "why": "Frame mặc định là `RANGE`, nên hai dòng có cùng ngày đặt được tính chung. Muốn có 1940 rồi 4820, hãy viết `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` và thêm `order_id` vào `ORDER BY` của cửa sổ."
+          },
+          {
+            "text": "4820 và 4820",
+            "correct": true,
+            "why": "Frame mặc định là `RANGE`, nên hai dòng có cùng ngày đặt được tính chung. Muốn có 1940 rồi 4820, hãy viết `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` và thêm `order_id` vào `ORDER BY` của cửa sổ."
+          },
+          {
+            "text": "1940 và 2880",
+            "why": "Frame mặc định là `RANGE`, nên hai dòng có cùng ngày đặt được tính chung. Muốn có 1940 rồi 4820, hãy viết `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` và thêm `order_id` vào `ORDER BY` của cửa sổ."
+          },
+          {
+            "text": "2880 và 4820",
+            "why": "Frame mặc định là `RANGE`, nên hai dòng có cùng ngày đặt được tính chung. Muốn có 1940 rồi 4820, hãy viết `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` và thêm `order_id` vào `ORDER BY` của cửa sổ."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì ở dòng của tháng 1/2025?",
+        "sql": "WITH dt AS (\n    SELECT m.month_start, m.year, m.month, COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.year, m.month\n)\nSELECT month, doanh_thu, LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc\nFROM dt\nORDER BY month_start;",
+        "options": [
+          {
+            "text": "`thang_truoc` là doanh thu tháng 12/2024",
+            "why": "CTE đã lọc chỉ còn năm 2025, nên tháng 1/2025 là dòng đầu tiên của cửa sổ, và không có dòng nào trước nó. Muốn có doanh thu tháng 12/2024, hãy giữ cả hai năm trong CTE và chỉ lọc năm 2025 **sau** khi đã tính `LAG`."
+          },
+          {
+            "text": "`thang_truoc` là `NULL`",
+            "correct": true,
+            "why": "CTE đã lọc chỉ còn năm 2025, nên tháng 1/2025 là dòng đầu tiên của cửa sổ, và không có dòng nào trước nó. Muốn có doanh thu tháng 12/2024, hãy giữ cả hai năm trong CTE và chỉ lọc năm 2025 **sau** khi đã tính `LAG`."
+          },
+          {
+            "text": "`thang_truoc` là 0",
+            "why": "CTE đã lọc chỉ còn năm 2025, nên tháng 1/2025 là dòng đầu tiên của cửa sổ, và không có dòng nào trước nó. Muốn có doanh thu tháng 12/2024, hãy giữ cả hai năm trong CTE và chỉ lọc năm 2025 **sau** khi đã tính `LAG`."
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "CTE đã lọc chỉ còn năm 2025, nên tháng 1/2025 là dòng đầu tiên của cửa sổ, và không có dòng nào trước nó. Muốn có doanh thu tháng 12/2024, hãy giữ cả hai năm trong CTE và chỉ lọc năm 2025 **sau** khi đã tính `LAG`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["month", "doanh_thu", "thang_truoc"],
+              ["1", "2190", "NULL"],
+              ["2", "640", "2190"]
+            ],
+            "more": 10
+          }
+        ]
+      }
+    ]
+  }
+}

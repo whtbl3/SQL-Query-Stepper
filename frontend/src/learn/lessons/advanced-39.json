@@ -1,0 +1,473 @@
+{
+  "unit": "advanced-39",
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này cho bạn hai năng lực mới. Thứ nhất, hỏi chính database về cấu trúc của nó qua `information_schema`: có những bảng và view nào, mỗi bảng có những cột nào, khóa chính gồm những cột nào, khóa ngoại trỏ tới đâu. Thứ hai, viết câu lệnh sao cho dữ liệu của người dùng không bao giờ trở thành mã lệnh, bằng truy vấn tham số hóa. Bài quiz này gom lại câu hỏi của từng bài, rồi kết thúc bằng vài câu hỏi tổng hợp."
+      }
+    ],
+    "questions": [
+      {
+        "from": "A36 · information_schema: database tự mô tả chính nó",
+        "question": "Metadata là gì?",
+        "options": [
+          {
+            "text": "Dữ liệu đã bị xóa nhưng còn lưu lại",
+            "why": "Metadata trả lời câu hỏi \"database này được tổ chức thế nào\", chứ không phải \"database này chứa gì\"."
+          },
+          {
+            "text": "Dữ liệu mô tả cấu trúc của database: bảng, cột, kiểu, ràng buộc",
+            "correct": true,
+            "why": "Metadata trả lời câu hỏi \"database này được tổ chức thế nào\", chứ không phải \"database này chứa gì\"."
+          },
+          {
+            "text": "Bản sao lưu của database",
+            "why": "Metadata trả lời câu hỏi \"database này được tổ chức thế nào\", chứ không phải \"database này chứa gì\"."
+          },
+          {
+            "text": "Dữ liệu được nén",
+            "why": "Metadata trả lời câu hỏi \"database này được tổ chức thế nào\", chứ không phải \"database này chứa gì\"."
+          }
+        ]
+      },
+      {
+        "from": "A36 · information_schema: database tự mô tả chính nó",
+        "question": "Vì sao nên thêm `WHERE table_schema = 'main'` (hay `'public'` trên PostgreSQL) khi đọc `information_schema.tables`?",
+        "options": [
+          {
+            "text": "Vì không có điều kiện đó, câu truy vấn báo lỗi",
+            "why": "Lọc theo schema giữ lại đúng những bảng của ứng dụng."
+          },
+          {
+            "text": "Vì trên nhiều hệ, view này còn liệt kê các bảng hệ thống thuộc những schema khác",
+            "correct": true,
+            "why": "Lọc theo schema giữ lại đúng những bảng của ứng dụng."
+          },
+          {
+            "text": "Vì `information_schema` chỉ có một schema",
+            "why": "Lọc theo schema giữ lại đúng những bảng của ứng dụng."
+          },
+          {
+            "text": "Vì điều kiện đó làm câu truy vấn chạy nhanh hơn",
+            "why": "Lọc theo schema giữ lại đúng những bảng của ứng dụng."
+          }
+        ]
+      },
+      {
+        "from": "A36 · information_schema: database tự mô tả chính nó",
+        "question": "Câu truy vấn nào liệt kê các cột **được phép** `NULL` của bảng `customers`?",
+        "options": [
+          {
+            "text": "`SELECT column_name FROM information_schema.columns WHERE table_name = 'customers' AND is_nullable = 'YES';`",
+            "correct": true,
+            "why": "B đọc dữ liệu của bảng `customers` và báo lỗi, vì bảng không có cột nào tên `column_name`; C chỉ có một dòng cho cả bảng."
+          },
+          {
+            "text": "`SELECT column_name FROM customers WHERE column_name IS NULL;`",
+            "why": "B đọc dữ liệu của bảng `customers` và báo lỗi, vì bảng không có cột nào tên `column_name`; C chỉ có một dòng cho cả bảng."
+          },
+          {
+            "text": "`SELECT * FROM information_schema.tables WHERE table_name = 'customers';`",
+            "why": "B đọc dữ liệu của bảng `customers` và báo lỗi, vì bảng không có cột nào tên `column_name`; C chỉ có một dòng cho cả bảng."
+          },
+          {
+            "text": "`DESCRIBE information_schema.columns;`",
+            "why": "B đọc dữ liệu của bảng `customers` và báo lỗi, vì bảng không có cột nào tên `column_name`; C chỉ có một dòng cho cả bảng."
+          }
+        ]
+      },
+      {
+        "from": "A36 · information_schema: database tự mô tả chính nó",
+        "question": "Trong môi trường học, bảng `orders` có 5 cột `NOT NULL`, một khóa chính và hai khóa ngoại. `information_schema.table_constraints` có bao nhiêu dòng loại `CHECK` cho bảng này?",
+        "options": [
+          {
+            "text": "0",
+            "why": "Mỗi `NOT NULL` hiện ra như một ràng buộc `CHECK`. Trên PostgreSQL, câu trả lời sẽ là 0."
+          },
+          {
+            "text": "2",
+            "why": "Mỗi `NOT NULL` hiện ra như một ràng buộc `CHECK`. Trên PostgreSQL, câu trả lời sẽ là 0."
+          },
+          {
+            "text": "5",
+            "correct": true,
+            "why": "Mỗi `NOT NULL` hiện ra như một ràng buộc `CHECK`. Trên PostgreSQL, câu trả lời sẽ là 0."
+          },
+          {
+            "text": "8",
+            "why": "Mỗi `NOT NULL` hiện ra như một ràng buộc `CHECK`. Trên PostgreSQL, câu trả lời sẽ là 0."
+          }
+        ]
+      },
+      {
+        "from": "A36 · information_schema: database tự mô tả chính nó",
+        "question": "Ưu điểm chính của `information_schema` so với lệnh `DESCRIBE` là gì?",
+        "options": [
+          {
+            "text": "Nó chạy nhanh hơn",
+            "why": "`information_schema` chỉ để đọc; muốn sửa cấu trúc, bạn vẫn dùng `ALTER TABLE`."
+          },
+          {
+            "text": "Nó có trên hầu hết các hệ, và là các view có thể lọc, nối, gộp nhóm bằng SQL thông thường",
+            "correct": true,
+            "why": "`information_schema` chỉ để đọc; muốn sửa cấu trúc, bạn vẫn dùng `ALTER TABLE`."
+          },
+          {
+            "text": "Nó cho phép sửa cấu trúc bảng",
+            "why": "`information_schema` chỉ để đọc; muốn sửa cấu trúc, bạn vẫn dùng `ALTER TABLE`."
+          },
+          {
+            "text": "Nó hiển thị cả dữ liệu của bảng",
+            "why": "`information_schema` chỉ để đọc; muốn sửa cấu trúc, bạn vẫn dùng `ALTER TABLE`."
+          }
+        ]
+      },
+      {
+        "from": "A37 · Truy vấn cấu trúc: khóa và quan hệ",
+        "question": "Vì sao cần `key_column_usage`, khi `table_constraints` đã cho biết bảng nào có khóa chính?",
+        "options": [
+          {
+            "text": "Vì `table_constraints` không có tên bảng",
+            "why": "Một ràng buộc có thể gồm nhiều cột, nên các cột được ghi ở một view riêng, mỗi cột một dòng."
+          },
+          {
+            "text": "Vì `table_constraints` không cho biết ràng buộc gồm những cột nào",
+            "correct": true,
+            "why": "Một ràng buộc có thể gồm nhiều cột, nên các cột được ghi ở một view riêng, mỗi cột một dòng."
+          },
+          {
+            "text": "Vì `key_column_usage` chạy nhanh hơn",
+            "why": "Một ràng buộc có thể gồm nhiều cột, nên các cột được ghi ở một view riêng, mỗi cột một dòng."
+          },
+          {
+            "text": "Không cần; hai view chứa cùng thông tin",
+            "why": "Một ràng buộc có thể gồm nhiều cột, nên các cột được ghi ở một view riêng, mỗi cột một dòng."
+          }
+        ]
+      },
+      {
+        "from": "A37 · Truy vấn cấu trúc: khóa và quan hệ",
+        "question": "Khóa chính của `order_items` xuất hiện trong `key_column_usage` thế nào?",
+        "options": [
+          {
+            "text": "Một dòng, với cột `order_id`",
+            "why": "Mỗi cột của khóa ghép là một dòng, và `ordinal_position` giữ thứ tự của chúng."
+          },
+          {
+            "text": "Hai dòng: `order_id` ở vị trí 1 và `product_id` ở vị trí 2",
+            "correct": true,
+            "why": "Mỗi cột của khóa ghép là một dòng, và `ordinal_position` giữ thứ tự của chúng."
+          },
+          {
+            "text": "Hai dòng, cùng vị trí 1",
+            "why": "Mỗi cột của khóa ghép là một dòng, và `ordinal_position` giữ thứ tự của chúng."
+          },
+          {
+            "text": "Không xuất hiện, vì khóa ghép không được ghi lại",
+            "why": "Mỗi cột của khóa ghép là một dòng, và `ordinal_position` giữ thứ tự của chúng."
+          }
+        ]
+      },
+      {
+        "from": "A37 · Truy vấn cấu trúc: khóa và quan hệ",
+        "question": "Trong `referential_constraints`, cột `unique_constraint_name` chứa gì?",
+        "options": [
+          {
+            "text": "Tên bảng cha",
+            "why": "Muốn biết bảng và cột cha, bạn tra tiếp tên khóa đó trong `key_column_usage`."
+          },
+          {
+            "text": "Tên cột khóa ngoại",
+            "why": "Muốn biết bảng và cột cha, bạn tra tiếp tên khóa đó trong `key_column_usage`."
+          },
+          {
+            "text": "Tên khóa chính, hay khóa duy nhất, mà khóa ngoại trỏ tới",
+            "correct": true,
+            "why": "Muốn biết bảng và cột cha, bạn tra tiếp tên khóa đó trong `key_column_usage`."
+          },
+          {
+            "text": "Tên của chính khóa ngoại",
+            "why": "Muốn biết bảng và cột cha, bạn tra tiếp tên khóa đó trong `key_column_usage`."
+          }
+        ]
+      },
+      {
+        "from": "A37 · Truy vấn cấu trúc: khóa và quan hệ",
+        "question": "Cột `delete_rule` của một khóa ngoại ghi `NO ACTION`. Điều này nghĩa là gì?",
+        "options": [
+          {
+            "text": "Xóa dòng cha sẽ xóa theo các dòng con",
+            "why": "Đây là hành vi mặc định mà bạn đã gặp ở bài A18; `CASCADE` và `SET NULL` sẽ hiện ra với chính tên của chúng."
+          },
+          {
+            "text": "Xóa dòng cha đang được tham chiếu sẽ bị chặn",
+            "correct": true,
+            "why": "Đây là hành vi mặc định mà bạn đã gặp ở bài A18; `CASCADE` và `SET NULL` sẽ hiện ra với chính tên của chúng."
+          },
+          {
+            "text": "Khóa ngoại không được kiểm tra",
+            "why": "Đây là hành vi mặc định mà bạn đã gặp ở bài A18; `CASCADE` và `SET NULL` sẽ hiện ra với chính tên của chúng."
+          },
+          {
+            "text": "Các dòng con được đặt thành `NULL`",
+            "why": "Đây là hành vi mặc định mà bạn đã gặp ở bài A18; `CASCADE` và `SET NULL` sẽ hiện ra với chính tên của chúng."
+          }
+        ]
+      },
+      {
+        "from": "A37 · Truy vấn cấu trúc: khóa và quan hệ",
+        "question": "Cột `manager_id` của `employees` trỏ tới một nhân viên khác, nhưng không xuất hiện trong bản đồ quan hệ. Vì sao?",
+        "options": [
+          {
+            "text": "Vì một bảng không thể trỏ tới chính nó",
+            "why": "Một bảng hoàn toàn có thể có khóa ngoại trỏ tới chính nó; nhưng metadata chỉ ghi lại những gì được khai báo."
+          },
+          {
+            "text": "Vì không có khóa ngoại nào được khai báo cho cột này",
+            "correct": true,
+            "why": "Một bảng hoàn toàn có thể có khóa ngoại trỏ tới chính nó; nhưng metadata chỉ ghi lại những gì được khai báo."
+          },
+          {
+            "text": "Vì cột này có giá trị `NULL`",
+            "why": "Một bảng hoàn toàn có thể có khóa ngoại trỏ tới chính nó; nhưng metadata chỉ ghi lại những gì được khai báo."
+          },
+          {
+            "text": "Vì `information_schema` bỏ qua các cột tên `manager_id`",
+            "why": "Một bảng hoàn toàn có thể có khóa ngoại trỏ tới chính nó; nhưng metadata chỉ ghi lại những gì được khai báo."
+          }
+        ]
+      },
+      {
+        "from": "A38 · Truy vấn tham số hóa và SQL injection",
+        "question": "Nguyên nhân gốc rễ của SQL injection là gì?",
+        "options": [
+          {
+            "text": "Database có lỗi bảo mật",
+            "why": "Database chạy đúng những gì nó nhận được; vấn đề là thứ nó nhận được đã bị người dùng viết lại."
+          },
+          {
+            "text": "Dữ liệu người dùng được ghép vào văn bản câu lệnh SQL, nên có thể thay đổi cấu trúc câu lệnh",
+            "correct": true,
+            "why": "Database chạy đúng những gì nó nhận được; vấn đề là thứ nó nhận được đã bị người dùng viết lại."
+          },
+          {
+            "text": "Người dùng gõ email sai định dạng",
+            "why": "Database chạy đúng những gì nó nhận được; vấn đề là thứ nó nhận được đã bị người dùng viết lại."
+          },
+          {
+            "text": "Câu lệnh SQL quá dài",
+            "why": "Database chạy đúng những gì nó nhận được; vấn đề là thứ nó nhận được đã bị người dùng viết lại."
+          }
+        ]
+      },
+      {
+        "from": "A38 · Truy vấn tham số hóa và SQL injection",
+        "question": "Ứng dụng ghép `'SELECT * FROM orders WHERE order_id = ' + ma_don`. Người dùng gửi `ma_don` là `5 OR 1=1`. Câu lệnh tạo ra trả về gì?",
+        "options": [
+          {
+            "text": "Đơn hàng 5",
+            "why": "Không cần dấu nháy: với giá trị số, chỉ cần nối thêm một điều kiện luôn đúng. Đây là lý do không được ghép chuỗi kể cả với những giá trị \"là số\"."
+          },
+          {
+            "text": "Mọi đơn hàng",
+            "correct": true,
+            "why": "Không cần dấu nháy: với giá trị số, chỉ cần nối thêm một điều kiện luôn đúng. Đây là lý do không được ghép chuỗi kể cả với những giá trị \"là số\"."
+          },
+          {
+            "text": "Không có đơn nào",
+            "why": "Không cần dấu nháy: với giá trị số, chỉ cần nối thêm một điều kiện luôn đúng. Đây là lý do không được ghép chuỗi kể cả với những giá trị \"là số\"."
+          },
+          {
+            "text": "Báo lỗi, vì không có dấu nháy",
+            "why": "Không cần dấu nháy: với giá trị số, chỉ cần nối thêm một điều kiện luôn đúng. Đây là lý do không được ghép chuỗi kể cả với những giá trị \"là số\"."
+          }
+        ]
+      },
+      {
+        "from": "A38 · Truy vấn tham số hóa và SQL injection",
+        "question": "Với `PREPARE tim_khach AS SELECT … FROM customers WHERE email = $1;`, câu lệnh `EXECUTE tim_khach('x'' OR ''1''=''1');` trả về gì?",
+        "options": [
+          {
+            "text": "Mọi khách hàng",
+            "why": "Giá trị của tham số không bao giờ được phân tích như mã lệnh."
+          },
+          {
+            "text": "Không có khách nào, vì cả chuỗi được so sánh như một email",
+            "correct": true,
+            "why": "Giá trị của tham số không bao giờ được phân tích như mã lệnh."
+          },
+          {
+            "text": "Báo lỗi cú pháp",
+            "why": "Giá trị của tham số không bao giờ được phân tích như mã lệnh."
+          },
+          {
+            "text": "Khách hàng đầu tiên",
+            "why": "Giá trị của tham số không bao giờ được phân tích như mã lệnh."
+          }
+        ]
+      },
+      {
+        "from": "A38 · Truy vấn tham số hóa và SQL injection",
+        "question": "Câu lệnh nào **không** chuẩn bị được?",
+        "options": [
+          {
+            "text": "`PREPARE p AS SELECT * FROM products WHERE price > $1;`",
+            "why": "Tham số chỉ thay được giá trị; tên bảng là một phần của cấu trúc câu lệnh, phải được biết từ lúc chuẩn bị."
+          },
+          {
+            "text": "`PREPARE p AS SELECT * FROM $1;`",
+            "correct": true,
+            "why": "Tham số chỉ thay được giá trị; tên bảng là một phần của cấu trúc câu lệnh, phải được biết từ lúc chuẩn bị."
+          },
+          {
+            "text": "`PREPARE p AS SELECT * FROM orders WHERE customer_id = $1 AND status = $2;`",
+            "why": "Tham số chỉ thay được giá trị; tên bảng là một phần của cấu trúc câu lệnh, phải được biết từ lúc chuẩn bị."
+          },
+          {
+            "text": "`PREPARE p AS UPDATE products SET stock = stock - $1 WHERE product_id = $2;`",
+            "why": "Tham số chỉ thay được giá trị; tên bảng là một phần của cấu trúc câu lệnh, phải được biết từ lúc chuẩn bị."
+          }
+        ]
+      },
+      {
+        "from": "A38 · Truy vấn tham số hóa và SQL injection",
+        "question": "Ngoài tham số hóa, biện pháp nào giúp **giảm thiệt hại** khi một lỗ hổng SQL injection bị khai thác?",
+        "options": [
+          {
+            "text": "Cho tài khoản database của website mọi quyền, để không bao giờ bị lỗi",
+            "why": "Với quyền tối thiểu, kẻ tấn công chỉ làm được những gì website vốn được phép làm. C còn giúp kẻ tấn công hiểu cấu trúc database."
+          },
+          {
+            "text": "Chỉ cấp cho tài khoản database của website những quyền nó thật sự cần",
+            "correct": true,
+            "why": "Với quyền tối thiểu, kẻ tấn công chỉ làm được những gì website vốn được phép làm. C còn giúp kẻ tấn công hiểu cấu trúc database."
+          },
+          {
+            "text": "Hiện đầy đủ thông báo lỗi của database cho người dùng",
+            "why": "Với quyền tối thiểu, kẻ tấn công chỉ làm được những gì website vốn được phép làm. C còn giúp kẻ tấn công hiểu cấu trúc database."
+          },
+          {
+            "text": "Đổi tên các bảng thường xuyên",
+            "why": "Với quyền tối thiểu, kẻ tấn công chỉ làm được những gì website vốn được phép làm. C còn giúp kẻ tấn công hiểu cấu trúc database."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Trước khi xóa bảng `suppliers`, bạn cần biết những bảng nào đang trỏ tới nó. Cách nào **đáng tin cậy** nhất?",
+        "options": [
+          {
+            "text": "Tìm trong `information_schema.columns` những cột tên `supplier_id`",
+            "why": "A tình cờ cho đúng kết quả ở đây, `products.supplier_id`, nhưng chỉ dựa vào cách đặt tên: một khóa ngoại có thể mang tên khác, như `ma_ncc`, và một cột tên `supplier_id` có thể không hề có khóa ngoại. C chỉ mô tả chính bảng `suppliers`. D có thể thành công trên một hệ không kiểm tra, hoặc xóa luôn các bảng con trên một hệ dùng `CASCADE`."
+          },
+          {
+            "text": "Ghép `referential_constraints` với `key_column_usage` thành bản đồ quan hệ, rồi lọc những dòng có bảng cha là `suppliers`",
+            "correct": true,
+            "why": "A tình cờ cho đúng kết quả ở đây, `products.supplier_id`, nhưng chỉ dựa vào cách đặt tên: một khóa ngoại có thể mang tên khác, như `ma_ncc`, và một cột tên `supplier_id` có thể không hề có khóa ngoại. C chỉ mô tả chính bảng `suppliers`. D có thể thành công trên một hệ không kiểm tra, hoặc xóa luôn các bảng con trên một hệ dùng `CASCADE`."
+          },
+          {
+            "text": "Chạy `DESCRIBE suppliers`",
+            "why": "A tình cờ cho đúng kết quả ở đây, `products.supplier_id`, nhưng chỉ dựa vào cách đặt tên: một khóa ngoại có thể mang tên khác, như `ma_ncc`, và một cột tên `supplier_id` có thể không hề có khóa ngoại. C chỉ mô tả chính bảng `suppliers`. D có thể thành công trên một hệ không kiểm tra, hoặc xóa luôn các bảng con trên một hệ dùng `CASCADE`."
+          },
+          {
+            "text": "Thử xóa bảng, và đọc thông báo lỗi",
+            "why": "A tình cờ cho đúng kết quả ở đây, `products.supplier_id`, nhưng chỉ dựa vào cách đặt tên: một khóa ngoại có thể mang tên khác, như `ma_ncc`, và một cột tên `supplier_id` có thể không hề có khóa ngoại. C chỉ mô tả chính bảng `suppliers`. D có thể thành công trên một hệ không kiểm tra, hoặc xóa luôn các bảng con trên một hệ dùng `CASCADE`."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Một công cụ quản trị cho phép nhân viên gõ tên một bảng để xem 10 dòng đầu của nó. Tên bảng không thể là một tham số. Cách làm nào an toàn?",
+        "options": [
+          {
+            "text": "Ghép thẳng tên bảng người dùng gõ vào câu `SELECT * FROM … LIMIT 10`",
+            "why": "Metadata cho bạn một danh sách cho phép luôn đúng với database hiện tại: chỉ những tên bảng có thật mới đi vào câu lệnh. B dễ bị vượt qua bằng những ký tự bạn không nghĩ tới; D không chuẩn bị được, như bạn đã thấy ở bài A38."
+          },
+          {
+            "text": "Xóa mọi dấu nháy và dấu chấm phẩy trong tên bảng, rồi ghép vào câu lệnh",
+            "why": "Metadata cho bạn một danh sách cho phép luôn đúng với database hiện tại: chỉ những tên bảng có thật mới đi vào câu lệnh. B dễ bị vượt qua bằng những ký tự bạn không nghĩ tới; D không chuẩn bị được, như bạn đã thấy ở bài A38."
+          },
+          {
+            "text": "Kiểm tra tên đó có khớp **chính xác** với một dòng trong `information_schema.tables` thuộc schema được phép hay không, và chỉ khi khớp mới dùng nó để dựng câu lệnh",
+            "correct": true,
+            "why": "Metadata cho bạn một danh sách cho phép luôn đúng với database hiện tại: chỉ những tên bảng có thật mới đi vào câu lệnh. B dễ bị vượt qua bằng những ký tự bạn không nghĩ tới; D không chuẩn bị được, như bạn đã thấy ở bài A38."
+          },
+          {
+            "text": "Dùng `PREPARE xem AS SELECT * FROM $1 LIMIT 10`",
+            "why": "Metadata cho bạn một danh sách cho phép luôn đúng với database hiện tại: chỉ những tên bảng có thật mới đi vào câu lệnh. B dễ bị vượt qua bằng những ký tự bạn không nghĩ tới; D không chuẩn bị được, như bạn đã thấy ở bài A38."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Ô tìm kiếm sản phẩm dùng câu lệnh đã tham số hóa sau: Một người dùng gõ đúng một ký tự `%`. Chuyện gì xảy ra?",
+        "sql": "PREPARE tim_sp AS\nSELECT product_name FROM products\nWHERE LOWER(product_name) LIKE '%' || LOWER($1) || '%';",
+        "options": [
+          {
+            "text": "Lỗi cú pháp",
+            "why": "Đây không phải SQL injection: giá trị vẫn chỉ là dữ liệu, và không thể đọc bảng khác hay sửa câu lệnh. Nhưng với `LIKE`, `%` và `_` có ý nghĩa đặc biệt, nên người dùng vẫn có thể làm câu tìm kiếm trả về nhiều hơn dự kiến. Trên một bảng lớn, ứng dụng nên giới hạn số dòng trả về, và xử lý riêng các ký tự đại diện nếu cần."
+          },
+          {
+            "text": "Không có sản phẩm nào",
+            "why": "Đây không phải SQL injection: giá trị vẫn chỉ là dữ liệu, và không thể đọc bảng khác hay sửa câu lệnh. Nhưng với `LIKE`, `%` và `_` có ý nghĩa đặc biệt, nên người dùng vẫn có thể làm câu tìm kiếm trả về nhiều hơn dự kiến. Trên một bảng lớn, ứng dụng nên giới hạn số dòng trả về, và xử lý riêng các ký tự đại diện nếu cần."
+          },
+          {
+            "text": "Mọi sản phẩm, vì `%` trong mẫu `LIKE` khớp với mọi chuỗi",
+            "correct": true,
+            "why": "Đây không phải SQL injection: giá trị vẫn chỉ là dữ liệu, và không thể đọc bảng khác hay sửa câu lệnh. Nhưng với `LIKE`, `%` và `_` có ý nghĩa đặc biệt, nên người dùng vẫn có thể làm câu tìm kiếm trả về nhiều hơn dự kiến. Trên một bảng lớn, ứng dụng nên giới hạn số dòng trả về, và xử lý riêng các ký tự đại diện nếu cần."
+          },
+          {
+            "text": "Một vụ SQL injection, cho phép đọc bảng khác",
+            "why": "Đây không phải SQL injection: giá trị vẫn chỉ là dữ liệu, và không thể đọc bảng khác hay sửa câu lệnh. Nhưng với `LIKE`, `%` và `_` có ý nghĩa đặc biệt, nên người dùng vẫn có thể làm câu tìm kiếm trả về nhiều hơn dự kiến. Trên một bảng lớn, ứng dụng nên giới hạn số dòng trả về, và xử lý riêng các ký tự đại diện nếu cần."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn tạo `kh_sao_luu` bằng `CREATE TABLE kh_sao_luu AS SELECT * FROM customers;`. Trong `information_schema.columns`, cột `customer_id` của `kh_sao_luu` có `is_nullable` là gì, và vì sao?",
+        "options": [
+          {
+            "text": "`'NO'`, giống bảng gốc",
+            "why": "Metadata ghi lại đúng những gì bảng thật sự có. So sánh `is_nullable` và `table_constraints` của bảng gốc với bảng sao lưu là cách nhanh để thấy những ràng buộc đã bị mất."
+          },
+          {
+            "text": "`'YES'`, vì `CREATE TABLE … AS` không chép ràng buộc `NOT NULL` hay khóa chính",
+            "correct": true,
+            "why": "Metadata ghi lại đúng những gì bảng thật sự có. So sánh `is_nullable` và `table_constraints` của bảng gốc với bảng sao lưu là cách nhanh để thấy những ràng buộc đã bị mất."
+          },
+          {
+            "text": "`NULL`, vì bảng sao lưu không có metadata",
+            "why": "Metadata ghi lại đúng những gì bảng thật sự có. So sánh `is_nullable` và `table_constraints` của bảng gốc với bảng sao lưu là cách nhanh để thấy những ràng buộc đã bị mất."
+          },
+          {
+            "text": "Cột này không xuất hiện trong `information_schema.columns`",
+            "why": "Metadata ghi lại đúng những gì bảng thật sự có. So sánh `is_nullable` và `table_constraints` của bảng gốc với bảng sao lưu là cách nhanh để thấy những ràng buộc đã bị mất."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Để chống SQL injection, một lập trình viên viết hàm xóa mọi dấu nháy đơn khỏi dữ liệu người dùng trước khi ghép vào câu lệnh. Trang \"Chi tiết đơn hàng\" dùng câu `'SELECT * FROM orders WHERE order_id = ' + ma_don`. Cách phòng thủ này có hiệu quả không?",
+        "options": [
+          {
+            "text": "Có, vì không có dấu nháy thì không thể tấn công",
+            "why": "Ở vị trí của một giá trị số, kẻ tấn công không cần dấu nháy. Những cách \"làm sạch\" thủ công luôn có kẽ hở; tham số hóa thì không, vì dữ liệu không bao giờ đi qua bộ phân tích cú pháp. Với một tham số kiểu số, chuỗi `5 OR 1=1` chỉ nhận về một lỗi chuyển kiểu."
+          },
+          {
+            "text": "Không: `ma_don` là `5 OR 1=1` không chứa dấu nháy nào, nhưng vẫn làm câu lệnh trả về mọi đơn hàng",
+            "correct": true,
+            "why": "Ở vị trí của một giá trị số, kẻ tấn công không cần dấu nháy. Những cách \"làm sạch\" thủ công luôn có kẽ hở; tham số hóa thì không, vì dữ liệu không bao giờ đi qua bộ phân tích cú pháp. Với một tham số kiểu số, chuỗi `5 OR 1=1` chỉ nhận về một lỗi chuyển kiểu."
+          },
+          {
+            "text": "Có, vì `order_id` là số",
+            "why": "Ở vị trí của một giá trị số, kẻ tấn công không cần dấu nháy. Những cách \"làm sạch\" thủ công luôn có kẽ hở; tham số hóa thì không, vì dữ liệu không bao giờ đi qua bộ phân tích cú pháp. Với một tham số kiểu số, chuỗi `5 OR 1=1` chỉ nhận về một lỗi chuyển kiểu."
+          },
+          {
+            "text": "Không, vì xóa dấu nháy làm hỏng câu lệnh",
+            "why": "Ở vị trí của một giá trị số, kẻ tấn công không cần dấu nháy. Những cách \"làm sạch\" thủ công luôn có kẽ hở; tham số hóa thì không, vì dữ liệu không bao giờ đi qua bộ phân tích cú pháp. Với một tham số kiểu số, chuỗi `5 OR 1=1` chỉ nhận về một lỗi chuyển kiểu."
+          }
+        ]
+      }
+    ]
+  }
+}
