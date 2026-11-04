@@ -44,6 +44,32 @@ export function ProgressBar({
 }
 
 /** A padlock: the lesson opens after signing in (spec 043). */
+/** A clock face, beside a unit's reading time (spec 047). */
+export function Clock() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="clock-icon">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M8 4.75V8l2.25 1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** How long a unit takes to read, as its draft says. */
+export function ReadingTime({ minutes }: { minutes: number }) {
+  return (
+    <span className="reading-time">
+      <Clock /> {minutes} phút đọc
+    </span>
+  );
+}
+
 export function Lock() {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="lock-icon">

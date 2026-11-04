@@ -69,7 +69,7 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Dữ liệu & database",
         [
-          ["Database là gì?", "theory"],
+          "Database là gì?",
           ["Các bảng dữ liệu trong khóa học", "from"],
           "Kiểu dữ liệu: chuỗi, số, ngày giờ",
         ],
@@ -425,7 +425,7 @@ export function stepState(
   hasContent: HasContent,
   progress: Progress,
 ): StepState {
-  if (step === "practice" && !unit.runnable) return "unavailable";
+  if (step === "practice" && !practiceOpen(unit, hasContent)) return "unavailable";
   const key = stepKey(unit.id, step);
   if (progress.done.includes(key)) return "done";
   if (progress.skipped.includes(key)) return "skipped";
@@ -448,10 +448,16 @@ export function unitState(unit: Unit, hasContent: HasContent, progress: Progress
 
 const finished = (state: UnitState) => state === "done" || state === "skipped";
 
-/** Whether a unit has a step that can be done here: an Advanced practice beyond SELECT has
- *  none, so it is passed over and left out of the counts (spec 045). */
-export function canBeDone(unit: Unit): boolean {
-  return unit.steps.some((s) => s !== "practice" || unit.runnable);
+/** Whether a unit's Practice can be done here: it runs, or it is written as worked
+ *  examples to read (an Advanced practice beyond SELECT, spec 047). */
+export function practiceOpen(unit: Unit, hasContent: HasContent): boolean {
+  return unit.runnable || hasContent(unit, "practice");
+}
+
+/** Whether a unit has a step that can be done here: an Advanced practice beyond SELECT with
+ *  nothing written has none, so it is passed over and left out of the counts (spec 045). */
+export function canBeDone(unit: Unit, hasContent: HasContent = () => false): boolean {
+  return unit.steps.some((s) => s !== "practice" || practiceOpen(unit, hasContent));
 }
 
 /** The first step not done or skipped (the first step when all are). */
@@ -477,7 +483,8 @@ export function nextUnit(
   const ordered = [...units.slice(from), ...units.slice(0, from)];
   return (
     ordered.find(
-      (u) => u.id !== after && canBeDone(u) && !finished(unitState(u, hasContent, progress)),
+      (u) =>
+        u.id !== after && canBeDone(u, hasContent) && !finished(unitState(u, hasContent, progress)),
     ) ?? null
   );
 }
@@ -522,7 +529,7 @@ export interface Counts {
 }
 
 function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts {
-  const units = all.filter(canBeDone);
+  const units = all.filter((u) => canBeDone(u, hasContent));
   const of = (kind: Unit["kind"]) => all.filter((u) => u.kind === kind).length;
   return {
     units: units.length,

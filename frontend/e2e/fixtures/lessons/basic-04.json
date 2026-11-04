@@ -7,7 +7,7 @@
         "text": "SELECT names the columns a query returns; FROM names the table they come from. FROM runs first: the query starts from every row of the table, then SELECT keeps only the columns you list."
       },
       {
-        "sql": "SELECT name, city\nFROM customers",
+        "sql": "SELECT full_name, city\nFROM customers",
         "caption": "Two columns of every customer. Step from FROM to SELECT and watch the other columns go."
       },
       {
@@ -16,13 +16,17 @@
       {
         "sql": "SELECT *\nFROM products",
         "caption": "Every column of every product."
+      },
+      {
+        "sql": "SELECT * FROM months",
+        "caption": "A long, narrow table: every month the shop has data for."
       }
     ]
   },
   "quiz": {
     "questions": [
       {
-        "question": "In which order does the database work through SELECT name FROM customers?",
+        "question": "In which order does the database work through SELECT full_name FROM customers?",
         "hint": "The Stepper shows the clauses in the order they run, not the order they are written.",
         "options": [
           {
@@ -66,7 +70,7 @@
         "title": "Names and prices",
         "task": "List the name and price of every product.",
         "tables": ["products"],
-        "reference": "SELECT name, price FROM products",
+        "reference": "SELECT product_name, price FROM products",
         "starter": "SELECT *\nFROM products",
         "hint": "SELECT * returns every column. Name just the two columns, separated by a comma."
       }

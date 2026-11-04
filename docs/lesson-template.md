@@ -36,8 +36,14 @@ each draft and its lesson file the same, so a later edit goes in the draft.
 Write the draft as an ordinary Markdown article, as `docs/lessons/basic-01.md` does. The
 template's labels below still work, and both can be mixed.
 
-- The file name is the unit (`basic-01.md`); the `# Title` line and a `*5 phút đọc*` line
-  under it are left out (the title is the outline's).
+- The file name is the unit: `B07-and-or-not.md` in its chapter folder under
+  `docs/lessons/1-basic/` (or `2-intermediate/`, `3-advanced/`) is `basic-07`. The `# Title`
+  line is the outline's; `*5 phút đọc*` under it shows as the unit's reading time.
+- Queries run on the course's tables, `docs/lessons/du-lieu/seed.sql`; after editing it,
+  run `make course-data`. A `**Kết quả:**` table is checked against DuckDB (cut short with
+  `*… và N dòng nữa*`); `**Lỗi**` and a ```` ```text ```` error after a query mark a query
+  that must fail. CREATE, INSERT, UPDATE and the like are shown, not run, and an exercise
+  solved with them is read as a worked example.
 - Everything before `## Quiz` / `## Thực hành` is Learn. Text before the first `##` is the
   opening; each `## Title` after it is a section in the contents.
 - A picture: `![what it shows](images/basic-01/fig-01-name.svg)`, then `*Hình 1. Caption.*`

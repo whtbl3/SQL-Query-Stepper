@@ -224,6 +224,19 @@ pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by positio
 ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
 `<unit>/<step>`, the last step opened); unit files
 `frontend/src/learn/lessons/<id>.json`, checked by a test that runs every query.
+Spec 047: every unit of the three courses is written, from the author's drafts in
+`docs/lessons/{1-basic,2-intermediate,3-advanced}/<chapter>/<B|I|A>NN-*.md` (the file name
+is the unit). Lessons run on the course's own tables (`docs/lessons/du-lieu/seed.sql`, built
+by `make course-data` into `learn/course-data.json` and loaded beside every lesson; the
+Sandbox keeps its samples and offers the course data too). A draft's stated result
+("Kết quả", whole or cut short with "… và N dòng nữa") is checked against DuckDB; a query
+shown failing ("**Lỗi**") must fail; a query that is not a SELECT on the course data, or that
+follows a statement changing it, is shown without Run. An exercise whose solution is not
+such a SELECT is a worked example, read and marked as read. Chapter quizzes say which lesson
+each question comes from; a unit shows its reading time beside a clock. DuckDB binds each
+query before the Stepper builds its steps, so its errors are DuckDB's own about the query as
+written; inf and nan are sent as text.
+
 Spec 045: each course is the author's outline (`docs/syllabus.md`, with its notes for
 writers; a test keeps the titles the same): 50 units numbered 01–50, `<course>-NN` (B17 is
 `basic-17`), each a lesson (Learn, Quiz, Practice; Learn and Quiz without SQL), a chapter

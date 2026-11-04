@@ -5,10 +5,10 @@
     "exercises": [
       {
         "title": "Thực hành: Tìm dữ liệu NULL",
-        "task": "List the name of the employees whose salary is unknown.",
-        "tables": ["employees"],
-        "reference": "SELECT name FROM employees WHERE salary IS NULL",
-        "starter": "SELECT name\nFROM employees\nWHERE salary = NULL",
+        "task": "List the name of the products whose price is unknown.",
+        "tables": ["products"],
+        "reference": "SELECT product_name FROM products WHERE price IS NULL",
+        "starter": "SELECT product_name\nFROM products\nWHERE price = NULL",
         "hint": "= NULL is never TRUE. Ask with IS NULL."
       }
     ]

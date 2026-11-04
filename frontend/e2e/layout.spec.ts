@@ -683,7 +683,7 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   const pane = await box(page.locator(".unit-stepper"));
   const picture = await box(diagram);
   expect(picture.x + picture.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
-  await expect(diagram.locator(".col-chip.dropped")).toContainText("customer_id");
+  await expect(diagram.locator(".col-chip.dropped").first()).toContainText("customer_id");
 });
 
 test("the run order and the player stay in view while the step's table scrolls", async ({
@@ -700,9 +700,10 @@ test("the run order and the player stay in view while the step's table scrolls",
   expect(Math.abs(track.y - top)).toBeLessThan(2);
   await expect(page.locator(".player")).toBeInViewport();
 
-  // Beside a lesson the whole column scrolls; the run order sticks to its top too.
-  await page.goto("/#/lesson/basic-10/learn");
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  // Beside a lesson the whole column scrolls; the run order sticks to its top too. A long,
+  // narrow table (24 months, 4 columns) scrolls with the column.
+  await page.goto("/#/lesson/basic-04/learn");
+  await page.getByRole("button", { name: "Run in Stepper" }).last().click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   const column = page.locator(".unit-stepper .workspace");
   await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));

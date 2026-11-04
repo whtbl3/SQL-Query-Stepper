@@ -10,6 +10,7 @@ import {
   canBeDone,
   continueTarget,
   courseCounts,
+  courseUnits,
   firstOpenStep,
   needsSignIn,
   nextUnit,
@@ -66,7 +67,7 @@ describe("the outline (spec 045)", () => {
   it("gives a lesson Learn, Quiz and Practice, a chapter quiz a quiz, a practice a practice", () => {
     expect(unit("basic-16").title).toBe("ORDER BY");
     expect(unit("basic-17").steps).toEqual(["learn", "quiz", "practice"]);
-    expect(unit("basic-01").steps).toEqual(["learn", "quiz"]);
+    expect(unit("basic-01").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-11")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
     expect(unit("basic-12")).toMatchObject({ kind: "practice", steps: ["practice"] });
     expect(unit("intermediate-46").kind).toBe("quiz");
@@ -94,11 +95,19 @@ describe("the outline (spec 045)", () => {
       const u = unitById(id);
       expect(u).toBeDefined();
       for (const step of ["learn", "quiz", "practice"] as const) {
-        if (content[step]) expect(u?.steps).toContain(step);
+        if (content[step]) expect(u?.steps, `${id} ${step}`).toContain(step);
       }
     }
     expect(hasContent(unit("basic-01"), "learn")).toBe(true);
-    expect(hasContent(unit("basic-17"), "learn")).toBe(false);
+    // Every unit of the three courses is written (spec 047): each has a step with content.
+    for (const course of ["basic", "intermediate", "advanced"] as const) {
+      for (const u of courseUnits(course)) {
+        expect(
+          u.steps.some((st) => hasContent(u, st)),
+          u.id,
+        ).toBe(true);
+      }
+    }
   });
 });
 

@@ -1,7 +1,9 @@
+import { useState } from "react";
+import { LessonBlocks } from "./LessonBlocks";
 import { SqlCode } from "./SqlCode";
-import { Check, TextBlock } from "./bits";
+import { Check, Inline, TextBlock } from "./bits";
 import { type Feedback, rowText } from "./feedback";
-import type { Exercise } from "./lesson";
+import type { Block, Exercise } from "./lesson";
 
 export type CheckState =
   | { state: "idle" }
@@ -38,25 +40,63 @@ function FeedbackView({ feedback, hint }: { feedback: Feedback; hint?: string })
   );
 }
 
-/** A practice step (spec 040, revision 3): one exercise at a time, checked by DuckDB. */
+/** An exercise's task: the template's plain text, or the author's blocks (spec 047). */
+function Task({ task }: { task: string | Block[] }) {
+  if (typeof task !== "string") {
+    return (
+      <div className="question task">
+        <LessonBlocks blocks={task} />
+      </div>
+    );
+  }
+  return (
+    <div className="question task">
+      {task
+        .split("\n\n")
+        .map((part) =>
+          part.startsWith("```sql\n") ? (
+            <SqlCode key={part} code={part.slice(7).replace(/\n```$/, "")} />
+          ) : (
+            <TextBlock key={part} text={part} />
+          ),
+        )}
+    </div>
+  );
+}
+
+/** A practice step (spec 040, revision 3): one exercise at a time, checked by DuckDB; a
+ *  worked example (spec 047) is read, its solution shown, and marked as read. */
 export function Practice({
   exercises,
+  intro,
+  outro,
   index,
   solved,
   check,
   onPick,
   onCheck,
+  onRead,
 }: {
   exercises: Exercise[];
+  intro?: Block[];
+  outro?: Block[];
   index: number;
   solved: number[];
   check: CheckState;
   onPick: (index: number) => void;
   onCheck: () => void;
+  onRead: () => void;
 }) {
   const exercise = exercises[index];
+  const [hintFor, setHintFor] = useState<number | null>(null);
+  const right = check.state === "done" && check.feedback.correct;
   return (
     <div className="practice">
+      {intro && index === 0 && (
+        <div className="unit-intro">
+          <LessonBlocks blocks={intro} />
+        </div>
+      )}
       {exercises.length > 1 && (
         <nav className="exercise-tabs" aria-label="Exercises">
           {exercises.map((e, i) => (
@@ -78,47 +118,85 @@ export function Practice({
           ))}
         </nav>
       )}
+      {exercise.part && <p className="question-from">{exercise.part}</p>}
       <h2>{exercise.title}</h2>
-      <div className="question task">
-        {exercise.task
-          .split("\n\n")
-          .map((part) =>
-            part.startsWith("```sql\n") ? (
-              <SqlCode key={part} code={part.slice(7).replace(/\n```$/, "")} />
+      <Task task={exercise.task} />
+      {exercise.hint && hintFor === index && (
+        <p className="hint-line">
+          Hint: <Inline text={exercise.hint} />
+        </p>
+      )}
+      {exercise.worked ? (
+        <>
+          <div className="exercise-explain worked">
+            <h3>Solution</h3>
+            <LessonBlocks blocks={exercise.solution ?? []} />
+          </div>
+          <p className="meta">
+            Only SELECT queries run here, so read this solution through; it is not checked.
+          </p>
+          <div className="quiz-actions">
+            {solved.includes(index) ? (
+              <span className="meta">
+                <Check /> Read
+              </span>
             ) : (
-              <TextBlock key={part} text={part} />
-            ),
+              <button type="button" className="btn btn-primary" onClick={onRead}>
+                Mark as read
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="meta">
+            Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right
+            {exercise.ordered ? "; the order of the rows counts" : ""}.
+          </p>
+          <div className="quiz-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={onCheck}
+              disabled={check.state === "running"}
+            >
+              {check.state === "running" ? "Checking…" : "Check my query"}
+            </button>
+            {exercise.hint && hintFor !== index && !right && (
+              <button type="button" className="btn" onClick={() => setHintFor(index)}>
+                See hint
+              </button>
+            )}
+          </div>
+          {check.state === "error" && (
+            <div className="result-note bad" role="alert">
+              <h3>Your query did not run</h3>
+              <p>{check.message}</p>
+              <p className="meta">
+                The Stepper shows the same error. Fix the query and check again.
+              </p>
+            </div>
           )}
-      </div>
-      <p className="meta">
-        Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right
-        {exercise.ordered ? "; the order of the rows counts" : ""}.
-      </p>
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={onCheck}
-        disabled={check.state === "running"}
-      >
-        {check.state === "running" ? "Checking…" : "Check my query"}
-      </button>
-      {check.state === "error" && (
-        <div className="result-note bad" role="alert">
-          <h3>Your query did not run</h3>
-          <p>{check.message}</p>
-          <p className="meta">The Stepper shows the same error. Fix the query and check again.</p>
+          {check.state === "done" && (
+            <FeedbackView
+              feedback={check.feedback}
+              hint={hintFor === index ? undefined : exercise.hint}
+            />
+          )}
+          {exercise.after && right && (
+            <div className="exercise-explain">
+              <h3>About the result</h3>
+              <LessonBlocks blocks={exercise.after} />
+            </div>
+          )}
+        </>
+      )}
+      {outro && index === exercises.length - 1 && solved.includes(index) && (
+        <div className="unit-intro unit-outro">
+          <LessonBlocks blocks={outro} />
         </div>
       )}
-      {check.state === "done" && <FeedbackView feedback={check.feedback} hint={exercise.hint} />}
-      {exercise.explain && (check.state === "done" ? check.feedback.correct : false) && (
-        <div className="exercise-explain">
-          <h3>What the result shows</h3>
-          {exercise.explain.split("\n\n").map((part) => (
-            <TextBlock key={part} text={part} />
-          ))}
-        </div>
-      )}
-      {solved.includes(index) && check.state === "idle" && (
+      {!exercise.worked && solved.includes(index) && check.state === "idle" && (
         <p className="meta">You solved this exercise before.</p>
       )}
     </div>

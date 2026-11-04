@@ -14,9 +14,17 @@ export interface QuizOption {
 
 export interface Question {
   question: string;
+  /** In a chapter quiz, the lesson the question comes from ("B04 · SELECT…", spec 047). */
+  from?: string;
+  /** More words of the question, when its title already says what it asks. */
+  text?: string;
   sql?: string;
+  /** A table or lines the question shows. */
+  blocks?: Block[];
   hint?: string;
   options: QuizOption[];
+  /** What follows the explanation (a result, a note), shown once the answer is given. */
+  after?: Block[];
 }
 
 /** A drawing in the Learn step (spec 044): `figures/<figure>.svg`, drawn in the page's
@@ -35,6 +43,15 @@ export interface HeadingBlock {
   heading: string;
 }
 
+/** A query in a lesson (spec 047): `run: false` when it is shown only (not a SELECT on the
+ *  course data, or after the unit changed the data); `fails` when it fails on purpose. */
+export interface SqlBlock {
+  sql: string;
+  caption?: string;
+  run?: boolean;
+  fails?: boolean;
+}
+
 /** An aside the author sets apart ("Bạn có biết?"); a blank line splits its paragraphs. */
 export interface NoteBlock {
   note: string;
@@ -43,6 +60,10 @@ export interface NoteBlock {
 /** A table written in the text, header row first; cells as written, with inline marks. */
 export interface TableBlock {
   table: string[][];
+  /** The stated result of the SQL block before it (spec 047). */
+  result?: boolean;
+  /** Rows of the result left out of the table ("… và N dòng nữa"). */
+  more?: number;
 }
 
 /** Lines shown as they are, such as a plain file's contents. */
@@ -52,7 +73,7 @@ export interface PlainBlock {
 
 export type Block =
   | { text: string }
-  | { sql: string; caption?: string }
+  | SqlBlock
   | FigureBlock
   | HeadingBlock
   | NoteBlock
@@ -61,25 +82,38 @@ export type Block =
 
 export interface Exercise {
   title: string;
-  task: string;
-  /** The sample tables the task is about. */
+  /** The part of a long practice it belongs to ("Phần 1. Phía ứng dụng"). */
+  part?: string;
+  /** The task: plain text (the template), or the author's blocks (spec 047). */
+  task: string | Block[];
+  /** The tables the task is about. */
   tables: string[];
   starter?: string;
-  reference: string;
+  /** The query whose result the learner's must match; none for a worked example. */
+  reference?: string;
   /** The task asks for a row order; otherwise rows compare as a multiset. */
   ordered?: boolean;
   hint?: string;
-  /** What the result shows, once the exercise is solved. */
-  explain?: string;
+  /** Read, never checked (spec 047): its solution is not a SELECT on the course data. */
+  worked?: boolean;
+  /** A worked example's solution, as the author wrote it. */
+  solution?: Block[];
+  /** The stated result of the reference, kept for the checks; not shown. */
+  result?: { table: string[][]; more?: number };
+  /** What follows the solution, shown once the exercise is solved. */
+  after?: Block[];
 }
 
 export interface Content {
   unit: string;
   /** Draft content written to try the screens; shown with a "Draft" tag until replaced. */
   draft?: boolean;
+  /** Minutes of reading, as the draft says ("5 phút đọc"). */
+  minutes?: number;
   learn?: { blocks: Block[] };
-  quiz?: { questions: Question[] };
-  practice?: { exercises: Exercise[] };
+  quiz?: { intro?: Block[]; questions: Question[] };
+  /** A chapter practice's opening, and its closing part ("Học gì tiếp?"), spec 047. */
+  practice?: { intro?: Block[]; exercises: Exercise[]; outro?: Block[] };
 }
 
 const files = import.meta.glob<Content>("./lessons/*.json", {
@@ -135,7 +169,9 @@ export function stepProgress(
   unit: Unit,
   progress: { done: string[]; skipped: string[] },
 ): { finished: number; total: number; percent: number } {
-  const steps = unit.steps.filter((s) => s !== "practice" || unit.runnable);
+  const steps = unit.steps.filter(
+    (s) => s !== "practice" || unit.runnable || hasContent(unit, "practice"),
+  );
   const finished = steps.filter((s) => {
     const key = `${unit.id}/${s}`;
     return progress.done.includes(key) || progress.skipped.includes(key);

@@ -2,13 +2,12 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
-import { LearnContents, sectionId, sectionsOf } from "./LearnContents";
-import { LessonFigure } from "./LessonFigure";
+import { LearnContents, sectionsOf } from "./LearnContents";
+import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
-import { sqlSpans } from "./SqlCode";
 import { StepBar } from "./StepBar";
-import { Inline, LessonTable, ProgressBar, TextBlock, Title } from "./bits";
+import { ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type StepId,
   type Unit,
@@ -128,6 +127,21 @@ export function UnitPage({
     if (step === "practice" && current) ask(current.starter ?? "", false);
   }, [step, current, ask]);
 
+  /** An exercise solved (or a worked example read); the step is done once all are. */
+  const markSolved = useCallback(
+    (index: number) => {
+      if (!unit) return;
+      update((p) => {
+        let next = markDone(p, exerciseKey(unit.id, index));
+        if (exercises.every((_, i) => next.done.includes(exerciseKey(unit.id, i)))) {
+          next = markDone(next, stepKey(unit.id, "practice"));
+        }
+        return next;
+      });
+    },
+    [unit, exercises, update],
+  );
+
   const onRan = useCallback(
     (ran: StepperRan) => {
       const waiting = awaiting.current;
@@ -137,23 +151,17 @@ export function UnitPage({
         setCheck({ state: "error", message: ran.error?.message ?? "" });
         return;
       }
-      checkAnswer(ran.sql, waiting.exercise.reference, waiting.exercise.ordered ?? false)
+      checkAnswer(ran.sql, waiting.exercise.reference ?? "", waiting.exercise.ordered ?? false)
         .then((result) => {
           setCheck({ state: "done", feedback: feedbackFor(result) });
           if (!result.correct) return;
-          update((p) => {
-            let next = markDone(p, exerciseKey(unit.id, waiting.index));
-            if (exercises.every((_, i) => next.done.includes(exerciseKey(unit.id, i)))) {
-              next = markDone(next, stepKey(unit.id, "practice"));
-            }
-            return next;
-          });
+          markSolved(waiting.index);
         })
         .catch((e: unknown) =>
           setCheck({ state: "error", message: e instanceof Error ? e.message : String(e) }),
         );
     },
-    [unit, exercises, update],
+    [unit, markSolved],
   );
 
   if (!unit || !step) {
@@ -202,7 +210,7 @@ export function UnitPage({
   const key = (s: StepId) => stepKey(unit.id, s);
 
   let body: JSX.Element;
-  if (step === "practice" && !unit.runnable) {
+  if (step === "practice" && !unit.runnable && !hasContent(unit, "practice")) {
     body = (
       <div className="empty-note">
         <h2>Practice is not available yet</h2>
@@ -236,47 +244,7 @@ export function UnitPage({
             </button>
           </div>
         )}
-        {blocks.map((block) =>
-          "sql" in block ? (
-            <figure key={block.sql} className="sql-block">
-              <pre>
-                <code>{sqlSpans(block.sql)}</code>
-              </pre>
-              <figcaption>
-                {block.caption && (
-                  <span>
-                    <Inline text={block.caption} />
-                  </span>
-                )}
-                {run && (
-                  <button type="button" className="btn btn-small" onClick={() => run(block.sql)}>
-                    Run in Stepper
-                  </button>
-                )}
-              </figcaption>
-            </figure>
-          ) : "heading" in block ? (
-            <h2 key={block.heading} id={sectionId(blocks, block)} className="learn-heading">
-              <Inline text={block.heading} />
-            </h2>
-          ) : "figure" in block ? (
-            <LessonFigure key={block.figure} block={block} />
-          ) : "note" in block ? (
-            <aside key={block.note} className="lesson-note">
-              {block.note.split("\n\n").map((part) => (
-                <TextBlock key={part} text={part} />
-              ))}
-            </aside>
-          ) : "table" in block ? (
-            <LessonTable key={block.table.flat().join("|")} rows={block.table} />
-          ) : "plain" in block ? (
-            <pre key={block.plain} className="lesson-plain">
-              {block.plain}
-            </pre>
-          ) : (
-            <TextBlock key={block.text} text={block.text} />
-          ),
-        )}
+        <LessonBlocks blocks={blocks} run={run} />
         <div className="step-end">
           <a
             className="btn btn-primary btn-large"
@@ -293,6 +261,7 @@ export function UnitPage({
       <Quiz
         key={unit.id}
         questions={content?.quiz?.questions ?? []}
+        intro={content?.quiz?.intro}
         done={progress.done.includes(key("quiz"))}
         onFinish={() => update((p) => markDone(p, key("quiz")))}
         onSkip={() => {
@@ -307,6 +276,8 @@ export function UnitPage({
       <>
         <Practice
           exercises={exercises}
+          intro={content?.practice?.intro}
+          outro={content?.practice?.outro}
           index={exercise}
           solved={solved}
           check={check}
@@ -317,6 +288,7 @@ export function UnitPage({
             setCheck({ state: "running" });
             ask(sql.current, true);
           }}
+          onRead={() => markSolved(exercise)}
         />
         {progress.done.includes(key("practice")) && (
           <div className="step-end">
@@ -347,6 +319,7 @@ export function UnitPage({
           <p className="meta">
             {content?.draft && <span className="draft-tag">Draft content</span>}
             {`${KIND_NAME[unit.kind]}, ${unit.number} of ${units.length}`}
+            {content?.minutes ? <ReadingTime minutes={content.minutes} /> : null}
             {unit.clause && unit.clause !== "beyond" && (
               <>
                 {", on "}

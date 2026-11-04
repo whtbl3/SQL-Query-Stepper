@@ -71,7 +71,7 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
     );
   }
   // The course's progress, step by step: a lesson two thirds through counts two thirds.
-  const lessons = courseUnits(course.id).filter(canBeDone);
+  const lessons = courseUnits(course.id).filter((u) => canBeDone(u, hasContent));
   const finished = lessons.reduce((sum, lesson) => {
     const p = stepProgress(lesson, progress);
     return sum + (p.total ? p.finished / p.total : 0);

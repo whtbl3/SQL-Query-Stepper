@@ -79,7 +79,7 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
     (window as unknown as { stayed: boolean }).stayed = true;
   });
   await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
+  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hà Nội'");
 
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await expect(page).toHaveURL(/basic-10\/quiz$/);
@@ -97,12 +97,12 @@ test("the quiz has hints, explains a wrong answer, and can be skipped", async ({
   await expect(page.locator(".quiz-card")).toContainText("Question 1 of 2");
   await page.getByRole("button", { name: "See hint" }).click();
   await expect(page.locator(".hint-line")).toContainText("Hint:");
-  await page.getByText("Every customer not in Hanoi, including those with no city").click();
+  await page.getByText("Every customer but An, including those with no email").click();
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.locator(".result-note")).toContainText("Not quite");
-  await expect(page.locator(".options label.is-right")).toContainText("city is known");
+  await expect(page.locator(".options label.is-right")).toContainText("email is known");
   await page.getByRole("button", { name: "Next question" }).click();
-  await page.getByText("WHERE city IS NULL").click();
+  await page.getByText("WHERE email IS NULL").click();
   await page.getByRole("button", { name: "Submit" }).click();
   await page.getByRole("button", { name: "See the result" }).click();
   await expect(page.locator(".quiz-card")).toContainText("1 of 2 right");
@@ -121,10 +121,13 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   await page.getByRole("button", { name: "Check my query" }).click();
   const note = page.locator(".result-note");
   await expect(note).toContainText("Other rows");
-  await expect(note).toContainText("1 row of the answer is missing from yours.");
+  await expect(note).toContainText("3 rows of the answer are missing from yours.");
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
 
-  await typeQuery(page, "SELECT name FROM customers WHERE city <> 'Hanoi' OR city IS NULL");
+  await typeQuery(
+    page,
+    "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn' OR email IS NULL",
+  );
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(note).toContainText("Correct");
   await expect(step(page, "Practice")).toContainText("Done");
@@ -163,16 +166,14 @@ test("Continue returns to the step opened last", async ({ page }) => {
   await expect(page).toHaveURL(/basic-10\/quiz$/);
 });
 
-test("a unit without content says so, without an empty Stepper", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-02");
-  await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await page.goto("/#/lesson/basic-21");
+test("a chapter quiz has its quiz only, with where each question comes from", async ({ page }) => {
+  // Every unit of the three courses is written (spec 047): none says "No content yet".
+  await fresh(page, "#/lesson/basic-21");
   await expect(
     page.getByRole("heading", { name: "Quiz: Sắp xếp & giới hạn", level: 1 }),
   ).toBeVisible();
   await expect(page.locator(".unit-head")).toContainText("Chapter quiz, 21 of 50");
-  await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
+  await expect(page.locator(".question-from")).toContainText("B16");
   await expect(step(page, "Quiz")).toBeVisible();
   await expect(step(page, "Learn")).toHaveCount(0);
 });
@@ -187,7 +188,7 @@ test("a chapter quiz and a chapter practice are units of their own (spec 045)", 
   await expect(
     page.getByRole("heading", { name: "Thực hành: Truy vấn đầu tiên", level: 1 }),
   ).toBeVisible();
-  await typeQuery(page, "SELECT name, city FROM customers");
+  await typeQuery(page, "SELECT full_name, city FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.locator(".result-note")).toContainText("Correct");
   await expect(step(page, "Practice")).toContainText("Done");
@@ -213,11 +214,20 @@ test("old addresses and progress follow the new numbering", async ({ page }) => 
   expect(JSON.parse(stored ?? "{}")).toMatchObject({ v: 2, done: ["basic-06/learn"] });
 });
 
-test("an Advanced lesson beyond SELECT says practice is not available yet", async ({ page }) => {
+test("an Advanced practice beyond SELECT is worked examples, read and marked as read", async ({
+  page,
+}) => {
   await fresh(page, "#/lesson/advanced-07/practice");
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Practice is not available yet" })).toBeVisible();
-  await expect(step(page, "Practice")).toContainText("Not available yet");
+  await expect(page.locator(".exercise-explain.worked")).toContainText("INSERT");
+  await expect(page.getByRole("button", { name: "Check my query" })).toHaveCount(0);
+  const tabs = page.locator(".exercise-tabs button");
+  const count = Math.max(await tabs.count(), 1);
+  for (let i = 0; i < count; i++) {
+    if (count > 1) await tabs.nth(i).click();
+    await page.getByRole("button", { name: "Mark as read" }).click();
+  }
+  await expect(step(page, "Practice")).toContainText("Done");
 });
 
 test("the knowledge map puts lessons on their clause and marks the next one", async ({ page }) => {
@@ -415,7 +425,7 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
   // Running an example opens it with that example.
   await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
+  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'an.nguyen@mail.vn'");
   // Its WHERE step draws its diagram.
   await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
   await expect(page.locator(".unit-stepper .diagrams")).toBeVisible();
@@ -530,6 +540,9 @@ test("a lesson in the author's own format: an aside, a table, and what a solved 
   page,
 }) => {
   await fresh(page, "#/lesson/basic-01/learn");
+  // Its reading time, beside a clock, under the title (spec 047).
+  await expect(page.locator(".unit-head .reading-time")).toContainText("5 phút đọc");
+  await expect(page.locator(".unit-head .clock-icon")).toBeVisible();
   const note = page.locator(".lesson-note").first();
   await expect(note).toContainText("Bạn có biết?");
   const table = page.locator(".lesson-table").first();
@@ -542,7 +555,7 @@ test("a lesson in the author's own format: an aside, a table, and what a solved 
   // What a result shows appears once the exercise is solved (on a test lesson).
   await page.goto("/#/lesson/basic-12/practice");
   await expect(page.locator(".exercise-explain")).toHaveCount(0);
-  await typeQuery(page, "SELECT name, city FROM customers");
+  await typeQuery(page, "SELECT full_name, city FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.locator(".result-note")).toContainText("Correct");
   await expect(page.locator(".exercise-explain")).toContainText("một dòng");

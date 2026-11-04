@@ -47,6 +47,7 @@
 | 43 | Sign-in for one local account; My Activity with streak and XP | Implemented | [043](../specs/043-login-activity/spec.md) |
 | 44 | Figures in lessons; lessons written as checked drafts; sections and contents; the Stepper on request | Implemented | [044](../specs/044-lesson-figures/spec.md) |
 | 45 | The new syllabus: fifty numbered units a course, chapter quizzes and practices of their own | Implemented | [045](../specs/045-syllabus-50/spec.md) |
+| 47 | The three courses' content (150 drafts) on the course's own data; stated results checked by DuckDB; worked examples beyond SELECT; reading time | Implemented | [047](../specs/047-course-content/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

@@ -7,22 +7,22 @@
         "text": "WHERE runs right after FROM. It tests its condition on every row and keeps a row only when the condition is TRUE."
       },
       {
-        "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'Hanoi' or NULL <> 'Hanoi', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
+        "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'an.nguyen@mail.vn' or NULL <> 'an.nguyen@mail.vn', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
       },
       {
-        "sql": "SELECT name, city\nFROM customers\nWHERE city = 'Hanoi'",
-        "caption": "Customers in Hanoi. Step to WHERE and read why each row is kept or dropped."
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'Hà Nội'",
+        "caption": "Customers in Hà Nội. Step to WHERE and read why each row is kept or dropped."
       },
       {
-        "sql": "SELECT name, city\nFROM customers\nWHERE city <> 'Hanoi'",
-        "caption": "The opposite condition. Look for the customer whose city is NULL: is the row here?"
+        "sql": "SELECT full_name, email\nFROM customers\nWHERE email <> 'an.nguyen@mail.vn'",
+        "caption": "Every email but An's. Look for the customers whose email is NULL: are their rows here?"
       },
       {
         "text": "To ask for unknown values, use IS NULL or IS NOT NULL. They always answer TRUE or FALSE, never NULL."
       },
       {
-        "sql": "SELECT name, city\nFROM customers\nWHERE city IS NULL",
-        "caption": "Customers whose city is unknown."
+        "sql": "SELECT full_name, email\nFROM customers\nWHERE email IS NULL",
+        "caption": "Customers whose email is unknown."
       }
     ]
   },
@@ -30,39 +30,39 @@
     "questions": [
       {
         "question": "Which customers does this query keep?",
-        "sql": "SELECT name\nFROM customers\nWHERE city <> 'Hanoi'",
+        "sql": "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn'",
         "options": [
           {
-            "text": "Every customer not in Hanoi, including those with no city",
-            "why": "For a customer with no city, NULL <> 'Hanoi' is NULL, not TRUE, so WHERE drops the row."
+            "text": "Every customer but An, including those with no email",
+            "why": "For a customer with no email, NULL <> 'an.nguyen@mail.vn' is NULL, not TRUE, so WHERE drops the row."
           },
           {
-            "text": "Every customer whose city is known and is not Hanoi",
+            "text": "Every customer whose email is known and is not An's",
             "correct": true,
-            "why": "Rows with a known city other than Hanoi make the condition TRUE; a NULL city makes it NULL, and NULL is dropped."
+            "why": "A known email other than An's makes the condition TRUE; a NULL email makes it NULL, and NULL is dropped."
           },
           {
             "text": "No one: <> cannot compare text",
             "why": "<> compares text like any other value; only NULL makes the answer unknown."
           }
         ],
-        "hint": "Work out NULL <> 'Hanoi' for a customer with no city, then remember what WHERE does with a condition that is not TRUE."
+        "hint": "Work out NULL <> 'an.nguyen@mail.vn' for a customer with no email, then remember what WHERE does with a condition that is not TRUE."
       },
       {
-        "question": "Which condition finds the customers whose city is unknown?",
+        "question": "Which condition finds the customers whose email is unknown?",
         "hint": "An unknown value is never equal to anything, not even to another unknown value.",
         "options": [
           {
-            "text": "WHERE city = NULL",
-            "why": "city = NULL compares with an unknown value, so it is NULL for every row and WHERE keeps none."
+            "text": "WHERE email = NULL",
+            "why": "email = NULL compares with an unknown value, so it is NULL for every row and WHERE keeps none."
           },
           {
-            "text": "WHERE city IS NULL",
+            "text": "WHERE email IS NULL",
             "correct": true,
             "why": "IS NULL asks whether the value is missing and answers TRUE or FALSE, never NULL."
           },
           {
-            "text": "WHERE city <> NULL",
+            "text": "WHERE email <> NULL",
             "why": "Like = NULL, any comparison with NULL is NULL, so no row is kept."
           }
         ]
@@ -72,12 +72,12 @@
   "practice": {
     "exercises": [
       {
-        "title": "Not in Hanoi, unknown cities included",
-        "task": "List the name of every customer who is not in Hanoi, including the customers whose city is unknown.",
+        "title": "Not An's email, unknown emails included",
+        "task": "List the name of every customer whose email is not An's (an.nguyen@mail.vn), including the customers whose email is unknown.",
         "tables": ["customers"],
-        "starter": "SELECT name\nFROM customers\nWHERE city <> 'Hanoi'",
-        "reference": "SELECT name FROM customers WHERE city <> 'Hanoi' OR city IS NULL",
-        "hint": "A NULL city makes city <> 'Hanoi' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL."
+        "starter": "SELECT full_name\nFROM customers\nWHERE email <> 'an.nguyen@mail.vn'",
+        "reference": "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn' OR email IS NULL",
+        "hint": "A NULL email makes email <> 'an.nguyen@mail.vn' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL."
       }
     ]
   }
