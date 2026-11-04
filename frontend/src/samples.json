@@ -27,6 +27,14 @@
     {
       "name": "customer_rfm",
       "markdown": "| customer_id | recency_days | frequency | monetary | r_score | f_score |\n|---|---|---|---|---|---|\n| 1  | 5   | 12 | 980 | 3 | 3 |\n| 2  | 12  | 9  | 640 | 3 | 3 |\n| 3  | 30  | 6  | 420 | 2 | 2 |\n| 4  | 45  | 5  | 310 | 2 | 2 |\n| 5  | 8   | 1  | 60  | 3 | 1 |\n| 6  | 3   | 1  | 45  | 3 | 1 |\n| 7  | 120 | 7  | 380 | 1 | 2 |\n| 8  | 150 | 4  | 150 | 1 | 2 |\n| 9  | 200 | 1  | 30  | 1 | 1 |\n| 10 | 60  | 2  | 90  | 2 | 1 |\n"
+    },
+    {
+      "name": "departments",
+      "markdown": "| department_id | department_name | location |\n|---|---|---|\n| 1 | Ban Giám đốc | Hà Nội |\n| 2 | Kinh doanh | Hà Nội |\n| 3 | Kỹ thuật | TP. Hồ Chí Minh |\n| 4 | Marketing | TP. Hồ Chí Minh |\n| 5 | Kho vận | Đà Nẵng |\n| 6 | Pháp chế | Hà Nội |\n"
+    },
+    {
+      "name": "suppliers",
+      "markdown": "| supplier_id | supplier_name | contact_name | phone | city |\n|---|---|---|---|---|\n| 1 | Công ty May Việt | Nguyễn Thị Hoa | 0241000001 | Hà Nội |\n| 2 | Điện máy Sao Mai | Trần Văn Bình | 0281000002 | TP. Hồ Chí Minh |\n| 3 | Gia dụng An Phú | Lê Văn Cường | 0236100003 | Đà Nẵng |\n| 4 | Phụ kiện Tân Tiến | Phạm Thị Dung | NULL | Cần Thơ |\n| 5 | Thời trang Lụa Xanh | Hoàng Thị Yến | 0234100005 | Huế |\n| 6 | Linh kiện Bắc Hà | NULL | 0225100006 | Hải Phòng |\n"
     }
   ],
   "examples": [

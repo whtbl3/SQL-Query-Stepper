@@ -525,3 +525,25 @@ test("every lesson figure sits in its place, named and captioned, drawn for the 
     );
   }
 });
+
+test("a lesson in the author's own format: an aside, a table, and what a solved result shows", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-01/learn");
+  const note = page.locator(".lesson-note").first();
+  await expect(note).toContainText("Bạn có biết?");
+  const table = page.locator(".lesson-table").first();
+  await expect(table.locator("th").first()).toHaveText("ngay_han");
+  // The text column holds the table: the page itself does not scroll sideways.
+  const wide = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(wide).toBe(false);
+  await page.goto("/#/lesson/basic-01/practice");
+  await page.getByRole("button", { name: "Exercise 2" }).click();
+  await expect(page.locator(".exercise-explain")).toHaveCount(0);
+  await typeQuery(page, "SELECT * FROM suppliers");
+  await page.getByRole("button", { name: "Check my query" }).click();
+  await expect(page.locator(".result-note")).toContainText("Correct");
+  await expect(page.locator(".exercise-explain")).toContainText("Phụ kiện Tân Tiến");
+});

@@ -26,9 +26,34 @@ each draft and its lesson file the same, so a later edit goes in the draft.
   port 8000). Check a draft any time with `make lesson-check ID=basic-01`.
 - Only a new or changed `[Figure]` needs Claude: until it is drawn, its place says the
   figure could not be shown, and the rest of the lesson is already there.
-- Figures are saved as `frontend/src/learn/figures/<id>-<n>.svg` (n counts the lesson's
+- Figures named by a picture's file live in `docs/lessons/images/<id>/`; `[Figure]` blocks
+  are saved as `frontend/src/learn/figures/<id>-<n>.svg` (n counts the lesson's
   figures from 1), or by the `Name:` you give; the script that drew them is kept in
   `docs/lessons/figures/<id>.py`.
+
+## Your own format (plain Markdown)
+
+Write the draft as an ordinary Markdown article, as `docs/lessons/basic-01.md` does. The
+template's labels below still work, and both can be mixed.
+
+- The file name is the unit (`basic-01.md`); the `# Title` line and a `*5 phút đọc*` line
+  under it are left out (the title is the outline's).
+- Everything before `## Quiz` / `## Thực hành` is Learn. Text before the first `##` is the
+  opening; each `## Title` after it is a section in the contents.
+- A picture: `![what it shows](images/basic-01/fig-01-name.svg)`, then `*Hình 1. Caption.*`
+  on its own line. Claude draws it into `docs/lessons/images/basic-01/`, so the draft's own
+  preview shows it too.
+- `> **Bạn có biết?** …` is an aside; a `>` line alone splits its paragraphs.
+- A Markdown table (`| a | b |`) is shown as a table. Short lines after a sentence ending in
+  ":" (a file's contents) are shown as written.
+- `**bold**`, `*italic*` and `` `code` `` work inside the text.
+- Quiz: `### Câu 1`, the question on the next lines, options `- A. …`, then
+  `**Đáp án: B.** why`, one explanation for every option.
+- Practice: `### Bài 1. Title`, the task (a query in it is shown as code; `Gợi ý: …` is the
+  hint), then `**Lời giải**` and the query, `**Kết quả:**` and its table, then what the
+  result shows, which appears once the learner solves it. The tables come from the query.
+  The stated result is checked against DuckDB, so a wrong cell fails the checks; new tables
+  are added to the samples from it.
 
 ## Template
 

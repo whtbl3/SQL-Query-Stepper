@@ -18,6 +18,9 @@ def load_column(values: list[str | None]) -> tuple[str, list]:
     [
         (["1", "-2", None], "BIGINT", [1, -2, None]),
         (["1", "2.5"], "DOUBLE", [1.0, 2.5]),
+        # A number written with a leading zero is a code (a phone number), kept as text.
+        (["0241000001", None], "VARCHAR", ["0241000001", None]),
+        (["0", "0.5", "-0.25"], "DOUBLE", [0.0, 0.5, -0.25]),
         (["true", "FALSE", None], "BOOLEAN", [True, False, None]),
         (["2024-01-31", None], "DATE", [datetime.date(2024, 1, 31), None]),
         (

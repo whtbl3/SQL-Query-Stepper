@@ -7,7 +7,7 @@ import { LessonFigure } from "./LessonFigure";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
-import { Inline, ProgressBar, TextBlock, Title } from "./bits";
+import { Inline, LessonTable, ProgressBar, TextBlock, Title } from "./bits";
 import {
   type StepId,
   type Unit,
@@ -260,6 +260,18 @@ export function UnitPage({
             </h2>
           ) : "figure" in block ? (
             <LessonFigure key={block.figure} block={block} />
+          ) : "note" in block ? (
+            <aside key={block.note} className="lesson-note">
+              {block.note.split("\n\n").map((part) => (
+                <TextBlock key={part} text={part} />
+              ))}
+            </aside>
+          ) : "table" in block ? (
+            <LessonTable key={block.table.flat().join("|")} rows={block.table} />
+          ) : "plain" in block ? (
+            <pre key={block.plain} className="lesson-plain">
+              {block.plain}
+            </pre>
           ) : (
             <TextBlock key={block.text} text={block.text} />
           ),

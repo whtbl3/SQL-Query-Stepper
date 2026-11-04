@@ -1,144 +1,228 @@
-# Bài: basic-01
+# Database là gì?
+*5 phút đọc*
 
-## Learn
+Hãy hình dung một cửa hàng quần áo nhỏ vừa khai trương. Những ngày đầu, chủ cửa hàng ghi mọi đơn hàng vào một cuốn sổ: ngày bán, tên khách, món hàng, số tiền. Vài tháng sau, cuốn sổ kín trang, chị chuyển sang ghi bằng file bảng tính trên máy. Rồi cửa hàng mở bán online, thuê thêm ba nhân viên, mỗi ngày có hàng trăm đơn. Một hôm, chị muốn biết: *"Tháng trước, khách nào mua nhiều nhất?"* Và chị nhận ra rằng để trả lời câu hỏi tưởng chừng đơn giản ấy, mình phải lục lại hàng chục file, mỗi file lại do một người ghi theo một kiểu khác nhau.
 
-Chị Hà bán quần áo online. Chị cùng Lan và Minh theo dõi đơn hàng trong **một Google Sheet dùng chung**. Cách này tiện: ai cũng xem được thông tin mới nhất, không phải gửi file qua lại.
 
-Một hôm, khách gọi hỏi đơn số 7. Lan thấy ô trạng thái ghi "Đã giao", nhưng Minh nói hàng vẫn ở kho. Hóa ra một người đã đổi trạng thái khi chưa xác nhận với kho. Cả nhóm dùng chung một bảng, nhưng bảng tính tự nó không biết thế nào mới là một đơn đã giao hợp lệ.
+![Ba chặng: từ cuốn sổ ghi tay, sang một file bảng tính, rồi thành nhiều file lộn xộn với tên và cột đặt khác nhau, kèm câu hỏi "Tháng trước, khách nào mua nhiều nhất?"](images/basic-01/fig-01-tu-so-den-file.svg)
 
-Khi công việc lớn dần, chị Hà cần quản lý dữ liệu theo quy tắc rõ ràng: ai được đổi trạng thái, giá trị nào hợp lệ, và việc cập nhật đơn cùng tồn kho phải đi cùng nhau.
+*Hình 1. Dữ liệu tăng dần theo thời gian, và cách ghi chép cũ bắt đầu không theo kịp.*
 
-[Vẽ]
-Tên: basic-01-ba-ban-file
-Loại: so sánh hai cột
-Bố cục: Cột trái ghi "Sửa trực tiếp trong Sheet"; cột phải ghi "Sửa qua ứng dụng". Không vẽ nhiều bản sao của Sheet.
-Cột trái: Một bảng có hàng "Đơn 7 | Đã giao"; bên dưới là nhãn "Kho: chưa xác nhận giao". Mũi tên từ người dùng đi thẳng tới ô trạng thái, ô này được tô màu cảnh báo.
-Cột phải: Người dùng → Ứng dụng → kiểm tra "Kho đã xác nhận?" → nếu "Chưa", dừng và giữ nguyên trạng thái trong database; nếu "Rồi", gửi yêu cầu cập nhật qua DBMS → Database.
-Chú thích dưới hình: "Quy tắc kiểm tra phải được thiết kế; database không tự biết kho đã giao hay chưa."
+Câu chuyện này không hề hiếm. Mỗi ngày có thêm rất nhiều dữ liệu mới, và điều quan trọng không chỉ là *giữ* được dữ liệu, mà là giữ cho nó **ngăn nắp, an toàn, và tìm lại được ngay khi cần**. Đó chính là việc mà database được sinh ra để làm.
 
-### Database là gì
+## Database
 
-**Database** (cơ sở dữ liệu) là tập hợp dữ liệu được tổ chức để lưu trữ, tìm kiếm và cập nhật. Trong trường hợp của chị Hà, database lưu thông tin đơn hàng, khách hàng và sản phẩm theo cấu trúc xác định.
+**Database** (cơ sở dữ liệu) là một tập hợp dữ liệu được tổ chức theo một cấu trúc xác định, để máy tính có thể lưu trữ, tìm kiếm và cập nhật một cách nhanh chóng.
 
-Google Sheet cũng có thể lưu những dữ liệu ấy và cho nhiều người dùng chung. Khác biệt cần chú ý ở đây không phải số bản dữ liệu, mà là **cách quản lý dữ liệu**: ứng dụng gửi yêu cầu đọc hoặc sửa tới hệ quản trị cơ sở dữ liệu (DBMS), nơi có thể áp dụng các quy tắc đã thiết lập trước khi ghi thay đổi.
+Điểm mấu chốt nằm ở chữ *cấu trúc*. Một file thông thường có thể có cấu trúc, cũng có thể không. Chẳng hạn, đây là một file ghi chú công việc:
 
-Chẳng hạn, thay vì sửa trực tiếp ô trạng thái, Lan gửi yêu cầu cập nhật đơn 7 qua ứng dụng. Ứng dụng và DBMS phối hợp kiểm tra quyền của Lan, trạng thái hợp lệ và những điều kiện cần thiết rồi mới ghi. Các quy tắc nghiệp vụ cụ thể, như phải có xác nhận từ kho, cần được thiết kế trong ứng dụng hoặc database; chúng không tự xuất hiện chỉ vì dùng database.
+Thứ 2: gọi nhà cung cấp May Việt
+Thứ 3 - kiểm kho áo thun (gấp!)
+gửi báo giá cho anh An trước thứ 5
 
-### DBMS
+Với chúng ta, file này khá dễ hiểu: mỗi dòng là một việc cần làm. Nhưng với máy tính, nó chỉ là một chuỗi ký tự. Máy không biết đâu là ngày, đâu là nội dung, việc nào gấp. Muốn tìm "những việc có hạn trong tuần này", bạn phải viết riêng một chương trình đọc từng dòng và đoán xem người viết đã ghi theo kiểu gì.
 
-**DBMS** (Database Management System, hệ quản trị cơ sở dữ liệu) là phần mềm quản lý database. Ứng dụng gửi yêu cầu đọc hoặc ghi đến DBMS; DBMS xử lý yêu cầu và trả kết quả.
+Database thì khác. Dữ liệu được sắp xếp theo một khuôn mẫu đã khai báo trước, ví dụ một bảng với các cột rõ ràng:
 
-DBMS giúp lưu và tìm dữ liệu, kiểm soát quyền truy cập, áp dụng các ràng buộc được khai báo và xử lý các giao dịch khi có nhiều thay đổi. Việc sao lưu, khôi phục cần được cấu hình và thực hiện phù hợp; DBMS không tự bảo đảm mọi dữ liệu đều có bản sao lưu.
+| ngay_han | noi_dung | muc_do |
+|---|---|---|
+| 2025-12-01 | Gọi nhà cung cấp May Việt | bình thường |
+| 2025-12-02 | Kiểm kho áo thun | gấp |
+| 2025-12-04 | Gửi báo giá cho anh An | bình thường |
 
-Một số DBMS phổ biến:
+Mỗi cột chứa một loại thông tin, mỗi dòng là một việc. Nhờ vậy, câu hỏi "việc gấp nào có hạn trước ngày 03/12?" được trả lời gần như ngay lập tức, kể cả khi danh sách có cả triệu dòng.
 
-- MySQL, PostgreSQL, SQL Server, Oracle: chạy trên máy chủ, phục vụ nhiều người cùng lúc.
-- SQLite, DuckDB: chạy ngay trong một chương trình trên máy.
+> **Bạn có biết?** Bên trong, database thường không lưu dữ liệu dưới dạng văn bản để con người đọc, mà dưới dạng nhị phân, được nén và sắp xếp sao cho máy tính đọc ghi nhanh nhất. Bạn không mở một file database bằng trình soạn thảo văn bản như cách mở một file ghi chú.
 
-Trong cách nói hằng ngày, người ta hay gọi "database MySQL". Nói cho chính xác, MySQL là DBMS, còn database là dữ liệu mà MySQL quản lý.
+## Hệ quản trị cơ sở dữ liệu
 
-[Vẽ]
-Tên: basic-01-vai-tro-dbms
-Loại: sơ đồ luồng trái sang phải
-Bố cục: Ba khối theo hàng ngang: "Lan trên ứng dụng bán hàng" → "DBMS" → "Database". Dưới Database vẽ hai bảng nhỏ ghi "orders" và "products".
-Mũi tên đi: Lan → ứng dụng: "Xem đơn 7"; ứng dụng → DBMS: "Yêu cầu đọc dữ liệu"; DBMS → Database: "Đọc bảng orders"; mũi tên ngược về Lan: "Trạng thái đơn 7".
-Nhấn mạnh: DBMS là phần mềm nhận và xử lý yêu cầu; database là dữ liệu được quản lý. Không vẽ Lan hoặc ứng dụng sửa trực tiếp ô dữ liệu.
+Nếu dữ liệu được lưu ở dạng chỉ máy tính hiểu, vậy ai đọc và ghi nó cho đúng? Đó là việc của một phần mềm gọi là **hệ quản trị cơ sở dữ liệu** (Database Management System, viết tắt là **DBMS**).
 
-### SQL
+DBMS là người trung gian giữa bạn và dữ liệu. Bạn không trực tiếp mở và sửa các file dữ liệu; bạn gửi yêu cầu cho DBMS, chẳng hạn *"cho tôi danh sách đơn hàng tháng 11"*, và DBMS lo phần còn lại: dữ liệu nằm ở đâu, đọc theo cách nào cho nhanh, rồi trả kết quả về cho bạn. DBMS cũng là người gác cổng: nó kiểm tra bạn có được phép xem dữ liệu đó không, và dữ liệu bạn ghi vào có hợp lệ không.
 
-**SQL** (Structured Query Language) là ngôn ngữ để viết những yêu cầu gửi đến DBMS. Khi khách gọi hỏi đơn số 7, Lan không mở file ra dò từng dòng. Cô gửi đến DBMS câu sau:
 
-SELECT order_id, status
-FROM orders
-WHERE order_id = 7
+![Ba người dùng ở cửa hàng, kho và nơi khác gửi câu lệnh SQL tới DBMS; DBMS kiểm tra quyền và tính hợp lệ, đọc ghi kho dữ liệu nhị phân đã khóa, rồi trả bảng kết quả về cho người dùng](images/basic-01/fig-02-dbms-trung-gian.svg)
 
-> Câu này hỏi: trong `orders`, nơi lưu các đơn hàng, cho xem mã đơn và trạng thái của đơn số 7.
+*Hình 2. Mọi yêu cầu đều đi qua DBMS. Người dùng không chạm trực tiếp vào file dữ liệu.*
 
-Câu lệnh chỉ nói muốn lấy gì, không nói lấy bằng cách nào. Đơn 7 nằm ở đâu trên đĩa, đọc nó ra sao là việc của DBMS. Minh gõ đúng câu đó cũng nhận đúng kết quả đó, vì cả hai cùng hỏi một database.
+Một số DBMS phổ biến mà bạn sẽ hay nghe tên: MySQL, PostgreSQL, Microsoft SQL Server, Oracle, SQLite. Môi trường học trong app này cũng là một DBMS.
 
-Việc sửa dữ liệu, như đổi trạng thái đơn 7 thành "Đã giao", cũng được viết bằng SQL. Hầu hết DBMS đều hiểu SQL, nên học một lần là dùng được ở nhiều nơi. Cách viết từng câu lệnh sẽ học từ các bài sau.
+Để "nói chuyện" với DBMS, bạn dùng một ngôn ngữ gọi là **SQL** (Structured Query Language). Điều thú vị của SQL là bạn chỉ cần **mô tả kết quả mình muốn có**, chứ không cần chỉ ra từng bước để lấy nó. DBMS sẽ tự tìm cách thực hiện hiệu quả nhất.
 
-### Khi nào cần database thay vì bảng tính?
+> **Một ngôn ngữ, nhiều hệ quản trị.** Mỗi DBMS có vài điểm riêng, nhưng hầu hết các hệ quản trị cơ sở dữ liệu quan hệ đều tuân theo chuẩn SQL. Vì vậy, những gì bạn học trong khóa này dùng được trên hầu hết các hệ. Ở chỗ nào các hệ làm khác nhau, bài học sẽ ghi chú rõ.
 
-Google Sheet rất hữu ích khi nhóm nhỏ cần cùng xem và sửa một bảng. Nó cũng có phân quyền, xác thực dữ liệu và lịch sử phiên bản. Không cần chuyển sang database chỉ vì có thêm người cùng làm.
+Nếu đã biết một ngôn ngữ lập trình như Python hay Java, bạn cũng có thể làm việc với database thông qua thư viện của ngôn ngữ đó. Nhưng bên dưới, các thư viện ấy vẫn gửi câu lệnh SQL tới DBMS, nên hiểu SQL giúp bạn biết chính xác chuyện gì đang diễn ra.
 
-Khi dữ liệu gồm nhiều loại có liên hệ với nhau, như đơn hàng, sản phẩm và tồn kho, hệ thống có thể cần những khả năng chặt chẽ hơn:
+## Bảng, dòng và cột
 
-- **Cấu trúc và ràng buộc**: quy định kiểu dữ liệu, buộc mã đơn không trùng hoặc số tiền không âm.
-- **Truy vấn**: tìm và kết hợp dữ liệu từ nhiều bảng bằng SQL.
-- **Giao dịch**: gom các thay đổi liên quan thành một việc; nếu một bước lỗi, có thể hủy cả nhóm thay đổi.
-- **Quyền truy cập**: cấp quyền theo vai trò cho ứng dụng và người dùng, tùy cách hệ thống được thiết kế.
+Phần lớn database ngày nay là **database quan hệ** (relational database): dữ liệu được lưu trong các **bảng**, giống như bảng công việc ở trên.
 
-Ví dụ, khi ghi nhận đơn 7 được bán, hệ thống cần vừa tạo đơn vừa cập nhật tồn kho. Nếu chỉ làm được một nửa, số liệu sẽ sai. Một giao dịch trong database giúp hai thay đổi cùng thành công hoặc cùng bị hủy.
+- Mỗi **bảng** chứa một loại đối tượng: khách hàng, sản phẩm, đơn hàng…
+- Mỗi **dòng** (row) là một đối tượng cụ thể: một khách hàng, một sản phẩm.
+- Mỗi **cột** (column) là một thuộc tính của đối tượng: tên, giá, ngày đặt hàng… Mỗi cột có một kiểu dữ liệu xác định; ví dụ, cột ngày chỉ nhận giá trị là ngày.
 
-[Vẽ]
-Tên: basic-01-xep-luot
-Loại: sơ đồ hai nhánh của một giao dịch
-Bố cục: Khối đầu "Bắt đầu giao dịch" → hai bước liên tiếp "Tạo đơn 7" → "Trừ 1 sản phẩm khỏi tồn kho" → nút quyết định "Cả hai bước thành công?".
-Nhánh Có: "Lưu cả hai thay đổi" → kết quả "Có đơn 7; tồn kho giảm 1" (màu xanh).
-Nhánh Không: "Hủy cả hai thay đổi" → kết quả "Không có đơn 7 mới; tồn kho giữ nguyên" (màu cảnh báo).
-Nhấn mạnh: không có kết quả "đã tạo đơn nhưng tồn kho chưa giảm".
 
-Database không tự hiểu quy trình bán hàng của chị Hà. Nhóm cần định nghĩa quy tắc nào đặt trong ứng dụng, quy tắc nào đặt thành ràng buộc trong database. Nếu chỉ chuyển dữ liệu từ Sheet sang database mà không thiết kế các quy tắc đó, lỗi nhập liệu vẫn có thể xảy ra.
+![Bảng customers 4 dòng, 4 cột, có chú thích: viền ngoài là bảng, một dòng tô xanh là một khách hàng, một cột tô cam là một thuộc tính, các tag kiểu dữ liệu INTEGER, TEXT, DATE dưới tiêu đề cột](images/basic-01/fig-03-bang-dong-cot.svg)
 
-### Tóm tắt
+*Hình 3. Dòng nằm ngang và là một đối tượng. Cột nằm dọc và là một thuộc tính, với kiểu dữ liệu riêng.*
 
-- **Database** là tập hợp dữ liệu được tổ chức để lưu trữ, tìm kiếm và cập nhật.
-- **DBMS** là phần mềm quản lý database, như MySQL, PostgreSQL và DuckDB.
-- **SQL** là ngôn ngữ dùng để gửi yêu cầu tới DBMS, chẳng hạn hỏi trạng thái đơn 7.
-- **Bảng tính dùng chung vẫn hữu ích.** Khi cần ràng buộc dữ liệu, truy vấn nhiều bảng và giao dịch gồm nhiều bước, database có thể phù hợp hơn. Quy tắc nghiệp vụ vẫn phải được thiết kế rõ ràng.
+Một database thường gồm nhiều bảng có liên quan với nhau. Database của khóa học này mô phỏng một cửa hàng với 10 bảng, và bạn sẽ làm quen với chúng ở bài tiếp theo.
 
-Chị Hà không cần bỏ Google Sheet chỉ vì nhóm có ba người. Khi quy trình đòi hỏi đơn hàng và tồn kho luôn khớp nhau, chị mới có lý do cụ thể để cân nhắc database. Bài sau sẽ xem dữ liệu trong database được sắp xếp ra sao.
+## Vì sao không dùng file thông thường?
+
+Đến đây, có thể bạn đang nghĩ: học thêm một ngôn ngữ mới khá tốn công, sao không cứ dùng file như trước?
+
+Với vài chục dòng dữ liệu, file vẫn ổn. Nhưng khi dữ liệu lớn dần, database mang lại những thứ mà file không làm được.
+
+**Tìm kiếm nhanh.** Database biết rõ dữ liệu của mình được tổ chức thế nào và giữ thêm các thông tin hỗ trợ việc tìm kiếm. Nhờ đó, nó không phải đọc lần lượt từng dòng để tìm thứ bạn cần.
+
+> **Lược đồ** (schema) mô tả cách dữ liệu được tổ chức: có những bảng nào, mỗi bảng có những cột nào, kiểu dữ liệu gì, các bảng liên quan với nhau ra sao.
+>
+> **Siêu dữ liệu** (metadata) là "dữ liệu về dữ liệu": cấu trúc, số lượng dòng, thống kê về các giá trị… DBMS dùng chúng để chọn cách tìm nhanh nhất.
+
+**Truy cập từ nhiều nơi.** Database thường chạy trên một máy chủ. Nhân viên ở cửa hàng, ở kho, hay đang đi công tác đều làm việc trên **cùng một** nguồn dữ liệu, thay vì mỗi người giữ một bản sao file riêng.
+
+**Phân quyền.** Bạn có thể cho nhân viên kho xem số lượng tồn kho nhưng không xem được bảng lương, cho kế toán xem doanh thu nhưng không được sửa đơn hàng.
+
+## Dữ liệu luôn đúng và an toàn
+
+Một trong những điểm mạnh nhất của DBMS là giữ cho dữ liệu **nhất quán**, tức là luôn tuân theo các quy tắc đã đặt ra.
+
+**Quy tắc được kiểm tra tự động.** DBMS không tự biết thế nào là đúng, nhưng khi bạn khai báo quy tắc (giá sản phẩm không được âm, mỗi khách hàng có một mã riêng không trùng, ngày đặt hàng phải là một ngày có thật…), nó sẽ từ chối mọi dữ liệu vi phạm, bất kể ai là người nhập.
+
+**Nhiều người cùng sửa một lúc.** Giả sử hai nhân viên cùng mở file tồn kho. Người thứ nhất ghi "đã bán 2 áo thun", người thứ hai ghi "nhập thêm 50 áo thun", rồi cả hai cùng lưu. Với file thông thường, **ai lưu sau thì người đó thắng**: một trong hai thay đổi biến mất, số tồn kho bị sai mà không ai hay biết. DBMS thì tách biệt thao tác của từng người và xử lý xung đột theo quy tắc, nên không thay đổi nào bị mất.
+
+
+![Hai làn thời gian so sánh. Với file: tồn kho 100, nhân viên A bán 2 còn 98, nhân viên B nhập 50 thành 150, B lưu sau đè lên A, kết quả 150 là sai. Với DBMS: 100 thành 98 rồi thành 148, kết quả đúng](images/basic-01/fig-04-hai-nguoi-cung-sua.svg)
+
+*Hình 4. Với file, người lưu sau ghi đè thay đổi của người lưu trước. Với DBMS, cả hai thay đổi đều được giữ.*
+
+**Sao lưu và khôi phục.** Nếu một file bị hỏng hoặc lỡ tay xóa nhầm, dữ liệu có thể mất vĩnh viễn. Với DBMS, bạn có thể sao lưu định kỳ và khôi phục dữ liệu về thời điểm trước khi sự cố xảy ra.
+
+> Về lý thuyết, bạn hoàn toàn có thể tự viết chương trình làm tất cả những việc trên. Nhưng các DBMS đã được hàng triệu người kiểm nghiệm qua hàng chục năm, nên trước hết, hãy học cách dùng chúng thật tốt.
+
+## Kết luận
+
+Làm quen với database đòi hỏi một chút công sức lúc đầu, nhưng đổi lại, bạn có trong tay những công cụ mà file thông thường không thể mang lại. Với database và DBMS, bạn có thể:
+
+- lưu trữ, tìm kiếm và cập nhật dữ liệu theo một cấu trúc rõ ràng;
+- tìm thấy thông tin cần thiết gần như ngay lập tức, kể cả với dữ liệu rất lớn;
+- làm việc trên cùng một nguồn dữ liệu từ nhiều nơi;
+- giới hạn mỗi người chỉ được xem và sửa phần dữ liệu của mình;
+- để nhiều người cùng cập nhật mà không mất dữ liệu;
+- tự động kiểm tra các quy tắc để dữ liệu luôn đúng;
+- sao lưu và khôi phục khi có sự cố.
+
+Trong một thế giới vận hành bằng dữ liệu, đây là những khả năng vô cùng quý giá. Chào mừng bạn đến với SQL!
 
 ## Quiz
 
-### Câu 1: Tình huống đơn 7 cho thấy điều gì?
+### Câu 1
+Điểm khác biệt quan trọng nhất giữa một database và một file thông thường là gì?
 
-- [ ] Dùng chung Google Sheet sẽ tạo ra nhiều bản dữ liệu
-  Vì: Cả nhóm đang dùng chung một bảng.
-- [x] Dùng chung bảng chưa bảo đảm trạng thái đơn phản ánh đúng quy trình
-  Vì: Ô trạng thái có thể bị đổi trước khi kho xác nhận giao hàng.
-- [ ] Muốn tránh lỗi chỉ cần chuyển bảng tính sang database
-  Vì: Database không tự biết khi nào kho đã xác nhận; quy tắc đó phải được thiết kế.
+- A. Database luôn lớn hơn file thông thường
+- B. Database có cấu trúc xác định, giúp máy tính lưu trữ, tìm kiếm và cập nhật dữ liệu nhanh chóng
+- C. Database chỉ lưu được số, còn file lưu được cả chữ
+- D. Database chỉ dùng được trên máy chủ
 
-Gợi ý: Cả nhóm có một bảng, nhưng đơn 7 vẫn bị ghi sai trạng thái.
+**Đáp án: B.** Cấu trúc là điều tạo nên database. Một file có thể "có cấu trúc" với người đọc, nhưng với máy tính nó chỉ là chuỗi ký tự cho tới khi có chương trình quản lý nó.
 
-### Câu 2: Nhận định nào đúng về Google Sheet và database?
+### Câu 2
+Hệ quản trị cơ sở dữ liệu (DBMS) là gì?
 
-- [x] Google Sheet có thể dùng chung và có các kiểm soát; database phù hợp hơn khi cần ràng buộc và giao dịch phức tạp
-  Vì: Khác biệt không phải ở việc có một hay nhiều bản, mà ở nhu cầu quản lý dữ liệu của hệ thống.
-- [ ] Database chỉ có một bản dữ liệu, còn Google Sheet có nhiều bản
-  Vì: Google Sheet dùng chung cũng là một bảng chung.
-- [ ] Database luôn nằm trên cloud, còn Google Sheet thì không
-  Vì: Google Sheet cũng nằm trên cloud, và database có thể chạy ngay trên máy, như DuckDB.
+- A. Một file chứa toàn bộ dữ liệu của công ty
+- B. Ngôn ngữ dùng để viết câu truy vấn
+- C. Phần mềm đứng giữa người dùng và dữ liệu, giúp định nghĩa, lưu trữ, truy xuất và bảo vệ dữ liệu
+- D. Một loại bảng tính có nhiều trang
 
-### Câu 3: MySQL là gì?
+**Đáp án: C.** Bạn gửi yêu cầu cho DBMS, DBMS đọc ghi dữ liệu cho bạn. Ngôn ngữ để gửi yêu cầu là SQL (B).
 
-- [ ] Một database
-  Vì: Người ta hay nói vậy, nhưng database là dữ liệu; MySQL là phần mềm quản lý dữ liệu đó.
-- [x] Một DBMS
-  Vì: MySQL là phần mềm đứng giữa người dùng và dữ liệu, nhận yêu cầu và xử lý chúng.
-- [ ] Một ngôn ngữ truy vấn
-  Vì: Ngôn ngữ là SQL; MySQL là phần mềm hiểu và chạy SQL.
+### Câu 3
+Phát biểu nào đúng về SQL?
 
-### Câu 4: Câu SQL Lan gửi để hỏi đơn 7 nói điều gì?
+- A. Với SQL, bạn mô tả kết quả muốn có, còn DBMS tự tìm cách thực hiện
+- B. Mỗi DBMS dùng một ngôn ngữ hoàn toàn khác nhau, không liên quan gì tới SQL
+- C. SQL chỉ dùng được khi biết lập trình Python hoặc Java
+- D. SQL là tên một hệ quản trị cơ sở dữ liệu
 
-SELECT order_id, status
-FROM orders
-WHERE order_id = 7
+**Đáp án: A.** Hầu hết các DBMS quan hệ đều tuân theo chuẩn SQL (B sai). Bạn dùng SQL trực tiếp, không cần biết lập trình (C sai). SQL là ngôn ngữ, không phải một DBMS (D sai).
 
-- [ ] Cách DBMS phải tìm đơn 7 trên đĩa
-  Vì: SQL không nói cách tìm; việc đó DBMS tự lo.
-- [ ] Đổi trạng thái đơn 7 thành "Đã giao"
-  Vì: Câu này chỉ đọc dữ liệu, không sửa gì.
-- [x] Muốn xem mã đơn và trạng thái của đơn 7
-  Vì: SQL chỉ nói muốn lấy gì; DBMS tự tìm và trả kết quả.
+### Câu 4
+"Lược đồ" (schema) của database mô tả điều gì?
 
-### Câu 5: Lan và Minh cùng sửa đơn 7 một lúc. Database xử lý khác file ở điểm nào?
+- A. Danh sách người dùng được phép truy cập
+- B. Cách dữ liệu được tổ chức: có những bảng nào, cột nào, kiểu dữ liệu gì, các bảng liên quan ra sao
+- C. Lịch sao lưu dữ liệu
+- D. Tốc độ của máy chủ
 
-- [x] DBMS xếp lượt hai thay đổi, và mọi người thấy cùng một kết quả cuối
-  Vì: Thay đổi này xong mới tới thay đổi kia, nên chỉ có một trạng thái cho đơn 7.
-- [ ] Cả hai sửa song song, mỗi người giữ một kết quả
-  Vì: Đó chính là chuyện xảy ra với các bản file.
-- [ ] Database khóa đơn 7 lại, không ai sửa được nữa
-  Vì: DBMS chỉ cho từng thay đổi chờ lượt, không cấm sửa.
+**Đáp án: B.** Lược đồ là "bản thiết kế" của dữ liệu. Thông tin thống kê để tìm kiếm nhanh thuộc về siêu dữ liệu (metadata).
+
+### Câu 5
+Hai nhân viên cùng mở một file tồn kho, mỗi người sửa một chỗ rồi cùng lưu lại. Chuyện gì thường xảy ra?
+
+- A. File tự gộp cả hai thay đổi
+- B. File báo lỗi và không cho lưu
+- C. Ai lưu sau thì thay đổi của người đó được giữ, thay đổi của người kia bị mất
+- D. Cả hai thay đổi đều bị mất
+
+**Đáp án: C.** Với file thông thường, "ai lưu sau người đó thắng". DBMS tách biệt thao tác của từng người để không thay đổi nào bị mất.
+
+### Câu 6
+Trong một bảng `khach_hang`, mỗi **dòng** đại diện cho điều gì?
+
+- A. Một khách hàng cụ thể
+- B. Một thuộc tính như tên hay số điện thoại
+- C. Toàn bộ database
+- D. Một kiểu dữ liệu
+
+**Đáp án: A.** Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B).
+
+## Thực hành
+
+### Bài 1. Câu lệnh SQL đầu tiên
+Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:
+
+SELECT * FROM departments;
+
+Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả.
+
+Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?
+
+**Lời giải**
+
+SELECT * FROM departments;
+
+**Kết quả:**
+
+| department_id | department_name | location |
+|---|---|---|
+| 1 | Ban Giám đốc | Hà Nội |
+| 2 | Kinh doanh | Hà Nội |
+| 3 | Kỹ thuật | TP. Hồ Chí Minh |
+| 4 | Marketing | TP. Hồ Chí Minh |
+| 5 | Kho vận | Đà Nẵng |
+| 6 | Pháp chế | Hà Nội |
+
+Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban.
+
+### Bài 2. Tự viết câu lệnh
+Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**.
+
+Gợi ý: ô không có giá trị được hiển thị là `NULL`.
+
+**Lời giải**
+
+SELECT * FROM suppliers;
+
+**Kết quả:**
+
+| supplier_id | supplier_name | contact_name | phone | city |
+|---|---|---|---|---|
+| 1 | Công ty May Việt | Nguyễn Thị Hoa | 0241000001 | Hà Nội |
+| 2 | Điện máy Sao Mai | Trần Văn Bình | 0281000002 | TP. Hồ Chí Minh |
+| 3 | Gia dụng An Phú | Lê Văn Cường | 0236100003 | Đà Nẵng |
+| 4 | Phụ kiện Tân Tiến | Phạm Thị Dung | NULL | Cần Thơ |
+| 5 | Thời trang Lụa Xanh | Hoàng Thị Yến | 0234100005 | Huế |
+| 6 | Linh kiện Bắc Hà | NULL | 0225100006 | Hải Phòng |
+
+Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là "không có giá trị", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10.

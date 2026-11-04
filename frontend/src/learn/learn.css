@@ -2309,3 +2309,108 @@ body:has(.home) .page-spot {
 .learn-contents.folded .contents-list button {
   margin-left: 0;
 }
+
+/* ---------- The author's own blocks (2026-11-04) ----------
+   An aside set apart with a rule; a table in the text, ruled like the Stepper's; lines
+   shown as written; and what an exercise's result shows, once solved. */
+.lesson-note {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 72ch;
+  padding: var(--space-md) var(--space-lg);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background-color: var(--color-accent-soft);
+  color: var(--color-text-2);
+}
+
+.lesson-note p {
+  margin: 0;
+}
+
+.lesson-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.lesson-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.lesson-table th,
+.lesson-table td {
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lesson-table th {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.lesson-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lesson-table td {
+  color: var(--color-text-2);
+}
+
+.lesson-table td.is-null {
+  color: var(--color-faint);
+  font-style: italic;
+}
+
+.lesson-plain {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  overflow-x: auto;
+  border: 1px dashed var(--color-line-2);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg);
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.question.task {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.question.task p {
+  margin: 0;
+}
+
+.exercise-explain {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.exercise-explain h3 {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.exercise-explain p {
+  margin: 0;
+  color: var(--color-text-2);
+}

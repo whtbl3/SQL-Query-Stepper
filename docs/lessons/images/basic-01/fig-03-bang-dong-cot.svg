@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 268">
+<text x="16" y="30" font-size="13" fill="var(--color-accent)" font-weight="600" class="code">customers</text>
+<rect x="128" y="44" width="112" height="172" rx="0" fill="var(--color-lime-soft)"/>
+<rect x="16" y="126" width="336" height="30" rx="0" fill="var(--color-accent-soft)"/>
+<rect x="16" y="44" width="336" height="172" rx="8" fill="none" stroke="var(--color-text-2)" stroke-width="1.5"/>
+<text x="28" y="64" font-size="12" fill="var(--color-text)" font-weight="600" class="code">customer_id</text>
+<rect x="28" y="72" width="59" height="16" rx="4" fill="var(--color-surface-3)"/>
+<text x="33" y="84" font-size="9" fill="var(--color-muted)" class="code">INTEGER</text>
+<text x="140" y="64" font-size="12" fill="var(--color-text)" font-weight="600" class="code">name</text>
+<rect x="140" y="72" width="38" height="16" rx="4" fill="var(--color-surface-3)"/>
+<text x="145" y="84" font-size="9" fill="var(--color-muted)" class="code">TEXT</text>
+<line x1="128" y1="44" x2="128" y2="216" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="252" y="64" font-size="12" fill="var(--color-text)" font-weight="600" class="code">city</text>
+<rect x="252" y="72" width="38" height="16" rx="4" fill="var(--color-surface-3)"/>
+<text x="257" y="84" font-size="9" fill="var(--color-muted)" class="code">TEXT</text>
+<line x1="240" y1="44" x2="240" y2="216" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<line x1="16" y1="96" x2="352" y2="96" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="116" font-size="12" fill="var(--color-text-2)">1</text>
+<text x="140" y="116" font-size="12" fill="var(--color-text-2)">An</text>
+<text x="252" y="116" font-size="12" fill="var(--color-text-2)">Hanoi</text>
+<line x1="16" y1="126" x2="352" y2="126" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="146" font-size="12" fill="var(--color-text-2)">2</text>
+<text x="140" y="146" font-size="12" fill="var(--color-text-2)">Binh</text>
+<text x="252" y="146" font-size="12" fill="var(--color-text-2)">Hue</text>
+<line x1="16" y1="156" x2="352" y2="156" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="176" font-size="12" fill="var(--color-text-2)">3</text>
+<text x="140" y="176" font-size="12" fill="var(--color-text-2)">Chi</text>
+<text x="252" y="176" font-size="12" fill="var(--color-text-2)">Hanoi</text>
+<line x1="16" y1="186" x2="352" y2="186" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="206" font-size="12" fill="var(--color-text-2)">4</text>
+<text x="140" y="206" font-size="12" fill="var(--color-text-2)">Dung</text>
+<text x="252" y="206" font-size="12" fill="var(--color-text-2)">Da Nang</text>
+<text x="362" y="146" font-size="11" fill="var(--color-accent)">← một dòng:</text>
+<text x="362" y="160" font-size="11" fill="var(--color-accent)">một khách hàng</text>
+<text x="184" y="240" font-size="11" fill="var(--color-lime)" text-anchor="middle">↑ một cột: một thuộc tính</text>
+<text x="16" y="260" font-size="11" fill="var(--color-muted)">Viền ngoài là cả bảng; dưới tên cột là kiểu dữ liệu.</text>
+</svg>

@@ -41,9 +41,31 @@ LABELS = {
 _FIELD = re.compile(r"^([^:`]{2,40}):\s*(.*)$")
 _FENCE = re.compile(r"^```(\w*)\s*$")
 _LESSON = re.compile(r"^#\s+(?:lesson|bài)\s*:\s*(\S+)", re.I)
-_QUESTION = re.compile(r"^###\s+(?:question|câu)\s*\d*\s*:\s*(.+)$", re.I)
-_EXERCISE = re.compile(r"^###\s+(?:exercise|bài)\s*\d*\s*:\s*(.+)$", re.I)
+_QUESTION = re.compile(r"^###\s+(?:question|câu)\s*\d*\s*(?::\s*(.+)|\.?\s*)$", re.I)
+_EXERCISE = re.compile(r"^###\s+(?:exercise|bài)\s*\d*\s*[:.]\s*(.+)$", re.I)
 _OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
+# The author's own format (2026-11-04): "- A. text" options, "**Đáp án: B.** why".
+_LETTER = re.compile(r"^-\s+([A-H])[.)]\s+(.+)$")
+_ANSWER = re.compile(r"^\*\*(?:đáp án|answer)\s*:\s*([A-H])\.?\*\*\s*(.*)$", re.I)
+_SOLUTION = re.compile(r"^\*\*(?:lời giải|solution)\*\*:?$", re.I)
+_RESULT = re.compile(r"^\*\*(?:kết quả|result)\s*:?\*\*:?$", re.I)
+_IMAGE = re.compile(r"^!\[(.*)\]\(([^)]+)\)$")
+_ITALIC = re.compile(r"^\*([^*].*[^*]|[^*])\*$")
+_READING_TIME = re.compile(r"^\*\d+\s*(phút|min)[^*]*\*$", re.I)
+# A "## " title that starts a step; any other "## " inside Learn is a section of it.
+_PARTS = {
+    "learn": "learn",
+    "học": "learn",
+    "bài học": "learn",
+    "quiz": "quiz",
+    "câu hỏi": "quiz",
+    "trắc nghiệm": "quiz",
+    "kiểm tra": "quiz",
+    "practice": "practice",
+    "thực hành": "practice",
+    "luyện tập": "practice",
+    "bài tập": "practice",
+}
 _FIGURE = re.compile(r"^\[(figure|vẽ|hình)\]$", re.I)
 _LABEL = re.compile(r"^([^:`]{2,40}):\s*(.*)$")
 # A line of SQL written without a ``` fence: every line of the block starts with a clause.
@@ -97,14 +119,33 @@ def _clean(text: str) -> list[str]:
     return [line.rstrip() for line in text.splitlines()]
 
 
+def _part(line: str) -> str | None:
+    heading = re.match(r"^##\s+(.+?)\s*$", line)
+    return _PARTS.get(heading.group(1).lower()) if heading else None
+
+
 def _sections(lines: list[str]) -> dict[str, list[str]]:
+    """The draft's Learn, Quiz and Practice lines. Without a `## Learn` line (the author's
+    own format), what comes before the first step is Learn, its `## ` titles its sections,
+    and the page title and reading time are left out."""
     out: dict[str, list[str]] = {}
-    current = None
+    labelled = any(_part(line) == "learn" for line in lines)
+    current = None if labelled else "learn"
+    if current:
+        out[current] = []
     for line in lines:
-        heading = re.match(r"^##\s+(\w+)", line)
-        if heading and not line.startswith("###"):
-            current = heading.group(1).lower()
+        part = _part(line)
+        if part:
+            current = part
             out[current] = []
+        elif (
+            current == "learn"
+            and not labelled
+            and (line.startswith("# ") or _READING_TIME.match(line.strip()))
+        ):
+            continue
+        elif current == "learn" and not labelled and re.match(r"^##\s", line):
+            out[current].append("#" + line)
         elif current:
             out[current].append(line)
     return out
@@ -132,10 +173,16 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
             return
         if _is_sql(paragraph):
             # SQL written without a fence is still an example.
-            blocks.append({"sql": "\n".join(x.rstrip() for x in paragraph).strip()})
+            blocks.append({"sql": _statement("\n".join(x.rstrip() for x in paragraph))})
         elif paragraph[0].startswith(">") and blocks and "sql" in blocks[-1]:
             if "caption" not in blocks[-1]:
                 blocks[-1]["caption"] = " ".join(x.lstrip("> ").strip() for x in paragraph)
+        elif all(x.startswith(">") for x in paragraph):
+            blocks.append({"note": _note(paragraph)})
+        elif _is_table(paragraph):
+            blocks.append({"table": _table(paragraph)})
+        elif _is_plain(paragraph, blocks):
+            blocks.append({"plain": "\n".join(x.strip() for x in paragraph)})
         else:
             blocks.append({"text": "\n".join(x.strip() for x in paragraph)})
         paragraph.clear()
@@ -161,6 +208,25 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
                 block["caption"] = lines[i].lstrip("> ").strip()
                 i += 1
             blocks.append(block)
+        elif _IMAGE.match(line.strip()):
+            # A picture the author names by its file: images/<unit>/<name>.svg.
+            flush()
+            figures += 1
+            found = _IMAGE.match(line.strip())
+            assert found
+            alt, path = found.group(1).strip(), found.group(2).strip()
+            name = re.sub(r"^(\./)?images/|\.svg$", "", path)
+            if not alt:
+                raise DraftError(f"figure {figures} ({path}) says nothing of what it shows")
+            figure = {"figure": name, "alt": alt}
+            i += 1
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            caption = _ITALIC.match(lines[i].strip()) if i < len(lines) else None
+            if caption:
+                figure["caption"] = caption.group(1).strip()
+                i += 1
+            blocks.append(figure)
         elif _FIGURE.match(line.strip()):
             flush()
             figures += 1
@@ -206,20 +272,127 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
     return blocks
 
 
+def _statement(sql: str) -> str:
+    """A query as the Stepper takes it: one statement, without its closing semicolon."""
+    return sql.strip().rstrip(";").rstrip()
+
+
+def _note(lines: list[str]) -> str:
+    """A `>` aside; a `>` line alone splits its paragraphs."""
+    text = "\n".join(re.sub(r"^>\s?", "", x).strip() for x in lines)
+    return re.sub(r"\n{2,}", "\n\n", text).strip()
+
+
+def _cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _is_table(lines: list[str]) -> bool:
+    return (
+        len(lines) >= 2
+        and all(x.strip().startswith("|") for x in lines)
+        and re.fullmatch(r"\|?[\s:|-]+\|?", lines[1].strip()) is not None
+    )
+
+
+def _table(lines: list[str]) -> list[list[str]]:
+    """A Markdown table: its header row, then its rows, cells as written."""
+    return [_cells(lines[0]), *(_cells(x) for x in lines[2:])]
+
+
+def _is_plain(lines: list[str], blocks: list[dict]) -> bool:
+    """Short lines shown as they are, such as a file's contents: lines that are not
+    sentences, after a paragraph that introduces them with a colon."""
+    previous = blocks[-1].get("text", "") if blocks else ""
+    return (
+        len(lines) >= 2
+        and previous.rstrip().endswith(":")
+        and not any(x.lstrip().startswith("- ") for x in lines)
+        and not any(x.rstrip().endswith((".", "?", "!", ":")) for x in lines)
+    )
+
+
+def _tables_of(sql: str) -> list[str]:
+    """The tables a query reads, in order, its own CTEs left out."""
+    import sqlglot
+    from sqlglot import exp
+
+    tree = sqlglot.parse_one(sql, dialect="duckdb")
+    ctes = {c.alias_or_name for c in tree.find_all(exp.CTE)}
+    names: list[str] = []
+    for table in tree.find_all(exp.Table):
+        if table.name and table.name not in ctes and table.name not in names:
+            names.append(table.name)
+    return names
+
+
+def _paragraphs(lines: list[str]) -> list[list[str]]:
+    out: list[list[str]] = [[]]
+    for line in lines:
+        if line.strip():
+            out[-1].append(line.strip())
+        elif out[-1]:
+            out.append([])
+    return [p for p in out if p]
+
+
 def _items(lines: list[str], heading: re.Pattern) -> list[tuple[str, list[str]]]:
     items: list[tuple[str, list[str]]] = []
     for line in lines:
         found = heading.match(line)
         if found:
-            items.append((found.group(1).strip(), []))
+            items.append(((found.group(1) or "").strip(), []))
         elif items:
             items[-1][1].append(line)
     return items
 
 
+def _lettered(text: str, body: list[str]) -> dict:
+    """A question in the author's own format: the question on the lines under its title,
+    "- A." options, and one "**Đáp án: X.**" explanation for all of them."""
+    question: dict = {}
+    words: list[str] = []
+    options: list[str] = []
+    answer = None
+    why: list[str] = []
+    for line in (x.strip() for x in body):
+        option = _LETTER.match(line)
+        found = _ANSWER.match(line)
+        if found:
+            answer = "ABCDEFGH".index(found.group(1).upper())
+            why = [found.group(2).strip()]
+        elif answer is not None:
+            if line:
+                why.append(line)
+        elif option:
+            options.append(option.group(2).strip())
+        elif line and not options:
+            words.append(line)
+    if _is_sql(words):
+        question["sql"] = "\n".join(words)
+        words = []
+    title = text or " ".join(words)
+    if answer is None or answer >= len(options):
+        raise DraftError(f"question {title!r} needs a '**Đáp án: X.**' line naming an option")
+    explained = " ".join(w for w in why if w)
+    if not explained:
+        raise DraftError(f"question {title!r}: the Đáp án line needs a Why")
+    return {
+        "question": title,
+        **question,
+        "options": [
+            {"text": o, **({"correct": True} if n == answer else {}), "why": explained}
+            for n, o in enumerate(options)
+        ],
+    }
+
+
 def _quiz(lines: list[str]) -> list[dict]:
     questions = []
     for text, body in _items(lines, _QUESTION):
+        if any(_ANSWER.match(x.strip()) for x in body):
+            questions.append(_lettered(text, body))
+            continue
         question: dict = {"question": text}
         options: list[dict] = []
         before = []
@@ -258,9 +431,65 @@ def _quiz(lines: list[str]) -> list[dict]:
     return questions
 
 
+def _solved(title: str, body: list[str]) -> dict:
+    """An exercise in the author's own format: the task, then "**Lời giải**" with the query,
+    its "**Kết quả:**" table (checked, not kept) and what the result says."""
+    split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), len(body))
+    exercise: dict = {"title": title}
+    task: list[str] = []
+    for paragraph in _paragraphs(body[:split]):
+        field = _field(paragraph[0])
+        if field and field[0] == "hint" and len(paragraph) == 1:
+            exercise["hint"] = field[1]
+        elif _is_sql(paragraph):
+            # A query the task shows: written as code inside the task.
+            # Shown as written (its semicolon too); only the reference is run.
+            task.append(f"`{' '.join(paragraph)}`")
+        else:
+            task.append("\n".join(paragraph))
+    explain: list[str] = []
+    for paragraph in _paragraphs(body[split + 1 :]):
+        if "reference" not in exercise and _is_sql(paragraph):
+            exercise["reference"] = _statement("\n".join(paragraph))
+        elif _RESULT.match(paragraph[0]) or _is_table(paragraph):
+            continue  # The stated result is checked by the tests, not kept.
+        elif "reference" in exercise:
+            explain.append("\n".join(paragraph))
+    if not task:
+        raise DraftError(f"exercise {title!r} has no task")
+    if "reference" not in exercise:
+        raise DraftError(f"exercise {title!r} has no query under '**Lời giải**'")
+    exercise["task"] = "\n\n".join(task)
+    exercise["tables"] = _tables_of(exercise["reference"])
+    if explain:
+        exercise["explain"] = "\n\n".join(explain)
+    order = ["title", "task", "tables", "reference", "hint", "explain"]
+    return {k: exercise[k] for k in order if k in exercise}
+
+
+def stated_results(draft: str) -> list[tuple[str, list[list[str]]]]:
+    """Each exercise's query and the result table its draft states under "**Kết quả:**"."""
+    out = []
+    for _, body in _items(_sections(_clean(draft)).get("practice", []), _EXERCISE):
+        split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), None)
+        if split is None:
+            continue
+        reference = None
+        for paragraph in _paragraphs(body[split + 1 :]):
+            if reference is None and _is_sql(paragraph):
+                reference = _statement("\n".join(paragraph))
+            elif reference and _is_table(paragraph):
+                out.append((reference, _table(paragraph)))
+                break
+    return out
+
+
 def _practice(lines: list[str]) -> list[dict]:
     exercises = []
     for title, body in _items(lines, _EXERCISE):
+        if any(_SOLUTION.match(x.strip()) for x in body):
+            exercises.append(_solved(title, body))
+            continue
         exercise: dict = {"title": title}
         pending = None
         i = 0
@@ -295,10 +524,11 @@ def _practice(lines: list[str]) -> list[dict]:
     return exercises
 
 
-def convert(draft: str, existing: dict | None = None) -> dict:
-    """A lesson file from a draft; a data figure's query and shows come from `existing`."""
+def convert(draft: str, existing: dict | None = None, unit: str | None = None) -> dict:
+    """A lesson file from a draft; a data figure's query and shows come from `existing`.
+    The unit is the draft's `# Lesson:` line, else `unit` (the draft's file name)."""
     lines = _clean(draft)
-    unit = next((m.group(1) for m in map(_LESSON.match, lines) if m), None)
+    unit = next((m.group(1) for m in map(_LESSON.match, lines) if m), None) or unit
     if not unit:
         raise DraftError("no '# Lesson: <unit id>' line")
     parts = _sections(lines)
@@ -330,6 +560,14 @@ def target(unit: str) -> Path:
     return LEARN / "lessons" / f"{unit}.json"
 
 
+def drawing(figure: str) -> Path:
+    """A figure's drawing: `images/<unit>/<name>.svg` beside the drafts for a picture the
+    draft names by its file, else `figures/<name>.svg` (a `[Vẽ]` block)."""
+    if "/" in figure:
+        return DRAFTS / "images" / f"{figure}.svg"
+    return LEARN / "figures" / f"{figure}.svg"
+
+
 def summary(lesson: dict) -> list[str]:
     """What a draft holds, and what is worth a second look; for `--check`."""
     blocks = lesson.get("learn", {}).get("blocks", [])
@@ -352,7 +590,11 @@ def summary(lesson: dict) -> list[str]:
             notes.append(f"SQL outside a ```sql fence, shown as plain text: {text[:40]!r}")
         if text.startswith(">"):
             notes.append(f"a '>' caption that follows no SQL example: {text[:40]!r}")
-    if blocks and "heading" not in blocks[0]:
+    for b in blocks:
+        if "figure" in b and not drawing(b["figure"]).exists():
+            notes.append(f"figure {b['figure']} is not drawn yet")
+    # An opening before the first section is the author's choice; no section at all is not.
+    if blocks and not any("heading" in b for b in blocks):
         notes.append("Learn does not start with a ### section title")
     if count["heading"] == 1:
         notes.append("one section only: the contents list needs two or more")
@@ -380,7 +622,7 @@ def check(units: list[str]) -> int:
         path = target(unit)
         existing = json.loads(path.read_text()) if path.exists() else None
         try:
-            lesson = convert(draft.read_text(), existing)
+            lesson = convert(draft.read_text(), existing, unit)
         except DraftError as e:
             print(f"{unit}: ERROR {e}")
             failed += 1
@@ -399,7 +641,7 @@ def main(units: list[str]) -> None:
     for unit in units or sorted(p.stem for p in DRAFTS.glob("*.md")):
         path = target(unit)
         existing = json.loads(path.read_text()) if path.exists() else None
-        lesson = convert((DRAFTS / f"{unit}.md").read_text(), existing)
+        lesson = convert((DRAFTS / f"{unit}.md").read_text(), existing, unit)
         path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")
         print(f"{unit} -> {path.relative_to(ROOT)}")
 
@@ -420,7 +662,7 @@ def watch() -> None:
             path = target(draft.stem)
             existing = json.loads(path.read_text()) if path.exists() else None
             try:
-                lesson = convert(draft.read_text(), existing)
+                lesson = convert(draft.read_text(), existing, draft.stem)
             except DraftError as e:
                 print(f"{draft.stem}: ERROR {e} (the lesson is unchanged)", flush=True)
                 continue

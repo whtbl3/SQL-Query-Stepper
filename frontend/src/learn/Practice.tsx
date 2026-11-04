@@ -1,4 +1,4 @@
-import { Check } from "./bits";
+import { Check, TextBlock } from "./bits";
 import { type Feedback, rowText } from "./feedback";
 import type { Exercise } from "./lesson";
 
@@ -78,7 +78,11 @@ export function Practice({
         </nav>
       )}
       <h2>{exercise.title}</h2>
-      <p className="question">{exercise.task}</p>
+      <div className="question task">
+        {exercise.task.split("\n\n").map((part) => (
+          <TextBlock key={part} text={part} />
+        ))}
+      </div>
       <p className="meta">
         Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right
         {exercise.ordered ? "; the order of the rows counts" : ""}.
@@ -99,6 +103,14 @@ export function Practice({
         </div>
       )}
       {check.state === "done" && <FeedbackView feedback={check.feedback} hint={exercise.hint} />}
+      {exercise.explain && (check.state === "done" ? check.feedback.correct : false) && (
+        <div className="exercise-explain">
+          <h3>What the result shows</h3>
+          {exercise.explain.split("\n\n").map((part) => (
+            <TextBlock key={part} text={part} />
+          ))}
+        </div>
+      )}
       {solved.includes(index) && check.state === "idle" && (
         <p className="meta">You solved this exercise before.</p>
       )}

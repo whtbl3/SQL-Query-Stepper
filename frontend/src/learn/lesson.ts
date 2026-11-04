@@ -35,11 +35,29 @@ export interface HeadingBlock {
   heading: string;
 }
 
+/** An aside the author sets apart ("Bạn có biết?"); a blank line splits its paragraphs. */
+export interface NoteBlock {
+  note: string;
+}
+
+/** A table written in the text, header row first; cells as written, with inline marks. */
+export interface TableBlock {
+  table: string[][];
+}
+
+/** Lines shown as they are, such as a plain file's contents. */
+export interface PlainBlock {
+  plain: string;
+}
+
 export type Block =
   | { text: string }
   | { sql: string; caption?: string }
   | FigureBlock
-  | HeadingBlock;
+  | HeadingBlock
+  | NoteBlock
+  | TableBlock
+  | PlainBlock;
 
 export interface Exercise {
   title: string;
@@ -51,6 +69,8 @@ export interface Exercise {
   /** The task asks for a row order; otherwise rows compare as a multiset. */
   ordered?: boolean;
   hint?: string;
+  /** What the result shows, once the exercise is solved. */
+  explain?: string;
 }
 
 export interface Content {
@@ -73,10 +93,21 @@ const drawings = import.meta.glob<string>("./figures/*.svg", {
   import: "default",
 });
 
-/** Every figure's drawing, by name (spec 044). */
-export const FIGURES: Record<string, string> = Object.fromEntries(
-  Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
-);
+// A picture a draft names by its file sits beside the drafts: docs/lessons/images/<unit>/.
+const pictures = import.meta.glob<string>("../../../docs/lessons/images/*/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+/** Every figure's drawing, by name (spec 044): `<name>`, or `<unit>/<name>` for a picture. */
+export const FIGURES: Record<string, string> = Object.fromEntries([
+  ...Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
+  ...Object.entries(pictures).map(([path, svg]) => [
+    path.replace(/^.*\/images\/|\.svg$/g, ""),
+    svg,
+  ]),
+]);
 
 /** Every written unit, by unit id. In the browser tests' build the test lessons are added
  *  and win over a real one of the same id (spec 045). */

@@ -248,6 +248,16 @@ sticky contents rail beside the text lists them and lights the one being read, f
 Contents button while the Stepper is open. Beside Learn the Stepper opens only when asked
 (Show Stepper, or running an example) and starts closed on every lesson; nothing is
 remembered (changed 2026-11-04, was shown unless hidden).
+Drafts may also be plain Markdown, the author's own format (2026-11-04): the unit is the
+file name; `##` titles are sections until `## Quiz` / `## Thực hành`; `![alt](images/<unit>/
+<name>.svg)` with an italic caption is a figure drawn beside the drafts; `>` lines are an
+aside (`note` block); a Markdown table is a `table` block; short lines after a colon are kept
+as written (`plain`); `*italic*` is set inline. A quiz may write "- A." options and one
+"**Đáp án: X.**" explanation; an exercise may write its task, "**Lời giải**" with the query
+(tables read from it), a "**Kết quả:**" table that the tests check against DuckDB and do not
+keep, and what the result shows (`explain`, shown once solved). The section being read is
+the last at the end of the scroll. A number written with a leading zero (`0241000001`) is
+read as text.
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green

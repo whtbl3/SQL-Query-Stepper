@@ -85,7 +85,7 @@ export function Check() {
 
 /** Lesson text (spec 044): **bold** and `code` inside a line. */
 export function Inline({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/);
   return (
     <>
       {parts.map((part, i) => {
@@ -97,6 +97,10 @@ export function Inline({ text }: { text: string }) {
         if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
           return <code key={i}>{part.slice(1, -1)}</code>;
+        }
+        if (/^\*[^*\s]/.test(part) && part.endsWith("*") && part.length > 2) {
+          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+          return <em key={i}>{part.slice(1, -1)}</em>;
         }
         // biome-ignore lint/suspicious/noArrayIndexKey: see above
         return part && <span key={i}>{part}</span>;
@@ -123,5 +127,40 @@ export function TextBlock({ text }: { text: string }) {
     <p>
       <Inline text={lines.join(" ")} />
     </p>
+  );
+}
+
+/** A table written in a lesson's text (2026-11-04): its header row, then its rows. It
+ *  scrolls inside its own box when wider than the column. */
+export function LessonTable({ rows }: { rows: string[][] }) {
+  const [head, ...body] = rows;
+  return (
+    <div className="lesson-table">
+      <table>
+        <thead>
+          <tr>
+            {head.map((cell, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a table's columns keep their place
+              <th key={i} scope="col">
+                <Inline text={cell} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((row, r) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the rows are the author's, in order
+            <tr key={r}>
+              {row.map((cell, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a table's columns keep their place
+                <td key={i} className={cell === "NULL" ? "is-null" : undefined}>
+                  <Inline text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

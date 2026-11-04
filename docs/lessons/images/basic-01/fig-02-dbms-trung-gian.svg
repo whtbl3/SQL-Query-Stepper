@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 312">
+<circle cx="46" cy="58" r="6" fill="var(--color-text-2)"/>
+<path d="M35 78 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="46" y="94" font-size="11" fill="var(--color-muted)" text-anchor="middle">Cửa hàng</text>
+<line x1="76" y1="66" x2="176" y2="129.5" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="176.0,129.5 168.1,128.6 171.8,122.7" fill="var(--color-accent)"/>
+<circle cx="46" cy="140" r="6" fill="var(--color-text-2)"/>
+<path d="M35 160 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="46" y="176" font-size="11" fill="var(--color-muted)" text-anchor="middle">Kho</text>
+<line x1="76" y1="148" x2="176" y2="150.0" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="176.0,150.0 168.7,153.3 168.9,146.4" fill="var(--color-accent)"/>
+<circle cx="46" cy="222" r="6" fill="var(--color-text-2)"/>
+<path d="M35 242 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="46" y="258" font-size="11" fill="var(--color-muted)" text-anchor="middle">Nơi khác</text>
+<line x1="76" y1="230" x2="176" y2="170.5" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="176.0,170.5 171.6,177.2 168.0,171.2" fill="var(--color-accent)"/>
+<text x="124" y="146" font-size="11" fill="var(--color-accent)" text-anchor="middle" class="code">SQL</text>
+<rect x="184" y="96" width="128" height="104" rx="10" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="248" y="122" font-size="15" fill="var(--color-text)" text-anchor="middle" font-weight="700">DBMS</text>
+<circle cx="204" cy="146" r="9" fill="var(--color-success-soft)" stroke="var(--color-success)"/>
+<path d="M200 146 l3 3 l5 -6" fill="none" stroke="var(--color-success)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="150" font-size="11" fill="var(--color-text-2)">Có quyền xem?</text>
+<circle cx="204" cy="172" r="9" fill="var(--color-success-soft)" stroke="var(--color-success)"/>
+<path d="M200 172 l3 3 l5 -6" fill="none" stroke="var(--color-success)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="176" font-size="11" fill="var(--color-text-2)">Dữ liệu hợp lệ?</text>
+<line x1="316" y1="146" x2="360" y2="146" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="360.0,146.0 352.8,149.5 352.8,142.5" fill="var(--color-accent)"/>
+<line x1="360" y1="170" x2="316" y2="170" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="316.0,170.0 323.2,166.5 323.2,173.5" fill="var(--color-line-2)"/>
+<path d="M368 113 v86 a48.0 9 0 0 0 96 0 v-86" fill="var(--color-accent-soft)" stroke="var(--color-accent)"/>
+<ellipse cx="416.0" cy="113" rx="48.0" ry="9" fill="var(--color-surface-3)" stroke="var(--color-accent)"/>
+<text x="416.0" y="166.0" font-size="13" fill="var(--color-text)" text-anchor="middle" font-weight="600"></text>
+<text x="416" y="134" font-size="10" fill="var(--color-muted)" text-anchor="middle" class="code">0101 1100</text>
+<text x="416" y="148" font-size="10" fill="var(--color-muted)" text-anchor="middle" class="code">1001 0110</text>
+<text x="416" y="162" font-size="10" fill="var(--color-muted)" text-anchor="middle" class="code">0110 1010</text>
+<rect x="406" y="180" width="20" height="14" rx="3" fill="var(--color-surface-3)" stroke="var(--color-text-2)" stroke-width="1"/>
+<path d="M410 180 v-4 a6 6 0 0 1 12 0 v4" fill="none" stroke="var(--color-text-2)" stroke-width="1.5"/>
+<text x="416" y="228" font-size="11" fill="var(--color-muted)" text-anchor="middle">File dữ liệu</text>
+<rect x="196" y="248" width="104" height="50" rx="6" fill="var(--color-surface)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="196" y="248" width="104" height="16" rx="6" fill="var(--color-surface-3)"/>
+<line x1="196" y1="264" x2="300" y2="264" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="196" y1="281" x2="300" y2="281" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="248" y1="248" x2="248" y2="298" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="248" y1="204" x2="248" y2="244" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="248.0,244.0 244.5,236.8 251.5,236.8" fill="var(--color-line-2)"/>
+<line x1="192" y1="272" x2="82" y2="250" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="82.0,250.0 89.7,248.0 88.4,254.8" fill="var(--color-line-2)"/>
+<text x="150" y="288" font-size="11" fill="var(--color-muted)" text-anchor="middle">Kết quả</text>
+</svg>

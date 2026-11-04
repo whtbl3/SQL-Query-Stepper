@@ -27,8 +27,9 @@ class ParsedTable:
     types: list[str] | None = None
 
 
-_INTEGER = re.compile(r"^-?\d+$")
-_DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
+# A leading zero before another digit makes a code, such as a phone number: text, not a number.
+_INTEGER = re.compile(r"^-?(0|[1-9]\d*)$")
+_DECIMAL = re.compile(r"^-?((0|[1-9]\d*)(\.\d*)?|\.\d+)([eE][-+]?\d+)?$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A date and a time of day ("2026-10-01 08:30:00", "2026-10-01T08:30", seconds and
 # fractions optional), maybe with a zone ("Z", "+07:00"); a plain date may be mixed in

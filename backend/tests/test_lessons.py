@@ -27,7 +27,6 @@ LESSONS = sorted(
     ]
 )
 SAMPLES = json.loads((FRONTEND / "samples.json").read_text())
-FIGURES = FRONTEND / "learn" / "figures"
 
 # A figure's colours follow the page's tokens (spec 044): a colour is a token or currentColor.
 _PAINT = {"fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"}
@@ -155,7 +154,7 @@ def test_lesson_file_shape(path: Path):
     for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])
-    kinds = ({"text"}, {"sql"}, {"sql", "caption"}, {"heading"})
+    kinds = ({"text"}, {"sql"}, {"sql", "caption"}, {"heading"}, {"note"}, {"table"}, {"plain"})
     for block in unit.get("learn", {}).get("blocks", []):
         assert "figure" in block or set(block) in kinds, block
     names = {t["name"] for t in SAMPLES["tables"]}
@@ -232,7 +231,7 @@ def test_cells_are_written_as_the_stepper_writes_them():
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_figure_is_drawn_in_tokens_and_shows_duckdbs_values(client, path: Path):
     for block in _figures(json.loads(path.read_text())):
-        drawing = FIGURES / f"{block['figure']}.svg"
+        drawing = lesson_md.drawing(block["figure"])
         svg = drawing.read_text() if drawing.exists() else None
         assert figure_problems(block, svg) == [], block["figure"]
         if not block.get("query"):
@@ -250,11 +249,20 @@ DRAFTS = sorted(lesson_md.DRAFTS.glob("*.md"))
 
 
 @pytest.mark.parametrize("draft", DRAFTS, ids=lambda p: p.stem)
+def test_every_result_a_draft_states_is_duckdbs(client, draft: Path):
+    for sql, (header, *rows) in lesson_md.stated_results(draft.read_text()):
+        last = client.post("/api/steps", json={"sql": sql}).json()["steps"][-1]
+        assert [c["name"] if isinstance(c, dict) else c for c in last["columns"]] == header, sql
+        result = Counter(tuple(cell_text(v) for v in row) for row in last["rows"])
+        assert Counter(tuple(row) for row in rows) == result, sql
+
+
+@pytest.mark.parametrize("draft", DRAFTS, ids=lambda p: p.stem)
 def test_every_draft_matches_its_lesson_file(draft: Path):
     lesson = lesson_md.target(draft.stem)
     assert lesson.exists(), f"run: uv run python -m sqlstepper.lesson_md {draft.stem}"
     existing = json.loads(lesson.read_text())
-    assert lesson_md.convert(draft.read_text(), existing) == existing
+    assert lesson_md.convert(draft.read_text(), existing, unit=draft.stem) == existing
 
 
 DRAFT = """# Bài: basic-99
@@ -352,13 +360,15 @@ def test_a_check_counts_the_draft_and_notes_what_to_look_at_again():
     assert "the correct answer is option 2 in 3 of 3 questions" in text
 
 
-def test_a_check_notes_prose_that_looks_like_sql_and_a_stray_caption():
+def test_a_check_notes_prose_that_looks_like_sql_and_a_quote_is_a_note():
     draft = DRAFT.replace(
         "```sql\nSELECT 1\n```\n> Chú thích.", "Một đoạn.\n\n> Chú thích.\n\nFROM là gì?"
     )
-    text = "\n".join(lesson_md.summary(lesson_md.convert(draft)))
+    lesson = lesson_md.convert(draft)
+    text = "\n".join(lesson_md.summary(lesson))
     assert "SQL outside a ```sql fence" in text
-    assert "a '>' caption that follows no SQL example" in text
+    # A ">" paragraph after no SQL example is an aside of its own (2026-11-04).
+    assert {"note": "Chú thích."} in lesson["learn"]["blocks"]
 
 
 def test_a_figure_in_the_authors_own_labels_is_read():
@@ -415,3 +425,143 @@ FROM customers
     # Prose that merely starts with a keyword stays prose.
     assert blocks[2] == {"text": "SELECT là mệnh đề đầu tiên ta học."}
     assert lesson["quiz"]["questions"][0]["sql"] == "SELECT name\nFROM customers"
+
+
+# The author's own format (2026-11-04): plain Markdown, no labels.
+PLAIN = """# Database là gì?
+*5 phút đọc*
+
+Mở đầu, trước mục đầu tiên.
+
+![Ba chặng: sổ, file, nhiều file](images/basic-99/fig-01-tu-so.svg)
+
+*Hình 1. Dữ liệu tăng dần.*
+
+## Database
+
+Đây là một file ghi chú:
+
+Thứ 2: gọi nhà cung cấp
+Thứ 3 - kiểm kho (gấp!)
+
+Một bảng:
+
+| ngay | noi_dung |
+|---|---|
+| 2025-12-01 | Gọi **May Việt** |
+
+> **Bạn có biết?** Dữ liệu lưu dạng nhị phân.
+>
+> Đoạn thứ hai.
+
+## Kết luận
+
+- một;
+- hai.
+
+## Quiz
+
+### Câu 1
+Câu hỏi có **chữ đậm**?
+
+- A. Sai
+- B. Đúng
+
+**Đáp án: B.** Vì cấu trúc.
+Dòng tiếp.
+
+## Thực hành
+
+### Bài 1. Câu lệnh đầu tiên
+Chạy câu lệnh sau:
+
+SELECT * FROM departments;
+
+Bảng có bao nhiêu **cột**?
+
+**Lời giải**
+
+SELECT * FROM departments;
+
+**Kết quả:**
+
+| department_id | department_name |
+|---|---|
+| 1 | Ban Giám đốc |
+
+Bảng có **2 cột**.
+
+### Bài 2. Tự viết
+Xem bảng `suppliers`.
+
+Gợi ý: ô trống là `NULL`.
+
+**Lời giải**
+
+SELECT * FROM suppliers;
+"""
+
+
+def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
+    lesson = lesson_md.convert(PLAIN, unit="basic-99")
+    assert lesson["unit"] == "basic-99"
+    assert lesson["learn"]["blocks"] == [
+        {"text": "Mở đầu, trước mục đầu tiên."},
+        {
+            "figure": "basic-99/fig-01-tu-so",
+            "alt": "Ba chặng: sổ, file, nhiều file",
+            "caption": "Hình 1. Dữ liệu tăng dần.",
+        },
+        {"heading": "Database"},
+        {"text": "Đây là một file ghi chú:"},
+        {"plain": "Thứ 2: gọi nhà cung cấp\nThứ 3 - kiểm kho (gấp!)"},
+        {"text": "Một bảng:"},
+        {"table": [["ngay", "noi_dung"], ["2025-12-01", "Gọi **May Việt**"]]},
+        {"note": "**Bạn có biết?** Dữ liệu lưu dạng nhị phân.\n\nĐoạn thứ hai."},
+        {"heading": "Kết luận"},
+        {"text": "- một;\n- hai."},
+    ]
+    assert lesson["quiz"]["questions"] == [
+        {
+            "question": "Câu hỏi có **chữ đậm**?",
+            "options": [
+                {"text": "Sai", "why": "Vì cấu trúc. Dòng tiếp."},
+                {"text": "Đúng", "correct": True, "why": "Vì cấu trúc. Dòng tiếp."},
+            ],
+        }
+    ]
+    assert lesson["practice"]["exercises"] == [
+        {
+            "title": "Câu lệnh đầu tiên",
+            "task": (
+                "Chạy câu lệnh sau:\n\n`SELECT * FROM departments;`\n\nBảng có bao nhiêu **cột**?"
+            ),
+            "tables": ["departments"],
+            "reference": "SELECT * FROM departments",
+            "explain": "Bảng có **2 cột**.",
+        },
+        {
+            "title": "Tự viết",
+            "task": "Xem bảng `suppliers`.",
+            "tables": ["suppliers"],
+            "reference": "SELECT * FROM suppliers",
+            "hint": "ô trống là `NULL`.",
+        },
+    ]
+
+
+def test_a_draft_names_its_unit_by_its_file_when_it_has_no_lesson_line():
+    with pytest.raises(lesson_md.DraftError, match="no '# Lesson"):
+        lesson_md.convert(PLAIN)
+    assert lesson_md.convert(DRAFT, unit="basic-01")["unit"] == "basic-99"
+
+
+def test_the_results_a_draft_states_are_read_with_their_query():
+    assert lesson_md.stated_results(PLAIN) == [
+        ("SELECT * FROM departments", [["department_id", "department_name"], ["1", "Ban Giám đốc"]])
+    ]
+
+
+def test_a_check_notes_a_skipped_reading_time_and_a_figure_not_drawn():
+    text = "\n".join(lesson_md.summary(lesson_md.convert(PLAIN, unit="basic-99")))
+    assert "figure basic-99/fig-01-tu-so is not drawn yet" in text
