@@ -145,7 +145,7 @@ test("Continue returns to the step opened last", async ({ page }) => {
 });
 
 test("a lesson or review without content says so, without an empty Stepper", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-01");
+  await fresh(page, "#/lesson/basic-02");
   await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
   await page.goto("/#/review/basic-r3");

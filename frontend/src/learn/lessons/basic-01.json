@@ -1,0 +1,195 @@
+{
+  "unit": "basic-01",
+  "learn": {
+    "blocks": [
+      {
+        "text": "Mỗi ngày, chúng ta phải nhớ rất nhiều thông tin: việc cần làm, lịch hẹn, số điện thoại, đơn hàng, chi tiêu hoặc thông tin khách hàng. Khi thông tin còn ít, bạn có thể nhớ chúng, ghi vào sổ hoặc lưu trong một tệp trên điện thoại."
+      },
+      {
+        "figure": "basic-01-1",
+        "alt": "Một người có ba nguồn thông tin rời rạc: giấy ghi chú “Họp lúc 9h”, ứng dụng ghi chú có danh sách việc cần làm, và một tệp trên máy tính có tên khách hàng. Một vài ghi chú bị che khuất hoặc lặp lại.",
+        "caption": "Khi thông tin ít, cách lưu đơn giản vẫn có thể hoạt động."
+      },
+      {
+        "text": "Vấn đề xuất hiện khi thông tin ngày càng nhiều và thay đổi thường xuyên. Bạn muốn tìm một việc đã ghi từ tuần trước, sửa số điện thoại của một khách hàng, hoặc xem tất cả đơn hàng của một người. Nếu dữ liệu nằm trong nhiều tệp hoặc nhiều ghi chú, việc tìm kiếm trở nên chậm, dễ nhầm và dễ bỏ sót."
+      },
+      {
+        "figure": "basic-01-2",
+        "alt": "Bên trái là vài ghi chú đơn giản, dễ nhìn. Bên phải là rất nhiều tệp, ghi chú và bảng tính có tên gần giống nhau; một người đang tìm kiếm với vẻ bối rối. Đánh dấu một thông tin khách hàng xuất hiện ở ba nơi khác nhau, trong đó một nơi đã cũ.",
+        "caption": "Khi dữ liệu lớn lên, lưu trữ rời rạc khiến việc tìm và cập nhật trở nên khó khăn."
+      },
+      {
+        "text": "Ta không chỉ cần một nơi để **cất** thông tin. Ta cần một cách để thông tin được tổ chức, có thể tìm nhanh, cập nhật đúng và sử dụng lâu dài. Đây là vấn đề mà **database** — cơ sở dữ liệu — được tạo ra để giải quyết."
+      },
+      {
+        "text": "Database là một tập hợp dữ liệu được tổ chức để máy tính có thể lưu trữ, tìm kiếm và lấy lại dữ liệu nhanh chóng. Ví dụ, một cửa hàng có thể dùng database để quản lý khách hàng, sản phẩm, đơn hàng và thanh toán."
+      },
+      {
+        "figure": "basic-01-3",
+        "alt": "Bên trái là nhiều tệp và ghi chú rời rạc. Một mũi tên ở giữa ghi “Tổ chức dữ liệu”. Bên phải là một khối lớn có nhãn “Database”, bên trong có các nhóm dữ liệu: “Khách hàng”, “Đơn hàng”, “Sản phẩm”, “Thanh toán”.",
+        "caption": "Database biến dữ liệu rời rạc thành dữ liệu có tổ chức."
+      },
+      {
+        "text": "Một tệp thông thường có thể có cấu trúc mà con người dễ đọc, chẳng hạn danh sách việc cần làm. Tuy nhiên, database có cấu trúc rõ ràng để máy tính có thể hiểu, kiểm tra và xử lý dữ liệu một cách nhất quán."
+      },
+      {
+        "text": "Cấu trúc này giúp database biết mỗi thông tin có ý nghĩa gì, dữ liệu nào được phép lưu và các phần dữ liệu liên quan với nhau như thế nào. Cách mô tả tổ chức dữ liệu được gọi là **schema**. Thông tin mô tả cấu trúc hoặc đặc điểm của dữ liệu được gọi là **metadata**."
+      },
+      {
+        "figure": "basic-01-4",
+        "alt": "Chia hình thành hai bên. Bên trái là tệp “Việc cần làm.txt” với các dòng viết tự do, một số dòng có ngày tháng, một số không. Bên phải là “Database” với các nhãn cấu trúc cố định: “Tên việc”, “Hạn hoàn thành”, “Trạng thái”, “Người phụ trách”.",
+        "caption": "Database dùng cấu trúc để máy tính lưu và xử lý dữ liệu một cách đáng tin cậy."
+      },
+      {
+        "text": "Database không tự quản lý chính nó. Phần mềm tạo, lưu, tìm kiếm và kiểm soát dữ liệu trong database được gọi là **Database Management System**, viết tắt là **DBMS**."
+      },
+      {
+        "text": "Bạn có thể hình dung DBMS như người quản lý kho. Database là kho chứa dữ liệu; DBMS biết dữ liệu được lưu ở đâu, kiểm tra ai được phép dùng và tìm đúng thông tin khi có yêu cầu."
+      },
+      {
+        "text": "MySQL, PostgreSQL, SQLite và DuckDB đều là các DBMS."
+      },
+      {
+        "figure": "basic-01-5",
+        "alt": "Ba thành phần: người dùng ở bên trái, “DBMS” ở giữa và “Database” ở bên phải. Người dùng gửi yêu cầu đến DBMS; DBMS đọc hoặc cập nhật dữ liệu trong database rồi trả kết quả lại cho người dùng.",
+        "caption": "DBMS là cầu nối giữa người dùng và database."
+      },
+      {
+        "text": "DBMS giúp dữ liệu hữu ích hơn một tệp thông thường theo nhiều cách. Nó giúp tìm dữ liệu nhanh, cho phép truy cập từ nhiều thiết bị, kiểm soát ai được xem hoặc sửa dữ liệu, và hỗ trợ sao lưu để có thể khôi phục khi có sự cố."
+      },
+      {
+        "text": "Một lợi ích quan trọng khác là **tính nhất quán của dữ liệu**. Bạn có thể đặt quy tắc, chẳng hạn một đơn hàng phải có mã đơn hàng riêng hoặc một khoản thanh toán phải gắn với một đơn hàng có thật. DBMS kiểm tra các quy tắc đó khi dữ liệu được thêm hoặc sửa."
+      },
+      {
+        "figure": "basic-01-6",
+        "alt": "Một người cố nhập đơn hàng có “Mã khách hàng: 999”, nhưng danh sách khách hàng không có mã 999. DBMS hiển thị dấu cảnh báo và không cho lưu. Bên cạnh là một đơn hàng có mã khách hợp lệ, được đánh dấu đúng.",
+        "caption": "Quy tắc giúp database tránh lưu dữ liệu sai hoặc không nhất quán."
+      },
+      {
+        "text": "Database cũng phù hợp khi nhiều người cùng làm việc với dữ liệu. Với tệp thông thường, hai người cùng sửa một nội dung có thể vô tình ghi đè thay đổi của nhau. DBMS có cơ chế để quản lý các cập nhật đồng thời và giảm rủi ro mất dữ liệu."
+      },
+      {
+        "text": "Để yêu cầu DBMS làm việc với database, chúng ta thường dùng **SQL**. SQL là một ngôn ngữ để yêu cầu dữ liệu, ví dụ yêu cầu xem danh sách khách hàng hoặc tìm những đơn hàng chưa thanh toán."
+      },
+      {
+        "sql": "SELECT name\nFROM customers",
+        "caption": "Đây là một ví dụ về SQL. Nó yêu cầu DBMS lấy cột `name` từ dữ liệu khách hàng. Bạn chưa cần hiểu hay tự viết câu lệnh này ở bài học này."
+      },
+      {
+        "figure": "basic-01-7",
+        "alt": "Bước 1: Người dùng hỏi “Cho tôi tên khách hàng”. Bước 2: SQL biểu diễn yêu cầu bằng `SELECT name FROM customers`. Bước 3: DBMS tìm trong database. Bước 4: Danh sách tên được trả về cho người dùng.",
+        "caption": "SQL giúp người dùng yêu cầu dữ liệu mà không phải tự tìm trong các tệp.",
+        "query": "SELECT name FROM customers",
+        "shows": [["An"], ["Binh"], ["Chi"], ["Dung"], ["Em"], ["Giang"]]
+      },
+      {
+        "text": "Hãy nhớ ba vai trò khác nhau:"
+      },
+      {
+        "text": "- **Database** là nơi dữ liệu được tổ chức và lưu trữ.\n- **DBMS** là phần mềm quản lý database.\n- **SQL** là ngôn ngữ dùng để yêu cầu và làm việc với dữ liệu."
+      },
+      {
+        "text": "Ở bài tiếp theo, bạn sẽ xem database quan hệ tổ chức dữ liệu thành bảng như thế nào."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Vấn đề nào thường xảy ra khi thông tin được lưu trong quá nhiều tệp và ghi chú rời rạc?",
+        "hint": "Nghĩ về việc một khách hàng đổi số điện thoại nhưng số cũ vẫn nằm trong một tệp khác.",
+        "options": [
+          {
+            "text": "Máy tính không thể mở tệp nữa",
+            "why": "Máy tính vẫn có thể mở tệp, nhưng việc tìm, đối chiếu và cập nhật thông tin trở nên khó khăn."
+          },
+          {
+            "text": "Thông tin dễ bị lặp, khó tìm và có thể không còn giống nhau ở mọi nơi",
+            "correct": true,
+            "why": "Một thông tin có thể được lưu ở nhiều chỗ; khi chỉ một chỗ được cập nhật, các chỗ khác trở nên lỗi thời."
+          },
+          {
+            "text": "Mọi thông tin tự động được biến thành database",
+            "why": "Tệp thông thường không tự trở thành database chỉ vì chứa dữ liệu."
+          }
+        ]
+      },
+      {
+        "question": "Database khác với một tệp thông thường chủ yếu ở điểm nào?",
+        "hint": "Hãy so sánh danh sách viết tự do với dữ liệu có các trường được xác định trước.",
+        "options": [
+          {
+            "text": "Database chỉ lưu được chữ, còn tệp lưu được mọi loại dữ liệu",
+            "why": "Database có thể lưu nhiều kiểu dữ liệu khác nhau, không chỉ chữ."
+          },
+          {
+            "text": "Database có cấu trúc để máy tính lưu, tìm kiếm và xử lý dữ liệu một cách có tổ chức",
+            "correct": true,
+            "why": "Database dùng cấu trúc rõ ràng để quản lý dữ liệu hiệu quả và nhất quán."
+          },
+          {
+            "text": "Database không thể cập nhật sau khi tạo",
+            "why": "Cập nhật dữ liệu là một chức năng quan trọng của database."
+          }
+        ]
+      },
+      {
+        "question": "DBMS là gì?",
+        "hint": "Hãy nhớ hình “người dùng → DBMS → database”.",
+        "options": [
+          {
+            "text": "Một loại dữ liệu được lưu trong database",
+            "why": "DBMS không phải dữ liệu; nó là phần mềm làm việc với dữ liệu."
+          },
+          {
+            "text": "Phần mềm tạo, quản lý và kiểm soát dữ liệu trong database",
+            "correct": true,
+            "why": "DBMS làm trung gian giữa người dùng và database, đồng thời xử lý việc lưu, tìm và bảo vệ dữ liệu."
+          },
+          {
+            "text": "Một tên khác của SQL",
+            "why": "SQL là ngôn ngữ gửi yêu cầu; DBMS là phần mềm nhận và xử lý yêu cầu đó."
+          }
+        ]
+      },
+      {
+        "question": "Lợi ích nào của DBMS giúp tránh dữ liệu sai hoặc không nhất quán?",
+        "hint": "Hãy nghĩ đến trường hợp một đơn hàng dùng mã khách hàng không tồn tại.",
+        "options": [
+          {
+            "text": "Chỉ cho phép lưu dữ liệu trên giấy",
+            "why": "DBMS quản lý dữ liệu điện tử."
+          },
+          {
+            "text": "Bắt người dùng nhớ toàn bộ dữ liệu",
+            "why": "Database được tạo ra để không phải phụ thuộc vào trí nhớ của người dùng."
+          },
+          {
+            "text": "Kiểm tra các quy tắc và ràng buộc khi dữ liệu được thêm hoặc sửa",
+            "correct": true,
+            "why": "DBMS có thể áp dụng các quy tắc để ngăn dữ liệu không hợp lệ được lưu."
+          }
+        ]
+      },
+      {
+        "question": "Câu nào ghép đúng khái niệm với vai trò?",
+        "hint": "Đặt ba khái niệm vào sơ đồ: người dùng → DBMS → database.",
+        "options": [
+          {
+            "text": "SQL lưu dữ liệu, database quản lý dữ liệu, DBMS là ngôn ngữ",
+            "why": "Ba vai trò này đã bị đảo ngược."
+          },
+          {
+            "text": "Database lưu dữ liệu, DBMS quản lý dữ liệu, SQL gửi yêu cầu về dữ liệu",
+            "correct": true,
+            "why": "Ba thành phần phối hợp để người dùng có thể làm việc với dữ liệu."
+          },
+          {
+            "text": "Database và DBMS luôn là cùng một thứ",
+            "why": "Database là dữ liệu có tổ chức; DBMS là phần mềm quản lý dữ liệu đó."
+          }
+        ]
+      }
+    ]
+  }
+}

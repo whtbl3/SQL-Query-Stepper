@@ -1,0 +1,275 @@
+"""Lesson drafts to lesson files (spec 044): an authoring tool, not part of the server.
+
+The author writes `docs/lessons/<unit>.md` from `docs/lesson-template.md`; this turns it into
+`frontend/src/learn/{lessons,reviews}/<unit>.json`. Labels may be English or Vietnamese.
+What a draft cannot say (a data figure's `query` and `shows`, filled in when it is drawn)
+is kept from the lesson file already there.
+
+    uv run python -m sqlstepper.lesson_md basic-01
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DRAFTS = ROOT / "docs" / "lessons"
+LEARN = ROOT / "frontend" / "src" / "learn"
+
+# Each field, by every label the template allows.
+LABELS = {
+    "kind": ("kind", "loại"),
+    "shows": ("shows", "content", "nội dung"),
+    "data": ("data", "dữ liệu"),
+    "stress": ("stress", "nhấn mạnh"),
+    "message": ("message", "thông điệp"),
+    "sketch": ("sketch", "phác thảo"),
+    "name": ("name", "tên"),
+    "why": ("why", "vì"),
+    "hint": ("hint", "gợi ý"),
+    "task": ("task", "đề"),
+    "tables": ("tables", "bảng"),
+    "starter": ("starter", "code gợi ý sẵn"),
+    "reference": ("reference", "đáp án mẫu"),
+    "ordered": ("ordered", "thứ tự dòng quan trọng"),
+}
+_FIELD = re.compile(r"^([^:`]{2,40}):\s*(.*)$")
+_FENCE = re.compile(r"^```(\w*)\s*$")
+_LESSON = re.compile(r"^#\s+(?:lesson|bài)\s*:\s*(\S+)", re.I)
+_QUESTION = re.compile(r"^###\s+(?:question|câu)\s*\d*\s*:\s*(.+)$", re.I)
+_EXERCISE = re.compile(r"^###\s+(?:exercise|bài)\s*\d*\s*:\s*(.+)$", re.I)
+_OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
+_FIGURE = re.compile(r"^\[(figure|vẽ|hình)\]$", re.I)
+
+
+class DraftError(ValueError):
+    """A draft that does not follow the template; the message says where."""
+
+
+def _field(line: str) -> tuple[str, str] | None:
+    found = _FIELD.match(line)
+    if not found:
+        return None
+    label = found.group(1).strip().lower()
+    for key, names in LABELS.items():
+        if label in names:
+            return key, found.group(2).strip()
+    return None
+
+
+def _optional(value: str) -> str:
+    """`(optional)` notes and HTML comments are the template's, not the author's."""
+    value = re.sub(r"<!--.*?-->", "", value).strip()
+    return "" if re.fullmatch(r"\((optional|tùy chọn)[^)]*\)", value, re.I) else value
+
+
+def _clean(text: str) -> list[str]:
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    return [line.rstrip() for line in text.splitlines()]
+
+
+def _sections(lines: list[str]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    current = None
+    for line in lines:
+        heading = re.match(r"^##\s+(\w+)", line)
+        if heading and not line.startswith("###"):
+            current = heading.group(1).lower()
+            out[current] = []
+        elif current:
+            out[current].append(line)
+    return out
+
+
+def _fence(lines: list[str], i: int) -> tuple[str, int]:
+    """The code of the fence opening at line i, and the line after it."""
+    body = []
+    i += 1
+    while i < len(lines) and not _FENCE.match(lines[i]):
+        body.append(lines[i])
+        i += 1
+    if i == len(lines):
+        raise DraftError("a ``` fence is never closed")
+    return "\n".join(body).strip(), i + 1
+
+
+def _learn(lines: list[str], unit: str) -> list[dict]:
+    blocks: list[dict] = []
+    paragraph: list[str] = []
+    figures = 0
+
+    def flush():
+        if paragraph:
+            blocks.append({"text": "\n".join(s.strip() for s in paragraph)})
+            paragraph.clear()
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            flush()
+            i += 1
+        elif _FENCE.match(line):
+            flush()
+            sql, i = _fence(lines, i)
+            block: dict = {"sql": sql}
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            if i < len(lines) and lines[i].startswith(">"):
+                block["caption"] = lines[i].lstrip("> ").strip()
+                i += 1
+            blocks.append(block)
+        elif _FIGURE.match(line.strip()):
+            flush()
+            figures += 1
+            fields: dict[str, str] = {}
+            last = None
+            i += 1
+            while i < len(lines) and lines[i].strip():
+                found = _field(lines[i].strip())
+                if found:
+                    last = found[0]
+                    fields[last] = _optional(found[1])
+                elif last:
+                    fields[last] = f"{fields[last]} {lines[i].strip()}".strip()
+                i += 1
+            if not fields.get("shows"):
+                raise DraftError(f"figure {figures} says nothing of what it shows")
+            figure = {
+                "figure": fields.get("name") or f"{unit}-{figures}",
+                "alt": fields["shows"],
+            }
+            if fields.get("message"):
+                figure["caption"] = fields["message"]
+            blocks.append(figure)
+        else:
+            paragraph.append(line)
+            i += 1
+    flush()
+    return blocks
+
+
+def _items(lines: list[str], heading: re.Pattern) -> list[tuple[str, list[str]]]:
+    items: list[tuple[str, list[str]]] = []
+    for line in lines:
+        found = heading.match(line)
+        if found:
+            items.append((found.group(1).strip(), []))
+        elif items:
+            items[-1][1].append(line)
+    return items
+
+
+def _quiz(lines: list[str]) -> list[dict]:
+    questions = []
+    for text, body in _items(lines, _QUESTION):
+        question: dict = {"question": text}
+        options: list[dict] = []
+        i = 0
+        while i < len(body):
+            line = body[i].strip()
+            option = _OPTION.match(line)
+            field = _field(line)
+            if _FENCE.match(line):
+                question["sql"], i = _fence(body, i)
+                continue
+            if option:
+                options.append({"text": option.group(2).strip(), "why": ""})
+                if option.group(1).lower() == "x":
+                    options[-1]["correct"] = True
+            elif field and field[0] == "why" and options:
+                options[-1]["why"] = field[1]
+            elif field and field[0] == "hint" and _optional(field[1]):
+                question["hint"] = _optional(field[1])
+            i += 1
+        if sum(1 for o in options if o.get("correct")) != 1:
+            raise DraftError(f"question {text!r} needs exactly one [x]")
+        if not all(o["why"] for o in options):
+            raise DraftError(f"question {text!r}: every option needs a Why")
+        question["options"] = [
+            {"text": o["text"], **({"correct": True} if o.get("correct") else {}), "why": o["why"]}
+            for o in options
+        ]
+        questions.append(question)
+    return questions
+
+
+def _practice(lines: list[str]) -> list[dict]:
+    exercises = []
+    for title, body in _items(lines, _EXERCISE):
+        exercise: dict = {"title": title}
+        pending = None
+        i = 0
+        while i < len(body):
+            line = body[i].strip()
+            if _FENCE.match(line):
+                code, i = _fence(body, i)
+                if pending in ("starter", "reference"):
+                    exercise[pending] = code
+                pending = None
+                continue
+            field = _field(line)
+            if field:
+                key, value = field
+                value = _optional(value)
+                if key in ("starter", "reference"):
+                    pending = key
+                elif key == "tables":
+                    exercise["tables"] = [t.strip() for t in value.split(",") if t.strip()]
+                elif key == "ordered":
+                    exercise["ordered"] = value.lower() in ("yes", "có", "true")
+                elif value and key in ("task", "hint"):
+                    exercise[key] = value
+            i += 1
+        if not exercise.get("ordered"):
+            exercise.pop("ordered", None)
+        for key in ("task", "tables", "reference"):
+            if not exercise.get(key):
+                raise DraftError(f"exercise {title!r} has no {key}")
+        order = ["title", "task", "tables", "starter", "reference", "ordered", "hint"]
+        exercises.append({k: exercise[k] for k in order if k in exercise})
+    return exercises
+
+
+def convert(draft: str, existing: dict | None = None) -> dict:
+    """A lesson file from a draft; a data figure's query and shows come from `existing`."""
+    lines = _clean(draft)
+    unit = next((m.group(1) for m in map(_LESSON.match, lines) if m), None)
+    if not unit:
+        raise DraftError("no '# Lesson: <unit id>' line")
+    parts = _sections(lines)
+    out: dict = {"unit": unit}
+    learn = _learn(parts.get("learn", []), unit)
+    kept = {
+        b["figure"]: b for b in (existing or {}).get("learn", {}).get("blocks", []) if "figure" in b
+    }
+    for block in learn:
+        old = kept.get(block.get("figure", ""))
+        if old:
+            block.update({k: old[k] for k in ("query", "shows") if k in old})
+    if learn:
+        out["learn"] = {"blocks": learn}
+    if questions := _quiz(parts.get("quiz", [])):
+        out["quiz"] = {"questions": questions}
+    if exercises := _practice(parts.get("practice", [])):
+        out["practice"] = {"exercises": exercises}
+    return out
+
+
+def target(unit: str) -> Path:
+    folder = "reviews" if re.search(r"-r\d+$", unit) else "lessons"
+    return LEARN / folder / f"{unit}.json"
+
+
+def main(units: list[str]) -> None:
+    for unit in units:
+        path = target(unit)
+        existing = json.loads(path.read_text()) if path.exists() else None
+        lesson = convert((DRAFTS / f"{unit}.md").read_text(), existing)
+        path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")
+        print(f"{unit} -> {path.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

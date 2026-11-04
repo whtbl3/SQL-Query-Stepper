@@ -237,3 +237,95 @@ def test_every_figure_is_drawn_in_tokens_and_shows_duckdbs_values(client, path: 
         result = Counter(tuple(cell_text(v) for v in row) for row in steps[-1]["rows"])
         shown = Counter(tuple(cell_text(v) for v in row) for row in block["shows"])
         assert shown == result, block["figure"]
+
+
+# Drafts (spec 044): every draft in docs/lessons is what its lesson file says.
+from sqlstepper import lesson_md  # noqa: E402
+
+DRAFTS = sorted(lesson_md.DRAFTS.glob("*.md"))
+
+
+@pytest.mark.parametrize("draft", DRAFTS, ids=lambda p: p.stem)
+def test_every_draft_matches_its_lesson_file(draft: Path):
+    lesson = lesson_md.target(draft.stem)
+    assert lesson.exists(), f"run: uv run python -m sqlstepper.lesson_md {draft.stem}"
+    existing = json.loads(lesson.read_text())
+    assert lesson_md.convert(draft.read_text(), existing) == existing
+
+
+DRAFT = """# Bài: basic-99
+## Learn
+Một đoạn có **chữ đậm**.
+
+```sql
+SELECT 1
+```
+> Chú thích.
+
+[Vẽ]
+Loại: sơ đồ
+Nội dung: hai hộp,
+  nối bằng một mũi tên.
+Thông điệp: Một câu.
+Phác thảo: (tùy chọn)
+
+## Quiz
+### Câu 1: Hỏi gì?
+- [ ] Sai
+  Vì: lý do sai
+- [x] Đúng
+  Vì: lý do đúng
+Gợi ý: nghĩ đi
+
+## Practice
+### Bài 1: Tên
+Đề: Làm gì đó.
+Bảng: customers, orders
+Đáp án mẫu:
+```sql
+SELECT name FROM customers
+```
+Thứ tự dòng quan trọng: có
+"""
+
+
+def test_a_draft_in_vietnamese_labels_becomes_a_lesson():
+    lesson = lesson_md.convert(DRAFT)
+    blocks = lesson["learn"]["blocks"]
+    assert blocks[0] == {"text": "Một đoạn có **chữ đậm**."}
+    assert blocks[1] == {"sql": "SELECT 1", "caption": "Chú thích."}
+    assert blocks[2] == {
+        "figure": "basic-99-1",
+        "alt": "hai hộp, nối bằng một mũi tên.",
+        "caption": "Một câu.",
+    }
+    question = lesson["quiz"]["questions"][0]
+    assert question["hint"] == "nghĩ đi"
+    assert question["options"][1] == {"text": "Đúng", "correct": True, "why": "lý do đúng"}
+    assert lesson["practice"]["exercises"][0] == {
+        "title": "Tên",
+        "task": "Làm gì đó.",
+        "tables": ["customers", "orders"],
+        "reference": "SELECT name FROM customers",
+        "ordered": True,
+    }
+
+
+def test_a_draft_keeps_a_figures_query_and_values_from_its_lesson_file():
+    old = {"learn": {"blocks": [{"figure": "basic-99-1", "query": "SELECT 1", "shows": [["1"]]}]}}
+    figure = lesson_md.convert(DRAFT, old)["learn"]["blocks"][2]
+    assert figure["query"] == "SELECT 1" and figure["shows"] == [["1"]]
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (("- [x] Đúng", "- [ ] Đúng"), "exactly one [x]"),
+        (("  Vì: lý do sai\n", ""), "needs a Why"),
+        (("Nội dung: hai hộp,\n  nối bằng một mũi tên.\n", ""), "says nothing of what it shows"),
+        (("# Bài: basic-99", "# basic-99"), "no '# Lesson"),
+    ],
+)
+def test_a_draft_off_the_template_says_where(change, problem):
+    with pytest.raises(lesson_md.DraftError, match=re.escape(problem)):
+        lesson_md.convert(DRAFT.replace(*change))

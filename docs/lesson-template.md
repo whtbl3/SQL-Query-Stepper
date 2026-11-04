@@ -1,10 +1,11 @@
 # Lesson template
 
-Fill one block per lesson and hand it to Claude, who turns it into
+Write one lesson per file and hand it to Claude, who turns it into
 `frontend/src/learn/lessons/<id>.json` (reviews: `reviews/<id>.json`, schema in
-`frontend/src/learn/lesson.ts`), runs every query on DuckDB and opens the lesson in the app.
-Write in Vietnamese or English; the text is kept as written. Several lessons can go in one
-file, each starting with its own `# Lesson:` line.
+`frontend/src/learn/lesson.ts`) with `uv run python -m sqlstepper.lesson_md <id>` (from
+`backend/`), draws its figures, runs every query on DuckDB and opens the lesson in the app.
+Write in Vietnamese or English, labels included; the text is kept as written. A check keeps
+each draft and its lesson file the same, so a later edit goes in the draft.
 
 ## Where to put it
 - One file per lesson in `docs/lessons/`, named by the unit id: `docs/lessons/basic-01.md`,
@@ -14,6 +15,9 @@ file, each starting with its own `# Lesson:` line.
   (such as basic-01) has Learn and Quiz only, so leave out its Practice.
 - Tell Claude the file is ready ("basic-01 xong"); Claude reads it, writes the lesson file,
   draws any `[Figure]` and shows a preview. The draft stays in `docs/lessons/` as the source.
+- Figures are saved as `frontend/src/learn/figures/<id>-<n>.svg` (n counts the lesson's
+  figures from 1), or by the `Name:` you give; the script that drew them is kept in
+  `docs/lessons/figures/<id>.py`.
 
 ## Template
 
@@ -23,9 +27,14 @@ file, each starting with its own `# Lesson:` line.
      the outline. -->
 
 ## Learn
-<!-- Paragraphs and SQL examples, in the order they show on the page. -->
+<!-- Paragraphs, SQL examples, lists and figures, in the order they show on the page.
+     A blank line ends a paragraph. -->
 
-A first paragraph of explanation. One idea per paragraph, kept short.
+A first paragraph of explanation. One idea per paragraph, kept short. **Bold** marks a new
+term, `backticks` mark a column, table or keyword.
+
+- A list is a paragraph whose every line starts with "- ".
+- Use it for a short summary, such as the roles to remember.
 
 ```sql
 SELECT name, city
@@ -35,12 +44,13 @@ WHERE city = 'Hanoi'
 > Caption for the example (optional): which step or row the learner should look at.
 
 [Figure]
-Kind: two tables joined      <!-- tables and arrows, before / after a step, Venn, clause flow -->
+Kind: two tables joined      <!-- tables and arrows, before / after, Venn, flow, roles -->
 Shows: customers on the left, orders on the right, joined on customer_id; the customer
        with no order keeps its row and the orders columns turn NULL.
 Data: customers, orders      <!-- the sample tables, or "no real data" -->
 Stress: the customer with no order and its NULL cells
 Message: No match still keeps the row; what is missing is NULL.   <!-- the caption -->
+Name: (optional) a short file name, such as left-join-null
 Sketch: (optional) a hand sketch or a reference picture, sent along
 
 The next paragraph…
@@ -103,4 +113,22 @@ Hint: (optional)
 - **Figures are drawn by Claude** in the page's look, from the `[Figure]` block. A figure of
   sample data is drawn from DuckDB's result of its query, never from made-up values. Each
   one is shown as a preview first and goes into the lesson once approved (spec 044).
+- **Labels in either language.** The draft reads both columns alike:
+
+  | English | Tiếng Việt |
+  |---|---|
+  | `# Lesson:` | `# Bài:` |
+  | `### Question N:` / `Why:` / `Hint:` | `### Câu N:` / `Vì:` / `Gợi ý:` |
+  | `[Figure]` `Kind` `Shows` `Data` `Stress` `Message` `Name` `Sketch` | `[Vẽ]` `Loại` `Nội dung` `Dữ liệu` `Nhấn mạnh` `Thông điệp` `Tên` `Phác thảo` |
+  | `### Exercise N:` `Task` `Tables` `Starter` `Reference` `Ordered` | `### Bài N:` `Đề` `Bảng` `Code gợi ý sẵn` `Đáp án mẫu` `Thứ tự dòng quan trọng` |
+
+- **What a figure block becomes.** `Shows` / `Nội dung` is read aloud in the figure's place
+  for those who cannot see it, so write what the picture shows, not how to draw it; put
+  drawing advice in `Stress` or `Sketch`. `Message` / `Thông điệp` is the caption under it.
+  Words that must appear in the picture go in quotes ("Họp lúc 9h"). A figure that shows
+  real rows (such as customer names) is checked against DuckDB, so name the table in `Data`.
+- **One figure, one idea.** A figure is drawn for the text column (about 480 px wide); a
+  side-by-side of four columns or more is drawn as two rows instead.
+- **Quiz answers.** Move the correct option around between questions: the app shows them in
+  the order written, and a learner soon notices when it is always the second.
 - **Parts may be left out.** A lesson with no Quiz or no Practice has only the steps written.

@@ -7,7 +7,7 @@ import { LessonFigure } from "./LessonFigure";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
-import { ProgressBar, Title } from "./bits";
+import { Inline, ProgressBar, TextBlock, Title } from "./bits";
 import {
   type StepId,
   type Unit,
@@ -235,7 +235,11 @@ export function UnitPage({
                 <code>{block.sql}</code>
               </pre>
               <figcaption>
-                {block.caption && <span>{block.caption}</span>}
+                {block.caption && (
+                  <span>
+                    <Inline text={block.caption} />
+                  </span>
+                )}
                 {run && (
                   <button type="button" className="btn btn-small" onClick={() => run(block.sql)}>
                     Run in Stepper
@@ -246,7 +250,7 @@ export function UnitPage({
           ) : "figure" in block ? (
             <LessonFigure key={block.figure} block={block} />
           ) : (
-            <p key={block.text}>{block.text}</p>
+            <TextBlock key={block.text} text={block.text} />
           ),
         )}
         <div className="step-end">

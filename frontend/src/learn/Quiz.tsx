@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Inline } from "./bits";
 import type { Question } from "./lesson";
 
 /** A lesson's quiz (spec 040, revision 3): one question at a time, with See hint, Skip and
@@ -88,7 +89,9 @@ export function Quiz({
         </span>
         {done && <span className="meta">You finished this quiz before.</span>}
       </div>
-      <p className="question">{question.question}</p>
+      <p className="question">
+        <Inline text={question.question} />
+      </p>
       {question.sql && (
         <pre className="quiz-sql">
           <code>{question.sql}</code>
@@ -112,16 +115,24 @@ export function Quiz({
                 checked={picked === i}
                 onChange={() => setPicked(i)}
               />
-              <span>{option.text}</span>
+              <span>
+                <Inline text={option.text} />
+              </span>
             </label>
           );
         })}
       </fieldset>
-      {hint && question.hint && !submitted && <p className="hint-line">Hint: {question.hint}</p>}
+      {hint && question.hint && !submitted && (
+        <p className="hint-line">
+          Hint: <Inline text={question.hint} />
+        </p>
+      )}
       {answer && (
         <div className={answer.correct ? "result-note good" : "result-note bad"} aria-live="polite">
           <h3>{answer.correct ? "Correct" : "Not quite"}</h3>
-          <p>{answer.why}</p>
+          <p>
+            <Inline text={answer.why} />
+          </p>
         </div>
       )}
       <div className="quiz-actions">

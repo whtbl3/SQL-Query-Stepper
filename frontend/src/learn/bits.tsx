@@ -82,3 +82,46 @@ export function Check() {
     </svg>
   );
 }
+
+/** Lesson text (spec 044): **bold** and `code` inside a line. */
+export function Inline({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/);
+  return (
+    <>
+      {parts.map((part, i) => {
+        // The split of a fixed text is fixed, so is its order.
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+          return <strong key={i}>{part.slice(2, -2)}</strong>;
+        }
+        if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+          // biome-ignore lint/suspicious/noArrayIndexKey: see above
+          return <code key={i}>{part.slice(1, -1)}</code>;
+        }
+        // biome-ignore lint/suspicious/noArrayIndexKey: see above
+        return part && <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+/** A paragraph of lesson text, or a list when every line starts with "- ". */
+export function TextBlock({ text }: { text: string }) {
+  const lines = text.split("\n").filter((l) => l.trim());
+  if (lines.length > 0 && lines.every((l) => /^\s*- /.test(l))) {
+    return (
+      <ul className="lesson-list">
+        {lines.map((l) => (
+          <li key={l}>
+            <Inline text={l.replace(/^\s*- /, "")} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <p>
+      <Inline text={lines.join(" ")} />
+    </p>
+  );
+}

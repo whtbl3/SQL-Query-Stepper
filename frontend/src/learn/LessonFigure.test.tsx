@@ -11,7 +11,7 @@ describe("a lesson figure (spec 044)", () => {
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Rows kept and dropped"');
     expect(html).toContain("<text");
-    expect(html).toContain("<figcaption>NULL is dropped.</figcaption>");
+    expect(html).toMatch(/<figcaption>.*NULL is dropped\..*<\/figcaption>/);
   });
 
   it("says when its drawing is missing, and still gives its text alternative", () => {

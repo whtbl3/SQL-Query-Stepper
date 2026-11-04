@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<path d="M24 16 h422 l10 10 v108 h-432 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M446 16 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="32" y="34" font-size="11" fill="var(--color-text-2)" class="code">Việc cần làm.txt</text>
+<text x="40" y="56" font-size="12" fill="var(--color-text-2)" font-style="italic">gửi báo giá cho An - thứ 6</text>
+<text x="58" y="75" font-size="12" fill="var(--color-text-2)" font-style="italic">gọi lại Bình</text>
+<text x="40" y="94" font-size="12" fill="var(--color-text-2)" font-style="italic">Họp nhóm 3/11 ??</text>
+<text x="58" y="113" font-size="12" fill="var(--color-text-2)" font-style="italic">nộp báo cáo (Chi làm)</text>
+<text x="456" y="150" font-size="11" fill="var(--color-muted)" text-anchor="end">ghi tự do</text>
+<rect x="24" y="164" width="432" height="140" rx="12" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="40" y="188" font-size="13" fill="var(--color-text)" font-weight="600">Database</text>
+<text x="40" y="212" font-size="11" fill="var(--color-muted)">Tên việc</text>
+<text x="150" y="212" font-size="11" fill="var(--color-muted)">Hạn hoàn thành</text>
+<text x="256" y="212" font-size="11" fill="var(--color-muted)">Trạng thái</text>
+<text x="348" y="212" font-size="11" fill="var(--color-muted)">Người phụ trách</text>
+<line x1="40" y1="220" x2="440" y2="220" stroke="var(--color-line-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="40" y="238" font-size="12" fill="var(--color-text)">Gửi báo giá</text>
+<text x="150" y="238" font-size="12" fill="var(--color-text)">08/11</text>
+<text x="256" y="238" font-size="12" fill="var(--color-text)">Chưa xong</text>
+<text x="348" y="238" font-size="12" fill="var(--color-text)">An</text>
+<text x="40" y="256" font-size="12" fill="var(--color-text)">Gọi lại khách</text>
+<text x="150" y="256" font-size="12" fill="var(--color-text)">05/11</text>
+<text x="256" y="256" font-size="12" fill="var(--color-text)">Xong</text>
+<text x="348" y="256" font-size="12" fill="var(--color-text)">Bình</text>
+<text x="40" y="274" font-size="12" fill="var(--color-text)">Họp nhóm</text>
+<text x="150" y="274" font-size="12" fill="var(--color-text)">03/11</text>
+<text x="256" y="274" font-size="12" fill="var(--color-text)">Xong</text>
+<text x="348" y="274" font-size="12" fill="var(--color-text)">Chi</text>
+<text x="40" y="292" font-size="12" fill="var(--color-text)">Nộp báo cáo</text>
+<text x="150" y="292" font-size="12" fill="var(--color-text)">10/11</text>
+<text x="256" y="292" font-size="12" fill="var(--color-text)">Chưa xong</text>
+<text x="348" y="292" font-size="12" fill="var(--color-text)">Chi</text>
+</svg>

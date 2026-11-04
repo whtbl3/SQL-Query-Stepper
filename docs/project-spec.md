@@ -230,7 +230,11 @@ Spec 044: Learn blocks are paragraphs, SQL examples and figures. A figure names
 script, handler or outside link), set inline as one image read by its `alt`, with an
 optional caption; it is drawn for the text column, not shrunk into it. A figure of sample
 data names its `query` and the rows it `shows`: the checks compare them with DuckDB's
-result and find each value in the drawing. A missing drawing leaves its place saying so.
+result and find each value in the drawing. A missing drawing leaves its place saying so. Lesson
+text sets **bold** and `code` inline, and a paragraph whose lines all start with "- " is a
+list. Drafts: `docs/lessons/<unit>.md` from `docs/lesson-template.md`, turned into the lesson
+file by `python -m sqlstepper.lesson_md <unit>` (labels in English or Vietnamese); a check
+keeps each draft and its lesson file the same.
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green

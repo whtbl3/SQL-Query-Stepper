@@ -1,3 +1,4 @@
+import { Inline } from "./bits";
 import { FIGURES, type FigureBlock } from "./lesson";
 
 /** A figure in a lesson's Learn step (spec 044): the drawing, read as its text alternative,
@@ -24,7 +25,11 @@ export function LessonFigure({
           This figure could not be shown. <span className="meta">{block.alt}</span>
         </p>
       )}
-      {block.caption && <figcaption>{block.caption}</figcaption>}
+      {block.caption && (
+        <figcaption>
+          <Inline text={block.caption} />
+        </figcaption>
+      )}
     </figure>
   );
 }

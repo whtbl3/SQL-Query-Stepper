@@ -1769,9 +1769,24 @@
 }
 
 .learn-body > p,
+.learn-body > .lesson-list,
 .practice > p {
   max-width: 62ch;
   color: var(--color-text-2);
+}
+
+/* Lesson text (spec 044): a list of short points, and the words the author stresses. */
+.lesson-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.learn-body strong,
+.quiz-card strong {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .learn-body > p + p {
