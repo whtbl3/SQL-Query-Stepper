@@ -367,8 +367,9 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
 }) => {
   await fresh(page, "#/lesson/basic-01/learn");
   const rail = page.locator(".learn-contents.rail");
-  await expect(rail.getByRole("button")).toHaveCount(7);
-  await expect(rail.getByRole("button").first()).toHaveAttribute("aria-current", "location");
+  await expect(rail.getByRole("button")).toHaveCount(4);
+  // The lesson opens on its story, before its first section: no section is lit yet.
+  await expect(rail.locator('[aria-current="location"]')).toHaveCount(0);
   await rail.getByRole("button", { name: "DBMS", exact: true }).click();
   const heading = page.getByRole("heading", { name: "DBMS", exact: true });
   await expect(heading).toBeInViewport();
@@ -383,8 +384,8 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
   await expect(rail).toHaveCount(0);
   const folded = page.locator(".learn-contents.folded");
   await folded.getByRole("button", { name: "Contents" }).click();
-  await folded.getByRole("button", { name: "Tóm tắt" }).click();
-  await expect(page.getByRole("heading", { name: "Tóm tắt" })).toBeInViewport();
+  await folded.getByRole("button", { name: "Vì sao không dùng file" }).click();
+  await expect(page.getByRole("heading", { name: "Vì sao không dùng file" })).toBeInViewport();
 });
 
 test("My activity shows the learner, a streak and XP earned only by finished steps", async ({

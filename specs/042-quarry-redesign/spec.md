@@ -55,6 +55,10 @@ Real Python or Spark courses; a catalog page; a light theme; mobile.
 - The platform name SQL Stepper becomes Stepwise (the tool stays SQL Query Stepper).
 - Home lists subjects, not only the SQL courses.
 
+- **Changed 2026-11-04 (spec 044):** beside Learn the Stepper opens only when the learner
+  asks for it (Show Stepper, or running an example); it was shown unless hidden, the choice
+  remembered. Practice still shows it.
+
 ## Open questions
 None; settled in the review: lesson layout B, planned panels for Python and Spark, dark only,
 the name Stepwise.

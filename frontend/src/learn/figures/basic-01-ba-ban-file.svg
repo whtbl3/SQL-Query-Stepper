@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 212">
+<text x="84" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của chị Hà</text>
+<path d="M12 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M146 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="20" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
+<text x="22" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
+<rect x="20" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="84" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Đang đóng gói</text>
+<text x="22" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
+<text x="22" y="150" font-size="12" fill="var(--color-text-2)" class="code">0901 234 567</text>
+<text x="240" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của Lan</text>
+<path d="M168 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M302 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="176" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
+<text x="178" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
+<rect x="176" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="240" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Đã giao</text>
+<text x="178" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
+<text x="178" y="150" font-size="12" fill="var(--color-text-2)" class="code">0901 234 576</text>
+<text x="396" y="22" font-size="12" fill="var(--color-text-2)" text-anchor="middle" font-weight="500">Bản của Minh</text>
+<path d="M324 34 h134 l10 10 v120 h-144 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M458 34 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="332" y="52" font-size="11" fill="var(--color-text-2)" class="code">don-hang.xlsx</text>
+<text x="334" y="74" font-size="12" fill="var(--color-muted)">Đơn 105</text>
+<rect x="332" y="84" width="128" height="26" rx="6" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="396" y="101" font-size="12" fill="var(--color-error)" text-anchor="middle" font-weight="600">Chưa giao</text>
+<text x="334" y="132" font-size="10" fill="var(--color-muted)">SĐT khách</text>
+<text x="334" y="150" font-size="12" fill="var(--color-text-2)" class="code">0908 111 222</text>
+<text x="240" y="196" font-size="13" fill="var(--color-accent)" text-anchor="middle">Đơn 105 đã giao chưa? Bản nào mới là thật?</text>
+</svg>

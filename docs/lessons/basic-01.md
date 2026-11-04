@@ -1,154 +1,122 @@
-# Lesson: basic-01  
+# Bài: basic-01
+
 ## Learn
 
-### Khi thông tin ngày càng nhiều
+Chị Hà bán quần áo online. Lúc đầu chị ghi mọi đơn hàng vào một file Excel trên máy mình. Khi đơn nhiều lên, chị thuê thêm Lan và Minh, và mỗi người giữ một bản của file để làm việc.
 
+Một hôm, khách gọi hỏi đơn số 105. Bản của Lan ghi "Đã giao", bản của Minh ghi "Chưa giao", còn số điện thoại của khách ở hai bản cũng khác nhau. Cả ba người đều đã nhập đúng những gì mình biết, nhưng không ai nói được bản nào mới là thật.
 
-Mỗi ngày, chúng ta phải nhớ rất nhiều thông tin: việc cần làm, lịch hẹn, số điện thoại, đơn hàng, chi tiêu hoặc thông tin khách hàng. Khi thông tin còn ít, bạn có thể nhớ chúng, ghi vào sổ hoặc lưu trong một tệp trên điện thoại.
+Vấn đề không nằm ở Excel hay ở người nhập. Vấn đề là có nhiều bản dữ liệu, mỗi bản được sửa riêng. Dữ liệu cần được cất ở một chỗ để mọi người cùng làm mà không lệch nhau.
 
-[Vẽ]  
-Loại: tình huống đời sống  
-Nội dung: Một người có ba nguồn thông tin rời rạc: giấy ghi chú “Họp lúc 9h”, ứng dụng ghi chú có danh sách việc cần làm, và một tệp trên máy tính có tên khách hàng. Một vài ghi chú bị che khuất hoặc lặp lại.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: thông tin nằm ở nhiều nơi và người dùng phải tự nhớ nơi cần tìm.  
-Thông điệp: Khi thông tin ít, cách lưu đơn giản vẫn có thể hoạt động.
-
-Vấn đề xuất hiện khi thông tin ngày càng nhiều và thay đổi thường xuyên. Bạn muốn tìm một việc đã ghi từ tuần trước, sửa số điện thoại của một khách hàng, hoặc xem tất cả đơn hàng của một người. Nếu dữ liệu nằm trong nhiều tệp hoặc nhiều ghi chú, việc tìm kiếm trở nên chậm, dễ nhầm và dễ bỏ sót.
-
-[Vẽ]  
-Loại: trước/sau — dữ liệu tăng lên  
-Nội dung: Bên trái là vài ghi chú đơn giản, dễ nhìn. Bên phải là rất nhiều tệp, ghi chú và bảng tính có tên gần giống nhau; một người đang tìm kiếm với vẻ bối rối. Đánh dấu một thông tin khách hàng xuất hiện ở ba nơi khác nhau, trong đó một nơi đã cũ.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: cùng một thông tin bị lặp lại và không còn giống nhau ở mọi nơi.  
-Thông điệp: Khi dữ liệu lớn lên, lưu trữ rời rạc khiến việc tìm và cập nhật trở nên khó khăn.
+[Vẽ]
+Loại: before / after
+Nội dung: Ba bản của cùng một file đơn hàng, của chị Hà, Lan và Minh. Cùng đơn 105 nhưng ở mỗi bản trạng thái và số điện thoại khác nhau: "Đã giao", "Chưa giao", "Đang đóng gói".
+Dữ liệu: không dùng dữ liệu thật
+Nhấn mạnh: ô trạng thái của đơn 105 ở ba bản, tô cùng một màu để thấy chúng mâu thuẫn; không cần vẽ thêm chi tiết khác của file
+Thông điệp: Nhiều bản của cùng dữ liệu, mỗi bản sửa riêng, sớm muộn sẽ lệch nhau.
+Tên: basic-01-ba-ban-file
 
 ### Database là gì
 
-Ta không chỉ cần một nơi để **cất** thông tin. Ta cần một cách để thông tin được tổ chức, có thể tìm nhanh, cập nhật đúng và sử dụng lâu dài. Đây là vấn đề mà **database** — cơ sở dữ liệu — được tạo ra để giải quyết.
+**Database** (cơ sở dữ liệu) là một tập hợp dữ liệu được tổ chức theo cấu trúc định sẵn, lưu ở một nơi, để nhiều người và nhiều chương trình cùng đọc và ghi.
 
-Database là một tập hợp dữ liệu được tổ chức để máy tính có thể lưu trữ, tìm kiếm và lấy lại dữ liệu nhanh chóng. Ví dụ, một cửa hàng có thể dùng database để quản lý khách hàng, sản phẩm, đơn hàng và thanh toán.
+Định nghĩa này có ba ý. Có tổ chức: mỗi đơn hàng được ghi theo cùng một khuôn, cùng những thông tin như nhau. Lưu ở một nơi: chỉ có một bản dữ liệu, nên chỉ có một câu trả lời cho câu hỏi "đơn 105 đã giao chưa". Dùng chung: Lan, Minh, chị Hà và cả trang web bán hàng đều làm việc trên cùng bản đó.
 
-[Vẽ]  
-Loại: chuyển đổi từ vấn đề sang giải pháp  
-Nội dung: Bên trái là nhiều tệp và ghi chú rời rạc. Một mũi tên ở giữa ghi “Tổ chức dữ liệu”. Bên phải là một khối lớn có nhãn “Database”, bên trong có các nhóm dữ liệu: “Khách hàng”, “Đơn hàng”, “Sản phẩm”, “Thanh toán”.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: Dữ liệu không biến mất; chúng được sắp xếp lại thành một hệ thống.  
-Thông điệp: Database biến dữ liệu rời rạc thành dữ liệu có tổ chức.
-
-### Cấu trúc: schema và metadata
-
-Một tệp thông thường có thể có cấu trúc mà con người dễ đọc, chẳng hạn danh sách việc cần làm. Tuy nhiên, database có cấu trúc rõ ràng để máy tính có thể hiểu, kiểm tra và xử lý dữ liệu một cách nhất quán.
-
-Cấu trúc này giúp database biết mỗi thông tin có ý nghĩa gì, dữ liệu nào được phép lưu và các phần dữ liệu liên quan với nhau như thế nào. Cách mô tả tổ chức dữ liệu được gọi là **schema**. Thông tin mô tả cấu trúc hoặc đặc điểm của dữ liệu được gọi là **metadata**.
-
-[Vẽ]  
-Loại: đối chiếu  
-Nội dung: Chia hình thành hai bên. Bên trái là tệp “Việc cần làm.txt” với các dòng viết tự do, một số dòng có ngày tháng, một số không. Bên phải là “Database” với các nhãn cấu trúc cố định: “Tên việc”, “Hạn hoàn thành”, “Trạng thái”, “Người phụ trách”.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: Tệp thường cho phép ghi tự do; database dùng cấu trúc đã được xác định.  
-Thông điệp: Database dùng cấu trúc để máy tính lưu và xử lý dữ liệu một cách đáng tin cậy.
+File Excel cũng chứa dữ liệu, nhưng nó là một tài liệu: ai mở thì người đó giữ, sao chép ra thì thành nhiều bản. Database không được mở ra như một tài liệu. Người dùng gửi yêu cầu đến nó, như "cho tôi xem đơn 105" hay "đổi trạng thái đơn 105 thành Đã giao", và nhận lại kết quả.
 
 ### DBMS
 
-Database không tự quản lý chính nó. Phần mềm tạo, lưu, tìm kiếm và kiểm soát dữ liệu trong database được gọi là **Database Management System**, viết tắt là **DBMS**.
+**DBMS** (Database Management System, hệ quản trị cơ sở dữ liệu) là phần mềm đứng giữa người dùng và dữ liệu. Không ai chạm thẳng vào dữ liệu; mọi yêu cầu đọc hay ghi đều đi qua DBMS.
 
-Bạn có thể hình dung DBMS như người quản lý kho. Database là kho chứa dữ liệu; DBMS biết dữ liệu được lưu ở đâu, kiểm tra ai được phép dùng và tìm đúng thông tin khi có yêu cầu.
+Việc của DBMS gồm lưu dữ liệu xuống đĩa, tìm dữ liệu khi được hỏi, kiểm tra ai được xem hay sửa gì, xếp lượt khi nhiều người cùng ghi, và sao lưu để khôi phục khi có sự cố.
 
-MySQL, PostgreSQL, SQLite và DuckDB đều là các DBMS.
+Một số DBMS phổ biến:
 
-[Vẽ]  
-Loại: sơ đồ vai trò  
-Nội dung: Ba thành phần: người dùng ở bên trái, “DBMS” ở giữa và “Database” ở bên phải. Người dùng gửi yêu cầu đến DBMS; DBMS đọc hoặc cập nhật dữ liệu trong database rồi trả kết quả lại cho người dùng.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: Người dùng không làm việc trực tiếp với dữ liệu được lưu bên trong.  
-Thông điệp: DBMS là cầu nối giữa người dùng và database.
+- MySQL, PostgreSQL, SQL Server, Oracle: chạy trên máy chủ, phục vụ nhiều người cùng lúc.
+- SQLite, DuckDB: chạy ngay trong một chương trình trên máy. Ứng dụng này dùng DuckDB.
 
-### DBMS giúp gì
+Trong cách nói hằng ngày, người ta hay gọi "database MySQL". Nói cho chính xác, MySQL là DBMS, còn database là dữ liệu mà MySQL quản lý.
 
-DBMS giúp dữ liệu hữu ích hơn một tệp thông thường theo nhiều cách. Nó giúp tìm dữ liệu nhanh, cho phép truy cập từ nhiều thiết bị, kiểm soát ai được xem hoặc sửa dữ liệu, và hỗ trợ sao lưu để có thể khôi phục khi có sự cố.
-
-Một lợi ích quan trọng khác là **tính nhất quán của dữ liệu**. Bạn có thể đặt quy tắc, chẳng hạn một đơn hàng phải có mã đơn hàng riêng hoặc một khoản thanh toán phải gắn với một đơn hàng có thật. DBMS kiểm tra các quy tắc đó khi dữ liệu được thêm hoặc sửa.
-
-[Vẽ]  
-Loại: kiểm tra dữ liệu  
-Nội dung: Một người cố nhập đơn hàng có “Mã khách hàng: 999”, nhưng danh sách khách hàng không có mã 999. DBMS hiển thị dấu cảnh báo và không cho lưu. Bên cạnh là một đơn hàng có mã khách hợp lệ, được đánh dấu đúng.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: DBMS kiểm tra quy tắc trước khi chấp nhận dữ liệu.  
-Thông điệp: Quy tắc giúp database tránh lưu dữ liệu sai hoặc không nhất quán.
-
-Database cũng phù hợp khi nhiều người cùng làm việc với dữ liệu. Với tệp thông thường, hai người cùng sửa một nội dung có thể vô tình ghi đè thay đổi của nhau. DBMS có cơ chế để quản lý các cập nhật đồng thời và giảm rủi ro mất dữ liệu.
+[Vẽ]
+Loại: roles
+Nội dung: Chị Hà, Lan, Minh và trang web bán hàng ở bên trái, mỗi bên gửi một yêu cầu. Tất cả yêu cầu đi vào một khối "DBMS" ở giữa. Bên phải là một khối "Database" duy nhất, chỉ DBMS nối được tới nó.
+Dữ liệu: không dùng dữ liệu thật
+Nhấn mạnh: mọi mũi tên đều đi qua DBMS, không mũi tên nào đi thẳng vào Database
+Thông điệp: Mọi yêu cầu đều đi qua DBMS; không ai chạm thẳng vào dữ liệu.
+Tên: basic-01-vai-tro-dbms
 
 ### SQL
 
-Để yêu cầu DBMS làm việc với database, chúng ta thường dùng **SQL**. SQL là một ngôn ngữ để yêu cầu dữ liệu, ví dụ yêu cầu xem danh sách khách hàng hoặc tìm những đơn hàng chưa thanh toán.
+**SQL** (Structured Query Language) là ngôn ngữ để gửi yêu cầu đến DBMS. Bạn viết ra mình muốn dữ liệu gì, DBMS tự tìm cách lấy dữ liệu đó.
 
 ```sql
-SELECT name
+SELECT name, city
 FROM customers
+WHERE city = 'Hanoi'
 ```
 
-> Đây là một ví dụ về SQL. Nó yêu cầu DBMS lấy cột `name` từ dữ liệu khách hàng. Bạn chưa cần hiểu hay tự viết câu lệnh này ở bài học này.
+> Đọc gần như một câu tiếng Anh: lấy tên và thành phố của những khách hàng ở Hà Nội.
 
-[Vẽ]  
-Loại: luồng các bước  
-Nội dung: Bước 1: Người dùng hỏi “Cho tôi tên khách hàng”. Bước 2: SQL biểu diễn yêu cầu bằng `SELECT name FROM customers`. Bước 3: DBMS tìm trong database. Bước 4: Danh sách tên được trả về cho người dùng.  
-Dữ liệu: minh họa chung, không cần dữ liệu thật  
-Nhấn mạnh: SQL là yêu cầu; DBMS xử lý yêu cầu; database là nơi dữ liệu được lưu.  
-Thông điệp: SQL giúp người dùng yêu cầu dữ liệu mà không phải tự tìm trong các tệp.
+Hầu hết DBMS đều hiểu SQL, nên học một lần là dùng được ở nhiều nơi; giữa các DBMS chỉ có vài khác biệt nhỏ. Ở bài này bạn chỉ cần nhận ra SQL là gì. Cách viết từng câu lệnh sẽ học từ các bài sau.
 
-### Tóm tắt
+### Vì sao không dùng file
 
-Hãy nhớ ba vai trò khác nhau:
+Với vài chục dòng ghi chép của một người, file là đủ. Khi dữ liệu lớn lên và nhiều người cùng dùng, database cho những thứ file không cho được:
 
-- **Database** là nơi dữ liệu được tổ chức và lưu trữ.  
-- **DBMS** là phần mềm quản lý database.  
-- **SQL** là ngôn ngữ dùng để yêu cầu và làm việc với dữ liệu.  
+- **Tìm nhanh**: tìm một đơn trong hàng triệu đơn mà không phải đọc hết từ đầu.
+- **Phân quyền**: nhân viên kho xem được đơn hàng nhưng không xem được doanh thu.
+- **Nhiều người cùng ghi**: DBMS xếp lượt các thay đổi, nên không ai ghi đè lên người khác.
+- **Giữ dữ liệu đúng**: có thể đặt luật như "số tiền không được âm", và DBMS từ chối mọi thay đổi vi phạm luật.
+- **Sao lưu và khôi phục**: khi máy hỏng hay xóa nhầm, dữ liệu lấy lại được.
 
-Ở bài tiếp theo, bạn sẽ xem database quan hệ tổ chức dữ liệu thành bảng như thế nào.
+Quay lại đơn 105. Nếu Lan và Minh cùng sửa đơn này một lúc, với file thì mỗi người giữ một kết quả. Với database, DBMS cho thay đổi của người này xong trước rồi mới tới người kia, và mọi người đều thấy cùng một kết quả cuối.
+
+[Vẽ]
+Loại: flow
+Nội dung: Lan gửi "Đơn 105: Đã giao" và Minh gửi "Đơn 105: Đã hủy" cùng lúc vào DBMS. DBMS xếp hai yêu cầu thành hàng, thứ tự 1 rồi 2. Database chỉ có một đơn 105 với một trạng thái cuối, và cả Lan lẫn Minh đều nhìn thấy trạng thái đó.
+Dữ liệu: không dùng dữ liệu thật
+Nhấn mạnh: hai yêu cầu đến cùng lúc nhưng được đánh số 1 và 2; chỉ có một ô trạng thái ở cuối
+Thông điệp: Nhiều người cùng ghi, DBMS xếp lượt, mọi người thấy cùng một kết quả.
+Tên: basic-01-xep-luot
+
+Giờ chị Hà, Lan và Minh cùng làm việc trên một database. Khách gọi hỏi đơn 105, ai trả lời cũng ra một đáp án. Câu hỏi tiếp theo là bên trong database, dữ liệu được sắp xếp ra sao. Bài sau sẽ trả lời câu đó.
 
 ## Quiz
 
-### Question 1: Vấn đề nào thường xảy ra khi thông tin được lưu trong quá nhiều tệp và ghi chú rời rạc?
-- [ ] Máy tính không thể mở tệp nữa
-  Why: Máy tính vẫn có thể mở tệp, nhưng việc tìm, đối chiếu và cập nhật thông tin trở nên khó khăn.
-- [x] Thông tin dễ bị lặp, khó tìm và có thể không còn giống nhau ở mọi nơi
-  Why: Một thông tin có thể được lưu ở nhiều chỗ; khi chỉ một chỗ được cập nhật, các chỗ khác trở nên lỗi thời.
-- [ ] Mọi thông tin tự động được biến thành database
-  Why: Tệp thông thường không tự trở thành database chỉ vì chứa dữ liệu.
-Hint: Nghĩ về việc một khách hàng đổi số điện thoại nhưng số cũ vẫn nằm trong một tệp khác.
+### Câu 1: Vấn đề thật sự ở cửa hàng chị Hà là gì?
 
-### Question 2: Database khác với một tệp thông thường chủ yếu ở điểm nào?
-- [ ] Database chỉ lưu được chữ, còn tệp lưu được mọi loại dữ liệu
-  Why: Database có thể lưu nhiều kiểu dữ liệu khác nhau, không chỉ chữ.
-- [x] Database có cấu trúc để máy tính lưu, tìm kiếm và xử lý dữ liệu một cách có tổ chức
-  Why: Database dùng cấu trúc rõ ràng để quản lý dữ liệu hiệu quả và nhất quán.
-- [ ] Database không thể cập nhật sau khi tạo
-  Why: Cập nhật dữ liệu là một chức năng quan trọng của database.
-Hint: Hãy so sánh danh sách viết tự do với dữ liệu có các trường được xác định trước.
+- [ ] File Excel không chứa nổi nhiều đơn hàng
+  Vì: Excel chứa được hàng nghìn đơn; vấn đề không nằm ở dung lượng.
+- [ ] Lan và Minh nhập sai dữ liệu
+  Vì: Dù cả hai nhập đúng, mỗi người sửa bản của mình nên các bản vẫn lệch nhau.
+- [x] Có nhiều bản của cùng dữ liệu, mỗi bản được sửa riêng
+  Vì: Khi có nhiều bản, không có bản nào là "bản thật", nên các bản sớm muộn sẽ mâu thuẫn.
 
-### Question 3: DBMS là gì?
-- [ ] Một loại dữ liệu được lưu trong database
-  Why: DBMS không phải dữ liệu; nó là phần mềm làm việc với dữ liệu.
-- [x] Phần mềm tạo, quản lý và kiểm soát dữ liệu trong database
-  Why: DBMS làm trung gian giữa người dùng và database, đồng thời xử lý việc lưu, tìm và bảo vệ dữ liệu.
-- [ ] Một tên khác của SQL
-  Why: SQL là ngôn ngữ gửi yêu cầu; DBMS là phần mềm nhận và xử lý yêu cầu đó.
-Hint: Hãy nhớ hình “người dùng → DBMS → database”.
+Gợi ý: Nghĩ xem vì sao cả ba người đều nhập đúng mà vẫn ra ba đáp án.
 
-### Question 4: Lợi ích nào của DBMS giúp tránh dữ liệu sai hoặc không nhất quán?
-- [ ] Chỉ cho phép lưu dữ liệu trên giấy
-  Why: DBMS quản lý dữ liệu điện tử.
-- [ ] Bắt người dùng nhớ toàn bộ dữ liệu
-  Why: Database được tạo ra để không phải phụ thuộc vào trí nhớ của người dùng.
-- [x] Kiểm tra các quy tắc và ràng buộc khi dữ liệu được thêm hoặc sửa
-  Why: DBMS có thể áp dụng các quy tắc để ngăn dữ liệu không hợp lệ được lưu.
-Hint: Hãy nghĩ đến trường hợp một đơn hàng dùng mã khách hàng không tồn tại.
+### Câu 2: Điểm khác cốt lõi giữa database và một file Excel là gì?
 
-### Question 5: Câu nào ghép đúng khái niệm với vai trò?
-- [ ] SQL lưu dữ liệu, database quản lý dữ liệu, DBMS là ngôn ngữ
-  Why: Ba vai trò này đã bị đảo ngược.
-- [x] Database lưu dữ liệu, DBMS quản lý dữ liệu, SQL gửi yêu cầu về dữ liệu
-  Why: Ba thành phần phối hợp để người dùng có thể làm việc với dữ liệu.
-- [ ] Database và DBMS luôn là cùng một thứ
-  Why: Database là dữ liệu có tổ chức; DBMS là phần mềm quản lý dữ liệu đó.
-Hint: Đặt ba khái niệm vào sơ đồ: người dùng → DBMS → database.
+- [x] Database là một nơi lưu chung; mọi người gửi yêu cầu đến nó thay vì mỗi người giữ một bản
+  Vì: Chỉ có một bản dữ liệu, nên chỉ có một câu trả lời cho mỗi câu hỏi.
+- [ ] Database luôn nằm trên cloud, còn file nằm trên máy
+  Vì: Database có thể chạy ngay trên máy tính, như SQLite hay DuckDB.
+- [ ] Database không chứa số liệu như Excel
+  Vì: Database chứa đủ loại dữ liệu: chữ, số, ngày tháng.
+
+### Câu 3: MySQL là gì?
+
+- [ ] Một database
+  Vì: Người ta hay nói vậy, nhưng database là dữ liệu; MySQL là phần mềm quản lý dữ liệu đó.
+- [x] Một DBMS
+  Vì: MySQL là phần mềm đứng giữa người dùng và dữ liệu, nhận yêu cầu và xử lý chúng.
+- [ ] Một ngôn ngữ truy vấn
+  Vì: Ngôn ngữ là SQL; MySQL là phần mềm hiểu và chạy SQL.
+
+### Câu 4: Lan và Minh cùng sửa đơn 105 một lúc. Database xử lý khác file ở điểm nào?
+
+- [ ] Cả hai sửa song song, mỗi người giữ một kết quả
+  Vì: Đó chính là chuyện xảy ra với các bản file.
+- [ ] Database khóa đơn 105 lại, không ai sửa được nữa
+  Vì: DBMS chỉ cho từng thay đổi chờ lượt, không cấm sửa.
+- [x] DBMS xếp lượt hai thay đổi, và mọi người thấy cùng một kết quả cuối
+  Vì: Thay đổi này xong mới tới thay đổi kia, nên chỉ có một trạng thái cho đơn 105.

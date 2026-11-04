@@ -20,9 +20,10 @@ export function sectionsOf(blocks: Block[]): Section[] {
     .map((b, i) => ({ id: `sec-${i + 1}`, title: b.heading }));
 }
 
-/** The section being read: the last whose heading has passed the top third of the screen. */
+/** The section being read: the last whose heading has passed the top third of the screen;
+ *  none while the lesson's opening, before its first section, is read. */
 function useCurrent(sections: Section[]): [string | null, (id: string) => void] {
-  const [current, setCurrent] = useState<string | null>(sections[0]?.id ?? null);
+  const [current, setCurrent] = useState<string | null>(null);
   const ids = sections.map((s) => s.id).join(" ");
   useEffect(() => {
     const list = ids.split(" ").filter(Boolean);
@@ -30,7 +31,7 @@ function useCurrent(sections: Section[]): [string | null, (id: string) => void] 
     const read = () => {
       frame = 0;
       const line = window.innerHeight / 3;
-      let found = list[0] ?? null;
+      let found: string | null = null;
       for (const id of list) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= line) found = id;

@@ -45,7 +45,7 @@
 | 41 | A picture of the SELECT step: kept, dropped and computed columns | Implemented | [041](../specs/041-select-columns/spec.md) |
 | 42 | Stepwise: the Quarry redesign, a shelf of subjects, the Stepper leading each lesson | Implemented | [042](../specs/042-quarry-redesign/spec.md) |
 | 43 | Sign-in for one local account; My Activity with streak and XP | Implemented | [043](../specs/043-login-activity/spec.md) |
-| 44 | Figures in lessons, drawn in the page's tokens and checked against DuckDB | Implemented | [044](../specs/044-lesson-figures/spec.md) |
+| 44 | Figures in lessons; lessons written as checked drafts; sections and contents; the Stepper on request | Implemented | [044](../specs/044-lesson-figures/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

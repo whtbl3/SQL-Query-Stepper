@@ -9,3 +9,14 @@
       the column (skipped while no lesson has one; proven on a local figure before commit)
 - [x] T6: `make check`, `make e2e`, sloplint green
 - [x] T7: lesson template, project-spec, roadmap; spec Implemented
+
+Added after the first lesson (2026-11-04):
+- [x] T8: drafts in docs/lessons become lesson files (Vietnamese or English labels); a check
+      keeps each draft and its lesson the same
+- [x] T9: bold, code and lists in lesson text
+- [x] T10: Learn sections and the contents rail (sticky, lights the section read, folds with
+      the Stepper)
+- [x] T11: the Stepper beside Learn opens only when asked; tests that assumed it open on
+      arrival now ask for it
+- [x] T12: `make lesson-check`: a draft read without writing, with a summary and notes
+- [x] T13: basic-01 from the author's draft, with its three figures

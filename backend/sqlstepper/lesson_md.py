@@ -284,6 +284,12 @@ def summary(lesson: dict) -> list[str]:
         if "heading" in b:
             lines.append(f"    - {b['heading']}")
     notes = []
+    for b in blocks:
+        text = b.get("text", "")
+        if re.match(r"(?i)^(select|with|from)\b", text):
+            notes.append(f"SQL outside a ```sql fence, shown as plain text: {text[:40]!r}")
+        if text.startswith(">"):
+            notes.append(f"a '>' caption that follows no SQL example: {text[:40]!r}")
     if blocks and "heading" not in blocks[0]:
         notes.append("Learn does not start with a ### section title")
     if count["heading"] == 1:

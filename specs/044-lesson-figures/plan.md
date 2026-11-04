@@ -102,3 +102,13 @@ was removed.)
 - `make e2e`.
 - `sloplint --render` on `learn.css`.
 - With the first real figure: open its lesson in `make dev` and check it, its caption and how it reads in the dark theme.
+
+## Changed during the build (2026-11-04, after the author's review of basic-01)
+- `backend/sqlstepper/lesson_md.py`: drafts to lesson files, and `--check` (`make
+  lesson-check`); `backend/tests/test_lessons.py` keeps drafts and lessons the same.
+- `frontend/src/learn/bits.tsx` (`Inline`, `TextBlock`): bold, code, lists.
+- `frontend/src/learn/LearnContents.tsx`: sections and the contents rail; `heading` blocks in
+  `lesson.ts`.
+- `UnitPage.tsx` / `theme.ts`: the Stepper beside Learn starts closed; the remembered
+  `sqlstepper.lesson-stepper` choice is gone.
+- `docs/lessons/figures/<unit>.py`: the drawing script kept beside the draft.

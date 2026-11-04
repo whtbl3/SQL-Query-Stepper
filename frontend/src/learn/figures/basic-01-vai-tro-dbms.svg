@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250">
+<circle cx="43" cy="24" r="6" fill="var(--color-text-2)"/>
+<path d="M32 44 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="70" y="36" font-size="12" fill="var(--color-text-2)">Chị Hà</text>
+<line x1="140" y1="32" x2="222" y2="113" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="222.0,113.0 214.4,110.4 219.3,105.5" fill="var(--color-accent)"/>
+<circle cx="43" cy="76" r="6" fill="var(--color-text-2)"/>
+<path d="M32 96 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="70" y="88" font-size="12" fill="var(--color-text-2)">Lan</text>
+<line x1="140" y1="84" x2="222" y2="121" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="222.0,121.0 214.0,121.2 216.9,114.9" fill="var(--color-accent)"/>
+<circle cx="43" cy="128" r="6" fill="var(--color-text-2)"/>
+<path d="M32 148 v-5 a11 9 0 0 1 22 0 v5 z" fill="var(--color-text-2)"/>
+<text x="70" y="140" font-size="12" fill="var(--color-text-2)">Minh</text>
+<line x1="140" y1="136" x2="222" y2="129" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="222.0,129.0 215.1,133.1 214.5,126.1" fill="var(--color-accent)"/>
+<rect x="26" y="174" width="34" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-text-2)" stroke-width="1"/>
+<line x1="26" y1="181" x2="60" y2="181" stroke="var(--color-text-2)" stroke-width="1" stroke-linecap="round"/>
+<text x="70" y="192" font-size="12" fill="var(--color-text-2)">Trang web</text>
+<line x1="140" y1="188" x2="222" y2="137" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="222.0,137.0 217.7,143.8 214.0,137.8" fill="var(--color-accent)"/>
+<rect x="228" y="92" width="104" height="66" rx="12" fill="var(--color-surface-2)" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="280" y="131" font-size="15" fill="var(--color-text)" text-anchor="middle" font-weight="600">DBMS</text>
+<line x1="338" y1="116" x2="372" y2="116" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="372.0,116.0 364.8,119.5 364.8,112.5" fill="var(--color-accent)"/>
+<line x1="372" y1="134" x2="338" y2="134" stroke="var(--color-lime)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="338.0,134.0 345.2,130.5 345.2,137.5" fill="var(--color-lime)"/>
+<path d="M378 95 v60 a43.0 9 0 0 0 86 0 v-60" fill="var(--color-accent-soft)" stroke="var(--color-accent)"/>
+<ellipse cx="421.0" cy="95" rx="43.0" ry="9" fill="var(--color-surface-3)" stroke="var(--color-accent)"/>
+<text x="421.0" y="135.0" font-size="13" fill="var(--color-text)" text-anchor="middle" font-weight="600">Database</text>
+<text x="421" y="186" font-size="11" fill="var(--color-muted)" text-anchor="middle">một bản duy nhất</text>
+<text x="280" y="186" font-size="11" fill="var(--color-accent)" text-anchor="middle">mọi yêu cầu đi qua đây</text>
+</svg>

@@ -349,3 +349,10 @@ def test_a_check_counts_the_draft_and_notes_what_to_look_at_again():
     assert "Quiz: 3 questions" in text
     assert "does not start with a ### section title" in text
     assert "the correct answer is option 2 in 3 of 3 questions" in text
+
+
+def test_a_check_notes_sql_left_outside_a_fence():
+    draft = DRAFT.replace("```sql\nSELECT 1\n```\n> Chú thích.", "SELECT 1\n\n> Chú thích.")
+    text = "\n".join(lesson_md.summary(lesson_md.convert(draft)))
+    assert "SQL outside a ```sql fence" in text
+    assert "a '>' caption that follows no SQL example" in text

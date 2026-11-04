@@ -19,11 +19,11 @@ describe("a lesson's contents (spec 044)", () => {
     expect(sectionId(blocks, blocks[2] as { heading: string })).toBe("sec-2");
   });
 
-  it("is a rail named Contents with one button per section, the first lit", () => {
+  it("is a rail named Contents with one button per section, none lit before reading", () => {
     const html = renderToString(<LearnContents sections={sectionsOf(blocks)} rail />);
     expect(html).toContain('aria-label="Contents"');
     expect(html.match(/<button/g)).toHaveLength(2);
-    expect(html).toContain('aria-current="location"');
+    expect(html).not.toContain('aria-current="location"');
   });
 
   it("folds to one button while the Stepper is open, and shows nothing for one section", () => {
