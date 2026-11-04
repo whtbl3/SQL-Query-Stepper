@@ -6,6 +6,15 @@ Fill one block per lesson and hand it to Claude, who turns it into
 Write in Vietnamese or English; the text is kept as written. Several lessons can go in one
 file, each starting with its own `# Lesson:` line.
 
+## Where to put it
+- One file per lesson in `docs/lessons/`, named by the unit id: `docs/lessons/basic-01.md`,
+  `docs/lessons/intermediate-05.md`. A chapter review: `docs/lessons/basic-r1.md`.
+- The unit id is the course and the lesson's number in the course (the address of the
+  lesson: `#/lesson/basic-01`). The step bar shows which parts a lesson has: a theory lesson
+  (such as basic-01) has Learn and Quiz only, so leave out its Practice.
+- Tell Claude the file is ready ("basic-01 xong"); Claude reads it, writes the lesson file,
+  draws any `[Figure]` and shows a preview. The draft stays in `docs/lessons/` as the source.
+
 ## Template
 
 ````markdown
