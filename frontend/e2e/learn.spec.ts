@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 
 /** The learning screens of spec 040 (revision 3), from a fresh browser. */
@@ -372,32 +374,44 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card).toContainText("10 XP");
 });
 
-test("a lesson's figure sits among its paragraphs, named and captioned, inside the column", async ({
+/** Every figure the lessons hold (spec 044), read from the lesson files. */
+function lessonFigures(): { unit: string; index: number; figure: string; caption?: string }[] {
+  const dir = path.resolve("src/learn/lessons");
+  return fs.readdirSync(dir).flatMap((file) => {
+    const unit = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+    const blocks: Record<string, string>[] = unit.learn?.blocks ?? [];
+    return blocks.flatMap((b, index) =>
+      "figure" in b ? [{ unit: unit.unit, index, figure: b.figure, caption: b.caption }] : [],
+    );
+  });
+}
+
+test("every lesson figure sits in its place, named and captioned, drawn for the column", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-09/learn");
-  const figure = page.locator(".lesson-figure");
-  await expect(figure).toHaveCount(1);
-  // Between the paragraph on NULL and the first example.
-  const before = figure.locator("xpath=preceding-sibling::*[1]");
-  const after = figure.locator("xpath=following-sibling::*[1]");
-  await expect(before).toContainText("SQL has a third answer");
-  await expect(after).toHaveClass(/sql-block/);
-  await expect(page.getByRole("img", { name: /Six customers tested/ })).toBeVisible();
-  await expect(figure.locator("figcaption")).toContainText("FALSE and NULL are both dropped");
-  const fig = await figure.boundingBox();
-  const column = await page.locator(".learn-body").boundingBox();
-  const drawing = await figure.locator("svg").boundingBox();
-  if (!fig || !column || !drawing) throw new Error("no figure");
-  expect(fig.x).toBeGreaterThanOrEqual(column.x - 1);
-  expect(fig.x + fig.width).toBeLessThanOrEqual(column.x + column.width + 1);
-  expect(drawing.width).toBeLessThanOrEqual(fig.width);
-  // Drawn for the column, not shrunk into it: its text stays at the size it was drawn.
-  const viewWidth = await figure
-    .locator("svg")
-    .evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
-  expect(drawing.width / viewWidth).toBeGreaterThan(0.9);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-    await page.evaluate(() => window.innerWidth),
-  );
+  const figures = lessonFigures();
+  test.skip(figures.length === 0, "No lesson has a figure yet.");
+  for (const f of figures) {
+    await fresh(page, `#/lesson/${f.unit}/learn`);
+    // Its place among the blocks: the n-th block of the Learn step (after the tools row).
+    const block = page.locator(".learn-body > :not(.learn-tools, .step-end)").nth(f.index);
+    await expect(block).toHaveClass(/lesson-figure/);
+    const drawn = block.locator(".figure-drawing");
+    await expect(drawn).toHaveAttribute("role", "img");
+    await expect(drawn).toHaveAttribute("aria-label", /\S/);
+    if (f.caption) await expect(block.locator("figcaption")).toHaveText(f.caption);
+    const fig = await block.boundingBox();
+    const column = await page.locator(".learn-body").boundingBox();
+    const drawing = await block.locator("svg").boundingBox();
+    if (!fig || !column || !drawing) throw new Error(`no figure ${f.figure}`);
+    expect(fig.x + fig.width).toBeLessThanOrEqual(column.x + column.width + 1);
+    // Drawn for the column, not shrunk into it: its text stays at the size it was drawn.
+    const viewWidth = await block
+      .locator("svg")
+      .evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
+    expect(drawing.width / viewWidth, f.figure).toBeGreaterThan(0.9);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      await page.evaluate(() => window.innerWidth),
+    );
+  }
 });

@@ -59,13 +59,13 @@ Uses `react-dom/server`'s `renderToString`:
 - A known figure gives `role="img"`, the alt text and the caption.
 - An unknown figure gives the fallback text and the alt text.
 
-### First real figure, for `basic-09` (WHERE and NULL)
-- It shows the `customers` rows with `city` and `city <> 'Hanoi'` evaluated as TRUE, FALSE or NULL, each row marked kept or dropped.
-- Its values come from DuckDB, and the figure names that query.
-- Claude shows it to the author as a preview first (a screenshot of the lesson in the app, which shows it in its real column), and it goes into `lessons/basic-09.json` only after approval.
+### First real figure
+Drawn only from a `[Figure]` block in a lesson the author writes; Claude shows a preview
+and adds it once approved. (Changed during the build: a figure drawn unasked for basic-09
+was removed.)
 
 ### `frontend/e2e/learn.spec.ts`
-- On basic-09's Learn step, the figure sits between its two neighbouring blocks.
+- For every figure in the lesson files (skipped while there is none): it sits at its block's place.
 - It has `role="img"` with a name and shows its caption.
 - Its width is at most the text column's width, and the page has no horizontal scroll.
 
@@ -80,8 +80,8 @@ Uses `react-dom/server`'s `renderToString`:
 2. pytest: failing figure shape, SVG and value tests, against a tiny test-only SVG fixture inside a tmp copy (`tmp_path`). Production lessons stay untouched until the real figure is approved.
 3. Types, `FIGURES` glob, `LessonFigure` and the vitest render tests.
 4. UnitPage branch and CSS.
-5. Draw the basic-09 figure from DuckDB's result, show the preview artifact and wait for approval, then add it to the lesson.
-6. e2e test on basic-09, then `make check`, `make e2e` and sloplint.
+5. The first figure comes with the author's first lesson that asks for one.
+6. e2e test over every lesson figure, then `make check`, `make e2e` and sloplint.
 7. Template, project-spec and roadmap updates; spec set to Implemented. Commit on `feat/044-lesson-figures`, then merge `--no-ff` to main. Push only if asked.
 
 ## Risks and rollback
@@ -90,7 +90,7 @@ Uses `react-dom/server`'s `renderToString`:
 - **Rollback.** Figure blocks are additive. Removing the blocks from the lesson JSON and reverting the branch restores the old Learn step; no stored progress or data changes.
 
 ## Proof (spec criterion → test)
-1. Figure placed between paragraphs, caption under it: e2e on basic-09.
+1. Figure placed between paragraphs, caption under it: the e2e over every lesson figure.
 2. Text alternative read, and a figure without one refused: vitest (`role="img"` and alt) plus the pytest shape test (empty alt fails).
 3. Values equal DuckDB's result: the pytest data test (`shows` against `/api/steps`, and `shows` found in the SVG).
 4. Colours from tokens, fits the column: pytest SVG rules (no literal colours, `viewBox`, no fixed size) plus the e2e width check.
@@ -101,4 +101,4 @@ Uses `react-dom/server`'s `renderToString`:
 - `make check`: ruff, biome, pytest and vitest.
 - `make e2e`.
 - `sloplint --render` on `learn.css`.
-- Open `/#/lesson/basic-09/learn` in `make dev` and check the figure, its caption and how it reads in the dark theme.
+- With the first real figure: open its lesson in `make dev` and check it, its caption and how it reads in the dark theme.
