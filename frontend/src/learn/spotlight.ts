@@ -4,7 +4,7 @@ export const SPOTLIGHT =
 
 /** The cursor spotlight: one listener for the whole page.
  *
- *  - A page-wide layer (fixed, under no pointer events) whose glow sits at the mouse, moved
+ *  - A page-wide lens (fixed, under no pointer events) that sits at the mouse, moved
  *    on every pointermove (one paint per frame), shown while the mouse is on the page and
  *    faded out when it leaves.
  *  - A local glow on the spotlight element under the mouse, at the mouse's position inside
@@ -50,6 +50,10 @@ export function installSpotlight(): () => void {
   };
   const blur = () => layer.classList.remove("is-on");
 
+  // The lens's grid lines up with the page's own grid as the page scrolls.
+  const scroll = () => root.style.setProperty("--sy", `${Math.round(window.scrollY)}px`);
+  scroll();
+  window.addEventListener("scroll", scroll, { passive: true });
   document.addEventListener("pointermove", move, { passive: true });
   document.addEventListener("pointerout", out, { passive: true });
   window.addEventListener("blur", blur);
@@ -57,6 +61,7 @@ export function installSpotlight(): () => void {
     document.removeEventListener("pointermove", move);
     document.removeEventListener("pointerout", out);
     window.removeEventListener("blur", blur);
+    window.removeEventListener("scroll", scroll);
     if (frame) cancelAnimationFrame(frame);
     layer.remove();
   };
