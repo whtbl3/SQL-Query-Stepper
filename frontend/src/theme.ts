@@ -203,3 +203,22 @@ export function writeDroppedColumns(on: boolean): void {
     // No storage: the choice lasts until the page closes.
   }
 }
+
+const LESSON_STEPPER_KEY = "sqlstepper.lesson-stepper";
+
+/** Whether the Stepper shows beside a lesson's Learn step (spec 042); shown unless hidden. */
+export function readLessonStepper(): boolean {
+  try {
+    return localStorage.getItem(LESSON_STEPPER_KEY) !== "hidden";
+  } catch {
+    return true;
+  }
+}
+
+export function writeLessonStepper(shown: boolean): void {
+  try {
+    localStorage.setItem(LESSON_STEPPER_KEY, shown ? "shown" : "hidden");
+  } catch {
+    // Not remembered; the choice still holds for this visit.
+  }
+}

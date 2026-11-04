@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
+import { readLessonStepper, writeLessonStepper } from "../theme";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
@@ -84,6 +85,13 @@ export function UnitPage({
     : null;
 
   const [request, setRequest] = useState<StepperRequest | null>(null);
+  // The Stepper beside Learn is optional: hidden, the text takes the page; running an
+  // example brings it back. Practice always shows it, since its editor is where you answer.
+  const [stepperShown, setStepperShown] = useState(readLessonStepper);
+  const showStepper = (shown: boolean) => {
+    setStepperShown(shown);
+    writeLessonStepper(shown);
+  };
   const nonce = useRef(0);
   const sql = useRef("");
   const ranOnce = useRef(false);
@@ -179,7 +187,13 @@ export function UnitPage({
   const solved = exercises
     .map((_, i) => i)
     .filter((i) => progress.done.includes(exerciseKey(unit.id, i)));
-  const run = withStepper ? (query: string) => ask(query, true) : undefined;
+  const run = withStepper
+    ? (query: string) => {
+        showStepper(true);
+        ask(query, true);
+      }
+    : undefined;
+  const stepperHidden = withStepper && step === "learn" && !stepperShown;
   const key = (s: StepId) => stepKey(unit.id, s);
 
   let body: JSX.Element;
@@ -201,6 +215,18 @@ export function UnitPage({
     const blocks = content?.learn?.blocks ?? [];
     body = (
       <div className="learn-body">
+        {withStepper && (
+          <div className="learn-tools">
+            <button
+              type="button"
+              className="btn btn-small"
+              aria-pressed={stepperShown}
+              onClick={() => showStepper(!stepperShown)}
+            >
+              {stepperShown ? "Hide Stepper" : "Show Stepper"}
+            </button>
+          </div>
+        )}
         {blocks.map((block) =>
           "sql" in block ? (
             <figure key={block.sql} className="sql-block">
@@ -274,7 +300,7 @@ export function UnitPage({
 
   return (
     <main
-      className={`unit step-${step}${withStepper ? " with-stepper" : ""}`}
+      className={`unit step-${step}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}`}
       style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
     >
       <header className="unit-head ui">

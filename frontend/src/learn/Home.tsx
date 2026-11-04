@@ -1,5 +1,5 @@
 import { type CSSProperties, useState } from "react";
-import { ProgressBar, Title } from "./bits";
+import { ProgressBar } from "./bits";
 import {
   LEVELS,
   type Level,
@@ -9,17 +9,10 @@ import {
   type SubjectFilter,
   filterShelf,
 } from "./catalog";
-import {
-  continueTarget,
-  courseById,
-  courseCounts,
-  courseLessons,
-  sectionOf,
-  stepState,
-} from "./curriculum";
-import { STEP_NAMES, hasContent } from "./lesson";
+import { continueTarget, courseById, courseCounts, courseLessons } from "./curriculum";
+import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
-import { courseHref, unitHref } from "./router";
+import { courseHref } from "./router";
 
 const levelStyle = (level: Level) => ({ "--level": `var(--level-${level})` }) as CSSProperties;
 const percent = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
@@ -27,8 +20,9 @@ const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? 
 
 /** The hero (spec 042) has two states in one place. Before any lesson has been opened it
  *  welcomes the learner to SQL; once one has (progress.last, set when a lesson opens), it is
- *  "Continue learning" for the most recent lesson. Opening a lesson completes nothing: the
- *  steps and the course's count only move when a step is done or skipped. */
+ *  a small card for that lesson's course: its name, its progress and "Continue learning",
+ *  which opens the course page. Opening a lesson completes nothing: progress only moves
+ *  when a step is done or skipped. */
 function Hero({ progress }: { progress: Progress }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
@@ -48,60 +42,38 @@ function Hero({ progress }: { progress: Progress }) {
       </section>
     );
   }
-  const counts = courseCounts(course, hasContent, progress);
-  const section = sectionOf(unit);
+  // The course's progress, step by step: a lesson two thirds through counts two thirds.
+  const lessons = courseLessons(course.id);
+  const finished = lessons.reduce((sum, lesson) => {
+    const p = stepProgress(lesson, progress);
+    return sum + (p.total ? p.finished / p.total : 0);
+  }, 0);
+  const share = lessons.length ? Math.round((finished / lessons.length) * 100) : 0;
   return (
     <section
       key="continue"
-      className="hero"
+      className="hero continue"
       aria-labelledby="continue-title"
       style={levelStyle(course.id)}
     >
-      <p className="hero-label">
-        <span className="now">Continue learning</span>
-        <span className="sep" aria-hidden="true" />
-        <span className="level">SQL {course.title}</span>
-        <span>
-          {unit.kind === "review"
-            ? `${section?.title}, chapter review`
-            : `${section?.title}, lesson ${unit.number} of ${courseLessons(unit.course).length}`}
-        </span>
-      </p>
-      <h1 id="continue-title">
-        {unit.kind === "review" ? "Chapter review" : <Title text={unit.title} />}
-      </h1>
-      <ol className="steps-line" aria-label="This lesson">
-        {unit.steps.map((step, i) => {
-          const state = stepState(unit, step, hasContent, progress);
-          const next = step === target.step;
-          const done = !next && (state === "done" || state === "skipped");
-          return (
-            <li key={step} className={next ? "is-next" : done ? "is-done" : undefined}>
-              <span className="step-no">{i + 1}</span>
-              {STEP_NAMES[step]}
-              {done && <span className="step-word">done</span>}
-            </li>
-          );
-        })}
-      </ol>
-      <div className="actions">
-        <a className="btn btn-primary btn-large" href={unitHref(unit, target.step)}>
-          Continue: {STEP_NAMES[target.step]}
-        </a>
-        <a className="btn btn-large" href={courseHref(course.id)}>
-          Course page
-        </a>
-      </div>
-      <div className="course-progress-line">
-        <ProgressBar
-          done={counts.done}
-          total={counts.lessons}
-          label={`${course.title} progress`}
-          tone="course"
-        />
-        <span className="meta">
-          {counts.done} of {counts.lessons} lessons, {percent(counts.done, counts.lessons)}%
-        </span>
+      <div className="continue-card">
+        <h1 id="continue-title" className="level">
+          SQL {course.title}
+        </h1>
+        <div className="continue-progress">
+          <ProgressBar
+            done={Math.round(finished * 100)}
+            total={lessons.length * 100}
+            label={`${course.title} progress`}
+            tone="course"
+          />
+          <span className="meta">{share}%</span>
+        </div>
+        <div className="actions">
+          <a className="btn btn-primary btn-large" href={courseHref(course.id)}>
+            Continue learning
+          </a>
+        </div>
       </div>
     </section>
   );

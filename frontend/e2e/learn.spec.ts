@@ -131,8 +131,10 @@ test("a query error is the Stepper's own and counts for nothing", async ({ page 
 test("Continue returns to the step opened last", async ({ page }) => {
   await fresh(page, "#/lesson/basic-09/quiz");
   await page.goto("/#/");
-  await expect(page.getByRole("link", { name: "Continue: Quiz" })).toBeVisible();
-  await page.getByRole("link", { name: "Continue: Quiz" }).click();
+  // Home's card opens the course; the course page's Continue opens the step.
+  await page.getByRole("link", { name: "Continue learning" }).click();
+  await expect(page).toHaveURL(/#\/course\/basic$/);
+  await page.locator(".course-progress").getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/basic-09\/quiz$/);
 });
 
@@ -270,26 +272,45 @@ test("with reduced motion the page-wide glow is off; a card's glow still sits un
   await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("100px");
 });
 
-test("Home turns from the welcome into Continue learning, and counts only finished steps", async ({
+test("Home turns from the welcome into a course card, and counts only finished steps", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-09/learn");
-  // Opening a lesson makes it the one to continue, but completes nothing.
+  // Opening a lesson makes its course the one to continue, but completes nothing.
   await page.goto("/#/");
   await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toHaveCount(
     0,
   );
-  await expect(page.locator(".hero-label")).toContainText("Continue learning");
-  await expect(page.locator(".hero h1")).toContainText("không chạy");
-  await expect(page.getByRole("link", { name: "Continue: Learn" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Course page" })).toBeVisible();
-  await expect(page.locator(".steps-line .is-done")).toHaveCount(0);
-  await expect(page.locator(".hero .course-progress-line")).toContainText("0 of 29 lessons, 0%");
+  const card = page.locator(".continue-card");
+  await expect(card.getByRole("heading", { level: 1 })).toHaveText("SQL Basic");
+  await expect(card).not.toContainText("không chạy");
+  await expect(card.locator(".continue-progress")).toContainText("0%");
+  await expect(card.getByRole("link", { name: "Continue learning" })).toHaveAttribute(
+    "href",
+    /#\/course\/basic$/,
+  );
 
-  // Finishing Learn moves the hero on to the quiz and marks Learn done.
-  await page.getByRole("link", { name: "Continue: Learn" }).click();
+  // Finishing Learn (one of the lesson's three steps) moves the course on a little.
+  await page.goto("/#/lesson/basic-09/learn");
   await page.getByRole("link", { name: "Start the quiz" }).click();
   await page.goto("/#/");
-  await expect(page.getByRole("link", { name: "Continue: Quiz" })).toBeVisible();
-  await expect(page.locator(".steps-line .is-done")).toContainText("Learn");
+  await expect(card.locator(".continue-progress")).toContainText("1%");
+});
+
+test("the Stepper beside Learn can be hidden, and running an example brings it back", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-09/learn");
+  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
+  await page.getByRole("button", { name: "Hide Stepper" }).click();
+  await expect(page.locator(".unit-stepper")).toBeHidden();
+  expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeGreaterThan(wide);
+  // The choice is remembered.
+  await page.reload();
+  await expect(page.locator(".unit-stepper")).toBeHidden();
+  await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
+  await expect(page.locator(".unit-stepper")).toBeVisible();
+  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
+  await expect(page.getByRole("button", { name: "Hide Stepper" })).toBeVisible();
 });
