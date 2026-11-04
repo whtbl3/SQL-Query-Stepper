@@ -16,10 +16,12 @@ one interface accent (act, focus, you are here); mineral lime marks what is done
 progress only. Coral and green stay for SQL syntax and status. The platform is called
 Stepwise; the tool keeps its name, SQL Query Stepper.
 
-Home becomes an editorial dashboard: a margin column of section names, a spacious "Continue
-learning" feature for the lesson the learner is on, and a shelf of subjects. SQL shows its
-three real courses; Python and Spark are shown as planned, with no lessons, counts or progress.
-Browsing by subject and level is available and quiet. The lesson page puts the reading on the
+Home is a hero and a catalog over one faint grid with a glacier glow in a corner (changed
+after review, 2026-11-04): the hero is the lesson the learner is on (a small label with the
+course and lesson number, the title large, the three steps, Continue and Course page); the
+catalog has subject and level pills over a grid of course cards, each with its level dot,
+description, size, status and progress; Python and Spark are planned, smaller and dimmed,
+with no lessons, counts or progress. Browsing by subject and level is available and quiet. The lesson page puts the reading on the
 left and the Stepper on the right (changed after review, 2026-11-03), with the three steps as stations on one line and the
 course's progress as one slim bar beside the title.
 

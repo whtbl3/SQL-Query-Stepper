@@ -227,9 +227,9 @@ ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skippe
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green
-for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is the lesson to
-continue, then a shelf of subjects (`learn/catalog.ts`): SQL's three courses, Python and
-Spark planned (no lessons); filters by subject and level. Lessons keep the text left and the Stepper right.
+for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is a hero for the
+lesson to continue, then a catalog (`learn/catalog.ts`): subject and level pills, a card per
+SQL course, Python and Spark planned and dimmed (no lessons). Lessons keep the text left and the Stepper right.
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 

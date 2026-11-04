@@ -37,11 +37,9 @@
   --color-error: oklch(74% 0.14 25);
   --color-error-soft: oklch(74% 0.14 25 / 0.13);
 
-  /* The motif: a two-pitch grid and stratum lines, always faint. */
-  --color-grid: oklch(96% 0.008 250 / 0.05);
-  --color-grid-fine: oklch(96% 0.008 250 / 0.022);
-  --color-strata: oklch(96% 0.008 250 / 0.075);
-  --color-strata-2: oklch(96% 0.008 250 / 0.13);
+  /* The motif: one faint grid with a glacier glow in a corner. */
+  --color-grid: oklch(96% 0.008 250 / 0.045);
+  --color-glow: oklch(70% 0.14 240 / 0.2);
 
   --color-shadow: oklch(4% 0.02 258 / 0.85);
   --color-scrim: oklch(4% 0.02 258 / 0.7);
@@ -80,7 +78,6 @@
 
   --container: 1240px;
   --gutter: 48px;
-  --margin-col: 260px;
   --bar-h: 76px;
   --dur-micro: 120ms;
   --dur-short: 200ms;

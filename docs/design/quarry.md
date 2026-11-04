@@ -7,13 +7,13 @@ display: roman-serif Newsreader
 accent: cool 225
 posture: committed
 keywords: learning, course, lesson, platform, education, study, sql, python, spark, data, developer, interactive, practice, progress, dashboard, editorial
-material: ink-navy ground in four lifts, hairline wells, a two-pitch grid in the margin and stratum lines in their own strip, Newsreader heads over Geist with Geist Mono for labels and code, pill controls, one glacier signal, mineral lime for done, one mineral colour per level
+material: ink-navy ground in four lifts, hairline wells, one faint grid across the page with a glacier glow in a corner, Newsreader heads over Geist with Geist Mono for labels and code, pill controls, one glacier signal, mineral lime for done, one mineral colour per level
 photo: none
 ---
 
 # Quarry
 
-A field notebook at night, for learning by doing: an ink-navy ground, hairline wells, heads in a quiet serif, short labels and code in mono. The page reads like a printed spread: a narrow margin column names each section, the wide column carries it. Two faint motifs come from rock: a two-pitch grid (48px over 12px) in the margin and stratum lines, thin layered waves that bunch and thin like bedding planes, always in their own strip. One glacier blue marks what to do and where you are; mineral lime marks what is done; each level has its own mineral. It is not a neon developer dashboard, not a marketplace grid of identical cards and not a blue-on-black SaaS page.
+A field notebook at night, for learning by doing: an ink-navy ground, hairline wells, heads in a quiet serif, short labels and code in mono. Home opens on one faint 48px grid that runs across the page and fades out below the fold, with a soft glacier glow in its top corner; nothing is drawn over text. One glacier blue marks what to do and where you are; mineral lime marks what is done; each level has its own mineral. It is not a neon developer dashboard, not a marketplace grid of identical cards and not a blue-on-black SaaS page.
 
 Written from the author's brief and review for Stepwise (spec 042, 2026-11-03); custom, not dealt.
 
@@ -28,7 +28,7 @@ Written from the author's brief and review for Stepwise (spec 042, 2026-11-03); 
   --color-lime: oklch(89% 0.15 118);
   --level-basic: oklch(81% 0.11 70); --level-intermediate: oklch(84% 0.08 350); --level-advanced: oklch(74% 0.13 300);
   --color-success: oklch(80% 0.14 155); --color-error: oklch(74% 0.14 25);
-  --color-grid: oklch(96% 0.008 250 / 0.05); --color-strata: oklch(96% 0.008 250 / 0.075);
+  --color-grid: oklch(96% 0.008 250 / 0.045); --color-glow: oklch(70% 0.14 240 / 0.2);
   --font-display: "Newsreader", ui-serif, Georgia, serif; --font-body: "Geist", ui-sans-serif, system-ui, sans-serif; --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 10px; --radius-pill: 999px;
 }
@@ -47,14 +47,13 @@ Contrast on the ground: ink 18:1, muted 7.6:1, glacier 12.7:1 (navy text on a gl
 
 - Wells: surface on the ground, a 1px line, 10px radius; a well in a well steps down to the ground.
 - A planned or empty thing is a dashed hairline on the ground.
-- The grid only in a margin column; stratum lines only in their own strip (a seam between sections), never under text.
+- One grid for the whole page, fading below the fold; one glow in a corner; neither crosses a label or a bar.
 - Depth by lightness; a shadow only under the floating pill nav.
 
 ## Range
 
-- **The spread:** a 260px margin column (the section's name, a note, quiet filters) beside a wide body.
-- **The feature:** the thing to do now set large, its steps as pills, one glacier action, a slim progress bar in its level colour.
-- **A shelf of subjects:** panels of two sizes, each with a few lines of its own language, its levels as ruled rows.
+- **The hero:** a small label (what, which course, which lesson), the thing to do now set large, its steps on one hairline, one glacier action and one outlined, a slim progress bar in its level colour.
+- **A catalog:** subject and level pills over a grid of cards (level dot, name, description, size, status, progress); planned items smaller and dimmed after the real ones.
 - **A path:** numbered stations on one hairline; passed stretches lime, the current station glacier.
 
 ## Controls
@@ -71,6 +70,6 @@ Contrast on the ground: ink 18:1, muted 7.6:1, glacier 12.7:1 (navy text on a gl
 ## Do-nots
 
 - Never a second interface accent; never a level colour on a button.
-- Never the grid or the strata under running text.
-- Never a uniform grid of identical cards for courses; never a horizontal filter bar.
+- Never a motif crossing a label or a bar.
+- Never one big card wrapping a subject's courses; each course is its own card.
 - Never invent a course, a count or progress for a planned subject.
