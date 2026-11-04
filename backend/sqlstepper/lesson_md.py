@@ -5,7 +5,8 @@ The author writes `docs/lessons/<unit>.md` from `docs/lesson-template.md`; this 
 What a draft cannot say (a data figure's `query` and `shows`, filled in when it is drawn)
 is kept from the lesson file already there.
 
-    uv run python -m sqlstepper.lesson_md basic-01
+    uv run python -m sqlstepper.lesson_md basic-01            # write the lesson file
+    uv run python -m sqlstepper.lesson_md --check [basic-01]  # read only (make lesson-check)
 """
 
 import json
@@ -267,6 +268,65 @@ def target(unit: str) -> Path:
     return LEARN / folder / f"{unit}.json"
 
 
+def summary(lesson: dict) -> list[str]:
+    """What a draft holds, and what is worth a second look; for `--check`."""
+    blocks = lesson.get("learn", {}).get("blocks", [])
+    count = {k: sum(1 for b in blocks if k in b) for k in ("heading", "text", "sql", "figure")}
+    questions = lesson.get("quiz", {}).get("questions", [])
+    exercises = lesson.get("practice", {}).get("exercises", [])
+    lines = [
+        f"  Learn: {count['heading']} sections, {count['text']} paragraphs, "
+        f"{count['sql']} SQL examples, {count['figure']} figures",
+        f"  Quiz: {len(questions)} questions",
+        f"  Practice: {len(exercises)} exercises",
+    ]
+    for b in blocks:
+        if "heading" in b:
+            lines.append(f"    - {b['heading']}")
+    notes = []
+    if blocks and "heading" not in blocks[0]:
+        notes.append("Learn does not start with a ### section title")
+    if count["heading"] == 1:
+        notes.append("one section only: the contents list needs two or more")
+    places = [next(i for i, o in enumerate(q["options"]) if o.get("correct")) for q in questions]
+    if len(places) >= 3:
+        most = max(set(places), key=places.count)
+        if places.count(most) > len(places) / 2:
+            notes.append(
+                f"the correct answer is option {most + 1} in {places.count(most)} of "
+                f"{len(places)} questions: move it around"
+            )
+    return lines + [f"  note: {n}" for n in notes]
+
+
+def check(units: list[str]) -> int:
+    """Read drafts without writing anything: errors, a summary, and whether the lesson file
+    is out of date. Returns the number of drafts with an error."""
+    failed = 0
+    for unit in units:
+        draft = DRAFTS / f"{unit}.md"
+        if not draft.exists():
+            print(f"{unit}: no draft at {draft.relative_to(ROOT)}")
+            failed += 1
+            continue
+        path = target(unit)
+        existing = json.loads(path.read_text()) if path.exists() else None
+        try:
+            lesson = convert(draft.read_text(), existing)
+        except DraftError as e:
+            print(f"{unit}: ERROR {e}")
+            failed += 1
+            continue
+        if lesson["unit"] != unit:
+            print(f"{unit}: ERROR the draft says '# Lesson: {lesson['unit']}'")
+            failed += 1
+            continue
+        state = "up to date" if lesson == existing else "draft changed: ask Claude to rebuild"
+        print(f"{unit}: OK ({state})")
+        print("\n".join(summary(lesson)))
+    return failed
+
+
 def main(units: list[str]) -> None:
     for unit in units:
         path = target(unit)
@@ -277,4 +337,8 @@ def main(units: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    args = sys.argv[1:]
+    if args[:1] == ["--check"]:
+        names = args[1:] or sorted(p.stem for p in DRAFTS.glob("*.md"))
+        sys.exit(1 if check(names) else 0)
+    main(args)

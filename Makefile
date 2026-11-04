@@ -1,5 +1,5 @@
 # Rule: `make check` is the only quality gate (no CI). Run it before every commit.
-.PHONY: install format lint test check e2e media dev dev-ui
+.PHONY: install format lint test check e2e media dev dev-ui lesson-check
 
 # Node is installed with nvm locally; non-interactive shells don't load it.
 NVM_NODE_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v20*/bin)))
@@ -25,6 +25,10 @@ test:
 
 check: lint test
 	@echo "check: all green"
+
+# A lesson draft's format, read only: `make lesson-check ID=basic-01` (no ID: every draft).
+lesson-check:
+	cd backend && uv run python -m sqlstepper.lesson_md --check $(ID)
 
 # Browser tests of the layout (Playwright, Chromium). Needs `npx playwright install
 # chromium` once, and its system libraries (`sudo npx playwright install-deps`).

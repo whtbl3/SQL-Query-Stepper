@@ -334,3 +334,18 @@ def test_a_draft_keeps_a_figures_query_and_values_from_its_lesson_file():
 def test_a_draft_off_the_template_says_where(change, problem):
     with pytest.raises(lesson_md.DraftError, match=re.escape(problem)):
         lesson_md.convert(DRAFT.replace(*change))
+
+
+def test_a_check_counts_the_draft_and_notes_what_to_look_at_again():
+    lesson = lesson_md.convert(
+        DRAFT.replace("### Mục một\n", "").replace(
+            "## Practice",
+            "### Câu 2: B?\n- [ ] a\n  Vì: x\n- [x] b\n  Vì: y\n"
+            "### Câu 3: C?\n- [ ] a\n  Vì: x\n- [x] b\n  Vì: y\n\n## Practice",
+        )
+    )
+    text = "\n".join(lesson_md.summary(lesson))
+    assert "0 sections, 1 paragraphs, 1 SQL examples, 1 figures" in text
+    assert "Quiz: 3 questions" in text
+    assert "does not start with a ### section title" in text
+    assert "the correct answer is option 2 in 3 of 3 questions" in text
