@@ -202,17 +202,46 @@ test("the bar's Continue names no lesson; the lesson's name stays in the hero", 
   expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(720);
 });
 
-test("a course card's glow follows the mouse inside it and changes nothing else", async ({
+test("a page-wide glow follows the mouse anywhere and fades when it leaves", async ({ page }) => {
+  await fresh(page);
+  const layer = page.locator(".page-spot");
+  const at = () =>
+    page.evaluate(() => [
+      document.documentElement.style.getPropertyValue("--px"),
+      document.documentElement.style.getPropertyValue("--py"),
+    ]);
+  // Empty ground first, then over a card: the layer's spot is wherever the mouse is.
+  await page.mouse.move(1300, 120);
+  await expect.poll(at).toEqual(["1300px", "120px"]);
+  await expect(layer).toHaveClass(/is-on/);
+  await page.mouse.move(400, 760, { steps: 6 });
+  await expect.poll(at).toEqual(["400px", "760px"]);
+  await page.mouse.move(900, 300, { steps: 6 });
+  await expect.poll(at).toEqual(["900px", "300px"]);
+  // Leaving the window (an out with nowhere to go) fades it out.
+  await page.evaluate(() =>
+    document.body.dispatchEvent(
+      new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: null }),
+    ),
+  );
+  await expect(layer).not.toHaveClass(/is-on/);
+});
+
+test("a course card's glow follows the mouse inside it, even with step motion off", async ({
   page,
 }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("sqlstepper.motion", "off"));
   await fresh(page);
   const card = page.locator(".course-card").first();
   const before = await card.boundingBox();
   if (!before) throw new Error("no card");
+  const local = () =>
+    card.evaluate((el) => [el.style.getPropertyValue("--mx"), el.style.getPropertyValue("--my")]);
   await page.mouse.move(before.x + 40, before.y + 30);
-  await page.mouse.move(before.x + 120, before.y + 60, { steps: 4 });
-  await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("120px");
-  expect(await card.evaluate((el) => el.style.getPropertyValue("--my"))).toBe("60px");
+  await expect.poll(local).toEqual(["40px", "30px"]);
+  await page.mouse.move(before.x + 220, before.y + 90, { steps: 5 });
+  await expect.poll(local).toEqual(["220px", "90px"]);
   expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial");
   expect(await card.boundingBox()).toEqual(before);
 
@@ -223,13 +252,15 @@ test("a course card's glow follows the mouse inside it and changes nothing else"
   expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
 });
 
-test("with reduced motion the glow does not follow the mouse", async ({ page }) => {
+test("with reduced motion the page-wide glow is off; a card's glow still sits under the mouse", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fresh(page);
+  await expect(page.locator(".page-spot")).toBeHidden();
   const card = page.locator(".course-card").first();
   const b = await card.boundingBox();
   if (!b) throw new Error("no card");
   await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
-  await page.waitForTimeout(100);
-  expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
+  await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("100px");
 });

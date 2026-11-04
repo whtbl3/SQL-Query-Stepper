@@ -1,13 +1,26 @@
-import { motionOn } from "../theme";
-
-/** The elements that carry the cursor spotlight (spec 042): course cards and buttons. */
+/** The elements that carry a local spotlight (spec 042): course cards and buttons. */
 export const SPOTLIGHT =
   ".course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary";
 
-/** One listener for the whole page: a mouse over a spotlight element moves its glow to the
- *  cursor (as --mx and --my, inside the element). Touch and pen are ignored, and with motion
- *  off the glow stays still in the middle. CSS draws it; nothing changes size or layout. */
+/** The cursor spotlight: one listener for the whole page.
+ *
+ *  - A page-wide layer (fixed, under no pointer events) whose glow sits at the mouse, moved
+ *    on every pointermove (one paint per frame), shown while the mouse is on the page and
+ *    faded out when it leaves.
+ *  - A local glow on the spotlight element under the mouse, at the mouse's position inside
+ *    that element (--mx, --my in px).
+ *
+ *  Only a mouse drives it: touch and pen are ignored. The glow follows the user's own hand,
+ *  so the Stepper's motion switch does not stop it; with the system's reduced-motion setting
+ *  the page-wide layer is off and nothing fades (CSS), while a local glow still sits under
+ *  the pointer. CSS draws everything as backgrounds, so no layout changes. */
 export function installSpotlight(): () => void {
+  const layer = document.createElement("div");
+  layer.className = "page-spot";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  const root = document.documentElement;
+
   let frame = 0;
   let last: PointerEvent | null = null;
 
@@ -15,6 +28,9 @@ export function installSpotlight(): () => void {
     frame = 0;
     const event = last;
     if (!event) return;
+    root.style.setProperty("--px", `${Math.round(event.clientX)}px`);
+    root.style.setProperty("--py", `${Math.round(event.clientY)}px`);
+    layer.classList.add("is-on");
     const target = event.target instanceof Element ? event.target : null;
     const el = target?.closest<HTMLElement>(SPOTLIGHT);
     if (!el) return;
@@ -24,14 +40,24 @@ export function installSpotlight(): () => void {
   };
 
   const move = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || !motionOn()) return;
+    if (event.pointerType !== "mouse") return;
     last = event;
     if (!frame) frame = requestAnimationFrame(paint);
   };
+  // The mouse left the window (no element to go to), or the window lost focus.
+  const out = (event: PointerEvent) => {
+    if (event.relatedTarget === null) layer.classList.remove("is-on");
+  };
+  const blur = () => layer.classList.remove("is-on");
 
   document.addEventListener("pointermove", move, { passive: true });
+  document.addEventListener("pointerout", out, { passive: true });
+  window.addEventListener("blur", blur);
   return () => {
     document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerout", out);
+    window.removeEventListener("blur", blur);
     if (frame) cancelAnimationFrame(frame);
+    layer.remove();
   };
 }

@@ -5,6 +5,7 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a lesson page is a familiar form; the margin column, the seam and the Stepper leading the text carry what is specific */
 /* Hallmark · waive 64 · mono sets only short English labels (lesson numbers, step words, counts, statuses) and code, never Vietnamese, prose or heads · the brief asks for a mono label face */
 /* Hallmark · dropped onClick={() => setTheme(nextTheme)}, onClick={() => { applyTheme(nextTheme); setTheme(nextTheme); }} · the author chose one dark look on 2026-11-03, so the theme switch and the light palette went */
+/* Hallmark · dismissed 23 · .page-spot is the author's page-wide cursor spotlight (2026-11-04): an 11% glacier tint in one 560px circle that fades to nothing, not an accent fill */
 /* Hallmark · dropped {unitHref(after)} · the author's hero (2026-11-04) holds the lesson, its three steps, Continue and Course page; the next lesson is one row down on the course page */
 /* Hallmark · note 54 · the small label over the hero head ("Continue learning", the course, the lesson number) is the author's own layout, asked for in so many words on 2026-11-04 */
 /* Hallmark · dropped {courseHref(c.id)} · the same course links, now written courseHref(course.id) in the subject shelf */
@@ -1667,8 +1668,9 @@
 }
 
 :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-  --mx: 50%;
-  --my: 50%;
+  /* Off the element until the pointer gives a place: never a fixed spot. */
+  --mx: -999px;
+  --my: -999px;
   --spot-tint: var(--color-accent);
   --spot-size: 160px;
   background-image: radial-gradient(
@@ -1718,7 +1720,39 @@
   outline: none;
 }
 
+/* The page-wide spotlight: a fixed layer above the page that only lightens, faint enough
+   that text and borders read through it; it never takes the pointer. */
+.page-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    560px circle at var(--px, -999px) var(--py, -999px),
+    color-mix(in oklab, var(--color-accent) 11%, transparent),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.page-spot.is-on {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .page-spot {
+    display: none;
+  }
+}
+
+/* Reduced motion: no page-wide layer, no fades; a local glow still sits under the pointer. */
 @media (prefers-reduced-motion: reduce) {
+  .page-spot {
+    display: none;
+  }
+
   :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
     transition: none;
   }

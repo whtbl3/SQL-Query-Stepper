@@ -26,10 +26,19 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
   // fold into one node, and steps shrink when the open ones still do not fit.
   const [width, setWidth] = useState(0);
   const [opened, setOpened] = useState<Set<number>>(new Set());
+  // The current node pops only when the learner moves to another step, never when a
+  // pipeline first appears (it would be caught mid-pop, smaller than it is).
+  const [stepped, setStepped] = useState(false);
+  const shownAt = useRef(current);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new step list resets it
   useEffect(() => {
     setOpened(new Set());
+    setStepped(false);
+    shownAt.current = current;
   }, [steps]);
+  useEffect(() => {
+    if (current !== shownAt.current) setStepped(true);
+  }, [current]);
   useEffect(() => {
     const box = host.current;
     if (!box) return;
@@ -185,14 +194,18 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
 
   if (groups.length === 1 && groups[0].scope === null) {
     return (
-      <div ref={host} className="pipeline-host">
+      <div ref={host} className={stepped ? "pipeline-host stepped" : "pipeline-host"}>
         {boxes(groups[0])}
       </div>
     );
   }
 
   return (
-    <div ref={host} className="pipeline-groups" aria-label="Query steps">
+    <div
+      ref={host}
+      className={stepped ? "pipeline-groups stepped" : "pipeline-groups"}
+      aria-label="Query steps"
+    >
       {groups.map((group, gi) => {
         const name = group.scope ?? "main query";
         return (
