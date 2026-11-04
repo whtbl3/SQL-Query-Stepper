@@ -37,9 +37,9 @@ async def _signed_in_only(request: Request, call_next):
     """The API answers a signed-in browser only (spec 043); signing in itself is open, and
     the page is public so that it can show the sign-in screen."""
     path = request.url.path
-    if path.startswith("/api/") and path != "/api/session":
-        if auth.name_of(request.cookies.get(auth.COOKIE)) is None:
-            return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
+    gated = path.startswith("/api/") and path != "/api/session"
+    if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
+        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
     return await call_next(request)
 
 
