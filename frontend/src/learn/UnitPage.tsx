@@ -3,6 +3,7 @@ import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
 import { readLessonStepper, writeLessonStepper } from "../theme";
+import { LessonFigure } from "./LessonFigure";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
@@ -242,6 +243,8 @@ export function UnitPage({
                 )}
               </figcaption>
             </figure>
+          ) : "figure" in block ? (
+            <LessonFigure key={block.figure} block={block} />
           ) : (
             <p key={block.text}>{block.text}</p>
           ),

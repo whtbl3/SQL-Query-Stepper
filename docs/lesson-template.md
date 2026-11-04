@@ -25,6 +25,15 @@ WHERE city = 'Hanoi'
 ```
 > Caption for the example (optional): which step or row the learner should look at.
 
+[Figure]
+Kind: two tables joined      <!-- tables and arrows, before / after a step, Venn, clause flow -->
+Shows: customers on the left, orders on the right, joined on customer_id; the customer
+       with no order keeps its row and the orders columns turn NULL.
+Data: customers, orders      <!-- the sample tables, or "no real data" -->
+Stress: the customer with no order and its NULL cells
+Message: No match still keeps the row; what is missing is NULL.   <!-- the caption -->
+Sketch: (optional) a hand sketch or a reference picture, sent along
+
 The next paragraph…
 
 ## Quiz
@@ -82,4 +91,7 @@ Hint: (optional)
   a learner's answer is checked against the reference's result.
 - **Only SELECT runs in the Stepper.** Theory lessons (DDL, INSERT / UPDATE, transactions,
   indexes) have Learn and Quiz only; their SQL is shown, not run.
+- **Figures are drawn by Claude** in the page's look, from the `[Figure]` block. A figure of
+  sample data is drawn from DuckDB's result of its query, never from made-up values. Each
+  one is shown as a preview first and goes into the lesson once approved (spec 044).
 - **Parts may be left out.** A lesson with no Quiz or no Practice has only the steps written.

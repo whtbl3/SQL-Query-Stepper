@@ -1,5 +1,5 @@
 # Spec 044: Figures in lessons
-Status: Approved · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. -->
 
@@ -31,18 +31,18 @@ shows the preview; the author asks for one change, approves, and the lesson show
 figure between the two paragraphs it explains.
 
 ## Acceptance criteria
-- [ ] Given a lesson with a figure block between two paragraphs, when its Learn step opens,
+- [x] Given a lesson with a figure block between two paragraphs, when its Learn step opens,
       then the figure shows between them, its caption under it.
-- [ ] Given a figure, when a screen reader reads the lesson, then it reads the figure's text
+- [x] Given a figure, when a screen reader reads the lesson, then it reads the figure's text
       alternative; a figure without one is refused by the checks.
-- [ ] Given a figure that names a query on the sample tables, when the checks run, then the
+- [x] Given a figure that names a query on the sample tables, when the checks run, then the
       values the figure shows equal DuckDB's result of that query; a drawing whose values
       differ fails them.
-- [ ] Given the page's colour tokens, when a figure renders, then its colours come from them
+- [x] Given the page's colour tokens, when a figure renders, then its colours come from them
       (no colour of its own), and it scales with the column without overflowing it.
-- [ ] Given a lesson whose figure is missing or cannot be read, when its Learn step opens,
+- [x] Given a lesson whose figure is missing or cannot be read, when its Learn step opens,
       then the rest of the lesson shows and the figure's place says it could not be shown.
-- [ ] Given the lesson template, when the author reads it, then it shows how to ask for a
+- [x] Given the lesson template, when the author reads it, then it shows how to ask for a
       figure.
 
 ## Out of scope

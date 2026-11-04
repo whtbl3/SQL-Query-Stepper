@@ -224,6 +224,13 @@ pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by positio
 ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
 `<unit>/<step>`, the last step opened); lesson and review files
 `frontend/src/learn/{lessons,reviews}/<id>.json`, checked by a test that runs every query.
+Spec 044: Learn blocks are paragraphs, SQL examples and figures. A figure names
+`frontend/src/learn/figures/<name>.svg`, drawn by Claude in the page's tokens (only
+`var(--color-*)`, `var(--clause-*)`, `currentColor`; a `viewBox`, no fixed size, no font,
+script, handler or outside link), set inline as one image read by its `alt`, with an
+optional caption; it is drawn for the text column, not shrunk into it. A figure of sample
+data names its `query` and the rows it `shows`: the checks compare them with DuckDB's
+result and find each value in the drawing. A missing drawing leaves its place saying so.
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green

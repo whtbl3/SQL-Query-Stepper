@@ -371,3 +371,33 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card).toContainText("1 day");
   await expect(card).toContainText("10 XP");
 });
+
+test("a lesson's figure sits among its paragraphs, named and captioned, inside the column", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-09/learn");
+  const figure = page.locator(".lesson-figure");
+  await expect(figure).toHaveCount(1);
+  // Between the paragraph on NULL and the first example.
+  const before = figure.locator("xpath=preceding-sibling::*[1]");
+  const after = figure.locator("xpath=following-sibling::*[1]");
+  await expect(before).toContainText("SQL has a third answer");
+  await expect(after).toHaveClass(/sql-block/);
+  await expect(page.getByRole("img", { name: /Six customers tested/ })).toBeVisible();
+  await expect(figure.locator("figcaption")).toContainText("FALSE and NULL are both dropped");
+  const fig = await figure.boundingBox();
+  const column = await page.locator(".learn-body").boundingBox();
+  const drawing = await figure.locator("svg").boundingBox();
+  if (!fig || !column || !drawing) throw new Error("no figure");
+  expect(fig.x).toBeGreaterThanOrEqual(column.x - 1);
+  expect(fig.x + fig.width).toBeLessThanOrEqual(column.x + column.width + 1);
+  expect(drawing.width).toBeLessThanOrEqual(fig.width);
+  // Drawn for the column, not shrunk into it: its text stays at the size it was drawn.
+  const viewWidth = await figure
+    .locator("svg")
+    .evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
+  expect(drawing.width / viewWidth).toBeGreaterThan(0.9);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerWidth),
+  );
+});

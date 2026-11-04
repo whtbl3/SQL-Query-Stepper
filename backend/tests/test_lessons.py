@@ -5,6 +5,9 @@ each of its queries steps through, and each practice reference checks as its own
 """
 
 import json
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -23,6 +26,11 @@ LESSONS = sorted(
     ]
 )
 SAMPLES = json.loads((FRONTEND / "samples.json").read_text())
+FIGURES = FRONTEND / "learn" / "figures"
+
+# A figure's colours follow the page's tokens (spec 044): a colour is a token or currentColor.
+_PAINT = {"fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"}
+_TOKEN = re.compile(r"^(none|currentColor|transparent|var\(--(color|clause)-[a-z0-9-]+\))$")
 
 
 def _questions(unit: dict) -> list[dict]:
@@ -33,8 +41,87 @@ def _exercises(unit: dict) -> list[dict]:
     return unit.get("practice", {}).get("exercises", [])
 
 
+def _figures(unit: dict) -> list[dict]:
+    return [b for b in unit.get("learn", {}).get("blocks", []) if "figure" in b]
+
+
+def svg_problems(svg: str) -> list[str]:
+    """What keeps a figure's drawing from being shown as part of the page (spec 044)."""
+    try:
+        root = ET.fromstring(svg)
+    except ET.ParseError as e:
+        return [f"not well-formed: {e}"]
+    problems = []
+    if not root.tag.endswith("svg"):
+        problems.append("not an svg")
+    if "viewBox" not in root.attrib:
+        problems.append("no viewBox")
+    if "width" in root.attrib or "height" in root.attrib:
+        problems.append("a fixed size: it must scale with the column")
+    for el in root.iter():
+        tag = el.tag.split("}")[-1]
+        if tag in {"script", "foreignObject", "style"}:
+            problems.append(f"<{tag}>")
+        styles = dict(
+            part.split(":", 1) for part in el.attrib.get("style", "").split(";") if ":" in part
+        )
+        attrs = {**el.attrib, **{k.strip(): v for k, v in styles.items()}}
+        for name, value in attrs.items():
+            name = name.split("}")[-1]
+            value = value.strip()
+            if name.startswith("on"):
+                problems.append(f"an event handler ({name})")
+            if name == "href" and not value.startswith("#"):
+                problems.append(f"an outside link ({value})")
+            if name == "font-family":
+                problems.append("its own font: the page sets it")
+            if name in _PAINT and not _TOKEN.match(value):
+                problems.append(f"a colour of its own ({name}={value})")
+    return problems
+
+
+def svg_texts(svg: str) -> list[str]:
+    """Every line of text the drawing shows."""
+    root = ET.fromstring(svg)
+    return [
+        "".join(el.itertext()).strip()
+        for el in root.iter()
+        if el.tag.split("}")[-1] in {"text", "tspan"} and "".join(el.itertext()).strip()
+    ]
+
+
+def cell_text(value) -> str:
+    """A result cell as a figure writes it."""
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    return str(value)
+
+
+def figure_problems(block: dict, svg: str | None) -> list[str]:
+    """A figure block's own problems: its text alternative, its drawing, its values shown."""
+    problems = []
+    if not str(block.get("alt", "")).strip():
+        problems.append("no text alternative")
+    if svg is None:
+        return [*problems, f"no drawing figures/{block['figure']}.svg"]
+    problems += svg_problems(svg)
+    if problems:
+        return problems
+    if bool(block.get("query")) != bool(block.get("shows")):
+        problems.append("a query and the values it shows go together")
+    texts = set(svg_texts(svg))
+    for row in block.get("shows", []):
+        for value in row:
+            if cell_text(value) not in texts:
+                problems.append(f"shows {cell_text(value)!r}, which the drawing does not")
+    return problems
+
+
 def _queries(unit: dict) -> list[str]:
     found = [b["sql"] for b in unit.get("learn", {}).get("blocks", []) if "sql" in b]
+    found += [b["query"] for b in _figures(unit) if b.get("query")]
     found += [q["sql"] for q in _questions(unit) if q.get("sql")]
     for exercise in _exercises(unit):
         found.append(exercise["reference"])
@@ -90,3 +177,63 @@ def test_every_reference_is_its_own_answer(client, path: Path):
             starter = {"sql": exercise["starter"], "reference": reference}
             # A starter is where the learner begins, never the answer itself.
             assert client.post("/api/check", json=starter).json()["correct"] is False
+
+
+# Figures (spec 044): checked on the lessons, and on small drawings made here for the rules.
+GOOD = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40">'
+    '<rect width="200" height="40" fill="var(--color-surface)" stroke="currentColor"/>'
+    '<text x="8" y="24" fill="var(--clause-where)">Hue</text>'
+    '<text x="80" y="24">TRUE</text></svg>'
+)
+
+
+def test_a_figure_in_tokens_with_its_values_passes():
+    block = {"figure": "f", "alt": "Hue kept", "query": "SELECT 1", "shows": [["Hue", "TRUE"]]}
+    assert figure_problems(block, GOOD) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (('fill="var(--color-surface)"', 'fill="#123456"'), "a colour of its own"),
+        (('viewBox="0 0 200 40"', 'viewBox="0 0 200 40" width="200"'), "a fixed size"),
+        (("</svg>", "<script>alert(1)</script></svg>"), "<script>"),
+        (("<rect ", '<rect onclick="x()" '), "an event handler"),
+        (("<text x", '<text font-family="Arial" x'), "its own font"),
+        (("Hue", "Hoi An"), "shows 'Hue'"),
+    ],
+)
+def test_a_figure_breaking_a_rule_is_refused(change, problem):
+    block = {"figure": "f", "alt": "Hue kept", "query": "SELECT 1", "shows": [["Hue", "TRUE"]]}
+    found = figure_problems(block, GOOD.replace(*change))
+    assert any(problem in p for p in found), found
+
+
+def test_a_figure_without_a_text_alternative_or_drawing_is_refused():
+    assert "no text alternative" in figure_problems({"figure": "f", "alt": " "}, GOOD)
+    assert any("no drawing" in p for p in figure_problems({"figure": "f", "alt": "x"}, None))
+
+
+def test_cells_are_written_as_the_stepper_writes_them():
+    assert [cell_text(v) for v in (None, True, False, 3, "Hue")] == [
+        "NULL",
+        "TRUE",
+        "FALSE",
+        "3",
+        "Hue",
+    ]
+
+
+@pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
+def test_every_figure_is_drawn_in_tokens_and_shows_duckdbs_values(client, path: Path):
+    for block in _figures(json.loads(path.read_text())):
+        drawing = FIGURES / f"{block['figure']}.svg"
+        svg = drawing.read_text() if drawing.exists() else None
+        assert figure_problems(block, svg) == [], block["figure"]
+        if not block.get("query"):
+            continue
+        steps = client.post("/api/steps", json={"sql": block["query"]}).json()["steps"]
+        result = Counter(tuple(cell_text(v) for v in row) for row in steps[-1]["rows"])
+        shown = Counter(tuple(cell_text(v) for v in row) for row in block["shows"])
+        assert shown == result, block["figure"]

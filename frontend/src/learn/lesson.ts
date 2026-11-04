@@ -18,7 +18,18 @@ export interface Question {
   options: QuizOption[];
 }
 
-export type Block = { text: string } | { sql: string; caption?: string };
+/** A drawing in the Learn step (spec 044): `figures/<figure>.svg`, drawn in the page's
+ *  tokens. `alt` is read in its place; a figure of sample data names the `query` it was
+ *  drawn from and the rows it `shows`, which the checks compare with DuckDB's result. */
+export interface FigureBlock {
+  figure: string;
+  alt: string;
+  caption?: string;
+  query?: string;
+  shows?: (string | number | boolean | null)[][];
+}
+
+export type Block = { text: string } | { sql: string; caption?: string } | FigureBlock;
 
 export interface Exercise {
   title: string;
@@ -45,6 +56,17 @@ const files = import.meta.glob<Content>(["./lessons/*.json", "./reviews/*.json"]
   eager: true,
   import: "default",
 });
+
+const drawings = import.meta.glob<string>("./figures/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+
+/** Every figure's drawing, by name (spec 044). */
+export const FIGURES: Record<string, string> = Object.fromEntries(
+  Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
+);
 
 /** Every written lesson and review, by unit id. */
 export const CONTENT: Record<string, Content> = Object.fromEntries(
