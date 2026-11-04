@@ -358,6 +358,9 @@ test("a row can be followed through the steps until WHERE removes it", async ({ 
 test("the editor numbers each clause in run order; a badge goes to its step", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   const badges = page.locator(".cm-order-badge");
+  // The numbers are off until Order turns them on.
+  await expect(badges).toHaveCount(0);
+  await page.getByRole("button", { name: "Order", exact: true }).click();
   await expect(badges.first()).toHaveText("6");
   await expect(badges.nth(1)).toHaveText("1");
   await badges.nth(1).click();

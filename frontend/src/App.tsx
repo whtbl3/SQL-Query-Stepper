@@ -47,6 +47,7 @@ import {
   writeMemory,
 } from "./storage";
 import {
+  MOTION_EVENT,
   applyMotion,
   clampEditorHeight,
   clampEditorShare,
@@ -162,6 +163,12 @@ export function Stepper({
     applyMotion(!motion, true);
     setMotion(!motion);
   }
+  // The top bar's effects switch and this one stay one setting.
+  useEffect(() => {
+    const follow = (e: Event) => setMotion((e as CustomEvent<boolean>).detail);
+    window.addEventListener(MOTION_EVENT, follow);
+    return () => window.removeEventListener(MOTION_EVENT, follow);
+  }, []);
   // The same switch in the sandbox's top bar and, beside a lesson, at the end of the player.
   const motionButton = (
     <button

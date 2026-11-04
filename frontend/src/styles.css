@@ -3956,6 +3956,8 @@ select option {
   border: 0;
   border-radius: 0;
   background: none;
+  /* A switch, not a button: no ring around it. */
+  box-shadow: none;
   color: var(--muted);
   font: 500 13px var(--font-ui);
   white-space: nowrap;

@@ -1,3 +1,5 @@
+import { motionOn } from "../theme";
+
 /** The elements that carry a local spotlight (spec 042): course cards and buttons. */
 export const SPOTLIGHT =
   ".course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary";
@@ -11,9 +13,8 @@ export const SPOTLIGHT =
  *    that element (--mx, --my in px).
  *
  *  Only a mouse drives it: touch and pen are ignored. The glow follows the user's own hand,
- *  so the Stepper's motion switch does not stop it; with the system's reduced-motion setting
- *  the page-wide layer is off and nothing fades (CSS), while a local glow still sits under
- *  the pointer. CSS draws everything as backgrounds, so no layout changes. */
+ *  and one effects switch (motion: the top bar, the Stepper) turns it on or off with the
+ *  other effects; with the system's reduced-motion setting and no choice, it starts off. CSS draws everything as backgrounds, so no layout changes. */
 export function installSpotlight(): () => void {
   const layer = document.createElement("div");
   layer.className = "page-spot";
@@ -41,6 +42,11 @@ export function installSpotlight(): () => void {
 
   const move = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
+    // The effects switch (motion) turns the glow off too.
+    if (!motionOn()) {
+      layer.classList.remove("is-on");
+      return;
+    }
     last = event;
     if (!frame) frame = requestAnimationFrame(paint);
   };

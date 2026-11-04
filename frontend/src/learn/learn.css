@@ -1442,34 +1442,45 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-/* Answers and checks are status: green for right, coral for wrong. */
+/* Answers and checks are status: a quiet panel edged and dotted in the state's colour
+   (green right, coral wrong); the explanation in ink, the hint a ruled line inside it. */
 .result-note {
+  --state: var(--color-error);
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
   align-self: stretch;
   padding: var(--space-md) var(--space-lg);
+  border: 1px solid color-mix(in oklab, var(--state) 32%, var(--color-line));
   border-radius: var(--radius-card);
-  background: var(--color-error-soft);
+  background-color: color-mix(in oklab, var(--state) 5%, var(--color-surface));
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
 .result-note.good {
-  background: var(--color-success-soft);
+  --state: var(--color-success);
 }
 
 .result-note h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: 0;
 }
 
-.result-note.good h3 {
-  color: var(--color-success);
-}
-
-.result-note.bad h3 {
-  color: var(--color-error);
+.result-note h3::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--state);
 }
 
 .result-note .sample ul {
@@ -1479,12 +1490,27 @@
   font-size: var(--text-sm);
 }
 
+.result-note .meta {
+  font-size: var(--text-sm);
+}
+
 .hint-line {
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   font-size: var(--text-sm);
+}
+
+/* Inside a result, the hint is a ruled line, not a box in a box. */
+.result-note .hint-line {
+  margin-top: var(--space-2xs);
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-text-2);
 }
 
 .empty-note {
@@ -1939,6 +1965,16 @@
   :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):hover {
     --spot: 1;
   }
+}
+
+/* The effects switch off (motion off): no glow, on hover or focus, and no page lens. */
+:root:not([data-motion="on"])
+  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
+  --spot: 0 !important;
+}
+
+:root:not([data-motion="on"]) .page-spot {
+  display: none;
 }
 
 /* Keyboard focus: a clear ring, and the glow resting in the middle. */

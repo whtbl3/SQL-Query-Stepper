@@ -6,6 +6,8 @@ async function fresh(page: Page, hash = "#/") {
   await page.evaluate(() => localStorage.removeItem("sqlstepper.progress"));
   await page.goto(`/${hash}`);
   await page.reload();
+  // The screen is drawn (and a lesson recorded as opened) before the test moves on.
+  await page.locator("h1").first().waitFor();
 }
 
 async function typeQuery(page: Page, sql: string) {
@@ -232,11 +234,9 @@ test("a page-wide glow follows the mouse anywhere and fades when it leaves", asy
   await expect(layer).not.toHaveClass(/is-on/);
 });
 
-test("a course card's glow follows the mouse inside it, even with step motion off", async ({
+test("a course card's glow follows the mouse inside it and changes nothing else", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.evaluate(() => localStorage.setItem("sqlstepper.motion", "off"));
   await fresh(page);
   const card = page.locator(".course-card").first();
   const before = await card.boundingBox();
@@ -257,17 +257,47 @@ test("a course card's glow follows the mouse inside it, even with step motion of
   expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
 });
 
-test("with reduced motion the page-wide glow is off; a card's glow still sits under the mouse", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("one switch in the bar turns motion and the glow off and on", async ({ page }) => {
   await fresh(page);
+  const effects = page.getByRole("button", { name: "Motion and glow" });
+  await expect(effects).toHaveAttribute("aria-pressed", "true");
+  await effects.click();
+  await expect(effects).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", "on");
   await expect(page.locator(".page-spot")).toBeHidden();
   const card = page.locator(".course-card").first();
   const b = await card.boundingBox();
   if (!b) throw new Error("no card");
   await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
-  await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("100px");
+  await page.waitForTimeout(100);
+  expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
+  // Remembered, and the lesson's Stepper switch shows the same setting.
+  await page.goto("/#/lesson/basic-09/learn");
+  await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.getByRole("button", { name: "Motion and glow" }).click();
+  await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("with reduced motion and no choice yet, the effects start off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fresh(page);
+  await expect(page.getByRole("button", { name: "Motion and glow" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.locator(".page-spot")).toBeHidden();
+  const card = page.locator(".course-card").first();
+  const b = await card.boundingBox();
+  if (!b) throw new Error("no card");
+  await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
+  await page.waitForTimeout(100);
+  expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
 });
 
 test("Home turns from the welcome into a course card, and counts only finished steps", async ({

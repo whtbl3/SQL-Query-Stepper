@@ -56,9 +56,14 @@ export function readMotion(): boolean {
   return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Sent on window when motion is switched; every motion switch on the page follows it. */
+export const MOTION_EVENT = "stepwise:motion";
+
+/** Motion also governs the cursor glow (spec 042): one switch for every effect. */
 export function applyMotion(on: boolean, remember: boolean): void {
   if (on) document.documentElement.dataset.motion = "on";
   else delete document.documentElement.dataset.motion;
+  window.dispatchEvent(new CustomEvent(MOTION_EVENT, { detail: on }));
   if (!remember) return;
   try {
     localStorage.setItem(MOTION_KEY, on ? "on" : "off");
@@ -95,7 +100,8 @@ const ORDER_KEY = "sqlstepper.order";
 /** Execution order badges in the editor (spec 026): on unless turned off. */
 export function readOrderBadges(): boolean {
   try {
-    return localStorage.getItem(ORDER_KEY) !== "off";
+    // Off until the learner turns them on.
+    return localStorage.getItem(ORDER_KEY) === "on";
   } catch {
     return true;
   }
