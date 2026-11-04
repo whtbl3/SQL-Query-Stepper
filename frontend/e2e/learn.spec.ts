@@ -200,8 +200,9 @@ test("the bar holds no Continue: continuing is on Home and the course page", asy
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
   await expect(page.locator(".learn-bar")).not.toContainText("Continue");
+  // The wordmark, two links and Sign out; a lesson title in the bar would add 200 px or more.
   const bar = await page.locator(".pill-nav").boundingBox();
-  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(400);
+  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(480);
 });
 
 test("a page-wide glow follows the mouse anywhere and fades when it leaves", async ({ page }) => {

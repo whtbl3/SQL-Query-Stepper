@@ -1,3 +1,4 @@
+import { BrandLockup } from "./Brand";
 import { type Route, hrefOf } from "./router";
 
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
@@ -7,7 +8,7 @@ export function LearnBar({ route, onSignOut }: { route: Route; onSignOut: () => 
     <header className="learn-bar ui">
       <nav className="pill-nav" aria-label="Main">
         <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Stepwise, home">
-          Stepwise
+          <BrandLockup height={22} />
         </a>
         <a
           href={hrefOf({ name: "home" })}
