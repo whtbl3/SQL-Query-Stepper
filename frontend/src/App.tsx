@@ -126,6 +126,23 @@ export function Stepper({
   const [tableError, setTableError] = useState<string | null>(null);
   const [sql, setSql] = useState(request?.sql ?? "SELECT name FROM customers");
   const [steps, setSteps] = useState<Step[]>([]);
+  // The run order sticks to the top of its pane; the step table's column heads stick just
+  // under it, so the pane learns the track's height (gate 56: the second sticky is offset).
+  const trackObserver = useRef<ResizeObserver | null>(null);
+  const trackRef = useCallback((track: HTMLDivElement | null) => {
+    trackObserver.current?.disconnect();
+    trackObserver.current = null;
+    const pane = track?.parentElement;
+    if (!track || !pane) return;
+    const measure = () => {
+      const pad = Number.parseFloat(getComputedStyle(track).paddingTop) || 0;
+      pane.style.setProperty("--track-h", `${track.offsetHeight - pad}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    trackObserver.current = new ResizeObserver(measure);
+    trackObserver.current.observe(track);
+  }, []);
   const [current, setCurrent] = useState(0);
   // Correlated subqueries (spec 010): the query that ran and, per subquery, the chosen row.
   const [ranSql, setRanSql] = useState("");
@@ -899,31 +916,32 @@ export function Stepper({
           }}
         />
         <div className="steps-pane">
+          {/* The run order and the player stay in view while the step's table scrolls. */}
           {steps.length > 0 && (
-            <Pipeline
-              steps={steps}
-              current={current}
-              onSelect={setCurrent}
-              traceSteps={trace ? new Set(trace.rows.keys()) : undefined}
-              traceRemoved={trace?.removed?.step ?? null}
-            />
-          )}
-          {steps.length > 0 && (
-            <PlayerBar
-              steps={steps}
-              entries={entries}
-              position={position}
-              playing={playing}
-              speed={speed}
-              onGo={goTo}
-              onPlayPause={playPause}
-              onSpeed={chooseSpeed}
-              onSkipRows={
-                afterBlock(entries, position) !== null
-                  ? () => goTo(afterBlock(entries, position) ?? position)
-                  : undefined
-              }
-            />
+            <div className="steps-track" ref={trackRef}>
+              <Pipeline
+                steps={steps}
+                current={current}
+                onSelect={setCurrent}
+                traceSteps={trace ? new Set(trace.rows.keys()) : undefined}
+                traceRemoved={trace?.removed?.step ?? null}
+              />
+              <PlayerBar
+                steps={steps}
+                entries={entries}
+                position={position}
+                playing={playing}
+                speed={speed}
+                onGo={goTo}
+                onPlayPause={playPause}
+                onSpeed={chooseSpeed}
+                onSkipRows={
+                  afterBlock(entries, position) !== null
+                    ? () => goTo(afterBlock(entries, position) ?? position)
+                    : undefined
+                }
+              />
+            </div>
           )}
 
           {step ? (

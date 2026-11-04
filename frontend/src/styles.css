@@ -2190,6 +2190,39 @@ kbd {
   flex-shrink: 0;
 }
 
+/* A step table that scrolls with the pane keeps its column heads just under the track. */
+.steps-pane > .result > .result-scroll:not(.wide) > .data th {
+  top: var(--track-h, 0px);
+}
+
+/* The run order and the player stick to the top of the scrolling pane, so the current
+   step stays in view while its table scrolls under them. */
+.steps-track {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  padding-bottom: 12px;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+/* Where the pane scrolls (wide windows), the track sticks; it also covers the pane's top
+   padding, so no row shows above it. */
+@media (min-width: 1000px) {
+  .steps-track {
+    --track-pad: 20px;
+    position: sticky;
+    top: calc(-1 * var(--track-pad));
+    margin-top: calc(-1 * var(--track-pad));
+    padding-top: var(--track-pad);
+  }
+
+  .app.embedded .steps-track {
+    --track-pad: 16px;
+  }
+}
+
 /* A pipeline that fits (spec 020): steps away from the current one shrink to circle,
    keyword and row change (detail on hover); groups away from it fold into one node. */
 .pipeline li.compact {

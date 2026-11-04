@@ -667,3 +667,37 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   expect(picture.x + picture.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
   await expect(diagram.locator(".col-chip.dropped")).toContainText("customer_id");
 });
+
+test("the run order and the player stay in view while the step's table scrolls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 560 });
+  await runExample(page, "JOIN");
+  await page.locator(".pipeline .step", { hasText: "LEFT JOIN" }).first().click();
+  const pane = page.locator(".steps-pane");
+  await pane.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect.poll(() => pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  const top = (await box(pane)).y;
+  const track = await box(page.locator(".steps-track"));
+  expect(Math.abs(track.y - top)).toBeLessThan(2);
+  await expect(page.locator(".player")).toBeInViewport();
+
+  // Beside a lesson the whole column scrolls; the run order sticks to its top too.
+  await page.goto("/#/lesson/basic-09/learn");
+  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  const column = page.locator(".unit-stepper .workspace");
+  await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect.poll(() => column.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  const columnTop = (await box(column)).y;
+  const lessonTrack = await box(page.locator(".unit-stepper .steps-track"));
+  expect(Math.abs(lessonTrack.y - columnTop)).toBeLessThan(2);
+  await expect(page.locator(".unit-stepper .player")).toBeInViewport();
+  // A table that scrolls with the column keeps its heads just under the track.
+  const head = await box(
+    page
+      .locator(".unit-stepper .steps-pane > .result > .result-scroll:not(.wide) > .data th")
+      .first(),
+  );
+  expect(head.y).toBeGreaterThanOrEqual(lessonTrack.y + lessonTrack.height - 2);
+  expect(head.y).toBeLessThan(lessonTrack.y + lessonTrack.height + 4);
+});
