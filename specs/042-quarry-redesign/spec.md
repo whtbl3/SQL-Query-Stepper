@@ -17,8 +17,9 @@ progress only. Coral and green stay for SQL syntax and status. The platform is c
 Stepwise; the tool keeps its name, SQL Query Stepper.
 
 Home is a hero and a catalog over one faint grid with a glacier glow in a corner (changed
-after review, 2026-11-04): the hero is the lesson the learner is on (a small label with the
-course and lesson number, the title large, the three steps, Continue and Course page); the
+after review, 2026-11-04): before any lesson opens the hero welcomes the learner to SQL, after
+that it is a small card for the course being learnt (its name, its progress by finished
+steps, Continue learning to the course page; changed 2026-11-04); the
 catalog has subject and level pills over a grid of course cards, each with its level dot,
 description, size, status and progress; Python and Spark are planned, smaller and dimmed,
 with no lessons, counts or progress. Browsing by subject and level is available and quiet. The lesson page puts the reading on the
