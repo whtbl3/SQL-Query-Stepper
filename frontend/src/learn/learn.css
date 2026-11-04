@@ -381,23 +381,15 @@
   display: flex;
 }
 
-/* The brand (Brand.tsx): the block S and the wordmark, coloured from the tokens, so the
-   one drawing serves every theme; only the last step takes the accent. */
+/* The brand (Brand.tsx): three treads and the wordmark, coloured from the tokens, so the
+   one drawing serves every theme; only the top tread takes the accent. */
 .brand-ink,
-.brand-word circle {
+.brand-word {
   fill: var(--color-text);
 }
 
 .brand-step {
   fill: var(--color-accent);
-}
-
-.brand-word path {
-  fill: none;
-  stroke: var(--color-text);
-  stroke-width: 2.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .sign-in-card h1 {
