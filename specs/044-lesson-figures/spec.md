@@ -1,5 +1,5 @@
 # Spec 044: Figures in lessons
-Status: Draft · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
+Status: Approved · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. -->
 
@@ -57,6 +57,7 @@ that it runs in the Stepper).
   and the checks run the query again to keep them true.
 
 ## Open questions
+All five answered as recommended (approved 2026-11-04).
 1. **How is a figure stored?** Recommended: one vector drawing file per figure next to the
    lesson, drawn with the page's colour variables, shown in the page itself (not as a
    separate picture) so the tokens apply and its text stays sharp and selectable.
