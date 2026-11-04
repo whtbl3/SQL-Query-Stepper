@@ -8,10 +8,18 @@ const SIGN_IN = { name: "Sign in to Stepwise" };
 
 test("Home, a Basic lesson and the sandbox open without signing in", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Learn data one step at a time" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   // No activity card for nobody.
   await expect(page.locator(".activity-card")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
+  // Signed in, My Activity shows at once, before any lesson.
+  await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
+  await expect(page.locator(".activity-card")).toContainText("0 XP");
+  await page.getByRole("button", { name: "Sign out" }).click();
   await page.goto("/#/lesson/basic-09/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);

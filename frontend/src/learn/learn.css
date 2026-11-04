@@ -2099,3 +2099,25 @@ body:has(.home) .page-spot {
   color: var(--color-text-2);
   font-size: var(--text-sm);
 }
+
+/* Signed in, nothing started yet (spec 043): a dashed invitation where the course card will
+   be, beside My Activity; the dash says the place is still empty. */
+.start-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 1px dashed var(--color-line-2);
+  border-radius: var(--radius-card);
+}
+
+.start-card h1 {
+  max-width: none;
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+
+.start-card .meta {
+  margin-top: var(--space-xs);
+}

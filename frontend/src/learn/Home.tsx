@@ -19,22 +19,41 @@ const levelStyle = (level: Level) => ({ "--level": `var(--level-${level})` }) as
 const percent = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
 const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? level;
 
-/** The hero (spec 042) has two states in one place. Before any lesson has been opened it
- *  welcomes the learner to SQL; once one has (progress.last, set when a lesson opens), it is
- *  a small card for that lesson's course: its name, its progress and "Continue learning",
- *  which opens the course page. Opening a lesson completes nothing: progress only moves
- *  when a step is done or skipped. */
+/** The hero (spec 042) has three states in one place.
+ *  - Signed out, before any lesson has been opened: a welcome to the platform, all its
+ *    subjects, not SQL alone.
+ *  - Signed in, before any lesson: a quiet invitation to start, beside My Activity, which
+ *    shows from the sign-in on (spec 043).
+ *  - Once a lesson has been opened (progress.last): a small card for that lesson's course,
+ *    its progress and "Continue learning", which opens the course page. Opening a lesson
+ *    completes nothing: progress only moves when a step is done or skipped. */
 function Hero({ progress, name }: { progress: Progress; name: string | null }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
+  if ((!target || !unit || !course) && name) {
+    return (
+      <section key="start" className="hero continue" aria-labelledby="continue-title">
+        <div className="continue-row">
+          <div className="start-card">
+            <div>
+              <h1 id="continue-title">Start learning today</h1>
+              <p className="meta">You have not started a course yet.</p>
+            </div>
+            <a className="btn btn-primary" href={courseHref("basic")}>
+              Get started
+            </a>
+          </div>
+          <ActivityCard progress={progress} name={name} />
+        </div>
+      </section>
+    );
+  }
   if (!target || !unit || !course) {
     return (
       <section key="welcome" className="hero" aria-labelledby="continue-title">
-        <h1 id="continue-title">Learn SQL one clause at a time</h1>
-        <p className="lead">
-          Each lesson is Learn, Quiz and Practice, and every query runs in the Stepper.
-        </p>
+        <h1 id="continue-title">Learn data one step at a time</h1>
+        <p className="lead">Learn, Quiz and Practice in every lesson, starting with SQL.</p>
         <div className="actions">
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
             Start learning

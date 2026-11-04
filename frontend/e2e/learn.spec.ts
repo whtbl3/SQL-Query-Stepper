@@ -20,7 +20,9 @@ const step = (page: Page, name: string) => page.locator(".step-item", { hasText:
 
 test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
   await fresh(page);
-  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toBeVisible();
+  // Signed in with nothing started: an invitation beside My Activity.
+  await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
+  await expect(page.locator(".activity-card .who-name")).toHaveText("admin");
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("29 lessons and 5 chapter reviews");
@@ -28,8 +30,7 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue learning")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
-  await expect(page.locator(".activity-card")).toHaveCount(0);
-  await page.getByRole("link", { name: "Start learning" }).click();
+  await page.getByRole("link", { name: "Get started" }).click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
 
@@ -315,9 +316,7 @@ test("Home turns from the welcome into a course card, and counts only finished s
   await fresh(page, "#/lesson/basic-09/learn");
   // Opening a lesson makes its course the one to continue, but completes nothing.
   await page.goto("/#/");
-  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole("heading", { name: "Start learning today" })).toHaveCount(0);
   const card = page.locator(".continue-card");
   await expect(card.getByRole("heading", { level: 1 })).toHaveText("SQL Basic");
   await expect(card).not.toContainText("không chạy");
