@@ -526,7 +526,7 @@ test("every lesson figure sits in its place, named and captioned, drawn for the 
   }
 });
 
-test("a lesson in the author's own format: an aside, a table, coloured SQL, and what a solved result shows", async ({
+test("a lesson in the author's own format: an aside, a table, and what a solved result shows", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-01/learn");
@@ -539,9 +539,6 @@ test("a lesson in the author's own format: an aside, a table, coloured SQL, and 
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(wide).toBe(false);
-  // Its try-it queries run in the Stepper, ungraded: the lesson has no Practice step.
-  await expect(page.locator(".sql-block", { hasText: "FROM suppliers" })).toBeVisible();
-  await expect(page.locator(".sx-keyword").first()).toHaveText("SELECT");
   // What a result shows appears once the exercise is solved (on a test lesson).
   await page.goto("/#/lesson/basic-12/practice");
   await expect(page.locator(".exercise-explain")).toHaveCount(0);

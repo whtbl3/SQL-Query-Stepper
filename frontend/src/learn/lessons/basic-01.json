@@ -143,27 +143,6 @@
       },
       {
         "text": "Trong một thế giới vận hành bằng dữ liệu, đây là những khả năng vô cùng quý giá. Chào mừng bạn đến với SQL!"
-      },
-      {
-        "heading": "Thử ngay"
-      },
-      {
-        "text": "Bạn chưa cần biết viết SQL, chỉ cần chạy thử và quan sát. Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Bấm **Run in Stepper** dưới câu lệnh sau để xem toàn bộ bảng:"
-      },
-      {
-        "sql": "SELECT * FROM departments;"
-      },
-      {
-        "text": "Câu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả: bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban."
-      },
-      {
-        "text": "Đổi tên bảng là xem được bảng khác. Bảng `suppliers` chứa danh sách nhà cung cấp:"
-      },
-      {
-        "sql": "SELECT * FROM suppliers;"
-      },
-      {
-        "text": "Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là \"không có giá trị\", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10."
       }
     ]
   },
