@@ -1,5 +1,5 @@
 # Spec 043: Sign-in and My Activity
-Status: Approved · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
+Status: Implemented · Intent: the author's request of 2026-11-04 · Author: koldbreaks@gmail.com
 
 <!-- WHAT and WHY only. -->
 
@@ -27,19 +27,19 @@ The author on their own machine: opens Stepwise, signs in as admin, sees the cou
 and their activity side by side, studies, comes back the next day and sees the streak grow.
 
 ## Acceptance criteria
-- [ ] Given no session, when any screen opens, then the sign-in screen shows instead.
-- [ ] Given the default settings, when the learner signs in as admin / admin, then Home opens.
-- [ ] Given a wrong name or password, when they sign in, then they stay on the sign-in
+- [x] Given no session, when any screen opens, then the sign-in screen shows instead.
+- [x] Given the default settings, when the learner signs in as admin / admin, then Home opens.
+- [x] Given a wrong name or password, when they sign in, then they stay on the sign-in
       screen with "Wrong name or password" and nothing else is revealed.
-- [ ] Given a signed-in learner, when they sign out, then the sign-in screen shows and the
+- [x] Given a signed-in learner, when they sign out, then the sign-in screen shows and the
       learning screens and the API refuse them until they sign in again.
-- [ ] Given a step finished today and on each of the two days before, when Home opens, then
+- [x] Given a step finished today and on each of the two days before, when Home opens, then
       the streak reads 3 days; given no step finished today or yesterday, it reads 0 days.
-- [ ] Given finished steps and passed chapter reviews, when Home opens, then Total XP equals
+- [x] Given finished steps and passed chapter reviews, when Home opens, then Total XP equals
       the fixed rule applied to them, and it rises when a step is finished.
-- [ ] Given progress saved before this feature (steps without days), when Home opens, then
+- [x] Given progress saved before this feature (steps without days), when Home opens, then
       their XP counts and the streak is 0 days until a new step is finished.
-- [ ] Given a fresh start (no lesson opened), when Home opens, then the welcome hero shows
+- [x] Given a fresh start (no lesson opened), when Home opens, then the welcome hero shows
       and no activity card competes with it.
 
 ## Out of scope

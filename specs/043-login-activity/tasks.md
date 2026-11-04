@@ -5,4 +5,4 @@
 - [x] T4: api.ts session calls, useSession, SignIn screen, Shell gate, Sign out; e2e green
 - [x] T5: failing `activity.test.ts` (XP rule, streak, old progress)
 - [x] T6: activity.ts, day recording in useProgress, ActivityCard; e2e activity case
-- [ ] T7: docs (intent, project spec, roadmap), `.env.example`; `make check`, `make e2e`
+- [x] T7: docs (intent, project spec, roadmap), `.env.example`; `make check`, `make e2e`
