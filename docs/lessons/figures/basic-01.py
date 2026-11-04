@@ -84,9 +84,11 @@ for i, s in enumerate(["Gửi báo giá", "Gọi khách", "Gọi khách"]):
     f.rect(188, 48 + i * 24, 10, 10, "none", C("muted"), 2)
     f.text(206, 57 + i * 24, s, 12, C("text-2"))
 f.text(292, 105, "lặp", 10, C("error"), "end")
-f.file(336, 30, 124, 92, "khach-hang.txt", ["An", "Bình", "Ch…"])
-f.rect(392, 84, 60, 40, C("surface-3"), C("line-2"), 4)
-f.text(422, 108, "che mất", 10, C("muted"), "middle")
+f.file(336, 30, 124, 92, "khach-hang.txt", ["An", "Bình", "Chi", "Dũng"])
+# Another note dropped on top of the file hides its last names: covered, not labelled.
+f.rect(340, 88, 108, 40, C("surface"), None, 4)
+f.rect(340, 88, 108, 40, C("lime-soft"), C("lime"), 4)
+f.text(352, 112, "Gọi lại Bình", 12, C("text"), weight=500)
 f.person(240, 228)
 for x2, y2 in ((90, 108), (240, 136), (396, 130)):
     f.line(240, 182, x2, y2, C("accent"), "3 5", 1.2)

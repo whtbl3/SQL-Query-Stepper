@@ -1,6 +1,9 @@
 # Lesson: basic-01  
 ## Learn
 
+### Khi thông tin ngày càng nhiều
+
+
 Mỗi ngày, chúng ta phải nhớ rất nhiều thông tin: việc cần làm, lịch hẹn, số điện thoại, đơn hàng, chi tiêu hoặc thông tin khách hàng. Khi thông tin còn ít, bạn có thể nhớ chúng, ghi vào sổ hoặc lưu trong một tệp trên điện thoại.
 
 [Vẽ]  
@@ -19,6 +22,8 @@ Dữ liệu: minh họa chung, không cần dữ liệu thật
 Nhấn mạnh: cùng một thông tin bị lặp lại và không còn giống nhau ở mọi nơi.  
 Thông điệp: Khi dữ liệu lớn lên, lưu trữ rời rạc khiến việc tìm và cập nhật trở nên khó khăn.
 
+### Database là gì
+
 Ta không chỉ cần một nơi để **cất** thông tin. Ta cần một cách để thông tin được tổ chức, có thể tìm nhanh, cập nhật đúng và sử dụng lâu dài. Đây là vấn đề mà **database** — cơ sở dữ liệu — được tạo ra để giải quyết.
 
 Database là một tập hợp dữ liệu được tổ chức để máy tính có thể lưu trữ, tìm kiếm và lấy lại dữ liệu nhanh chóng. Ví dụ, một cửa hàng có thể dùng database để quản lý khách hàng, sản phẩm, đơn hàng và thanh toán.
@@ -30,6 +35,8 @@ Dữ liệu: minh họa chung, không cần dữ liệu thật
 Nhấn mạnh: Dữ liệu không biến mất; chúng được sắp xếp lại thành một hệ thống.  
 Thông điệp: Database biến dữ liệu rời rạc thành dữ liệu có tổ chức.
 
+### Cấu trúc: schema và metadata
+
 Một tệp thông thường có thể có cấu trúc mà con người dễ đọc, chẳng hạn danh sách việc cần làm. Tuy nhiên, database có cấu trúc rõ ràng để máy tính có thể hiểu, kiểm tra và xử lý dữ liệu một cách nhất quán.
 
 Cấu trúc này giúp database biết mỗi thông tin có ý nghĩa gì, dữ liệu nào được phép lưu và các phần dữ liệu liên quan với nhau như thế nào. Cách mô tả tổ chức dữ liệu được gọi là **schema**. Thông tin mô tả cấu trúc hoặc đặc điểm của dữ liệu được gọi là **metadata**.
@@ -40,6 +47,8 @@ Nội dung: Chia hình thành hai bên. Bên trái là tệp “Việc cần là
 Dữ liệu: minh họa chung, không cần dữ liệu thật  
 Nhấn mạnh: Tệp thường cho phép ghi tự do; database dùng cấu trúc đã được xác định.  
 Thông điệp: Database dùng cấu trúc để máy tính lưu và xử lý dữ liệu một cách đáng tin cậy.
+
+### DBMS
 
 Database không tự quản lý chính nó. Phần mềm tạo, lưu, tìm kiếm và kiểm soát dữ liệu trong database được gọi là **Database Management System**, viết tắt là **DBMS**.
 
@@ -54,6 +63,8 @@ Dữ liệu: minh họa chung, không cần dữ liệu thật
 Nhấn mạnh: Người dùng không làm việc trực tiếp với dữ liệu được lưu bên trong.  
 Thông điệp: DBMS là cầu nối giữa người dùng và database.
 
+### DBMS giúp gì
+
 DBMS giúp dữ liệu hữu ích hơn một tệp thông thường theo nhiều cách. Nó giúp tìm dữ liệu nhanh, cho phép truy cập từ nhiều thiết bị, kiểm soát ai được xem hoặc sửa dữ liệu, và hỗ trợ sao lưu để có thể khôi phục khi có sự cố.
 
 Một lợi ích quan trọng khác là **tính nhất quán của dữ liệu**. Bạn có thể đặt quy tắc, chẳng hạn một đơn hàng phải có mã đơn hàng riêng hoặc một khoản thanh toán phải gắn với một đơn hàng có thật. DBMS kiểm tra các quy tắc đó khi dữ liệu được thêm hoặc sửa.
@@ -66,6 +77,8 @@ Nhấn mạnh: DBMS kiểm tra quy tắc trước khi chấp nhận dữ liệu.
 Thông điệp: Quy tắc giúp database tránh lưu dữ liệu sai hoặc không nhất quán.
 
 Database cũng phù hợp khi nhiều người cùng làm việc với dữ liệu. Với tệp thông thường, hai người cùng sửa một nội dung có thể vô tình ghi đè thay đổi của nhau. DBMS có cơ chế để quản lý các cập nhật đồng thời và giảm rủi ro mất dữ liệu.
+
+### SQL
 
 Để yêu cầu DBMS làm việc với database, chúng ta thường dùng **SQL**. SQL là một ngôn ngữ để yêu cầu dữ liệu, ví dụ yêu cầu xem danh sách khách hàng hoặc tìm những đơn hàng chưa thanh toán.
 
@@ -82,6 +95,8 @@ Nội dung: Bước 1: Người dùng hỏi “Cho tôi tên khách hàng”. B�
 Dữ liệu: minh họa chung, không cần dữ liệu thật  
 Nhấn mạnh: SQL là yêu cầu; DBMS xử lý yêu cầu; database là nơi dữ liệu được lưu.  
 Thông điệp: SQL giúp người dùng yêu cầu dữ liệu mà không phải tự tìm trong các tệp.
+
+### Tóm tắt
 
 Hãy nhớ ba vai trò khác nhau:
 

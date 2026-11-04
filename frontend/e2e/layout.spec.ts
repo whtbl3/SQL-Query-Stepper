@@ -675,6 +675,7 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   // Measured at rest: the step's slide-in moves it sideways while it plays.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/lesson/basic-04/learn");
+  await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
   const diagram = page.locator(".unit-stepper .column-diagram");
@@ -701,6 +702,7 @@ test("the run order and the player stay in view while the step's table scrolls",
 
   // Beside a lesson the whole column scrolls; the run order sticks to its top too.
   await page.goto("/#/lesson/basic-09/learn");
+  await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   const column = page.locator(".unit-stepper .workspace");
   await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));

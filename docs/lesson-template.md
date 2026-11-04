@@ -33,6 +33,10 @@ each draft and its lesson file the same, so a later edit goes in the draft.
 A first paragraph of explanation. One idea per paragraph, kept short. **Bold** marks a new
 term, `backticks` mark a column, table or keyword.
 
+### A section title
+<!-- A "### " line inside Learn starts a section; the sections are listed in the lesson's
+     contents beside the text. Use one every few paragraphs. -->
+
 - A list is a paragraph whose every line starts with "- ".
 - Use it for a short summary, such as the roles to remember.
 
@@ -131,4 +135,6 @@ Hint: (optional)
   side-by-side of four columns or more is drawn as two rows instead.
 - **Quiz answers.** Move the correct option around between questions: the app shows them in
   the order written, and a learner soon notices when it is always the second.
+- **The Stepper opens when asked.** Learn starts with the text and its contents; the
+  learner opens the Stepper with Show Stepper or by running an example. Practice always has it.
 - **Parts may be left out.** A lesson with no Quiz or no Practice has only the steps written.

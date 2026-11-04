@@ -3,6 +3,9 @@
   "learn": {
     "blocks": [
       {
+        "heading": "Khi thông tin ngày càng nhiều"
+      },
+      {
         "text": "Mỗi ngày, chúng ta phải nhớ rất nhiều thông tin: việc cần làm, lịch hẹn, số điện thoại, đơn hàng, chi tiêu hoặc thông tin khách hàng. Khi thông tin còn ít, bạn có thể nhớ chúng, ghi vào sổ hoặc lưu trong một tệp trên điện thoại."
       },
       {
@@ -19,6 +22,9 @@
         "caption": "Khi dữ liệu lớn lên, lưu trữ rời rạc khiến việc tìm và cập nhật trở nên khó khăn."
       },
       {
+        "heading": "Database là gì"
+      },
+      {
         "text": "Ta không chỉ cần một nơi để **cất** thông tin. Ta cần một cách để thông tin được tổ chức, có thể tìm nhanh, cập nhật đúng và sử dụng lâu dài. Đây là vấn đề mà **database** — cơ sở dữ liệu — được tạo ra để giải quyết."
       },
       {
@@ -30,6 +36,9 @@
         "caption": "Database biến dữ liệu rời rạc thành dữ liệu có tổ chức."
       },
       {
+        "heading": "Cấu trúc: schema và metadata"
+      },
+      {
         "text": "Một tệp thông thường có thể có cấu trúc mà con người dễ đọc, chẳng hạn danh sách việc cần làm. Tuy nhiên, database có cấu trúc rõ ràng để máy tính có thể hiểu, kiểm tra và xử lý dữ liệu một cách nhất quán."
       },
       {
@@ -39,6 +48,9 @@
         "figure": "basic-01-4",
         "alt": "Chia hình thành hai bên. Bên trái là tệp “Việc cần làm.txt” với các dòng viết tự do, một số dòng có ngày tháng, một số không. Bên phải là “Database” với các nhãn cấu trúc cố định: “Tên việc”, “Hạn hoàn thành”, “Trạng thái”, “Người phụ trách”.",
         "caption": "Database dùng cấu trúc để máy tính lưu và xử lý dữ liệu một cách đáng tin cậy."
+      },
+      {
+        "heading": "DBMS"
       },
       {
         "text": "Database không tự quản lý chính nó. Phần mềm tạo, lưu, tìm kiếm và kiểm soát dữ liệu trong database được gọi là **Database Management System**, viết tắt là **DBMS**."
@@ -55,6 +67,9 @@
         "caption": "DBMS là cầu nối giữa người dùng và database."
       },
       {
+        "heading": "DBMS giúp gì"
+      },
+      {
         "text": "DBMS giúp dữ liệu hữu ích hơn một tệp thông thường theo nhiều cách. Nó giúp tìm dữ liệu nhanh, cho phép truy cập từ nhiều thiết bị, kiểm soát ai được xem hoặc sửa dữ liệu, và hỗ trợ sao lưu để có thể khôi phục khi có sự cố."
       },
       {
@@ -69,6 +84,9 @@
         "text": "Database cũng phù hợp khi nhiều người cùng làm việc với dữ liệu. Với tệp thông thường, hai người cùng sửa một nội dung có thể vô tình ghi đè thay đổi của nhau. DBMS có cơ chế để quản lý các cập nhật đồng thời và giảm rủi ro mất dữ liệu."
       },
       {
+        "heading": "SQL"
+      },
+      {
         "text": "Để yêu cầu DBMS làm việc với database, chúng ta thường dùng **SQL**. SQL là một ngôn ngữ để yêu cầu dữ liệu, ví dụ yêu cầu xem danh sách khách hàng hoặc tìm những đơn hàng chưa thanh toán."
       },
       {
@@ -81,6 +99,9 @@
         "caption": "SQL giúp người dùng yêu cầu dữ liệu mà không phải tự tìm trong các tệp.",
         "query": "SELECT name FROM customers",
         "shows": [["An"], ["Binh"], ["Chi"], ["Dung"], ["Em"], ["Giang"]]
+      },
+      {
+        "heading": "Tóm tắt"
       },
       {
         "text": "Hãy nhớ ba vai trò khác nhau:"

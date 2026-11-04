@@ -56,6 +56,11 @@ that it runs in the Stepper).
 - ADR 0001 holds: a figure never computes SQL; its values come from DuckDB when it is drawn,
   and the checks run the query again to keep them true.
 
+- **Changed 2026-11-04** (the author's review of basic-01): Learn may be split into sections
+  with a contents rail beside the text (sticky, the section being read lit), folded to one
+  button while the Stepper is open; and the Stepper beside Learn opens only when the learner
+  asks for it (spec 042 had it shown unless hidden, the choice remembered).
+
 ## Open questions
 All five answered as recommended (approved 2026-11-04).
 1. **How is a figure stored?** Recommended: one vector drawing file per figure next to the

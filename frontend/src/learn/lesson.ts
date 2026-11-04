@@ -29,7 +29,16 @@ export interface FigureBlock {
   shows?: (string | number | boolean | null)[][];
 }
 
-export type Block = { text: string } | { sql: string; caption?: string } | FigureBlock;
+/** A section of the Learn step (spec 044): its title, listed in the lesson's contents. */
+export interface HeadingBlock {
+  heading: string;
+}
+
+export type Block =
+  | { text: string }
+  | { sql: string; caption?: string }
+  | FigureBlock
+  | HeadingBlock;
 
 export interface Exercise {
   title: string;

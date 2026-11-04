@@ -234,7 +234,11 @@ result and find each value in the drawing. A missing drawing leaves its place sa
 text sets **bold** and `code` inline, and a paragraph whose lines all start with "- " is a
 list. Drafts: `docs/lessons/<unit>.md` from `docs/lesson-template.md`, turned into the lesson
 file by `python -m sqlstepper.lesson_md <unit>` (labels in English or Vietnamese); a check
-keeps each draft and its lesson file the same.
+keeps each draft and its lesson file the same. Learn may be split into sections (`heading` blocks); with two or more, a
+sticky contents rail beside the text lists them and lights the one being read, folding to a
+Contents button while the Stepper is open. Beside Learn the Stepper opens only when asked
+(Show Stepper, or running an example) and starts closed on every lesson; nothing is
+remembered (changed 2026-11-04, was shown unless hidden).
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green
@@ -242,7 +246,7 @@ for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is a wel
 lesson opens, then a card for the course being learnt (name, step-weighted progress,
 Continue learning to the course page), then a catalog (`learn/catalog.ts`): subject and level pills, a card per
 SQL course, Python and Spark planned and dimmed (no lessons). Lessons keep the text left and the Stepper right; beside Learn the Stepper can be
-hidden (remembered in `sqlstepper.lesson-stepper`), and running an example shows it again.
+opened on request (spec 044), and running an example opens it.
 
 Spec 043: `POST /api/session {name, password}` → `{name}` and the session cookie (401
 "Wrong name or password" otherwise); `GET /api/session` → `{name}` or 401; `DELETE

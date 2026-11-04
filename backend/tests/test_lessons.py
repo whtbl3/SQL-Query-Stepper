@@ -154,6 +154,9 @@ def test_lesson_file_shape(path: Path):
     for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])
+    kinds = ({"text"}, {"sql"}, {"sql", "caption"}, {"heading"})
+    for block in unit.get("learn", {}).get("blocks", []):
+        assert "figure" in block or set(block) in kinds, block
     names = {t["name"] for t in SAMPLES["tables"]}
     for exercise in _exercises(unit):
         assert exercise["title"] and exercise["task"]
@@ -255,6 +258,7 @@ def test_every_draft_matches_its_lesson_file(draft: Path):
 
 DRAFT = """# Bài: basic-99
 ## Learn
+### Mục một
 Một đoạn có **chữ đậm**.
 
 ```sql
@@ -291,7 +295,8 @@ Thứ tự dòng quan trọng: có
 
 def test_a_draft_in_vietnamese_labels_becomes_a_lesson():
     lesson = lesson_md.convert(DRAFT)
-    blocks = lesson["learn"]["blocks"]
+    heading, *blocks = lesson["learn"]["blocks"]
+    assert heading == {"heading": "Mục một"}
     assert blocks[0] == {"text": "Một đoạn có **chữ đậm**."}
     assert blocks[1] == {"sql": "SELECT 1", "caption": "Chú thích."}
     assert blocks[2] == {
@@ -313,7 +318,7 @@ def test_a_draft_in_vietnamese_labels_becomes_a_lesson():
 
 def test_a_draft_keeps_a_figures_query_and_values_from_its_lesson_file():
     old = {"learn": {"blocks": [{"figure": "basic-99-1", "query": "SELECT 1", "shows": [["1"]]}]}}
-    figure = lesson_md.convert(DRAFT, old)["learn"]["blocks"][2]
+    figure = lesson_md.convert(DRAFT, old)["learn"]["blocks"][3]
     assert figure["query"] == "SELECT 1" and figure["shows"] == [["1"]]
 
 

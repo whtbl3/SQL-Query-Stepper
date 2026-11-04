@@ -54,7 +54,9 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
   await fresh(page, "#/lesson/basic-09");
   await expect(page).toHaveURL(/#\/lesson\/basic-09$/);
   await expect(step(page, "Learn")).toHaveClass(/is-current/);
-  // Learn opens with the first example already run.
+  // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
+  await expect(page.locator(".unit-stepper")).toBeHidden();
+  await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   await page.evaluate(() => {
     (window as unknown as { stayed: boolean }).stayed = true;
@@ -277,6 +279,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
   // The Stepper keeps its own motion switch, still on; a lesson has no glow switch.
   await page.goto("/#/lesson/basic-09/learn");
+  await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -335,22 +338,53 @@ test("Home turns from the welcome into a course card, and counts only finished s
   await expect(card.locator(".continue-progress")).toContainText("1%");
 });
 
-test("the Stepper beside Learn can be hidden, and running an example brings it back", async ({
+test("the Stepper beside Learn opens only when asked, and not again by itself", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-09/learn");
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  await expect(page.locator(".unit-stepper")).toBeHidden();
   const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
+  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeLessThan(wide);
   await page.getByRole("button", { name: "Hide Stepper" }).click();
   await expect(page.locator(".unit-stepper")).toBeHidden();
-  expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeGreaterThan(wide);
-  // The choice is remembered.
+  // Shown or not, the next visit starts with the text alone.
+  await page.getByRole("button", { name: "Show Stepper" }).click();
   await page.reload();
   await expect(page.locator(".unit-stepper")).toBeHidden();
+  // Running an example opens it with that example.
   await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
   await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
-  await expect(page.getByRole("button", { name: "Hide Stepper" })).toBeVisible();
+  // Its WHERE step draws its diagram.
+  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
+  await expect(page.locator(".unit-stepper .diagrams")).toBeVisible();
+});
+
+test("a lesson's sections are listed beside it, follow the reading, and fold with the Stepper", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-01/learn");
+  const rail = page.locator(".learn-contents.rail");
+  await expect(rail.getByRole("button")).toHaveCount(7);
+  await expect(rail.getByRole("button").first()).toHaveAttribute("aria-current", "location");
+  await rail.getByRole("button", { name: "DBMS", exact: true }).click();
+  const heading = page.getByRole("heading", { name: "DBMS", exact: true });
+  await expect(heading).toBeInViewport();
+  await expect(rail.getByRole("button", { name: "DBMS", exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  // The rail stays in view as the lesson scrolls.
+  await expect(rail).toBeInViewport();
+  // With the Stepper open the rail folds into one Contents button over the text.
+  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await expect(rail).toHaveCount(0);
+  const folded = page.locator(".learn-contents.folded");
+  await folded.getByRole("button", { name: "Contents" }).click();
+  await folded.getByRole("button", { name: "Tóm tắt" }).click();
+  await expect(page.getByRole("heading", { name: "Tóm tắt" })).toBeInViewport();
 });
 
 test("My activity shows the learner, a streak and XP earned only by finished steps", async ({

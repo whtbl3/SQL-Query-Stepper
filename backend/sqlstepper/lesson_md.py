@@ -110,6 +110,11 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
         if not line.strip():
             flush()
             i += 1
+        elif line.startswith("### "):
+            # A section of the Learn step, listed in its contents.
+            flush()
+            blocks.append({"heading": line[4:].strip()})
+            i += 1
         elif _FENCE.match(line):
             flush()
             sql, i = _fence(lines, i)

@@ -2,7 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
-import { readLessonStepper, writeLessonStepper } from "../theme";
+import { LearnContents, sectionId, sectionsOf } from "./LearnContents";
 import { LessonFigure } from "./LessonFigure";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
@@ -86,13 +86,11 @@ export function UnitPage({
     : null;
 
   const [request, setRequest] = useState<StepperRequest | null>(null);
-  // The Stepper beside Learn is optional: hidden, the text takes the page; running an
-  // example brings it back. Practice always shows it, since its editor is where you answer.
-  const [stepperShown, setStepperShown] = useState(readLessonStepper);
-  const showStepper = (shown: boolean) => {
-    setStepperShown(shown);
-    writeLessonStepper(shown);
-  };
+  // The Stepper beside Learn opens only when asked (spec 044, changed 2026-11-04): Show
+  // Stepper, or running an example. Every lesson starts with the text alone; Practice always
+  // shows it, since its editor is where you answer.
+  const [stepperShown, setStepperShown] = useState(false);
+  const showStepper = setStepperShown;
   const nonce = useRef(0);
   const sql = useRef("");
   const ranOnce = useRef(false);
@@ -110,12 +108,13 @@ export function UnitPage({
     if (unit && step) update((p) => visit(p, stepKey(unit.id, step)));
   }, [unit, step, update]);
 
-  // Learn opens with the lesson's first example already run, so the Stepper is never blank.
+  // Shown without an example of its own, the Stepper runs the lesson's first one, so it is
+  // never blank.
   useEffect(() => {
-    if (step !== "learn" || ranOnce.current) return;
+    if (step !== "learn" || ranOnce.current || !stepperShown) return;
     const first = content?.learn?.blocks.find((b) => "sql" in b);
     if (first && "sql" in first) ask(first.sql, true);
-  }, [step, content, ask]);
+  }, [step, content, ask, stepperShown]);
 
   // Practice puts the exercise's starting query in the editor; nothing runs yet.
   const exercises = content?.practice?.exercises ?? [];
@@ -195,6 +194,9 @@ export function UnitPage({
       }
     : undefined;
   const stepperHidden = withStepper && step === "learn" && !stepperShown;
+  // The contents rail sits beside the text while no Stepper is open (spec 044).
+  const sections = step === "learn" ? sectionsOf(content?.learn?.blocks ?? []) : [];
+  const withRail = sections.length >= 2 && (!withStepper || !stepperShown);
   const key = (s: StepId) => stepKey(unit.id, s);
 
   let body: JSX.Element;
@@ -218,6 +220,7 @@ export function UnitPage({
       <div className="learn-body">
         {withStepper && (
           <div className="learn-tools">
+            {stepperShown && <LearnContents sections={sectionsOf(blocks)} rail={false} />}
             <button
               type="button"
               className="btn btn-small"
@@ -247,6 +250,10 @@ export function UnitPage({
                 )}
               </figcaption>
             </figure>
+          ) : "heading" in block ? (
+            <h2 key={block.heading} id={sectionId(blocks, block)} className="learn-heading">
+              <Inline text={block.heading} />
+            </h2>
           ) : "figure" in block ? (
             <LessonFigure key={block.figure} block={block} />
           ) : (
@@ -307,7 +314,7 @@ export function UnitPage({
 
   return (
     <main
-      className={`unit step-${step}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}`}
+      className={`unit step-${step}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}${withRail ? " with-rail" : ""}`}
       style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
     >
       <header className="unit-head ui">
@@ -366,6 +373,7 @@ export function UnitPage({
       </header>
 
       <div className="unit-body">
+        {withRail && <LearnContents sections={sections} rail />}
         <section className="unit-column ui" aria-labelledby="unit-title">
           {body}
         </section>
