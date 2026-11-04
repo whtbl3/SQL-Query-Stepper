@@ -6,7 +6,7 @@ import "@fontsource/geist-mono/500.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Stepper } from "./App";
 import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
@@ -14,23 +14,31 @@ import { LearnBar } from "./learn/LearnBar";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
 import { UnitPage } from "./learn/UnitPage";
+import { needsSignIn, unitById } from "./learn/curriculum";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
 import { installSpotlight } from "./learn/spotlight";
-import { applyMotion, readMotion } from "./theme";
+import { applyGlow, applyMotion, readGlow, readMotion } from "./theme";
 
-/** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone, all
- *  behind the sign-in (spec 043). */
+/** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. Only
+ *  Intermediate and Advanced lessons ask to sign in (spec 043, changed 2026-11-04). */
 export function Shell() {
   const route = useRoute();
   const [progress, update] = useProgress();
   const { session, enter, leave } = useSession();
+  // The bar's "Sign in": the sign-in screen over the page you are on, until you sign in.
+  const [asked, setAsked] = useState(false);
+  const signedIn = session.state === "in";
+  useEffect(() => {
+    if (signedIn) setAsked(false);
+  }, [signedIn]);
 
-  // Motion follows the remembered choice, or the system, from the first screen on (the
-  // Stepper applies it too); then the cursor spotlight on cards and buttons, everywhere.
+  // Motion follows the remembered choice, or the system (the Stepper applies it too); the
+  // glow follows its own switch, and the spotlight paints only on Home.
   useEffect(() => {
     applyMotion(readMotion(), false);
+    applyGlow(readGlow(), false);
     return installSpotlight();
   }, []);
 
@@ -46,24 +54,48 @@ export function Shell() {
     window.scrollTo(0, 0);
   }, [JSON.stringify(route)]);
 
-  // One gate for the whole app, sandbox included (spec 043); nothing shows while it asks.
-  if (session.state === "checking") return null;
-  if (session.state === "out") {
+  if (route.name === "sandbox") return <Stepper />;
+  const unit = route.name === "unit" ? unitById(route.unit) : undefined;
+  const locked = !signedIn && unit !== undefined && needsSignIn(unit.course);
+  if (asked || locked) {
+    // Nothing shows while the server is asked whether a session exists.
+    if (session.state === "checking") return null;
     return (
       <div className="learn">
-        <SignIn onSignIn={enter} />
+        <LearnBar
+          route={route}
+          signedIn={false}
+          onSignIn={() => setAsked(true)}
+          onSignOut={leave}
+        />
+        <SignIn
+          onSignIn={enter}
+          reason={locked ? "Sign in to open Intermediate and Advanced lessons." : null}
+          onCancel={asked && !locked ? () => setAsked(false) : null}
+        />
       </div>
     );
   }
-  if (route.name === "sandbox") return <Stepper />;
   return (
     <div className="learn">
-      <LearnBar route={route} onSignOut={leave} />
+      <LearnBar
+        route={route}
+        signedIn={signedIn}
+        onSignIn={() => setAsked(true)}
+        onSignOut={leave}
+      />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
-        {route.name === "home" && <Home progress={progress} name={session.name} />}
+        {route.name === "home" && (
+          <Home progress={progress} name={signedIn ? session.name : null} />
+        )}
         {route.name === "course" && (
-          <CoursePage courseId={route.course} tab={route.tab} progress={progress} />
+          <CoursePage
+            courseId={route.course}
+            tab={route.tab}
+            progress={progress}
+            signedIn={signedIn}
+          />
         )}
         {route.name === "unit" && (
           <UnitPage

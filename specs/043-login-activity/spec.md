@@ -12,8 +12,8 @@ much they have earned.
 
 ## Outcome
 - A sign-in screen in the Quarry look: name and password, a clear error when they are
-  wrong. Every learning screen and the sandbox open only after signing in; signing out
-  returns to the sign-in screen.
+  wrong. Intermediate and Advanced lessons open only after signing in; Home, Basic, every
+  course outline and the sandbox are open to everyone (changed 2026-11-04, see below).
 - One account on the machine. Its name and password come from the server's settings, with
   admin / admin when nothing is set. The server checks them and keeps the learner signed in
   for the browser session.
@@ -27,12 +27,18 @@ The author on their own machine: opens Stepwise, signs in as admin, sees the cou
 and their activity side by side, studies, comes back the next day and sees the streak grow.
 
 ## Acceptance criteria
-- [x] Given no session, when any screen opens, then the sign-in screen shows instead.
-- [x] Given the default settings, when the learner signs in as admin / admin, then Home opens.
+- [x] Given no session, when Home, a Basic lesson, a course outline or the sandbox opens,
+      then it shows without asking to sign in.
+- [x] Given no session, when an Intermediate or Advanced lesson or review opens, then the
+      sign-in screen shows instead, saying why; signing in as admin / admin opens that lesson.
+- [x] Given no session, when the Intermediate or Advanced outline or map opens, then every
+      lesson shows a lock, and the course cards on Home show one too.
 - [x] Given a wrong name or password, when they sign in, then they stay on the sign-in
       screen with "Wrong name or password" and nothing else is revealed.
-- [x] Given a signed-in learner, when they sign out, then the sign-in screen shows and the
-      learning screens and the API refuse them until they sign in again.
+- [x] Given a signed-in learner, when they sign out, then Intermediate and Advanced lock
+      again and the model's wording is refused until they sign in again.
+- [x] Given any visit, when a query runs, then natural wording starts off; switched on
+      without a session, it says to sign in and keeps the rules' wording.
 - [x] Given a step finished today and on each of the two days before, when Home opens, then
       the streak reads 3 days; given no step finished today or yesterday, it reads 0 days.
 - [x] Given finished steps and passed chapter reviews, when Home opens, then Total XP equals
@@ -49,8 +55,15 @@ across browser restarts, progress stored on the server, avatars from images, dep
 ## Decisions that change
 - Intent and project spec: "Login, multiple users, deployment" are out of scope. Login comes
   in, for one local account only; multiple users and deployment stay out.
-- Security (project spec §6): the API also requires a signed-in session; it still binds to
-  127.0.0.1 only.
+- Security (project spec §6): the model's wording (`/api/meaning/natural`) requires a
+  signed-in session; the rest of the API is open; it still binds to 127.0.0.1 only.
+- **Changed 2026-11-04** (the author's request after the first build): the sign-in no longer
+  gates the whole app. It is asked only to open Intermediate and Advanced lessons, whose
+  syllabus stays readable with a lock on each lesson; the SQL Query Stepper and Basic need
+  none; natural wording is off on every visit and calls the model only when signed in. The
+  lessons ship with the page, so this gate guides learning; it hides nothing. My Activity
+  shows only when signed in. The page's glow and its switch live on Home only; the Stepper
+  keeps its own motion switch.
 - Progress (spec 040): each finished step also keeps the day it was finished.
 
 ## Open questions

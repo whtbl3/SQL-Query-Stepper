@@ -9,6 +9,7 @@ import {
   continueTarget,
   courseCounts,
   firstOpenStep,
+  needsSignIn,
   nextUnit,
   sectionCounts,
   stepState,
@@ -141,5 +142,13 @@ describe("steps and units", () => {
       lessons: 7,
       done: 1,
     });
+  });
+});
+
+describe("who may open a course (spec 043)", () => {
+  it("opens Basic to everyone and asks a sign-in for Intermediate and Advanced", () => {
+    expect(needsSignIn("basic")).toBe(false);
+    expect(needsSignIn("intermediate")).toBe(true);
+    expect(needsSignIn("advanced")).toBe(true);
   });
 });

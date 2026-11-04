@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { clauseOf } from "../clause";
-import { Check, ProgressBar, Title } from "./bits";
+import { Check, Lock, ProgressBar, Title } from "./bits";
 import {
   type Course,
   STATIONS,
@@ -8,6 +8,7 @@ import {
   continueTarget,
   courseById,
   courseCounts,
+  needsSignIn,
   nextUnit,
   sectionCounts,
   unitState,
@@ -19,15 +20,28 @@ import { courseHref, hrefOf, unitHref } from "./router";
 interface Marks {
   current: Unit | null;
   next: Unit | null;
+  /** Signed out on a course that needs a sign-in: its rows show a lock (spec 043). */
+  locked: boolean;
 }
 
-function marksFor(course: Course, progress: Progress): Marks {
+function marksFor(course: Course, progress: Progress, locked: boolean): Marks {
   const target = continueTarget(hasContent, progress, course.id);
   const current = target?.unit ?? null;
-  return { current, next: current ? nextUnit(course.id, hasContent, progress, current.id) : null };
+  return {
+    current,
+    next: current ? nextUnit(course.id, hasContent, progress, current.id) : null,
+    locked,
+  };
 }
 
 function stateWord(unit: Unit, progress: Progress, marks: Marks) {
+  if (marks.locked) {
+    return (
+      <span className="state locked">
+        <Lock /> Sign in to open
+      </span>
+    );
+  }
   const state = unitState(unit, hasContent, progress);
   if (state === "done") {
     return (
@@ -56,6 +70,7 @@ function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): s
     `is-${unitState(unit, hasContent, progress)}`,
     unit.id === marks.current?.id ? "is-current" : "",
     unit.id === marks.next?.id ? "is-next" : "",
+    marks.locked ? "is-locked" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -155,6 +170,12 @@ function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress
       <span className="chip-title">
         <Title text={lesson.title} />
       </span>
+      {marks.locked && (
+        <span className="chip-lock">
+          <Lock />
+          <span className="visually-hidden">Sign in to open</span>
+        </span>
+      )}
       {(state === "done" || state === "skipped") && (
         <span className="chip-mark">
           <Check />
@@ -232,7 +253,8 @@ export function CoursePage({
   courseId,
   tab,
   progress,
-}: { courseId: string; tab: "outline" | "map"; progress: Progress }) {
+  signedIn,
+}: { courseId: string; tab: "outline" | "map"; progress: Progress; signedIn: boolean }) {
   const course = courseById(courseId);
   if (!course) {
     return (
@@ -245,7 +267,7 @@ export function CoursePage({
     );
   }
   const n = courseCounts(course, hasContent, progress);
-  const marks = marksFor(course, progress);
+  const marks = marksFor(course, progress, !signedIn && needsSignIn(course.id));
   const target = continueTarget(hasContent, progress, course.id);
   return (
     <main
@@ -260,6 +282,11 @@ export function CoursePage({
           <p className="tagline">
             <span className="subject-tag">sql</span>
             <span className="level">{course.title}</span>
+            {marks.locked && (
+              <span className="locked-note">
+                <Lock /> Sign in to open its lessons
+              </span>
+            )}
           </p>
           <h1>{course.title}</h1>
           <p className="meta">

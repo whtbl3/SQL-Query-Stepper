@@ -517,12 +517,25 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
     }),
   );
   await runExample(page, "GROUP BY + HAVING");
+  // Off on every visit (spec 043): the rules' wording until it is switched on.
+  const switcher = page.getByRole("button", { name: "Natural wording" });
+  await expect(switcher).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".natural-note")).toHaveCount(0);
+  await switcher.click();
   const summary = page.locator(".meaning-summary");
   await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
   await expect(page.locator(".natural-note")).toContainText("Purpose by test-model");
   // Off: the rules' wording only.
-  await page.getByRole("button", { name: "Natural wording" }).click();
+  await switcher.click();
   await expect(page.locator(".natural-note")).toHaveCount(0);
+  // Not remembered: a new visit starts off again.
+  await switcher.click();
+  await page.reload();
+  await runExample(page, "GROUP BY + HAVING");
+  await expect(page.getByRole("button", { name: "Natural wording" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });
 
 test("the local model can word the purpose in Vietnamese", async ({ page }) => {
@@ -541,6 +554,7 @@ test("the local model can word the purpose in Vietnamese", async ({ page }) => {
     });
   });
   await runExample(page, "GROUP BY + HAVING");
+  await page.getByRole("button", { name: "Natural wording" }).click();
   await expect(page.locator(".meaning-summary")).toHaveText("Cities over 100.");
   await page.getByRole("button", { name: "VI", exact: true }).click();
   await expect(page.locator(".meaning-summary")).toHaveText(

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clampEditorShare, readEditorShare, writeEditorShare } from "./theme";
+import { clampEditorShare, readEditorShare, readNatural, writeEditorShare } from "./theme";
 
 describe("editor width", () => {
   // Tests run without a browser: a small in-memory localStorage.
@@ -30,5 +30,13 @@ describe("editor width", () => {
     vi.stubGlobal("localStorage", undefined);
     expect(readEditorShare()).toBe(0.35);
     expect(() => writeEditorShare(0.4)).not.toThrow();
+  });
+});
+
+describe("natural wording", () => {
+  it("is off on every visit, whatever was stored before (spec 043)", () => {
+    const store = new Map<string, string>([["sqlstepper.natural", "on"]]);
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null });
+    expect(readNatural()).toBe(false);
   });
 });

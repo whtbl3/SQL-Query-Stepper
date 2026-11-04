@@ -1,6 +1,6 @@
 import { type CSSProperties, useState } from "react";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
-import { ProgressBar } from "./bits";
+import { Lock, ProgressBar } from "./bits";
 import {
   LEVELS,
   type Level,
@@ -10,7 +10,7 @@ import {
   type SubjectFilter,
   filterShelf,
 } from "./catalog";
-import { continueTarget, courseById, courseCounts, courseLessons } from "./curriculum";
+import { continueTarget, courseById, courseCounts, courseLessons, needsSignIn } from "./curriculum";
 import { hasContent, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
 import { courseHref } from "./router";
@@ -24,7 +24,7 @@ const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? 
  *  a small card for that lesson's course: its name, its progress and "Continue learning",
  *  which opens the course page. Opening a lesson completes nothing: progress only moves
  *  when a step is done or skipped. */
-function Hero({ progress, name }: { progress: Progress; name: string }) {
+function Hero({ progress, name }: { progress: Progress; name: string | null }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
@@ -77,7 +77,7 @@ function Hero({ progress, name }: { progress: Progress; name: string }) {
             </a>
           </div>
         </div>
-        <ActivityCard progress={progress} name={name} />
+        {name && <ActivityCard progress={progress} name={name} />}
       </div>
     </section>
   );
@@ -118,7 +118,11 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
 }
 
 /** One real course: its level, name, what it covers, its size and where the learner is. */
-function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progress }) {
+function CourseCard({
+  entry,
+  progress,
+  signedIn,
+}: { entry: ShelfCourse; progress: Progress; signedIn: boolean }) {
   const course = entry.course;
   if (!course) return null;
   const n = courseCounts(course, hasContent, progress);
@@ -127,6 +131,12 @@ function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progres
     <li className="course-card" style={levelStyle(entry.level)}>
       <div className="card-top">
         <span className="level">{levelName(entry.level)}</span>
+        {!signedIn && needsSignIn(course.id) && (
+          <span className="card-lock" title="Sign in to open its lessons">
+            <Lock />
+            <span className="visually-hidden">Sign in to open its lessons</span>
+          </span>
+        )}
         <span className="subject-tag">sql</span>
       </div>
       <h3>
@@ -156,7 +166,7 @@ function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progres
 }
 
 /** Home (spec 042): the hero to continue, then the catalog to browse. */
-export function Home({ progress, name }: { progress: Progress; name: string }) {
+export function Home({ progress, name }: { progress: Progress; name: string | null }) {
   const [subject, setSubject] = useState<SubjectFilter>("all");
   const [level, setLevel] = useState<LevelFilter>("all");
   const shelf = filterShelf(SUBJECTS, subject, level);
@@ -208,7 +218,12 @@ export function Home({ progress, name }: { progress: Progress; name: string }) {
         {real.length > 0 && (
           <ul className="cards">
             {real.map((entry) => (
-              <CourseCard key={entry.key} entry={entry} progress={progress} />
+              <CourseCard
+                key={entry.key}
+                entry={entry}
+                progress={progress}
+                signedIn={name !== null}
+              />
             ))}
           </ul>
         )}

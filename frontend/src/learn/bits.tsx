@@ -43,6 +43,31 @@ export function ProgressBar({
   );
 }
 
+/** A padlock: the lesson opens after signing in (spec 043). */
+export function Lock() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="lock-icon">
+      <rect
+        x="3.5"
+        y="7"
+        width="9"
+        height="6.5"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function Check() {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" className="check-icon">

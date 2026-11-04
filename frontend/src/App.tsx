@@ -47,7 +47,6 @@ import {
   writeMemory,
 } from "./storage";
 import {
-  MOTION_EVENT,
   applyMotion,
   clampEditorHeight,
   clampEditorShare,
@@ -61,7 +60,6 @@ import {
   useMedia,
   writeEditorHeight,
   writeEditorShare,
-  writeNatural,
   writeNaturalLanguage,
   writeOrderBadges,
   writeSidebarOpen,
@@ -163,12 +161,6 @@ export function Stepper({
     applyMotion(!motion, true);
     setMotion(!motion);
   }
-  // The top bar's effects switch and this one stay one setting.
-  useEffect(() => {
-    const follow = (e: Event) => setMotion((e as CustomEvent<boolean>).detail);
-    window.addEventListener(MOTION_EVENT, follow);
-    return () => window.removeEventListener(MOTION_EVENT, follow);
-  }, []);
   // The same switch in the sandbox's top bar and, beside a lesson, at the end of the player.
   const motionButton = (
     <button
@@ -233,13 +225,15 @@ export function Stepper({
     setNatural({ key: asked, result: "pending" });
     naturalMeaning(ranSql, naturalLanguage)
       .then((result) => setNatural((was) => (was?.key === asked ? { key: asked, result } : was)))
-      .catch(() =>
+      .catch((e) => {
+        // The model is for signed-in learners only (spec 043).
+        const reason = e instanceof ApiError && e.kind === "auth" ? "sign in" : "not reachable";
         setNatural((was) =>
           was?.key === asked
-            ? { key: asked, result: { text: null, model: llm.model, reason: "not reachable" } }
+            ? { key: asked, result: { text: null, model: llm.model, reason } }
             : was,
-        ),
-      );
+        );
+      });
   }, [llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
@@ -881,10 +875,7 @@ export function Stepper({
                     ? {
                         model: llm.model,
                         on: naturalOn,
-                        onToggle: () => {
-                          writeNatural(!naturalOn);
-                          setNaturalOn(!naturalOn);
-                        },
+                        onToggle: () => setNaturalOn(!naturalOn),
                         result: natural?.key === naturalKey ? natural.result : null,
                         language: naturalLanguage,
                         onLanguage: (language: Language) => {
