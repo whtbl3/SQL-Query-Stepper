@@ -35,7 +35,8 @@ A local web tool (localhost) where I:
 - Running INSERT / UPDATE / DELETE and DDL. Only SELECT queries are run and visualized
   (they may be taught as theory and quiz, spec 040).
 - Large data. Tables are small (tens to a few hundred rows); no performance tuning.
-- Login, multiple users, deployment. It runs on localhost for one user only.
+- Multiple users, sign-up and deployment. It runs on localhost for one learner: one local
+  account signs in (spec 043, admin / admin unless `.env` says otherwise).
 
 ## Constraints
 - Runs locally with a single command; no external services.

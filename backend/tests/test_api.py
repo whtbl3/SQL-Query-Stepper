@@ -4,13 +4,13 @@ from fastapi.testclient import TestClient
 from sqlstepper import app as app_module
 from sqlstepper.engine import Engine
 
-from .conftest import CUSTOMERS, ORDERS, PRODUCTS_CSV
+from .conftest import CUSTOMERS, ORDERS, PRODUCTS_CSV, signed_in
 
 
 @pytest.fixture
 def client(monkeypatch) -> TestClient:
     monkeypatch.setattr(app_module, "engine", Engine())
-    return TestClient(app_module.app)
+    return signed_in(TestClient(app_module.app))
 
 
 def test_load_table_then_run_steps(client):

@@ -8,7 +8,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: "list",
+  // Every test starts signed in (spec 043); the sign-in tests empty this state.
+  globalSetup: "./e2e/global-setup.ts",
   use: {
+    storageState: "e2e/.auth.json",
     baseURL: "http://127.0.0.1:8765",
     viewport: { width: 1440, height: 900 },
     colorScheme: "dark",

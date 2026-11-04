@@ -44,6 +44,7 @@
 | 40 | Learning platform: knowledge map, courses, lessons around the Stepper | Implemented | [040](../specs/040-learning-platform/spec.md) |
 | 41 | A picture of the SELECT step: kept, dropped and computed columns | Implemented | [041](../specs/041-select-columns/spec.md) |
 | 42 | Stepwise: the Quarry redesign, a shelf of subjects, the Stepper leading each lesson | Implemented | [042](../specs/042-quarry-redesign/spec.md) |
+| 43 | Sign-in for one local account; My Activity with streak and XP | Implemented | [043](../specs/043-login-activity/spec.md) |
 
 Later, not committed:
 JSON / Excel input.

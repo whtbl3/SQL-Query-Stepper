@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlstepper import app as app_module
 from sqlstepper.engine import Engine
 
-from .conftest import CUSTOMERS, ORDERS
+from .conftest import CUSTOMERS, ORDERS, signed_in
 
 REFERENCE = "SELECT order_id, status FROM orders WHERE customer_id = 1"
 
@@ -14,7 +14,7 @@ REFERENCE = "SELECT order_id, status FROM orders WHERE customer_id = 1"
 @pytest.fixture
 def client(monkeypatch) -> TestClient:
     monkeypatch.setattr(app_module, "engine", Engine())
-    test_client = TestClient(app_module.app)
+    test_client = signed_in(TestClient(app_module.app))
     paste = f"customers{CUSTOMERS}\norders:{ORDERS}"
     assert test_client.post("/api/tables", json={"markdown": paste}).status_code == 200
     return test_client

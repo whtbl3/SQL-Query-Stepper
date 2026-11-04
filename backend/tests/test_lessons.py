@@ -13,6 +13,8 @@ from fastapi.testclient import TestClient
 from sqlstepper import app as app_module
 from sqlstepper.engine import Engine
 
+from .conftest import signed_in
+
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "src"
 LESSONS = sorted(
     [
@@ -44,7 +46,7 @@ def _queries(unit: dict) -> list[str]:
 @pytest.fixture
 def client(monkeypatch) -> TestClient:
     monkeypatch.setattr(app_module, "engine", Engine())
-    test_client = TestClient(app_module.app)
+    test_client = signed_in(TestClient(app_module.app))
     for table in SAMPLES["tables"]:
         loaded = test_client.post(
             "/api/tables", json={"markdown": table["markdown"], "default_name": table["name"]}

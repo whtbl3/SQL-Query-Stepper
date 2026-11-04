@@ -11,7 +11,7 @@ from sqlstepper import app as app_module
 from sqlstepper import llm
 from sqlstepper.engine import Engine
 
-from .conftest import ORDERS
+from .conftest import ORDERS, signed_in
 
 SQL = (
     "SELECT c.city, SUM(o.amount) AS total FROM orders o JOIN customers c "
@@ -57,7 +57,7 @@ def test_a_purpose_must_keep_the_conditions_values_and_add_none(text, problem):
 def client(monkeypatch) -> TestClient:
     monkeypatch.setattr(app_module, "engine", Engine())
     monkeypatch.setattr(llm, "_cache", {})
-    return TestClient(app_module.app)
+    return signed_in(TestClient(app_module.app))
 
 
 def test_a_value_left_out_is_asked_for_once_more(client, monkeypatch):

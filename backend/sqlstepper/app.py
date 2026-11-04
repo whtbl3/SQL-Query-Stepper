@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Literal
 
 import duckdb
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import llm
+from sqlstepper import auth, llm
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
@@ -30,6 +30,17 @@ _GROUP_BY_HINT = (
 
 app = FastAPI(title="SQL Query Stepper")
 engine = Engine()
+
+
+@app.middleware("http")
+async def _signed_in_only(request: Request, call_next):
+    """The API answers a signed-in browser only (spec 043); signing in itself is open, and
+    the page is public so that it can show the sign-in screen."""
+    path = request.url.path
+    gated = path.startswith("/api/") and path != "/api/session"
+    if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
+        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
+    return await call_next(request)
 
 
 @app.middleware("http")
@@ -86,6 +97,11 @@ class CheckIn(BaseModel):
     reference: str
     # Whether the exercise asks for an order; otherwise rows compare as a multiset.
     ordered: bool = False
+
+
+class SessionIn(BaseModel):
+    name: str
+    password: str
 
 
 class _TooLarge(ValueError):
@@ -231,6 +247,38 @@ def check(body: CheckIn):
     except duckdb.Error as e:
         return _error("duckdb", str(e))
     return asdict(result)
+
+
+@app.post("/api/session")
+def sign_in(body: SessionIn):
+    if not auth.check(body.name, body.password):
+        return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
+    response = JSONResponse({"name": body.name})
+    # No max-age: the cookie lasts as long as the browser session.
+    response.set_cookie(
+        auth.COOKIE, auth.open_session(body.name), httponly=True, samesite="lax", path="/"
+    )
+    response.set_cookie(auth.HINT, body.name, samesite="lax", path="/")
+    return response
+
+
+@app.get("/api/session")
+def session(request: Request):
+    name = auth.name_of(request.cookies.get(auth.COOKIE))
+    if name is None:
+        response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+        response.delete_cookie(auth.HINT, path="/")
+        return response
+    return {"name": name}
+
+
+@app.delete("/api/session")
+def sign_out(request: Request):
+    auth.close(request.cookies.get(auth.COOKIE))
+    response = JSONResponse({"signed_out": True})
+    response.delete_cookie(auth.COOKIE, path="/")
+    response.delete_cookie(auth.HINT, path="/")
+    return response
 
 
 @app.get("/sandbox")

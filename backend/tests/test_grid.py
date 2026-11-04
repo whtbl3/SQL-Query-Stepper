@@ -6,11 +6,13 @@ from fastapi.testclient import TestClient
 from sqlstepper import app as app_module
 from sqlstepper.engine import Engine, ParsedTable, TableError
 
+from .conftest import signed_in
+
 
 @pytest.fixture
 def client(monkeypatch) -> TestClient:
     monkeypatch.setattr(app_module, "engine", Engine())
-    return TestClient(app_module.app)
+    return signed_in(TestClient(app_module.app))
 
 
 def grid(name, columns, rows):
