@@ -1768,10 +1768,15 @@
   line-height: 1.7;
 }
 
+/* The lesson's text reads a step larger than the app's controls. */
+.learn-body {
+  font-size: var(--text-lg);
+}
+
 .learn-body > p,
 .learn-body > .lesson-list,
 .practice > p {
-  max-width: 62ch;
+  max-width: 72ch;
   color: var(--color-text-2);
 }
 
@@ -2200,7 +2205,7 @@ body:has(.home) .page-spot {
 }
 
 .unit.with-rail .unit-body {
-  grid-template-columns: 13rem minmax(0, 45rem);
+  grid-template-columns: 15rem minmax(0, 54rem);
   justify-content: center;
   column-gap: var(--space-xl);
   overflow-y: auto;
@@ -2233,7 +2238,7 @@ body:has(.home) .page-spot {
 .contents-title {
   margin-bottom: var(--space-md);
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 500;
 }
 
@@ -2256,7 +2261,7 @@ body:has(.home) .page-spot {
   background: none;
   color: var(--color-muted);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   line-height: 1.4;
   text-align: left;
   cursor: pointer;

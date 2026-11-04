@@ -437,15 +437,23 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
   await expect(rail.getByRole("button")).toHaveCount(titles.length);
   // The lesson opens on its story, before its first section: no section is lit yet.
   await expect(rail.locator('[aria-current="location"]')).toHaveCount(0);
-  await rail.getByRole("button", { name: "DBMS", exact: true }).click();
-  const heading = page.getByRole("heading", { name: "DBMS", exact: true });
+  const second = titles[1];
+  await rail.getByRole("button", { name: second, exact: true }).click();
+  const heading = page.getByRole("heading", { name: second, exact: true });
   await expect(heading).toBeInViewport();
-  await expect(rail.getByRole("button", { name: "DBMS", exact: true })).toHaveAttribute(
+  await expect(rail.getByRole("button", { name: second, exact: true })).toHaveAttribute(
     "aria-current",
     "location",
   );
   // The rail stays in view as the lesson scrolls.
   await expect(rail).toBeInViewport();
+  // Scrolled to the end, the short last section is lit, though its heading never reaches
+  // the top third of the screen.
+  await page.locator(".unit-body").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(rail.getByRole("button", { name: last, exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
   // With the Stepper open the rail folds into one Contents button over the text.
   await page.getByRole("button", { name: "Show Stepper" }).click();
   await expect(rail).toHaveCount(0);

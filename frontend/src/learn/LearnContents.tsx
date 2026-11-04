@@ -28,9 +28,13 @@ function useCurrent(sections: Section[]): [string | null, (id: string) => void] 
   useEffect(() => {
     const list = ids.split(" ").filter(Boolean);
     let frame = 0;
+    let box: Element = document.scrollingElement ?? document.documentElement;
     const read = () => {
       frame = 0;
-      const line = window.innerHeight / 3;
+      // At the end of the scroll a short last section never reaches the line: the last
+      // heading on screen is the one being read.
+      const atEnd = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+      const line = atEnd ? window.innerHeight : window.innerHeight / 3;
       let found: string | null = null;
       for (const id of list) {
         const el = document.getElementById(id);
@@ -38,7 +42,9 @@ function useCurrent(sections: Section[]): [string | null, (id: string) => void] 
       }
       setCurrent(found);
     };
-    const onScroll = () => {
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Element) box = event.target;
+      else if (event.target === document) box = document.scrollingElement ?? box;
       if (!frame) frame = requestAnimationFrame(read);
     };
     read();
