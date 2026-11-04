@@ -115,6 +115,20 @@ Làm quen với database đòi hỏi một chút công sức lúc đầu, nhưng
 
 Trong một thế giới vận hành bằng dữ liệu, đây là những khả năng vô cùng quý giá. Chào mừng bạn đến với SQL!
 
+## Thử ngay
+
+Bạn chưa cần biết viết SQL, chỉ cần chạy thử và quan sát. Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Bấm **Run in Stepper** dưới câu lệnh sau để xem toàn bộ bảng:
+
+SELECT * FROM departments;
+
+Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả: bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban.
+
+Đổi tên bảng là xem được bảng khác. Bảng `suppliers` chứa danh sách nhà cung cấp:
+
+SELECT * FROM suppliers;
+
+Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là "không có giá trị", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10.
+
 ## Quiz
 
 ### Câu 1
@@ -176,53 +190,3 @@ Trong một bảng `khach_hang`, mỗi **dòng** đại diện cho điều gì?
 - D. Một kiểu dữ liệu
 
 **Đáp án: A.** Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B).
-
-## Thực hành
-
-### Bài 1. Câu lệnh SQL đầu tiên
-Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:
-
-SELECT * FROM departments;
-
-Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả.
-
-Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?
-
-**Lời giải**
-
-SELECT * FROM departments;
-
-**Kết quả:**
-
-| department_id | department_name | location |
-|---|---|---|
-| 1 | Ban Giám đốc | Hà Nội |
-| 2 | Kinh doanh | Hà Nội |
-| 3 | Kỹ thuật | TP. Hồ Chí Minh |
-| 4 | Marketing | TP. Hồ Chí Minh |
-| 5 | Kho vận | Đà Nẵng |
-| 6 | Pháp chế | Hà Nội |
-
-Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban.
-
-### Bài 2. Tự viết câu lệnh
-Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**.
-
-Gợi ý: ô không có giá trị được hiển thị là `NULL`.
-
-**Lời giải**
-
-SELECT * FROM suppliers;
-
-**Kết quả:**
-
-| supplier_id | supplier_name | contact_name | phone | city |
-|---|---|---|---|---|
-| 1 | Công ty May Việt | Nguyễn Thị Hoa | 0241000001 | Hà Nội |
-| 2 | Điện máy Sao Mai | Trần Văn Bình | 0281000002 | TP. Hồ Chí Minh |
-| 3 | Gia dụng An Phú | Lê Văn Cường | 0236100003 | Đà Nẵng |
-| 4 | Phụ kiện Tân Tiến | Phạm Thị Dung | NULL | Cần Thơ |
-| 5 | Thời trang Lụa Xanh | Hoàng Thị Yến | 0234100005 | Huế |
-| 6 | Linh kiện Bắc Hà | NULL | 0225100006 | Hải Phòng |
-
-Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là "không có giá trị", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10.

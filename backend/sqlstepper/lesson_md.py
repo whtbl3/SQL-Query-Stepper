@@ -173,7 +173,7 @@ def _learn(lines: list[str], unit: str) -> list[dict]:
             return
         if _is_sql(paragraph):
             # SQL written without a fence is still an example.
-            blocks.append({"sql": _statement("\n".join(x.rstrip() for x in paragraph))})
+            blocks.append({"sql": "\n".join(x.rstrip() for x in paragraph).strip()})
         elif paragraph[0].startswith(">") and blocks and "sql" in blocks[-1]:
             if "caption" not in blocks[-1]:
                 blocks[-1]["caption"] = " ".join(x.lstrip("> ").strip() for x in paragraph)

@@ -526,7 +526,7 @@ test("every lesson figure sits in its place, named and captioned, drawn for the 
   }
 });
 
-test("a lesson in the author's own format: an aside, a table, and what a solved result shows", async ({
+test("a lesson in the author's own format: an aside, a table, coloured SQL, and what a solved result shows", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-01/learn");
@@ -539,11 +539,14 @@ test("a lesson in the author's own format: an aside, a table, and what a solved 
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(wide).toBe(false);
-  await page.goto("/#/lesson/basic-01/practice");
-  await page.getByRole("button", { name: "Exercise 2" }).click();
+  // Its try-it queries run in the Stepper, ungraded: the lesson has no Practice step.
+  await expect(page.locator(".sql-block", { hasText: "FROM suppliers" })).toBeVisible();
+  await expect(page.locator(".sx-keyword").first()).toHaveText("SELECT");
+  // What a result shows appears once the exercise is solved (on a test lesson).
+  await page.goto("/#/lesson/basic-12/practice");
   await expect(page.locator(".exercise-explain")).toHaveCount(0);
-  await typeQuery(page, "SELECT * FROM suppliers");
+  await typeQuery(page, "SELECT name, city FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.locator(".result-note")).toContainText("Correct");
-  await expect(page.locator(".exercise-explain")).toContainText("Phụ kiện Tân Tiến");
+  await expect(page.locator(".exercise-explain")).toContainText("một dòng");
 });

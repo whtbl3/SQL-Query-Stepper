@@ -66,7 +66,7 @@ describe("the outline (spec 045)", () => {
   it("gives a lesson Learn, Quiz and Practice, a chapter quiz a quiz, a practice a practice", () => {
     expect(unit("basic-16").title).toBe("ORDER BY");
     expect(unit("basic-17").steps).toEqual(["learn", "quiz", "practice"]);
-    expect(unit("basic-01").steps).toEqual(["learn", "quiz", "practice"]);
+    expect(unit("basic-01").steps).toEqual(["learn", "quiz"]);
     expect(unit("basic-11")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
     expect(unit("basic-12")).toMatchObject({ kind: "practice", steps: ["practice"] });
     expect(unit("intermediate-46").kind).toBe("quiz");

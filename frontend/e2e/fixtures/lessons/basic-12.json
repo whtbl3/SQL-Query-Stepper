@@ -7,7 +7,8 @@
         "title": "Thực hành: Truy vấn đầu tiên",
         "task": "List the name and city of every customer.",
         "tables": ["customers"],
-        "reference": "SELECT name, city FROM customers"
+        "reference": "SELECT name, city FROM customers",
+        "explain": "Mỗi khách hàng là **một dòng**, kể cả khách chưa có `city`."
       }
     ]
   }

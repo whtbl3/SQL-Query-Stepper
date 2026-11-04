@@ -69,7 +69,7 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Dữ liệu & database",
         [
-          "Database là gì?",
+          ["Database là gì?", "theory"],
           ["Các bảng dữ liệu trong khóa học", "from"],
           "Kiểu dữ liệu: chuỗi, số, ngày giờ",
         ],
