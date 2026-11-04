@@ -1,4 +1,11 @@
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { Step } from "./api";
 import { ClauseIcon } from "./icons";
 import { SPEEDS, type Speed, announcement, stepAt } from "./playback";
@@ -16,6 +23,8 @@ interface Props {
   onSpeed: (speed: Speed) => void;
   /** Inside a correlated subquery: leave its remaining rows. */
   onSkipRows?: () => void;
+  /** A control after the speed switch (beside a lesson: the motion switch). */
+  trailing?: ReactNode;
 }
 
 const ICONS = {
@@ -50,6 +59,7 @@ export function PlayerBar({
   onPlayPause,
   onSpeed,
   onSkipRows,
+  trailing,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   // With dozens of steps a segment is a thin target: over the bar the wheel moves one step
@@ -241,6 +251,7 @@ export function PlayerBar({
           </button>
         ))}
       </fieldset>
+      {trailing}
       <p className="visually-hidden" aria-live="polite">
         {entry && steps[entry.step]
           ? announcement(steps[entry.step], entry.step, steps.length) +

@@ -201,3 +201,35 @@ test("the bar's Continue names no lesson; the lesson's name stays in the hero", 
   const bar = await page.locator(".pill-nav").boundingBox();
   expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(720);
 });
+
+test("a course card's glow follows the mouse inside it and changes nothing else", async ({
+  page,
+}) => {
+  await fresh(page);
+  const card = page.locator(".course-card").first();
+  const before = await card.boundingBox();
+  if (!before) throw new Error("no card");
+  await page.mouse.move(before.x + 40, before.y + 30);
+  await page.mouse.move(before.x + 120, before.y + 60, { steps: 4 });
+  await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("120px");
+  expect(await card.evaluate((el) => el.style.getPropertyValue("--my"))).toBe("60px");
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial");
+  expect(await card.boundingBox()).toEqual(before);
+
+  // Keyboard focus shows a ring around the card.
+  await card.locator("h3 a").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+});
+
+test("with reduced motion the glow does not follow the mouse", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fresh(page);
+  const card = page.locator(".course-card").first();
+  const b = await card.boundingBox();
+  if (!b) throw new Error("no card");
+  await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
+  await page.waitForTimeout(100);
+  expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
+});

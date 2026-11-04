@@ -15,11 +15,20 @@ import { ScreenError } from "./learn/ScreenError";
 import { UnitPage } from "./learn/UnitPage";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
+import { installSpotlight } from "./learn/spotlight";
+import { applyMotion, readMotion } from "./theme";
 
 /** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. */
 export function Shell() {
   const route = useRoute();
   const [progress, update] = useProgress();
+
+  // Motion follows the remembered choice, or the system, from the first screen on (the
+  // Stepper applies it too); then the cursor spotlight on cards and buttons, everywhere.
+  useEffect(() => {
+    applyMotion(readMotion(), false);
+    return installSpotlight();
+  }, []);
 
   useEffect(() => {
     document.title =

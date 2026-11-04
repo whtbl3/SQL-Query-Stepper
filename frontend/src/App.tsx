@@ -162,6 +162,27 @@ export function Stepper({
     applyMotion(!motion, true);
     setMotion(!motion);
   }
+  // The same switch in the sandbox's top bar and, beside a lesson, at the end of the player.
+  const motionButton = (
+    <button
+      type="button"
+      className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
+      aria-pressed={motion}
+      aria-label="Motion between steps"
+      title={motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"}
+      onClick={toggleMotion}
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path
+          d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    </button>
+  );
 
   // The editor's share of the work area when it sits on the right (spec 017).
   const [editorShare, setEditorShare] = useState(readEditorShare);
@@ -702,26 +723,7 @@ export function Stepper({
           <span className="engine" title="Every step is computed by DuckDB">
             DuckDB
           </span>
-          <button
-            type="button"
-            className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
-            aria-pressed={motion}
-            aria-label="Motion between steps"
-            title={
-              motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"
-            }
-            onClick={toggleMotion}
-          >
-            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-              <path
-                d="M3 13h4M2 9.5h6M4 6h3M11 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
+          {motionButton}
         </header>
       )}
 
@@ -935,6 +937,7 @@ export function Stepper({
                 onGo={goTo}
                 onPlayPause={playPause}
                 onSpeed={chooseSpeed}
+                trailing={embedded ? motionButton : undefined}
                 onSkipRows={
                   afterBlock(entries, position) !== null
                     ? () => goTo(afterBlock(entries, position) ?? position)

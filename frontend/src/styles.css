@@ -250,7 +250,7 @@ kbd {
   padding: 7px 14px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--accent);
+  background-color: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
   cursor: pointer;
