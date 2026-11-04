@@ -195,16 +195,12 @@ test("the sandbox links back to the courses", async ({ page }) => {
   await expect(page.locator(".course-card")).toHaveCount(3);
 });
 
-test("the bar's Continue names no lesson; the lesson's name stays in the hero", async ({
-  page,
-}) => {
+test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
-  const go = page.locator(".learn-bar .nav-continue");
-  await expect(go).toHaveText("Continue learning");
-  await expect(go).toHaveAttribute("href", /intermediate-05/);
+  await expect(page.locator(".learn-bar")).not.toContainText("Continue");
   const bar = await page.locator(".pill-nav").boundingBox();
-  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(720);
+  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(400);
 });
 
 test("a page-wide glow follows the mouse anywhere and fades when it leaves", async ({ page }) => {

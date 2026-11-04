@@ -1,14 +1,8 @@
-import { continueTarget } from "./curriculum";
-import { hasContent } from "./lesson";
-import type { Progress } from "./progress";
-import { type Route, hrefOf, unitHref } from "./router";
+import { type Route, hrefOf } from "./router";
 
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
- *  destinations, and Continue when the learner is elsewhere. Motion lives with the Stepper. */
-export function LearnBar({ route, progress }: { route: Route; progress: Progress }) {
-  const target = continueTarget(hasContent, progress);
-  const here = route.name === "unit" && target?.unit.id === route.unit;
-
+ *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
+export function LearnBar({ route }: { route: Route }) {
   return (
     <header className="learn-bar ui">
       <nav className="pill-nav" aria-label="Main">
@@ -22,20 +16,6 @@ export function LearnBar({ route, progress }: { route: Route; progress: Progress
           Courses
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-        {target && !here && route.name !== "home" && (
-          // The lesson's name lives in the hero; the bar only offers to go back to it.
-          <a
-            className="nav-continue"
-            href={unitHref(target.unit, target.step)}
-            title={
-              target.unit.kind === "review"
-                ? "Chapter review"
-                : target.unit.title.replaceAll("`", "")
-            }
-          >
-            Continue learning
-          </a>
-        )}
       </nav>
     </header>
   );

@@ -45,7 +45,7 @@ export function Shell() {
   if (route.name === "sandbox") return <Stepper />;
   return (
     <div className="learn">
-      <LearnBar route={route} progress={progress} />
+      <LearnBar route={route} />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
         {route.name === "home" && <Home progress={progress} />}

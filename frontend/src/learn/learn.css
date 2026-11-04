@@ -336,19 +336,6 @@
   background-color: transparent;
 }
 
-.pill-nav .nav-continue {
-  display: inline-flex;
-  max-width: 22rem;
-  margin-left: var(--space-xs);
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-
-.pill-nav .nav-continue:hover {
-  background-color: var(--color-accent-strong);
-  color: var(--color-accent-ink);
-}
-
 /* ---------- Pages ---------- */
 
 .page {
@@ -1760,7 +1747,7 @@
 }
 
 /* On a filled glacier button the glow is a lighter sheen. */
-:is(.ui .btn-primary, .app .primary, .pill-nav .nav-continue) {
+:is(.ui .btn-primary, .app .primary) {
   --spot-tint: var(--color-on-strong);
 }
 
