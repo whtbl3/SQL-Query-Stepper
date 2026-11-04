@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { ApiError } from "../api";
+import { BrandLockup } from "./Brand";
 
 /** The sign-in screen (spec 043): one account, name and password, on the page's ground. */
 export function SignIn({
@@ -25,7 +26,9 @@ export function SignIn({
   return (
     <main className="ui page home sign-in">
       <section className="sign-in-card" aria-labelledby="sign-in-title">
-        <p className="wordmark">Stepwise</p>
+        <p className="wordmark">
+          <BrandLockup height={28} />
+        </p>
         <h1 id="sign-in-title">Sign in to Stepwise</h1>
         <form onSubmit={submit} className="sign-in-form">
           <label className="field">
