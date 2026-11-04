@@ -7,11 +7,14 @@ is kept from the lesson file already there.
 
     uv run python -m sqlstepper.lesson_md basic-01            # write the lesson file
     uv run python -m sqlstepper.lesson_md --check [basic-01]  # read only (make lesson-check)
+    uv run python -m sqlstepper.lesson_md --watch             # rebuild on save (make lesson-watch)
 """
 
+import contextlib
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -334,7 +337,7 @@ def check(units: list[str]) -> int:
 
 
 def main(units: list[str]) -> None:
-    for unit in units:
+    for unit in units or sorted(p.stem for p in DRAFTS.glob("*.md")):
         path = target(unit)
         existing = json.loads(path.read_text()) if path.exists() else None
         lesson = convert((DRAFTS / f"{unit}.md").read_text(), existing)
@@ -342,8 +345,41 @@ def main(units: list[str]) -> None:
         print(f"{unit} -> {path.relative_to(ROOT)}")
 
 
+def watch() -> None:
+    """Rebuild a lesson each time its draft is saved, until stopped (Ctrl+C). With the UI's
+    hot reload running (`make dev-ui`), the page shows the change at once. Figures already
+    drawn stay; a new [Vẽ] block shows as "could not be shown" until it is drawn."""
+    # The drafts as they are now are not news; a save, or a new draft, is.
+    seen = {draft: draft.stat().st_mtime for draft in DRAFTS.glob("*.md")}
+    print(f"Watching {DRAFTS.relative_to(ROOT)}/*.md (Ctrl+C to stop)", flush=True)
+    while True:
+        for draft in sorted(DRAFTS.glob("*.md")):
+            stamp = draft.stat().st_mtime
+            if seen.get(draft) == stamp:
+                continue
+            seen[draft] = stamp
+            path = target(draft.stem)
+            existing = json.loads(path.read_text()) if path.exists() else None
+            try:
+                lesson = convert(draft.read_text(), existing)
+            except DraftError as e:
+                print(f"{draft.stem}: ERROR {e} (the lesson is unchanged)", flush=True)
+                continue
+            if lesson != existing:
+                path.write_text(json.dumps(lesson, ensure_ascii=False, indent=2) + "\n")
+                print(f"{draft.stem}: rebuilt", flush=True)
+                for line in summary(lesson):
+                    if line.startswith("  note:"):
+                        print(line, flush=True)
+        time.sleep(0.5)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--watch"]:
+        with contextlib.suppress(KeyboardInterrupt):
+            watch()
+        sys.exit(0)
     if args[:1] == ["--check"]:
         names = args[1:] or sorted(p.stem for p in DRAFTS.glob("*.md"))
         sys.exit(1 if check(names) else 0)

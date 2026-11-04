@@ -1,5 +1,5 @@
 # Rule: `make check` is the only quality gate (no CI). Run it before every commit.
-.PHONY: install format lint test check e2e media dev dev-ui lesson-check
+.PHONY: install format lint test check e2e media dev dev-ui lesson-check lesson lesson-watch lesson-dev
 
 # Node is installed with nvm locally; non-interactive shells don't load it.
 NVM_NODE_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v20*/bin)))
@@ -30,6 +30,16 @@ check: lint test
 lesson-check:
 	cd backend && uv run python -m sqlstepper.lesson_md --check $(ID)
 
+# Rebuild a lesson from its draft (`make lesson ID=basic-01`; no ID: every draft). Figures
+# already drawn are kept. `make dev` serves a build: refresh after `make dev` again, or use
+# `make dev-ui` (http://127.0.0.1:5173), which shows the change at once.
+lesson:
+	cd backend && uv run python -m sqlstepper.lesson_md $(ID)
+
+# Rebuild every lesson whose draft is saved, until Ctrl+C; pair it with `make dev-ui`.
+lesson-watch:
+	cd backend && uv run python -m sqlstepper.lesson_md --watch
+
 # Browser tests of the layout (Playwright, Chromium). Needs `npx playwright install
 # chromium` once, and its system libraries (`sudo npx playwright install-deps`).
 e2e:
@@ -53,3 +63,17 @@ dev:
 # Vite dev server with hot reload; proxies /api to `make dev`
 dev-ui:
 	cd frontend && npm run dev
+
+# Writing lessons: the app with hot reload (http://127.0.0.1:5173) and every draft rebuilt
+# on save, in one terminal; it uses a server already on :8000 (`make dev`) or starts one.
+# Ctrl+C stops what it started.
+lesson-dev:
+	@trap 'kill 0' EXIT; \
+	if curl -s -o /dev/null http://127.0.0.1:8000/api/session; then \
+	  echo "Using the server already on :8000"; \
+	else \
+	  ( cd backend && set -a && { [ ! -f ../.env ] || . ../.env; } && set +a && \
+	    uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload ) & \
+	fi; \
+	( cd backend && uv run python -m sqlstepper.lesson_md --watch ) & \
+	( cd frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort ); wait

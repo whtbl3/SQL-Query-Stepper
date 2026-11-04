@@ -2215,6 +2215,16 @@ body:has(.home) .page-spot {
   overflow: visible;
 }
 
+/* Where the whole body scrolls (no Stepper open), the text column grows with its content,
+   so its bottom padding comes after the last button rather than at the screen's edge. */
+.unit.with-rail .unit-column,
+.unit.stepper-hidden .unit-column,
+.unit.step-quiz .unit-column,
+.unit:not(.with-stepper) .unit-column {
+  align-self: start;
+  padding-bottom: var(--space-3xl);
+}
+
 .learn-contents.rail {
   position: sticky;
   /* It sticks inside the lesson's own scroll box, a little below its top edge. */
@@ -2225,7 +2235,7 @@ body:has(.home) .page-spot {
 }
 
 .contents-title {
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
   color: var(--color-muted);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -2233,6 +2243,7 @@ body:has(.home) .page-spot {
 
 .contents-list {
   display: grid;
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2243,7 +2254,7 @@ body:has(.home) .page-spot {
   display: block;
   width: 100%;
   margin-left: -1px;
-  padding: var(--space-2xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
   border: 0;
   border-left: 2px solid transparent;
   background: none;

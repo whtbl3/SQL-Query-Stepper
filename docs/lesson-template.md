@@ -15,6 +15,13 @@ each draft and its lesson file the same, so a later edit goes in the draft.
   (such as basic-01) has Learn and Quiz only, so leave out its Practice.
 - Tell Claude the file is ready ("basic-01 xong"); Claude reads it, writes the lesson file,
   draws any `[Figure]` and shows a preview. The draft stays in `docs/lessons/` as the source.
+- **Changing text yourself** (no new figure): run `make lesson-dev`, open
+  http://127.0.0.1:5173, and edit the draft; each save rebuilds the lesson and the page
+  shows it at once. Errors print in that terminal and leave the lesson as it was. Without
+  it: `make lesson ID=basic-01`, then reload the page (after `make dev` again if you use
+  port 8000). Check a draft any time with `make lesson-check ID=basic-01`.
+- Only a new or changed `[Figure]` needs Claude: until it is drawn, its place says the
+  figure could not be shown, and the rest of the lesson is already there.
 - Figures are saved as `frontend/src/learn/figures/<id>-<n>.svg` (n counts the lesson's
   figures from 1), or by the `Name:` you give; the script that drew them is kept in
   `docs/lessons/figures/<id>.py`.
