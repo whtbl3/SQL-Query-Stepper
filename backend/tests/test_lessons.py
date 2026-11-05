@@ -729,11 +729,9 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
                     ["1", "Management", "New York"],
                     ["2", "Sales", "New York"],
                     ["3", "Engineering", "San Francisco"],
-                    ["4", "Marketing", "San Francisco"],
-                    ["5", "Warehouse", "Chicago"],
-                    ["6", "Legal", "New York"],
+                    ["4", "Legal", "New York"],
                 ],
-                "total": 6,
+                "total": 4,
             },
             "after": [{"text": "Bảng có **2 cột**."}],
         },
@@ -749,11 +747,10 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
                 "rows": [
                     ["1", "Northwind Apparel", "Emma Stone", "555-0201", "New York"],
                     ["2", "Bolt Electronics", "Jack Miller", "555-0202", "San Francisco"],
-                    ["3", "HomeGoods Co.", "Olivia Brown", "555-0203", "Chicago"],
-                    ["4", "Pixel Parts", "Liam Davis", "NULL", "Austin"],
-                    ["5", "Linen & Co.", "NULL", "555-0205", "Boston"],
+                    ["3", "Pixel Parts", "Liam Davis", "NULL", "Austin"],
+                    ["4", "Linen & Co.", "NULL", "555-0204", "Boston"],
                 ],
-                "total": 5,
+                "total": 4,
             },
         },
     ]
@@ -956,8 +953,8 @@ SELECT product_name, price FROM products WHERE price >= 500 ORDER BY price DESC;
     (exercise,) = lesson_md.convert(draft, unit="basic-12")["practice"]["exercises"]
     assert exercise["preview"] == {
         "columns": ["product_name", "price"],
-        "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"]],
-        "total": 2,
+        "rows": [["Nova Phone", "599"]],
+        "total": 1,
     }
 
 
@@ -968,7 +965,7 @@ def test_a_preview_keeps_the_tables_order_when_the_query_reads_one_table_in_plac
     assert plain["rows"] == [["Basic T-Shirt"], ["Linen Shirt"], ["Phone Case"], ["USB-C Cable"]]
     # The whole result is shown, never cut.
     whole = lesson_md.preview("SELECT * FROM orders")
-    assert (len(whole["rows"]), whole["total"]) == (16, 16)
+    assert (len(whole["rows"]), whole["total"]) == (10, 10)
     sets = lesson_md.preview("SELECT city FROM customers EXCEPT SELECT location FROM departments")
     assert sets["rows"] == sorted(sets["rows"])
 

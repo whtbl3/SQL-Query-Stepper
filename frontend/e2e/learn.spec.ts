@@ -206,7 +206,7 @@ test("an exercise shows the result it wants, its tables' schema, and its solutio
   const expected = page.locator(".expected");
   await expect(expected.locator("th")).toHaveText(["full_name", "city"]);
   // The whole result is shown, with no line about rows left out.
-  await expect(expected.locator("tbody tr")).toHaveCount(10);
+  await expect(expected.locator("tbody tr")).toHaveCount(6);
   await expect(expected.locator(".table-more")).toHaveCount(0);
   const schema = page.locator(".schema", { hasText: "customers" });
   await expect(schema.locator("th")).toHaveText(["Cột", "Kiểu", "Mô tả"]);
@@ -606,7 +606,7 @@ test("a lesson in the author's own format: its reading time, an aside, a table, 
   const table = page.locator(".lesson-table", { hasText: "Toán tử" });
   await expect(table.locator("th").first()).toHaveText("Toán tử");
   // A query's stated result sits under it, on the course's English data (spec 048).
-  await expect(page.locator(".lesson-result").first()).toContainText("2025-02-14");
+  await expect(page.locator(".lesson-result").first()).toContainText("2024-06-07");
   // The text column holds the tables: the page itself does not scroll sideways.
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

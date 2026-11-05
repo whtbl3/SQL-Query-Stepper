@@ -13,6 +13,7 @@ is kept from the lesson file already there.
 import contextlib
 import json
 import logging
+import math
 import re
 import sys
 import time
@@ -520,7 +521,8 @@ def _course_db():
 def _text(value) -> str:
     if value is None:
         return "NULL"
-    if isinstance(value, float) and value == int(value):
+    # NaN and the infinities have no integer to show (a 0/0 in a query, say).
+    if isinstance(value, float) and math.isfinite(value) and value == int(value):
         return str(int(value)) if abs(value) < 1e15 else str(value)
     return str(value)
 
