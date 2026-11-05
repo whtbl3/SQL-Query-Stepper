@@ -20,6 +20,7 @@
         "tables": ["customers"],
         "reference": "SELECT DISTINCT city\nFROM customers\nORDER BY city",
         "ordered": true,
+        "names": ["city"],
         "hint": "`SELECT DISTINCT` trên cột `city` của `customers`, rồi sắp theo chính cột đó.",
         "result": {
           "table": [
@@ -48,6 +49,7 @@
         "tables": ["suppliers"],
         "reference": "SELECT DISTINCT city\nFROM suppliers\nORDER BY city",
         "ordered": true,
+        "names": [],
         "hint": "làm giống Bài 1 nhưng trên bảng `suppliers`; hãy so sánh ký tự thứ hai của \"Huế\" và \"Hà Nội\".",
         "result": {
           "table": [
@@ -76,6 +78,7 @@
         "tables": ["departments"],
         "reference": "SELECT DISTINCT location\nFROM departments\nORDER BY location",
         "ordered": true,
+        "names": ["location"],
         "hint": "dùng bảng `departments`, cột `location`.",
         "result": {
           "table": [["location"], ["Hà Nội"], ["TP. Hồ Chí Minh"], ["Đà Nẵng"]]
@@ -96,6 +99,7 @@
         "tables": ["customers"],
         "reference": "SELECT DISTINCT city\nFROM customers\nWHERE joined_date >= DATE '2024-01-01'\nORDER BY city",
         "ordered": true,
+        "names": [],
         "hint": "lọc khách theo `joined_date` trước, rồi mới lấy các thành phố không trùng.",
         "result": {
           "table": [

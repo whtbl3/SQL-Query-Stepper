@@ -20,6 +20,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n),\nco_thang_truoc AS (\n    SELECT month_start, year, month, doanh_thu,\n           LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc\n    FROM dt_thang\n)\nSELECT year, month, doanh_thu, thang_truoc,\n       ROUND(100.0 * (doanh_thu - thang_truoc) / NULLIF(thang_truoc, 0), 1) AS tang_truong\nFROM co_thang_truoc\nORDER BY month_start",
         "ordered": true,
+        "names": ["year", "month", "doanh_thu", "thang_truoc", "tang_truong"],
         "hint": "CTE thứ nhất là `dt_thang`; CTE thứ hai thêm cột `LAG(doanh_thu)`; câu lệnh chính tính tỷ lệ, với mẫu số được bọc trong `NULLIF`.",
         "result": {
           "table": [
@@ -61,6 +62,7 @@
         "tables": ["orders"],
         "reference": "WITH dt AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\n),\nco_dong_truoc AS (\n    SELECT nam, thang,\n           LAG(thang) OVER (ORDER BY nam, thang) AS thang_cua_dong_truoc\n    FROM dt\n)\nSELECT nam, thang, thang_cua_dong_truoc\nFROM co_dong_truoc\nWHERE (nam = 2024 AND thang = 9) OR (nam = 2025 AND thang = 4)\nORDER BY nam, thang",
         "ordered": true,
+        "names": ["nam", "thang"],
         "hint": "báo cáo có bao nhiêu dòng? Với dòng của tháng 9/2024, \"dòng trước\" là tháng nào?",
         "result": {
           "table": [
@@ -91,6 +93,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n),\nso_sanh AS (\n    SELECT month_start, year, month, doanh_thu,\n           LAG(doanh_thu, 12) OVER (ORDER BY month_start) AS cung_ky\n    FROM dt_thang\n)\nSELECT month, doanh_thu, cung_ky,\n       ROUND(100.0 * (doanh_thu - cung_ky) / NULLIF(cung_ky, 0), 1) AS tang_truong_nam\nFROM so_sanh\nWHERE year = 2025\nORDER BY month",
         "ordered": true,
+        "names": ["month", "doanh_thu", "cung_ky", "tang_truong_nam"],
         "hint": "`LAG(doanh_thu, 12)` trên chuỗi 24 tháng. Chỉ lọc năm 2025 **sau** khi đã tính `LAG`.",
         "result": {
           "table": [
@@ -125,6 +128,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n),\nco_thang_truoc AS (\n    SELECT month_start, year, month, doanh_thu,\n           LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc\n    FROM dt_thang\n),\ntang_truong AS (\n    SELECT year, month, thang_truoc, doanh_thu,\n           ROUND(100.0 * (doanh_thu - thang_truoc) / NULLIF(thang_truoc, 0), 1) AS tang_truong\n    FROM co_thang_truoc\n),\nxep_hang AS (\n    SELECT year, month, thang_truoc, doanh_thu, tang_truong,\n           RANK() OVER (ORDER BY tang_truong DESC NULLS LAST) AS hang\n    FROM tang_truong\n)\nSELECT year, month, thang_truoc, doanh_thu, tang_truong, hang\nFROM xep_hang\nWHERE hang <= 3\nORDER BY hang",
         "ordered": true,
+        "names": ["year", "month", "thang_truoc", "doanh_thu", "tang_truong", "hang"],
         "hint": "thêm một CTE xếp hạng bằng `RANK() OVER (ORDER BY tang_truong DESC NULLS LAST)`, rồi lọc `hang <= 3`.",
         "result": {
           "table": [

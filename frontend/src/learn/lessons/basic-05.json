@@ -333,6 +333,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name AS ho_ten,\n       salary AS luong_thang,\n       salary * 12 AS luong_nam\nFROM employees",
+        "names": ["ho_ten", "luong_thang", "luong_nam"],
         "hint": "cả ba cột đều cần `AS`; cột thứ ba là biểu thức `salary * 12`.",
         "result": {
           "table": [
@@ -360,6 +361,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, price, price * 1.1 AS gia_sau_thue\nFROM products",
+        "names": ["gia_sau_thue"],
         "hint": "số thập phân trong SQL viết bằng dấu chấm, và SQL không có ký hiệu `%`: 10% được viết là `0.1`.",
         "result": {
           "table": [

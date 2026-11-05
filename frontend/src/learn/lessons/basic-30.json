@@ -20,6 +20,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name, LENGTH(full_name) AS do_dai\nFROM customers\nWHERE full_name <> TRIM(full_name) OR full_name LIKE '%  %'\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "do_dai"],
         "hint": "một tên thừa khoảng trắng ở đầu hoặc cuối thì sẽ khác chính nó sau khi `TRIM`; còn hai khoảng trắng liền nhau tìm được bằng mẫu `LIKE '%  %'`, với hai dấu cách.",
         "result": {
           "table": [
@@ -48,6 +49,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE full_name = LOWER(full_name) OR full_name = UPPER(full_name)\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name"],
         "hint": "một chuỗi viết thường hết thì không thay đổi khi đưa qua `LOWER`; tương tự với `UPPER`.",
         "result": {
           "table": [
@@ -75,6 +77,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id,\n       full_name,\n       UPPER(REPLACE(TRIM(full_name), '  ', ' ')) AS ten_chuan\nFROM customers\nORDER BY ten_chuan",
         "ordered": true,
+        "names": ["customer_id", "full_name", "ten_chuan"],
         "hint": "ba bước `TRIM`, `REPLACE`, `UPPER` lồng vào nhau, tính từ trong ra ngoài. Có thể sắp xếp theo alias `ten_chuan`.",
         "result": {
           "table": [
@@ -114,6 +117,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE REPLACE(TRIM(full_name), '  ', ' ') LIKE '%  %'",
+        "names": [],
         "hint": "với (a), áp dụng mẫu `LIKE '%  %'` lên biểu thức đã chuẩn hóa; với (b), chạy `REPLACE` trên một chuỗi hằng và quan sát kết quả.",
         "after": [
           {

@@ -311,6 +311,7 @@
         "tables": ["orders"],
         "reference": "SELECT o.order_id, o.customer_id, o.order_date, o.total_amount\nFROM orders o\nWHERE o.total_amount = (\n    SELECT MAX(o2.total_amount)\n    FROM orders o2\n    WHERE o2.customer_id = o.customer_id\n)\nORDER BY o.customer_id, o.order_id",
         "ordered": true,
+        "names": ["order_id", "customer_id", "order_date", "total_amount"],
         "hint": "so sánh `total_amount` của mỗi đơn với giá trị lớn nhất trong các đơn **cùng khách**.",
         "result": {
           "table": [
@@ -340,6 +341,7 @@
         "tables": ["orders"],
         "reference": "SELECT o.customer_id, o.order_id, o.order_date\nFROM orders o\nWHERE o.order_date = (\n    SELECT MIN(o2.order_date)\n    FROM orders o2\n    WHERE o2.customer_id = o.customer_id\n)\nORDER BY o.customer_id",
         "ordered": true,
+        "names": ["customer_id", "order_id", "order_date"],
         "hint": "đơn đầu tiên là đơn có ngày đặt nhỏ nhất trong các đơn của cùng khách.",
         "result": {
           "table": [
@@ -369,6 +371,7 @@
         "tables": ["products", "reviews"],
         "reference": "SELECT p.product_id, p.product_name,\n       (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.product_id) AS so_danh_gia,\n       (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.product_id) AS diem_tb\nFROM products p\nORDER BY so_danh_gia DESC, p.product_id",
         "ordered": true,
+        "names": ["product_id", "product_name", "so_danh_gia", "diem_tb"],
         "hint": "hai truy vấn con tương quan trong `SELECT`, mỗi truy vấn con tính một con số trên bảng `reviews`.",
         "result": {
           "table": [

@@ -20,6 +20,7 @@
         "tables": ["employees", "departments"],
         "reference": "SELECT e.full_name AS nhan_vien,\n       d.department_name AS phong_ban,\n       m.full_name AS quan_ly\nFROM employees e\nLEFT JOIN departments d ON e.department_id = d.department_id\nLEFT JOIN employees m   ON e.manager_id = m.employee_id\nORDER BY phong_ban NULLS LAST, nhan_vien",
         "ordered": true,
+        "names": ["nhan_vien", "phong_ban", "quan_ly"],
         "hint": "`employees e` là bảng chính; nối thêm `departments` và một bản sao thứ hai của `employees`, mỗi bảng với một khóa nối riêng.",
         "result": {
           "table": [
@@ -51,6 +52,7 @@
         "tables": ["employees"],
         "reference": "SELECT m.full_name AS quan_ly, COUNT(*) AS so_nguoi\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id\nGROUP BY m.employee_id, m.full_name\nORDER BY so_nguoi DESC, quan_ly\nLIMIT 1",
         "ordered": true,
+        "names": ["quan_ly", "so_nguoi"],
         "hint": "nhóm theo người quản lý, sắp giảm dần rồi lấy dòng đầu. Nếu có đồng hạng, một khóa sắp xếp phụ sẽ giúp kết quả luôn cố định.",
         "result": {
           "table": [["quan_ly", "so_nguoi"], ["Nguyễn Minh Quân", "4"]]
@@ -71,6 +73,7 @@
         "tables": ["employees"],
         "reference": "SELECT e.full_name AS nhan_vien,\n       m.full_name AS quan_ly,\n       mm.full_name AS quan_ly_cap_tren\nFROM employees e\nLEFT JOIN employees m  ON e.manager_id = m.employee_id\nLEFT JOIN employees mm ON m.manager_id = mm.employee_id\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["nhan_vien", "quan_ly", "quan_ly_cap_tren"],
         "hint": "cần ba bản sao của `employees`. Quản lý cấp trên là quản lý **của `m`**, không phải của `e`.",
         "result": {
           "table": [
@@ -104,6 +107,7 @@
         "tables": ["employees"],
         "reference": "SELECT a.full_name AS nguoi_1,\n       b.full_name AS nguoi_2,\n       m.full_name AS quan_ly\nFROM employees a\nJOIN employees b ON a.manager_id = b.manager_id\n                AND a.employee_id < b.employee_id\nJOIN employees m ON a.manager_id = m.employee_id\nORDER BY a.manager_id, a.employee_id, b.employee_id",
         "ordered": true,
+        "names": ["nguoi_1", "nguoi_2", "quan_ly"],
         "hint": "hai bản sao `a` và `b` của `employees` khớp với nhau khi `a.manager_id = b.manager_id`. Nhưng điều kiện đó cũng ghép mỗi người với chính mình, và tạo ra mỗi cặp hai lần, (An, Bình) và (Bình, An). Một điều kiện so sánh `employee_id` của hai người sẽ loại được cả hai vấn đề.",
         "result": {
           "table": [

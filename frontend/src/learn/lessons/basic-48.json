@@ -17,6 +17,7 @@
         "tables": ["orders"],
         "reference": "SELECT status,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS tong_tien,\n       ROUND(AVG(total_amount), 0) AS tb_moi_don\nFROM orders\nGROUP BY status\nORDER BY so_don DESC",
         "ordered": true,
+        "names": ["status", "so_don", "tong_tien", "tb_moi_don"],
         "hint": "nhóm theo `status`, với `COUNT(*)`, `SUM(total_amount)` và `ROUND(AVG(total_amount), 0)`.",
         "result": {
           "table": [
@@ -43,6 +44,7 @@
         "tables": ["orders"],
         "reference": "SELECT status, payment_method, COUNT(*) AS so_don\nFROM orders\nWHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\nGROUP BY status, payment_method\nORDER BY status, payment_method",
         "ordered": true,
+        "names": ["status", "payment_method", "so_don"],
         "hint": "lọc năm 2025 ở `WHERE`, rồi nhóm theo hai cột.",
         "result": {
           "table": [
@@ -75,6 +77,7 @@
         "tables": ["orders"],
         "reference": "SELECT status, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY status\nHAVING SUM(total_amount) > 5000\nORDER BY tong_tien DESC",
         "ordered": true,
+        "names": ["status", "tong_tien"],
         "hint": "nhóm theo `status`; điều kiện trên tổng tiền đặt ở `HAVING`.",
         "result": {
           "table": [
@@ -100,6 +103,7 @@
         "tables": ["orders"],
         "reference": "SELECT status, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nWHERE order_date BETWEEN DATE '2025-12-01' AND DATE '2025-12-31'\nGROUP BY status\nORDER BY so_don DESC",
         "ordered": true,
+        "names": ["status", "so_don", "tong_tien"],
         "hint": "lọc tháng 12/2025 bằng `BETWEEN` trên `order_date`, rồi nhóm theo `status`.",
         "result": {
           "table": [

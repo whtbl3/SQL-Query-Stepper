@@ -20,6 +20,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_quy AS (\n    SELECT m.year, m.quarter,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.year, m.quarter\n),\nso_sanh AS (\n    SELECT year, quarter, doanh_thu,\n           LAG(doanh_thu, 4) OVER (ORDER BY year, quarter) AS cung_ky\n    FROM dt_quy\n)\nSELECT quarter, doanh_thu, cung_ky,\n       ROUND(100.0 * (doanh_thu - cung_ky) / NULLIF(cung_ky, 0), 1) AS tang_truong\nFROM so_sanh\nWHERE year = 2025\nORDER BY quarter",
         "ordered": true,
+        "names": ["quarter", "doanh_thu", "cung_ky", "tang_truong"],
         "hint": "bảng `months` có sẵn cột `quarter`. Có 8 quý trong hai năm, vậy cùng kỳ năm trước cách bao nhiêu dòng?",
         "result": {
           "table": [
@@ -46,6 +47,7 @@
         "tables": ["order_items", "orders", "products", "categories"],
         "reference": "WITH dt_nhom AS (\n    SELECT cha.category_name AS nhom,\n           SUM(CASE WHEN o.order_date < DATE '2025-01-01'\n                    THEN oi.quantity * oi.unit_price ELSE 0 END) AS dt_2024,\n           SUM(CASE WHEN o.order_date >= DATE '2025-01-01'\n                    THEN oi.quantity * oi.unit_price ELSE 0 END) AS dt_2025\n    FROM order_items oi\n    JOIN orders o       ON o.order_id = oi.order_id\n    JOIN products p     ON p.product_id = oi.product_id\n    JOIN categories con ON con.category_id = p.category_id\n    JOIN categories cha ON cha.category_id = con.parent_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY cha.category_name\n)\nSELECT nhom, dt_2024, dt_2025,\n       ROUND(100.0 * (dt_2025 - dt_2024) / NULLIF(dt_2024, 0), 1) AS tang_truong,\n       ROUND(100.0 * dt_2025 / SUM(dt_2025) OVER (), 1) AS ty_trong_2025\nFROM dt_nhom\nORDER BY dt_2025 DESC",
         "ordered": true,
+        "names": ["dt_2024", "dt_2025", "tang_truong", "ty_trong_2025"],
         "hint": "hai cột năm là một pivot. Tỷ trọng cần tổng doanh thu năm 2025 của mọi nhóm, đặt trên từng dòng.",
         "result": {
           "table": [
@@ -71,6 +73,7 @@
         "tables": ["employees", "orders"],
         "reference": "WITH doanh_so AS (\n    SELECT e.employee_id, e.full_name,\n           COUNT(o.order_id) AS so_don,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_so,\n           SUM(CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END) AS da_giao,\n           SUM(CASE WHEN o.status = 'delivered'\n                     AND DATE_DIFF('day', o.order_date, o.delivered_date) >= 7\n                    THEN 1 ELSE 0 END) AS giao_cham\n    FROM employees e\n    LEFT JOIN orders o\n           ON o.employee_id = e.employee_id\n          AND o.status <> 'cancelled'\n          AND o.order_date >= DATE '2025-01-01'\n          AND o.order_date < DATE '2026-01-01'\n    WHERE e.department_id = 2\n    GROUP BY e.employee_id, e.full_name\n)\nSELECT full_name, so_don, doanh_so, da_giao, giao_cham,\n       ROUND(100.0 * giao_cham / NULLIF(da_giao, 0), 1) AS ty_le_cham,\n       RANK() OVER (ORDER BY doanh_so DESC) AS hang\nFROM doanh_so\nORDER BY hang, full_name",
         "ordered": true,
+        "names": ["so_don", "doanh_so", "da_giao", "giao_cham", "ty_le_cham", "hang"],
         "hint": "những điều kiện nào thuộc về bảng nhân viên, và những điều kiện nào thuộc về bảng đơn hàng? Với người không có đơn đã giao nào, tỷ lệ giao chậm phải là `NULL`, không phải lỗi hay `nan`.",
         "result": {
           "table": [
@@ -104,6 +107,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH ho_so AS (\n    SELECT c.customer_id, c.full_name, c.phone, c.email,\n           SUM(CASE WHEN o.order_date < DATE '2025-01-01' THEN 1 ELSE 0 END) AS don_2024,\n           SUM(CASE WHEN o.order_date >= DATE '2025-01-01' THEN 1 ELSE 0 END) AS don_2025,\n           SUM(o.total_amount) AS tong_tien,\n           MAX(o.order_date) AS lan_mua_cuoi\n    FROM customers c\n    JOIN orders o\n      ON o.customer_id = c.customer_id\n     AND o.status <> 'cancelled'\n    GROUP BY c.customer_id, c.full_name, c.phone, c.email\n),\nphan_loai AS (\n    SELECT customer_id, full_name,\n           COALESCE(phone, email, 'Không có') AS lien_lac,\n           CASE\n               WHEN don_2025 = 0 THEN 'Rời bỏ'\n               WHEN don_2024 = 0 THEN 'Khách mới'\n               WHEN tong_tien > (SELECT AVG(tong_tien) FROM ho_so)\n                AND DATE_DIFF('day', lan_mua_cuoi, DATE '2025-12-31') > 90\n                   THEN 'Giá trị cao, lâu chưa mua'\n           END AS ly_do\n    FROM ho_so\n)\nSELECT customer_id, full_name, lien_lac, ly_do\nFROM phan_loai\nWHERE ly_do IS NOT NULL\nORDER BY CASE ly_do\n             WHEN 'Giá trị cao, lâu chưa mua' THEN 1\n             WHEN 'Rời bỏ' THEN 2\n             ELSE 3\n         END,\n         customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "lien_lac", "ly_do"],
         "hint": "một CTE hồ sơ, mỗi khách đã mua một dòng, với số đơn từng năm, tổng tiền và lần mua gần nhất; một CTE phân loại bằng `CASE`, với nhánh nào không thỏa thì để `NULL`; câu lệnh chính lọc những khách có lý do. Thứ tự sắp xếp theo lý do cần thêm một `CASE` nữa.",
         "result": {
           "table": [
@@ -133,6 +137,7 @@
         ],
         "tables": ["orders", "employees", "customers", "order_items", "products"],
         "reference": "SELECT 'Sản phẩm chưa có giá' AS kiem_tra, COUNT(*) AS so_dong\nFROM products WHERE price IS NULL\nUNION ALL\nSELECT 'Sản phẩm chưa rõ nhà cung cấp', COUNT(*)\nFROM products WHERE supplier_id IS NULL\nUNION ALL\nSELECT 'Khách không có cách liên lạc', COUNT(*)\nFROM customers WHERE phone IS NULL AND email IS NULL\nUNION ALL\nSELECT 'Nhân viên chưa có phòng ban', COUNT(*)\nFROM employees WHERE department_id IS NULL\nUNION ALL\nSELECT 'Đơn đã giao nhưng thiếu ngày giao', COUNT(*)\nFROM orders WHERE status = 'delivered' AND delivered_date IS NULL\nUNION ALL\nSELECT 'Đơn có tổng tiền lệch với dòng hàng', COUNT(*)\nFROM (\n    SELECT o.order_id\n    FROM orders o\n    JOIN order_items oi ON oi.order_id = o.order_id\n    GROUP BY o.order_id, o.total_amount\n    HAVING o.total_amount <> SUM(oi.quantity * oi.unit_price)\n) lech",
+        "names": ["kiem_tra", "so_dong"],
         "hint": "mỗi kiểm tra là một câu `SELECT` trả về một dòng, gồm một tên viết sẵn và một `COUNT(*)`; xếp chồng chúng bằng `UNION ALL`. Kiểm tra số 6 cần so sánh mỗi đơn với tổng các dòng hàng của nó, rồi đếm số đơn bị lệch.",
         "result": {
           "table": [

@@ -151,7 +151,12 @@ export function UnitPage({
         setCheck({ state: "error", message: ran.error?.message ?? "" });
         return;
       }
-      checkAnswer(ran.sql, waiting.exercise.reference ?? "", waiting.exercise.ordered ?? false)
+      checkAnswer(
+        ran.sql,
+        waiting.exercise.reference ?? "",
+        waiting.exercise.ordered ?? false,
+        waiting.exercise.names,
+      )
         .then((result) => {
           setCheck({ state: "done", feedback: feedbackFor(result) });
           if (!result.correct) return;

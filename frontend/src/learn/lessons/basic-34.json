@@ -283,6 +283,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT SUM(salary) AS quy_luong, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees",
+        "names": ["quy_luong", "luong_tb"],
         "hint": "hai hàm tổng hợp trên cột `salary`, và `ROUND(AVG(...), 0)`.",
         "result": {
           "table": [["quy_luong", "luong_tb"], ["394000", "23176.0"]]
@@ -302,6 +303,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu,\n       ROUND(AVG(total_amount), 1) AS tb_moi_don\nFROM orders\nWHERE status = 'delivered'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'",
+        "names": ["so_don", "doanh_thu", "tb_moi_don"],
         "hint": "lọc trạng thái và năm trước khi tổng hợp; năm 2024 viết bằng `BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'`.",
         "result": {
           "table": [["so_don", "doanh_thu", "tb_moi_don"], ["16", "41950", "2621.9"]]
@@ -321,6 +323,7 @@
         ],
         "tables": ["order_items"],
         "reference": "SELECT SUM(quantity) AS tong_so_luong,\n       COUNT(*) AS so_don,\n       SUM(quantity * unit_price) AS doanh_thu\nFROM order_items\nWHERE product_id = 8",
+        "names": ["tong_so_luong", "so_don", "doanh_thu"],
         "hint": "lọc `product_id = 8`; số chiếc là tổng `quantity`, số đơn là số dòng, doanh thu là tổng `quantity * unit_price`.",
         "result": {
           "table": [["tong_so_luong", "so_don", "doanh_thu"], ["6", "5", "3900"]]

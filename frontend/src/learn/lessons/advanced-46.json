@@ -371,6 +371,7 @@
         "tables": ["employees"],
         "reference": "WITH luong AS (\n    SELECT full_name, department_id, salary,\n           AVG(salary) OVER (PARTITION BY department_id) AS luong_tb\n    FROM employees\n    WHERE department_id IS NOT NULL\n)\nSELECT full_name, salary, ROUND(luong_tb, 0) AS luong_tb\nFROM luong\nWHERE salary > luong_tb\nORDER BY full_name",
         "ordered": true,
+        "names": ["full_name", "salary", "luong_tb"],
         "hint": "`AVG(salary) OVER (PARTITION BY department_id)`, trong một CTE; lọc ở lớp ngoài.",
         "result": {
           "table": [
@@ -397,7 +398,7 @@
         ],
         "tables": ["orders"],
         "reference": "WITH thang AS (\n    SELECT EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status = 'delivered'\n      AND order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01'\n    GROUP BY EXTRACT(MONTH FROM order_date)\n)\nSELECT thang,\n       doanh_thu,\n       LAG(doanh_thu) OVER (ORDER BY thang) AS thang_truoc,\n       doanh_thu - LAG(doanh_thu) OVER (ORDER BY thang) AS chenh_lech\nFROM thang\nORDER BY thang",
-        "ordered": true,
+        "names": [],
         "hint": "so sánh một dòng với dòng trước nó là việc của `LAG`.",
         "result": {
           "table": [

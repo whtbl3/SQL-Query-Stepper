@@ -20,6 +20,7 @@
         "tables": ["months", "orders"],
         "reference": "SELECT m.month,\n       COUNT(o.order_id) AS so_don,\n       COALESCE(SUM(o.total_amount), 0) AS doanh_thu\nFROM months m\nLEFT JOIN orders o\n       ON o.order_date >= m.month_start\n      AND o.order_date < m.month_start + INTERVAL '1' MONTH\n      AND o.status <> 'cancelled'\nWHERE m.year = 2024\nGROUP BY m.month\nORDER BY m.month",
         "ordered": true,
+        "names": ["month", "so_don", "doanh_thu"],
         "hint": "`months LEFT JOIN orders`, ghép mỗi đơn vào tháng chứa ngày đặt của nó. Lọc năm 2024 trên bảng `months`, ở `WHERE`.",
         "result": {
           "table": [
@@ -54,6 +55,7 @@
         "tables": ["months", "orders"],
         "reference": "SELECT m.month,\n       SUM(CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END) AS da_giao,\n       SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS da_huy,\n       SUM(CASE WHEN o.status IN ('pending', 'shipping') THEN 1 ELSE 0 END) AS dang_mo,\n       COUNT(o.order_id) AS tong\nFROM months m\nLEFT JOIN orders o\n       ON o.order_date >= m.month_start\n      AND o.order_date < m.month_start + INTERVAL '1' MONTH\nWHERE m.year = 2025\nGROUP BY m.month\nORDER BY m.month",
         "ordered": true,
+        "names": ["da_giao", "da_huy", "dang_mo", "tong"],
         "hint": "lần này mọi trạng thái đều được tính, nên điều kiện trạng thái không nằm ở `ON`, mà nằm trong các biểu thức `CASE` của từng cột.",
         "result": {
           "table": [
@@ -87,6 +89,7 @@
         ],
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2024\n    GROUP BY m.month_start\n)\nSELECT ROUND(AVG(doanh_thu), 1) AS dt_tb_thang\nFROM dt_thang",
+        "names": [],
         "hint": "lấy bảng của Bài 1 làm một CTE, rồi tính `AVG` trên cột doanh thu. Thử bỏ `COALESCE` trong CTE và so sánh hai kết quả.",
         "result": {
           "table": [["dt_tb_thang"], ["3495.8"]]
@@ -107,6 +110,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt AS (\n    SELECT m.month AS thang,\n           SUM(CASE WHEN m.year = 2024 THEN COALESCE(o.total_amount, 0) ELSE 0 END) AS dt_2024,\n           SUM(CASE WHEN m.year = 2025 THEN COALESCE(o.total_amount, 0) ELSE 0 END) AS dt_2025\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month\n)\nSELECT thang, dt_2024, dt_2025,\n       dt_2025 - dt_2024 AS chenh_lech,\n       ROUND(100.0 * (dt_2025 - dt_2024) / NULLIF(dt_2024, 0), 1) AS tang_truong\nFROM dt\nORDER BY thang",
         "ordered": true,
+        "names": ["dt_2024", "dt_2025", "chenh_lech", "tang_truong"],
         "hint": "một CTE nhóm `months LEFT JOIN orders` theo `m.month`, với hai cột `SUM(CASE WHEN m.year = … THEN … ELSE 0 END)`. Tăng trưởng từ một tháng doanh thu bằng 0 là không xác định.",
         "result": {
           "table": [

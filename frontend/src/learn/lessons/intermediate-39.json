@@ -338,6 +338,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price,\n       RANK()       OVER (ORDER BY price DESC NULLS LAST) AS hang,\n       DENSE_RANK() OVER (ORDER BY price DESC NULLS LAST) AS hang_lien_tuc\nFROM products\nORDER BY price DESC NULLS LAST, product_name",
         "ordered": true,
+        "names": ["product_name", "price", "hang", "hang_lien_tuc"],
         "hint": "viết `NULLS LAST` cả trong `OVER` lẫn trong `ORDER BY` cuối câu lệnh.",
         "result": {
           "table": [
@@ -373,6 +374,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n)\nSELECT c.full_name, ct.tong_tien,\n       RANK() OVER (ORDER BY ct.tong_tien DESC) AS hang\nFROM chi_tieu ct\nJOIN customers c ON c.customer_id = ct.customer_id\nORDER BY hang",
         "ordered": true,
+        "names": ["full_name", "tong_tien", "hang"],
         "hint": "một CTE tính tổng tiền theo khách, rồi `RANK()` trên CTE đó và nối với `customers` để lấy tên. Window function có thể dùng ngay trên kết quả của `GROUP BY`, nhưng tách thành CTE sẽ dễ đọc hơn.",
         "result": {
           "table": [
@@ -402,6 +404,7 @@
         "tables": ["employees"],
         "reference": "WITH xep_hang AS (\n    SELECT department_id, full_name, salary,\n           ROW_NUMBER() OVER (PARTITION BY department_id\n                              ORDER BY salary DESC, employee_id) AS so_thu_tu\n    FROM employees\n    WHERE department_id IS NOT NULL\n)\nSELECT department_id, full_name, salary\nFROM xep_hang\nWHERE so_thu_tu = 1\nORDER BY department_id",
         "ordered": true,
+        "names": ["department_id", "full_name", "salary"],
         "hint": "`ROW_NUMBER()` trong một CTE, với `PARTITION BY department_id` và một khóa sắp xếp phụ.",
         "result": {
           "table": [

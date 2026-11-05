@@ -357,6 +357,7 @@
         "tables": ["employees"],
         "reference": "SELECT CASE\n           WHEN hire_date < DATE '2018-01-01' THEN 'Lâu năm'\n           WHEN hire_date < DATE '2022-01-01' THEN 'Trung bình'\n           ELSE 'Mới'\n       END AS tham_nien,\n       COUNT(*) AS so_nguoi\nFROM employees\nGROUP BY CASE\n             WHEN hire_date < DATE '2018-01-01' THEN 'Lâu năm'\n             WHEN hire_date < DATE '2022-01-01' THEN 'Trung bình'\n             ELSE 'Mới'\n         END\nORDER BY MIN(hire_date)",
         "ordered": true,
+        "names": ["tham_nien", "so_nguoi"],
         "hint": "so sánh `hire_date` với các mốc ngày `DATE '2018-01-01'` và `DATE '2022-01-01'`. Để sắp đúng thứ tự thâm niên, bạn có thể sắp theo ngày vào làm sớm nhất của mỗi nhóm.",
         "result": {
           "table": [["tham_nien", "so_nguoi"], ["Lâu năm", "4"], ["Trung bình", "8"], ["Mới", "5"]]
@@ -377,6 +378,7 @@
         "tables": ["employees", "departments"],
         "reference": "SELECT e.full_name, d.department_name,\n       CASE\n           WHEN e.employee_id IS NULL THEN 'phòng chưa có nhân viên'\n           WHEN d.department_id IS NULL THEN 'nhân viên chưa có phòng'\n           ELSE 'khớp'\n       END AS trang_thai\nFROM employees e\nFULL JOIN departments d ON e.department_id = d.department_id\nORDER BY trang_thai, d.department_name, e.full_name",
         "ordered": true,
+        "names": ["full_name", "department_name", "trang_thai"],
         "hint": "trong kết quả `FULL JOIN`, kiểm tra `IS NULL` trên khóa chính của từng phía để biết dòng thuộc loại nào.",
         "result": {
           "table": [
@@ -406,6 +408,7 @@
         "tables": ["orders"],
         "reference": "SELECT CASE\n           WHEN total_amount < 1000 THEN 'Nhỏ'\n           WHEN total_amount < 5000 THEN 'Vừa'\n           ELSE 'Lớn'\n       END AS nhan,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS tong_tien\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY CASE\n             WHEN total_amount < 1000 THEN 'Nhỏ'\n             WHEN total_amount < 5000 THEN 'Vừa'\n             ELSE 'Lớn'\n         END\nORDER BY tong_tien DESC",
         "ordered": true,
+        "names": ["nhan", "so_don", "tong_tien"],
         "hint": "`CASE` trong cả `SELECT` lẫn `GROUP BY`; lọc đơn bị hủy bằng `WHERE`.",
         "result": {
           "table": [

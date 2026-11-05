@@ -456,6 +456,38 @@ def _attach(blocks: list[dict]) -> list[dict]:
     return out
 
 
+# Words of a task that ask for an order of the rows.
+_ORDER_WORDS = (
+    r"(?i)(sắp|thứ tự|tăng dần|giảm dần|cao nhất|thấp nhất|nhiều nhất|ít nhất|đầu tiên|"
+    r"mới nhất|gần nhất|top|xếp hạng|lần lượt|order by|lớn nhất|nhỏ nhất|đắt nhất|rẻ nhất|"
+    r"đứng đầu|ngay dưới|ngay bên dưới|trang \d|offset|limit|sort|order)"
+)
+
+
+def _said(task: list[dict], hint: str) -> str:
+    """All the words of a task and its hint, its queries included."""
+    parts = [b.get("text") or b.get("sql") or b.get("note") or "" for b in task]
+    return " ".join([*parts, hint])
+
+
+def _output_names(sql: str) -> list[str]:
+    import sqlglot
+
+    try:
+        tree = sqlglot.parse_one(_statement(sql), dialect="duckdb")
+    except sqlglot.errors.ParseError:
+        return []
+    select = tree if hasattr(tree, "named_selects") else None
+    return [n for n in (select.named_selects if select else []) if n and n != "*"]
+
+
+def _named(name: str, said: str) -> bool:
+    """Whether a task names a column: in backticks, or as a word of its own."""
+    return (
+        f"`{name}`" in said or re.search(rf"(?<![\w`]){re.escape(name)}(?![\w`])", said) is not None
+    )
+
+
 def _orders(sql: str) -> bool:
     """Whether a query sorts its result at the top: then its row order is part of it."""
     import sqlglot
@@ -642,8 +674,12 @@ def _solved(title: str, body: list[str]) -> dict:
     if first is not None and lead.get("run", True):
         exercise["reference"] = _statement(lead["sql"])
         exercise["tables"] = _tables_of(exercise["reference"])
-        if _orders(exercise["reference"]):
+        said = _said(task, exercise.get("hint", ""))
+        # The row order counts only when the task asks for one (2026-11-05).
+        if _orders(exercise["reference"]) and re.search(_ORDER_WORDS, said):
             exercise["ordered"] = True
+        # Names count only for the columns the task names; any other may be called anything.
+        exercise["names"] = [n for n in _output_names(exercise["reference"]) if _named(n, said)]
         rest = solution[first + 1 :]
         if len(rest) > 1 and rest[1].get("result"):
             stated = rest[1]
@@ -662,6 +698,7 @@ def _solved(title: str, body: list[str]) -> dict:
         "tables",
         "reference",
         "ordered",
+        "names",
         "hint",
         "questions",
         "worked",

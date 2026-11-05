@@ -314,6 +314,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT employee_id, COUNT(*) AS so_don\nFROM orders\nWHERE employee_id IS NOT NULL\nGROUP BY employee_id\nHAVING COUNT(*) >= 8",
+        "names": ["employee_id", "so_don"],
         "hint": "loại đơn online trước khi chia nhóm, rồi lọc nhóm bằng `HAVING`.",
         "result": {
           "table": [["employee_id", "so_don"], ["6", "8"]]
@@ -334,6 +335,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees\nWHERE job_title <> 'Thực tập sinh'\nGROUP BY department_id\nHAVING AVG(salary) > 20000\nORDER BY luong_tb DESC",
         "ordered": true,
+        "names": ["department_id", "so_nv", "luong_tb"],
         "hint": "\"không tính thực tập sinh\" là điều kiện trên từng dòng, dựa vào `job_title`; \"lương trung bình trên 20000\" là điều kiện trên nhóm.",
         "result": {
           "table": [
@@ -362,6 +364,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nHAVING SUM(total_amount) > 40000\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "doanh_thu"],
         "hint": "tìm những chỗ dùng alias ngoài `ORDER BY`, và thay chúng bằng biểu thức gốc.",
         "result": {
           "table": [["nam", "doanh_thu"], ["2024", "41950"]]

@@ -361,6 +361,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id NULLS FIRST, salary DESC, full_name",
         "ordered": true,
+        "names": ["full_name", "department_id", "salary"],
         "hint": "có ba khóa sắp xếp; khóa đầu tiên cần `NULLS FIRST`, khóa thứ hai giảm dần.",
         "result": {
           "table": [
@@ -400,6 +401,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price, stock, price * stock AS gia_tri_ton\nFROM products\nORDER BY gia_tri_ton DESC NULLS LAST, product_name",
         "ordered": true,
+        "names": ["product_name", "price", "stock", "gia_tri_ton"],
         "hint": "sắp theo alias `gia_tri_ton` được, vì `ORDER BY` chạy sau `SELECT`; ghi rõ vị trí của `NULL`.",
         "result": {
           "table": [

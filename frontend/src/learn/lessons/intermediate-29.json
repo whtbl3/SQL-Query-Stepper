@@ -20,6 +20,7 @@
         "tables": ["products", "reviews"],
         "reference": "SELECT p.product_id, p.product_name\nFROM products p\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM reviews r\n    WHERE r.product_id = p.product_id\n)\nORDER BY p.product_id",
         "ordered": true,
+        "names": ["product_id", "product_name"],
         "hint": "với mỗi sản phẩm, truy vấn con tìm các đánh giá của chính sản phẩm đó.",
         "result": {
           "table": [
@@ -51,6 +52,7 @@
         "tables": ["products", "order_items", "orders", "reviews"],
         "reference": "SELECT p.product_id, p.product_name\nFROM products p\nWHERE EXISTS (\n        SELECT 1\n        FROM order_items oi\n        JOIN orders o ON o.order_id = oi.order_id\n        WHERE oi.product_id = p.product_id\n          AND o.status = 'delivered'\n      )\n  AND NOT EXISTS (\n        SELECT 1\n        FROM reviews r\n        WHERE r.product_id = p.product_id\n      )\nORDER BY p.product_id",
         "ordered": true,
+        "names": ["product_id", "product_name"],
         "hint": "một `EXISTS` cho điều kiện \"đã giao\", một `NOT EXISTS` cho điều kiện \"chưa có đánh giá\". Truy vấn con của `EXISTS` cần nối `order_items` với `orders` để biết trạng thái đơn.",
         "result": {
           "table": [
@@ -80,6 +82,7 @@
         "tables": ["orders", "order_items", "reviews"],
         "reference": "SELECT DISTINCT o.customer_id, oi.product_id\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\n  AND NOT EXISTS (\n        SELECT 1\n        FROM reviews r\n        WHERE r.customer_id = o.customer_id\n          AND r.product_id = oi.product_id\n      )\nORDER BY o.customer_id, oi.product_id",
         "ordered": true,
+        "names": ["customer_id", "product_id"],
         "hint": "lấy các cặp (khách, sản phẩm) từ những đơn đã giao. Truy vấn con của `NOT EXISTS` cần khớp **cả hai** cột: cùng khách **và** cùng sản phẩm. Một khách có thể mua một sản phẩm nhiều lần, vậy cần gì để mỗi cặp chỉ xuất hiện một lần?",
         "result": {
           "table": [
@@ -111,6 +114,7 @@
         "tables": ["products", "reviews"],
         "reference": "WITH diem_sp AS (\n    SELECT product_id, COUNT(*) AS so_danh_gia, AVG(rating) AS diem_tb\n    FROM reviews\n    GROUP BY product_id\n)\nSELECT p.product_name, d.so_danh_gia, ROUND(d.diem_tb, 2) AS diem_tb\nFROM diem_sp d\nJOIN products p ON p.product_id = d.product_id\nWHERE d.diem_tb < (SELECT AVG(rating) FROM reviews)\nORDER BY d.diem_tb, p.product_name",
         "ordered": true,
+        "names": ["product_name", "so_danh_gia", "diem_tb"],
         "hint": "một CTE tính số lượt và điểm trung bình theo sản phẩm; câu lệnh chính so sánh với một truy vấn con tính điểm trung bình trên **toàn bộ** bảng `reviews`.",
         "result": {
           "table": [

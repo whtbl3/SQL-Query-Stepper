@@ -328,6 +328,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name, joined_date\nFROM customers\nORDER BY joined_date, customer_id\nLIMIT 5 OFFSET 5",
         "ordered": true,
+        "names": ["customer_id", "full_name", "joined_date"],
         "hint": "trang 2 với 5 dòng mỗi trang là `OFFSET (2 − 1) × 5`; thêm `customer_id` làm khóa phụ để phân trang ổn định.",
         "result": {
           "table": [
@@ -355,6 +356,7 @@
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nORDER BY price DESC NULLS LAST, product_id\nLIMIT 6 OFFSET 12",
         "ordered": true,
+        "names": ["product_id", "product_name", "price"],
         "hint": "`OFFSET (3 − 1) × 6 = 12`; có nhiều sản phẩm cùng giá nên cần khóa phụ duy nhất.",
         "result": {
           "table": [

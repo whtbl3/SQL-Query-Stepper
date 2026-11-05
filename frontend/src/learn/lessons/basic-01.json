@@ -291,6 +291,22 @@
         ],
         "tables": ["departments"],
         "reference": "SELECT * FROM departments",
+        "names": [],
+        "questions": [
+          {
+            "question": "Bảng `departments` có bao nhiêu cột?",
+            "fill": "3"
+          },
+          {
+            "question": "Và bao nhiêu dòng?",
+            "fill": "6"
+          },
+          {
+            "question": "Mỗi dòng của bảng là gì?",
+            "options": ["Một nhân viên", "Một phòng ban", "Một thành phố"],
+            "answer": 1
+          }
+        ],
         "result": {
           "table": [
             ["department_id", "department_name", "location"],
@@ -317,7 +333,20 @@
         ],
         "tables": ["suppliers"],
         "reference": "SELECT * FROM suppliers",
+        "names": [],
         "hint": "ô không có giá trị được hiển thị là `NULL`.",
+        "questions": [
+          {
+            "question": "Nhà cung cấp nào chưa có số điện thoại?",
+            "options": [
+              "Công ty May Việt",
+              "Linh kiện Bắc Hà",
+              "Phụ kiện Tân Tiến",
+              "Điện máy Sao Mai"
+            ],
+            "answer": 2
+          }
+        ],
         "result": {
           "table": [
             ["supplier_id", "supplier_name", "contact_name", "phone", "city"],

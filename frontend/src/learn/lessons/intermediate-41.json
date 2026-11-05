@@ -348,6 +348,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, salary,\n       LAG(salary) OVER (ORDER BY salary DESC, employee_id) AS luong_nguoi_tren,\n       LAG(salary) OVER (ORDER BY salary DESC, employee_id) - salary AS kem\nFROM employees\nORDER BY salary DESC, employee_id",
         "ordered": true,
+        "names": ["full_name", "salary", "luong_nguoi_tren", "kem"],
         "hint": "`LAG(salary)` với cùng thứ tự sắp xếp như bảng xếp hạng.",
         "result": {
           "table": [
@@ -379,6 +380,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH khoang_cach AS (\n    SELECT customer_id,\n           DATE_DIFF('day',\n                     LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id),\n                     order_date) AS so_ngay\n    FROM orders\n    WHERE status <> 'cancelled'\n)\nSELECT c.customer_id, c.full_name,\n       COUNT(kc.so_ngay) AS so_khoang,\n       ROUND(AVG(kc.so_ngay), 0) AS tb_ngay\nFROM khoang_cach kc\nJOIN customers c ON c.customer_id = kc.customer_id\nGROUP BY c.customer_id, c.full_name\nHAVING COUNT(kc.so_ngay) > 0\nORDER BY tb_ngay, c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_khoang", "tb_ngay"],
         "hint": "một CTE tính `DATE_DIFF` giữa mỗi đơn và đơn trước đó của cùng khách, bằng `LAG`. Đơn đầu tiên của mỗi khách có khoảng cách là `NULL`; `COUNT` và `AVG` sẽ tự bỏ qua nó.",
         "result": {
           "table": [
@@ -408,6 +410,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.month\n),\nco_thang_truoc AS (\n    SELECT month_start, month, doanh_thu,\n           LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc\n    FROM dt_thang\n)\nSELECT month, doanh_thu,\n       CASE\n           WHEN thang_truoc IS NULL THEN 'Chưa có dữ liệu'\n           WHEN doanh_thu > thang_truoc THEN 'Tăng'\n           WHEN doanh_thu < thang_truoc THEN 'Giảm'\n           ELSE 'Đi ngang'\n       END AS xu_huong\nFROM co_thang_truoc\nORDER BY month_start",
         "ordered": true,
+        "names": ["month", "doanh_thu", "xu_huong"],
         "hint": "tính doanh thu tháng trước bằng `LAG` trong một CTE, rồi dùng `CASE` ở câu lệnh chính. Nhánh nào nên đứng đầu trong `CASE`?",
         "result": {
           "table": [

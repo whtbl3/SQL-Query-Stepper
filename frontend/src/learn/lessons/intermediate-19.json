@@ -20,6 +20,7 @@
         "tables": ["customers", "suppliers"],
         "reference": "SELECT TRIM(full_name) AS ten, city, 'Khách hàng' AS loai\nFROM customers\nUNION ALL\nSELECT supplier_name, city, 'Nhà cung cấp'\nFROM suppliers\nORDER BY loai, ten",
         "ordered": true,
+        "names": ["ten", "city", "loai"],
         "hint": "hai vế có cùng ba cột; tên khách hàng cần được làm sạch bằng một hàm chuỗi trước khi xếp chồng.",
         "result": {
           "table": [
@@ -52,6 +53,7 @@
         "tables": ["customers", "departments"],
         "reference": "SELECT city FROM customers\nEXCEPT\nSELECT location FROM departments\nORDER BY city",
         "ordered": true,
+        "names": [],
         "hint": "(a) là phần riêng của một danh sách. (b) là phần chung của ba danh sách; một toán tử tập hợp có thể nối nhiều hơn hai vế, giống như `UNION` ở bài I15.",
         "result": {
           "table": [["city"], ["Cần Thơ"], ["Hải Phòng"], ["Nha Trang"]]
@@ -88,6 +90,7 @@
         "tables": ["customers", "suppliers"],
         "reference": "SELECT UPPER(REPLACE(TRIM(full_name), '  ', ' ')) AS ten_chuan\nFROM customers\nINTERSECT\nSELECT UPPER(REPLACE(TRIM(contact_name), '  ', ' '))\nFROM suppliers\nORDER BY ten_chuan",
         "ordered": true,
+        "names": ["ten_chuan"],
         "hint": "bạn đã chuẩn hóa tên khách hàng ở bài B30 bằng `TRIM`, `REPLACE` và `UPPER`. Hai vế phải được đưa về cùng một dạng.",
         "result": {
           "table": [["ten_chuan"], ["LÊ VĂN CƯỜNG"], ["PHẠM THỊ DUNG"]]
@@ -123,6 +126,7 @@
         "tables": ["orders", "reviews"],
         "reference": "SELECT order_date AS ngay, 'Đặt đơn' AS hoat_dong,\n       order_id AS ma, status AS chi_tiet\nFROM orders\nWHERE customer_id = 4\nUNION ALL\nSELECT review_date, 'Đánh giá',\n       review_id, CAST(rating AS VARCHAR) || ' sao'\nFROM reviews\nWHERE customer_id = 4\nORDER BY ngay",
         "ordered": true,
+        "names": ["ngay", "hoat_dong", "ma", "chi_tiet"],
         "hint": "đơn hàng và đánh giá là hai loại sự kiện khác nhau, nằm ở hai bảng khác nhau, nhưng có thể đưa về cùng một \"khuôn\" bốn cột. Cột `chi_tiet` của hai vế phải cùng kiểu: trạng thái là chuỗi, còn số sao là số nguyên, vậy cần làm gì với số sao?",
         "result": {
           "table": [

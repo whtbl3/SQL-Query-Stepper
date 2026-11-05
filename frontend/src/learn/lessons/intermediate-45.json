@@ -283,6 +283,7 @@
         "tables": ["orders", "employees"],
         "reference": "WITH doanh_so AS (\n    SELECT EXTRACT(QUARTER FROM o.order_date) AS quy,\n           e.employee_id, e.full_name,\n           SUM(o.total_amount) AS doanh_so\n    FROM orders o\n    JOIN employees e ON e.employee_id = o.employee_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\n    GROUP BY EXTRACT(QUARTER FROM o.order_date), e.employee_id, e.full_name\n),\nxep_hang AS (\n    SELECT quy, full_name, doanh_so,\n           RANK() OVER (PARTITION BY quy ORDER BY doanh_so DESC) AS hang\n    FROM doanh_so\n)\nSELECT quy, full_name, doanh_so\nFROM xep_hang\nWHERE hang = 1\nORDER BY quy",
         "ordered": true,
+        "names": ["quy", "full_name", "doanh_so"],
         "hint": "hãy đi qua bốn bước. Mỗi dòng của kết quả là một quý (có thể nhiều hơn nếu đồng hạng). CTE thứ nhất có độ chi tiết là (quý, nhân viên); CTE thứ hai xếp hạng trong mỗi quý. Đơn online có cần không?",
         "result": {
           "table": [
@@ -309,6 +310,7 @@
         "tables": ["categories", "order_items", "orders", "products"],
         "reference": "WITH don_theo_danh_muc AS (\n    SELECT p.category_id, o.order_id, o.status\n    FROM order_items oi\n    JOIN orders o   ON o.order_id = oi.order_id\n    JOIN products p ON p.product_id = oi.product_id\n    GROUP BY p.category_id, o.order_id, o.status\n)\nSELECT cat.category_name,\n       COUNT(*) AS so_don,\n       SUM(CASE WHEN d.status = 'cancelled' THEN 1 ELSE 0 END) AS so_huy,\n       ROUND(100.0 * SUM(CASE WHEN d.status = 'cancelled' THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 1) AS ty_le_huy\nFROM don_theo_danh_muc d\nJOIN categories cat ON cat.category_id = d.category_id\nGROUP BY cat.category_name\nORDER BY ty_le_huy DESC, cat.category_name",
         "ordered": true,
+        "names": ["category_name", "so_don", "so_huy", "ty_le_huy"],
         "hint": "cẩn thận với độ chi tiết. Một đơn có thể có **hai** sản phẩm cùng một danh mục, và nếu đếm theo dòng hàng, đơn đó sẽ bị đếm hai lần. Hãy tạo một CTE có độ chi tiết là (danh mục, đơn hàng), mỗi cặp đúng một dòng, rồi mới đếm.",
         "result": {
           "table": [

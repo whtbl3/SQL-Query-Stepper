@@ -353,6 +353,15 @@
         "tables": ["orders", "customers", "order_items", "products"],
         "reference": "SELECT o.order_id, o.order_date, c.full_name, p.product_name,\n       oi.quantity, oi.unit_price, oi.quantity * oi.unit_price AS thanh_tien\nFROM orders o\nJOIN customers c    ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p     ON p.product_id = oi.product_id\nWHERE o.order_id = 16\nORDER BY thanh_tien DESC",
         "ordered": true,
+        "names": [
+          "order_id",
+          "order_date",
+          "full_name",
+          "product_name",
+          "quantity",
+          "unit_price",
+          "thanh_tien"
+        ],
         "hint": "cần bốn bảng `orders`, `customers`, `order_items`, `products`, tức ba `JOIN`.",
         "result": {
           "table": [
@@ -385,6 +394,7 @@
         "tables": ["order_items", "orders", "products", "suppliers"],
         "reference": "SELECT s.supplier_name,\n       SUM(oi.quantity) AS so_luong,\n       SUM(oi.quantity * oi.unit_price) AS doanh_thu\nFROM order_items oi\nJOIN orders o    ON o.order_id = oi.order_id\nJOIN products p  ON p.product_id = oi.product_id\nJOIN suppliers s ON s.supplier_id = p.supplier_id\nWHERE o.status <> 'cancelled'\nGROUP BY s.supplier_name\nORDER BY doanh_thu DESC",
         "ordered": true,
+        "names": ["supplier_name", "so_luong", "doanh_thu"],
         "hint": "đường đi là `order_items → orders` (để lọc trạng thái) và `order_items → products → suppliers`.",
         "result": {
           "table": [
@@ -412,6 +422,7 @@
         "tables": ["customers", "orders", "order_items", "products", "suppliers"],
         "reference": "SELECT DISTINCT c.customer_id, c.full_name\nFROM customers c\nJOIN orders o       ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nJOIN products p     ON p.product_id = oi.product_id\nJOIN suppliers s    ON s.supplier_id = p.supplier_id\nWHERE s.supplier_name = 'Điện máy Sao Mai'\n  AND o.status <> 'cancelled'\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name"],
         "hint": "đường đi từ khách hàng tới nhà cung cấp gồm bốn bước nối. Một khách mua nhiều sản phẩm của nhà cung cấp này sẽ xuất hiện nhiều lần, vậy bạn cần gì để mỗi khách chỉ hiện một lần?",
         "result": {
           "table": [

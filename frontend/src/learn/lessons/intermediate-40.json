@@ -337,6 +337,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n)\nSELECT year, month, doanh_thu,\n       SUM(doanh_thu) OVER (PARTITION BY year ORDER BY month_start\n                            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS luy_ke_nam\nFROM dt_thang\nORDER BY month_start",
         "ordered": true,
+        "names": ["year", "month", "doanh_thu", "luy_ke_nam"],
         "hint": "dựng doanh thu theo tháng từ bảng `months` trong một CTE, như trong bài, nhưng không lọc năm. Lũy kế cần bắt đầu lại vào tháng 1 của mỗi năm.",
         "result": {
           "table": [
@@ -374,6 +375,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.month\n),\nluy_ke AS (\n    SELECT month_start, month,\n           SUM(doanh_thu) OVER (ORDER BY month_start\n                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS luy_ke\n    FROM dt_thang\n)\nSELECT month, luy_ke, ROUND(100.0 * luy_ke / 40000, 1) AS phan_tram\nFROM luy_ke\nORDER BY month_start",
         "ordered": true,
+        "names": ["month", "luy_ke", "phan_tram"],
         "hint": "tính lũy kế trong một CTE thứ hai, rồi chia cho 40000 ở câu lệnh chính. Nhớ nhân với `100.0`.",
         "result": {
           "table": [
@@ -408,6 +410,7 @@
         "tables": ["order_items", "orders"],
         "reference": "SELECT o.order_id, o.order_date, oi.quantity,\n       SUM(oi.quantity) OVER (ORDER BY o.order_date, o.order_id\n                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS da_xuat\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE oi.product_id = 8\n  AND o.status <> 'cancelled'\nORDER BY o.order_date, o.order_id",
         "ordered": true,
+        "names": ["order_id", "order_date", "quantity", "da_xuat"],
         "hint": "nối `order_items` với `orders` để có ngày đặt và trạng thái. Đây là một bảng kiểu sổ cái, nên mỗi dòng phải có lũy kế riêng.",
         "result": {
           "table": [

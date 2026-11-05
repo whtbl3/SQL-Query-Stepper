@@ -297,6 +297,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name,\n       COUNT(o.order_id) AS so_don,\n       SUM(CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END) AS da_giao,\n       SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS da_huy\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.full_name\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_don", "da_giao", "da_huy"],
         "hint": "`customers LEFT JOIN orders`. Với khách chưa mua, `o.status` là `NULL`, vậy `CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END` cho ra bao nhiêu? Và nên đếm tổng số đơn bằng gì?",
         "result": {
           "table": [
@@ -326,6 +327,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN status = 'shipping'  THEN 1 ELSE 0 END) AS shipping,\n       SUM(CASE WHEN status = 'pending'   THEN 1 ELSE 0 END) AS pending,\n       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,\n       COUNT(*) AS tong\nFROM orders\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "delivered", "shipping", "pending", "cancelled", "tong"],
         "hint": "nhóm theo năm của `order_date`; mỗi trạng thái là một cột `SUM(CASE …)`.",
         "result": {
           "table": [
@@ -350,6 +352,7 @@
         "tables": ["order_items", "orders", "products", "categories"],
         "reference": "SELECT cha.category_name AS nhom,\n       SUM(CASE WHEN o.order_date < DATE '2025-01-01'\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS nam_2024,\n       SUM(CASE WHEN o.order_date >= DATE '2025-01-01'\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS nam_2025\nFROM order_items oi\nJOIN orders o       ON o.order_id = oi.order_id\nJOIN products p     ON p.product_id = oi.product_id\nJOIN categories con ON con.category_id = p.category_id\nJOIN categories cha ON cha.category_id = con.parent_id\nWHERE o.status = 'delivered'\nGROUP BY cha.category_name\nORDER BY nhom",
         "ordered": true,
+        "names": ["nhom", "nam_2024", "nam_2025"],
         "hint": "đường đi `order_items → orders` (trạng thái và ngày) và `order_items → products → categories (con) → categories (cha)`. Mỗi cột năm là một `SUM(CASE WHEN … THEN oi.quantity * oi.unit_price ELSE 0 END)`.",
         "result": {
           "table": [

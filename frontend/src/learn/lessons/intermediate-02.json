@@ -329,6 +329,7 @@
         "tables": ["orders", "customers"],
         "reference": "SELECT o.order_id, o.order_date, o.status, c.full_name, c.city\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nORDER BY o.order_id",
         "ordered": true,
+        "names": ["order_id", "order_date", "status", "full_name", "city"],
         "hint": "nối `orders` với `customers` theo `customer_id`, đặt alias `o` và `c`.",
         "result": {
           "table": [
@@ -357,6 +358,7 @@
         "tables": ["products", "categories"],
         "reference": "SELECT p.product_name, p.price, c.category_name\nFROM products p\nJOIN categories c ON p.category_id = c.category_id\nWHERE p.price > 1000\nORDER BY p.price DESC",
         "ordered": true,
+        "names": ["product_name", "price", "category_name"],
         "hint": "nối `products` với `categories` theo `category_id`, rồi lọc giá trong `WHERE`.",
         "result": {
           "table": [
@@ -384,6 +386,7 @@
         "tables": ["orders", "customers"],
         "reference": "SELECT c.city, COUNT(*) AS so_don, SUM(o.total_amount) AS doanh_thu\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.city\nORDER BY doanh_thu DESC",
         "ordered": true,
+        "names": ["city", "so_don", "doanh_thu"],
         "hint": "thành phố nằm ở `customers`, tiền nằm ở `orders`, nên cần nối; lọc đơn đã giao trước khi nhóm theo `c.city`.",
         "result": {
           "table": [

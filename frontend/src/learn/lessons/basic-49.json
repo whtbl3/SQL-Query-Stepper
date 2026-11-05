@@ -17,6 +17,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, ROUND(AVG(salary), 1) AS luong_tb\nFROM employees\nGROUP BY department_id\nHAVING AVG(salary) > 25000\nORDER BY luong_tb DESC",
         "ordered": true,
+        "names": ["department_id", "luong_tb"],
         "hint": "`HAVING AVG(salary) > 25000`; chỉ làm tròn ở `SELECT`, còn điều kiện thì dùng giá trị gốc.",
         "result": {
           "table": [["department_id", "luong_tb"], ["1", "60000.0"], ["3", "28500.0"]]
@@ -37,6 +38,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) >= 3 AND AVG(salary) >= 20000\nORDER BY department_id",
         "ordered": true,
+        "names": ["department_id", "so_nv", "luong_tb"],
         "hint": "hai điều kiện nhóm, ghép bằng `AND` trong `HAVING`.",
         "result": {
           "table": [
@@ -62,6 +64,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, MAX(salary) AS luong_cao_nhat\nFROM employees\nGROUP BY department_id\nHAVING MAX(salary) > 30000\nORDER BY department_id",
         "ordered": true,
+        "names": ["department_id", "luong_cao_nhat"],
         "hint": "\"có ít nhất một người lương trên 30000\" tương đương với \"lương cao nhất của phòng trên 30000\".",
         "result": {
           "table": [
@@ -88,6 +91,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, MAX(salary) - MIN(salary) AS chenh_lech\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) >= 2\nORDER BY chenh_lech DESC\nLIMIT 1",
         "ordered": true,
+        "names": ["department_id", "chenh_lech"],
         "hint": "chênh lệch bằng `MAX(salary) - MIN(salary)`; loại phòng chỉ có một người bằng `HAVING COUNT(*) >= 2`; sắp giảm dần rồi lấy một dòng.",
         "result": {
           "table": [["department_id", "chenh_lech"], ["2", "22000"]]

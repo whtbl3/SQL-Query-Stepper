@@ -300,6 +300,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT COUNT(*) AS so_sp,\n       COUNT(price) AS co_gia,\n       ROUND(AVG(price), 1) AS gia_tb,\n       ROUND(SUM(price) * 1.0 / COUNT(*), 1) AS gia_tb_tinh_ca_null\nFROM products",
+        "names": ["so_sp", "co_gia", "gia_tb", "gia_tb_tinh_ca_null"],
         "hint": "`AVG(price)` tự bỏ qua `NULL`; coi `NULL` là 0 tương đương với chia tổng cho **số dòng**.",
         "result": {
           "table": [
@@ -322,6 +323,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status = 'returned'",
+        "names": ["so_don", "doanh_thu"],
         "hint": "lọc `status = 'returned'`, dùng `COUNT(*)` và `SUM(total_amount)`, rồi so với bảng quy tắc ở đầu bài.",
         "result": {
           "table": [["so_don", "doanh_thu"], ["0", "NULL"]]

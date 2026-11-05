@@ -20,6 +20,7 @@
         "tables": ["products", "categories"],
         "reference": "SELECT p.product_name,\n       c.category_name AS danh_muc,\n       pc.category_name AS danh_muc_cha\nFROM products p\nJOIN categories c  ON p.category_id = c.category_id\nJOIN categories pc ON c.parent_id = pc.category_id\nORDER BY danh_muc_cha, danh_muc, p.product_name",
         "ordered": true,
+        "names": ["product_name", "danh_muc", "danh_muc_cha"],
         "hint": "`categories` đóng hai vai, danh mục con (`c`) và danh mục cha (`pc`). Danh mục cha của `c` là danh mục có mã bằng `c.parent_id`.",
         "result": {
           "table": [
@@ -51,6 +52,7 @@
         "tables": ["products", "categories"],
         "reference": "SELECT pc.category_name AS danh_muc_cha,\n       COUNT(*) AS so_sp,\n       ROUND(AVG(p.price), 0) AS gia_tb,\n       SUM(p.stock) AS ton_kho\nFROM products p\nJOIN categories c  ON p.category_id = c.category_id\nJOIN categories pc ON c.parent_id = pc.category_id\nGROUP BY pc.category_name\nORDER BY so_sp DESC",
         "ordered": true,
+        "names": ["danh_muc_cha", "so_sp", "gia_tb", "ton_kho"],
         "hint": "dùng lại phép nối của Bài 1, rồi nhóm theo tên danh mục cha.",
         "result": {
           "table": [
@@ -76,6 +78,7 @@
         "tables": ["order_items", "orders", "products", "categories"],
         "reference": "SELECT pc.category_name AS danh_muc_cha,\n       SUM(oi.quantity) AS so_luong,\n       SUM(oi.quantity * oi.unit_price) AS doanh_thu\nFROM order_items oi\nJOIN orders o      ON o.order_id = oi.order_id\nJOIN products p    ON p.product_id = oi.product_id\nJOIN categories c  ON p.category_id = c.category_id\nJOIN categories pc ON c.parent_id = pc.category_id\nWHERE o.status = 'delivered'\nGROUP BY pc.category_name\nORDER BY doanh_thu DESC",
         "ordered": true,
+        "names": ["danh_muc_cha", "so_luong", "doanh_thu"],
         "hint": "đường đi là `order_items → orders` (lọc trạng thái) và `order_items → products → categories (con) → categories (cha)`. Doanh thu tính từ dòng hàng.",
         "result": {
           "table": [
@@ -101,6 +104,7 @@
         "tables": ["products", "order_items", "categories"],
         "reference": "SELECT c.category_name AS danh_muc, COUNT(*) AS so_sp_chua_ban\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nJOIN categories c        ON p.category_id = c.category_id\nWHERE oi.product_id IS NULL\nGROUP BY c.category_name\nORDER BY c.category_name",
         "ordered": true,
+        "names": ["danh_muc", "so_sp_chua_ban"],
         "hint": "sản phẩm chưa bán là sản phẩm không có dòng khớp nào ở `order_items`. Bạn đã thấy cách tìm những dòng như vậy ở bài I05.",
         "result": {
           "table": [["danh_muc", "so_sp_chua_ban"], ["Phụ kiện điện tử", "1"], ["Áo", "1"]]

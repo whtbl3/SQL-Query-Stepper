@@ -184,6 +184,24 @@ Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FRO
 
 Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?
 
+**Câu hỏi về kết quả**
+
+Bảng `departments` có bao nhiêu cột?
+
+**Đáp án:** 3
+
+Và bao nhiêu dòng?
+
+**Đáp án:** 6
+
+Mỗi dòng của bảng là gì?
+
+- A. Một nhân viên
+- B. Một phòng ban
+- C. Một thành phố
+
+**Đáp án: B.**
+
 **Lời giải**
 
 ```sql
@@ -208,6 +226,17 @@ Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 
 Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**.
 
 Gợi ý: ô không có giá trị được hiển thị là `NULL`.
+
+**Câu hỏi về kết quả**
+
+Nhà cung cấp nào chưa có số điện thoại?
+
+- A. Công ty May Việt
+- B. Linh kiện Bắc Hà
+- C. Phụ kiện Tân Tiến
+- D. Điện máy Sao Mai
+
+**Đáp án: C.**
 
 **Lời giải**
 

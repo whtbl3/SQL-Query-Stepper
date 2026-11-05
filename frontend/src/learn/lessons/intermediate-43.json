@@ -26,6 +26,7 @@
         "tables": ["products"],
         "reference": "WITH xep_hang AS (\n    SELECT category_id, product_name, price,\n           ROW_NUMBER() OVER (PARTITION BY category_id\n                              ORDER BY price DESC NULLS LAST, product_id) AS hang\n    FROM products\n)\nSELECT category_id, hang, product_name, price\nFROM xep_hang\nWHERE hang <= 3\nORDER BY category_id, hang",
         "ordered": true,
+        "names": ["category_id", "hang", "product_name", "price"],
         "hint": "\"đúng ba\" nghĩa là cần `ROW_NUMBER`. Đừng quên `NULLS LAST` và khóa sắp xếp phụ trong `OVER`.",
         "result": {
           "table": [
@@ -57,6 +58,7 @@
         "tables": ["order_items", "orders", "products"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n),\nxep_hang AS (\n    SELECT p.category_id, p.product_name, bh.so_luong,\n           RANK() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS hang\n    FROM ban_hang bh\n    JOIN products p ON p.product_id = bh.product_id\n)\nSELECT category_id, product_name, so_luong\nFROM xep_hang\nWHERE hang = 1\nORDER BY category_id, product_name",
         "ordered": true,
+        "names": ["category_id", "product_name", "so_luong"],
         "hint": "cần hai CTE: một CTE tính số lượng bán theo sản phẩm, một CTE xếp hạng trong từng danh mục.",
         "result": {
           "table": [
@@ -91,6 +93,7 @@
         "tables": ["products", "order_items", "orders"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n)\nSELECT p.category_id, p.product_name, bh.so_luong,\n       ROW_NUMBER() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC, p.product_id) AS rn,\n       RANK()       OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS rk,\n       DENSE_RANK() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS dr\nFROM ban_hang bh\nJOIN products p ON p.product_id = bh.product_id\nWHERE p.category_id IN (7, 8)\nORDER BY p.category_id, rn",
         "ordered": true,
+        "names": ["category_id", "product_name", "so_luong", "rn", "rk", "dr"],
         "hint": "dùng lại hai CTE của Bài 2, thêm ba hàm xếp hạng với cùng `PARTITION BY` và `ORDER BY`.",
         "result": {
           "table": [
@@ -130,6 +133,7 @@
         "tables": ["order_items", "orders", "products", "categories"],
         "reference": "WITH doanh_thu_sp AS (\n    SELECT oi.product_id, SUM(oi.quantity * oi.unit_price) AS doanh_thu\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n),\nxep_hang AS (\n    SELECT cha.category_name AS nhom, p.product_name, d.doanh_thu,\n           ROW_NUMBER() OVER (PARTITION BY cha.category_id\n                              ORDER BY d.doanh_thu DESC, p.product_id) AS hang\n    FROM doanh_thu_sp d\n    JOIN products p     ON p.product_id = d.product_id\n    JOIN categories con ON con.category_id = p.category_id\n    JOIN categories cha ON cha.category_id = con.parent_id\n)\nSELECT nhom, product_name, doanh_thu\nFROM xep_hang\nWHERE hang = 1\nORDER BY nhom",
         "ordered": true,
+        "names": ["nhom", "product_name", "doanh_thu"],
         "hint": "phân vùng lần này là danh mục **cha**, nên cần nối `products` với `categories` hai lần, như ở bài I12.",
         "result": {
           "table": [

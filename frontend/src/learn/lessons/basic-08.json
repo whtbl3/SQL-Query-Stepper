@@ -302,6 +302,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, department_id, salary\nFROM employees\nWHERE (department_id = 2 OR department_id = 4) AND salary > 16000",
+        "names": ["full_name", "department_id", "salary"],
         "hint": "điều kiện gồm một phần \"hoặc\" (phòng ban) và một phần \"và\" (lương). Phần \"hoặc\" phải nằm trong ngoặc.",
         "result": {
           "table": [
@@ -328,6 +329,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, category_id, price, stock\nFROM products\nWHERE (category_id = 6 OR category_id = 7) AND stock > 0 AND price >= 500",
+        "names": ["product_name", "category_id", "price", "stock"],
         "hint": "có ba ý, nhưng chỉ phần danh mục là \"hoặc\"; hai ý còn lại ghép bằng `AND`.",
         "result": {
           "table": [

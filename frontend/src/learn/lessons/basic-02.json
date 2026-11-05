@@ -303,7 +303,15 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT * FROM customers",
+        "names": [],
         "hint": "so sánh cách viết hoa của các tên với nhau, chú ý các khách số 2, 3, 4, 5. Trong kết quả dưới đây, dấu · biểu thị một khoảng trắng.",
+        "questions": [
+          {
+            "question": "Tên nào dưới đây được nhập không chuẩn?",
+            "options": ["Nguyễn Văn An", "trần thị bình", "Bùi Thị Hạnh", "Dương Thị Lan"],
+            "answer": 1
+          }
+        ],
         "result": {
           "table": [
             ["customer_id", "full_name", "email", "phone", "city", "joined_date"],
@@ -398,7 +406,19 @@
         ],
         "tables": ["reviews"],
         "reference": "SELECT * FROM reviews",
+        "names": [],
         "hint": "đếm số dòng trong kết quả, rồi nhìn từng cột xem cột nào có ô `NULL`.",
+        "questions": [
+          {
+            "question": "Có bao nhiêu đánh giá?",
+            "fill": "20"
+          },
+          {
+            "question": "Cột nào có giá trị `NULL`?",
+            "options": ["`rating`", "`review_date`", "`comment`", "`customer_id`"],
+            "answer": 2
+          }
+        ],
         "result": {
           "table": [
             ["review_id", "product_id", "customer_id", "rating", "review_date", "comment"],

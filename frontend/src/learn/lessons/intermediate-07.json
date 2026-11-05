@@ -394,6 +394,7 @@
         "tables": ["employees"],
         "reference": "SELECT e.full_name AS nhan_vien, e.job_title, m.full_name AS quan_ly\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.employee_id\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["nhan_vien", "job_title", "quan_ly"],
         "hint": "hai alias `e` và `m`; danh sách cần đủ mọi nhân viên, kể cả người không có quản lý.",
         "result": {
           "table": [
@@ -423,6 +424,7 @@
         "tables": ["employees"],
         "reference": "SELECT m.full_name AS quan_ly,\n       COUNT(*) AS so_nguoi,\n       SUM(e.salary) AS tong_luong_doi\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id\nGROUP BY m.employee_id, m.full_name\nORDER BY so_nguoi DESC, quan_ly",
         "ordered": true,
+        "names": ["quan_ly", "so_nguoi", "tong_luong_doi"],
         "hint": "nhóm theo vai quản lý; lương của đội là lương của các nhân viên trong vai `e`.",
         "result": {
           "table": [
@@ -452,6 +454,7 @@
         "tables": ["employees"],
         "reference": "SELECT e.full_name AS nhan_vien, e.department_id AS phong_nv,\n       m.full_name AS quan_ly, m.department_id AS phong_ql\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id\nWHERE e.department_id <> m.department_id\n   OR e.department_id IS NULL\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["nhan_vien", "phong_nv", "quan_ly", "phong_ql"],
         "hint": "người không có quản lý không thuộc diện xét. Còn `<>` có giữ được dòng có `NULL` không?",
         "result": {
           "table": [

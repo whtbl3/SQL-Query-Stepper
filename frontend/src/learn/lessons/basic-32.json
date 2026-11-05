@@ -309,6 +309,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(*) AS so_don_da_giao\nFROM orders\nWHERE status = 'delivered'",
+        "names": ["so_don_da_giao"],
         "hint": "đếm trên bảng `orders`, sau khi lọc `status = 'delivered'`.",
         "result": {
           "table": [["so_don_da_giao"], ["29"]]
@@ -328,6 +329,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT COUNT(*) AS so_nhan_vien\nFROM employees\nWHERE department_id = 2 AND salary >= 15000",
+        "names": ["so_nhan_vien"],
         "hint": "hai điều kiện ghép bằng `AND`; đếm sau khi lọc.",
         "result": {
           "table": [["so_nhan_vien"], ["4"]]
@@ -347,6 +349,7 @@
         ],
         "tables": ["order_items"],
         "reference": "SELECT COUNT(*) AS so_dong_hang\nFROM order_items\nWHERE order_id = 5",
+        "names": ["so_dong_hang"],
         "hint": "thông tin từng sản phẩm trong đơn nằm ở bảng `order_items`.",
         "result": {
           "table": [["so_dong_hang"], ["5"]]

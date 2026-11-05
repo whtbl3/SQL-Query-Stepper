@@ -19,6 +19,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, stock\nFROM products\nWHERE stock = 0",
+        "names": ["product_id", "product_name", "stock"],
         "hint": "\"hết hàng\" nghĩa là tồn kho bằng 0.",
         "result": {
           "table": [
@@ -42,6 +43,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products\nWHERE category_id = 8 AND price BETWEEN 200 AND 1000",
+        "names": ["product_name", "price"],
         "hint": "hai điều kiện, một cho danh mục và một cho khoảng giá với `BETWEEN`.",
         "result": {
           "table": [
@@ -67,6 +69,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%sạc%'",
+        "names": ["product_id", "product_name", "price"],
         "hint": "một sản phẩm có chữ \"Sạc\" viết hoa ở ngay đầu tên.",
         "result": {
           "table": [
@@ -90,6 +93,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, supplier_id, price, stock\nFROM products\nWHERE supplier_id IN (2, 4) AND price < 1000 AND stock > 0",
+        "names": ["product_name", "supplier_id", "price", "stock"],
         "hint": "dùng `supplier_id IN (2, 4)` thay cho chuỗi `OR`; cách này còn giúp bạn tránh được lỗi thiếu ngoặc.",
         "result": {
           "table": [

@@ -323,6 +323,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.full_name\nORDER BY so_don DESC, c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_don"],
         "hint": "đặt `customers` bên trái, `LEFT JOIN orders`, và đếm một cột của `orders`.",
         "result": {
           "table": [
@@ -352,6 +353,7 @@
         "tables": ["departments", "employees"],
         "reference": "SELECT d.department_name, d.location,\n       COUNT(e.employee_id) AS so_nv,\n       SUM(e.salary) AS quy_luong\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_name, d.location\nORDER BY d.department_name",
         "ordered": true,
+        "names": ["department_name", "location", "so_nv", "quy_luong"],
         "hint": "đặt `departments` bên trái; dùng `COUNT(e.employee_id)` và `SUM(e.salary)`. Thử đoán trước: phòng không có nhân viên thì quỹ lương là bao nhiêu?",
         "result": {
           "table": [
@@ -380,6 +382,7 @@
         "tables": ["products", "suppliers"],
         "reference": "SELECT p.product_name, s.supplier_name, s.city\nFROM products p\nLEFT JOIN suppliers s ON p.supplier_id = s.supplier_id\nORDER BY p.product_name",
         "ordered": true,
+        "names": ["product_name", "supplier_name", "city"],
         "hint": "đặt `products` bên trái và `LEFT JOIN suppliers` theo `supplier_id`.",
         "result": {
           "table": [

@@ -374,6 +374,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products\nWHERE price > (SELECT AVG(price) FROM products)\nORDER BY price DESC",
         "ordered": true,
+        "names": ["product_name", "price"],
         "hint": "so sánh `price` với một truy vấn con tính `AVG(price)`.",
         "result": {
           "table": [
@@ -399,6 +400,7 @@
         ],
         "tables": ["orders", "customers"],
         "reference": "SELECT o.order_id, o.order_date, c.full_name, o.status, o.total_amount\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.order_date = (SELECT MAX(order_date) FROM orders)",
+        "names": ["order_id", "order_date", "full_name", "status", "total_amount"],
         "hint": "ngày đặt của đơn mới nhất là `MAX(order_date)`. Dùng nó trong `WHERE` của một câu lệnh có nối `customers`.",
         "result": {
           "table": [
@@ -422,6 +424,7 @@
         "tables": ["employees", "departments"],
         "reference": "SELECT d.department_name,\n       SUM(e.salary) AS quy_luong,\n       ROUND(100.0 * SUM(e.salary) / (SELECT SUM(salary) FROM employees), 1) AS ty_le\nFROM employees e\nLEFT JOIN departments d ON e.department_id = d.department_id\nGROUP BY d.department_name\nORDER BY ty_le DESC",
         "ordered": true,
+        "names": ["department_name", "quy_luong", "ty_le"],
         "hint": "mẫu số là một truy vấn con tính tổng lương của cả công ty. Để tính cả người chưa có phòng ban, kiểu nối nào là phù hợp?",
         "result": {
           "table": [

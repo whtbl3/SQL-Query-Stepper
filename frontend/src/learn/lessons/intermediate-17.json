@@ -341,6 +341,7 @@
         "tables": ["departments", "employees"],
         "reference": "SELECT e.full_name, d.department_name, 'khớp' AS trang_thai\nFROM employees e\nJOIN departments d ON e.department_id = d.department_id\nUNION ALL\nSELECT e.full_name, NULL, 'nhân viên chưa có phòng'\nFROM employees e\nLEFT JOIN departments d ON e.department_id = d.department_id\nWHERE d.department_id IS NULL\nUNION ALL\nSELECT NULL, d.department_name, 'phòng chưa có nhân viên'\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nWHERE e.employee_id IS NULL\nORDER BY trang_thai, department_name, full_name",
         "ordered": true,
+        "names": ["full_name", "department_name", "trang_thai"],
         "hint": "bạn chưa học cách gắn nhãn theo điều kiện, nhưng đã biết một mẹo ở bài I15: mỗi trạng thái là một câu `SELECT` với một cột hằng, rồi nối chúng bằng `UNION ALL`. Tổng số dòng phải bằng kết quả `FULL JOIN` ở trên.",
         "result": {
           "table": [
@@ -370,6 +371,7 @@
         "tables": ["categories", "products"],
         "reference": "SELECT cat.category_id, cat.category_name, p.product_name\nFROM categories cat\nFULL JOIN products p ON p.category_id = cat.category_id\nWHERE cat.category_id IS NULL OR p.product_id IS NULL\nORDER BY cat.category_id",
         "ordered": true,
+        "names": ["category_id", "category_name", "product_name"],
         "hint": "kiểm tra khóa chính của từng phía.",
         "result": {
           "table": [

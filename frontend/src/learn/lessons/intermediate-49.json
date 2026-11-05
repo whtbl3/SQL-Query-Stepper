@@ -19,6 +19,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0 END) AS doanh_thu,\n       SUM(CASE WHEN status <> 'cancelled' THEN 1 ELSE 0 END) AS so_don,\n       ROUND(1.0 * SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0 END)\n             / NULLIF(SUM(CASE WHEN status <> 'cancelled' THEN 1 ELSE 0 END), 0), 0) AS gia_tri_tb,\n       COUNT(DISTINCT CASE WHEN status <> 'cancelled' THEN customer_id END) AS so_khach,\n       ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 1) AS ty_le_huy\nFROM orders\nWHERE order_date >= DATE '2025-01-01'\n  AND order_date < DATE '2026-01-01'",
+        "names": ["doanh_thu", "so_don", "gia_tri_tb", "so_khach", "ty_le_huy"],
         "hint": "kết quả chỉ có một dòng. Tỷ lệ hủy cần **mọi** đơn, kể cả đơn hủy, nên không thể loại đơn hủy ở `WHERE`; mọi chỉ số khác dùng đếm và cộng có điều kiện. Số khách có thể đếm bằng `COUNT(DISTINCT CASE … END)`.",
         "result": {
           "table": [
@@ -42,6 +43,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COUNT(o.order_id) AS so_don,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n),\nchi_so AS (\n    SELECT month_start, year, month, so_don, doanh_thu,\n           LAG(doanh_thu, 12) OVER (ORDER BY month_start) AS cung_ky,\n           SUM(doanh_thu) OVER (PARTITION BY year ORDER BY month_start\n                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS luy_ke\n    FROM dt_thang\n)\nSELECT month, so_don, doanh_thu, cung_ky, luy_ke,\n       ROUND(100.0 * (doanh_thu - cung_ky) / NULLIF(cung_ky, 0), 1) AS tang_truong\nFROM chi_so\nWHERE year = 2025\nORDER BY month_start",
         "ordered": true,
+        "names": ["so_don", "doanh_thu", "cung_ky", "luy_ke", "tang_truong"],
         "hint": "đây là tổng hợp của nhiều bài: bảng lịch (I36), `LAG(…, 12)` (I41), lũy kế với frame `ROWS` (I40) và `NULLIF` (I33). Hãy giữ đủ 24 tháng cho tới khi đã tính xong các window function, rồi mới lọc năm 2025.",
         "result": {
           "table": [
@@ -76,6 +78,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       SUM(CASE WHEN employee_id IS NULL THEN total_amount ELSE 0 END) AS online,\n       SUM(CASE WHEN employee_id IS NOT NULL THEN total_amount ELSE 0 END) AS qua_nhan_vien,\n       ROUND(100.0 * SUM(CASE WHEN employee_id IS NULL THEN total_amount ELSE 0 END)\n             / NULLIF(SUM(total_amount), 0), 1) AS ty_le_online\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "online", "qua_nhan_vien", "ty_le_online"],
         "hint": "một bảng pivot hai cột, với điều kiện trên `employee_id IS NULL`.",
         "result": {
           "table": [
@@ -100,6 +103,7 @@
         "tables": ["orders", "customers", "order_items", "products"],
         "reference": "WITH top_khach AS (\n    SELECT c.full_name AS ten,\n           SUM(o.total_amount) AS doanh_thu,\n           ROW_NUMBER() OVER (ORDER BY SUM(o.total_amount) DESC, c.customer_id) AS hang\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n    GROUP BY c.customer_id, c.full_name\n),\ntop_san_pham AS (\n    SELECT p.product_name AS ten,\n           SUM(oi.quantity * oi.unit_price) AS doanh_thu,\n           ROW_NUMBER() OVER (ORDER BY SUM(oi.quantity * oi.unit_price) DESC, p.product_id) AS hang\n    FROM order_items oi\n    JOIN orders o   ON o.order_id = oi.order_id\n    JOIN products p ON p.product_id = oi.product_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n    GROUP BY p.product_id, p.product_name\n)\nSELECT 'Khách hàng' AS loai, hang, ten, doanh_thu FROM top_khach WHERE hang <= 3\nUNION ALL\nSELECT 'Sản phẩm', hang, ten, doanh_thu FROM top_san_pham WHERE hang <= 3\nORDER BY loai, hang",
         "ordered": true,
+        "names": ["loai", "hang", "ten", "doanh_thu"],
         "hint": "mỗi bảng xếp hạng là một CTE với `ROW_NUMBER`; hai bảng có cùng \"khuôn\" bốn cột, nên có thể xếp chồng bằng `UNION ALL`, như ở bài I15. Doanh thu của khách tính từ `orders`, còn doanh thu của sản phẩm tính từ dòng hàng.",
         "result": {
           "table": [

@@ -26,6 +26,7 @@
         ],
         "tables": ["suppliers", "products"],
         "reference": "SELECT s.supplier_id, s.supplier_name, s.city\nFROM suppliers s\nLEFT JOIN products p ON p.supplier_id = s.supplier_id\nWHERE p.product_id IS NULL",
+        "names": ["supplier_id", "supplier_name", "city"],
         "hint": "bảng cần giữ đủ ở đây là bảng nào, `suppliers` hay `products`?",
         "result": {
           "table": [
@@ -49,6 +50,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name\nFROM customers c\nLEFT JOIN orders o\n       ON o.customer_id = c.customer_id\n      AND o.status = 'delivered'\n      AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\nWHERE o.order_id IS NULL\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name"],
         "hint": "\"đã giao\" và \"năm 2025\" là điều kiện trên bảng phải, đặt ở đâu? Còn điều kiện \"không ghép được đơn nào\" đặt ở đâu?",
         "result": {
           "table": [
@@ -77,6 +79,7 @@
         "tables": ["employees", "orders"],
         "reference": "SELECT e.employee_id, e.full_name\nFROM employees e\nLEFT JOIN orders o\n       ON o.employee_id = e.employee_id\n      AND o.status <> 'cancelled'\n      AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-03-31'\nWHERE e.department_id = 2\n  AND o.order_id IS NULL\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["employee_id", "full_name"],
         "hint": "bài này có ba loại điều kiện. Điều kiện phòng ban nằm trên bảng nào? Điều kiện về ngày và trạng thái nằm trên bảng nào?",
         "result": {
           "table": [
@@ -102,6 +105,7 @@
         "tables": ["products", "order_items", "reviews"],
         "reference": "SELECT DISTINCT p.product_id, p.product_name\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nLEFT JOIN reviews r ON r.product_id = p.product_id\nWHERE r.review_id IS NULL\nORDER BY p.product_id",
         "ordered": true,
+        "names": ["product_id", "product_name"],
         "hint": "có hai điều kiện, \"có dòng khớp ở `order_items`\" và \"không có dòng khớp ở `reviews`\". Mỗi điều kiện ứng với một kiểu nối khác nhau. Và một sản phẩm bán nhiều lần sẽ xuất hiện nhiều lần.",
         "result": {
           "table": [

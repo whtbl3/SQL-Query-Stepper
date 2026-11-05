@@ -386,6 +386,7 @@
         "tables": ["customers", "reviews"],
         "reference": "SELECT customer_id, full_name, email\nFROM customers\nWHERE customer_id NOT IN (SELECT customer_id FROM reviews)\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "email"],
         "hint": "danh sách những khách đã đánh giá nằm trong bảng `reviews`. Trước khi dùng `NOT IN`, hãy kiểm tra: cột bạn đưa vào truy vấn con có thể là `NULL` không?",
         "result": {
           "table": [
@@ -413,6 +414,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products\nWHERE price > (SELECT MAX(price) FROM products WHERE category_id IN (4, 5))\nORDER BY price DESC",
         "ordered": true,
+        "names": ["product_name", "price"],
         "hint": "trong số sản phẩm thời trang có một sản phẩm chưa có giá.",
         "result": {
           "table": [
@@ -448,6 +450,7 @@
         ],
         "tables": ["suppliers", "products"],
         "reference": "SELECT supplier_id, supplier_name\nFROM suppliers\nWHERE supplier_id NOT IN (SELECT supplier_id FROM products WHERE supplier_id IS NOT NULL)",
+        "names": ["supplier_id", "supplier_name"],
         "hint": "có sản phẩm nào chưa rõ nhà cung cấp không?",
         "result": {
           "table": [["supplier_id", "supplier_name"], ["6", "Linh kiện Bắc Hà"]]

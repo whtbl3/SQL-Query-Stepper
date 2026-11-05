@@ -392,6 +392,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT full_name, city, phone\nFROM customers\nWHERE city IN ('Hà Nội', 'Đà Nẵng', 'Cần Thơ')",
+        "names": ["full_name", "city", "phone"],
         "hint": "tên thành phố phải viết đúng dấu như trong dữ liệu: `'Hà Nội'`, `'Đà Nẵng'`, `'Cần Thơ'`.",
         "result": {
           "table": [
@@ -422,6 +423,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date, status\nFROM orders\nWHERE order_date BETWEEN DATE '2025-10-01' AND DATE '2025-12-31'",
+        "names": ["order_id", "order_date", "status"],
         "hint": "quý 4 gồm tháng 10, 11, 12; `BETWEEN` tính cả hai đầu mút và giá trị nhỏ đứng trước.",
         "result": {
           "table": [
@@ -451,6 +453,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%tai nghe%'",
+        "names": ["product_id", "product_name", "price"],
         "hint": "chuyển tên sản phẩm về chữ thường bằng `LOWER`, và dùng mẫu có `%` ở hai bên.",
         "result": {
           "table": [

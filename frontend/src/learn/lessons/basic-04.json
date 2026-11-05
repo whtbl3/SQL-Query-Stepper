@@ -389,6 +389,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products",
+        "names": ["product_name", "price"],
         "hint": "câu lệnh cần 2 cột từ bảng `products`, cách nhau bằng dấu phẩy.",
         "result": {
           "table": [
@@ -416,6 +417,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT full_name, phone, email\nFROM customers",
+        "names": ["full_name", "email"],
         "hint": "xem lại tên các cột của bảng `customers` ở bài B02. Cột họ tên của khách là `full_name`.",
         "result": {
           "table": [

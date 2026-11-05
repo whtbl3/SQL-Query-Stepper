@@ -20,6 +20,7 @@
         "tables": ["orders"],
         "reference": "SELECT CASE\n           WHEN status = 'cancelled' THEN 'Đã hủy'\n           WHEN delivered_date IS NULL THEN 'Chưa giao'\n           WHEN DATE_DIFF('day', order_date, delivered_date) <= 3 THEN 'Giao nhanh'\n           WHEN DATE_DIFF('day', order_date, delivered_date) <= 6 THEN 'Bình thường'\n           ELSE 'Giao chậm'\n       END AS nhan,\n       COUNT(*) AS so_don\nFROM orders\nGROUP BY CASE\n             WHEN status = 'cancelled' THEN 'Đã hủy'\n             WHEN delivered_date IS NULL THEN 'Chưa giao'\n             WHEN DATE_DIFF('day', order_date, delivered_date) <= 3 THEN 'Giao nhanh'\n             WHEN DATE_DIFF('day', order_date, delivered_date) <= 6 THEN 'Bình thường'\n             ELSE 'Giao chậm'\n         END\nORDER BY so_don DESC",
         "ordered": true,
+        "names": ["nhan", "so_don"],
         "hint": "số ngày giao là `DATE_DIFF('day', order_date, delivered_date)`, như ở bài B31. Hãy nghĩ kỹ về thứ tự các `WHEN`: với đơn chưa giao, phép tính số ngày cho ra gì?",
         "result": {
           "table": [
@@ -47,6 +48,7 @@
         "tables": ["orders", "employees"],
         "reference": "SELECT COALESCE(e.full_name, 'Đơn online') AS phu_trach,\n       COUNT(*) AS so_don_giao,\n       SUM(CASE WHEN DATE_DIFF('day', o.order_date, o.delivered_date) >= 7\n                THEN 1 ELSE 0 END) AS so_giao_cham,\n       ROUND(100.0 * SUM(CASE WHEN DATE_DIFF('day', o.order_date, o.delivered_date) >= 7\n                              THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 1) AS ty_le_cham\nFROM orders o\nLEFT JOIN employees e ON e.employee_id = o.employee_id\nWHERE o.status = 'delivered'\nGROUP BY COALESCE(e.full_name, 'Đơn online')\nORDER BY ty_le_cham DESC, phu_trach",
         "ordered": true,
+        "names": ["phu_trach", "so_don_giao", "so_giao_cham", "ty_le_cham"],
         "hint": "`LEFT JOIN employees` để giữ đơn online, rồi `COALESCE` tên nhân viên với `'Đơn online'`. Tỷ lệ là một đếm có điều kiện chia cho tổng số đơn; hãy viết phép chia an toàn với số 0, dù ở đây mẫu số không bao giờ bằng 0.",
         "result": {
           "table": [
@@ -74,6 +76,7 @@
         "tables": ["orders"],
         "reference": "SELECT CASE\n           WHEN total_amount < 1000 THEN 'Nhỏ'\n           WHEN total_amount < 5000 THEN 'Vừa'\n           ELSE 'Lớn'\n       END AS nhan,\n       SUM(CASE WHEN order_date < DATE '2025-01-01' THEN 1 ELSE 0 END) AS nam_2024,\n       SUM(CASE WHEN order_date >= DATE '2025-01-01' THEN 1 ELSE 0 END) AS nam_2025,\n       COUNT(*) AS tong\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY CASE\n             WHEN total_amount < 1000 THEN 'Nhỏ'\n             WHEN total_amount < 5000 THEN 'Vừa'\n             ELSE 'Lớn'\n         END\nORDER BY MIN(total_amount)",
         "ordered": true,
+        "names": ["nhan", "nam_2024", "nam_2025", "tong"],
         "hint": "nhãn là `CASE` trong `GROUP BY`; mỗi cột năm là một đếm có điều kiện theo ngày đặt. Để sắp từ nhỏ đến lớn, hãy sắp theo giá trị đơn nhỏ nhất của mỗi nhóm.",
         "result": {
           "table": [
@@ -99,6 +102,7 @@
         "tables": ["orders", "customers"],
         "reference": "SELECT CASE\n           WHEN c.city IN ('Hà Nội', 'Hải Phòng') THEN 'Miền Bắc'\n           WHEN c.city IN ('Đà Nẵng', 'Nha Trang') THEN 'Miền Trung'\n           ELSE 'Miền Nam'\n       END AS vung,\n       COUNT(DISTINCT c.customer_id) AS so_khach,\n       COUNT(*) AS so_don,\n       SUM(o.total_amount) AS doanh_thu\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY CASE\n             WHEN c.city IN ('Hà Nội', 'Hải Phòng') THEN 'Miền Bắc'\n             WHEN c.city IN ('Đà Nẵng', 'Nha Trang') THEN 'Miền Trung'\n             ELSE 'Miền Nam'\n         END\nORDER BY doanh_thu DESC",
         "ordered": true,
+        "names": ["so_khach", "so_don", "doanh_thu"],
         "hint": "nối `orders` với `customers` để lấy thành phố. `IN` dùng được ngay trong điều kiện của `CASE`. Một khách có nhiều đơn, vậy đếm số khách thế nào?",
         "result": {
           "table": [

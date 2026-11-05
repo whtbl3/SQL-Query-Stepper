@@ -328,6 +328,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, hire_date, EXTRACT(MONTH FROM hire_date) AS thang_vao_lam\nFROM employees\nWHERE EXTRACT(QUARTER FROM hire_date) = 3\nORDER BY thang_vao_lam, hire_date",
         "ordered": true,
+        "names": ["full_name", "hire_date", "thang_vao_lam"],
         "hint": "lọc bằng `EXTRACT(QUARTER FROM hire_date)`, hiển thị tháng bằng `EXTRACT(MONTH FROM hire_date)`.",
         "result": {
           "table": [
@@ -355,6 +356,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, delivered_date,\n       CAST(delivered_date + INTERVAL '12' MONTH AS DATE) AS het_bao_hanh\nFROM orders\nWHERE delivered_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'\nORDER BY order_id",
         "ordered": true,
+        "names": ["order_id", "delivered_date", "het_bao_hanh"],
         "hint": "lọc `delivered_date` trong tháng 11/2025, cộng `INTERVAL '12' MONTH`, rồi bọc trong `CAST(... AS DATE)`.",
         "result": {
           "table": [

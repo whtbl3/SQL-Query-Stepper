@@ -356,6 +356,7 @@
         "tables": ["orders"],
         "reference": "SELECT customer_id FROM orders\nWHERE status <> 'cancelled'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\nINTERSECT\nSELECT customer_id FROM orders\nWHERE status <> 'cancelled'\n  AND order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\nORDER BY customer_id",
         "ordered": true,
+        "names": [],
         "hint": "hai câu `SELECT customer_id`, mỗi câu lọc một năm và loại đơn hủy.",
         "result": {
           "table": [["customer_id"], ["1"], ["2"], ["3"], ["4"], ["6"], ["7"], ["8"], ["10"]]
@@ -375,6 +376,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT customer_id FROM orders\nWHERE status <> 'cancelled'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\nEXCEPT\nSELECT customer_id FROM orders\nWHERE status <> 'cancelled'\n  AND order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'",
+        "names": [],
         "hint": "tập nào đứng trước `EXCEPT`?",
         "result": {
           "table": [["customer_id"], ["5"]]
@@ -395,6 +397,7 @@
         "tables": ["order_items", "reviews"],
         "reference": "SELECT product_id FROM order_items\nEXCEPT\nSELECT product_id FROM reviews\nORDER BY product_id",
         "ordered": true,
+        "names": [],
         "hint": "tập thứ nhất là các mã sản phẩm trong `order_items`, tập thứ hai là các mã sản phẩm trong `reviews`.",
         "result": {
           "table": [["product_id"], ["3"], ["5"], ["9"], ["10"], ["11"], ["14"], ["19"]]

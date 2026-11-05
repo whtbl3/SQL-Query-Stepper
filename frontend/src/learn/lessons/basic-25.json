@@ -344,6 +344,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, CONCAT(full_name, ' (', city, ')') AS nhan\nFROM customers\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "nhan"],
         "hint": "ghép bốn phần gồm tên, chuỗi `' ('`, thành phố và chuỗi `')'`. Mọi khách đều có tên và thành phố nên không lo `NULL`.",
         "result": {
           "table": [
@@ -372,6 +373,7 @@
         "tables": ["customers"],
         "reference": "SELECT full_name, phone, SUBSTRING(phone, 1, 3) AS dau_so\nFROM customers\nWHERE phone IS NOT NULL\nORDER BY dau_so, phone",
         "ordered": true,
+        "names": ["full_name", "phone", "dau_so"],
         "hint": "lọc khách có số điện thoại, rồi dùng `SUBSTRING(phone, 1, 3)`.",
         "result": {
           "table": [
@@ -401,6 +403,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, email, LOWER(TRIM(email)) AS email_chuan\nFROM customers\nWHERE email IS NOT NULL\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "email", "email_chuan"],
         "hint": "lồng hai hàm `LOWER` và `TRIM`.",
         "result": {
           "table": [

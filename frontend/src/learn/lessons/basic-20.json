@@ -351,6 +351,7 @@
         "tables": ["orders"],
         "reference": "SELECT DISTINCT status, payment_method\nFROM orders\nWHERE order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\nORDER BY status, payment_method",
         "ordered": true,
+        "names": [],
         "hint": "lọc năm 2024 bằng `BETWEEN` trên `order_date`, rồi `SELECT DISTINCT` hai cột.",
         "result": {
           "table": [
@@ -378,6 +379,7 @@
         "tables": ["employees"],
         "reference": "SELECT DISTINCT department_id\nFROM employees\nWHERE department_id IS NOT NULL\nORDER BY department_id",
         "ordered": true,
+        "names": ["department_id"],
         "hint": "lấy `department_id` không trùng từ `employees`, và loại dòng `NULL`.",
         "result": {
           "table": [["department_id"], ["1"], ["2"], ["3"], ["4"], ["5"]]

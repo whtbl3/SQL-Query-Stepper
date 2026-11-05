@@ -20,6 +20,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, salary,\n       ROUND(salary - (SELECT AVG(salary) FROM employees), 0) AS chenh_lech\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY chenh_lech DESC",
         "ordered": true,
+        "names": ["full_name", "salary", "chenh_lech"],
         "hint": "mức trung bình của công ty là một giá trị duy nhất, dùng ở cả `WHERE` lẫn `SELECT`.",
         "result": {
           "table": [
@@ -49,6 +50,7 @@
         "tables": ["employees"],
         "reference": "WITH luong_phong AS (\n    SELECT department_id, AVG(salary) AS luong_tb_phong\n    FROM employees\n    WHERE department_id IS NOT NULL\n    GROUP BY department_id\n)\nSELECT e.full_name, e.department_id, e.salary,\n       ROUND(lp.luong_tb_phong, 0) AS luong_tb_phong,\n       ROUND(e.salary - lp.luong_tb_phong, 0) AS chenh_lech\nFROM employees e\nJOIN luong_phong lp ON lp.department_id = e.department_id\nORDER BY e.department_id, e.salary DESC, e.full_name",
         "ordered": true,
+        "names": ["full_name", "department_id", "salary", "luong_tb_phong", "chenh_lech"],
         "hint": "tính lương trung bình theo phòng trong một CTE, rồi nối nó với `employees`.",
         "result": {
           "table": [
@@ -80,6 +82,7 @@
         "tables": ["employees"],
         "reference": "SELECT e.full_name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary > (SELECT AVG(salary) FROM employees)\n  AND e.salary < (\n        SELECT AVG(e2.salary)\n        FROM employees e2\n        WHERE e2.department_id = e.department_id\n      )\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["full_name", "department_id", "salary"],
         "hint": "hai điều kiện, một so với một giá trị chung, một so với một giá trị thay đổi theo từng người.",
         "result": {
           "table": [
@@ -104,6 +107,7 @@
         "tables": ["employees"],
         "reference": "WITH luong_phong AS (\n    SELECT department_id, AVG(salary) AS luong_tb_phong\n    FROM employees\n    WHERE department_id IS NOT NULL\n    GROUP BY department_id\n)\nSELECT e.full_name, e.department_id, e.salary,\n       ROUND(0.8 * lp.luong_tb_phong, 0) AS muc_de_xuat,\n       ROUND(0.8 * lp.luong_tb_phong - e.salary, 0) AS can_tang\nFROM employees e\nJOIN luong_phong lp ON lp.department_id = e.department_id\nWHERE e.salary < 0.8 * lp.luong_tb_phong\nORDER BY can_tang DESC, e.full_name",
         "ordered": true,
+        "names": ["full_name", "department_id", "salary", "muc_de_xuat", "can_tang"],
         "hint": "dùng lại CTE `luong_phong` của Bài 2; điều kiện lọc là `e.salary < 0.8 * lp.luong_tb_phong`.",
         "result": {
           "table": [

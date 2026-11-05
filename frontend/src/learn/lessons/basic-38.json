@@ -16,6 +16,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT COUNT(*) AS so_nv,\n       SUM(salary) AS quy_luong,\n       ROUND(AVG(salary), 0) AS luong_tb,\n       MAX(salary) AS luong_cao_nhat,\n       MIN(salary) AS luong_thap_nhat\nFROM employees",
+        "names": ["so_nv", "quy_luong", "luong_tb", "luong_cao_nhat", "luong_thap_nhat"],
         "hint": "năm hàm tổng hợp trong cùng một `SELECT`, không cần `WHERE`.",
         "result": {
           "table": [
@@ -38,6 +39,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT COUNT(*) AS so_nv,\n       ROUND(AVG(salary), 1) AS luong_tb,\n       COUNT(phone) AS co_sdt\nFROM employees\nWHERE department_id = 2",
+        "names": ["so_nv", "luong_tb", "co_sdt"],
         "hint": "lọc `department_id = 2`; số người có số điện thoại là `COUNT(phone)`.",
         "result": {
           "table": [["so_nv", "luong_tb", "co_sdt"], ["5", "20000.0", "4"]]
@@ -57,6 +59,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT COUNT(DISTINCT department_id) AS so_phong_co_nv,\n       COUNT(*) - COUNT(department_id) AS chua_co_phong\nFROM employees",
+        "names": ["so_phong_co_nv", "chua_co_phong"],
         "hint": "số phòng khác nhau là `COUNT(DISTINCT department_id)`; số người chưa có phòng bằng tổng số người trừ đi số người đã có phòng.",
         "result": {
           "table": [["so_phong_co_nv", "chua_co_phong"], ["5", "1"]]
@@ -76,6 +79,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT COUNT(*) AS so_nv_moi,\n       ROUND(AVG(salary), 1) AS luong_tb,\n       MAX(hire_date) AS vao_lam_gan_nhat\nFROM employees\nWHERE hire_date >= DATE '2020-01-01'",
+        "names": ["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"],
         "hint": "lọc theo `hire_date`; ngày gần nhất là ngày lớn nhất.",
         "result": {
           "table": [["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"], ["9", "15444.4", "2024-07-01"]]

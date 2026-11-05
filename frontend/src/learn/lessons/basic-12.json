@@ -16,6 +16,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name AS ten_san_pham,\n       price AS gia_nghin_dong,\n       price * 1000 AS gia_dong\nFROM products",
+        "names": ["ten_san_pham", "gia_nghin_dong", "gia_dong"],
         "hint": "chỉ cần bảng `products` và không cần lọc dòng; cột thứ ba là biểu thức `price * 1000`, và mỗi cột cần một `AS`.",
         "result": {
           "table": [
@@ -43,6 +44,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_name, stock, price, price * stock AS gia_tri_ton\nFROM products\nWHERE stock > 0",
+        "names": ["product_name", "stock", "price", "gia_tri_ton"],
         "hint": "lọc dòng theo `stock`; \"còn hàng\" là `stock > 0`, và biểu thức tính giá trị tồn đặt trong `SELECT`.",
         "result": {
           "table": [
@@ -82,6 +84,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, hire_date, salary, salary * 1.5 AS thuong_tet\nFROM employees\nWHERE hire_date < DATE '2020-01-01'",
+        "names": ["full_name", "hire_date", "salary", "thuong_tet"],
         "hint": "điều kiện lọc trên `hire_date`; \"trước ngày 01/01/2020\" là `<` và không bao gồm chính ngày đó.",
         "result": {
           "table": [
@@ -111,6 +114,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id, status, total_amount * 1000 AS tong_tien_dong\nFROM orders\nWHERE total_amount >= 5000 AND status <> 'cancelled'",
+        "names": ["order_id", "customer_id", "status", "tong_tien_dong"],
         "hint": "5 triệu đồng là 5000 nghìn đồng; có hai điều kiện (tổng tiền và trạng thái) ghép bằng `AND`.",
         "result": {
           "table": [

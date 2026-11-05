@@ -26,6 +26,7 @@
         "tables": ["employees"],
         "reference": "WITH tb AS (\n    SELECT AVG(salary) AS luong_tb\n    FROM employees\n)\nSELECT e.full_name, e.salary,\n       ROUND(e.salary - tb.luong_tb, 0) AS chenh_lech\nFROM employees e\nCROSS JOIN tb\nWHERE e.salary > tb.luong_tb\nORDER BY chenh_lech DESC",
         "ordered": true,
+        "names": ["full_name", "salary", "chenh_lech"],
         "hint": "một CTE một dòng, rồi `CROSS JOIN`, như ở bài I26.",
         "result": {
           "table": [
@@ -61,6 +62,7 @@
         "tables": ["orders"],
         "reference": "WITH dt_thang AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\n),\ntb_nam AS (\n    SELECT nam, AVG(doanh_thu) AS dt_tb_thang\n    FROM dt_thang\n    GROUP BY nam\n)\nSELECT t.nam, t.thang, t.doanh_thu, ROUND(n.dt_tb_thang, 0) AS dt_tb_thang\nFROM dt_thang t\nJOIN tb_nam n ON n.nam = t.nam\nWHERE t.doanh_thu > n.dt_tb_thang\nORDER BY t.nam, t.thang",
         "ordered": true,
+        "names": ["nam", "thang", "doanh_thu", "dt_tb_thang"],
         "hint": "CTE thứ nhất là doanh thu theo tháng; CTE thứ hai tính mức trung bình theo năm **từ** CTE thứ nhất.",
         "result": {
           "table": [
@@ -100,6 +102,7 @@
         "tables": ["products", "reviews", "order_items"],
         "reference": "WITH danh_gia AS (\n    SELECT product_id, COUNT(*) AS so_danh_gia\n    FROM reviews\n    GROUP BY product_id\n),\nban_hang AS (\n    SELECT product_id, SUM(quantity) AS so_chiec\n    FROM order_items\n    GROUP BY product_id\n)\nSELECT p.product_id, p.product_name, dg.so_danh_gia, bh.so_chiec\nFROM products p\nLEFT JOIN danh_gia dg ON dg.product_id = p.product_id\nLEFT JOIN ban_hang bh ON bh.product_id = p.product_id\nORDER BY p.product_id",
         "ordered": true,
+        "names": ["product_id", "product_name", "so_danh_gia", "so_chiec"],
         "hint": "tổng hợp `reviews` theo sản phẩm trong một CTE, tổng hợp `order_items` theo sản phẩm trong một CTE khác. Sau khi tổng hợp, mỗi CTE chỉ còn **một dòng cho mỗi sản phẩm**, nên nối chúng vào `products` không thể nhân dòng được nữa.",
         "result": {
           "table": [
@@ -139,6 +142,7 @@
         "tables": ["customers", "orders", "order_items"],
         "reference": "WITH don_hang AS (\n    SELECT customer_id, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\n    FROM orders\n    GROUP BY customer_id\n),\ndong_hang AS (\n    SELECT o.customer_id, SUM(oi.quantity) AS so_chiec\n    FROM orders o\n    JOIN order_items oi ON oi.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT c.customer_id, c.full_name, dh.so_don, dh.tong_tien, dg.so_chiec\nFROM customers c\nJOIN don_hang dh  ON dh.customer_id = c.customer_id\nJOIN dong_hang dg ON dg.customer_id = c.customer_id\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_don", "tong_tien", "so_chiec"],
         "hint": "số đơn và tổng tiền là thông tin của **đơn hàng**, nên tính từ `orders`; số chiếc là thông tin của **dòng hàng**, nên tính từ `order_items`. Mỗi loại thông tin là một CTE, tổng hợp theo khách.",
         "result": {
           "table": [

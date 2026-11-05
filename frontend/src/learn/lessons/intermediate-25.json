@@ -293,6 +293,7 @@
         "tables": ["orders"],
         "reference": "WITH so_don_khach AS (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT so_don, COUNT(*) AS so_khach\nFROM so_don_khach\nGROUP BY so_don\nORDER BY so_don",
         "ordered": true,
+        "names": ["so_don", "so_khach"],
         "hint": "phần đếm số đơn theo khách trở thành CTE; câu lệnh chính nhóm theo `so_don`.",
         "result": {
           "table": [["so_don", "so_khach"], ["2", "1"], ["3", "5"], ["4", "4"], ["5", "1"]]
@@ -313,6 +314,7 @@
         "tables": ["products", "order_items", "orders"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n)\nSELECT p.product_name, bh.so_luong\nFROM ban_hang bh\nJOIN products p ON p.product_id = bh.product_id\nWHERE bh.so_luong > (SELECT AVG(so_luong) FROM ban_hang)\nORDER BY bh.so_luong DESC, p.product_name",
         "ordered": true,
+        "names": ["product_name", "so_luong"],
         "hint": "CTE `ban_hang` tính số lượng bán theo `product_id`; câu lệnh chính nối nó với `products` để lấy tên, và so sánh với `AVG` trên chính CTE đó.",
         "result": {
           "table": [
@@ -342,6 +344,7 @@
         ],
         "tables": ["orders"],
         "reference": "WITH doanh_thu_thang AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\n)\nSELECT nam, thang, doanh_thu\nFROM doanh_thu_thang\nWHERE doanh_thu = (SELECT MAX(doanh_thu) FROM doanh_thu_thang)",
+        "names": ["nam", "thang", "doanh_thu"],
         "hint": "CTE `doanh_thu_thang` nhóm theo năm và tháng, bằng `EXTRACT` như ở bài B42. Câu lệnh chính giữ những tháng có doanh thu bằng `MAX` của chính CTE đó.",
         "result": {
           "table": [["nam", "thang", "doanh_thu"], ["2025", "10", "9110"]]

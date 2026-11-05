@@ -19,6 +19,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, department_id, job_title\nFROM employees\nWHERE department_id IN (2, 5)",
+        "names": ["full_name", "department_id", "job_title"],
         "hint": "hai phòng có mã 2 và 5.",
         "result": {
           "table": [
@@ -48,6 +49,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, salary, hire_date\nFROM employees\nWHERE salary BETWEEN 15000 AND 25000\n  AND hire_date >= DATE '2019-01-01'",
+        "names": ["full_name", "salary", "hire_date"],
         "hint": "điều kiện lương là một khoảng tính cả hai đầu, rất hợp với `BETWEEN`.",
         "result": {
           "table": [
@@ -74,6 +76,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, job_title\nFROM employees\nWHERE LOWER(job_title) LIKE '%kinh doanh%'",
+        "names": ["full_name", "job_title"],
         "hint": "đưa `job_title` về chữ thường bằng `LOWER`, rồi so với một mẫu có `%` ở hai bên.",
         "result": {
           "table": [
@@ -100,6 +103,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, department_id\nFROM employees\nWHERE department_id <> 2 OR department_id IS NULL",
+        "names": ["full_name", "department_id"],
         "hint": "`department_id <> 2` có giữ được người có `department_id` là `NULL` không? Nhớ lại bài B10.",
         "result": {
           "table": [

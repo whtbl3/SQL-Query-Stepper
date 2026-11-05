@@ -404,6 +404,7 @@
         "tables": ["customers", "suppliers"],
         "reference": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers\nORDER BY city",
         "ordered": true,
+        "names": [],
         "hint": "hai câu `SELECT city`, và kết quả cần loại trùng.",
         "result": {
           "table": [
@@ -433,6 +434,7 @@
         "tables": ["employees", "customers", "suppliers"],
         "reference": "SELECT full_name AS ten, phone, 'Khách hàng' AS loai\nFROM customers\nWHERE phone IS NOT NULL\nUNION ALL\nSELECT supplier_name, phone, 'Nhà cung cấp'\nFROM suppliers\nWHERE phone IS NOT NULL\nUNION ALL\nSELECT full_name, phone, 'Nhân viên'\nFROM employees\nWHERE phone IS NOT NULL\nORDER BY loai, ten",
         "ordered": true,
+        "names": ["ten", "phone", "loai"],
         "hint": "ba câu `SELECT`, mỗi câu có `WHERE` riêng. Ba nhóm khác nhau thì có cần loại trùng không?",
         "result": {
           "table": [
@@ -464,6 +466,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date, 'đã hủy' AS ly_do\nFROM orders\nWHERE status = 'cancelled'\nUNION ALL\nSELECT order_id, order_date, 'chờ lâu'\nFROM orders\nWHERE status IN ('pending', 'shipping')\n  AND order_date < DATE '2025-12-21'\nORDER BY order_id",
         "ordered": true,
+        "names": ["order_id", "order_date", "ly_do"],
         "hint": "mỗi loại là một câu `SELECT` với một cột hằng cho lý do.",
         "result": {
           "table": [

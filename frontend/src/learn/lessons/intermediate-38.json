@@ -385,6 +385,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, category_id, price,\n       ROUND(AVG(price) OVER (PARTITION BY category_id), 0) AS gia_tb_danh_muc\nFROM products\nORDER BY category_id, price DESC NULLS LAST",
         "ordered": true,
+        "names": ["product_name", "category_id", "price", "gia_tb_danh_muc"],
         "hint": "một window function với `PARTITION BY category_id`.",
         "result": {
           "table": [
@@ -416,6 +417,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id, total_amount,\n       SUM(total_amount) OVER (PARTITION BY customer_id) AS tong_cua_khach,\n       ROUND(100.0 * total_amount / SUM(total_amount) OVER (PARTITION BY customer_id), 1) AS ty_trong\nFROM orders\nWHERE status = 'delivered'\n  AND customer_id IN (1, 4)\nORDER BY customer_id, order_id",
         "ordered": true,
+        "names": ["order_id", "customer_id", "total_amount", "tong_cua_khach", "ty_trong"],
         "hint": "cửa sổ được chia theo khách. Điều kiện về trạng thái và mã khách đặt ở `WHERE`, và chúng được áp dụng trước khi cửa sổ được tính.",
         "result": {
           "table": [
@@ -446,6 +448,7 @@
         "tables": ["employees"],
         "reference": "WITH luong AS (\n    SELECT full_name, department_id, salary,\n           MAX(salary) OVER (PARTITION BY department_id) AS luong_cao_nhat_phong\n    FROM employees\n)\nSELECT full_name, department_id, salary\nFROM luong\nWHERE salary = luong_cao_nhat_phong\nORDER BY department_id NULLS LAST",
         "ordered": true,
+        "names": ["full_name", "department_id", "salary"],
         "hint": "tính `MAX(salary) OVER (PARTITION BY department_id)` trong một CTE, rồi giữ những dòng có lương bằng giá trị đó. Thực tập sinh có nằm trong kết quả không?",
         "result": {
           "table": [

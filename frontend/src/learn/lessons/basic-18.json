@@ -325,6 +325,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, job_title, hire_date\nFROM employees\nORDER BY hire_date\nLIMIT 3",
         "ordered": true,
+        "names": ["full_name", "job_title", "hire_date"],
         "hint": "\"sớm nhất\" là `hire_date` nhỏ nhất; sắp tăng dần rồi lấy 3 dòng đầu.",
         "result": {
           "table": [
@@ -350,6 +351,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id, total_amount\nFROM orders\nWHERE status = 'delivered'\nORDER BY total_amount DESC\nLIMIT 5",
         "ordered": true,
+        "names": ["order_id", "customer_id", "total_amount"],
         "hint": "lọc trạng thái trước, rồi sắp xếp, rồi giới hạn.",
         "result": {
           "table": [

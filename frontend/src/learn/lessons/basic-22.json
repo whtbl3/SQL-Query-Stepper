@@ -17,6 +17,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products\nWHERE price IS NOT NULL\nORDER BY price DESC\nLIMIT 5",
         "ordered": true,
+        "names": ["product_name", "price"],
         "hint": "loại sản phẩm chưa có giá trước khi xếp hạng; sắp giá giảm dần rồi giới hạn.",
         "result": {
           "table": [
@@ -44,6 +45,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price, stock\nFROM products\nWHERE category_id = 7 AND stock > 0\nORDER BY price DESC\nLIMIT 3",
         "ordered": true,
+        "names": ["product_name", "price", "stock"],
         "hint": "hai điều kiện lọc (danh mục và tồn kho); lọc xong mới sắp xếp và giới hạn.",
         "result": {
           "table": [
@@ -69,6 +71,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price\nFROM products\nORDER BY price DESC NULLS LAST\nLIMIT 1 OFFSET 1",
         "ordered": true,
+        "names": ["product_name", "price"],
         "hint": "sắp giá giảm dần, bỏ qua sản phẩm đắt nhất, lấy một dòng.",
         "result": {
           "table": [["product_name", "price"], ["Điện thoại Nova 5", "5990"]]
@@ -92,6 +95,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price, stock, price * stock AS gia_tri_ton\nFROM products\nORDER BY gia_tri_ton DESC NULLS LAST\nLIMIT 3",
         "ordered": true,
+        "names": ["product_name", "price", "stock", "gia_tri_ton"],
         "hint": "tính `price * stock AS gia_tri_ton` trong `SELECT`, rồi sắp theo alias đó; đừng quên vị trí của `NULL`.",
         "result": {
           "table": [

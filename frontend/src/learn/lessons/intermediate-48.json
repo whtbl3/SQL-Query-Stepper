@@ -20,6 +20,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH ho_so AS (\n    SELECT c.customer_id, c.full_name,\n           COUNT(o.order_id) AS so_don,\n           COALESCE(SUM(o.total_amount), 0) AS tong_tien,\n           MAX(o.order_date) AS lan_mua_cuoi\n    FROM customers c\n    LEFT JOIN orders o\n           ON o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n    GROUP BY c.customer_id, c.full_name\n)\nSELECT customer_id, full_name, so_don, tong_tien, lan_mua_cuoi,\n       DATE_DIFF('day', lan_mua_cuoi, DATE '2025-12-31') AS so_ngay\nFROM ho_so\nORDER BY tong_tien DESC, customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_don", "tong_tien", "lan_mua_cuoi", "so_ngay"],
         "hint": "độ chi tiết là mỗi khách một dòng, kể cả khách chưa mua. Điều kiện về trạng thái đặt ở đâu để không mất ai?",
         "result": {
           "table": [
@@ -51,6 +52,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH ho_so AS (\n    SELECT c.customer_id, COALESCE(SUM(o.total_amount), 0) AS tong_tien\n    FROM customers c\n    LEFT JOIN orders o\n           ON o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n    GROUP BY c.customer_id\n)\nSELECT CASE\n           WHEN tong_tien >= 9000 THEN 'VIP'\n           WHEN tong_tien >= 4000 THEN 'Thân thiết'\n           WHEN tong_tien > 0 THEN 'Thường'\n           ELSE 'Chưa mua'\n       END AS nhom,\n       COUNT(*) AS so_khach,\n       SUM(tong_tien) AS tong\nFROM ho_so\nGROUP BY CASE\n             WHEN tong_tien >= 9000 THEN 'VIP'\n             WHEN tong_tien >= 4000 THEN 'Thân thiết'\n             WHEN tong_tien > 0 THEN 'Thường'\n             ELSE 'Chưa mua'\n         END\nORDER BY MIN(tong_tien) DESC",
         "ordered": true,
+        "names": ["so_khach", "tong"],
         "hint": "dùng lại CTE hồ sơ của Bài 1 (chỉ cần cột tổng tiền), rồi nhóm theo một biểu thức `CASE`. Để sắp đúng thứ tự giá trị, hãy sắp theo tổng tiền nhỏ nhất của mỗi nhóm.",
         "result": {
           "table": [
@@ -77,6 +79,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH theo_nam AS (\n    SELECT c.customer_id, c.full_name,\n           SUM(CASE WHEN o.order_date < DATE '2025-01-01' THEN 1 ELSE 0 END) AS don_2024,\n           SUM(CASE WHEN o.order_date >= DATE '2025-01-01' THEN 1 ELSE 0 END) AS don_2025\n    FROM customers c\n    LEFT JOIN orders o\n           ON o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n    GROUP BY c.customer_id, c.full_name\n)\nSELECT customer_id, full_name,\n       CASE\n           WHEN don_2024 > 0 AND don_2025 > 0 THEN 'Quay lại'\n           WHEN don_2025 > 0 THEN 'Mới'\n           WHEN don_2024 > 0 THEN 'Rời bỏ'\n           ELSE 'Chưa mua'\n       END AS vong_doi\nFROM theo_nam\nORDER BY vong_doi, customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "vong_doi"],
         "hint": "trong một CTE, đếm số đơn của mỗi khách trong từng năm bằng hai `SUM(CASE …)`, như ở bài I32. Câu lệnh chính gắn nhãn bằng `CASE`; nhánh nào cần đứng đầu?",
         "result": {
           "table": [
@@ -108,6 +111,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH ho_so AS (\n    SELECT c.customer_id, c.full_name,\n           SUM(o.total_amount) AS tong_tien,\n           MAX(o.order_date) AS lan_mua_cuoi\n    FROM customers c\n    JOIN orders o\n      ON o.customer_id = c.customer_id\n     AND o.status <> 'cancelled'\n    GROUP BY c.customer_id, c.full_name\n)\nSELECT customer_id, full_name, tong_tien, lan_mua_cuoi,\n       DATE_DIFF('day', lan_mua_cuoi, DATE '2025-12-31') AS so_ngay\nFROM ho_so\nWHERE tong_tien > (SELECT AVG(tong_tien) FROM ho_so)\n  AND DATE_DIFF('day', lan_mua_cuoi, DATE '2025-12-31') > 90\nORDER BY so_ngay DESC",
         "ordered": true,
+        "names": ["customer_id", "full_name", "tong_tien", "lan_mua_cuoi", "so_ngay"],
         "hint": "một CTE hồ sơ chỉ gồm khách đã mua; mức trung bình là một truy vấn con trên chính CTE đó. Hai điều kiện ghép bằng `AND`.",
         "result": {
           "table": [

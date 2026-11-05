@@ -329,6 +329,7 @@
         "tables": ["products"],
         "reference": "SELECT category_id, COUNT(*) AS so_sp\nFROM products\nGROUP BY category_id\nHAVING COUNT(*) >= 4\nORDER BY so_sp DESC",
         "ordered": true,
+        "names": ["category_id", "so_sp"],
         "hint": "nhóm theo `category_id`, đếm sản phẩm, và đặt điều kiện trên số đếm ở `HAVING`.",
         "result": {
           "table": [["category_id", "so_sp"], ["7", "7"], ["8", "5"], ["4", "4"]]
@@ -349,6 +350,7 @@
         "tables": ["employees"],
         "reference": "SELECT EXTRACT(YEAR FROM hire_date) AS nam, COUNT(*) AS so_nguoi\nFROM employees\nGROUP BY EXTRACT(YEAR FROM hire_date)\nHAVING COUNT(*) >= 2\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "so_nguoi"],
         "hint": "nhóm theo năm của `hire_date`, viết lại biểu thức năm trong `GROUP BY`, và lọc nhóm bằng `HAVING COUNT(*) >= 2`.",
         "result": {
           "table": [
@@ -378,6 +380,7 @@
         "tables": ["order_items"],
         "reference": "SELECT product_id, SUM(quantity) AS tong_so_luong\nFROM order_items\nGROUP BY product_id\nHAVING SUM(quantity) >= 6\nORDER BY tong_so_luong DESC, product_id",
         "ordered": true,
+        "names": ["product_id", "tong_so_luong"],
         "hint": "nhóm theo `product_id`; tổng số lượng là `SUM(quantity)`, không phải `COUNT(*)`.",
         "result": {
           "table": [

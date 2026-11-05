@@ -20,6 +20,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id,\n       COUNT(*) AS so_nv,\n       ROUND(AVG(salary), 0) AS luong_tb,\n       MAX(salary) AS luong_max,\n       MIN(salary) AS luong_min\nFROM employees\nGROUP BY department_id\nORDER BY department_id NULLS LAST",
         "ordered": true,
+        "names": ["department_id", "so_nv", "luong_tb", "luong_max", "luong_min"],
         "hint": "nhóm theo `department_id`; nhóm `NULL` sẽ tự xuất hiện. Dùng bốn hàm tổng hợp và `NULLS LAST`.",
         "result": {
           "table": [
@@ -48,6 +49,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, SUM(salary) AS quy_luong, COUNT(*) AS so_nv\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nORDER BY quy_luong DESC\nLIMIT 3",
         "ordered": true,
+        "names": ["department_id", "quy_luong", "so_nv"],
         "hint": "loại nhóm `NULL` bằng `WHERE`; quỹ lương là `SUM(salary)`; sắp giảm dần rồi `LIMIT 3`.",
         "result": {
           "table": [
@@ -72,7 +74,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 1) AS luong_tb\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nORDER BY department_id",
-        "ordered": true,
+        "names": [],
         "hint": "(a) dùng `GROUP BY`; (b) không dùng `GROUP BY`. Ở câu (c), mỗi phòng được tính \"một phiếu\", dù phòng đó có 1 người hay 5 người.",
         "result": {
           "table": [
@@ -118,7 +120,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(DISTINCT job_title) AS so_chuc_danh, COUNT(*) AS so_nv\nFROM employees\nGROUP BY department_id\nHAVING COUNT(DISTINCT job_title) >= 3\nORDER BY department_id",
-        "ordered": true,
+        "names": ["department_id", "so_chuc_danh", "so_nv"],
         "hint": "đếm số chức danh khác nhau bằng `COUNT(DISTINCT job_title)`, và đặt điều kiện trên số đếm ở `HAVING`.",
         "result": {
           "table": [["department_id", "so_chuc_danh", "so_nv"], ["2", "3", "5"], ["3", "3", "4"]]

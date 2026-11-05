@@ -20,6 +20,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY nam, thang",
         "ordered": true,
+        "names": ["nam", "thang", "so_don", "doanh_thu"],
         "hint": "loại đơn hủy ở `WHERE`; nhóm theo **cả** năm và tháng.",
         "result": {
           "table": [
@@ -64,6 +65,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY doanh_thu DESC\nLIMIT 3",
         "ordered": true,
+        "names": ["nam", "thang", "doanh_thu"],
         "hint": "dùng lại câu lệnh của Bài 1, sắp theo doanh thu giảm dần và thêm `LIMIT 3`.",
         "result": {
           "table": [
@@ -89,6 +91,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(QUARTER FROM order_date) AS quy,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(QUARTER FROM order_date)\nORDER BY nam, quy",
         "ordered": true,
+        "names": ["nam", "quy", "doanh_thu"],
         "hint": "dùng `EXTRACT(QUARTER FROM order_date)`, và nhóm theo cả năm lẫn quý.",
         "result": {
           "table": [
@@ -118,7 +121,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nHAVING COUNT(*) >= 3\nORDER BY nam, thang",
-        "ordered": true,
+        "names": ["nam", "thang", "so_don"],
         "hint": "giống Bài 1, thêm một điều kiện nhóm bằng `HAVING COUNT(*) >= 3`.",
         "result": {
           "table": [["nam", "thang", "so_don"], ["2025", "11", "3"], ["2025", "12", "4"]]
@@ -139,6 +142,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nHAVING SUM(total_amount) < 1000\nORDER BY nam, thang",
         "ordered": true,
+        "names": ["nam", "thang", "doanh_thu"],
         "hint": "dùng `HAVING SUM(total_amount) < 1000`. Rồi hãy nghĩ: một tháng không có đơn nào thì có xuất hiện trong kết quả không?",
         "result": {
           "table": [

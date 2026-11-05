@@ -100,6 +100,8 @@ export interface Exercise {
   reference?: string;
   /** The task asks for a row order; otherwise rows compare as a multiset. */
   ordered?: boolean;
+  /** The column names the task asks for (2026-11-05); without it, every name counts. */
+  names?: string[];
   hint?: string;
   /** Questions about the result, answered once the query is right (2026-11-05): a value
    *  to type (`fill`), or one of `options` to pick (`answer`, its index). */

@@ -16,6 +16,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT SUM(price * stock) AS tong_gia_tri_ton,\n       COUNT(price * stock) AS so_sp_duoc_tinh\nFROM products",
+        "names": ["tong_gia_tri_ton", "so_sp_duoc_tinh"],
         "hint": "`SUM(price * stock)`; sản phẩm chưa có giá cho biểu thức `price * stock` là `NULL` và bị `SUM` bỏ qua. Để đếm số sản phẩm được tính, hãy đếm chính biểu thức đó.",
         "result": {
           "table": [["tong_gia_tri_ton", "so_sp_duoc_tinh"], ["658180", "19"]]
@@ -35,6 +36,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT SUM(price * stock) AS gia_tri_ton_dien_tu\nFROM products\nWHERE category_id IN (6, 7)",
+        "names": [],
         "hint": "`WHERE category_id IN (6, 7)`; tính phần trăm bằng tay từ hai kết quả. Cách tính tỉ lệ này trong một câu lệnh duy nhất sẽ được học ở khóa Intermediate.",
         "result": {
           "table": [["gia_tri_ton_dien_tu"], ["494450"]]
@@ -54,6 +56,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT ROUND(AVG(price * stock), 0) AS tb_gia_tri_ton\nFROM products",
+        "names": ["tb_gia_tri_ton"],
         "hint": "`AVG(price * stock)` tự bỏ qua những sản phẩm có biểu thức `NULL`.",
         "result": {
           "table": [["tb_gia_tri_ton"], ["34641.0"]]
@@ -73,6 +76,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT COUNT(*) AS so_sp, SUM(price * stock) AS tong_gia_tri\nFROM products\nWHERE price * stock > 50000",
+        "names": [],
         "hint": "với (a), lọc bằng biểu thức `price * stock > 50000` trong `WHERE`, rồi `COUNT` và `SUM`. Với (b), `MAX` chỉ cho giá trị, nên cần `ORDER BY ... LIMIT 1` để biết tên sản phẩm.",
         "result": {
           "table": [["so_sp", "tong_gia_tri"], ["4", "351650"]]

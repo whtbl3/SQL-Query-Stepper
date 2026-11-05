@@ -375,6 +375,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id, order_date\nFROM orders\nWHERE status = 'shipping'\nORDER BY order_id",
         "ordered": true,
+        "names": [],
         "hint": "cột dùng trong `WHERE` vẫn phải được đọc, dù không được hiển thị; trong kế hoạch, hãy nhìn cả `Projections` lẫn `Filters`.",
         "result": {
           "table": [
@@ -414,6 +415,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(*) AS don_thang_12\nFROM orders\nWHERE order_date >= DATE '2025-12-01'\n  AND order_date < DATE '2026-01-01'",
+        "names": ["don_thang_12"],
         "hint": "\"tháng 12/2025\" là mọi ngày từ 01/12/2025, cho tới **trước** 01/01/2026.",
         "result": {
           "table": [["don_thang_12"], ["4"]]
@@ -450,6 +452,7 @@
         "tables": ["customers", "orders", "reviews"],
         "reference": "WITH don AS (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n),\ndanh_gia AS (\n    SELECT customer_id, COUNT(*) AS so_danh_gia\n    FROM reviews\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.full_name, d.so_don,\n       COALESCE(g.so_danh_gia, 0) AS so_danh_gia\nFROM customers c\nJOIN don d ON d.customer_id = c.customer_id\nLEFT JOIN danh_gia g ON g.customer_id = c.customer_id\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "so_don", "so_danh_gia"],
         "hint": "hai CTE, mỗi CTE một dòng cho một khách; `LEFT JOIN` và `COALESCE` cho những khách chưa có đánh giá.",
         "result": {
           "table": [

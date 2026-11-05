@@ -273,6 +273,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(DISTINCT employee_id) AS so_nhan_vien_ban_hang\nFROM orders",
+        "names": ["so_nhan_vien_ban_hang"],
         "hint": "thông tin nằm ở cột `employee_id` của bảng `orders`; một nhân viên phụ trách nhiều đơn, nên cần đếm giá trị khác nhau.",
         "result": {
           "table": [["so_nhan_vien_ban_hang"], ["4"]]
@@ -292,6 +293,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT COUNT(*) AS so_don_online\nFROM orders\nWHERE employee_id IS NULL",
+        "names": ["so_don_online"],
         "hint": "đơn online có `employee_id IS NULL`; hãy nghĩ xem vì sao `COUNT(employee_id)` không dùng được ở đây.",
         "result": {
           "table": [["so_don_online"], ["9"]]
@@ -311,6 +313,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT COUNT(*) AS so_khach,\n       COUNT(email) AS co_email,\n       COUNT(phone) AS co_sdt,\n       COUNT(DISTINCT city) AS so_thanh_pho\nFROM customers",
+        "names": ["so_khach", "co_email", "co_sdt", "so_thanh_pho"],
         "hint": "bốn hàm `COUNT` trong cùng một `SELECT`, mỗi cột một cách đếm.",
         "result": {
           "table": [["so_khach", "co_email", "co_sdt", "so_thanh_pho"], ["15", "12", "12", "6"]]

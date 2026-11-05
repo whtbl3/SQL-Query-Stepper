@@ -301,6 +301,7 @@
         "tables": ["employees"],
         "reference": "SELECT full_name, salary, ROUND(salary * 1.0 / 22, 1) AS luong_ngay\nFROM employees\nORDER BY luong_ngay DESC, full_name",
         "ordered": true,
+        "names": ["full_name", "salary", "luong_ngay"],
         "hint": "đưa phép chia về số thập phân bằng cách nhân với `1.0`, rồi dùng `ROUND(..., 1)`.",
         "result": {
           "table": [
@@ -329,6 +330,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name,\n       price,\n       ROUND(price * 0.85, -1) AS gia_khuyen_mai,\n       price - ROUND(price * 0.85, -1) AS tiet_kiem\nFROM products\nWHERE category_id = 8\nORDER BY tiet_kiem DESC",
         "ordered": true,
+        "names": ["product_name", "price", "gia_khuyen_mai", "tiet_kiem"],
         "hint": "giá sau giảm 15% là giá × 0.85; làm tròn đến hàng chục là `ROUND(x, -1)`.",
         "result": {
           "table": [

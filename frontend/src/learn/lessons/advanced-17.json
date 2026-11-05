@@ -435,7 +435,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE full_name <> TRIM(full_name)\nORDER BY customer_id",
-        "ordered": true,
+        "names": [],
         "hint": "một tên không có khoảng trắng thừa ở hai đầu thì bằng chính nó sau khi `TRIM`.",
         "result": {
           "table": [

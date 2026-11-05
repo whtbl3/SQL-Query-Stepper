@@ -335,6 +335,7 @@
         "tables": ["customers"],
         "reference": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nORDER BY so_khach DESC, city",
         "ordered": true,
+        "names": ["city", "so_khach"],
         "hint": "nhóm theo `city`, đếm bằng `COUNT(*)`, sắp theo `so_khach DESC, city`.",
         "result": {
           "table": [
@@ -363,6 +364,7 @@
         "tables": ["products"],
         "reference": "SELECT category_id, COUNT(*) AS so_sp, MIN(price) AS gia_min, MAX(price) AS gia_max\nFROM products\nGROUP BY category_id\nORDER BY category_id",
         "ordered": true,
+        "names": ["category_id", "so_sp", "gia_min", "gia_max"],
         "hint": "nhóm theo `category_id`, với ba hàm tổng hợp `COUNT`, `MIN`, `MAX`.",
         "result": {
           "table": [
@@ -390,6 +392,7 @@
         "tables": ["orders"],
         "reference": "SELECT payment_method, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY payment_method\nORDER BY tong_tien DESC",
         "ordered": true,
+        "names": ["payment_method", "so_don", "tong_tien"],
         "hint": "nhóm theo `payment_method`; dùng `COUNT(*)` và `SUM(total_amount)`.",
         "result": {
           "table": [

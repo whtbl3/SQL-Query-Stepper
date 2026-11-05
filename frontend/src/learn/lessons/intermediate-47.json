@@ -20,6 +20,7 @@
         "tables": ["products", "categories", "order_items", "orders"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id,\n           SUM(oi.quantity) AS so_luong,\n           SUM(oi.quantity * oi.unit_price) AS doanh_thu\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n)\nSELECT p.product_name, cat.category_name,\n       COALESCE(bh.so_luong, 0) AS so_luong,\n       COALESCE(bh.doanh_thu, 0) AS doanh_thu,\n       RANK() OVER (ORDER BY COALESCE(bh.doanh_thu, 0) DESC) AS hang\nFROM products p\nJOIN categories cat ON cat.category_id = p.category_id\nLEFT JOIN ban_hang bh ON bh.product_id = p.product_id\nORDER BY hang, p.product_name",
         "ordered": true,
+        "names": ["product_name", "category_name", "so_luong", "doanh_thu", "hang"],
         "hint": "độ chi tiết là mỗi sản phẩm một dòng. Tính doanh số trong một CTE, rồi nối vào `products` sao cho không mất sản phẩm nào.",
         "result": {
           "table": [
@@ -55,6 +56,7 @@
         "tables": ["order_items", "orders", "products"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity * oi.unit_price) AS doanh_thu\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n),\nluy_ke AS (\n    SELECT p.product_name, bh.doanh_thu,\n           SUM(bh.doanh_thu) OVER (ORDER BY bh.doanh_thu DESC, p.product_id\n                                   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS dt_luy_ke,\n           SUM(bh.doanh_thu) OVER () AS tong\n    FROM ban_hang bh\n    JOIN products p ON p.product_id = bh.product_id\n)\nSELECT product_name, doanh_thu,\n       ROUND(100.0 * doanh_thu / tong, 1) AS ty_trong,\n       ROUND(100.0 * dt_luy_ke / tong, 1) AS ty_trong_luy_ke\nFROM luy_ke\nORDER BY dt_luy_ke",
         "ordered": true,
+        "names": ["product_name", "doanh_thu", "ty_trong", "ty_trong_luy_ke"],
         "hint": "tỷ trọng lũy kế là một tổng lũy kế của doanh thu, chia cho tổng doanh thu. Cả hai đều là window function, tính trên cùng một CTE. Đồng doanh thu thì xếp theo `product_id` để lũy kế tăng từng dòng.",
         "result": {
           "table": [
@@ -86,6 +88,7 @@
         "tables": ["products", "order_items", "orders"],
         "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, EXTRACT(YEAR FROM o.order_date) AS nam,\n           SUM(oi.quantity * oi.unit_price) AS doanh_thu\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id, EXTRACT(YEAR FROM o.order_date)\n),\nxep_hang AS (\n    SELECT product_id, nam, doanh_thu,\n           RANK() OVER (PARTITION BY nam ORDER BY doanh_thu DESC) AS hang\n    FROM ban_hang\n)\nSELECT p.product_name,\n       x25.doanh_thu AS dt_2025,\n       x25.hang AS hang_2025,\n       x24.hang AS hang_2024,\n       x24.hang - x25.hang AS thay_doi\nFROM xep_hang x25\nJOIN products p ON p.product_id = x25.product_id\nLEFT JOIN xep_hang x24 ON x24.product_id = x25.product_id AND x24.nam = 2024\nWHERE x25.nam = 2025 AND x25.hang <= 5\nORDER BY x25.hang, p.product_name",
         "ordered": true,
+        "names": ["product_name", "dt_2025", "hang_2025", "hang_2024", "thay_doi"],
         "hint": "một CTE có độ chi tiết là (sản phẩm, năm), một CTE xếp hạng trong từng năm. Rồi đặt hạng của hai năm cạnh nhau bằng cách nối CTE xếp hạng với chính nó, theo sản phẩm. Kiểu nối nào giữ được sản phẩm không có mặt trong năm 2024?",
         "result": {
           "table": [
@@ -113,6 +116,7 @@
         "tables": ["order_items", "orders", "products"],
         "reference": "SELECT pa.product_name AS san_pham_1,\n       pb.product_name AS san_pham_2,\n       COUNT(*) AS so_don\nFROM order_items a\nJOIN order_items b ON a.order_id = b.order_id\n                  AND a.product_id < b.product_id\nJOIN orders o    ON o.order_id = a.order_id\nJOIN products pa ON pa.product_id = a.product_id\nJOIN products pb ON pb.product_id = b.product_id\nWHERE o.status <> 'cancelled'\nGROUP BY pa.product_name, pb.product_name\nHAVING COUNT(*) >= 2\nORDER BY so_don DESC, san_pham_1, san_pham_2",
         "ordered": true,
+        "names": ["san_pham_1", "san_pham_2", "so_don"],
         "hint": "hai dòng hàng thuộc cùng một đơn tạo thành một cặp. Đây là một self join trên `order_items`, giống bài ghép cặp đồng nghiệp ở I14. Làm thế nào để mỗi cặp chỉ xuất hiện một lần, và không sản phẩm nào ghép với chính nó?",
         "result": {
           "table": [

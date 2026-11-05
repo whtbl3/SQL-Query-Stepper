@@ -697,6 +697,8 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             ],
             "tables": ["departments"],
             "reference": "SELECT * FROM departments",
+            # No column is named in the task, so any names will do (2026-11-05).
+            "names": [],
             # Kept for the checks, not shown: the learner sees DuckDB's own result.
             "result": {"table": [["department_id", "department_name"], ["1", "Ban Giám đốc"]]},
             "after": [{"text": "Bảng có **2 cột**."}],
@@ -706,6 +708,7 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             "task": [{"text": "Xem bảng `suppliers`."}],
             "tables": ["suppliers"],
             "reference": "SELECT * FROM suppliers",
+            "names": [],
             "hint": "ô trống là `NULL`.",
         },
     ]
@@ -905,3 +908,31 @@ def test_questions_about_the_result_are_read_with_their_answers():
         },
     ]
     assert exercise["after"] == [{"text": "Có **20 đánh giá**."}]
+
+
+def test_a_task_that_names_a_column_or_an_order_has_it_checked():
+    draft = """# Thực hành: Đếm
+
+## Bài 1. Số đơn
+
+Cửa hàng có bao nhiêu đơn hàng? Đặt tên cột kết quả là `so_don`.
+
+**Lời giải**
+
+```sql
+SELECT COUNT(*) AS so_don, MAX(order_id) AS lon_nhat FROM orders ORDER BY 1;
+```
+
+## Bài 2. Thành phố
+
+Liệt kê các thành phố có khách hàng, sắp tăng dần.
+
+**Lời giải**
+
+```sql
+SELECT DISTINCT city FROM customers ORDER BY city;
+```
+"""
+    first, second = lesson_md.convert(draft, unit="basic-32")["practice"]["exercises"]
+    assert first["names"] == ["so_don"] and "ordered" not in first
+    assert second["ordered"] is True

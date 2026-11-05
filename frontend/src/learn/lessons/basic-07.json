@@ -363,6 +363,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT full_name, job_title, hire_date\nFROM employees\nWHERE department_id = 3 AND hire_date >= DATE '2020-01-01'",
+        "names": ["full_name", "job_title", "hire_date"],
         "hint": "có hai điều kiện và cả hai đều phải đúng; điều kiện ngày viết dạng `hire_date >= DATE '2020-01-01'`.",
         "result": {
           "table": [
@@ -386,6 +387,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE status = 'shipping' OR status = 'pending'",
+        "names": ["order_id", "customer_id", "order_date", "status"],
         "hint": "một đơn chỉ có một trạng thái, nên cần \"hoặc\"; mỗi vế là một điều kiện đầy đủ trên cột `status`.",
         "result": {
           "table": [

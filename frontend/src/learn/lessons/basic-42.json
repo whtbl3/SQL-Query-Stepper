@@ -353,6 +353,7 @@
         "tables": ["employees"],
         "reference": "SELECT department_id, job_title, COUNT(*) AS so_nv\nFROM employees\nGROUP BY department_id, job_title\nORDER BY department_id NULLS LAST, job_title",
         "ordered": true,
+        "names": ["department_id", "job_title", "so_nv"],
         "hint": "nhóm theo hai cột, và cả hai cột đều phải có trong `SELECT`.",
         "result": {
           "table": [
@@ -387,6 +388,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "so_don", "doanh_thu"],
         "hint": "loại đơn hủy ở `WHERE`, trước khi nhóm; nhóm theo `EXTRACT(YEAR FROM order_date)`.",
         "result": {
           "table": [
@@ -411,6 +413,7 @@
         "tables": ["customers"],
         "reference": "SELECT EXTRACT(YEAR FROM joined_date) AS nam_tham_gia, COUNT(*) AS so_khach_moi\nFROM customers\nGROUP BY EXTRACT(YEAR FROM joined_date)\nORDER BY nam_tham_gia",
         "ordered": true,
+        "names": ["nam_tham_gia", "so_khach_moi"],
         "hint": "năm tham gia lấy từ `joined_date`; nhóm theo biểu thức năm.",
         "result": {
           "table": [["nam_tham_gia", "so_khach_moi"], ["2023", "8"], ["2024", "4"], ["2025", "3"]]

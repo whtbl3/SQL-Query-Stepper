@@ -279,6 +279,7 @@
         "tables": ["categories"],
         "reference": "WITH RECURSIVE cay AS (\n    SELECT category_id, category_name, 1 AS cap,\n           CAST(category_name AS VARCHAR) AS duong_dan\n    FROM categories\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.category_id, c.category_name, p.cap + 1,\n           p.duong_dan || ' > ' || c.category_name\n    FROM categories c\n    JOIN cay p ON c.parent_id = p.category_id\n)\nSELECT REPEAT('— ', cap - 1) || category_name AS cay_danh_muc, cap\nFROM cay\nORDER BY duong_dan",
         "ordered": true,
+        "names": [],
         "hint": "gốc của cây danh mục là những nhóm có `parent_id` là `NULL`.",
         "result": {
           "table": [
@@ -310,6 +311,7 @@
         "tables": ["employees"],
         "reference": "WITH RECURSIVE cap_duoi AS (\n    SELECT employee_id AS goc, employee_id AS nhan_vien\n    FROM employees\n    UNION ALL\n    SELECT c.goc, e.employee_id\n    FROM employees e\n    JOIN cap_duoi c ON e.manager_id = c.nhan_vien\n)\nSELECT g.employee_id, g.full_name, COUNT(*) - 1 AS so_cap_duoi\nFROM cap_duoi c\nJOIN employees g ON g.employee_id = c.goc\nGROUP BY g.employee_id, g.full_name\nHAVING COUNT(*) > 1\nORDER BY so_cap_duoi DESC, g.employee_id",
         "ordered": true,
+        "names": ["employee_id"],
         "hint": "cho mỗi nhân viên làm phần mỏ neo của chính cây con của mình: CTE gồm các cặp `(goc, nhan_vien)`, với phần mỏ neo là `(employee_id, employee_id)` của mọi nhân viên. Mỗi người là một dòng trong cây con của chính mình, nên nhớ trừ 1 khi đếm.",
         "result": {
           "table": [
@@ -339,6 +341,7 @@
         "tables": ["employees"],
         "reference": "WITH RECURSIVE cay AS (\n    SELECT employee_id, full_name, 1 AS cap,\n           CAST(full_name AS VARCHAR) AS duong_dan\n    FROM employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.employee_id, e.full_name, c.cap + 1,\n           c.duong_dan || ' > ' || e.full_name\n    FROM employees e\n    JOIN cay c ON e.manager_id = c.employee_id\n)\nSELECT cap, full_name, duong_dan\nFROM cay\nWHERE cap = (SELECT MAX(cap) FROM cay)\nORDER BY duong_dan",
         "ordered": true,
+        "names": [],
         "hint": "tính cấp và đường dẫn như trong bài, rồi so cấp của mỗi người với cấp lớn nhất bằng một truy vấn con.",
         "result": {
           "table": [

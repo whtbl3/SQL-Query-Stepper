@@ -20,6 +20,7 @@
         "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 1 THEN total_amount ELSE 0 END) AS q1,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 2 THEN total_amount ELSE 0 END) AS q2,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 3 THEN total_amount ELSE 0 END) AS q3,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 4 THEN total_amount ELSE 0 END) AS q4,\n       SUM(total_amount) AS ca_nam\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "q1", "q2", "q3", "q4", "ca_nam"],
         "hint": "dòng là năm; cột là quý.",
         "result": {
           "table": [
@@ -44,6 +45,7 @@
         "tables": ["order_items", "orders", "products", "categories"],
         "reference": "SELECT cha.category_name AS nhom,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 1\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS q1,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 2\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS q2,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 3\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS q3,\n       SUM(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 4\n                THEN oi.quantity * oi.unit_price ELSE 0 END) AS q4,\n       SUM(oi.quantity * oi.unit_price) AS ca_nam\nFROM order_items oi\nJOIN orders o       ON o.order_id = oi.order_id\nJOIN products p     ON p.product_id = oi.product_id\nJOIN categories con ON con.category_id = p.category_id\nJOIN categories cha ON cha.category_id = con.parent_id\nWHERE o.status <> 'cancelled'\n  AND o.order_date >= DATE '2025-01-01'\nGROUP BY cha.category_name\nORDER BY ca_nam DESC",
         "ordered": true,
+        "names": ["nhom", "q1", "q2", "q3", "q4", "ca_nam"],
         "hint": "đường đi giống bài I32: `order_items → orders` và `order_items → products → categories (con) → categories (cha)`. Lọc năm 2025 ở `WHERE`.",
         "result": {
           "table": [
@@ -69,6 +71,7 @@
         "tables": ["orders"],
         "reference": "WITH quy AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 1 THEN total_amount ELSE 0 END) AS q1,\n           SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 2 THEN total_amount ELSE 0 END) AS q2,\n           SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 3 THEN total_amount ELSE 0 END) AS q3,\n           SUM(CASE WHEN EXTRACT(QUARTER FROM order_date) = 4 THEN total_amount ELSE 0 END) AS q4,\n           SUM(total_amount) AS ca_nam\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date)\n)\nSELECT nam,\n       ROUND(100.0 * q1 / NULLIF(ca_nam, 0), 1) AS q1_pct,\n       ROUND(100.0 * q2 / NULLIF(ca_nam, 0), 1) AS q2_pct,\n       ROUND(100.0 * q3 / NULLIF(ca_nam, 0), 1) AS q3_pct,\n       ROUND(100.0 * q4 / NULLIF(ca_nam, 0), 1) AS q4_pct\nFROM quy\nORDER BY nam",
         "ordered": true,
+        "names": ["nam", "q1_pct", "q2_pct", "q3_pct", "q4_pct"],
         "hint": "đưa bảng của Bài 1 vào một CTE, rồi chia từng cột quý cho `ca_nam`. Viết phép chia an toàn với số 0.",
         "result": {
           "table": [
@@ -93,6 +96,7 @@
         "tables": ["employees", "orders"],
         "reference": "SELECT e.full_name,\n       COUNT(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 1 THEN 1 END) AS q1,\n       COUNT(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 2 THEN 1 END) AS q2,\n       COUNT(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 3 THEN 1 END) AS q3,\n       COUNT(CASE WHEN EXTRACT(QUARTER FROM o.order_date) = 4 THEN 1 END) AS q4,\n       COUNT(o.order_id) AS ca_nam\nFROM employees e\nLEFT JOIN orders o\n       ON o.employee_id = e.employee_id\n      AND o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\nWHERE e.department_id = 2\nGROUP BY e.employee_id, e.full_name\nORDER BY e.employee_id",
         "ordered": true,
+        "names": ["full_name", "q1", "q2", "q3", "q4", "ca_nam"],
         "hint": "bắt đầu từ `employees` và `LEFT JOIN orders`. Điều kiện về trạng thái và năm đặt ở đâu để không mất người không có đơn? Mỗi cột quý là một `COUNT(CASE … END)`.",
         "result": {
           "table": [

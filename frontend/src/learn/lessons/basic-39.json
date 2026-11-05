@@ -16,6 +16,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT COUNT(*) AS so_sp,\n       COUNT(price) AS co_gia,\n       COUNT(supplier_id) AS co_ncc,\n       COUNT(DISTINCT category_id) AS so_danh_muc,\n       COUNT(DISTINCT supplier_id) AS so_ncc\nFROM products",
+        "names": ["so_sp", "co_gia", "co_ncc", "so_danh_muc", "so_ncc"],
         "hint": "`COUNT(*)` cho số sản phẩm, `COUNT(cột)` cho các cột có thể `NULL`, `COUNT(DISTINCT ...)` cho số danh mục và số nhà cung cấp.",
         "result": {
           "table": [
@@ -38,6 +39,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT ROUND(100.0 * COUNT(price) / COUNT(*), 1) AS ti_le_co_gia,\n       ROUND(100.0 * COUNT(supplier_id) / COUNT(*), 1) AS ti_le_co_ncc\nFROM products",
+        "names": ["ti_le_co_gia", "ti_le_co_ncc"],
         "hint": "tỉ lệ = số có giá trị / tổng số × 100; đưa phép tính về số thập phân trước khi chia (bài B26).",
         "result": {
           "table": [["ti_le_co_gia", "ti_le_co_ncc"], ["95.0", "95.0"]]
@@ -57,6 +59,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT COUNT(*) AS so_sp\nFROM products\nWHERE category_id = 7 AND stock > 0 AND price < 500",
+        "names": ["so_sp"],
         "hint": "ba điều kiện trong `WHERE`, rồi đếm.",
         "result": {
           "table": [["so_sp"], ["4"]]
@@ -76,6 +79,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT COUNT(*) AS so_sp, COUNT(DISTINCT supplier_id) AS so_ncc\nFROM products\nWHERE category_id = 7",
+        "names": ["so_sp", "so_ncc"],
         "hint": "lọc danh mục 7, rồi dùng `COUNT(*)` và `COUNT(DISTINCT supplier_id)`.",
         "result": {
           "table": [["so_sp", "so_ncc"], ["7", "2"]]

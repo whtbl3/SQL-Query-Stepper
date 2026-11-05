@@ -326,6 +326,7 @@
         "tables": ["months", "employees"],
         "reference": "SELECT m.month_start, e.full_name\nFROM months m\nCROSS JOIN employees e\nWHERE m.year = 2025 AND m.quarter = 1\n  AND e.department_id = 5\nORDER BY m.month_start, e.employee_id",
         "ordered": true,
+        "names": ["month_start", "full_name"],
         "hint": "đây là một lưới thuần túy, chưa cần số liệu nào.",
         "result": {
           "table": [
@@ -355,6 +356,7 @@
         "tables": ["months", "employees", "orders"],
         "reference": "SELECT m.quarter, e.full_name,\n       COUNT(o.order_id) AS so_don,\n       SUM(o.total_amount) AS tong_tien\nFROM months m\nCROSS JOIN employees e\nLEFT JOIN orders o\n       ON o.employee_id = e.employee_id\n      AND o.status <> 'cancelled'\n      AND o.order_date >= m.month_start\n      AND o.order_date < m.month_start + INTERVAL '1' MONTH\nWHERE m.year = 2025\n  AND e.department_id = 2\nGROUP BY m.quarter, e.employee_id, e.full_name\nORDER BY m.quarter, e.employee_id",
         "ordered": true,
+        "names": ["quarter", "full_name", "so_don", "tong_tien"],
         "hint": "dựng lưới tháng × nhân viên như trong bài, ghép đơn hàng theo tháng, rồi nhóm theo `m.quarter` thay vì theo tháng.",
         "result": {
           "table": [
@@ -394,6 +396,7 @@
         "tables": ["months", "employees", "orders"],
         "reference": "SELECT m.month_start, e.full_name, COUNT(o.order_id) AS so_don\nFROM months m\nCROSS JOIN employees e\nLEFT JOIN orders o\n       ON o.employee_id = e.employee_id\n      AND o.status <> 'cancelled'\n      AND o.order_date >= m.month_start\n      AND o.order_date < m.month_start + INTERVAL '1' MONTH\nWHERE m.year = 2025 AND m.quarter = 4\n  AND e.department_id = 2\nGROUP BY m.month_start, e.employee_id, e.full_name\nORDER BY m.month_start, e.employee_id",
         "ordered": true,
+        "names": ["month_start", "full_name", "so_don"],
         "hint": "một đơn hàng nên được ghép vào ô nào của lưới? Điều kiện `ON` hiện tại chỉ nói \"cùng nhân viên\".",
         "result": {
           "table": [

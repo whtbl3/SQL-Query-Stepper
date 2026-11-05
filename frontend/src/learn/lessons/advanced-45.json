@@ -313,6 +313,7 @@
         "tables": ["months", "orders"],
         "reference": "WITH thang AS (\n    SELECT m.month_start,\n           ROW_NUMBER() OVER (ORDER BY m.month_start) AS stt_lich,\n           COUNT(o.order_id) AS so_don\n    FROM months m\n    LEFT JOIN orders o\n      ON EXTRACT(YEAR FROM o.order_date) = m.year\n     AND EXTRACT(MONTH FROM o.order_date) = m.month\n    GROUP BY m.month_start\n),\nco_don AS (\n    SELECT month_start,\n           stt_lich - ROW_NUMBER() OVER (ORDER BY month_start) AS ma_nhom\n    FROM thang\n    WHERE so_don > 0\n)\nSELECT MIN(month_start) AS tu_thang,\n       MAX(month_start) AS den_thang,\n       COUNT(*) AS so_thang\nFROM co_don\nGROUP BY ma_nhom\nORDER BY tu_thang",
         "ordered": true,
+        "names": [],
         "hint": "tháng không thể \"trừ 1\" như ngày, nhưng bảng lịch cho bạn số thứ tự của mỗi tháng. Đánh số mọi tháng của bảng lịch, rồi đánh số riêng những tháng có đơn; hiệu của **hai** số thứ tự đóng vai trò mã nhóm.",
         "result": {
           "table": [

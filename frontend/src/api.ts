@@ -347,6 +347,8 @@ export async function checkAnswer(
   sql: string,
   reference: string,
   ordered: boolean,
+  /** The column names the exercise asks for; leave out to check every name. */
+  names?: string[],
 ): Promise<CheckResult> {
-  return post<CheckResult>("/api/check", { sql, reference, ordered });
+  return post<CheckResult>("/api/check", { sql, reference, ordered, names: names ?? null });
 }

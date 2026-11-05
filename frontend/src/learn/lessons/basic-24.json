@@ -17,6 +17,7 @@
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%áo%'\nORDER BY price NULLS LAST",
         "ordered": true,
+        "names": ["product_id", "product_name", "price"],
         "hint": "`LOWER(product_name) LIKE '%áo%'`; khi sắp theo giá, ghi rõ vị trí của `NULL`.",
         "result": {
           "table": [
@@ -43,6 +44,7 @@
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE category_id = 7\nORDER BY price, product_id\nLIMIT 3 OFFSET 3",
         "ordered": true,
+        "names": ["product_id", "product_name", "price"],
         "hint": "trang 2 với 3 sản phẩm mỗi trang là `OFFSET 3`; có hai phụ kiện cùng giá 90, nên cần khóa phụ.",
         "result": {
           "table": [
@@ -68,6 +70,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price, stock\nFROM products\nWHERE LOWER(product_name) LIKE '%điện thoại%' AND stock > 0\nORDER BY price DESC",
         "ordered": true,
+        "names": ["product_name", "price", "stock"],
         "hint": "có ba phần, gồm từ khóa, tồn kho và sắp xếp. Kết quả có thể gồm cả phụ kiện có chữ \"điện thoại\" trong tên.",
         "result": {
           "table": [
@@ -93,6 +96,7 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price, stock\nFROM products\nWHERE price BETWEEN 100 AND 500 AND stock > 0\nORDER BY price, product_id\nLIMIT 5",
         "ordered": true,
+        "names": ["product_name", "price", "stock"],
         "hint": "`BETWEEN` cho khoảng giá, `stock > 0` cho tồn kho; thêm khóa phụ để thứ tự luôn ổn định.",
         "result": {
           "table": [

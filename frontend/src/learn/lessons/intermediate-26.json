@@ -280,6 +280,7 @@
         "tables": ["orders"],
         "reference": "WITH dt_quy AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(QUARTER FROM order_date) AS quy,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(QUARTER FROM order_date)\n),\ndt_nam AS (\n    SELECT nam, SUM(doanh_thu) AS doanh_thu_nam\n    FROM dt_quy\n    GROUP BY nam\n)\nSELECT q.nam, q.quy, q.doanh_thu,\n       ROUND(100.0 * q.doanh_thu / n.doanh_thu_nam, 1) AS ty_trong\nFROM dt_quy q\nJOIN dt_nam n ON n.nam = q.nam\nORDER BY q.nam, q.quy",
         "ordered": true,
+        "names": ["nam", "quy", "doanh_thu", "ty_trong"],
         "hint": "CTE thứ nhất tính doanh thu theo năm và quý, bằng `EXTRACT(QUARTER FROM order_date)`; CTE thứ hai cộng CTE thứ nhất theo năm; câu lệnh chính nối hai CTE theo năm.",
         "result": {
           "table": [
@@ -310,6 +311,7 @@
         "tables": ["customers", "orders"],
         "reference": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n),\nnguong AS (\n    SELECT 1.5 * AVG(tong_tien) AS nguong_vip\n    FROM chi_tieu\n)\nSELECT c.customer_id, c.full_name, ct.tong_tien, ROUND(ng.nguong_vip, 0) AS nguong_vip\nFROM chi_tieu ct\nJOIN customers c ON c.customer_id = ct.customer_id\nCROSS JOIN nguong ng\nWHERE ct.tong_tien >= ng.nguong_vip\nORDER BY ct.tong_tien DESC",
         "ordered": true,
+        "names": ["customer_id", "full_name", "tong_tien", "nguong_vip"],
         "hint": "một CTE tính tổng tiền theo khách, một CTE một dòng tính ngưỡng VIP từ CTE đầu, rồi `CROSS JOIN` hai CTE và nối với `customers`.",
         "result": {
           "table": [

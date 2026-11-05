@@ -311,6 +311,7 @@
         "tables": ["orders"],
         "reference": "SELECT payment_method, COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status = 'delivered'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\nGROUP BY payment_method\nORDER BY so_don DESC, payment_method\nLIMIT 2",
         "ordered": true,
+        "names": ["payment_method", "so_don", "doanh_thu"],
         "hint": "đi theo quy trình 7 bước; bài này không cần `HAVING`, và nên thêm khóa phụ khi sắp xếp.",
         "result": {
           "table": [
@@ -335,6 +336,7 @@
         "tables": ["products"],
         "reference": "SELECT category_id, COUNT(*) AS so_sp, ROUND(AVG(price), 1) AS gia_tb\nFROM products\nWHERE stock > 0\nGROUP BY category_id\nHAVING AVG(price) > 500\nORDER BY gia_tb DESC",
         "ordered": true,
+        "names": ["category_id", "so_sp", "gia_tb"],
         "hint": "\"còn hàng\" là điều kiện trên dòng; \"giá trung bình trên 500\" là điều kiện trên nhóm.",
         "result": {
           "table": [
@@ -360,6 +362,7 @@
         "tables": ["orders"],
         "reference": "SELECT customer_id, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY customer_id\nHAVING COUNT(*) >= 3\nORDER BY so_don DESC, tong_tien DESC",
         "ordered": true,
+        "names": ["customer_id", "so_don", "tong_tien"],
         "hint": "loại đơn hủy ở `WHERE`, rồi lọc nhóm bằng `HAVING COUNT(*) >= 3`.",
         "result": {
           "table": [

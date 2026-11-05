@@ -333,6 +333,7 @@
         "tables": ["customers"],
         "reference": "SELECT customer_id, full_name,\n       COALESCE(phone, email, 'Không có') AS lien_lac,\n       CASE\n           WHEN phone IS NOT NULL THEN 'Điện thoại'\n           WHEN email IS NOT NULL THEN 'Email'\n           ELSE 'Không có'\n       END AS kenh\nFROM customers\nORDER BY customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "lien_lac", "kenh"],
         "hint": "`lien_lac` là một `COALESCE` ba tham số; `kenh` cần một `CASE` kiểm tra lần lượt từng cột.",
         "result": {
           "table": [
@@ -364,6 +365,7 @@
         "tables": ["products", "reviews", "order_items"],
         "reference": "WITH danh_gia AS (\n    SELECT product_id, COUNT(*) AS so_danh_gia, AVG(rating) AS diem_tb\n    FROM reviews\n    GROUP BY product_id\n),\nban_hang AS (\n    SELECT product_id, SUM(quantity) AS so_chiec\n    FROM order_items\n    GROUP BY product_id\n)\nSELECT p.product_name,\n       COALESCE(dg.so_danh_gia, 0) AS so_danh_gia,\n       COALESCE(bh.so_chiec, 0) AS so_chiec,\n       COALESCE(CAST(ROUND(dg.diem_tb, 1) AS VARCHAR), 'Chưa có đánh giá') AS diem\nFROM products p\nLEFT JOIN danh_gia dg ON dg.product_id = p.product_id\nLEFT JOIN ban_hang bh ON bh.product_id = p.product_id\nORDER BY p.product_id",
         "ordered": true,
+        "names": ["product_name", "so_danh_gia", "so_chiec", "diem"],
         "hint": "hai CTE như bài I30, rồi `COALESCE` cho ba cột cuối. Cột `diem` cần `CAST` sang chuỗi trước khi đặt cạnh một dòng chữ.",
         "result": {
           "table": [
@@ -395,6 +397,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id,\n       COUNT(o.order_id) AS so_don,\n       ROUND(100.0 * SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(o.order_id), 0), 1) AS ty_le_huy\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id\nORDER BY ty_le_huy DESC NULLS LAST, c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "so_don", "ty_le_huy"],
         "hint": "số đơn bị hủy là một `SUM(CASE …)`, như ở bài I32. Với khách chưa mua, mẫu số `COUNT(o.order_id)` bằng 0. Thử chạy câu lệnh **không** có `NULLIF` trước, và quan sát những khách chưa mua.",
         "result": {
           "table": [

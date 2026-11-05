@@ -271,6 +271,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT MIN(salary) AS luong_min,\n       MAX(salary) AS luong_max,\n       MAX(salary) - MIN(salary) AS chenh_lech\nFROM employees",
+        "names": ["luong_min", "luong_max", "chenh_lech"],
         "hint": "chênh lệch là phép trừ giữa hai hàm tổng hợp.",
         "result": {
           "table": [["luong_min", "luong_max", "chenh_lech"], ["6000", "60000", "54000"]]
@@ -290,6 +291,7 @@
         ],
         "tables": ["customers"],
         "reference": "SELECT MIN(joined_date) AS som_nhat, MAX(joined_date) AS muon_nhat\nFROM customers\nWHERE joined_date >= DATE '2025-01-01'",
+        "names": ["som_nhat", "muon_nhat"],
         "hint": "lọc khách có `joined_date` từ 01/01/2025, rồi dùng `MIN`, `MAX`.",
         "result": {
           "table": [["som_nhat", "muon_nhat"], ["2025-02-14", "2025-09-09"]]
@@ -310,6 +312,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, total_amount\nFROM orders\nWHERE order_date >= DATE '2025-01-01' AND status <> 'cancelled'\nORDER BY total_amount DESC\nLIMIT 1",
         "ordered": true,
+        "names": ["order_id", "total_amount"],
         "hint": "`MAX(total_amount)` chỉ cho giá trị, không cho mã đơn; hãy sắp xếp rồi lấy dòng đầu tiên.",
         "result": {
           "table": [["order_id", "total_amount"], ["31", "9110"]]

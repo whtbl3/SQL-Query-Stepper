@@ -20,6 +20,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date, delivered_date,\n       DATE_DIFF('day', order_date, delivered_date) AS so_ngay_giao\nFROM orders\nWHERE status = 'delivered'\nORDER BY so_ngay_giao DESC, order_id",
         "ordered": true,
+        "names": ["order_id", "order_date", "delivered_date", "so_ngay_giao"],
         "hint": "`DATE_DIFF('day', ngày_đặt, ngày_giao)`.",
         "result": {
           "table": [
@@ -51,6 +52,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, customer_id,\n       DATE_DIFF('day', order_date, delivered_date) AS so_ngay_giao\nFROM orders\nWHERE status = 'delivered'\n  AND DATE_DIFF('day', order_date, delivered_date) > 5\nORDER BY so_ngay_giao DESC, order_id",
         "ordered": true,
+        "names": ["order_id", "customer_id", "so_ngay_giao"],
         "hint": "điều kiện trên số ngày phải viết lại biểu thức trong `WHERE`, không dùng alias.",
         "result": {
           "table": [
@@ -82,6 +84,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date, status,\n       DATE_DIFF('day', order_date, DATE '2025-12-31') AS so_ngay_cho\nFROM orders\nWHERE status IN ('pending', 'shipping')\nORDER BY so_ngay_cho DESC",
         "ordered": true,
+        "names": ["order_id", "order_date", "status", "so_ngay_cho"],
         "hint": "lọc `status IN ('pending', 'shipping')`, rồi tính `DATE_DIFF('day', order_date, DATE '2025-12-31')`.",
         "result": {
           "table": [
@@ -109,6 +112,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date,\n       CAST(order_date + INTERVAL '5' DAY AS DATE) AS han_giao,\n       CAST(order_date + INTERVAL '5' DAY AS DATE) < DATE '2025-12-31' AS qua_han\nFROM orders\nWHERE status IN ('pending', 'shipping')\nORDER BY order_id",
         "ordered": true,
+        "names": ["order_id", "order_date", "han_giao", "qua_han"],
         "hint": "`CAST(order_date + INTERVAL '5' DAY AS DATE)` cho hạn giao; một phép so sánh đặt trong `SELECT` sẽ cho ra giá trị đúng/sai.",
         "result": {
           "table": [

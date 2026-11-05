@@ -97,6 +97,8 @@ class CheckIn(BaseModel):
     reference: str
     # Whether the exercise asks for an order; otherwise rows compare as a multiset.
     ordered: bool = False
+    # The column names the exercise asks for (2026-11-05); None: every name, as written.
+    names: list[str] | None = None
 
 
 class SessionIn(BaseModel):
@@ -253,7 +255,7 @@ def _steps(body: StepsIn):
 def check(body: CheckIn):
     try:
         with _engine_lock:
-            result = check_answer(engine, body.sql, body.reference, body.ordered)
+            result = check_answer(engine, body.sql, body.reference, body.ordered, body.names)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:

@@ -322,6 +322,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name\nFROM customers c\nWHERE EXISTS (\n        SELECT 1 FROM orders o\n        WHERE o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n          AND o.order_date < DATE '2025-01-01'\n      )\n  AND EXISTS (\n        SELECT 1 FROM orders o\n        WHERE o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n          AND o.order_date >= DATE '2025-01-01'\n      )\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name"],
         "hint": "mỗi năm là một điều kiện `EXISTS`, nối với nhau bằng `AND`.",
         "result": {
           "table": [
@@ -352,6 +353,7 @@
         "tables": ["customers", "orders", "order_items", "products"],
         "reference": "SELECT c.customer_id, c.full_name\nFROM customers c\nWHERE EXISTS (\n        SELECT 1 FROM orders o\n        WHERE o.customer_id = c.customer_id\n      )\n  AND NOT EXISTS (\n        SELECT 1\n        FROM orders o\n        JOIN order_items oi ON oi.order_id = o.order_id\n        JOIN products p     ON p.product_id = oi.product_id\n        WHERE o.customer_id = c.customer_id\n          AND o.status <> 'cancelled'\n          AND p.category_id = 6\n      )\nORDER BY c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name"],
         "hint": "bài này có hai điều kiện, một `EXISTS` và một `NOT EXISTS`. Để biết một khách có mua điện thoại không, truy vấn con cần nối `orders`, `order_items` và `products`.",
         "result": {
           "table": [
@@ -379,6 +381,7 @@
         "tables": ["departments", "employees"],
         "reference": "SELECT d.department_id, d.department_name\nFROM departments d\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM employees e\n    WHERE e.department_id = d.department_id\n      AND e.salary < 15000\n)\nORDER BY d.department_id",
         "ordered": true,
+        "names": ["department_id", "department_name"],
         "hint": "\"không có nhân viên nào lương dưới 15000\" là `NOT EXISTS` với một truy vấn con tìm nhân viên lương dưới 15000 của phòng đó.",
         "result": {
           "table": [

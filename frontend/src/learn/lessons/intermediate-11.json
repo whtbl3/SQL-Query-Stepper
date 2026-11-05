@@ -20,6 +20,7 @@
         "tables": ["orders", "customers"],
         "reference": "SELECT c.customer_id, c.full_name, c.city,\n       COUNT(*) AS so_don,\n       SUM(o.total_amount) AS tong_tien\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.customer_id, c.full_name, c.city\nORDER BY tong_tien DESC\nLIMIT 5",
         "ordered": true,
+        "names": ["customer_id", "full_name", "city", "so_don", "tong_tien"],
         "hint": "chỉ cần những khách có đơn, nên `JOIN` là đủ. Mọi cột của khách xuất hiện trong `SELECT` đều phải có trong `GROUP BY`.",
         "result": {
           "table": [
@@ -47,6 +48,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.city,\n       COUNT(DISTINCT c.customer_id) AS so_khach,\n       COUNT(o.order_id) AS so_don,\n       SUM(o.total_amount) AS doanh_thu\nFROM customers c\nLEFT JOIN orders o\n       ON o.customer_id = c.customer_id\n      AND o.status <> 'cancelled'\nGROUP BY c.city\nORDER BY doanh_thu DESC",
         "ordered": true,
+        "names": ["so_khach", "so_don", "doanh_thu"],
         "hint": "bắt đầu từ `customers`. Sau khi nối, một khách có nhiều đơn sẽ xuất hiện trên nhiều dòng, vậy đếm số khách thế nào cho đúng?",
         "result": {
           "table": [
@@ -75,6 +77,7 @@
         "tables": ["orders", "customers"],
         "reference": "SELECT o.order_id, o.order_date, o.status, c.full_name, c.phone\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.employee_id IS NULL\nORDER BY o.order_date",
         "ordered": true,
+        "names": ["order_id", "order_date", "status", "full_name", "phone"],
         "hint": "đơn online có `employee_id` là `NULL`. Bạn có cần đến bảng `employees` không?",
         "result": {
           "table": [
@@ -106,6 +109,7 @@
         "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name,\n       MAX(o.order_date) AS don_gan_nhat,\n       COUNT(o.order_id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.full_name\nORDER BY don_gan_nhat NULLS LAST, c.customer_id",
         "ordered": true,
+        "names": ["customer_id", "full_name", "don_gan_nhat", "so_don"],
         "hint": "ngày gần nhất là ngày lớn nhất. Để chắc chắn `NULL` nằm cuối, hãy nói rõ điều đó trong `ORDER BY`, như bạn đã học ở bài B17.",
         "result": {
           "table": [

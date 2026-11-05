@@ -365,6 +365,7 @@
         ],
         "tables": ["employees"],
         "reference": "SELECT employee_id, full_name, email\nFROM employees\nWHERE phone IS NULL",
+        "names": ["employee_id", "full_name", "email"],
         "hint": "\"chưa có\" nghĩa là ô `phone` không có giá trị; đừng dùng `= NULL`.",
         "result": {
           "table": [
@@ -390,6 +391,7 @@
         ],
         "tables": ["products"],
         "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE price <> 150 OR price IS NULL",
+        "names": ["product_id", "product_name", "price"],
         "hint": "`price <> 150` một mình sẽ bỏ sót một sản phẩm. Hãy thêm một vế để giữ các dòng có giá `NULL`.",
         "result": {
           "table": [

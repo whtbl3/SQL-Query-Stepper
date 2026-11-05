@@ -313,6 +313,7 @@
         ],
         "tables": ["orders"],
         "reference": "SELECT ROUND(AVG(so_don), 2) AS so_don_tb\nFROM (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n) t",
+        "names": ["so_don_tb"],
         "hint": "đếm số đơn theo khách trong truy vấn con, rồi lấy trung bình ở truy vấn ngoài.",
         "result": {
           "table": [["so_don_tb"], ["3.45"]]
@@ -333,6 +334,7 @@
         "tables": ["orders"],
         "reference": "SELECT so_don, COUNT(*) AS so_khach\nFROM (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n) t\nGROUP BY so_don\nORDER BY so_don",
         "ordered": true,
+        "names": ["so_don", "so_khach"],
         "hint": "lần nhóm thứ nhất theo khách để có số đơn của từng người; lần nhóm thứ hai theo chính con số đó.",
         "result": {
           "table": [["so_don", "so_khach"], ["2", "1"], ["3", "5"], ["4", "4"], ["5", "1"]]
@@ -353,6 +355,7 @@
         "tables": ["products"],
         "reference": "SELECT p.product_name, p.category_id, p.price,\n       ROUND(dm.gia_tb, 0) AS gia_tb_danh_muc\nFROM products p\nJOIN (\n    SELECT category_id, AVG(price) AS gia_tb\n    FROM products\n    GROUP BY category_id\n) dm ON dm.category_id = p.category_id\nWHERE p.price > dm.gia_tb\nORDER BY p.category_id, p.price DESC",
         "ordered": true,
+        "names": ["product_name", "category_id", "price", "gia_tb_danh_muc"],
         "hint": "tính giá trung bình theo danh mục trong một bảng dẫn xuất, rồi nối nó với `products`.",
         "result": {
           "table": [

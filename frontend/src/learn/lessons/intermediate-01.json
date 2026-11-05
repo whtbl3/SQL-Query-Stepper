@@ -286,6 +286,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date, status, total_amount\nFROM orders\nWHERE customer_id = 1\nORDER BY order_date",
         "ordered": true,
+        "names": ["order_id", "order_date", "status", "total_amount"],
         "hint": "đơn hàng là phía \"nhiều\" của quan hệ khách – đơn; lọc bảng `orders` theo khóa ngoại `customer_id`.",
         "result": {
           "table": [
@@ -313,6 +314,7 @@
         "tables": ["order_items"],
         "reference": "SELECT order_id, COUNT(*) AS so_san_pham, SUM(quantity) AS so_chiec\nFROM order_items\nGROUP BY order_id\nORDER BY so_san_pham DESC, order_id\nLIMIT 3",
         "ordered": true,
+        "names": ["order_id", "so_san_pham", "so_chiec"],
         "hint": "mỗi dòng của `order_items` là một loại sản phẩm trong đơn; nhóm theo `order_id`, dùng `COUNT(*)` cho số loại và `SUM(quantity)` cho số chiếc.",
         "result": {
           "table": [
@@ -338,6 +340,7 @@
         "tables": ["order_items"],
         "reference": "SELECT order_id, quantity, unit_price\nFROM order_items\nWHERE product_id = 12\nORDER BY order_id",
         "ordered": true,
+        "names": ["order_id", "quantity", "unit_price"],
         "hint": "bảng trung gian `order_items` lưu các cặp (đơn, sản phẩm); lọc theo `product_id`.",
         "result": {
           "table": [

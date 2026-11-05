@@ -307,6 +307,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id,\n       'Đơn #' || CAST(order_id AS VARCHAR)\n           || ' - ngày ' || CAST(order_date AS VARCHAR)\n           || ' - ' || CAST(total_amount AS VARCHAR) || ' nghìn đồng' AS mo_ta\nFROM orders\nWHERE status = 'cancelled'\nORDER BY order_id",
         "ordered": true,
+        "names": ["order_id", "mo_ta"],
         "hint": "chuyển `order_id`, `order_date`, `total_amount` sang `VARCHAR`, rồi ghép bằng `||` với các phần chữ.",
         "result": {
           "table": [
@@ -333,6 +334,7 @@
         "tables": ["orders"],
         "reference": "SELECT order_id, order_date\nFROM orders\nWHERE order_date < CAST('2024-03-01' AS DATE)\nORDER BY order_date",
         "ordered": true,
+        "names": ["order_id", "order_date"],
         "hint": "chuyển chuỗi bằng `CAST('2024-03-01' AS DATE)`; \"trước\" là `<`.",
         "result": {
           "table": [

@@ -356,6 +356,7 @@
         ],
         "tables": ["orders", "order_items"],
         "reference": "SELECT COUNT(DISTINCT o.order_id) AS so_don,\n       SUM(oi.quantity) AS so_chiec,\n       SUM(oi.quantity * oi.unit_price) AS tong_tien\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 1",
+        "names": ["so_don", "so_chiec", "tong_tien"],
         "hint": "đếm đơn bằng `COUNT(DISTINCT …)`; tính tiền từ dòng hàng.",
         "result": {
           "table": [["so_don", "so_chiec", "tong_tien"], ["5", "10", "5890"]]
@@ -394,6 +395,7 @@
         ],
         "tables": ["reviews"],
         "reference": "SELECT COUNT(*) AS so_danh_gia\nFROM reviews\nWHERE product_id = 8",
+        "names": ["so_danh_gia"],
         "hint": "đếm riêng từng phía, rồi so với báo cáo.",
         "result": {
           "table": [["so_danh_gia"], ["3"]]
