@@ -31,7 +31,7 @@ export function LessonBlocks({ blocks, run }: { blocks: Block[]; run?: (sql: str
                   )}
                   {runs && (
                     <button type="button" className="btn btn-small" onClick={() => run(block.sql)}>
-                      Run in Stepper
+                      Chạy trong Stepper
                     </button>
                   )}
                 </figcaption>

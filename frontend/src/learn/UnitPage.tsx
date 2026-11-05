@@ -20,22 +20,22 @@ import {
   unitById,
 } from "./curriculum";
 import { feedbackFor } from "./feedback";
-import { CONTENT, type Exercise, STEP_NAMES, hasContent, stepProgress } from "./lesson";
+import { CONTENT, type Exercise, STEP_NAMES, hasContent, isLegacy, stepProgress } from "./lesson";
 import { type Progress, markDone, markSkipped, visit } from "./progress";
 import { courseHref, hrefOf, navigate, unitHref } from "./router";
 
 type Update = (change: (p: Progress) => Progress) => void;
 
 const NEXT_LABEL: Record<Unit["kind"], string> = {
-  lesson: "Next lesson",
-  quiz: "Next: chapter quiz",
-  practice: "Next: practice",
+  lesson: "Bài tiếp theo",
+  quiz: "Tiếp: quiz chương",
+  practice: "Tiếp: thực hành chương",
 };
 
 const KIND_NAME: Record<Unit["kind"], string> = {
-  lesson: "Lesson",
-  quiz: "Chapter quiz",
-  practice: "Practice",
+  lesson: "Bài học",
+  quiz: "Quiz chương",
+  practice: "Thực hành chương",
 };
 
 /** The key under which one exercise of a practice step is remembered as solved. */
@@ -46,13 +46,29 @@ function NoContent({
   step,
   next,
 }: { unit: Unit; step: StepId; next: { href: string; label: string } | null }) {
+  // A unit still on the old data is being rewritten (spec 048).
+  if (isLegacy(unit.id)) {
+    return (
+      <div className="empty-note">
+        <h2>Bài này đang được viết lại</h2>
+        <p>Bài đang được viết lại theo dữ liệu mới của khóa học. Bạn quay lại sau nhé.</p>
+        {next && (
+          <div className="quiz-actions">
+            <a className="btn btn-primary" href={next.href}>
+              {next.label}
+            </a>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="empty-note">
-      <h2>No content yet</h2>
+      <h2>Chưa có nội dung</h2>
       <p>
         {unit.kind === "lesson"
-          ? `This lesson's ${STEP_NAMES[step].toLowerCase()} has not been written yet.`
-          : "This unit has not been written yet."}
+          ? `Phần ${STEP_NAMES[step].toLowerCase()} của bài này chưa được viết.`
+          : "Bài này chưa được viết."}
       </p>
       <div className="quiz-actions">
         {next && (
@@ -62,7 +78,7 @@ function NoContent({
         )}
         {unit.runnable && (
           <a className="btn btn-quiet" href={hrefOf({ name: "sandbox" })}>
-            Try queries in the Sandbox
+            Thử câu lệnh trong Sandbox
           </a>
         )}
       </div>
@@ -160,8 +176,7 @@ export function UnitPage({
         .then((result) => {
           setCheck({ state: "done", feedback: feedbackFor(result) });
           if (!result.correct) return;
-          // With questions about the result, it is solved once they are answered too.
-          if (!waiting.exercise.questions?.length) markSolved(waiting.index);
+          markSolved(waiting.index);
         })
         .catch((e: unknown) =>
           setCheck({ state: "error", message: e instanceof Error ? e.message : String(e) }),
@@ -190,13 +205,13 @@ export function UnitPage({
   const stepAt = unit.steps.indexOf(step);
   const nextStep = unit.steps[stepAt + 1] as StepId | undefined;
   const onward = nextStep
-    ? { href: unitHref(unit, nextStep), label: `Go to ${STEP_NAMES[nextStep].toLowerCase()}` }
+    ? { href: unitHref(unit, nextStep), label: `Sang ${STEP_NAMES[nextStep].toLowerCase()}` }
     : nextUnit
       ? {
           href: unitHref(nextUnit),
           label: NEXT_LABEL[nextUnit.kind],
         }
-      : { href: courseHref(unit.course), label: "Back to the course" };
+      : { href: courseHref(unit.course), label: "Về trang khóa học" };
   const written = unit.steps.some((s) => hasContent(unit, s));
   const steps = stepProgress(unit, progress);
   const withStepper = unit.runnable && written;
@@ -219,11 +234,8 @@ export function UnitPage({
   if (step === "practice" && !unit.runnable && !hasContent(unit, "practice")) {
     body = (
       <div className="empty-note">
-        <h2>Practice is not available yet</h2>
-        <p>
-          Only SELECT queries run here, so this {unit.kind === "lesson" ? "lesson" : "unit"} has no
-          practice for now.
-        </p>
+        <h2>Chưa có phần thực hành</h2>
+        <p>Ở đây chỉ chạy được câu lệnh SELECT, nên bài này tạm chưa có phần thực hành.</p>
         <div className="quiz-actions">
           <a className="btn btn-primary" href={onward.href}>
             {onward.label}
@@ -246,7 +258,7 @@ export function UnitPage({
               aria-pressed={stepperShown}
               onClick={() => showStepper(!stepperShown)}
             >
-              {stepperShown ? "Hide Stepper" : "Show Stepper"}
+              {stepperShown ? "Ẩn Stepper" : "Mở Stepper"}
             </button>
           </div>
         )}
@@ -257,7 +269,7 @@ export function UnitPage({
             href={onward.href}
             onClick={() => update((p) => markDone(p, key("learn")))}
           >
-            {nextStep === "quiz" ? "Start the quiz" : onward.label}
+            {nextStep === "quiz" ? "Làm quiz" : onward.label}
           </a>
         </div>
       </div>
@@ -296,7 +308,8 @@ export function UnitPage({
           }}
           onRead={() => markSolved(exercise)}
         />
-        {progress.done.includes(key("practice")) && (
+        {/* On to the next unit from the last exercise; the others lead to the next one. */}
+        {progress.done.includes(key("practice")) && exercise === exercises.length - 1 && (
           <div className="step-end">
             <a className="btn btn-primary btn-large" href={onward.href}>
               {onward.label}
@@ -323,12 +336,12 @@ export function UnitPage({
             <Title text={unit.title} />
           </h1>
           <p className="meta">
-            {content?.draft && <span className="draft-tag">Draft content</span>}
-            {`${KIND_NAME[unit.kind]}, ${unit.number} of ${units.length}`}
+            {content?.draft && <span className="draft-tag">Bản nháp</span>}
+            {`${KIND_NAME[unit.kind]} ${unit.number}/${units.length}`}
             {content?.minutes ? <ReadingTime minutes={content.minutes} /> : null}
             {unit.clause && unit.clause !== "beyond" && (
               <>
-                {", on "}
+                {", về "}
                 <code style={{ color: `var(${clauseOf(unit.clause).colorVar})` }}>
                   {clauseOf(unit.clause).keyword}
                 </code>
@@ -342,11 +355,11 @@ export function UnitPage({
             <ProgressBar
               done={counts.done}
               total={counts.units}
-              label={`${course.title} progress`}
+              label={`Tiến độ ${course.title}`}
               tone="course"
             />
             <span className="meta">
-              {counts.done} of {counts.units} done,{" "}
+              Xong {counts.done}/{counts.units},{" "}
               {counts.units ? Math.round((counts.done / counts.units) * 100) : 0}%
             </span>
           </div>
@@ -357,11 +370,10 @@ export function UnitPage({
             <ProgressBar
               done={steps.finished}
               total={steps.total}
-              label={`${steps.finished} of ${steps.total} ${steps.total === 1 ? "step" : "steps"} done`}
+              label={`Xong ${steps.finished}/${steps.total} bước`}
             />
             <span className="meta">
-              {steps.finished} of {steps.total} {steps.total === 1 ? "step" : "steps"} done,{" "}
-              {steps.percent}%
+              Xong {steps.finished}/{steps.total} bước, {steps.percent}%
             </span>
           </div>
         </div>

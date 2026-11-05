@@ -13,17 +13,15 @@
             "text": "Mỗi khách hàng là **một dòng**, kể cả khách chưa có `email`."
           }
         ],
-        "questions": [
-          {
-            "question": "How many customers are there?",
-            "fill": "15"
-          },
-          {
-            "question": "Which city has the most customers?",
-            "options": ["Đà Nẵng", "Hà Nội", "Cần Thơ"],
-            "answer": 1
-          }
-        ]
+        "preview": {
+          "columns": ["full_name", "city"],
+          "rows": [
+            ["  Carol White", "Boston"],
+            ["Alice Carter", "New York"],
+            ["DANA LEE ", "New York"]
+          ],
+          "total": 10
+        }
       }
     ]
   }

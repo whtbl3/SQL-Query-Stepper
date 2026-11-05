@@ -45,19 +45,19 @@ export function Quiz({
     return (
       <div className="quiz-card" aria-live="polite">
         <h2>
-          {right} of {questions.length} right
+          Đúng {right}/{questions.length} câu
         </h2>
         <p className="meta">
           {right === questions.length
-            ? "Every answer was right."
-            : "Read the explanations again, or try the quiz once more."}
+            ? "Bạn trả lời đúng tất cả."
+            : "Đọc lại lời giải thích, hoặc làm lại quiz."}
         </p>
         <div className="quiz-actions">
           <a className="btn btn-primary btn-large" href={after.href}>
             {after.label}
           </a>
           <button type="button" className="btn btn-quiet" onClick={restart}>
-            Try the quiz again
+            Làm lại quiz
           </button>
         </div>
       </div>
@@ -96,9 +96,9 @@ export function Quiz({
       >
         <div className="quiz-progress">
           <span className="meta">
-            Question {index + 1} of {questions.length}
+            Câu {index + 1}/{questions.length}
           </span>
-          {done && <span className="meta">You finished this quiz before.</span>}
+          {done && <span className="meta">Bạn đã làm xong quiz này.</span>}
         </div>
         {question.from && <p className="question-from">{question.from}</p>}
         <p className="question">
@@ -116,7 +116,7 @@ export function Quiz({
         )}
         {question.blocks && <LessonBlocks blocks={question.blocks} />}
         <fieldset className="options" disabled={submitted}>
-          <legend className="visually-hidden">Answers</legend>
+          <legend className="visually-hidden">Các phương án</legend>
           {question.options.map((option, i) => {
             const mark = submitted
               ? option.correct
@@ -142,7 +142,7 @@ export function Quiz({
         </fieldset>
         {hint && question.hint && !submitted && (
           <p className="hint-line">
-            Hint: <Inline text={question.hint} />
+            Gợi ý: <Inline text={question.hint} />
           </p>
         )}
         {answer && (
@@ -150,15 +150,10 @@ export function Quiz({
             className={answer.correct ? "result-note good" : "result-note bad"}
             aria-live="polite"
           >
-            <h3>{answer.correct ? "Correct" : "Not quite"}</h3>
+            <h3>{answer.correct ? "Đúng rồi" : "Chưa đúng"}</h3>
             <p>
               <Inline text={answer.why} />
             </p>
-          </div>
-        )}
-        {answer && question.after && (
-          <div className="question-after">
-            <LessonBlocks blocks={question.after} />
           </div>
         )}
         <div className="quiz-actions">
@@ -167,7 +162,7 @@ export function Quiz({
             className="btn btn-primary"
             disabled={!submitted && picked === null}
           >
-            {submitted ? (last ? "See the result" : "Next question") : "Submit"}
+            {submitted ? (last ? "Xem kết quả" : "Câu tiếp theo") : "Trả lời"}
           </button>
           {question.hint && !submitted && (
             <button
@@ -176,11 +171,11 @@ export function Quiz({
               onClick={() => setHint(!hint)}
               aria-pressed={hint}
             >
-              {hint ? "Hide hint" : "See hint"}
+              {hint ? "Ẩn gợi ý" : "Gợi ý"}
             </button>
           )}
           <button type="button" className="btn btn-quiet push-end" onClick={onSkip}>
-            Skip quiz
+            Bỏ qua quiz
           </button>
         </div>
       </form>

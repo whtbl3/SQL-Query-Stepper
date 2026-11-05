@@ -19,7 +19,7 @@ import {
   unitById,
   unitState,
 } from "./curriculum";
-import { CONTENT, hasContent } from "./lesson";
+import { CONTENT, hasContent, isLegacy } from "./lesson";
 import { emptyProgress, markDone, markSkipped, visit } from "./progress";
 
 function unit(id: string): Unit {
@@ -98,16 +98,17 @@ describe("the outline (spec 045)", () => {
         if (content[step]) expect(u?.steps, `${id} ${step}`).toContain(step);
       }
     }
-    expect(hasContent(unit("basic-01"), "learn")).toBe(true);
-    // Every unit of the three courses is written (spec 047): each has a step with content.
+    expect(hasContent(unit("basic-04"), "learn")).toBe(true);
+    // Every unit of the three courses is written (spec 047), or marked as being rewritten
+    // on the English data (spec 048): each has a step with content, or says so.
     for (const course of ["basic", "intermediate", "advanced"] as const) {
       for (const u of courseUnits(course)) {
-        expect(
-          u.steps.some((st) => hasContent(u, st)),
-          u.id,
-        ).toBe(true);
+        expect(u.steps.some((st) => hasContent(u, st)) || isLegacy(u.id), u.id).toBe(true);
       }
     }
+    // The pilot chapter is rewritten (spec 048).
+    expect(isLegacy("basic-06")).toBe(false);
+    expect(isLegacy("basic-49")).toBe(true);
   });
 });
 

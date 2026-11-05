@@ -70,23 +70,23 @@ test("the outline lists each chapter's fifty units in order, quizzes and practic
 test("a lesson's three steps switch in the page and keep the Stepper's query", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10");
   await expect(page).toHaveURL(/#\/lesson\/basic-10$/);
-  await expect(step(page, "Learn")).toHaveClass(/is-current/);
+  await expect(step(page, "Bài học")).toHaveClass(/is-current/);
   // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
   await expect(page.locator(".unit-stepper")).toBeHidden();
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   await page.evaluate(() => {
     (window as unknown as { stayed: boolean }).stayed = true;
   });
-  await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hà Nội'");
+  await page.getByRole("button", { name: "Chạy trong Stepper" }).nth(1).click();
+  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'New York'");
 
-  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.getByRole("link", { name: "Làm quiz" }).click();
   await expect(page).toHaveURL(/basic-10\/quiz$/);
-  await expect(step(page, "Learn")).toContainText("Done");
+  await expect(step(page, "Bài học")).toContainText("Xong");
   await expect(page.locator(".unit-stepper")).toBeHidden();
 
-  await step(page, "Practice").click();
+  await step(page, "Thực hành").click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
   await expect(page.locator(".unit-stepper .pipeline")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
@@ -94,48 +94,48 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
 
 test("the quiz has hints, explains a wrong answer, and can be skipped", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10/quiz");
-  await expect(page.locator(".quiz-card")).toContainText("Question 1 of 2");
-  await page.getByRole("button", { name: "See hint" }).click();
-  await expect(page.locator(".hint-line")).toContainText("Hint:");
-  await page.getByText("Every customer but An, including those with no email").click();
-  await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.locator(".result-note")).toContainText("Not quite");
+  await expect(page.locator(".quiz-card")).toContainText("Câu 1/2");
+  await page.getByRole("button", { name: "Gợi ý" }).click();
+  await expect(page.locator(".hint-line")).toContainText("Gợi ý:");
+  await page.getByText("Every customer but Alice, including those with no email").click();
+  await page.getByRole("button", { name: "Trả lời" }).click();
+  await expect(page.locator(".result-note")).toContainText("Chưa đúng");
   await expect(page.locator(".options label.is-right")).toContainText("email is known");
-  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByRole("button", { name: "Câu tiếp theo" }).click();
   await page.getByText("WHERE email IS NULL").click();
-  await page.getByRole("button", { name: "Submit" }).click();
-  await page.getByRole("button", { name: "See the result" }).click();
-  await expect(page.locator(".quiz-card")).toContainText("1 of 2 right");
-  await expect(step(page, "Quiz")).toContainText("Done");
+  await page.getByRole("button", { name: "Trả lời" }).click();
+  await page.getByRole("button", { name: "Xem kết quả" }).click();
+  await expect(page.locator(".quiz-card")).toContainText("Đúng 1/2 câu");
+  await expect(step(page, "Quiz")).toContainText("Xong");
 
   await fresh(page, "#/lesson/basic-10/quiz");
-  await page.getByRole("button", { name: "Skip quiz" }).click();
+  await page.getByRole("button", { name: "Bỏ qua quiz" }).click();
   await expect(page).toHaveURL(/basic-10\/practice$/);
-  await expect(step(page, "Quiz")).toContainText("Skipped");
+  await expect(step(page, "Quiz")).toContainText("Bỏ qua");
 });
 
 test("practice: a wrong answer says what differs; solving it finishes the lesson", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-10/practice");
-  await page.getByRole("button", { name: "Check my query" }).click();
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
   const note = page.locator(".result-note");
-  await expect(note).toContainText("Other rows");
-  await expect(note).toContainText("3 rows of the answer are missing from yours.");
+  await expect(note).toContainText("Khác dòng");
+  await expect(note).toContainText("Thiếu 2 dòng so với kết quả cần có.");
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
 
   await typeQuery(
     page,
-    "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn' OR email IS NULL",
+    "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
   );
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(note).toContainText("Correct");
-  await expect(step(page, "Practice")).toContainText("Done");
-  await expect(page.locator(".unit-course")).toContainText("1 of 3 steps done, 33%");
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
+  await expect(note).toContainText("Đúng rồi");
+  await expect(step(page, "Thực hành")).toContainText("Xong");
+  await expect(page.locator(".unit-course")).toContainText("Xong 1/3 bước, 33%");
 
   await page.goto("/#/lesson/basic-10/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
-  await page.getByRole("button", { name: "Skip quiz" }).click();
+  await page.getByRole("link", { name: "Làm quiz" }).click();
+  await page.getByRole("button", { name: "Bỏ qua quiz" }).click();
   await page.goto("/#/course/basic");
   await expect(page.locator(".lesson-row", { hasText: "không đúng" })).toContainText(
     "Done, quiz skipped",
@@ -149,11 +149,11 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
 test("a query error is the Stepper's own and counts for nothing", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10/practice");
   await typeQuery(page, "DELETE FROM customers");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Your query did not run" })).toContainText(
-    "Only SELECT",
-  );
-  await expect(step(page, "Practice")).not.toContainText("Done");
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Câu lệnh chưa chạy được" }),
+  ).toContainText("Only SELECT");
+  await expect(step(page, "Thực hành")).not.toContainText("Xong");
 });
 
 test("Continue returns to the step opened last", async ({ page }) => {
@@ -167,37 +167,51 @@ test("Continue returns to the step opened last", async ({ page }) => {
 });
 
 test("a chapter quiz has its quiz only, with where each question comes from", async ({ page }) => {
-  // Every unit of the three courses is written (spec 047): none says "No content yet".
-  await fresh(page, "#/lesson/basic-21");
-  await expect(
-    page.getByRole("heading", { name: "Quiz: Sắp xếp & giới hạn", level: 1 }),
-  ).toBeVisible();
-  await expect(page.locator(".unit-head")).toContainText("Chapter quiz, 21 of 50");
-  await expect(page.locator(".question-from")).toContainText("B16");
+  await fresh(page, "#/lesson/basic-11");
+  await expect(page.locator(".unit-head")).toContainText("Quiz chương 11/50");
+  await expect(page.locator(".question-from")).toContainText("B06");
   await expect(step(page, "Quiz")).toBeVisible();
-  await expect(step(page, "Learn")).toHaveCount(0);
+  await expect(step(page, "Bài học")).toHaveCount(0);
+});
+
+test("a unit not yet rewritten on the English data says so (spec 048)", async ({ page }) => {
+  await fresh(page, "#/lesson/basic-21");
+  await expect(page.getByRole("heading", { name: "Bài này đang được viết lại" })).toBeVisible();
+  await expect(page.locator(".unit-stepper")).toHaveCount(0);
 });
 
 test("a chapter quiz and a chapter practice are units of their own (spec 045)", async ({
   page,
 }) => {
   await fresh(page, "#/lesson/basic-11");
-  await expect(page.locator(".quiz-card")).toContainText("Question 1 of 3");
-  await page.getByRole("button", { name: "Skip quiz" }).click();
+  await expect(page.locator(".quiz-card")).toContainText("Câu 1/3");
+  await page.getByRole("button", { name: "Bỏ qua quiz" }).click();
   await expect(page).toHaveURL(/basic-12/);
   await expect(
     page.getByRole("heading", { name: "Thực hành: Truy vấn đầu tiên", level: 1 }),
   ).toBeVisible();
   await typeQuery(page, "SELECT full_name, city FROM customers");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(page.locator(".result-note")).toContainText("Correct");
-  // Not done yet: its questions about the result come first.
-  await expect(step(page, "Practice")).not.toContainText("Done");
-  const asked = page.locator(".result-questions");
-  await asked.getByLabel("Your answer").fill("15");
-  await asked.getByText("Hà Nội").click();
-  await asked.getByRole("button", { name: "Check my answers" }).click();
-  await expect(step(page, "Practice")).toContainText("Done");
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
+  await expect(page.locator(".result-note")).toContainText("Đúng rồi");
+  // The query is the answer (spec 048): nothing more is asked once it is right.
+  await expect(step(page, "Thực hành")).toContainText("Xong");
+});
+
+test("an exercise shows the result it wants, its tables' schema, and its solution on request", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-12/practice");
+  const expected = page.locator(".expected");
+  await expect(expected.locator("th")).toHaveText(["full_name", "city"]);
+  await expect(expected.locator("tbody tr")).toHaveCount(3);
+  await expect(expected).toContainText("tổng cộng 10 dòng");
+  const schema = page.locator(".schema", { hasText: "customers" });
+  await expect(schema.locator("th")).toHaveText(["Cột", "Kiểu", "Mô tả"]);
+  await expect(schema).toContainText("Họ tên");
+  // The solution stays hidden until asked for.
+  await expect(page.locator(".exercise-explain")).toHaveCount(0);
+  await page.getByRole("button", { name: "Xem lời giải" }).click();
+  await expect(page.locator(".exercise-explain")).toContainText("SELECT full_name, city");
 });
 
 test("old addresses and progress follow the new numbering", async ({ page }) => {
@@ -218,28 +232,6 @@ test("old addresses and progress follow the new numbering", async ({ page }) => 
   );
   const stored = await page.evaluate(() => localStorage.getItem("sqlstepper.progress"));
   expect(JSON.parse(stored ?? "{}")).toMatchObject({ v: 2, done: ["basic-06/learn"] });
-});
-
-test("an Advanced practice beyond SELECT is worked examples, read and marked as read", async ({
-  page,
-}) => {
-  await fresh(page, "#/lesson/advanced-07/practice");
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await expect(page.locator(".exercise-explain.worked")).toContainText("INSERT");
-  await expect(page.getByRole("button", { name: "Check my query" })).toHaveCount(0);
-  const tabs = page.locator(".exercise-tabs button");
-  const count = Math.max(await tabs.count(), 1);
-  // Each read exercise leads on to the next one, until the last.
-  for (let i = 0; i < count; i++) {
-    await page.getByRole("button", { name: "Mark as read" }).click();
-    if (i + 1 < count) {
-      await page.getByRole("button", { name: "Next exercise" }).click();
-      await expect(tabs.nth(i + 1)).toHaveAttribute("aria-current", "true");
-    } else {
-      await expect(page.getByRole("button", { name: "Next exercise" })).toHaveCount(0);
-    }
-  }
-  await expect(step(page, "Practice")).toContainText("Done");
 });
 
 test("the knowledge map puts lessons on their clause and marks the next one", async ({ page }) => {
@@ -266,8 +258,8 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
     }) as typeof window.scrollTo;
   });
   await fresh(page, "#/lesson/basic-10/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
-  await step(page, "Practice").click();
+  await page.getByRole("link", { name: "Làm quiz" }).click();
+  await step(page, "Thực hành").click();
   await page.locator(".crumbs a").click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
   await page.getByRole("link", { name: "Courses", exact: true }).click();
@@ -360,7 +352,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
   // The Stepper keeps its own motion switch, still on; a lesson has no glow switch.
   await page.goto("/#/lesson/basic-10/learn");
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
   await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -414,7 +406,7 @@ test("Home turns from the welcome into a course card, and counts only finished s
 
   // Finishing Learn (one of the lesson's three steps) moves the course on a little.
   await page.goto("/#/lesson/basic-10/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.getByRole("link", { name: "Làm quiz" }).click();
   await page.goto("/#/");
   await expect(card.locator(".continue-progress")).toContainText("1%");
 });
@@ -425,19 +417,19 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
   await fresh(page, "#/lesson/basic-10/learn");
   await expect(page.locator(".unit-stepper")).toBeHidden();
   const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeLessThan(wide);
-  await page.getByRole("button", { name: "Hide Stepper" }).click();
+  await page.getByRole("button", { name: "Ẩn Stepper" }).click();
   await expect(page.locator(".unit-stepper")).toBeHidden();
   // Shown or not, the next visit starts with the text alone.
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
   await page.reload();
   await expect(page.locator(".unit-stepper")).toBeHidden();
   // Running an example opens it with that example.
-  await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
+  await page.getByRole("button", { name: "Chạy trong Stepper" }).nth(1).click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'an.nguyen@mail.vn'");
+  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'alice.carter@mail.com'");
   // Its WHERE step draws its diagram.
   await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
   await expect(page.locator(".unit-stepper .diagrams")).toBeVisible();
@@ -448,13 +440,13 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
 }) => {
   // The sections as the lesson file has them, so an edit to the lesson does not break this.
   const lesson = JSON.parse(
-    fs.readFileSync(path.resolve("src/learn/lessons/basic-01.json"), "utf8"),
+    fs.readFileSync(path.resolve("src/learn/lessons/basic-06.json"), "utf8"),
   );
   const titles: string[] = lesson.learn.blocks
     .filter((b: { heading?: string }) => b.heading)
     .map((b: { heading: string }) => b.heading);
   const last = titles[titles.length - 1];
-  await fresh(page, "#/lesson/basic-01/learn");
+  await fresh(page, "#/lesson/basic-06/learn");
   const rail = page.locator(".learn-contents.rail");
   await expect(rail.getByRole("button")).toHaveCount(titles.length);
   // The lesson opens on its story, before its first section: no section is lit yet.
@@ -477,7 +469,7 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
     "location",
   );
   // With the Stepper open the rail folds into one Contents button over the text.
-  await page.getByRole("button", { name: "Show Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
   await expect(rail).toHaveCount(0);
   const folded = page.locator(".learn-contents.folded");
   await folded.getByRole("button", { name: "Contents" }).click();
@@ -500,7 +492,7 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card).toContainText("0 XP");
   // Finishing Learn: a day in the streak and 10 XP.
   await page.goto("/#/lesson/basic-10/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.getByRole("link", { name: "Làm quiz" }).click();
   await page.goto("/#/");
   await expect(card).toContainText("1 day");
   await expect(card).toContainText("10 XP");
@@ -513,6 +505,8 @@ function lessonFigures(): { unit: string; index: number; figure: string; caption
   const replaced = new Set(fs.readdirSync(path.resolve("e2e/fixtures/lessons")));
   return fs.readdirSync(dir).flatMap((file) => {
     if (replaced.has(file)) return [];
+    // A unit being rewritten on the English data shows no content yet (spec 048).
+    if (JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")).legacy) return [];
     const unit = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
     const blocks: Record<string, string>[] = unit.learn?.blocks ?? [];
     return blocks.flatMap((b, index) =>
@@ -551,37 +545,21 @@ test("every lesson figure sits in its place, named and captioned, drawn for the 
   }
 });
 
-test("a lesson in the author's own format: an aside, a table, and what a solved result shows", async ({
+test("a lesson in the author's own format: its reading time, an aside, a table, a result", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-01/learn");
+  await fresh(page, "#/lesson/basic-06/learn");
   // Its reading time, beside a clock, under the title (spec 047).
-  await expect(page.locator(".unit-head .reading-time")).toContainText("5 phút đọc");
+  await expect(page.locator(".unit-head .reading-time")).toContainText("3 phút đọc");
   await expect(page.locator(".unit-head .clock-icon")).toBeVisible();
-  const note = page.locator(".lesson-note").first();
-  await expect(note).toContainText("Bạn có biết?");
-  const table = page.locator(".lesson-table").first();
-  await expect(table.locator("th").first()).toHaveText("ngay_han");
-  // The text column holds the table: the page itself does not scroll sideways.
+  await expect(page.locator(".lesson-note").first()).toContainText("Trên các hệ khác.");
+  const table = page.locator(".lesson-table", { hasText: "Toán tử" });
+  await expect(table.locator("th").first()).toHaveText("Toán tử");
+  // A query's stated result sits under it, on the course's English data (spec 048).
+  await expect(page.locator(".lesson-result").first()).toContainText("2025-02-14");
+  // The text column holds the tables: the page itself does not scroll sideways.
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(wide).toBe(false);
-  // What a result shows appears once the exercise is solved (on a test lesson).
-  await page.goto("/#/lesson/basic-12/practice");
-  await expect(page.locator(".exercise-explain")).toHaveCount(0);
-  await typeQuery(page, "SELECT full_name, city FROM customers");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(page.locator(".result-note")).toContainText("Correct");
-  // Questions about the result come once the query is right; the exercise is solved, and
-  // what follows it shown, once they are answered too (2026-11-05).
-  await expect(page.locator(".exercise-explain")).toHaveCount(0);
-  const asked = page.locator(".result-questions");
-  await asked.getByLabel("Your answer").fill("14");
-  await asked.getByText("Hà Nội").click();
-  await asked.getByRole("button", { name: "Check my answers" }).click();
-  await expect(asked.locator(".result-question.is-wrong")).toHaveCount(1);
-  await asked.getByLabel("Your answer").fill("15");
-  await asked.getByRole("button", { name: "Check my answers" }).click();
-  await expect(page.locator(".exercise-explain")).toContainText("một dòng");
 });

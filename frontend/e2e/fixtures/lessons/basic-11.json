@@ -15,7 +15,8 @@
             "text": "SELECT, FROM, WHERE",
             "why": "That is the order they are written in, not the order they run."
           }
-        ]
+        ],
+        "from": "B06 · WHERE: lọc dữ liệu"
       },
       {
         "question": "Which condition finds employees without a salary?",

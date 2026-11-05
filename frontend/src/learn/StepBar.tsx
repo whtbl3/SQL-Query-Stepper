@@ -5,10 +5,10 @@ import type { Progress } from "./progress";
 import { unitHref } from "./router";
 
 const STATE_WORDS = {
-  done: "Done",
-  skipped: "Skipped",
-  "no-content": "No content yet",
-  unavailable: "Not available yet",
+  done: "Xong",
+  skipped: "Bỏ qua",
+  "no-content": "Chưa có",
+  unavailable: "Chưa có",
   open: "",
 } as const;
 
@@ -20,7 +20,7 @@ export function StepBar({
   progress,
 }: { unit: Unit; current: StepId; hasContent: HasContent; progress: Progress }) {
   return (
-    <ol className="step-bar" aria-label="Steps">
+    <ol className="step-bar" aria-label="Các bước">
       {unit.steps.map((step, i) => {
         const state = stepState(unit, step, hasContent, progress);
         return (

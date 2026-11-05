@@ -15,10 +15,10 @@ const base: CheckResult = {
 describe("feedback on a checked answer", () => {
   it("says correct with the row count, or that no rows were expected", () => {
     expect(feedbackFor({ ...base, correct: true }).lines).toEqual([
-      "Your query returns the expected 2 rows.",
+      "Câu lệnh trả về đúng 2 dòng cần có.",
     ]);
     const empty = feedbackFor({ ...base, correct: true, expected_rows: 0, got_rows: 0 });
-    expect(empty.lines[0]).toMatch(/no rows, and none are expected/);
+    expect(empty.lines[0]).toMatch(/không trả về dòng nào, đúng như yêu cầu/);
   });
 
   it("names the columns when their number differs", () => {
@@ -28,9 +28,9 @@ describe("feedback on a checked answer", () => {
       missing: null,
       extra: null,
     });
-    expect(f.title).toBe("Other columns");
+    expect(f.title).toBe("Khác số cột");
     expect(f.lines[0]).toBe(
-      "Your query returns 1 column (order_id); the answer has 2 (order_id, status).",
+      "Câu lệnh của bạn trả về 1 cột (order_id); kết quả cần có 2 cột (order_id, status).",
     );
   });
 
@@ -47,23 +47,23 @@ describe("feedback on a checked answer", () => {
       extra: { count: 1, rows: [[3, "Cancelled"]] },
       got_rows: 1,
     });
-    expect(f.title).toBe("Other rows");
+    expect(f.title).toBe("Khác dòng");
     expect(f.lines).toEqual([
-      "2 rows of the answer are missing from yours.",
-      "1 row in yours is not in the answer.",
+      "Thiếu 2 dòng so với kết quả cần có.",
+      "Thừa 1 dòng không có trong kết quả cần có.",
     ]);
     expect(f.samples.map((s) => s.rows.length)).toEqual([2, 1]);
   });
 
   it("says plainly when the answer has no rows", () => {
     const f = feedbackFor({ ...base, missing: { count: 2, rows: [] }, got_rows: 0 });
-    expect(f.lines).toEqual(["Your query returns no rows; 2 rows are expected."]);
+    expect(f.lines).toEqual(["Câu lệnh không trả về dòng nào; cần có 2 dòng."]);
   });
 
   it("tells a wrong order from wrong rows", () => {
     const f = feedbackFor({ ...base, order_ok: false });
-    expect(f.title).toBe("Wrong order");
-    expect(f.lines).toEqual(["The rows are right, but not in the order the task asks for."]);
+    expect(f.title).toBe("Sai thứ tự");
+    expect(f.lines).toEqual(["Các dòng đã đúng, nhưng chưa đúng thứ tự đề yêu cầu."]);
   });
 
   it("tells other column names over the same rows", () => {
@@ -71,10 +71,10 @@ describe("feedback on a checked answer", () => {
       ...base,
       columns: { expected: ["order_id", "status"], got: ["id", "status"] },
     });
-    expect(f.title).toBe("Other column names");
+    expect(f.title).toBe("Khác tên cột");
     expect(f.lines).toEqual([
-      "Column names: yours are id, status; expected order_id, status.",
-      "The rows themselves match.",
+      "Tên cột: của bạn là id, status; cần là order_id, status.",
+      "Các dòng thì đã khớp.",
     ]);
   });
 });

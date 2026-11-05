@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { LessonBlocks } from "./LessonBlocks";
-import { ResultQuestions } from "./ResultQuestions";
 import { SqlCode } from "./SqlCode";
-import { Check, Inline, TextBlock } from "./bits";
+import { Check, Inline, LessonTable, TextBlock } from "./bits";
+import course from "./course-data.json";
 import { type Feedback, rowText } from "./feedback";
 import type { Block, Exercise } from "./lesson";
 
@@ -11,6 +11,12 @@ export type CheckState =
   | { state: "running" }
   | { state: "error"; message: string }
   | { state: "done"; feedback: Feedback };
+
+type Column = { name: string; type: string; description?: string };
+const SCHEMAS = new Map(
+  (course.tables as { name: string; columns: Column[] }[]).map((t) => [t.name, t.columns]),
+);
+const TYPE_NAMES: Record<string, string> = { integer: "INTEGER", text: "TEXT", date: "DATE" };
 
 function FeedbackView({ feedback, hint }: { feedback: Feedback; hint?: string }) {
   return (
@@ -34,9 +40,13 @@ function FeedbackView({ feedback, hint }: { feedback: Feedback; hint?: string })
         </div>
       ))}
       {!feedback.correct && (
-        <p className="meta">Step through your query in the Stepper to see where its rows differ.</p>
+        <p className="meta">Chạy câu lệnh trong Stepper để xem các dòng khác nhau ở bước nào.</p>
       )}
-      {!feedback.correct && hint && <p className="hint-line">Hint: {hint}</p>}
+      {!feedback.correct && hint && (
+        <p className="hint-line">
+          Gợi ý: <Inline text={hint} />
+        </p>
+      )}
     </div>
   );
 }
@@ -65,8 +75,53 @@ function Task({ task }: { task: string | Block[] }) {
   );
 }
 
-/** A practice step (spec 040, revision 3): one exercise at a time, checked by DuckDB; a
- *  worked example (spec 047) is read, its solution shown, and marked as read. */
+/** The result the exercise wants (spec 048): its columns and first rows, from DuckDB. */
+function ExpectedResult({ preview }: { preview: NonNullable<Exercise["preview"]> }) {
+  const more = preview.total - preview.rows.length;
+  return (
+    <section className="expected" aria-label="Kết quả cần có">
+      <h3>Kết quả cần có</h3>
+      <LessonTable rows={[preview.columns, ...preview.rows]} />
+      <p className="table-more">
+        {preview.total === 0
+          ? "Không có dòng nào."
+          : more > 0
+            ? `… và ${more} dòng nữa, tổng cộng ${preview.total} dòng`
+            : `${preview.total} dòng`}
+      </p>
+    </section>
+  );
+}
+
+/** The tables an exercise reads, as a schema: column, type, description (spec 048). */
+function Schemas({ tables }: { tables: string[] }) {
+  const known = tables.filter((t) => SCHEMAS.has(t));
+  if (known.length === 0) return null;
+  return (
+    <section className="schemas" aria-label="Bảng dùng">
+      {known.map((name) => (
+        <div key={name} className="schema">
+          <p className="schema-name">
+            Bảng <code>{name}</code>
+          </p>
+          <LessonTable
+            rows={[
+              ["Cột", "Kiểu", "Mô tả"],
+              ...(SCHEMAS.get(name) ?? []).map((c) => [
+                `\`${c.name}\``,
+                TYPE_NAMES[c.type] ?? c.type.toUpperCase(),
+                c.description ?? "",
+              ]),
+            ]}
+          />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** A practice step (spec 040, revision 3; spec 048): one exercise at a time, its query the
+ *  answer, checked by DuckDB; the solution hidden until solved or asked for. */
 export function Practice({
   exercises,
   intro,
@@ -90,7 +145,10 @@ export function Practice({
 }) {
   const exercise = exercises[index];
   const [hintFor, setHintFor] = useState<number | null>(null);
+  const [shownFor, setShownFor] = useState<number | null>(null);
   const right = check.state === "done" && check.feedback.correct;
+  const done = solved.includes(index) || right;
+  const showSolution = done || shownFor === index;
   return (
     <div className="practice">
       {intro && index === 0 && (
@@ -99,7 +157,7 @@ export function Practice({
         </div>
       )}
       {exercises.length > 1 && (
-        <nav className="exercise-tabs" aria-label="Exercises">
+        <nav className="exercise-tabs" aria-label="Các bài tập">
           {exercises.map((e, i) => (
             <button
               key={e.title}
@@ -108,11 +166,11 @@ export function Practice({
               aria-current={i === index ? "true" : undefined}
               onClick={() => onPick(i)}
             >
-              Exercise {i + 1}
+              Bài {i + 1}
               {solved.includes(i) && (
                 <>
                   <Check />
-                  <span className="visually-hidden">solved</span>
+                  <span className="visually-hidden">đã xong</span>
                 </>
               )}
             </button>
@@ -122,38 +180,33 @@ export function Practice({
       {exercise.part && <p className="question-from">{exercise.part}</p>}
       <h2>{exercise.title}</h2>
       <Task task={exercise.task} />
-      {exercise.hint && hintFor === index && (
-        <p className="hint-line">
-          Hint: <Inline text={exercise.hint} />
-        </p>
-      )}
       {exercise.worked ? (
         <>
           <div className="exercise-explain worked">
-            <h3>Solution</h3>
+            <h3>Lời giải</h3>
             <LessonBlocks blocks={exercise.solution ?? []} />
           </div>
-          <p className="meta">
-            Only SELECT queries run here, so read this solution through; it is not checked.
-          </p>
           <div className="quiz-actions">
             {solved.includes(index) ? (
               <span className="meta">
-                <Check /> Read
+                <Check /> Đã đọc
               </span>
             ) : (
               <button type="button" className="btn btn-primary" onClick={onRead}>
-                Mark as read
+                Đánh dấu đã đọc
               </button>
             )}
           </div>
         </>
       ) : (
         <>
-          <p className="meta">
-            Tables: {exercise.tables.join(", ")}. Write your query in the editor on the right
-            {exercise.ordered ? "; the order of the rows counts" : ""}.
-          </p>
+          {exercise.preview && <ExpectedResult preview={exercise.preview} />}
+          <Schemas tables={exercise.tables} />
+          {exercise.hint && hintFor === index && (
+            <p className="hint-line">
+              Gợi ý: <Inline text={exercise.hint} />
+            </p>
+          )}
           <div className="quiz-actions">
             <button
               type="button"
@@ -161,21 +214,24 @@ export function Practice({
               onClick={onCheck}
               disabled={check.state === "running"}
             >
-              {check.state === "running" ? "Checking…" : "Check my query"}
+              {check.state === "running" ? "Đang kiểm tra…" : "Kiểm tra câu lệnh"}
             </button>
-            {exercise.hint && hintFor !== index && !right && (
+            {exercise.hint && hintFor !== index && !done && (
               <button type="button" className="btn" onClick={() => setHintFor(index)}>
-                See hint
+                Gợi ý
+              </button>
+            )}
+            {!showSolution && (
+              <button type="button" className="btn btn-quiet" onClick={() => setShownFor(index)}>
+                Xem lời giải
               </button>
             )}
           </div>
           {check.state === "error" && (
             <div className="result-note bad" role="alert">
-              <h3>Your query did not run</h3>
+              <h3>Câu lệnh chưa chạy được</h3>
               <p>{check.message}</p>
-              <p className="meta">
-                The Stepper shows the same error. Fix the query and check again.
-              </p>
+              <p className="meta">Stepper cũng báo lỗi này. Sửa câu lệnh rồi kiểm tra lại.</p>
             </div>
           )}
           {check.state === "done" && (
@@ -184,18 +240,14 @@ export function Practice({
               hint={hintFor === index ? undefined : exercise.hint}
             />
           )}
-          {exercise.questions && (right || solved.includes(index)) && (
-            <ResultQuestions
-              key={index}
-              questions={exercise.questions}
-              done={solved.includes(index)}
-              onDone={onRead}
-            />
+          {!right && solved.includes(index) && check.state === "idle" && (
+            <p className="meta">Bạn đã làm xong bài này.</p>
           )}
-          {exercise.after && (exercise.questions ? solved.includes(index) : right) && (
+          {showSolution && exercise.reference && (
             <div className="exercise-explain">
-              <h3>About the result</h3>
-              <LessonBlocks blocks={exercise.after} />
+              <h3>Lời giải</h3>
+              <SqlCode code={exercise.reference} />
+              {exercise.after && <LessonBlocks blocks={exercise.after} />}
             </div>
           )}
         </>
@@ -205,17 +257,13 @@ export function Practice({
           <LessonBlocks blocks={outro} />
         </div>
       )}
-      {!exercise.worked && solved.includes(index) && check.state === "idle" && (
-        <p className="meta">You solved this exercise before.</p>
+      {done && index + 1 < exercises.length && (
+        <div className="quiz-actions">
+          <button type="button" className="btn btn-primary" onClick={() => onPick(index + 1)}>
+            Bài tiếp theo
+          </button>
+        </div>
       )}
-      {(solved.includes(index) || (right && !exercise.questions)) &&
-        index + 1 < exercises.length && (
-          <div className="quiz-actions">
-            <button type="button" className="btn btn-primary" onClick={() => onPick(index + 1)}>
-              Next exercise
-            </button>
-          </div>
-        )}
     </div>
   );
 }

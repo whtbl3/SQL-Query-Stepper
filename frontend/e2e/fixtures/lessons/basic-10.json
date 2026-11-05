@@ -7,15 +7,15 @@
         "text": "WHERE runs right after FROM. It tests its condition on every row and keeps a row only when the condition is TRUE."
       },
       {
-        "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'an.nguyen@mail.vn' or NULL <> 'an.nguyen@mail.vn', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
+        "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'alice.carter@mail.com' or NULL <> 'alice.carter@mail.com', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
       },
       {
-        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'Hà Nội'",
-        "caption": "Customers in Hà Nội. Step to WHERE and read why each row is kept or dropped."
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York'",
+        "caption": "Customers in New York. Step to WHERE and read why each row is kept or dropped."
       },
       {
-        "sql": "SELECT full_name, email\nFROM customers\nWHERE email <> 'an.nguyen@mail.vn'",
-        "caption": "Every email but An's. Look for the customers whose email is NULL: are their rows here?"
+        "sql": "SELECT full_name, email\nFROM customers\nWHERE email <> 'alice.carter@mail.com'",
+        "caption": "Every email but Alice's. Look for the customers whose email is NULL: are their rows here?"
       },
       {
         "text": "To ask for unknown values, use IS NULL or IS NOT NULL. They always answer TRUE or FALSE, never NULL."
@@ -30,23 +30,23 @@
     "questions": [
       {
         "question": "Which customers does this query keep?",
-        "sql": "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn'",
+        "sql": "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com'",
         "options": [
           {
-            "text": "Every customer but An, including those with no email",
-            "why": "For a customer with no email, NULL <> 'an.nguyen@mail.vn' is NULL, not TRUE, so WHERE drops the row."
+            "text": "Every customer but Alice, including those with no email",
+            "why": "For a customer with no email, NULL <> 'alice.carter@mail.com' is NULL, not TRUE, so WHERE drops the row."
           },
           {
-            "text": "Every customer whose email is known and is not An's",
+            "text": "Every customer whose email is known and is not Alice's",
             "correct": true,
-            "why": "A known email other than An's makes the condition TRUE; a NULL email makes it NULL, and NULL is dropped."
+            "why": "A known email other than Alice's makes the condition TRUE; a NULL email makes it NULL, and NULL is dropped."
           },
           {
             "text": "No one: <> cannot compare text",
             "why": "<> compares text like any other value; only NULL makes the answer unknown."
           }
         ],
-        "hint": "Work out NULL <> 'an.nguyen@mail.vn' for a customer with no email, then remember what WHERE does with a condition that is not TRUE."
+        "hint": "Work out NULL <> 'alice.carter@mail.com' for a customer with no email, then remember what WHERE does with a condition that is not TRUE."
       },
       {
         "question": "Which condition finds the customers whose email is unknown?",
@@ -72,12 +72,17 @@
   "practice": {
     "exercises": [
       {
-        "title": "Not An's email, unknown emails included",
-        "task": "List the name of every customer whose email is not An's (an.nguyen@mail.vn), including the customers whose email is unknown.",
+        "title": "Not Alice's email, unknown emails included",
+        "task": "List the name of every customer whose email is not Alice's (alice.carter@mail.com), including the customers whose email is unknown.",
         "tables": ["customers"],
-        "starter": "SELECT full_name\nFROM customers\nWHERE email <> 'an.nguyen@mail.vn'",
-        "reference": "SELECT full_name FROM customers WHERE email <> 'an.nguyen@mail.vn' OR email IS NULL",
-        "hint": "A NULL email makes email <> 'an.nguyen@mail.vn' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL."
+        "starter": "SELECT full_name\nFROM customers\nWHERE email <> 'alice.carter@mail.com'",
+        "reference": "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
+        "hint": "A NULL email makes email <> 'alice.carter@mail.com' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL.",
+        "preview": {
+          "columns": ["full_name"],
+          "rows": [["  Carol White"], ["DANA LEE "], ["Evan  Brooks"]],
+          "total": 9
+        }
       }
     ]
   }

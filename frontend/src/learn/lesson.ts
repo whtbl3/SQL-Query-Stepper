@@ -80,13 +80,6 @@ export type Block =
   | TableBlock
   | PlainBlock;
 
-export interface ResultQuestion {
-  question: string;
-  fill?: string;
-  options?: string[];
-  answer?: number;
-}
-
 export interface Exercise {
   title: string;
   /** The part of a long practice it belongs to ("Phần 1. Phía ứng dụng"). */
@@ -103,13 +96,12 @@ export interface Exercise {
   /** The column names the task asks for (2026-11-05); without it, every name counts. */
   names?: string[];
   hint?: string;
-  /** Questions about the result, answered once the query is right (2026-11-05): a value
-   *  to type (`fill`), or one of `options` to pick (`answer`, its index). */
-  questions?: ResultQuestion[];
   /** Read, never checked (spec 047): its solution is not a SELECT on the course data. */
   worked?: boolean;
   /** A worked example's solution, as the author wrote it. */
   solution?: Block[];
+  /** The result it wants as the learner sees it (spec 048): columns and first rows. */
+  preview?: { columns: string[]; rows: string[][]; total: number };
   /** The stated result of the reference, kept for the checks; not shown. */
   result?: { table: string[][]; more?: number };
   /** What follows the solution, shown once the exercise is solved. */
@@ -120,6 +112,8 @@ export interface Content {
   unit: string;
   /** Draft content written to try the screens; shown with a "Draft" tag until replaced. */
   draft?: boolean;
+  /** Not yet rewritten on the course's English data (spec 048): shown as being rewritten. */
+  legacy?: boolean;
   /** Minutes of reading, as the draft says ("5 phút đọc"). */
   minutes?: number;
   learn?: { blocks: Block[] };
@@ -162,18 +156,23 @@ export const CONTENT: Record<string, Content> = Object.fromEntries(
 );
 
 /** Whether a step of a unit has been written. */
+/** Units whose content is still on the old data, being rewritten (spec 048). */
+export function isLegacy(unitId: string): boolean {
+  return CONTENT[unitId]?.legacy === true;
+}
+
 export function hasContent(unit: Unit, step: StepId): boolean {
   const content = CONTENT[unit.id];
-  if (!content) return false;
+  if (!content || content.legacy) return false;
   if (step === "learn") return (content.learn?.blocks.length ?? 0) > 0;
   if (step === "quiz") return (content.quiz?.questions.length ?? 0) > 0;
   return (content.practice?.exercises.length ?? 0) > 0;
 }
 
 export const STEP_NAMES: Record<StepId, string> = {
-  learn: "Learn",
+  learn: "Bài học",
   quiz: "Quiz",
-  practice: "Practice",
+  practice: "Thực hành",
 };
 
 /** Steps of a unit done or skipped, of those that can be done here. */

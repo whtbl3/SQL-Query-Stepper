@@ -72,7 +72,12 @@
         "tables": ["products"],
         "reference": "SELECT product_name, price FROM products",
         "starter": "SELECT *\nFROM products",
-        "hint": "SELECT * returns every column. Name just the two columns, separated by a comma."
+        "hint": "SELECT * returns every column. Name just the two columns, separated by a comma.",
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Basic T-Shirt", "15"], ["Chef Knife Set", "89"], ["Denim Jeans", "42"]],
+          "total": 12
+        }
       }
     ]
   }
