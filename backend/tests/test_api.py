@@ -101,8 +101,8 @@ def test_join_steps_over_http(client):
     assert len(join["sources"]) == len(join["reasons"]) == len(join["rows"]) == 4
     assert join["detail"]["join_type"] == "JOIN"
     assert {u["reason"] for u in join["detail"]["unmatched"]} == {
-        "no orders row has customer_id = 4",
-        "cannot match: o.customer_id is NULL",
+        "không có dòng nào của orders có customer_id = 4",
+        "không thể khớp: o.customer_id là NULL",
     }
 
 
@@ -139,7 +139,7 @@ def test_where_step_over_http(client):
     assert where["row_status"].count("kept") == len(steps[3]["rows"]) == 2
     assert where["detail"]["parts"] == ["o.status = 'Completed'"]
     assert where["detail"]["exact"] is True
-    assert any("padded" in (r or "") for r in where["reasons"])
+    assert any("điền NULL" in (r or "") for r in where["reasons"])
 
 
 def test_choosing_an_outer_row_over_http(client):

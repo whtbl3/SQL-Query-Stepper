@@ -55,8 +55,8 @@ def test_reasons_use_each_rows_answer(engine):
     steps = build_steps(engine, EXISTS)
     where = next(s for s in steps if s.kind == "where" and s.scope is None)
     assert where.label == "WHERE EXISTS(subquery 1)"
-    assert where.reasons[0] == "subquery 1 returns 2 rows for this row, so EXISTS is TRUE"
-    assert where.reasons[3] == "subquery 1 returns no rows for this row, so EXISTS is FALSE"
+    assert where.reasons[0] == "subquery 1 trả về 2 dòng với dòng này, nên EXISTS là TRUE"
+    assert where.reasons[3] == "subquery 1 không trả về dòng nào với dòng này, nên EXISTS là FALSE"
 
 
 def test_scalar_reasons(engine):
@@ -66,8 +66,8 @@ def test_scalar_reasons(engine):
         "(SELECT MAX(amount) FROM payments q WHERE q.order_id = p.order_id)",
     )
     where = next(s for s in steps if s.kind == "where" and s.scope is None)
-    assert where.reasons[0] == "20.5 >= subquery 1 (20.5 for this row) is TRUE"
-    assert where.reasons[1] == "5 >= subquery 1 (20.5 for this row) is FALSE"
+    assert where.reasons[0] == "20.5 >= subquery 1 (20.5 với dòng này) là TRUE"
+    assert where.reasons[1] == "5 >= subquery 1 (20.5 với dòng này) là FALSE"
 
 
 def test_in_reasons(engine):
@@ -78,9 +78,9 @@ def test_in_reasons(engine):
     )
     where = next(s for s in steps if s.kind == "where" and s.scope is None)
     assert where.reasons[1] == (
-        "'Completed' is not in subquery 1 ('Cancelled') for this row, so IN is FALSE"
+        "'Completed' không có trong subquery 1 ('Cancelled') với dòng này, nên IN là FALSE"
     )
-    assert where.reasons[3] == "subquery 1 returns no rows for this row, so IN is FALSE"
+    assert where.reasons[3] == "subquery 1 không trả về dòng nào với dòng này, nên IN là FALSE"
 
 
 def test_correlated_subquery_in_select(engine):

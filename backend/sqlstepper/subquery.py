@@ -124,12 +124,13 @@ def _returns(kind: str, values: list[list[Any]]) -> dict[str, Any]:
 def _check_shape(kind: str, label: str, columns: int, rows: int) -> None:
     if kind == "exists":
         return
-    use = {"scalar": "a value", "list": "IN", "any": "ANY", "all": "ALL"}[kind]
+    use = {"scalar": "một giá trị", "list": "IN", "any": "ANY", "all": "ALL"}[kind]
     if columns != 1:
-        raise StepError(f"{label} returns {columns} columns, but {use} needs exactly one.")
+        raise StepError(f"{label} trả về {columns} cột, nhưng {use} cần đúng một cột.")
     if kind == "scalar" and rows > 1:
         raise StepError(
-            f"{label} returns {rows} rows, but a value needs one row (no row gives NULL)."
+            f"{label} trả về {rows} dòng, nhưng một giá trị chỉ được có một dòng "
+            "(không dòng nào thì là NULL)."
         )
 
 

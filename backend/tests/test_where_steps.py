@@ -61,7 +61,7 @@ def test_compound_condition_has_a_value_per_part(engine):
 def test_select_alias_in_where_is_noted(engine):
     steps = build_steps(engine, "SELECT customer_id * 10 AS score FROM customers WHERE score > 20")
     where = steps[1]
-    assert where.detail["notes"] == ["score is customer_id * 10 from SELECT"]
+    assert where.detail["notes"] == ["score là customer_id * 10 lấy từ SELECT"]
     assert where.row_status == ["removed", "removed", "kept", "kept"]
     assert [r[0] for r in steps[2].rows] == [30, 40]
 
