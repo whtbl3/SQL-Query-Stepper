@@ -61,13 +61,13 @@ test("the outline lists each chapter's fifty units in order, quizzes and practic
     "15",
   ]);
   await expect(where.locator(".quiz-row")).toContainText("Quiz: SELECT & WHERE");
-  await expect(where.locator(".quiz-row .unit-kind")).toHaveText("Chapter quiz");
-  await expect(page.locator(".lesson-row").first()).toContainText("Start here");
+  await expect(where.locator(".quiz-row .unit-kind")).toHaveText("Quiz chương");
+  await expect(page.locator(".lesson-row").first()).toContainText("Bắt đầu ở đây");
   const nullLesson = page.locator(".lesson-row", { hasText: "không đúng" });
   await expect(nullLesson.locator(".unit-percent")).toHaveText("0%");
 });
 
-test("a lesson's three steps switch in the page and keep the Stepper's query", async ({ page }) => {
+test("a lesson's three steps switch in the page, the Stepper staying mounted", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10");
   await expect(page).toHaveURL(/#\/lesson\/basic-10$/);
   await expect(step(page, "Bài học")).toHaveClass(/is-current/);
@@ -86,9 +86,11 @@ test("a lesson's three steps switch in the page and keep the Stepper's query", a
   await expect(step(page, "Bài học")).toContainText("Xong");
   await expect(page.locator(".unit-stepper")).toBeHidden();
 
+  // Practice starts its own query: what the Learn example showed is cleared (review of
+  // spec 048), in the same page.
   await step(page, "Thực hành").click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
-  await expect(page.locator(".unit-stepper .pipeline")).toBeVisible();
+  await expect(page.locator(".unit-stepper .pipeline")).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
 });
 
@@ -138,9 +140,9 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   await page.getByRole("button", { name: "Bỏ qua quiz" }).click();
   await page.goto("/#/course/basic");
   await expect(page.locator(".lesson-row", { hasText: "không đúng" })).toContainText(
-    "Done, quiz skipped",
+    "Xong, bỏ qua quiz",
   );
-  await expect(page.locator(".course-progress")).toContainText("1 of 50 done");
+  await expect(page.locator(".course-progress")).toContainText("Xong 1/50");
   await expect(
     page.locator(".lesson-row", { hasText: "không đúng" }).locator(".unit-percent"),
   ).toHaveText("100%");
@@ -162,7 +164,7 @@ test("Continue returns to the step opened last", async ({ page }) => {
   // Home's card opens the course; the course page's Continue opens the step.
   await page.getByRole("link", { name: "Continue learning" }).click();
   await expect(page).toHaveURL(/#\/course\/basic$/);
-  await page.locator(".course-progress").getByRole("link", { name: "Continue" }).click();
+  await page.locator(".course-progress").getByRole("link", { name: "Học tiếp" }).click();
   await expect(page).toHaveURL(/basic-10\/quiz$/);
 });
 
@@ -208,10 +210,57 @@ test("an exercise shows the result it wants, its tables' schema, and its solutio
   const schema = page.locator(".schema", { hasText: "customers" });
   await expect(schema.locator("th")).toHaveText(["Cột", "Kiểu", "Mô tả"]);
   await expect(schema).toContainText("Họ tên");
+  // The tables come first, then the result to build from them (review of spec 048).
+  const order = await page
+    .locator(".schemas, .expected")
+    .evaluateAll((els) => els.map((e) => e.className));
+  expect(order).toEqual(["schemas", "expected"]);
   // The solution stays hidden until asked for.
   await expect(page.locator(".exercise-explain")).toHaveCount(0);
   await page.getByRole("button", { name: "Xem lời giải" }).click();
   await expect(page.locator(".exercise-explain")).toContainText("SELECT full_name, city");
+});
+
+test("the next exercise starts with an empty editor and no result left over", async ({ page }) => {
+  await fresh(page, "#/lesson/basic-14/practice");
+  await typeQuery(page, "SELECT product_name FROM products");
+  await page.locator(".unit-stepper").getByRole("button", { name: "Run query" }).click();
+  await expect(page.locator(".unit-stepper .pipeline")).toBeVisible();
+  await page.getByRole("button", { name: "Bài 2" }).click();
+  await expect(page.locator(".unit-stepper .pipeline")).toHaveCount(0);
+  await expect(page.locator(".unit-stepper .cm-content")).toHaveText("");
+});
+
+test("finishing a lesson's last step marks it complete, once with motion", async ({ page }) => {
+  await fresh(page, "#/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({ v: 2, done: ["basic-10/learn", "basic-10/quiz"], skipped: [] }),
+    ),
+  );
+  await page.goto("/#/lesson/basic-10/practice");
+  await page.reload();
+  await expect(page.locator(".unit-complete")).toHaveCount(0);
+  await typeQuery(
+    page,
+    "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
+  );
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
+  const complete = page.locator(".unit-complete");
+  await expect(complete).toContainText("Hoàn thành bài 10");
+  await expect(complete).toHaveClass(/fresh/);
+  await expect(complete.getByRole("link", { name: "Tiếp: quiz chương" })).toBeVisible();
+  // Opened again, it is simply there.
+  await page.reload();
+  await expect(page.locator(".unit-complete")).not.toHaveClass(/fresh/);
+});
+
+test("a quiz question gives its data as a small table", async ({ page }) => {
+  await fresh(page, "#/lesson/basic-07/quiz");
+  const card = page.locator(".quiz-card");
+  await expect(card.locator("table th")).toHaveText(["full_name", "department_id", "salary"]);
+  await expect(card.locator("table")).toContainText("Ada Lovelace");
 });
 
 test("old addresses and progress follow the new numbering", async ({ page }) => {
@@ -228,7 +277,7 @@ test("old addresses and progress follow the new numbering", async ({ page }) => 
   await expect(page.locator(".course-card")).toHaveCount(3);
   await page.goto("/#/course/basic");
   await expect(page.locator(".lesson-row", { hasText: "WHERE lọc dữ liệu" })).toContainText(
-    "In progress",
+    "Đang học",
   );
   const stored = await page.evaluate(() => localStorage.getItem("sqlstepper.progress"));
   expect(JSON.parse(stored ?? "{}")).toMatchObject({ v: 2, done: ["basic-06/learn"] });
@@ -240,7 +289,7 @@ test("the knowledge map puts lessons on their clause and marks the next one", as
   const where = page.locator(".station", {
     has: page.locator(".station-name", { hasText: "WHERE" }),
   });
-  await expect(where.locator(".map-chip.is-current")).toContainText("Continue here");
+  await expect(where.locator(".map-chip.is-current")).toContainText("Học tiếp ở đây");
   // The next lesson stands out; the chapter's quiz and practices are not on the map.
   await expect(page.locator(".map-chip.is-next")).toContainText("ORDER BY");
 });

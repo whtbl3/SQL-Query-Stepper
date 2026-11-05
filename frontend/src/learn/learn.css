@@ -1358,11 +1358,14 @@
   text-decoration-color: var(--color-accent);
 }
 
+/* A quiz question reads as prose in the body face, a step above the options: a display
+   head this long was hard on the eye (review of spec 048). */
 .ui .question {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  line-height: 1.15;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--color-text);
 }
 
 /* A practice task is prose: it reads in the body face, not as a head. */
@@ -2589,4 +2592,95 @@ body:has(.home) .page-spot {
 .schema .lesson-table td:nth-child(2) {
   color: var(--color-muted);
   font-family: var(--font-mono);
+}
+
+/* ---------- A unit finished (review of spec 048) ----------
+   The mark draws itself once when the last step is done; opened again, it is simply there. */
+.unit-complete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-card);
+  background: var(--color-success-soft);
+}
+
+.unit-complete h2 {
+  font-size: var(--text-xl);
+  font-weight: 400;
+}
+
+.unit-complete p {
+  color: var(--color-text-2);
+}
+
+.complete-mark {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.complete-ring,
+.complete-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+:root[data-motion="on"] .unit-complete.fresh {
+  animation: complete-in var(--dur-short) var(--ease-out) both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-ring {
+  animation: complete-draw 600ms var(--ease-out) 120ms both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-tick {
+  animation: complete-draw 360ms var(--ease-out) 620ms both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-mark {
+  animation: complete-pop 420ms var(--ease-out) 900ms both;
+}
+
+@keyframes complete-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes complete-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes complete-pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit-complete.fresh,
+  .unit-complete.fresh :is(.complete-ring, .complete-tick, .complete-mark) {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .unit-complete {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .unit-complete .btn {
+    grid-column: 1 / -1;
+  }
 }

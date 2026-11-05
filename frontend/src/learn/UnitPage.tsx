@@ -7,6 +7,7 @@ import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
+import { UnitComplete } from "./UnitComplete";
 import { ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type StepId,
@@ -18,6 +19,7 @@ import {
   sectionOf,
   stepKey,
   unitById,
+  unitState,
 } from "./curriculum";
 import { feedbackFor } from "./feedback";
 import { CONTENT, type Exercise, STEP_NAMES, hasContent, isLegacy, stepProgress } from "./lesson";
@@ -114,6 +116,9 @@ export function UnitPage({
   const [exercise, setExercise] = useState(0);
   const [check, setCheck] = useState<CheckState>({ state: "idle" });
   const awaiting = useRef<{ exercise: Exercise; index: number } | null>(null);
+  // Whether each unit was already finished when this page first showed it: finishing it
+  // here plays the completion mark once (review of spec 048).
+  const finishedAtOpen = useRef<Record<string, boolean>>({});
 
   const ask = useCallback((query: string, run: boolean) => {
     nonce.current += 1;
@@ -229,6 +234,12 @@ export function UnitPage({
   const sections = step === "learn" ? sectionsOf(content?.learn?.blocks ?? []) : [];
   const withRail = sections.length >= 2 && (!withStepper || !stepperShown);
   const key = (s: StepId) => stepKey(unit.id, s);
+  const state = unitState(unit, hasContent, progress);
+  const finished = state === "done" || state === "skipped";
+  if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
+  const complete = finished ? (
+    <UnitComplete unit={unit} fresh={!finishedAtOpen.current[unit.id]} next={onward} />
+  ) : null;
 
   let body: JSX.Element;
   if (step === "practice" && !unit.runnable && !hasContent(unit, "practice")) {
@@ -287,6 +298,7 @@ export function UnitPage({
           navigate(onward.href);
         }}
         after={onward}
+        complete={nextStep ? null : complete}
       />
     );
   } else {
@@ -309,13 +321,15 @@ export function UnitPage({
           onRead={() => markSolved(exercise)}
         />
         {/* On to the next unit from the last exercise; the others lead to the next one. */}
-        {progress.done.includes(key("practice")) && exercise === exercises.length - 1 && (
-          <div className="step-end">
-            <a className="btn btn-primary btn-large" href={onward.href}>
-              {onward.label}
-            </a>
-          </div>
-        )}
+        {progress.done.includes(key("practice")) &&
+          exercise === exercises.length - 1 &&
+          (complete ?? (
+            <div className="step-end">
+              <a className="btn btn-primary btn-large" href={onward.href}>
+                {onward.label}
+              </a>
+            </div>
+          ))}
       </>
     );
   }

@@ -38,7 +38,7 @@ export function ProgressBar({
       value={done}
       max={Math.max(total, 1)}
     >
-      {done} of {total}
+      {done}/{total}
     </progress>
   );
 }

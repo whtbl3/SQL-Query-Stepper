@@ -200,8 +200,8 @@ export function Practice({
         </>
       ) : (
         <>
-          {exercise.preview && <ExpectedResult preview={exercise.preview} />}
           <Schemas tables={exercise.tables} />
+          {exercise.preview && <ExpectedResult preview={exercise.preview} />}
           {exercise.hint && hintFor === index && (
             <p className="hint-line">
               Gợi ý: <Inline text={exercise.hint} />

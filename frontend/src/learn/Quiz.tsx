@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { LessonBlocks } from "./LessonBlocks";
 import { sqlSpans } from "./SqlCode";
 import { Inline } from "./bits";
@@ -13,6 +13,7 @@ export function Quiz({
   onFinish,
   onSkip,
   after,
+  complete = null,
 }: {
   questions: Question[];
   /** A chapter quiz's opening (spec 047), above its first question. */
@@ -22,6 +23,8 @@ export function Quiz({
   onSkip: () => void;
   /** Where to go once the quiz is over (the practice, or the next unit). */
   after: { href: string; label: string };
+  /** The unit finished with this quiz: its completion, in place of the way on. */
+  complete?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -43,24 +46,29 @@ export function Quiz({
 
   if (finished) {
     return (
-      <div className="quiz-card" aria-live="polite">
-        <h2>
-          Đúng {right}/{questions.length} câu
-        </h2>
-        <p className="meta">
-          {right === questions.length
-            ? "Bạn trả lời đúng tất cả."
-            : "Đọc lại lời giải thích, hoặc làm lại quiz."}
-        </p>
-        <div className="quiz-actions">
-          <a className="btn btn-primary btn-large" href={after.href}>
-            {after.label}
-          </a>
-          <button type="button" className="btn btn-quiet" onClick={restart}>
-            Làm lại quiz
-          </button>
+      <>
+        <div className="quiz-card" aria-live="polite">
+          <h2>
+            Đúng {right}/{questions.length} câu
+          </h2>
+          <p className="meta">
+            {right === questions.length
+              ? "Bạn trả lời đúng tất cả."
+              : "Đọc lại lời giải thích, hoặc làm lại quiz."}
+          </p>
+          <div className="quiz-actions">
+            {!complete && (
+              <a className="btn btn-primary btn-large" href={after.href}>
+                {after.label}
+              </a>
+            )}
+            <button type="button" className="btn btn-quiet" onClick={restart}>
+              Làm lại quiz
+            </button>
+          </div>
         </div>
-      </div>
+        {complete}
+      </>
     );
   }
 
