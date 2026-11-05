@@ -1,5 +1,5 @@
 # Spec 049: A learning platform that shows where a query goes wrong
-Status: Draft · Author: koldbreaks@gmail.com
+Status: Approved (the author's word, 2026-11-05, with the recommended answers) · Author: koldbreaks@gmail.com
 
 ## Problem
 The course works but feels like a tool with lessons around it. Beside an exercise the
