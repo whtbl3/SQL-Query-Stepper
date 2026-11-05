@@ -59,9 +59,6 @@ _OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
 _LETTER = re.compile(r"^-\s+([A-H])[.)]\s+(.+)$")
 _ANSWER = re.compile(r"^\*\*(?:đáp án|answer)\s*:\s*([A-H])\.?\*\*\s*(.*)$", re.I)
 _SOLUTION = re.compile(r"^\*\*(?:lời giải|solution)\*\*:?$", re.I)
-# Questions about an exercise's result, answered once its query is right (2026-11-05).
-_ASKED = re.compile(r"^\*\*(?:câu hỏi về kết quả|questions? about the result)\*\*:?$", re.I)
-_FILL = re.compile(r"^\*\*(?:đáp án|answer)\s*:\*\*\s*(.+)$", re.I)
 _RESULT = re.compile(r"^\*\*(?:kết quả|result)\s*:?\*\*:?$", re.I)
 _IMAGE = re.compile(r"^!\[(.*)\]\(([^)]+)\)$")
 _ITALIC = re.compile(r"^\*([^*].*[^*]|[^*])\*$")
@@ -504,6 +501,131 @@ def _blocks(lines: list[str], unit: str = "") -> list[dict]:
     return _attach(_learn(lines, unit))
 
 
+SEED = DRAFTS / "du-lieu" / "seed.sql"
+REWRITTEN = DRAFTS / "du-lieu" / "da-viet-lai.txt"
+_DB: dict = {}
+
+
+def _course_db():
+    """The course data in a DuckDB of its own, built from the author's seed (trusted, offline:
+    an authoring tool, never a learner's SQL)."""
+    import duckdb
+
+    if "con" not in _DB:
+        _DB["con"] = duckdb.connect(":memory:")
+        _DB["con"].execute(SEED.read_text())
+    return _DB["con"]
+
+
+def _text(value) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, float) and value == int(value):
+        return str(int(value)) if abs(value) < 1e15 else str(value)
+    return str(value)
+
+
+def preview(sql: str, rows: int = 3) -> dict:
+    """An exercise's expected result as the learner is shown it: columns and first rows."""
+    result = _course_db().execute(_statement(sql))
+    columns = [d[0] for d in result.description]
+    found = [[_text(v) for v in row] for row in result.fetchall()]
+    # Without an ORDER BY the order is DuckDB's whim: shown in a fixed one instead.
+    if not _orders(sql):
+
+        def natural(row: list[str]) -> list[tuple]:
+            out = []
+            for v in row:
+                try:
+                    out.append((0, float(v), ""))
+                except ValueError:
+                    out.append((1, 0.0, v))
+            return out
+
+        found.sort(key=natural)
+    return {"columns": columns, "rows": found[:rows], "total": len(found)}
+
+
+def _cell_md(value) -> str:
+    """A result cell as a draft writes it: NULL; spaces that matter shown as · in quotes."""
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    text = _text(value)
+    if isinstance(value, str) and (text != text.strip() or "  " in text):
+        return "'" + text.replace(" ", "·") + "'"
+    return text.replace("|", "\\|")
+
+
+def refresh_results(draft: str) -> str:
+    """The draft with every stated result of a query (a table after "**Kết quả:**" right
+    after a SQL fence) recomputed by DuckDB on the course data (spec 048): as many rows as
+    were shown, and "*… và N dòng nữa*" for the rest. Queries that do not run are left as
+    they are."""
+    lines = draft.split("\n")
+    out: list[str] = []
+    i = 0
+    last_sql = None
+    while i < len(lines):
+        line = lines[i]
+        if _FENCE.match(line):
+            # A whole fence, whatever its language; only SQL is a query to run.
+            j = i + 1
+            while j < len(lines) and not _FENCE.match(lines[j]):
+                j += 1
+            is_sql = _FENCE.match(line).group(1).lower() in ("", "sql")
+            last_sql = "\n".join(lines[i + 1 : j]) if is_sql else None
+            out.extend(lines[i : j + 1])
+            i = j + 1
+            continue
+        if _RESULT.match(line.strip()) and last_sql is not None and runs(last_sql):
+            out.append(line)
+            i += 1
+            while i < len(lines) and not lines[i].strip():
+                out.append(lines[i])
+                i += 1
+            start = i
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                i += 1
+            shown = max(i - start - 2, 1)
+            k = i
+            while k < len(lines) and not lines[k].strip():
+                k += 1
+            had_more = k < len(lines) and _MORE.match(lines[k].strip())
+            if had_more:
+                i = k + 1
+            result = _course_db().execute(_statement(last_sql))
+            columns = [d[0] for d in result.description]
+            rows = result.fetchall()
+            out.append("| " + " | ".join(columns) + " |")
+            out.append("|" + "---|" * len(columns))
+            for row in rows[:shown]:
+                out.append("| " + " | ".join(_cell_md(v) for v in row) + " |")
+            if len(rows) > shown:
+                out.extend(["", f"*… và {len(rows) - shown} dòng nữa*"])
+            last_sql = None
+            continue
+        # Words between a query and a table: that table is not the query's result.
+        if line.strip() and not line.strip().startswith("|") and not _RESULT.match(line.strip()):
+            last_sql = None
+        out.append(line)
+        i += 1
+    return "\n".join(out)
+
+
+def rewritten() -> set[str]:
+    """The units already rewritten on the course's English data (spec 048); the others say
+    they are being rewritten, until their turn comes."""
+    if not REWRITTEN.exists():
+        return set()
+    return {
+        line.split("#")[0].strip()
+        for line in REWRITTEN.read_text().splitlines()
+        if line.split("#")[0].strip()
+    }
+
+
 def unit_of(path: Path) -> str | None:
     """The unit a draft is for, by its file name (B07-… is basic-07), or None."""
     found = _CODE.match(path.stem)
@@ -651,11 +773,6 @@ def _solved(title: str, body: list[str]) -> dict:
     is a worked example, read and never checked."""
     split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), len(body))
     exercise: dict = {"title": title}
-    asked = next((n for n, x in enumerate(body[:split]) if _ASKED.match(x.strip())), None)
-    if asked is not None:
-        exercise["questions"] = _result_questions(body[asked + 1 : split])
-        body = body[:asked] + body[split:]
-        split = asked
     task: list[dict] = []
     for block in _blocks(body[:split]):
         field = _field(block.get("text", "")) if "\n" not in block.get("text", "x\n") else None
@@ -678,6 +795,8 @@ def _solved(title: str, body: list[str]) -> dict:
         # The row order counts only when the task asks for one (2026-11-05).
         if _orders(exercise["reference"]) and re.search(_ORDER_WORDS, said):
             exercise["ordered"] = True
+        # What the learner's result should look like: its columns and first rows (spec 048).
+        exercise["preview"] = preview(exercise["reference"])
         # Names count only for the columns the task names; any other may be called anything.
         exercise["names"] = [n for n in _output_names(exercise["reference"]) if _named(n, said)]
         rest = solution[first + 1 :]
@@ -700,44 +819,13 @@ def _solved(title: str, body: list[str]) -> dict:
         "ordered",
         "names",
         "hint",
-        "questions",
         "worked",
         "solution",
         "result",
+        "preview",
         "after",
     ]
     return {k: exercise[k] for k in order if k in exercise}
-
-
-def _result_questions(lines: list[str]) -> list[dict]:
-    """Questions about a result: the question, then "**Đáp án:** value" to type, or "- A."
-    options and "**Đáp án: X.**" to pick one."""
-    out: list[dict] = []
-    words: list[str] = []
-    options: list[str] = []
-    for line in (x.strip() for x in lines):
-        option = _LETTER.match(line)
-        picked = _ANSWER.match(line)
-        typed = None if picked else _FILL.match(line)
-        if option:
-            options.append(option.group(2).strip())
-        elif picked or typed:
-            question = " ".join(words).strip()
-            if not question:
-                raise DraftError("a question about the result has no question")
-            if picked:
-                answer = "ABCDEFGH".index(picked.group(1).upper())
-                if answer >= len(options):
-                    raise DraftError(f"question {question!r}: its answer names no option")
-                out.append({"question": question, "options": options, "answer": answer})
-            else:
-                out.append({"question": question, "fill": typed.group(1).strip()})
-            words, options = [], []
-        elif line:
-            words.append(line)
-    if words or options:
-        raise DraftError("a question about the result has no '**Đáp án:**' line")
-    return out
 
 
 def _practice(lines: list[str]) -> list[dict]:
@@ -844,6 +932,8 @@ def convert(draft: str, existing: dict | None = None, unit: str | None = None) -
     if not unit:
         raise DraftError("no '# Lesson: <unit id>' line")
     out: dict = {"unit": unit}
+    if unit in drafts() and unit not in rewritten():
+        out["legacy"] = True
     _STATE["changed"] = False
     minutes = next((int(m.group(1)) for m in map(_MINUTES.match, lines[:6]) if m), None)
     if minutes:
@@ -1017,6 +1107,13 @@ if __name__ == "__main__":
     if args[:1] == ["--watch"]:
         with contextlib.suppress(KeyboardInterrupt):
             watch()
+        sys.exit(0)
+    if args[:1] == ["--refresh-results"]:
+        found = drafts()
+        for unit in args[1:]:
+            path = found[unit]
+            path.write_text(refresh_results(path.read_text()))
+            print(f"{unit}: results recomputed in {path.relative_to(ROOT)}")
         sys.exit(0)
     if args[:1] == ["--check"]:
         names = args[1:] or sorted(drafts())

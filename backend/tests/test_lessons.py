@@ -120,6 +120,22 @@ def figure_problems(block: dict, svg: str | None) -> list[str]:
     return problems
 
 
+def _skip_if_legacy(path: Path) -> None:
+    """A unit not yet rewritten on the English data (spec 048) is not checked against it."""
+    if json.loads(path.read_text()).get("legacy"):
+        pytest.skip("not yet rewritten on the course's new data")
+
+
+def test_every_preview_is_duckdbs_first_rows():
+    for path in LESSONS:
+        unit = json.loads(path.read_text())
+        if unit.get("legacy"):
+            continue
+        for exercise in _exercises(unit):
+            if exercise.get("preview"):
+                assert exercise["preview"] == lesson_md.preview(exercise["reference"]), path.stem
+
+
 def _block_lists(unit: dict) -> list[list[dict]]:
     """Every list of blocks a unit shows: Learn, intros, questions' and exercises' parts."""
     lists = [unit.get("learn", {}).get("blocks", [])]
@@ -270,7 +286,7 @@ def test_there_are_lessons():
 def test_lesson_file_shape(path: Path):
     unit = json.loads(path.read_text())
     assert unit["unit"] == path.stem
-    assert set(unit) <= {"unit", "draft", "minutes", "learn", "quiz", "practice"}
+    assert set(unit) <= {"unit", "draft", "legacy", "minutes", "learn", "quiz", "practice"}
     for question in _questions(unit):
         assert sum(1 for o in question["options"] if o.get("correct")) == 1
         assert all(o["why"] for o in question["options"])
@@ -292,6 +308,7 @@ def test_lesson_file_shape(path: Path):
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_lesson_query_steps_through(client, path: Path):
+    _skip_if_legacy(path)
     for sql in _queries(json.loads(path.read_text())):
         result = client.post("/api/steps", json={"sql": sql})
         assert result.status_code == 200, (sql, result.json())
@@ -299,6 +316,7 @@ def test_every_lesson_query_steps_through(client, path: Path):
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_reference_is_its_own_answer(client, path: Path):
+    _skip_if_legacy(path)
     for exercise in _exercises(json.loads(path.read_text())):
         if exercise.get("worked"):
             continue  # Read, never checked (spec 047).
@@ -359,6 +377,7 @@ def test_cells_are_written_as_the_stepper_writes_them():
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_figure_is_drawn_in_tokens_and_shows_duckdbs_values(client, path: Path):
+    _skip_if_legacy(path)
     for block in _figures(json.loads(path.read_text())):
         drawing = lesson_md.drawing(block["figure"])
         svg = drawing.read_text() if drawing.exists() else None
@@ -378,6 +397,7 @@ DRAFTS = sorted(lesson_md.drafts().values())
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_result_a_draft_states_is_duckdbs(course_engine, path: Path):
+    _skip_if_legacy(path)
     problems = []
     for sql, stated in _stated(json.loads(path.read_text())):
         # DuckDB itself on the course data, as the learner's DuckDB would answer.
@@ -393,6 +413,7 @@ def test_every_result_a_draft_states_is_duckdbs(course_engine, path: Path):
 
 @pytest.mark.parametrize("path", LESSONS, ids=lambda p: p.stem)
 def test_every_query_shown_failing_fails(client, path: Path):
+    _skip_if_legacy(path)
     for sql in _failing(json.loads(path.read_text())):
         assert client.post("/api/steps", json={"sql": sql}).status_code == 400, sql
 
@@ -701,6 +722,16 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             "names": [],
             # Kept for the checks, not shown: the learner sees DuckDB's own result.
             "result": {"table": [["department_id", "department_name"], ["1", "Ban Giám đốc"]]},
+            # What the learner is shown of the result it wants (spec 048).
+            "preview": {
+                "columns": ["department_id", "department_name", "location"],
+                "rows": [
+                    ["1", "Management", "New York"],
+                    ["2", "Sales", "New York"],
+                    ["3", "Engineering", "San Francisco"],
+                ],
+                "total": 6,
+            },
             "after": [{"text": "Bảng có **2 cột**."}],
         },
         {
@@ -710,6 +741,15 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             "reference": "SELECT * FROM suppliers",
             "names": [],
             "hint": "ô trống là `NULL`.",
+            "preview": {
+                "columns": ["supplier_id", "supplier_name", "contact_name", "phone", "city"],
+                "rows": [
+                    ["1", "Northwind Apparel", "Emma Stone", "555-0201", "New York"],
+                    ["2", "Bolt Electronics", "Jack Miller", "555-0202", "San Francisco"],
+                    ["3", "HomeGoods Co.", "Olivia Brown", "555-0203", "Chicago"],
+                ],
+                "total": 5,
+            },
         },
     ]
 
@@ -865,51 +905,6 @@ def test_a_check_notes_a_skipped_reading_time_and_a_figure_not_drawn():
     assert "figure basic-99/fig-01-tu-so is not drawn yet" in text
 
 
-ASKED = """# Thực hành: Làm quen
-
-## Bài 1. Bảng đánh giá
-
-Hiển thị toàn bộ bảng `reviews`.
-
-**Câu hỏi về kết quả**
-
-Có bao nhiêu đánh giá?
-
-**Đáp án:** 20
-
-Cột nào có giá trị `NULL`?
-
-- A. `rating`
-- B. `comment`
-
-**Đáp án: B.**
-
-**Lời giải**
-
-```sql
-SELECT * FROM reviews;
-```
-
-Có **20 đánh giá**.
-"""
-
-
-def test_questions_about_the_result_are_read_with_their_answers():
-    """After the query is right, the learner answers questions about its result (2026-11-05):
-    a number or words to type, or an option to pick."""
-    (exercise,) = lesson_md.convert(ASKED, unit="basic-02")["practice"]["exercises"]
-    assert exercise["task"] == [{"text": "Hiển thị toàn bộ bảng `reviews`."}]
-    assert exercise["questions"] == [
-        {"question": "Có bao nhiêu đánh giá?", "fill": "20"},
-        {
-            "question": "Cột nào có giá trị `NULL`?",
-            "options": ["`rating`", "`comment`"],
-            "answer": 1,
-        },
-    ]
-    assert exercise["after"] == [{"text": "Có **20 đánh giá**."}]
-
-
 def test_a_task_that_names_a_column_or_an_order_has_it_checked():
     draft = """# Thực hành: Đếm
 
@@ -936,3 +931,32 @@ SELECT DISTINCT city FROM customers ORDER BY city;
     first, second = lesson_md.convert(draft, unit="basic-32")["practice"]["exercises"]
     assert first["names"] == ["so_don"] and "ordered" not in first
     assert second["ordered"] is True
+
+
+def test_an_exercise_shows_the_first_rows_of_the_result_it_wants():
+    """The expected result's columns and first rows, from DuckDB on the course data (spec
+    048): the learner sees what is wanted without guessing the columns or their order."""
+    draft = """# Thực hành: Đọc bảng
+
+## Bài 1. Sản phẩm đắt
+
+Liệt kê tên và giá các sản phẩm từ 500 đô la trở lên, đắt nhất trước.
+
+**Lời giải**
+
+```sql
+SELECT product_name, price FROM products WHERE price >= 500 ORDER BY price DESC;
+```
+"""
+    (exercise,) = lesson_md.convert(draft, unit="basic-12")["practice"]["exercises"]
+    assert exercise["preview"] == {
+        "columns": ["product_name", "price"],
+        "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"]],
+        "total": 2,
+    }
+
+
+def test_a_unit_not_yet_rewritten_on_the_new_data_is_marked():
+    assert "basic-06" in lesson_md.rewritten()
+    old = lesson_md.convert("# Database là gì?\n\n## Database\n\nChữ.\n", unit="basic-49")
+    assert old["legacy"] is True
