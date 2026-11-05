@@ -243,24 +243,35 @@
       },
       {
         "from": "B06 · WHERE: lọc dữ liệu",
-        "question": "Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?",
+        "question": "Điều kiện `WHERE salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "salary"],
+              ["Henry Ford", "7000"],
+              ["Omar Haddad", "5000"],
+              ["Lucy Grant", "3000"],
+              ["Sam Patel", "5600"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "1",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Chỉ Henry Ford",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "2",
+            "text": "Henry Ford và Sam Patel",
             "correct": true,
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "3",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Henry Ford, Omar Haddad và Sam Patel",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "4",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Cả bốn người",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           }
         ]
       },
@@ -359,47 +370,69 @@
       },
       {
         "from": "B07 · AND, OR, NOT",
-        "question": "Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?",
+        "question": "Điều kiện `WHERE department_id = 3 AND salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "department_id", "salary"],
+              ["Henry Ford", "2", "7000"],
+              ["Ada Lovelace", "3", "7600"],
+              ["Sam Patel", "3", "5600"],
+              ["Nora Kim", "3", "4000"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ người lương 7600",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Chỉ Ada Lovelace",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Người lương 7600 và người lương 5600",
+            "text": "Ada Lovelace và Sam Patel",
             "correct": true,
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Cả ba người",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Ada Lovelace, Sam Patel và Nora Kim",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Henry Ford, Ada Lovelace và Sam Patel",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           }
         ]
       },
       {
         "from": "B07 · AND, OR, NOT",
-        "question": "Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?",
+        "question": "Điều kiện `WHERE price < 50 OR stock > 70` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price", "stock"],
+              ["USB-C Cable", "9", "300"],
+              ["Linen Shirt", "32", "45"],
+              ["Nova Phone", "599", "25"],
+              ["Wireless Earbuds", "65", "80"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "X và Y",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "USB-C Cable và Linen Shirt",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "X, Y và W",
+            "text": "USB-C Cable, Linen Shirt và Wireless Earbuds",
             "correct": true,
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "Chỉ X",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "Chỉ USB-C Cable",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "USB-C Cable, Linen Shirt, Wireless Earbuds, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           }
         ]
       },
@@ -498,20 +531,32 @@
       },
       {
         "from": "B08 · Thứ tự ưu tiên và dấu ngoặc",
-        "question": "Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?",
+        "question": "Điều kiện sau giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
         "sql": "WHERE category_id = 1 OR category_id = 4 AND price < 40",
         "options": [
           {
-            "text": "Hai sản phẩm giá 15 và 32",
+            "text": "Basic T-Shirt và Linen Shirt",
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
+            "text": "Cả năm sản phẩm",
             "correct": true,
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "Chỉ ba sản phẩm danh mục 1",
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
@@ -522,25 +567,37 @@
       },
       {
         "from": "B08 · Thứ tự ưu tiên và dấu ngoặc",
-        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "question": "Vẫn bảng ấy, nhưng điều kiện có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
         "sql": "WHERE (category_id = 1 OR category_id = 4) AND price < 40",
         "options": [
           {
-            "text": "Hai sản phẩm giá 15 và 32",
+            "text": "Basic T-Shirt và Linen Shirt",
             "correct": true,
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
-            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "text": "Cả năm sản phẩm",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
-            "text": "Chỉ ba sản phẩm danh mục 1",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
             "text": "Không sản phẩm nào",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           }
         ]
       },
@@ -592,23 +649,34 @@
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?",
+        "question": "Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Linen Shirt", "32"],
+              ["Denim Jeans", "42"],
+              ["Rain Jacket", "45"],
+              ["Chef Knife Set", "89"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ 45",
+            "text": "Chỉ Rain Jacket",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "42 và 45",
+            "text": "Denim Jeans và Rain Jacket",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "42, 45 và 89",
+            "text": "Denim Jeans, Rain Jacket và Chef Knife Set",
             "correct": true,
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "Cả bốn",
+            "text": "Cả bốn sản phẩm",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           }
         ]
@@ -753,24 +821,34 @@
       },
       {
         "from": "B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng",
-        "question": "Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?",
+        "question": "Điều kiện `WHERE price <> 15` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Basic T-Shirt", "15"],
+              ["Linen Shirt", "32"],
+              ["Wool Sweater", "NULL"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ sản phẩm giá 32",
+            "text": "Chỉ Linen Shirt",
             "correct": true,
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "text": "Sản phẩm giá 32 và sản phẩm chưa có giá",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "text": "Linen Shirt và Wool Sweater",
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "text": "Cả ba",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "text": "Cả ba sản phẩm",
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
             "text": "Không sản phẩm nào",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           }
         ]
       },
@@ -891,24 +969,36 @@
       },
       {
         "from": "Câu hỏi tổng hợp",
-        "question": "Năm nhân viên có lương 12000, 7000, 5000, 3000 và 2600. Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những mức lương nào?",
+        "question": "Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "salary"],
+              ["Grace Hopper", "12000"],
+              ["Henry Ford", "7000"],
+              ["Omar Haddad", "5000"],
+              ["Lucy Grant", "3000"],
+              ["Ivy Chen", "2600"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "12000 và 2600",
+            "text": "Grace Hopper và Ivy Chen",
             "correct": true,
-            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài."
           },
           {
-            "text": "12000, 7000, 3000 và 2600",
-            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
+            "text": "Grace Hopper, Henry Ford, Lucy Grant và Ivy Chen",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài."
           },
           {
-            "text": "Chỉ 5000",
-            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
+            "text": "Chỉ Omar Haddad",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài."
           },
           {
-            "text": "Chỉ 12000",
-            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
+            "text": "Chỉ Grace Hopper",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài."
           }
         ]
       },

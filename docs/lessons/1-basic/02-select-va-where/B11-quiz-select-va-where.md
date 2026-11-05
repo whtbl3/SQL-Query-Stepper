@@ -142,14 +142,21 @@ Vì sao alias dùng được trong `ORDER BY` nhưng không nên dùng trong `WH
 
 #### Câu 1
 
-Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?
+Điều kiện `WHERE salary > 5000` giữ những nhân viên nào trong bảng dưới đây?
 
-- A. 1
-- B. 2
-- C. 3
-- D. 4
+| full_name | salary |
+|---|---|
+| Henry Ford | 7000 |
+| Omar Haddad | 5000 |
+| Lucy Grant | 3000 |
+| Sam Patel | 5600 |
 
-**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`.
+- A. Chỉ Henry Ford
+- B. Henry Ford và Sam Patel
+- C. Henry Ford, Omar Haddad và Sam Patel
+- D. Cả bốn người
+
+**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`.
 
 #### Câu 2
 
@@ -205,25 +212,39 @@ Bạn muốn lấy các đơn đặt **từ ngày 01/11/2025 trở đi**. Điề
 
 #### Câu 1
 
-Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?
+Điều kiện `WHERE department_id = 3 AND salary > 5000` giữ những nhân viên nào trong bảng dưới đây?
 
-- A. Chỉ người lương 7600
-- B. Người lương 7600 và người lương 5600
-- C. Cả ba người
-- D. Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào
+| full_name | department_id | salary |
+|---|---|---|
+| Henry Ford | 2 | 7000 |
+| Ada Lovelace | 3 | 7600 |
+| Sam Patel | 3 | 5600 |
+| Nora Kim | 3 | 4000 |
 
-**Đáp án: B.** `AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu.
+- A. Chỉ Ada Lovelace
+- B. Ada Lovelace và Sam Patel
+- C. Ada Lovelace, Sam Patel và Nora Kim
+- D. Henry Ford, Ada Lovelace và Sam Patel
+
+**Đáp án: B.** `AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu.
 
 #### Câu 2
 
-Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?
+Điều kiện `WHERE price < 50 OR stock > 70` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. X và Y
-- B. X, Y và W
-- C. Chỉ X
-- D. X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế
+| product_name | price | stock |
+|---|---|---|
+| USB-C Cable | 9 | 300 |
+| Linen Shirt | 32 | 45 |
+| Nova Phone | 599 | 25 |
+| Wireless Earbuds | 65 | 80 |
 
-**Đáp án: B.** X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
+- A. USB-C Cable và Linen Shirt
+- B. USB-C Cable, Linen Shirt và Wireless Earbuds
+- C. Chỉ USB-C Cable
+- D. USB-C Cable, Linen Shirt, Wireless Earbuds, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế
+
+**Đáp án: B.** USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
 
 #### Câu 3
 
@@ -279,33 +300,49 @@ Yêu cầu "liệt kê đơn hàng thanh toán bằng thẻ hoặc chuyển kho�
 
 #### Câu 2
 
-Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?
+Điều kiện sau giữ những sản phẩm nào trong bảng dưới đây?
+
+| product_name | category_id | price |
+|---|---|---|
+| Rain Jacket | 1 | 45 |
+| Denim Jeans | 1 | 42 |
+| Wool Sweater | 1 | NULL |
+| Basic T-Shirt | 4 | 15 |
+| Linen Shirt | 4 | 32 |
 
 ```sql
 WHERE category_id = 1 OR category_id = 4 AND price < 40
 ```
 
-- A. Hai sản phẩm giá 15 và 32
-- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
-- C. Chỉ ba sản phẩm danh mục 1
+- A. Basic T-Shirt và Linen Shirt
+- B. Cả năm sản phẩm
+- C. Rain Jacket, Denim Jeans và Wool Sweater
 - D. Không sản phẩm nào
 
 **Đáp án: B.** Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40.
 
 #### Câu 3
 
-Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?
+Vẫn bảng ấy, nhưng điều kiện có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?
+
+| product_name | category_id | price |
+|---|---|---|
+| Rain Jacket | 1 | 45 |
+| Denim Jeans | 1 | 42 |
+| Wool Sweater | 1 | NULL |
+| Basic T-Shirt | 4 | 15 |
+| Linen Shirt | 4 | 32 |
 
 ```sql
 WHERE (category_id = 1 OR category_id = 4) AND price < 40
 ```
 
-- A. Hai sản phẩm giá 15 và 32
-- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
-- C. Chỉ ba sản phẩm danh mục 1
+- A. Basic T-Shirt và Linen Shirt
+- B. Cả năm sản phẩm
+- C. Rain Jacket, Denim Jeans và Wool Sweater
 - D. Không sản phẩm nào
 
-**Đáp án: A.** Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại.
+**Đáp án: A.** Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại.
 
 #### Câu 4
 
@@ -333,12 +370,19 @@ Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. C�
 
 #### Câu 1
 
-Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?
+Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. Chỉ 45
-- B. 42 và 45
-- C. 42, 45 và 89
-- D. Cả bốn
+| product_name | price |
+|---|---|
+| Linen Shirt | 32 |
+| Denim Jeans | 42 |
+| Rain Jacket | 45 |
+| Chef Knife Set | 89 |
+
+- A. Chỉ Rain Jacket
+- B. Denim Jeans và Rain Jacket
+- C. Denim Jeans, Rain Jacket và Chef Knife Set
+- D. Cả bốn sản phẩm
 
 **Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng.
 
@@ -412,14 +456,20 @@ Bảng `employees` có vài nhân viên chưa có số điện thoại. Điều 
 
 #### Câu 3
 
-Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?
+Điều kiện `WHERE price <> 15` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. Chỉ sản phẩm giá 32
-- B. Sản phẩm giá 32 và sản phẩm chưa có giá
-- C. Cả ba
+| product_name | price |
+|---|---|
+| Basic T-Shirt | 15 |
+| Linen Shirt | 32 |
+| Wool Sweater | NULL |
+
+- A. Chỉ Linen Shirt
+- B. Linen Shirt và Wool Sweater
+- C. Cả ba sản phẩm
 - D. Không sản phẩm nào
 
-**Đáp án: A.** Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
+**Đáp án: A.** Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
 
 #### Câu 4
 
@@ -480,14 +530,22 @@ Bốn nhân viên có số điện thoại `'555-0101'`, `'555-0102'`, `NULL` v�
 
 ### Câu 4
 
-Năm nhân viên có lương 12000, 7000, 5000, 3000 và 2600. Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những mức lương nào?
+Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những nhân viên nào trong bảng dưới đây?
 
-- A. 12000 và 2600
-- B. 12000, 7000, 3000 và 2600
-- C. Chỉ 5000
-- D. Chỉ 12000
+| full_name | salary |
+|---|---|
+| Grace Hopper | 12000 |
+| Henry Ford | 7000 |
+| Omar Haddad | 5000 |
+| Lucy Grant | 3000 |
+| Ivy Chen | 2600 |
 
-**Đáp án: A.** `BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài.
+- A. Grace Hopper và Ivy Chen
+- B. Grace Hopper, Henry Ford, Lucy Grant và Ivy Chen
+- C. Chỉ Omar Haddad
+- D. Chỉ Grace Hopper
+
+**Đáp án: A.** `BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài.
 
 ### Câu 5
 

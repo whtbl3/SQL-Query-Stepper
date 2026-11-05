@@ -197,46 +197,68 @@
   "quiz": {
     "questions": [
       {
-        "question": "Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?",
+        "question": "Điều kiện `WHERE department_id = 3 AND salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "department_id", "salary"],
+              ["Henry Ford", "2", "7000"],
+              ["Ada Lovelace", "3", "7600"],
+              ["Sam Patel", "3", "5600"],
+              ["Nora Kim", "3", "4000"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ người lương 7600",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Chỉ Ada Lovelace",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Người lương 7600 và người lương 5600",
+            "text": "Ada Lovelace và Sam Patel",
             "correct": true,
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Cả ba người",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Ada Lovelace, Sam Patel và Nora Kim",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào",
-            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
+            "text": "Henry Ford, Ada Lovelace và Sam Patel",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           }
         ]
       },
       {
-        "question": "Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?",
+        "question": "Điều kiện `WHERE price < 50 OR stock > 70` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price", "stock"],
+              ["USB-C Cable", "9", "300"],
+              ["Linen Shirt", "32", "45"],
+              ["Nova Phone", "599", "25"],
+              ["Wireless Earbuds", "65", "80"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "X và Y",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "USB-C Cable và Linen Shirt",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "X, Y và W",
+            "text": "USB-C Cable, Linen Shirt và Wireless Earbuds",
             "correct": true,
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "Chỉ X",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "Chỉ USB-C Cable",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế",
-            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+            "text": "USB-C Cable, Linen Shirt, Wireless Earbuds, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           }
         ]
       },

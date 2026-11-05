@@ -215,14 +215,21 @@ Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary
 
 ### Câu 1
 
-Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?
+Điều kiện `WHERE salary > 5000` giữ những nhân viên nào trong bảng dưới đây?
 
-- A. 1
-- B. 2
-- C. 3
-- D. 4
+| full_name | salary |
+|---|---|
+| Henry Ford | 7000 |
+| Omar Haddad | 5000 |
+| Lucy Grant | 3000 |
+| Sam Patel | 5600 |
 
-**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`.
+- A. Chỉ Henry Ford
+- B. Henry Ford và Sam Patel
+- C. Henry Ford, Omar Haddad và Sam Patel
+- D. Cả bốn người
+
+**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`.
 
 ### Câu 2
 

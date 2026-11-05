@@ -242,24 +242,35 @@
   "quiz": {
     "questions": [
       {
-        "question": "Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?",
+        "question": "Điều kiện `WHERE salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "salary"],
+              ["Henry Ford", "7000"],
+              ["Omar Haddad", "5000"],
+              ["Lucy Grant", "3000"],
+              ["Sam Patel", "5600"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "1",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Chỉ Henry Ford",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "2",
+            "text": "Henry Ford và Sam Patel",
             "correct": true,
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "3",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Henry Ford, Omar Haddad và Sam Patel",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           },
           {
-            "text": "4",
-            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
+            "text": "Cả bốn người",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`."
           }
         ]
       },

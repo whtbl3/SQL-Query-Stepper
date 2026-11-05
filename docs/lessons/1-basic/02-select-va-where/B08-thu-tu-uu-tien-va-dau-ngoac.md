@@ -137,33 +137,49 @@ Thứ tự ưu tiên là nguồn gốc của nhiều kết quả sai "trông có
 
 ### Câu 2
 
-Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?
+Điều kiện sau giữ những sản phẩm nào trong bảng dưới đây?
+
+| product_name | category_id | price |
+|---|---|---|
+| Rain Jacket | 1 | 45 |
+| Denim Jeans | 1 | 42 |
+| Wool Sweater | 1 | NULL |
+| Basic T-Shirt | 4 | 15 |
+| Linen Shirt | 4 | 32 |
 
 ```sql
 WHERE category_id = 1 OR category_id = 4 AND price < 40
 ```
 
-- A. Hai sản phẩm giá 15 và 32
-- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
-- C. Chỉ ba sản phẩm danh mục 1
+- A. Basic T-Shirt và Linen Shirt
+- B. Cả năm sản phẩm
+- C. Rain Jacket, Denim Jeans và Wool Sweater
 - D. Không sản phẩm nào
 
 **Đáp án: B.** Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40.
 
 ### Câu 3
 
-Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?
+Vẫn bảng ấy, nhưng điều kiện có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?
+
+| product_name | category_id | price |
+|---|---|---|
+| Rain Jacket | 1 | 45 |
+| Denim Jeans | 1 | 42 |
+| Wool Sweater | 1 | NULL |
+| Basic T-Shirt | 4 | 15 |
+| Linen Shirt | 4 | 32 |
 
 ```sql
 WHERE (category_id = 1 OR category_id = 4) AND price < 40
 ```
 
-- A. Hai sản phẩm giá 15 và 32
-- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
-- C. Chỉ ba sản phẩm danh mục 1
+- A. Basic T-Shirt và Linen Shirt
+- B. Cả năm sản phẩm
+- C. Rain Jacket, Denim Jeans và Wool Sweater
 - D. Không sản phẩm nào
 
-**Đáp án: A.** Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại.
+**Đáp án: A.** Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại.
 
 ### Câu 4
 

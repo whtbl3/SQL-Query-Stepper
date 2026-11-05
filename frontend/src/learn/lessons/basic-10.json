@@ -245,24 +245,34 @@
         ]
       },
       {
-        "question": "Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?",
+        "question": "Điều kiện `WHERE price <> 15` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Basic T-Shirt", "15"],
+              ["Linen Shirt", "32"],
+              ["Wool Sweater", "NULL"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ sản phẩm giá 32",
+            "text": "Chỉ Linen Shirt",
             "correct": true,
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "text": "Sản phẩm giá 32 và sản phẩm chưa có giá",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "text": "Linen Shirt và Wool Sweater",
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "text": "Cả ba",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "text": "Cả ba sản phẩm",
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
             "text": "Không sản phẩm nào",
-            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+            "why": "Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           }
         ]
       },

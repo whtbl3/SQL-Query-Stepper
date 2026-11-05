@@ -175,20 +175,32 @@
         ]
       },
       {
-        "question": "Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?",
+        "question": "Điều kiện sau giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
         "sql": "WHERE category_id = 1 OR category_id = 4 AND price < 40",
         "options": [
           {
-            "text": "Hai sản phẩm giá 15 và 32",
+            "text": "Basic T-Shirt và Linen Shirt",
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
+            "text": "Cả năm sản phẩm",
             "correct": true,
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "Chỉ ba sản phẩm danh mục 1",
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
             "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
@@ -198,25 +210,37 @@
         ]
       },
       {
-        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "question": "Vẫn bảng ấy, nhưng điều kiện có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
         "sql": "WHERE (category_id = 1 OR category_id = 4) AND price < 40",
         "options": [
           {
-            "text": "Hai sản phẩm giá 15 và 32",
+            "text": "Basic T-Shirt và Linen Shirt",
             "correct": true,
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
-            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "text": "Cả năm sản phẩm",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
-            "text": "Chỉ ba sản phẩm danh mục 1",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
             "text": "Không sản phẩm nào",
-            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           }
         ]
       },

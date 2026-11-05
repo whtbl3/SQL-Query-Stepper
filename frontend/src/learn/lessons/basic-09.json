@@ -200,23 +200,34 @@
   "quiz": {
     "questions": [
       {
-        "question": "Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?",
+        "question": "Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Linen Shirt", "32"],
+              ["Denim Jeans", "42"],
+              ["Rain Jacket", "45"],
+              ["Chef Knife Set", "89"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Chỉ 45",
+            "text": "Chỉ Rain Jacket",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "42 và 45",
+            "text": "Denim Jeans và Rain Jacket",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "42, 45 và 89",
+            "text": "Denim Jeans, Rain Jacket và Chef Knife Set",
             "correct": true,
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "Cả bốn",
+            "text": "Cả bốn sản phẩm",
             "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           }
         ]

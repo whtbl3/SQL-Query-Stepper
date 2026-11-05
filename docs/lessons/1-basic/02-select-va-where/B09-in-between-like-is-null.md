@@ -178,12 +178,19 @@ Bốn công cụ trong bài giúp điều kiện lọc vừa gọn vừa đúng:
 
 ### Câu 1
 
-Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?
+Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. Chỉ 45
-- B. 42 và 45
-- C. 42, 45 và 89
-- D. Cả bốn
+| product_name | price |
+|---|---|
+| Linen Shirt | 32 |
+| Denim Jeans | 42 |
+| Rain Jacket | 45 |
+| Chef Knife Set | 89 |
+
+- A. Chỉ Rain Jacket
+- B. Denim Jeans và Rain Jacket
+- C. Denim Jeans, Rain Jacket và Chef Knife Set
+- D. Cả bốn sản phẩm
 
 **Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng.
 

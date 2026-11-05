@@ -161,25 +161,39 @@ Ba toán tử logic giúp bạn diễn đạt những điều kiện phức tạ
 
 ### Câu 1
 
-Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?
+Điều kiện `WHERE department_id = 3 AND salary > 5000` giữ những nhân viên nào trong bảng dưới đây?
 
-- A. Chỉ người lương 7600
-- B. Người lương 7600 và người lương 5600
-- C. Cả ba người
-- D. Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào
+| full_name | department_id | salary |
+|---|---|---|
+| Henry Ford | 2 | 7000 |
+| Ada Lovelace | 3 | 7600 |
+| Sam Patel | 3 | 5600 |
+| Nora Kim | 3 | 4000 |
 
-**Đáp án: B.** `AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu.
+- A. Chỉ Ada Lovelace
+- B. Ada Lovelace và Sam Patel
+- C. Ada Lovelace, Sam Patel và Nora Kim
+- D. Henry Ford, Ada Lovelace và Sam Patel
+
+**Đáp án: B.** `AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu.
 
 ### Câu 2
 
-Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?
+Điều kiện `WHERE price < 50 OR stock > 70` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. X và Y
-- B. X, Y và W
-- C. Chỉ X
-- D. X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế
+| product_name | price | stock |
+|---|---|---|
+| USB-C Cable | 9 | 300 |
+| Linen Shirt | 32 | 45 |
+| Nova Phone | 599 | 25 |
+| Wireless Earbuds | 65 | 80 |
 
-**Đáp án: B.** X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
+- A. USB-C Cable và Linen Shirt
+- B. USB-C Cable, Linen Shirt và Wireless Earbuds
+- C. Chỉ USB-C Cable
+- D. USB-C Cable, Linen Shirt, Wireless Earbuds, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế
+
+**Đáp án: B.** USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
 
 ### Câu 3
 

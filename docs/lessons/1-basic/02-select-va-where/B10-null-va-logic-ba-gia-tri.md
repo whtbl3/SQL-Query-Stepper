@@ -196,14 +196,20 @@ Bảng `employees` có vài nhân viên chưa có số điện thoại. Điều 
 
 ### Câu 3
 
-Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?
+Điều kiện `WHERE price <> 15` giữ những sản phẩm nào trong bảng dưới đây?
 
-- A. Chỉ sản phẩm giá 32
-- B. Sản phẩm giá 32 và sản phẩm chưa có giá
-- C. Cả ba
+| product_name | price |
+|---|---|
+| Basic T-Shirt | 15 |
+| Linen Shirt | 32 |
+| Wool Sweater | NULL |
+
+- A. Chỉ Linen Shirt
+- B. Linen Shirt và Wool Sweater
+- C. Cả ba sản phẩm
 - D. Không sản phẩm nào
 
-**Đáp án: A.** Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
+**Đáp án: A.** Basic T-Shirt bị loại vì điều kiện sai; Wool Sweater chưa có giá nên bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
 
 ### Câu 4
 
