@@ -144,11 +144,11 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
     const scope = step.scope ? ` (${step.scope})` : "";
     const row =
       e.cte !== undefined
-        ? `, round ${e.row}`
+        ? `, vòng ${e.row}`
         : e.row !== undefined
-          ? `, outer row ${e.row + 1}`
+          ? `, dòng ngoài ${e.row + 1}`
           : "";
-    return `Step ${e.step + 1}: ${step.label}${scope}${row}`;
+    return `Bước ${e.step + 1}: ${step.label}${scope}${row}`;
   };
   const collapse = entries.length > MAX_SEGMENTS;
   const segs: BarSegment[] = [];
@@ -170,9 +170,9 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
       stepLabel: step.label,
       label:
         collapse && e.cte !== undefined
-          ? `${e.cte}, round ${e.row}`
+          ? `${e.cte}, vòng ${e.row}`
           : collapse && e.subquery !== undefined
-            ? `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`
+            ? `truy vấn con ${e.subquery}, dòng ngoài ${(e.row ?? 0) + 1}`
             : label(e),
       groupStart: newGroup || newRow,
     });

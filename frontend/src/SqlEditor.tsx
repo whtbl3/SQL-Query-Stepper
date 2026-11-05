@@ -79,8 +79,8 @@ class OrderBadge extends WidgetType {
     dom.style.setProperty("--clause", `var(${this.badge.colorVar})`);
     const numbers = this.badge.steps.map((i) => i + 1);
     dom.textContent = numbers.join("·");
-    dom.title = `Runs as step ${numbers.join(" and ")}`;
-    dom.setAttribute("aria-label", `Go to step ${numbers[0]}`);
+    dom.title = `Chạy ở bước ${numbers.join(" và ")}`;
+    dom.setAttribute("aria-label", `Đến bước ${numbers[0]}`);
     dom.addEventListener("mousedown", (e) => e.preventDefault());
     dom.addEventListener("click", () => this.go(this.badge.steps[0]));
     return dom;

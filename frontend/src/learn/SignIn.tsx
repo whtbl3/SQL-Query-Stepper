@@ -25,7 +25,7 @@ export function SignIn({
     try {
       await onSignIn(name, password);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not reach the server; try again.");
+      setError(e instanceof ApiError ? e.message : "Không kết nối được tới máy chủ; thử lại nhé.");
       setBusy(false);
     }
   }
@@ -36,11 +36,11 @@ export function SignIn({
         <p className="wordmark">
           <BrandLockup height={28} />
         </p>
-        <h1 id="sign-in-title">Sign in to Stepwise</h1>
+        <h1 id="sign-in-title">Đăng nhập vào Stepwise</h1>
         {reason && <p className="sign-in-reason">{reason}</p>}
         <form onSubmit={submit} className="sign-in-form">
           <label className="field">
-            <span>Name</span>
+            <span>Tên</span>
             <input
               id="sign-in-name"
               name="name"
@@ -51,7 +51,7 @@ export function SignIn({
             />
           </label>
           <label className="field">
-            <span>Password</span>
+            <span>Mật khẩu</span>
             <input
               id="sign-in-password"
               name="password"
@@ -66,11 +66,11 @@ export function SignIn({
             {error}
           </p>
           <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
-            {busy ? "Signing in" : "Sign in"}
+            {busy ? "Đang đăng nhập" : "Đăng nhập"}
           </button>
           {onCancel && (
             <button type="button" className="btn btn-quiet" onClick={onCancel}>
-              Not now
+              Để sau
             </button>
           )}
         </form>

@@ -63,7 +63,7 @@ describe("sieve", () => {
       ["FALSE", [1]],
       ["NULL", [2]],
     ]);
-    expect(d?.caption).toBe("3 rows: 1 TRUE, 1 FALSE, 1 NULL. Only TRUE goes on.");
+    expect(d?.caption).toBe("3 dòng: 1 TRUE, 1 FALSE, 1 NULL. Chỉ TRUE được đi tiếp.");
   });
 });
 
@@ -156,6 +156,6 @@ describe("set operation and IN Venns", () => {
     expect(d.regions[1].rows).toEqual([0]);
     expect(d.regions[0].rows).toEqual([1]);
     expect(d.regions[2].chips.map((c) => c.label)).toEqual(["2", "NULL"]);
-    expect(d.caption).toContain("contains NULL");
+    expect(d.caption).toContain("có NULL");
   });
 });

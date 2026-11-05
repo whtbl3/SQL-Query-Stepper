@@ -67,22 +67,24 @@ describe("stepSummary", () => {
   const from = step("from", "FROM orders AS o", 6);
 
   it("says what each kind of step did, with its own numbers", () => {
-    expect(stepSummary(from, undefined)).toBe("Read 6 rows from orders AS o.");
+    expect(stepSummary(from, undefined)).toBe("Đọc 6 dòng từ orders AS o.");
     const where = step(
       "where",
       "WHERE amount > 10",
       6,
       statuses("kept", "removed", "kept", "removed", "removed", "kept"),
     );
-    expect(stepSummary(where, from)).toBe("Kept 3 of 6 rows: those where amount > 10 is TRUE.");
+    expect(stepSummary(where, from)).toBe("Giữ 3 trong 6 dòng: những dòng có amount > 10 là TRUE.");
     const having = step("having", "HAVING COUNT(*) > 1", 2, statuses("kept", "removed"));
-    expect(stepSummary(having, from)).toBe("Kept 1 of 2 groups: those where COUNT(*) > 1 is TRUE.");
-    expect(stepSummary(step("group", "GROUP BY a", 4), from)).toBe("Made 4 groups from 6 rows.");
+    expect(stepSummary(having, from)).toBe(
+      "Giữ 1 trong 2 nhóm: những nhóm có COUNT(*) > 1 là TRUE.",
+    );
+    expect(stepSummary(step("group", "GROUP BY a", 4), from)).toBe("Tạo 4 nhóm từ 6 dòng.");
     expect(stepSummary(step("group", "AGGREGATE COUNT(*)", 1), from)).toBe(
-      "All 6 rows form one group.",
+      "Cả 6 dòng gộp thành một nhóm.",
     );
     expect(stepSummary(step("select", "SELECT a, b", 6), from)).toBe(
-      "Computed 2 columns for each of the 6 rows.",
+      "Tính 2 cột cho mỗi dòng trong 6 dòng.",
     );
     const distinct = step(
       "distinct",
@@ -90,9 +92,9 @@ describe("stepSummary", () => {
       6,
       statuses("kept", "removed", "kept", "kept", "removed", "kept"),
     );
-    expect(stepSummary(distinct, from)).toBe("Removed 2 duplicate rows; 4 remain.");
+    expect(stepSummary(distinct, from)).toBe("Bỏ 2 dòng trùng; còn 4 dòng.");
     expect(stepSummary(step("order", "ORDER BY amount DESC", 6), from)).toBe(
-      "Sorted the 6 rows by amount DESC.",
+      "Sắp xếp 6 dòng theo amount DESC.",
     );
     const limit = step(
       "limit",
@@ -100,7 +102,7 @@ describe("stepSummary", () => {
       6,
       statuses("kept", "kept", "removed", "removed", "removed", "removed"),
     );
-    expect(stepSummary(limit, from)).toBe("Kept 2 of 6 rows.");
+    expect(stepSummary(limit, from)).toBe("Giữ 2 trong 6 dòng.");
   });
 
   it("describes joins, windows, subqueries and set operations", () => {
@@ -109,20 +111,20 @@ describe("stepSummary", () => {
       detail: { join_type: "LEFT JOIN" },
     });
     expect(stepSummary(join, from)).toBe(
-      "LEFT JOIN made 5 rows; 2 found no match and are padded with NULL.",
+      "LEFT JOIN tạo ra 5 dòng; 2 dòng không tìm thấy dòng khớp nên được điền NULL.",
     );
     const window = step("window", "OVER (PARTITION BY a)", 6, { detail: { result_columns: [2] } });
-    expect(stepSummary(window, from)).toBe("Added 1 column; all 6 rows stay.");
+    expect(stepSummary(window, from)).toBe("Thêm 1 cột; cả 6 dòng vẫn giữ nguyên.");
     const perRow = step("per_row", "EACH ROW subquery 1", 6, {
       detail: { subquery: "subquery 1", input_count: 3 },
     });
     expect(stepSummary(perRow, from)).toBe(
-      "Runs subquery 1 once for each of the 6 rows (3 different inputs).",
+      "Chạy subquery 1 một lần cho mỗi dòng trong 6 dòng (3 đầu vào khác nhau).",
     );
     const union = step("setop", "UNION", 9, {
       row_status: [...Array(5).fill("kept"), ...Array(4).fill("removed")],
     });
-    expect(stepSummary(union, from)).toBe("Kept 5 of the 9 rows of both sides.");
+    expect(stepSummary(union, from)).toBe("Giữ 5 trong 9 dòng của hai vế.");
   });
 });
 

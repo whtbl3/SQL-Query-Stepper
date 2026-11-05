@@ -26,16 +26,16 @@ const RUN = /^(Run query|Chạy câu lệnh)$/;
 test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
   await fresh(page);
   // Signed in with nothing started: an invitation beside My Activity.
-  await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bắt đầu học hôm nay" })).toBeVisible();
   await expect(page.locator(".activity-card .who-name")).toHaveText("admin");
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("29 lessons, 5 chapter quizzes and 16 practices");
-  await expect(cards.nth(2)).toContainText("31 lessons, 8 chapter quizzes and 11 practices");
+  await expect(cards.nth(0)).toContainText("29 bài học, 5 quiz chương và 16 thực hành chương");
+  await expect(cards.nth(2)).toContainText("31 bài học, 8 quiz chương và 11 thực hành chương");
   // A fresh start is a welcome, not an empty Continue card.
-  await expect(page.getByText("Continue learning")).toHaveCount(0);
+  await expect(page.getByText("Học tiếp")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByRole("link", { name: "Bắt đầu" }).click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
 
@@ -166,7 +166,7 @@ test("Continue returns to the step opened last", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10/quiz");
   await page.goto("/#/");
   // Home's card opens the course; the course page's Continue opens the step.
-  await page.getByRole("link", { name: "Continue learning" }).click();
+  await page.getByRole("link", { name: "Học tiếp" }).click();
   await expect(page).toHaveURL(/#\/course\/basic$/);
   await page.locator(".course-progress").getByRole("link", { name: "Học tiếp" }).click();
   await expect(page).toHaveURL(/basic-10\/quiz$/);
@@ -337,7 +337,7 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
   await step(page, "Thực hành").click();
   await page.locator(".crumbs a").click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Courses", exact: true }).click();
+  await page.getByRole("link", { name: "Khóa học", exact: true }).click();
   await expect(page.locator(".course-card")).toHaveCount(3);
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
@@ -347,14 +347,14 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
 test("the sandbox links back to the courses", async ({ page }) => {
   await page.goto("/sandbox");
   await expect(page.getByRole("heading", { name: "SQL Query Stepper" })).toBeVisible();
-  await page.getByRole("link", { name: "Courses" }).click();
+  await page.getByRole("link", { name: "Khóa học" }).click();
   await expect(page.locator(".course-card")).toHaveCount(3);
 });
 
 test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
-  await expect(page.locator(".learn-bar")).not.toContainText("Continue");
+  await expect(page.locator(".learn-bar")).not.toContainText("Học tiếp");
   // The wordmark, two links and Sign out; a lesson title in the bar would add 200 px or more.
   const bar = await page.locator(".pill-nav").boundingBox();
   expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(480);
@@ -414,7 +414,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   page,
 }) => {
   await fresh(page);
-  const glow = page.getByRole("button", { name: "Glow" });
+  const glow = page.getByRole("button", { name: "Hiệu ứng sáng" });
   await expect(glow).toHaveAttribute("aria-pressed", "true");
   await glow.click();
   await expect(glow).toHaveAttribute("aria-pressed", "false");
@@ -429,14 +429,17 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("button", { name: "Mở Stepper" }).click();
   await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
-  await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Chuyển động giữa các bước" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.getByRole("button", { name: "Glow" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Hiệu ứng sáng" })).toHaveCount(0);
   // Remembered on Home.
   await page.goto("/#/");
-  await expect(page.getByRole("button", { name: "Glow" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Hiệu ứng sáng" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });
 
 test("only Home glows: a course page and a lesson have no glow and no switch", async ({ page }) => {
@@ -444,7 +447,7 @@ test("only Home glows: a course page and a lesson have no glow and no switch", a
   for (const at of ["/#/course/basic", "/#/lesson/basic-10/learn"]) {
     await page.goto(at);
     await expect(page.locator("h1").first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Glow" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Hiệu ứng sáng" })).toHaveCount(0);
     await page.mouse.move(400, 300, { steps: 4 });
     await page.waitForTimeout(100);
     await expect(page.locator(".page-spot")).toBeHidden();
@@ -454,7 +457,10 @@ test("only Home glows: a course page and a lesson have no glow and no switch", a
 test("with reduced motion and no choice yet, the glow starts off", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fresh(page);
-  await expect(page.getByRole("button", { name: "Glow" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Hiệu ứng sáng" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
   await expect(page.locator(".page-spot")).toBeHidden();
   const card = page.locator(".course-card").first();
   const b = await card.boundingBox();
@@ -470,12 +476,12 @@ test("Home turns from the welcome into a course card, and counts only finished s
   await fresh(page, "#/lesson/basic-10/learn");
   // Opening a lesson makes its course the one to continue, but completes nothing.
   await page.goto("/#/");
-  await expect(page.getByRole("heading", { name: "Start learning today" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Bắt đầu học hôm nay" })).toHaveCount(0);
   const card = page.locator(".continue-card");
   await expect(card.getByRole("heading", { level: 1 })).toHaveText("SQL Basic");
   await expect(card).not.toContainText("không chạy");
   await expect(card.locator(".continue-progress")).toContainText("0%");
-  await expect(card.getByRole("link", { name: "Continue learning" })).toHaveAttribute(
+  await expect(card.getByRole("link", { name: "Học tiếp" })).toHaveAttribute(
     "href",
     /#\/course\/basic$/,
   );
@@ -508,7 +514,7 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
   await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .pipeline")).toContainText("'alice.carter@mail.com'");
   // Its WHERE step draws its diagram.
-  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Bước sau" }).click();
   await expect(page.locator(".unit-stepper .diagrams")).toBeVisible();
 });
 
@@ -549,7 +555,7 @@ test("a lesson's sections are listed beside it, follow the reading, and fold wit
   await page.getByRole("button", { name: "Mở Stepper" }).click();
   await expect(rail).toHaveCount(0);
   const folded = page.locator(".learn-contents.folded");
-  await folded.getByRole("button", { name: "Contents" }).click();
+  await folded.getByRole("button", { name: "Mục lục" }).click();
   await folded.getByRole("button", { name: last, exact: true }).click();
   await expect(page.getByRole("heading", { name: last, exact: true })).toBeInViewport();
 });
@@ -565,13 +571,13 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card.locator(".who-name")).toHaveText("admin");
   await expect(card.locator(".avatar")).toHaveText("A");
   // Opening a lesson earns nothing.
-  await expect(card).toContainText("0 days");
+  await expect(card).toContainText("0 ngày");
   await expect(card).toContainText("0 XP");
   // Finishing Learn: a day in the streak and 10 XP.
   await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("link", { name: "Làm quiz" }).click();
   await page.goto("/#/");
-  await expect(card).toContainText("1 day");
+  await expect(card).toContainText("1 ngày");
   await expect(card).toContainText("10 XP");
 });
 

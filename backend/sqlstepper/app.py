@@ -39,7 +39,7 @@ async def _signed_in_only(request: Request, call_next):
     calls the author's model, needs a signed-in browser (spec 043, changed 2026-11-04)."""
     gated = request.url.path == "/api/meaning/natural"
     if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
-        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
+        return JSONResponse({"error": "Hãy đăng nhập trước", "kind": "auth"}, status_code=401)
     return await call_next(request)
 
 
@@ -266,7 +266,7 @@ def check(body: CheckIn):
 @app.post("/api/session")
 def sign_in(body: SessionIn):
     if not auth.check(body.name, body.password):
-        return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
+        return JSONResponse({"error": "Sai tên hoặc mật khẩu", "kind": "auth"}, status_code=401)
     response = JSONResponse({"name": body.name})
     # No max-age: the cookie lasts as long as the browser session.
     response.set_cookie(
@@ -280,7 +280,7 @@ def sign_in(body: SessionIn):
 def session(request: Request):
     name = auth.name_of(request.cookies.get(auth.COOKIE))
     if name is None:
-        response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+        response = JSONResponse({"error": "Chưa đăng nhập", "kind": "auth"}, status_code=401)
         response.delete_cookie(auth.HINT, path="/")
         return response
     return {"name": name}

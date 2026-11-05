@@ -61,7 +61,7 @@ export interface TruthColumn {
 }
 
 function Truth({ value }: { value: boolean | null | "unknown" }) {
-  if (value === "unknown") return <span className="truth truth-unknown">not TRUE</span>;
+  if (value === "unknown") return <span className="truth truth-unknown">không TRUE</span>;
   const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
   return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
 }
@@ -241,7 +241,7 @@ export function DataTable({
                   <span
                     className="col-resize"
                     aria-hidden="true"
-                    title="Drag to resize; double-click to fit"
+                    title="Kéo để đổi độ rộng; bấm đúp để vừa nội dung"
                     onPointerDown={(e) => {
                       e.preventDefault();
                       e.currentTarget.setPointerCapture(e.pointerId);
@@ -278,7 +278,7 @@ export function DataTable({
           {extraColumns.map((e) => (
             <th key={e.header} scope="col" className={e.dropped ? "extra dropped" : "extra"}>
               {e.header}
-              {e.dropped && <span className="type">not selected</span>}
+              {e.dropped && <span className="type">không được chọn</span>}
             </th>
           ))}
           {checks.map((c) => (

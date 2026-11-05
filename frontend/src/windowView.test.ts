@@ -77,8 +77,8 @@ describe("windowSummary", () => {
       detail: { ...step.detail, result_columns: [2, 3], partition_columns: [0] },
     };
     expect(windowSummary(byG)).toBe(
-      "4 rows in, 4 rows out: the window adds 2 columns to every row and groups nothing. " +
-        "2 partitions by g.",
+      "4 dòng vào, 4 dòng ra: window thêm 2 cột vào mỗi dòng và không gộp dòng nào. " +
+        "2 phân vùng theo g.",
     );
   });
 
@@ -88,8 +88,8 @@ describe("windowSummary", () => {
       detail: { ...step.detail, partitions: [{ label: "all rows", rows: [0, 1, 2, 3] }] },
     };
     expect(windowSummary(whole)).toBe(
-      "4 rows in, 4 rows out: the window adds 1 column to every row and groups nothing. " +
-        "All rows form one partition.",
+      "4 dòng vào, 4 dòng ra: window thêm 1 cột vào mỗi dòng và không gộp dòng nào. " +
+        "Mọi dòng thuộc một phân vùng.",
     );
   });
 });
@@ -114,9 +114,9 @@ describe("windowSummary with uses", () => {
       },
     };
     expect(windowSummary(linked)).toBe(
-      "4 rows in, 4 rows out: the window adds 2 columns to every row and groups nothing. " +
-        "All rows form one partition. " +
-        "AVG(salary) is used by dept_avg and diff_from_avg; COUNT(*) is used by dept_headcount.",
+      "4 dòng vào, 4 dòng ra: window thêm 2 cột vào mỗi dòng và không gộp dòng nào. " +
+        "Mọi dòng thuộc một phân vùng. " +
+        "AVG(salary) được dùng bởi dept_avg và diff_from_avg; COUNT(*) được dùng bởi dept_headcount.",
     );
   });
 });

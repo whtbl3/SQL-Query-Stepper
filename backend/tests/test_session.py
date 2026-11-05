@@ -33,7 +33,7 @@ def test_a_wrong_name_or_password_says_the_same_and_signs_nothing_in(client):
     wrong_name = client.post("/api/session", json={"name": "root", "password": "admin"})
     for r in (wrong_password, wrong_name):
         assert r.status_code == 401
-        assert r.json() == {"error": "Wrong name or password", "kind": "auth"}
+        assert r.json() == {"error": "Sai tên hoặc mật khẩu", "kind": "auth"}
         assert "stepwise_session" not in r.cookies
     assert client.get("/api/session").status_code == 401
 

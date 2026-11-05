@@ -51,12 +51,12 @@ export function ColumnDiagram({
       <figcaption className="visually-hidden">{columnSummary(model)}</figcaption>
       <div className="column-diagram-scroll">
         <div className="column-diagram-head" aria-hidden="true">
-          <span>Columns in</span>
+          <span>Cột đầu vào</span>
           <span />
-          <span>SELECT returns</span>
+          <span>SELECT trả về</span>
         </div>
         <div className="column-diagram-grid" style={{ height }}>
-          <ol className="column-side inputs" aria-label="Columns in">
+          <ol className="column-side inputs" aria-label="Cột đầu vào">
             {model.inputs.map((c, i) => (
               <li key={`${c.name}-${i}`} style={{ height: ROW }}>
                 <button
@@ -70,7 +70,7 @@ export function ColumnDiagram({
                   aria-pressed={pinned?.side === "in" && pinned.index === i}
                 >
                   <span className="col-chip-name">{c.name}</span>
-                  {!c.kept && <span className="col-chip-note">not selected</span>}
+                  {!c.kept && <span className="col-chip-note">không được chọn</span>}
                 </button>
               </li>
             ))}
@@ -93,7 +93,7 @@ export function ColumnDiagram({
               );
             })}
           </svg>
-          <ol className="column-side outputs" aria-label="Columns out">
+          <ol className="column-side outputs" aria-label="Cột đầu ra">
             {model.outputs.map((c, o) => (
               <li key={`${c.name}-${o}`} style={{ height: ROW }}>
                 <button

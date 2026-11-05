@@ -22,10 +22,7 @@ export function roundGroups(step: Step): RoundGroup[] {
     .filter((r) => chosen === null || r.round < chosen)
     .map((r) => ({
       round: r.round,
-      source:
-        r.round === 0
-          ? "starting part"
-          : `from round ${r.round - 1}'s ${r.read} ${r.read === 1 ? "row" : "rows"}`,
+      source: r.round === 0 ? "phần khởi đầu" : `từ ${r.read} dòng của vòng ${r.round - 1}`,
       rows: of.flatMap((k, i) => (k === r.round ? [i] : [])),
       input: chosen !== null && r.round === chosen - 1,
     }));
@@ -42,11 +39,11 @@ export function roundStrip(
     const text =
       state !== "done"
         ? state === "current"
-          ? "running"
+          ? "đang chạy"
           : "···"
         : r.added === 0 && r.round > 0
-          ? "stop"
-          : `${r.added} ${r.added === 1 ? "row" : "rows"}`;
+          ? "dừng"
+          : `${r.added} dòng`;
     return { round: r.round, state, text };
   });
 }

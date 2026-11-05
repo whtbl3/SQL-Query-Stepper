@@ -200,9 +200,9 @@ export function UnitPage({
   if (!unit || !step) {
     return (
       <main className="ui page">
-        <h1>No such lesson</h1>
+        <h1>Không có bài này</h1>
         <p>
-          <a href={hrefOf({ name: "home" })}>All courses</a>
+          <a href={hrefOf({ name: "home" })}>Tất cả khóa học</a>
         </p>
       </main>
     );
@@ -348,7 +348,7 @@ export function UnitPage({
     >
       <header className="unit-head ui">
         <div className="unit-title">
-          <nav className="crumbs" aria-label="Breadcrumb">
+          <nav className="crumbs" aria-label="Đường dẫn">
             <a href={courseHref(unit.course)}>{course?.title}</a>
             <span aria-hidden="true">/</span>
             <span>{section?.title}</span>

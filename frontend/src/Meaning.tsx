@@ -60,11 +60,11 @@ export function Meaning({
   const listed = !narrow || unfolded;
   if (!meaning && said.length === 0) return null;
   return (
-    <section className={stale ? "meaning stale" : "meaning"} aria-label="What the query means">
+    <section className={stale ? "meaning stale" : "meaning"} aria-label="Ý nghĩa câu lệnh">
       {/* The head and the purpose stay in view; only the block below them scrolls. */}
       <div className="meaning-top">
         <h2>
-          Purpose
+          Mục đích
           {natural && (
             <button
               type="button"
@@ -72,15 +72,15 @@ export function Meaning({
                 natural.on ? "diagram-toggle natural-toggle on" : "diagram-toggle natural-toggle"
               }
               aria-pressed={natural.on}
-              title={`Let ${natural.model} word the purpose naturally (only the SQL is sent to it, never the tables' rows)`}
+              title={`Để ${natural.model} diễn đạt mục đích tự nhiên hơn (chỉ gửi câu SQL, không bao giờ gửi dữ liệu trong bảng)`}
               onClick={natural.onToggle}
             >
-              Natural wording
+              Diễn đạt tự nhiên
             </button>
           )}
           {natural?.on && (
             <fieldset className="natural-language">
-              <legend className="visually-hidden">Language of the natural wording</legend>
+              <legend className="visually-hidden">Ngôn ngữ của phần diễn đạt</legend>
               {(["en", "vi"] as const).map((language) => (
                 <button
                   key={language}
@@ -95,7 +95,7 @@ export function Meaning({
             </fieldset>
           )}
         </h2>
-        {stale && <p className="meaning-stale">for the query that ran; run again to update</p>}
+        {stale && <p className="meaning-stale">của câu lệnh đã chạy; chạy lại để cập nhật</p>}
         {meaning && (
           <p
             // A new sentence fades in; while the model writes, the rules' text shimmers.
@@ -118,12 +118,12 @@ export function Meaning({
         {natural?.on && meaning && result !== null && (
           <p className={result === "pending" ? "natural-note is-writing" : "natural-note"}>
             {result === "pending"
-              ? `${natural.model} is writing the purpose`
+              ? `${natural.model} đang viết mục đích`
               : written
-                ? `Purpose by ${natural.model}, checked against the query's conditions.`
+                ? `Mục đích do ${natural.model} viết, đã đối chiếu với điều kiện của câu lệnh.`
                 : result.reason === "sign in"
-                  ? "Sign in to have the purpose worded by a model; this is the rules' wording."
-                  : `The rules' wording: ${natural.model}'s was ${result.reason ?? "not used"}.`}
+                  ? "Đăng nhập để mô hình diễn đạt mục đích; đây là cách diễn đạt theo quy tắc."
+                  : `Cách diễn đạt theo quy tắc: bản của ${natural.model} ${result.reason ?? "không được dùng"}.`}
           </p>
         )}
       </div>
@@ -140,7 +140,7 @@ export function Meaning({
             aria-expanded={unfolded}
             onClick={() => setUnfolded(!unfolded)}
           >
-            {unfolded ? "Hide the steps" : `What each step does (${said.length})`}
+            {unfolded ? "Ẩn các bước" : `Mỗi bước làm gì (${said.length})`}
           </button>
         )}
         <ol className="meaning-steps" hidden={!listed}>

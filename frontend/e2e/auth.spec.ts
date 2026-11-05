@@ -4,22 +4,22 @@ import { expect, test } from "@playwright/test";
  *  Intermediate and Advanced lessons ask for it. */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const SIGN_IN = { name: "Sign in to Stepwise" };
+const SIGN_IN = { name: "Đăng nhập vào Stepwise" };
 
 test("Home, a Basic lesson and the sandbox open without signing in", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Learn data one step at a time" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Học dữ liệu từng bước một" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
   // No activity card for nobody.
   await expect(page.locator(".activity-card")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByLabel("Name").fill("admin");
-  await page.getByLabel("Password").fill("admin");
-  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await page.getByLabel("Tên").fill("admin");
+  await page.getByLabel("Mật khẩu").fill("admin");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
   // Signed in, My Activity shows at once, before any lesson.
-  await expect(page.getByRole("heading", { name: "Start learning today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bắt đầu học hôm nay" })).toBeVisible();
   await expect(page.locator(".activity-card")).toContainText("0 XP");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
   await page.goto("/#/lesson/basic-10/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
@@ -47,11 +47,11 @@ test("the Intermediate syllabus shows a lock on every lesson, Basic none", async
 test("an Advanced lesson asks to sign in; a wrong password says so", async ({ page }) => {
   await page.goto("/#/lesson/advanced-01/learn");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  await expect(page.getByText("Sign in to open Intermediate and Advanced lessons.")).toBeVisible();
-  await page.getByLabel("Name").fill("admin");
-  await page.getByLabel("Password").fill("nope");
-  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Wrong name or password");
+  await expect(page.getByText("Đăng nhập để mở các bài Intermediate và Advanced.")).toBeVisible();
+  await page.getByLabel("Tên").fill("admin");
+  await page.getByLabel("Mật khẩu").fill("nope");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Sai tên hoặc mật khẩu");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
 });
 
@@ -60,12 +60,12 @@ test("admin / admin opens the Intermediate lesson; signing out locks it again", 
 }) => {
   await page.goto("/#/lesson/intermediate-05/learn");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  await page.getByLabel("Name").fill("admin");
-  await page.getByLabel("Password").fill("admin");
-  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Tên").fill("admin");
+  await page.getByLabel("Mật khẩu").fill("admin");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
   await expect(page).toHaveURL(/#\/lesson\/intermediate-05/);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   // The model's wording is for signed-in learners only.
   const natural = await page.request.post("/api/meaning/natural", {
@@ -76,14 +76,14 @@ test("admin / admin opens the Intermediate lesson; signing out locks it again", 
 
 test("the bar's Sign in offers the screen, and Not now goes back", async ({ page }) => {
   await page.goto("/#/course/basic");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  await page.getByRole("button", { name: "Not now" }).click();
+  await page.getByRole("button", { name: "Để sau" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByLabel("Name").fill("admin");
-  await page.getByLabel("Password").fill("admin");
-  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await page.getByLabel("Tên").fill("admin");
+  await page.getByLabel("Mật khẩu").fill("admin");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
   await expect(page.locator(".lesson-row").first()).toBeVisible();
 });

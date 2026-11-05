@@ -12,8 +12,8 @@ function GlowToggle() {
       type="button"
       className={on ? "icon-btn effects on" : "icon-btn effects"}
       aria-pressed={on}
-      aria-label="Glow"
-      title={on ? "The glow is on: click to turn it off" : "The glow is off: click to turn it on"}
+      aria-label="Hiệu ứng sáng"
+      title={on ? "Hiệu ứng sáng đang bật: bấm để tắt" : "Hiệu ứng sáng đang tắt: bấm để bật"}
       onClick={() => {
         applyGlow(!on, true);
         setOn(!on);
@@ -48,25 +48,25 @@ export function LearnBar({
 }) {
   return (
     <header className="learn-bar ui">
-      <nav className="pill-nav" aria-label="Main">
-        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Stepwise, home">
+      <nav className="pill-nav" aria-label="Chính">
+        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Stepwise, trang chủ">
           <BrandLockup height={22} />
         </a>
         <a
           href={hrefOf({ name: "home" })}
           aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
         >
-          Courses
+          Khóa học
         </a>
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
         {route.name === "home" && <GlowToggle />}
         {signedIn ? (
           <button type="button" className="sign-out" onClick={onSignOut}>
-            Sign out
+            Đăng xuất
           </button>
         ) : (
           <button type="button" className="sign-out sign-in-link" onClick={onSignIn}>
-            Sign in
+            Đăng nhập
           </button>
         )}
       </nav>

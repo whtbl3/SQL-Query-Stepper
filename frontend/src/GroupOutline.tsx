@@ -77,16 +77,16 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
           aria-pressed={allClosed}
           onClick={() => setClosed(new Set(step.rows.map((_, g) => g)))}
         >
-          Groups only
+          Chỉ các nhóm
         </button>
         <button type="button" aria-pressed={closed.size === 0} onClick={() => setClosed(new Set())}>
-          Groups and rows
+          Nhóm và dòng
         </button>
       </div>
       <table className="data outline-table">
         <thead>
           <tr>
-            <th scope="col">group</th>
+            <th scope="col">nhóm</th>
             <th scope="col" className="rownum">
               #
             </th>
@@ -157,7 +157,7 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
                 {r.contributions.map((c, j) => (
                   <td key={aggregates[j]} className="num aggregate contribution">
                     {c.filteredOut ? (
-                      <span className="filtered-out">filtered out</span>
+                      <span className="filtered-out">bị lọc bỏ</span>
                     ) : (
                       <Value value={c.value} />
                     )}

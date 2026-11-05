@@ -543,8 +543,7 @@ function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts
 
 /** "29 lessons, 5 chapter quizzes and 16 practices". */
 export function unitsLine(n: Counts): string {
-  const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
-  return `${plural(n.lessons, "lesson", "lessons")}, ${plural(n.quizzes, "chapter quiz", "chapter quizzes")} and ${plural(n.practices, "practice", "practices")}`;
+  return `${n.lessons} bài học, ${n.quizzes} quiz chương và ${n.practices} thực hành chương`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {

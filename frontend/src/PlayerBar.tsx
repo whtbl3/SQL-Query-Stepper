@@ -44,7 +44,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
   );
 }
 
-const SPEED_NAMES: Record<Speed, string> = { slow: "Slow", normal: "Normal", fast: "Fast" };
+const SPEED_NAMES: Record<Speed, string> = { slow: "Chậm", normal: "Vừa", fast: "Nhanh" };
 
 /** Plays the steps like a recording (spec 014): play / pause, one step back or forward,
  *  first / last, a speed switch, and a progress bar with one segment per step that can
@@ -105,13 +105,13 @@ export function PlayerBar({
   };
 
   return (
-    <div className="player" aria-label="Play the steps">
+    <div className="player" aria-label="Phát các bước">
       <div className="player-buttons">
         <button
           type="button"
           className="icon-button"
-          aria-label="First step"
-          title="First step (Home)"
+          aria-label="Bước đầu"
+          title="Bước đầu (Home)"
           disabled={position === 0}
           onClick={() => onGo(0)}
         >
@@ -120,8 +120,8 @@ export function PlayerBar({
         <button
           type="button"
           className="icon-button"
-          aria-label="Previous step"
-          title="Previous step (←)"
+          aria-label="Bước trước"
+          title="Bước trước (←)"
           disabled={position === 0}
           onClick={() => onGo(position - 1)}
         >
@@ -130,8 +130,8 @@ export function PlayerBar({
         <button
           type="button"
           className="icon-button play"
-          aria-label={playing ? "Pause" : "Play"}
-          title={playing ? "Pause (Space)" : "Play (Space)"}
+          aria-label={playing ? "Tạm dừng" : "Phát"}
+          title={playing ? "Tạm dừng (Space)" : "Phát (Space)"}
           onClick={onPlayPause}
         >
           <Icon name={playing ? "pause" : "play"} />
@@ -139,8 +139,8 @@ export function PlayerBar({
         <button
           type="button"
           className="icon-button"
-          aria-label="Next step"
-          title="Next step (→)"
+          aria-label="Bước sau"
+          title="Bước sau (→)"
           disabled={position === last}
           onClick={() => onGo(position + 1)}
         >
@@ -149,8 +149,8 @@ export function PlayerBar({
         <button
           type="button"
           className="icon-button"
-          aria-label="Last step"
-          title="Last step (End)"
+          aria-label="Bước cuối"
+          title="Bước cuối (End)"
           disabled={position === last}
           onClick={() => onGo(last)}
         >
@@ -163,11 +163,11 @@ export function PlayerBar({
       {entry?.row !== undefined && (
         <span className="player-row">
           {entry.cte !== undefined
-            ? `round ${entry.row} / ${rounds}`
-            : `row ${entry.row + 1} / ${rows}`}
+            ? `vòng ${entry.row} / ${rounds}`
+            : `dòng ${entry.row + 1} / ${rows}`}
           {onSkipRows && (
             <button type="button" className="link" onClick={onSkipRows}>
-              Skip rows
+              Bỏ qua các dòng
             </button>
           )}
         </span>
@@ -233,18 +233,18 @@ export function PlayerBar({
               <ClauseIcon kind={parts[pointed].kind} label={parts[pointed].stepLabel} size={13} />
             </span>{" "}
             {parts[pointed].label}
-            <span className="player-tip-hint">click · scroll or ← → for one step</span>
+            <span className="player-tip-hint">bấm, cuộn hoặc ← → để đi một bước</span>
           </span>
         )}
       </div>
       <fieldset className="player-speed">
-        <legend className="visually-hidden">Speed</legend>
+        <legend className="visually-hidden">Tốc độ</legend>
         {(Object.keys(SPEEDS) as Speed[]).reverse().map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={s === speed}
-            title={`${SPEEDS[s] / 1000} s per step`}
+            title={`${SPEEDS[s] / 1000} giây mỗi bước`}
             onClick={() => onSpeed(s)}
           >
             {SPEED_NAMES[s]}

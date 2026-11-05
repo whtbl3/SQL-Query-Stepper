@@ -45,11 +45,11 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
         <div className="continue-row">
           <div className="start-card">
             <div>
-              <h1 id="continue-title">Start learning today</h1>
-              <p className="meta">You have not started a course yet.</p>
+              <h1 id="continue-title">Bắt đầu học hôm nay</h1>
+              <p className="meta">Bạn chưa bắt đầu khóa học nào.</p>
             </div>
             <a className="btn btn-primary" href={courseHref("basic")}>
-              Get started
+              Bắt đầu
             </a>
           </div>
           <ActivityCard progress={progress} name={name} />
@@ -60,11 +60,11 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
   if (!target || !unit || !course) {
     return (
       <section key="welcome" className="hero" aria-labelledby="continue-title">
-        <h1 id="continue-title">Learn data one step at a time</h1>
-        <p className="lead">Learn, Quiz and Practice in every lesson, starting with SQL.</p>
+        <h1 id="continue-title">Học dữ liệu từng bước một</h1>
+        <p className="lead">Mỗi bài có Bài học, Quiz và Thực hành, bắt đầu với SQL.</p>
         <div className="actions">
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
-            Start learning
+            Bắt đầu học
           </a>
         </div>
       </section>
@@ -93,14 +93,14 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
             <ProgressBar
               done={Math.round(finished * 100)}
               total={lessons.length * 100}
-              label={`${course.title} progress`}
+              label={`Tiến độ ${course.title}`}
               tone="course"
             />
             <span className="meta">{share}%</span>
           </div>
           <div className="actions">
             <a className="btn btn-primary btn-large" href={courseHref(course.id)}>
-              Continue learning
+              Học tiếp
             </a>
           </div>
         </div>
@@ -118,7 +118,7 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
   return (
     <aside className="activity-card" aria-labelledby="activity-title">
       <h2 id="activity-title" className="activity-head">
-        My activity
+        Hoạt động của tôi
       </h2>
       <div className="activity-body">
         <div className="who">
@@ -129,14 +129,12 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
         </div>
         <dl className="activity-figures">
           <div>
-            <dt>Daily streak</dt>
-            <dd>
-              {streak} {streak === 1 ? "day" : "days"}
-            </dd>
+            <dt>Chuỗi ngày học</dt>
+            <dd>{streak} ngày</dd>
           </div>
           <div>
-            <dt>Total XP</dt>
-            <dd>{xp.toLocaleString("en")} XP</dd>
+            <dt>Tổng XP</dt>
+            <dd>{xp.toLocaleString("vi")} XP</dd>
           </div>
         </dl>
       </div>
@@ -159,9 +157,9 @@ function CourseCard({
       <div className="card-top">
         <span className="level">{levelName(entry.level)}</span>
         {!signedIn && needsSignIn(course.id) && (
-          <span className="card-lock" title="Sign in to open its lessons">
+          <span className="card-lock" title="Đăng nhập để mở các bài học">
             <Lock />
-            <span className="visually-hidden">Sign in to open its lessons</span>
+            <span className="visually-hidden">Đăng nhập để mở các bài học</span>
           </span>
         )}
         <span className="subject-tag">sql</span>
@@ -170,21 +168,18 @@ function CourseCard({
         <a href={courseHref(course.id)}>{entry.title}</a>
       </h3>
       <p className="desc">{entry.description}</p>
-      <p className="meta counts">
-        {unitsLine(n)},{" "}
-        {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
-      </p>
+      <p className="meta counts">{unitsLine(n)}</p>
       {started && (
         <ProgressBar
           done={n.done}
           total={n.units}
-          label={`${course.title} progress`}
+          label={`Tiến độ ${course.title}`}
           tone="course"
         />
       )}
       <div className="card-foot">
         <span className={started ? "status in-progress" : "status"}>
-          {started ? "In progress" : "Not started"}
+          {started ? "Đang học" : "Chưa học"}
         </span>
         {started && <span className="meta">{percent(n.done, n.units)}%</span>}
       </div>
@@ -207,10 +202,10 @@ export function Home({ progress, name }: { progress: Progress; name: string | nu
       <Hero progress={progress} name={name} />
       <section className="catalog" aria-labelledby="courses-title">
         <div className="catalog-head">
-          <h2 id="courses-title">Courses</h2>
+          <h2 id="courses-title">Khóa học</h2>
           <div className="filters">
             <fieldset className="pills">
-              <legend>subject</legend>
+              <legend>môn</legend>
               {(["all", ...SUBJECTS.map((s) => s.id)] as SubjectFilter[]).map((id) => (
                 <button
                   key={id}
@@ -218,14 +213,14 @@ export function Home({ progress, name }: { progress: Progress; name: string | nu
                   aria-pressed={subject === id}
                   onClick={() => setSubject(id)}
                 >
-                  {id === "all" ? "All" : SUBJECTS.find((s) => s.id === id)?.name}
+                  {id === "all" ? "Tất cả" : SUBJECTS.find((s) => s.id === id)?.name}
                 </button>
               ))}
             </fieldset>
             <fieldset className="pills">
-              <legend>level</legend>
+              <legend>cấp độ</legend>
               <button type="button" aria-pressed={level === "all"} onClick={() => setLevel("all")}>
-                All
+                Tất cả
               </button>
               {LEVELS.map((l) => (
                 <button
@@ -256,7 +251,7 @@ export function Home({ progress, name }: { progress: Progress; name: string | nu
         )}
         {planned.length > 0 && (
           <div className="planned">
-            <h3 className="planned-head">Planned</h3>
+            <h3 className="planned-head">Sắp có</h3>
             <ul className="cards">
               {planned.map((entry) => (
                 <li key={entry.key} className="planned-card" style={levelStyle(entry.level)}>
@@ -282,7 +277,7 @@ export function Home({ progress, name }: { progress: Progress; name: string | nu
                 setLevel("all");
               }}
             >
-              Show all courses
+              Xem tất cả khóa học
             </button>
           </p>
         )}

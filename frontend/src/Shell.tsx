@@ -70,7 +70,7 @@ export function Shell() {
         />
         <SignIn
           onSignIn={enter}
-          reason={locked ? "Sign in to open Intermediate and Advanced lessons." : null}
+          reason={locked ? "Đăng nhập để mở các bài Intermediate và Advanced." : null}
           onCancel={asked && !locked ? () => setAsked(false) : null}
         />
       </div>

@@ -30,7 +30,7 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
           of the result to keep them lit.
         </p>
       )}
-      <section aria-label="Rows so far">
+      <section aria-label="Các dòng đến giờ">
         <h3>
           Rows so far <span className="count">{previous.rows.length}</span>
         </h3>
@@ -52,7 +52,7 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
           />
         </div>
       </section>
-      <section aria-label={`Joined table ${joined}`}>
+      <section aria-label={`Bảng được nối ${joined}`}>
         <h3>
           {joined} <span className="count">{right.rows.length}</span>
         </h3>

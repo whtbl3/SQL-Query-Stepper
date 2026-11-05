@@ -129,7 +129,7 @@ export function StepBody({
   const madeBy = sourceKind === "from" ? "its subquery" : `WITH ${source}`;
   const statusText = (s: RowStatus) =>
     s === "added" && source
-      ? `Rows of ${source}, the result of ${madeBy}`
+      ? `Các dòng của ${source}, kết quả của ${madeBy}`
       : step.kind === "setop"
         ? SET_OP_STATUS_TEXT[s]
         : step.kind === "iterations"
@@ -164,7 +164,7 @@ export function StepBody({
               checked={hideRemoved}
               onChange={(e) => setHideRemoved(e.target.checked)}
             />
-            Hide removed rows
+            Ẩn các dòng bị loại
           </label>
         )}
         {columns?.inputs.some((c) => !c.kept) && (
@@ -177,7 +177,7 @@ export function StepBody({
                 setShowDropped(e.target.checked);
               }}
             />
-            Show dropped columns
+            Hiện các cột bị bỏ
           </label>
         )}
         {hasDiagram && (
@@ -191,7 +191,7 @@ export function StepBody({
               setPicked(null);
             }}
           >
-            Diagram
+            Sơ đồ
           </button>
         )}
         {!["window", "group", "per_row"].includes(step.kind) && (
@@ -248,10 +248,10 @@ export function StepBody({
       {picked && (
         <p className="filter-bar">
           {picked.region.rows.length === 0
-            ? `“${picked.region.label}”: these rows are not in this step's result${step.kind === "join" ? " (see Rows without a match below)" : ""}.`
-            : `Showing the ${picked.region.rows.length} ${step.kind === "group" ? "group" : picked.region.rows.length === 1 ? "row" : "rows"} of “${picked.region.label}”.`}{" "}
+            ? `“${picked.region.label}”: các dòng này không có trong kết quả của bước này${step.kind === "join" ? " (xem phần Các dòng không có dòng khớp bên dưới)" : ""}.`
+            : `Đang hiện ${picked.region.rows.length} ${step.kind === "group" ? "nhóm" : "dòng"} của “${picked.region.label}”.`}{" "}
           <button type="button" className="link" onClick={() => setPicked(null)}>
-            Show all
+            Hiện tất cả
           </button>
         </p>
       )}
@@ -353,7 +353,7 @@ function RowsChip({ step, previous }: { step: Step; previous: Step | undefined }
   return (
     <span className="result-rows">
       {before !== null && <>{before} → </>}
-      {out} {out === 1 ? "row" : "rows"}
+      {out} dòng
       {change !== 0 && (
         <span className={change < 0 ? "fewer" : "more"}>
           {" "}
@@ -374,11 +374,7 @@ function gridText(step: Step): string {
   const removed = step.row_status.filter((s) => s === "removed").length;
   const rows = step.rows.length;
   const columns = step.columns.length;
-  return [
-    `${rows} ${rows === 1 ? "row" : "rows"}`,
-    `${columns} ${columns === 1 ? "column" : "columns"}`,
-    removed > 0 ? `${removed} removed` : "",
-  ]
+  return [`${rows} dòng`, `${columns} cột`, removed > 0 ? `${removed} bị loại` : ""]
     .filter(Boolean)
     .join(" · ");
 }
@@ -438,26 +434,26 @@ function chosenValues(step: Step): string {
 
 // The rows every round produced: kept ones are the CTE's table.
 const ITERATION_STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows the recursion found",
-  kept: "Rows the recursion found",
-  removed: "Rows dropped as already found",
-  matched: "Rows the recursion found",
-  null_extended: "Rows the recursion found",
+  added: "Các dòng phép đệ quy tìm được",
+  kept: "Các dòng phép đệ quy tìm được",
+  removed: "Các dòng bị bỏ vì đã tìm thấy trước đó",
+  matched: "Các dòng phép đệ quy tìm được",
+  null_extended: "Các dòng phép đệ quy tìm được",
 };
 
 // A combine step reads two sides: its rows are not "from the previous step".
 const SET_OP_STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows of both sides",
-  kept: "Rows in the result",
-  removed: "Rows left out of the result",
-  matched: "Rows in the result",
-  null_extended: "Rows in the result",
+  added: "Các dòng của hai vế",
+  kept: "Các dòng trong kết quả",
+  removed: "Các dòng bị bỏ khỏi kết quả",
+  matched: "Các dòng trong kết quả",
+  null_extended: "Các dòng trong kết quả",
 };
 
 const STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows read from the table",
-  kept: "Rows kept from the previous step",
-  removed: "Rows removed at this step",
-  matched: "Rows that found a match",
-  null_extended: "Rows with no match, padded with NULL",
+  added: "Các dòng đọc từ bảng",
+  kept: "Các dòng giữ lại từ bước trước",
+  removed: "Các dòng bị loại ở bước này",
+  matched: "Các dòng tìm thấy dòng khớp",
+  null_extended: "Các dòng không có dòng khớp, được điền NULL",
 };

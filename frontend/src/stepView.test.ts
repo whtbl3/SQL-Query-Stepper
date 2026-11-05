@@ -130,7 +130,7 @@ describe("tail steps", () => {
 
   it("SELECT links each row to the step before", () => {
     const select: Step = { ...base, detail: { previous_rows: [2, 5, null] } };
-    expect(tailColumns(select)).toEqual([{ header: "from", values: ["#2", "#5", null] }]);
+    expect(tailColumns(select)).toEqual([{ header: "từ", values: ["#2", "#5", null] }]);
   });
 
   it("ORDER BY shows the previous position, ties and keys that are not selected", () => {
@@ -144,8 +144,8 @@ describe("tail steps", () => {
       },
     };
     expect(tailColumns(order)).toEqual([
-      { header: "was", values: ["#3", "#1 · tie", "#2 · tie"] },
-      { header: "customer_id (sort key, not selected)", values: [9, 4, 4] },
+      { header: "trước đó", values: ["#3", "#1 · bằng nhau", "#2 · bằng nhau"] },
+      { header: "customer_id (khóa sắp xếp, không được chọn)", values: [9, 4, 4] },
     ]);
   });
 
@@ -278,10 +278,10 @@ describe("set operations", () => {
   it("says what a query's rows are for", () => {
     const base = { columns: ["id"], rows: 2, notes: [], read_by: ["UNION"] };
     expect(cteResultText({ ...base, name: "query 1", kind: "query" })).toBe(
-      "These rows are query 1 (id): 2 rows, combined by UNION in a later step.",
+      "Các dòng này là query 1 (id): 2 dòng, được UNION kết hợp ở một bước sau.",
     );
     expect(cteResultText({ ...base, name: "query 2 INTERSECT query 3", kind: "set" })).toBe(
-      "These rows are the result of query 2 INTERSECT query 3 (id): 2 rows, combined by UNION in a later step.",
+      "Các dòng này là kết quả của query 2 INTERSECT query 3 (id): 2 dòng, được UNION kết hợp ở một bước sau.",
     );
   });
 });
@@ -291,34 +291,34 @@ describe("cteResultText", () => {
 
   it("names a CTE's table and its readers", () => {
     expect(cteResultText({ ...base, kind: "cte", reads: 2, read_by: ["t", null] })).toBe(
-      "These rows are the table x (a, b): 2 rows, read by t and the main query.",
+      "Các dòng này là bảng x (a, b): 2 dòng, được t và câu lệnh chính đọc.",
     );
     expect(cteResultText({ ...base, kind: "cte", reads: 0, read_by: [] })).toBe(
-      "These rows are the table x (a, b): 2 rows, not read by the rest of the query.",
+      "Các dòng này là bảng x (a, b): 2 dòng, không được phần còn lại của câu lệnh đọc.",
     );
   });
 
   it("names a subquery in FROM by its alias", () => {
     expect(cteResultText({ ...base, kind: "from" })).toBe(
-      "These rows are the subquery x (a, b): 2 rows, read by the query around it.",
+      "Các dòng này là truy vấn con x (a, b): 2 dòng, được câu lệnh bao quanh đọc.",
     );
   });
 
   it("says what an expression subquery returns", () => {
     const sub = { ...base, name: "subquery_1", kind: "subquery" as const };
     expect(cteResultText({ ...sub, rows: 1, returns: { kind: "value", value: 10.125 } })).toBe(
-      "This subquery returns one value: 10.125. The query uses it in place of the subquery.",
+      "Truy vấn con này trả về một giá trị: 10.125. Câu lệnh dùng giá trị này thay cho truy vấn con.",
     );
     expect(cteResultText({ ...sub, rows: 0, returns: { kind: "value", value: null } })).toBe(
-      "This subquery returns no row, so its value is NULL.",
+      "Truy vấn con này không trả về dòng nào, nên giá trị của nó là NULL.",
     );
     expect(
       cteResultText({ ...sub, returns: { kind: "list", values: [1, 3, null], has_null: true } }),
     ).toBe(
-      "This subquery returns the list (1, 3, NULL). It contains NULL: NOT IN can never be TRUE.",
+      "Truy vấn con này trả về danh sách (1, 3, NULL). Danh sách có NULL: NOT IN không bao giờ là TRUE.",
     );
     expect(cteResultText({ ...sub, returns: { kind: "rows", count: 0 } })).toBe(
-      "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row.",
+      "Truy vấn con này không trả về dòng nào, nên EXISTS là FALSE (và NOT EXISTS là TRUE) với mọi dòng.",
     );
   });
 });
@@ -343,9 +343,9 @@ describe("per_row steps (spec 010)", () => {
   });
 
   it("notes what the answer column holds", () => {
-    expect(headerNotes(perRow("exists"))).toEqual([null, null, "rows it returns"]);
-    expect(headerNotes(perRow("scalar"))).toEqual([null, null, "its value"]);
-    expect(headerNotes(perRow("list"))).toEqual([null, null, "the values it returns"]);
+    expect(headerNotes(perRow("exists"))).toEqual([null, null, "các dòng nó trả về"]);
+    expect(headerNotes(perRow("scalar"))).toEqual([null, null, "giá trị của nó"]);
+    expect(headerNotes(perRow("list"))).toEqual([null, null, "các giá trị nó trả về"]);
   });
 
   it("marks the outer columns the subquery reads", () => {
@@ -368,8 +368,8 @@ describe("sort key notes", () => {
       detail: { sort_columns: [1, 0], sort_desc: [true, false], sort_rank: [1, 2] },
     };
     expect(headerNotes(order)).toEqual([
-      "↑ sorted, ascending (key 2)",
-      "↓ sorted, descending (key 1)",
+      "↑ sắp xếp tăng dần (khóa 2)",
+      "↓ sắp xếp giảm dần (khóa 1)",
       null,
     ]);
   });

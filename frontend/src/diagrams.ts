@@ -39,8 +39,8 @@ export type Diagram =
 /** Chips shown in one part before it shows "+N more". */
 export const MAX_CHIPS = 40;
 
-function rows(n: number, word = "row"): string {
-  return `${n} ${n === 1 ? word : `${word}s`}`;
+function rows(n: number, word = "dòng"): string {
+  return `${n} ${word}`;
 }
 
 function short(values: Cell[]): string {
@@ -64,8 +64,8 @@ function joinVenn(step: Step): Diagram | null {
   const right = d?.right;
   if (!match || !right) return null;
   const names = step.source_names;
-  const rightName = names.at(-1) ?? "right";
-  const leftName = names.length > 2 ? "rows so far" : (names[0] ?? "left");
+  const rightName = names.at(-1) ?? "bên phải";
+  const leftName = names.length > 2 ? "các dòng đến giờ" : (names[0] ?? "bên trái");
   const kind = joinKind(step);
   const last = names.length - 1;
 
@@ -74,7 +74,7 @@ function joinVenn(step: Step): Diagram | null {
       ? [
           {
             label: names.length > 2 ? `#${i + 1}` : `${leftName}#${i + 1}`,
-            title: `${leftName} row ${i + 1}: no match`,
+            title: `${leftName} dòng ${i + 1}: không có dòng khớp`,
             row: null,
           },
         ]
@@ -85,7 +85,7 @@ function joinVenn(step: Step): Diagram | null {
       ? [
           {
             label: `${rightName}#${right.rids[j]}`,
-            title: `${rightName} row ${right.rids[j]}: ${short(right.rows[j])}: no match`,
+            title: `${rightName} dòng ${right.rids[j]}: ${short(right.rows[j])}: không có dòng khớp`,
             row: null,
           },
         ]
@@ -109,16 +109,16 @@ function joinVenn(step: Step): Diagram | null {
   });
   const both: Chip[] = pairs.map((r) => ({
     label: sourceLabel(names, step.sources[r] ?? []).replace(/ /g, ""),
-    title: `matched: ${sourceLabel(names, step.sources[r] ?? [])}`,
+    title: `khớp: ${sourceLabel(names, step.sources[r] ?? [])}`,
     row: r,
   }));
   const keepsLeft = kind === "left" || kind === "full";
   const keepsRight = kind === "right" || kind === "full";
   const caption =
     kind === "cross"
-      ? `CROSS JOIN pairs every row with every row: ${rows(pairs.length, "pair")}.`
-      : `${rows(both.length, "matched pair")}; ${leftOnly.length} on the left and ${rightOnly.length} on the right found no match${
-          keepsLeft || keepsRight ? "" : " and are left out"
+      ? `CROSS JOIN ghép mỗi dòng với mọi dòng: ${rows(pairs.length, "cặp")}.`
+      : `${rows(both.length, "cặp khớp")}; ${leftOnly.length} dòng bên trái và ${rightOnly.length} dòng bên phải không tìm thấy dòng khớp${
+          keepsLeft || keepsRight ? "" : " nên bị bỏ"
         }.`;
   return {
     kind: "venn",
@@ -128,17 +128,17 @@ function joinVenn(step: Step): Diagram | null {
     regions: [
       {
         id: "left",
-        label: `only ${leftName}`,
-        note: keepsLeft ? "kept, padded with NULL" : "left out",
+        label: `chỉ ${leftName}`,
+        note: keepsLeft ? "giữ, điền NULL" : "bị bỏ",
         chips: leftOnly,
         kept: keepsLeft,
         rows: leftPadded,
       },
-      { id: "both", label: "matched", chips: both, kept: true, rows: pairs },
+      { id: "both", label: "khớp", chips: both, kept: true, rows: pairs },
       {
         id: "right",
-        label: `only ${rightName}`,
-        note: keepsRight ? "kept, padded with NULL" : "left out",
+        label: `chỉ ${rightName}`,
+        note: keepsRight ? "giữ, điền NULL" : "bị bỏ",
         chips: rightOnly,
         kept: keepsRight,
         rows: rightPadded,
@@ -164,7 +164,7 @@ function sieve(step: Step): Diagram | null {
     {
       id: "true",
       label: "TRUE",
-      note: "passes",
+      note: "được giữ",
       chips: truthy.map((r) => chip(r, "kept")),
       kept: true,
       rows: truthy,
@@ -177,7 +177,7 @@ function sieve(step: Step): Diagram | null {
       {
         id: "false",
         label: "FALSE",
-        note: "removed",
+        note: "bị loại",
         chips: falsy.map((r) => chip(r, "removed")),
         kept: false,
         rows: falsy,
@@ -185,7 +185,7 @@ function sieve(step: Step): Diagram | null {
       {
         id: "null",
         label: "NULL",
-        note: "removed too",
+        note: "cũng bị loại",
         chips: nulls.map((r) => chip(r, "null")),
         kept: false,
         rows: nulls,
@@ -195,8 +195,8 @@ function sieve(step: Step): Diagram | null {
     const rest = pick((v) => v !== true);
     regions.push({
       id: "not-true",
-      label: "FALSE or NULL",
-      note: "removed",
+      label: "FALSE hoặc NULL",
+      note: "bị loại",
       chips: rest.map((r) => chip(r, "removed")),
       kept: false,
       rows: rest,
@@ -206,7 +206,7 @@ function sieve(step: Step): Diagram | null {
   return {
     kind: "sieve",
     regions,
-    caption: `${rows(results.length)}: ${counts}. Only TRUE goes on.`,
+    caption: `${rows(results.length)}: ${counts}. Chỉ TRUE được đi tiếp.`,
   };
 }
 
@@ -216,7 +216,7 @@ function baskets(step: Step): Diagram | null {
   const keys = d.keys ?? [];
   const regions: Region[] = step.rows.map((row, g) => {
     const label =
-      keys.length === 0 ? "all rows" : keys.map((_, i) => formatCell(row[i])).join(", ");
+      keys.length === 0 ? "mọi dòng" : keys.map((_, i) => formatCell(row[i])).join(", ");
     const calcs = (d.calculations?.[g] ?? []).filter((c): c is string => c !== null);
     return {
       id: `group-${g}`,
@@ -224,7 +224,7 @@ function baskets(step: Step): Diagram | null {
       note: calcs.join(" · ") || undefined,
       chips: (d.members?.[g] ?? []).map((m) => ({
         label: `#${m.row}`,
-        title: `row ${m.row}: ${short(m.values)}`,
+        title: `dòng ${m.row}: ${short(m.values)}`,
         row: null,
       })),
       kept: true,
@@ -235,7 +235,7 @@ function baskets(step: Step): Diagram | null {
   return {
     kind: "baskets",
     regions,
-    caption: `${rows(sizes)} fall into ${rows(regions.length, "group")}; each group becomes one row.`,
+    caption: `${rows(sizes)} chia vào ${rows(regions.length, "nhóm")}; mỗi nhóm thành một dòng.`,
   };
 }
 
@@ -259,24 +259,24 @@ function setOpVenn(step: Step): Diagram | null {
     : operator.startsWith("EXCEPT")
       ? [true, false, false]
       : [true, true, true];
-  const [left, right] = [op.inputs[0]?.name ?? "left", op.inputs[1]?.name ?? "right"];
+  const [left, right] = [op.inputs[0]?.name ?? "bên trái", op.inputs[1]?.name ?? "bên phải"];
   return {
     kind: "venn",
     left,
     right,
-    caption: `${operator} keeps the shaded part: ${rows(step.row_status.filter((s) => s === "kept").length)} in the result.`,
+    caption: `${operator} giữ phần tô màu: ${rows(step.row_status.filter((s) => s === "kept").length)} trong kết quả.`,
     regions: [
       {
         id: "left",
-        label: `only ${left}`,
+        label: `chỉ ${left}`,
         chips: leftOnly.map(chip),
         kept: keeps[0],
         rows: leftOnly,
       },
-      { id: "both", label: "in both", chips: both.map(chip), kept: keeps[1], rows: both },
+      { id: "both", label: "có ở cả hai", chips: both.map(chip), kept: keeps[1], rows: both },
       {
         id: "right",
-        label: `only ${right}`,
+        label: `chỉ ${right}`,
         chips: rightOnly.map(chip),
         kept: keeps[2],
         rows: rightOnly,
@@ -294,7 +294,7 @@ function lanes(step: Step): Diagram | null {
     label: p.label,
     chips: p.rows.map((r) => ({
       label: result !== undefined ? formatCell(step.rows[r]?.[result] ?? null) : `#${r + 1}`,
-      title: `row ${r + 1}: ${short(step.rows[r] ?? [])}`,
+      title: `dòng ${r + 1}: ${short(step.rows[r] ?? [])}`,
       row: r,
     })),
     kept: true,
@@ -303,8 +303,8 @@ function lanes(step: Step): Diagram | null {
   return {
     kind: "lanes",
     regions,
-    caption: `${rows(step.rows.length)} in ${rows(regions.length, "partition")}: every row stays and gets ${
-      result !== undefined ? step.columns[result] : "a new value"
+    caption: `${rows(step.rows.length)} trong ${rows(regions.length, "phân vùng")}: mọi dòng ở lại và nhận ${
+      result !== undefined ? step.columns[result] : "một giá trị mới"
     }.`,
   };
 }
@@ -331,33 +331,36 @@ export function inVenn(step: Step): Diagram | null {
   });
   return {
     kind: "venn",
-    left: "rows",
+    left: "các dòng",
     right: d.subquery,
     caption:
       d.has_null && d.negated
-        ? `${d.subquery} contains NULL, so NOT IN is never TRUE: no row passes.`
-        : `${rows(matched.length)} found in ${d.subquery}, ${outside.length} not; ${d.negated ? "NOT IN keeps the ones not found" : "IN keeps the ones found"}.`,
+        ? `${d.subquery} có NULL, nên NOT IN không bao giờ là TRUE: không dòng nào qua.`
+        : `${rows(matched.length)} có trong ${d.subquery}, ${outside.length} dòng không có; ${d.negated ? "NOT IN giữ những dòng không có" : "IN giữ những dòng có"}.`,
     regions: [
       {
         id: "left",
-        label: "not in it",
+        label: "không có trong đó",
         chips: outside.map(chip),
         kept: d.negated && !d.has_null,
         rows: outside.map((x) => x.r),
       },
       {
         id: "both",
-        label: "in both",
+        label: "có ở cả hai",
         chips: matched.map(chip),
         kept: !d.negated,
         rows: matched.map((x) => x.r),
       },
       {
         id: "right",
-        label: `only in ${d.subquery}`,
+        label: `chỉ có trong ${d.subquery}`,
         chips: onlySub.map((v) => ({
           label: formatCell(v),
-          title: v === null ? "a NULL in the subquery's values" : "no row has this value",
+          title:
+            v === null
+              ? "một NULL trong các giá trị của truy vấn con"
+              : "không dòng nào có giá trị này",
           tone: v === null ? "null" : undefined,
           row: null,
         })),

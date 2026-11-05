@@ -61,7 +61,7 @@ function Part({
       type="button"
       className={`${className}${region.kept ? " kept" : " dropped"}${on ? " selected" : ""}`}
       aria-pressed={on}
-      title={on ? "Show all rows" : `Show only these rows (${region.chips.length})`}
+      title={on ? "Hiện mọi dòng" : `Chỉ hiện các dòng này (${region.chips.length})`}
       onClick={() => onSelect(on ? null : region)}
     >
       <span className="part-head">

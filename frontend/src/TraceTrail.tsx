@@ -32,8 +32,8 @@ export function TraceTrail({ steps, trace, current, onSelect, onClear }: Props) 
   };
   const removed = trace.removed;
   return (
-    <nav className="trace-trail" aria-label="The traced row through the query">
-      <span className="trace-title">Tracing row #{trace.origin.row + 1}</span>
+    <nav className="trace-trail" aria-label="Đường đi của dòng đang theo dấu">
+      <span className="trace-title">Theo dấu dòng #{trace.origin.row + 1}</span>
       <ol>
         {stops.map(([i, rows]) => (
           <li key={i} className={i === current ? "here" : undefined}>
@@ -44,7 +44,7 @@ export function TraceTrail({ steps, trace, current, onSelect, onClear }: Props) 
         ))}
         {removed && (
           <li className="trace-end">
-            removed by {stepKeyword(steps[removed.step])}
+            bị loại ở {stepKeyword(steps[removed.step])}
             {(removed.reason ?? steps[removed.step].reasons[removed.row])
               ? `: ${removed.reason ?? steps[removed.step].reasons[removed.row]}`
               : ""}
@@ -55,9 +55,9 @@ export function TraceTrail({ steps, trace, current, onSelect, onClear }: Props) 
         type="button"
         className="link trace-clear"
         onClick={onClear}
-        title="Stop tracing (Esc)"
+        title="Dừng theo dấu (Esc)"
       >
-        Clear
+        Xóa
       </button>
     </nav>
   );

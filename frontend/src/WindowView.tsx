@@ -55,7 +55,7 @@ export function WindowView({
         <thead>
           <tr>
             <th scope="col" className="band">
-              <span className="visually-hidden">partition</span>
+              <span className="visually-hidden">phân vùng</span>
             </th>
             <th scope="col" className="rownum">
               #
@@ -77,7 +77,7 @@ export function WindowView({
                     </span>
                   )}
                   {name}
-                  {added.has(i) && <span className="new-tag">new</span>}
+                  {added.has(i) && <span className="new-tag">mới</span>}
                   {added.has(i) && <UsesLine uses={d.uses?.[i - firstAdded]} />}
                 </th>
               );
@@ -120,7 +120,7 @@ export function WindowView({
                 </td>
                 <td className="rownum">
                   {traced?.has(r) ? <span className="trace-chip">{r + 1}</span> : r + 1}
-                  {d.ties?.[r] && <span className="tie">tie</span>}
+                  {d.ties?.[r] && <span className="tie">bằng nhau</span>}
                 </td>
                 {row.map((cell, c) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
@@ -147,7 +147,7 @@ export function WindowView({
             </ul>
           </>
         ) : (
-          <p>Point at a row to see its frame and how its values were computed; click to pin it.</p>
+          <p>Trỏ vào một dòng để xem frame của nó và cách tính các giá trị; bấm để ghim.</p>
         )}
         {d.frame_text && <p className="hint">Frame: {d.frame_text}</p>}
       </div>

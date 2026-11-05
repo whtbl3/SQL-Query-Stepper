@@ -196,8 +196,8 @@ export function Stepper({
       type="button"
       className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
       aria-pressed={motion}
-      aria-label="Motion between steps"
-      title={motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"}
+      aria-label="Chuyển động giữa các bước"
+      title={motion ? "Chuyển động đang bật: bấm để tắt" : "Chuyển động đang tắt: bấm để bật"}
       onClick={toggleMotion}
     >
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -779,11 +779,11 @@ export function Stepper({
             )}
           </div>
           {!embedded && (
-            <a className="topbar-link" href="/" title="Stepwise courses">
-              Courses
+            <a className="topbar-link" href="/" title="Các khóa học của Stepwise">
+              Khóa học
             </a>
           )}
-          <span className="engine" title="Every step is computed by DuckDB">
+          <span className="engine" title="Mọi bước đều do DuckDB tính">
             DuckDB
           </span>
           {motionButton}
@@ -856,7 +856,7 @@ export function Stepper({
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
         >
-          <section className="editor" aria-label="Query">
+          <section className="editor" aria-label="Câu lệnh">
             <SqlEditor
               initialValue={sql}
               value={sql}
@@ -875,7 +875,7 @@ export function Stepper({
             />
             <div className="editor-bar">
               <span className="hint">
-                <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
+                <kbd>Ctrl</kbd> <kbd>Enter</kbd> để chạy
               </span>
               <button
                 type="button"
@@ -883,13 +883,13 @@ export function Stepper({
                   showOrder ? "diagram-toggle order-toggle on" : "diagram-toggle order-toggle"
                 }
                 aria-pressed={showOrder}
-                title="Number each clause in the order it runs"
+                title="Đánh số mỗi mệnh đề theo thứ tự chạy"
                 onClick={() => {
                   writeOrderBadges(!showOrder);
                   setShowOrder(!showOrder);
                 }}
               >
-                Order
+                Thứ tự
               </button>
               {!embedded && <ExamplesMenu onPick={tryExample} />}
               <button
@@ -898,7 +898,7 @@ export function Stepper({
                 onClick={() => onRun()}
                 disabled={running}
               >
-                {running ? "Running…" : "Run query"}
+                {running ? "Đang chạy…" : "Chạy câu lệnh"}
               </button>
             </div>
           </section>
@@ -909,7 +909,7 @@ export function Stepper({
               className="pane-split"
               role="separator"
               aria-orientation="horizontal"
-              aria-label="Resize the editor and the meaning"
+              aria-label="Đổi kích thước editor và phần ý nghĩa"
               aria-valuemin={20}
               aria-valuemax={85}
               aria-valuenow={Math.round(editorHeight * 100)}
@@ -964,7 +964,7 @@ export function Stepper({
           className="pane-divider"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize the editor"
+          aria-label="Đổi kích thước editor"
           aria-valuemin={25}
           aria-valuemax={60}
           aria-valuenow={Math.round(editorShare * 100)}
@@ -1032,8 +1032,8 @@ export function Stepper({
             (embedded ? (
               <div className="empty embedded-empty">
                 <p className="hint">
-                  Run a query to step through it here, one clause at a time. The lesson’s examples
-                  load the course’s tables for you.
+                  Chạy một câu lệnh để xem kết quả ở đây; bấm "Xem từng bước" để xem từng mệnh đề.
+                  Các ví dụ của bài tự nạp bảng của khóa học.
                 </p>
               </div>
             ) : (

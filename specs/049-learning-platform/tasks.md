@@ -3,7 +3,7 @@
 - [x] T1: e2e: an exercise run shows only its result; "Xem từng bước" opens the steps, which stay open in the unit; the Sandbox unchanged
 - [x] T2: embedded Stepper output first + the flag in UnitPage, until T1 passes
 - [ ] T3: e2e: no old English string on Home, a lesson, an exercise, the Stepper
-- [ ] T4: translate frontend strings (Stepper, nav, Home)
+- [x] T4: translate frontend strings (Stepper, nav, Home)
 - [ ] T5: translate backend narratives and meaning; update the tests that quote them
 - [ ] T6: vitest: each error pattern on DuckDB's real message → its Vietnamese help; unmatched → none
 - [ ] T7: errorHelp + its place in the Stepper error box and the Practice note

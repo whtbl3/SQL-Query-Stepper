@@ -72,7 +72,10 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
   // A stepper (spec 018): a circle per step (its clause icon; ticked once passed), joined
   // by a line; under it the keyword, detail, row count and the change in rows.
   const boxes = (group: ScopeGroup) => (
-    <ol className="pipeline stepper" aria-label={groups.length > 1 ? undefined : "Query steps"}>
+    <ol
+      className="pipeline stepper"
+      aria-label={groups.length > 1 ? undefined : "Các bước của câu lệnh"}
+    >
       {steps.slice(group.start, group.end).map((step, k) => {
         const i = group.start + k;
         const clause = clauseOf(step.kind);
@@ -136,7 +139,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
               <span className="step-detail">{stepDetail(step)}</span>
               <span className="step-count">
                 {counts[i]}
-                <span className="rows-word"> {counts[i] === 1 ? "row" : "rows"}</span>
+                <span className="rows-word"> dòng</span>
                 {change !== 0 && (
                   <span className={change < 0 ? "fewer" : "more"}>
                     {" "}
@@ -162,7 +165,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
           <button
             type="button"
             className="step"
-            title={`Show the ${n} steps of ${group.scope}`}
+            title={`Hiện ${n} bước của ${group.scope}`}
             onClick={() => setOpened((o) => new Set([...o, group.start]))}
           >
             <span className="step-node" aria-hidden="true">
@@ -183,9 +186,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
             <span className="step-keyword">
               {n} {n === 1 ? "step" : "steps"}
             </span>
-            <span className="step-count">
-              {rows} {rows === 1 ? "row" : "rows"}
-            </span>
+            <span className="step-count">{rows} dòng</span>
           </button>
         </li>
       </ol>
@@ -204,7 +205,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
     <div
       ref={host}
       className={stepped ? "pipeline-groups stepped" : "pipeline-groups"}
-      aria-label="Query steps"
+      aria-label="Các bước của câu lệnh"
     >
       {groups.map((group, gi) => {
         const name = group.scope ?? "main query";
@@ -214,7 +215,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
             className={`pipeline-group${group.scope === null ? " main" : ""}${isFolded[gi] ? " folded" : ""}`}
             // Groups share the width by how many steps they show, so no side is left empty.
             style={isFolded[gi] ? undefined : { flexGrow: group.end - group.start }}
-            aria-label={group.scope ?? "Main query"}
+            aria-label={group.scope ?? "Câu lệnh chính"}
           >
             <header className="pipeline-group-head">
               <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
@@ -225,12 +226,12 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
                     key={source}
                     type="button"
                     className="reads"
-                    title={`${name} reads ${source}: go to the step that holds its rows`}
+                    title={`${name} đọc ${source}: đến bước chứa các dòng của nó`}
                     disabled={target === null}
                     onClick={() => target !== null && onSelect(target)}
                   >
-                    reads <code>{source}</code>
-                    {target !== null && <span className="reads-step"> (step {target + 1})</span>}
+                    đọc <code>{source}</code>
+                    {target !== null && <span className="reads-step"> (bước {target + 1})</span>}
                   </button>
                 );
               })}
@@ -240,8 +241,8 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
                 <button
                   type="button"
                   className="icon-button fold"
-                  aria-label={`Fold ${group.scope}`}
-                  title="Fold this group back into one node"
+                  aria-label={`Thu gọn ${group.scope}`}
+                  title="Thu nhóm này lại thành một nút"
                   onClick={() => setOpened((o) => new Set([...o].filter((s) => s !== group.start)))}
                 >
                   <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
@@ -268,20 +269,20 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
 /** "Main query", "WITH big", "subquery p" (in FROM / JOIN), "subquery 1 (WHERE)",
  *  "query 1" (a query of a set operation). */
 function groupTitle(group: ScopeGroup, steps: Step[]) {
-  if (group.scope === null) return "Main query";
+  if (group.scope === null) return "Câu lệnh chính";
   const iterations = steps.slice(group.start, group.end).find((s) => s.kind === "iterations");
   if (iterations) {
     const last = (iterations.detail?.rounds?.length ?? 1) - 1;
     return (
       <>
         WITH RECURSIVE <code>{group.scope}</code>
-        {iterations.detail?.chosen != null && `, round ${iterations.detail.chosen} of ${last}`}
+        {iterations.detail?.chosen != null && `, vòng ${iterations.detail.chosen} / ${last}`}
       </>
     );
   }
   const first = steps[group.start];
   if (first.kind === "per_row") {
-    return `${group.scope}, once per row: outer row ${(first.detail?.chosen ?? 0) + 1} of ${first.rows.length}`;
+    return `${group.scope}, một lần mỗi dòng: dòng ngoài ${(first.detail?.chosen ?? 0) + 1} / ${first.rows.length}`;
   }
   const kind = steps[group.end - 1].detail?.cte_result?.kind;
   // Subqueries in expressions and the queries of a set operation are named by number.
