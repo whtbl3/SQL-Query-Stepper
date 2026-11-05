@@ -1,6 +1,5 @@
 {
   "unit": "basic-03",
-  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -46,7 +45,7 @@
       {
         "table": [
           ["Nhóm", "Kiểu", "Ví dụ giá trị", "Thường dùng cho"],
-          ["Chuỗi", "`VARCHAR`", "`'Hà Nội'`, `'delivered'`", "tên, địa chỉ, mã trạng thái"],
+          ["Chuỗi", "`VARCHAR`", "`'New York'`, `'delivered'`", "tên, địa chỉ, mã trạng thái"],
           [
             "Số nguyên",
             "`INTEGER`",
@@ -74,36 +73,36 @@
         "text": "Mỗi kiểu dữ liệu có cách viết riêng:"
       },
       {
-        "text": "- **Chuỗi** đặt trong **nháy đơn**: `'Hà Nội'`.\n- **Số** viết trực tiếp, phần thập phân dùng **dấu chấm**: `9.5` chứ không phải `9,5`.\n- **Ngày** viết theo thứ tự năm-tháng-ngày, có từ khóa `DATE` phía trước: `DATE '2024-01-05'`."
+        "text": "- **Chuỗi** đặt trong **nháy đơn**: `'New York'`.\n- **Số** viết trực tiếp, phần thập phân dùng **dấu chấm**: `9.5` chứ không phải `9,5`.\n- **Ngày** viết theo thứ tự năm-tháng-ngày, có từ khóa `DATE` phía trước: `DATE '2024-01-05'`."
       },
       {
         "text": "Bạn có thể dùng `SELECT` để hiển thị các giá trị như vậy mà không cần bảng nào. Từ khóa `AS` đặt tên cho cột kết quả; bạn sẽ học kỹ về nó ở bài B05."
       },
       {
-        "sql": "SELECT 'Hà Nội' AS chuoi, 150 AS so_nguyen, 9.5 AS so_thap_phan, DATE '2024-01-05' AS ngay, TRUE AS dung_sai;"
+        "sql": "SELECT 'New York' AS city, 150 AS quantity, 9.5 AS score, DATE '2024-01-05' AS order_date, TRUE AS in_stock;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["chuoi", "so_nguyen", "so_thap_phan", "ngay", "dung_sai"],
-          ["Hà Nội", "150", "9.5", "2024-01-05", "true"]
+          ["city", "quantity", "score", "order_date", "in_stock"],
+          ["New York", "150", "9.5", "2024-01-05", "true"]
         ],
         "result": true
       },
       {
-        "note": "**Lưu ý.** Trong SQL, nháy đơn và nháy kép có ý nghĩa khác nhau. Nháy **đơn** dành cho chuỗi; nháy **kép** dành cho **tên** (tên cột, tên bảng). Nếu bạn viết `\"Hà Nội\"`, hệ thống sẽ đi tìm một cột tên là \"Hà Nội\" và báo lỗi vì không thấy."
+        "note": "**Lưu ý.** Trong SQL, nháy đơn và nháy kép có ý nghĩa khác nhau. Nháy **đơn** dành cho chuỗi; nháy **kép** dành cho **tên** (tên cột, tên bảng). Nếu bạn viết `\"New York\"`, hệ thống sẽ đi tìm một cột tên là \"New York\" và báo lỗi vì không thấy."
       },
       {
-        "sql": "SELECT \"Hà Nội\" AS thanh_pho;",
+        "sql": "SELECT \"New York\" AS city;",
         "fails": true
       },
       {
         "text": "**Lỗi**"
       },
       {
-        "plain": "Binder Error: Referenced column \"Hà Nội\" was not found because the FROM clause is missing"
+        "plain": "Binder Error: Referenced column \"New York\" was not found because the FROM clause is missing"
       },
       {
         "heading": "Kiểu dữ liệu quyết định cách so sánh"
@@ -112,13 +111,13 @@
         "text": "Quay lại câu đố ở đầu bài. Hãy so sánh số với số, và chuỗi với chuỗi:"
       },
       {
-        "sql": "SELECT 10 < 9 AS so_sanh_so, '10' < '9' AS so_sanh_chuoi;"
+        "sql": "SELECT 10 < 9 AS number_compare, '10' < '9' AS text_compare;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
-        "table": [["so_sanh_so", "so_sanh_chuoi"], ["false", "true"]],
+        "table": [["number_compare", "text_compare"], ["false", "true"]],
         "result": true
       },
       {
@@ -134,7 +133,7 @@
         "text": "Một giá trị kiểu `DATE` phải là một ngày có thật. Ngày 30 tháng 2 không tồn tại, nên hệ thống báo lỗi ngay khi bạn viết nó:"
       },
       {
-        "sql": "SELECT DATE '2024-02-30' AS ngay;",
+        "sql": "SELECT DATE '2024-02-30' AS order_date;",
         "fails": true
       },
       {
@@ -186,7 +185,7 @@
       },
       {
         "question": "Câu lệnh sau trả về gì?",
-        "sql": "SELECT '10' < '9' AS kq;",
+        "sql": "SELECT '10' < '9' AS result;",
         "options": [
           {
             "text": "`true`",
@@ -205,41 +204,33 @@
             "text": "Báo lỗi",
             "why": "Đây là so sánh chuỗi: ký tự đầu `'1'` đứng trước `'9'`, nên `'10'` \"nhỏ hơn\" `'9'`."
           }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["kq"], ["true"]]
-          }
         ]
       },
       {
         "question": "Cách viết nào là một **chuỗi** hợp lệ trong SQL chuẩn?",
         "options": [
           {
-            "text": "`\"Hà Nội\"`",
+            "text": "`\"New York\"`",
             "why": "Chuỗi đặt trong nháy đơn. Nháy kép (A) dùng cho tên cột, tên bảng; không có nháy (C) thì hệ thống hiểu là tên; D là cú pháp của giá trị ngày nhưng nội dung không phải ngày."
           },
           {
-            "text": "`'Hà Nội'`",
+            "text": "`'New York'`",
             "correct": true,
             "why": "Chuỗi đặt trong nháy đơn. Nháy kép (A) dùng cho tên cột, tên bảng; không có nháy (C) thì hệ thống hiểu là tên; D là cú pháp của giá trị ngày nhưng nội dung không phải ngày."
           },
           {
-            "text": "`Hà Nội`",
+            "text": "`New York`",
             "why": "Chuỗi đặt trong nháy đơn. Nháy kép (A) dùng cho tên cột, tên bảng; không có nháy (C) thì hệ thống hiểu là tên; D là cú pháp của giá trị ngày nhưng nội dung không phải ngày."
           },
           {
-            "text": "`DATE 'Hà Nội'`",
+            "text": "`DATE 'New York'`",
             "why": "Chuỗi đặt trong nháy đơn. Nháy kép (A) dùng cho tên cột, tên bảng; không có nháy (C) thì hệ thống hiểu là tên; D là cú pháp của giá trị ngày nhưng nội dung không phải ngày."
           }
         ]
       },
       {
         "question": "Câu lệnh sau cho kết quả gì?",
-        "sql": "SELECT DATE '2024-02-30' AS ngay;",
+        "sql": "SELECT DATE '2024-02-30' AS order_date;",
         "options": [
           {
             "text": "`2024-03-01`",
@@ -258,18 +249,10 @@
             "correct": true,
             "why": "Tháng 2 không có ngày 30. Kiểu `DATE` chỉ chấp nhận ngày có thật, và hệ thống không tự \"làm tròn\" sang ngày gần nhất."
           }
-        ],
-        "after": [
-          {
-            "text": "**Lỗi**"
-          },
-          {
-            "plain": "Conversion Error: date field value out of range: \"2024-02-30\""
-          }
         ]
       },
       {
-        "question": "Bạn viết `SELECT 9,5 AS diem;` với ý định hiển thị điểm 9,5. Chuyện gì xảy ra?",
+        "question": "Bạn viết `SELECT 9,5 AS score;` với ý định hiển thị điểm 9,5. Chuyện gì xảy ra?",
         "options": [
           {
             "text": "Hiển thị đúng 9,5",
@@ -298,7 +281,7 @@
         "title": "Kiểu dữ liệu của bảng sản phẩm",
         "task": [
           {
-            "text": "Xem kiểu dữ liệu các cột của bảng `products`. Cột nào là chuỗi, cột nào là số?"
+            "text": "Xem kiểu dữ liệu các cột của bảng `products`."
           }
         ],
         "tables": [],
@@ -333,24 +316,21 @@
         "title": "Viết giá trị đúng kiểu",
         "task": [
           {
-            "text": "Viết một câu `SELECT` (không dùng bảng nào) trả về một dòng gồm 4 cột: chuỗi `SQL` đặt tên `mon_hoc`, số nguyên `2024` đặt tên `nam`, số thập phân `9.5` đặt tên `diem`, và ngày 31/12/2024 đặt tên `ngay_thi`."
+            "text": "Viết một câu `SELECT` (không dùng bảng nào) trả về một dòng gồm 4 cột: chuỗi `SQL` đặt tên `subject`, số nguyên `2024` đặt tên `year`, số thập phân `9.5` đặt tên `score`, và ngày 31/12/2024 đặt tên `exam_date`."
           }
         ],
         "tables": [],
-        "reference": "SELECT 'SQL' AS mon_hoc, 2024 AS nam, 9.5 AS diem, DATE '2024-12-31' AS ngay_thi",
-        "names": ["mon_hoc", "nam", "diem", "ngay_thi"],
+        "reference": "SELECT 'SQL' AS subject, 2024 AS year, 9.5 AS score, DATE '2024-12-31' AS exam_date",
+        "names": ["subject", "year", "score", "exam_date"],
         "hint": "các giá trị cách nhau bởi dấu phẩy, đặt tên bằng `AS`; chuỗi dùng nháy đơn, ngày dùng dạng `DATE 'năm-tháng-ngày'`.",
-        "result": {
-          "table": [["mon_hoc", "nam", "diem", "ngay_thi"], ["SQL", "2024", "9.5", "2024-12-31"]]
-        },
         "preview": {
-          "columns": ["mon_hoc", "nam", "diem", "ngay_thi"],
+          "columns": ["subject", "year", "score", "exam_date"],
           "rows": [["SQL", "2024", "9.5", "2024-12-31"]],
           "total": 1
         },
         "after": [
           {
-            "text": "Nếu bạn viết `'2024-12-31'` mà thiếu từ khóa `DATE`, kết quả trông giống hệt nhưng cột `ngay_thi` lại là chuỗi, không phải ngày. Còn nếu viết `9,5`, kết quả sẽ thừa một cột."
+            "text": "Nếu bạn viết `'2024-12-31'` mà thiếu từ khóa `DATE`, kết quả trông giống hệt nhưng cột `exam_date` lại là chuỗi, không phải ngày. Còn nếu viết `9,5`, kết quả sẽ thừa một cột."
           }
         ]
       }

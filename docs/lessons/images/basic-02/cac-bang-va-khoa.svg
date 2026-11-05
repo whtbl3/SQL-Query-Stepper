@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560">
 <rect x="24" y="24" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="36" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">employees</text>
-<text x="180" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">17 dòng</text>
+<text x="180" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">12 dòng</text>
 <line x1="24" y1="56" x2="192" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="34" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="46" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
@@ -14,7 +14,7 @@
 <text x="66" y="114" font-size="12" fill="var(--color-text-2)" class="code">manager_id</text>
 <rect x="236" y="24" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="248" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">orders</text>
-<text x="392" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">38 dòng</text>
+<text x="392" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">16 dòng</text>
 <line x1="236" y1="56" x2="404" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="246" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="258" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
@@ -27,7 +27,7 @@
 <text x="278" y="114" font-size="12" fill="var(--color-text-2)" class="code">employee_id</text>
 <rect x="448" y="24" width="168" height="56" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="460" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">customers</text>
-<text x="604" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">15 dòng</text>
+<text x="604" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">10 dòng</text>
 <line x1="448" y1="56" x2="616" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="458" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="470" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
@@ -41,7 +41,7 @@
 <text x="66" y="266" font-size="12" fill="var(--color-accent)" class="code">department_id</text>
 <rect x="236" y="216" width="168" height="76" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="248" y="238" font-size="14" fill="var(--color-text)" font-weight="600" class="code">order_items</text>
-<text x="392" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">65 dòng</text>
+<text x="392" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">27 dòng</text>
 <line x1="236" y1="248" x2="404" y2="248" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="246" y="255" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
 <text x="258" y="266" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
@@ -51,7 +51,7 @@
 <text x="278" y="286" font-size="12" fill="var(--color-text-2)" class="code">product_id</text>
 <rect x="448" y="216" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="460" y="238" font-size="14" fill="var(--color-text)" font-weight="600" class="code">reviews</text>
-<text x="604" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">20 dòng</text>
+<text x="604" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">8 dòng</text>
 <line x1="448" y1="248" x2="616" y2="248" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="458" y="255" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="470" y="266" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
@@ -64,14 +64,14 @@
 <text x="490" y="306" font-size="12" fill="var(--color-text-2)" class="code">customer_id</text>
 <rect x="24" y="392" width="168" height="56" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="36" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">suppliers</text>
-<text x="180" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">6 dòng</text>
+<text x="180" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">5 dòng</text>
 <line x1="24" y1="424" x2="192" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="34" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="46" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
 <text x="66" y="442" font-size="12" fill="var(--color-accent)" class="code">supplier_id</text>
 <rect x="236" y="392" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="248" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">products</text>
-<text x="392" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">20 dòng</text>
+<text x="392" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">12 dòng</text>
 <line x1="236" y1="424" x2="404" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="246" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="258" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
@@ -84,7 +84,7 @@
 <text x="278" y="482" font-size="12" fill="var(--color-text-2)" class="code">supplier_id</text>
 <rect x="448" y="392" width="168" height="76" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
 <text x="460" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">categories</text>
-<text x="604" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">9 dòng</text>
+<text x="604" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">6 dòng</text>
 <line x1="448" y1="424" x2="616" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
 <rect x="458" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
 <text x="470" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>

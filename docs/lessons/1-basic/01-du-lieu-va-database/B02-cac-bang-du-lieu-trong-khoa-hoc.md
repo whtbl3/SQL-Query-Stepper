@@ -27,7 +27,7 @@ Bạn không cần nhớ hết ngay. Mỗi khi gặp một bảng mới trong b�
 
 ## Hai quy ước cần nhớ
 
-**Tiền tính bằng nghìn đồng.** Khi thấy `price = 650`, giá thật của sản phẩm là 650.000 đ. Lương `salary = 15000` nghĩa là 15 triệu đồng một tháng. Quy ước này giúp các con số gọn và dễ tính nhẩm hơn.
+**Tiền tính bằng đô la Mỹ.** Khi thấy `price = 45`, sản phẩm có giá 45 đô la. Lương `salary = 7000` nghĩa là 7.000 đô la một tháng. Các số tiền đều là số nguyên, không có phần cent, nên gọn và dễ tính nhẩm.
 
 **Trạng thái được ghi bằng mã.** Cột `status` của đơn hàng chỉ nhận 4 giá trị:
 
@@ -58,18 +58,18 @@ SELECT * FROM products;
 
 | product_id | product_name | category_id | supplier_id | price | stock |
 |---|---|---|---|---|---|
-| 1 | Áo thun nam basic | 4 | 1 | 150 | 120 |
-| 2 | Áo sơ mi nữ | 4 | 5 | 320 | 45 |
-| 3 | Áo khoác gió | 4 | 1 | 450 | 30 |
-| 4 | Quần jean nam | 5 | 1 | 420 | 60 |
-| 5 | Quần short thể thao | 5 | 5 | 180 | 0 |
-| 6 | Điện thoại Nova 5 | 6 | 2 | 5990 | 25 |
+| 1 | Basic T-Shirt | 4 | 1 | 15 | 120 |
+| 2 | Linen Shirt | 4 | 5 | 32 | 45 |
+| 3 | Rain Jacket | 1 | 1 | 45 | 0 |
+| 4 | Denim Jeans | 1 | 1 | 42 | 60 |
+| 5 | Nova Phone | 5 | 2 | 599 | 25 |
+| 6 | Nova Phone Pro | 5 | 2 | 899 | 10 |
 
-*… và 14 dòng nữa*
+*… và 6 dòng nữa*
 
-Sản phẩm "Áo thun nam basic" có `category_id` bằng 4. Con số này trỏ tới dòng có `category_id = 4` trong bảng `categories`, tức là danh mục "Áo". Cột chứa giá trị trỏ sang khóa chính của một bảng khác gọi là **khóa ngoại** (foreign key).
+Sản phẩm "Basic T-Shirt" có `category_id` bằng 4. Con số này trỏ tới dòng có `category_id = 4` trong bảng `categories`, tức là danh mục "Tops". Cột chứa giá trị trỏ sang khóa chính của một bảng khác gọi là **khóa ngoại** (foreign key).
 
-Nhờ khóa ngoại, thông tin không bị lặp lại: tên danh mục "Áo" chỉ được ghi đúng một lần trong bảng `categories`, còn mỗi sản phẩm chỉ cần ghi con số 4. Nếu một ngày cửa hàng đổi tên danh mục thành "Áo các loại", bạn chỉ cần sửa một chỗ.
+Nhờ khóa ngoại, thông tin không bị lặp lại: tên danh mục "Tops" chỉ được ghi đúng một lần trong bảng `categories`, còn mỗi sản phẩm chỉ cần ghi con số 4. Nếu một ngày cửa hàng đổi tên danh mục thành "Shirts & Tops", bạn chỉ cần sửa một chỗ.
 
 Đây là các mối liên kết chính trong database:
 
@@ -93,17 +93,14 @@ SELECT * FROM categories;
 
 | category_id | category_name | parent_id |
 |---|---|---|
-| 1 | Thời trang | NULL |
-| 2 | Điện tử | NULL |
-| 3 | Gia dụng | NULL |
-| 4 | Áo | 1 |
-| 5 | Quần | 1 |
-| 6 | Điện thoại | 2 |
-| 7 | Phụ kiện điện tử | 2 |
-| 8 | Nhà bếp | 3 |
-| 9 | Sách | NULL |
+| 1 | Clothing | NULL |
+| 2 | Electronics | NULL |
+| 3 | Home | NULL |
+| 4 | Tops | 1 |
+| 5 | Phones | 2 |
+| 6 | Accessories | 2 |
 
-"Áo" và "Quần" có `parent_id = 1`, nghĩa là chúng là danh mục con của "Thời trang". Các danh mục gốc như "Thời trang", "Điện tử", "Gia dụng" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm chỉ được gắn vào danh mục con. Riêng danh mục "Sách" hiện chưa có sản phẩm nào.
+"Tops" có `parent_id = 1`, nghĩa là nó là danh mục con của "Clothing"; "Phones" và "Accessories" là danh mục con của "Electronics". Các danh mục gốc "Clothing", "Electronics", "Home" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm có thể gắn vào danh mục gốc hoặc danh mục con: "Rain Jacket" nằm thẳng trong "Clothing", còn "Basic T-Shirt" nằm trong "Tops".
 
 ## Dữ liệu có "khuyết điểm" thật
 
@@ -121,7 +118,7 @@ Những "khuyết điểm" này là nơi các câu lệnh SQL hay bị sai nhấ
 Bạn vừa dạo một vòng quanh database cửa hàng. Những điều cần ghi nhớ:
 
 - database có 10 bảng, mỗi bảng chứa một loại đối tượng;
-- tiền tính bằng **nghìn đồng**; trạng thái đơn hàng và phương thức thanh toán được ghi bằng **mã chữ thường**;
+- tiền tính bằng **đô la Mỹ**; trạng thái đơn hàng và phương thức thanh toán được ghi bằng **mã chữ thường**;
 - **khóa chính** giúp xác định đúng một dòng; **khóa ngoại** trỏ tới khóa chính của bảng khác để các bảng liên kết với nhau;
 - `orders` có một dòng cho mỗi đơn, còn `order_items` có một dòng cho mỗi sản phẩm trong đơn;
 - dữ liệu có `NULL`, tên nhập lộn xộn và những "khoảng trống" có chủ đích để bạn luyện tập.
@@ -141,14 +138,14 @@ Muốn biết một sản phẩm thuộc danh mục nào, bạn xem cột nào?
 
 ### Câu 2
 
-Một sản phẩm có `price = 650`. Giá thật của sản phẩm là bao nhiêu?
+Một sản phẩm có `price = 45`. Giá thật của sản phẩm là bao nhiêu?
 
-- A. 650 đ
-- B. 6.500 đ
-- C. 650.000 đ
-- D. 6.500.000 đ
+- A. 45 đô la
+- B. 45 cent
+- C. 4.500 đô la
+- D. 45.000 đồng
 
-**Đáp án: C.** Tiền trong khóa học tính bằng nghìn đồng: 650 × 1.000 = 650.000 đ.
+**Đáp án: A.** Tiền trong khóa học tính bằng đô la Mỹ, ghi bằng số nguyên: `price = 45` là 45 đô la.
 
 ### Câu 3
 
@@ -174,11 +171,7 @@ Bảng nào lưu **từng sản phẩm** trong một đơn hàng, kèm số lư�
 
 ### Câu 5
 
-Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2025 trên một dòng. Câu lệnh sau trả về bao nhiêu dòng?
-
-```sql
-SELECT * FROM months;
-```
+Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2025 trên một dòng. Bảng có bao nhiêu dòng?
 
 - A. 12
 - B. 24
@@ -187,24 +180,11 @@ SELECT * FROM months;
 
 **Đáp án: B.** Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng.
 
-**Kết quả:**
-
-| month_start | year | month | quarter |
-|---|---|---|---|
-| 2024-01-01 | 2024 | 1 | 1 |
-| 2024-02-01 | 2024 | 2 | 1 |
-| 2024-03-01 | 2024 | 3 | 1 |
-| 2024-04-01 | 2024 | 4 | 2 |
-
-*… và 20 dòng nữa*
-
 ## Thực hành
 
 ### Bài 1. Làm quen bảng khách hàng
 
-Hiển thị toàn bộ bảng `customers`. Quan sát cột `full_name` và tìm ít nhất hai tên được nhập **không chuẩn** (sai chữ hoa chữ thường hoặc thừa khoảng trắng).
-
-Gợi ý: so sánh cách viết hoa của các tên với nhau, chú ý các khách số 2, 3, 4, 5. Trong kết quả dưới đây, dấu · biểu thị một khoảng trắng.
+Hiển thị toàn bộ bảng `customers`.
 
 **Lời giải**
 
@@ -212,35 +192,11 @@ Gợi ý: so sánh cách viết hoa của các tên với nhau, chú ý các kh�
 SELECT * FROM customers;
 ```
 
-**Kết quả:**
-
-| customer_id | full_name | email | phone | city | joined_date |
-|---|---|---|---|---|---|
-| 1 | 'Nguyễn·Văn·An' | 'an.nguyen@mail.vn' | '0901234567' | 'Hà·Nội' | 2023-01-15 |
-| 2 | 'trần·thị·bình' | NULL | '0912345678' | 'TP.·Hồ·Chí·Minh' | 2023-02-20 |
-| 3 | '··Lê·Văn·Cường' | 'cuong.le@mail.vn' | NULL | 'Đà·Nẵng' | 2023-03-05 |
-| 4 | 'PHẠM·THỊ·DUNG·' | 'Dung.Pham@Mail.vn' | '0987654321' | 'Hà·Nội' | 2023-04-10 |
-| 5 | 'Hoàng··Minh·Đức' | 'duc.hoang@mail.vn' | '0978123456' | 'Cần·Thơ' | 2023-05-12 |
-| 6 | 'Vũ·Thị·Em' | 'em.vu@mail.vn' | '0965432187' | 'TP.·Hồ·Chí·Minh' | 2023-06-18 |
-| 7 | 'Đỗ·Văn·Giang' | NULL | NULL | 'Hải·Phòng' | 2023-07-22 |
-| 8 | 'Bùi·Thị·Hạnh' | 'hanh.bui@mail.vn' | '0934567812' | 'Hà·Nội' | 2023-09-01 |
-| 9 | 'Ngô·Quốc·Khánh' | 'khanh.ngo@mail.vn' | '0923456781' | 'Đà·Nẵng' | 2024-01-10 |
-| 10 | 'Dương·Thị·Lan' | 'lan.duong@mail.vn' | '0945678123' | 'Nha·Trang' | 2024-03-15 |
-| 11 | 'Lý·Văn·Minh' | 'minh.ly@mail.vn' | NULL | 'TP.·Hồ·Chí·Minh' | 2024-05-20 |
-| 12 | 'Trương·Thị·Ngân' | 'ngan.truong@mail.vn' | '0956781234' | 'Hà·Nội' | 2024-08-08 |
-| 13 | 'Hồ·Văn·Phát' | NULL | '0967812345' | 'Cần·Thơ' | 2025-02-14 |
-| 14 | 'Kiều·Thị·Quyên' | 'quyen.kieu@mail.vn' | '0978901234' | 'Nha·Trang' | 2025-06-01 |
-| 15 | 'Lâm·Văn·Sơn' | 'son.lam@mail.vn' | '0989012345' | 'Hà·Nội' | 2025-09-09 |
-
-*Dấu · biểu thị một khoảng trắng.*
-
-Các tên không chuẩn là: "trần thị bình" (viết thường hết), "  Lê Văn Cường" (thừa khoảng trắng ở đầu), "PHẠM THỊ DUNG " (viết hoa hết và thừa khoảng trắng ở cuối), "Hoàng  Minh Đức" (hai khoảng trắng ở giữa). Khoảng trắng thừa rất khó thấy bằng mắt; ở bài B25 bạn sẽ học hàm `LENGTH` để phát hiện chúng, và chuẩn hóa tên ở bài B30.
+Cột `full_name` có bốn tên được nhập không chuẩn: "bob martin" (viết thường hết), "  Carol White" (thừa khoảng trắng ở đầu), "DANA LEE " (viết hoa hết và thừa khoảng trắng ở cuối), "Evan  Brooks" (hai khoảng trắng ở giữa). Khoảng trắng thừa rất khó thấy bằng mắt; ở bài B25 bạn sẽ học hàm `LENGTH` để phát hiện chúng, và chuẩn hóa tên ở bài B30.
 
 ### Bài 2. Làm quen bảng đánh giá
 
-Hiển thị toàn bộ bảng `reviews`. Có bao nhiêu đánh giá, và cột nào có giá trị `NULL`?
-
-Gợi ý: đếm số dòng trong kết quả, rồi nhìn từng cột xem cột nào có ô `NULL`.
+Hiển thị toàn bộ bảng `reviews`.
 
 **Lời giải**
 
@@ -248,29 +204,4 @@ Gợi ý: đếm số dòng trong kết quả, rồi nhìn từng cột xem cộ
 SELECT * FROM reviews;
 ```
 
-**Kết quả:**
-
-| review_id | product_id | customer_id | rating | review_date | comment |
-|---|---|---|---|---|---|
-| 1 | 1 | 1 | 5 | 2024-01-12 | Vải mát, mặc thoải mái |
-| 2 | 1 | 2 | 4 | 2024-05-25 | NULL |
-| 3 | 6 | 2 | 5 | 2024-01-30 | Máy chạy mượt |
-| 4 | 6 | 4 | 4 | 2024-03-15 | Pin tốt |
-| 5 | 6 | 6 | 3 | 2024-11-20 | NULL |
-| 6 | 8 | 4 | 4 | 2024-03-18 | Âm thanh ổn |
-| 7 | 8 | 7 | 2 | 2024-06-10 | Hay mất kết nối |
-| 8 | 8 | 8 | 5 | 2024-11-25 | NULL |
-| 9 | 12 | 3 | 5 | 2024-02-10 | Chiên giòn, dễ vệ sinh |
-| 10 | 12 | 10 | 4 | 2024-10-05 | NULL |
-| 11 | 12 | 1 | 5 | 2025-04-25 | Mua lần hai vẫn hài lòng |
-| 12 | 4 | 1 | 3 | 2024-02-20 | Form hơi rộng |
-| 13 | 4 | 2 | 4 | 2025-01-15 | NULL |
-| 14 | 15 | 6 | 4 | 2024-04-15 | NULL |
-| 15 | 15 | 5 | 5 | 2024-12-28 | Xay êm |
-| 16 | 7 | 8 | 5 | 2024-06-16 | Camera đẹp |
-| 17 | 16 | 9 | 2 | 2025-01-30 | Đeo lâu bị đau tai |
-| 18 | 2 | 4 | 4 | 2024-10-20 | NULL |
-| 19 | 13 | 3 | 5 | 2024-07-12 | Dao sắc |
-| 20 | 17 | 4 | 3 | 2024-03-12 | NULL |
-
-Có **20 đánh giá**. Cột `comment` có nhiều ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét.
+Có **8 đánh giá**. Cột `comment` có ba ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét.

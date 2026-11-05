@@ -1,6 +1,5 @@
 {
   "unit": "basic-01",
-  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -20,7 +19,7 @@
         "text": "Điểm mấu chốt nằm ở chữ *cấu trúc*. Một file thông thường có thể có cấu trúc, cũng có thể không. Chẳng hạn, đây là một file ghi chú công việc:"
       },
       {
-        "plain": "Thứ 2: gọi nhà cung cấp May Việt\nThứ 3 - kiểm kho áo thun (gấp!)\ngửi báo giá cho anh An trước thứ 5"
+        "plain": "Mon: call supplier Northwind Apparel\nTue - check T-shirt stock (urgent!)\nsend the quote to Alice before Thu"
       },
       {
         "text": "Với chúng ta, file này khá dễ hiểu: mỗi dòng là một việc cần làm. Nhưng với máy tính, nó chỉ là một chuỗi ký tự. Máy không biết đâu là ngày, đâu là nội dung, việc nào gấp. Muốn tìm \"những việc có hạn trong tuần này\", bạn phải viết riêng một chương trình đọc từng dòng và đoán xem người viết đã ghi theo kiểu gì."
@@ -30,10 +29,10 @@
       },
       {
         "table": [
-          ["ngay_han", "noi_dung", "muc_do"],
-          ["2025-12-01", "Gọi nhà cung cấp May Việt", "bình thường"],
-          ["2025-12-02", "Kiểm kho áo thun", "gấp"],
-          ["2025-12-04", "Gửi báo giá cho anh An", "bình thường"]
+          ["due_date", "task", "priority"],
+          ["2025-12-01", "Call supplier Northwind Apparel", "normal"],
+          ["2025-12-02", "Check T-shirt stock", "urgent"],
+          ["2025-12-04", "Send the quote to Alice", "normal"]
         ]
       },
       {
@@ -249,7 +248,7 @@
         ]
       },
       {
-        "question": "Trong một bảng `khach_hang`, mỗi **dòng** đại diện cho điều gì?",
+        "question": "Trong bảng `customers`, mỗi **dòng** đại diện cho điều gì?",
         "options": [
           {
             "text": "Một khách hàng cụ thể",
@@ -285,25 +284,11 @@
           },
           {
             "text": "Câu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả."
-          },
-          {
-            "text": "Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?"
           }
         ],
         "tables": ["departments"],
         "reference": "SELECT * FROM departments",
         "names": [],
-        "result": {
-          "table": [
-            ["department_id", "department_name", "location"],
-            ["1", "Ban Giám đốc", "Hà Nội"],
-            ["2", "Kinh doanh", "Hà Nội"],
-            ["3", "Kỹ thuật", "TP. Hồ Chí Minh"],
-            ["4", "Marketing", "TP. Hồ Chí Minh"],
-            ["5", "Kho vận", "Đà Nẵng"],
-            ["6", "Pháp chế", "Hà Nội"]
-          ]
-        },
         "preview": {
           "columns": ["department_id", "department_name", "location"],
           "rows": [
@@ -323,24 +308,13 @@
         "title": "Tự viết câu lệnh",
         "task": [
           {
-            "text": "Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**."
+            "text": "Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này."
           }
         ],
         "tables": ["suppliers"],
         "reference": "SELECT * FROM suppliers",
         "names": [],
-        "hint": "ô không có giá trị được hiển thị là `NULL`.",
-        "result": {
-          "table": [
-            ["supplier_id", "supplier_name", "contact_name", "phone", "city"],
-            ["1", "Công ty May Việt", "Nguyễn Thị Hoa", "0241000001", "Hà Nội"],
-            ["2", "Điện máy Sao Mai", "Trần Văn Bình", "0281000002", "TP. Hồ Chí Minh"],
-            ["3", "Gia dụng An Phú", "Lê Văn Cường", "0236100003", "Đà Nẵng"],
-            ["4", "Phụ kiện Tân Tiến", "Phạm Thị Dung", "NULL", "Cần Thơ"],
-            ["5", "Thời trang Lụa Xanh", "Hoàng Thị Yến", "0234100005", "Huế"],
-            ["6", "Linh kiện Bắc Hà", "NULL", "0225100006", "Hải Phòng"]
-          ]
-        },
+        "hint": "chỉ cần đổi tên bảng trong câu lệnh của Bài 1.",
         "preview": {
           "columns": ["supplier_id", "supplier_name", "contact_name", "phone", "city"],
           "rows": [
@@ -352,7 +326,7 @@
         },
         "after": [
           {
-            "text": "Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là \"không có giá trị\", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10."
+            "text": "Nhà cung cấp **Pixel Parts** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là \"không có giá trị\", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10."
           }
         ]
       }

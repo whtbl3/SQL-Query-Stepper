@@ -13,20 +13,20 @@ Câu chuyện này không hề hiếm. Mỗi ngày có thêm rất nhiều dữ 
 Điểm mấu chốt nằm ở chữ *cấu trúc*. Một file thông thường có thể có cấu trúc, cũng có thể không. Chẳng hạn, đây là một file ghi chú công việc:
 
 ```text
-Thứ 2: gọi nhà cung cấp May Việt
-Thứ 3 - kiểm kho áo thun (gấp!)
-gửi báo giá cho anh An trước thứ 5
+Mon: call supplier Northwind Apparel
+Tue - check T-shirt stock (urgent!)
+send the quote to Alice before Thu
 ```
 
 Với chúng ta, file này khá dễ hiểu: mỗi dòng là một việc cần làm. Nhưng với máy tính, nó chỉ là một chuỗi ký tự. Máy không biết đâu là ngày, đâu là nội dung, việc nào gấp. Muốn tìm "những việc có hạn trong tuần này", bạn phải viết riêng một chương trình đọc từng dòng và đoán xem người viết đã ghi theo kiểu gì.
 
 Database thì khác. Dữ liệu được sắp xếp theo một khuôn mẫu đã khai báo trước, ví dụ một bảng với các cột rõ ràng:
 
-| ngay_han | noi_dung | muc_do |
+| due_date | task | priority |
 |---|---|---|
-| 2025-12-01 | Gọi nhà cung cấp May Việt | bình thường |
-| 2025-12-02 | Kiểm kho áo thun | gấp |
-| 2025-12-04 | Gửi báo giá cho anh An | bình thường |
+| 2025-12-01 | Call supplier Northwind Apparel | normal |
+| 2025-12-02 | Check T-shirt stock | urgent |
+| 2025-12-04 | Send the quote to Alice | normal |
 
 Mỗi cột chứa một loại thông tin, mỗi dòng là một việc. Nhờ vậy, câu hỏi "việc gấp nào có hạn trước ngày 03/12?" được trả lời gần như ngay lập tức, kể cả khi danh sách có cả triệu dòng.
 
@@ -161,7 +161,7 @@ Hai nhân viên cùng mở một file tồn kho, mỗi người sửa một ch�
 
 ### Câu 6
 
-Trong một bảng `khach_hang`, mỗi **dòng** đại diện cho điều gì?
+Trong bảng `customers`, mỗi **dòng** đại diện cho điều gì?
 
 - A. Một khách hàng cụ thể
 - B. Một thuộc tính như tên hay số điện thoại
@@ -182,32 +182,19 @@ SELECT * FROM departments;
 
 Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả.
 
-Sau khi chạy, trả lời: bảng có bao nhiêu **cột** và bao nhiêu **dòng**? Mỗi dòng là gì?
-
 **Lời giải**
 
 ```sql
 SELECT * FROM departments;
 ```
 
-**Kết quả:**
-
-| department_id | department_name | location |
-|---|---|---|
-| 1 | Ban Giám đốc | Hà Nội |
-| 2 | Kinh doanh | Hà Nội |
-| 3 | Kỹ thuật | TP. Hồ Chí Minh |
-| 4 | Marketing | TP. Hồ Chí Minh |
-| 5 | Kho vận | Đà Nẵng |
-| 6 | Pháp chế | Hà Nội |
-
 Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban.
 
 ### Bài 2. Tự viết câu lệnh
 
-Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này, rồi cho biết nhà cung cấp nào **chưa có số điện thoại**.
+Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này.
 
-Gợi ý: ô không có giá trị được hiển thị là `NULL`.
+Gợi ý: chỉ cần đổi tên bảng trong câu lệnh của Bài 1.
 
 **Lời giải**
 
@@ -215,15 +202,4 @@ Gợi ý: ô không có giá trị được hiển thị là `NULL`.
 SELECT * FROM suppliers;
 ```
 
-**Kết quả:**
-
-| supplier_id | supplier_name | contact_name | phone | city |
-|---|---|---|---|---|
-| 1 | Công ty May Việt | Nguyễn Thị Hoa | 0241000001 | Hà Nội |
-| 2 | Điện máy Sao Mai | Trần Văn Bình | 0281000002 | TP. Hồ Chí Minh |
-| 3 | Gia dụng An Phú | Lê Văn Cường | 0236100003 | Đà Nẵng |
-| 4 | Phụ kiện Tân Tiến | Phạm Thị Dung | NULL | Cần Thơ |
-| 5 | Thời trang Lụa Xanh | Hoàng Thị Yến | 0234100005 | Huế |
-| 6 | Linh kiện Bắc Hà | NULL | 0225100006 | Hải Phòng |
-
-Nhà cung cấp **Phụ kiện Tân Tiến** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là "không có giá trị", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10.
+Nhà cung cấp **Pixel Parts** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là "không có giá trị", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10.

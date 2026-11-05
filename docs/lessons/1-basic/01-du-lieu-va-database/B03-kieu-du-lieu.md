@@ -33,7 +33,7 @@ Cột `column_type` cho biết kiểu của từng cột: `order_id` là số ng
 
 | Nhóm | Kiểu | Ví dụ giá trị | Thường dùng cho |
 |---|---|---|---|
-| Chuỗi | `VARCHAR` | `'Hà Nội'`, `'delivered'` | tên, địa chỉ, mã trạng thái |
+| Chuỗi | `VARCHAR` | `'New York'`, `'delivered'` | tên, địa chỉ, mã trạng thái |
 | Số nguyên | `INTEGER` | `150`, `-3` | số lượng, mã định danh, tiền không có phần lẻ |
 | Số thập phân | `DECIMAL`, `DOUBLE` | `9.5`, `0.25` | tỉ lệ, đơn giá có phần lẻ |
 | Ngày | `DATE` | `DATE '2024-01-05'` | ngày đặt hàng, ngày vào làm |
@@ -46,32 +46,32 @@ Có hai kiểu số thập phân với mục đích khác nhau. `DECIMAL` lưu s
 
 Mỗi kiểu dữ liệu có cách viết riêng:
 
-- **Chuỗi** đặt trong **nháy đơn**: `'Hà Nội'`.
+- **Chuỗi** đặt trong **nháy đơn**: `'New York'`.
 - **Số** viết trực tiếp, phần thập phân dùng **dấu chấm**: `9.5` chứ không phải `9,5`.
 - **Ngày** viết theo thứ tự năm-tháng-ngày, có từ khóa `DATE` phía trước: `DATE '2024-01-05'`.
 
 Bạn có thể dùng `SELECT` để hiển thị các giá trị như vậy mà không cần bảng nào. Từ khóa `AS` đặt tên cho cột kết quả; bạn sẽ học kỹ về nó ở bài B05.
 
 ```sql
-SELECT 'Hà Nội' AS chuoi, 150 AS so_nguyen, 9.5 AS so_thap_phan, DATE '2024-01-05' AS ngay, TRUE AS dung_sai;
+SELECT 'New York' AS city, 150 AS quantity, 9.5 AS score, DATE '2024-01-05' AS order_date, TRUE AS in_stock;
 ```
 
 **Kết quả:**
 
-| chuoi | so_nguyen | so_thap_phan | ngay | dung_sai |
+| city | quantity | score | order_date | in_stock |
 |---|---|---|---|---|
-| Hà Nội | 150 | 9.5 | 2024-01-05 | true |
+| New York | 150 | 9.5 | 2024-01-05 | true |
 
-> **Lưu ý.** Trong SQL, nháy đơn và nháy kép có ý nghĩa khác nhau. Nháy **đơn** dành cho chuỗi; nháy **kép** dành cho **tên** (tên cột, tên bảng). Nếu bạn viết `"Hà Nội"`, hệ thống sẽ đi tìm một cột tên là "Hà Nội" và báo lỗi vì không thấy.
+> **Lưu ý.** Trong SQL, nháy đơn và nháy kép có ý nghĩa khác nhau. Nháy **đơn** dành cho chuỗi; nháy **kép** dành cho **tên** (tên cột, tên bảng). Nếu bạn viết `"New York"`, hệ thống sẽ đi tìm một cột tên là "New York" và báo lỗi vì không thấy.
 
 ```sql
-SELECT "Hà Nội" AS thanh_pho;
+SELECT "New York" AS city;
 ```
 
 **Lỗi**
 
 ```text
-Binder Error: Referenced column "Hà Nội" was not found because the FROM clause is missing
+Binder Error: Referenced column "New York" was not found because the FROM clause is missing
 ```
 
 ## Kiểu dữ liệu quyết định cách so sánh
@@ -79,12 +79,12 @@ Binder Error: Referenced column "Hà Nội" was not found because the FROM claus
 Quay lại câu đố ở đầu bài. Hãy so sánh số với số, và chuỗi với chuỗi:
 
 ```sql
-SELECT 10 < 9 AS so_sanh_so, '10' < '9' AS so_sanh_chuoi;
+SELECT 10 < 9 AS number_compare, '10' < '9' AS text_compare;
 ```
 
 **Kết quả:**
 
-| so_sanh_so | so_sanh_chuoi |
+| number_compare | text_compare |
 |---|---|
 | false | true |
 
@@ -97,7 +97,7 @@ Chính vì vậy, giá tiền, số lượng và mọi thứ cần so sánh lớ
 Một giá trị kiểu `DATE` phải là một ngày có thật. Ngày 30 tháng 2 không tồn tại, nên hệ thống báo lỗi ngay khi bạn viết nó:
 
 ```sql
-SELECT DATE '2024-02-30' AS ngay;
+SELECT DATE '2024-02-30' AS order_date;
 ```
 
 **Lỗi**
@@ -138,7 +138,7 @@ Cột `order_date` (ngày đặt hàng) nên dùng kiểu dữ liệu nào?
 Câu lệnh sau trả về gì?
 
 ```sql
-SELECT '10' < '9' AS kq;
+SELECT '10' < '9' AS result;
 ```
 
 - A. `true`
@@ -148,20 +148,14 @@ SELECT '10' < '9' AS kq;
 
 **Đáp án: A.** Đây là so sánh chuỗi: ký tự đầu `'1'` đứng trước `'9'`, nên `'10'` "nhỏ hơn" `'9'`.
 
-**Kết quả:**
-
-| kq |
-|---|
-| true |
-
 ### Câu 3
 
 Cách viết nào là một **chuỗi** hợp lệ trong SQL chuẩn?
 
-- A. `"Hà Nội"`
-- B. `'Hà Nội'`
-- C. `Hà Nội`
-- D. `DATE 'Hà Nội'`
+- A. `"New York"`
+- B. `'New York'`
+- C. `New York`
+- D. `DATE 'New York'`
 
 **Đáp án: B.** Chuỗi đặt trong nháy đơn. Nháy kép (A) dùng cho tên cột, tên bảng; không có nháy (C) thì hệ thống hiểu là tên; D là cú pháp của giá trị ngày nhưng nội dung không phải ngày.
 
@@ -170,7 +164,7 @@ Cách viết nào là một **chuỗi** hợp lệ trong SQL chuẩn?
 Câu lệnh sau cho kết quả gì?
 
 ```sql
-SELECT DATE '2024-02-30' AS ngay;
+SELECT DATE '2024-02-30' AS order_date;
 ```
 
 - A. `2024-03-01`
@@ -180,15 +174,9 @@ SELECT DATE '2024-02-30' AS ngay;
 
 **Đáp án: D.** Tháng 2 không có ngày 30. Kiểu `DATE` chỉ chấp nhận ngày có thật, và hệ thống không tự "làm tròn" sang ngày gần nhất.
 
-**Lỗi**
-
-```text
-Conversion Error: date field value out of range: "2024-02-30"
-```
-
 ### Câu 5
 
-Bạn viết `SELECT 9,5 AS diem;` với ý định hiển thị điểm 9,5. Chuyện gì xảy ra?
+Bạn viết `SELECT 9,5 AS score;` với ý định hiển thị điểm 9,5. Chuyện gì xảy ra?
 
 - A. Hiển thị đúng 9,5
 - B. Hệ thống hiểu `9` và `5` là hai giá trị riêng, tạo thành hai cột
@@ -201,7 +189,7 @@ Bạn viết `SELECT 9,5 AS diem;` với ý định hiển thị điểm 9,5. Ch
 
 ### Bài 1. Kiểu dữ liệu của bảng sản phẩm
 
-Xem kiểu dữ liệu các cột của bảng `products`. Cột nào là chuỗi, cột nào là số?
+Xem kiểu dữ liệu các cột của bảng `products`.
 
 Gợi ý: dùng lệnh xem cấu trúc bảng đã giới thiệu trong bài, rồi đọc cột `column_type`.
 
@@ -226,20 +214,14 @@ DESCRIBE products;
 
 ### Bài 2. Viết giá trị đúng kiểu
 
-Viết một câu `SELECT` (không dùng bảng nào) trả về một dòng gồm 4 cột: chuỗi `SQL` đặt tên `mon_hoc`, số nguyên `2024` đặt tên `nam`, số thập phân `9.5` đặt tên `diem`, và ngày 31/12/2024 đặt tên `ngay_thi`.
+Viết một câu `SELECT` (không dùng bảng nào) trả về một dòng gồm 4 cột: chuỗi `SQL` đặt tên `subject`, số nguyên `2024` đặt tên `year`, số thập phân `9.5` đặt tên `score`, và ngày 31/12/2024 đặt tên `exam_date`.
 
 Gợi ý: các giá trị cách nhau bởi dấu phẩy, đặt tên bằng `AS`; chuỗi dùng nháy đơn, ngày dùng dạng `DATE 'năm-tháng-ngày'`.
 
 **Lời giải**
 
 ```sql
-SELECT 'SQL' AS mon_hoc, 2024 AS nam, 9.5 AS diem, DATE '2024-12-31' AS ngay_thi;
+SELECT 'SQL' AS subject, 2024 AS year, 9.5 AS score, DATE '2024-12-31' AS exam_date;
 ```
 
-**Kết quả:**
-
-| mon_hoc | nam | diem | ngay_thi |
-|---|---|---|---|
-| SQL | 2024 | 9.5 | 2024-12-31 |
-
-Nếu bạn viết `'2024-12-31'` mà thiếu từ khóa `DATE`, kết quả trông giống hệt nhưng cột `ngay_thi` lại là chuỗi, không phải ngày. Còn nếu viết `9,5`, kết quả sẽ thừa một cột.
+Nếu bạn viết `'2024-12-31'` mà thiếu từ khóa `DATE`, kết quả trông giống hệt nhưng cột `exam_date` lại là chuỗi, không phải ngày. Còn nếu viết `9,5`, kết quả sẽ thừa một cột.
