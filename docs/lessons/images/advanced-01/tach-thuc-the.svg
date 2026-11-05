@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330">
+<text x="24" y="22" font-size="13" fill="var(--color-text)" font-weight="700">Một bảng phẳng</text>
+<text x="32" y="46" font-size="11" fill="var(--color-muted)">đơn</text>
+<rect x="24" y="54" width="46" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="32" y="70" font-size="11" fill="var(--color-text)">5</text>
+<rect x="24" y="82" width="46" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="32" y="98" font-size="11" fill="var(--color-text)">5</text>
+<rect x="24" y="110" width="46" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="32" y="126" font-size="11" fill="var(--color-text)">25</text>
+<text x="82" y="46" font-size="11" fill="var(--color-muted)">khách</text>
+<rect x="74" y="54" width="66" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="82" y="70" font-size="11" fill="var(--color-text)">Dung</text>
+<rect x="74" y="82" width="66" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="82" y="98" font-size="11" fill="var(--color-text)">Dung</text>
+<rect x="74" y="110" width="66" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="82" y="126" font-size="11" fill="var(--color-text)">Dung</text>
+<text x="152" y="46" font-size="11" fill="var(--color-muted)">điện thoại</text>
+<rect x="144" y="54" width="86" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="152" y="70" font-size="11" fill="var(--color-text)">0987…</text>
+<rect x="144" y="82" width="86" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="152" y="98" font-size="11" fill="var(--color-text)">0987…</text>
+<rect x="144" y="110" width="86" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="152" y="126" font-size="11" fill="var(--color-text)">0987…</text>
+<text x="242" y="46" font-size="11" fill="var(--color-muted)">sản phẩm</text>
+<rect x="234" y="54" width="106" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="242" y="70" font-size="11" fill="var(--color-text)">Nova 5</text>
+<rect x="234" y="82" width="106" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="242" y="98" font-size="11" fill="var(--color-text)">Tai nghe Q2</text>
+<rect x="234" y="110" width="106" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="242" y="126" font-size="11" fill="var(--color-text)">Tai nghe Q2</text>
+<text x="352" y="46" font-size="11" fill="var(--color-muted)">giá</text>
+<rect x="344" y="54" width="56" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="352" y="70" font-size="11" fill="var(--color-text)">5990</text>
+<rect x="344" y="82" width="56" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="352" y="98" font-size="11" fill="var(--color-text)">650</text>
+<rect x="344" y="110" width="56" height="24" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="352" y="126" font-size="11" fill="var(--color-text)">650</text>
+<text x="414" y="74" font-size="11" fill="var(--color-trace)">khách, điện thoại</text>
+<text x="414" y="90" font-size="11" fill="var(--color-trace)">và sản phẩm lặp lại:</text>
+<text x="414" y="106" font-size="11" fill="var(--color-trace)">sửa một chỗ, sót chỗ khác</text>
+<line x1="320" y1="150" x2="320" y2="176" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="320.0,176.0 316.5,168.8 323.5,168.8" fill="var(--color-line-2)"/>
+<text x="24" y="200" font-size="13" fill="var(--color-text)" font-weight="700">Tách thành thực thể: mỗi điều ghi một lần</text>
+<rect x="24" y="214" width="140" height="104" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-from)" stroke-width="1"/>
+<text x="34" y="234" font-size="12" fill="var(--clause-from)" font-weight="700" class="code">customers</text>
+<text x="34" y="256" font-size="11" fill="var(--color-text-2)">Dung, 0987…</text>
+<rect x="174" y="214" width="140" height="104" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-join)" stroke-width="1"/>
+<text x="184" y="234" font-size="12" fill="var(--clause-join)" font-weight="700" class="code">orders</text>
+<text x="184" y="256" font-size="11" fill="var(--color-text-2)">5 → Dung</text>
+<text x="184" y="274" font-size="11" fill="var(--color-text-2)">25 → Dung</text>
+<rect x="324" y="214" width="140" height="104" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-group)" stroke-width="1"/>
+<text x="334" y="234" font-size="12" fill="var(--clause-group)" font-weight="700" class="code">products</text>
+<text x="334" y="256" font-size="11" fill="var(--color-text-2)">Nova 5: 5990</text>
+<text x="334" y="274" font-size="11" fill="var(--color-text-2)">Tai nghe Q2: 650</text>
+<rect x="474" y="214" width="140" height="104" rx="8" fill="var(--color-surface-2)" stroke="var(--clause-select)" stroke-width="1"/>
+<text x="484" y="234" font-size="12" fill="var(--clause-select)" font-weight="700" class="code">order_items</text>
+<text x="484" y="256" font-size="11" fill="var(--color-text-2)">5: Nova 5</text>
+<text x="484" y="274" font-size="11" fill="var(--color-text-2)">5: Tai nghe Q2</text>
+<text x="484" y="292" font-size="11" fill="var(--color-text-2)">25: Tai nghe Q2</text>
+</svg>

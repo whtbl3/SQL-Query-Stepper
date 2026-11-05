@@ -23,42 +23,12 @@
       },
       {
         "table": [
-          [
-            "order_id",
-            "total_amount",
-            "product_id",
-            "quantity"
-          ],
-          [
-            "5",
-            "8050",
-            "6",
-            "1"
-          ],
-          [
-            "5",
-            "8050",
-            "8",
-            "2"
-          ],
-          [
-            "5",
-            "8050",
-            "10",
-            "1"
-          ],
-          [
-            "5",
-            "8050",
-            "11",
-            "3"
-          ],
-          [
-            "5",
-            "8050",
-            "17",
-            "2"
-          ]
+          ["order_id", "total_amount", "product_id", "quantity"],
+          ["5", "8050", "6", "1"],
+          ["5", "8050", "8", "2"],
+          ["5", "8050", "10", "1"],
+          ["5", "8050", "11", "3"],
+          ["5", "8050", "17", "2"]
         ],
         "result": true
       },
@@ -72,23 +42,7 @@
         "figure": "intermediate-09/nhan-dong",
         "alt": "Đơn 26 có total_amount 1190 và ba dòng trong order_items; sau khi nối có ba dòng, mỗi dòng đều mang 1190, nên SUM(total_amount) ra 3570, gấp ba tiền thật của đơn",
         "query": "SELECT o.order_id, oi.product_id, o.total_amount FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.order_id = 26",
-        "shows": [
-          [
-            "26",
-            "13",
-            "1190"
-          ],
-          [
-            "26",
-            "14",
-            "1190"
-          ],
-          [
-            "26",
-            "19",
-            "1190"
-          ]
-        ]
+        "shows": [["26", "13", "1190"], ["26", "14", "1190"], ["26", "19", "1190"]]
       },
       {
         "text": "Đây là câu lệnh đã tạo ra con số 44 triệu:"
@@ -100,18 +54,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "customer_id",
-            "tong_tien_sai",
-            "so_dong"
-          ],
-          [
-            "4",
-            "44630",
-            "10"
-          ]
-        ],
+        "table": [["customer_id", "tong_tien_sai", "so_dong"], ["4", "44630", "10"]],
         "result": true
       },
       {
@@ -124,18 +67,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "customer_id",
-            "tong_tien",
-            "so_don"
-          ],
-          [
-            "4",
-            "10570",
-            "4"
-          ]
-        ],
+        "table": [["customer_id", "tong_tien", "so_don"], ["4", "10570", "4"]],
         "result": true
       },
       {
@@ -158,31 +90,11 @@
       },
       {
         "table": [
-          [
-            "order_id",
-            "customer_id",
-            "total_amount"
-          ],
-          [
-            "5",
-            "4",
-            "8050"
-          ],
-          [
-            "15",
-            "4",
-            "1090"
-          ],
-          [
-            "25",
-            "4",
-            "770"
-          ],
-          [
-            "36",
-            "4",
-            "660"
-          ]
+          ["order_id", "customer_id", "total_amount"],
+          ["5", "4", "8050"],
+          ["15", "4", "1090"],
+          ["25", "4", "770"],
+          ["36", "4", "660"]
         ]
       },
       {
@@ -193,61 +105,17 @@
       },
       {
         "table": [
-          [
-            "order_id",
-            "total_amount",
-            "product_id"
-          ],
-          [
-            "5",
-            "8050",
-            "6"
-          ],
-          [
-            "5",
-            "8050",
-            "8"
-          ],
-          [
-            "5",
-            "8050",
-            "10"
-          ],
-          [
-            "5",
-            "8050",
-            "11"
-          ],
-          [
-            "5",
-            "8050",
-            "17"
-          ],
-          [
-            "15",
-            "1090",
-            "2"
-          ],
-          [
-            "15",
-            "1090",
-            "3"
-          ],
-          [
-            "25",
-            "770",
-            "8"
-          ],
-          [
-            "25",
-            "770",
-            "17"
-          ],
-          [
-            "36",
-            "660",
-            "19"
-          ]
+          ["order_id", "total_amount", "product_id"],
+          ["5", "8050", "6"],
+          ["5", "8050", "8"],
+          ["5", "8050", "10"],
+          ["5", "8050", "11"],
+          ["5", "8050", "17"],
+          ["15", "1090", "2"],
+          ["15", "1090", "3"],
+          ["25", "770", "8"],
+          ["25", "770", "17"],
+          ["36", "660", "19"]
         ]
       },
       {
@@ -257,16 +125,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "customer_id",
-            "tong_tien_sai"
-          ],
-          [
-            "4",
-            "44630"
-          ]
-        ]
+        "table": [["customer_id", "tong_tien_sai"], ["4", "44630"]]
       },
       {
         "text": "`SUM` không làm gì sai cả: nó cộng đúng những gì nó nhận được. Lỗi nằm ở chỗ bảng ghép không còn mỗi đơn một dòng nữa."
@@ -287,16 +146,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "so_dong",
-            "tong_sau_khi_noi"
-          ],
-          [
-            "65",
-            "165760"
-          ]
-        ],
+        "table": [["so_dong", "tong_sau_khi_noi"], ["65", "165760"]],
         "result": true
       },
       {
@@ -321,20 +171,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "customer_id",
-            "so_don",
-            "so_chiec",
-            "tong_tien"
-          ],
-          [
-            "4",
-            "4",
-            "17",
-            "10570"
-          ]
-        ],
+        "table": [["customer_id", "so_don", "so_chiec", "tong_tien"], ["4", "4", "17", "10570"]],
         "result": true
       },
       {
@@ -356,18 +193,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "so_dong",
-            "so_danh_gia",
-            "so_chiec"
-          ],
-          [
-            "15",
-            "15",
-            "18"
-          ]
-        ],
+        "table": [["so_dong", "so_danh_gia", "so_chiec"], ["15", "15", "18"]],
         "result": true
       },
       {
@@ -438,14 +264,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "ket_qua"
-              ],
-              [
-                "40250"
-              ]
-            ]
+            "table": [["ket_qua"], ["40250"]]
           }
         ]
       },
@@ -498,14 +317,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "so_dong"
-              ],
-              [
-                "12"
-              ]
-            ]
+            "table": [["so_dong"], ["12"]]
           }
         ]
       },
@@ -542,25 +354,11 @@
             "text": "Với khách 1, viết **một** câu lệnh có nối `orders` và `order_items` để tính: số đơn (`so_don`), tổng số chiếc đã mua (`so_chiec`) và tổng tiền (`tong_tien`). Sau đó viết một câu lệnh kiểm tra `tong_tien`, chỉ dùng bảng `orders`."
           }
         ],
-        "tables": [
-          "orders",
-          "order_items"
-        ],
+        "tables": ["orders", "order_items"],
         "reference": "SELECT COUNT(DISTINCT o.order_id) AS so_don,\n       SUM(oi.quantity) AS so_chiec,\n       SUM(oi.quantity * oi.unit_price) AS tong_tien\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 1",
         "hint": "đếm đơn bằng `COUNT(DISTINCT …)`; tính tiền từ dòng hàng.",
         "result": {
-          "table": [
-            [
-              "so_don",
-              "so_chiec",
-              "tong_tien"
-            ],
-            [
-              "5",
-              "10",
-              "5890"
-            ]
-          ]
+          "table": [["so_don", "so_chiec", "tong_tien"], ["5", "10", "5890"]]
         },
         "after": [
           {
@@ -573,14 +371,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "tong_tien_kiem_tra"
-              ],
-              [
-                "5890"
-              ]
-            ],
+            "table": [["tong_tien_kiem_tra"], ["5890"]],
             "result": true
           },
           {
@@ -601,20 +392,11 @@
             "text": "Theo báo cáo, sản phẩm 8 có 15 đánh giá và bán được 18 chiếc. Hãy viết hai câu lệnh kiểm tra: số đánh giá thật của sản phẩm 8 (chỉ dùng `reviews`) và số chiếc đã bán thật (chỉ dùng `order_items`). Vì sao báo cáo sai?"
           }
         ],
-        "tables": [
-          "reviews"
-        ],
+        "tables": ["reviews"],
         "reference": "SELECT COUNT(*) AS so_danh_gia\nFROM reviews\nWHERE product_id = 8",
         "hint": "đếm riêng từng phía, rồi so với báo cáo.",
         "result": {
-          "table": [
-            [
-              "so_danh_gia"
-            ],
-            [
-              "3"
-            ]
-          ]
+          "table": [["so_danh_gia"], ["3"]]
         },
         "after": [
           {
@@ -624,14 +406,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "so_chiec"
-              ],
-              [
-                "6"
-              ]
-            ],
+            "table": [["so_chiec"], ["6"]],
             "result": true
           },
           {

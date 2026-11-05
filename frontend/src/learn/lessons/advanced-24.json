@@ -60,31 +60,11 @@
       },
       {
         "table": [
-          [
-            "Thời điểm",
-            "Phiên của An",
-            "Phiên của Bình"
-          ],
-          [
-            "1",
-            "Đọc tồn kho: 1. Còn hàng!",
-            ""
-          ],
-          [
-            "2",
-            "",
-            "Đọc tồn kho: 1. Còn hàng!"
-          ],
-          [
-            "3",
-            "Ghi `stock = 0`, tạo đơn hàng",
-            ""
-          ],
-          [
-            "4",
-            "",
-            "Ghi `stock = 0`, tạo đơn hàng"
-          ]
+          ["Thời điểm", "Phiên của An", "Phiên của Bình"],
+          ["1", "Đọc tồn kho: 1. Còn hàng!", ""],
+          ["2", "", "Đọc tồn kho: 1. Còn hàng!"],
+          ["3", "Ghi `stock = 0`, tạo đơn hàng", ""],
+          ["4", "", "Ghi `stock = 0`, tạo đơn hàng"]
         ]
       },
       {
@@ -111,31 +91,15 @@
       },
       {
         "table": [
-          [
-            "Thời điểm",
-            "Phiên của An",
-            "Phiên của Bình"
-          ],
+          ["Thời điểm", "Phiên của An", "Phiên của Bình"],
           [
             "1",
             "`BEGIN TRANSACTION;` và câu `UPDATE` trên: khóa dòng sản phẩm 7, 1 dòng bị ảnh hưởng",
             ""
           ],
-          [
-            "2",
-            "",
-            "`BEGIN TRANSACTION;` và cùng câu `UPDATE`: dòng đang bị khóa, **phải chờ**"
-          ],
-          [
-            "3",
-            "Tạo đơn hàng, `COMMIT;`: khóa được nhả",
-            ""
-          ],
-          [
-            "4",
-            "",
-            "Tiếp tục: tồn kho giờ là 0, điều kiện `stock >= 1` sai, 0 dòng bị ảnh hưởng"
-          ]
+          ["2", "", "`BEGIN TRANSACTION;` và cùng câu `UPDATE`: dòng đang bị khóa, **phải chờ**"],
+          ["3", "Tạo đơn hàng, `COMMIT;`: khóa được nhả", ""],
+          ["4", "", "Tiếp tục: tồn kho giờ là 0, điều kiện `stock >= 1` sai, 0 dòng bị ảnh hưởng"]
         ]
       },
       {
@@ -209,18 +173,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "product_id",
-            "product_name",
-            "stock"
-          ],
-          [
-            "7",
-            "Điện thoại Nova 5 Pro",
-            "0"
-          ]
-        ],
+        "table": [["product_id", "product_name", "stock"], ["7", "Điện thoại Nova 5 Pro", "0"]],
         "result": true
       },
       {
@@ -238,31 +191,11 @@
       },
       {
         "table": [
-          [
-            "Thời điểm",
-            "Phiên A",
-            "Phiên B"
-          ],
-          [
-            "1",
-            "Sửa sản phẩm 4: khóa dòng 4",
-            ""
-          ],
-          [
-            "2",
-            "",
-            "Sửa sản phẩm 8: khóa dòng 8"
-          ],
-          [
-            "3",
-            "Sửa sản phẩm 8: chờ B nhả dòng 8",
-            ""
-          ],
-          [
-            "4",
-            "",
-            "Sửa sản phẩm 4: chờ A nhả dòng 4"
-          ]
+          ["Thời điểm", "Phiên A", "Phiên B"],
+          ["1", "Sửa sản phẩm 4: khóa dòng 4", ""],
+          ["2", "", "Sửa sản phẩm 8: khóa dòng 8"],
+          ["3", "Sửa sản phẩm 8: chờ B nhả dòng 8", ""],
+          ["4", "", "Sửa sản phẩm 4: chờ A nhả dòng 4"]
         ]
       },
       {
@@ -282,30 +215,10 @@
             "Đọc lại một dòng thấy giá trị khác",
             "Chạy lại truy vấn thấy thêm dòng mới"
           ],
-          [
-            "`READ UNCOMMITTED`",
-            "có thể",
-            "có thể",
-            "có thể"
-          ],
-          [
-            "`READ COMMITTED`",
-            "không",
-            "có thể",
-            "có thể"
-          ],
-          [
-            "`REPEATABLE READ`",
-            "không",
-            "không",
-            "có thể"
-          ],
-          [
-            "`SERIALIZABLE`",
-            "không",
-            "không",
-            "không"
-          ]
+          ["`READ UNCOMMITTED`", "có thể", "có thể", "có thể"],
+          ["`READ COMMITTED`", "không", "có thể", "có thể"],
+          ["`REPEATABLE READ`", "không", "không", "có thể"],
+          ["`SERIALIZABLE`", "không", "không", "không"]
         ]
       },
       {
@@ -508,14 +421,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "stock"
-              ],
-              [
-                "7"
-              ]
-            ],
+            "table": [["stock"], ["7"]],
             "result": true
           },
           {
@@ -549,14 +455,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "stock"
-              ],
-              [
-                "16"
-              ]
-            ],
+            "table": [["stock"], ["16"]],
             "result": true
           },
           {
@@ -615,21 +514,9 @@
           },
           {
             "table": [
-              [
-                "product_id",
-                "product_name",
-                "stock"
-              ],
-              [
-                "6",
-                "Điện thoại Nova 5",
-                "25"
-              ],
-              [
-                "7",
-                "Điện thoại Nova 5 Pro",
-                "0"
-              ]
+              ["product_id", "product_name", "stock"],
+              ["6", "Điện thoại Nova 5", "25"],
+              ["7", "Điện thoại Nova 5 Pro", "0"]
             ],
             "result": true
           },

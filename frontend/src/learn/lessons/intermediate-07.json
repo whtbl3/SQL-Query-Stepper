@@ -16,6 +16,30 @@
         "heading": "Hai vai, một bảng"
       },
       {
+        "figure": "intermediate-07/cay-quan-ly",
+        "alt": "Cây quản lý của 17 nhân viên: nhân viên 1 đứng đầu với manager_id NULL; dưới là 2, 3, 4, 5; dưới 2 là 6, 7, 8, dưới 3 là 10, 11, 17, dưới 4 là 13, 14, dưới 5 là 15, 16; 9 dưới 8 và 12 dưới 10",
+        "query": "SELECT employee_id, manager_id FROM employees",
+        "shows": [
+          ["1", "NULL"],
+          ["2", "1"],
+          ["3", "1"],
+          ["4", "1"],
+          ["5", "1"],
+          ["6", "2"],
+          ["7", "2"],
+          ["8", "2"],
+          ["9", "8"],
+          ["10", "3"],
+          ["11", "3"],
+          ["12", "10"],
+          ["13", "4"],
+          ["14", "4"],
+          ["15", "5"],
+          ["16", "5"],
+          ["17", "3"]
+        ]
+      },
+      {
         "text": "Hãy tưởng tượng bạn có hai bản sao của bảng `employees`. Một bản đóng vai **nhân viên**, đặt alias là `e`; bản kia đóng vai **quản lý**, đặt alias là `m`. Quản lý của một nhân viên là người có mã bằng `manager_id` của nhân viên đó, nên khóa nối là `e.manager_id = m.employee_id`."
       },
       {

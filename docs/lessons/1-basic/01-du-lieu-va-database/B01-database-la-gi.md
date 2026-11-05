@@ -34,6 +34,8 @@ Mỗi cột chứa một loại thông tin, mỗi dòng là một việc. Nhờ 
 
 ## Hệ quản trị cơ sở dữ liệu
 
+![Ba người dùng ở cửa hàng, kho và nơi khác gửi câu lệnh SQL tới DBMS; DBMS kiểm tra quyền và tính hợp lệ, đọc ghi kho dữ liệu nhị phân đã khóa, rồi trả bảng kết quả về cho người dùng](images/basic-01/fig-02-dbms-trung-gian.svg)
+
 Nếu dữ liệu được lưu ở dạng chỉ máy tính hiểu, vậy ai đọc và ghi nó cho đúng? Đó là việc của một phần mềm gọi là **hệ quản trị cơ sở dữ liệu** (Database Management System, viết tắt là **DBMS**).
 
 DBMS là người trung gian giữa bạn và dữ liệu. Bạn không trực tiếp mở và sửa các file dữ liệu; bạn gửi yêu cầu cho DBMS, chẳng hạn *"cho tôi danh sách đơn hàng tháng 11"*, và DBMS lo phần còn lại: dữ liệu nằm ở đâu, đọc theo cách nào cho nhanh, rồi trả kết quả về cho bạn. DBMS cũng là người gác cổng: nó kiểm tra bạn có được phép xem dữ liệu đó không, và dữ liệu bạn ghi vào có hợp lệ không.
@@ -73,6 +75,8 @@ Với vài chục dòng dữ liệu, file vẫn ổn. Nhưng khi dữ liệu l�
 **Phân quyền.** Bạn có thể cho nhân viên kho xem số lượng tồn kho nhưng không xem được bảng lương, cho kế toán xem doanh thu nhưng không được sửa đơn hàng.
 
 ## Dữ liệu luôn đúng và an toàn
+
+![Hai làn thời gian so sánh. Với file: tồn kho 100, nhân viên A bán 2 còn 98, nhân viên B nhập 50 thành 150, B lưu sau đè lên A, kết quả 150 là sai. Với DBMS: 100 thành 98 rồi thành 148, kết quả đúng](images/basic-01/fig-04-hai-nguoi-cung-sua.svg)
 
 Một trong những điểm mạnh nhất của DBMS là giữ cho dữ liệu **nhất quán**, tức là luôn tuân theo các quy tắc đã đặt ra.
 

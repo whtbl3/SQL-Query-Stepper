@@ -85,6 +85,8 @@ Cả ba vấn đề có chung một nguyên nhân: bảng đang trộn lẫn **n
 
 ## Tách thành các thực thể
 
+![Một bảng phẳng có ba dòng lặp lại tên và điện thoại của khách Dung cùng tên sản phẩm; tách thành bốn bảng customers, orders, products và order_items, mỗi điều chỉ ghi một lần](images/advanced-01/tach-thuc-the.svg)
+
 Cách giải quyết là tách bảng theo **thực thể**: mỗi loại "thứ" mà doanh nghiệp quan tâm có một bảng riêng, và mỗi bảng chỉ chứa thông tin của chính thứ đó.
 
 1. **Tìm các thực thể.** Đọc lại yêu cầu và gạch chân các danh từ quan trọng: khách hàng, sản phẩm, đơn hàng.

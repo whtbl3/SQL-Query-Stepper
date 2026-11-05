@@ -34,66 +34,16 @@
       },
       {
         "table": [
-          [
-            "customer_id",
-            "full_name",
-            "order_id",
-            "order_date"
-          ],
-          [
-            "10",
-            "Dương Thị Lan",
-            "14",
-            "2024-09-25"
-          ],
-          [
-            "10",
-            "Dương Thị Lan",
-            "24",
-            "2025-05-06"
-          ],
-          [
-            "10",
-            "Dương Thị Lan",
-            "35",
-            "2025-12-05"
-          ],
-          [
-            "11",
-            "Lý Văn Minh",
-            "NULL",
-            "NULL"
-          ],
-          [
-            "12",
-            "Trương Thị Ngân",
-            "NULL",
-            "NULL"
-          ],
-          [
-            "13",
-            "Hồ Văn Phát",
-            "NULL",
-            "NULL"
-          ],
-          [
-            "14",
-            "Kiều Thị Quyên",
-            "26",
-            "2025-06-15"
-          ],
-          [
-            "14",
-            "Kiều Thị Quyên",
-            "33",
-            "2025-11-11"
-          ],
-          [
-            "15",
-            "Lâm Văn Sơn",
-            "NULL",
-            "NULL"
-          ]
+          ["customer_id", "full_name", "order_id", "order_date"],
+          ["10", "Dương Thị Lan", "14", "2024-09-25"],
+          ["10", "Dương Thị Lan", "24", "2025-05-06"],
+          ["10", "Dương Thị Lan", "35", "2025-12-05"],
+          ["11", "Lý Văn Minh", "NULL", "NULL"],
+          ["12", "Trương Thị Ngân", "NULL", "NULL"],
+          ["13", "Hồ Văn Phát", "NULL", "NULL"],
+          ["14", "Kiều Thị Quyên", "26", "2025-06-15"],
+          ["14", "Kiều Thị Quyên", "33", "2025-11-11"],
+          ["15", "Lâm Văn Sơn", "NULL", "NULL"]
         ],
         "result": true
       },
@@ -114,102 +64,22 @@
       },
       {
         "table": [
-          [
-            "customer_id",
-            "full_name",
-            "so_don",
-            "so_dong_ghep"
-          ],
-          [
-            "1",
-            "Nguyễn Văn An",
-            "5",
-            "5"
-          ],
-          [
-            "2",
-            "trần thị bình",
-            "4",
-            "4"
-          ],
-          [
-            "3",
-            "Lê Văn Cường",
-            "4",
-            "4"
-          ],
-          [
-            "4",
-            "PHẠM THỊ DUNG",
-            "4",
-            "4"
-          ],
-          [
-            "6",
-            "Vũ Thị Em",
-            "4",
-            "4"
-          ],
-          [
-            "5",
-            "Hoàng  Minh Đức",
-            "3",
-            "3"
-          ],
-          [
-            "7",
-            "Đỗ Văn Giang",
-            "3",
-            "3"
-          ],
-          [
-            "8",
-            "Bùi Thị Hạnh",
-            "3",
-            "3"
-          ],
-          [
-            "9",
-            "Ngô Quốc Khánh",
-            "3",
-            "3"
-          ],
-          [
-            "10",
-            "Dương Thị Lan",
-            "3",
-            "3"
-          ],
-          [
-            "14",
-            "Kiều Thị Quyên",
-            "2",
-            "2"
-          ],
-          [
-            "11",
-            "Lý Văn Minh",
-            "0",
-            "1"
-          ],
-          [
-            "12",
-            "Trương Thị Ngân",
-            "0",
-            "1"
-          ],
-          [
-            "13",
-            "Hồ Văn Phát",
-            "0",
-            "1"
-          ],
-          [
-            "15",
-            "Lâm Văn Sơn",
-            "0",
-            "1"
-          ]
+          ["customer_id", "full_name", "so_don", "so_dong_ghep"],
+          ["1", "Nguyễn Văn An", "5", "5"],
+          ["2", "trần thị bình", "4", "4"],
+          ["3", "Lê Văn Cường", "4", "4"],
+          ["4", "PHẠM THỊ DUNG", "4", "4"],
+          ["6", "Vũ Thị Em", "4", "4"],
+          ["5", "Hoàng  Minh Đức", "3", "3"],
+          ["7", "Đỗ Văn Giang", "3", "3"],
+          ["8", "Bùi Thị Hạnh", "3", "3"],
+          ["9", "Ngô Quốc Khánh", "3", "3"],
+          ["10", "Dương Thị Lan", "3", "3"],
+          ["14", "Kiều Thị Quyên", "2", "2"],
+          ["11", "Lý Văn Minh", "0", "1"],
+          ["12", "Trương Thị Ngân", "0", "1"],
+          ["13", "Hồ Văn Phát", "0", "1"],
+          ["15", "Lâm Văn Sơn", "0", "1"]
         ],
         "result": true
       },
@@ -248,114 +118,24 @@
       },
       {
         "table": [
-          [
-            "department_id",
-            "department_name",
-            "employee_id",
-            "full_name"
-          ],
-          [
-            "1",
-            "Ban Giám đốc",
-            "1",
-            "Nguyễn Minh Quân"
-          ],
-          [
-            "2",
-            "Kinh doanh",
-            "2",
-            "Trần Thu Hà"
-          ],
-          [
-            "2",
-            "Kinh doanh",
-            "6",
-            "Đặng Thị Mai"
-          ],
-          [
-            "2",
-            "Kinh doanh",
-            "7",
-            "Bùi Văn Long"
-          ],
-          [
-            "2",
-            "Kinh doanh",
-            "8",
-            "Hoàng Anh Tuấn"
-          ],
-          [
-            "2",
-            "Kinh doanh",
-            "9",
-            "Ngô Thị Hương"
-          ],
-          [
-            "3",
-            "Kỹ thuật",
-            "3",
-            "Lê Hoàng Nam"
-          ],
-          [
-            "3",
-            "Kỹ thuật",
-            "10",
-            "Đỗ Quang Huy"
-          ],
-          [
-            "3",
-            "Kỹ thuật",
-            "11",
-            "Lý Thanh Tâm"
-          ],
-          [
-            "3",
-            "Kỹ thuật",
-            "12",
-            "Trịnh Bảo Ngọc"
-          ],
-          [
-            "4",
-            "Marketing",
-            "4",
-            "Phạm Ngọc Lan"
-          ],
-          [
-            "4",
-            "Marketing",
-            "13",
-            "Phan Gia Bảo"
-          ],
-          [
-            "4",
-            "Marketing",
-            "14",
-            "Mai Thùy Linh"
-          ],
-          [
-            "5",
-            "Kho vận",
-            "5",
-            "Võ Đức Thịnh"
-          ],
-          [
-            "5",
-            "Kho vận",
-            "15",
-            "Huỳnh Văn Phúc"
-          ],
-          [
-            "5",
-            "Kho vận",
-            "16",
-            "Châu Ngọc Ánh"
-          ],
-          [
-            "6",
-            "Pháp chế",
-            "NULL",
-            "NULL"
-          ]
+          ["department_id", "department_name", "employee_id", "full_name"],
+          ["1", "Ban Giám đốc", "1", "Nguyễn Minh Quân"],
+          ["2", "Kinh doanh", "2", "Trần Thu Hà"],
+          ["2", "Kinh doanh", "6", "Đặng Thị Mai"],
+          ["2", "Kinh doanh", "7", "Bùi Văn Long"],
+          ["2", "Kinh doanh", "8", "Hoàng Anh Tuấn"],
+          ["2", "Kinh doanh", "9", "Ngô Thị Hương"],
+          ["3", "Kỹ thuật", "3", "Lê Hoàng Nam"],
+          ["3", "Kỹ thuật", "10", "Đỗ Quang Huy"],
+          ["3", "Kỹ thuật", "11", "Lý Thanh Tâm"],
+          ["3", "Kỹ thuật", "12", "Trịnh Bảo Ngọc"],
+          ["4", "Marketing", "4", "Phạm Ngọc Lan"],
+          ["4", "Marketing", "13", "Phan Gia Bảo"],
+          ["4", "Marketing", "14", "Mai Thùy Linh"],
+          ["5", "Kho vận", "5", "Võ Đức Thịnh"],
+          ["5", "Kho vận", "15", "Huỳnh Văn Phúc"],
+          ["5", "Kho vận", "16", "Châu Ngọc Ánh"],
+          ["6", "Pháp chế", "NULL", "NULL"]
         ]
       },
       {
@@ -369,34 +149,13 @@
       },
       {
         "table": [
-          [
-            "department_name",
-            "so_nv"
-          ],
-          [
-            "Kinh doanh",
-            "5"
-          ],
-          [
-            "Kỹ thuật",
-            "4"
-          ],
-          [
-            "Kho vận",
-            "3"
-          ],
-          [
-            "Marketing",
-            "3"
-          ],
-          [
-            "Ban Giám đốc",
-            "1"
-          ],
-          [
-            "Pháp chế",
-            "0"
-          ]
+          ["department_name", "so_nv"],
+          ["Kinh doanh", "5"],
+          ["Kỹ thuật", "4"],
+          ["Kho vận", "3"],
+          ["Marketing", "3"],
+          ["Ban Giám đốc", "1"],
+          ["Pháp chế", "0"]
         ]
       },
       {
@@ -448,24 +207,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "customer_id",
-                "order_id"
-              ],
-              [
-                "1",
-                "1"
-              ],
-              [
-                "2",
-                "2"
-              ],
-              [
-                "3",
-                "3"
-              ]
-            ],
+            "table": [["customer_id", "order_id"], ["1", "1"], ["2", "2"], ["3", "3"]],
             "more": 39
           }
         ]
@@ -497,18 +239,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "customer_id",
-                "a",
-                "b"
-              ],
-              [
-                "11",
-                "1",
-                "0"
-              ]
-            ]
+            "table": [["customer_id", "a", "b"], ["11", "1", "0"]]
           }
         ]
       },
@@ -589,50 +320,19 @@
             "text": "Hiển thị **mọi** khách hàng cùng số đơn đã đặt (`so_don`, kể cả 0): `customer_id`, `full_name`, `so_don`. Sắp `so_don` giảm dần, rồi theo `customer_id`."
           }
         ],
-        "tables": [
-          "customers",
-          "orders"
-        ],
+        "tables": ["customers", "orders"],
         "reference": "SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.full_name\nORDER BY so_don DESC, c.customer_id",
         "ordered": true,
         "hint": "đặt `customers` bên trái, `LEFT JOIN orders`, và đếm một cột của `orders`.",
         "result": {
           "table": [
-            [
-              "customer_id",
-              "full_name",
-              "so_don"
-            ],
-            [
-              "1",
-              "Nguyễn Văn An",
-              "5"
-            ],
-            [
-              "2",
-              "trần thị bình",
-              "4"
-            ],
-            [
-              "3",
-              "Lê Văn Cường",
-              "4"
-            ],
-            [
-              "4",
-              "PHẠM THỊ DUNG",
-              "4"
-            ],
-            [
-              "6",
-              "Vũ Thị Em",
-              "4"
-            ],
-            [
-              "5",
-              "Hoàng  Minh Đức",
-              "3"
-            ]
+            ["customer_id", "full_name", "so_don"],
+            ["1", "Nguyễn Văn An", "5"],
+            ["2", "trần thị bình", "4"],
+            ["3", "Lê Văn Cường", "4"],
+            ["4", "PHẠM THỊ DUNG", "4"],
+            ["6", "Vũ Thị Em", "4"],
+            ["5", "Hoàng  Minh Đức", "3"]
           ],
           "more": 9
         },
@@ -649,57 +349,19 @@
             "text": "Với **mọi** phòng ban, hiển thị `department_name`, `location`, số nhân viên (`so_nv`) và quỹ lương (`quy_luong`). Sắp theo `department_name`."
           }
         ],
-        "tables": [
-          "departments",
-          "employees"
-        ],
+        "tables": ["departments", "employees"],
         "reference": "SELECT d.department_name, d.location,\n       COUNT(e.employee_id) AS so_nv,\n       SUM(e.salary) AS quy_luong\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_name, d.location\nORDER BY d.department_name",
         "ordered": true,
         "hint": "đặt `departments` bên trái; dùng `COUNT(e.employee_id)` và `SUM(e.salary)`. Thử đoán trước: phòng không có nhân viên thì quỹ lương là bao nhiêu?",
         "result": {
           "table": [
-            [
-              "department_name",
-              "location",
-              "so_nv",
-              "quy_luong"
-            ],
-            [
-              "Ban Giám đốc",
-              "Hà Nội",
-              "1",
-              "60000"
-            ],
-            [
-              "Kho vận",
-              "Đà Nẵng",
-              "3",
-              "47000"
-            ],
-            [
-              "Kinh doanh",
-              "Hà Nội",
-              "5",
-              "100000"
-            ],
-            [
-              "Kỹ thuật",
-              "TP. Hồ Chí Minh",
-              "4",
-              "114000"
-            ],
-            [
-              "Marketing",
-              "TP. Hồ Chí Minh",
-              "3",
-              "67000"
-            ],
-            [
-              "Pháp chế",
-              "Hà Nội",
-              "0",
-              "NULL"
-            ]
+            ["department_name", "location", "so_nv", "quy_luong"],
+            ["Ban Giám đốc", "Hà Nội", "1", "60000"],
+            ["Kho vận", "Đà Nẵng", "3", "47000"],
+            ["Kinh doanh", "Hà Nội", "5", "100000"],
+            ["Kỹ thuật", "TP. Hồ Chí Minh", "4", "114000"],
+            ["Marketing", "TP. Hồ Chí Minh", "3", "67000"],
+            ["Pháp chế", "Hà Nội", "0", "NULL"]
           ]
         },
         "after": [
@@ -715,50 +377,19 @@
             "text": "Hiển thị **mọi** sản phẩm: `product_name`, `supplier_name` và `city` (thành phố của nhà cung cấp). Sắp theo `product_name`."
           }
         ],
-        "tables": [
-          "products",
-          "suppliers"
-        ],
+        "tables": ["products", "suppliers"],
         "reference": "SELECT p.product_name, s.supplier_name, s.city\nFROM products p\nLEFT JOIN suppliers s ON p.supplier_id = s.supplier_id\nORDER BY p.product_name",
         "ordered": true,
         "hint": "đặt `products` bên trái và `LEFT JOIN suppliers` theo `supplier_id`.",
         "result": {
           "table": [
-            [
-              "product_name",
-              "supplier_name",
-              "city"
-            ],
-            [
-              "Bình giữ nhiệt 500ml",
-              "NULL",
-              "NULL"
-            ],
-            [
-              "Bộ dao nhà bếp",
-              "Gia dụng An Phú",
-              "Đà Nẵng"
-            ],
-            [
-              "Chảo chống dính 26cm",
-              "Gia dụng An Phú",
-              "Đà Nẵng"
-            ],
-            [
-              "Cáp sạc USB-C",
-              "Phụ kiện Tân Tiến",
-              "Cần Thơ"
-            ],
-            [
-              "Hộp đựng tai nghe",
-              "Phụ kiện Tân Tiến",
-              "Cần Thơ"
-            ],
-            [
-              "Máy xay sinh tố",
-              "Gia dụng An Phú",
-              "Đà Nẵng"
-            ]
+            ["product_name", "supplier_name", "city"],
+            ["Bình giữ nhiệt 500ml", "NULL", "NULL"],
+            ["Bộ dao nhà bếp", "Gia dụng An Phú", "Đà Nẵng"],
+            ["Chảo chống dính 26cm", "Gia dụng An Phú", "Đà Nẵng"],
+            ["Cáp sạc USB-C", "Phụ kiện Tân Tiến", "Cần Thơ"],
+            ["Hộp đựng tai nghe", "Phụ kiện Tân Tiến", "Cần Thơ"],
+            ["Máy xay sinh tố", "Gia dụng An Phú", "Đà Nẵng"]
           ],
           "more": 14
         },

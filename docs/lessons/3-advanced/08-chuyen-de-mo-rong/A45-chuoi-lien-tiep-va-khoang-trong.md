@@ -28,6 +28,8 @@ Ba khách điểm danh trong mười ngày đầu tháng 1 năm 2026. Nhìn bằ
 
 ## Ý tưởng: ngày trừ số thứ tự
 
+![Các ngày 01, 02, 03, 05, 06, 09 tháng 12 với số thứ tự 1 đến 6; ngày trừ số thứ tự ra 0, 0, 0, 1, 1, 3, nên gom được chuỗi 3 ngày, chuỗi 2 ngày và 1 ngày lẻ](images/advanced-45/chuoi-lien-tiep.svg)
+
 Hãy đánh số các ngày điểm danh của mỗi khách theo thứ tự thời gian, rồi lấy **ngày trừ đi số thứ tự**. Trong một chuỗi liên tiếp, ngày tăng 1 và số thứ tự cũng tăng 1, nên hiệu của chúng **không đổi**. Mỗi khi chuỗi bị đứt, ngày nhảy xa hơn số thứ tự, và hiệu nhảy sang một giá trị mới. Hiệu đó trở thành một **mã nhóm**: các ngày cùng mã nhóm thuộc cùng một chuỗi.
 
 ## Câu lệnh được xử lý như thế nào?

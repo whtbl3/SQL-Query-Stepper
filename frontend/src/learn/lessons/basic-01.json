@@ -45,6 +45,10 @@
         "heading": "Hệ quản trị cơ sở dữ liệu"
       },
       {
+        "figure": "basic-01/fig-02-dbms-trung-gian",
+        "alt": "Ba người dùng ở cửa hàng, kho và nơi khác gửi câu lệnh SQL tới DBMS; DBMS kiểm tra quyền và tính hợp lệ, đọc ghi kho dữ liệu nhị phân đã khóa, rồi trả bảng kết quả về cho người dùng"
+      },
+      {
         "text": "Nếu dữ liệu được lưu ở dạng chỉ máy tính hiểu, vậy ai đọc và ghi nó cho đúng? Đó là việc của một phần mềm gọi là **hệ quản trị cơ sở dữ liệu** (Database Management System, viết tắt là **DBMS**)."
       },
       {
@@ -97,6 +101,10 @@
       },
       {
         "heading": "Dữ liệu luôn đúng và an toàn"
+      },
+      {
+        "figure": "basic-01/fig-04-hai-nguoi-cung-sua",
+        "alt": "Hai làn thời gian so sánh. Với file: tồn kho 100, nhân viên A bán 2 còn 98, nhân viên B nhập 50 thành 150, B lưu sau đè lên A, kết quả 150 là sai. Với DBMS: 100 thành 98 rồi thành 148, kết quả đúng"
       },
       {
         "text": "Một trong những điểm mạnh nhất của DBMS là giữ cho dữ liệu **nhất quán**, tức là luôn tuân theo các quy tắc đã đặt ra."

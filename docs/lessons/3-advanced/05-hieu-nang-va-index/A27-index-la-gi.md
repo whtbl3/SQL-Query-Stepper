@@ -26,6 +26,8 @@ Quét toàn bảng không có gì sai: nó đơn giản, và với bảng nhỏ 
 
 ## Index: một bản sao đã sắp xếp
 
+![Không có index, WHERE price = 650 phải kiểm tra cả 20 dòng; có index trên price, các giá đã sắp xếp nên tìm thẳng tới 650 rồi tới dòng đó; cái giá là mỗi lần ghi phải sửa cả index](images/advanced-27/index.svg)
+
 Hãy nghĩ tới phần **chỉ mục** ở cuối một cuốn sách dày: các từ khóa được xếp theo thứ tự chữ cái, mỗi từ khóa kèm số trang nơi nó xuất hiện. Muốn tìm "transaction", bạn không đọc lại cả cuốn sách; bạn lật tới vần T trong chỉ mục, rồi tới đúng trang được ghi.
 
 Index trong database hoạt động y hệt. Một index trên cột `phone` là một cấu trúc riêng, nằm ngoài bảng, chứa mọi giá trị của cột `phone` **đã được sắp xếp**, mỗi giá trị kèm vị trí của dòng tương ứng trong bảng. Các giá trị này được chia thành từng trang, và các trang được tổ chức thành một cái **cây**: tầng trên cùng cho biết nên đi xuống trang nào, tầng dưới cùng chứa các giá trị và vị trí dòng. Cấu trúc phổ biến nhất có tên là **B-tree**.

@@ -8,6 +8,8 @@ Kiểu tấn công này có tên là **SQL injection**: kẻ tấn công không 
 
 ## Ghép chuỗi: dữ liệu biến thành mã
 
+![Người dùng nhập x' OR '1'='1 vào ô email. Ghép chuỗi: dấu nháy đóng chuỗi sớm và OR '1'='1' thành điều kiện đúng với mọi dòng. Dùng tham số: cả chuỗi chỉ là một giá trị để so sánh, ra 0 dòng](images/advanced-38/sql-injection.svg)
+
 Ứng dụng dựng câu lệnh bằng cách ghép ba mảnh: phần đầu cố định, chuỗi người dùng gõ, và dấu nháy đóng. Hãy làm đúng điều đó bằng phép nối chuỗi `||`, để xem câu lệnh được tạo ra. Với một email bình thường:
 
 ```sql

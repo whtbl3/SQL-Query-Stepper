@@ -57,6 +57,8 @@ Câu truy vấn ngắn hơn, và quan trọng hơn, nó không cần biết doan
 
 ## View không chứa dữ liệu
 
+![View doanh_thu_thang chỉ lưu câu truy vấn trên orders và order_items, không lưu dòng; mỗi lần đọc view, câu truy vấn chạy lại trên bảng gốc nên kết quả đổi theo dữ liệu](images/advanced-32/view.svg)
+
 Một view **không phải** là một bản sao dữ liệu. Database chỉ lưu câu truy vấn; mỗi khi bạn đọc view, câu truy vấn đó được chạy lại trên dữ liệu hiện tại. Hãy thử chuyển đơn hàng 34, đang giao, sang trạng thái đã giao, trong một transaction để có thể hoàn tác:
 
 ```sql

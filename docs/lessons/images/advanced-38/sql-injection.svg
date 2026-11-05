@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290">
+<text x="24" y="24" font-size="12" fill="var(--color-muted)">Người dùng nhập vào ô email:</text>
+<rect x="220" y="8" width="200" height="26" rx="6" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="230" y="26" font-size="12" fill="var(--color-trace)" class="code">x' OR '1'='1</text>
+<text x="24" y="70" font-size="13" fill="var(--color-error)" font-weight="700">Ghép chuỗi</text>
+<rect x="24" y="82" width="592" height="50" rx="8" fill="var(--color-error-soft)" stroke="var(--color-error)" stroke-width="1"/>
+<text x="40" y="104" font-size="12" fill="var(--color-text)" class="code">... WHERE email = '</text>
+<text x="186" y="104" font-size="12" fill="var(--color-trace)" font-weight="700" class="code">x' OR '1'='1</text>
+<text x="282" y="104" font-size="12" fill="var(--color-text)" class="code">'</text>
+<text x="40" y="122" font-size="11" fill="var(--color-error)">dấu nháy đóng chuỗi sớm: OR '1'='1' thành điều kiện, đúng với mọi dòng</text>
+<text x="24" y="170" font-size="13" fill="var(--color-success)" font-weight="700">Tham số</text>
+<rect x="24" y="182" width="592" height="70" rx="8" fill="var(--color-success-soft)" stroke="var(--color-success)" stroke-width="1"/>
+<text x="40" y="204" font-size="12" fill="var(--color-text)" class="code">... WHERE email = ?</text>
+<text x="40" y="224" font-size="12" fill="var(--color-text-2)" class="code">?  =  </text>
+<rect x="84" y="210" width="132" height="20" rx="4" fill="var(--color-surface-2)" stroke="var(--color-trace)" stroke-width="1"/>
+<text x="92" y="224" font-size="12" fill="var(--color-trace)" class="code">x' OR '1'='1</text>
+<text x="228" y="224" font-size="11" fill="var(--color-success)">cả chuỗi chỉ là một giá trị để so sánh</text>
+<text x="40" y="244" font-size="11" fill="var(--color-text-2)">không khách nào có email như vậy: 0 dòng</text>
+</svg>

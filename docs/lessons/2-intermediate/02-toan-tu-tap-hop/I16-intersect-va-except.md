@@ -8,6 +8,8 @@ Cả ba câu hỏi đều so sánh hai danh sách: khách mua năm 2024 và khá
 
 ## Ba phép toán trên hai tập hợp
 
+![A gồm 1, 2, 3, 4 và B gồm 3, 4, 5. A UNION B là 1, 2, 3, 4, 5; A INTERSECT B là 3, 4; A EXCEPT B là 1, 2](images/intermediate-16/phep-toan-tap-hop.svg)
+
 Nếu coi mỗi kết quả `SELECT` là một tập hợp các dòng, thì ba toán tử tập hợp tương ứng với ba phép toán quen thuộc:
 
 - `A UNION B`: những dòng có ở A **hoặc** ở B (phép hợp);

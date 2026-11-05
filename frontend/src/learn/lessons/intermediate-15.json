@@ -13,6 +13,10 @@
         "heading": "JOIN ghép ngang, UNION xếp dọc"
       },
       {
+        "figure": "intermediate-15/join-va-union",
+        "alt": "JOIN đặt các cột của bảng B cạnh các cột của bảng A; UNION chồng các dòng của B dưới các dòng của A, hai bên cùng số cột và cột tương ứng cùng kiểu"
+      },
+      {
         "text": "Hãy hình dung hai bảng kết quả như hai tờ giấy."
       },
       {

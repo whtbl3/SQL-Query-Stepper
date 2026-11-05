@@ -8,6 +8,8 @@ Vấn đề là hai nhóm này nằm ở hai bảng khác nhau, và không có k
 
 ## JOIN ghép ngang, UNION xếp dọc
 
+![JOIN đặt các cột của bảng B cạnh các cột của bảng A; UNION chồng các dòng của B dưới các dòng của A, hai bên cùng số cột và cột tương ứng cùng kiểu](images/intermediate-15/join-va-union.svg)
+
 Hãy hình dung hai bảng kết quả như hai tờ giấy.
 
 - `JOIN` đặt hai tờ **cạnh nhau**: mỗi dòng của kết quả có cột của cả hai bảng, và bạn cần một điều kiện để biết dòng nào ghép với dòng nào.

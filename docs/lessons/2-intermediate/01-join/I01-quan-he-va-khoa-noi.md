@@ -47,6 +47,8 @@ LIMIT 5;
 
 ## Quan hệ nhiều–nhiều
 
+![Bên trái: một khách hàng nối với ba đơn hàng. Bên phải: đơn 5 và đơn 26 nối với các sản phẩm 8, 13, 14 qua bảng order_items, mỗi dòng order_items là một đường nối](images/intermediate-01/mot-nhieu-nhieu-nhieu.svg)
+
 Một đơn hàng có **nhiều** sản phẩm, và một sản phẩm lại nằm trong **nhiều** đơn hàng. Quan hệ này không thể lưu bằng một khóa ngoại đơn lẻ: nếu bảng `orders` có cột `product_id`, mỗi đơn chỉ chứa được một sản phẩm.
 
 Cách giải quyết là một **bảng trung gian**, ở đây là `order_items`. Mỗi dòng của `order_items` nối một đơn hàng với một sản phẩm, và có hai khóa ngoại: `order_id` và `product_id`. Ví dụ, sản phẩm 8 nằm trong những đơn sau:

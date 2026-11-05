@@ -153,6 +153,8 @@ Ba hội viên vẫn còn, hai người không còn câu lạc bộ. Còn bảng
 
 ## Chọn chính sách nào?
 
+![Xóa dòng cha 1 còn hai dòng con trỏ tới qua cha_id: mặc định lệnh bị chặn và mọi dòng còn nguyên; ON DELETE CASCADE xóa cả hai dòng con; ON DELETE SET NULL giữ hai dòng con với cha_id là NULL](images/advanced-18/khi-xoa-dong-cha.svg)
+
 Không có một chính sách đúng cho mọi khóa ngoại. Hãy tự hỏi: nếu dòng cha biến mất, dòng con còn ý nghĩa không, và có ai cần nó không?
 
 | Dòng con đối với dòng cha | Chính sách thường chọn | Ví dụ trong cửa hàng |

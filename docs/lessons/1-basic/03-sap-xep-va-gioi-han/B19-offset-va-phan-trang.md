@@ -30,6 +30,8 @@ LIMIT 4 OFFSET 4;
 
 ## Công thức phân trang
 
+![Mười hai dòng đã sắp xếp chia thành ba trang năm dòng: trang 1 là OFFSET 0 LIMIT 5, trang 2 là OFFSET 5 LIMIT 5, trang 3 là OFFSET 10 LIMIT 5 và chỉ còn 2 dòng; công thức OFFSET (n − 1) × 5](images/basic-19/phan-trang.svg)
+
 Với trang thứ `k` (đánh số từ 1) và mỗi trang có `n` dòng:
 
 ```text

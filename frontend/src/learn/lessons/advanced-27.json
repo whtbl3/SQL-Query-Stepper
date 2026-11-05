@@ -32,6 +32,10 @@
         "heading": "Index: một bản sao đã sắp xếp"
       },
       {
+        "figure": "advanced-27/index",
+        "alt": "Không có index, WHERE price = 650 phải kiểm tra cả 20 dòng; có index trên price, các giá đã sắp xếp nên tìm thẳng tới 650 rồi tới dòng đó; cái giá là mỗi lần ghi phải sửa cả index"
+      },
+      {
         "text": "Hãy nghĩ tới phần **chỉ mục** ở cuối một cuốn sách dày: các từ khóa được xếp theo thứ tự chữ cái, mỗi từ khóa kèm số trang nơi nó xuất hiện. Muốn tìm \"transaction\", bạn không đọc lại cả cuốn sách; bạn lật tới vần T trong chỉ mục, rồi tới đúng trang được ghi."
       },
       {

@@ -26,26 +26,10 @@
       },
       {
         "table": [
-          [
-            "customer_id",
-            "so_don",
-            "doanh_thu"
-          ],
-          [
-            "6",
-            "3",
-            "13540"
-          ],
-          [
-            "9",
-            "2",
-            "10580"
-          ],
-          [
-            "8",
-            "3",
-            "10290"
-          ]
+          ["customer_id", "so_don", "doanh_thu"],
+          ["6", "3", "13540"],
+          ["9", "2", "10580"],
+          ["8", "3", "10290"]
         ],
         "result": true
       },
@@ -65,16 +49,7 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [
-          [
-            "employee_id",
-            "so_don"
-          ],
-          [
-            "6",
-            "8"
-          ]
-        ],
+        "table": [["employee_id", "so_don"], ["6", "8"]],
         "result": true
       },
       {
@@ -98,51 +73,15 @@
       },
       {
         "table": [
-          [
-            "Thứ tự",
-            "Mệnh đề",
-            "Làm gì"
-          ],
-          [
-            "1",
-            "`FROM`",
-            "lấy nguồn dữ liệu"
-          ],
-          [
-            "2",
-            "`WHERE`",
-            "lọc dòng"
-          ],
-          [
-            "3",
-            "`GROUP BY`",
-            "chia nhóm"
-          ],
-          [
-            "4",
-            "`HAVING`",
-            "lọc nhóm"
-          ],
-          [
-            "5",
-            "`SELECT`",
-            "tính các cột kết quả, đặt alias"
-          ],
-          [
-            "6",
-            "`DISTINCT`",
-            "loại dòng trùng"
-          ],
-          [
-            "7",
-            "`ORDER BY`",
-            "sắp xếp"
-          ],
-          [
-            "8",
-            "`LIMIT` / `OFFSET`",
-            "cắt kết quả"
-          ]
+          ["Thứ tự", "Mệnh đề", "Làm gì"],
+          ["1", "`FROM`", "lấy nguồn dữ liệu"],
+          ["2", "`WHERE`", "lọc dòng"],
+          ["3", "`GROUP BY`", "chia nhóm"],
+          ["4", "`HAVING`", "lọc nhóm"],
+          ["5", "`SELECT`", "tính các cột kết quả, đặt alias"],
+          ["6", "`DISTINCT`", "loại dòng trùng"],
+          ["7", "`ORDER BY`", "sắp xếp"],
+          ["8", "`LIMIT` / `OFFSET`", "cắt kết quả"]
         ]
       },
       {
@@ -180,66 +119,18 @@
       },
       {
         "table": [
-          [
-            "nhom",
-            "so_don",
-            "doanh_thu"
-          ],
-          [
-            "1",
-            "5",
-            "5890"
-          ],
-          [
-            "2",
-            "4",
-            "7870"
-          ],
-          [
-            "3",
-            "3",
-            "3620"
-          ],
-          [
-            "4",
-            "3",
-            "9910"
-          ],
-          [
-            "5",
-            "1",
-            "990"
-          ],
-          [
-            "6",
-            "3",
-            "13540"
-          ],
-          [
-            "7",
-            "1",
-            "740"
-          ],
-          [
-            "8",
-            "3",
-            "10290"
-          ],
-          [
-            "9",
-            "2",
-            "10580"
-          ],
-          [
-            "10",
-            "2",
-            "2920"
-          ],
-          [
-            "14",
-            "2",
-            "4070"
-          ]
+          ["nhom", "so_don", "doanh_thu"],
+          ["1", "5", "5890"],
+          ["2", "4", "7870"],
+          ["3", "3", "3620"],
+          ["4", "3", "9910"],
+          ["5", "1", "990"],
+          ["6", "3", "13540"],
+          ["7", "1", "740"],
+          ["8", "3", "10290"],
+          ["9", "2", "10580"],
+          ["10", "2", "2920"],
+          ["14", "2", "4070"]
         ]
       },
       {
@@ -253,26 +144,10 @@
       },
       {
         "table": [
-          [
-            "customer_id",
-            "so_don",
-            "doanh_thu"
-          ],
-          [
-            "6",
-            "3",
-            "13540"
-          ],
-          [
-            "9",
-            "2",
-            "10580"
-          ],
-          [
-            "8",
-            "3",
-            "10290"
-          ]
+          ["customer_id", "so_don", "doanh_thu"],
+          ["6", "3", "13540"],
+          ["9", "2", "10580"],
+          ["8", "3", "10290"]
         ]
       },
       {
@@ -378,28 +253,7 @@
             "text": "**Kết quả:**"
           },
           {
-            "table": [
-              [
-                "employee_id",
-                "so_don"
-              ],
-              [
-                "6",
-                "8"
-              ],
-              [
-                "7",
-                "7"
-              ],
-              [
-                "8",
-                "7"
-              ],
-              [
-                "9",
-                "7"
-              ]
-            ]
+            "table": [["employee_id", "so_don"], ["6", "8"], ["7", "7"], ["8", "7"], ["9", "7"]]
           }
         ]
       },
@@ -458,22 +312,11 @@
             "text": "Tìm những nhân viên phụ trách từ 8 đơn hàng trở lên, **không tính đơn online**. Hiển thị `employee_id` và `so_don`."
           }
         ],
-        "tables": [
-          "orders"
-        ],
+        "tables": ["orders"],
         "reference": "SELECT employee_id, COUNT(*) AS so_don\nFROM orders\nWHERE employee_id IS NOT NULL\nGROUP BY employee_id\nHAVING COUNT(*) >= 8",
         "hint": "loại đơn online trước khi chia nhóm, rồi lọc nhóm bằng `HAVING`.",
         "result": {
-          "table": [
-            [
-              "employee_id",
-              "so_don"
-            ],
-            [
-              "6",
-              "8"
-            ]
-          ]
+          "table": [["employee_id", "so_don"], ["6", "8"]]
         },
         "after": [
           {
@@ -488,34 +331,16 @@
             "text": "Không tính thực tập sinh, phòng ban nào có lương trung bình trên 20000? Hiển thị `department_id`, `so_nv` và `luong_tb` (làm tròn 0 chữ số), sắp `luong_tb` giảm dần."
           }
         ],
-        "tables": [
-          "employees"
-        ],
+        "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees\nWHERE job_title <> 'Thực tập sinh'\nGROUP BY department_id\nHAVING AVG(salary) > 20000\nORDER BY luong_tb DESC",
         "ordered": true,
         "hint": "\"không tính thực tập sinh\" là điều kiện trên từng dòng, dựa vào `job_title`; \"lương trung bình trên 20000\" là điều kiện trên nhóm.",
         "result": {
           "table": [
-            [
-              "department_id",
-              "so_nv",
-              "luong_tb"
-            ],
-            [
-              "1",
-              "1",
-              "60000.0"
-            ],
-            [
-              "3",
-              "4",
-              "28500.0"
-            ],
-            [
-              "4",
-              "3",
-              "22333.0"
-            ]
+            ["department_id", "so_nv", "luong_tb"],
+            ["1", "1", "60000.0"],
+            ["3", "4", "28500.0"],
+            ["4", "3", "22333.0"]
           ]
         },
         "after": [
@@ -534,23 +359,12 @@
             "sql": "SELECT EXTRACT(YEAR FROM order_date) AS nam, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY nam\nHAVING doanh_thu > 40000\nORDER BY nam;"
           }
         ],
-        "tables": [
-          "orders"
-        ],
+        "tables": ["orders"],
         "reference": "SELECT EXTRACT(YEAR FROM order_date) AS nam, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY EXTRACT(YEAR FROM order_date)\nHAVING SUM(total_amount) > 40000\nORDER BY nam",
         "ordered": true,
         "hint": "tìm những chỗ dùng alias ngoài `ORDER BY`, và thay chúng bằng biểu thức gốc.",
         "result": {
-          "table": [
-            [
-              "nam",
-              "doanh_thu"
-            ],
-            [
-              "2024",
-              "41950"
-            ]
-          ]
+          "table": [["nam", "doanh_thu"], ["2024", "41950"]]
         },
         "after": [
           {

@@ -497,7 +497,10 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
 /** Every figure the lessons hold (spec 044), read from the lesson files. */
 function lessonFigures(): { unit: string; index: number; figure: string; caption?: string }[] {
   const dir = path.resolve("src/learn/lessons");
+  // In the browser tests' build a test lesson of the same id replaces the real one.
+  const replaced = new Set(fs.readdirSync(path.resolve("e2e/fixtures/lessons")));
   return fs.readdirSync(dir).flatMap((file) => {
+    if (replaced.has(file)) return [];
     const unit = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
     const blocks: Record<string, string>[] = unit.learn?.blocks ?? [];
     return blocks.flatMap((b, index) =>

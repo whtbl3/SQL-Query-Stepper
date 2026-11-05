@@ -10,6 +10,8 @@ Self join không phải là cú pháp mới. Nó vẫn là `JOIN` hay `LEFT JOIN
 
 ## Hai vai, một bảng
 
+![Cây quản lý của 17 nhân viên: nhân viên 1 đứng đầu với manager_id NULL; dưới là 2, 3, 4, 5; dưới 2 là 6, 7, 8, dưới 3 là 10, 11, 17, dưới 4 là 13, 14, dưới 5 là 15, 16; 9 dưới 8 và 12 dưới 10](images/intermediate-07/cay-quan-ly.svg)
+
 Hãy tưởng tượng bạn có hai bản sao của bảng `employees`. Một bản đóng vai **nhân viên**, đặt alias là `e`; bản kia đóng vai **quản lý**, đặt alias là `m`. Quản lý của một nhân viên là người có mã bằng `manager_id` của nhân viên đó, nên khóa nối là `e.manager_id = m.employee_id`.
 
 ```sql

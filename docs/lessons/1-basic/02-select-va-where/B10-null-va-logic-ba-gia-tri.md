@@ -98,6 +98,8 @@ Hãy đặt hai cách viết cạnh nhau để thấy sự khác biệt.
 
 ## Logic ba giá trị
 
+![Bảng AND và OR với TRUE, FALSE và NULL: FALSE AND NULL là FALSE, TRUE OR NULL là TRUE, các ô còn lại có NULL thì ra NULL; WHERE chỉ giữ dòng có điều kiện là TRUE](images/basic-10/logic-ba-gia-tri.svg)
+
 Khi có `NULL`, mỗi điều kiện có thể nhận **ba** giá trị: `TRUE`, `FALSE` hoặc `NULL`. Bảng chân trị ở bài B07 cần được mở rộng. Cách suy luận dễ nhớ: thay `NULL` bằng "có thể đúng, có thể sai", rồi hỏi xem kết quả có chắc chắn không.
 
 | Biểu thức | Kết quả | Vì sao |

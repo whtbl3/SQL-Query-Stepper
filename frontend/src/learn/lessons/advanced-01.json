@@ -118,6 +118,10 @@
         "heading": "Tách thành các thực thể"
       },
       {
+        "figure": "advanced-01/tach-thuc-the",
+        "alt": "Một bảng phẳng có ba dòng lặp lại tên và điện thoại của khách Dung cùng tên sản phẩm; tách thành bốn bảng customers, orders, products và order_items, mỗi điều chỉ ghi một lần"
+      },
+      {
         "text": "Cách giải quyết là tách bảng theo **thực thể**: mỗi loại \"thứ\" mà doanh nghiệp quan tâm có một bảng riêng, và mỗi bảng chỉ chứa thông tin của chính thứ đó."
       },
       {

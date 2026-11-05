@@ -8,6 +8,8 @@ Bài toán này cần một câu truy vấn có thể **tự gọi lại chính 
 
 ## Cấu trúc của một CTE đệ quy
 
+![CTE đệ quy sinh dãy số: phần neo cho 1, mỗi vòng thêm n + 1 từ dòng vòng trước: 2, 3, 4, 5; vòng 5 không thêm dòng nào vì WHERE n < 5 nên dừng; kết quả gộp là 1 đến 5](images/advanced-43/cte-de-quy.svg)
+
 Một CTE đệ quy được khai báo bằng `WITH RECURSIVE`, và gồm hai phần nối với nhau bằng `UNION ALL`:
 
 - **phần mỏ neo** (*anchor*): một câu `SELECT` bình thường, tạo ra những dòng khởi đầu;
