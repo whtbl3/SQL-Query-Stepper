@@ -34,13 +34,8 @@
         },
         "preview": {
           "columns": ["quarter", "doanh_thu", "cung_ky", "tang_truong"],
-          "rows": [
-            ["1", "84", "742", "-88.7"],
-            ["2", "1046", "244", "328.7"],
-            ["3", "0", "959", "-100"],
-            ["4", "100", "783", "-87.2"]
-          ],
-          "total": 4
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -71,8 +66,8 @@
         "preview": {
           "columns": ["nhom", "dt_2024", "dt_2025", "tang_truong", "ty_trong_2025"],
           "rows": [
-            ["Electronics", "2385", "947", "-60.3", "93.7"],
-            ["Clothing", "122", "64", "-47.5", "6.3"]
+            ["Clothing", "154", "0", "-100", "nan"],
+            ["Electronics", "599", "0", "-100", "nan"]
           ],
           "total": 2
         },
@@ -115,13 +110,11 @@
             "hang"
           ],
           "rows": [
-            ["Ivy Chen", "1", "911", "1", "0", "0", "1"],
-            ["Ben Ortiz", "1", "135", "1", "1", "100", "2"],
-            ["Lucy Grant", "1", "64", "0", "0", "NULL", "3"],
-            ["Henry Ford", "0", "0", "0", "0", "NULL", "4"],
-            ["Tom Baker", "0", "0", "0", "0", "NULL", "4"]
+            ["Ben Ortiz", "0", "0", "0", "0", "NULL", "1"],
+            ["Henry Ford", "0", "0", "0", "0", "NULL", "1"],
+            ["Lucy Grant", "0", "0", "0", "0", "NULL", "1"]
           ],
-          "total": 5
+          "total": 3
         },
         "after": [
           {
@@ -160,11 +153,12 @@
         "preview": {
           "columns": ["customer_id", "full_name", "lien_lac", "ly_do"],
           "rows": [
+            ["1", "Alice Carter", "555-1001", "Rời bỏ"],
             ["2", "bob martin", "555-1002", "Rời bỏ"],
-            ["6", "Fiona Hall", "555-1006", "Rời bỏ"],
-            ["9", "Ian Wright", "ian.wright@mail.com", "Khách mới"]
+            ["3", "  Carol White", "carol.white@mail.com", "Rời bỏ"],
+            ["4", "DANA LEE ", "555-1004", "Rời bỏ"]
           ],
-          "total": 3
+          "total": 4
         },
         "after": [
           {

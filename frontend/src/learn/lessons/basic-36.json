@@ -311,7 +311,7 @@
         },
         "preview": {
           "columns": ["so_sp", "co_gia", "gia_tb", "gia_tb_tinh_ca_null"],
-          "rows": [["12", "11", "168.4", "154.3"]],
+          "rows": [["8", "7", "107.7", "94.3"]],
           "total": 1
         },
         "after": [

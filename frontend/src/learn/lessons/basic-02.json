@@ -33,7 +33,7 @@
           ["`reviews`", "Đánh giá sản phẩm", "`product_id`, `rating`, `comment`"],
           [
             "`months`",
-            "Lịch các tháng từ 01/2024 đến 12/2025",
+            "Lịch các tháng từ 01/2024 đến 12/2024",
             "`month_start`, `year`, `month`, `quarter`"
           ]
         ]
@@ -85,14 +85,14 @@
         "table": [
           ["product_id", "product_name", "category_id", "supplier_id", "price", "stock"],
           ["1", "Basic T-Shirt", "4", "1", "15", "120"],
-          ["2", "Linen Shirt", "4", "5", "32", "45"],
+          ["2", "Linen Shirt", "4", "4", "32", "45"],
           ["3", "Rain Jacket", "1", "1", "45", "0"],
           ["4", "Denim Jeans", "1", "1", "42", "60"],
           ["5", "Nova Phone", "5", "2", "599", "25"],
-          ["6", "Nova Phone Pro", "5", "2", "899", "10"]
+          ["6", "Phone Case", "2", "3", "12", "200"]
         ],
         "result": true,
-        "more": 6
+        "more": 2
       },
       {
         "text": "Sản phẩm \"Basic T-Shirt\" có `category_id` bằng 4. Con số này trỏ tới dòng có `category_id = 4` trong bảng `categories`, tức là danh mục \"Tops\". Cột chứa giá trị trỏ sang khóa chính của một bảng khác gọi là **khóa ngoại** (foreign key)."
@@ -128,13 +128,12 @@
           ["2", "Electronics", "NULL"],
           ["3", "Home", "NULL"],
           ["4", "Tops", "1"],
-          ["5", "Phones", "2"],
-          ["6", "Accessories", "2"]
+          ["5", "Phones", "2"]
         ],
         "result": true
       },
       {
-        "text": "\"Tops\" có `parent_id = 1`, nghĩa là nó là danh mục con của \"Clothing\"; \"Phones\" và \"Accessories\" là danh mục con của \"Electronics\". Các danh mục gốc \"Clothing\", \"Electronics\", \"Home\" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm có thể gắn vào danh mục gốc hoặc danh mục con: \"Rain Jacket\" nằm thẳng trong \"Clothing\", còn \"Basic T-Shirt\" nằm trong \"Tops\"."
+        "text": "\"Tops\" có `parent_id = 1`, nghĩa là nó là danh mục con của \"Clothing\"; \"Phones\" là danh mục con của \"Electronics\". Các danh mục gốc \"Clothing\", \"Electronics\", \"Home\" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm có thể gắn vào danh mục gốc hoặc danh mục con: \"Rain Jacket\" nằm thẳng trong \"Clothing\", còn \"Basic T-Shirt\" nằm trong \"Tops\"."
       },
       {
         "heading": "Dữ liệu có \"khuyết điểm\" thật"
@@ -250,24 +249,24 @@
         ]
       },
       {
-        "question": "Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2025 trên một dòng. Bảng có bao nhiêu dòng?",
+        "question": "Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2024 trên một dòng. Bảng có bao nhiêu dòng?",
         "options": [
           {
             "text": "12",
-            "why": "Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng."
+            "correct": true,
+            "why": "Một năm có 12 tháng, mỗi tháng một dòng."
           },
           {
             "text": "24",
-            "correct": true,
-            "why": "Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng."
+            "why": "Một năm có 12 tháng, mỗi tháng một dòng."
           },
           {
             "text": "25",
-            "why": "Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng."
+            "why": "Một năm có 12 tháng, mỗi tháng một dòng."
           },
           {
             "text": "2",
-            "why": "Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng."
+            "why": "Một năm có 12 tháng, mỗi tháng một dòng."
           }
         ]
       }
@@ -293,13 +292,9 @@
             ["3", "  Carol White", "carol.white@mail.com", "NULL", "Boston", "2023-03-05"],
             ["4", "DANA LEE ", "Dana.Lee@Mail.com", "555-1004", "New York", "2023-04-10"],
             ["5", "Evan  Brooks", "evan.brooks@mail.com", "555-1005", "Austin", "2023-05-12"],
-            ["6", "Fiona Hall", "fiona.hall@mail.com", "555-1006", "Chicago", "2023-06-18"],
-            ["7", "George King", "NULL", "NULL", "Seattle", "2023-07-22"],
-            ["8", "Hannah Scott", "hannah.scott@mail.com", "555-1008", "New York", "2024-01-10"],
-            ["9", "Ian Wright", "ian.wright@mail.com", "NULL", "Boston", "2024-05-20"],
-            ["10", "Julia Adams", "julia.adams@mail.com", "555-1010", "Austin", "2025-02-14"]
+            ["6", "Julia Adams", "NULL", "NULL", "Austin", "2024-02-14"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -322,18 +317,15 @@
           "rows": [
             ["1", "1", "1", "5", "2024-01-12", "Soft and comfy"],
             ["2", "5", "2", "4", "2024-02-28", "NULL"],
-            ["3", "10", "3", "5", "2024-03-15", "Very sharp"],
+            ["3", "2", "3", "2", "2024-03-15", "Shrinks after washing"],
             ["4", "3", "4", "3", "2024-04-20", "NULL"],
-            ["5", "7", "1", "4", "2024-05-30", "Good sound"],
-            ["6", "11", "6", "2", "2024-07-25", "Sticks after a month"],
-            ["7", "6", "2", "5", "2024-09-15", "Fast and smooth"],
-            ["8", "4", "1", "4", "2025-01-20", "NULL"]
+            ["5", "4", "1", "4", "2024-07-20", "Good fit"]
           ],
-          "total": 8
+          "total": 5
         },
         "after": [
           {
-            "text": "Có **8 đánh giá**. Cột `comment` có ba ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét."
+            "text": "Có **5 đánh giá**. Cột `comment` có hai ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét."
           }
         ]
       }

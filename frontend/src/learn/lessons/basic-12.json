@@ -26,15 +26,11 @@
             ["Rain Jacket", "45", "4500"],
             ["Denim Jeans", "42", "4200"],
             ["Nova Phone", "599", "59900"],
-            ["Nova Phone Pro", "899", "89900"],
-            ["Wireless Earbuds", "65", "6500"],
             ["Phone Case", "12", "1200"],
             ["USB-C Cable", "9", "900"],
-            ["Chef Knife Set", "89", "8900"],
-            ["Non-stick Pan", "45", "4500"],
             ["Wool Sweater", "NULL", "NULL"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -60,18 +56,15 @@
             ["Linen Shirt", "45", "32", "1440"],
             ["Denim Jeans", "60", "42", "2520"],
             ["Nova Phone", "25", "599", "14975"],
-            ["Nova Phone Pro", "10", "899", "8990"],
-            ["Wireless Earbuds", "80", "65", "5200"],
             ["Phone Case", "200", "12", "2400"],
             ["USB-C Cable", "300", "9", "2700"],
-            ["Chef Knife Set", "15", "89", "1335"],
             ["Wool Sweater", "50", "NULL", "NULL"]
           ],
-          "total": 10
+          "total": 7
         },
         "after": [
           {
-            "text": "Có 10 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả 2 sản phẩm đã hết hàng."
+            "text": "Có 7 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả sản phẩm đã hết hàng."
           }
         ]
       },
@@ -92,17 +85,14 @@
             ["Grace Hopper", "2015-03-01", "12000", "18000.0"],
             ["Henry Ford", "2016-06-15", "7000", "10500.0"],
             ["Ada Lovelace", "2016-09-01", "7600", "11400.0"],
-            ["Mia Wong", "2018-02-12", "6400", "9600.0"],
-            ["Omar Haddad", "2017-11-20", "5000", "7500.0"],
             ["Lucy Grant", "2019-04-01", "3000", "4500.0"],
-            ["Tom Baker", "2018-08-01", "4400", "6600.0"],
             ["Sam Patel", "2019-10-05", "5600", "8400.0"]
           ],
-          "total": 8
+          "total": 5
         },
         "after": [
           {
-            "text": "Có 8 người được thưởng. Hai lỗi hay gặp ở bài này: viết `salary * 1,5` (dấu phẩy biến thành dấu ngăn cách cột, kết quả thừa một cột), và viết `hire_date < 2020` (so sánh một ngày với một con số, hệ thống báo lỗi)."
+            "text": "Có 5 người được thưởng. Hai lỗi hay gặp ở bài này: viết `salary * 1,5` (dấu phẩy biến thành dấu ngăn cách cột, kết quả thừa một cột), và viết `hire_date < 2020` (so sánh một ngày với một con số, hệ thống báo lỗi)."
           }
         ]
       },
@@ -119,17 +109,12 @@
         "hint": "so sánh `total_amount` (đô la) với 500; có hai điều kiện (tổng tiền và trạng thái) ghép bằng `AND`.",
         "preview": {
           "columns": ["order_id", "customer_id", "status", "total_cents"],
-          "rows": [
-            ["2", "2", "delivered", "61100"],
-            ["8", "2", "delivered", "89900"],
-            ["10", "4", "delivered", "68800"],
-            ["14", "9", "delivered", "91100"]
-          ],
-          "total": 4
+          "rows": [["2", "2", "delivered", "59900"]],
+          "total": 1
         },
         "after": [
           {
-            "text": "Có 4 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 12, một đơn trị giá 899 đô la nhưng đã bị hủy. Còn nếu viết `total_amount >= 50000` (tính theo cent), bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng đô la."
+            "text": "Có 1 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 6, một đơn trị giá 599 đô la nhưng đã bị hủy. Còn nếu viết `total_amount >= 50000` (tính theo cent), bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng đô la."
           },
           {
             "text": "Bốn yêu cầu, bốn câu lệnh, và bạn đã dùng đến gần như mọi thứ của chương: chọn cột, biểu thức, alias, so sánh số, ngày và chuỗi, ghép điều kiện. Ba bài thực hành tiếp theo sẽ đi sâu hơn vào từng loại điều kiện lọc."

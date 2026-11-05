@@ -315,18 +315,14 @@
         "preview": {
           "columns": ["customer_id", "full_name", "so_don", "da_giao", "da_huy"],
           "rows": [
-            ["1", "Alice Carter", "3", "3", "0"],
+            ["1", "Alice Carter", "3", "2", "0"],
             ["2", "bob martin", "2", "2", "0"],
-            ["3", "  Carol White", "2", "2", "0"],
-            ["4", "DANA LEE ", "3", "2", "0"],
+            ["3", "  Carol White", "2", "1", "0"],
+            ["4", "DANA LEE ", "2", "2", "0"],
             ["5", "Evan  Brooks", "1", "0", "1"],
-            ["6", "Fiona Hall", "2", "1", "1"],
-            ["7", "George King", "0", "0", "0"],
-            ["8", "Hannah Scott", "2", "1", "0"],
-            ["9", "Ian Wright", "1", "1", "0"],
-            ["10", "Julia Adams", "0", "0", "0"]
+            ["6", "Julia Adams", "0", "0", "0"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -355,8 +351,8 @@
         },
         "preview": {
           "columns": ["nam", "delivered", "shipping", "pending", "cancelled", "tong"],
-          "rows": [["2024", "9", "0", "0", "1", "10"], ["2025", "3", "1", "1", "1", "6"]],
-          "total": 2
+          "rows": [["2024", "7", "1", "1", "1", "10"]],
+          "total": 1
         },
         "after": [
           {
@@ -386,7 +382,7 @@
         },
         "preview": {
           "columns": ["nhom", "nam_2024", "nam_2025"],
-          "rows": [["Clothing", "122", "0"], ["Electronics", "2385", "911"]],
+          "rows": [["Clothing", "154", "0"], ["Electronics", "599", "0"]],
           "total": 2
         },
         "after": [

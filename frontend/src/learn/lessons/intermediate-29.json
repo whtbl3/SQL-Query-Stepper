@@ -39,13 +39,8 @@
         },
         "preview": {
           "columns": ["product_id", "product_name"],
-          "rows": [
-            ["2", "Linen Shirt"],
-            ["8", "Phone Case"],
-            ["9", "USB-C Cable"],
-            ["12", "Wool Sweater"]
-          ],
-          "total": 4
+          "rows": [["6", "Phone Case"], ["7", "USB-C Cable"], ["8", "Wool Sweater"]],
+          "total": 3
         },
         "after": [
           {
@@ -79,8 +74,8 @@
         },
         "preview": {
           "columns": ["product_id", "product_name"],
-          "rows": [["2", "Linen Shirt"], ["8", "Phone Case"], ["9", "USB-C Cable"]],
-          "total": 3
+          "rows": [["6", "Phone Case"], ["7", "USB-C Cable"]],
+          "total": 2
         },
         "after": [
           {
@@ -116,24 +111,8 @@
         },
         "preview": {
           "columns": ["customer_id", "product_id"],
-          "rows": [
-            ["1", "8"],
-            ["1", "9"],
-            ["2", "8"],
-            ["3", "3"],
-            ["3", "11"],
-            ["4", "4"],
-            ["4", "5"],
-            ["4", "7"],
-            ["4", "8"],
-            ["6", "1"],
-            ["8", "1"],
-            ["8", "2"],
-            ["8", "9"],
-            ["9", "6"],
-            ["9", "8"]
-          ],
-          "total": 15
+          "rows": [["1", "6"], ["1", "7"], ["2", "4"], ["4", "1"], ["4", "2"], ["4", "4"]],
+          "total": 6
         },
         "after": [
           {
@@ -166,7 +145,7 @@
         },
         "preview": {
           "columns": ["product_name", "so_danh_gia", "diem_tb"],
-          "rows": [["Non-stick Pan", "1", "2"], ["Rain Jacket", "1", "3"]],
+          "rows": [["Linen Shirt", "1", "2"], ["Rain Jacket", "1", "3"]],
           "total": 2
         },
         "after": [

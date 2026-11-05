@@ -44,20 +44,16 @@
         "preview": {
           "columns": ["product_name", "category_name", "so_luong", "doanh_thu", "hang"],
           "rows": [
-            ["Nova Phone Pro", "Phones", "2", "1798", "1"],
-            ["Nova Phone", "Phones", "2", "1198", "2"],
-            ["Wireless Earbuds", "Accessories", "3", "195", "3"],
-            ["Non-stick Pan", "Home", "3", "135", "4"],
-            ["Denim Jeans", "Clothing", "3", "126", "5"],
-            ["Linen Shirt", "Tops", "3", "96", "6"],
-            ["Basic T-Shirt", "Tops", "6", "90", "7"],
-            ["Rain Jacket", "Clothing", "2", "90", "7"],
-            ["Chef Knife Set", "Home", "1", "89", "9"],
-            ["USB-C Cable", "Accessories", "9", "81", "10"],
-            ["Phone Case", "Accessories", "5", "60", "11"],
-            ["Wool Sweater", "Clothing", "0", "0", "12"]
+            ["Nova Phone", "Phones", "1", "599", "1"],
+            ["Denim Jeans", "Clothing", "3", "126", "2"],
+            ["Basic T-Shirt", "Tops", "6", "90", "3"],
+            ["Linen Shirt", "Tops", "2", "64", "4"],
+            ["USB-C Cable", "Electronics", "7", "63", "5"],
+            ["Rain Jacket", "Clothing", "1", "45", "6"],
+            ["Phone Case", "Electronics", "3", "36", "7"],
+            ["Wool Sweater", "Clothing", "0", "0", "8"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -94,19 +90,15 @@
         "preview": {
           "columns": ["product_name", "doanh_thu", "ty_trong", "ty_trong_luy_ke"],
           "rows": [
-            ["Nova Phone Pro", "1798", "45.4", "45.4"],
-            ["Nova Phone", "1198", "30.3", "75.7"],
-            ["Wireless Earbuds", "195", "4.9", "80.6"],
-            ["Non-stick Pan", "135", "3.4", "84"],
-            ["Denim Jeans", "126", "3.2", "87.2"],
-            ["Linen Shirt", "96", "2.4", "89.6"],
-            ["Basic T-Shirt", "90", "2.3", "91.9"],
-            ["Rain Jacket", "90", "2.3", "94.2"],
-            ["Chef Knife Set", "89", "2.2", "96.4"],
-            ["USB-C Cable", "81", "2", "98.5"],
-            ["Phone Case", "60", "1.5", "100"]
+            ["Nova Phone", "599", "58.6", "58.6"],
+            ["Denim Jeans", "126", "12.3", "70.9"],
+            ["Basic T-Shirt", "90", "8.8", "79.7"],
+            ["Linen Shirt", "64", "6.3", "85.9"],
+            ["USB-C Cable", "63", "6.2", "92.1"],
+            ["Rain Jacket", "45", "4.4", "96.5"],
+            ["Phone Case", "36", "3.5", "100"]
           ],
-          "total": 11
+          "total": 7
         },
         "after": [
           {
@@ -138,14 +130,8 @@
         },
         "preview": {
           "columns": ["product_name", "dt_2025", "hang_2025", "hang_2024", "thay_doi"],
-          "rows": [
-            ["Nova Phone Pro", "899", "1", "2", "1"],
-            ["Non-stick Pan", "90", "2", "7", "5"],
-            ["Denim Jeans", "84", "3", "10", "7"],
-            ["Linen Shirt", "64", "4", "11", "7"],
-            ["Rain Jacket", "45", "5", "7", "2"]
-          ],
-          "total": 5
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -179,8 +165,8 @@
         },
         "preview": {
           "columns": ["san_pham_1", "san_pham_2", "so_don"],
-          "rows": [["Nova Phone", "Phone Case", "2"]],
-          "total": 1
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

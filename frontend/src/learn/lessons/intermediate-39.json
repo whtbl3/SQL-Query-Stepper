@@ -362,20 +362,16 @@
         "preview": {
           "columns": ["product_name", "price", "hang", "hang_lien_tuc"],
           "rows": [
-            ["Nova Phone Pro", "899", "1", "1"],
-            ["Nova Phone", "599", "2", "2"],
-            ["Chef Knife Set", "89", "3", "3"],
-            ["Wireless Earbuds", "65", "4", "4"],
-            ["Non-stick Pan", "45", "5", "5"],
-            ["Rain Jacket", "45", "5", "5"],
-            ["Denim Jeans", "42", "7", "6"],
-            ["Linen Shirt", "32", "8", "7"],
-            ["Basic T-Shirt", "15", "9", "8"],
-            ["Phone Case", "12", "10", "9"],
-            ["USB-C Cable", "9", "11", "10"],
-            ["Wool Sweater", "NULL", "12", "11"]
+            ["Nova Phone", "599", "1", "1"],
+            ["Rain Jacket", "45", "2", "2"],
+            ["Denim Jeans", "42", "3", "3"],
+            ["Linen Shirt", "32", "4", "4"],
+            ["Basic T-Shirt", "15", "5", "5"],
+            ["Phone Case", "12", "6", "6"],
+            ["USB-C Cable", "9", "7", "7"],
+            ["Wool Sweater", "NULL", "8", "8"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -410,15 +406,12 @@
         "preview": {
           "columns": ["full_name", "tong_tien", "hang"],
           "rows": [
-            ["bob martin", "1510", "1"],
-            ["Ian Wright", "911", "2"],
-            ["DANA LEE ", "775", "3"],
-            ["Alice Carter", "283", "4"],
-            ["  Carol White", "224", "5"],
-            ["Hannah Scott", "95", "6"],
-            ["Fiona Hall", "60", "7"]
+            ["bob martin", "683", "1"],
+            ["DANA LEE ", "164", "2"],
+            ["Alice Carter", "84", "3"],
+            ["  Carol White", "32", "4"]
           ],
-          "total": 7
+          "total": 4
         },
         "after": [
           {
@@ -453,11 +446,9 @@
           "rows": [
             ["1", "Grace Hopper", "12000"],
             ["2", "Henry Ford", "7000"],
-            ["3", "Ada Lovelace", "7600"],
-            ["4", "Mia Wong", "6400"],
-            ["5", "Omar Haddad", "5000"]
+            ["3", "Ada Lovelace", "7600"]
           ],
-          "total": 5
+          "total": 3
         },
         "after": [
           {

@@ -337,7 +337,7 @@
         },
         "preview": {
           "columns": ["ngay_co_don", "ngay_khong_don"],
-          "rows": [["1", "30"]],
+          "rows": [["0", "31"]],
           "total": 1
         },
         "after": [
@@ -387,13 +387,8 @@
         },
         "preview": {
           "columns": ["cap", "employee_id", "full_name", "job_title"],
-          "rows": [
-            ["1", "9", "Ivy Chen", "Sales Rep"],
-            ["2", "8", "Tom Baker", "Sales Team Lead"],
-            ["3", "2", "Henry Ford", "Head of Sales"],
-            ["4", "1", "Grace Hopper", "Chief Executive"]
-          ],
-          "total": 4
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

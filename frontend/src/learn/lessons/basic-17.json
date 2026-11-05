@@ -392,17 +392,13 @@
             ["Leo Russo", "NULL", "1200"],
             ["Grace Hopper", "1", "12000"],
             ["Henry Ford", "2", "7000"],
-            ["Tom Baker", "2", "4400"],
             ["Ben Ortiz", "2", "3000"],
             ["Lucy Grant", "2", "3000"],
-            ["Ivy Chen", "2", "2600"],
             ["Ada Lovelace", "3", "7600"],
             ["Sam Patel", "3", "5600"],
-            ["Nora Kim", "3", "4000"],
-            ["Mia Wong", "4", "6400"],
-            ["Omar Haddad", "5", "5000"]
+            ["Nora Kim", "3", "5000"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -451,19 +447,15 @@
           "columns": ["product_name", "price", "stock", "gia_tri_ton"],
           "rows": [
             ["Nova Phone", "599", "25", "14975"],
-            ["Nova Phone Pro", "899", "10", "8990"],
-            ["Wireless Earbuds", "65", "80", "5200"],
             ["USB-C Cable", "9", "300", "2700"],
             ["Denim Jeans", "42", "60", "2520"],
             ["Phone Case", "12", "200", "2400"],
             ["Basic T-Shirt", "15", "120", "1800"],
             ["Linen Shirt", "32", "45", "1440"],
-            ["Chef Knife Set", "89", "15", "1335"],
-            ["Non-stick Pan", "45", "0", "0"],
             ["Rain Jacket", "45", "0", "0"],
             ["Wool Sweater", "NULL", "50", "NULL"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {

@@ -365,7 +365,7 @@
         },
         "preview": {
           "columns": ["tham_nien", "so_nguoi"],
-          "rows": [["Lâu năm", "4"], ["Trung bình", "6"], ["Mới", "2"]],
+          "rows": [["Lâu năm", "3"], ["Trung bình", "3"], ["Mới", "2"]],
           "total": 3
         },
         "after": [
@@ -405,17 +405,13 @@
             ["Nora Kim", "Engineering", "khớp"],
             ["Sam Patel", "Engineering", "khớp"],
             ["Grace Hopper", "Management", "khớp"],
-            ["Mia Wong", "Marketing", "khớp"],
             ["Ben Ortiz", "Sales", "khớp"],
             ["Henry Ford", "Sales", "khớp"],
-            ["Ivy Chen", "Sales", "khớp"],
             ["Lucy Grant", "Sales", "khớp"],
-            ["Tom Baker", "Sales", "khớp"],
-            ["Omar Haddad", "Warehouse", "khớp"],
             ["Leo Russo", "NULL", "nhân viên chưa có phòng"],
             ["NULL", "Legal", "phòng chưa có nhân viên"]
           ],
-          "total": 13
+          "total": 9
         },
         "after": [
           {
@@ -445,7 +441,7 @@
         },
         "preview": {
           "columns": ["nhan", "so_don", "tong_tien"],
-          "rows": [["Nhỏ", "14", "3958"]],
+          "rows": [["Nhỏ", "9", "1023"]],
           "total": 1
         },
         "after": [

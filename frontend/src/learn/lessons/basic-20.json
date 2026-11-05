@@ -370,9 +370,11 @@
             ["cancelled", "cod"],
             ["delivered", "bank"],
             ["delivered", "card"],
-            ["delivered", "cod"]
+            ["delivered", "cod"],
+            ["pending", "bank"],
+            ["shipping", "card"]
           ],
-          "total": 4
+          "total": 6
         },
         "after": [
           {
@@ -397,8 +399,8 @@
         },
         "preview": {
           "columns": ["department_id"],
-          "rows": [["1"], ["2"], ["3"], ["4"], ["5"]],
-          "total": 5
+          "rows": [["1"], ["2"], ["3"]],
+          "total": 3
         },
         "after": [
           {

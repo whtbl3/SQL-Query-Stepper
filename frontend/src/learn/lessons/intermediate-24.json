@@ -340,13 +340,8 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [
-            ["1", "Alice Carter"],
-            ["3", "  Carol White"],
-            ["4", "DANA LEE "],
-            ["8", "Hannah Scott"]
-          ],
-          "total": 4
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -378,8 +373,14 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [["3", "  Carol White"], ["5", "Evan  Brooks"], ["6", "Fiona Hall"]],
-          "total": 3
+          "rows": [
+            ["1", "Alice Carter"],
+            ["2", "bob martin"],
+            ["3", "  Carol White"],
+            ["4", "DANA LEE "],
+            ["5", "Evan  Brooks"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -410,7 +411,7 @@
         },
         "preview": {
           "columns": ["department_id", "department_name"],
-          "rows": [["6", "Legal"]],
+          "rows": [["4", "Legal"]],
           "total": 1
         },
         "after": [

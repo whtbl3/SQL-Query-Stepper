@@ -347,7 +347,7 @@
         },
         "preview": {
           "columns": ["so_don", "so_khach"],
-          "rows": [["1", "2"], ["2", "4"], ["3", "2"]],
+          "rows": [["1", "1"], ["2", "3"], ["3", "1"]],
           "total": 3
         },
         "after": [
@@ -385,12 +385,10 @@
           "columns": ["product_name", "category_id", "price", "gia_tb_danh_muc"],
           "rows": [
             ["Rain Jacket", "1", "45", "44"],
-            ["Chef Knife Set", "3", "89", "67"],
-            ["Linen Shirt", "4", "32", "24"],
-            ["Nova Phone Pro", "5", "899", "749"],
-            ["Wireless Earbuds", "6", "65", "29"]
+            ["Phone Case", "2", "12", "11"],
+            ["Linen Shirt", "4", "32", "24"]
           ],
-          "total": 5
+          "total": 3
         },
         "after": [
           {

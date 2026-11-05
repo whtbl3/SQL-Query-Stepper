@@ -188,7 +188,7 @@ Câu lệnh đọc là: "lấy (`SELECT`) tất cả các cột (`*`) từ (`FRO
 SELECT * FROM departments;
 ```
 
-Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **6 dòng**, mỗi dòng là một phòng ban.
+Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **4 dòng**, mỗi dòng là một phòng ban.
 
 ### Bài 2. Tự viết câu lệnh
 

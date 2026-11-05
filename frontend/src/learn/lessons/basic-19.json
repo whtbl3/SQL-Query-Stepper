@@ -343,14 +343,8 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name", "joined_date"],
-          "rows": [
-            ["6", "Fiona Hall", "2023-06-18"],
-            ["7", "George King", "2023-07-22"],
-            ["8", "Hannah Scott", "2024-01-10"],
-            ["9", "Ian Wright", "2024-05-20"],
-            ["10", "Julia Adams", "2025-02-14"]
-          ],
-          "total": 5
+          "rows": [["6", "Julia Adams", "2024-02-14"]],
+          "total": 1
         },
         "after": [
           {

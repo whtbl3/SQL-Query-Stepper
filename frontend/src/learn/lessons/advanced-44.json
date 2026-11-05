@@ -302,11 +302,10 @@
             ["Clothing", "1"],
             ["— Tops", "2"],
             ["Electronics", "1"],
-            ["— Accessories", "2"],
             ["— Phones", "2"],
             ["Home", "1"]
           ],
-          "total": 6
+          "total": 5
         },
         "after": [
           {
@@ -341,13 +340,11 @@
         "preview": {
           "columns": ["employee_id", "full_name", "so_cap_duoi"],
           "rows": [
-            ["1", "Grace Hopper", "11"],
-            ["2", "Henry Ford", "4"],
+            ["1", "Grace Hopper", "7"],
             ["3", "Ada Lovelace", "3"],
-            ["8", "Tom Baker", "1"],
-            ["10", "Sam Patel", "1"]
+            ["2", "Henry Ford", "2"]
           ],
-          "total": 5
+          "total": 3
         },
         "after": [
           {
@@ -388,10 +385,13 @@
         "preview": {
           "columns": ["cap", "full_name", "duong_dan"],
           "rows": [
-            ["4", "Nora Kim", "Grace Hopper > Ada Lovelace > Sam Patel > Nora Kim"],
-            ["4", "Ivy Chen", "Grace Hopper > Henry Ford > Tom Baker > Ivy Chen"]
+            ["3", "Leo Russo", "Grace Hopper > Ada Lovelace > Leo Russo"],
+            ["3", "Nora Kim", "Grace Hopper > Ada Lovelace > Nora Kim"],
+            ["3", "Sam Patel", "Grace Hopper > Ada Lovelace > Sam Patel"],
+            ["3", "Ben Ortiz", "Grace Hopper > Henry Ford > Ben Ortiz"],
+            ["3", "Lucy Grant", "Grace Hopper > Henry Ford > Lucy Grant"]
           ],
-          "total": 2
+          "total": 5
         },
         "after": [
           {

@@ -321,11 +321,8 @@
         },
         "preview": {
           "columns": ["order_id", "mo_ta"],
-          "rows": [
-            ["6", "Đơn #6 - ngày 2024-06-07 - 32 nghìn đồng"],
-            ["12", "Đơn #12 - ngày 2025-02-14 - 899 nghìn đồng"]
-          ],
-          "total": 2
+          "rows": [["6", "Đơn #6 - ngày 2024-06-07 - 599 nghìn đồng"]],
+          "total": 1
         },
         "after": [
           {

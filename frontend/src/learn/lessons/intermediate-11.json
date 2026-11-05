@@ -36,13 +36,12 @@
         "preview": {
           "columns": ["customer_id", "full_name", "city", "so_don", "tong_tien"],
           "rows": [
-            ["2", "bob martin", "Chicago", "2", "1510"],
-            ["9", "Ian Wright", "Boston", "1", "911"],
-            ["4", "DANA LEE ", "New York", "2", "775"],
-            ["1", "Alice Carter", "New York", "3", "283"],
-            ["3", "  Carol White", "Boston", "2", "224"]
+            ["2", "bob martin", "Chicago", "2", "683"],
+            ["4", "DANA LEE ", "New York", "2", "164"],
+            ["1", "Alice Carter", "New York", "2", "84"],
+            ["3", "  Carol White", "Boston", "1", "32"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -76,13 +75,12 @@
         "preview": {
           "columns": ["city", "so_khach", "so_don", "doanh_thu"],
           "rows": [
-            ["Chicago", "2", "3", "1570"],
-            ["New York", "3", "8", "1253"],
-            ["Boston", "2", "3", "1135"],
-            ["Austin", "2", "0", "NULL"],
-            ["Seattle", "1", "0", "NULL"]
+            ["Chicago", "1", "2", "683"],
+            ["New York", "2", "5", "272"],
+            ["Boston", "1", "2", "68"],
+            ["Austin", "2", "0", "NULL"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -121,11 +119,10 @@
           "rows": [
             ["3", "2024-03-02", "delivered", "  Carol White", "NULL"],
             ["6", "2024-06-07", "cancelled", "Evan  Brooks", "555-1005"],
-            ["8", "2024-09-03", "delivered", "bob martin", "555-1002"],
-            ["11", "2025-01-08", "delivered", "Alice Carter", "555-1001"],
-            ["16", "2025-12-18", "pending", "DANA LEE ", "555-1004"]
+            ["7", "2024-08-03", "delivered", "bob martin", "555-1002"],
+            ["10", "2024-12-18", "pending", "  Carol White", "NULL"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -163,17 +160,13 @@
           "columns": ["customer_id", "full_name", "don_gan_nhat", "so_don"],
           "rows": [
             ["5", "Evan  Brooks", "2024-06-07", "1"],
-            ["2", "bob martin", "2024-09-03", "2"],
-            ["1", "Alice Carter", "2025-01-08", "3"],
-            ["6", "Fiona Hall", "2025-02-14", "2"],
-            ["3", "  Carol White", "2025-04-02", "2"],
-            ["9", "Ian Wright", "2025-06-19", "1"],
-            ["8", "Hannah Scott", "2025-11-28", "2"],
-            ["4", "DANA LEE ", "2025-12-18", "3"],
-            ["7", "George King", "NULL", "0"],
-            ["10", "Julia Adams", "NULL", "0"]
+            ["2", "bob martin", "2024-08-03", "2"],
+            ["4", "DANA LEE ", "2024-10-21", "2"],
+            ["1", "Alice Carter", "2024-11-28", "3"],
+            ["3", "  Carol White", "2024-12-18", "2"],
+            ["6", "Julia Adams", "NULL", "0"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {

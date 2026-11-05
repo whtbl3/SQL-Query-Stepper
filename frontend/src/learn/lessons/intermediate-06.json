@@ -389,8 +389,8 @@
             "unit_price",
             "thanh_tien"
           ],
-          "rows": [["16", "2025-12-18", "DANA LEE ", "USB-C Cable", "4", "9", "36"]],
-          "total": 1
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -423,13 +423,12 @@
         "preview": {
           "columns": ["supplier_name", "so_luong", "doanh_thu"],
           "rows": [
-            ["Bolt Electronics", "7", "3191"],
-            ["Northwind Apparel", "11", "306"],
-            ["Pixel Parts", "14", "141"],
-            ["HomeGoods Co.", "3", "135"],
-            ["Linen & Co.", "3", "96"]
+            ["Bolt Electronics", "1", "599"],
+            ["Northwind Apparel", "10", "261"],
+            ["Linen & Co.", "2", "64"],
+            ["Pixel Parts", "3", "36"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {

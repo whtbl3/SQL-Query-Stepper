@@ -372,8 +372,8 @@
         },
         "preview": {
           "columns": ["nam", "so_nguoi"],
-          "rows": [["2016", "2"], ["2018", "2"], ["2019", "2"]],
-          "total": 3
+          "rows": [["2016", "2"], ["2019", "2"]],
+          "total": 2
         },
         "after": [
           {
@@ -404,7 +404,7 @@
         },
         "preview": {
           "columns": ["product_id", "tong_so_luong"],
-          "rows": [["9", "9"], ["1", "6"]],
+          "rows": [["7", "7"], ["1", "6"]],
           "total": 2
         },
         "after": [

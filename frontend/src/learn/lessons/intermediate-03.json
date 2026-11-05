@@ -342,17 +342,13 @@
           "columns": ["customer_id", "full_name", "so_don"],
           "rows": [
             ["1", "Alice Carter", "3"],
-            ["4", "DANA LEE ", "3"],
             ["2", "bob martin", "2"],
             ["3", "  Carol White", "2"],
-            ["6", "Fiona Hall", "2"],
-            ["8", "Hannah Scott", "2"],
+            ["4", "DANA LEE ", "2"],
             ["5", "Evan  Brooks", "1"],
-            ["9", "Ian Wright", "1"],
-            ["7", "George King", "0"],
-            ["10", "Julia Adams", "0"]
+            ["6", "Julia Adams", "0"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -386,14 +382,12 @@
         "preview": {
           "columns": ["department_name", "location", "so_nv", "quy_luong"],
           "rows": [
-            ["Engineering", "San Francisco", "3", "17200"],
+            ["Engineering", "San Francisco", "3", "18200"],
             ["Legal", "New York", "0", "NULL"],
             ["Management", "New York", "1", "12000"],
-            ["Marketing", "San Francisco", "1", "6400"],
-            ["Sales", "New York", "5", "20000"],
-            ["Warehouse", "Chicago", "1", "5000"]
+            ["Sales", "New York", "3", "13000"]
           ],
-          "total": 6
+          "total": 4
         },
         "after": [
           {
@@ -429,19 +423,15 @@
           "columns": ["product_name", "supplier_name", "city"],
           "rows": [
             ["Basic T-Shirt", "Northwind Apparel", "New York"],
-            ["Chef Knife Set", "NULL", "NULL"],
             ["Denim Jeans", "Northwind Apparel", "New York"],
             ["Linen Shirt", "Linen & Co.", "Boston"],
-            ["Non-stick Pan", "HomeGoods Co.", "Chicago"],
             ["Nova Phone", "Bolt Electronics", "San Francisco"],
-            ["Nova Phone Pro", "Bolt Electronics", "San Francisco"],
             ["Phone Case", "Pixel Parts", "Austin"],
             ["Rain Jacket", "Northwind Apparel", "New York"],
-            ["USB-C Cable", "Pixel Parts", "Austin"],
-            ["Wireless Earbuds", "Bolt Electronics", "San Francisco"],
+            ["USB-C Cable", "NULL", "NULL"],
             ["Wool Sweater", "Northwind Apparel", "New York"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {

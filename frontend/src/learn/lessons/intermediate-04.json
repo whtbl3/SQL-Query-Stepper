@@ -309,18 +309,14 @@
           "columns": ["supplier_name", "product_name"],
           "rows": [
             ["Bolt Electronics", "Nova Phone"],
-            ["Bolt Electronics", "Nova Phone Pro"],
-            ["Bolt Electronics", "Wireless Earbuds"],
-            ["HomeGoods Co.", "Non-stick Pan"],
             ["Linen & Co.", "Linen Shirt"],
             ["Northwind Apparel", "Basic T-Shirt"],
             ["Northwind Apparel", "Denim Jeans"],
             ["Northwind Apparel", "Rain Jacket"],
             ["Northwind Apparel", "Wool Sweater"],
-            ["Pixel Parts", "Phone Case"],
-            ["Pixel Parts", "USB-C Cable"]
+            ["Pixel Parts", "Phone Case"]
           ],
-          "total": 11
+          "total": 7
         },
         "after": [
           {
@@ -357,14 +353,13 @@
         "preview": {
           "columns": ["category_name", "so_sp"],
           "rows": [
-            ["Accessories", "3"],
             ["Clothing", "3"],
-            ["Home", "2"],
-            ["Phones", "2"],
+            ["Electronics", "2"],
             ["Tops", "2"],
-            ["Electronics", "0"]
+            ["Phones", "1"],
+            ["Home", "0"]
           ],
-          "total": 6
+          "total": 5
         },
         "after": [
           {

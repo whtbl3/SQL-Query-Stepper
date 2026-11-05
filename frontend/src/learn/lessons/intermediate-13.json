@@ -72,15 +72,14 @@
         "preview": {
           "columns": ["customer_id", "full_name"],
           "rows": [
+            ["1", "Alice Carter"],
             ["2", "bob martin"],
+            ["3", "  Carol White"],
             ["4", "DANA LEE "],
             ["5", "Evan  Brooks"],
-            ["6", "Fiona Hall"],
-            ["7", "George King"],
-            ["8", "Hannah Scott"],
-            ["10", "Julia Adams"]
+            ["6", "Julia Adams"]
           ],
-          "total": 7
+          "total": 6
         },
         "after": [
           {
@@ -110,14 +109,8 @@
         },
         "preview": {
           "columns": ["employee_id", "full_name"],
-          "rows": [
-            ["2", "Henry Ford"],
-            ["6", "Lucy Grant"],
-            ["7", "Ben Ortiz"],
-            ["8", "Tom Baker"],
-            ["9", "Ivy Chen"]
-          ],
-          "total": 5
+          "rows": [["2", "Henry Ford"], ["4", "Lucy Grant"], ["5", "Ben Ortiz"]],
+          "total": 3
         },
         "after": [
           {
@@ -151,8 +144,8 @@
         },
         "preview": {
           "columns": ["product_id", "product_name"],
-          "rows": [["2", "Linen Shirt"], ["8", "Phone Case"], ["9", "USB-C Cable"]],
-          "total": 3
+          "rows": [["6", "Phone Case"], ["7", "USB-C Cable"]],
+          "total": 2
         },
         "after": [
           {

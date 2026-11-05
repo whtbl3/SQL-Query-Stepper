@@ -388,8 +388,8 @@
         },
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"]],
-          "total": 2
+          "rows": [["Nova Phone", "599"]],
+          "total": 1
         },
         "after": [
           {
@@ -416,7 +416,7 @@
         },
         "preview": {
           "columns": ["order_id", "order_date", "full_name", "status", "total_amount"],
-          "rows": [["16", "2025-12-18", "DANA LEE ", "pending", "36"]],
+          "rows": [["10", "2024-12-18", "  Carol White", "pending", "36"]],
           "total": 1
         },
         "after": [
@@ -451,14 +451,12 @@
         "preview": {
           "columns": ["department_name", "quy_luong", "ty_le"],
           "rows": [
-            ["Sales", "20000", "32.4"],
-            ["Engineering", "17200", "27.8"],
-            ["Management", "12000", "19.4"],
-            ["Marketing", "6400", "10.4"],
-            ["Warehouse", "5000", "8.1"],
-            ["NULL", "1200", "1.9"]
+            ["Engineering", "18200", "41"],
+            ["Sales", "13000", "29.3"],
+            ["Management", "12000", "27"],
+            ["NULL", "1200", "2.7"]
           ],
-          "total": 6
+          "total": 4
         },
         "after": [
           {

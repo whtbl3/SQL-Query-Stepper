@@ -48,20 +48,16 @@
         "preview": {
           "columns": ["so_do", "phong_ban", "bao_cao_truc_tiep"],
           "rows": [
-            ["Grace Hopper", "Management", "4"],
-            ["— Ada Lovelace", "Engineering", "2"],
+            ["Grace Hopper", "Management", "2"],
+            ["— Ada Lovelace", "Engineering", "3"],
             ["— — Leo Russo", "(Chưa phân phòng)", "0"],
-            ["— — Sam Patel", "Engineering", "1"],
-            ["— — — Nora Kim", "Engineering", "0"],
-            ["— Henry Ford", "Sales", "3"],
+            ["— — Nora Kim", "Engineering", "0"],
+            ["— — Sam Patel", "Engineering", "0"],
+            ["— Henry Ford", "Sales", "2"],
             ["— — Ben Ortiz", "Sales", "0"],
-            ["— — Lucy Grant", "Sales", "0"],
-            ["— — Tom Baker", "Sales", "1"],
-            ["— — — Ivy Chen", "Sales", "0"],
-            ["— Mia Wong", "Marketing", "0"],
-            ["— Omar Haddad", "Warehouse", "0"]
+            ["— — Lucy Grant", "Sales", "0"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -95,13 +91,8 @@
         },
         "preview": {
           "columns": ["truong_khoi", "so_nguoi", "quy_luong", "luong_tb"],
-          "rows": [
-            ["Henry Ford", "5", "20000", "4000"],
-            ["Ada Lovelace", "4", "18400", "4600"],
-            ["Mia Wong", "1", "6400", "6400"],
-            ["Omar Haddad", "1", "5000", "5000"]
-          ],
-          "total": 4
+          "rows": [["Ada Lovelace", "4", "19400", "4850"], ["Henry Ford", "3", "13000", "4333"]],
+          "total": 2
         },
         "after": [
           {
@@ -125,7 +116,7 @@
         },
         "preview": {
           "columns": ["tim_thay_tu_goc", "tong_nhan_vien"],
-          "rows": [["12", "12"]],
+          "rows": [["8", "8"]],
           "total": 1
         },
         "after": [
@@ -170,8 +161,8 @@
         },
         "preview": {
           "columns": ["employee_id", "full_name", "tu_nguoi_thu_nhat", "tu_nguoi_thu_hai"],
-          "rows": [["1", "Grace Hopper", "3", "2"]],
-          "total": 1
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

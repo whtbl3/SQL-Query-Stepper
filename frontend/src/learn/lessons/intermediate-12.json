@@ -42,13 +42,9 @@
           "rows": [
             ["Basic T-Shirt", "Tops", "Clothing"],
             ["Linen Shirt", "Tops", "Clothing"],
-            ["Phone Case", "Accessories", "Electronics"],
-            ["USB-C Cable", "Accessories", "Electronics"],
-            ["Wireless Earbuds", "Accessories", "Electronics"],
-            ["Nova Phone", "Phones", "Electronics"],
-            ["Nova Phone Pro", "Phones", "Electronics"]
+            ["Nova Phone", "Phones", "Electronics"]
           ],
-          "total": 7
+          "total": 3
         },
         "after": [
           {
@@ -78,7 +74,7 @@
         },
         "preview": {
           "columns": ["danh_muc_cha", "so_sp", "gia_tb", "ton_kho"],
-          "rows": [["Electronics", "5", "317", "615"], ["Clothing", "2", "24", "165"]],
+          "rows": [["Clothing", "2", "24", "165"], ["Electronics", "1", "599", "25"]],
           "total": 2
         },
         "after": [
@@ -109,7 +105,7 @@
         },
         "preview": {
           "columns": ["danh_muc_cha", "so_luong", "doanh_thu"],
-          "rows": [["Electronics", "17", "3296"], ["Clothing", "7", "122"]],
+          "rows": [["Electronics", "1", "599"], ["Clothing", "8", "154"]],
           "total": 2
         },
         "after": [

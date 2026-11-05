@@ -33,11 +33,11 @@
         "preview": {
           "columns": ["product_name", "price"],
           "rows": [
-            ["Nova Phone Pro", "899"],
             ["Nova Phone", "599"],
-            ["Chef Knife Set", "89"],
-            ["Wireless Earbuds", "65"],
-            ["Rain Jacket", "45"]
+            ["Rain Jacket", "45"],
+            ["Denim Jeans", "42"],
+            ["Linen Shirt", "32"],
+            ["Basic T-Shirt", "15"]
           ],
           "total": 5
         },
@@ -95,7 +95,7 @@
         },
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Nova Phone", "599"]],
+          "rows": [["Rain Jacket", "45"]],
           "total": 1
         },
         "after": [
@@ -131,8 +131,8 @@
           "columns": ["product_name", "price", "stock", "gia_tri_ton"],
           "rows": [
             ["Nova Phone", "599", "25", "14975"],
-            ["Nova Phone Pro", "899", "10", "8990"],
-            ["Wireless Earbuds", "65", "80", "5200"]
+            ["USB-C Cable", "9", "300", "2700"],
+            ["Denim Jeans", "42", "60", "2520"]
           ],
           "total": 3
         },

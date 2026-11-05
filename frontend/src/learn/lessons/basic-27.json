@@ -343,12 +343,8 @@
         },
         "preview": {
           "columns": ["full_name", "hire_date", "thang_vao_lam"],
-          "rows": [
-            ["Ben Ortiz", "2020-07-15", "7"],
-            ["Tom Baker", "2018-08-01", "8"],
-            ["Ada Lovelace", "2016-09-01", "9"]
-          ],
-          "total": 3
+          "rows": [["Ben Ortiz", "2020-07-15", "7"], ["Ada Lovelace", "2016-09-01", "9"]],
+          "total": 2
         },
         "after": [
           {

@@ -396,17 +396,13 @@
             ["Grace Hopper", "Chief Executive", "12000"],
             ["Ada Lovelace", "Head of Engineering", "7600"],
             ["Henry Ford", "Head of Sales", "7000"],
-            ["Mia Wong", "Head of Marketing", "6400"],
             ["Sam Patel", "Software Engineer", "5600"],
-            ["Omar Haddad", "Warehouse Lead", "5000"],
-            ["Tom Baker", "Sales Team Lead", "4400"],
-            ["Nora Kim", "QA Engineer", "4000"],
+            ["Nora Kim", "QA Engineer", "5000"],
             ["Lucy Grant", "Sales Rep", "3000"],
             ["Ben Ortiz", "Sales Rep", "3000"],
-            ["Ivy Chen", "Sales Rep", "2600"],
             ["Leo Russo", "Intern", "1200"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -438,7 +434,7 @@
         },
         "preview": {
           "columns": ["order_id", "order_date", "status"],
-          "rows": [["15", "2025-11-28", "shipping"], ["16", "2025-12-18", "pending"]],
+          "rows": [["9", "2024-11-28", "shipping"], ["10", "2024-12-18", "pending"]],
           "total": 2
         },
         "after": [

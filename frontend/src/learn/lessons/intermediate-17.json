@@ -363,17 +363,13 @@
             ["Nora Kim", "Engineering", "khớp"],
             ["Sam Patel", "Engineering", "khớp"],
             ["Grace Hopper", "Management", "khớp"],
-            ["Mia Wong", "Marketing", "khớp"],
             ["Ben Ortiz", "Sales", "khớp"],
             ["Henry Ford", "Sales", "khớp"],
-            ["Ivy Chen", "Sales", "khớp"],
             ["Lucy Grant", "Sales", "khớp"],
-            ["Tom Baker", "Sales", "khớp"],
-            ["Omar Haddad", "Warehouse", "khớp"],
             ["Leo Russo", "NULL", "nhân viên chưa có phòng"],
             ["NULL", "Legal", "phòng chưa có nhân viên"]
           ],
-          "total": 13
+          "total": 9
         },
         "after": [
           {
@@ -404,7 +400,7 @@
         },
         "preview": {
           "columns": ["category_id", "category_name", "product_name"],
-          "rows": [["2", "Electronics", "NULL"]],
+          "rows": [["3", "Home", "NULL"]],
           "total": 1
         },
         "after": [

@@ -32,9 +32,9 @@
         "preview": {
           "columns": ["status", "so_don", "tong_tien", "tb_moi_don"],
           "rows": [
-            ["delivered", "12", "3858", "322"],
-            ["cancelled", "2", "931", "466"],
-            ["shipping", "1", "64", "64"],
+            ["delivered", "7", "963", "138"],
+            ["cancelled", "1", "599", "599"],
+            ["shipping", "1", "24", "24"],
             ["pending", "1", "36", "36"]
           ],
           "total": 4
@@ -74,15 +74,8 @@
         },
         "preview": {
           "columns": ["status", "payment_method", "so_don"],
-          "rows": [
-            ["cancelled", "card", "1"],
-            ["delivered", "bank", "1"],
-            ["delivered", "card", "1"],
-            ["delivered", "cod", "1"],
-            ["pending", "bank", "1"],
-            ["shipping", "card", "1"]
-          ],
-          "total": 6
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -142,8 +135,8 @@
         },
         "preview": {
           "columns": ["status", "so_don", "tong_tien"],
-          "rows": [["pending", "1", "36"]],
-          "total": 1
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

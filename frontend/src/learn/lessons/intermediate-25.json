@@ -301,7 +301,7 @@
         },
         "preview": {
           "columns": ["so_don", "so_khach"],
-          "rows": [["1", "2"], ["2", "4"], ["3", "2"]],
+          "rows": [["1", "1"], ["2", "3"], ["3", "1"]],
           "total": 3
         },
         "after": [
@@ -337,8 +337,8 @@
         },
         "preview": {
           "columns": ["product_name", "so_luong"],
-          "rows": [["USB-C Cable", "9"], ["Basic T-Shirt", "6"], ["Phone Case", "5"]],
-          "total": 3
+          "rows": [["USB-C Cable", "7"], ["Basic T-Shirt", "6"]],
+          "total": 2
         },
         "after": [
           {
@@ -362,7 +362,7 @@
         },
         "preview": {
           "columns": ["nam", "thang", "doanh_thu"],
-          "rows": [["2025", "6", "911"]],
+          "rows": [["2024", "2", "599"]],
           "total": 1
         },
         "after": [

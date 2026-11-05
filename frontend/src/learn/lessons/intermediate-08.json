@@ -343,12 +343,8 @@
         },
         "preview": {
           "columns": ["month_start", "full_name"],
-          "rows": [
-            ["2025-01-01", "Omar Haddad"],
-            ["2025-02-01", "Omar Haddad"],
-            ["2025-03-01", "Omar Haddad"]
-          ],
-          "total": 3
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -386,29 +382,8 @@
         },
         "preview": {
           "columns": ["quarter", "full_name", "so_don", "tong_tien"],
-          "rows": [
-            ["1", "Henry Ford", "0", "NULL"],
-            ["1", "Lucy Grant", "0", "NULL"],
-            ["1", "Ben Ortiz", "0", "NULL"],
-            ["1", "Tom Baker", "0", "NULL"],
-            ["1", "Ivy Chen", "0", "NULL"],
-            ["2", "Henry Ford", "0", "NULL"],
-            ["2", "Lucy Grant", "0", "NULL"],
-            ["2", "Ben Ortiz", "1", "135"],
-            ["2", "Tom Baker", "0", "NULL"],
-            ["2", "Ivy Chen", "1", "911"],
-            ["3", "Henry Ford", "0", "NULL"],
-            ["3", "Lucy Grant", "0", "NULL"],
-            ["3", "Ben Ortiz", "0", "NULL"],
-            ["3", "Tom Baker", "0", "NULL"],
-            ["3", "Ivy Chen", "0", "NULL"],
-            ["4", "Henry Ford", "0", "NULL"],
-            ["4", "Lucy Grant", "1", "64"],
-            ["4", "Ben Ortiz", "0", "NULL"],
-            ["4", "Tom Baker", "0", "NULL"],
-            ["4", "Ivy Chen", "0", "NULL"]
-          ],
-          "total": 20
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -456,24 +431,8 @@
         },
         "preview": {
           "columns": ["month_start", "full_name", "so_don"],
-          "rows": [
-            ["2025-10-01", "Henry Ford", "0"],
-            ["2025-10-01", "Lucy Grant", "0"],
-            ["2025-10-01", "Ben Ortiz", "0"],
-            ["2025-10-01", "Tom Baker", "0"],
-            ["2025-10-01", "Ivy Chen", "0"],
-            ["2025-11-01", "Henry Ford", "0"],
-            ["2025-11-01", "Lucy Grant", "1"],
-            ["2025-11-01", "Ben Ortiz", "0"],
-            ["2025-11-01", "Tom Baker", "0"],
-            ["2025-11-01", "Ivy Chen", "0"],
-            ["2025-12-01", "Henry Ford", "0"],
-            ["2025-12-01", "Lucy Grant", "0"],
-            ["2025-12-01", "Ben Ortiz", "0"],
-            ["2025-12-01", "Tom Baker", "0"],
-            ["2025-12-01", "Ivy Chen", "0"]
-          ],
-          "total": 15
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

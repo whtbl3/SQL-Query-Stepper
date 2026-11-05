@@ -24,7 +24,7 @@
         },
         "preview": {
           "columns": ["tong_gia_tri_ton", "so_sp_duoc_tinh"],
-          "rows": [["41360", "11"]],
+          "rows": [["25835", "7"]],
           "total": 1
         },
         "after": [
@@ -49,7 +49,7 @@
         },
         "preview": {
           "columns": ["gia_tri_ton_dien_tu"],
-          "rows": [["10300"]],
+          "rows": [["NULL"]],
           "total": 1
         },
         "after": [
@@ -74,7 +74,7 @@
         },
         "preview": {
           "columns": ["tb_gia_tri_ton"],
-          "rows": [["3760"]],
+          "rows": [["3691"]],
           "total": 1
         },
         "after": [

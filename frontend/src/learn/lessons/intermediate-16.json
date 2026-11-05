@@ -364,8 +364,8 @@
         },
         "preview": {
           "columns": ["customer_id"],
-          "rows": [["1"], ["3"], ["4"], ["8"]],
-          "total": 4
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -389,8 +389,8 @@
         },
         "preview": {
           "columns": ["customer_id"],
-          "rows": [["2"], ["6"]],
-          "total": 2
+          "rows": [["1"], ["2"], ["3"], ["4"]],
+          "total": 4
         },
         "after": [
           {
@@ -415,8 +415,8 @@
         },
         "preview": {
           "columns": ["product_id"],
-          "rows": [["2"], ["8"], ["9"]],
-          "total": 3
+          "rows": [["6"], ["7"]],
+          "total": 2
         },
         "after": [
           {

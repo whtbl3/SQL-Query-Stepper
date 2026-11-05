@@ -21,7 +21,7 @@ Database của khóa học mô phỏng một cửa hàng bán thời trang, đ�
 | `orders` | Đơn hàng | `customer_id`, `order_date`, `status`, `total_amount` |
 | `order_items` | Từng sản phẩm trong một đơn | `order_id`, `product_id`, `quantity`, `unit_price` |
 | `reviews` | Đánh giá sản phẩm | `product_id`, `rating`, `comment` |
-| `months` | Lịch các tháng từ 01/2024 đến 12/2025 | `month_start`, `year`, `month`, `quarter` |
+| `months` | Lịch các tháng từ 01/2024 đến 12/2024 | `month_start`, `year`, `month`, `quarter` |
 
 Bạn không cần nhớ hết ngay. Mỗi khi gặp một bảng mới trong bài học, hãy quay lại đây xem lại.
 
@@ -59,13 +59,13 @@ SELECT * FROM products;
 | product_id | product_name | category_id | supplier_id | price | stock |
 |---|---|---|---|---|---|
 | 1 | Basic T-Shirt | 4 | 1 | 15 | 120 |
-| 2 | Linen Shirt | 4 | 5 | 32 | 45 |
+| 2 | Linen Shirt | 4 | 4 | 32 | 45 |
 | 3 | Rain Jacket | 1 | 1 | 45 | 0 |
 | 4 | Denim Jeans | 1 | 1 | 42 | 60 |
 | 5 | Nova Phone | 5 | 2 | 599 | 25 |
-| 6 | Nova Phone Pro | 5 | 2 | 899 | 10 |
+| 6 | Phone Case | 2 | 3 | 12 | 200 |
 
-*… và 6 dòng nữa*
+*… và 2 dòng nữa*
 
 Sản phẩm "Basic T-Shirt" có `category_id` bằng 4. Con số này trỏ tới dòng có `category_id = 4` trong bảng `categories`, tức là danh mục "Tops". Cột chứa giá trị trỏ sang khóa chính của một bảng khác gọi là **khóa ngoại** (foreign key).
 
@@ -98,9 +98,8 @@ SELECT * FROM categories;
 | 3 | Home | NULL |
 | 4 | Tops | 1 |
 | 5 | Phones | 2 |
-| 6 | Accessories | 2 |
 
-"Tops" có `parent_id = 1`, nghĩa là nó là danh mục con của "Clothing"; "Phones" và "Accessories" là danh mục con của "Electronics". Các danh mục gốc "Clothing", "Electronics", "Home" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm có thể gắn vào danh mục gốc hoặc danh mục con: "Rain Jacket" nằm thẳng trong "Clothing", còn "Basic T-Shirt" nằm trong "Tops".
+"Tops" có `parent_id = 1`, nghĩa là nó là danh mục con của "Clothing"; "Phones" là danh mục con của "Electronics". Các danh mục gốc "Clothing", "Electronics", "Home" có `parent_id` là `NULL`, vì chúng không có danh mục cha. Sản phẩm có thể gắn vào danh mục gốc hoặc danh mục con: "Rain Jacket" nằm thẳng trong "Clothing", còn "Basic T-Shirt" nằm trong "Tops".
 
 ## Dữ liệu có "khuyết điểm" thật
 
@@ -171,14 +170,14 @@ Bảng nào lưu **từng sản phẩm** trong một đơn hàng, kèm số lư�
 
 ### Câu 5
 
-Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2025 trên một dòng. Bảng có bao nhiêu dòng?
+Bảng `months` lưu mỗi tháng từ 01/2024 đến 12/2024 trên một dòng. Bảng có bao nhiêu dòng?
 
 - A. 12
 - B. 24
 - C. 25
 - D. 2
 
-**Đáp án: B.** Hai năm, mỗi năm 12 tháng, mỗi tháng một dòng.
+**Đáp án: A.** Một năm có 12 tháng, mỗi tháng một dòng.
 
 ## Thực hành
 
@@ -204,4 +203,4 @@ Hiển thị toàn bộ bảng `reviews`.
 SELECT * FROM reviews;
 ```
 
-Có **8 đánh giá**. Cột `comment` có ba ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét.
+Có **5 đánh giá**. Cột `comment` có hai ô `NULL`: đó là những khách chỉ chấm sao mà không viết nhận xét.

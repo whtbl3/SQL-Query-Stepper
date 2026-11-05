@@ -47,13 +47,12 @@
         "preview": {
           "columns": ["full_name", "salary", "chenh_lech"],
           "rows": [
-            ["Grace Hopper", "12000", "6850"],
-            ["Ada Lovelace", "7600", "2450"],
-            ["Henry Ford", "7000", "1850"],
-            ["Mia Wong", "6400", "1250"],
-            ["Sam Patel", "5600", "450"]
+            ["Grace Hopper", "12000", "6450"],
+            ["Ada Lovelace", "7600", "2050"],
+            ["Henry Ford", "7000", "1450"],
+            ["Sam Patel", "5600", "50"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -97,13 +96,8 @@
         },
         "preview": {
           "columns": ["nam", "thang", "doanh_thu", "dt_tb_thang"],
-          "rows": [
-            ["2024", "2", "611", "303"],
-            ["2024", "9", "899", "303"],
-            ["2024", "12", "688", "303"],
-            ["2025", "6", "911", "246"]
-          ],
-          "total": 4
+          "rows": [["2024", "2", "599", "114"]],
+          "total": 1
         },
         "after": [
           {
@@ -152,19 +146,15 @@
           "columns": ["product_id", "product_name", "so_danh_gia", "so_chiec"],
           "rows": [
             ["1", "Basic T-Shirt", "1", "6"],
-            ["2", "Linen Shirt", "NULL", "4"],
-            ["3", "Rain Jacket", "1", "2"],
+            ["2", "Linen Shirt", "1", "2"],
+            ["3", "Rain Jacket", "1", "1"],
             ["4", "Denim Jeans", "1", "3"],
             ["5", "Nova Phone", "1", "2"],
-            ["6", "Nova Phone Pro", "1", "3"],
-            ["7", "Wireless Earbuds", "1", "3"],
-            ["8", "Phone Case", "NULL", "5"],
-            ["9", "USB-C Cable", "NULL", "9"],
-            ["10", "Chef Knife Set", "1", "1"],
-            ["11", "Non-stick Pan", "1", "3"],
-            ["12", "Wool Sweater", "NULL", "NULL"]
+            ["6", "Phone Case", "NULL", "3"],
+            ["7", "USB-C Cable", "NULL", "7"],
+            ["8", "Wool Sweater", "NULL", "NULL"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -205,16 +195,13 @@
         "preview": {
           "columns": ["customer_id", "full_name", "so_don", "tong_tien", "so_chiec"],
           "rows": [
-            ["1", "Alice Carter", "3", "283", "10"],
-            ["2", "bob martin", "2", "1510", "3"],
-            ["3", "  Carol White", "2", "224", "4"],
-            ["4", "DANA LEE ", "3", "811", "10"],
-            ["5", "Evan  Brooks", "1", "32", "1"],
-            ["6", "Fiona Hall", "2", "959", "3"],
-            ["8", "Hannah Scott", "2", "159", "8"],
-            ["9", "Ian Wright", "1", "911", "2"]
+            ["1", "Alice Carter", "3", "108", "9"],
+            ["2", "bob martin", "2", "683", "3"],
+            ["3", "  Carol White", "2", "68", "5"],
+            ["4", "DANA LEE ", "2", "164", "6"],
+            ["5", "Evan  Brooks", "1", "599", "1"]
           ],
-          "total": 8
+          "total": 5
         },
         "after": [
           {

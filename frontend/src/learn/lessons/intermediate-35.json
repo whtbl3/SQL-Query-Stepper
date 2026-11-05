@@ -36,11 +36,11 @@
         "preview": {
           "columns": ["nhan", "so_don"],
           "rows": [
-            ["Bình thường", "5"],
             ["Giao nhanh", "4"],
-            ["Giao chậm", "3"],
-            ["Đã hủy", "2"],
-            ["Chưa giao", "2"]
+            ["Giao chậm", "2"],
+            ["Chưa giao", "2"],
+            ["Bình thường", "1"],
+            ["Đã hủy", "1"]
           ],
           "total": 5
         },
@@ -75,13 +75,12 @@
         "preview": {
           "columns": ["phu_trach", "so_don_giao", "so_giao_cham", "ty_le_cham"],
           "rows": [
-            ["Đơn online", "3", "2", "66.7"],
-            ["Ben Ortiz", "3", "1", "33.3"],
-            ["Ivy Chen", "2", "0", "0"],
-            ["Lucy Grant", "3", "0", "0"],
-            ["Tom Baker", "1", "0", "0"]
+            ["Đơn online", "2", "2", "100"],
+            ["Ben Ortiz", "1", "0", "0"],
+            ["Henry Ford", "1", "0", "0"],
+            ["Lucy Grant", "3", "0", "0"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -111,7 +110,7 @@
         },
         "preview": {
           "columns": ["nhan", "nam_2024", "nam_2025", "tong"],
-          "rows": [["Nhỏ", "9", "5", "14"]],
+          "rows": [["Nhỏ", "9", "0", "9"]],
           "total": 1
         },
         "after": [
@@ -142,7 +141,7 @@
         },
         "preview": {
           "columns": ["vung", "so_khach", "so_don", "doanh_thu"],
-          "rows": [["Miền Nam", "7", "12", "3858"]],
+          "rows": [["Miền Nam", "4", "7", "963"]],
           "total": 1
         },
         "after": [

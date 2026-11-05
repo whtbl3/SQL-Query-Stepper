@@ -401,14 +401,8 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name", "email"],
-          "rows": [
-            ["5", "Evan  Brooks", "evan.brooks@mail.com"],
-            ["7", "George King", "NULL"],
-            ["8", "Hannah Scott", "hannah.scott@mail.com"],
-            ["9", "Ian Wright", "ian.wright@mail.com"],
-            ["10", "Julia Adams", "julia.adams@mail.com"]
-          ],
-          "total": 5
+          "rows": [["5", "Evan  Brooks", "evan.brooks@mail.com"], ["6", "Julia Adams", "NULL"]],
+          "total": 2
         },
         "after": [
           {

@@ -33,7 +33,7 @@ FROM products
 WHERE stock > 0;
 ```
 
-Có 10 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả 2 sản phẩm đã hết hàng.
+Có 7 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả sản phẩm đã hết hàng.
 
 ## Bài 3. Thưởng cuối năm cho nhân viên lâu năm
 
@@ -49,7 +49,7 @@ FROM employees
 WHERE hire_date < DATE '2020-01-01';
 ```
 
-Có 8 người được thưởng. Hai lỗi hay gặp ở bài này: viết `salary * 1,5` (dấu phẩy biến thành dấu ngăn cách cột, kết quả thừa một cột), và viết `hire_date < 2020` (so sánh một ngày với một con số, hệ thống báo lỗi).
+Có 5 người được thưởng. Hai lỗi hay gặp ở bài này: viết `salary * 1,5` (dấu phẩy biến thành dấu ngăn cách cột, kết quả thừa một cột), và viết `hire_date < 2020` (so sánh một ngày với một con số, hệ thống báo lỗi).
 
 ## Bài 4. Đơn hàng giá trị lớn
 
@@ -65,6 +65,6 @@ FROM orders
 WHERE total_amount >= 500 AND status <> 'cancelled';
 ```
 
-Có 4 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 12, một đơn trị giá 899 đô la nhưng đã bị hủy. Còn nếu viết `total_amount >= 50000` (tính theo cent), bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng đô la.
+Có 1 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 6, một đơn trị giá 599 đô la nhưng đã bị hủy. Còn nếu viết `total_amount >= 50000` (tính theo cent), bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng đô la.
 
 Bốn yêu cầu, bốn câu lệnh, và bạn đã dùng đến gần như mọi thứ của chương: chọn cột, biểu thức, alias, so sánh số, ngày và chuỗi, ghép điều kiện. Ba bài thực hành tiếp theo sẽ đi sâu hơn vào từng loại điều kiện lọc.

@@ -16,7 +16,7 @@ FROM customers
 WHERE email IS NULL OR phone IS NULL;
 ```
 
-Có 4 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin.
+Có 3 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin.
 
 ## Bài 2. Khách hàng có đủ thông tin liên lạc
 
@@ -32,7 +32,7 @@ FROM customers
 WHERE email IS NOT NULL AND phone IS NOT NULL;
 ```
 
-Có 6 khách, đúng bằng 10 trừ đi 4 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 9 dòng: đó là những khách có **ít nhất một** thông tin.
+Có 3 khách, đúng bằng 6 trừ đi 3 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 5 dòng: đó là những khách có **ít nhất một** thông tin.
 
 ## Bài 3. Đơn hàng cần theo dõi giao hàng
 
@@ -48,7 +48,7 @@ FROM orders
 WHERE delivered_date IS NULL AND status <> 'cancelled';
 ```
 
-Có 2 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 4 đơn, gồm cả 2 đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng.
+Có 2 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 3 đơn, gồm cả đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng.
 
 ## Bài 4. Sản phẩm thiếu thông tin
 
@@ -64,6 +64,6 @@ FROM products
 WHERE price IS NULL OR supplier_id IS NULL;
 ```
 
-Có 2 sản phẩm: "Wool Sweater" chưa có giá, và "Chef Knife Set" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0.
+Có 2 sản phẩm: "Wool Sweater" chưa có giá, và "USB-C Cable" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0.
 
 Đến đây bạn đã hoàn thành chương SELECT & WHERE. Chương tiếp theo sẽ giúp bạn sắp xếp kết quả và chỉ lấy một phần của nó.

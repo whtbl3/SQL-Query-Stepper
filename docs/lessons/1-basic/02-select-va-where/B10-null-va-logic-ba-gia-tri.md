@@ -2,7 +2,7 @@
 
 *4 phút đọc*
 
-Kế toán hỏi bạn: "Cửa hàng có bao nhiêu sản phẩm có giá khác 15?" Bạn viết `WHERE price <> 15`, đếm kết quả, và trả lời: 10. Nhưng cửa hàng có 12 sản phẩm, và chỉ đúng một sản phẩm giá 15. Vậy sản phẩm thứ mười hai đi đâu? Nó biến mất vì nó **chưa có giá**.
+Kế toán hỏi bạn: "Cửa hàng có bao nhiêu sản phẩm có giá khác 15?" Bạn viết `WHERE price <> 15`, đếm kết quả, và trả lời: 6. Nhưng cửa hàng có 8 sản phẩm, và chỉ đúng một sản phẩm giá 15. Vậy sản phẩm thứ tám đi đâu? Nó biến mất vì nó **chưa có giá**.
 
 `NULL` là một trong những khái niệm dễ gây nhầm lẫn nhất trong SQL, và là nguồn gốc của rất nhiều con số sai mà không ai phát hiện. Hiểu rõ nó ngay từ bây giờ sẽ giúp bạn tránh được cả một lớp lỗi trong suốt quá trình làm việc với dữ liệu.
 
@@ -59,33 +59,29 @@ WHERE phone IS NULL;
 
 | full_name | phone |
 |---|---|
-| Ivy Chen | NULL |
+| Nora Kim | NULL |
 | Leo Russo | NULL |
 
 ## Câu lệnh được xử lý như thế nào?
 
 Hãy đặt hai cách viết cạnh nhau để thấy sự khác biệt.
 
-**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 12 nhân viên.
+**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 8 nhân viên.
 
-**Bước 2 – WHERE.** Bảng dưới tính cả hai điều kiện trên từng dòng. Cột `bang_null` (`phone = NULL`) là `NULL` ở **mọi** dòng, nên nếu dùng nó, không dòng nào được giữ. Cột `is_null` (`phone IS NULL`) luôn là `true` hoặc `false`.
+**Bước 2 – WHERE.** Bảng dưới tính cả hai điều kiện trên từng dòng. Cột `eq_null` (`phone = NULL`) là `NULL` ở **mọi** dòng, nên nếu dùng nó, không dòng nào được giữ. Cột `is_null` (`phone IS NULL`) luôn là `true` hoặc `false`.
 
 **Kết quả:**
 
-| employee_id | full_name | phone | bang_null | is_null |
+| employee_id | full_name | phone | eq_null | is_null |
 |---|---|---|---|---|
 | 1 | Grace Hopper | 555-0101 | NULL | false |
 | 2 | Henry Ford | 555-0102 | NULL | false |
 | 3 | Ada Lovelace | 555-0103 | NULL | false |
-| 4 | Mia Wong | 555-0104 | NULL | false |
-| 5 | Omar Haddad | 555-0105 | NULL | false |
-| 6 | Lucy Grant | 555-0106 | NULL | false |
-| 7 | Ben Ortiz | 555-0107 | NULL | false |
-| 8 | Tom Baker | 555-0108 | NULL | false |
-| 9 | Ivy Chen | NULL | NULL | true |
-| 10 | Sam Patel | 555-0110 | NULL | false |
-| 11 | Nora Kim | 555-0111 | NULL | false |
-| 12 | Leo Russo | NULL | NULL | true |
+| 4 | Lucy Grant | 555-0104 | NULL | false |
+| 5 | Ben Ortiz | 555-0105 | NULL | false |
+| 6 | Sam Patel | 555-0106 | NULL | false |
+| 7 | Nora Kim | NULL | NULL | true |
+| 8 | Leo Russo | NULL | NULL | true |
 
 **Bước 3 – SELECT full_name, phone.** Với `IS NULL`, có 2 dòng được giữ.
 
@@ -135,7 +131,7 @@ WHERE price <> 15;
 | Rain Jacket | 45 |
 | Denim Jeans | 42 |
 
-*… và 7 dòng nữa*
+*… và 3 dòng nữa*
 
 Sản phẩm giá 15 bị loại vì điều kiện **sai**, điều đó đúng ý. Nhưng "Wool Sweater" chưa có giá cũng bị loại, vì `NULL <> 15` là **không biết**. Nếu bạn muốn giữ cả sản phẩm chưa có giá, hãy nói rõ điều đó với hệ thống:
 
@@ -153,7 +149,7 @@ WHERE price <> 15 OR price IS NULL;
 | Rain Jacket | 45 |
 | Denim Jeans | 42 |
 
-*… và 8 dòng nữa*
+*… và 4 dòng nữa*
 
 Bài học rút ra: mỗi khi viết một điều kiện **phủ định** (`<>`, `NOT`, `NOT IN`), hãy tự hỏi: "cột này có `NULL` không, và tôi có muốn giữ những dòng đó không?"
 
@@ -265,4 +261,4 @@ FROM products
 WHERE price <> 15 OR price IS NULL;
 ```
 
-Có 11 sản phẩm. Viết `NOT price = 15` thay cho `price <> 15` cũng không giúp gì: `NOT` của "không biết" vẫn là "không biết", và bạn vẫn chỉ nhận được 10 dòng.
+Có 7 sản phẩm. Viết `NOT price = 15` thay cho `price <> 15` cũng không giúp gì: `NOT` của "không biết" vẫn là "không biết", và bạn vẫn chỉ nhận được 6 dòng.

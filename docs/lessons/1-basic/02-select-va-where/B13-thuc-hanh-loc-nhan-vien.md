@@ -2,23 +2,23 @@
 
 Phòng nhân sự đang chuẩn bị kỳ xét tăng lương và cần một loạt danh sách từ bảng `employees`. Mỗi danh sách đòi hỏi một kiểu điều kiện lọc khác nhau: danh sách giá trị, khoảng giá trị, tìm theo mẫu chuỗi, và cả những dòng có `NULL`.
 
-Nhắc lại mã phòng ban: 1 là Management, 2 là Sales, 3 là Engineering, 4 là Marketing, 5 là Warehouse. Thực tập sinh hiện chưa được phân vào phòng ban nào.
+Nhắc lại mã phòng ban: 1 là Management, 2 là Sales, 3 là Engineering, 4 là Legal (chưa có ai). Thực tập sinh hiện chưa được phân vào phòng ban nào.
 
-## Bài 1. Nhân viên phòng Sales và Warehouse
+## Bài 1. Nhân viên phòng Sales và Engineering
 
-Liệt kê nhân viên thuộc phòng Sales hoặc Warehouse: `full_name`, `department_id`, `job_title`. Dùng `IN`.
+Liệt kê nhân viên thuộc phòng Sales hoặc Engineering: `full_name`, `department_id`, `job_title`. Dùng `IN`.
 
-Gợi ý: hai phòng có mã 2 và 5.
+Gợi ý: hai phòng có mã 2 và 3.
 
 **Lời giải**
 
 ```sql
 SELECT full_name, department_id, job_title
 FROM employees
-WHERE department_id IN (2, 5);
+WHERE department_id IN (2, 3);
 ```
 
-Có 6 nhân viên. Một nhầm lẫn hay gặp là viết `IN ('Sales', 'Warehouse')`: bảng `employees` chỉ lưu **mã** phòng ban (một con số), còn tên phòng nằm ở bảng `departments`, nên câu lệnh đó báo lỗi chuyển kiểu.
+Có 6 nhân viên. Một nhầm lẫn hay gặp là viết `IN ('Sales', 'Engineering')`: bảng `employees` chỉ lưu **mã** phòng ban (một con số), còn tên phòng nằm ở bảng `departments`, nên câu lệnh đó báo lỗi chuyển kiểu.
 
 ## Bài 2. Diện xét tăng lương
 
@@ -35,7 +35,7 @@ WHERE salary BETWEEN 3000 AND 5000
   AND hire_date >= DATE '2019-01-01';
 ```
 
-Có 3 người. Câu lệnh có hai từ `AND`, nhưng hệ thống hiểu đúng: `BETWEEN 3000 AND 5000` là một khối, còn `AND` thứ hai nối hai điều kiện. Xuống dòng trước `AND` thứ hai giúp người đọc thấy rõ điều đó. Nếu bạn dùng `salary > 3000 AND salary < 5000`, hai người lương đúng 3000 sẽ bị loại.
+Có 3 người. Câu lệnh có hai từ `AND`, nhưng hệ thống hiểu đúng: `BETWEEN 3000 AND 5000` là một khối, còn `AND` thứ hai nối hai điều kiện. Xuống dòng trước `AND` thứ hai giúp người đọc thấy rõ điều đó. Nếu bạn dùng `salary > 3000 AND salary < 5000`, cả ba người sẽ bị loại: hai người lương đúng 3000 và một người lương đúng 5000.
 
 ## Bài 3. Nhân sự bán hàng theo chức danh
 
@@ -51,7 +51,7 @@ FROM employees
 WHERE LOWER(job_title) LIKE '%sales%';
 ```
 
-Có 5 người. Nếu bỏ `LOWER`, bạn sẽ không tìm thấy ai, vì trong mọi chức danh chữ "S" của "Sales" đều viết hoa.
+Có 3 người. Nếu bỏ `LOWER`, bạn sẽ không tìm thấy ai, vì trong mọi chức danh chữ "S" của "Sales" đều viết hoa.
 
 ## Bài 4. Nhân viên ngoài phòng Sales
 
@@ -67,4 +67,4 @@ FROM employees
 WHERE department_id <> 2 OR department_id IS NULL;
 ```
 
-Có 7 người: 12 nhân viên trừ đi 5 người phòng Sales. Nếu chỉ viết `department_id <> 2`, bạn sẽ nhận 6 dòng, thiếu thực tập sinh, vì `NULL <> 2` là "không biết" và dòng đó bị `WHERE` loại. Đây là tình huống `NULL` quan trọng nhất của chương, và bạn sẽ còn gặp lại nó nhiều lần.
+Có 5 người: 8 nhân viên trừ đi 3 người phòng Sales. Nếu chỉ viết `department_id <> 2`, bạn sẽ nhận 4 dòng, thiếu thực tập sinh, vì `NULL <> 2` là "không biết" và dòng đó bị `WHERE` loại. Đây là tình huống `NULL` quan trọng nhất của chương, và bạn sẽ còn gặp lại nó nhiều lần.

@@ -36,8 +36,8 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"], ["Seattle"]],
-          "total": 5
+          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"]],
+          "total": 4
         },
         "after": [
           {
@@ -70,8 +70,8 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"], ["San Francisco"]],
-          "total": 5
+          "rows": [["Austin"], ["Boston"], ["New York"], ["San Francisco"]],
+          "total": 4
         },
         "after": [
           {
@@ -96,8 +96,8 @@
         },
         "preview": {
           "columns": ["location"],
-          "rows": [["Chicago"], ["New York"], ["San Francisco"]],
-          "total": 3
+          "rows": [["New York"], ["San Francisco"]],
+          "total": 2
         },
         "after": [
           {
@@ -129,8 +129,8 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["New York"]],
-          "total": 3
+          "rows": [["Austin"]],
+          "total": 1
         },
         "after": [
           {

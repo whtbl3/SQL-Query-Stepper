@@ -32,11 +32,11 @@ FROM employees;
 | Grace Hopper | Chief Executive | 12000 |
 | Henry Ford | Head of Sales | 7000 |
 | Ada Lovelace | Head of Engineering | 7600 |
-| Mia Wong | Head of Marketing | 6400 |
-| Omar Haddad | Warehouse Lead | 5000 |
 | Lucy Grant | Sales Rep | 3000 |
+| Ben Ortiz | Sales Rep | 3000 |
+| Sam Patel | Software Engineer | 5600 |
 
-*… và 6 dòng nữa*
+*… và 2 dòng nữa*
 
 Kết quả có đúng 3 cột theo thứ tự bạn viết. Nếu bạn viết `SELECT salary, full_name`, cột lương sẽ đứng trước cột tên: thứ tự cột trong kết quả **không phụ thuộc** vào thứ tự cột trong bảng.
 
@@ -55,9 +55,7 @@ SELECT * FROM departments;
 | 1 | Management | New York |
 | 2 | Sales | New York |
 | 3 | Engineering | San Francisco |
-| 4 | Marketing | San Francisco |
-| 5 | Warehouse | Chicago |
-| 6 | Legal | New York |
+| 4 | Legal | New York |
 
 `*` nghĩa là "tất cả các cột". Tiện thật, nhưng hãy dùng nó đúng lúc:
 
@@ -66,13 +64,13 @@ SELECT * FROM departments;
 
 ## Còn các dòng thì sao?
 
-Bạn có thể đã để ý: kết quả ở trên có **tất cả** 12 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Sales, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18.
+Bạn có thể đã để ý: kết quả ở trên có **tất cả** 8 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Sales, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18.
 
 ## Câu lệnh được xử lý như thế nào?
 
 Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FROM`. Hãy xem câu lệnh của trưởng phòng nhân sự được xử lý theo từng bước. (Đây là thứ tự **logic** để dễ hiểu, không phải cách hệ thống thực thi thật bên trong.)
 
-**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 12 dòng và 9 cột. Dưới đây là 4 dòng đầu:
+**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 8 dòng và 9 cột. Dưới đây là 4 dòng đầu:
 
 **Kết quả:**
 
@@ -81,11 +79,11 @@ Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FRO
 | 1 | Grace Hopper | grace.hopper@shop.com | 555-0101 | 1 | Chief Executive | 12000 | 2015-03-01 | NULL |
 | 2 | Henry Ford | henry.ford@shop.com | 555-0102 | 2 | Head of Sales | 7000 | 2016-06-15 | 1 |
 | 3 | Ada Lovelace | ada.lovelace@shop.com | 555-0103 | 3 | Head of Engineering | 7600 | 2016-09-01 | 1 |
-| 4 | Mia Wong | mia.wong@shop.com | 555-0104 | 4 | Head of Marketing | 6400 | 2018-02-12 | 1 |
+| 4 | Lucy Grant | lucy.grant@shop.com | 555-0104 | 2 | Sales Rep | 3000 | 2019-04-01 | 2 |
 
-*… và 8 dòng nữa*
+*… và 4 dòng nữa*
 
-**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 12, vì `SELECT` chọn cột chứ không lọc dòng.
+**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 8, vì `SELECT` chọn cột chứ không lọc dòng.
 
 **Kết quả:**
 
@@ -94,9 +92,9 @@ Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FRO
 | Grace Hopper | Chief Executive | 12000 |
 | Henry Ford | Head of Sales | 7000 |
 | Ada Lovelace | Head of Engineering | 7600 |
-| Mia Wong | Head of Marketing | 6400 |
+| Lucy Grant | Sales Rep | 3000 |
 
-*… và 8 dòng nữa*
+*… và 4 dòng nữa*
 
 ## Viết câu lệnh dễ đọc
 
@@ -123,7 +121,7 @@ FROM employees;
 | Henry Ford |
 | Ada Lovelace |
 
-*… và 9 dòng nữa*
+*… và 5 dòng nữa*
 
 Vì sao? Khi hai tên đứng cạnh nhau, hệ thống hiểu tên thứ hai là **tên mới** đặt cho cột thứ nhất (bạn sẽ học cách đặt tên này ở bài sau). Câu lệnh không báo lỗi, nên cách phát hiện duy nhất là luôn liếc qua số cột và tên cột của kết quả.
 

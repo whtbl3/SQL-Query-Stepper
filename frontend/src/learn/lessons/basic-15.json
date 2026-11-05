@@ -23,14 +23,13 @@
           "rows": [
             ["2", "bob martin", "NULL", "555-1002"],
             ["3", "  Carol White", "carol.white@mail.com", "NULL"],
-            ["7", "George King", "NULL", "NULL"],
-            ["9", "Ian Wright", "ian.wright@mail.com", "NULL"]
+            ["6", "Julia Adams", "NULL", "NULL"]
           ],
-          "total": 4
+          "total": 3
         },
         "after": [
           {
-            "text": "Có 4 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin."
+            "text": "Có 3 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin."
           }
         ]
       },
@@ -47,19 +46,12 @@
         "hint": "\"có giá trị\" là `IS NOT NULL`; \"đủ cả hai\" là `AND`.",
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [
-            ["1", "Alice Carter"],
-            ["4", "DANA LEE "],
-            ["5", "Evan  Brooks"],
-            ["6", "Fiona Hall"],
-            ["8", "Hannah Scott"],
-            ["10", "Julia Adams"]
-          ],
-          "total": 6
+          "rows": [["1", "Alice Carter"], ["4", "DANA LEE "], ["5", "Evan  Brooks"]],
+          "total": 3
         },
         "after": [
           {
-            "text": "Có 6 khách, đúng bằng 10 trừ đi 4 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 9 dòng: đó là những khách có **ít nhất một** thông tin."
+            "text": "Có 3 khách, đúng bằng 6 trừ đi 3 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 5 dòng: đó là những khách có **ít nhất một** thông tin."
           }
         ]
       },
@@ -76,12 +68,12 @@
         "hint": "hai điều kiện, chưa có ngày giao **và** trạng thái khác `cancelled`. Cột `status` không có `NULL`, nên dùng `<>` ở đây là an toàn.",
         "preview": {
           "columns": ["order_id", "order_date", "status"],
-          "rows": [["15", "2025-11-28", "shipping"], ["16", "2025-12-18", "pending"]],
+          "rows": [["9", "2024-11-28", "shipping"], ["10", "2024-12-18", "pending"]],
           "total": 2
         },
         "after": [
           {
-            "text": "Có 2 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 4 đơn, gồm cả 2 đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng."
+            "text": "Có 2 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 3 đơn, gồm cả đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng."
           }
         ]
       },
@@ -98,12 +90,12 @@
         "hint": "hai cột có thể bị thiếu là `price` và `supplier_id`; thiếu một trong hai là đủ để cần bổ sung.",
         "preview": {
           "columns": ["product_id", "product_name", "supplier_id", "price"],
-          "rows": [["10", "Chef Knife Set", "NULL", "89"], ["12", "Wool Sweater", "1", "NULL"]],
+          "rows": [["7", "USB-C Cable", "NULL", "9"], ["8", "Wool Sweater", "1", "NULL"]],
           "total": 2
         },
         "after": [
           {
-            "text": "Có 2 sản phẩm: \"Wool Sweater\" chưa có giá, và \"Chef Knife Set\" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0."
+            "text": "Có 2 sản phẩm: \"Wool Sweater\" chưa có giá, và \"USB-C Cable\" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0."
           },
           {
             "text": "Đến đây bạn đã hoàn thành chương SELECT & WHERE. Chương tiếp theo sẽ giúp bạn sắp xếp kết quả và chỉ lấy một phần của nó."

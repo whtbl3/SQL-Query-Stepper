@@ -42,19 +42,14 @@
             ["Carol White", "Boston", "Khách hàng"],
             ["DANA LEE", "New York", "Khách hàng"],
             ["Evan  Brooks", "Austin", "Khách hàng"],
-            ["Fiona Hall", "Chicago", "Khách hàng"],
-            ["George King", "Seattle", "Khách hàng"],
-            ["Hannah Scott", "New York", "Khách hàng"],
-            ["Ian Wright", "Boston", "Khách hàng"],
             ["Julia Adams", "Austin", "Khách hàng"],
             ["bob martin", "Chicago", "Khách hàng"],
             ["Bolt Electronics", "San Francisco", "Nhà cung cấp"],
-            ["HomeGoods Co.", "Chicago", "Nhà cung cấp"],
             ["Linen & Co.", "Boston", "Nhà cung cấp"],
             ["Northwind Apparel", "New York", "Nhà cung cấp"],
             ["Pixel Parts", "Austin", "Nhà cung cấp"]
           ],
-          "total": 15
+          "total": 10
         },
         "after": [
           {
@@ -82,7 +77,7 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["Seattle"]],
+          "rows": [["Austin"], ["Boston"], ["Chicago"]],
           "total": 3
         },
         "after": [
@@ -178,10 +173,9 @@
           "rows": [
             ["2024-04-11", "Đặt đơn", "4", "delivered"],
             ["2024-04-20", "Đánh giá", "4", "3 sao"],
-            ["2024-12-12", "Đặt đơn", "10", "delivered"],
-            ["2025-12-18", "Đặt đơn", "16", "pending"]
+            ["2024-10-21", "Đặt đơn", "8", "delivered"]
           ],
-          "total": 4
+          "total": 3
         },
         "after": [
           {

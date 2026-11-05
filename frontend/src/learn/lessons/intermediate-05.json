@@ -439,18 +439,14 @@
         "preview": {
           "columns": ["customer_id", "full_name", "so_don", "tong_tien"],
           "rows": [
-            ["1", "Alice Carter", "1", "84"],
-            ["3", "  Carol White", "1", "135"],
-            ["9", "Ian Wright", "1", "911"],
+            ["1", "Alice Carter", "0", "NULL"],
             ["2", "bob martin", "0", "NULL"],
+            ["3", "  Carol White", "0", "NULL"],
             ["4", "DANA LEE ", "0", "NULL"],
             ["5", "Evan  Brooks", "0", "NULL"],
-            ["6", "Fiona Hall", "0", "NULL"],
-            ["7", "George King", "0", "NULL"],
-            ["8", "Hannah Scott", "0", "NULL"],
-            ["10", "Julia Adams", "0", "NULL"]
+            ["6", "Julia Adams", "0", "NULL"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -486,19 +482,15 @@
           "columns": ["product_id", "product_name", "so_5_sao"],
           "rows": [
             ["1", "Basic T-Shirt", "1"],
-            ["6", "Nova Phone Pro", "1"],
-            ["10", "Chef Knife Set", "1"],
             ["2", "Linen Shirt", "0"],
             ["3", "Rain Jacket", "0"],
             ["4", "Denim Jeans", "0"],
             ["5", "Nova Phone", "0"],
-            ["7", "Wireless Earbuds", "0"],
-            ["8", "Phone Case", "0"],
-            ["9", "USB-C Cable", "0"],
-            ["11", "Non-stick Pan", "0"],
-            ["12", "Wool Sweater", "0"]
+            ["6", "Phone Case", "0"],
+            ["7", "USB-C Cable", "0"],
+            ["8", "Wool Sweater", "0"]
           ],
-          "total": 12
+          "total": 8
         },
         "after": [
           {
@@ -537,15 +529,8 @@
         },
         "preview": {
           "columns": ["department_name", "so_nv_luong_cao"],
-          "rows": [
-            ["Engineering", "0"],
-            ["Legal", "0"],
-            ["Management", "0"],
-            ["Marketing", "0"],
-            ["Sales", "0"],
-            ["Warehouse", "0"]
-          ],
-          "total": 6
+          "rows": [["Engineering", "0"], ["Legal", "0"], ["Management", "0"], ["Sales", "0"]],
+          "total": 4
         },
         "after": [
           {

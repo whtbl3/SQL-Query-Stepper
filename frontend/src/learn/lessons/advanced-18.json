@@ -319,7 +319,7 @@
         },
         "preview": {
           "columns": ["so_don", "so_dong_hang", "so_danh_gia"],
-          "rows": [["2", "3", "1"]],
+          "rows": [["0", "0", "0"]],
           "total": 1
         },
         "after": [

@@ -147,16 +147,16 @@ Vì sao alias dùng được trong `ORDER BY` nhưng không nên dùng trong `WH
 | full_name | salary |
 |---|---|
 | Henry Ford | 7000 |
-| Omar Haddad | 5000 |
+| Nora Kim | 5000 |
 | Lucy Grant | 3000 |
 | Sam Patel | 5600 |
 
 - A. Chỉ Henry Ford
 - B. Henry Ford và Sam Patel
-- C. Henry Ford, Omar Haddad và Sam Patel
+- C. Henry Ford, Nora Kim và Sam Patel
 - D. Cả bốn người
 
-**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Omar Haddad lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả anh ấy thì dùng `>=`.
+**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Nora Kim lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả người này thì dùng `>=`.
 
 #### Câu 2
 
@@ -199,14 +199,14 @@ Theo chuẩn SQL, toán tử nào mang nghĩa "khác"?
 
 #### Câu 5
 
-Bạn muốn lấy các đơn đặt **từ ngày 01/11/2025 trở đi**. Điều kiện nào đúng?
+Bạn muốn lấy các đơn đặt **từ ngày 01/11/2024 trở đi**. Điều kiện nào đúng?
 
-- A. `order_date > DATE '2025-11-01'`
-- B. `order_date >= DATE '2025-11-01'`
-- C. `order_date >= 2025-11-01`
-- D. `order_date = '2025-11'`
+- A. `order_date > DATE '2024-11-01'`
+- B. `order_date >= DATE '2024-11-01'`
+- C. `order_date >= 2024-11-01`
+- D. `order_date = '2024-11'`
 
-**Đáp án: B.** "Từ ngày … trở đi" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2025-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày.
+**Đáp án: B.** "Từ ngày … trở đi" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2024-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày.
 
 ### B07 · AND, OR, NOT
 
@@ -219,7 +219,7 @@ Bạn muốn lấy các đơn đặt **từ ngày 01/11/2025 trở đi**. Điề
 | Henry Ford | 2 | 7000 |
 | Ada Lovelace | 3 | 7600 |
 | Sam Patel | 3 | 5600 |
-| Nora Kim | 3 | 4000 |
+| Nora Kim | 3 | 5000 |
 
 - A. Chỉ Ada Lovelace
 - B. Ada Lovelace và Sam Patel
@@ -230,21 +230,21 @@ Bạn muốn lấy các đơn đặt **từ ngày 01/11/2025 trở đi**. Điề
 
 #### Câu 2
 
-Điều kiện `WHERE price < 50 OR stock > 70` giữ những sản phẩm nào trong bảng dưới đây?
+Điều kiện `WHERE price < 40 OR stock > 50` giữ những sản phẩm nào trong bảng dưới đây?
 
 | product_name | price | stock |
 |---|---|---|
 | USB-C Cable | 9 | 300 |
 | Linen Shirt | 32 | 45 |
 | Nova Phone | 599 | 25 |
-| Wireless Earbuds | 65 | 80 |
+| Denim Jeans | 42 | 60 |
 
 - A. USB-C Cable và Linen Shirt
-- B. USB-C Cable, Linen Shirt và Wireless Earbuds
+- B. USB-C Cable, Linen Shirt và Denim Jeans
 - C. Chỉ USB-C Cable
-- D. USB-C Cable, Linen Shirt, Wireless Earbuds, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế
+- D. USB-C Cable, Linen Shirt, Denim Jeans, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế
 
-**Đáp án: B.** USB-C Cable và Linen Shirt có giá dưới 50, Wireless Earbuds có tồn kho trên 70. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
+**Đáp án: B.** USB-C Cable và Linen Shirt có giá dưới 40, Denim Jeans có tồn kho trên 50. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
 
 #### Câu 3
 
@@ -370,32 +370,38 @@ Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. C�
 
 #### Câu 1
 
-Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?
+Điều kiện `WHERE price BETWEEN 32 AND 45` giữ những sản phẩm nào trong bảng dưới đây?
 
 | product_name | price |
 |---|---|
+| Basic T-Shirt | 15 |
 | Linen Shirt | 32 |
 | Denim Jeans | 42 |
 | Rain Jacket | 45 |
-| Chef Knife Set | 89 |
 
-- A. Chỉ Rain Jacket
+- A. Chỉ Denim Jeans
 - B. Denim Jeans và Rain Jacket
-- C. Denim Jeans, Rain Jacket và Chef Knife Set
+- C. Linen Shirt, Denim Jeans và Rain Jacket
 - D. Cả bốn sản phẩm
 
-**Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng.
+**Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 32 và 45 đều được giữ, chỉ 15 nằm ngoài khoảng.
 
 #### Câu 2
 
-Ba sản phẩm có tên "Nova Phone", "Nova Phone Pro" và "Phone Case". Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào?
+Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào trong bảng dưới đây?
+
+| product_name |
+|---|
+| Nova Phone |
+| Phone Case |
+| USB-C Cable |
 
 - A. Cả ba
 - B. Chỉ "Phone Case"
-- C. "Nova Phone" và "Nova Phone Pro"
+- C. "Nova Phone" và "Phone Case"
 - D. Không sản phẩm nào
 
-**Đáp án: B.** Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng "Phone". Hai tên kia có "Phone" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`.
+**Đáp án: B.** Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng "Phone". Tên "Nova Phone" có "Phone" ở cuối, còn "USB-C Cable" không có; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`.
 
 #### Câu 3
 
@@ -508,14 +514,14 @@ Bạn cần nhân viên phòng 3 hoặc phòng 4 có lương năm (lương thán
 
 ### Câu 2
 
-Bạn muốn tìm các **phụ kiện** (`category_id = 6`) đang **hết hàng hoặc có giá trên 50**. Điều kiện nào đúng ý?
+Bạn muốn tìm các **đồ điện tử** (`category_id = 2`) đang **hết hàng hoặc có giá trên 50**. Điều kiện nào đúng ý?
 
-- A. `WHERE category_id = 6 AND stock = 0 OR price > 50`
-- B. `WHERE category_id = 6 AND (stock = 0 OR price > 50)`
-- C. `WHERE (category_id = 6 AND stock = 0) OR price > 50`
-- D. `WHERE category_id = 6 OR stock = 0 AND price > 50`
+- A. `WHERE category_id = 2 AND stock = 0 OR price > 50`
+- B. `WHERE category_id = 2 AND (stock = 0 OR price > 50)`
+- C. `WHERE (category_id = 2 AND stock = 0) OR price > 50`
+- D. `WHERE category_id = 2 OR stock = 0 AND price > 50`
 
-**Đáp án: B.** Phần "hết hàng hoặc giá trên 50" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện.
+**Đáp án: B.** Phần "hết hàng hoặc giá trên 50" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi đồ điện tử.
 
 ### Câu 3
 
@@ -536,16 +542,16 @@ Bốn nhân viên có số điện thoại `'555-0101'`, `'555-0102'`, `NULL` v�
 |---|---|
 | Grace Hopper | 12000 |
 | Henry Ford | 7000 |
-| Omar Haddad | 5000 |
+| Nora Kim | 5000 |
 | Lucy Grant | 3000 |
-| Ivy Chen | 2600 |
+| Leo Russo | 1200 |
 
-- A. Grace Hopper và Ivy Chen
-- B. Grace Hopper, Henry Ford, Lucy Grant và Ivy Chen
-- C. Chỉ Omar Haddad
+- A. Grace Hopper và Leo Russo
+- B. Grace Hopper, Henry Ford, Lucy Grant và Leo Russo
+- C. Chỉ Nora Kim
 - D. Chỉ Grace Hopper
 
-**Đáp án: A.** `BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Ivy Chen nằm ngoài.
+**Đáp án: A.** `BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ Grace Hopper và Leo Russo nằm ngoài.
 
 ### Câu 5
 

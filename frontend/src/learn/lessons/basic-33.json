@@ -281,7 +281,7 @@
         },
         "preview": {
           "columns": ["so_nhan_vien_ban_hang"],
-          "rows": [["4"]],
+          "rows": [["3"]],
           "total": 1
         },
         "after": [
@@ -306,7 +306,7 @@
         },
         "preview": {
           "columns": ["so_don_online"],
-          "rows": [["5"]],
+          "rows": [["4"]],
           "total": 1
         },
         "after": [
@@ -331,7 +331,7 @@
         },
         "preview": {
           "columns": ["so_khach", "co_email", "co_sdt", "so_thanh_pho"],
-          "rows": [["10", "8", "7", "5"]],
+          "rows": [["6", "4", "4", "4"]],
           "total": 1
         },
         "after": [

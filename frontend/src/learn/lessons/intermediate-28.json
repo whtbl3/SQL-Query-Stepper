@@ -38,13 +38,12 @@
         "preview": {
           "columns": ["full_name", "salary", "chenh_lech"],
           "rows": [
-            ["Grace Hopper", "12000", "6850"],
-            ["Ada Lovelace", "7600", "2450"],
-            ["Henry Ford", "7000", "1850"],
-            ["Mia Wong", "6400", "1250"],
-            ["Sam Patel", "5600", "450"]
+            ["Grace Hopper", "12000", "6450"],
+            ["Ada Lovelace", "7600", "2050"],
+            ["Henry Ford", "7000", "1450"],
+            ["Sam Patel", "5600", "50"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {
@@ -82,18 +81,14 @@
           "columns": ["full_name", "department_id", "salary", "luong_tb_phong", "chenh_lech"],
           "rows": [
             ["Grace Hopper", "1", "12000", "12000", "0"],
-            ["Henry Ford", "2", "7000", "4000", "3000"],
-            ["Tom Baker", "2", "4400", "4000", "400"],
-            ["Ben Ortiz", "2", "3000", "4000", "-1000"],
-            ["Lucy Grant", "2", "3000", "4000", "-1000"],
-            ["Ivy Chen", "2", "2600", "4000", "-1400"],
-            ["Ada Lovelace", "3", "7600", "5733", "1867"],
-            ["Sam Patel", "3", "5600", "5733", "-133"],
-            ["Nora Kim", "3", "4000", "5733", "-1733"],
-            ["Mia Wong", "4", "6400", "6400", "0"],
-            ["Omar Haddad", "5", "5000", "5000", "0"]
+            ["Henry Ford", "2", "7000", "4333", "2667"],
+            ["Ben Ortiz", "2", "3000", "4333", "-1333"],
+            ["Lucy Grant", "2", "3000", "4333", "-1333"],
+            ["Ada Lovelace", "3", "7600", "6067", "1533"],
+            ["Sam Patel", "3", "5600", "6067", "-467"],
+            ["Nora Kim", "3", "5000", "6067", "-1067"]
           ],
-          "total": 11
+          "total": 7
         },
         "after": [
           {
@@ -158,12 +153,10 @@
         "preview": {
           "columns": ["full_name", "department_id", "salary", "muc_de_xuat", "can_tang"],
           "rows": [
-            ["Ivy Chen", "2", "2600", "3200", "600"],
-            ["Nora Kim", "3", "4000", "4587", "587"],
-            ["Ben Ortiz", "2", "3000", "3200", "200"],
-            ["Lucy Grant", "2", "3000", "3200", "200"]
+            ["Ben Ortiz", "2", "3000", "3467", "467"],
+            ["Lucy Grant", "2", "3000", "3467", "467"]
           ],
-          "total": 4
+          "total": 2
         },
         "after": [
           {

@@ -303,8 +303,8 @@
           "columns": ["order_id", "order_date", "status", "total_amount"],
           "rows": [
             ["1", "2024-01-05", "delivered", "42"],
-            ["5", "2024-05-20", "delivered", "157"],
-            ["11", "2025-01-08", "delivered", "84"]
+            ["5", "2024-05-20", "delivered", "42"],
+            ["9", "2024-11-28", "shipping", "24"]
           ],
           "total": 3
         },
@@ -336,7 +336,7 @@
         },
         "preview": {
           "columns": ["order_id", "so_san_pham", "so_chiec"],
-          "rows": [["9", "3", "6"], ["10", "3", "4"], ["1", "2", "3"]],
+          "rows": [["1", "2", "3"], ["4", "2", "2"], ["5", "2", "4"]],
           "total": 3
         },
         "after": [

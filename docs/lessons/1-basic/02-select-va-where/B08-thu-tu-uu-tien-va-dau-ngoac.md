@@ -2,7 +2,7 @@
 
 *3 phút đọc*
 
-"Cho tôi các đơn năm 2025 thanh toán bằng thẻ hoặc chuyển khoản." Yêu cầu nghe rất rõ ràng. Bạn viết đúng từng chữ ra SQL, chạy, và nhận về một danh sách trông có vẻ hợp lý. Chỉ có điều, trong đó lẫn cả những đơn chuyển khoản của **năm 2024**. Câu lệnh không báo lỗi, con số sai, và có thể không ai phát hiện ra.
+"Cho tôi các đơn từ tháng 7/2024 thanh toán bằng thẻ hoặc chuyển khoản." Yêu cầu nghe rất rõ ràng. Bạn viết đúng từng chữ ra SQL, chạy, và nhận về một danh sách trông có vẻ hợp lý. Chỉ có điều, trong đó lẫn cả những đơn chuyển khoản của **nửa đầu năm**. Câu lệnh không báo lỗi, con số sai, và có thể không ai phát hiện ra.
 
 Thủ phạm là **thứ tự ưu tiên** của các toán tử logic. Bài này giúp bạn hiểu nó, và chỉ cho bạn một thói quen đơn giản để không bao giờ mắc lỗi này: dùng dấu ngoặc.
 
@@ -18,12 +18,12 @@ Vì vậy, `a OR b AND c` được hiểu là `a OR (b AND c)`, chứ không ph�
 
 ## Khi thiếu ngoặc, kết quả sai
 
-Quay lại yêu cầu ở đầu bài: đơn năm 2025, thanh toán bằng thẻ (`card`) **hoặc** chuyển khoản (`bank`). Đây là cách viết thiếu ngoặc:
+Quay lại yêu cầu ở đầu bài: đơn từ tháng 7/2024, thanh toán bằng thẻ (`card`) **hoặc** chuyển khoản (`bank`). Đây là cách viết thiếu ngoặc:
 
 ```sql
 SELECT order_id, order_date, payment_method
 FROM orders
-WHERE order_date >= DATE '2025-01-01' AND payment_method = 'card' OR payment_method = 'bank';
+WHERE order_date >= DATE '2024-07-01' AND payment_method = 'card' OR payment_method = 'bank';
 ```
 
 **Kết quả:**
@@ -31,34 +31,31 @@ WHERE order_date >= DATE '2025-01-01' AND payment_method = 'card' OR payment_met
 | order_id | order_date | payment_method |
 |---|---|---|
 | 3 | 2024-03-02 | bank |
-| 8 | 2024-09-03 | bank |
-| 11 | 2025-01-08 | bank |
-| 12 | 2025-02-14 | card |
-| 14 | 2025-06-19 | card |
+| 7 | 2024-08-03 | bank |
+| 8 | 2024-10-21 | card |
+| 9 | 2024-11-28 | card |
+| 10 | 2024-12-18 | bank |
 
-*… và 2 dòng nữa*
-
-Vì `AND` được tính trước, hệ thống hiểu câu lệnh là: `(năm 2025 AND thẻ) OR chuyển khoản`. Kết quả là **mọi** đơn chuyển khoản, kể cả của năm 2024, đều lọt vào danh sách: 7 dòng.
+Vì `AND` được tính trước, hệ thống hiểu câu lệnh là: `(từ tháng 7 AND thẻ) OR chuyển khoản`. Kết quả là **mọi** đơn chuyển khoản, kể cả đơn đặt trước tháng 7, đều lọt vào danh sách: 5 dòng.
 
 Đặt ngoặc quanh phần "hoặc", câu lệnh mới đúng ý:
 
 ```sql
 SELECT order_id, order_date, payment_method
 FROM orders
-WHERE order_date >= DATE '2025-01-01' AND (payment_method = 'card' OR payment_method = 'bank');
+WHERE order_date >= DATE '2024-07-01' AND (payment_method = 'card' OR payment_method = 'bank');
 ```
 
 **Kết quả:**
 
 | order_id | order_date | payment_method |
 |---|---|---|
-| 11 | 2025-01-08 | bank |
-| 12 | 2025-02-14 | card |
-| 14 | 2025-06-19 | card |
-| 15 | 2025-11-28 | card |
-| 16 | 2025-12-18 | bank |
+| 7 | 2024-08-03 | bank |
+| 8 | 2024-10-21 | card |
+| 9 | 2024-11-28 | card |
+| 10 | 2024-12-18 | bank |
 
-Kết quả đúng có 5 dòng. Chênh lệch 2 dòng chính là 2 đơn chuyển khoản của năm 2024.
+Kết quả đúng có 4 dòng. Chênh lệch 1 dòng chính là đơn chuyển khoản số 3, đặt hồi tháng 3.
 
 ## Câu lệnh được xử lý như thế nào?
 
@@ -70,22 +67,22 @@ FROM products
 WHERE (category_id = 1 OR category_id = 4) AND price < 40;
 ```
 
-**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 12 sản phẩm.
+**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 8 sản phẩm.
 
-**Bước 2 – WHERE.** Điều kiện được kiểm tra trên từng dòng. Bảng dưới so sánh hai cách viết cho 5 sản phẩm thuộc danh mục 1 và 4 (7 sản phẩm còn lại cho kết quả `false` ở cả hai cách, vì chúng không thuộc hai danh mục này):
+**Bước 2 – WHERE.** Điều kiện được kiểm tra trên từng dòng. Bảng dưới so sánh hai cách viết cho 5 sản phẩm thuộc danh mục 1 và 4 (3 sản phẩm còn lại cho kết quả `false` ở cả hai cách, vì chúng không thuộc hai danh mục này):
 
-- cột `co_ngoac` là `(category_id = 1 OR category_id = 4) AND price < 40`;
-- cột `khong_ngoac` là `category_id = 1 OR category_id = 4 AND price < 40`, tức là `category_id = 1 OR (category_id = 4 AND price < 40)`.
+- cột `with_parens` là `(category_id = 1 OR category_id = 4) AND price < 40`;
+- cột `without_parens` là `category_id = 1 OR category_id = 4 AND price < 40`, tức là `category_id = 1 OR (category_id = 4 AND price < 40)`.
 
 **Kết quả:**
 
-| product_id | product_name | category_id | price | co_ngoac | khong_ngoac |
+| product_id | product_name | category_id | price | with_parens | without_parens |
 |---|---|---|---|---|---|
 | 1 | Basic T-Shirt | 4 | 15 | true | true |
 | 2 | Linen Shirt | 4 | 32 | true | true |
 | 3 | Rain Jacket | 1 | 45 | false | true |
 | 4 | Denim Jeans | 1 | 42 | false | true |
-| 12 | Wool Sweater | 1 | NULL | NULL | true |
+| 8 | Wool Sweater | 1 | NULL | NULL | true |
 
 Với cách viết không ngoặc, **mọi** sản phẩm thuộc danh mục 1 đều lọt vào, bất kể giá bao nhiêu, vì vế `category_id = 1` đứng một mình trước `OR`. Riêng "Wool Sweater" có giá `NULL`, nên `price < 40` cho kết quả "không biết"; bài B10 sẽ nói kỹ về trường hợp này.
 
@@ -110,7 +107,7 @@ Tương tự, khi dùng `NOT` cho một nhóm điều kiện, hãy đặt nhóm 
 
 **Nghĩ rằng hệ thống đọc từ trái sang phải.** `a AND b OR c` không có nghĩa là "a, rồi b hoặc c". Nó là `(a AND b) OR c`.
 
-**Đặt ngoặc sai chỗ.** Câu `WHERE (order_date >= DATE '2025-01-01' AND payment_method = 'card') OR payment_method = 'bank'` có ngoặc, nhưng vẫn sai ý: ngoặc ở đây chỉ làm rõ đúng cách hiểu sai. Ngoặc phải bao quanh **phần "hoặc"** mà bạn muốn được tính trước.
+**Đặt ngoặc sai chỗ.** Câu `WHERE (order_date >= DATE '2024-07-01' AND payment_method = 'card') OR payment_method = 'bank'` có ngoặc, nhưng vẫn sai ý: ngoặc ở đây chỉ làm rõ đúng cách hiểu sai. Ngoặc phải bao quanh **phần "hoặc"** mà bạn muốn được tính trước.
 
 ## Kết luận
 
@@ -207,7 +204,7 @@ Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. C�
 
 ### Bài 1. Nhân viên lương cao ở hai phòng
 
-Tìm nhân viên thuộc phòng Sales (2) **hoặc** Marketing (4) có lương trên 4000. Hiển thị `full_name`, `department_id`, `salary`.
+Tìm nhân viên thuộc phòng Sales (2) **hoặc** Engineering (3) có lương trên 4000. Hiển thị `full_name`, `department_id`, `salary`.
 
 Gợi ý: điều kiện gồm một phần "hoặc" (phòng ban) và một phần "và" (lương). Phần "hoặc" phải nằm trong ngoặc.
 
@@ -216,14 +213,14 @@ Gợi ý: điều kiện gồm một phần "hoặc" (phòng ban) và một ph�
 ```sql
 SELECT full_name, department_id, salary
 FROM employees
-WHERE (department_id = 2 OR department_id = 4) AND salary > 4000;
+WHERE (department_id = 2 OR department_id = 3) AND salary > 4000;
 ```
 
-Nếu thiếu ngoặc, bạn sẽ nhận 6 dòng, trong đó có cả những nhân viên phòng Sales lương 2600 và 3000, vì điều kiện lương chỉ còn áp dụng cho phòng Marketing.
+Nếu thiếu ngoặc, bạn sẽ nhận 6 dòng, trong đó có cả hai nhân viên phòng Sales lương 3000, vì điều kiện lương chỉ còn áp dụng cho phòng Engineering.
 
-### Bài 2. Điện thoại và phụ kiện cao cấp còn hàng
+### Bài 2. Đồ điện tử cao cấp còn hàng
 
-Tìm sản phẩm thuộc danh mục Phones (5) hoặc Accessories (6), còn hàng (`stock > 0`) và có giá từ 500 trở lên. Hiển thị `product_name`, `category_id`, `price`, `stock`.
+Tìm sản phẩm thuộc danh mục Phones (5) hoặc Electronics (2), còn hàng (`stock > 0`) và có giá từ 500 trở lên. Hiển thị `product_name`, `category_id`, `price`, `stock`.
 
 Gợi ý: có ba ý, nhưng chỉ phần danh mục là "hoặc"; hai ý còn lại ghép bằng `AND`.
 
@@ -232,7 +229,7 @@ Gợi ý: có ba ý, nhưng chỉ phần danh mục là "hoặc"; hai ý còn l�
 ```sql
 SELECT product_name, category_id, price, stock
 FROM products
-WHERE (category_id = 5 OR category_id = 6) AND stock > 0 AND price >= 500;
+WHERE (category_id = 5 OR category_id = 2) AND stock > 0 AND price >= 500;
 ```
 
-Một điều thú vị: nếu bỏ ngoặc, kết quả với dữ liệu hiện tại **vẫn đúng**, vì cả hai điện thoại đều còn hàng và giá trên 500. Nhưng câu lệnh thiếu ngoặc sẽ sai ngay khi cửa hàng có một chiếc điện thoại hết hàng. Một câu lệnh đúng phải đúng với dữ liệu của ngày mai, không chỉ với dữ liệu hôm nay.
+Một điều thú vị: nếu bỏ ngoặc, kết quả với dữ liệu hiện tại **vẫn đúng**, vì chiếc điện thoại duy nhất giá trên 500 cũng còn hàng. Nhưng câu lệnh thiếu ngoặc sẽ sai ngay khi cửa hàng có thêm một chiếc điện thoại hết hàng. Một câu lệnh đúng phải đúng với dữ liệu của ngày mai, không chỉ với dữ liệu hôm nay.

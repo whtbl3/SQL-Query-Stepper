@@ -352,18 +352,12 @@
             ["4", "2024-04-11", "delivered", "DANA LEE ", "New York"],
             ["5", "2024-05-20", "delivered", "Alice Carter", "New York"],
             ["6", "2024-06-07", "cancelled", "Evan  Brooks", "Austin"],
-            ["7", "2024-07-15", "delivered", "Fiona Hall", "Chicago"],
-            ["8", "2024-09-03", "delivered", "bob martin", "Chicago"],
-            ["9", "2024-10-21", "delivered", "Hannah Scott", "New York"],
-            ["10", "2024-12-12", "delivered", "DANA LEE ", "New York"],
-            ["11", "2025-01-08", "delivered", "Alice Carter", "New York"],
-            ["12", "2025-02-14", "cancelled", "Fiona Hall", "Chicago"],
-            ["13", "2025-04-02", "delivered", "  Carol White", "Boston"],
-            ["14", "2025-06-19", "delivered", "Ian Wright", "Boston"],
-            ["15", "2025-11-28", "shipping", "Hannah Scott", "New York"],
-            ["16", "2025-12-18", "pending", "DANA LEE ", "New York"]
+            ["7", "2024-08-03", "delivered", "bob martin", "Chicago"],
+            ["8", "2024-10-21", "delivered", "DANA LEE ", "New York"],
+            ["9", "2024-11-28", "shipping", "Alice Carter", "New York"],
+            ["10", "2024-12-18", "pending", "  Carol White", "Boston"]
           ],
-          "total": 16
+          "total": 10
         },
         "after": [
           {
@@ -429,7 +423,7 @@
         },
         "preview": {
           "columns": ["city", "so_don", "doanh_thu"],
-          "rows": [["Chicago", "3", "1570"], ["New York", "6", "1153"], ["Boston", "3", "1135"]],
+          "rows": [["Chicago", "2", "683"], ["New York", "4", "248"], ["Boston", "1", "32"]],
           "total": 3
         },
         "after": [

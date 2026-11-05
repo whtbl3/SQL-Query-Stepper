@@ -304,7 +304,7 @@
         },
         "preview": {
           "columns": ["som_nhat", "muon_nhat"],
-          "rows": [["2025-02-14", "2025-02-14"]],
+          "rows": [["NULL", "NULL"]],
           "total": 1
         },
         "after": [
@@ -330,8 +330,8 @@
         },
         "preview": {
           "columns": ["order_id", "total_amount"],
-          "rows": [["14", "911"]],
-          "total": 1
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

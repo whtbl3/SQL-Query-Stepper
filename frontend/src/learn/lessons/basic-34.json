@@ -291,7 +291,7 @@
         },
         "preview": {
           "columns": ["quy_luong", "luong_tb"],
-          "rows": [["61800", "5150"]],
+          "rows": [["44400", "5550"]],
           "total": 1
         },
         "after": [
@@ -316,7 +316,7 @@
         },
         "preview": {
           "columns": ["so_don", "doanh_thu", "tb_moi_don"],
-          "rows": [["9", "2728", "303.1"]],
+          "rows": [["7", "963", "137.6"]],
           "total": 1
         },
         "after": [
@@ -341,7 +341,7 @@
         },
         "preview": {
           "columns": ["tong_so_luong", "so_don", "doanh_thu"],
-          "rows": [["5", "4", "60"]],
+          "rows": [["NULL", "0", "NULL"]],
           "total": 1
         },
         "after": [

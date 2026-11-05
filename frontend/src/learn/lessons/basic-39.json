@@ -27,7 +27,7 @@
         },
         "preview": {
           "columns": ["so_sp", "co_gia", "co_ncc", "so_danh_muc", "so_ncc"],
-          "rows": [["12", "11", "11", "5", "5"]],
+          "rows": [["8", "7", "7", "4", "4"]],
           "total": 1
         },
         "after": [
@@ -52,7 +52,7 @@
         },
         "preview": {
           "columns": ["ti_le_co_gia", "ti_le_co_ncc"],
-          "rows": [["91.7", "91.7"]],
+          "rows": [["87.5", "87.5"]],
           "total": 1
         },
         "after": [

@@ -24,8 +24,6 @@ WHERE city IN ('New York', 'Chicago', 'Austin');
 | bob martin | Chicago |
 | 'DANA·LEE·' | New York |
 | 'Evan··Brooks' | Austin |
-| Fiona Hall | Chicago |
-| Hannah Scott | New York |
 | Julia Adams | Austin |
 
 Ngược lại, `NOT IN (...)` lấy những dòng **không** thuộc danh sách.
@@ -46,9 +44,6 @@ WHERE price BETWEEN 40 AND 90;
 |---|---|
 | Rain Jacket | 45 |
 | Denim Jeans | 42 |
-| Wireless Earbuds | 65 |
-| Chef Knife Set | 89 |
-| Non-stick Pan | 45 |
 
 `BETWEEN` dùng được cả với ngày: các đơn trong tháng 11/2024 là `order_date BETWEEN DATE '2024-11-01' AND DATE '2024-11-30'`. Có một quy tắc cần nhớ: **giá trị nhỏ phải đứng trước**. `BETWEEN 90 AND 40` không báo lỗi, nhưng không trả về dòng nào.
 
@@ -62,7 +57,7 @@ WHERE price BETWEEN 40 AND 90;
 | Mẫu | Ý nghĩa | Ví dụ khớp |
 |---|---|---|
 | `'Nova%'` | bắt đầu bằng "Nova" | Nova Phone |
-| `'%Pan'` | kết thúc bằng "Pan" | Non-stick Pan |
+| `'%Jeans'` | kết thúc bằng "Jeans" | Denim Jeans |
 | `'%Shirt%'` | chứa "Shirt" ở bất kỳ đâu | Linen Shirt |
 | `'_ain%'` | ký tự thứ hai đến thứ tư là "ain" | Rain Jacket |
 
@@ -79,7 +74,6 @@ WHERE product_name LIKE 'Nova%';
 | product_name |
 |---|
 | Nova Phone |
-| Nova Phone Pro |
 
 > **Lưu ý.** `LIKE` **phân biệt chữ hoa, chữ thường**. Để tìm không phân biệt, hãy chuyển cả cột về chữ thường bằng hàm `LOWER` (bạn sẽ học kỹ ở bài B25), rồi so với một mẫu viết thường.
 
@@ -96,10 +90,9 @@ WHERE LOWER(product_name) LIKE '%phone%';
 | product_name |
 |---|
 | Nova Phone |
-| Nova Phone Pro |
 | Phone Case |
 
-Nếu bỏ `LOWER`, bạn không tìm thấy sản phẩm nào, vì trong cả ba tên "Nova Phone", "Nova Phone Pro" và "Phone Case", chữ "P" đều viết hoa:
+Nếu bỏ `LOWER`, bạn không tìm thấy sản phẩm nào, vì trong cả hai tên "Nova Phone" và "Phone Case", chữ "P" đều viết hoa:
 
 ```sql
 SELECT product_name
@@ -126,7 +119,7 @@ WHERE phone IS NULL;
 
 | full_name | phone |
 |---|---|
-| Ivy Chen | NULL |
+| Nora Kim | NULL |
 | Leo Russo | NULL |
 
 Vì sao không viết `phone = NULL`? Câu trả lời thú vị đến mức xứng đáng có riêng một bài, chính là bài tiếp theo.
@@ -135,34 +128,30 @@ Vì sao không viết `phone = NULL`? Câu trả lời thú vị đến mức x�
 
 Lấy ví dụ câu lệnh tìm sản phẩm giá từ 40 đến 90.
 
-**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 12 sản phẩm.
+**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 8 sản phẩm.
 
 **Bước 2 – WHERE price BETWEEN 40 AND 90.** `BETWEEN` được kiểm tra như hai phép so sánh `price >= 40` và `price <= 90` ghép bằng `AND`. Sản phẩm có giá `NULL` cho kết quả "không biết" và bị loại.
 
 **Kết quả:**
 
-| product_id | product_name | price | tu_40 | den_90 | trong_khoang |
+| product_id | product_name | price | from_40 | to_90 | in_range |
 |---|---|---|---|---|---|
 | 1 | Basic T-Shirt | 15 | false | true | false |
 | 2 | Linen Shirt | 32 | false | true | false |
 | 3 | Rain Jacket | 45 | true | true | true |
 | 4 | Denim Jeans | 42 | true | true | true |
 | 5 | Nova Phone | 599 | true | false | false |
-| 6 | Nova Phone Pro | 899 | true | false | false |
-| 7 | Wireless Earbuds | 65 | true | true | true |
-| 8 | Phone Case | 12 | false | true | false |
-| 9 | USB-C Cable | 9 | false | true | false |
-| 10 | Chef Knife Set | 89 | true | true | true |
-| 11 | Non-stick Pan | 45 | true | true | true |
-| 12 | Wool Sweater | NULL | NULL | NULL | NULL |
+| 6 | Phone Case | 12 | false | true | false |
+| 7 | USB-C Cable | 9 | false | true | false |
+| 8 | Wool Sweater | NULL | NULL | NULL | NULL |
 
-**Bước 3 – SELECT product_name, price.** Còn lại 5 sản phẩm.
+**Bước 3 – SELECT product_name, price.** Còn lại 2 sản phẩm.
 
 ## Một bẫy với BETWEEN và ngày giờ
 
 Với cột kiểu `DATE`, `BETWEEN DATE '2024-11-01' AND DATE '2024-11-30'` lấy đủ cả ngày 30/11. Nhưng nếu cột có kiểu `TIMESTAMP` (có giờ), đầu mút `2024-11-30` thực chất là `2024-11-30 00:00:00`, nên mọi đơn đặt trong ngày 30/11 sau nửa đêm đều bị bỏ sót. Với dữ liệu có giờ, cách an toàn là dùng `>= DATE '2024-11-01' AND < DATE '2024-12-01'`.
 
-> **Trên các hệ khác.** MySQL với cấu hình mặc định so sánh `LIKE` không phân biệt hoa thường (và cả dấu), nên `LIKE '%phone%'` trên MySQL tìm được cả ba sản phẩm. PostgreSQL và môi trường học có thêm toán tử `ILIKE` (LIKE không phân biệt hoa thường), nhưng MySQL và SQL Server không có. Cách `LOWER(cột) LIKE '...'` chạy được ở mọi nơi.
+> **Trên các hệ khác.** MySQL với cấu hình mặc định so sánh `LIKE` không phân biệt hoa thường (và cả dấu), nên `LIKE '%phone%'` trên MySQL tìm được cả hai sản phẩm. PostgreSQL và môi trường học có thêm toán tử `ILIKE` (LIKE không phân biệt hoa thường), nhưng MySQL và SQL Server không có. Cách `LOWER(cột) LIKE '...'` chạy được ở mọi nơi.
 
 ## Kết luận
 
@@ -178,32 +167,38 @@ Bốn công cụ trong bài giúp điều kiện lọc vừa gọn vừa đúng:
 
 ### Câu 1
 
-Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những sản phẩm nào trong bảng dưới đây?
+Điều kiện `WHERE price BETWEEN 32 AND 45` giữ những sản phẩm nào trong bảng dưới đây?
 
 | product_name | price |
 |---|---|
+| Basic T-Shirt | 15 |
 | Linen Shirt | 32 |
 | Denim Jeans | 42 |
 | Rain Jacket | 45 |
-| Chef Knife Set | 89 |
 
-- A. Chỉ Rain Jacket
+- A. Chỉ Denim Jeans
 - B. Denim Jeans và Rain Jacket
-- C. Denim Jeans, Rain Jacket và Chef Knife Set
+- C. Linen Shirt, Denim Jeans và Rain Jacket
 - D. Cả bốn sản phẩm
 
-**Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng.
+**Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 32 và 45 đều được giữ, chỉ 15 nằm ngoài khoảng.
 
 ### Câu 2
 
-Ba sản phẩm có tên "Nova Phone", "Nova Phone Pro" và "Phone Case". Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào?
+Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào trong bảng dưới đây?
+
+| product_name |
+|---|
+| Nova Phone |
+| Phone Case |
+| USB-C Cable |
 
 - A. Cả ba
 - B. Chỉ "Phone Case"
-- C. "Nova Phone" và "Nova Phone Pro"
+- C. "Nova Phone" và "Phone Case"
 - D. Không sản phẩm nào
 
-**Đáp án: B.** Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng "Phone". Hai tên kia có "Phone" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`.
+**Đáp án: B.** Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng "Phone". Tên "Nova Phone" có "Phone" ở cuối, còn "USB-C Cable" không có; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`.
 
 ### Câu 3
 
@@ -256,9 +251,9 @@ WHERE city IN ('New York', 'Chicago', 'Austin');
 
 Cách viết bằng ba vế `OR` cũng cho cùng kết quả, nhưng `IN` gọn hơn và tránh được lỗi thứ tự ưu tiên khi điều kiện dài thêm.
 
-### Bài 2. Đơn hàng quý 4 năm 2025
+### Bài 2. Đơn hàng quý 4 năm 2024
 
-Liệt kê đơn hàng đặt trong quý 4 năm 2025 (từ 01/10/2025 đến hết 31/12/2025): `order_id`, `order_date`, `status`. Dùng `BETWEEN`.
+Liệt kê đơn hàng đặt trong quý 4 năm 2024 (từ 01/10/2024 đến hết 31/12/2024): `order_id`, `order_date`, `status`. Dùng `BETWEEN`.
 
 Gợi ý: quý 4 gồm tháng 10, 11, 12; `BETWEEN` tính cả hai đầu mút và giá trị nhỏ đứng trước.
 
@@ -267,10 +262,10 @@ Gợi ý: quý 4 gồm tháng 10, 11, 12; `BETWEEN` tính cả hai đầu mút v
 ```sql
 SELECT order_id, order_date, status
 FROM orders
-WHERE order_date BETWEEN DATE '2025-10-01' AND DATE '2025-12-31';
+WHERE order_date BETWEEN DATE '2024-10-01' AND DATE '2024-12-31';
 ```
 
-Có 2 đơn. Nếu đảo hai đầu mút (`BETWEEN DATE '2025-12-31' AND DATE '2025-10-01'`), kết quả sẽ rỗng.
+Có 3 đơn. Nếu đảo hai đầu mút (`BETWEEN DATE '2024-12-31' AND DATE '2024-10-01'`), kết quả sẽ rỗng.
 
 ### Bài 3. Ô tìm kiếm "phone"
 
@@ -286,4 +281,4 @@ FROM products
 WHERE LOWER(product_name) LIKE '%phone%';
 ```
 
-Có 3 sản phẩm. Nếu quên `LOWER`, bạn không thấy sản phẩm nào; nếu có `LOWER` nhưng mẫu viết `'%Phone%'`, bạn cũng không thấy sản phẩm nào.
+Có 2 sản phẩm. Nếu quên `LOWER`, bạn không thấy sản phẩm nào; nếu có `LOWER` nhưng mẫu viết `'%Phone%'`, bạn cũng không thấy sản phẩm nào.

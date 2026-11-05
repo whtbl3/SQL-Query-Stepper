@@ -40,18 +40,14 @@
         "preview": {
           "columns": ["customer_id", "full_name", "so_don", "tong_tien", "lan_mua_cuoi", "so_ngay"],
           "rows": [
-            ["2", "bob martin", "2", "1510", "2024-09-03", "484"],
-            ["9", "Ian Wright", "1", "911", "2025-06-19", "195"],
-            ["4", "DANA LEE ", "3", "811", "2025-12-18", "13"],
-            ["1", "Alice Carter", "3", "283", "2025-01-08", "357"],
-            ["3", "  Carol White", "2", "224", "2025-04-02", "273"],
-            ["8", "Hannah Scott", "2", "159", "2025-11-28", "33"],
-            ["6", "Fiona Hall", "1", "60", "2024-07-15", "534"],
+            ["2", "bob martin", "2", "683", "2024-08-03", "515"],
+            ["4", "DANA LEE ", "2", "164", "2024-10-21", "436"],
+            ["1", "Alice Carter", "3", "108", "2024-11-28", "398"],
+            ["3", "  Carol White", "2", "68", "2024-12-18", "378"],
             ["5", "Evan  Brooks", "0", "0", "NULL", "NULL"],
-            ["7", "George King", "0", "0", "NULL", "NULL"],
-            ["10", "Julia Adams", "0", "0", "NULL", "NULL"]
+            ["6", "Julia Adams", "0", "0", "NULL", "NULL"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -82,7 +78,7 @@
         },
         "preview": {
           "columns": ["nhom", "so_khach", "tong"],
-          "rows": [["Thường", "7", "3958"], ["Chưa mua", "3", "0"]],
+          "rows": [["Thường", "4", "1023"], ["Chưa mua", "2", "0"]],
           "total": 2
         },
         "after": [
@@ -121,17 +117,13 @@
           "columns": ["customer_id", "full_name", "vong_doi"],
           "rows": [
             ["5", "Evan  Brooks", "Chưa mua"],
-            ["7", "George King", "Chưa mua"],
-            ["10", "Julia Adams", "Chưa mua"],
-            ["9", "Ian Wright", "Mới"],
-            ["1", "Alice Carter", "Quay lại"],
-            ["3", "  Carol White", "Quay lại"],
-            ["4", "DANA LEE ", "Quay lại"],
-            ["8", "Hannah Scott", "Quay lại"],
+            ["6", "Julia Adams", "Chưa mua"],
+            ["1", "Alice Carter", "Rời bỏ"],
             ["2", "bob martin", "Rời bỏ"],
-            ["6", "Fiona Hall", "Rời bỏ"]
+            ["3", "  Carol White", "Rời bỏ"],
+            ["4", "DANA LEE ", "Rời bỏ"]
           ],
-          "total": 10
+          "total": 6
         },
         "after": [
           {
@@ -160,11 +152,8 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name", "tong_tien", "lan_mua_cuoi", "so_ngay"],
-          "rows": [
-            ["2", "bob martin", "1510", "2024-09-03", "484"],
-            ["9", "Ian Wright", "911", "2025-06-19", "195"]
-          ],
-          "total": 2
+          "rows": [["2", "bob martin", "683", "2024-08-03", "515"]],
+          "total": 1
         },
         "after": [
           {

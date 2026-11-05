@@ -297,8 +297,8 @@
         },
         "preview": {
           "columns": ["quy", "full_name", "doanh_so"],
-          "rows": [["2", "Ivy Chen", "911"], ["4", "Lucy Grant", "64"]],
-          "total": 2
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -331,13 +331,12 @@
         "preview": {
           "columns": ["category_name", "so_don", "so_huy", "ty_le_huy"],
           "rows": [
-            ["Phones", "5", "1", "20"],
-            ["Tops", "5", "1", "20"],
-            ["Accessories", "7", "0", "0"],
-            ["Clothing", "3", "0", "0"],
-            ["Home", "3", "0", "0"]
+            ["Phones", "2", "1", "50"],
+            ["Clothing", "2", "0", "0"],
+            ["Electronics", "4", "0", "0"],
+            ["Tops", "4", "0", "0"]
           ],
-          "total": 5
+          "total": 4
         },
         "after": [
           {

@@ -389,12 +389,8 @@
         },
         "preview": {
           "columns": ["full_name", "salary", "luong_tb"],
-          "rows": [
-            ["Ada Lovelace", "7600", "5733"],
-            ["Henry Ford", "7000", "4000"],
-            ["Tom Baker", "4400", "4000"]
-          ],
-          "total": 3
+          "rows": [["Ada Lovelace", "7600", "6067"], ["Henry Ford", "7000", "4333"]],
+          "total": 2
         },
         "after": [
           {
@@ -430,12 +426,8 @@
         },
         "preview": {
           "columns": ["thang", "doanh_thu", "thang_truoc", "chenh_lech"],
-          "rows": [
-            ["1", "84", "NULL", "NULL"],
-            ["4", "135", "84", "51"],
-            ["6", "911", "135", "776"]
-          ],
-          "total": 3
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
