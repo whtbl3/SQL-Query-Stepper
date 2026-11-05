@@ -302,6 +302,8 @@ WHERE e.salary > t.luong_tb;
 
 Hãy viết lại bằng window function, không cần phép nối, và sắp theo tên.
 
+Làm tròn lương trung bình (`luong_tb`) đến hàng đơn vị.
+
 Gợi ý: `AVG(salary) OVER (PARTITION BY department_id)`, trong một CTE; lọc ở lớp ngoài.
 
 **Lời giải**

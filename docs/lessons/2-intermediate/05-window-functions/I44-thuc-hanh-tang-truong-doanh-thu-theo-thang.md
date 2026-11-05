@@ -83,6 +83,16 @@ Theo báo cáo này, tháng 9/2024 tăng 170,6% và tháng 4/2025 tăng 195,3%. 
 
 Gợi ý: báo cáo có bao nhiêu dòng? Với dòng của tháng 9/2024, "dòng trước" là tháng nào?
 
+**Câu hỏi về kết quả**
+
+Hai tỷ lệ tăng trưởng đó sai ở đâu?
+
+- A. `LAG` lấy dòng đứng trước; tháng 8/2024 và 3/2025 không có đơn nên không có dòng, và tháng 9 bị so với tháng 7, tháng 4 bị so với tháng 2
+- B. Báo cáo tính cả các đơn bị hủy
+- C. `SUM` cộng trùng một số đơn hàng
+
+**Đáp án: A.**
+
 **Lời giải**
 
 Báo cáo chỉ có 22 dòng, vì tháng 8/2024 và tháng 3/2025 không có đơn nào nên không có nhóm. `LAG` lấy dòng đứng trước theo thứ tự, nên tháng 9/2024 bị so với **tháng 7/2024**, và tháng 4/2025 bị so với **tháng 2/2025**. Bạn có thể kiểm tra trực tiếp "dòng trước" của hai tháng này:
@@ -171,6 +181,8 @@ Cùng những con số với bài thực hành I36, nhưng lần này được t
 ## Bài 4. Ba tháng tăng trưởng mạnh nhất
 
 Từ kết quả của Bài 1, tìm ba tháng có tỷ lệ tăng trưởng so với tháng trước cao nhất: `year`, `month`, `thang_truoc`, `doanh_thu`, `tang_truong`, `hang`. Những tháng có tăng trưởng không xác định không được xếp hạng cao. Sắp theo `hang`.
+
+Làm tròn tăng trưởng (`tang_truong`, phần trăm) đến một chữ số thập phân.
 
 Gợi ý: thêm một CTE xếp hạng bằng `RANK() OVER (ORDER BY tang_truong DESC NULLS LAST)`, rồi lọc `hang <= 3`.
 

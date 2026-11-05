@@ -336,13 +336,22 @@
         "task": [
           {
             "text": "Cây tổ chức sâu bao nhiêu cấp, và ai là những người ở cấp sâu nhất? Với mỗi người ở cấp sâu nhất, hiển thị cả đường dẫn từ giám đốc xuống người đó."
+          },
+          {
+            "text": "Hiển thị `cap`, `full_name` và đường dẫn (`duong_dan`)."
           }
         ],
         "tables": ["employees"],
         "reference": "WITH RECURSIVE cay AS (\n    SELECT employee_id, full_name, 1 AS cap,\n           CAST(full_name AS VARCHAR) AS duong_dan\n    FROM employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.employee_id, e.full_name, c.cap + 1,\n           c.duong_dan || ' > ' || e.full_name\n    FROM employees e\n    JOIN cay c ON e.manager_id = c.employee_id\n)\nSELECT cap, full_name, duong_dan\nFROM cay\nWHERE cap = (SELECT MAX(cap) FROM cay)\nORDER BY duong_dan",
         "ordered": true,
-        "names": [],
+        "names": ["cap", "full_name", "duong_dan"],
         "hint": "tính cấp và đường dẫn như trong bài, rồi so cấp của mỗi người với cấp lớn nhất bằng một truy vấn con.",
+        "questions": [
+          {
+            "question": "Cây tổ chức sâu bao nhiêu cấp?",
+            "fill": "4"
+          }
+        ],
         "result": {
           "table": [
             ["cap", "full_name", "duong_dan"],

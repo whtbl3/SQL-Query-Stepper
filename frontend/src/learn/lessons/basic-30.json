@@ -119,6 +119,17 @@
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE REPLACE(TRIM(full_name), '  ', ' ') LIKE '%  %'",
         "names": [],
         "hint": "với (a), áp dụng mẫu `LIKE '%  %'` lên biểu thức đã chuẩn hóa; với (b), chạy `REPLACE` trên một chuỗi hằng và quan sát kết quả.",
+        "questions": [
+          {
+            "question": "Với chuỗi `'Hoàng   Minh'` (ba khoảng trắng liền nhau), một lượt `REPLACE(s, '  ', ' ')` cho ra gì?",
+            "options": [
+              "`'Hoàng Minh'`, chỉ còn một khoảng trắng",
+              "`'Hoàng  Minh'`, vẫn còn hai khoảng trắng",
+              "`'HoàngMinh'`, không còn khoảng trắng nào"
+            ],
+            "answer": 1
+          }
+        ],
         "after": [
           {
             "text": "(a) Không còn tên nào:"

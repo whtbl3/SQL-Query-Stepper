@@ -331,6 +331,8 @@ Chỉ 4 trên 31 ngày có đơn hàng, mỗi ngày một đơn; 27 ngày còn l
 
 Liệt kê chuỗi quản lý của Ngô Thị Hương (mã 9), từ chính người này tới giám đốc điều hành, kèm cấp: 1 là chính người đó, 2 là quản lý trực tiếp, và cứ thế.
 
+Hiển thị `cap`, `employee_id`, `full_name` và `job_title`.
+
 Gợi ý: giống hệt ví dụ trong bài, chỉ đổi mã nhân viên ở phần mỏ neo.
 
 **Lời giải**

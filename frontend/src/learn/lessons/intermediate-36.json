@@ -85,12 +85,26 @@
         "task": [
           {
             "text": "Giám đốc hỏi: \"Năm 2024, trung bình mỗi tháng cửa hàng có bao nhiêu doanh thu (đơn không bị hủy)?\" Tính con số này, và giải thích vì sao bảng doanh thu theo tháng của bài B50 cho ra một đáp án khác."
+          },
+          {
+            "text": "Làm tròn đến một chữ số thập phân."
           }
         ],
         "tables": ["months", "orders"],
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2024\n    GROUP BY m.month_start\n)\nSELECT ROUND(AVG(doanh_thu), 1) AS dt_tb_thang\nFROM dt_thang",
         "names": [],
         "hint": "lấy bảng của Bài 1 làm một CTE, rồi tính `AVG` trên cột doanh thu. Thử bỏ `COALESCE` trong CTE và so sánh hai kết quả.",
+        "questions": [
+          {
+            "question": "Lấy trung bình từ bảng doanh thu theo tháng của bài B50 cho ra con số lớn hơn. Vì sao?",
+            "options": [
+              "Vì bảng của B50 tính cả các đơn bị hủy",
+              "Vì bảng của B50 không có dòng cho tháng không có đơn, nên chỉ chia cho 11 tháng",
+              "Vì `AVG` làm tròn khác nhau"
+            ],
+            "answer": 1
+          }
+        ],
         "result": {
           "table": [["dt_tb_thang"], ["3495.8"]]
         },

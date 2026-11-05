@@ -21,6 +21,9 @@
           },
           {
             "text": "Hãy viết lại sao cho mức trung bình chỉ được tính ở **một** nơi, và câu lệnh chính không còn truy vấn con nào."
+          },
+          {
+            "text": "Làm tròn chênh lệch (`chenh_lech`) đến hàng đơn vị."
           }
         ],
         "tables": ["employees"],
@@ -57,6 +60,9 @@
           },
           {
             "text": "Hãy viết lại bằng hai CTE nối tiếp, sao cho kết quả không đổi."
+          },
+          {
+            "text": "Làm tròn doanh thu trung bình tháng (`dt_tb_thang`) đến hàng đơn vị."
           }
         ],
         "tables": ["orders"],

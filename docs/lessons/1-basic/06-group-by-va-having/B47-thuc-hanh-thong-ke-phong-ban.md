@@ -67,7 +67,19 @@ Phòng Kỹ thuật có quỹ lương lớn nhất, rồi đến phòng Kinh doa
 
 Không tính nhóm chưa phân phòng. (a) Tính lương trung bình của **từng phòng**. (b) Tính lương trung bình của **toàn bộ** nhân viên đã có phòng. (c) Lấy trung bình cộng 5 con số ở câu (a) bằng tay, rồi so với kết quả câu (b). Vì sao hai con số khác nhau?
 
+Ở câu (a), hiển thị `department_id`, số nhân viên (`so_nv`) và lương trung bình (`luong_tb`) làm tròn đến một chữ số thập phân.
+
 Gợi ý: (a) dùng `GROUP BY`; (b) không dùng `GROUP BY`. Ở câu (c), mỗi phòng được tính "một phiếu", dù phòng đó có 1 người hay 5 người.
+
+**Câu hỏi về kết quả**
+
+Vì sao trung bình cộng các lương trung bình của từng phòng lại khác lương trung bình của toàn bộ nhân viên?
+
+- A. Vì lương trung bình từng phòng đã bị làm tròn
+- B. Vì mỗi phòng được tính nặng như nhau, dù số người khác nhau
+- C. Vì có nhân viên chưa có phòng ban
+
+**Đáp án: B.**
 
 **Lời giải**
 

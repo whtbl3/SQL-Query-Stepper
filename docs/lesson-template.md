@@ -60,6 +60,12 @@ template's labels below still work, and both can be mixed.
   result shows, which appears once the learner solves it. The tables come from the query.
   The stated result is checked against DuckDB, so a wrong cell fails the checks; new tables
   are added to the samples from it.
+- Questions about the result (asked once the learner's query is right): a block
+  `**Câu hỏi về kết quả**` just above `**Lời giải**`, then each question with either
+  `**Đáp án:** 20` (a value to type) or `- A.` options and `**Đáp án: B.**` (one to pick).
+- Checking is fair to the learner: columns may come in any order; a column's name counts
+  only when the task names it (`so_don`); the row order counts only when the task asks for
+  one (sắp, tăng dần, cao nhất…). Say so in the task when a value must be rounded.
 
 ## Template
 

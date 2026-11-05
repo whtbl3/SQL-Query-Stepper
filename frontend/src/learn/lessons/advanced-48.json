@@ -55,6 +55,9 @@
         "task": [
           {
             "text": "Mỗi trưởng phòng báo cáo trực tiếp cho giám đốc phụ trách một **khối**, gồm chính người đó và mọi cấp dưới, trực tiếp hay gián tiếp. Với mỗi khối, hãy cho biết số người, quỹ lương và lương trung bình, khối có quỹ lương lớn nhất đứng đầu."
+          },
+          {
+            "text": "Làm tròn lương trung bình đến hàng đơn vị."
           }
         ],
         "tables": ["employees"],
@@ -115,12 +118,15 @@
         "task": [
           {
             "text": "Khi hai nhân viên có bất đồng mà không tự giải quyết được, vụ việc được chuyển lên **người quản lý chung gần nhất** của cả hai. Hãy tìm người đó cho Ngô Thị Hương (mã 9) và Trịnh Bảo Ngọc (mã 12), rồi cho Ngô Thị Hương và Đặng Thị Mai (mã 6). Hiển thị cả khoảng cách, tính bằng số cấp, từ mỗi người lên tới người quản lý chung."
+          },
+          {
+            "text": "Với cặp đầu tiên, hiển thị `employee_id` và `full_name` của người quản lý chung, cùng khoảng cách từ người thứ nhất (`tu_nguoi_thu_nhat`) và từ người thứ hai (`tu_nguoi_thu_hai`)."
           }
         ],
         "tables": ["employees"],
         "reference": "WITH RECURSIVE\ntren_a AS (\n    SELECT employee_id, manager_id, 0 AS khoang_cach\n    FROM employees WHERE employee_id = 9\n    UNION ALL\n    SELECT e.employee_id, e.manager_id, t.khoang_cach + 1\n    FROM employees e JOIN tren_a t ON e.employee_id = t.manager_id\n),\ntren_b AS (\n    SELECT employee_id, manager_id, 0 AS khoang_cach\n    FROM employees WHERE employee_id = 12\n    UNION ALL\n    SELECT e.employee_id, e.manager_id, t.khoang_cach + 1\n    FROM employees e JOIN tren_b t ON e.employee_id = t.manager_id\n)\nSELECT a.employee_id, x.full_name,\n       a.khoang_cach AS tu_nguoi_thu_nhat,\n       b.khoang_cach AS tu_nguoi_thu_hai\nFROM tren_a a\nJOIN tren_b b ON b.employee_id = a.employee_id\nJOIN employees x ON x.employee_id = a.employee_id\nORDER BY a.khoang_cach + b.khoang_cach\nLIMIT 1",
         "ordered": true,
-        "names": [],
+        "names": ["employee_id", "full_name", "tu_nguoi_thu_nhat", "tu_nguoi_thu_hai"],
         "hint": "hai CTE đệ quy đi **lên**, mỗi CTE cho một người, giữ cả chính người đó với khoảng cách 0. Người quản lý chung là người xuất hiện trong cả hai chuỗi; người gần nhất có tổng khoảng cách nhỏ nhất.",
         "result": {
           "table": [

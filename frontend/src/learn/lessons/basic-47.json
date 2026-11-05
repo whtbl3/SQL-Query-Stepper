@@ -70,12 +70,26 @@
         "task": [
           {
             "text": "Không tính nhóm chưa phân phòng. (a) Tính lương trung bình của **từng phòng**. (b) Tính lương trung bình của **toàn bộ** nhân viên đã có phòng. (c) Lấy trung bình cộng 5 con số ở câu (a) bằng tay, rồi so với kết quả câu (b). Vì sao hai con số khác nhau?"
+          },
+          {
+            "text": "Ở câu (a), hiển thị `department_id`, số nhân viên (`so_nv`) và lương trung bình (`luong_tb`) làm tròn đến một chữ số thập phân."
           }
         ],
         "tables": ["employees"],
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 1) AS luong_tb\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nORDER BY department_id",
-        "names": [],
+        "names": ["department_id", "so_nv", "luong_tb"],
         "hint": "(a) dùng `GROUP BY`; (b) không dùng `GROUP BY`. Ở câu (c), mỗi phòng được tính \"một phiếu\", dù phòng đó có 1 người hay 5 người.",
+        "questions": [
+          {
+            "question": "Vì sao trung bình cộng các lương trung bình của từng phòng lại khác lương trung bình của toàn bộ nhân viên?",
+            "options": [
+              "Vì lương trung bình từng phòng đã bị làm tròn",
+              "Vì mỗi phòng được tính nặng như nhau, dù số người khác nhau",
+              "Vì có nhân viên chưa có phòng ban"
+            ],
+            "answer": 1
+          }
+        ],
         "result": {
           "table": [
             ["department_id", "so_nv", "luong_tb"],

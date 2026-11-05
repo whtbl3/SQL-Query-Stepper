@@ -64,6 +64,17 @@
         "ordered": true,
         "names": ["nam", "thang"],
         "hint": "báo cáo có bao nhiêu dòng? Với dòng của tháng 9/2024, \"dòng trước\" là tháng nào?",
+        "questions": [
+          {
+            "question": "Hai tỷ lệ tăng trưởng đó sai ở đâu?",
+            "options": [
+              "`LAG` lấy dòng đứng trước; tháng 8/2024 và 3/2025 không có đơn nên không có dòng, và tháng 9 bị so với tháng 7, tháng 4 bị so với tháng 2",
+              "Báo cáo tính cả các đơn bị hủy",
+              "`SUM` cộng trùng một số đơn hàng"
+            ],
+            "answer": 0
+          }
+        ],
         "result": {
           "table": [
             ["nam", "thang", "thang_cua_dong_truoc"],
@@ -123,6 +134,9 @@
         "task": [
           {
             "text": "Từ kết quả của Bài 1, tìm ba tháng có tỷ lệ tăng trưởng so với tháng trước cao nhất: `year`, `month`, `thang_truoc`, `doanh_thu`, `tang_truong`, `hang`. Những tháng có tăng trưởng không xác định không được xếp hạng cao. Sắp theo `hang`."
+          },
+          {
+            "text": "Làm tròn tăng trưởng (`tang_truong`, phần trăm) đến một chữ số thập phân."
           }
         ],
         "tables": ["months", "orders"],

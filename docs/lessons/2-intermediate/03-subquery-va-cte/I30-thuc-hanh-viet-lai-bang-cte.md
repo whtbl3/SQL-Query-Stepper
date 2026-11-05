@@ -18,6 +18,8 @@ ORDER BY chenh_lech DESC;
 
 Hãy viết lại sao cho mức trung bình chỉ được tính ở **một** nơi, và câu lệnh chính không còn truy vấn con nào.
 
+Làm tròn chênh lệch (`chenh_lech`) đến hàng đơn vị.
+
 Gợi ý: một CTE một dòng, rồi `CROSS JOIN`, như ở bài I26.
 
 **Lời giải**
@@ -80,6 +82,8 @@ ORDER BY t.nam, t.thang;
 ```
 
 Hãy viết lại bằng hai CTE nối tiếp, sao cho kết quả không đổi.
+
+Làm tròn doanh thu trung bình tháng (`dt_tb_thang`) đến hàng đơn vị.
 
 Gợi ý: CTE thứ nhất là doanh thu theo tháng; CTE thứ hai tính mức trung bình theo năm **từ** CTE thứ nhất.
 

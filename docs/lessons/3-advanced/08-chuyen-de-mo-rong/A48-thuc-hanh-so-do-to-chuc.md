@@ -67,6 +67,8 @@ Giám đốc có 4 người báo cáo trực tiếp; Lê Hoàng Nam và Trần T
 
 Mỗi trưởng phòng báo cáo trực tiếp cho giám đốc phụ trách một **khối**, gồm chính người đó và mọi cấp dưới, trực tiếp hay gián tiếp. Với mỗi khối, hãy cho biết số người, quỹ lương và lương trung bình, khối có quỹ lương lớn nhất đứng đầu.
 
+Làm tròn lương trung bình đến hàng đơn vị.
+
 Gợi ý: kỹ thuật "mỗi người là gốc của cây con của mình" ở bài A44, nhưng phần mỏ neo chỉ gồm những người có `manager_id = 1`.
 
 **Lời giải**
@@ -148,6 +150,8 @@ Cả 17 nhân viên đều được tìm thấy từ gốc: cây liền một kh
 ## Bài 4. Ai giải quyết được tranh chấp?
 
 Khi hai nhân viên có bất đồng mà không tự giải quyết được, vụ việc được chuyển lên **người quản lý chung gần nhất** của cả hai. Hãy tìm người đó cho Ngô Thị Hương (mã 9) và Trịnh Bảo Ngọc (mã 12), rồi cho Ngô Thị Hương và Đặng Thị Mai (mã 6). Hiển thị cả khoảng cách, tính bằng số cấp, từ mỗi người lên tới người quản lý chung.
+
+Với cặp đầu tiên, hiển thị `employee_id` và `full_name` của người quản lý chung, cùng khoảng cách từ người thứ nhất (`tu_nguoi_thu_nhat`) và từ người thứ hai (`tu_nguoi_thu_hai`).
 
 Gợi ý: hai CTE đệ quy đi **lên**, mỗi CTE cho một người, giữ cả chính người đó với khoảng cách 0. Người quản lý chung là người xuất hiện trong cả hai chuỗi; người gần nhất có tổng khoảng cách nhỏ nhất.
 

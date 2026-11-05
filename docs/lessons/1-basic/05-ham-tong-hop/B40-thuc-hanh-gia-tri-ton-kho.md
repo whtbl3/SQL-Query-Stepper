@@ -30,6 +30,16 @@ Tính tổng giá trị tồn của nhóm hàng điện tử, gồm danh mục �
 
 Gợi ý: `WHERE category_id IN (6, 7)`; tính phần trăm bằng tay từ hai kết quả. Cách tính tỉ lệ này trong một câu lệnh duy nhất sẽ được học ở khóa Intermediate.
 
+**Câu hỏi về kết quả**
+
+So với tổng giá trị tồn ở Bài 1, nhóm hàng điện tử chiếm khoảng bao nhiêu?
+
+- A. Khoảng một phần tư
+- B. Khoảng một nửa
+- C. Khoảng ba phần tư
+
+**Đáp án: C.**
+
 **Lời giải**
 
 ```sql
@@ -72,6 +82,17 @@ Kết quả là 34641. Nếu bạn viết `SUM(price * stock) / COUNT(*)`, bạn
 (a) Có bao nhiêu sản phẩm có giá trị tồn **trên 50000** (50 triệu đồng), và tổng giá trị tồn của chúng là bao nhiêu? (b) Sản phẩm nào có giá trị tồn lớn nhất?
 
 Gợi ý: với (a), lọc bằng biểu thức `price * stock > 50000` trong `WHERE`, rồi `COUNT` và `SUM`. Với (b), `MAX` chỉ cho giá trị, nên cần `ORDER BY ... LIMIT 1` để biết tên sản phẩm.
+
+**Câu hỏi về kết quả**
+
+Sản phẩm nào có giá trị tồn lớn nhất?
+
+- A. Điện thoại Nova 5 Pro
+- B. Điện thoại Nova 5
+- C. Ốp lưng điện thoại
+- D. Tai nghe Bluetooth Q2
+
+**Đáp án: B.**
 
 **Lời giải**
 

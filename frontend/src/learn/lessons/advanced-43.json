@@ -361,11 +361,14 @@
         "task": [
           {
             "text": "Liệt kê chuỗi quản lý của Ngô Thị Hương (mã 9), từ chính người này tới giám đốc điều hành, kèm cấp: 1 là chính người đó, 2 là quản lý trực tiếp, và cứ thế."
+          },
+          {
+            "text": "Hiển thị `cap`, `employee_id`, `full_name` và `job_title`."
           }
         ],
         "tables": ["employees"],
         "reference": "WITH RECURSIVE chuoi AS (\n    SELECT employee_id, full_name, job_title, manager_id, 1 AS cap\n    FROM employees\n    WHERE employee_id = 9\n    UNION ALL\n    SELECT e.employee_id, e.full_name, e.job_title, e.manager_id, c.cap + 1\n    FROM employees e\n    JOIN chuoi c ON e.employee_id = c.manager_id\n)\nSELECT cap, employee_id, full_name, job_title\nFROM chuoi\nORDER BY cap",
-        "names": [],
+        "names": ["cap", "employee_id", "full_name", "job_title"],
         "hint": "giống hệt ví dụ trong bài, chỉ đổi mã nhân viên ở phần mỏ neo.",
         "result": {
           "table": [

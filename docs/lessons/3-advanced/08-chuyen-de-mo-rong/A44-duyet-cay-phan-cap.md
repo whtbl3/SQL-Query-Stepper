@@ -304,7 +304,15 @@ Bảy người quản lý. Giám đốc có 16 cấp dưới, tức mọi nhân 
 
 Cây tổ chức sâu bao nhiêu cấp, và ai là những người ở cấp sâu nhất? Với mỗi người ở cấp sâu nhất, hiển thị cả đường dẫn từ giám đốc xuống người đó.
 
+Hiển thị `cap`, `full_name` và đường dẫn (`duong_dan`).
+
 Gợi ý: tính cấp và đường dẫn như trong bài, rồi so cấp của mỗi người với cấp lớn nhất bằng một truy vấn con.
+
+**Câu hỏi về kết quả**
+
+Cây tổ chức sâu bao nhiêu cấp?
+
+**Đáp án:** 4
 
 **Lời giải**
 

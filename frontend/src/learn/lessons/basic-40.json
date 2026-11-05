@@ -38,6 +38,13 @@
         "reference": "SELECT SUM(price * stock) AS gia_tri_ton_dien_tu\nFROM products\nWHERE category_id IN (6, 7)",
         "names": [],
         "hint": "`WHERE category_id IN (6, 7)`; tính phần trăm bằng tay từ hai kết quả. Cách tính tỉ lệ này trong một câu lệnh duy nhất sẽ được học ở khóa Intermediate.",
+        "questions": [
+          {
+            "question": "So với tổng giá trị tồn ở Bài 1, nhóm hàng điện tử chiếm khoảng bao nhiêu?",
+            "options": ["Khoảng một phần tư", "Khoảng một nửa", "Khoảng ba phần tư"],
+            "answer": 2
+          }
+        ],
         "result": {
           "table": [["gia_tri_ton_dien_tu"], ["494450"]]
         },
@@ -78,6 +85,18 @@
         "reference": "SELECT COUNT(*) AS so_sp, SUM(price * stock) AS tong_gia_tri\nFROM products\nWHERE price * stock > 50000",
         "names": [],
         "hint": "với (a), lọc bằng biểu thức `price * stock > 50000` trong `WHERE`, rồi `COUNT` và `SUM`. Với (b), `MAX` chỉ cho giá trị, nên cần `ORDER BY ... LIMIT 1` để biết tên sản phẩm.",
+        "questions": [
+          {
+            "question": "Sản phẩm nào có giá trị tồn lớn nhất?",
+            "options": [
+              "Điện thoại Nova 5 Pro",
+              "Điện thoại Nova 5",
+              "Ốp lưng điện thoại",
+              "Tai nghe Bluetooth Q2"
+            ],
+            "answer": 1
+          }
+        ],
         "result": {
           "table": [["so_sp", "tong_gia_tri"], ["4", "351650"]]
         },

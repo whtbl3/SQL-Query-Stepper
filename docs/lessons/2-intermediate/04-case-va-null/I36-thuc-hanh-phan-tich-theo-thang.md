@@ -91,7 +91,19 @@ Tháng 3 có mọi cột bằng 0; tháng 12 có 4 đơn, tất cả vẫn đang
 
 Giám đốc hỏi: "Năm 2024, trung bình mỗi tháng cửa hàng có bao nhiêu doanh thu (đơn không bị hủy)?" Tính con số này, và giải thích vì sao bảng doanh thu theo tháng của bài B50 cho ra một đáp án khác.
 
+Làm tròn đến một chữ số thập phân.
+
 Gợi ý: lấy bảng của Bài 1 làm một CTE, rồi tính `AVG` trên cột doanh thu. Thử bỏ `COALESCE` trong CTE và so sánh hai kết quả.
+
+**Câu hỏi về kết quả**
+
+Lấy trung bình từ bảng doanh thu theo tháng của bài B50 cho ra con số lớn hơn. Vì sao?
+
+- A. Vì bảng của B50 tính cả các đơn bị hủy
+- B. Vì bảng của B50 không có dòng cho tháng không có đơn, nên chỉ chia cho 11 tháng
+- C. Vì `AVG` làm tròn khác nhau
+
+**Đáp án: B.**
 
 **Lời giải**
 

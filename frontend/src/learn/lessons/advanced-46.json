@@ -366,6 +366,9 @@
           },
           {
             "text": "Hãy viết lại bằng window function, không cần phép nối, và sắp theo tên."
+          },
+          {
+            "text": "Làm tròn lương trung bình (`luong_tb`) đến hàng đơn vị."
           }
         ],
         "tables": ["employees"],
