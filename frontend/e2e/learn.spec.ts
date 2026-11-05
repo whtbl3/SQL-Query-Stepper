@@ -191,6 +191,12 @@ test("a chapter quiz and a chapter practice are units of their own (spec 045)", 
   await typeQuery(page, "SELECT full_name, city FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.locator(".result-note")).toContainText("Correct");
+  // Not done yet: its questions about the result come first.
+  await expect(step(page, "Practice")).not.toContainText("Done");
+  const asked = page.locator(".result-questions");
+  await asked.getByLabel("Your answer").fill("15");
+  await asked.getByText("Hà Nội").click();
+  await asked.getByRole("button", { name: "Check my answers" }).click();
   await expect(step(page, "Practice")).toContainText("Done");
 });
 
@@ -223,9 +229,15 @@ test("an Advanced practice beyond SELECT is worked examples, read and marked as 
   await expect(page.getByRole("button", { name: "Check my query" })).toHaveCount(0);
   const tabs = page.locator(".exercise-tabs button");
   const count = Math.max(await tabs.count(), 1);
+  // Each read exercise leads on to the next one, until the last.
   for (let i = 0; i < count; i++) {
-    if (count > 1) await tabs.nth(i).click();
     await page.getByRole("button", { name: "Mark as read" }).click();
+    if (i + 1 < count) {
+      await page.getByRole("button", { name: "Next exercise" }).click();
+      await expect(tabs.nth(i + 1)).toHaveAttribute("aria-current", "true");
+    } else {
+      await expect(page.getByRole("button", { name: "Next exercise" })).toHaveCount(0);
+    }
   }
   await expect(step(page, "Practice")).toContainText("Done");
 });
@@ -561,5 +573,15 @@ test("a lesson in the author's own format: an aside, a table, and what a solved 
   await typeQuery(page, "SELECT full_name, city FROM customers");
   await page.getByRole("button", { name: "Check my query" }).click();
   await expect(page.locator(".result-note")).toContainText("Correct");
+  // Questions about the result come once the query is right; the exercise is solved, and
+  // what follows it shown, once they are answered too (2026-11-05).
+  await expect(page.locator(".exercise-explain")).toHaveCount(0);
+  const asked = page.locator(".result-questions");
+  await asked.getByLabel("Your answer").fill("14");
+  await asked.getByText("Hà Nội").click();
+  await asked.getByRole("button", { name: "Check my answers" }).click();
+  await expect(asked.locator(".result-question.is-wrong")).toHaveCount(1);
+  await asked.getByLabel("Your answer").fill("15");
+  await asked.getByRole("button", { name: "Check my answers" }).click();
   await expect(page.locator(".exercise-explain")).toContainText("một dòng");
 });

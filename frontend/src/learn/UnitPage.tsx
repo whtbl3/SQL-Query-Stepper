@@ -155,7 +155,8 @@ export function UnitPage({
         .then((result) => {
           setCheck({ state: "done", feedback: feedbackFor(result) });
           if (!result.correct) return;
-          markSolved(waiting.index);
+          // With questions about the result, it is solved once they are answered too.
+          if (!waiting.exercise.questions?.length) markSolved(waiting.index);
         })
         .catch((e: unknown) =>
           setCheck({ state: "error", message: e instanceof Error ? e.message : String(e) }),

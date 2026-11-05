@@ -59,6 +59,9 @@ _OPTION = re.compile(r"^-\s+\[( |x|X)\]\s+(.+)$")
 _LETTER = re.compile(r"^-\s+([A-H])[.)]\s+(.+)$")
 _ANSWER = re.compile(r"^\*\*(?:đáp án|answer)\s*:\s*([A-H])\.?\*\*\s*(.*)$", re.I)
 _SOLUTION = re.compile(r"^\*\*(?:lời giải|solution)\*\*:?$", re.I)
+# Questions about an exercise's result, answered once its query is right (2026-11-05).
+_ASKED = re.compile(r"^\*\*(?:câu hỏi về kết quả|questions? about the result)\*\*:?$", re.I)
+_FILL = re.compile(r"^\*\*(?:đáp án|answer)\s*:\*\*\s*(.+)$", re.I)
 _RESULT = re.compile(r"^\*\*(?:kết quả|result)\s*:?\*\*:?$", re.I)
 _IMAGE = re.compile(r"^!\[(.*)\]\(([^)]+)\)$")
 _ITALIC = re.compile(r"^\*([^*].*[^*]|[^*])\*$")
@@ -616,6 +619,11 @@ def _solved(title: str, body: list[str]) -> dict:
     is a worked example, read and never checked."""
     split = next((n for n, x in enumerate(body) if _SOLUTION.match(x.strip())), len(body))
     exercise: dict = {"title": title}
+    asked = next((n for n, x in enumerate(body[:split]) if _ASKED.match(x.strip())), None)
+    if asked is not None:
+        exercise["questions"] = _result_questions(body[asked + 1 : split])
+        body = body[:asked] + body[split:]
+        split = asked
     task: list[dict] = []
     for block in _blocks(body[:split]):
         field = _field(block.get("text", "")) if "\n" not in block.get("text", "x\n") else None
@@ -655,12 +663,44 @@ def _solved(title: str, body: list[str]) -> dict:
         "reference",
         "ordered",
         "hint",
+        "questions",
         "worked",
         "solution",
         "result",
         "after",
     ]
     return {k: exercise[k] for k in order if k in exercise}
+
+
+def _result_questions(lines: list[str]) -> list[dict]:
+    """Questions about a result: the question, then "**Đáp án:** value" to type, or "- A."
+    options and "**Đáp án: X.**" to pick one."""
+    out: list[dict] = []
+    words: list[str] = []
+    options: list[str] = []
+    for line in (x.strip() for x in lines):
+        option = _LETTER.match(line)
+        picked = _ANSWER.match(line)
+        typed = None if picked else _FILL.match(line)
+        if option:
+            options.append(option.group(2).strip())
+        elif picked or typed:
+            question = " ".join(words).strip()
+            if not question:
+                raise DraftError("a question about the result has no question")
+            if picked:
+                answer = "ABCDEFGH".index(picked.group(1).upper())
+                if answer >= len(options):
+                    raise DraftError(f"question {question!r}: its answer names no option")
+                out.append({"question": question, "options": options, "answer": answer})
+            else:
+                out.append({"question": question, "fill": typed.group(1).strip()})
+            words, options = [], []
+        elif line:
+            words.append(line)
+    if words or options:
+        raise DraftError("a question about the result has no '**Đáp án:**' line")
+    return out
 
 
 def _practice(lines: list[str]) -> list[dict]:

@@ -80,6 +80,13 @@ export type Block =
   | TableBlock
   | PlainBlock;
 
+export interface ResultQuestion {
+  question: string;
+  fill?: string;
+  options?: string[];
+  answer?: number;
+}
+
 export interface Exercise {
   title: string;
   /** The part of a long practice it belongs to ("Phần 1. Phía ứng dụng"). */
@@ -94,6 +101,9 @@ export interface Exercise {
   /** The task asks for a row order; otherwise rows compare as a multiset. */
   ordered?: boolean;
   hint?: string;
+  /** Questions about the result, answered once the query is right (2026-11-05): a value
+   *  to type (`fill`), or one of `options` to pick (`answer`, its index). */
+  questions?: ResultQuestion[];
   /** Read, never checked (spec 047): its solution is not a SELECT on the course data. */
   worked?: boolean;
   /** A worked example's solution, as the author wrote it. */

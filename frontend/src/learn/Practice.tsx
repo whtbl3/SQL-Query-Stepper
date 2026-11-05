@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LessonBlocks } from "./LessonBlocks";
+import { ResultQuestions } from "./ResultQuestions";
 import { SqlCode } from "./SqlCode";
 import { Check, Inline, TextBlock } from "./bits";
 import { type Feedback, rowText } from "./feedback";
@@ -183,7 +184,15 @@ export function Practice({
               hint={hintFor === index ? undefined : exercise.hint}
             />
           )}
-          {exercise.after && right && (
+          {exercise.questions && (right || solved.includes(index)) && (
+            <ResultQuestions
+              key={index}
+              questions={exercise.questions}
+              done={solved.includes(index)}
+              onDone={onRead}
+            />
+          )}
+          {exercise.after && (exercise.questions ? solved.includes(index) : right) && (
             <div className="exercise-explain">
               <h3>About the result</h3>
               <LessonBlocks blocks={exercise.after} />
@@ -199,6 +208,14 @@ export function Practice({
       {!exercise.worked && solved.includes(index) && check.state === "idle" && (
         <p className="meta">You solved this exercise before.</p>
       )}
+      {(solved.includes(index) || (right && !exercise.questions)) &&
+        index + 1 < exercises.length && (
+          <div className="quiz-actions">
+            <button type="button" className="btn btn-primary" onClick={() => onPick(index + 1)}>
+              Next exercise
+            </button>
+          </div>
+        )}
     </div>
   );
 }

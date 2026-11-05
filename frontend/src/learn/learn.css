@@ -2504,3 +2504,57 @@ body:has(.home) .page-spot {
 .exercise-explain.worked {
   gap: var(--space-sm);
 }
+
+/* Questions about an exercise's result (2026-11-05), once its query is right. */
+.result-questions {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.result-questions h3 {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.result-question {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.result-question legend {
+  padding: 0;
+  color: var(--color-text);
+}
+
+.result-question input[type="text"] {
+  max-width: 16rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-control);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.result-question input[type="text"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.result-question.is-right input[type="text"],
+.result-question.is-right .chosen {
+  border-color: var(--color-success);
+}
+
+.result-question.is-wrong input[type="text"] {
+  border-color: var(--color-error);
+}

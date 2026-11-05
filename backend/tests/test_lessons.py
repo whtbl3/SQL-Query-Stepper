@@ -860,3 +860,48 @@ def test_only_a_select_on_the_course_data_runs():
 def test_a_check_notes_a_skipped_reading_time_and_a_figure_not_drawn():
     text = "\n".join(lesson_md.summary(lesson_md.convert(PLAIN, unit="basic-99")))
     assert "figure basic-99/fig-01-tu-so is not drawn yet" in text
+
+
+ASKED = """# Thực hành: Làm quen
+
+## Bài 1. Bảng đánh giá
+
+Hiển thị toàn bộ bảng `reviews`.
+
+**Câu hỏi về kết quả**
+
+Có bao nhiêu đánh giá?
+
+**Đáp án:** 20
+
+Cột nào có giá trị `NULL`?
+
+- A. `rating`
+- B. `comment`
+
+**Đáp án: B.**
+
+**Lời giải**
+
+```sql
+SELECT * FROM reviews;
+```
+
+Có **20 đánh giá**.
+"""
+
+
+def test_questions_about_the_result_are_read_with_their_answers():
+    """After the query is right, the learner answers questions about its result (2026-11-05):
+    a number or words to type, or an option to pick."""
+    (exercise,) = lesson_md.convert(ASKED, unit="basic-02")["practice"]["exercises"]
+    assert exercise["task"] == [{"text": "Hiển thị toàn bộ bảng `reviews`."}]
+    assert exercise["questions"] == [
+        {"question": "Có bao nhiêu đánh giá?", "fill": "20"},
+        {
+            "question": "Cột nào có giá trị `NULL`?",
+            "options": ["`rating`", "`comment`"],
+            "answer": 1,
+        },
+    ]
+    assert exercise["after"] == [{"text": "Có **20 đánh giá**."}]
