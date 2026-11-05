@@ -6,7 +6,7 @@
         "text": "Đội website đang làm bộ lọc sản phẩm. Mỗi khi khách chọn một bộ lọc hay gõ một từ khóa, ứng dụng sẽ gửi một câu SQL tới database. Nhiệm vụ của bạn là viết những câu SQL đó."
       },
       {
-        "text": "Nhắc lại mã danh mục: 4 là Áo, 5 là Quần, 6 là Điện thoại, 7 là Phụ kiện điện tử, 8 là Nhà bếp. Giá tính bằng nghìn đồng."
+        "text": "Nhắc lại mã danh mục: 1 là Clothing, 2 là Electronics, 3 là Home, 4 là Tops, 5 là Phones, 6 là Accessories. Giá tính bằng đô la."
       }
     ],
     "exercises": [
@@ -21,12 +21,10 @@
         "reference": "SELECT product_id, product_name, stock\nFROM products\nWHERE stock = 0",
         "names": ["product_id", "product_name", "stock"],
         "hint": "\"hết hàng\" nghĩa là tồn kho bằng 0.",
-        "result": {
-          "table": [
-            ["product_id", "product_name", "stock"],
-            ["5", "Quần short thể thao", "0"],
-            ["14", "Chảo chống dính 26cm", "0"]
-          ]
+        "preview": {
+          "columns": ["product_id", "product_name", "stock"],
+          "rows": [["3", "Rain Jacket", "0"], ["11", "Non-stick Pan", "0"]],
+          "total": 2
         },
         "after": [
           {
@@ -35,52 +33,46 @@
         ]
       },
       {
-        "title": "Bộ lọc giá cho đồ nhà bếp",
+        "title": "Bộ lọc giá cho đồ gia dụng",
         "task": [
           {
-            "text": "Khách chọn danh mục Nhà bếp (8) và khoảng giá từ 200 đến 1000 (nghìn đồng, tính cả hai mức). Hiển thị `product_name`, `price`."
+            "text": "Khách chọn danh mục Home (3) và khoảng giá từ 40 đến 100 đô la (tính cả hai mức). Hiển thị `product_name`, `price`."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name, price\nFROM products\nWHERE category_id = 8 AND price BETWEEN 200 AND 1000",
+        "reference": "SELECT product_name, price\nFROM products\nWHERE category_id = 3 AND price BETWEEN 40 AND 100",
         "names": ["product_name", "price"],
         "hint": "hai điều kiện, một cho danh mục và một cho khoảng giá với `BETWEEN`.",
-        "result": {
-          "table": [
-            ["product_name", "price"],
-            ["Bộ dao nhà bếp", "650"],
-            ["Chảo chống dính 26cm", "320"],
-            ["Máy xay sinh tố", "990"],
-            ["Bình giữ nhiệt 500ml", "220"]
-          ]
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Chef Knife Set", "89"], ["Non-stick Pan", "45"]],
+          "total": 2
         },
         "after": [
           {
-            "text": "Có 4 sản phẩm. Viết `BETWEEN 200000 AND 1000000` sẽ không ra dòng nào, vì giá lưu bằng nghìn đồng."
+            "text": "Có 2 sản phẩm. Viết `BETWEEN 4000 AND 10000` (tính theo cent) sẽ không ra dòng nào, vì giá lưu bằng đô la."
           }
         ]
       },
       {
-        "title": "Ô tìm kiếm \"sạc\"",
+        "title": "Ô tìm kiếm \"shirt\"",
         "task": [
           {
-            "text": "Khách gõ \"sạc\" vào ô tìm kiếm. Tìm mọi sản phẩm có chữ \"sạc\" ở bất kỳ vị trí nào trong tên, không phân biệt hoa thường. Hiển thị `product_id`, `product_name`, `price`."
+            "text": "Khách gõ \"shirt\" vào ô tìm kiếm. Tìm mọi sản phẩm có chữ \"shirt\" ở bất kỳ vị trí nào trong tên, không phân biệt hoa thường. Hiển thị `product_id`, `product_name`, `price`."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%sạc%'",
+        "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%shirt%'",
         "names": ["product_id", "product_name", "price"],
-        "hint": "một sản phẩm có chữ \"Sạc\" viết hoa ở ngay đầu tên.",
-        "result": {
-          "table": [
-            ["product_id", "product_name", "price"],
-            ["10", "Sạc nhanh 20W", "250"],
-            ["11", "Cáp sạc USB-C", "90"]
-          ]
+        "hint": "trong tên sản phẩm, chữ \"Shirt\" viết hoa chữ đầu.",
+        "preview": {
+          "columns": ["product_id", "product_name", "price"],
+          "rows": [["1", "Basic T-Shirt", "15"], ["2", "Linen Shirt", "32"]],
+          "total": 2
         },
         "after": [
           {
-            "text": "Kết quả gồm \"Sạc nhanh 20W\" và \"Cáp sạc USB-C\". Nếu bỏ `LOWER`, bạn sẽ mất \"Sạc nhanh 20W\". Còn nếu gõ mẫu không dấu `'%sac%'`, kết quả sẽ rỗng, vì tên sản phẩm có dấu tiếng Việt; tìm kiếm không dấu cần những kỹ thuật riêng, nằm ngoài phạm vi khóa học này."
+            "text": "Kết quả gồm \"Basic T-Shirt\" và \"Linen Shirt\". Nếu bỏ `LOWER`, bạn sẽ không tìm thấy gì, vì cả hai tên đều viết \"Shirt\" với chữ S hoa. Còn nếu gõ mẫu `'%shirts%'` (số nhiều), kết quả cũng rỗng: `LIKE` so từng ký tự, không hiểu nghĩa của từ."
           }
         ]
       },
@@ -88,26 +80,25 @@
         "title": "Phụ kiện giá mềm từ hai nhà cung cấp",
         "task": [
           {
-            "text": "Tìm sản phẩm của nhà cung cấp 2 hoặc 4, giá dưới 1000 và còn hàng. Hiển thị `product_name`, `supplier_id`, `price`, `stock`."
+            "text": "Tìm sản phẩm của nhà cung cấp 2 hoặc 4, giá dưới 100 và còn hàng. Hiển thị `product_name`, `supplier_id`, `price`, `stock`."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name, supplier_id, price, stock\nFROM products\nWHERE supplier_id IN (2, 4) AND price < 1000 AND stock > 0",
+        "reference": "SELECT product_name, supplier_id, price, stock\nFROM products\nWHERE supplier_id IN (2, 4) AND price < 100 AND stock > 0",
         "names": ["product_name", "supplier_id", "price", "stock"],
         "hint": "dùng `supplier_id IN (2, 4)` thay cho chuỗi `OR`; cách này còn giúp bạn tránh được lỗi thiếu ngoặc.",
-        "result": {
-          "table": [
-            ["product_name", "supplier_id", "price", "stock"],
-            ["Tai nghe Bluetooth Q2", "4", "650", "80"],
-            ["Hộp đựng tai nghe", "4", "90", "200"],
-            ["Sạc nhanh 20W", "2", "250", "150"],
-            ["Cáp sạc USB-C", "4", "90", "300"],
-            ["Ốp lưng điện thoại", "4", "120", "500"]
-          ]
+        "preview": {
+          "columns": ["product_name", "supplier_id", "price", "stock"],
+          "rows": [
+            ["Phone Case", "4", "12", "200"],
+            ["USB-C Cable", "4", "9", "300"],
+            ["Wireless Earbuds", "2", "65", "80"]
+          ],
+          "total": 3
         },
         "after": [
           {
-            "text": "Có 5 sản phẩm. Nếu viết `supplier_id = 2 OR supplier_id = 4 AND price < 1000 AND stock > 0` mà không có ngoặc, bạn sẽ nhận 8 dòng, trong đó có cả hai chiếc điện thoại giá 5990, 8990 và chiếc đồng hồ giá 2490, vì điều kiện giá và tồn kho chỉ còn áp dụng cho nhà cung cấp 4."
+            "text": "Có 3 sản phẩm. Nếu viết `supplier_id = 2 OR supplier_id = 4 AND price < 100 AND stock > 0` mà không có ngoặc, bạn sẽ nhận 5 dòng, trong đó có cả hai chiếc điện thoại giá 599 và 899, vì điều kiện giá và tồn kho chỉ còn áp dụng cho nhà cung cấp 4."
           }
         ]
       }

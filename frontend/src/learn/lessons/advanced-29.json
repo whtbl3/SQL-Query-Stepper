@@ -1,5 +1,6 @@
 {
   "unit": "advanced-29",
+  "legacy": true,
   "minutes": 6,
   "learn": {
     "blocks": [
@@ -384,6 +385,11 @@
             ["35", "10", "2025-12-05"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "customer_id", "order_date"],
+          "rows": [["15", "8", "2025-11-28"]],
+          "total": 1
+        },
         "after": [
           {
             "sql": "EXPLAIN\nSELECT order_id, customer_id, order_date\nFROM orders\nWHERE status = 'shipping'\nORDER BY order_id;",
@@ -419,6 +425,11 @@
         "hint": "\"tháng 12/2025\" là mọi ngày từ 01/12/2025, cho tới **trước** 01/01/2026.",
         "result": {
           "table": [["don_thang_12"], ["4"]]
+        },
+        "preview": {
+          "columns": ["don_thang_12"],
+          "rows": [["1"]],
+          "total": 1
         },
         "after": [
           {
@@ -469,6 +480,15 @@
             ["10", "Dương Thị Lan", "3", "1"],
             ["14", "Kiều Thị Quyên", "2", "0"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don", "so_danh_gia"],
+          "rows": [
+            ["1", "Alice Carter", "3", "3"],
+            ["2", "bob martin", "2", "2"],
+            ["3", "  Carol White", "2", "1"]
+          ],
+          "total": 8
         },
         "after": [
           {

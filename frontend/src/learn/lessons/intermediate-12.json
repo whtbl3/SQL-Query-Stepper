@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-12",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -36,6 +37,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["product_name", "danh_muc", "danh_muc_cha"],
+          "rows": [
+            ["Basic T-Shirt", "Tops", "Clothing"],
+            ["Linen Shirt", "Tops", "Clothing"],
+            ["Phone Case", "Accessories", "Electronics"]
+          ],
+          "total": 7
+        },
         "after": [
           {
             "text": "Đủ 20 sản phẩm, vì sản phẩm nào cũng thuộc một danh mục con, và danh mục con nào cũng có cha. Nếu viết ngược khóa nối thành `c.category_id = pc.parent_id`, bạn sẽ nhận được 0 dòng: câu lệnh đi tìm danh mục **con của** danh mục con, mà các danh mục con thì không có con nào."
@@ -61,6 +71,11 @@
             ["Thời trang", "6", "304.0", "305"],
             ["Gia dụng", "5", "814.0", "152"]
           ]
+        },
+        "preview": {
+          "columns": ["danh_muc_cha", "so_sp", "gia_tb", "ton_kho"],
+          "rows": [["Electronics", "5", "317", "615"], ["Clothing", "2", "24", "165"]],
+          "total": 2
         },
         "after": [
           {
@@ -88,6 +103,11 @@
             ["Thời trang", "21", "5600"]
           ]
         },
+        "preview": {
+          "columns": ["danh_muc_cha", "so_luong", "doanh_thu"],
+          "rows": [["Electronics", "17", "3296"], ["Clothing", "7", "122"]],
+          "total": 2
+        },
         "after": [
           {
             "text": "Năm bảng, bốn phép nối, nhưng mỗi phép nối vẫn chỉ là một bước trên đường đi. Hãy kiểm tra chéo: tổng ba dòng là 70420, khớp với tổng tiền của các đơn đã giao, nên không có nhân dòng. Nếu bạn dùng `SUM(o.total_amount)`, con số sẽ lớn hơn thực tế, vì một đơn có thể chứa sản phẩm của nhiều danh mục."
@@ -108,6 +128,11 @@
         "hint": "sản phẩm chưa bán là sản phẩm không có dòng khớp nào ở `order_items`. Bạn đã thấy cách tìm những dòng như vậy ở bài I05.",
         "result": {
           "table": [["danh_muc", "so_sp_chua_ban"], ["Phụ kiện điện tử", "1"], ["Áo", "1"]]
+        },
+        "preview": {
+          "columns": ["danh_muc", "so_sp_chua_ban"],
+          "rows": [["Clothing", "1"]],
+          "total": 1
         },
         "after": [
           {

@@ -1,5 +1,6 @@
 {
   "unit": "advanced-44",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -295,6 +296,11 @@
             ["— Điện thoại", "2"]
           ]
         },
+        "preview": {
+          "columns": ["cay_danh_muc", "cap"],
+          "rows": [["Clothing", "1"], ["— Tops", "2"], ["Electronics", "1"]],
+          "total": 6
+        },
         "after": [
           {
             "text": "Bốn nhóm gốc và năm nhóm con. Nhóm Sách là một gốc không có nhóm con nào, và cũng chưa có sản phẩm nào: một lá ngay ở cấp 1. Cây danh mục của cửa hàng chỉ có hai cấp, nhưng câu truy vấn không cần biết điều đó: nếu mai kia có thêm nhóm \"Ốp lưng\" thuộc \"Phụ kiện điện tử\", nó sẽ tự xuất hiện ở cấp 3."
@@ -325,6 +331,15 @@
             ["10", "Đỗ Quang Huy", "1"]
           ]
         },
+        "preview": {
+          "columns": ["employee_id", "full_name", "so_cap_duoi"],
+          "rows": [
+            ["1", "Grace Hopper", "11"],
+            ["2", "Henry Ford", "4"],
+            ["3", "Ada Lovelace", "3"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Bảy người quản lý. Giám đốc có 16 cấp dưới, tức mọi nhân viên còn lại; Trần Thu Hà và Lê Hoàng Nam mỗi người 4; hai trưởng nhóm Hoàng Anh Tuấn và Đỗ Quang Huy mỗi người 1. Kỹ thuật \"mỗi người là gốc của cây con của mình\" chạy 17 lần duyệt cây cùng lúc, trong một câu truy vấn. Với cây lớn, kết quả trung gian có thể rất nhiều dòng: mỗi người xuất hiện một lần cho mỗi cấp quản lý phía trên mình."
@@ -346,12 +361,6 @@
         "ordered": true,
         "names": ["cap", "full_name", "duong_dan"],
         "hint": "tính cấp và đường dẫn như trong bài, rồi so cấp của mỗi người với cấp lớn nhất bằng một truy vấn con.",
-        "questions": [
-          {
-            "question": "Cây tổ chức sâu bao nhiêu cấp?",
-            "fill": "4"
-          }
-        ],
         "result": {
           "table": [
             ["cap", "full_name", "duong_dan"],
@@ -366,6 +375,14 @@
               "Nguyễn Minh Quân > Trần Thu Hà > Hoàng Anh Tuấn > Ngô Thị Hương"
             ]
           ]
+        },
+        "preview": {
+          "columns": ["cap", "full_name", "duong_dan"],
+          "rows": [
+            ["4", "Nora Kim", "Grace Hopper > Ada Lovelace > Sam Patel > Nora Kim"],
+            ["4", "Ivy Chen", "Grace Hopper > Henry Ford > Tom Baker > Ivy Chen"]
+          ],
+          "total": 2
         },
         "after": [
           {

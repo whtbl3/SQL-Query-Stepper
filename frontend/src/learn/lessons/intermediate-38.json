@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-38",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -401,6 +402,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["product_name", "category_id", "price", "gia_tb_danh_muc"],
+          "rows": [
+            ["Rain Jacket", "1", "45", "44"],
+            ["Denim Jeans", "1", "42", "44"],
+            ["Wool Sweater", "1", "NULL", "44"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đủ 20 sản phẩm. \"Áo len cổ lọ\" chưa có giá vẫn có mặt, với giá trung bình của danh mục Áo là 307, vì `AVG` bỏ qua giá `NULL` của chính nó. So với bài thực hành I22, câu lệnh ngắn hơn hẳn, và giữ được mọi sản phẩm thay vì chỉ những sản phẩm thỏa điều kiện lọc."
@@ -432,6 +442,15 @@
             ["25", "4", "770", "9910", "7.8"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "customer_id", "total_amount", "tong_cua_khach", "ty_trong"],
+          "rows": [
+            ["1", "1", "42", "283", "14.8"],
+            ["5", "1", "157", "283", "55.5"],
+            ["11", "1", "84", "283", "29.7"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Chi tiêu của khách 1 trải khá đều qua 5 đơn, còn khách 4 dồn hơn 80% vào một đơn duy nhất. Hai khách có tổng tiền gần nhau, nhưng hành vi mua hàng rất khác, và chỉ khi đặt từng đơn cạnh tổng của khách, bạn mới thấy được điều đó."
@@ -460,6 +479,15 @@
             ["Võ Đức Thịnh", "5", "25000"],
             ["Tạ Minh Khoa", "NULL", "6000"]
           ]
+        },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [
+            ["Grace Hopper", "1", "12000"],
+            ["Henry Ford", "2", "7000"],
+            ["Ada Lovelace", "3", "7600"]
+          ],
+          "total": 6
         },
         "after": [
           {

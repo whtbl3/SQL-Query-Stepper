@@ -1,5 +1,6 @@
 {
   "unit": "advanced-05",
+  "legacy": true,
   "quiz": {
     "intro": [
       {

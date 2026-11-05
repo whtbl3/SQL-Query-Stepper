@@ -1,5 +1,6 @@
 {
   "unit": "basic-35",
+  "legacy": true,
   "minutes": 2,
   "learn": {
     "blocks": [
@@ -276,6 +277,11 @@
         "result": {
           "table": [["luong_min", "luong_max", "chenh_lech"], ["6000", "60000", "54000"]]
         },
+        "preview": {
+          "columns": ["luong_min", "luong_max", "chenh_lech"],
+          "rows": [["1200", "12000", "10800"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Lương cao nhất gấp 10 lần lương thấp nhất. Cẩn thận với cách viết `MAX(salary - salary)`: biểu thức bên trong luôn bằng 0, nên kết quả cũng bằng 0. Phép trừ phải diễn ra **sau** khi tổng hợp xong."
@@ -295,6 +301,11 @@
         "hint": "lọc khách có `joined_date` từ 01/01/2025, rồi dùng `MIN`, `MAX`.",
         "result": {
           "table": [["som_nhat", "muon_nhat"], ["2025-02-14", "2025-09-09"]]
+        },
+        "preview": {
+          "columns": ["som_nhat", "muon_nhat"],
+          "rows": [["2025-02-14", "2025-02-14"]],
+          "total": 1
         },
         "after": [
           {
@@ -316,6 +327,11 @@
         "hint": "`MAX(total_amount)` chỉ cho giá trị, không cho mã đơn; hãy sắp xếp rồi lấy dòng đầu tiên.",
         "result": {
           "table": [["order_id", "total_amount"], ["31", "9110"]]
+        },
+        "preview": {
+          "columns": ["order_id", "total_amount"],
+          "rows": [["14", "911"]],
+          "total": 1
         },
         "after": [
           {

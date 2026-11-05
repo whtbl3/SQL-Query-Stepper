@@ -1,5 +1,6 @@
 {
   "unit": "advanced-46",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -386,6 +387,15 @@
             ["Võ Đức Thịnh", "25000", "15667.0"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "salary", "luong_tb"],
+          "rows": [
+            ["Ada Lovelace", "7600", "5733"],
+            ["Henry Ford", "7000", "4000"],
+            ["Tom Baker", "4400", "4000"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Năm nhân viên, giống hệt cách viết cũ. Cách mới không phải nối bảng với chính nó, và mức lương trung bình của phòng nằm ngay cạnh lương của từng người. Điều kiện `department_id IS NOT NULL` giữ nguyên ý của câu gốc: thực tập sinh không có phòng ban nên không có mức trung bình nào để so."
@@ -417,6 +427,15 @@
             ["10", "9110", "590", "8520"],
             ["11", "4820", "9110", "-4290"]
           ]
+        },
+        "preview": {
+          "columns": ["thang", "doanh_thu", "thang_truoc", "chenh_lech"],
+          "rows": [
+            ["1", "84", "NULL", "NULL"],
+            ["4", "135", "84", "51"],
+            ["6", "911", "135", "776"]
+          ],
+          "total": 3
         },
         "after": [
           {

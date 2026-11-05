@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-05",
+  "legacy": true,
   "minutes": 6,
   "learn": {
     "blocks": [
@@ -435,6 +436,15 @@
           ],
           "more": 9
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don", "tong_tien"],
+          "rows": [
+            ["1", "Alice Carter", "1", "84"],
+            ["3", "  Carol White", "1", "135"],
+            ["9", "Ian Wright", "1", "911"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Đủ 15 khách; sáu khách có `so_don` bằng 0 và `tong_tien` là `NULL`. Nếu hai điều kiện nằm ở `WHERE`, bạn sẽ chỉ nhận được 9 dòng."
@@ -464,6 +474,15 @@
             ["13", "Bộ dao nhà bếp", "1"]
           ],
           "more": 14
+        },
+        "preview": {
+          "columns": ["product_id", "product_name", "so_5_sao"],
+          "rows": [
+            ["1", "Basic T-Shirt", "1"],
+            ["6", "Nova Phone Pro", "1"],
+            ["10", "Chef Knife Set", "1"]
+          ],
+          "total": 12
         },
         "after": [
           {
@@ -499,6 +518,11 @@
             ["Marketing", "1"],
             ["Pháp chế", "0"]
           ]
+        },
+        "preview": {
+          "columns": ["department_name", "so_nv_luong_cao"],
+          "rows": [["Engineering", "0"], ["Legal", "0"], ["Management", "0"]],
+          "total": 6
         },
         "after": [
           {

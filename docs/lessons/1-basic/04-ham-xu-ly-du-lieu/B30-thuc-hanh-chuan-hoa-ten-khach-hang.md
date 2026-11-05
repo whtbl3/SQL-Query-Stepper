@@ -103,16 +103,6 @@ Sau khi chuẩn hóa, thứ tự sắp xếp hợp lý hơn hẳn: "LÊ VĂN CƯ
 
 Gợi ý: với (a), áp dụng mẫu `LIKE '%  %'` lên biểu thức đã chuẩn hóa; với (b), chạy `REPLACE` trên một chuỗi hằng và quan sát kết quả.
 
-**Câu hỏi về kết quả**
-
-Với chuỗi `'Hoàng   Minh'` (ba khoảng trắng liền nhau), một lượt `REPLACE(s, '  ', ' ')` cho ra gì?
-
-- A. `'Hoàng Minh'`, chỉ còn một khoảng trắng
-- B. `'Hoàng  Minh'`, vẫn còn hai khoảng trắng
-- C. `'HoàngMinh'`, không còn khoảng trắng nào
-
-**Đáp án: B.**
-
 **Lời giải**
 
 (a) Không còn tên nào:

@@ -1,5 +1,6 @@
 {
   "unit": "basic-38",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -24,6 +25,11 @@
             ["17", "394000", "23176.0", "60000", "6000"]
           ]
         },
+        "preview": {
+          "columns": ["so_nv", "quy_luong", "luong_tb", "luong_cao_nhat", "luong_thap_nhat"],
+          "rows": [["12", "61800", "5150", "12000", "1200"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Công ty có 17 người với quỹ lương 394 triệu đồng mỗi tháng. Nếu bạn dùng `COUNT(phone)` cho số nhân viên, bạn sẽ nhận 13, là số người **có số điện thoại**."
@@ -43,6 +49,11 @@
         "hint": "lọc `department_id = 2`; số người có số điện thoại là `COUNT(phone)`.",
         "result": {
           "table": [["so_nv", "luong_tb", "co_sdt"], ["5", "20000.0", "4"]]
+        },
+        "preview": {
+          "columns": ["so_nv", "luong_tb", "co_sdt"],
+          "rows": [["5", "4000", "4"]],
+          "total": 1
         },
         "after": [
           {
@@ -64,6 +75,11 @@
         "result": {
           "table": [["so_phong_co_nv", "chua_co_phong"], ["5", "1"]]
         },
+        "preview": {
+          "columns": ["so_phong_co_nv", "chua_co_phong"],
+          "rows": [["5", "1"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 5 phòng ban đang có người, và 1 nhân viên chưa có phòng. Nếu bạn đếm trên bảng `departments`, bạn sẽ nhận 6, là số phòng ban của công ty, kể cả phòng Pháp chế chưa có ai."
@@ -83,6 +99,11 @@
         "hint": "lọc theo `hire_date`; ngày gần nhất là ngày lớn nhất.",
         "result": {
           "table": [["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"], ["9", "15444.4", "2024-07-01"]]
+        },
+        "preview": {
+          "columns": ["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"],
+          "rows": [["4", "2700", "2025-06-02"]],
+          "total": 1
         },
         "after": [
           {

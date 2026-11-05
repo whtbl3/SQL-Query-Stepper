@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-50",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -31,6 +32,15 @@
             ["4", "22100", "9150", "141.5"]
           ]
         },
+        "preview": {
+          "columns": ["quarter", "doanh_thu", "cung_ky", "tang_truong"],
+          "rows": [
+            ["1", "84", "742", "-88.7"],
+            ["2", "1046", "244", "328.7"],
+            ["3", "0", "959", "-100"]
+          ],
+          "total": 4
+        },
         "after": [
           {
             "text": "Hai quý đầu năm 2025 giảm mạnh so với năm trước, nhưng hai quý cuối tăng trưởng ấn tượng, quý 4 tăng hơn 140%. Thông điệp cho buổi họp: năm 2025 \"khởi đầu chậm, về đích mạnh\". `LAG(doanh_thu, 4)` chỉ đúng vì bảng `months` đảm bảo đủ 8 quý; và điều kiện `year = 2025` đặt ở câu lệnh chính, sau khi `LAG` đã nhìn thấy dữ liệu năm 2024."
@@ -56,6 +66,14 @@
             ["Gia dụng", "7390", "7260", "-1.8", "19.8"],
             ["Thời trang", "3600", "3520", "-2.2", "9.6"]
           ]
+        },
+        "preview": {
+          "columns": ["nhom", "dt_2024", "dt_2025", "tang_truong", "ty_trong_2025"],
+          "rows": [
+            ["Electronics", "2385", "947", "-60.3", "93.7"],
+            ["Clothing", "122", "64", "-47.5", "6.3"]
+          ],
+          "total": 2
         },
         "after": [
           {
@@ -84,6 +102,23 @@
             ["Đặng Thị Mai", "4", "3680", "3", "0", "0.0", "4"],
             ["Trần Thu Hà", "0", "0", "0", "0", "NULL", "5"]
           ]
+        },
+        "preview": {
+          "columns": [
+            "full_name",
+            "so_don",
+            "doanh_so",
+            "da_giao",
+            "giao_cham",
+            "ty_le_cham",
+            "hang"
+          ],
+          "rows": [
+            ["Ivy Chen", "1", "911", "1", "0", "0", "1"],
+            ["Ben Ortiz", "1", "135", "1", "1", "100", "2"],
+            ["Lucy Grant", "1", "64", "0", "0", "NULL", "3"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -119,6 +154,15 @@
             ["14", "Kiều Thị Quyên", "0978901234", "Khách mới"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "lien_lac", "ly_do"],
+          "rows": [
+            ["2", "bob martin", "555-1002", "Rời bỏ"],
+            ["6", "Fiona Hall", "555-1006", "Rời bỏ"],
+            ["9", "Ian Wright", "ian.wright@mail.com", "Khách mới"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Năm khách, năm cuộc gọi. `CASE` không có `ELSE` nên những khách không thuộc nhóm nào nhận `NULL` và được lọc ra ở câu lệnh chính; mỗi khách chỉ nhận **một** lý do, là lý do đầu tiên khớp. Một khách vừa rời bỏ vừa có tổng tiền cao sẽ chỉ được ghi là \"Rời bỏ\"; nếu đội chăm sóc muốn ưu tiên khác, chỉ cần đổi thứ tự các nhánh. Kiểm tra chéo với những bài trước: khách 5 rời bỏ và khách 9, 14 là khách mới như ở bài I16; khách 2 và 8 là hai khách giá trị cao lâu chưa mua của bài I48."
@@ -149,6 +193,15 @@
             ["Đơn đã giao nhưng thiếu ngày giao", "0"],
             ["Đơn có tổng tiền lệch với dòng hàng", "0"]
           ]
+        },
+        "preview": {
+          "columns": ["kiem_tra", "so_dong"],
+          "rows": [
+            ["Khách không có cách liên lạc", "1"],
+            ["Nhân viên chưa có phòng ban", "1"],
+            ["Sản phẩm chưa có giá", "1"]
+          ],
+          "total": 6
         },
         "after": [
           {

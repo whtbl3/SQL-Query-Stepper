@@ -1,5 +1,6 @@
 {
   "unit": "basic-30",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -30,6 +31,15 @@
             ["5", "'Hoàng··Minh·Đức'", "15"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "do_dai"],
+          "rows": [
+            ["3", "  Carol White", "13"],
+            ["4", "DANA LEE ", "9"],
+            ["5", "Evan  Brooks", "12"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "*Dấu · biểu thị một khoảng trắng.*"
@@ -57,6 +67,11 @@
             ["2", "'trần·thị·bình'"],
             ["4", "'PHẠM·THỊ·DUNG·'"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["2", "bob martin"], ["4", "DANA LEE "]],
+          "total": 2
         },
         "after": [
           {
@@ -99,6 +114,15 @@
             ["7", "'Đỗ·Văn·Giang'", "'ĐỖ·VĂN·GIANG'"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "ten_chuan"],
+          "rows": [
+            ["1", "Alice Carter", "ALICE CARTER"],
+            ["2", "bob martin", "BOB MARTIN"],
+            ["3", "  Carol White", "CAROL WHITE"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "*Dấu · biểu thị một khoảng trắng.*"
@@ -119,17 +143,11 @@
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE REPLACE(TRIM(full_name), '  ', ' ') LIKE '%  %'",
         "names": [],
         "hint": "với (a), áp dụng mẫu `LIKE '%  %'` lên biểu thức đã chuẩn hóa; với (b), chạy `REPLACE` trên một chuỗi hằng và quan sát kết quả.",
-        "questions": [
-          {
-            "question": "Với chuỗi `'Hoàng   Minh'` (ba khoảng trắng liền nhau), một lượt `REPLACE(s, '  ', ' ')` cho ra gì?",
-            "options": [
-              "`'Hoàng Minh'`, chỉ còn một khoảng trắng",
-              "`'Hoàng  Minh'`, vẫn còn hai khoảng trắng",
-              "`'HoàngMinh'`, không còn khoảng trắng nào"
-            ],
-            "answer": 1
-          }
-        ],
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "(a) Không còn tên nào:"

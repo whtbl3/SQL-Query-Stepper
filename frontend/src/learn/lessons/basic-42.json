@@ -1,5 +1,6 @@
 {
   "unit": "basic-42",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -372,6 +373,15 @@
             ["NULL", "Thực tập sinh", "1"]
           ]
         },
+        "preview": {
+          "columns": ["department_id", "job_title", "so_nv"],
+          "rows": [
+            ["1", "Chief Executive", "1"],
+            ["2", "Head of Sales", "1"],
+            ["2", "Sales Rep", "3"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Có 12 cặp (phòng ban, chức danh). Nếu chỉ `GROUP BY department_id` trong khi `SELECT` vẫn có `job_title`, câu lệnh sẽ báo lỗi: một phòng có nhiều chức danh, nên chức danh cũng phải là cột nhóm."
@@ -397,6 +407,11 @@
             ["2025", "18", "36640"]
           ]
         },
+        "preview": {
+          "columns": ["nam", "so_don", "doanh_thu"],
+          "rows": [["2024", "9", "2728"], ["2025", "5", "1230"]],
+          "total": 2
+        },
         "after": [
           {
             "text": "Viết `GROUP BY nam` cũng chạy được trong môi trường học, nhưng không chạy được trên SQL Server. Nếu quên loại đơn hủy, doanh thu sẽ bao gồm cả 4 đơn đã bị hủy."
@@ -417,6 +432,11 @@
         "hint": "năm tham gia lấy từ `joined_date`; nhóm theo biểu thức năm.",
         "result": {
           "table": [["nam_tham_gia", "so_khach_moi"], ["2023", "8"], ["2024", "4"], ["2025", "3"]]
+        },
+        "preview": {
+          "columns": ["nam_tham_gia", "so_khach_moi"],
+          "rows": [["2023", "7"], ["2024", "2"], ["2025", "1"]],
+          "total": 3
         },
         "after": [
           {

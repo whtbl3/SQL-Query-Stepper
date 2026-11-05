@@ -1,5 +1,6 @@
 {
   "unit": "advanced-43",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -334,6 +335,11 @@
         "result": {
           "table": [["ngay_co_don", "ngay_khong_don"], ["4", "27"]]
         },
+        "preview": {
+          "columns": ["ngay_co_don", "ngay_khong_don"],
+          "rows": [["1", "30"]],
+          "total": 1
+        },
         "after": [
           {
             "sql": "WITH RECURSIVE ngay AS (\n    SELECT DATE '2025-12-01' AS ngay\n    UNION ALL\n    SELECT ngay + 1 FROM ngay WHERE ngay < DATE '2025-12-31'\n)\nSELECT n.ngay, COUNT(o.order_id) AS so_don\nFROM ngay n\nLEFT JOIN orders o ON o.order_date = n.ngay\nGROUP BY n.ngay\nHAVING COUNT(o.order_id) > 0\nORDER BY n.ngay;"
@@ -378,6 +384,15 @@
             ["3", "2", "Trần Thu Hà", "Trưởng phòng Kinh doanh"],
             ["4", "1", "Nguyễn Minh Quân", "Giám đốc điều hành"]
           ]
+        },
+        "preview": {
+          "columns": ["cap", "employee_id", "full_name", "job_title"],
+          "rows": [
+            ["1", "9", "Ivy Chen", "Sales Rep"],
+            ["2", "8", "Tom Baker", "Sales Team Lead"],
+            ["3", "2", "Henry Ford", "Head of Sales"]
+          ],
+          "total": 4
         },
         "after": [
           {

@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-14",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -36,6 +37,15 @@
           ],
           "more": 9
         },
+        "preview": {
+          "columns": ["nhan_vien", "phong_ban", "quan_ly"],
+          "rows": [
+            ["Ada Lovelace", "Engineering", "Grace Hopper"],
+            ["Nora Kim", "Engineering", "Sam Patel"],
+            ["Sam Patel", "Engineering", "Ada Lovelace"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đủ 17 người. Cả hai phép nối đều phải là `LEFT JOIN`, vì mỗi phép nối có một người không khớp: thực tập sinh chưa có phòng ban, và giám đốc không có quản lý. Chỉ cần một trong hai là `JOIN`, bạn sẽ mất một người và còn 16 dòng."
@@ -56,6 +66,11 @@
         "hint": "nhóm theo người quản lý, sắp giảm dần rồi lấy dòng đầu. Nếu có đồng hạng, một khóa sắp xếp phụ sẽ giúp kết quả luôn cố định.",
         "result": {
           "table": [["quan_ly", "so_nguoi"], ["Nguyễn Minh Quân", "4"]]
+        },
+        "preview": {
+          "columns": ["quan_ly", "so_nguoi"],
+          "rows": [["Grace Hopper", "4"]],
+          "total": 1
         },
         "after": [
           {
@@ -91,6 +106,15 @@
           ],
           "more": 7
         },
+        "preview": {
+          "columns": ["nhan_vien", "quan_ly", "quan_ly_cap_tren"],
+          "rows": [
+            ["Grace Hopper", "NULL", "NULL"],
+            ["Henry Ford", "Grace Hopper", "NULL"],
+            ["Ada Lovelace", "Grace Hopper", "NULL"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Giám đốc có cả hai cột là `NULL`, bốn trưởng phòng có `quan_ly_cap_tren` là `NULL`, còn Ngô Thị Hương có quản lý cấp trên là Trần Thu Hà. Một lỗi hay gặp là viết `ON e.manager_id = mm.employee_id` cho phép nối thứ hai: khi đó `mm` lại chính là `m`, và hai cột cuối giống hệt nhau."
@@ -122,6 +146,15 @@
             ["Đặng Thị Mai", "Hoàng Anh Tuấn", "Trần Thu Hà"]
           ],
           "more": 6
+        },
+        "preview": {
+          "columns": ["nguoi_1", "nguoi_2", "quan_ly"],
+          "rows": [
+            ["Henry Ford", "Ada Lovelace", "Grace Hopper"],
+            ["Henry Ford", "Mia Wong", "Grace Hopper"],
+            ["Henry Ford", "Omar Haddad", "Grace Hopper"]
+          ],
+          "total": 10
         },
         "after": [
           {

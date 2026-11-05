@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-48",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -36,6 +37,15 @@
           ],
           "more": 7
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don", "tong_tien", "lan_mua_cuoi", "so_ngay"],
+          "rows": [
+            ["2", "bob martin", "2", "1510", "2024-09-03", "484"],
+            ["9", "Ian Wright", "1", "911", "2025-06-19", "195"],
+            ["4", "DANA LEE ", "3", "811", "2025-12-18", "13"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Đủ 15 khách. Bốn khách chưa mua có `so_don` và `tong_tien` bằng 0, nhưng `lan_mua_cuoi` và `so_ngay` vẫn là `NULL`: một khách chưa từng mua thì không có \"lần mua gần nhất\", và thay `NULL` này bằng một con số nào đó sẽ là sai. Bảng hồ sơ này là nền tảng cho cả ba bài tiếp theo."
@@ -62,6 +72,11 @@
             ["Thường", "2", "1880"],
             ["Chưa mua", "4", "0"]
           ]
+        },
+        "preview": {
+          "columns": ["nhom", "so_khach", "tong"],
+          "rows": [["Thường", "7", "3958"], ["Chưa mua", "3", "0"]],
+          "total": 2
         },
         "after": [
           {
@@ -95,6 +110,15 @@
           ],
           "more": 7
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "vong_doi"],
+          "rows": [
+            ["5", "Evan  Brooks", "Chưa mua"],
+            ["7", "George King", "Chưa mua"],
+            ["10", "Julia Adams", "Chưa mua"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "8 khách quay lại, 2 khách mới (9 và 14), 1 khách rời bỏ (khách 5) và 4 khách chưa mua: khớp hoàn toàn với những gì bạn tìm được bằng `INTERSECT` và `EXCEPT` ở bài I16. Lần này, cả bốn nhóm nằm trong **một** câu lệnh, và mỗi khách có tên đi kèm. Nhánh \"Quay lại\" phải đứng đầu, vì một khách quay lại cũng thỏa điều kiện của nhánh \"Mới\" và nhánh \"Rời bỏ\"."
@@ -119,6 +143,14 @@
             ["8", "Bùi Thị Hạnh", "10290", "2025-08-19", "134"],
             ["2", "trần thị bình", "7870", "2025-09-02", "120"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "tong_tien", "lan_mua_cuoi", "so_ngay"],
+          "rows": [
+            ["2", "bob martin", "1510", "2024-09-03", "484"],
+            ["9", "Ian Wright", "911", "2025-06-19", "195"]
+          ],
+          "total": 2
         },
         "after": [
           {

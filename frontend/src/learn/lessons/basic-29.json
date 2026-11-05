@@ -1,5 +1,6 @@
 {
   "unit": "basic-29",
+  "legacy": true,
   "quiz": {
     "intro": [
       {

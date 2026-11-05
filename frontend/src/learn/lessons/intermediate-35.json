@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-35",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -32,6 +33,11 @@
             ["Đã hủy", "4"]
           ]
         },
+        "preview": {
+          "columns": ["nhan", "so_don"],
+          "rows": [["Bình thường", "5"], ["Giao nhanh", "4"], ["Giao chậm", "3"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "Có 6 đơn giao chậm trong tổng số 29 đơn đã giao. Thứ tự các `WHEN` là chìa khóa của bài: với đơn chưa giao, `DATE_DIFF` cho ra `NULL`, các phép so sánh với `NULL` đều là \"không biết\", và nếu không có hai nhánh đầu, những đơn này sẽ rơi xuống `ELSE` và bị gắn nhầm nhãn \"Giao chậm\"."
@@ -60,6 +66,15 @@
             ["Đặng Thị Mai", "7", "0", "0.0"]
           ]
         },
+        "preview": {
+          "columns": ["phu_trach", "so_don_giao", "so_giao_cham", "ty_le_cham"],
+          "rows": [
+            ["Đơn online", "3", "2", "66.7"],
+            ["Ben Ortiz", "3", "1", "33.3"],
+            ["Ivy Chen", "2", "0", "0"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Một nửa số đơn đã giao của Ngô Thị Hương bị giao chậm, nhưng hãy cẩn thận khi kết luận: đó chỉ là 2 trên 4 đơn, một mẫu quá nhỏ để đánh giá một người. Khi trình bày tỷ lệ, luôn đặt nó cạnh con số tuyệt đối, như cột `so_don_giao` ở đây. Nếu dùng `JOIN` thay cho `LEFT JOIN`, 6 đơn online sẽ biến mất khỏi báo cáo."
@@ -86,6 +101,11 @@
             ["Lớn", "4", "3", "7"]
           ]
         },
+        "preview": {
+          "columns": ["nhan", "nam_2024", "nam_2025", "tong"],
+          "rows": [["Nhỏ", "9", "5", "14"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Số đơn nhỏ tăng từ 7 lên 10, trong khi số đơn lớn giảm từ 4 xuống 3. Bài này dùng `CASE` theo hai cách cùng lúc: một `CASE` tạo **dòng** (nhãn giá trị, trong `GROUP BY`), và hai `CASE` khác tạo **cột** (năm, trong `SUM`). Đây chính là hình dạng của một bảng pivot hai chiều."
@@ -111,6 +131,11 @@
             ["Miền Nam", "3", "8", "22400"],
             ["Miền Trung", "4", "9", "21190"]
           ]
+        },
+        "preview": {
+          "columns": ["vung", "so_khach", "so_don", "doanh_thu"],
+          "rows": [["Miền Nam", "7", "12", "3858"]],
+          "total": 1
         },
         "after": [
           {

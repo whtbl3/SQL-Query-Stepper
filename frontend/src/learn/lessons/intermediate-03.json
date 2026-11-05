@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-03",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -337,6 +338,11 @@
           ],
           "more": 9
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don"],
+          "rows": [["1", "Alice Carter", "3"], ["4", "DANA LEE ", "3"], ["2", "bob martin", "2"]],
+          "total": 10
+        },
         "after": [
           {
             "text": "Kết quả có đủ 15 khách, trong đó khách 11, 12, 13 và 15 có 0 đơn. Nếu bạn dùng `JOIN`, bạn chỉ nhận được 11 dòng; nếu dùng `COUNT(*)`, những khách chưa mua sẽ có số đơn là 1."
@@ -365,6 +371,15 @@
             ["Marketing", "TP. Hồ Chí Minh", "3", "67000"],
             ["Pháp chế", "Hà Nội", "0", "NULL"]
           ]
+        },
+        "preview": {
+          "columns": ["department_name", "location", "so_nv", "quy_luong"],
+          "rows": [
+            ["Engineering", "San Francisco", "3", "17200"],
+            ["Legal", "New York", "0", "NULL"],
+            ["Management", "New York", "1", "12000"]
+          ],
+          "total": 6
         },
         "after": [
           {
@@ -395,6 +410,15 @@
             ["Máy xay sinh tố", "Gia dụng An Phú", "Đà Nẵng"]
           ],
           "more": 14
+        },
+        "preview": {
+          "columns": ["product_name", "supplier_name", "city"],
+          "rows": [
+            ["Basic T-Shirt", "Northwind Apparel", "New York"],
+            ["Chef Knife Set", "NULL", "NULL"],
+            ["Denim Jeans", "Northwind Apparel", "New York"]
+          ],
+          "total": 12
         },
         "after": [
           {

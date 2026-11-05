@@ -1,5 +1,6 @@
 {
   "unit": "basic-24",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -28,6 +29,11 @@
             ["18", "Áo len cổ lọ", "NULL"]
           ]
         },
+        "preview": {
+          "columns": ["product_id", "product_name", "price"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Có 4 sản phẩm, \"Áo len cổ lọ\" chưa có giá nằm cuối. Nếu bỏ `LOWER`, bạn không tìm được sản phẩm nào, vì tên nào cũng bắt đầu bằng chữ \"Á\" hoa. Còn nếu gõ mẫu không dấu `'%ao%'`, kết quả cũng rỗng."
@@ -54,6 +60,11 @@
             ["16", "Tai nghe chụp tai Studio", "1290"]
           ]
         },
+        "preview": {
+          "columns": ["product_id", "product_name", "price"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Trang 2 gồm sản phẩm 10, 8 và 16. Thiếu `product_id` trong `ORDER BY`, hai sản phẩm giá 90 ở trang 1 có thể đổi chỗ cho nhau giữa các lần chạy."
@@ -79,6 +90,11 @@
             ["Điện thoại Nova 5", "5990", "25"],
             ["Ốp lưng điện thoại", "120", "500"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "stock"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -107,6 +123,11 @@
             ["Sạc nhanh 20W", "250", "150"],
             ["Áo sơ mi nữ", "320", "45"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "stock"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

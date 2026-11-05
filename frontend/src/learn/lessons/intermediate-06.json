@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-06",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -378,6 +379,19 @@
             ["16", "2024-11-11", "Vũ Thị Em", "Sạc nhanh 20W", "1", "250", "250"]
           ]
         },
+        "preview": {
+          "columns": [
+            "order_id",
+            "order_date",
+            "full_name",
+            "product_name",
+            "quantity",
+            "unit_price",
+            "thanh_tien"
+          ],
+          "rows": [["16", "2025-12-18", "DANA LEE ", "USB-C Cable", "4", "9", "36"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Một lỗi hay gặp là nối sản phẩm thẳng với đơn hàng (`ON p.product_id = o.order_id`). Sản phẩm phải được nối với **dòng hàng**, vì chỉ `order_items` mới biết đơn nào chứa sản phẩm nào."
@@ -405,6 +419,15 @@
             ["Công ty May Việt", "17", "4800"],
             ["Thời trang Lụa Xanh", "9", "2320"]
           ]
+        },
+        "preview": {
+          "columns": ["supplier_name", "so_luong", "doanh_thu"],
+          "rows": [
+            ["Bolt Electronics", "7", "3191"],
+            ["Northwind Apparel", "11", "306"],
+            ["Pixel Parts", "14", "141"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -434,6 +457,11 @@
             ["9", "Ngô Quốc Khánh"],
             ["10", "Dương Thị Lan"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

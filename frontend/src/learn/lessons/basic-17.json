@@ -1,5 +1,6 @@
 {
   "unit": "basic-17",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -385,6 +386,15 @@
             ["Huỳnh Văn Phúc", "5", "11000"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [
+            ["Leo Russo", "NULL", "1200"],
+            ["Grace Hopper", "1", "12000"],
+            ["Henry Ford", "2", "7000"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Nếu thiếu `NULLS FIRST`, thực tập sinh sẽ xuống cuối danh sách, vì môi trường học mặc định đặt `NULL` ở cuối."
@@ -427,6 +437,15 @@
             ["Quần short thể thao", "180", "0", "0"],
             ["Áo len cổ lọ", "NULL", "50", "NULL"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "stock", "gia_tri_ton"],
+          "rows": [
+            ["Nova Phone", "599", "25", "14975"],
+            ["Nova Phone Pro", "899", "10", "8990"],
+            ["Wireless Earbuds", "65", "80", "5200"]
+          ],
+          "total": 12
         },
         "after": [
           {

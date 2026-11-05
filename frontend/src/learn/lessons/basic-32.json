@@ -1,5 +1,6 @@
 {
   "unit": "basic-32",
+  "legacy": true,
   "minutes": 2,
   "learn": {
     "blocks": [
@@ -314,6 +315,11 @@
         "result": {
           "table": [["so_don_da_giao"], ["29"]]
         },
+        "preview": {
+          "columns": ["so_don_da_giao"],
+          "rows": [["12"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 29 đơn đã giao. Nếu quên `WHERE`, bạn sẽ nhận con số 38, là tổng số đơn, gồm cả đơn đã hủy và đơn chưa giao."
@@ -334,6 +340,11 @@
         "result": {
           "table": [["so_nhan_vien"], ["4"]]
         },
+        "preview": {
+          "columns": ["so_nhan_vien"],
+          "rows": [["0"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 4 người. Nếu viết `salary > 15000`, bạn chỉ nhận được 2, vì hai nhân viên lương đúng 15000 bị loại."
@@ -353,6 +364,11 @@
         "hint": "thông tin từng sản phẩm trong đơn nằm ở bảng `order_items`.",
         "result": {
           "table": [["so_dong_hang"], ["5"]]
+        },
+        "preview": {
+          "columns": ["so_dong_hang"],
+          "rows": [["2"]],
+          "total": 1
         },
         "after": [
           {

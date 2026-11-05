@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-43",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -42,6 +43,15 @@
           ],
           "more": 5
         },
+        "preview": {
+          "columns": ["category_id", "hang", "product_name", "price"],
+          "rows": [
+            ["1", "1", "Rain Jacket", "45"],
+            ["1", "2", "Denim Jeans", "42"],
+            ["1", "3", "Wool Sweater", "NULL"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "13 dòng: danh mục Quần và Điện thoại chỉ có hai sản phẩm, nên mỗi danh mục chỉ có hai dòng. \"Áo len cổ lọ\" chưa có giá đứng cuối danh mục Áo, ở vị trí thứ tư, nên không xuất hiện. Nếu thiếu `NULLS LAST`, trên PostgreSQL nó sẽ được xếp hạng 1, và trang chủ sẽ giới thiệu một sản phẩm chưa có giá là \"đắt nhất\"."
@@ -70,6 +80,15 @@
             ["7", "Tai nghe Bluetooth Q2", "6"],
             ["8", "Bình giữ nhiệt 500ml", "7"]
           ]
+        },
+        "preview": {
+          "columns": ["category_id", "product_name", "so_luong"],
+          "rows": [
+            ["1", "Denim Jeans", "3"],
+            ["3", "Non-stick Pan", "3"],
+            ["4", "Basic T-Shirt", "6"]
+          ],
+          "total": 6
         },
         "after": [
           {
@@ -111,6 +130,11 @@
             ["8", "Bộ dao nhà bếp", "2", "5", "5", "4"]
           ]
         },
+        "preview": {
+          "columns": ["category_id", "product_name", "so_luong", "rn", "rk", "dr"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Đọc bảng kết quả, bạn thấy:"
@@ -142,6 +166,11 @@
             ["Thời trang", "Quần jean nam", "2100"],
             ["Điện tử", "Điện thoại Nova 5", "29950"]
           ]
+        },
+        "preview": {
+          "columns": ["nhom", "product_name", "doanh_thu"],
+          "rows": [["Clothing", "Linen Shirt", "96"], ["Electronics", "Nova Phone Pro", "1798"]],
+          "total": 2
         },
         "after": [
           {

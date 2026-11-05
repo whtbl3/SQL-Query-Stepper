@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-15",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -418,6 +419,11 @@
             ["Đà Nẵng"]
           ]
         },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Chicago"]],
+          "total": 6
+        },
         "after": [
           {
             "text": "Có 7 thành phố. Nếu dùng `UNION ALL`, bạn sẽ nhận được 21 dòng với nhiều thành phố lặp lại."
@@ -450,6 +456,15 @@
           ],
           "more": 22
         },
+        "preview": {
+          "columns": ["ten", "phone", "loai"],
+          "rows": [
+            ["Alice Carter", "555-1001", "Khách hàng"],
+            ["DANA LEE ", "555-1004", "Khách hàng"],
+            ["Evan  Brooks", "555-1005", "Khách hàng"]
+          ],
+          "total": 21
+        },
         "after": [
           {
             "text": "Danh bạ có 30 dòng: 12 khách hàng, 5 nhà cung cấp và 13 nhân viên. `UNION` có thể nối nhiều hơn hai vế; mỗi vế lọc riêng những người có số điện thoại, còn `ORDER BY` vẫn chỉ đặt một lần ở cuối."
@@ -479,6 +494,15 @@
             ["35", "2025-12-05", "chờ lâu"],
             ["36", "2025-12-18", "chờ lâu"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "ly_do"],
+          "rows": [
+            ["6", "2024-06-07", "đã hủy"],
+            ["12", "2025-02-14", "đã hủy"],
+            ["15", "2025-11-28", "chờ lâu"]
+          ],
+          "total": 4
         },
         "after": [
           {

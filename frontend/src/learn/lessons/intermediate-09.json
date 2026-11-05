@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-09",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -361,6 +362,11 @@
         "result": {
           "table": [["so_don", "so_chiec", "tong_tien"], ["5", "10", "5890"]]
         },
+        "preview": {
+          "columns": ["so_don", "so_chiec", "tong_tien"],
+          "rows": [["3", "10", "283"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Câu lệnh kiểm tra:"
@@ -399,6 +405,11 @@
         "hint": "đếm riêng từng phía, rồi so với báo cáo.",
         "result": {
           "table": [["so_danh_gia"], ["3"]]
+        },
+        "preview": {
+          "columns": ["so_danh_gia"],
+          "rows": [["0"]],
+          "total": 1
         },
         "after": [
           {

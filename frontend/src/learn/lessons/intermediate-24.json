@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-24",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -337,6 +338,11 @@
             ["10", "Dương Thị Lan"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["1", "Alice Carter"], ["3", "  Carol White"], ["4", "DANA LEE "]],
+          "total": 4
+        },
         "after": [
           {
             "text": "Cùng 8 khách như bài I16. Vì truy vấn ngoài đọc từ `customers`, bạn có thể hiển thị bất kỳ cột nào của khách hàng. Hai truy vấn con cùng dùng alias `o`, nhưng không xung đột, vì mỗi alias chỉ có hiệu lực bên trong truy vấn con của nó."
@@ -365,6 +371,11 @@
             ["14", "Kiều Thị Quyên"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["3", "  Carol White"], ["5", "Evan  Brooks"], ["6", "Fiona Hall"]],
+          "total": 3
+        },
         "after": [
           {
             "text": "Có 5 khách, trong đó có khách 7: khách này từng đặt một chiếc điện thoại, nhưng đơn đó đã bị hủy. Truy vấn con có thể phức tạp bao nhiêu cũng được, kể cả có `JOIN`; `NOT EXISTS` chỉ cần biết nó có trả về dòng nào hay không. Nếu bỏ điều kiện `EXISTS` đầu tiên, kết quả sẽ có thêm bốn khách chưa từng đặt hàng."
@@ -391,6 +402,11 @@
             ["4", "Marketing"],
             ["6", "Pháp chế"]
           ]
+        },
+        "preview": {
+          "columns": ["department_id", "department_name"],
+          "rows": [["6", "Legal"]],
+          "total": 1
         },
         "after": [
           {

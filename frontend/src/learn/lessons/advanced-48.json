@@ -1,5 +1,6 @@
 {
   "unit": "advanced-48",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -44,6 +45,15 @@
             ["— — Huỳnh Văn Phúc", "Kho vận", "0"]
           ]
         },
+        "preview": {
+          "columns": ["so_do", "phong_ban", "bao_cao_truc_tiep"],
+          "rows": [
+            ["Grace Hopper", "Management", "4"],
+            ["— Ada Lovelace", "Engineering", "2"],
+            ["— — Leo Russo", "(Chưa phân phòng)", "0"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Giám đốc có 4 người báo cáo trực tiếp; Lê Hoàng Nam và Trần Thu Hà mỗi người 3, kể cả trưởng nhóm của mình; mười người ở cuối các nhánh không quản lý ai. Hai `LEFT JOIN` đều cần thiết: thiếu cái thứ nhất, thực tập sinh biến mất khỏi sơ đồ vì không có phòng ban; thiếu cái thứ hai, mọi người không quản lý ai cũng biến mất."
@@ -74,6 +84,15 @@
             ["Võ Đức Thịnh", "3", "47000", "15667.0"]
           ]
         },
+        "preview": {
+          "columns": ["truong_khoi", "so_nguoi", "quy_luong", "luong_tb"],
+          "rows": [
+            ["Henry Ford", "5", "20000", "4000"],
+            ["Ada Lovelace", "4", "18400", "4600"],
+            ["Mia Wong", "1", "6400", "6400"]
+          ],
+          "total": 4
+        },
         "after": [
           {
             "text": "Khối của Lê Hoàng Nam có quỹ lương lớn nhất, 120000, với 5 người, trong đó có thực tập sinh Tạ Minh Khoa. Đây là điểm khác biệt quan trọng so với một báo cáo theo phòng ban: thực tập sinh không thuộc phòng nào, nhưng thuộc khối của người quản lý mình, nên báo cáo theo khối tính đủ cả 16 nhân viên dưới quyền giám đốc. Cộng bốn khối với lương của giám đốc, bạn được đúng tổng quỹ lương của công ty."
@@ -93,6 +112,11 @@
         "hint": "những người bị lạc khỏi cây, hay nằm trong một vòng lặp không chạm tới giám đốc, sẽ không bao giờ được tìm thấy khi duyệt từ gốc.",
         "result": {
           "table": [["tim_thay_tu_goc", "tong_nhan_vien"], ["17", "17"]]
+        },
+        "preview": {
+          "columns": ["tim_thay_tu_goc", "tong_nhan_vien"],
+          "rows": [["12", "12"]],
+          "total": 1
         },
         "after": [
           {
@@ -133,6 +157,11 @@
             ["employee_id", "full_name", "tu_nguoi_thu_nhat", "tu_nguoi_thu_hai"],
             ["1", "Nguyễn Minh Quân", "3", "3"]
           ]
+        },
+        "preview": {
+          "columns": ["employee_id", "full_name", "tu_nguoi_thu_nhat", "tu_nguoi_thu_hai"],
+          "rows": [["1", "Grace Hopper", "3", "2"]],
+          "total": 1
         },
         "after": [
           {

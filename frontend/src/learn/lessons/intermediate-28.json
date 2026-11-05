@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-28",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -34,6 +35,15 @@
             ["Võ Đức Thịnh", "25000", "1824.0"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "salary", "chenh_lech"],
+          "rows": [
+            ["Grace Hopper", "12000", "6850"],
+            ["Ada Lovelace", "7600", "2450"],
+            ["Henry Ford", "7000", "1850"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Bảy người, đứng đầu là giám đốc. Truy vấn con xuất hiện hai lần; nếu thấy khó chịu vì phải viết lặp, bạn có thể đưa mức trung bình vào một CTE một dòng và `CROSS JOIN`, như ở bài I26."
@@ -66,6 +76,15 @@
           ],
           "more": 8
         },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary", "luong_tb_phong", "chenh_lech"],
+          "rows": [
+            ["Grace Hopper", "1", "12000", "12000", "0"],
+            ["Henry Ford", "2", "7000", "4000", "3000"],
+            ["Tom Baker", "2", "4400", "4000", "400"]
+          ],
+          "total": 11
+        },
         "after": [
           {
             "text": "Có 16 người. Trong mỗi phòng, các con số `chenh_lech` (trước khi làm tròn) cộng lại đúng bằng 0, vì đó là tính chất của mức trung bình. Hãy để ý phòng Kỹ thuật: hai kỹ sư lương 28000 chỉ thấp hơn mức trung bình của phòng 500, nhưng lại cao hơn mức trung bình của **cả công ty** gần 5000. Một con số có thể \"cao\" hay \"thấp\" tùy vào việc bạn so sánh nó với cái gì."
@@ -90,6 +109,11 @@
             ["Đỗ Quang Huy", "3", "28000"],
             ["Lý Thanh Tâm", "3", "28000"]
           ]
+        },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [["Sam Patel", "3", "5600"]],
+          "total": 1
         },
         "after": [
           {
@@ -120,6 +144,15 @@
             ["Đặng Thị Mai", "2", "15000", "16000.0", "1000.0"],
             ["Mai Thùy Linh", "4", "17000", "17867.0", "867.0"]
           ]
+        },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary", "muc_de_xuat", "can_tang"],
+          "rows": [
+            ["Ivy Chen", "2", "2600", "3200", "600"],
+            ["Nora Kim", "3", "4000", "4587", "587"],
+            ["Ben Ortiz", "2", "3000", "3200", "200"]
+          ],
+          "total": 4
         },
         "after": [
           {

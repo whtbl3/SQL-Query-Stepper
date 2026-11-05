@@ -83,16 +83,6 @@ Theo báo cáo này, tháng 9/2024 tăng 170,6% và tháng 4/2025 tăng 195,3%. 
 
 Gợi ý: báo cáo có bao nhiêu dòng? Với dòng của tháng 9/2024, "dòng trước" là tháng nào?
 
-**Câu hỏi về kết quả**
-
-Hai tỷ lệ tăng trưởng đó sai ở đâu?
-
-- A. `LAG` lấy dòng đứng trước; tháng 8/2024 và 3/2025 không có đơn nên không có dòng, và tháng 9 bị so với tháng 7, tháng 4 bị so với tháng 2
-- B. Báo cáo tính cả các đơn bị hủy
-- C. `SUM` cộng trùng một số đơn hàng
-
-**Đáp án: A.**
-
 **Lời giải**
 
 Báo cáo chỉ có 22 dòng, vì tháng 8/2024 và tháng 3/2025 không có đơn nào nên không có nhóm. `LAG` lấy dòng đứng trước theo thứ tự, nên tháng 9/2024 bị so với **tháng 7/2024**, và tháng 4/2025 bị so với **tháng 2/2025**. Bạn có thể kiểm tra trực tiếp "dòng trước" của hai tháng này:

@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-45",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -294,6 +295,11 @@
             ["4", "Hoàng Anh Tuấn", "9770"]
           ]
         },
+        "preview": {
+          "columns": ["quy", "full_name", "doanh_so"],
+          "rows": [["2", "Ivy Chen", "911"], ["4", "Lucy Grant", "64"]],
+          "total": 2
+        },
         "after": [
           {
             "text": "Hoàng Anh Tuấn dẫn đầu hai quý, quý 1 và quý 4. `JOIN employees` tự loại các đơn online, đúng ý câu hỏi vì những đơn đó không thuộc về nhân viên nào. `employee_id` được đưa vào `GROUP BY` để hai nhân viên trùng tên, nếu có, không bị gộp làm một."
@@ -321,6 +327,15 @@
             ["Phụ kiện điện tử", "11", "1", "9.1"],
             ["Quần", "6", "0", "0.0"]
           ]
+        },
+        "preview": {
+          "columns": ["category_name", "so_don", "so_huy", "ty_le_huy"],
+          "rows": [
+            ["Phones", "5", "1", "20"],
+            ["Tops", "5", "1", "20"],
+            ["Accessories", "7", "0", "0"]
+          ],
+          "total": 5
         },
         "after": [
           {

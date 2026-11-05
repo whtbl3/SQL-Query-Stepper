@@ -29,14 +29,14 @@ FROM employees;
 
 | full_name | job_title | salary |
 |---|---|---|
-| Nguyễn Minh Quân | Giám đốc điều hành | 60000 |
-| Trần Thu Hà | Trưởng phòng Kinh doanh | 35000 |
-| Lê Hoàng Nam | Trưởng phòng Kỹ thuật | 38000 |
-| Phạm Ngọc Lan | Trưởng phòng Marketing | 32000 |
-| Võ Đức Thịnh | Trưởng kho | 25000 |
-| Đặng Thị Mai | Nhân viên kinh doanh | 15000 |
+| Grace Hopper | Chief Executive | 12000 |
+| Henry Ford | Head of Sales | 7000 |
+| Ada Lovelace | Head of Engineering | 7600 |
+| Mia Wong | Head of Marketing | 6400 |
+| Omar Haddad | Warehouse Lead | 5000 |
+| Lucy Grant | Sales Rep | 3000 |
 
-*… và 11 dòng nữa*
+*… và 6 dòng nữa*
 
 Kết quả có đúng 3 cột theo thứ tự bạn viết. Nếu bạn viết `SELECT salary, full_name`, cột lương sẽ đứng trước cột tên: thứ tự cột trong kết quả **không phụ thuộc** vào thứ tự cột trong bảng.
 
@@ -52,12 +52,12 @@ SELECT * FROM departments;
 
 | department_id | department_name | location |
 |---|---|---|
-| 1 | Ban Giám đốc | Hà Nội |
-| 2 | Kinh doanh | Hà Nội |
-| 3 | Kỹ thuật | TP. Hồ Chí Minh |
-| 4 | Marketing | TP. Hồ Chí Minh |
-| 5 | Kho vận | Đà Nẵng |
-| 6 | Pháp chế | Hà Nội |
+| 1 | Management | New York |
+| 2 | Sales | New York |
+| 3 | Engineering | San Francisco |
+| 4 | Marketing | San Francisco |
+| 5 | Warehouse | Chicago |
+| 6 | Legal | New York |
 
 `*` nghĩa là "tất cả các cột". Tiện thật, nhưng hãy dùng nó đúng lúc:
 
@@ -66,37 +66,37 @@ SELECT * FROM departments;
 
 ## Còn các dòng thì sao?
 
-Bạn có thể đã để ý: kết quả ở trên có **tất cả** 17 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Kinh doanh, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18.
+Bạn có thể đã để ý: kết quả ở trên có **tất cả** 12 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Sales, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18.
 
 ## Câu lệnh được xử lý như thế nào?
 
 Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FROM`. Hãy xem câu lệnh của trưởng phòng nhân sự được xử lý theo từng bước. (Đây là thứ tự **logic** để dễ hiểu, không phải cách hệ thống thực thi thật bên trong.)
 
-**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 17 dòng và 9 cột. Dưới đây là 4 dòng đầu:
+**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 12 dòng và 9 cột. Dưới đây là 4 dòng đầu:
 
 **Kết quả:**
 
 | employee_id | full_name | email | phone | department_id | job_title | salary | hire_date | manager_id |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Nguyễn Minh Quân | quan.nguyen@shop.vn | 0903000001 | 1 | Giám đốc điều hành | 60000 | 2015-03-01 | NULL |
-| 2 | Trần Thu Hà | ha.tran@shop.vn | 0903000002 | 2 | Trưởng phòng Kinh doanh | 35000 | 2016-06-15 | 1 |
-| 3 | Lê Hoàng Nam | nam.le@shop.vn | 0903000003 | 3 | Trưởng phòng Kỹ thuật | 38000 | 2016-09-01 | 1 |
-| 4 | Phạm Ngọc Lan | lan.pham@shop.vn | 0903000004 | 4 | Trưởng phòng Marketing | 32000 | 2018-02-12 | 1 |
+| 1 | Grace Hopper | grace.hopper@shop.com | 555-0101 | 1 | Chief Executive | 12000 | 2015-03-01 | NULL |
+| 2 | Henry Ford | henry.ford@shop.com | 555-0102 | 2 | Head of Sales | 7000 | 2016-06-15 | 1 |
+| 3 | Ada Lovelace | ada.lovelace@shop.com | 555-0103 | 3 | Head of Engineering | 7600 | 2016-09-01 | 1 |
+| 4 | Mia Wong | mia.wong@shop.com | 555-0104 | 4 | Head of Marketing | 6400 | 2018-02-12 | 1 |
 
-*… và 13 dòng nữa*
+*… và 8 dòng nữa*
 
-**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 17, vì `SELECT` chọn cột chứ không lọc dòng.
+**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 12, vì `SELECT` chọn cột chứ không lọc dòng.
 
 **Kết quả:**
 
 | full_name | job_title | salary |
 |---|---|---|
-| Nguyễn Minh Quân | Giám đốc điều hành | 60000 |
-| Trần Thu Hà | Trưởng phòng Kinh doanh | 35000 |
-| Lê Hoàng Nam | Trưởng phòng Kỹ thuật | 38000 |
-| Phạm Ngọc Lan | Trưởng phòng Marketing | 32000 |
+| Grace Hopper | Chief Executive | 12000 |
+| Henry Ford | Head of Sales | 7000 |
+| Ada Lovelace | Head of Engineering | 7600 |
+| Mia Wong | Head of Marketing | 6400 |
 
-*… và 13 dòng nữa*
+*… và 8 dòng nữa*
 
 ## Viết câu lệnh dễ đọc
 
@@ -119,11 +119,11 @@ FROM employees;
 
 | salary |
 |---|
-| Nguyễn Minh Quân |
-| Trần Thu Hà |
-| Lê Hoàng Nam |
+| Grace Hopper |
+| Henry Ford |
+| Ada Lovelace |
 
-*… và 14 dòng nữa*
+*… và 9 dòng nữa*
 
 Vì sao? Khi hai tên đứng cạnh nhau, hệ thống hiểu tên thứ hai là **tên mới** đặt cho cột thứ nhất (bạn sẽ học cách đặt tên này ở bài sau). Câu lệnh không báo lỗi, nên cách phát hiện duy nhất là luôn liếc qua số cột và tên cột của kết quả.
 
@@ -160,29 +160,19 @@ Candidate bindings: "full_name", "phone", "salary"
 
 ### Câu 1
 
-Bảng `products` có 20 dòng. Kết quả của câu lệnh sau có kích thước thế nào?
+Câu lệnh sau lấy ra những gì?
 
 ```sql
 SELECT product_name, price
 FROM products;
 ```
 
-- A. 2 cột, 20 dòng
-- B. 2 cột, 2 dòng
-- C. 6 cột, 20 dòng
-- D. 20 cột, 2 dòng
+- A. Cột `product_name` và `price` của mọi sản phẩm
+- B. Cột `product_name` và `price` của sản phẩm đầu tiên
+- C. Mọi cột, nhưng chỉ những sản phẩm đã có giá
+- D. Báo lỗi vì thiếu `WHERE`
 
-**Đáp án: A.** `SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng.
-
-**Kết quả:**
-
-| product_name | price |
-|---|---|
-| Áo thun nam basic | 150 |
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-
-*… và 17 dòng nữa*
+**Đáp án: A.** `SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại.
 
 ### Câu 2
 
@@ -199,16 +189,6 @@ FROM employees;
 - D. Một cột tên `full_name`, chứa chức danh
 
 **Đáp án: B.** Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`.
-
-**Kết quả:**
-
-| job_title |
-|---|
-| Nguyễn Minh Quân |
-| Trần Thu Hà |
-| Lê Hoàng Nam |
-
-*… và 14 dòng nữa*
 
 ### Câu 3
 
@@ -234,26 +214,14 @@ Hệ thống xử lý câu lệnh `SELECT full_name FROM employees;` theo thứ 
 
 ### Câu 5
 
-Câu lệnh sau cho kết quả gì?
-
-```sql
-SELECT fullname
-FROM employees;
-```
+Bảng `employees` có cột `full_name`. Câu lệnh `SELECT fullname FROM employees;` cho kết quả gì?
 
 - A. Cột họ tên của nhân viên
 - B. Một bảng rỗng
 - C. Thông báo lỗi vì không có cột `fullname`
 - D. Tất cả các cột
 
-**Đáp án: C.** Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng.
-
-**Lỗi**
-
-```text
-Binder Error: Referenced column "fullname" not found in FROM clause!
-Candidate bindings: "full_name", "phone", "salary"
-```
+**Đáp án: C.** Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`.
 
 ## Thực hành
 
@@ -270,19 +238,7 @@ SELECT product_name, price
 FROM products;
 ```
 
-**Kết quả:**
-
-| product_name | price |
-|---|---|
-| Áo thun nam basic | 150 |
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-| Quần jean nam | 420 |
-| Quần short thể thao | 180 |
-
-*… và 15 dòng nữa*
-
-Kết quả có 20 dòng. Nếu kết quả chỉ có một cột, hãy kiểm tra lại dấu phẩy giữa hai tên cột.
+Nếu kết quả chỉ có một cột, hãy kiểm tra lại dấu phẩy giữa hai tên cột.
 
 ### Bài 2. Danh bạ khách hàng
 
@@ -296,17 +252,5 @@ Gợi ý: xem lại tên các cột của bảng `customers` ở bài B02. Cột
 SELECT full_name, phone, email
 FROM customers;
 ```
-
-**Kết quả:**
-
-| full_name | phone | email |
-|---|---|---|
-| Nguyễn Văn An | 0901234567 | an.nguyen@mail.vn |
-| trần thị bình | 0912345678 | NULL |
-|   Lê Văn Cường | NULL | cuong.le@mail.vn |
-| PHẠM THỊ DUNG  | 0987654321 | Dung.Pham@Mail.vn |
-| Hoàng  Minh Đức | 0978123456 | duc.hoang@mail.vn |
-
-*… và 10 dòng nữa*
 
 Một số khách chưa có số điện thoại hoặc email, nên bạn sẽ thấy vài ô `NULL`. Đó là dữ liệu thật của cửa hàng, không phải lỗi của câu lệnh.

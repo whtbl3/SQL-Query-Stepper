@@ -19,13 +19,13 @@ FROM products;
 
 | product_name | price | stock | (price * stock) |
 |---|---|---|---|
-| Áo thun nam basic | 150 | 120 | 18000 |
-| Áo sơ mi nữ | 320 | 45 | 14400 |
-| Áo khoác gió | 450 | 30 | 13500 |
-| Quần jean nam | 420 | 60 | 25200 |
-| Quần short thể thao | 180 | 0 | 0 |
+| Basic T-Shirt | 15 | 120 | 1800 |
+| Linen Shirt | 32 | 45 | 1440 |
+| Rain Jacket | 45 | 0 | 0 |
+| Denim Jeans | 42 | 60 | 2520 |
+| Nova Phone | 599 | 25 | 14975 |
 
-*… và 15 dòng nữa*
+*… và 7 dòng nữa*
 
 Cột thứ tư là giá trị tồn kho của từng sản phẩm. Phép chia `/` có vài điểm cần lưu ý riêng, bạn sẽ gặp ở bài B26.
 
@@ -44,13 +44,13 @@ FROM products;
 
 | product_name | price | stock | gia_tri_ton |
 |---|---|---|---|
-| Áo thun nam basic | 150 | 120 | 18000 |
-| Áo sơ mi nữ | 320 | 45 | 14400 |
-| Áo khoác gió | 450 | 30 | 13500 |
-| Quần jean nam | 420 | 60 | 25200 |
-| Quần short thể thao | 180 | 0 | 0 |
+| Basic T-Shirt | 15 | 120 | 1800 |
+| Linen Shirt | 32 | 45 | 1440 |
+| Rain Jacket | 45 | 0 | 0 |
+| Denim Jeans | 42 | 60 | 2520 |
+| Nova Phone | 599 | 25 | 14975 |
 
-*… và 15 dòng nữa*
+*… và 7 dòng nữa*
 
 Bây giờ cột thứ tư mang tên `gia_tri_ton`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS ho_ten`.
 
@@ -77,46 +77,38 @@ Parser Error: syntax error at or near "trị"
 
 ## Câu lệnh được xử lý như thế nào?
 
-**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 20 dòng. Dưới đây là các cột liên quan của 5 dòng đầu:
+**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 12 dòng. Dưới đây là các cột liên quan của 5 dòng đầu:
 
 **Kết quả:**
 
 | product_name | price | stock |
 |---|---|---|
-| Áo thun nam basic | 150 | 120 |
-| Áo sơ mi nữ | 320 | 45 |
-| Áo khoác gió | 450 | 30 |
-| Quần jean nam | 420 | 60 |
-| Quần short thể thao | 180 | 0 |
+| Basic T-Shirt | 15 | 120 |
+| Linen Shirt | 32 | 45 |
+| Rain Jacket | 45 | 0 |
+| Denim Jeans | 42 | 60 |
+| Nova Phone | 599 | 25 |
 
-*… và 15 dòng nữa*
+*… và 7 dòng nữa*
 
-**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng "Áo len cổ lọ": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`.
+**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng "Wool Sweater": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`.
 
 **Kết quả:**
 
 | product_name | price | stock | gia_tri_ton |
 |---|---|---|---|
-| Áo thun nam basic | 150 | 120 | 18000 |
-| Áo sơ mi nữ | 320 | 45 | 14400 |
-| Áo khoác gió | 450 | 30 | 13500 |
-| Quần jean nam | 420 | 60 | 25200 |
-| Quần short thể thao | 180 | 0 | 0 |
-| Điện thoại Nova 5 | 5990 | 25 | 149750 |
-| Điện thoại Nova 5 Pro | 8990 | 10 | 89900 |
-| Tai nghe Bluetooth Q2 | 650 | 80 | 52000 |
-| Hộp đựng tai nghe | 90 | 200 | 18000 |
-| Sạc nhanh 20W | 250 | 150 | 37500 |
-| Cáp sạc USB-C | 90 | 300 | 27000 |
-| Nồi chiên không dầu | 1890 | 15 | 28350 |
-| Bộ dao nhà bếp | 650 | 40 | 26000 |
-| Chảo chống dính 26cm | 320 | 0 | 0 |
-| Máy xay sinh tố | 990 | 22 | 21780 |
-| Tai nghe chụp tai Studio | 1290 | 12 | 15480 |
-| Ốp lưng điện thoại | 120 | 500 | 60000 |
-| Áo len cổ lọ | NULL | 50 | NULL |
-| Bình giữ nhiệt 500ml | 220 | 75 | 16500 |
-| Đồng hồ thông minh Fit | 2490 | 18 | 44820 |
+| Basic T-Shirt | 15 | 120 | 1800 |
+| Linen Shirt | 32 | 45 | 1440 |
+| Rain Jacket | 45 | 0 | 0 |
+| Denim Jeans | 42 | 60 | 2520 |
+| Nova Phone | 599 | 25 | 14975 |
+| Nova Phone Pro | 899 | 10 | 8990 |
+| Wireless Earbuds | 65 | 80 | 5200 |
+| Phone Case | 12 | 200 | 2400 |
+| USB-C Cable | 9 | 300 | 2700 |
+| Chef Knife Set | 89 | 15 | 1335 |
+| Non-stick Pan | 45 | 0 | 0 |
+| Wool Sweater | NULL | 50 | NULL |
 
 Vì sao lại là `NULL` mà không phải 0? Vì không biết giá thì cũng không thể biết giá trị tồn. Mọi phép tính có một vế là `NULL` đều cho ra `NULL`; bạn sẽ hiểu kỹ quy tắc này ở bài B10.
 
@@ -157,23 +149,9 @@ FROM products;
 
 **Đáp án: C.** Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức.
 
-**Kết quả:**
-
-| product_name | gia_gap_doi |
-|---|---|
-| Áo thun nam basic | 300 |
-| Áo sơ mi nữ | 640 |
-| Áo khoác gió | 900 |
-
-*… và 17 dòng nữa*
-
 ### Câu 2
 
-Sản phẩm "Áo len cổ lọ" có `price` là `NULL` và `stock` là 50. Câu lệnh sau trả về gì?
-
-```sql
-SELECT NULL * 50 AS gia_tri_ton;
-```
+Sản phẩm "Wool Sweater" có `price` là `NULL` và `stock` là 50. Với sản phẩm này, `price * stock` cho ra gì?
 
 - A. `0`
 - B. `50`
@@ -181,12 +159,6 @@ SELECT NULL * 50 AS gia_tri_ton;
 - D. Báo lỗi
 
 **Đáp án: C.** Phép tính có một vế là `NULL` thì kết quả là `NULL`. Hệ thống không tự thay `NULL` bằng 0.
-
-**Kết quả:**
-
-| gia_tri_ton |
-|---|
-| NULL |
 
 ### Câu 3
 
@@ -201,29 +173,19 @@ Alias nào hợp lệ theo chuẩn SQL?
 
 ### Câu 4
 
-Giám đốc có lương tháng 60000 (nghìn đồng). Trong kết quả dưới đây, `luong_nam` của giám đốc bằng bao nhiêu?
+Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?
 
 ```sql
 SELECT full_name, salary * 12 AS luong_nam
 FROM employees;
 ```
 
-- A. 60000
-- B. 72000
-- C. 720000
-- D. 5000
+- A. 12000
+- B. 14400
+- C. 144000
+- D. 1000
 
-**Đáp án: C.** 60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm.
-
-**Kết quả:**
-
-| full_name | luong_nam |
-|---|---|
-| Nguyễn Minh Quân | 720000 |
-| Trần Thu Hà | 420000 |
-| Lê Hoàng Nam | 456000 |
-
-*… và 14 dòng nữa*
+**Đáp án: C.** Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm.
 
 ### Câu 5
 
@@ -253,18 +215,6 @@ SELECT full_name AS ho_ten,
 FROM employees;
 ```
 
-**Kết quả:**
-
-| ho_ten | luong_thang | luong_nam |
-|---|---|---|
-| Nguyễn Minh Quân | 60000 | 720000 |
-| Trần Thu Hà | 35000 | 420000 |
-| Lê Hoàng Nam | 38000 | 456000 |
-| Phạm Ngọc Lan | 32000 | 384000 |
-| Võ Đức Thịnh | 25000 | 300000 |
-
-*… và 12 dòng nữa*
-
 Nếu bạn quên alias ở cột thứ ba, dữ liệu vẫn đúng nhưng tên cột sẽ là biểu thức `(salary * 12)` thay vì `luong_nam`.
 
 ### Bài 2. Giá sau thuế
@@ -279,18 +229,5 @@ Gợi ý: số thập phân trong SQL viết bằng dấu chấm, và SQL không
 SELECT product_name, price, price * 1.1 AS gia_sau_thue
 FROM products;
 ```
-
-**Kết quả:**
-
-| product_name | price | gia_sau_thue |
-|---|---|---|
-| Áo thun nam basic | 150 | 165.0 |
-| Áo sơ mi nữ | 320 | 352.0 |
-| Áo khoác gió | 450 | 495.0 |
-| Quần jean nam | 420 | 462.0 |
-| Quần short thể thao | 180 | 198.0 |
-| Điện thoại Nova 5 | 5990 | 6589.0 |
-
-*… và 14 dòng nữa*
 
 Viết `price + price * 0.1` cũng cho kết quả giống hệt. Sản phẩm chưa có giá thì giá sau thuế cũng là `NULL`.

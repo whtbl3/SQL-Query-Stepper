@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-26",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -295,6 +296,15 @@
             ["2025", "4", "22100", "60.3"]
           ]
         },
+        "preview": {
+          "columns": ["nam", "quy", "doanh_thu", "ty_trong"],
+          "rows": [
+            ["2024", "1", "742", "27.2"],
+            ["2024", "2", "244", "8.9"],
+            ["2024", "3", "959", "35.2"]
+          ],
+          "total": 7
+        },
         "after": [
           {
             "text": "Hai năm có hình dạng rất khác nhau: năm 2024 mạnh nhất ở quý 1 (41,2%), còn năm 2025 dồn gần như toàn bộ sức bán vào quý 4 (60,3%). Đây là kiểu thông tin mà một con số tổng cả năm không bao giờ cho bạn thấy. Ở CTE thứ hai, `GROUP BY nam` dùng được tên cột `nam`, vì đó là một cột thật của `dt_quy`, chứ không phải một alias trong cùng câu `SELECT`."
@@ -321,6 +331,11 @@
             ["8", "Bùi Thị Hạnh", "10290", "9603.0"],
             ["4", "PHẠM THỊ DUNG", "9910", "9603.0"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "tong_tien", "nguong_vip"],
+          "rows": [["2", "bob martin", "1510", "827"], ["9", "Ian Wright", "911", "827"]],
+          "total": 2
         },
         "after": [
           {

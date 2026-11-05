@@ -1,5 +1,6 @@
 {
   "unit": "basic-23",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -33,6 +34,11 @@
             ["Đà Nẵng"]
           ]
         },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Chicago"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "\"Đà Nẵng\" đứng cuối vì kết quả được sắp theo mã ký tự. Nếu sắp theo bảng chữ cái tiếng Việt, \"Đà Nẵng\" phải đứng ngay sau \"Cần Thơ\". Đó không phải lỗi của câu lệnh, mà là cách môi trường học so sánh chuỗi."
@@ -62,6 +68,11 @@
             ["Đà Nẵng"]
           ]
         },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Chicago"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "\"Huế\" đứng **trước** \"Hà Nội\": cả hai cùng bắt đầu bằng \"H\", và ở ký tự thứ hai, chữ \"u\" không dấu có mã nhỏ hơn chữ \"à\" có dấu. Bảng `suppliers` có cả Huế, nơi chưa có khách hàng nào."
@@ -82,6 +93,11 @@
         "hint": "dùng bảng `departments`, cột `location`.",
         "result": {
           "table": [["location"], ["Hà Nội"], ["TP. Hồ Chí Minh"], ["Đà Nẵng"]]
+        },
+        "preview": {
+          "columns": ["location"],
+          "rows": [["Chicago"], ["New York"], ["San Francisco"]],
+          "total": 3
         },
         "after": [
           {
@@ -110,6 +126,11 @@
             ["TP. Hồ Chí Minh"],
             ["Đà Nẵng"]
           ]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["New York"]],
+          "total": 3
         },
         "after": [
           {

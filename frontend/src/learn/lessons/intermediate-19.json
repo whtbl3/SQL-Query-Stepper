@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-19",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -34,6 +35,15 @@
           ],
           "more": 15
         },
+        "preview": {
+          "columns": ["ten", "city", "loai"],
+          "rows": [
+            ["Alice Carter", "New York", "Khách hàng"],
+            ["Carol White", "Boston", "Khách hàng"],
+            ["DANA LEE", "New York", "Khách hàng"]
+          ],
+          "total": 15
+        },
         "after": [
           {
             "text": "Đủ 21 khách mời. Ở đây `UNION` cũng cho cùng kết quả, vì cột `loai` khiến không dòng nào của hai nhóm trùng nhau. Nhưng chính vì hai nhóm chắc chắn khác nhau, `UNION ALL` thể hiện đúng ý hơn, và chạy nhanh hơn vì không phải tìm dòng trùng."
@@ -57,6 +67,11 @@
         "hint": "(a) là phần riêng của một danh sách. (b) là phần chung của ba danh sách; một toán tử tập hợp có thể nối nhiều hơn hai vế, giống như `UNION` ở bài I15.",
         "result": {
           "table": [["city"], ["Cần Thơ"], ["Hải Phòng"], ["Nha Trang"]]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Seattle"]],
+          "total": 3
         },
         "after": [
           {
@@ -94,6 +109,11 @@
         "hint": "bạn đã chuẩn hóa tên khách hàng ở bài B30 bằng `TRIM`, `REPLACE` và `UPPER`. Hai vế phải được đưa về cùng một dạng.",
         "result": {
           "table": [["ten_chuan"], ["LÊ VĂN CƯỜNG"], ["PHẠM THỊ DUNG"]]
+        },
+        "preview": {
+          "columns": ["ten_chuan"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -140,6 +160,15 @@
             ["2025-05-30", "Đặt đơn", "25", "delivered"],
             ["2025-12-18", "Đặt đơn", "36", "pending"]
           ]
+        },
+        "preview": {
+          "columns": ["ngay", "hoat_dong", "ma", "chi_tiet"],
+          "rows": [
+            ["2024-04-11", "Đặt đơn", "4", "delivered"],
+            ["2024-04-20", "Đánh giá", "4", "3 sao"],
+            ["2024-12-12", "Đặt đơn", "10", "delivered"]
+          ],
+          "total": 4
         },
         "after": [
           {

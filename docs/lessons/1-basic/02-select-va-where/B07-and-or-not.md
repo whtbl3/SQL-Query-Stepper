@@ -2,54 +2,52 @@
 
 *3 phút đọc*
 
-Câu hỏi ngoài đời hiếm khi chỉ có một điều kiện. "Cho tôi danh sách nhân viên phòng Kinh doanh **và** có lương từ 15 triệu." "Liệt kê khách ở Hà Nội **hoặc** Đà Nẵng." "Những đơn hàng **không** phải đã giao." Để diễn đạt những câu như vậy, SQL có ba toán tử logic: `AND`, `OR` và `NOT`.
+Câu hỏi ngoài đời hiếm khi chỉ có một điều kiện. "Cho tôi danh sách nhân viên phòng Sales **và** có lương từ 3000 đô la." "Liệt kê khách ở New York **hoặc** Chicago." "Những đơn hàng **không** phải đã giao." Để diễn đạt những câu như vậy, SQL có ba toán tử logic: `AND`, `OR` và `NOT`.
 
 Nghe đơn giản, nhưng ghép điều kiện sai là một trong những lỗi phổ biến nhất của người mới học SQL. Lý do rất đáng sợ: câu lệnh vẫn chạy bình thường, chỉ có kết quả là sai.
 
 ## AND: cả hai điều kiện đều đúng
 
-`điều_kiện_1 AND điều_kiện_2` chỉ đúng khi **cả hai** điều kiện cùng đúng. Nhân viên phòng Kinh doanh (`department_id = 2`) **và** có lương từ 15000 trở lên:
+`điều_kiện_1 AND điều_kiện_2` chỉ đúng khi **cả hai** điều kiện cùng đúng. Nhân viên phòng Sales (`department_id = 2`) **và** có lương từ 3000 trở lên:
 
 ```sql
 SELECT full_name, department_id, salary
 FROM employees
-WHERE department_id = 2 AND salary >= 15000;
+WHERE department_id = 2 AND salary >= 3000;
 ```
 
 **Kết quả:**
 
 | full_name | department_id | salary |
 |---|---|---|
-| Trần Thu Hà | 2 | 35000 |
-| Đặng Thị Mai | 2 | 15000 |
-| Bùi Văn Long | 2 | 15000 |
-| Hoàng Anh Tuấn | 2 | 22000 |
+| Henry Ford | 2 | 7000 |
+| Lucy Grant | 2 | 3000 |
+| Ben Ortiz | 2 | 3000 |
+| Tom Baker | 2 | 4400 |
 
-Phòng Kinh doanh có 5 người, nhưng một người lương 13000 nên bị loại.
+Phòng Sales có 5 người, nhưng một người lương 2600 nên bị loại.
 
 ## OR: ít nhất một điều kiện đúng
 
-`điều_kiện_1 OR điều_kiện_2` đúng khi **ít nhất một** trong hai điều kiện đúng. Khách hàng ở Hà Nội **hoặc** Đà Nẵng:
+`điều_kiện_1 OR điều_kiện_2` đúng khi **ít nhất một** trong hai điều kiện đúng. Khách hàng ở New York **hoặc** Chicago:
 
 ```sql
 SELECT full_name, city
 FROM customers
-WHERE city = 'Hà Nội' OR city = 'Đà Nẵng';
+WHERE city = 'New York' OR city = 'Chicago';
 ```
 
 **Kết quả:**
 
 | full_name | city |
 |---|---|
-| Nguyễn Văn An | Hà Nội |
-|   Lê Văn Cường | Đà Nẵng |
-| PHẠM THỊ DUNG  | Hà Nội |
-| Bùi Thị Hạnh | Hà Nội |
-| Ngô Quốc Khánh | Đà Nẵng |
-| Trương Thị Ngân | Hà Nội |
-| Lâm Văn Sơn | Hà Nội |
+| Alice Carter | New York |
+| bob martin | Chicago |
+| 'DANA·LEE·' | New York |
+| Fiona Hall | Chicago |
+| Hannah Scott | New York |
 
-> **Lưu ý.** Trong lời nói hằng ngày, ta hay nói "danh sách khách ở Hà Nội **và** Đà Nẵng". Nhưng trong SQL, đó là `OR`, vì không một khách nào ở cả hai thành phố cùng lúc.
+> **Lưu ý.** Trong lời nói hằng ngày, ta hay nói "danh sách khách ở New York **và** Chicago". Nhưng trong SQL, đó là `OR`, vì không một khách nào ở cả hai thành phố cùng lúc.
 
 ## NOT: đảo ngược điều kiện
 
@@ -67,13 +65,8 @@ WHERE NOT status = 'delivered';
 |---|---|
 | 6 | cancelled |
 | 12 | cancelled |
-| 22 | cancelled |
-| 30 | cancelled |
-| 34 | shipping |
-| 35 | shipping |
-| 36 | pending |
-| 37 | pending |
-| 38 | pending |
+| 15 | shipping |
+| 16 | pending |
 
 `NOT status = 'delivered'` tương đương với `status <> 'delivered'`. Bạn có thể chọn cách viết nào mình thấy dễ đọc hơn.
 
@@ -92,66 +85,63 @@ Khi dữ liệu có `NULL`, có thêm một giá trị thứ ba là "không bi�
 
 ## Câu lệnh được xử lý như thế nào?
 
-Hãy xem lại câu lệnh tìm nhân viên phòng Kinh doanh có lương từ 15000.
+Hãy xem lại câu lệnh tìm nhân viên phòng Sales có lương từ 3000.
 
-**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 17 nhân viên.
+**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 12 nhân viên.
 
-**Bước 2 – WHERE department_id = 2 AND salary >= 15000.** Với từng dòng, hệ thống tính **từng vế** của điều kiện, rồi ghép chúng bằng `AND`. Chỉ những dòng có cột `ca_hai` là `true` mới được giữ.
+**Bước 2 – WHERE department_id = 2 AND salary >= 3000.** Với từng dòng, hệ thống tính **từng vế** của điều kiện, rồi ghép chúng bằng `AND`. Chỉ những dòng có cột `ca_hai` là `true` mới được giữ.
 
 **Kết quả:**
 
-| employee_id | full_name | department_id | salary | phong_2 | luong_tu_15000 | ca_hai |
+| employee_id | full_name | department_id | salary | phong_2 | luong_tu_3000 | ca_hai |
 |---|---|---|---|---|---|---|
-| 1 | Nguyễn Minh Quân | 1 | 60000 | false | true | false |
-| 2 | Trần Thu Hà | 2 | 35000 | true | true | true |
-| 3 | Lê Hoàng Nam | 3 | 38000 | false | true | false |
-| 4 | Phạm Ngọc Lan | 4 | 32000 | false | true | false |
-| 5 | Võ Đức Thịnh | 5 | 25000 | false | true | false |
-| 6 | Đặng Thị Mai | 2 | 15000 | true | true | true |
-| 7 | Bùi Văn Long | 2 | 15000 | true | true | true |
-| 8 | Hoàng Anh Tuấn | 2 | 22000 | true | true | true |
-| 9 | Ngô Thị Hương | 2 | 13000 | true | false | false |
-| 10 | Đỗ Quang Huy | 3 | 28000 | false | true | false |
-| 11 | Lý Thanh Tâm | 3 | 28000 | false | true | false |
-| 12 | Trịnh Bảo Ngọc | 3 | 20000 | false | true | false |
-| 13 | Phan Gia Bảo | 4 | 18000 | false | true | false |
-| 14 | Mai Thùy Linh | 4 | 17000 | false | true | false |
-| 15 | Huỳnh Văn Phúc | 5 | 11000 | false | false | false |
-| 16 | Châu Ngọc Ánh | 5 | 11000 | false | false | false |
-| 17 | Tạ Minh Khoa | NULL | 6000 | NULL | false | false |
+| 1 | Grace Hopper | 1 | 12000 | false | true | false |
+| 2 | Henry Ford | 2 | 7000 | true | true | true |
+| 3 | Ada Lovelace | 3 | 7600 | false | true | false |
+| 4 | Mia Wong | 4 | 6400 | false | true | false |
+| 5 | Omar Haddad | 5 | 5000 | false | true | false |
+| 6 | Lucy Grant | 2 | 3000 | true | true | true |
+| 7 | Ben Ortiz | 2 | 3000 | true | true | true |
+| 8 | Tom Baker | 2 | 4400 | true | true | true |
+| 9 | Ivy Chen | 2 | 2600 | true | false | false |
+| 10 | Sam Patel | 3 | 5600 | false | true | false |
+| 11 | Nora Kim | 3 | 4000 | false | true | false |
+| 12 | Leo Russo | NULL | 1200 | NULL | false | false |
 
-Hãy để ý nhân viên "Tạ Minh Khoa": nhân viên này chưa được phân phòng ban (`department_id` là `NULL`), nên vế `phong_2` không phải `true` cũng không phải `false`, mà là `NULL`, nghĩa là "không biết". Dòng này không được giữ. Bài B10 sẽ giải thích quy tắc này.
+Hãy để ý nhân viên "Leo Russo": nhân viên này chưa được phân phòng ban (`department_id` là `NULL`), nên vế `phong_2` không phải `true` cũng không phải `false`, mà là `NULL`, nghĩa là "không biết". Dòng này không được giữ. Bài B10 sẽ giải thích quy tắc này.
 
 **Bước 3 – SELECT full_name, department_id, salary.** Còn lại 4 nhân viên với 3 cột cần hiển thị.
 
 ## Hai lỗi hay gặp
 
-**Viết tắt điều kiện OR như văn nói.** "Thành phố là Hà Nội hoặc Đà Nẵng" nghe rất tự nhiên, nên nhiều người viết:
+**Viết tắt điều kiện OR như văn nói.** "Thành phố là New York hoặc Chicago" nghe rất tự nhiên, nên nhiều người viết:
 
 ```sql
 SELECT full_name, city
 FROM customers
-WHERE city = 'Hà Nội' OR 'Đà Nẵng';
+WHERE city = 'New York' OR 'Chicago';
 ```
 
 **Lỗi**
 
 ```text
-Conversion Error: Could not convert string 'Đà Nẵng' to BOOL
+Conversion Error: Could not convert string 'Chicago' to BOOL
 ```
 
-Hệ thống cố hiểu `'Đà Nẵng'` như một giá trị đúng/sai, và báo lỗi vì không thể. Trong SQL, **mỗi vế phải là một điều kiện đầy đủ**: `city = 'Hà Nội' OR city = 'Đà Nẵng'`. (Ở bài B09, bạn sẽ có một cách viết gọn hơn với `IN`.)
+Hệ thống cố hiểu `'Chicago'` như một giá trị đúng/sai, và báo lỗi vì không thể. Trong SQL, **mỗi vế phải là một điều kiện đầy đủ**: `city = 'New York' OR city = 'Chicago'`. (Ở bài B09, bạn sẽ có một cách viết gọn hơn với `IN`.)
 
 **Dùng AND khi ý là OR.** Câu lệnh dưới đây chạy được, nhưng luôn trả về 0 dòng, vì một khách không thể ở hai thành phố cùng lúc:
 
 ```sql
 SELECT full_name, city
 FROM customers
-WHERE city = 'Hà Nội' AND city = 'Đà Nẵng';
+WHERE city = 'New York' AND city = 'Chicago';
 ```
 
 **Kết quả:**
 
+| full_name | city |
+|---|---|
 *(Không có dòng nào)*
 
 | full_name | city |
@@ -165,59 +155,31 @@ Ba toán tử logic giúp bạn diễn đạt những điều kiện phức tạ
 - `OR` đúng khi ít nhất một vế đúng; một dòng thỏa cả hai vế vẫn chỉ xuất hiện một lần;
 - `NOT` đảo ngược kết quả của điều kiện;
 - mỗi vế của `AND`, `OR` phải là một điều kiện đầy đủ;
-- "khách ở Hà Nội và Đà Nẵng" trong lời nói thường là `OR` trong SQL.
+- "khách ở New York và Chicago" trong lời nói thường là `OR` trong SQL.
 
 ## Quiz
 
 ### Câu 1
 
-Phòng Kỹ thuật (`department_id = 3`) có 4 nhân viên với lương 38000, 28000, 28000 và 20000. Câu lệnh sau trả về bao nhiêu dòng?
+Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?
 
-```sql
-SELECT full_name
-FROM employees
-WHERE department_id = 3 AND salary > 25000;
-```
+- A. Chỉ người lương 7600
+- B. Người lương 7600 và người lương 5600
+- C. Cả ba người
+- D. Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào
 
-- A. 1
-- B. 2
-- C. 3
-- D. 4
-
-**Đáp án: C.** Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại.
-
-**Kết quả:**
-
-| full_name |
-|---|
-| Lê Hoàng Nam |
-| Đỗ Quang Huy |
-| Lý Thanh Tâm |
+**Đáp án: B.** `AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu.
 
 ### Câu 2
 
-Có 2 sản phẩm giá dưới 100 (cùng giá 90, tồn kho 200 và 300) và 2 sản phẩm tồn kho trên 200 (tồn kho 300 và 500). Câu lệnh sau trả về bao nhiêu dòng?
+Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?
 
-```sql
-SELECT product_name, price, stock
-FROM products
-WHERE price < 100 OR stock > 200;
-```
+- A. X và Y
+- B. X, Y và W
+- C. Chỉ X
+- D. X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế
 
-- A. 2
-- B. 3
-- C. 4
-- D. 5
-
-**Đáp án: B.** Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3.
-
-**Kết quả:**
-
-| product_name | price | stock |
-|---|---|---|
-| Hộp đựng tai nghe | 90 | 200 |
-| Cáp sạc USB-C | 90 | 300 |
-| Ốp lưng điện thoại | 120 | 500 |
+**Đáp án: B.** X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
 
 ### Câu 3
 
@@ -237,21 +199,15 @@ Câu lệnh sau cho kết quả gì?
 ```sql
 SELECT full_name
 FROM customers
-WHERE city = 'Hà Nội' OR 'Đà Nẵng';
+WHERE city = 'New York' OR 'Chicago';
 ```
 
-- A. 7 khách ở Hà Nội và Đà Nẵng
-- B. 5 khách ở Hà Nội
+- A. Các khách ở New York và Chicago
+- B. Chỉ các khách ở New York
 - C. 0 dòng
 - D. Thông báo lỗi
 
-**Đáp án: D.** Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai.
-
-**Lỗi**
-
-```text
-Conversion Error: Could not convert string 'Đà Nẵng' to BOOL
-```
+**Đáp án: D.** Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai.
 
 ### Câu 5
 
@@ -268,26 +224,19 @@ Yêu cầu "liệt kê đơn hàng thanh toán bằng thẻ hoặc chuyển kho�
 
 ### Bài 1. Kỹ sư vào làm gần đây
 
-Tìm nhân viên phòng Kỹ thuật (`department_id = 3`) vào làm từ ngày 01/01/2020 trở đi. Hiển thị `full_name`, `job_title`, `hire_date`.
+Tìm nhân viên phòng Engineering (`department_id = 3`) vào làm từ ngày 01/01/2019 trở đi. Hiển thị `full_name`, `job_title`, `hire_date`.
 
-Gợi ý: có hai điều kiện và cả hai đều phải đúng; điều kiện ngày viết dạng `hire_date >= DATE '2020-01-01'`.
+Gợi ý: có hai điều kiện và cả hai đều phải đúng; điều kiện ngày viết dạng `hire_date >= DATE '2019-01-01'`.
 
 **Lời giải**
 
 ```sql
 SELECT full_name, job_title, hire_date
 FROM employees
-WHERE department_id = 3 AND hire_date >= DATE '2020-01-01';
+WHERE department_id = 3 AND hire_date >= DATE '2019-01-01';
 ```
 
-**Kết quả:**
-
-| full_name | job_title | hire_date |
-|---|---|---|
-| Lý Thanh Tâm | Kỹ sư phần mềm | 2021-05-17 |
-| Trịnh Bảo Ngọc | Kỹ sư kiểm thử | 2022-09-05 |
-
-Nếu dùng `OR`, bạn sẽ nhận về 11 dòng, gồm cả nhân viên phòng khác vào làm từ năm 2020 và các kỹ sư vào làm trước năm 2020.
+Nếu dùng `OR`, bạn sẽ nhận về 7 dòng, gồm cả nhân viên phòng khác vào làm từ năm 2019 và kỹ sư vào làm trước năm 2019.
 
 ### Bài 2. Đơn hàng chưa giao xong
 
@@ -303,14 +252,4 @@ FROM orders
 WHERE status = 'shipping' OR status = 'pending';
 ```
 
-**Kết quả:**
-
-| order_id | customer_id | order_date | status |
-|---|---|---|---|
-| 34 | 3 | 2025-11-28 | shipping |
-| 35 | 10 | 2025-12-05 | shipping |
-| 36 | 4 | 2025-12-18 | pending |
-| 37 | 7 | 2025-12-22 | pending |
-| 38 | 6 | 2025-12-28 | pending |
-
-Có 5 đơn. Viết `NOT (status = 'delivered' OR status = 'cancelled')` cũng cho cùng kết quả; dấu ngoặc trong cách viết đó quan trọng thế nào, bạn sẽ thấy ở bài tiếp theo.
+Có 2 đơn. Viết `NOT (status = 'delivered' OR status = 'cancelled')` cũng cho cùng kết quả; dấu ngoặc trong cách viết đó quan trọng thế nào, bạn sẽ thấy ở bài tiếp theo.

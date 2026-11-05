@@ -1,5 +1,6 @@
 {
   "unit": "advanced-22",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [

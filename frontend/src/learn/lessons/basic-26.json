@@ -1,5 +1,6 @@
 {
   "unit": "basic-26",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -314,6 +315,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["full_name", "salary", "luong_ngay"],
+          "rows": [
+            ["Grace Hopper", "12000", "545.5"],
+            ["Ada Lovelace", "7600", "345.5"],
+            ["Henry Ford", "7000", "318.2"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Viết `ROUND(salary / 22, 1)` vẫn cho kết quả đúng trong môi trường học, nhưng trên PostgreSQL, `salary / 22` bị cắt phần lẻ trước khi được làm tròn, và mọi con số đều thành số nguyên."
@@ -341,6 +351,11 @@
             ["Chảo chống dính 26cm", "320", "270", "50"],
             ["Bình giữ nhiệt 500ml", "220", "190", "30"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "gia_khuyen_mai", "tiet_kiem"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

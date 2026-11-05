@@ -1,5 +1,6 @@
 {
   "unit": "advanced-18",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -315,6 +316,11 @@
         "hint": "đơn hàng của khách 6 tham chiếu tới khách; dòng hàng tham chiếu tới đơn hàng; đánh giá tham chiếu tới khách. Mỗi con số là một truy vấn con.",
         "result": {
           "table": [["so_don", "so_dong_hang", "so_danh_gia"], ["4", "7", "2"]]
+        },
+        "preview": {
+          "columns": ["so_don", "so_dong_hang", "so_danh_gia"],
+          "rows": [["2", "3", "1"]],
+          "total": 1
         },
         "after": [
           {

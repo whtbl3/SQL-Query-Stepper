@@ -24,14 +24,14 @@
       {
         "table": [
           ["product_name", "price", "stock", "(price * stock)"],
-          ["Áo thun nam basic", "150", "120", "18000"],
-          ["Áo sơ mi nữ", "320", "45", "14400"],
-          ["Áo khoác gió", "450", "30", "13500"],
-          ["Quần jean nam", "420", "60", "25200"],
-          ["Quần short thể thao", "180", "0", "0"]
+          ["Basic T-Shirt", "15", "120", "1800"],
+          ["Linen Shirt", "32", "45", "1440"],
+          ["Rain Jacket", "45", "0", "0"],
+          ["Denim Jeans", "42", "60", "2520"],
+          ["Nova Phone", "599", "25", "14975"]
         ],
         "result": true,
-        "more": 15
+        "more": 7
       },
       {
         "text": "Cột thứ tư là giá trị tồn kho của từng sản phẩm. Phép chia `/` có vài điểm cần lưu ý riêng, bạn sẽ gặp ở bài B26."
@@ -54,14 +54,14 @@
       {
         "table": [
           ["product_name", "price", "stock", "gia_tri_ton"],
-          ["Áo thun nam basic", "150", "120", "18000"],
-          ["Áo sơ mi nữ", "320", "45", "14400"],
-          ["Áo khoác gió", "450", "30", "13500"],
-          ["Quần jean nam", "420", "60", "25200"],
-          ["Quần short thể thao", "180", "0", "0"]
+          ["Basic T-Shirt", "15", "120", "1800"],
+          ["Linen Shirt", "32", "45", "1440"],
+          ["Rain Jacket", "45", "0", "0"],
+          ["Denim Jeans", "42", "60", "2520"],
+          ["Nova Phone", "599", "25", "14975"]
         ],
         "result": true,
-        "more": 15
+        "more": 7
       },
       {
         "text": "Bây giờ cột thứ tư mang tên `gia_tri_ton`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS ho_ten`."
@@ -96,7 +96,7 @@
         "heading": "Câu lệnh được xử lý như thế nào?"
       },
       {
-        "text": "**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 20 dòng. Dưới đây là các cột liên quan của 5 dòng đầu:"
+        "text": "**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 12 dòng. Dưới đây là các cột liên quan của 5 dòng đầu:"
       },
       {
         "text": "**Kết quả:**"
@@ -104,16 +104,16 @@
       {
         "table": [
           ["product_name", "price", "stock"],
-          ["Áo thun nam basic", "150", "120"],
-          ["Áo sơ mi nữ", "320", "45"],
-          ["Áo khoác gió", "450", "30"],
-          ["Quần jean nam", "420", "60"],
-          ["Quần short thể thao", "180", "0"]
+          ["Basic T-Shirt", "15", "120"],
+          ["Linen Shirt", "32", "45"],
+          ["Rain Jacket", "45", "0"],
+          ["Denim Jeans", "42", "60"],
+          ["Nova Phone", "599", "25"]
         ],
-        "more": 15
+        "more": 7
       },
       {
-        "text": "**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng \"Áo len cổ lọ\": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`."
+        "text": "**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng \"Wool Sweater\": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`."
       },
       {
         "text": "**Kết quả:**"
@@ -121,26 +121,18 @@
       {
         "table": [
           ["product_name", "price", "stock", "gia_tri_ton"],
-          ["Áo thun nam basic", "150", "120", "18000"],
-          ["Áo sơ mi nữ", "320", "45", "14400"],
-          ["Áo khoác gió", "450", "30", "13500"],
-          ["Quần jean nam", "420", "60", "25200"],
-          ["Quần short thể thao", "180", "0", "0"],
-          ["Điện thoại Nova 5", "5990", "25", "149750"],
-          ["Điện thoại Nova 5 Pro", "8990", "10", "89900"],
-          ["Tai nghe Bluetooth Q2", "650", "80", "52000"],
-          ["Hộp đựng tai nghe", "90", "200", "18000"],
-          ["Sạc nhanh 20W", "250", "150", "37500"],
-          ["Cáp sạc USB-C", "90", "300", "27000"],
-          ["Nồi chiên không dầu", "1890", "15", "28350"],
-          ["Bộ dao nhà bếp", "650", "40", "26000"],
-          ["Chảo chống dính 26cm", "320", "0", "0"],
-          ["Máy xay sinh tố", "990", "22", "21780"],
-          ["Tai nghe chụp tai Studio", "1290", "12", "15480"],
-          ["Ốp lưng điện thoại", "120", "500", "60000"],
-          ["Áo len cổ lọ", "NULL", "50", "NULL"],
-          ["Bình giữ nhiệt 500ml", "220", "75", "16500"],
-          ["Đồng hồ thông minh Fit", "2490", "18", "44820"]
+          ["Basic T-Shirt", "15", "120", "1800"],
+          ["Linen Shirt", "32", "45", "1440"],
+          ["Rain Jacket", "45", "0", "0"],
+          ["Denim Jeans", "42", "60", "2520"],
+          ["Nova Phone", "599", "25", "14975"],
+          ["Nova Phone Pro", "899", "10", "8990"],
+          ["Wireless Earbuds", "65", "80", "5200"],
+          ["Phone Case", "12", "200", "2400"],
+          ["USB-C Cable", "9", "300", "2700"],
+          ["Chef Knife Set", "89", "15", "1335"],
+          ["Non-stick Pan", "45", "0", "0"],
+          ["Wool Sweater", "NULL", "50", "NULL"]
         ]
       },
       {
@@ -192,25 +184,10 @@
             "text": "`product_name`",
             "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
           }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "gia_gap_doi"],
-              ["Áo thun nam basic", "300"],
-              ["Áo sơ mi nữ", "640"],
-              ["Áo khoác gió", "900"]
-            ],
-            "more": 17
-          }
         ]
       },
       {
-        "question": "Sản phẩm \"Áo len cổ lọ\" có `price` là `NULL` và `stock` là 50. Câu lệnh sau trả về gì?",
-        "sql": "SELECT NULL * 50 AS gia_tri_ton;",
+        "question": "Sản phẩm \"Wool Sweater\" có `price` là `NULL` và `stock` là 50. Với sản phẩm này, `price * stock` cho ra gì?",
         "options": [
           {
             "text": "`0`",
@@ -228,14 +205,6 @@
           {
             "text": "Báo lỗi",
             "why": "Phép tính có một vế là `NULL` thì kết quả là `NULL`. Hệ thống không tự thay `NULL` bằng 0."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["gia_tri_ton"], ["NULL"]]
           }
         ]
       },
@@ -262,39 +231,25 @@
         ]
       },
       {
-        "question": "Giám đốc có lương tháng 60000 (nghìn đồng). Trong kết quả dưới đây, `luong_nam` của giám đốc bằng bao nhiêu?",
+        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?",
         "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees;",
         "options": [
           {
-            "text": "60000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "text": "12000",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "72000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "text": "14400",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "720000",
+            "text": "144000",
             "correct": true,
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "5000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["full_name", "luong_nam"],
-              ["Nguyễn Minh Quân", "720000"],
-              ["Trần Thu Hà", "420000"],
-              ["Lê Hoàng Nam", "456000"]
-            ],
-            "more": 14
+            "text": "1000",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           }
         ]
       },
@@ -335,16 +290,14 @@
         "reference": "SELECT full_name AS ho_ten,\n       salary AS luong_thang,\n       salary * 12 AS luong_nam\nFROM employees",
         "names": ["ho_ten", "luong_thang", "luong_nam"],
         "hint": "cả ba cột đều cần `AS`; cột thứ ba là biểu thức `salary * 12`.",
-        "result": {
-          "table": [
-            ["ho_ten", "luong_thang", "luong_nam"],
-            ["Nguyễn Minh Quân", "60000", "720000"],
-            ["Trần Thu Hà", "35000", "420000"],
-            ["Lê Hoàng Nam", "38000", "456000"],
-            ["Phạm Ngọc Lan", "32000", "384000"],
-            ["Võ Đức Thịnh", "25000", "300000"]
+        "preview": {
+          "columns": ["ho_ten", "luong_thang", "luong_nam"],
+          "rows": [
+            ["Ada Lovelace", "7600", "91200"],
+            ["Ben Ortiz", "3000", "36000"],
+            ["Grace Hopper", "12000", "144000"]
           ],
-          "more": 12
+          "total": 12
         },
         "after": [
           {
@@ -363,17 +316,14 @@
         "reference": "SELECT product_name, price, price * 1.1 AS gia_sau_thue\nFROM products",
         "names": ["gia_sau_thue"],
         "hint": "số thập phân trong SQL viết bằng dấu chấm, và SQL không có ký hiệu `%`: 10% được viết là `0.1`.",
-        "result": {
-          "table": [
-            ["product_name", "price", "gia_sau_thue"],
-            ["Áo thun nam basic", "150", "165.0"],
-            ["Áo sơ mi nữ", "320", "352.0"],
-            ["Áo khoác gió", "450", "495.0"],
-            ["Quần jean nam", "420", "462.0"],
-            ["Quần short thể thao", "180", "198.0"],
-            ["Điện thoại Nova 5", "5990", "6589.0"]
+        "preview": {
+          "columns": ["product_name", "price", "gia_sau_thue"],
+          "rows": [
+            ["Basic T-Shirt", "15", "16.5"],
+            ["Chef Knife Set", "89", "97.9"],
+            ["Denim Jeans", "42", "46.2"]
           ],
-          "more": 14
+          "total": 12
         },
         "after": [
           {

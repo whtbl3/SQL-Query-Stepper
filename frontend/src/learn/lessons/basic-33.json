@@ -1,5 +1,6 @@
 {
   "unit": "basic-33",
+  "legacy": true,
   "minutes": 2,
   "learn": {
     "blocks": [
@@ -278,6 +279,11 @@
         "result": {
           "table": [["so_nhan_vien_ban_hang"], ["4"]]
         },
+        "preview": {
+          "columns": ["so_nhan_vien_ban_hang"],
+          "rows": [["4"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 4 nhân viên. Đơn online có `employee_id` là `NULL` không ảnh hưởng tới kết quả, vì `COUNT(DISTINCT ...)` không đếm `NULL`. Nếu bạn dùng `COUNT(employee_id)`, bạn sẽ nhận con số 29, là số đơn có nhân viên phụ trách."
@@ -298,6 +304,11 @@
         "result": {
           "table": [["so_don_online"], ["9"]]
         },
+        "preview": {
+          "columns": ["so_don_online"],
+          "rows": [["5"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 9 đơn online. Một lỗi khá tinh vi là viết `SELECT COUNT(employee_id) FROM orders WHERE employee_id IS NULL`: bạn đã lọc đúng những dòng `NULL`, nhưng `COUNT(employee_id)` lại không đếm `NULL`, nên kết quả là 0."
@@ -317,6 +328,11 @@
         "hint": "bốn hàm `COUNT` trong cùng một `SELECT`, mỗi cột một cách đếm.",
         "result": {
           "table": [["so_khach", "co_email", "co_sdt", "so_thanh_pho"], ["15", "12", "12", "6"]]
+        },
+        "preview": {
+          "columns": ["so_khach", "co_email", "co_sdt", "so_thanh_pho"],
+          "rows": [["10", "8", "7", "5"]],
+          "total": 1
         },
         "after": [
           {

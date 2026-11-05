@@ -3,7 +3,7 @@
   "practice": {
     "intro": [
       {
-        "text": "Bạn vừa vào làm ở bộ phận dữ liệu của cửa hàng, và các phòng ban gửi tới bốn yêu cầu đầu tiên. Mỗi yêu cầu là một câu lệnh `SELECT ... FROM ... WHERE ...` hoàn chỉnh. Trước khi viết, hãy đọc kỹ từng yêu cầu và tự trả lời ba câu hỏi: cần những cột nào, đặt tên cột ra sao, và lọc dòng theo điều kiện gì. Nhớ rằng tiền trong database tính bằng nghìn đồng."
+        "text": "Bạn vừa vào làm ở bộ phận dữ liệu của cửa hàng, và các phòng ban gửi tới bốn yêu cầu đầu tiên. Mỗi yêu cầu là một câu lệnh `SELECT ... FROM ... WHERE ...` hoàn chỉnh. Trước khi viết, hãy đọc kỹ từng yêu cầu và tự trả lời ba câu hỏi: cần những cột nào, đặt tên cột ra sao, và lọc dòng theo điều kiện gì. Nhớ rằng tiền trong database tính bằng đô la."
       }
     ],
     "exercises": [
@@ -11,27 +11,25 @@
         "title": "Bảng giá hiển thị trên website",
         "task": [
           {
-            "text": "Website cần bảng giá tính bằng **đồng**, trong khi dữ liệu đang lưu bằng nghìn đồng. Hiển thị cho mọi sản phẩm 3 cột: `ten_san_pham` (tên sản phẩm), `gia_nghin_dong` (giá gốc trong bảng) và `gia_dong` (giá × 1000)."
+            "text": "Hệ thống thanh toán cần giá tính bằng **cent**, trong khi dữ liệu đang lưu bằng đô la. Hiển thị cho mọi sản phẩm 3 cột: `ten_san_pham` (tên sản phẩm), `gia_do_la` (giá gốc trong bảng) và `gia_cent` (giá × 100)."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name AS ten_san_pham,\n       price AS gia_nghin_dong,\n       price * 1000 AS gia_dong\nFROM products",
-        "names": ["ten_san_pham", "gia_nghin_dong", "gia_dong"],
-        "hint": "chỉ cần bảng `products` và không cần lọc dòng; cột thứ ba là biểu thức `price * 1000`, và mỗi cột cần một `AS`.",
-        "result": {
-          "table": [
-            ["ten_san_pham", "gia_nghin_dong", "gia_dong"],
-            ["Áo thun nam basic", "150", "150000"],
-            ["Áo sơ mi nữ", "320", "320000"],
-            ["Áo khoác gió", "450", "450000"],
-            ["Quần jean nam", "420", "420000"],
-            ["Quần short thể thao", "180", "180000"]
+        "reference": "SELECT product_name AS ten_san_pham,\n       price AS gia_do_la,\n       price * 100 AS gia_cent\nFROM products",
+        "names": ["ten_san_pham", "gia_do_la", "gia_cent"],
+        "hint": "chỉ cần bảng `products` và không cần lọc dòng; cột thứ ba là biểu thức `price * 100`, và mỗi cột cần một `AS`.",
+        "preview": {
+          "columns": ["ten_san_pham", "gia_do_la", "gia_cent"],
+          "rows": [
+            ["Basic T-Shirt", "15", "1500"],
+            ["Chef Knife Set", "89", "8900"],
+            ["Denim Jeans", "42", "4200"]
           ],
-          "more": 15
+          "total": 12
         },
         "after": [
           {
-            "text": "Cẩn thận với cách viết số: `price * 1.000` không nhân với một nghìn, vì trong SQL dấu chấm là dấu thập phân, nên `1.000` chính là số 1. Sản phẩm \"Áo len cổ lọ\" có `gia_dong` là `NULL`, vì sản phẩm chưa có giá thì giá theo đồng cũng không biết."
+            "text": "Cẩn thận với cách viết số: trong SQL dấu chấm là dấu thập phân, nên `price * 1.00` chỉ là nhân với 1. Sản phẩm \"Wool Sweater\" có `gia_cent` là `NULL`, vì sản phẩm chưa có giá thì giá theo cent cũng không biết."
           }
         ]
       },
@@ -46,58 +44,40 @@
         "reference": "SELECT product_name, stock, price, price * stock AS gia_tri_ton\nFROM products\nWHERE stock > 0",
         "names": ["product_name", "stock", "price", "gia_tri_ton"],
         "hint": "lọc dòng theo `stock`; \"còn hàng\" là `stock > 0`, và biểu thức tính giá trị tồn đặt trong `SELECT`.",
-        "result": {
-          "table": [
-            ["product_name", "stock", "price", "gia_tri_ton"],
-            ["Áo thun nam basic", "120", "150", "18000"],
-            ["Áo sơ mi nữ", "45", "320", "14400"],
-            ["Áo khoác gió", "30", "450", "13500"],
-            ["Quần jean nam", "60", "420", "25200"],
-            ["Điện thoại Nova 5", "25", "5990", "149750"],
-            ["Điện thoại Nova 5 Pro", "10", "8990", "89900"],
-            ["Tai nghe Bluetooth Q2", "80", "650", "52000"],
-            ["Hộp đựng tai nghe", "200", "90", "18000"],
-            ["Sạc nhanh 20W", "150", "250", "37500"],
-            ["Cáp sạc USB-C", "300", "90", "27000"],
-            ["Nồi chiên không dầu", "15", "1890", "28350"],
-            ["Bộ dao nhà bếp", "40", "650", "26000"],
-            ["Máy xay sinh tố", "22", "990", "21780"],
-            ["Tai nghe chụp tai Studio", "12", "1290", "15480"],
-            ["Ốp lưng điện thoại", "500", "120", "60000"],
-            ["Áo len cổ lọ", "50", "NULL", "NULL"],
-            ["Bình giữ nhiệt 500ml", "75", "220", "16500"],
-            ["Đồng hồ thông minh Fit", "18", "2490", "44820"]
-          ]
+        "preview": {
+          "columns": ["product_name", "stock", "price", "gia_tri_ton"],
+          "rows": [
+            ["Basic T-Shirt", "120", "15", "1800"],
+            ["Chef Knife Set", "15", "89", "1335"],
+            ["Denim Jeans", "60", "42", "2520"]
+          ],
+          "total": 10
         },
         "after": [
           {
-            "text": "Có 18 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả 2 sản phẩm đã hết hàng."
+            "text": "Có 10 sản phẩm còn hàng. Nếu bạn viết `stock >= 0`, kết quả sẽ có cả 2 sản phẩm đã hết hàng."
           }
         ]
       },
       {
-        "title": "Thưởng Tết cho nhân viên lâu năm",
+        "title": "Thưởng cuối năm cho nhân viên lâu năm",
         "task": [
           {
-            "text": "Nhân viên vào làm **trước ngày 01/01/2020** được thưởng Tết bằng 1,5 tháng lương. Hiển thị `full_name`, `hire_date`, `salary` và `thuong_tet` (lương × 1.5)."
+            "text": "Nhân viên vào làm **trước ngày 01/01/2020** được thưởng cuối năm bằng 1,5 tháng lương. Hiển thị `full_name`, `hire_date`, `salary` và `thuong_cuoi_nam` (lương × 1.5)."
           }
         ],
         "tables": ["employees"],
-        "reference": "SELECT full_name, hire_date, salary, salary * 1.5 AS thuong_tet\nFROM employees\nWHERE hire_date < DATE '2020-01-01'",
-        "names": ["full_name", "hire_date", "salary", "thuong_tet"],
+        "reference": "SELECT full_name, hire_date, salary, salary * 1.5 AS thuong_cuoi_nam\nFROM employees\nWHERE hire_date < DATE '2020-01-01'",
+        "names": ["full_name", "hire_date", "salary", "thuong_cuoi_nam"],
         "hint": "điều kiện lọc trên `hire_date`; \"trước ngày 01/01/2020\" là `<` và không bao gồm chính ngày đó.",
-        "result": {
-          "table": [
-            ["full_name", "hire_date", "salary", "thuong_tet"],
-            ["Nguyễn Minh Quân", "2015-03-01", "60000", "90000.0"],
-            ["Trần Thu Hà", "2016-06-15", "35000", "52500.0"],
-            ["Lê Hoàng Nam", "2016-09-01", "38000", "57000.0"],
-            ["Phạm Ngọc Lan", "2018-02-12", "32000", "48000.0"],
-            ["Võ Đức Thịnh", "2017-11-20", "25000", "37500.0"],
-            ["Đặng Thị Mai", "2019-04-01", "15000", "22500.0"],
-            ["Hoàng Anh Tuấn", "2018-08-01", "22000", "33000.0"],
-            ["Đỗ Quang Huy", "2019-10-10", "28000", "42000.0"]
-          ]
+        "preview": {
+          "columns": ["full_name", "hire_date", "salary", "thuong_cuoi_nam"],
+          "rows": [
+            ["Ada Lovelace", "2016-09-01", "7600", "11400.0"],
+            ["Grace Hopper", "2015-03-01", "12000", "18000.0"],
+            ["Henry Ford", "2016-06-15", "7000", "10500.0"]
+          ],
+          "total": 8
         },
         "after": [
           {
@@ -109,28 +89,25 @@
         "title": "Đơn hàng giá trị lớn",
         "task": [
           {
-            "text": "Các đơn hàng có tổng tiền từ 5 triệu đồng trở lên được tặng quà. Hiển thị `order_id`, `customer_id`, `status` và `tong_tien_dong` (tổng tiền tính bằng đồng). Chỉ lấy các đơn **không bị hủy**."
+            "text": "Các đơn hàng có tổng tiền từ 500 đô la trở lên được tặng quà. Hiển thị `order_id`, `customer_id`, `status` và `tong_tien_cent` (tổng tiền tính bằng cent). Chỉ lấy các đơn **không bị hủy**."
           }
         ],
         "tables": ["orders"],
-        "reference": "SELECT order_id, customer_id, status, total_amount * 1000 AS tong_tien_dong\nFROM orders\nWHERE total_amount >= 5000 AND status <> 'cancelled'",
-        "names": ["order_id", "customer_id", "status", "tong_tien_dong"],
-        "hint": "5 triệu đồng là 5000 nghìn đồng; có hai điều kiện (tổng tiền và trạng thái) ghép bằng `AND`.",
-        "result": {
-          "table": [
-            ["order_id", "customer_id", "status", "tong_tien_dong"],
-            ["2", "2", "delivered", "6110000"],
-            ["5", "4", "delivered", "8050000"],
-            ["10", "8", "delivered", "8990000"],
-            ["16", "6", "delivered", "6240000"],
-            ["27", "6", "delivered", "5990000"],
-            ["31", "9", "delivered", "9110000"],
-            ["35", "10", "shipping", "5990000"]
-          ]
+        "reference": "SELECT order_id, customer_id, status, total_amount * 100 AS tong_tien_cent\nFROM orders\nWHERE total_amount >= 500 AND status <> 'cancelled'",
+        "names": ["order_id", "customer_id", "status", "tong_tien_cent"],
+        "hint": "so sánh `total_amount` (đô la) với 500; có hai điều kiện (tổng tiền và trạng thái) ghép bằng `AND`.",
+        "preview": {
+          "columns": ["order_id", "customer_id", "status", "tong_tien_cent"],
+          "rows": [
+            ["2", "2", "delivered", "61100"],
+            ["8", "2", "delivered", "89900"],
+            ["10", "4", "delivered", "68800"]
+          ],
+          "total": 4
         },
         "after": [
           {
-            "text": "Có 7 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 22, một đơn trị giá gần 9 triệu nhưng đã bị hủy. Còn nếu viết `total_amount >= 5000000`, bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng nghìn đồng."
+            "text": "Có 4 đơn được tặng quà. Nếu quên điều kiện trạng thái, kết quả sẽ có thêm đơn 12, một đơn trị giá 899 đô la nhưng đã bị hủy. Còn nếu viết `total_amount >= 50000` (tính theo cent), bạn sẽ không nhận được dòng nào, vì cột `total_amount` lưu bằng đô la."
           },
           {
             "text": "Bốn yêu cầu, bốn câu lệnh, và bạn đã dùng đến gần như mọi thứ của chương: chọn cột, biểu thức, alias, so sánh số, ngày và chuỗi, ghép điều kiện. Ba bài thực hành tiếp theo sẽ đi sâu hơn vào từng loại điều kiện lọc."

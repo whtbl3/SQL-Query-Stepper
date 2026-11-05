@@ -1,5 +1,6 @@
 {
   "unit": "basic-16",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -389,6 +390,15 @@
           ],
           "more": 11
         },
+        "preview": {
+          "columns": ["full_name", "job_title", "salary"],
+          "rows": [
+            ["Grace Hopper", "Chief Executive", "12000"],
+            ["Ada Lovelace", "Head of Engineering", "7600"],
+            ["Henry Ford", "Head of Sales", "7000"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Có ba cặp nhân viên cùng lương (15000, 28000 và 11000). Với những cặp như vậy, thứ tự giữa hai người không được đảm bảo; bài sau sẽ chỉ bạn cách xếp họ theo một tiêu chí thứ hai."
@@ -416,6 +426,11 @@
             ["37", "2025-12-22", "pending"],
             ["38", "2025-12-28", "pending"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "status"],
+          "rows": [["15", "2025-11-28", "shipping"], ["16", "2025-12-18", "pending"]],
+          "total": 2
         },
         "after": [
           {

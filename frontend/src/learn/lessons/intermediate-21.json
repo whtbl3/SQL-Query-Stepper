@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-21",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -398,6 +399,15 @@
             ["15", "Lâm Văn Sơn", "son.lam@mail.vn"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "email"],
+          "rows": [
+            ["5", "Evan  Brooks", "evan.brooks@mail.com"],
+            ["7", "George King", "NULL"],
+            ["8", "Hannah Scott", "hannah.scott@mail.com"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Có 5 khách. Ở đây `NOT IN` an toàn, vì cột `customer_id` của bảng `reviews` được khai báo `NOT NULL`: đánh giá nào cũng phải thuộc về một khách hàng. Để ý thêm rằng khách 14 có mua hàng nhưng chưa viết đánh giá nào, còn khách 13 không có email, nên đội marketing sẽ cần liên hệ khách này theo cách khác."
@@ -429,6 +439,11 @@
             ["Bộ dao nhà bếp", "650"]
           ]
         },
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Với `MAX`, kết quả có 8 sản phẩm đắt hơn 450, giá cao nhất của đồ thời trang. Còn cách viết `price > ALL (SELECT price FROM products WHERE category_id IN (4, 5))` lại trả về **0 dòng**: sản phẩm \"Áo len cổ lọ\" chưa có giá, nên danh sách có một `NULL`, và phép so sánh với `NULL` khiến `ALL` không bao giờ đúng. `MAX` bỏ qua `NULL`, nên không gặp vấn đề này. Muốn dùng `ALL`, bạn phải thêm `AND price IS NOT NULL` vào truy vấn con."
@@ -454,6 +469,11 @@
         "hint": "có sản phẩm nào chưa rõ nhà cung cấp không?",
         "result": {
           "table": [["supplier_id", "supplier_name"], ["6", "Linh kiện Bắc Hà"]]
+        },
+        "preview": {
+          "columns": ["supplier_id", "supplier_name"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

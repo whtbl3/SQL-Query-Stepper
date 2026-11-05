@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-49",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -26,6 +27,11 @@
             ["doanh_thu", "so_don", "gia_tri_tb", "so_khach", "ty_le_huy"],
             ["36640", "18", "2036.0", "10", "10.0"]
           ]
+        },
+        "preview": {
+          "columns": ["doanh_thu", "so_don", "gia_tri_tb", "so_khach", "ty_le_huy"],
+          "rows": [["1230", "5", "246", "5", "16.7"]],
+          "total": 1
         },
         "after": [
           {
@@ -62,6 +68,15 @@
             ["12", "4", "7570", "990", "36640", "664.6"]
           ]
         },
+        "preview": {
+          "columns": ["month", "so_don", "doanh_thu", "cung_ky", "luy_ke", "tang_truong"],
+          "rows": [
+            ["1", "1", "84", "42", "84", "100"],
+            ["2", "0", "0", "611", "84", "-100"],
+            ["3", "0", "0", "89", "84", "-100"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đủ 12 tháng, tháng 3 hiện rõ với 0 đơn. Ô `tang_truong` của tháng 8 là `NULL`, vì tháng 8/2024 không có doanh thu để so sánh; đội phát triển có thể hiển thị ô này là \"–\" thay vì một con số gây hiểu nhầm. Hãy kiểm tra hai điều trước khi bàn giao: `luy_ke` của tháng 12 bằng 36640, khớp với thẻ doanh thu ở Bài 1, và tổng cột `so_don` bằng 18, khớp với thẻ số đơn."
@@ -86,6 +101,11 @@
             ["2024", "8580", "33370", "20.5"],
             ["2025", "4440", "32200", "12.1"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "online", "qua_nhan_vien", "ty_le_online"],
+          "rows": [["2024", "988", "1740", "36.2"], ["2025", "120", "1110", "9.8"]],
+          "total": 2
         },
         "after": [
           {
@@ -115,6 +135,15 @@
             ["Sản phẩm", "2", "Điện thoại Nova 5 Pro", "8990"],
             ["Sản phẩm", "3", "Nồi chiên không dầu", "3780"]
           ]
+        },
+        "preview": {
+          "columns": ["loai", "hang", "ten", "doanh_thu"],
+          "rows": [
+            ["Khách hàng", "1", "Ian Wright", "911"],
+            ["Khách hàng", "2", "  Carol White", "135"],
+            ["Khách hàng", "3", "Alice Carter", "84"]
+          ],
+          "total": 6
         },
         "after": [
           {

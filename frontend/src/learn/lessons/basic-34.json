@@ -1,5 +1,6 @@
 {
   "unit": "basic-34",
+  "legacy": true,
   "minutes": 2,
   "learn": {
     "blocks": [
@@ -288,6 +289,11 @@
         "result": {
           "table": [["quy_luong", "luong_tb"], ["394000", "23176.0"]]
         },
+        "preview": {
+          "columns": ["quy_luong", "luong_tb"],
+          "rows": [["61800", "5150"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Quỹ lương là 394 triệu đồng một tháng, lương trung bình khoảng 23,2 triệu. Viết `ROUND(SUM(salary) / 17)` cũng ra đúng hôm nay, nhưng con số 17 viết cứng sẽ sai ngay khi công ty tuyển thêm người. Hãy để `AVG` làm việc đó."
@@ -308,6 +314,11 @@
         "result": {
           "table": [["so_don", "doanh_thu", "tb_moi_don"], ["16", "41950", "2621.9"]]
         },
+        "preview": {
+          "columns": ["so_don", "doanh_thu", "tb_moi_don"],
+          "rows": [["9", "2728", "303.1"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Năm 2024 có 16 đơn đã giao. Lọc năm bằng `EXTRACT(YEAR FROM order_date) = 2024` cũng cho cùng kết quả."
@@ -327,6 +338,11 @@
         "hint": "lọc `product_id = 8`; số chiếc là tổng `quantity`, số đơn là số dòng, doanh thu là tổng `quantity * unit_price`.",
         "result": {
           "table": [["tong_so_luong", "so_don", "doanh_thu"], ["6", "5", "3900"]]
+        },
+        "preview": {
+          "columns": ["tong_so_luong", "so_don", "doanh_thu"],
+          "rows": [["5", "4", "60"]],
+          "total": 1
         },
         "after": [
           {

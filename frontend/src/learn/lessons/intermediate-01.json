@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-01",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -298,6 +299,15 @@
             ["32", "2025-11-11", "delivered", "1940"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "total_amount"],
+          "rows": [
+            ["1", "2024-01-05", "delivered", "42"],
+            ["5", "2024-05-20", "delivered", "157"],
+            ["11", "2025-01-08", "delivered", "84"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Khách số 1 có 5 đơn hàng. Cẩn thận đừng nhầm với `order_id = 1`: đó là **đơn** số 1, không phải các đơn của **khách** số 1."
@@ -323,6 +333,11 @@
             ["26", "3", "3"],
             ["1", "2", "3"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "so_san_pham", "so_chiec"],
+          "rows": [["9", "3", "6"], ["10", "3", "4"], ["1", "2", "3"]],
+          "total": 3
         },
         "after": [
           {
@@ -350,6 +365,11 @@
             ["23", "1", "1890"],
             ["33", "1", "1890"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "quantity", "unit_price"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

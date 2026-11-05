@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-47",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -40,6 +41,15 @@
           ],
           "more": 8
         },
+        "preview": {
+          "columns": ["product_name", "category_name", "so_luong", "doanh_thu", "hang"],
+          "rows": [
+            ["Nova Phone Pro", "Phones", "2", "1798", "1"],
+            ["Nova Phone", "Phones", "2", "1198", "2"],
+            ["Wireless Earbuds", "Accessories", "3", "195", "3"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Hai chiếc điện thoại đứng đầu, dù số chiếc bán được không nhiều. Ngược lại, \"Áo thun nam basic\" bán nhiều chiếc nhất (9 chiếc) nhưng chỉ đứng hạng 10 về doanh thu, đồng hạng với \"Áo khoác gió\". Hai sản phẩm chưa bán được đồng hạng 19. Để ý biểu thức trong `RANK` dùng `COALESCE(bh.doanh_thu, 0)`: nếu xếp hạng trên `bh.doanh_thu`, vốn là `NULL` với sản phẩm chưa bán, vị trí của chúng sẽ phụ thuộc vào cách mỗi hệ sắp xếp `NULL`."
@@ -72,6 +82,15 @@
           ],
           "more": 10
         },
+        "preview": {
+          "columns": ["product_name", "doanh_thu", "ty_trong", "ty_trong_luy_ke"],
+          "rows": [
+            ["Nova Phone Pro", "1798", "45.4", "45.4"],
+            ["Nova Phone", "1198", "30.3", "75.7"],
+            ["Wireless Earbuds", "195", "4.9", "80.6"]
+          ],
+          "total": 11
+        },
         "after": [
           {
             "text": "Chỉ hai chiếc điện thoại đã chiếm 61% doanh thu, và 6 trên 18 sản phẩm, tức một phần ba, đủ để vượt mốc 80%. Hai window function trong cùng một CTE có hai cửa sổ khác nhau: `OVER (ORDER BY … ROWS …)` cho lũy kế, `OVER ()` cho tổng. Đây là cách viết gọn gàng nhất cho phân tích Pareto. Với bộ phận mua hàng, kết luận rất rõ: đừng bao giờ để hết hàng điện thoại."
@@ -99,6 +118,15 @@
             ["Tai nghe chụp tai Studio", "2580", "4", "NULL", "NULL"],
             ["Tai nghe Bluetooth Q2", "1300", "5", "4", "-1"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "dt_2025", "hang_2025", "hang_2024", "thay_doi"],
+          "rows": [
+            ["Nova Phone Pro", "899", "1", "2", "1"],
+            ["Non-stick Pan", "90", "2", "7", "5"],
+            ["Denim Jeans", "84", "3", "10", "7"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -129,6 +157,11 @@
             ["Điện thoại Nova 5", "Sạc nhanh 20W", "2"],
             ["Điện thoại Nova 5", "Ốp lưng điện thoại", "2"]
           ]
+        },
+        "preview": {
+          "columns": ["san_pham_1", "san_pham_2", "so_don"],
+          "rows": [["Nova Phone", "Phone Case", "2"]],
+          "total": 1
         },
         "after": [
           {

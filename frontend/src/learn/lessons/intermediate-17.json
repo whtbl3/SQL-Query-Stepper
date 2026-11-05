@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-17",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -355,6 +356,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["full_name", "department_name", "trang_thai"],
+          "rows": [
+            ["Ada Lovelace", "Engineering", "khớp"],
+            ["Nora Kim", "Engineering", "khớp"],
+            ["Sam Patel", "Engineering", "khớp"]
+          ],
+          "total": 13
+        },
         "after": [
           {
             "text": "18 dòng: 16 dòng khớp, 1 nhân viên chưa có phòng và 1 phòng chưa có nhân viên. Ba vế ứng với ba loại dòng của `FULL JOIN`. Ở bài I31, bạn sẽ học `CASE` để viết gọn bảng này chỉ bằng một `FULL JOIN`."
@@ -381,6 +391,11 @@
             ["3", "Gia dụng", "NULL"],
             ["9", "Sách", "NULL"]
           ]
+        },
+        "preview": {
+          "columns": ["category_id", "category_name", "product_name"],
+          "rows": [["2", "Electronics", "NULL"]],
+          "total": 1
         },
         "after": [
           {

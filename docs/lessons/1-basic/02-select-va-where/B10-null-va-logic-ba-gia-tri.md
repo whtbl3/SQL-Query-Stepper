@@ -2,7 +2,7 @@
 
 *4 phút đọc*
 
-Kế toán hỏi bạn: "Cửa hàng có bao nhiêu sản phẩm có giá khác 150?" Bạn viết `WHERE price <> 150`, đếm kết quả, và trả lời: 18. Nhưng cửa hàng có 20 sản phẩm, và chỉ đúng một sản phẩm giá 150. Vậy sản phẩm thứ hai mươi đi đâu? Nó biến mất vì nó **chưa có giá**.
+Kế toán hỏi bạn: "Cửa hàng có bao nhiêu sản phẩm có giá khác 15?" Bạn viết `WHERE price <> 15`, đếm kết quả, và trả lời: 10. Nhưng cửa hàng có 12 sản phẩm, và chỉ đúng một sản phẩm giá 15. Vậy sản phẩm thứ mười hai đi đâu? Nó biến mất vì nó **chưa có giá**.
 
 `NULL` là một trong những khái niệm dễ gây nhầm lẫn nhất trong SQL, và là nguồn gốc của rất nhiều con số sai mà không ai phát hiện. Hiểu rõ nó ngay từ bây giờ sẽ giúp bạn tránh được cả một lớp lỗi trong suốt quá trình làm việc với dữ liệu.
 
@@ -24,18 +24,18 @@ SELECT '' IS NULL AS chuoi_rong_la_null;
 
 ## So sánh với NULL cho ra "không biết"
 
-Nếu không biết giá của một sản phẩm, thì câu hỏi "giá có bằng 150 không?" cũng không có câu trả lời. Vì vậy, **mọi phép so sánh với `NULL` đều cho kết quả `NULL`**, kể cả khi so sánh `NULL` với chính nó:
+Nếu không biết giá của một sản phẩm, thì câu hỏi "giá có bằng 15 không?" cũng không có câu trả lời. Vì vậy, **mọi phép so sánh với `NULL` đều cho kết quả `NULL`**, kể cả khi so sánh `NULL` với chính nó:
 
 ```sql
 SELECT 1 = 1 AS mot_bang_mot,
        NULL = 1 AS null_bang_mot,
        NULL = NULL AS null_bang_null,
-       NULL <> 150 AS null_khac_150;
+       NULL <> 15 AS null_khac_15;
 ```
 
 **Kết quả:**
 
-| mot_bang_mot | null_bang_mot | null_bang_null | null_khac_150 |
+| mot_bang_mot | null_bang_mot | null_bang_null | null_khac_15 |
 |---|---|---|---|
 | true | NULL | NULL | NULL |
 
@@ -59,16 +59,14 @@ WHERE phone IS NULL;
 
 | full_name | phone |
 |---|---|
-| Ngô Thị Hương | NULL |
-| Mai Thùy Linh | NULL |
-| Châu Ngọc Ánh | NULL |
-| Tạ Minh Khoa | NULL |
+| Ivy Chen | NULL |
+| Leo Russo | NULL |
 
 ## Câu lệnh được xử lý như thế nào?
 
 Hãy đặt hai cách viết cạnh nhau để thấy sự khác biệt.
 
-**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 17 nhân viên.
+**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 12 nhân viên.
 
 **Bước 2 – WHERE.** Bảng dưới tính cả hai điều kiện trên từng dòng. Cột `bang_null` (`phone = NULL`) là `NULL` ở **mọi** dòng, nên nếu dùng nó, không dòng nào được giữ. Cột `is_null` (`phone IS NULL`) luôn là `true` hoặc `false`.
 
@@ -76,25 +74,20 @@ Hãy đặt hai cách viết cạnh nhau để thấy sự khác biệt.
 
 | employee_id | full_name | phone | bang_null | is_null |
 |---|---|---|---|---|
-| 1 | Nguyễn Minh Quân | 0903000001 | NULL | false |
-| 2 | Trần Thu Hà | 0903000002 | NULL | false |
-| 3 | Lê Hoàng Nam | 0903000003 | NULL | false |
-| 4 | Phạm Ngọc Lan | 0903000004 | NULL | false |
-| 5 | Võ Đức Thịnh | 0903000005 | NULL | false |
-| 6 | Đặng Thị Mai | 0903000006 | NULL | false |
-| 7 | Bùi Văn Long | 0903000007 | NULL | false |
-| 8 | Hoàng Anh Tuấn | 0903000008 | NULL | false |
-| 9 | Ngô Thị Hương | NULL | NULL | true |
-| 10 | Đỗ Quang Huy | 0903000010 | NULL | false |
-| 11 | Lý Thanh Tâm | 0903000011 | NULL | false |
-| 12 | Trịnh Bảo Ngọc | 0903000012 | NULL | false |
-| 13 | Phan Gia Bảo | 0903000013 | NULL | false |
-| 14 | Mai Thùy Linh | NULL | NULL | true |
-| 15 | Huỳnh Văn Phúc | 0903000015 | NULL | false |
-| 16 | Châu Ngọc Ánh | NULL | NULL | true |
-| 17 | Tạ Minh Khoa | NULL | NULL | true |
+| 1 | Grace Hopper | 555-0101 | NULL | false |
+| 2 | Henry Ford | 555-0102 | NULL | false |
+| 3 | Ada Lovelace | 555-0103 | NULL | false |
+| 4 | Mia Wong | 555-0104 | NULL | false |
+| 5 | Omar Haddad | 555-0105 | NULL | false |
+| 6 | Lucy Grant | 555-0106 | NULL | false |
+| 7 | Ben Ortiz | 555-0107 | NULL | false |
+| 8 | Tom Baker | 555-0108 | NULL | false |
+| 9 | Ivy Chen | NULL | NULL | true |
+| 10 | Sam Patel | 555-0110 | NULL | false |
+| 11 | Nora Kim | 555-0111 | NULL | false |
+| 12 | Leo Russo | NULL | NULL | true |
 
-**Bước 3 – SELECT full_name, phone.** Với `IS NULL`, có 4 dòng được giữ.
+**Bước 3 – SELECT full_name, phone.** Với `IS NULL`, có 2 dòng được giữ.
 
 ## Logic ba giá trị
 
@@ -124,43 +117,43 @@ SELECT TRUE AND NULL AS t_and_n,
 |---|---|---|---|---|
 | NULL | false | true | NULL | NULL |
 
-## Bí ẩn của sản phẩm thứ hai mươi
+## Bí ẩn của sản phẩm thứ mười hai
 
 Giờ bạn đã có đủ công cụ để giải câu đố ở đầu bài:
 
 ```sql
 SELECT product_name, price
 FROM products
-WHERE price <> 150;
+WHERE price <> 15;
 ```
 
 **Kết quả:**
 
 | product_name | price |
 |---|---|
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-| Quần jean nam | 420 |
+| Linen Shirt | 32 |
+| Rain Jacket | 45 |
+| Denim Jeans | 42 |
 
-*… và 15 dòng nữa*
+*… và 7 dòng nữa*
 
-Sản phẩm giá 150 bị loại vì điều kiện **sai**, điều đó đúng ý. Nhưng "Áo len cổ lọ" chưa có giá cũng bị loại, vì `NULL <> 150` là **không biết**. Nếu bạn muốn giữ cả sản phẩm chưa có giá, hãy nói rõ điều đó với hệ thống:
+Sản phẩm giá 15 bị loại vì điều kiện **sai**, điều đó đúng ý. Nhưng "Wool Sweater" chưa có giá cũng bị loại, vì `NULL <> 15` là **không biết**. Nếu bạn muốn giữ cả sản phẩm chưa có giá, hãy nói rõ điều đó với hệ thống:
 
 ```sql
 SELECT product_name, price
 FROM products
-WHERE price <> 150 OR price IS NULL;
+WHERE price <> 15 OR price IS NULL;
 ```
 
 **Kết quả:**
 
 | product_name | price |
 |---|---|
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-| Quần jean nam | 420 |
+| Linen Shirt | 32 |
+| Rain Jacket | 45 |
+| Denim Jeans | 42 |
 
-*… và 16 dòng nữa*
+*… và 8 dòng nữa*
 
 Bài học rút ra: mỗi khi viết một điều kiện **phủ định** (`<>`, `NOT`, `NOT IN`), hãy tự hỏi: "cột này có `NULL` không, và tôi có muốn giữ những dòng đó không?"
 
@@ -181,11 +174,7 @@ Bài học rút ra: mỗi khi viết một điều kiện **phủ định** (`<>
 
 ### Câu 1
 
-Câu lệnh sau trả về gì?
-
-```sql
-SELECT NULL = NULL AS kq;
-```
+`SELECT NULL = NULL AS kq;` trả về gì?
 
 - A. `true`
 - B. `false`
@@ -194,62 +183,27 @@ SELECT NULL = NULL AS kq;
 
 **Đáp án: C.** Hai giá trị không biết có bằng nhau không? Không biết. So sánh với `NULL` luôn cho `NULL`.
 
-**Kết quả:**
-
-| kq |
-|---|
-| NULL |
-
 ### Câu 2
 
-Có 4 nhân viên chưa có số điện thoại. Câu lệnh sau trả về bao nhiêu dòng?
+Bảng `employees` có vài nhân viên chưa có số điện thoại. Điều kiện `WHERE phone = NULL` giữ những dòng nào?
 
-```sql
-SELECT full_name
-FROM employees
-WHERE phone = NULL;
-```
-
-- A. 0
-- B. 4
-- C. 13
+- A. Không dòng nào
+- B. Những nhân viên chưa có số điện thoại
+- C. Những nhân viên đã có số điện thoại
 - D. Báo lỗi
 
-**Đáp án: A.** `phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`.
-
-**Kết quả:**
-
-*(Không có dòng nào)*
-
-| full_name |
-|---|
+**Đáp án: A.** `phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`.
 
 ### Câu 3
 
-Bảng `products` có 20 sản phẩm: 1 sản phẩm giá 150 và 1 sản phẩm chưa có giá. Câu lệnh sau trả về bao nhiêu dòng?
+Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?
 
-```sql
-SELECT product_name
-FROM products
-WHERE price <> 150;
-```
+- A. Chỉ sản phẩm giá 32
+- B. Sản phẩm giá 32 và sản phẩm chưa có giá
+- C. Cả ba
+- D. Không sản phẩm nào
 
-- A. 20
-- B. 19
-- C. 18
-- D. 1
-
-**Đáp án: C.** Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là "không biết".
-
-**Kết quả:**
-
-| product_name |
-|---|
-| Áo sơ mi nữ |
-| Áo khoác gió |
-| Quần jean nam |
-
-*… và 15 dòng nữa*
+**Đáp án: A.** Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
 
 ### Câu 4
 
@@ -289,41 +243,20 @@ FROM employees
 WHERE phone IS NULL;
 ```
 
-**Kết quả:**
+Có 2 nhân viên. Nếu bạn viết `phone = ''`, kết quả cũng rỗng, vì ô trống trong dữ liệu là `NULL` chứ không phải chuỗi rỗng.
 
-| employee_id | full_name | email |
-|---|---|---|
-| 9 | Ngô Thị Hương | huong.ngo@shop.vn |
-| 14 | Mai Thùy Linh | linh.mai@shop.vn |
-| 16 | Châu Ngọc Ánh | NULL |
-| 17 | Tạ Minh Khoa | khoa.ta@shop.vn |
+### Bài 2. Sản phẩm giá khác 15, kể cả chưa có giá
 
-Có 4 nhân viên. Nếu bạn viết `phone = ''`, kết quả cũng rỗng, vì ô trống trong dữ liệu là `NULL` chứ không phải chuỗi rỗng.
+Liệt kê `product_id`, `product_name`, `price` của các sản phẩm **không** có giá 15, **bao gồm cả** sản phẩm chưa có giá.
 
-### Bài 2. Sản phẩm giá khác 150, kể cả chưa có giá
-
-Liệt kê `product_id`, `product_name`, `price` của các sản phẩm **không** có giá 150, **bao gồm cả** sản phẩm chưa có giá.
-
-Gợi ý: `price <> 150` một mình sẽ bỏ sót một sản phẩm. Hãy thêm một vế để giữ các dòng có giá `NULL`.
+Gợi ý: `price <> 15` một mình sẽ bỏ sót một sản phẩm. Hãy thêm một vế để giữ các dòng có giá `NULL`.
 
 **Lời giải**
 
 ```sql
 SELECT product_id, product_name, price
 FROM products
-WHERE price <> 150 OR price IS NULL;
+WHERE price <> 15 OR price IS NULL;
 ```
 
-**Kết quả:**
-
-| product_id | product_name | price |
-|---|---|---|
-| 2 | Áo sơ mi nữ | 320 |
-| 3 | Áo khoác gió | 450 |
-| 4 | Quần jean nam | 420 |
-| 5 | Quần short thể thao | 180 |
-| 6 | Điện thoại Nova 5 | 5990 |
-
-*… và 14 dòng nữa*
-
-Có 19 sản phẩm. Viết `NOT price = 150` thay cho `price <> 150` cũng không giúp gì: `NOT` của "không biết" vẫn là "không biết", và bạn vẫn chỉ nhận được 18 dòng.
+Có 11 sản phẩm. Viết `NOT price = 15` thay cho `price <> 15` cũng không giúp gì: `NOT` của "không biết" vẫn là "không biết", và bạn vẫn chỉ nhận được 10 dòng.

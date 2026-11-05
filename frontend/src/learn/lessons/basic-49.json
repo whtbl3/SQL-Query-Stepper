@@ -1,5 +1,6 @@
 {
   "unit": "basic-49",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -21,6 +22,11 @@
         "hint": "`HAVING AVG(salary) > 25000`; chỉ làm tròn ở `SELECT`, còn điều kiện thì dùng giá trị gốc.",
         "result": {
           "table": [["department_id", "luong_tb"], ["1", "60000.0"], ["3", "28500.0"]]
+        },
+        "preview": {
+          "columns": ["department_id", "luong_tb"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -47,6 +53,11 @@
             ["3", "4", "28500.0"],
             ["4", "3", "22333.0"]
           ]
+        },
+        "preview": {
+          "columns": ["department_id", "so_nv", "luong_tb"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -75,6 +86,11 @@
             ["4", "32000"]
           ]
         },
+        "preview": {
+          "columns": ["department_id", "luong_cao_nhat"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Bốn phòng có ít nhất một người lương trên 30 triệu, chính là các phòng có trưởng phòng lương cao. Viết `HAVING salary > 30000` sẽ báo lỗi, vì `salary` không phải cột nhóm; điều kiện trên nhóm phải được diễn đạt bằng một hàm tổng hợp."
@@ -95,6 +111,11 @@
         "hint": "chênh lệch bằng `MAX(salary) - MIN(salary)`; loại phòng chỉ có một người bằng `HAVING COUNT(*) >= 2`; sắp giảm dần rồi lấy một dòng.",
         "result": {
           "table": [["department_id", "chenh_lech"], ["2", "22000"]]
+        },
+        "preview": {
+          "columns": ["department_id", "chenh_lech"],
+          "rows": [["2", "4400"]],
+          "total": 1
         },
         "after": [
           {

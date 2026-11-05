@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-29",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -36,6 +37,11 @@
             ["20", "Đồng hồ thông minh Fit"]
           ]
         },
+        "preview": {
+          "columns": ["product_id", "product_name"],
+          "rows": [["2", "Linen Shirt"], ["8", "Phone Case"], ["9", "USB-C Cable"]],
+          "total": 4
+        },
         "after": [
           {
             "text": "Có 9 sản phẩm. Đây cũng chính là kết quả của câu hỏi trắc nghiệm về `LEFT JOIN … IS NULL` ở bài I05. Ba cách viết, `NOT EXISTS`, `LEFT JOIN … IS NULL` và `NOT IN`, đều cho cùng kết quả ở đây, vì cột `product_id` của bảng `reviews` không có `NULL`. Nhưng `NOT EXISTS` là cách duy nhất bạn không phải bận tâm đến điều đó."
@@ -65,6 +71,11 @@
             ["14", "Chảo chống dính 26cm"],
             ["19", "Bình giữ nhiệt 500ml"]
           ]
+        },
+        "preview": {
+          "columns": ["product_id", "product_name"],
+          "rows": [["2", "Linen Shirt"], ["8", "Phone Case"], ["9", "USB-C Cable"]],
+          "total": 3
         },
         "after": [
           {
@@ -98,6 +109,11 @@
           ],
           "more": 21
         },
+        "preview": {
+          "columns": ["customer_id", "product_id"],
+          "rows": [["1", "8"], ["1", "9"], ["2", "8"]],
+          "total": 15
+        },
         "after": [
           {
             "text": "Có 29 lời nhắc cần gửi. Một cách kiểm tra chéo: các đơn đã giao tạo ra 49 cặp (khách, sản phẩm) khác nhau, và cả 20 đánh giá đều thuộc về một trong những cặp đó, nên 49 − 20 = 29. Điều kiện tương quan trên hai cột là điểm mấu chốt: nếu chỉ viết `r.customer_id = o.customer_id`, bạn sẽ bỏ qua mọi khách đã từng đánh giá bất kỳ sản phẩm nào, kể cả khi họ chưa đánh giá sản phẩm vừa mua."
@@ -126,6 +142,11 @@
             ["Áo sơ mi nữ", "1", "4.0"],
             ["Điện thoại Nova 5", "3", "4.0"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "so_danh_gia", "diem_tb"],
+          "rows": [["Non-stick Pan", "1", "2"], ["Rain Jacket", "1", "3"]],
+          "total": 2
         },
         "after": [
           {

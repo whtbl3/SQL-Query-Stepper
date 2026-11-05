@@ -1,5 +1,6 @@
 {
   "unit": "basic-44",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -319,6 +320,11 @@
         "result": {
           "table": [["employee_id", "so_don"], ["6", "8"]]
         },
+        "preview": {
+          "columns": ["employee_id", "so_don"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Chỉ có nhân viên 6, với 8 đơn. Viết `HAVING COUNT(*) >= 8 AND employee_id IS NOT NULL` cũng cho cùng kết quả, nhưng lọc ở `WHERE` rõ ràng hơn và loại dòng sớm hơn."
@@ -345,6 +351,11 @@
             ["4", "3", "22333.0"]
           ]
         },
+        "preview": {
+          "columns": ["department_id", "so_nv", "luong_tb"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Ba phòng thỏa điều kiện: 1, 3 và 4. Phòng 2 có lương trung bình đúng 20000 nên không được tính là \"trên 20000\". Cũng nên lọc bằng giá trị gốc `AVG(salary)` thay vì giá trị đã làm tròn."
@@ -368,6 +379,11 @@
         "hint": "tìm những chỗ dùng alias ngoài `ORDER BY`, và thay chúng bằng biểu thức gốc.",
         "result": {
           "table": [["nam", "doanh_thu"], ["2024", "41950"]]
+        },
+        "preview": {
+          "columns": ["nam", "doanh_thu"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

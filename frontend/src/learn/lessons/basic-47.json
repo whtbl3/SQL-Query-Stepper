@@ -1,5 +1,6 @@
 {
   "unit": "basic-47",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -33,6 +34,15 @@
             ["NULL", "1", "6000.0", "6000", "6000"]
           ]
         },
+        "preview": {
+          "columns": ["department_id", "so_nv", "luong_tb", "luong_max", "luong_min"],
+          "rows": [
+            ["1", "1", "12000", "12000", "12000"],
+            ["2", "5", "4000", "7000", "2600"],
+            ["3", "3", "5733", "7600", "4000"]
+          ],
+          "total": 6
+        },
         "after": [
           {
             "text": "Bảng có 6 dòng: 5 phòng ban và nhóm chưa phân phòng. Nếu thêm `full_name` vào `SELECT`, câu lệnh sẽ báo lỗi, vì mỗi phòng có nhiều nhân viên."
@@ -59,6 +69,11 @@
             ["4", "67000", "3"]
           ]
         },
+        "preview": {
+          "columns": ["department_id", "quy_luong", "so_nv"],
+          "rows": [["2", "20000", "5"], ["3", "17200", "3"], ["1", "12000", "1"]],
+          "total": 3
+        },
         "after": [
           {
             "text": "Phòng Kỹ thuật có quỹ lương lớn nhất, rồi đến phòng Kinh doanh và phòng Marketing. Hãy để ý: phòng 1 có lương **trung bình** cao nhất nhưng không lọt vào top quỹ lương, vì phòng chỉ có một người."
@@ -79,17 +94,6 @@
         "reference": "SELECT department_id, COUNT(*) AS so_nv, ROUND(AVG(salary), 1) AS luong_tb\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nORDER BY department_id",
         "names": ["department_id", "so_nv", "luong_tb"],
         "hint": "(a) dùng `GROUP BY`; (b) không dùng `GROUP BY`. Ở câu (c), mỗi phòng được tính \"một phiếu\", dù phòng đó có 1 người hay 5 người.",
-        "questions": [
-          {
-            "question": "Vì sao trung bình cộng các lương trung bình của từng phòng lại khác lương trung bình của toàn bộ nhân viên?",
-            "options": [
-              "Vì lương trung bình từng phòng đã bị làm tròn",
-              "Vì mỗi phòng được tính nặng như nhau, dù số người khác nhau",
-              "Vì có nhân viên chưa có phòng ban"
-            ],
-            "answer": 1
-          }
-        ],
         "result": {
           "table": [
             ["department_id", "so_nv", "luong_tb"],
@@ -99,6 +103,11 @@
             ["4", "3", "22333.3"],
             ["5", "3", "15666.7"]
           ]
+        },
+        "preview": {
+          "columns": ["department_id", "so_nv", "luong_tb"],
+          "rows": [["1", "1", "12000"], ["2", "5", "4000"], ["3", "3", "5733.3"]],
+          "total": 5
         },
         "after": [
           {
@@ -138,6 +147,11 @@
         "hint": "đếm số chức danh khác nhau bằng `COUNT(DISTINCT job_title)`, và đặt điều kiện trên số đếm ở `HAVING`.",
         "result": {
           "table": [["department_id", "so_chuc_danh", "so_nv"], ["2", "3", "5"], ["3", "3", "4"]]
+        },
+        "preview": {
+          "columns": ["department_id", "so_chuc_danh", "so_nv"],
+          "rows": [["2", "3", "5"], ["3", "3", "3"]],
+          "total": 2
         },
         "after": [
           {

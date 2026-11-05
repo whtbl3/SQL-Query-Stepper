@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-32",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -311,6 +312,15 @@
           ],
           "more": 9
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don", "da_giao", "da_huy"],
+          "rows": [
+            ["1", "Alice Carter", "3", "3", "0"],
+            ["2", "bob martin", "2", "2", "0"],
+            ["3", "  Carol White", "2", "2", "0"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Đủ 15 khách. Với khách chưa mua, dòng ghép duy nhất có `o.status` là `NULL`, điều kiện trong `CASE` là \"không biết\", nên `CASE` đi tới `ELSE 0`; nhờ vậy `da_giao` và `da_huy` đều bằng 0. Còn `so_don` phải đếm `o.order_id`, như bạn đã học ở bài I03; `COUNT(*)` sẽ cho ra 1."
@@ -335,6 +345,11 @@
             ["2024", "16", "0", "0", "2", "18"],
             ["2025", "13", "2", "3", "2", "20"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "delivered", "shipping", "pending", "cancelled", "tong"],
+          "rows": [["2024", "9", "0", "0", "1", "10"], ["2025", "3", "1", "1", "1", "6"]],
+          "total": 2
         },
         "after": [
           {
@@ -361,6 +376,11 @@
             ["Thời trang", "3600", "2000"],
             ["Điện tử", "30960", "19870"]
           ]
+        },
+        "preview": {
+          "columns": ["nhom", "nam_2024", "nam_2025"],
+          "rows": [["Clothing", "122", "0"], ["Electronics", "2385", "911"]],
+          "total": 2
         },
         "after": [
           {

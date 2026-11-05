@@ -1,5 +1,6 @@
 {
   "unit": "basic-18",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -335,6 +336,15 @@
             ["Lê Hoàng Nam", "Trưởng phòng Kỹ thuật", "2016-09-01"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "job_title", "hire_date"],
+          "rows": [
+            ["Grace Hopper", "Chief Executive", "2015-03-01"],
+            ["Henry Ford", "Head of Sales", "2016-06-15"],
+            ["Ada Lovelace", "Head of Engineering", "2016-09-01"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Nếu sắp `DESC`, bạn sẽ nhận về ba người vào làm **gần đây** nhất."
@@ -362,6 +372,11 @@
             ["16", "6", "6240"],
             ["2", "2", "6110"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "customer_id", "total_amount"],
+          "rows": [["14", "9", "911"], ["8", "2", "899"], ["10", "4", "688"]],
+          "total": 5
         },
         "after": [
           {

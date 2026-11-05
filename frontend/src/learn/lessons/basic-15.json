@@ -18,19 +18,18 @@
         "reference": "SELECT customer_id, full_name, email, phone\nFROM customers\nWHERE email IS NULL OR phone IS NULL",
         "names": ["customer_id", "full_name", "email", "phone"],
         "hint": "mỗi loại thông tin bị thiếu là một điều kiện `IS NULL`; \"thiếu một trong hai hoặc cả hai\" là `OR`.",
-        "result": {
-          "table": [
-            ["customer_id", "full_name", "email", "phone"],
-            ["2", "trần thị bình", "NULL", "0912345678"],
-            ["3", "Lê Văn Cường", "cuong.le@mail.vn", "NULL"],
-            ["7", "Đỗ Văn Giang", "NULL", "NULL"],
-            ["11", "Lý Văn Minh", "minh.ly@mail.vn", "NULL"],
-            ["13", "Hồ Văn Phát", "NULL", "0967812345"]
-          ]
+        "preview": {
+          "columns": ["customer_id", "full_name", "email", "phone"],
+          "rows": [
+            ["2", "bob martin", "NULL", "555-1002"],
+            ["3", "  Carol White", "carol.white@mail.com", "NULL"],
+            ["7", "George King", "NULL", "NULL"]
+          ],
+          "total": 4
         },
         "after": [
           {
-            "text": "Có 5 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin."
+            "text": "Có 4 khách. Nếu dùng `AND`, bạn chỉ nhận được 1 khách, là người thiếu **cả hai** thông tin."
           }
         ]
       },
@@ -45,24 +44,14 @@
         "reference": "SELECT customer_id, full_name\nFROM customers\nWHERE email IS NOT NULL AND phone IS NOT NULL",
         "names": ["customer_id", "full_name"],
         "hint": "\"có giá trị\" là `IS NOT NULL`; \"đủ cả hai\" là `AND`.",
-        "result": {
-          "table": [
-            ["customer_id", "full_name"],
-            ["1", "Nguyễn Văn An"],
-            ["4", "PHẠM THỊ DUNG"],
-            ["5", "Hoàng  Minh Đức"],
-            ["6", "Vũ Thị Em"],
-            ["8", "Bùi Thị Hạnh"],
-            ["9", "Ngô Quốc Khánh"],
-            ["10", "Dương Thị Lan"],
-            ["12", "Trương Thị Ngân"],
-            ["14", "Kiều Thị Quyên"],
-            ["15", "Lâm Văn Sơn"]
-          ]
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["1", "Alice Carter"], ["4", "DANA LEE "], ["5", "Evan  Brooks"]],
+          "total": 6
         },
         "after": [
           {
-            "text": "Có 10 khách, đúng bằng 15 trừ đi 5 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 14 dòng: đó là những khách có **ít nhất một** thông tin."
+            "text": "Có 6 khách, đúng bằng 10 trừ đi 4 khách ở Bài 1. Viết `NOT (email IS NULL OR phone IS NULL)` cũng cho cùng kết quả. Nhưng nếu dùng `OR` giữa hai điều kiện `IS NOT NULL`, bạn sẽ nhận 9 dòng: đó là những khách có **ít nhất một** thông tin."
           }
         ]
       },
@@ -77,19 +66,14 @@
         "reference": "SELECT order_id, order_date, status\nFROM orders\nWHERE delivered_date IS NULL AND status <> 'cancelled'",
         "names": ["order_id", "order_date", "status"],
         "hint": "hai điều kiện, chưa có ngày giao **và** trạng thái khác `cancelled`. Cột `status` không có `NULL`, nên dùng `<>` ở đây là an toàn.",
-        "result": {
-          "table": [
-            ["order_id", "order_date", "status"],
-            ["34", "2025-11-28", "shipping"],
-            ["35", "2025-12-05", "shipping"],
-            ["36", "2025-12-18", "pending"],
-            ["37", "2025-12-22", "pending"],
-            ["38", "2025-12-28", "pending"]
-          ]
+        "preview": {
+          "columns": ["order_id", "order_date", "status"],
+          "rows": [["15", "2025-11-28", "shipping"], ["16", "2025-12-18", "pending"]],
+          "total": 2
         },
         "after": [
           {
-            "text": "Có 5 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 9 đơn, gồm cả 4 đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng."
+            "text": "Có 2 đơn. Nếu chỉ viết `delivered_date IS NULL`, bạn sẽ nhận 4 đơn, gồm cả 2 đơn đã hủy. Bài này cho thấy một điều thú vị: cùng là `NULL`, nhưng ý nghĩa nghiệp vụ có thể khác nhau (chưa giao vì đang giao, vì đang chờ, hay vì đã hủy), nên bạn thường phải nhìn thêm cột khác để hiểu đúng."
           }
         ]
       },
@@ -104,16 +88,14 @@
         "reference": "SELECT product_id, product_name, supplier_id, price\nFROM products\nWHERE price IS NULL OR supplier_id IS NULL",
         "names": ["product_id", "product_name", "supplier_id", "price"],
         "hint": "hai cột có thể bị thiếu là `price` và `supplier_id`; thiếu một trong hai là đủ để cần bổ sung.",
-        "result": {
-          "table": [
-            ["product_id", "product_name", "supplier_id", "price"],
-            ["18", "Áo len cổ lọ", "5", "NULL"],
-            ["19", "Bình giữ nhiệt 500ml", "NULL", "220"]
-          ]
+        "preview": {
+          "columns": ["product_id", "product_name", "supplier_id", "price"],
+          "rows": [["10", "Chef Knife Set", "NULL", "89"], ["12", "Wool Sweater", "1", "NULL"]],
+          "total": 2
         },
         "after": [
           {
-            "text": "Có 2 sản phẩm: \"Áo len cổ lọ\" chưa có giá, và \"Bình giữ nhiệt 500ml\" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0."
+            "text": "Có 2 sản phẩm: \"Wool Sweater\" chưa có giá, và \"Chef Knife Set\" chưa rõ nhà cung cấp. Viết `price = 0 OR supplier_id = 0` sẽ không tìm thấy gì, vì giá trị bị thiếu được lưu là `NULL`, không phải 0."
           },
           {
             "text": "Đến đây bạn đã hoàn thành chương SELECT & WHERE. Chương tiếp theo sẽ giúp bạn sắp xếp kết quả và chỉ lấy một phần của nó."

@@ -1,5 +1,6 @@
 {
   "unit": "advanced-17",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -443,6 +444,11 @@
             ["3", "'··Lê·Văn·Cường'"],
             ["4", "'PHẠM·THỊ·DUNG·'"]
           ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["3", "  Carol White"], ["4", "DANA LEE "]],
+          "total": 2
         },
         "after": [
           {

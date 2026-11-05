@@ -1,5 +1,6 @@
 {
   "unit": "basic-36",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -308,6 +309,11 @@
             ["20", "19", "1344.7", "1277.5"]
           ]
         },
+        "preview": {
+          "columns": ["so_sp", "co_gia", "gia_tb", "gia_tb_tinh_ca_null"],
+          "rows": [["12", "11", "168.4", "154.3"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Hai con số trung bình là 1344.7 và 1277.5. Cách nào \"đúng\"? Ở đây, một sản phẩm chưa có giá không có nghĩa là nó có giá 0, nên `gia_tb` hợp lý hơn. Lưu ý đừng viết `AVG(price) * 1.0 / COUNT(*)`: `AVG` đã là trung bình rồi, chia thêm nữa là chia hai lần."
@@ -327,6 +333,11 @@
         "hint": "lọc `status = 'returned'`, dùng `COUNT(*)` và `SUM(total_amount)`, rồi so với bảng quy tắc ở đầu bài.",
         "result": {
           "table": [["so_don", "doanh_thu"], ["0", "NULL"]]
+        },
+        "preview": {
+          "columns": ["so_don", "doanh_thu"],
+          "rows": [["0", "NULL"]],
+          "total": 1
         },
         "after": [
           {

@@ -34,15 +34,15 @@
       {
         "table": [
           ["full_name", "job_title", "salary"],
-          ["Nguyễn Minh Quân", "Giám đốc điều hành", "60000"],
-          ["Trần Thu Hà", "Trưởng phòng Kinh doanh", "35000"],
-          ["Lê Hoàng Nam", "Trưởng phòng Kỹ thuật", "38000"],
-          ["Phạm Ngọc Lan", "Trưởng phòng Marketing", "32000"],
-          ["Võ Đức Thịnh", "Trưởng kho", "25000"],
-          ["Đặng Thị Mai", "Nhân viên kinh doanh", "15000"]
+          ["Grace Hopper", "Chief Executive", "12000"],
+          ["Henry Ford", "Head of Sales", "7000"],
+          ["Ada Lovelace", "Head of Engineering", "7600"],
+          ["Mia Wong", "Head of Marketing", "6400"],
+          ["Omar Haddad", "Warehouse Lead", "5000"],
+          ["Lucy Grant", "Sales Rep", "3000"]
         ],
         "result": true,
-        "more": 11
+        "more": 6
       },
       {
         "text": "Kết quả có đúng 3 cột theo thứ tự bạn viết. Nếu bạn viết `SELECT salary, full_name`, cột lương sẽ đứng trước cột tên: thứ tự cột trong kết quả **không phụ thuộc** vào thứ tự cột trong bảng."
@@ -62,12 +62,12 @@
       {
         "table": [
           ["department_id", "department_name", "location"],
-          ["1", "Ban Giám đốc", "Hà Nội"],
-          ["2", "Kinh doanh", "Hà Nội"],
-          ["3", "Kỹ thuật", "TP. Hồ Chí Minh"],
-          ["4", "Marketing", "TP. Hồ Chí Minh"],
-          ["5", "Kho vận", "Đà Nẵng"],
-          ["6", "Pháp chế", "Hà Nội"]
+          ["1", "Management", "New York"],
+          ["2", "Sales", "New York"],
+          ["3", "Engineering", "San Francisco"],
+          ["4", "Marketing", "San Francisco"],
+          ["5", "Warehouse", "Chicago"],
+          ["6", "Legal", "New York"]
         ],
         "result": true
       },
@@ -81,7 +81,7 @@
         "heading": "Còn các dòng thì sao?"
       },
       {
-        "text": "Bạn có thể đã để ý: kết quả ở trên có **tất cả** 17 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Kinh doanh, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18."
+        "text": "Bạn có thể đã để ý: kết quả ở trên có **tất cả** 12 nhân viên. `SELECT ... FROM ...` chọn **cột**, còn **dòng** thì lấy hết. Muốn chỉ lấy những dòng thỏa một điều kiện, chẳng hạn chỉ nhân viên phòng Sales, bạn sẽ dùng mệnh đề `WHERE` ở bài B06. Muốn giới hạn số dòng, chẳng hạn chỉ 5 dòng đầu, bạn sẽ dùng `LIMIT` ở bài B18."
       },
       {
         "heading": "Câu lệnh được xử lý như thế nào?"
@@ -90,7 +90,7 @@
         "text": "Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FROM`. Hãy xem câu lệnh của trưởng phòng nhân sự được xử lý theo từng bước. (Đây là thứ tự **logic** để dễ hiểu, không phải cách hệ thống thực thi thật bên trong.)"
       },
       {
-        "text": "**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 17 dòng và 9 cột. Dưới đây là 4 dòng đầu:"
+        "text": "**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 12 dòng và 9 cột. Dưới đây là 4 dòng đầu:"
       },
       {
         "text": "**Kết quả:**"
@@ -110,53 +110,53 @@
           ],
           [
             "1",
-            "Nguyễn Minh Quân",
-            "quan.nguyen@shop.vn",
-            "0903000001",
+            "Grace Hopper",
+            "grace.hopper@shop.com",
+            "555-0101",
             "1",
-            "Giám đốc điều hành",
-            "60000",
+            "Chief Executive",
+            "12000",
             "2015-03-01",
             "NULL"
           ],
           [
             "2",
-            "Trần Thu Hà",
-            "ha.tran@shop.vn",
-            "0903000002",
+            "Henry Ford",
+            "henry.ford@shop.com",
+            "555-0102",
             "2",
-            "Trưởng phòng Kinh doanh",
-            "35000",
+            "Head of Sales",
+            "7000",
             "2016-06-15",
             "1"
           ],
           [
             "3",
-            "Lê Hoàng Nam",
-            "nam.le@shop.vn",
-            "0903000003",
+            "Ada Lovelace",
+            "ada.lovelace@shop.com",
+            "555-0103",
             "3",
-            "Trưởng phòng Kỹ thuật",
-            "38000",
+            "Head of Engineering",
+            "7600",
             "2016-09-01",
             "1"
           ],
           [
             "4",
-            "Phạm Ngọc Lan",
-            "lan.pham@shop.vn",
-            "0903000004",
+            "Mia Wong",
+            "mia.wong@shop.com",
+            "555-0104",
             "4",
-            "Trưởng phòng Marketing",
-            "32000",
+            "Head of Marketing",
+            "6400",
             "2018-02-12",
             "1"
           ]
         ],
-        "more": 13
+        "more": 8
       },
       {
-        "text": "**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 17, vì `SELECT` chọn cột chứ không lọc dòng."
+        "text": "**Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 12, vì `SELECT` chọn cột chứ không lọc dòng."
       },
       {
         "text": "**Kết quả:**"
@@ -164,12 +164,12 @@
       {
         "table": [
           ["full_name", "job_title", "salary"],
-          ["Nguyễn Minh Quân", "Giám đốc điều hành", "60000"],
-          ["Trần Thu Hà", "Trưởng phòng Kinh doanh", "35000"],
-          ["Lê Hoàng Nam", "Trưởng phòng Kỹ thuật", "38000"],
-          ["Phạm Ngọc Lan", "Trưởng phòng Marketing", "32000"]
+          ["Grace Hopper", "Chief Executive", "12000"],
+          ["Henry Ford", "Head of Sales", "7000"],
+          ["Ada Lovelace", "Head of Engineering", "7600"],
+          ["Mia Wong", "Head of Marketing", "6400"]
         ],
-        "more": 13
+        "more": 8
       },
       {
         "heading": "Viết câu lệnh dễ đọc"
@@ -193,9 +193,9 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["salary"], ["Nguyễn Minh Quân"], ["Trần Thu Hà"], ["Lê Hoàng Nam"]],
+        "table": [["salary"], ["Grace Hopper"], ["Henry Ford"], ["Ada Lovelace"]],
         "result": true,
-        "more": 14
+        "more": 9
       },
       {
         "text": "Vì sao? Khi hai tên đứng cạnh nhau, hệ thống hiểu tên thứ hai là **tên mới** đặt cho cột thứ nhất (bạn sẽ học cách đặt tên này ở bài sau). Câu lệnh không báo lỗi, nên cách phát hiện duy nhất là luôn liếc qua số cột và tên cột của kết quả."
@@ -233,39 +233,25 @@
   "quiz": {
     "questions": [
       {
-        "question": "Bảng `products` có 20 dòng. Kết quả của câu lệnh sau có kích thước thế nào?",
+        "question": "Câu lệnh sau lấy ra những gì?",
         "sql": "SELECT product_name, price\nFROM products;",
         "options": [
           {
-            "text": "2 cột, 20 dòng",
+            "text": "Cột `product_name` và `price` của mọi sản phẩm",
             "correct": true,
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "2 cột, 2 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "text": "Cột `product_name` và `price` của sản phẩm đầu tiên",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "6 cột, 20 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "text": "Mọi cột, nhưng chỉ những sản phẩm đã có giá",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "20 cột, 2 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "price"],
-              ["Áo thun nam basic", "150"],
-              ["Áo sơ mi nữ", "320"],
-              ["Áo khoác gió", "450"]
-            ],
-            "more": 17
+            "text": "Báo lỗi vì thiếu `WHERE`",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           }
         ]
       },
@@ -289,15 +275,6 @@
           {
             "text": "Một cột tên `full_name`, chứa chức danh",
             "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["job_title"], ["Nguyễn Minh Quân"], ["Trần Thu Hà"], ["Lê Hoàng Nam"]],
-            "more": 14
           }
         ]
       },
@@ -346,33 +323,24 @@
         ]
       },
       {
-        "question": "Câu lệnh sau cho kết quả gì?",
-        "sql": "SELECT fullname\nFROM employees;",
+        "question": "Bảng `employees` có cột `full_name`. Câu lệnh `SELECT fullname FROM employees;` cho kết quả gì?",
         "options": [
           {
             "text": "Cột họ tên của nhân viên",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Một bảng rỗng",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Thông báo lỗi vì không có cột `fullname`",
             "correct": true,
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Tất cả các cột",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Lỗi**"
-          },
-          {
-            "plain": "Binder Error: Referenced column \"fullname\" not found in FROM clause!\nCandidate bindings: \"full_name\", \"phone\", \"salary\""
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           }
         ]
       }
@@ -391,20 +359,14 @@
         "reference": "SELECT product_name, price\nFROM products",
         "names": ["product_name", "price"],
         "hint": "câu lệnh cần 2 cột từ bảng `products`, cách nhau bằng dấu phẩy.",
-        "result": {
-          "table": [
-            ["product_name", "price"],
-            ["Áo thun nam basic", "150"],
-            ["Áo sơ mi nữ", "320"],
-            ["Áo khoác gió", "450"],
-            ["Quần jean nam", "420"],
-            ["Quần short thể thao", "180"]
-          ],
-          "more": 15
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Basic T-Shirt", "15"], ["Chef Knife Set", "89"], ["Denim Jeans", "42"]],
+          "total": 12
         },
         "after": [
           {
-            "text": "Kết quả có 20 dòng. Nếu kết quả chỉ có một cột, hãy kiểm tra lại dấu phẩy giữa hai tên cột."
+            "text": "Nếu kết quả chỉ có một cột, hãy kiểm tra lại dấu phẩy giữa hai tên cột."
           }
         ]
       },
@@ -419,16 +381,14 @@
         "reference": "SELECT full_name, phone, email\nFROM customers",
         "names": ["full_name", "email"],
         "hint": "xem lại tên các cột của bảng `customers` ở bài B02. Cột họ tên của khách là `full_name`.",
-        "result": {
-          "table": [
-            ["full_name", "phone", "email"],
-            ["Nguyễn Văn An", "0901234567", "an.nguyen@mail.vn"],
-            ["trần thị bình", "0912345678", "NULL"],
-            ["Lê Văn Cường", "NULL", "cuong.le@mail.vn"],
-            ["PHẠM THỊ DUNG", "0987654321", "Dung.Pham@Mail.vn"],
-            ["Hoàng  Minh Đức", "0978123456", "duc.hoang@mail.vn"]
+        "preview": {
+          "columns": ["full_name", "phone", "email"],
+          "rows": [
+            ["  Carol White", "NULL", "carol.white@mail.com"],
+            ["Alice Carter", "555-1001", "alice.carter@mail.com"],
+            ["DANA LEE ", "555-1004", "Dana.Lee@Mail.com"]
           ],
-          "more": 10
+          "total": 10
         },
         "after": [
           {

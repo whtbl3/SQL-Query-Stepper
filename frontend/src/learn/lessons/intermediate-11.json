@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-11",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -32,6 +33,15 @@
             ["2", "trần thị bình", "TP. Hồ Chí Minh", "4", "7870"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "city", "so_don", "tong_tien"],
+          "rows": [
+            ["2", "bob martin", "Chicago", "2", "1510"],
+            ["9", "Ian Wright", "Boston", "1", "911"],
+            ["4", "DANA LEE ", "New York", "2", "775"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Khách 6 dẫn đầu với hơn 13,5 triệu đồng. Ở đây `COUNT(*)` đếm đúng số đơn, vì mỗi dòng ghép là một đơn. Nhưng nếu bạn nối thêm `order_items` \"cho đầy đủ thông tin\", `COUNT(*)` sẽ đếm dòng hàng và `SUM(o.total_amount)` sẽ bị thổi phồng, đúng như cái bẫy ở bài I09."
@@ -60,6 +70,15 @@
             ["Cần Thơ", "2", "1", "990"],
             ["Hải Phòng", "1", "2", "890"]
           ]
+        },
+        "preview": {
+          "columns": ["city", "so_khach", "so_don", "doanh_thu"],
+          "rows": [
+            ["Chicago", "2", "3", "1570"],
+            ["New York", "3", "8", "1253"],
+            ["Boston", "2", "3", "1135"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -93,6 +112,15 @@
             ["37", "2025-12-22", "pending", "Đỗ Văn Giang", "NULL"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "full_name", "phone"],
+          "rows": [
+            ["3", "2024-03-02", "delivered", "  Carol White", "NULL"],
+            ["6", "2024-06-07", "cancelled", "Evan  Brooks", "555-1005"],
+            ["8", "2024-09-03", "delivered", "bob martin", "555-1002"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Có 9 đơn online. Bài này không cần bảng `employees`. Nếu bạn nối thêm `JOIN employees e ON o.employee_id = e.employee_id` rồi lọc `e.employee_id IS NULL`, bạn sẽ nhận được 0 dòng, vì `JOIN` đã loại sẵn mọi đơn không có nhân viên. Để ý thêm: một vài khách trong danh sách không có số điện thoại, và đội chăm sóc sẽ cần liên hệ họ qua email."
@@ -124,6 +152,15 @@
             ["10", "Dương Thị Lan", "2025-12-05", "3"]
           ],
           "more": 7
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "don_gan_nhat", "so_don"],
+          "rows": [
+            ["5", "Evan  Brooks", "2024-06-07", "1"],
+            ["2", "bob martin", "2024-09-03", "2"],
+            ["1", "Alice Carter", "2025-01-08", "3"]
+          ],
+          "total": 10
         },
         "after": [
           {

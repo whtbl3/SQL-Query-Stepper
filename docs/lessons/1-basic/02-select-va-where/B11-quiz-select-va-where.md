@@ -8,29 +8,19 @@ Bạn vừa đi qua bảy bài học đầu tiên về `SELECT` và `WHERE`: ch�
 
 #### Câu 1
 
-Bảng `products` có 20 dòng. Kết quả của câu lệnh sau có kích thước thế nào?
+Câu lệnh sau lấy ra những gì?
 
 ```sql
 SELECT product_name, price
 FROM products;
 ```
 
-- A. 2 cột, 20 dòng
-- B. 2 cột, 2 dòng
-- C. 6 cột, 20 dòng
-- D. 20 cột, 2 dòng
+- A. Cột `product_name` và `price` của mọi sản phẩm
+- B. Cột `product_name` và `price` của sản phẩm đầu tiên
+- C. Mọi cột, nhưng chỉ những sản phẩm đã có giá
+- D. Báo lỗi vì thiếu `WHERE`
 
-**Đáp án: A.** `SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng.
-
-**Kết quả:**
-
-| product_name | price |
-|---|---|
-| Áo thun nam basic | 150 |
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-
-*… và 17 dòng nữa*
+**Đáp án: A.** `SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại.
 
 #### Câu 2
 
@@ -47,16 +37,6 @@ FROM employees;
 - D. Một cột tên `full_name`, chứa chức danh
 
 **Đáp án: B.** Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`.
-
-**Kết quả:**
-
-| job_title |
-|---|
-| Nguyễn Minh Quân |
-| Trần Thu Hà |
-| Lê Hoàng Nam |
-
-*… và 14 dòng nữa*
 
 #### Câu 3
 
@@ -82,26 +62,14 @@ Hệ thống xử lý câu lệnh `SELECT full_name FROM employees;` theo thứ 
 
 #### Câu 5
 
-Câu lệnh sau cho kết quả gì?
-
-```sql
-SELECT fullname
-FROM employees;
-```
+Bảng `employees` có cột `full_name`. Câu lệnh `SELECT fullname FROM employees;` cho kết quả gì?
 
 - A. Cột họ tên của nhân viên
 - B. Một bảng rỗng
 - C. Thông báo lỗi vì không có cột `fullname`
 - D. Tất cả các cột
 
-**Đáp án: C.** Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng.
-
-**Lỗi**
-
-```text
-Binder Error: Referenced column "fullname" not found in FROM clause!
-Candidate bindings: "full_name", "phone", "salary"
-```
+**Đáp án: C.** Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`.
 
 ### B05 · Biểu thức và alias trong SELECT
 
@@ -121,23 +89,9 @@ FROM products;
 
 **Đáp án: C.** Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức.
 
-**Kết quả:**
-
-| product_name | gia_gap_doi |
-|---|---|
-| Áo thun nam basic | 300 |
-| Áo sơ mi nữ | 640 |
-| Áo khoác gió | 900 |
-
-*… và 17 dòng nữa*
-
 #### Câu 2
 
-Sản phẩm "Áo len cổ lọ" có `price` là `NULL` và `stock` là 50. Câu lệnh sau trả về gì?
-
-```sql
-SELECT NULL * 50 AS gia_tri_ton;
-```
+Sản phẩm "Wool Sweater" có `price` là `NULL` và `stock` là 50. Với sản phẩm này, `price * stock` cho ra gì?
 
 - A. `0`
 - B. `50`
@@ -145,12 +99,6 @@ SELECT NULL * 50 AS gia_tri_ton;
 - D. Báo lỗi
 
 **Đáp án: C.** Phép tính có một vế là `NULL` thì kết quả là `NULL`. Hệ thống không tự thay `NULL` bằng 0.
-
-**Kết quả:**
-
-| gia_tri_ton |
-|---|
-| NULL |
 
 #### Câu 3
 
@@ -165,29 +113,19 @@ Alias nào hợp lệ theo chuẩn SQL?
 
 #### Câu 4
 
-Giám đốc có lương tháng 60000 (nghìn đồng). Trong kết quả dưới đây, `luong_nam` của giám đốc bằng bao nhiêu?
+Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?
 
 ```sql
 SELECT full_name, salary * 12 AS luong_nam
 FROM employees;
 ```
 
-- A. 60000
-- B. 72000
-- C. 720000
-- D. 5000
+- A. 12000
+- B. 14400
+- C. 144000
+- D. 1000
 
-**Đáp án: C.** 60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm.
-
-**Kết quả:**
-
-| full_name | luong_nam |
-|---|---|
-| Nguyễn Minh Quân | 720000 |
-| Trần Thu Hà | 420000 |
-| Lê Hoàng Nam | 456000 |
-
-*… và 14 dòng nữa*
+**Đáp án: C.** Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm.
 
 #### Câu 5
 
@@ -204,61 +142,35 @@ Vì sao alias dùng được trong `ORDER BY` nhưng không nên dùng trong `WH
 
 #### Câu 1
 
-Câu lệnh sau trả về bao nhiêu dòng?
+Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?
 
-```sql
-SELECT full_name
-FROM employees
-WHERE salary > 20000;
-```
+- A. 1
+- B. 2
+- C. 3
+- D. 4
 
-- A. 7
-- B. 8
-- C. 9
-- D. 17
-
-**Đáp án: B.** Có 8 nhân viên lương trên 20000. Nhân viên lương đúng 20000 không thỏa điều kiện `> 20000`.
-
-**Kết quả:**
-
-| full_name |
-|---|
-| Nguyễn Minh Quân |
-| Trần Thu Hà |
-| Lê Hoàng Nam |
-| Phạm Ngọc Lan |
-| Võ Đức Thịnh |
-| Hoàng Anh Tuấn |
-| Đỗ Quang Huy |
-| Lý Thanh Tâm |
+**Đáp án: B.** Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`.
 
 #### Câu 2
 
-Câu lệnh sau trả về gì?
+Cột `city` của bảng `customers` ghi `'New York'`. Câu lệnh sau trả về gì?
 
 ```sql
 SELECT full_name
 FROM customers
-WHERE city = 'hà nội';
+WHERE city = 'new york';
 ```
 
-- A. 5 khách hàng ở Hà Nội
+- A. Các khách hàng ở New York
 - B. 0 dòng
 - C. Thông báo lỗi
-- D. Tất cả 15 khách hàng
+- D. Tất cả khách hàng
 
-**Đáp án: B.** Dữ liệu ghi `Hà Nội` với chữ H viết hoa, nên không dòng nào khớp `hà nội`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi.
-
-**Kết quả:**
-
-*(Không có dòng nào)*
-
-| full_name |
-|---|
+**Đáp án: B.** So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng.
 
 #### Câu 3
 
-Vì sao có thể viết `WHERE salary > 20000` trong khi `SELECT` không có cột `salary`?
+Vì sao có thể viết `WHERE salary > 5000` trong khi `SELECT` không có cột `salary`?
 
 - A. Vì hệ thống tự thêm `salary` vào kết quả
 - B. Vì `WHERE` được xử lý trước `SELECT`, trên bảng có đầy đủ các cột
@@ -293,53 +205,25 @@ Bạn muốn lấy các đơn đặt **từ ngày 01/11/2025 trở đi**. Điề
 
 #### Câu 1
 
-Phòng Kỹ thuật (`department_id = 3`) có 4 nhân viên với lương 38000, 28000, 28000 và 20000. Câu lệnh sau trả về bao nhiêu dòng?
+Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?
 
-```sql
-SELECT full_name
-FROM employees
-WHERE department_id = 3 AND salary > 25000;
-```
+- A. Chỉ người lương 7600
+- B. Người lương 7600 và người lương 5600
+- C. Cả ba người
+- D. Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào
 
-- A. 1
-- B. 2
-- C. 3
-- D. 4
-
-**Đáp án: C.** Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại.
-
-**Kết quả:**
-
-| full_name |
-|---|
-| Lê Hoàng Nam |
-| Đỗ Quang Huy |
-| Lý Thanh Tâm |
+**Đáp án: B.** `AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu.
 
 #### Câu 2
 
-Có 2 sản phẩm giá dưới 100 (cùng giá 90, tồn kho 200 và 300) và 2 sản phẩm tồn kho trên 200 (tồn kho 300 và 500). Câu lệnh sau trả về bao nhiêu dòng?
+Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?
 
-```sql
-SELECT product_name, price, stock
-FROM products
-WHERE price < 100 OR stock > 200;
-```
+- A. X và Y
+- B. X, Y và W
+- C. Chỉ X
+- D. X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế
 
-- A. 2
-- B. 3
-- C. 4
-- D. 5
-
-**Đáp án: B.** Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3.
-
-**Kết quả:**
-
-| product_name | price | stock |
-|---|---|---|
-| Hộp đựng tai nghe | 90 | 200 |
-| Cáp sạc USB-C | 90 | 300 |
-| Ốp lưng điện thoại | 120 | 500 |
+**Đáp án: B.** X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng.
 
 #### Câu 3
 
@@ -359,21 +243,15 @@ Câu lệnh sau cho kết quả gì?
 ```sql
 SELECT full_name
 FROM customers
-WHERE city = 'Hà Nội' OR 'Đà Nẵng';
+WHERE city = 'New York' OR 'Chicago';
 ```
 
-- A. 7 khách ở Hà Nội và Đà Nẵng
-- B. 5 khách ở Hà Nội
+- A. Các khách ở New York và Chicago
+- B. Chỉ các khách ở New York
 - C. 0 dòng
 - D. Thông báo lỗi
 
-**Đáp án: D.** Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai.
-
-**Lỗi**
-
-```text
-Conversion Error: Could not convert string 'Đà Nẵng' to BOOL
-```
+**Đáp án: D.** Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai.
 
 #### Câu 5
 
@@ -401,54 +279,33 @@ Yêu cầu "liệt kê đơn hàng thanh toán bằng thẻ hoặc chuyển kho�
 
 #### Câu 2
 
-Danh mục 4 có 4 sản phẩm (giá 150, 320, 450 và `NULL`); danh mục 5 có 2 sản phẩm (giá 420 và 180). Câu lệnh sau trả về bao nhiêu dòng?
+Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?
 
 ```sql
-SELECT product_name
-FROM products
-WHERE category_id = 4 OR category_id = 5 AND price < 300;
+WHERE category_id = 1 OR category_id = 4 AND price < 40
 ```
 
-- A. 2
-- B. 3
-- C. 5
-- D. 6
+- A. Hai sản phẩm giá 15 và 32
+- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
+- C. Chỉ ba sản phẩm danh mục 1
+- D. Không sản phẩm nào
 
-**Đáp án: C.** Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180.
-
-**Kết quả:**
-
-| product_name |
-|---|
-| Áo thun nam basic |
-| Áo sơ mi nữ |
-| Áo khoác gió |
-| Quần short thể thao |
-| Áo len cổ lọ |
+**Đáp án: B.** Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40.
 
 #### Câu 3
 
-Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Câu lệnh trả về bao nhiêu dòng?
+Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?
 
 ```sql
-SELECT product_name
-FROM products
-WHERE (category_id = 4 OR category_id = 5) AND price < 300;
+WHERE (category_id = 1 OR category_id = 4) AND price < 40
 ```
 
-- A. 2
-- B. 3
-- C. 5
-- D. 6
+- A. Hai sản phẩm giá 15 và 32
+- B. Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4
+- C. Chỉ ba sản phẩm danh mục 1
+- D. Không sản phẩm nào
 
-**Đáp án: A.** Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300.
-
-**Kết quả:**
-
-| product_name |
-|---|
-| Áo thun nam basic |
-| Quần short thể thao |
+**Đáp án: A.** Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại.
 
 #### Câu 4
 
@@ -463,127 +320,77 @@ WHERE (category_id = 4 OR category_id = 5) AND price < 300;
 
 #### Câu 5
 
-Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 16000. Cách viết nào đúng?
+Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. Cách viết nào đúng?
 
-- A. `WHERE department_id = 2 OR department_id = 4 AND salary > 16000`
-- B. `WHERE (department_id = 2 OR department_id = 4) AND salary > 16000`
-- C. `WHERE department_id = 2 AND department_id = 4 AND salary > 16000`
-- D. `WHERE (department_id = 2 OR department_id = 4 AND salary > 16000)`
+- A. `WHERE department_id = 2 OR department_id = 4 AND salary > 4000`
+- B. `WHERE (department_id = 2 OR department_id = 4) AND salary > 4000`
+- C. `WHERE department_id = 2 AND department_id = 4 AND salary > 4000`
+- D. `WHERE (department_id = 2 OR department_id = 4 AND salary > 4000)`
 
-**Đáp án: B.** Ngoặc phải bao quanh phần "hoặc". A và D cùng được hiểu là "phòng 2, hoặc (phòng 4 và lương trên 16000)"; C luôn rỗng.
+**Đáp án: B.** Ngoặc phải bao quanh phần "hoặc". A và D cùng được hiểu là "phòng 2, hoặc (phòng 4 và lương trên 4000)"; C luôn rỗng.
 
 ### B09 · IN, BETWEEN, LIKE, IS NULL
 
 #### Câu 1
 
-Có 2 sản phẩm giá 320, 1 sản phẩm giá 420 và 1 sản phẩm giá 450. Câu lệnh sau trả về bao nhiêu dòng?
+Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?
 
-```sql
-SELECT product_name, price
-FROM products
-WHERE price BETWEEN 320 AND 450;
-```
+- A. Chỉ 45
+- B. 42 và 45
+- C. 42, 45 và 89
+- D. Cả bốn
 
-- A. 1
-- B. 2
-- C. 3
-- D. 4
-
-**Đáp án: D.** `BETWEEN` tính cả hai đầu mút, nên các sản phẩm giá đúng 320 và đúng 450 đều được giữ.
-
-**Kết quả:**
-
-| product_name | price |
-|---|---|
-| Áo sơ mi nữ | 320 |
-| Áo khoác gió | 450 |
-| Quần jean nam | 420 |
-| Chảo chống dính 26cm | 320 |
+**Đáp án: C.** `BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng.
 
 #### Câu 2
 
-Câu lệnh sau trả về bao nhiêu dòng?
+Ba sản phẩm có tên "Nova Phone", "Nova Phone Pro" và "Phone Case". Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào?
 
-```sql
-SELECT product_name
-FROM products
-WHERE product_name LIKE 'Tai nghe%';
-```
+- A. Cả ba
+- B. Chỉ "Phone Case"
+- C. "Nova Phone" và "Nova Phone Pro"
+- D. Không sản phẩm nào
 
-- A. 1
-- B. 2
-- C. 3
-- D. 0
-
-**Đáp án: B.** Mẫu yêu cầu tên **bắt đầu** bằng "Tai nghe" (chữ T hoa): "Tai nghe Bluetooth Q2" và "Tai nghe chụp tai Studio". "Hộp đựng tai nghe" không bắt đầu bằng cụm này.
-
-**Kết quả:**
-
-| product_name |
-|---|
-| Tai nghe Bluetooth Q2 |
-| Tai nghe chụp tai Studio |
+**Đáp án: B.** Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng "Phone". Hai tên kia có "Phone" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`.
 
 #### Câu 3
 
-Mẫu `LIKE` nào tìm tên khách hàng có chữ "Văn" ở **bất kỳ vị trí nào**?
+Mẫu `LIKE` nào tìm tên khách hàng có chữ "Lee" ở **bất kỳ vị trí nào**?
 
-- A. `'Văn'`
-- B. `'Văn%'`
-- C. `'%Văn%'`
-- D. `'_Văn_'`
+- A. `'Lee'`
+- B. `'Lee%'`
+- C. `'%Lee%'`
+- D. `'_Lee_'`
 
-**Đáp án: C.** `%` ở hai bên cho phép "Văn" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng "Văn"; D yêu cầu đúng một ký tự trước và sau.
+**Đáp án: C.** `%` ở hai bên cho phép "Lee" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng "Lee"; D yêu cầu đúng một ký tự trước và sau.
 
 #### Câu 4
 
-Có 15 khách, trong đó 5 khách ở Hà Nội và 3 khách ở TP. Hồ Chí Minh; mọi khách đều có thành phố. Câu lệnh sau trả về bao nhiêu dòng?
+Khách hàng sống ở New York, Chicago, Boston và Austin; ai cũng có thành phố. Điều kiện `WHERE city NOT IN ('New York', 'Chicago')` giữ khách ở đâu?
 
-```sql
-SELECT full_name, city
-FROM customers
-WHERE city NOT IN ('Hà Nội', 'TP. Hồ Chí Minh');
-```
+- A. New York và Chicago
+- B. Boston và Austin
+- C. Chỉ Boston
+- D. Không ai cả
 
-- A. 7
-- B. 8
-- C. 10
-- D. 12
-
-**Đáp án: A.** 15 − 5 − 3 = 7 khách ở các thành phố còn lại.
-
-**Kết quả:**
-
-| full_name | city |
-|---|---|
-|   Lê Văn Cường | Đà Nẵng |
-| Hoàng  Minh Đức | Cần Thơ |
-| Đỗ Văn Giang | Hải Phòng |
-| Ngô Quốc Khánh | Đà Nẵng |
-| Dương Thị Lan | Nha Trang |
-| Hồ Văn Phát | Cần Thơ |
-| Kiều Thị Quyên | Nha Trang |
+**Đáp án: B.** `NOT IN` lấy những dòng **không** thuộc danh sách: mọi thành phố trừ New York và Chicago.
 
 #### Câu 5
 
-Bạn muốn tìm sản phẩm có chữ "sạc" trong tên, không phân biệt hoa thường. Điều kiện nào chạy đúng trên mọi hệ?
+Bạn muốn tìm sản phẩm có chữ "case" trong tên, không phân biệt hoa thường. Điều kiện nào chạy đúng trên mọi hệ?
 
-- A. `product_name LIKE '%sạc%'`
-- B. `LOWER(product_name) LIKE '%sạc%'`
-- C. `LOWER(product_name) LIKE '%Sạc%'`
-- D. `product_name ILIKE '%sạc%'`
+- A. `product_name LIKE '%case%'`
+- B. `LOWER(product_name) LIKE '%case%'`
+- C. `LOWER(product_name) LIKE '%Case%'`
+- D. `product_name ILIKE '%case%'`
 
-**Đáp án: B.** A bỏ sót tên viết hoa chữ đầu như "Sạc nhanh 20W"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server.
+**Đáp án: B.** A bỏ sót tên viết hoa như "Phone Case"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server.
 
 ### B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng
 
 #### Câu 1
 
-Câu lệnh sau trả về gì?
-
-```sql
-SELECT NULL = NULL AS kq;
-```
+`SELECT NULL = NULL AS kq;` trả về gì?
 
 - A. `true`
 - B. `false`
@@ -592,62 +399,27 @@ SELECT NULL = NULL AS kq;
 
 **Đáp án: C.** Hai giá trị không biết có bằng nhau không? Không biết. So sánh với `NULL` luôn cho `NULL`.
 
-**Kết quả:**
-
-| kq |
-|---|
-| NULL |
-
 #### Câu 2
 
-Có 4 nhân viên chưa có số điện thoại. Câu lệnh sau trả về bao nhiêu dòng?
+Bảng `employees` có vài nhân viên chưa có số điện thoại. Điều kiện `WHERE phone = NULL` giữ những dòng nào?
 
-```sql
-SELECT full_name
-FROM employees
-WHERE phone = NULL;
-```
-
-- A. 0
-- B. 4
-- C. 13
+- A. Không dòng nào
+- B. Những nhân viên chưa có số điện thoại
+- C. Những nhân viên đã có số điện thoại
 - D. Báo lỗi
 
-**Đáp án: A.** `phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`.
-
-**Kết quả:**
-
-*(Không có dòng nào)*
-
-| full_name |
-|---|
+**Đáp án: A.** `phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`.
 
 #### Câu 3
 
-Bảng `products` có 20 sản phẩm: 1 sản phẩm giá 150 và 1 sản phẩm chưa có giá. Câu lệnh sau trả về bao nhiêu dòng?
+Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?
 
-```sql
-SELECT product_name
-FROM products
-WHERE price <> 150;
-```
+- A. Chỉ sản phẩm giá 32
+- B. Sản phẩm giá 32 và sản phẩm chưa có giá
+- C. Cả ba
+- D. Không sản phẩm nào
 
-- A. 20
-- B. 19
-- C. 18
-- D. 1
-
-**Đáp án: C.** Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là "không biết".
-
-**Kết quả:**
-
-| product_name |
-|---|
-| Áo sơ mi nữ |
-| Áo khoác gió |
-| Quần jean nam |
-
-*… và 15 dòng nữa*
+**Đáp án: A.** Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là "không biết". Muốn giữ nó, thêm `OR price IS NULL`.
 
 #### Câu 4
 
@@ -675,110 +447,47 @@ Phát biểu nào đúng về `NULL`?
 
 ### Câu 1
 
-Phòng 3 có các mức lương 38000, 28000, 28000, 20000; phòng 4 có 32000, 18000, 17000. Câu lệnh sau trả về bao nhiêu dòng?
+Bạn cần nhân viên phòng 3 hoặc phòng 4 có lương năm (lương tháng × 12) từ 60000 trở lên. Điều kiện nào đúng theo chuẩn SQL?
 
-```sql
-SELECT full_name, salary * 12 AS luong_nam
-FROM employees
-WHERE department_id IN (3, 4) AND salary * 12 >= 300000;
-```
+- A. `WHERE department_id IN (3, 4) AND luong_nam >= 60000`, với `salary * 12 AS luong_nam` trong `SELECT`
+- B. `WHERE department_id IN (3, 4) AND salary * 12 >= 60000`
+- C. `WHERE department_id = 3 OR 4 AND salary * 12 >= 60000`
+- D. `WHERE department_id IN (3, 4) OR salary * 12 >= 60000`
 
-- A. 2
-- B. 3
-- C. 4
-- D. 7
-
-**Đáp án: C.** Lương năm từ 300000 trở lên tương đương lương tháng từ 25000 trở lên: 38000, 28000, 28000 (phòng 3) và 32000 (phòng 4). Điều kiện được viết lại bằng biểu thức `salary * 12` vì alias `luong_nam` chưa tồn tại ở bước `WHERE`.
-
-**Kết quả:**
-
-| full_name | luong_nam |
-|---|---|
-| Lê Hoàng Nam | 456000 |
-| Phạm Ngọc Lan | 384000 |
-| Đỗ Quang Huy | 336000 |
-| Lý Thanh Tâm | 336000 |
+**Đáp án: B.** Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác.
 
 ### Câu 2
 
-Bạn muốn tìm các **phụ kiện điện tử** (`category_id = 7`) đang **hết hàng hoặc có giá trên 1000**. Câu lệnh nào đúng ý?
+Bạn muốn tìm các **phụ kiện** (`category_id = 6`) đang **hết hàng hoặc có giá trên 50**. Điều kiện nào đúng ý?
 
-- A. `WHERE category_id = 7 AND stock = 0 OR price > 1000`
-- B. `WHERE category_id = 7 AND (stock = 0 OR price > 1000)`
-- C. `WHERE (category_id = 7 AND stock = 0) OR price > 1000`
-- D. `WHERE category_id = 7 OR stock = 0 AND price > 1000`
+- A. `WHERE category_id = 6 AND stock = 0 OR price > 50`
+- B. `WHERE category_id = 6 AND (stock = 0 OR price > 50)`
+- C. `WHERE (category_id = 6 AND stock = 0) OR price > 50`
+- D. `WHERE category_id = 6 OR stock = 0 AND price > 50`
 
-**Đáp án: B.** Phần "hết hàng hoặc giá trên 1000" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) và lấy cả điện thoại giá trên 1000; D lấy mọi phụ kiện.
-
-```sql
-SELECT product_name, category_id, price, stock
-FROM products
-WHERE category_id = 7 AND (stock = 0 OR price > 1000);
-```
-
-**Kết quả:**
-
-| product_name | category_id | price | stock |
-|---|---|---|---|
-| Tai nghe chụp tai Studio | 7 | 1290 | 12 |
-| Đồng hồ thông minh Fit | 7 | 2490 | 18 |
+**Đáp án: B.** Phần "hết hàng hoặc giá trên 50" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện.
 
 ### Câu 3
 
-Bảng `employees` có 17 nhân viên; 4 người chưa có số điện thoại, 13 người còn lại có số bắt đầu bằng `0903`. Câu lệnh sau trả về bao nhiêu dòng?
+Bốn nhân viên có số điện thoại `'555-0101'`, `'555-0102'`, `NULL` và `NULL`. Điều kiện `WHERE phone LIKE '555%'` giữ ai?
 
-```sql
-SELECT full_name, phone
-FROM employees
-WHERE phone LIKE '0903%';
-```
+- A. Hai người có số điện thoại
+- B. Cả bốn người
+- C. Hai người chưa có số
+- D. Không ai cả
 
-- A. 17
-- B. 13
-- C. 4
-- D. 0
-
-**Đáp án: B.** Với 4 nhân viên có `phone` là `NULL`, phép `LIKE` cho kết quả "không biết", nên họ bị loại.
-
-**Kết quả:**
-
-| full_name | phone |
-|---|---|
-| Nguyễn Minh Quân | 0903000001 |
-| Trần Thu Hà | 0903000002 |
-| Lê Hoàng Nam | 0903000003 |
-
-*… và 10 dòng nữa*
+**Đáp án: A.** Với ô `NULL`, `LIKE` cho kết quả "không biết", nên hai người chưa có số bị loại cùng với mọi dòng không khớp mẫu.
 
 ### Câu 4
 
-Lương của 17 nhân viên là: 60000, 35000, 38000, 32000, 25000, 15000, 15000, 22000, 13000, 28000, 28000, 20000, 18000, 17000, 11000, 11000, 6000. Câu lệnh sau trả về bao nhiêu dòng?
+Năm nhân viên có lương 12000, 7000, 5000, 3000 và 2600. Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những mức lương nào?
 
-```sql
-SELECT full_name, salary
-FROM employees
-WHERE salary NOT BETWEEN 15000 AND 30000;
-```
+- A. 12000 và 2600
+- B. 12000, 7000, 3000 và 2600
+- C. Chỉ 5000
+- D. Chỉ 12000
 
-- A. 6
-- B. 8
-- C. 9
-- D. 11
-
-**Đáp án: B.** `BETWEEN` tính cả hai đầu, nên hai người lương đúng 15000 nằm **trong** khoảng và bị `NOT` loại. Ngoài khoảng là 60000, 35000, 38000, 32000 (trên 30000) và 13000, 11000, 11000, 6000 (dưới 15000).
-
-**Kết quả:**
-
-| full_name | salary |
-|---|---|
-| Nguyễn Minh Quân | 60000 |
-| Trần Thu Hà | 35000 |
-| Lê Hoàng Nam | 38000 |
-| Phạm Ngọc Lan | 32000 |
-| Ngô Thị Hương | 13000 |
-| Huỳnh Văn Phúc | 11000 |
-| Châu Ngọc Ánh | 11000 |
-| Tạ Minh Khoa | 6000 |
+**Đáp án: A.** `BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài.
 
 ### Câu 5
 

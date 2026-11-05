@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-04",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -304,6 +305,15 @@
           ],
           "more": 14
         },
+        "preview": {
+          "columns": ["supplier_name", "product_name"],
+          "rows": [
+            ["Bolt Electronics", "Nova Phone"],
+            ["Bolt Electronics", "Nova Phone Pro"],
+            ["Bolt Electronics", "Wireless Earbuds"]
+          ],
+          "total": 11
+        },
         "after": [
           {
             "text": "\"Linh kiện Bắc Hà\" có một dòng với `product_name` là `NULL`, còn \"Bình giữ nhiệt 500ml\" (chưa rõ nhà cung cấp) không xuất hiện. Nếu bạn chỉ đổi `RIGHT` thành `LEFT` mà quên đổi chỗ hai bảng, kết quả sẽ ngược lại: có sản phẩm chưa rõ nhà cung cấp và mất \"Linh kiện Bắc Hà\"."
@@ -335,6 +345,11 @@
             ["Thời trang", "0"],
             ["Điện tử", "0"]
           ]
+        },
+        "preview": {
+          "columns": ["category_name", "so_sp"],
+          "rows": [["Accessories", "3"], ["Clothing", "3"], ["Home", "2"]],
+          "total": 6
         },
         "after": [
           {

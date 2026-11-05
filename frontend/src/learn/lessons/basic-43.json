@@ -1,5 +1,6 @@
 {
   "unit": "basic-43",
+  "legacy": true,
   "minutes": 2,
   "learn": {
     "blocks": [
@@ -334,6 +335,11 @@
         "result": {
           "table": [["category_id", "so_sp"], ["7", "7"], ["8", "5"], ["4", "4"]]
         },
+        "preview": {
+          "columns": ["category_id", "so_sp"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Ba danh mục thỏa điều kiện: 7, 8 và 4."
@@ -364,6 +370,11 @@
             ["2023", "2"]
           ]
         },
+        "preview": {
+          "columns": ["nam", "so_nguoi"],
+          "rows": [["2016", "2"], ["2018", "2"], ["2019", "2"]],
+          "total": 3
+        },
         "after": [
           {
             "text": "Có 7 năm như vậy. Viết `HAVING so_nguoi >= 2` vẫn chạy trong môi trường học, nhưng PostgreSQL sẽ báo lỗi."
@@ -390,6 +401,11 @@
             ["8", "6"],
             ["11", "6"]
           ]
+        },
+        "preview": {
+          "columns": ["product_id", "tong_so_luong"],
+          "rows": [["9", "9"], ["1", "6"]],
+          "total": 2
         },
         "after": [
           {

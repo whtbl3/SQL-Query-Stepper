@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-40",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -359,6 +360,15 @@
           ],
           "more": 10
         },
+        "preview": {
+          "columns": ["year", "month", "doanh_thu", "luy_ke_nam"],
+          "rows": [
+            ["2024", "1", "42", "42"],
+            ["2024", "2", "611", "653"],
+            ["2024", "3", "89", "742"]
+          ],
+          "total": 24
+        },
         "after": [
           {
             "text": "Lũy kế của tháng 12/2024 là 41950, và tháng 1/2025 bắt đầu lại từ 2190. Đặt hai năm cạnh nhau, bạn thấy lũy kế của năm 2025 đi sau năm 2024 suốt cả năm; khoảng cách được thu hẹp mạnh trong quý 4, nhưng chưa đủ để vượt lên."
@@ -394,6 +404,11 @@
             ["12", "36640", "91.6"]
           ]
         },
+        "preview": {
+          "columns": ["month", "luy_ke", "phan_tram"],
+          "rows": [["1", "84", "0.2"], ["2", "84", "0.2"], ["3", "84", "0.2"]],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đến hết tháng 12, cửa hàng hoàn thành 91,6% chỉ tiêu. Điều đáng chú ý là đến hết tháng 9, con số mới chỉ khoảng 36%: hơn một nửa chỉ tiêu được hoàn thành chỉ trong ba tháng cuối năm. Đây là kiểu thông tin mà bảng lũy kế giúp ban lãnh đạo nhìn thấy sớm."
@@ -421,6 +436,15 @@
             ["25", "2025-05-30", "1", "5"],
             ["32", "2025-11-11", "1", "6"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "quantity", "da_xuat"],
+          "rows": [
+            ["1", "2024-01-05", "1", "1"],
+            ["2", "2024-02-18", "1", "2"],
+            ["10", "2024-12-12", "2", "4"]
+          ],
+          "total": 4
         },
         "after": [
           {

@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-31",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -362,6 +363,11 @@
         "result": {
           "table": [["tham_nien", "so_nguoi"], ["Lâu năm", "4"], ["Trung bình", "8"], ["Mới", "5"]]
         },
+        "preview": {
+          "columns": ["tham_nien", "so_nguoi"],
+          "rows": [["Lâu năm", "4"], ["Trung bình", "6"], ["Mới", "2"]],
+          "total": 3
+        },
         "after": [
           {
             "text": "4 người lâu năm, 8 người thâm niên trung bình và 5 người mới. Sắp theo `tham_nien` sẽ cho thứ tự chữ cái \"Lâu năm\", \"Mới\", \"Trung bình\", không có nghĩa gì; `ORDER BY MIN(hire_date)` sắp các nhóm theo người vào làm sớm nhất của mỗi nhóm, nên thứ tự đúng với ý nghĩa thâm niên."
@@ -392,6 +398,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["full_name", "department_name", "trang_thai"],
+          "rows": [
+            ["Ada Lovelace", "Engineering", "khớp"],
+            ["Nora Kim", "Engineering", "khớp"],
+            ["Sam Patel", "Engineering", "khớp"]
+          ],
+          "total": 13
+        },
         "after": [
           {
             "text": "Cùng 18 dòng như bài I17, nhưng câu lệnh ngắn hơn một nửa, và chỉ đọc hai bảng một lần. Đây là ví dụ điển hình: khi bạn từng phải dùng `UNION ALL` chỉ để gắn những nhãn khác nhau cho những dòng khác nhau, `CASE` thường là cách viết gọn hơn."
@@ -417,6 +432,11 @@
             ["Vừa", "10", "16860"],
             ["Nhỏ", "17", "11250"]
           ]
+        },
+        "preview": {
+          "columns": ["nhan", "so_don", "tong_tien"],
+          "rows": [["Nhỏ", "14", "3958"]],
+          "total": 1
         },
         "after": [
           {

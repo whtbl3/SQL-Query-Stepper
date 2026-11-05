@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-41",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -364,6 +365,15 @@
           ],
           "more": 9
         },
+        "preview": {
+          "columns": ["full_name", "salary", "luong_nguoi_tren", "kem"],
+          "rows": [
+            ["Grace Hopper", "12000", "NULL", "NULL"],
+            ["Ada Lovelace", "7600", "12000", "4400"],
+            ["Henry Ford", "7000", "7600", "600"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Khoảng cách lớn nhất nằm ngay ở đỉnh: giám đốc cao hơn người thứ hai tới 22000. Những người đồng lương có `kem` bằng 0. Khóa phụ `employee_id` trong `OVER` rất quan trọng ở đây: thiếu nó, với hai người đồng lương, ai đứng trên ai là không xác định."
@@ -393,6 +403,15 @@
             ["4", "PHẠM THỊ DUNG", "3", "218.0"]
           ],
           "more": 4
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_khoang", "tb_ngay"],
+          "rows": [
+            ["1", "Alice Carter", "2", "185"],
+            ["2", "bob martin", "1", "198"],
+            ["4", "DANA LEE ", "2", "308"]
+          ],
+          "total": 5
         },
         "after": [
           {
@@ -428,6 +447,11 @@
             ["11", "5420", "Giảm"],
             ["12", "7570", "Tăng"]
           ]
+        },
+        "preview": {
+          "columns": ["month", "doanh_thu", "xu_huong"],
+          "rows": [["1", "84", "Chưa có dữ liệu"], ["2", "0", "Giảm"], ["3", "0", "Đi ngang"]],
+          "total": 12
         },
         "after": [
           {

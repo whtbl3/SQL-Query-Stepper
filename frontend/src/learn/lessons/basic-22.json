@@ -1,5 +1,6 @@
 {
   "unit": "basic-22",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -29,6 +30,11 @@
             ["Tai nghe chụp tai Studio", "1290"]
           ]
         },
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"], ["Chef Knife Set", "89"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "Viết `ORDER BY price DESC NULLS LAST LIMIT 5` cũng đúng. Còn nếu chỉ viết `ORDER BY price DESC LIMIT 5`, kết quả trong môi trường học vẫn đúng, nhưng trên PostgreSQL, \"Áo len cổ lọ\" chưa có giá sẽ đứng đầu danh sách."
@@ -55,6 +61,11 @@
             ["Tai nghe Bluetooth Q2", "650", "80"]
           ]
         },
+        "preview": {
+          "columns": ["product_name", "price", "stock"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Kết quả là đồng hồ thông minh, tai nghe chụp tai và tai nghe Bluetooth. Nếu quên điều kiện danh mục, hai chiếc điện thoại (danh mục 6) sẽ chiếm hai vị trí đầu."
@@ -75,6 +86,11 @@
         "hint": "sắp giá giảm dần, bỏ qua sản phẩm đắt nhất, lấy một dòng.",
         "result": {
           "table": [["product_name", "price"], ["Điện thoại Nova 5", "5990"]]
+        },
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Nova Phone", "599"]],
+          "total": 1
         },
         "after": [
           {
@@ -104,6 +120,15 @@
             ["Điện thoại Nova 5 Pro", "8990", "10", "89900"],
             ["Ốp lưng điện thoại", "120", "500", "60000"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "stock", "gia_tri_ton"],
+          "rows": [
+            ["Nova Phone", "599", "25", "14975"],
+            ["Nova Phone Pro", "899", "10", "8990"],
+            ["Wireless Earbuds", "65", "80", "5200"]
+          ],
+          "total": 3
         },
         "after": [
           {

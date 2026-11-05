@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-36",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -39,6 +40,11 @@
             ["12", "1", "990"]
           ]
         },
+        "preview": {
+          "columns": ["month", "so_don", "doanh_thu"],
+          "rows": [["1", "1", "42"], ["2", "1", "611"], ["3", "1", "89"]],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đủ 12 tháng, và tháng 8 hiện rõ với 0 đơn, 0 đồng. Bài này dùng gần như mọi thứ của hai chương vừa qua: bảng lịch, `LEFT JOIN` với điều kiện trong `ON`, `COUNT` một cột của bảng phải để đếm đúng số 0, và `COALESCE` để biến tổng `NULL` thành 0."
@@ -74,6 +80,11 @@
             ["12", "0", "0", "4", "4"]
           ]
         },
+        "preview": {
+          "columns": ["month", "da_giao", "da_huy", "dang_mo", "tong"],
+          "rows": [["1", "1", "0", "0", "1"], ["2", "0", "1", "0", "1"], ["3", "0", "0", "0", "0"]],
+          "total": 12
+        },
         "after": [
           {
             "text": "Tháng 3 có mọi cột bằng 0; tháng 12 có 4 đơn, tất cả vẫn đang mở. Với tháng trống, dòng ghép duy nhất có `o.status` là `NULL`, nên mọi `CASE` đều đi tới `ELSE 0`, và các cột tự động bằng 0 mà không cần `COALESCE`."
@@ -94,19 +105,13 @@
         "reference": "WITH dt_thang AS (\n    SELECT m.month_start,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2024\n    GROUP BY m.month_start\n)\nSELECT ROUND(AVG(doanh_thu), 1) AS dt_tb_thang\nFROM dt_thang",
         "names": [],
         "hint": "lấy bảng của Bài 1 làm một CTE, rồi tính `AVG` trên cột doanh thu. Thử bỏ `COALESCE` trong CTE và so sánh hai kết quả.",
-        "questions": [
-          {
-            "question": "Lấy trung bình từ bảng doanh thu theo tháng của bài B50 cho ra con số lớn hơn. Vì sao?",
-            "options": [
-              "Vì bảng của B50 tính cả các đơn bị hủy",
-              "Vì bảng của B50 không có dòng cho tháng không có đơn, nên chỉ chia cho 11 tháng",
-              "Vì `AVG` làm tròn khác nhau"
-            ],
-            "answer": 1
-          }
-        ],
         "result": {
           "table": [["dt_tb_thang"], ["3495.8"]]
+        },
+        "preview": {
+          "columns": ["dt_tb_thang"],
+          "rows": [["227.3"]],
+          "total": 1
         },
         "after": [
           {
@@ -142,6 +147,15 @@
             ["11", "7070", "5420", "-1650", "-23.3"],
             ["12", "990", "7570", "6580", "664.6"]
           ]
+        },
+        "preview": {
+          "columns": ["thang", "dt_2024", "dt_2025", "chenh_lech", "tang_truong"],
+          "rows": [
+            ["1", "42", "84", "42", "100"],
+            ["2", "611", "0", "-611", "-100"],
+            ["3", "89", "0", "-89", "-100"]
+          ],
+          "total": 12
         },
         "after": [
           {

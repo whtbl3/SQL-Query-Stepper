@@ -9,39 +9,25 @@
     "questions": [
       {
         "from": "B04 · SELECT: lấy cột và dòng",
-        "question": "Bảng `products` có 20 dòng. Kết quả của câu lệnh sau có kích thước thế nào?",
+        "question": "Câu lệnh sau lấy ra những gì?",
         "sql": "SELECT product_name, price\nFROM products;",
         "options": [
           {
-            "text": "2 cột, 20 dòng",
+            "text": "Cột `product_name` và `price` của mọi sản phẩm",
             "correct": true,
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "2 cột, 2 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "text": "Cột `product_name` và `price` của sản phẩm đầu tiên",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "6 cột, 20 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
+            "text": "Mọi cột, nhưng chỉ những sản phẩm đã có giá",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           },
           {
-            "text": "20 cột, 2 dòng",
-            "why": "`SELECT` chọn 2 cột; không có điều kiện lọc nên vẫn giữ đủ 20 dòng."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "price"],
-              ["Áo thun nam basic", "150"],
-              ["Áo sơ mi nữ", "320"],
-              ["Áo khoác gió", "450"]
-            ],
-            "more": 17
+            "text": "Báo lỗi vì thiếu `WHERE`",
+            "why": "`SELECT` chọn cột; không có `WHERE` nên mọi dòng của bảng đều được giữ lại."
           }
         ]
       },
@@ -66,15 +52,6 @@
           {
             "text": "Một cột tên `full_name`, chứa chức danh",
             "why": "Thiếu dấu phẩy nên `job_title` trở thành tên mới của cột `full_name`."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["job_title"], ["Nguyễn Minh Quân"], ["Trần Thu Hà"], ["Lê Hoàng Nam"]],
-            "more": 14
           }
         ]
       },
@@ -126,33 +103,24 @@
       },
       {
         "from": "B04 · SELECT: lấy cột và dòng",
-        "question": "Câu lệnh sau cho kết quả gì?",
-        "sql": "SELECT fullname\nFROM employees;",
+        "question": "Bảng `employees` có cột `full_name`. Câu lệnh `SELECT fullname FROM employees;` cho kết quả gì?",
         "options": [
           {
             "text": "Cột họ tên của nhân viên",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Một bảng rỗng",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Thông báo lỗi vì không có cột `fullname`",
             "correct": true,
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           },
           {
             "text": "Tất cả các cột",
-            "why": "Cột thật tên là `full_name`. Hệ thống không tự đoán tên cột mà báo lỗi và gợi ý tên gần đúng."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Lỗi**"
-          },
-          {
-            "plain": "Binder Error: Referenced column \"fullname\" not found in FROM clause!\nCandidate bindings: \"full_name\", \"phone\", \"salary\""
+            "why": "Hệ thống không tự đoán tên cột: nó báo lỗi và gợi ý tên gần đúng là `full_name`."
           }
         ]
       },
@@ -178,26 +146,11 @@
             "text": "`product_name`",
             "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
           }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "gia_gap_doi"],
-              ["Áo thun nam basic", "300"],
-              ["Áo sơ mi nữ", "640"],
-              ["Áo khoác gió", "900"]
-            ],
-            "more": 17
-          }
         ]
       },
       {
         "from": "B05 · Biểu thức và alias trong SELECT",
-        "question": "Sản phẩm \"Áo len cổ lọ\" có `price` là `NULL` và `stock` là 50. Câu lệnh sau trả về gì?",
-        "sql": "SELECT NULL * 50 AS gia_tri_ton;",
+        "question": "Sản phẩm \"Wool Sweater\" có `price` là `NULL` và `stock` là 50. Với sản phẩm này, `price * stock` cho ra gì?",
         "options": [
           {
             "text": "`0`",
@@ -215,14 +168,6 @@
           {
             "text": "Báo lỗi",
             "why": "Phép tính có một vế là `NULL` thì kết quả là `NULL`. Hệ thống không tự thay `NULL` bằng 0."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["gia_tri_ton"], ["NULL"]]
           }
         ]
       },
@@ -251,39 +196,25 @@
       },
       {
         "from": "B05 · Biểu thức và alias trong SELECT",
-        "question": "Giám đốc có lương tháng 60000 (nghìn đồng). Trong kết quả dưới đây, `luong_nam` của giám đốc bằng bao nhiêu?",
+        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?",
         "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees;",
         "options": [
           {
-            "text": "60000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "text": "12000",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "72000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "text": "14400",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "720000",
+            "text": "144000",
             "correct": true,
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           },
           {
-            "text": "5000",
-            "why": "60000 × 12 = 720000 nghìn đồng, tức 720 triệu đồng một năm."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["full_name", "luong_nam"],
-              ["Nguyễn Minh Quân", "720000"],
-              ["Trần Thu Hà", "420000"],
-              ["Lê Hoàng Nam", "456000"]
-            ],
-            "more": 14
+            "text": "1000",
+            "why": "Biểu thức được tính cho từng dòng: 12000 × 12 = 144000 đô la một năm."
           }
         ]
       },
@@ -312,84 +243,54 @@
       },
       {
         "from": "B06 · WHERE: lọc dữ liệu",
-        "question": "Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name\nFROM employees\nWHERE salary > 20000;",
+        "question": "Cột `salary` của bốn nhân viên có các giá trị 7000, 5000, 3000 và 5600. Điều kiện `WHERE salary > 5000` giữ lại bao nhiêu người?",
         "options": [
           {
-            "text": "7",
-            "why": "Có 8 nhân viên lương trên 20000. Nhân viên lương đúng 20000 không thỏa điều kiện `> 20000`."
+            "text": "1",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
           },
           {
-            "text": "8",
+            "text": "2",
             "correct": true,
-            "why": "Có 8 nhân viên lương trên 20000. Nhân viên lương đúng 20000 không thỏa điều kiện `> 20000`."
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
           },
           {
-            "text": "9",
-            "why": "Có 8 nhân viên lương trên 20000. Nhân viên lương đúng 20000 không thỏa điều kiện `> 20000`."
+            "text": "3",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
           },
           {
-            "text": "17",
-            "why": "Có 8 nhân viên lương trên 20000. Nhân viên lương đúng 20000 không thỏa điều kiện `> 20000`."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["full_name"],
-              ["Nguyễn Minh Quân"],
-              ["Trần Thu Hà"],
-              ["Lê Hoàng Nam"],
-              ["Phạm Ngọc Lan"],
-              ["Võ Đức Thịnh"],
-              ["Hoàng Anh Tuấn"],
-              ["Đỗ Quang Huy"],
-              ["Lý Thanh Tâm"]
-            ]
+            "text": "4",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Người lương đúng 5000 không thỏa `> 5000`; muốn giữ cả họ thì dùng `>=`."
           }
         ]
       },
       {
         "from": "B06 · WHERE: lọc dữ liệu",
-        "question": "Câu lệnh sau trả về gì?",
-        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'hà nội';",
+        "question": "Cột `city` của bảng `customers` ghi `'New York'`. Câu lệnh sau trả về gì?",
+        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'new york';",
         "options": [
           {
-            "text": "5 khách hàng ở Hà Nội",
-            "why": "Dữ liệu ghi `Hà Nội` với chữ H viết hoa, nên không dòng nào khớp `hà nội`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi."
+            "text": "Các khách hàng ở New York",
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           },
           {
             "text": "0 dòng",
             "correct": true,
-            "why": "Dữ liệu ghi `Hà Nội` với chữ H viết hoa, nên không dòng nào khớp `hà nội`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi."
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           },
           {
             "text": "Thông báo lỗi",
-            "why": "Dữ liệu ghi `Hà Nội` với chữ H viết hoa, nên không dòng nào khớp `hà nội`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi."
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           },
           {
-            "text": "Tất cả 15 khách hàng",
-            "why": "Dữ liệu ghi `Hà Nội` với chữ H viết hoa, nên không dòng nào khớp `hà nội`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "text": "*(Không có dòng nào)*"
-          },
-          {
-            "table": [["full_name"]]
+            "text": "Tất cả khách hàng",
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           }
         ]
       },
       {
         "from": "B06 · WHERE: lọc dữ liệu",
-        "question": "Vì sao có thể viết `WHERE salary > 20000` trong khi `SELECT` không có cột `salary`?",
+        "question": "Vì sao có thể viết `WHERE salary > 5000` trong khi `SELECT` không có cột `salary`?",
         "options": [
           {
             "text": "Vì hệ thống tự thêm `salary` vào kết quả",
@@ -458,70 +359,47 @@
       },
       {
         "from": "B07 · AND, OR, NOT",
-        "question": "Phòng Kỹ thuật (`department_id = 3`) có 4 nhân viên với lương 38000, 28000, 28000 và 20000. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name\nFROM employees\nWHERE department_id = 3 AND salary > 25000;",
+        "question": "Phòng Engineering (`department_id = 3`) có ba nhân viên lương 7600, 5600 và 4000. Với điều kiện `WHERE department_id = 3 AND salary > 5000`, những ai được giữ lại?",
         "options": [
           {
-            "text": "1",
-            "why": "Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại."
+            "text": "Chỉ người lương 7600",
+            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
           },
           {
-            "text": "2",
-            "why": "Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại."
-          },
-          {
-            "text": "3",
+            "text": "Người lương 7600 và người lương 5600",
             "correct": true,
-            "why": "Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại."
+            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
           },
           {
-            "text": "4",
-            "why": "Ba người lương 38000, 28000, 28000 thỏa cả hai điều kiện; người lương 20000 bị loại."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Cả ba người",
+            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
           },
           {
-            "table": [["full_name"], ["Lê Hoàng Nam"], ["Đỗ Quang Huy"], ["Lý Thanh Tâm"]]
+            "text": "Mọi nhân viên lương trên 5000, ở bất kỳ phòng nào",
+            "why": "`AND` cần cả hai vế đúng: đúng phòng 3 **và** lương trên 5000. Người lương 4000 trượt vế sau; nhân viên phòng khác trượt vế đầu."
           }
         ]
       },
       {
         "from": "B07 · AND, OR, NOT",
-        "question": "Có 2 sản phẩm giá dưới 100 (cùng giá 90, tồn kho 200 và 300) và 2 sản phẩm tồn kho trên 200 (tồn kho 300 và 500). Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name, price, stock\nFROM products\nWHERE price < 100 OR stock > 200;",
+        "question": "Có bốn sản phẩm: X (giá 9, tồn 300), Y (giá 12, tồn 80), Z (giá 599, tồn 25) và W (giá 65, tồn 250). Điều kiện `WHERE price < 50 OR stock > 100` giữ những sản phẩm nào?",
         "options": [
           {
-            "text": "2",
-            "why": "Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3."
+            "text": "X và Y",
+            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "3",
+            "text": "X, Y và W",
             "correct": true,
-            "why": "Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3."
+            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "4",
-            "why": "Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3."
+            "text": "Chỉ X",
+            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "5",
-            "why": "Sản phẩm giá 90 với tồn kho 300 thỏa **cả hai** điều kiện, nhưng chỉ xuất hiện **một lần**: 2 + 2 − 1 = 3."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "price", "stock"],
-              ["Hộp đựng tai nghe", "90", "200"],
-              ["Cáp sạc USB-C", "90", "300"],
-              ["Ốp lưng điện thoại", "120", "500"]
-            ]
+            "text": "X, Y, W, và X thêm một lần nữa vì X thỏa cả hai vế",
+            "why": "X và Y có giá dưới 50, W có tồn kho trên 100. X thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           }
         ]
       },
@@ -551,32 +429,24 @@
       {
         "from": "B07 · AND, OR, NOT",
         "question": "Câu lệnh sau cho kết quả gì?",
-        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'Hà Nội' OR 'Đà Nẵng';",
+        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'New York' OR 'Chicago';",
         "options": [
           {
-            "text": "7 khách ở Hà Nội và Đà Nẵng",
-            "why": "Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+            "text": "Các khách ở New York và Chicago",
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
           },
           {
-            "text": "5 khách ở Hà Nội",
-            "why": "Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+            "text": "Chỉ các khách ở New York",
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
           },
           {
             "text": "0 dòng",
-            "why": "Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
           },
           {
             "text": "Thông báo lỗi",
             "correct": true,
-            "why": "Vế sau của `OR` phải là một điều kiện. `'Đà Nẵng'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Lỗi**"
-          },
-          {
-            "plain": "Conversion Error: Could not convert string 'Đà Nẵng' to BOOL"
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
           }
         ]
       },
@@ -628,72 +498,49 @@
       },
       {
         "from": "B08 · Thứ tự ưu tiên và dấu ngoặc",
-        "question": "Danh mục 4 có 4 sản phẩm (giá 150, 320, 450 và `NULL`); danh mục 5 có 2 sản phẩm (giá 420 và 180). Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE category_id = 4 OR category_id = 5 AND price < 300;",
+        "question": "Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?",
+        "sql": "WHERE category_id = 1 OR category_id = 4 AND price < 40",
         "options": [
           {
-            "text": "2",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
+            "text": "Hai sản phẩm giá 15 và 32",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "3",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
-          },
-          {
-            "text": "5",
+            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
             "correct": true,
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "6",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Chỉ ba sản phẩm danh mục 1",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "table": [
-              ["product_name"],
-              ["Áo thun nam basic"],
-              ["Áo sơ mi nữ"],
-              ["Áo khoác gió"],
-              ["Quần short thể thao"],
-              ["Áo len cổ lọ"]
-            ]
+            "text": "Không sản phẩm nào",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           }
         ]
       },
       {
         "from": "B08 · Thứ tự ưu tiên và dấu ngoặc",
-        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Câu lệnh trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE (category_id = 4 OR category_id = 5) AND price < 300;",
+        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "sql": "WHERE (category_id = 1 OR category_id = 4) AND price < 40",
         "options": [
           {
-            "text": "2",
+            "text": "Hai sản phẩm giá 15 và 32",
             "correct": true,
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "3",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "5",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "text": "Chỉ ba sản phẩm danh mục 1",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "6",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["product_name"], ["Áo thun nam basic"], ["Quần short thể thao"]]
+            "text": "Không sản phẩm nào",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           }
         ]
       },
@@ -722,188 +569,145 @@
       },
       {
         "from": "B08 · Thứ tự ưu tiên và dấu ngoặc",
-        "question": "Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 16000. Cách viết nào đúng?",
+        "question": "Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. Cách viết nào đúng?",
         "options": [
           {
-            "text": "`WHERE department_id = 2 OR department_id = 4 AND salary > 16000`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE department_id = 2 OR department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE (department_id = 2 OR department_id = 4) AND salary > 16000`",
+            "text": "`WHERE (department_id = 2 OR department_id = 4) AND salary > 4000`",
             "correct": true,
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE department_id = 2 AND department_id = 4 AND salary > 16000`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE department_id = 2 AND department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE (department_id = 2 OR department_id = 4 AND salary > 16000)`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE (department_id = 2 OR department_id = 4 AND salary > 4000)`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           }
         ]
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Có 2 sản phẩm giá 320, 1 sản phẩm giá 420 và 1 sản phẩm giá 450. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name, price\nFROM products\nWHERE price BETWEEN 320 AND 450;",
+        "question": "Bốn sản phẩm có giá 32, 42, 45 và 89. Điều kiện `WHERE price BETWEEN 42 AND 89` giữ những giá nào?",
         "options": [
           {
-            "text": "1",
-            "why": "`BETWEEN` tính cả hai đầu mút, nên các sản phẩm giá đúng 320 và đúng 450 đều được giữ."
+            "text": "Chỉ 45",
+            "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "2",
-            "why": "`BETWEEN` tính cả hai đầu mút, nên các sản phẩm giá đúng 320 và đúng 450 đều được giữ."
+            "text": "42 và 45",
+            "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "text": "3",
-            "why": "`BETWEEN` tính cả hai đầu mút, nên các sản phẩm giá đúng 320 và đúng 450 đều được giữ."
-          },
-          {
-            "text": "4",
+            "text": "42, 45 và 89",
             "correct": true,
-            "why": "`BETWEEN` tính cả hai đầu mút, nên các sản phẩm giá đúng 320 và đúng 450 đều được giữ."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           },
           {
-            "table": [
-              ["product_name", "price"],
-              ["Áo sơ mi nữ", "320"],
-              ["Áo khoác gió", "450"],
-              ["Quần jean nam", "420"],
-              ["Chảo chống dính 26cm", "320"]
-            ]
+            "text": "Cả bốn",
+            "why": "`BETWEEN` tính cả hai đầu mút: 42 và 89 đều được giữ, chỉ 32 nằm ngoài khoảng."
           }
         ]
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE product_name LIKE 'Tai nghe%';",
+        "question": "Ba sản phẩm có tên \"Nova Phone\", \"Nova Phone Pro\" và \"Phone Case\". Điều kiện `WHERE product_name LIKE 'Phone%'` giữ sản phẩm nào?",
         "options": [
           {
-            "text": "1",
-            "why": "Mẫu yêu cầu tên **bắt đầu** bằng \"Tai nghe\" (chữ T hoa): \"Tai nghe Bluetooth Q2\" và \"Tai nghe chụp tai Studio\". \"Hộp đựng tai nghe\" không bắt đầu bằng cụm này."
+            "text": "Cả ba",
+            "why": "Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng \"Phone\". Hai tên kia có \"Phone\" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`."
           },
           {
-            "text": "2",
+            "text": "Chỉ \"Phone Case\"",
             "correct": true,
-            "why": "Mẫu yêu cầu tên **bắt đầu** bằng \"Tai nghe\" (chữ T hoa): \"Tai nghe Bluetooth Q2\" và \"Tai nghe chụp tai Studio\". \"Hộp đựng tai nghe\" không bắt đầu bằng cụm này."
+            "why": "Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng \"Phone\". Hai tên kia có \"Phone\" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`."
           },
           {
-            "text": "3",
-            "why": "Mẫu yêu cầu tên **bắt đầu** bằng \"Tai nghe\" (chữ T hoa): \"Tai nghe Bluetooth Q2\" và \"Tai nghe chụp tai Studio\". \"Hộp đựng tai nghe\" không bắt đầu bằng cụm này."
+            "text": "\"Nova Phone\" và \"Nova Phone Pro\"",
+            "why": "Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng \"Phone\". Hai tên kia có \"Phone\" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`."
           },
           {
-            "text": "0",
-            "why": "Mẫu yêu cầu tên **bắt đầu** bằng \"Tai nghe\" (chữ T hoa): \"Tai nghe Bluetooth Q2\" và \"Tai nghe chụp tai Studio\". \"Hộp đựng tai nghe\" không bắt đầu bằng cụm này."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["product_name"], ["Tai nghe Bluetooth Q2"], ["Tai nghe chụp tai Studio"]]
+            "text": "Không sản phẩm nào",
+            "why": "Mẫu `'Phone%'` yêu cầu tên **bắt đầu** bằng \"Phone\". Hai tên kia có \"Phone\" ở giữa; muốn tìm ở bất kỳ vị trí nào thì dùng `'%Phone%'`."
           }
         ]
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Mẫu `LIKE` nào tìm tên khách hàng có chữ \"Văn\" ở **bất kỳ vị trí nào**?",
+        "question": "Mẫu `LIKE` nào tìm tên khách hàng có chữ \"Lee\" ở **bất kỳ vị trí nào**?",
         "options": [
           {
-            "text": "`'Văn'`",
-            "why": "`%` ở hai bên cho phép \"Văn\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Văn\"; D yêu cầu đúng một ký tự trước và sau."
+            "text": "`'Lee'`",
+            "why": "`%` ở hai bên cho phép \"Lee\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Lee\"; D yêu cầu đúng một ký tự trước và sau."
           },
           {
-            "text": "`'Văn%'`",
-            "why": "`%` ở hai bên cho phép \"Văn\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Văn\"; D yêu cầu đúng một ký tự trước và sau."
+            "text": "`'Lee%'`",
+            "why": "`%` ở hai bên cho phép \"Lee\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Lee\"; D yêu cầu đúng một ký tự trước và sau."
           },
           {
-            "text": "`'%Văn%'`",
+            "text": "`'%Lee%'`",
             "correct": true,
-            "why": "`%` ở hai bên cho phép \"Văn\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Văn\"; D yêu cầu đúng một ký tự trước và sau."
+            "why": "`%` ở hai bên cho phép \"Lee\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Lee\"; D yêu cầu đúng một ký tự trước và sau."
           },
           {
-            "text": "`'_Văn_'`",
-            "why": "`%` ở hai bên cho phép \"Văn\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Văn\"; D yêu cầu đúng một ký tự trước và sau."
+            "text": "`'_Lee_'`",
+            "why": "`%` ở hai bên cho phép \"Lee\" đứng ở đầu, giữa hay cuối. B chỉ khớp tên bắt đầu bằng \"Lee\"; D yêu cầu đúng một ký tự trước và sau."
           }
         ]
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Có 15 khách, trong đó 5 khách ở Hà Nội và 3 khách ở TP. Hồ Chí Minh; mọi khách đều có thành phố. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name, city\nFROM customers\nWHERE city NOT IN ('Hà Nội', 'TP. Hồ Chí Minh');",
+        "question": "Khách hàng sống ở New York, Chicago, Boston và Austin; ai cũng có thành phố. Điều kiện `WHERE city NOT IN ('New York', 'Chicago')` giữ khách ở đâu?",
         "options": [
           {
-            "text": "7",
+            "text": "New York và Chicago",
+            "why": "`NOT IN` lấy những dòng **không** thuộc danh sách: mọi thành phố trừ New York và Chicago."
+          },
+          {
+            "text": "Boston và Austin",
             "correct": true,
-            "why": "15 − 5 − 3 = 7 khách ở các thành phố còn lại."
+            "why": "`NOT IN` lấy những dòng **không** thuộc danh sách: mọi thành phố trừ New York và Chicago."
           },
           {
-            "text": "8",
-            "why": "15 − 5 − 3 = 7 khách ở các thành phố còn lại."
+            "text": "Chỉ Boston",
+            "why": "`NOT IN` lấy những dòng **không** thuộc danh sách: mọi thành phố trừ New York và Chicago."
           },
           {
-            "text": "10",
-            "why": "15 − 5 − 3 = 7 khách ở các thành phố còn lại."
-          },
-          {
-            "text": "12",
-            "why": "15 − 5 − 3 = 7 khách ở các thành phố còn lại."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["full_name", "city"],
-              ["Lê Văn Cường", "Đà Nẵng"],
-              ["Hoàng  Minh Đức", "Cần Thơ"],
-              ["Đỗ Văn Giang", "Hải Phòng"],
-              ["Ngô Quốc Khánh", "Đà Nẵng"],
-              ["Dương Thị Lan", "Nha Trang"],
-              ["Hồ Văn Phát", "Cần Thơ"],
-              ["Kiều Thị Quyên", "Nha Trang"]
-            ]
+            "text": "Không ai cả",
+            "why": "`NOT IN` lấy những dòng **không** thuộc danh sách: mọi thành phố trừ New York và Chicago."
           }
         ]
       },
       {
         "from": "B09 · IN, BETWEEN, LIKE, IS NULL",
-        "question": "Bạn muốn tìm sản phẩm có chữ \"sạc\" trong tên, không phân biệt hoa thường. Điều kiện nào chạy đúng trên mọi hệ?",
+        "question": "Bạn muốn tìm sản phẩm có chữ \"case\" trong tên, không phân biệt hoa thường. Điều kiện nào chạy đúng trên mọi hệ?",
         "options": [
           {
-            "text": "`product_name LIKE '%sạc%'`",
-            "why": "A bỏ sót tên viết hoa chữ đầu như \"Sạc nhanh 20W\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
+            "text": "`product_name LIKE '%case%'`",
+            "why": "A bỏ sót tên viết hoa như \"Phone Case\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
           },
           {
-            "text": "`LOWER(product_name) LIKE '%sạc%'`",
+            "text": "`LOWER(product_name) LIKE '%case%'`",
             "correct": true,
-            "why": "A bỏ sót tên viết hoa chữ đầu như \"Sạc nhanh 20W\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
+            "why": "A bỏ sót tên viết hoa như \"Phone Case\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
           },
           {
-            "text": "`LOWER(product_name) LIKE '%Sạc%'`",
-            "why": "A bỏ sót tên viết hoa chữ đầu như \"Sạc nhanh 20W\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
+            "text": "`LOWER(product_name) LIKE '%Case%'`",
+            "why": "A bỏ sót tên viết hoa như \"Phone Case\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
           },
           {
-            "text": "`product_name ILIKE '%sạc%'`",
-            "why": "A bỏ sót tên viết hoa chữ đầu như \"Sạc nhanh 20W\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
+            "text": "`product_name ILIKE '%case%'`",
+            "why": "A bỏ sót tên viết hoa như \"Phone Case\"; C đã đưa tên về chữ thường nhưng mẫu lại có chữ hoa nên không khớp; D không chạy trên MySQL, SQL Server."
           }
         ]
       },
       {
         "from": "B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng",
-        "question": "Câu lệnh sau trả về gì?",
-        "sql": "SELECT NULL = NULL AS kq;",
+        "question": "`SELECT NULL = NULL AS kq;` trả về gì?",
         "options": [
           {
             "text": "`true`",
@@ -922,81 +726,51 @@
             "text": "Báo lỗi",
             "why": "Hai giá trị không biết có bằng nhau không? Không biết. So sánh với `NULL` luôn cho `NULL`."
           }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["kq"], ["NULL"]]
-          }
         ]
       },
       {
         "from": "B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng",
-        "question": "Có 4 nhân viên chưa có số điện thoại. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name\nFROM employees\nWHERE phone = NULL;",
+        "question": "Bảng `employees` có vài nhân viên chưa có số điện thoại. Điều kiện `WHERE phone = NULL` giữ những dòng nào?",
         "options": [
           {
-            "text": "0",
+            "text": "Không dòng nào",
             "correct": true,
-            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`."
+            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`."
           },
           {
-            "text": "4",
-            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`."
+            "text": "Những nhân viên chưa có số điện thoại",
+            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`."
           },
           {
-            "text": "13",
-            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`."
+            "text": "Những nhân viên đã có số điện thoại",
+            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`."
           },
           {
             "text": "Báo lỗi",
-            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm 4 nhân viên đó, phải viết `phone IS NULL`."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "text": "*(Không có dòng nào)*"
-          },
-          {
-            "table": [["full_name"]]
+            "why": "`phone = NULL` cho kết quả `NULL` với mọi dòng, và `WHERE` chỉ giữ dòng `TRUE`. Muốn tìm những nhân viên chưa có số, phải viết `phone IS NULL`."
           }
         ]
       },
       {
         "from": "B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng",
-        "question": "Bảng `products` có 20 sản phẩm: 1 sản phẩm giá 150 và 1 sản phẩm chưa có giá. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE price <> 150;",
+        "question": "Ba sản phẩm có giá 15, 32 và `NULL`. Điều kiện `WHERE price <> 15` giữ những sản phẩm nào?",
         "options": [
           {
-            "text": "20",
-            "why": "Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là \"không biết\"."
-          },
-          {
-            "text": "19",
-            "why": "Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là \"không biết\"."
-          },
-          {
-            "text": "18",
+            "text": "Chỉ sản phẩm giá 32",
             "correct": true,
-            "why": "Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là \"không biết\"."
+            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "text": "1",
-            "why": "Sản phẩm giá 150 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì điều kiện là \"không biết\"."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Sản phẩm giá 32 và sản phẩm chưa có giá",
+            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           },
           {
-            "table": [["product_name"], ["Áo sơ mi nữ"], ["Áo khoác gió"], ["Quần jean nam"]],
-            "more": 15
+            "text": "Cả ba",
+            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
+          },
+          {
+            "text": "Không sản phẩm nào",
+            "why": "Sản phẩm giá 15 bị loại vì điều kiện sai; sản phẩm chưa có giá bị loại vì `NULL <> 15` là \"không biết\". Muốn giữ nó, thêm `OR price IS NULL`."
           }
         ]
       },
@@ -1048,158 +822,93 @@
       },
       {
         "from": "Câu hỏi tổng hợp",
-        "question": "Phòng 3 có các mức lương 38000, 28000, 28000, 20000; phòng 4 có 32000, 18000, 17000. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees\nWHERE department_id IN (3, 4) AND salary * 12 >= 300000;",
+        "question": "Bạn cần nhân viên phòng 3 hoặc phòng 4 có lương năm (lương tháng × 12) từ 60000 trở lên. Điều kiện nào đúng theo chuẩn SQL?",
         "options": [
           {
-            "text": "2",
-            "why": "Lương năm từ 300000 trở lên tương đương lương tháng từ 25000 trở lên: 38000, 28000, 28000 (phòng 3) và 32000 (phòng 4). Điều kiện được viết lại bằng biểu thức `salary * 12` vì alias `luong_nam` chưa tồn tại ở bước `WHERE`."
+            "text": "`WHERE department_id IN (3, 4) AND luong_nam >= 60000`, với `salary * 12 AS luong_nam` trong `SELECT`",
+            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
-            "text": "3",
-            "why": "Lương năm từ 300000 trở lên tương đương lương tháng từ 25000 trở lên: 38000, 28000, 28000 (phòng 3) và 32000 (phòng 4). Điều kiện được viết lại bằng biểu thức `salary * 12` vì alias `luong_nam` chưa tồn tại ở bước `WHERE`."
-          },
-          {
-            "text": "4",
+            "text": "`WHERE department_id IN (3, 4) AND salary * 12 >= 60000`",
             "correct": true,
-            "why": "Lương năm từ 300000 trở lên tương đương lương tháng từ 25000 trở lên: 38000, 28000, 28000 (phòng 3) và 32000 (phòng 4). Điều kiện được viết lại bằng biểu thức `salary * 12` vì alias `luong_nam` chưa tồn tại ở bước `WHERE`."
+            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
-            "text": "7",
-            "why": "Lương năm từ 300000 trở lên tương đương lương tháng từ 25000 trở lên: 38000, 28000, 28000 (phòng 3) và 32000 (phòng 4). Điều kiện được viết lại bằng biểu thức `salary * 12` vì alias `luong_nam` chưa tồn tại ở bước `WHERE`."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "`WHERE department_id = 3 OR 4 AND salary * 12 >= 60000`",
+            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
-            "table": [
-              ["full_name", "luong_nam"],
-              ["Lê Hoàng Nam", "456000"],
-              ["Phạm Ngọc Lan", "384000"],
-              ["Đỗ Quang Huy", "336000"],
-              ["Lý Thanh Tâm", "336000"]
-            ]
+            "text": "`WHERE department_id IN (3, 4) OR salary * 12 >= 60000`",
+            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           }
         ]
       },
       {
         "from": "Câu hỏi tổng hợp",
-        "question": "Bạn muốn tìm các **phụ kiện điện tử** (`category_id = 7`) đang **hết hàng hoặc có giá trên 1000**. Câu lệnh nào đúng ý?",
+        "question": "Bạn muốn tìm các **phụ kiện** (`category_id = 6`) đang **hết hàng hoặc có giá trên 50**. Điều kiện nào đúng ý?",
         "options": [
           {
-            "text": "`WHERE category_id = 7 AND stock = 0 OR price > 1000`",
-            "why": "Phần \"hết hàng hoặc giá trên 1000\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) và lấy cả điện thoại giá trên 1000; D lấy mọi phụ kiện."
+            "text": "`WHERE category_id = 6 AND stock = 0 OR price > 50`",
+            "why": "Phần \"hết hàng hoặc giá trên 50\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện."
           },
           {
-            "text": "`WHERE category_id = 7 AND (stock = 0 OR price > 1000)`",
+            "text": "`WHERE category_id = 6 AND (stock = 0 OR price > 50)`",
             "correct": true,
-            "why": "Phần \"hết hàng hoặc giá trên 1000\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) và lấy cả điện thoại giá trên 1000; D lấy mọi phụ kiện."
+            "why": "Phần \"hết hàng hoặc giá trên 50\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện."
           },
           {
-            "text": "`WHERE (category_id = 7 AND stock = 0) OR price > 1000`",
-            "why": "Phần \"hết hàng hoặc giá trên 1000\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) và lấy cả điện thoại giá trên 1000; D lấy mọi phụ kiện."
+            "text": "`WHERE (category_id = 6 AND stock = 0) OR price > 50`",
+            "why": "Phần \"hết hàng hoặc giá trên 50\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện."
           },
           {
-            "text": "`WHERE category_id = 7 OR stock = 0 AND price > 1000`",
-            "why": "Phần \"hết hàng hoặc giá trên 1000\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) và lấy cả điện thoại giá trên 1000; D lấy mọi phụ kiện."
-          }
-        ],
-        "after": [
-          {
-            "sql": "SELECT product_name, category_id, price, stock\nFROM products\nWHERE category_id = 7 AND (stock = 0 OR price > 1000);"
-          },
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["product_name", "category_id", "price", "stock"],
-              ["Tai nghe chụp tai Studio", "7", "1290", "12"],
-              ["Đồng hồ thông minh Fit", "7", "2490", "18"]
-            ],
-            "result": true
+            "text": "`WHERE category_id = 6 OR stock = 0 AND price > 50`",
+            "why": "Phần \"hết hàng hoặc giá trên 50\" phải được tính trước rồi mới ghép với điều kiện danh mục. A và C thực chất giống nhau (`AND` được tính trước `OR`) nên lấy cả sản phẩm danh mục khác có giá trên 50; D lấy mọi phụ kiện."
           }
         ]
       },
       {
         "from": "Câu hỏi tổng hợp",
-        "question": "Bảng `employees` có 17 nhân viên; 4 người chưa có số điện thoại, 13 người còn lại có số bắt đầu bằng `0903`. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name, phone\nFROM employees\nWHERE phone LIKE '0903%';",
+        "question": "Bốn nhân viên có số điện thoại `'555-0101'`, `'555-0102'`, `NULL` và `NULL`. Điều kiện `WHERE phone LIKE '555%'` giữ ai?",
         "options": [
           {
-            "text": "17",
-            "why": "Với 4 nhân viên có `phone` là `NULL`, phép `LIKE` cho kết quả \"không biết\", nên họ bị loại."
-          },
-          {
-            "text": "13",
+            "text": "Hai người có số điện thoại",
             "correct": true,
-            "why": "Với 4 nhân viên có `phone` là `NULL`, phép `LIKE` cho kết quả \"không biết\", nên họ bị loại."
+            "why": "Với ô `NULL`, `LIKE` cho kết quả \"không biết\", nên hai người chưa có số bị loại cùng với mọi dòng không khớp mẫu."
           },
           {
-            "text": "4",
-            "why": "Với 4 nhân viên có `phone` là `NULL`, phép `LIKE` cho kết quả \"không biết\", nên họ bị loại."
+            "text": "Cả bốn người",
+            "why": "Với ô `NULL`, `LIKE` cho kết quả \"không biết\", nên hai người chưa có số bị loại cùng với mọi dòng không khớp mẫu."
           },
           {
-            "text": "0",
-            "why": "Với 4 nhân viên có `phone` là `NULL`, phép `LIKE` cho kết quả \"không biết\", nên họ bị loại."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Hai người chưa có số",
+            "why": "Với ô `NULL`, `LIKE` cho kết quả \"không biết\", nên hai người chưa có số bị loại cùng với mọi dòng không khớp mẫu."
           },
           {
-            "table": [
-              ["full_name", "phone"],
-              ["Nguyễn Minh Quân", "0903000001"],
-              ["Trần Thu Hà", "0903000002"],
-              ["Lê Hoàng Nam", "0903000003"]
-            ],
-            "more": 10
+            "text": "Không ai cả",
+            "why": "Với ô `NULL`, `LIKE` cho kết quả \"không biết\", nên hai người chưa có số bị loại cùng với mọi dòng không khớp mẫu."
           }
         ]
       },
       {
         "from": "Câu hỏi tổng hợp",
-        "question": "Lương của 17 nhân viên là: 60000, 35000, 38000, 32000, 25000, 15000, 15000, 22000, 13000, 28000, 28000, 20000, 18000, 17000, 11000, 11000, 6000. Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT full_name, salary\nFROM employees\nWHERE salary NOT BETWEEN 15000 AND 30000;",
+        "question": "Năm nhân viên có lương 12000, 7000, 5000, 3000 và 2600. Điều kiện `WHERE salary NOT BETWEEN 3000 AND 7000` giữ những mức lương nào?",
         "options": [
           {
-            "text": "6",
-            "why": "`BETWEEN` tính cả hai đầu, nên hai người lương đúng 15000 nằm **trong** khoảng và bị `NOT` loại. Ngoài khoảng là 60000, 35000, 38000, 32000 (trên 30000) và 13000, 11000, 11000, 6000 (dưới 15000)."
-          },
-          {
-            "text": "8",
+            "text": "12000 và 2600",
             "correct": true,
-            "why": "`BETWEEN` tính cả hai đầu, nên hai người lương đúng 15000 nằm **trong** khoảng và bị `NOT` loại. Ngoài khoảng là 60000, 35000, 38000, 32000 (trên 30000) và 13000, 11000, 11000, 6000 (dưới 15000)."
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
           },
           {
-            "text": "9",
-            "why": "`BETWEEN` tính cả hai đầu, nên hai người lương đúng 15000 nằm **trong** khoảng và bị `NOT` loại. Ngoài khoảng là 60000, 35000, 38000, 32000 (trên 30000) và 13000, 11000, 11000, 6000 (dưới 15000)."
+            "text": "12000, 7000, 3000 và 2600",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
           },
           {
-            "text": "11",
-            "why": "`BETWEEN` tính cả hai đầu, nên hai người lương đúng 15000 nằm **trong** khoảng và bị `NOT` loại. Ngoài khoảng là 60000, 35000, 38000, 32000 (trên 30000) và 13000, 11000, 11000, 6000 (dưới 15000)."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Chỉ 5000",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
           },
           {
-            "table": [
-              ["full_name", "salary"],
-              ["Nguyễn Minh Quân", "60000"],
-              ["Trần Thu Hà", "35000"],
-              ["Lê Hoàng Nam", "38000"],
-              ["Phạm Ngọc Lan", "32000"],
-              ["Ngô Thị Hương", "13000"],
-              ["Huỳnh Văn Phúc", "11000"],
-              ["Châu Ngọc Ánh", "11000"],
-              ["Tạ Minh Khoa", "6000"]
-            ]
+            "text": "Chỉ 12000",
+            "why": "`BETWEEN` tính cả hai đầu, nên 7000 và 3000 nằm **trong** khoảng và bị `NOT` loại; chỉ 12000 và 2600 nằm ngoài."
           }
         ]
       },

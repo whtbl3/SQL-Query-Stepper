@@ -1,5 +1,6 @@
 {
   "unit": "basic-41",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -348,6 +349,11 @@
             ["Hải Phòng", "1"]
           ]
         },
+        "preview": {
+          "columns": ["city", "so_khach"],
+          "rows": [["New York", "3"], ["Austin", "2"], ["Boston", "2"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "Hà Nội dẫn đầu với 5 khách. Lưu ý rằng `SELECT DISTINCT city, COUNT(*)` không thay thế được `GROUP BY`: `DISTINCT` không chia nhóm, và câu lệnh đó sẽ báo lỗi."
@@ -376,6 +382,11 @@
             ["8", "5", "220", "1890"]
           ]
         },
+        "preview": {
+          "columns": ["category_id", "so_sp", "gia_min", "gia_max"],
+          "rows": [["1", "3", "42", "45"], ["3", "2", "45", "89"], ["4", "2", "15", "32"]],
+          "total": 5
+        },
         "after": [
           {
             "text": "Danh mục 7 (Phụ kiện điện tử) có nhiều sản phẩm nhất. Nếu bạn thêm `product_name` vào `SELECT`, câu lệnh sẽ báo lỗi: mỗi danh mục có nhiều sản phẩm, nên tên sản phẩm không phải giá trị chung của nhóm."
@@ -401,6 +412,11 @@
             ["cod", "13", "26740"],
             ["bank", "8", "8990"]
           ]
+        },
+        "preview": {
+          "columns": ["payment_method", "so_don", "tong_tien"],
+          "rows": [["card", "8", "3512"], ["bank", "4", "1108"], ["cod", "4", "269"]],
+          "total": 3
         },
         "after": [
           {

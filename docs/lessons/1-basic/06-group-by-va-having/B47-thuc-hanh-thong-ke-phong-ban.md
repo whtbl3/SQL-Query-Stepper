@@ -71,16 +71,6 @@ Không tính nhóm chưa phân phòng. (a) Tính lương trung bình của **t�
 
 Gợi ý: (a) dùng `GROUP BY`; (b) không dùng `GROUP BY`. Ở câu (c), mỗi phòng được tính "một phiếu", dù phòng đó có 1 người hay 5 người.
 
-**Câu hỏi về kết quả**
-
-Vì sao trung bình cộng các lương trung bình của từng phòng lại khác lương trung bình của toàn bộ nhân viên?
-
-- A. Vì lương trung bình từng phòng đã bị làm tròn
-- B. Vì mỗi phòng được tính nặng như nhau, dù số người khác nhau
-- C. Vì có nhân viên chưa có phòng ban
-
-**Đáp án: B.**
-
 **Lời giải**
 
 (a)

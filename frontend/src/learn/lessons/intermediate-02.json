@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-02",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -342,6 +343,15 @@
           ],
           "more": 33
         },
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "full_name", "city"],
+          "rows": [
+            ["1", "2024-01-05", "delivered", "Alice Carter", "New York"],
+            ["2", "2024-02-18", "delivered", "bob martin", "Chicago"],
+            ["3", "2024-03-02", "delivered", "  Carol White", "Boston"]
+          ],
+          "total": 16
+        },
         "after": [
           {
             "text": "Kết quả có 38 dòng, mỗi đơn một dòng. Nếu bạn chỉ nhận được 15 dòng, rất có thể bạn đã nối nhầm `o.order_id = c.customer_id`."
@@ -369,6 +379,11 @@
             ["Nồi chiên không dầu", "1890", "Nhà bếp"],
             ["Tai nghe chụp tai Studio", "1290", "Phụ kiện điện tử"]
           ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "category_name"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -398,6 +413,11 @@
             ["Cần Thơ", "1", "990"],
             ["Hải Phòng", "1", "740"]
           ]
+        },
+        "preview": {
+          "columns": ["city", "so_don", "doanh_thu"],
+          "rows": [["Chicago", "3", "1570"], ["New York", "6", "1153"], ["Boston", "3", "1135"]],
+          "total": 3
         },
         "after": [
           {

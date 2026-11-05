@@ -1,5 +1,6 @@
 {
   "unit": "basic-27",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -340,6 +341,15 @@
             ["Trịnh Bảo Ngọc", "2022-09-05", "9"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "hire_date", "thang_vao_lam"],
+          "rows": [
+            ["Ben Ortiz", "2020-07-15", "7"],
+            ["Tom Baker", "2018-08-01", "8"],
+            ["Ada Lovelace", "2016-09-01", "9"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Có 5 người. Nếu bạn lọc bằng `hire_date BETWEEN DATE '2024-07-01' AND DATE '2024-09-30'`, bạn chỉ lấy được quý 3 của **năm 2024**, trong khi đề hỏi quý 3 của bất kỳ năm nào. Và nhớ rằng không nên viết `WHERE thang_vao_lam IN (7, 8, 9)`, vì alias chưa tồn tại ở bước `WHERE`."
@@ -364,6 +374,11 @@
             ["32", "2025-11-15", "2026-11-15"],
             ["33", "2025-11-19", "2026-11-19"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "delivered_date", "het_bao_hanh"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

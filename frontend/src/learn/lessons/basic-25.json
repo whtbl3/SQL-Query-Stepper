@@ -1,5 +1,6 @@
 {
   "unit": "basic-25",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -357,6 +358,15 @@
           ],
           "more": 10
         },
+        "preview": {
+          "columns": ["customer_id", "nhan"],
+          "rows": [
+            ["1", "Alice Carter (New York)"],
+            ["2", "bob martin (Chicago)"],
+            ["3", "  Carol White (Boston)"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Viết `full_name || ' (' || city || ')'` cũng cho cùng kết quả. Phép ghép không tự thêm khoảng trắng, nên nếu bạn ghép với `'('` thay vì `' ('`, nhãn sẽ thành `Nguyễn Văn An(Hà Nội)`."
@@ -387,6 +397,15 @@
           ],
           "more": 6
         },
+        "preview": {
+          "columns": ["full_name", "phone", "dau_so"],
+          "rows": [
+            ["Alice Carter", "555-1001", "555"],
+            ["bob martin", "555-1002", "555"],
+            ["DANA LEE ", "555-1004", "555"]
+          ],
+          "total": 7
+        },
         "after": [
           {
             "text": "Một lỗi hay gặp là viết `SUBSTRING(phone, 0, 3)` vì quen đánh số từ 0 như trong nhiều ngôn ngữ lập trình. Trong môi trường học, cách viết đó chỉ trả về 2 ký tự."
@@ -415,6 +434,15 @@
             ["6", "em.vu@mail.vn", "em.vu@mail.vn"]
           ],
           "more": 7
+        },
+        "preview": {
+          "columns": ["customer_id", "email", "email_chuan"],
+          "rows": [
+            ["1", "alice.carter@mail.com", "alice.carter@mail.com"],
+            ["3", "carol.white@mail.com", "carol.white@mail.com"],
+            ["4", "Dana.Lee@Mail.com", "dana.lee@mail.com"]
+          ],
+          "total": 8
         },
         "after": [
           {

@@ -1,5 +1,6 @@
 {
   "unit": "basic-03",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -341,6 +342,11 @@
         "hint": "các giá trị cách nhau bởi dấu phẩy, đặt tên bằng `AS`; chuỗi dùng nháy đơn, ngày dùng dạng `DATE 'năm-tháng-ngày'`.",
         "result": {
           "table": [["mon_hoc", "nam", "diem", "ngay_thi"], ["SQL", "2024", "9.5", "2024-12-31"]]
+        },
+        "preview": {
+          "columns": ["mon_hoc", "nam", "diem", "ngay_thi"],
+          "rows": [["SQL", "2024", "9.5", "2024-12-31"]],
+          "total": 1
         },
         "after": [
           {

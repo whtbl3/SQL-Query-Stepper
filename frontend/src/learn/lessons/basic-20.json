@@ -1,5 +1,6 @@
 {
   "unit": "basic-20",
+  "legacy": true,
   "minutes": 3,
   "learn": {
     "blocks": [
@@ -363,6 +364,11 @@
             ["delivered", "cod"]
           ]
         },
+        "preview": {
+          "columns": ["status", "payment_method"],
+          "rows": [["cancelled", "cod"], ["delivered", "bank"], ["delivered", "card"]],
+          "total": 4
+        },
         "after": [
           {
             "text": "Năm 2024 chỉ có 5 tổ hợp, vì mọi đơn năm 2024 hoặc đã giao, hoặc đã bị hủy. Lưu ý rằng `DISTINCT` chỉ viết một lần, ngay sau `SELECT`, và áp dụng cho cả dòng; viết `SELECT DISTINCT status, DISTINCT payment_method` sẽ gây lỗi cú pháp."
@@ -383,6 +389,11 @@
         "hint": "lấy `department_id` không trùng từ `employees`, và loại dòng `NULL`.",
         "result": {
           "table": [["department_id"], ["1"], ["2"], ["3"], ["4"], ["5"]]
+        },
+        "preview": {
+          "columns": ["department_id"],
+          "rows": [["1"], ["2"], ["3"]],
+          "total": 5
         },
         "after": [
           {

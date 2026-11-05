@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-23",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -325,6 +326,15 @@
           ],
           "more": 6
         },
+        "preview": {
+          "columns": ["order_id", "customer_id", "order_date", "total_amount"],
+          "rows": [
+            ["5", "1", "2024-05-20", "157"],
+            ["8", "2", "2024-09-03", "899"],
+            ["13", "3", "2025-04-02", "135"]
+          ],
+          "total": 8
+        },
         "after": [
           {
             "text": "11 khách có đơn, nhưng kết quả có 12 dòng: khách 5 có hai đơn đồng hạng. Bạn có thể hỏi: đơn lớn nhất của khách 7 là đơn 22, một đơn đã bị hủy, có nên tính không? Nếu chỉ muốn xét đơn không bị hủy, hãy thêm điều kiện `status <> 'cancelled'` vào **cả** truy vấn ngoài lẫn truy vấn con."
@@ -355,6 +365,11 @@
           ],
           "more": 5
         },
+        "preview": {
+          "columns": ["customer_id", "order_id", "order_date"],
+          "rows": [["1", "1", "2024-01-05"], ["2", "2", "2024-02-18"], ["3", "3", "2024-03-02"]],
+          "total": 8
+        },
         "after": [
           {
             "text": "11 khách, 11 đơn. Đơn đầu tiên của mỗi khách cho biết khách đó bắt đầu mua hàng từ khi nào, một thông tin rất hay dùng khi phân tích khách hàng theo \"lứa\": những khách bắt đầu mua trong cùng một tháng thường được theo dõi cùng nhau."
@@ -384,6 +399,15 @@
             ["15", "Máy xay sinh tố", "2", "4.5"]
           ],
           "more": 14
+        },
+        "preview": {
+          "columns": ["product_id", "product_name", "so_danh_gia", "diem_tb"],
+          "rows": [
+            ["1", "Basic T-Shirt", "1", "5"],
+            ["3", "Rain Jacket", "1", "3"],
+            ["4", "Denim Jeans", "1", "4"]
+          ],
+          "total": 12
         },
         "after": [
           {

@@ -36,17 +36,17 @@
       {
         "table": [
           ["order_id", "order_date", "payment_method"],
-          ["3", "2024-02-02", "bank"],
-          ["8", "2024-05-15", "bank"],
-          ["13", "2024-09-06", "bank"],
-          ["18", "2024-12-20", "bank"],
-          ["19", "2025-01-08", "card"]
+          ["3", "2024-03-02", "bank"],
+          ["8", "2024-09-03", "bank"],
+          ["11", "2025-01-08", "bank"],
+          ["12", "2025-02-14", "card"],
+          ["14", "2025-06-19", "card"]
         ],
         "result": true,
-        "more": 13
+        "more": 2
       },
       {
-        "text": "Vì `AND` được tính trước, hệ thống hiểu câu lệnh là: `(năm 2025 AND thẻ) OR chuyển khoản`. Kết quả là **mọi** đơn chuyển khoản, kể cả của năm 2024, đều lọt vào danh sách: 18 dòng."
+        "text": "Vì `AND` được tính trước, hệ thống hiểu câu lệnh là: `(năm 2025 AND thẻ) OR chuyển khoản`. Kết quả là **mọi** đơn chuyển khoản, kể cả của năm 2024, đều lọt vào danh sách: 7 dòng."
       },
       {
         "text": "Đặt ngoặc quanh phần \"hoặc\", câu lệnh mới đúng ý:"
@@ -60,35 +60,34 @@
       {
         "table": [
           ["order_id", "order_date", "payment_method"],
-          ["19", "2025-01-08", "card"],
-          ["21", "2025-02-10", "card"],
-          ["23", "2025-04-18", "card"],
-          ["24", "2025-05-06", "bank"],
-          ["25", "2025-05-30", "card"]
+          ["11", "2025-01-08", "bank"],
+          ["12", "2025-02-14", "card"],
+          ["14", "2025-06-19", "card"],
+          ["15", "2025-11-28", "card"],
+          ["16", "2025-12-18", "bank"]
         ],
-        "result": true,
-        "more": 9
+        "result": true
       },
       {
-        "text": "Kết quả đúng có 14 dòng. Chênh lệch 4 dòng chính là 4 đơn chuyển khoản của năm 2024."
+        "text": "Kết quả đúng có 5 dòng. Chênh lệch 2 dòng chính là 2 đơn chuyển khoản của năm 2024."
       },
       {
         "heading": "Câu lệnh được xử lý như thế nào?"
       },
       {
-        "text": "Hãy xem một ví dụ nhỏ hơn để thấy rõ sự khác biệt: tìm sản phẩm thuộc danh mục Áo (4) **hoặc** Quần (5), có giá dưới 300."
+        "text": "Hãy xem một ví dụ nhỏ hơn để thấy rõ sự khác biệt: tìm sản phẩm thuộc danh mục Clothing (1) **hoặc** Tops (4), có giá dưới 40."
       },
       {
-        "sql": "SELECT product_name, category_id, price\nFROM products\nWHERE (category_id = 4 OR category_id = 5) AND price < 300;"
+        "sql": "SELECT product_name, category_id, price\nFROM products\nWHERE (category_id = 1 OR category_id = 4) AND price < 40;"
       },
       {
-        "text": "**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 20 sản phẩm."
+        "text": "**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 12 sản phẩm."
       },
       {
-        "text": "**Bước 2 – WHERE.** Điều kiện được kiểm tra trên từng dòng. Bảng dưới so sánh hai cách viết cho 6 sản phẩm thuộc danh mục 4 và 5 (14 sản phẩm còn lại cho kết quả `false` ở cả hai cách, vì chúng không thuộc hai danh mục này):"
+        "text": "**Bước 2 – WHERE.** Điều kiện được kiểm tra trên từng dòng. Bảng dưới so sánh hai cách viết cho 5 sản phẩm thuộc danh mục 1 và 4 (7 sản phẩm còn lại cho kết quả `false` ở cả hai cách, vì chúng không thuộc hai danh mục này):"
       },
       {
-        "text": "- cột `co_ngoac` là `(category_id = 4 OR category_id = 5) AND price < 300`;\n- cột `khong_ngoac` là `category_id = 4 OR category_id = 5 AND price < 300`, tức là `category_id = 4 OR (category_id = 5 AND price < 300)`."
+        "text": "- cột `co_ngoac` là `(category_id = 1 OR category_id = 4) AND price < 40`;\n- cột `khong_ngoac` là `category_id = 1 OR category_id = 4 AND price < 40`, tức là `category_id = 1 OR (category_id = 4 AND price < 40)`."
       },
       {
         "text": "**Kết quả:**"
@@ -96,16 +95,15 @@
       {
         "table": [
           ["product_id", "product_name", "category_id", "price", "co_ngoac", "khong_ngoac"],
-          ["1", "Áo thun nam basic", "4", "150", "true", "true"],
-          ["2", "Áo sơ mi nữ", "4", "320", "false", "true"],
-          ["3", "Áo khoác gió", "4", "450", "false", "true"],
-          ["4", "Quần jean nam", "5", "420", "false", "false"],
-          ["5", "Quần short thể thao", "5", "180", "true", "true"],
-          ["18", "Áo len cổ lọ", "4", "NULL", "NULL", "true"]
+          ["1", "Basic T-Shirt", "4", "15", "true", "true"],
+          ["2", "Linen Shirt", "4", "32", "true", "true"],
+          ["3", "Rain Jacket", "1", "45", "false", "true"],
+          ["4", "Denim Jeans", "1", "42", "false", "true"],
+          ["12", "Wool Sweater", "1", "NULL", "NULL", "true"]
         ]
       },
       {
-        "text": "Với cách viết không ngoặc, **mọi** sản phẩm thuộc danh mục 4 đều lọt vào, bất kể giá bao nhiêu, vì vế `category_id = 4` đứng một mình trước `OR`. Riêng \"Áo len cổ lọ\" có giá `NULL`, nên `price < 300` cho kết quả \"không biết\"; bài B10 sẽ nói kỹ về trường hợp này."
+        "text": "Với cách viết không ngoặc, **mọi** sản phẩm thuộc danh mục 1 đều lọt vào, bất kể giá bao nhiêu, vì vế `category_id = 1` đứng một mình trước `OR`. Riêng \"Wool Sweater\" có giá `NULL`, nên `price < 40` cho kết quả \"không biết\"; bài B10 sẽ nói kỹ về trường hợp này."
       },
       {
         "text": "**Bước 3 – SELECT.** Cách viết có ngoặc giữ lại 2 sản phẩm:"
@@ -116,8 +114,8 @@
       {
         "table": [
           ["product_name", "category_id", "price"],
-          ["Áo thun nam basic", "4", "150"],
-          ["Quần short thể thao", "5", "180"]
+          ["Basic T-Shirt", "4", "15"],
+          ["Linen Shirt", "4", "32"]
         ]
       },
       {
@@ -177,71 +175,48 @@
         ]
       },
       {
-        "question": "Danh mục 4 có 4 sản phẩm (giá 150, 320, 450 và `NULL`); danh mục 5 có 2 sản phẩm (giá 420 và 180). Câu lệnh sau trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE category_id = 4 OR category_id = 5 AND price < 300;",
+        "question": "Danh mục 1 có ba sản phẩm (giá 45, 42 và `NULL`); danh mục 4 có hai sản phẩm (giá 15 và 32). Điều kiện sau giữ những sản phẩm nào?",
+        "sql": "WHERE category_id = 1 OR category_id = 4 AND price < 40",
         "options": [
           {
-            "text": "2",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
+            "text": "Hai sản phẩm giá 15 và 32",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "3",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
-          },
-          {
-            "text": "5",
+            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
             "correct": true,
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "6",
-            "why": "Câu lệnh được hiểu là `category_id = 4 OR (category_id = 5 AND price < 300)`: cả 4 sản phẩm danh mục 4, cộng 1 sản phẩm danh mục 5 có giá 180."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
+            "text": "Chỉ ba sản phẩm danh mục 1",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "table": [
-              ["product_name"],
-              ["Áo thun nam basic"],
-              ["Áo sơ mi nữ"],
-              ["Áo khoác gió"],
-              ["Quần short thể thao"],
-              ["Áo len cổ lọ"]
-            ]
+            "text": "Không sản phẩm nào",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           }
         ]
       },
       {
-        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Câu lệnh trả về bao nhiêu dòng?",
-        "sql": "SELECT product_name\nFROM products\nWHERE (category_id = 4 OR category_id = 5) AND price < 300;",
+        "question": "Vẫn dữ liệu như Câu 2, nhưng có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "sql": "WHERE (category_id = 1 OR category_id = 4) AND price < 40",
         "options": [
           {
-            "text": "2",
+            "text": "Hai sản phẩm giá 15 và 32",
             "correct": true,
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "3",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "text": "Cả ba sản phẩm danh mục 1 và hai sản phẩm danh mục 4",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "5",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
+            "text": "Chỉ ba sản phẩm danh mục 1",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           },
           {
-            "text": "6",
-            "why": "Chỉ hai sản phẩm giá 150 và 180 vừa thuộc danh mục 4 hoặc 5, vừa có giá dưới 300."
-          }
-        ],
-        "after": [
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [["product_name"], ["Áo thun nam basic"], ["Quần short thể thao"]]
+            "text": "Không sản phẩm nào",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ sản phẩm giá 15 và 32 vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Sản phẩm giá `NULL` cũng bị loại."
           }
         ]
       },
@@ -268,24 +243,24 @@
         ]
       },
       {
-        "question": "Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 16000. Cách viết nào đúng?",
+        "question": "Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. Cách viết nào đúng?",
         "options": [
           {
-            "text": "`WHERE department_id = 2 OR department_id = 4 AND salary > 16000`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE department_id = 2 OR department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE (department_id = 2 OR department_id = 4) AND salary > 16000`",
+            "text": "`WHERE (department_id = 2 OR department_id = 4) AND salary > 4000`",
             "correct": true,
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE department_id = 2 AND department_id = 4 AND salary > 16000`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE department_id = 2 AND department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           },
           {
-            "text": "`WHERE (department_id = 2 OR department_id = 4 AND salary > 16000)`",
-            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 16000)\"; C luôn rỗng."
+            "text": "`WHERE (department_id = 2 OR department_id = 4 AND salary > 4000)`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           }
         ]
       }
@@ -297,26 +272,25 @@
         "title": "Nhân viên lương cao ở hai phòng",
         "task": [
           {
-            "text": "Tìm nhân viên thuộc phòng Kinh doanh (2) **hoặc** Marketing (4) có lương trên 16000. Hiển thị `full_name`, `department_id`, `salary`."
+            "text": "Tìm nhân viên thuộc phòng Sales (2) **hoặc** Marketing (4) có lương trên 4000. Hiển thị `full_name`, `department_id`, `salary`."
           }
         ],
         "tables": ["employees"],
-        "reference": "SELECT full_name, department_id, salary\nFROM employees\nWHERE (department_id = 2 OR department_id = 4) AND salary > 16000",
+        "reference": "SELECT full_name, department_id, salary\nFROM employees\nWHERE (department_id = 2 OR department_id = 4) AND salary > 4000",
         "names": ["full_name", "department_id", "salary"],
         "hint": "điều kiện gồm một phần \"hoặc\" (phòng ban) và một phần \"và\" (lương). Phần \"hoặc\" phải nằm trong ngoặc.",
-        "result": {
-          "table": [
-            ["full_name", "department_id", "salary"],
-            ["Trần Thu Hà", "2", "35000"],
-            ["Phạm Ngọc Lan", "4", "32000"],
-            ["Hoàng Anh Tuấn", "2", "22000"],
-            ["Phan Gia Bảo", "4", "18000"],
-            ["Mai Thùy Linh", "4", "17000"]
-          ]
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [
+            ["Henry Ford", "2", "7000"],
+            ["Mia Wong", "4", "6400"],
+            ["Tom Baker", "2", "4400"]
+          ],
+          "total": 3
         },
         "after": [
           {
-            "text": "Nếu thiếu ngoặc, bạn sẽ nhận 8 dòng, trong đó có cả những nhân viên phòng Kinh doanh lương 13000 và 15000, vì điều kiện lương chỉ còn áp dụng cho phòng Marketing."
+            "text": "Nếu thiếu ngoặc, bạn sẽ nhận 6 dòng, trong đó có cả những nhân viên phòng Sales lương 2600 và 3000, vì điều kiện lương chỉ còn áp dụng cho phòng Marketing."
           }
         ]
       },
@@ -324,22 +298,17 @@
         "title": "Điện thoại và phụ kiện cao cấp còn hàng",
         "task": [
           {
-            "text": "Tìm sản phẩm thuộc danh mục Điện thoại (6) hoặc Phụ kiện điện tử (7), còn hàng (`stock > 0`) và có giá từ 500 trở lên. Hiển thị `product_name`, `category_id`, `price`, `stock`."
+            "text": "Tìm sản phẩm thuộc danh mục Phones (5) hoặc Accessories (6), còn hàng (`stock > 0`) và có giá từ 500 trở lên. Hiển thị `product_name`, `category_id`, `price`, `stock`."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name, category_id, price, stock\nFROM products\nWHERE (category_id = 6 OR category_id = 7) AND stock > 0 AND price >= 500",
+        "reference": "SELECT product_name, category_id, price, stock\nFROM products\nWHERE (category_id = 5 OR category_id = 6) AND stock > 0 AND price >= 500",
         "names": ["product_name", "category_id", "price", "stock"],
         "hint": "có ba ý, nhưng chỉ phần danh mục là \"hoặc\"; hai ý còn lại ghép bằng `AND`.",
-        "result": {
-          "table": [
-            ["product_name", "category_id", "price", "stock"],
-            ["Điện thoại Nova 5", "6", "5990", "25"],
-            ["Điện thoại Nova 5 Pro", "6", "8990", "10"],
-            ["Tai nghe Bluetooth Q2", "7", "650", "80"],
-            ["Tai nghe chụp tai Studio", "7", "1290", "12"],
-            ["Đồng hồ thông minh Fit", "7", "2490", "18"]
-          ]
+        "preview": {
+          "columns": ["product_name", "category_id", "price", "stock"],
+          "rows": [["Nova Phone", "5", "599", "25"], ["Nova Phone Pro", "5", "899", "10"]],
+          "total": 2
         },
         "after": [
           {

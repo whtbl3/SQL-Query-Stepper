@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-07",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -408,6 +409,15 @@
           ],
           "more": 11
         },
+        "preview": {
+          "columns": ["nhan_vien", "job_title", "quan_ly"],
+          "rows": [
+            ["Grace Hopper", "Chief Executive", "NULL"],
+            ["Henry Ford", "Head of Sales", "Grace Hopper"],
+            ["Ada Lovelace", "Head of Engineering", "Grace Hopper"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đủ 17 dòng, giám đốc có `quan_ly` là `NULL`. Nếu dùng `JOIN`, bạn chỉ nhận được 16 dòng."
@@ -438,6 +448,15 @@
             ["Đỗ Quang Huy", "1", "20000"]
           ]
         },
+        "preview": {
+          "columns": ["quan_ly", "so_nguoi", "tong_luong_doi"],
+          "rows": [
+            ["Grace Hopper", "4", "26000"],
+            ["Henry Ford", "3", "10400"],
+            ["Ada Lovelace", "2", "6800"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Một lỗi hay gặp là viết `SUM(m.salary)`: lương của quản lý được lặp lại trên mỗi dòng ghép, nên kết quả là lương quản lý nhân với số người trong đội, chứ không phải tổng lương của đội."
@@ -465,6 +484,15 @@
             ["Võ Đức Thịnh", "5", "Nguyễn Minh Quân", "1"],
             ["Tạ Minh Khoa", "NULL", "Lê Hoàng Nam", "3"]
           ]
+        },
+        "preview": {
+          "columns": ["nhan_vien", "phong_nv", "quan_ly", "phong_ql"],
+          "rows": [
+            ["Henry Ford", "2", "Grace Hopper", "1"],
+            ["Ada Lovelace", "3", "Grace Hopper", "1"],
+            ["Mia Wong", "4", "Grace Hopper", "1"]
+          ],
+          "total": 5
         },
         "after": [
           {

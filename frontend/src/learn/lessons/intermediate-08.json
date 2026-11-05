@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-08",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -340,6 +341,15 @@
           ],
           "more": 3
         },
+        "preview": {
+          "columns": ["month_start", "full_name"],
+          "rows": [
+            ["2025-01-01", "Omar Haddad"],
+            ["2025-02-01", "Omar Haddad"],
+            ["2025-03-01", "Omar Haddad"]
+          ],
+          "total": 3
+        },
         "after": [
           {
             "text": "Phòng Kho vận có 3 người, quý 1 có 3 tháng, nên lưới có 9 dòng."
@@ -373,6 +383,15 @@
             ["2", "Ngô Thị Hương", "0", "NULL"]
           ],
           "more": 10
+        },
+        "preview": {
+          "columns": ["quarter", "full_name", "so_don", "tong_tien"],
+          "rows": [
+            ["1", "Henry Ford", "0", "NULL"],
+            ["1", "Lucy Grant", "0", "NULL"],
+            ["1", "Ben Ortiz", "0", "NULL"]
+          ],
+          "total": 20
         },
         "after": [
           {
@@ -417,6 +436,15 @@
             ["2025-12-01", "Hoàng Anh Tuấn", "1"],
             ["2025-12-01", "Ngô Thị Hương", "1"]
           ]
+        },
+        "preview": {
+          "columns": ["month_start", "full_name", "so_don"],
+          "rows": [
+            ["2025-10-01", "Henry Ford", "0"],
+            ["2025-10-01", "Lucy Grant", "0"],
+            ["2025-10-01", "Ben Ortiz", "0"]
+          ],
+          "total": 15
         },
         "after": [
           {

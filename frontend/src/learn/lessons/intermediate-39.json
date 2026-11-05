@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-39",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -358,6 +359,15 @@
           ],
           "more": 8
         },
+        "preview": {
+          "columns": ["product_name", "price", "hang", "hang_lien_tuc"],
+          "rows": [
+            ["Nova Phone Pro", "899", "1", "1"],
+            ["Nova Phone", "599", "2", "2"],
+            ["Chef Knife Set", "89", "3", "3"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Có ba cặp đồng giá: 650, 320 và 90. Ở cuối bảng, `hang` của \"Áo len cổ lọ\" là 20, còn `hang_lien_tuc` là 17, vì 20 sản phẩm chỉ có 17 mức giá khác nhau (kể cả \"chưa có giá\"). Khoảng cách giữa hai cột cho biết có bao nhiêu chỗ đồng hạng."
@@ -388,6 +398,15 @@
           ],
           "more": 5
         },
+        "preview": {
+          "columns": ["full_name", "tong_tien", "hang"],
+          "rows": [
+            ["bob martin", "1510", "1"],
+            ["Ian Wright", "911", "2"],
+            ["DANA LEE ", "775", "3"]
+          ],
+          "total": 7
+        },
         "after": [
           {
             "text": "Khách 6, Vũ Thị Em, đứng đầu. Không có đồng hạng nên ba hàm xếp hạng cho cùng kết quả ở đây; nhưng dùng `RANK` vẫn là lựa chọn an toàn cho một bảng xếp hạng công khai, vì nếu sau này có hai khách bằng tiền nhau, họ sẽ được xếp đồng hạng một cách công bằng."
@@ -415,6 +434,15 @@
             ["4", "Phạm Ngọc Lan", "32000"],
             ["5", "Võ Đức Thịnh", "25000"]
           ]
+        },
+        "preview": {
+          "columns": ["department_id", "full_name", "salary"],
+          "rows": [
+            ["1", "Grace Hopper", "12000"],
+            ["2", "Henry Ford", "7000"],
+            ["3", "Ada Lovelace", "7600"]
+          ],
+          "total": 5
         },
         "after": [
           {

@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-30",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -43,6 +44,15 @@
             ["Võ Đức Thịnh", "25000", "1824.0"]
           ]
         },
+        "preview": {
+          "columns": ["full_name", "salary", "chenh_lech"],
+          "rows": [
+            ["Grace Hopper", "12000", "6850"],
+            ["Ada Lovelace", "7600", "2450"],
+            ["Henry Ford", "7000", "1850"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Cùng 7 người, cùng các con số như bài thực hành I28. Giờ nếu cần đổi định nghĩa \"mức trung bình\", chẳng hạn chỉ tính những người đã có phòng ban, bạn chỉ phải sửa ở một chỗ."
@@ -82,6 +92,15 @@
             ["2025", "11", "5420", "3331.0"],
             ["2025", "12", "7570", "3331.0"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "doanh_thu", "dt_tb_thang"],
+          "rows": [
+            ["2024", "2", "611", "303"],
+            ["2024", "9", "899", "303"],
+            ["2024", "12", "688", "303"]
+          ],
+          "total": 4
         },
         "after": [
           {
@@ -126,6 +145,15 @@
           ],
           "more": 10
         },
+        "preview": {
+          "columns": ["product_id", "product_name", "so_danh_gia", "so_chiec"],
+          "rows": [
+            ["1", "Basic T-Shirt", "1", "6"],
+            ["2", "Linen Shirt", "NULL", "4"],
+            ["3", "Rain Jacket", "1", "2"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Sản phẩm 8 giờ có đúng 3 đánh giá và 6 chiếc. Hãy kiểm tra chéo: cột `so_danh_gia` cộng lại được 20, đúng bằng số dòng của bảng `reviews`, còn cột `so_chiec` cộng lại được 83, đúng bằng tổng `quantity` của bảng `order_items`. Báo cáo cũng có đủ 20 sản phẩm nhờ `LEFT JOIN`; những sản phẩm chưa có đánh giá hay chưa bán được chiếc nào hiện `NULL` ở cột tương ứng, và bài I33 sẽ chỉ bạn cách đổi chúng thành 0."
@@ -161,6 +189,15 @@
             ["6", "Vũ Thị Em", "4", "14310", "7"]
           ],
           "more": 5
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_don", "tong_tien", "so_chiec"],
+          "rows": [
+            ["1", "Alice Carter", "3", "283", "10"],
+            ["2", "bob martin", "2", "1510", "3"],
+            ["3", "  Carol White", "2", "224", "4"]
+          ],
+          "total": 8
         },
         "after": [
           {

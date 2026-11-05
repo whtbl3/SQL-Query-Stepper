@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-44",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -40,6 +41,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["year", "month", "doanh_thu", "thang_truoc", "tang_truong"],
+          "rows": [
+            ["2024", "1", "42", "NULL", "NULL"],
+            ["2024", "2", "611", "42", "1354.8"],
+            ["2024", "3", "89", "611", "-85.4"]
+          ],
+          "total": 24
+        },
         "after": [
           {
             "text": "Có ba loại ô `NULL` trong cột `tang_truong`, mỗi loại một lý do. Tháng 1/2024 không có tháng trước trong dữ liệu. Tháng 9/2024 và tháng 4/2025 đứng ngay sau một tháng **không có doanh thu**, nên mẫu số bằng 0, và `NULLIF` biến phép chia thành `NULL` thay vì `inf`. Còn tháng 8/2024 và tháng 3/2025 thì có tăng trưởng hẳn hoi: −100%."
@@ -64,23 +74,17 @@
         "ordered": true,
         "names": ["nam", "thang"],
         "hint": "báo cáo có bao nhiêu dòng? Với dòng của tháng 9/2024, \"dòng trước\" là tháng nào?",
-        "questions": [
-          {
-            "question": "Hai tỷ lệ tăng trưởng đó sai ở đâu?",
-            "options": [
-              "`LAG` lấy dòng đứng trước; tháng 8/2024 và 3/2025 không có đơn nên không có dòng, và tháng 9 bị so với tháng 7, tháng 4 bị so với tháng 2",
-              "Báo cáo tính cả các đơn bị hủy",
-              "`SUM` cộng trùng một số đơn hàng"
-            ],
-            "answer": 0
-          }
-        ],
         "result": {
           "table": [
             ["nam", "thang", "thang_cua_dong_truoc"],
             ["2024", "9", "7"],
             ["2025", "4", "2"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "thang_cua_dong_truoc"],
+          "rows": [["2024", "9", "7"], ["2025", "4", "1"]],
+          "total": 2
         },
         "after": [
           {
@@ -123,6 +127,11 @@
             ["12", "7570", "990", "664.6"]
           ]
         },
+        "preview": {
+          "columns": ["month", "doanh_thu", "cung_ky", "tang_truong_nam"],
+          "rows": [["1", "84", "42", "100"], ["2", "0", "611", "-100"], ["3", "0", "89", "-100"]],
+          "total": 12
+        },
         "after": [
           {
             "text": "Cùng những con số với bài thực hành I36, nhưng lần này được tính bằng `LAG` thay vì pivot. `LAG(…, 12)` chỉ đúng khi chuỗi tháng **không có lỗ hổng nào**: nếu thiếu một tháng, \"12 dòng trước\" sẽ không còn là \"12 tháng trước\". Bảng lịch, một lần nữa, là điều kiện tiên quyết."
@@ -151,6 +160,15 @@
             ["2024", "6", "1190", "8990", "655.5", "2"],
             ["2024", "11", "1090", "7070", "548.6", "3"]
           ]
+        },
+        "preview": {
+          "columns": ["year", "month", "thang_truoc", "doanh_thu", "tang_truong", "hang"],
+          "rows": [
+            ["2024", "2", "42", "611", "1354.8", "1"],
+            ["2024", "5", "87", "157", "80.5", "2"],
+            ["2024", "4", "89", "87", "-2.2", "3"]
+          ],
+          "total": 3
         },
         "after": [
           {

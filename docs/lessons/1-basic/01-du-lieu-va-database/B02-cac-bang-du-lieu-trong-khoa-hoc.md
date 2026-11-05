@@ -206,17 +206,6 @@ Hiển thị toàn bộ bảng `customers`. Quan sát cột `full_name` và tìm
 
 Gợi ý: so sánh cách viết hoa của các tên với nhau, chú ý các khách số 2, 3, 4, 5. Trong kết quả dưới đây, dấu · biểu thị một khoảng trắng.
 
-**Câu hỏi về kết quả**
-
-Tên nào dưới đây được nhập không chuẩn?
-
-- A. Nguyễn Văn An
-- B. trần thị bình
-- C. Bùi Thị Hạnh
-- D. Dương Thị Lan
-
-**Đáp án: B.**
-
 **Lời giải**
 
 ```sql
@@ -252,21 +241,6 @@ Các tên không chuẩn là: "trần thị bình" (viết thường hết), "  
 Hiển thị toàn bộ bảng `reviews`. Có bao nhiêu đánh giá, và cột nào có giá trị `NULL`?
 
 Gợi ý: đếm số dòng trong kết quả, rồi nhìn từng cột xem cột nào có ô `NULL`.
-
-**Câu hỏi về kết quả**
-
-Có bao nhiêu đánh giá?
-
-**Đáp án:** 20
-
-Cột nào có giá trị `NULL`?
-
-- A. `rating`
-- B. `review_date`
-- C. `comment`
-- D. `customer_id`
-
-**Đáp án: C.**
 
 **Lời giải**
 

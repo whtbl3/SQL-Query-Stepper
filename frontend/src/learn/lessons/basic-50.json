@@ -1,5 +1,6 @@
 {
   "unit": "basic-50",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -49,6 +50,11 @@
             ["2025", "12", "4", "7570"]
           ]
         },
+        "preview": {
+          "columns": ["nam", "thang", "so_don", "doanh_thu"],
+          "rows": [["2024", "1", "1", "42"], ["2024", "2", "1", "611"], ["2024", "3", "1", "89"]],
+          "total": 14
+        },
         "after": [
           {
             "text": "Hai năm có 24 tháng, nhưng kết quả chỉ có **22** dòng: tháng 8/2024 và tháng 3/2025 không có đơn nào, nên không có nhóm. Nếu vẽ biểu đồ từ bảng này, đường biểu diễn sẽ nối thẳng từ tháng 7 sang tháng 9/2024 như thể không có chuyện gì xảy ra. Ở khóa Intermediate (bài I49), bạn sẽ dùng bảng `months` để hiện cả những tháng có doanh thu bằng 0."
@@ -74,6 +80,11 @@
             ["2024", "6", "8990"],
             ["2024", "3", "8050"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "doanh_thu"],
+          "rows": [["2025", "6", "911"], ["2024", "9", "899"], ["2024", "12", "688"]],
+          "total": 3
         },
         "after": [
           {
@@ -106,6 +117,11 @@
             ["2025", "4", "22100"]
           ]
         },
+        "preview": {
+          "columns": ["nam", "quy", "doanh_thu"],
+          "rows": [["2024", "1", "742"], ["2024", "2", "244"], ["2024", "3", "959"]],
+          "total": 7
+        },
         "after": [
           {
             "text": "Quý 4/2025 (22100) cao gấp hơn hai lần quý 4/2024 (9150). Nhưng hãy thận trọng khi báo cáo: một phần doanh thu quý 4/2025 đến từ những đơn **chưa giao**, và nếu có đơn nào bị hủy sau này, con số sẽ giảm."
@@ -125,6 +141,11 @@
         "hint": "giống Bài 1, thêm một điều kiện nhóm bằng `HAVING COUNT(*) >= 3`.",
         "result": {
           "table": [["nam", "thang", "so_don"], ["2025", "11", "3"], ["2025", "12", "4"]]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "so_don"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {
@@ -152,6 +173,11 @@
             ["2025", "8", "470"],
             ["2025", "9", "590"]
           ]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "doanh_thu"],
+          "rows": [["2024", "1", "42"], ["2024", "2", "611"], ["2024", "3", "89"]],
+          "total": 14
         },
         "after": [
           {

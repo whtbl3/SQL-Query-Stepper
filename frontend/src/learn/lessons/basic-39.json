@@ -1,5 +1,6 @@
 {
   "unit": "basic-39",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -24,6 +25,11 @@
             ["20", "19", "19", "5", "5"]
           ]
         },
+        "preview": {
+          "columns": ["so_sp", "co_gia", "co_ncc", "so_danh_muc", "so_ncc"],
+          "rows": [["12", "11", "11", "5", "5"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Cửa hàng có 20 sản phẩm thuộc 5 danh mục, đến từ 5 nhà cung cấp. Nếu bạn đếm số danh mục trên bảng `categories`, bạn sẽ nhận 9: bảng đó có cả các danh mục cha và danh mục \"Sách\" chưa có sản phẩm nào."
@@ -43,6 +49,11 @@
         "hint": "tỉ lệ = số có giá trị / tổng số × 100; đưa phép tính về số thập phân trước khi chia (bài B26).",
         "result": {
           "table": [["ti_le_co_gia", "ti_le_co_ncc"], ["95.0", "95.0"]]
+        },
+        "preview": {
+          "columns": ["ti_le_co_gia", "ti_le_co_ncc"],
+          "rows": [["91.7", "91.7"]],
+          "total": 1
         },
         "after": [
           {
@@ -64,6 +75,11 @@
         "result": {
           "table": [["so_sp"], ["4"]]
         },
+        "preview": {
+          "columns": ["so_sp"],
+          "rows": [["0"]],
+          "total": 1
+        },
         "after": [
           {
             "text": "Có 4 sản phẩm. Viết `price <= 500` cũng ra cùng kết quả vì không phụ kiện nào có giá đúng 500, nhưng \"dưới 500\" vẫn là `<`."
@@ -83,6 +99,11 @@
         "hint": "lọc danh mục 7, rồi dùng `COUNT(*)` và `COUNT(DISTINCT supplier_id)`.",
         "result": {
           "table": [["so_sp", "so_ncc"], ["7", "2"]]
+        },
+        "preview": {
+          "columns": ["so_sp", "so_ncc"],
+          "rows": [["0", "0"]],
+          "total": 1
         },
         "after": [
           {

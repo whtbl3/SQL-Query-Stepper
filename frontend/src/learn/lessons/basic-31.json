@@ -1,5 +1,6 @@
 {
   "unit": "basic-31",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -36,6 +37,15 @@
           ],
           "more": 21
         },
+        "preview": {
+          "columns": ["order_id", "order_date", "delivered_date", "so_ngay_giao"],
+          "rows": [
+            ["3", "2024-03-02", "2024-03-09", "7"],
+            ["8", "2024-09-03", "2024-09-10", "7"],
+            ["13", "2025-04-02", "2025-04-09", "7"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Đơn 33 mất 8 ngày mới tới tay khách. Viết `delivered_date - order_date` cũng cho cùng kết quả. Nếu bạn đảo thứ tự hai ngày trong `DATE_DIFF`, mọi con số sẽ thành số âm."
@@ -68,6 +78,11 @@
             ["24", "10", "6"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "customer_id", "so_ngay_giao"],
+          "rows": [["3", "3", "7"], ["8", "2", "7"], ["13", "3", "7"]],
+          "total": 3
+        },
         "after": [
           {
             "text": "Có 9 đơn giao chậm. Nếu bạn viết `>= 5`, kết quả sẽ có 12 đơn, vì những đơn giao đúng 5 ngày vẫn đạt cam kết và không nên bị tính là chậm."
@@ -96,6 +111,11 @@
             ["38", "2025-12-28", "pending", "3"]
           ]
         },
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "so_ngay_cho"],
+          "rows": [["15", "2025-11-28", "shipping", "33"], ["16", "2025-12-18", "pending", "13"]],
+          "total": 2
+        },
         "after": [
           {
             "text": "Đơn 34 đã chờ hơn một tháng. Trong thực tế, bạn sẽ dùng `CURRENT_DATE` để lấy ngày hôm nay; bài này cố định ngày tham chiếu để ai chạy cũng nhận được cùng một kết quả. Và đừng dùng `delivered_date` ở đây: đơn chưa giao thì chưa có ngày giao."
@@ -123,6 +143,14 @@
             ["37", "2025-12-22", "2025-12-27", "true"],
             ["38", "2025-12-28", "2026-01-02", "false"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "han_giao", "qua_han"],
+          "rows": [
+            ["15", "2025-11-28", "2025-12-03", "True"],
+            ["16", "2025-12-18", "2025-12-23", "True"]
+          ],
+          "total": 2
         },
         "after": [
           {

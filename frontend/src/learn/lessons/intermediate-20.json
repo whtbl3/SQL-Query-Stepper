@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-20",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -385,6 +386,11 @@
             ["Nồi chiên không dầu", "1890"]
           ]
         },
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"]],
+          "total": 2
+        },
         "after": [
           {
             "text": "Chỉ có 4 sản phẩm, vì giá trung bình (khoảng 1345) bị kéo lên bởi hai chiếc điện thoại rất đắt. Sản phẩm chưa có giá không ảnh hưởng đến mức trung bình, vì `AVG` bỏ qua `NULL`; bản thân nó cũng không xuất hiện trong kết quả, vì `NULL > 1345` là \"không biết\"."
@@ -407,6 +413,11 @@
             ["order_id", "order_date", "full_name", "status", "total_amount"],
             ["38", "2025-12-28", "Vũ Thị Em", "pending", "770"]
           ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "full_name", "status", "total_amount"],
+          "rows": [["16", "2025-12-18", "DANA LEE ", "pending", "36"]],
+          "total": 1
         },
         "after": [
           {
@@ -436,6 +447,15 @@
             ["Kho vận", "47000", "11.9"],
             ["NULL", "6000", "1.5"]
           ]
+        },
+        "preview": {
+          "columns": ["department_name", "quy_luong", "ty_le"],
+          "rows": [
+            ["Sales", "20000", "32.4"],
+            ["Engineering", "17200", "27.8"],
+            ["Management", "12000", "19.4"]
+          ],
+          "total": 6
         },
         "after": [
           {

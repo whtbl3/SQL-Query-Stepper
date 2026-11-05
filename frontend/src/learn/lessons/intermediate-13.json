@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-13",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -34,6 +35,11 @@
             ["6", "Linh kiện Bắc Hà", "Hải Phòng"]
           ]
         },
+        "preview": {
+          "columns": ["supplier_id", "supplier_name", "city"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Chỉ có \"Linh kiện Bắc Hà\". Chiều của phép nối rất quan trọng: nếu bạn viết `FROM products p LEFT JOIN suppliers s … WHERE s.supplier_id IS NULL`, câu lệnh vẫn chạy, nhưng nó trả lời một câu hỏi khác hẳn: sản phẩm nào **chưa rõ nhà cung cấp**, và bạn sẽ nhận được \"Bình giữ nhiệt 500ml\"."
@@ -63,6 +69,11 @@
             ["15", "Lâm Văn Sơn"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name"],
+          "rows": [["2", "bob martin"], ["4", "DANA LEE "], ["5", "Evan  Brooks"]],
+          "total": 7
+        },
         "after": [
           {
             "text": "Có 6 khách: khách 5 và 7 (có đơn năm 2025 nhưng không đơn nào đã giao), cùng bốn khách chưa từng mua. Câu lệnh này kết hợp cả hai bài học của I05: điều kiện trên `orders` đặt ở `ON` để chọn đơn nào được ghép, còn `IS NULL` đặt ở `WHERE` để giữ những khách không ghép được. Nếu bạn chuyển `o.status = 'delivered'` xuống `WHERE`, kết quả sẽ là 0 dòng: ở những dòng có `o.order_id` là `NULL` thì `o.status` cũng là `NULL`, nên hai điều kiện không bao giờ cùng đúng."
@@ -88,6 +99,11 @@
             ["7", "Bùi Văn Long"],
             ["9", "Ngô Thị Hương"]
           ]
+        },
+        "preview": {
+          "columns": ["employee_id", "full_name"],
+          "rows": [["2", "Henry Ford"], ["6", "Lucy Grant"], ["7", "Ben Ortiz"]],
+          "total": 5
         },
         "after": [
           {
@@ -118,6 +134,11 @@
             ["14", "Chảo chống dính 26cm"],
             ["19", "Bình giữ nhiệt 500ml"]
           ]
+        },
+        "preview": {
+          "columns": ["product_id", "product_name"],
+          "rows": [["2", "Linen Shirt"], ["8", "Phone Case"], ["9", "USB-C Cable"]],
+          "total": 3
         },
         "after": [
           {

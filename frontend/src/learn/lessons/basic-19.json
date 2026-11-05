@@ -1,5 +1,6 @@
 {
   "unit": "basic-19",
+  "legacy": true,
   "minutes": 4,
   "learn": {
     "blocks": [
@@ -340,6 +341,15 @@
             ["10", "Dương Thị Lan", "2024-03-15"]
           ]
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "joined_date"],
+          "rows": [
+            ["6", "Fiona Hall", "2023-06-18"],
+            ["7", "George King", "2023-07-22"],
+            ["8", "Hannah Scott", "2024-01-10"]
+          ],
+          "total": 5
+        },
         "after": [
           {
             "text": "Trang 2 gồm khách 6 đến khách 10. Một nhầm lẫn hay gặp là viết `LIMIT 5 OFFSET 2`: `OFFSET` là số **dòng** được bỏ qua, không phải số trang."
@@ -368,6 +378,11 @@
             ["17", "Ốp lưng điện thoại", "120"],
             ["9", "Hộp đựng tai nghe", "90"]
           ]
+        },
+        "preview": {
+          "columns": ["product_id", "product_name", "price"],
+          "rows": [],
+          "total": 0
         },
         "after": [
           {

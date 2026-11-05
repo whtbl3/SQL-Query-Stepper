@@ -1,5 +1,6 @@
 {
   "unit": "basic-48",
+  "legacy": true,
   "practice": {
     "intro": [
       {
@@ -27,6 +28,15 @@
             ["pending", "3", "1580", "527.0"],
             ["shipping", "2", "6590", "3295.0"]
           ]
+        },
+        "preview": {
+          "columns": ["status", "so_don", "tong_tien", "tb_moi_don"],
+          "rows": [
+            ["delivered", "12", "3858", "322"],
+            ["cancelled", "2", "931", "466"],
+            ["shipping", "1", "64", "64"]
+          ],
+          "total": 4
         },
         "after": [
           {
@@ -61,6 +71,15 @@
             ["shipping", "cod", "1"]
           ]
         },
+        "preview": {
+          "columns": ["status", "payment_method", "so_don"],
+          "rows": [
+            ["cancelled", "card", "1"],
+            ["delivered", "bank", "1"],
+            ["delivered", "card", "1"]
+          ],
+          "total": 6
+        },
         "after": [
           {
             "text": "Năm 2025 có 10 tổ hợp. Điều kiện thời gian là điều kiện trên từng dòng, nên phải đặt ở `WHERE`. Đặt nó ở `HAVING` sẽ báo lỗi, vì `order_date` không phải cột nhóm."
@@ -87,6 +106,11 @@
             ["shipping", "6590"]
           ]
         },
+        "preview": {
+          "columns": ["status", "tong_tien"],
+          "rows": [],
+          "total": 0
+        },
         "after": [
           {
             "text": "Ba trạng thái thỏa điều kiện: delivered, cancelled và shipping. Hãy cẩn thận với cách viết `WHERE total_amount > 5000`: câu đó giữ lại những **đơn** trên 5000 rồi mới nhóm, và trả lời một câu hỏi hoàn toàn khác. Trùng hợp là nó cũng ra 3 dòng, nhưng các con số tổng tiền thì khác hẳn."
@@ -111,6 +135,11 @@
             ["pending", "3", "1580"],
             ["shipping", "1", "5990"]
           ]
+        },
+        "preview": {
+          "columns": ["status", "so_don", "tong_tien"],
+          "rows": [["pending", "1", "36"]],
+          "total": 1
         },
         "after": [
           {

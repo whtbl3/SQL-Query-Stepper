@@ -1,5 +1,6 @@
 {
   "unit": "intermediate-33",
+  "legacy": true,
   "minutes": 5,
   "learn": {
     "blocks": [
@@ -349,6 +350,15 @@
           ],
           "more": 7
         },
+        "preview": {
+          "columns": ["customer_id", "full_name", "lien_lac", "kenh"],
+          "rows": [
+            ["1", "Alice Carter", "555-1001", "Điện thoại"],
+            ["2", "bob martin", "555-1002", "Điện thoại"],
+            ["3", "  Carol White", "carol.white@mail.com", "Email"]
+          ],
+          "total": 10
+        },
         "after": [
           {
             "text": "Mười hai khách liên lạc được bằng điện thoại, hai khách bằng email, và chỉ khách 7 không có cách liên lạc nào. Để ý thứ tự các `WHEN` trong `CASE` khớp với thứ tự các tham số trong `COALESCE`, nên hai cột luôn nhất quán với nhau."
@@ -381,6 +391,15 @@
           ],
           "more": 12
         },
+        "preview": {
+          "columns": ["product_name", "so_danh_gia", "so_chiec", "diem"],
+          "rows": [
+            ["Basic T-Shirt", "1", "6", "5.0"],
+            ["Linen Shirt", "0", "4", "Chưa có đánh giá"],
+            ["Rain Jacket", "1", "2", "3.0"]
+          ],
+          "total": 12
+        },
         "after": [
           {
             "text": "Không còn ô `NULL` nào trên báo cáo. Hãy để ý cách xử lý khác nhau cho từng cột: số đánh giá và số chiếc đã bán chưa có thì đúng là 0, nên thay bằng 0; còn điểm trung bình của một sản phẩm chưa có đánh giá **không phải** là 0 sao, nên được thay bằng một dòng chữ."
@@ -410,6 +429,11 @@
             ["3", "4", "0.0"]
           ],
           "more": 9
+        },
+        "preview": {
+          "columns": ["customer_id", "so_don", "ty_le_huy"],
+          "rows": [["5", "1", "100"], ["6", "2", "50"], ["1", "3", "0"]],
+          "total": 10
         },
         "after": [
           {
