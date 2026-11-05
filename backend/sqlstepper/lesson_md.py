@@ -512,7 +512,7 @@ def _course_db():
     import duckdb
 
     if "con" not in _DB:
-        _DB["con"] = duckdb.connect(":memory:")
+        _DB["con"] = duckdb.connect(":memory:", config={"threads": 1})
         _DB["con"].execute(SEED.read_text())
     return _DB["con"]
 
@@ -525,13 +525,36 @@ def _text(value) -> str:
     return str(value)
 
 
+def _keeps_table_order(sql: str) -> bool:
+    """Whether a query only reads one table's rows in place: a SELECT with no join, GROUP BY,
+    DISTINCT, window, set operation, subquery or aggregate."""
+    import sqlglot
+    from sqlglot import exp
+
+    try:
+        tree = sqlglot.parse_one(_statement(sql), dialect="duckdb")
+    except sqlglot.errors.ParseError:
+        return False
+    if not isinstance(tree, exp.Select) or tree.args.get("joins") or tree.args.get("group"):
+        return False
+    if tree.args.get("distinct") or tree.args.get("with"):
+        return False
+    return (
+        not any(
+            tree.find(kind) for kind in (exp.Window, exp.AggFunc, exp.Subquery, exp.SetOperation)
+        )
+        and len(list(tree.find_all(exp.Select))) == 1
+    )
+
+
 def preview(sql: str, rows: int = 3) -> dict:
     """An exercise's expected result as the learner is shown it: columns and first rows."""
     result = _course_db().execute(_statement(sql))
     columns = [d[0] for d in result.description]
     found = [[_text(v) for v in row] for row in result.fetchall()]
-    # Without an ORDER BY the order is DuckDB's whim: shown in a fixed one instead.
-    if not _orders(sql):
+    # Without an ORDER BY, a plain read of one table keeps the table's order (one thread);
+    # anything else (joins, groups, sets) has no fixed order: shown in a sorted one instead.
+    if not _orders(sql) and not _keeps_table_order(sql):
 
         def natural(row: list[str]) -> list[tuple]:
             out = []

@@ -956,6 +956,15 @@ SELECT product_name, price FROM products WHERE price >= 500 ORDER BY price DESC;
     }
 
 
+def test_a_preview_keeps_the_tables_order_when_the_query_reads_one_table_in_place():
+    """A plain read shows rows as the table holds them; a result with no fixed order (a
+    set operation) is sorted, so the preview never changes between runs."""
+    plain = lesson_md.preview("SELECT product_name FROM products WHERE price < 40")
+    assert plain["rows"] == [["Basic T-Shirt"], ["Linen Shirt"], ["Phone Case"]]
+    sets = lesson_md.preview("SELECT city FROM customers EXCEPT SELECT location FROM departments")
+    assert sets["rows"] == sorted(sets["rows"])
+
+
 def test_a_unit_not_yet_rewritten_on_the_new_data_is_marked():
     assert "basic-06" in lesson_md.rewritten()
     old = lesson_md.convert("# Database là gì?\n\n## Database\n\nChữ.\n", unit="basic-49")

@@ -16,9 +16,9 @@
         "preview": {
           "columns": ["full_name", "city"],
           "rows": [
-            ["  Carol White", "Boston"],
             ["Alice Carter", "New York"],
-            ["DANA LEE ", "New York"]
+            ["bob martin", "Chicago"],
+            ["  Carol White", "Boston"]
           ],
           "total": 10
         }
