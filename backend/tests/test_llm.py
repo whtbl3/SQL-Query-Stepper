@@ -28,10 +28,10 @@ def test_the_values_to_keep_are_those_of_the_conditions_and_limit():
 
 def test_key_facts_say_what_a_row_is_and_what_is_kept():
     assert llm.key_facts(SQL).splitlines() == [
-        "- result: one row per `c.city`",
-        "- result: only rows where `o.status` is 'paid'",
-        "- result: only groups where the total `o.amount` is more than 100",
-        "- result: Keep the first 3 rows.",
+        "- result: một dòng cho mỗi `c.city`",
+        "- result: chỉ những dòng mà `o.status` bằng 'paid'",
+        "- result: chỉ những nhóm mà tổng `o.amount` lớn hơn 100",
+        "- result: Giữ 3 dòng đầu.",
     ]
 
 
@@ -39,14 +39,14 @@ def test_key_facts_say_what_a_row_is_and_what_is_kept():
     ("text", "problem"),
     [
         ("Find the top 3 cities whose paid orders total more than 100.", None),
-        ("", "the model wrote nothing"),
-        ("Find the top 3 cities with the most paid orders.", "it left out 100"),
-        ("Find the top 3 cities whose orders total more than 100.", "it left out paid"),
+        ("", "không viết gì"),
+        ("Find the top 3 cities with the most paid orders.", "bỏ sót 100"),
+        ("Find the top 3 cities whose orders total more than 100.", "bỏ sót paid"),
         (
             "Find the top 3 cities whose paid orders total more than 100 in 2024.",
-            "it added 2024, which is not in the query",
+            "thêm 2024, số không có trong câu lệnh",
         ),
-        ("SELECT city FROM orders", "the model wrote SQL"),
+        ("SELECT city FROM orders", "có viết SQL"),
     ],
 )
 def test_a_purpose_must_keep_the_conditions_values_and_add_none(text, problem):
@@ -71,7 +71,7 @@ def test_a_value_left_out_is_asked_for_once_more(client, monkeypatch):
     monkeypatch.setattr(llm, "_generate", fake)
     sql = "SELECT order_id FROM orders WHERE status = 'Completed' LIMIT 2"
     first = client.post("/api/meaning/natural", json={"sql": sql}).json()
-    assert first == {"text": None, "model": llm.MODEL, "reason": "not used: it left out 2"}
+    assert first == {"text": None, "model": llm.MODEL, "reason": "không được dùng vì bỏ sót 2"}
     assert len(prompts) == 2 and "left out 2" in prompts[1]
     # The same query does not ask the model again.
     client.post("/api/meaning/natural", json={"sql": sql})
@@ -110,7 +110,7 @@ def test_without_a_model_nothing_breaks(client, monkeypatch):
     monkeypatch.setattr(llm, "_generate", down)
     answer = client.post("/api/meaning/natural", json={"sql": "SELECT 1"}).json()
     assert answer["text"] is None
-    assert "did not answer" in answer["reason"]
+    assert "không trả lời được" in answer["reason"]
 
 
 def test_without_a_key_there_is_no_model(monkeypatch):

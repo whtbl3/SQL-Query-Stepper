@@ -3,7 +3,8 @@
 Built on the wording of `meaning.py`, by fixed rules over the user's parsed query: a
 purpose sentence for the shapes recognised here (a list with conditions, a top-N, a total
 over all rows, per-group counts and totals, two simple queries combined); None otherwise,
-and the panel shows the plain summary instead. Names read as plain nouns ("big orders").
+and the panel shows the plain summary instead. In Vietnamese (spec 049): Vietnamese has no
+plural, so a table is named as it is written, in backticks ("`big_orders`").
 """
 
 from dataclasses import dataclass
@@ -88,19 +89,19 @@ class Context:
         return table.lower() in self.ctes
 
     def things(self, table: str) -> str:
-        """customers → customers, order → orders; a CTE's name as it is."""
-        return noun(table) if self.is_cte(table) else plural(noun(table))
+        """`customers`: a table or CTE by its name, as written."""
+        return code(table)
 
     def thing(self, table: str) -> str:
-        return singular(self.things(table))
+        return self.things(table)
 
     def described(self, table: str) -> str:
-        """big orders (orders whose `amount` is at least 75): a CTE with what it holds."""
+        """`big_orders` (`orders` có `amount` lớn hơn hoặc bằng 75): a CTE and what it holds."""
         words = self.things(table)
         cte = self.ctes.get(table.lower())
         shape = _simple_filter(cte.this) if cte is not None else None
         if shape and shape[1] is not None:
-            return f"{words} ({plural(noun(shape[0]))} {_whose(shape[1])})"
+            return f"{words} ({code(shape[0])} {_whose(shape[1])})"
         return words
 
 
@@ -142,13 +143,13 @@ def owner(column: exp.Expression, select: exp.Select, ctx: Context) -> str | Non
 
 
 def column_noun(column: exp.Expression, select: exp.Expression, ctx: Context) -> str:
-    """c.name → customer name, c.city → city, o.order_id → order id; else its words."""
+    """c.name → `name` của `customers`, c.city → `city`; else its words."""
     if not isinstance(column, exp.Column) or not isinstance(select, exp.Select):
         return _value(column)
-    words = noun(column.name)
+    words = code(column.name)
     table = owner(column, select, ctx)
     if table and not ctx.is_cte(table) and column.name.lower() in GENERIC:
-        words = f"{ctx.thing(table)} {words}"
+        words = f"{words} của {ctx.thing(table)}"
     return words
 
 
@@ -161,9 +162,9 @@ def _order_words(select: exp.Expression, ctx: Context) -> str | None:
         target = o.this if isinstance(o, exp.Ordered) else o
         words = column_noun(target, select, ctx)
         if isinstance(o, exp.Ordered) and o.args.get("desc"):
-            words += ", highest first"
+            words += " (lớn nhất trước)"
         items.append(words)
-    return ", then by ".join(items)
+    return ", rồi theo ".join(items)
 
 
 def _unique_nodes(nodes: list[exp.Expression]) -> list[exp.Expression]:
@@ -183,7 +184,7 @@ def _alias_of(node: exp.Expression, select: exp.Select) -> str | None:
 
 def _named(node: exp.Expression, select: exp.Select) -> str:
     name = _alias_of(node, select)
-    return f" (named {code(name)})" if name else ""
+    return f" (đặt tên {code(name)})" if name else ""
 
 
 # ---------- Shapes ----------
@@ -209,8 +210,8 @@ def _simple_filter(select: exp.Expression) -> tuple[str, exp.Expression | None] 
 
 
 def _exists(cond: exp.Expression) -> str | None:
-    """[NOT] EXISTS (one table, linked to the outer row by equal columns) → 'that have
-    (no) orders [whose …]'."""
+    """[NOT] EXISTS (one table, linked to the outer row by equal columns) → '(không) có
+    `orders` [có …]'."""
     negated = isinstance(cond, exp.Not)
     node = cond.this.unnest() if negated else cond
     if not isinstance(node, exp.Exists):
@@ -240,14 +241,14 @@ def _exists(cond: exp.Expression) -> str | None:
     rest = [t for t in tests if not link(t)]
     if len(rest) == len(tests):
         return None  # not linked to the outer row: not "have"
-    words = f"that have {'no' if negated else 'some'} {plural(noun(srcs[0].table))}"
+    words = f"{'không có' if negated else 'có'} {code(srcs[0].table)}"
     if rest:
         words += " " + _whose(exp.and_(*rest) if len(rest) > 1 else rest[0])
     return words
 
 
 def _whose(cond: exp.Expression) -> str:
-    """'whose `amount` is at least 75' for one test on a column, else 'where …'."""
+    """'có `amount` lớn hơn hoặc bằng 75': the rows a condition keeps."""
     have = _exists(cond)
     if have:
         return have
@@ -260,17 +261,17 @@ def _whose(cond: exp.Expression) -> str:
         lead = cond.left
     else:
         lead = None
-    return f"whose {words}" if isinstance(lead, exp.Column) else f"where {words}"
+    return f"có {words}" if isinstance(lead, exp.Column) else f"mà {words}"
 
 
 def _count_bound(cond: exp.Expression) -> str | None:
-    """COUNT(*) >= 2 → 'at least 2'."""
+    """COUNT(*) >= 2 → 'ít nhất 2'."""
     words = {
-        exp.GTE: "at least",
-        exp.GT: "more than",
-        exp.EQ: "exactly",
-        exp.LTE: "at most",
-        exp.LT: "fewer than",
+        exp.GTE: "ít nhất",
+        exp.GT: "nhiều hơn",
+        exp.EQ: "đúng",
+        exp.LTE: "nhiều nhất",
+        exp.LT: "ít hơn",
     }
     for kind, word in words.items():
         if (
@@ -304,7 +305,7 @@ class Grouping:
     def all(self, ctx: Context, select: exp.Select) -> str:
         if self.per_thing:
             return ctx.things(self.key_table)
-        return plural(self.each(ctx, select))
+        return self.each(ctx, select)
 
 
 def grouping(select: exp.Select, ctx: Context) -> Grouping | None:
@@ -331,15 +332,14 @@ def grouping(select: exp.Select, ctx: Context) -> Grouping | None:
 
 
 def _work(aggs: list[exp.Expression], g: Grouping, select: exp.Select, ctx: Context) -> list[str]:
-    """count their big orders (named `big`), work out the total `o.amount` (named …)."""
+    """đếm `big_orders` (đặt tên `big`), tính tổng `o.amount` (đặt tên …)."""
     out = []
     for a in _unique_nodes(aggs):
         if _is_count_star(a):
-            whose = "their" if g.per_thing and g.joined else "the"
-            out.append(f"count {whose} {ctx.things(g.counted.table)}{_named(a, select)}")
+            out.append(f"đếm {ctx.things(g.counted.table)}{_named(a, select)}")
         else:
             words = _aggregate(a) or code(a)
-            out.append(f"work out {words}{_named(a, select)}")
+            out.append(f"tính {words}{_named(a, select)}")
     return out
 
 
@@ -355,33 +355,33 @@ def _unqualified(node: exp.Expression) -> exp.Expression:
 
 
 def _counted_noun(column: exp.Expression) -> str | None:
-    """customer_id → customers: what counting an id column counts."""
+    """customer_id → `customer_id`: what counting an id column counts."""
     if isinstance(column, exp.Column) and column.name.lower().endswith("_id"):
-        return plural(noun(column.name[:-3]))
+        return code(column.name)
     return None
 
 
 def _output_phrases(
     select: exp.Select, g: Grouping, ctx: Context, each: str
 ) -> list[tuple[str, str]]:
-    """Per output column of a grouped query: ("count", "the customers (named …)") or
-    ("work out", "their total `monetary` (named …)")."""
+    """Per output column of a grouped query: ("đếm", "`customers` (đặt tên …)") or
+    ("tính", "tổng `monetary` (đặt tên …)")."""
     out = []
     for e in select.expressions:
         node = _bare(e)
         if any(node == k for k in g.keys):
             continue
-        named = f" (named {code(e.alias)})" if isinstance(e, exp.Alias) else ""
+        named = f" (đặt tên {code(e.alias)})" if isinstance(e, exp.Alias) else ""
         plain = strip_default(node)
         found = share(node)
         if _is_count_star(plain):
-            out.append(("count", f"the {ctx.things(g.counted.table)}{named}"))
+            out.append(("đếm", f"{ctx.things(g.counted.table)}{named}"))
         elif isinstance(plain, exp.Count) and isinstance(plain.this, exp.Distinct):
             things = _counted_noun(plain.this.expressions[0]) if plain.this.expressions else None
-            words = f"different {things}" if things else (_aggregate(plain) or code(plain))
-            out.append(("work out", f"the number of {words.removeprefix('the number of ')}{named}"))
+            words = f"số {things} khác nhau" if things else (_aggregate(plain) or code(plain))
+            out.append(("tính", f"{words}{named}"))
         elif isinstance(plain, exp.Count) and _counted_noun(plain.this):
-            out.append(("count", f"the {_counted_noun(plain.this)}{named}"))
+            out.append(("đếm", f"{_counted_noun(plain.this)}{named}"))
         elif found:
             part, percent = found
             name = next(
@@ -391,21 +391,19 @@ def _output_phrases(
                     if isinstance(o, exp.Alias) and strip_default(o.this) == strip_default(part)
                 ),
                 None,
-            ) or expression_words(_unqualified(strip_default(part))).removeprefix("the ")
-            pct = " in percent" if percent else ""
-            out.append(("work out", f"each {each}'s share of the overall {name}{pct}{named}"))
+            ) or expression_words(_unqualified(strip_default(part)))
+            pct = ", theo phần trăm" if percent else ""
+            out.append(("tính", f"tỉ lệ {name} của mỗi {each} trên tổng chung{pct}{named}"))
         elif isinstance(plain, exp.AggFunc) and _aggregate(plain):
             words = _aggregate(_unqualified(plain)) or ""
-            if g.joined:
-                words = "their " + words.removeprefix("the ")
-            out.append(("work out", f"{words}{named}"))
+            out.append(("tính", f"{words}{named}"))
         else:
-            out.append(("work out", f"{expression_words(node)}{named}"))
+            out.append(("tính", f"{expression_words(node)}{named}"))
     return out
 
 
 def _verbs(phrases: list[tuple[str, str]]) -> str:
-    """count A, work out B and C: phrases with the same verb after each other share it."""
+    """đếm A, tính B và C: phrases with the same verb after each other share it."""
     runs: list[tuple[str, list[str]]] = []
     for verb, words in phrases:
         if runs and runs[-1][0] == verb:
@@ -418,23 +416,23 @@ def _verbs(phrases: list[tuple[str, str]]) -> str:
 def _order_with_helpers(
     select: exp.Select, helpers: list[exp.Expression], each: str, ctx: Context
 ) -> str:
-    """ORDER BY a grouped column kept only to sort by: 'the segment's sort key'."""
+    """ORDER BY a grouped column kept only to sort by: '`sort_key` của `segment`'."""
     items = []
     for o in select.args["order"].expressions:
         target = o.this if isinstance(o, exp.Ordered) else o
         if any(target == h for h in helpers) and isinstance(target, exp.Column):
-            words = f"the {each}'s {noun(target.name)}"
+            words = f"{code(target.name)} của {each}"
         else:
             words = column_noun(target, select, ctx)
         if isinstance(o, exp.Ordered) and o.args.get("desc"):
-            words += ", highest first"
+            words += " (lớn nhất trước)"
         items.append(words)
-    return ", then by ".join(items)
+    return ", rồi theo ".join(items)
 
 
 def _agg_words(a: exp.Expression, rows: Source, ctx: Context) -> str:
     if _is_count_star(a):
-        return f"the number of {ctx.things(rows.table)}"
+        return "số dòng"
     return _aggregate(a) or code(a)
 
 
@@ -455,7 +453,7 @@ def purpose(tree: exp.Expression, ctx: Context) -> str | None:
     where = tree.args.get("where")
     order = _order_words(tree, ctx)
     limit = _limit_words(tree)
-    tail = [f"sort by {order}"] if order else []
+    tail = [f"sắp xếp theo {order}"] if order else []
     aggs = _aggregates_of(tree)
 
     if tree.args.get("group") is not None:
@@ -465,22 +463,21 @@ def purpose(tree: exp.Expression, ctx: Context) -> str | None:
         having = tree.args.get("having")
         work = _work(aggs, g, tree, ctx)
         if g.per_thing:
-            text = f"Find the {ctx.things(g.key_table)}"
+            text = f"Tìm các dòng của {ctx.things(g.key_table)}"
             if having is not None:
                 bound = _count_bound(having.this)
                 text += (
-                    f" {'who' if noun(g.key_table) in PEOPLE else 'that'} have {bound} "
-                    f"{ctx.described(g.counted.table)}"
+                    f" có {bound} dòng của {ctx.described(g.counted.table)}"
                     if bound
-                    else f" whose {condition(having.this).removeprefix('the ')}"
+                    else f" mà {condition(having.this)}"
                 )
             elif g.joined:
-                text += f" with their {ctx.described(g.counted.table)}"
+                text += f" kèm {ctx.described(g.counted.table)}"
             parts = [text]
             if work:
-                parts.append(f"{_join_words(work)} for each {g.each(ctx, tree)}")
+                parts.append(f"{_join_words(work)} cho mỗi dòng của {g.each(ctx, tree)}")
             if where is not None:
-                parts.append(f"counting only rows {_whose(where.this)}")
+                parts.append(f"chỉ tính những dòng {_whose(where.this)}")
         else:
             shown = [k for k in g.keys if any(_bare(e) == k for e in tree.expressions)]
             helpers = [k for k in g.keys if k not in shown]
@@ -488,40 +485,36 @@ def purpose(tree: exp.Expression, ctx: Context) -> str | None:
                 shown, helpers = g.keys, []
             each = _join_words([column_noun(k, tree, ctx) for k in shown])
             phrases = _output_phrases(tree, g, ctx, each)
-            text = f"For each {each}"
+            text = f"Với mỗi {each}"
             joins = tree.args.get("joins") or []
             left = joins and (joins[0].side or "").upper() == "LEFT"
             if g.joined and left and srcs[0].table == g.key_table:
                 # LEFT JOIN from the keys' table: groups with nothing to count stay.
                 counted = next(
-                    (
-                        w.removeprefix("the ").split(" (named")[0]
-                        for v, w in phrases
-                        if v == "count"
-                    ),
+                    (w.split(" (đặt tên")[0] for v, w in phrases if v == "đếm"),
                     ctx.things(g.counted.table),
                 )
-                text += f" (including {plural(each)} with no {counted})"
+                text += f" (kể cả {each} không có {counted})"
             text += f", {_verbs(phrases)}" if phrases else ""
             if where is not None:
-                text += f", counting only rows {_whose(where.this)}"
+                text += f", chỉ tính những dòng {_whose(where.this)}"
             parts = [text]
             if having is not None:
                 bound = _count_bound(having.this)
                 parts.append(
-                    f"keep only the {plural(each)} with {bound} {ctx.things(g.counted.table)}"
+                    f"chỉ giữ những {each} có {bound} dòng của {ctx.things(g.counted.table)}"
                     if bound
-                    else f"keep only the {plural(each)} where {condition(having.this)}"
+                    else f"chỉ giữ những {each} mà {condition(having.this)}"
                 )
             if helpers and tree.args.get("order") is not None:
-                tail = [f"sort by {_order_with_helpers(tree, helpers, each, ctx)}"]
+                tail = [f"sắp xếp theo {_order_with_helpers(tree, helpers, each, ctx)}"]
         return _sentence(parts + tail, limit)
 
     if aggs:
         if len(srcs) > 1:
             return None
         words = [f"{_agg_words(a, srcs[0], ctx)}{_named(a, tree)}" for a in _unique_nodes(aggs)]
-        text = f"Work out {_join_words(words)} over all {ctx.described(srcs[0].table)}"
+        text = f"Tính {_join_words(words)} trên mọi dòng của {ctx.described(srcs[0].table)}"
         if where is not None:
             text += f" {_whose(where.this)}"
         return text + "."
@@ -538,20 +531,20 @@ def purpose(tree: exp.Expression, ctx: Context) -> str | None:
         else None
     )
     if tree.args.get("distinct") is not None:
-        text = f"List the different {columns} found in the {ctx.described(srcs[0].table)}"
+        text = f"Liệt kê các giá trị khác nhau của {columns} trong {ctx.described(srcs[0].table)}"
     elif top:
-        text = f"List the top {top} {ctx.described(srcs[0].table)} by {order}"
+        text = f"Liệt kê {top} dòng đầu của {ctx.described(srcs[0].table)} theo {order}"
     else:
-        text = f"List the {ctx.described(srcs[0].table)}"
+        text = f"Liệt kê các dòng của {ctx.described(srcs[0].table)}"
     for join, src in zip(tree.args.get("joins") or [], srcs[1:], strict=False):
-        text += f" with their {ctx.described(src.table)}"
+        text += f" kèm {ctx.described(src.table)}"
         if (join.side or "").upper() == "LEFT":
-            text += " (also those with none)"
+            text += " (kể cả những dòng không có)"
     if where is not None:
         text += f" {_whose(where.this)}"
     parts = [text]
     if tree.args.get("distinct") is None:
-        parts.append(f"showing {columns}")
+        parts.append(f"hiện {columns}")
     if top:
         return _sentence(parts, None)
     return _sentence(parts + tail, limit)
@@ -565,20 +558,20 @@ def _shown(e: exp.Expression) -> str:
 
 
 _SET_PURPOSE = {
-    (exp.Union, True): "each once",
-    (exp.Union, False): "repeats kept",
+    (exp.Union, True): "mỗi dòng một lần",
+    (exp.Union, False): "giữ cả dòng trùng",
 }
 
 
 def _simple_list(node: exp.Expression, ctx: Context) -> str | None:
-    """`name` of the customers (whose …): a side of a set operation."""
+    """`name` của `customers` (có …): a side of a set operation."""
     shape = _simple_filter(node.this if isinstance(node, exp.Subquery) else node)
     if not shape:
         return None
     select = node.this if isinstance(node, exp.Subquery) else node
     columns = _join_words([column_words(e) for e in select.expressions])
     table, cond = shape
-    text = f"{columns} of the {ctx.described(table)}"
+    text = f"{columns} của {ctx.described(table)}"
     return text + (f" {_whose(cond)}" if cond is not None else "")
 
 
@@ -588,23 +581,23 @@ def _set_purpose(tree: exp.SetOperation, ctx: Context) -> str | None:
         return None
     distinct = bool(tree.args.get("distinct"))
     if isinstance(tree, exp.Union):
-        how = "each once" if distinct else "repeats kept"
-        text = f"List the {left} together with the {right}, {how}"
+        how = "mỗi dòng một lần" if distinct else "giữ cả dòng trùng"
+        text = f"Liệt kê {left} cùng với {right}, {how}"
     elif isinstance(tree, exp.Intersect):
-        text = f"List the {left} that are also among the {right}"
+        text = f"Liệt kê {left} mà cũng có trong {right}"
     else:
-        text = f"List the {left} that are not among the {right}"
+        text = f"Liệt kê {left} mà không có trong {right}"
     order = _order_words(tree, ctx)
-    parts = [text] + ([f"sort by {order}"] if order else [])
+    parts = [text] + ([f"sắp xếp theo {order}"] if order else [])
     return _sentence(parts, _limit_words(tree))
 
 
 def _sentence(parts: list[str], limit: str | None) -> str:
-    """Parts joined with commas, "and" before a last verb (not before "showing …")."""
+    """Parts joined with commas, "và" before a last verb (not before "hiện …")."""
     text = parts[0] + "".join(f", {p}" for p in parts[1:-1])
     if len(parts) > 1:
         last = parts[-1]
-        text += f", {last}" if last.startswith(("showing", "counting")) else f", and {last}"
+        text += f", {last}" if last.startswith(("hiện", "chỉ tính")) else f", và {last}"
     text += "."
     if limit:
         text += f" {limit}"

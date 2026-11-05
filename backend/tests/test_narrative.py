@@ -33,19 +33,18 @@ def told(engine: Engine, sql: str) -> dict:
 def test_the_cte_example_reads_like_a_person_would_say_it(shop):
     result = told(shop, EXAMPLES["CTE"])
     assert result["purpose"] == (
-        "Find the customers who have at least 2 big orders (orders whose `amount` is at "
-        "least 75), count their big orders (named `big`) for each customer, and sort by "
-        "customer name."
+        "Tìm các dòng của `customers` có ít nhất 2 dòng của `big_orders` (`orders` có "
+        "`amount` lớn hơn hoặc bằng 75), đếm `big_orders` (đặt tên `big`) cho mỗi dòng của "
+        "`customers`, và sắp xếp theo `name` của `customers`."
     )
 
 
 def test_per_key_groups(shop):
     result = told(shop, EXAMPLES["GROUP BY + HAVING"])
     assert result["purpose"] == (
-        "For each city, count the orders (named `orders`) and work out their total `amount` "
-        "(named `total`), counting only rows whose `o.status` is 'paid', keep only the "
-        "cities where the total `o.amount` is more than 100, and sort by total, highest "
-        "first."
+        "Với mỗi `city`, đếm `orders` (đặt tên `orders`) và tính tổng `amount` (đặt tên "
+        "`total`), chỉ tính những dòng có `o.status` bằng 'paid', chỉ giữ những `city` mà "
+        "tổng `o.amount` lớn hơn 100, và sắp xếp theo `total` (lớn nhất trước)."
     )
 
 
@@ -54,26 +53,26 @@ def test_per_key_groups(shop):
     [
         (
             "SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 3",
-            "List the top 3 employees by salary, highest first, showing `name` and `salary`.",
+            "Liệt kê 3 dòng đầu của `employees` theo `salary` (lớn nhất trước), hiện `name` và "
+            "`salary`.",
         ),
         (
             "SELECT COUNT(*) AS n FROM orders WHERE status = 'paid'",
-            "Work out the number of orders (named `n`) over all orders whose `status` is 'paid'.",
+            "Tính số dòng (đặt tên `n`) trên mọi dòng của `orders` có `status` bằng 'paid'.",
         ),
         (
             "SELECT c.name FROM customers c WHERE NOT EXISTS "
             "(SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
-            "List the customers that have no orders, showing `c.name`.",
+            "Liệt kê các dòng của `customers` không có `orders`, hiện `c.name`.",
         ),
         (
             "SELECT name FROM customers UNION SELECT name FROM employees",
-            "List the `name` of the customers together with the `name` of the employees, "
-            "each once.",
+            "Liệt kê `name` của `customers` cùng với `name` của `employees`, mỗi dòng một lần.",
         ),
         (
             "SELECT status, COUNT(*) AS n FROM orders GROUP BY status HAVING COUNT(*) > 1",
-            "For each order status, count the orders (named `n`), and keep only the order "
-            "statuses with more than 1 orders.",
+            "Với mỗi `status` của `orders`, đếm `orders` (đặt tên `n`), và chỉ giữ những "
+            "`status` của `orders` có nhiều hơn 1 dòng của `orders`.",
         ),
     ],
 )
@@ -96,10 +95,10 @@ def test_per_segment_counts_totals_and_shares(shop):
     shop.load_tables([ParsedTable("customer_rfm", *parse_markdown_table(RFM))])
     sql = (Path(__file__).parent / "rfm_segments.sql").read_text()
     assert told(shop, sql)["purpose"] == (
-        "For each segment (including segments with no customers), count the customers "
-        "(named `customers`) and work out their total `monetary` (named `revenue`) and each "
-        "segment's share of the overall `revenue` in percent (named `revenue_pct`), and sort "
-        "by the segment's sort key."
+        "Với mỗi `segment` (kể cả `segment` không có `customer_id`), đếm `customer_id` (đặt "
+        "tên `customers`) và tính tổng `monetary` (đặt tên `revenue`) và tỉ lệ `revenue` của "
+        "mỗi `segment` trên tổng chung, theo phần trăm (đặt tên `revenue_pct`), và sắp xếp "
+        "theo `sort_key` của `segment`."
     )
 
 

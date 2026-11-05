@@ -215,13 +215,15 @@ def key_facts(sql: str) -> str:
             return
         group = select.args.get("group")
         if group is not None and group.expressions:
-            facts.append(f"{who}: one row per {_join_words([code(k) for k in group.expressions])}")
+            facts.append(
+                f"{who}: một dòng cho mỗi {_join_words([code(k) for k in group.expressions])}"
+            )
         elif _aggregates_of(select):
-            facts.append(f"{who}: a single row of totals")
-        for arg, words in (("where", "rows"), ("having", "groups"), ("qualify", "rows")):
+            facts.append(f"{who}: một dòng tổng duy nhất")
+        for arg, words in (("where", "dòng"), ("having", "nhóm"), ("qualify", "dòng")):
             clause = select.args.get(arg)
             if clause is not None:
-                facts.append(f"{who}: only {words} where {condition(clause.this)}")
+                facts.append(f"{who}: chỉ những {words} mà {condition(clause.this)}")
         limit = _limit_words(select)
         if limit:
             facts.append(f"{who}: {limit}")
@@ -252,18 +254,18 @@ def check(text: str, sql: str) -> str | None:
     """Why a purpose cannot be used, or None: it keeps every value of the conditions,
     adds no number that is not in the query, and is one short sentence without SQL."""
     if not text:
-        return "the model wrote nothing"
+        return "không viết gì"
     if len(text) > MAX_CHARS:
-        return "the model's text was too long"
+        return "quá dài"
     if _SQL_WORDS.search(text):
-        return "the model wrote SQL"
+        return "có viết SQL"
     missing = missing_values(text, sql)
     if missing:
-        return f"it left out {missing[0]}"
+        return f"bỏ sót {missing[0]}"
     known = {float(n) for n in _NUMBER.findall(sql)}
     extra = sorted({float(n) for n in _NUMBER.findall(text)} - known)
     if extra:
-        return f"it added {extra[0]:g}, which is not in the query"
+        return f"thêm {extra[0]:g}, số không có trong câu lệnh"
     return None
 
 
@@ -297,13 +299,13 @@ def natural(sql: str, language: str = "en") -> dict[str, Any]:
             text = _clean(_generate(prompt + retry.format(previous=text, missing=missing[0])))
     except (ConnectionError, OSError, ValueError) as e:
         # Not kept: the next run may succeed (quota back, network back).
-        return {"text": None, "model": MODEL, "reason": f"the model did not answer: {e}"}
+        return {"text": None, "model": MODEL, "reason": f"không trả lời được: {e}"}
     problem = check(text, sql)
     model = getattr(_answered_by, "model", MODEL)
     result = (
         {"text": text, "model": model}
         if problem is None
-        else {"text": None, "model": model, "reason": f"not used: {problem}"}
+        else {"text": None, "model": model, "reason": f"không được dùng vì {problem}"}
     )
     _cache[key] = result
     return result
