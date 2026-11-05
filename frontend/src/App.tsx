@@ -515,8 +515,15 @@ export function Stepper({
         onRun(request.sql);
       });
     } else {
+      // A new query to write (the next exercise): what the last one showed goes away.
       setSql(request.sql);
       setPlaying(false);
+      setSteps([]);
+      setQueryTables([]);
+      setMeaning(null);
+      setQueryError(null);
+      setRanSql("");
+      setCurrent(0);
       loadSet();
     }
   }, [request?.nonce]);
