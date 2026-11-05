@@ -9,6 +9,7 @@ seed declares them. Learners' SQL never comes here.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +21,18 @@ OUT = ROOT / "frontend" / "src" / "learn" / "course-data.json"
 
 # DuckDB's type of a seed column, as a grid column's chosen type.
 _TYPES = {"INTEGER": "integer", "BIGINT": "integer", "VARCHAR": "text", "DATE": "date"}
+
+
+def descriptions(seed: str) -> dict[str, dict[str, str]]:
+    """Each column's description, as the seed writes it after "--" on the column's line in
+    its CREATE TABLE (spec 048): table -> column -> description."""
+    out: dict[str, dict[str, str]] = {}
+    for table, body in re.findall(r"(?is)CREATE TABLE\s+(\w+)\s*\((.*?)\n\);", seed):
+        for line in body.splitlines():
+            found = re.match(r"^\s+(\w+)\s+[A-Z]+\b.*?--\s*(.+?)\s*$", line)
+            if found and found.group(1).upper() not in ("PRIMARY", "FOREIGN"):
+                out.setdefault(table, {})[found.group(1)] = found.group(2)
+    return out
 
 
 def _cell(value) -> str | None:
@@ -37,6 +50,7 @@ def build(seed: str) -> dict:
             "SELECT table_name FROM duckdb_tables() ORDER BY table_oid"
         ).fetchall()
     ]
+    said = descriptions(seed)
     tables = []
     for name in names:
         described = con.execute(f'DESCRIBE "{name}"').fetchall()
@@ -44,7 +58,10 @@ def build(seed: str) -> dict:
         for column, kind, *_ in described:
             if kind not in _TYPES:
                 raise ValueError(f"{name}.{column}: type {kind} has no grid type")
-            columns.append({"name": column, "type": _TYPES[kind]})
+            entry = {"name": column, "type": _TYPES[kind]}
+            if said.get(name, {}).get(column):
+                entry["description"] = said[name][column]
+            columns.append(entry)
         rows = con.execute(f'SELECT * FROM "{name}" ORDER BY 1').fetchall()
         tables.append(
             {"name": name, "columns": columns, "rows": [[_cell(v) for v in r] for r in rows]}
