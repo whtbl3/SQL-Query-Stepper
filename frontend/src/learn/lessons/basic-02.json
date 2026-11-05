@@ -290,7 +290,14 @@
           "rows": [
             ["1", "Alice Carter", "alice.carter@mail.com", "555-1001", "New York", "2023-01-15"],
             ["2", "bob martin", "NULL", "555-1002", "Chicago", "2023-02-20"],
-            ["3", "  Carol White", "carol.white@mail.com", "NULL", "Boston", "2023-03-05"]
+            ["3", "  Carol White", "carol.white@mail.com", "NULL", "Boston", "2023-03-05"],
+            ["4", "DANA LEE ", "Dana.Lee@Mail.com", "555-1004", "New York", "2023-04-10"],
+            ["5", "Evan  Brooks", "evan.brooks@mail.com", "555-1005", "Austin", "2023-05-12"],
+            ["6", "Fiona Hall", "fiona.hall@mail.com", "555-1006", "Chicago", "2023-06-18"],
+            ["7", "George King", "NULL", "NULL", "Seattle", "2023-07-22"],
+            ["8", "Hannah Scott", "hannah.scott@mail.com", "555-1008", "New York", "2024-01-10"],
+            ["9", "Ian Wright", "ian.wright@mail.com", "NULL", "Boston", "2024-05-20"],
+            ["10", "Julia Adams", "julia.adams@mail.com", "555-1010", "Austin", "2025-02-14"]
           ],
           "total": 10
         },
@@ -315,7 +322,12 @@
           "rows": [
             ["1", "1", "1", "5", "2024-01-12", "Soft and comfy"],
             ["2", "5", "2", "4", "2024-02-28", "NULL"],
-            ["3", "10", "3", "5", "2024-03-15", "Very sharp"]
+            ["3", "10", "3", "5", "2024-03-15", "Very sharp"],
+            ["4", "3", "4", "3", "2024-04-20", "NULL"],
+            ["5", "7", "1", "4", "2024-05-30", "Good sound"],
+            ["6", "11", "6", "2", "2024-07-25", "Sticks after a month"],
+            ["7", "6", "2", "5", "2024-09-15", "Fast and smooth"],
+            ["8", "4", "1", "4", "2025-01-20", "NULL"]
           ],
           "total": 8
         },

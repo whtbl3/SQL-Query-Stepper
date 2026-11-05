@@ -75,7 +75,20 @@
         "hint": "SELECT * returns every column. Name just the two columns, separated by a comma.",
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Basic T-Shirt", "15"], ["Linen Shirt", "32"], ["Rain Jacket", "45"]],
+          "rows": [
+            ["Basic T-Shirt", "15"],
+            ["Linen Shirt", "32"],
+            ["Rain Jacket", "45"],
+            ["Denim Jeans", "42"],
+            ["Nova Phone", "599"],
+            ["Nova Phone Pro", "899"],
+            ["Wireless Earbuds", "65"],
+            ["Phone Case", "12"],
+            ["USB-C Cable", "9"],
+            ["Chef Knife Set", "89"],
+            ["Non-stick Pan", "45"],
+            ["Wool Sweater", "NULL"]
+          ],
           "total": 12
         }
       }

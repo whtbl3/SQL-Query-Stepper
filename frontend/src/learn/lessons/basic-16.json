@@ -395,7 +395,16 @@
           "rows": [
             ["Grace Hopper", "Chief Executive", "12000"],
             ["Ada Lovelace", "Head of Engineering", "7600"],
-            ["Henry Ford", "Head of Sales", "7000"]
+            ["Henry Ford", "Head of Sales", "7000"],
+            ["Mia Wong", "Head of Marketing", "6400"],
+            ["Sam Patel", "Software Engineer", "5600"],
+            ["Omar Haddad", "Warehouse Lead", "5000"],
+            ["Tom Baker", "Sales Team Lead", "4400"],
+            ["Nora Kim", "QA Engineer", "4000"],
+            ["Lucy Grant", "Sales Rep", "3000"],
+            ["Ben Ortiz", "Sales Rep", "3000"],
+            ["Ivy Chen", "Sales Rep", "2600"],
+            ["Leo Russo", "Intern", "1200"]
           ],
           "total": 12
         },

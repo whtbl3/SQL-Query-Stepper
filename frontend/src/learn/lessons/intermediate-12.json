@@ -42,7 +42,11 @@
           "rows": [
             ["Basic T-Shirt", "Tops", "Clothing"],
             ["Linen Shirt", "Tops", "Clothing"],
-            ["Phone Case", "Accessories", "Electronics"]
+            ["Phone Case", "Accessories", "Electronics"],
+            ["USB-C Cable", "Accessories", "Electronics"],
+            ["Wireless Earbuds", "Accessories", "Electronics"],
+            ["Nova Phone", "Phones", "Electronics"],
+            ["Nova Phone Pro", "Phones", "Electronics"]
           ],
           "total": 7
         },

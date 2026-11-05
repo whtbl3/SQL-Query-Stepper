@@ -340,7 +340,12 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [["1", "Alice Carter"], ["3", "  Carol White"], ["4", "DANA LEE "]],
+          "rows": [
+            ["1", "Alice Carter"],
+            ["3", "  Carol White"],
+            ["4", "DANA LEE "],
+            ["8", "Hannah Scott"]
+          ],
           "total": 4
         },
         "after": [

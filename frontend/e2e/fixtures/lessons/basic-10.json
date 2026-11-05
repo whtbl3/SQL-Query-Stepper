@@ -80,7 +80,17 @@
         "hint": "A NULL email makes email <> 'alice.carter@mail.com' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL.",
         "preview": {
           "columns": ["full_name"],
-          "rows": [["bob martin"], ["  Carol White"], ["DANA LEE "]],
+          "rows": [
+            ["bob martin"],
+            ["  Carol White"],
+            ["DANA LEE "],
+            ["Evan  Brooks"],
+            ["Fiona Hall"],
+            ["George King"],
+            ["Hannah Scott"],
+            ["Ian Wright"],
+            ["Julia Adams"]
+          ],
           "total": 9
         }
       }

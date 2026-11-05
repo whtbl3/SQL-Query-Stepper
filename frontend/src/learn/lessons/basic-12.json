@@ -23,7 +23,16 @@
           "rows": [
             ["Basic T-Shirt", "15", "1500"],
             ["Linen Shirt", "32", "3200"],
-            ["Rain Jacket", "45", "4500"]
+            ["Rain Jacket", "45", "4500"],
+            ["Denim Jeans", "42", "4200"],
+            ["Nova Phone", "599", "59900"],
+            ["Nova Phone Pro", "899", "89900"],
+            ["Wireless Earbuds", "65", "6500"],
+            ["Phone Case", "12", "1200"],
+            ["USB-C Cable", "9", "900"],
+            ["Chef Knife Set", "89", "8900"],
+            ["Non-stick Pan", "45", "4500"],
+            ["Wool Sweater", "NULL", "NULL"]
           ],
           "total": 12
         },
@@ -49,7 +58,14 @@
           "rows": [
             ["Basic T-Shirt", "120", "15", "1800"],
             ["Linen Shirt", "45", "32", "1440"],
-            ["Denim Jeans", "60", "42", "2520"]
+            ["Denim Jeans", "60", "42", "2520"],
+            ["Nova Phone", "25", "599", "14975"],
+            ["Nova Phone Pro", "10", "899", "8990"],
+            ["Wireless Earbuds", "80", "65", "5200"],
+            ["Phone Case", "200", "12", "2400"],
+            ["USB-C Cable", "300", "9", "2700"],
+            ["Chef Knife Set", "15", "89", "1335"],
+            ["Wool Sweater", "50", "NULL", "NULL"]
           ],
           "total": 10
         },
@@ -75,7 +91,12 @@
           "rows": [
             ["Grace Hopper", "2015-03-01", "12000", "18000.0"],
             ["Henry Ford", "2016-06-15", "7000", "10500.0"],
-            ["Ada Lovelace", "2016-09-01", "7600", "11400.0"]
+            ["Ada Lovelace", "2016-09-01", "7600", "11400.0"],
+            ["Mia Wong", "2018-02-12", "6400", "9600.0"],
+            ["Omar Haddad", "2017-11-20", "5000", "7500.0"],
+            ["Lucy Grant", "2019-04-01", "3000", "4500.0"],
+            ["Tom Baker", "2018-08-01", "4400", "6600.0"],
+            ["Sam Patel", "2019-10-05", "5600", "8400.0"]
           ],
           "total": 8
         },
@@ -101,7 +122,8 @@
           "rows": [
             ["2", "2", "delivered", "61100"],
             ["8", "2", "delivered", "89900"],
-            ["10", "4", "delivered", "68800"]
+            ["10", "4", "delivered", "68800"],
+            ["14", "9", "delivered", "91100"]
           ],
           "total": 4
         },

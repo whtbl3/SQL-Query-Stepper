@@ -294,7 +294,10 @@
           "rows": [
             ["1", "Management", "New York"],
             ["2", "Sales", "New York"],
-            ["3", "Engineering", "San Francisco"]
+            ["3", "Engineering", "San Francisco"],
+            ["4", "Marketing", "San Francisco"],
+            ["5", "Warehouse", "Chicago"],
+            ["6", "Legal", "New York"]
           ],
           "total": 6
         },
@@ -320,7 +323,9 @@
           "rows": [
             ["1", "Northwind Apparel", "Emma Stone", "555-0201", "New York"],
             ["2", "Bolt Electronics", "Jack Miller", "555-0202", "San Francisco"],
-            ["3", "HomeGoods Co.", "Olivia Brown", "555-0203", "Chicago"]
+            ["3", "HomeGoods Co.", "Olivia Brown", "555-0203", "Chicago"],
+            ["4", "Pixel Parts", "Liam Davis", "NULL", "Austin"],
+            ["5", "Linen & Co.", "NULL", "555-0205", "Boston"]
           ],
           "total": 5
         },

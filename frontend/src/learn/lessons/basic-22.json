@@ -32,7 +32,13 @@
         },
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Nova Phone Pro", "899"], ["Nova Phone", "599"], ["Chef Knife Set", "89"]],
+          "rows": [
+            ["Nova Phone Pro", "899"],
+            ["Nova Phone", "599"],
+            ["Chef Knife Set", "89"],
+            ["Wireless Earbuds", "65"],
+            ["Rain Jacket", "45"]
+          ],
           "total": 5
         },
         "after": [

@@ -386,7 +386,9 @@
           "rows": [
             ["Rain Jacket", "1", "45", "44"],
             ["Chef Knife Set", "3", "89", "67"],
-            ["Linen Shirt", "4", "32", "24"]
+            ["Linen Shirt", "4", "32", "24"],
+            ["Nova Phone Pro", "5", "899", "749"],
+            ["Wireless Earbuds", "6", "65", "29"]
           ],
           "total": 5
         },

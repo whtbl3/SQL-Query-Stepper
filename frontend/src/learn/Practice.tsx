@@ -75,20 +75,13 @@ function Task({ task }: { task: string | Block[] }) {
   );
 }
 
-/** The result the exercise wants (spec 048): its columns and first rows, from DuckDB. */
+/** The result the exercise wants (spec 048): all of it, from DuckDB, to check against. */
 function ExpectedResult({ preview }: { preview: NonNullable<Exercise["preview"]> }) {
-  const more = preview.total - preview.rows.length;
   return (
     <section className="expected" aria-label="Kết quả cần có">
       <h3>Kết quả cần có</h3>
       <LessonTable rows={[preview.columns, ...preview.rows]} />
-      <p className="table-more">
-        {preview.total === 0
-          ? "Không có dòng nào."
-          : more > 0
-            ? `… và ${more} dòng nữa, tổng cộng ${preview.total} dòng`
-            : `${preview.total} dòng`}
-      </p>
+      {preview.total === 0 && <p className="table-more">Không có dòng nào.</p>}
     </section>
   );
 }

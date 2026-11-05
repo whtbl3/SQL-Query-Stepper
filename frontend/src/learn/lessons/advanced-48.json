@@ -50,7 +50,16 @@
           "rows": [
             ["Grace Hopper", "Management", "4"],
             ["— Ada Lovelace", "Engineering", "2"],
-            ["— — Leo Russo", "(Chưa phân phòng)", "0"]
+            ["— — Leo Russo", "(Chưa phân phòng)", "0"],
+            ["— — Sam Patel", "Engineering", "1"],
+            ["— — — Nora Kim", "Engineering", "0"],
+            ["— Henry Ford", "Sales", "3"],
+            ["— — Ben Ortiz", "Sales", "0"],
+            ["— — Lucy Grant", "Sales", "0"],
+            ["— — Tom Baker", "Sales", "1"],
+            ["— — — Ivy Chen", "Sales", "0"],
+            ["— Mia Wong", "Marketing", "0"],
+            ["— Omar Haddad", "Warehouse", "0"]
           ],
           "total": 12
         },
@@ -89,7 +98,8 @@
           "rows": [
             ["Henry Ford", "5", "20000", "4000"],
             ["Ada Lovelace", "4", "18400", "4600"],
-            ["Mia Wong", "1", "6400", "6400"]
+            ["Mia Wong", "1", "6400", "6400"],
+            ["Omar Haddad", "1", "5000", "5000"]
           ],
           "total": 4
         },

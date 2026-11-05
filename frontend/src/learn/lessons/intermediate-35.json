@@ -35,7 +35,13 @@
         },
         "preview": {
           "columns": ["nhan", "so_don"],
-          "rows": [["Bình thường", "5"], ["Giao nhanh", "4"], ["Giao chậm", "3"]],
+          "rows": [
+            ["Bình thường", "5"],
+            ["Giao nhanh", "4"],
+            ["Giao chậm", "3"],
+            ["Đã hủy", "2"],
+            ["Chưa giao", "2"]
+          ],
           "total": 5
         },
         "after": [
@@ -71,7 +77,9 @@
           "rows": [
             ["Đơn online", "3", "2", "66.7"],
             ["Ben Ortiz", "3", "1", "33.3"],
-            ["Ivy Chen", "2", "0", "0"]
+            ["Ivy Chen", "2", "0", "0"],
+            ["Lucy Grant", "3", "0", "0"],
+            ["Tom Baker", "1", "0", "0"]
           ],
           "total": 5
         },

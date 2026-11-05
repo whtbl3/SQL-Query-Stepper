@@ -18,7 +18,14 @@
           "rows": [
             ["Alice Carter", "New York"],
             ["bob martin", "Chicago"],
-            ["  Carol White", "Boston"]
+            ["  Carol White", "Boston"],
+            ["DANA LEE ", "New York"],
+            ["Evan  Brooks", "Austin"],
+            ["Fiona Hall", "Chicago"],
+            ["George King", "Seattle"],
+            ["Hannah Scott", "New York"],
+            ["Ian Wright", "Boston"],
+            ["Julia Adams", "Austin"]
           ],
           "total": 10
         }

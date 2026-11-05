@@ -71,7 +71,15 @@
         },
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [["2", "bob martin"], ["4", "DANA LEE "], ["5", "Evan  Brooks"]],
+          "rows": [
+            ["2", "bob martin"],
+            ["4", "DANA LEE "],
+            ["5", "Evan  Brooks"],
+            ["6", "Fiona Hall"],
+            ["7", "George King"],
+            ["8", "Hannah Scott"],
+            ["10", "Julia Adams"]
+          ],
           "total": 7
         },
         "after": [
@@ -102,7 +110,13 @@
         },
         "preview": {
           "columns": ["employee_id", "full_name"],
-          "rows": [["2", "Henry Ford"], ["6", "Lucy Grant"], ["7", "Ben Ortiz"]],
+          "rows": [
+            ["2", "Henry Ford"],
+            ["6", "Lucy Grant"],
+            ["7", "Ben Ortiz"],
+            ["8", "Tom Baker"],
+            ["9", "Ivy Chen"]
+          ],
           "total": 5
         },
         "after": [

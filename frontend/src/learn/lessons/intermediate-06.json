@@ -425,7 +425,9 @@
           "rows": [
             ["Bolt Electronics", "7", "3191"],
             ["Northwind Apparel", "11", "306"],
-            ["Pixel Parts", "14", "141"]
+            ["Pixel Parts", "14", "141"],
+            ["HomeGoods Co.", "3", "135"],
+            ["Linen & Co.", "3", "96"]
           ],
           "total": 5
         },

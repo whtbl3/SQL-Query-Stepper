@@ -340,7 +340,11 @@
           "rows": [
             ["Alice Carter", "New York", "555-1001"],
             ["bob martin", "Chicago", "555-1002"],
-            ["DANA LEE ", "New York", "555-1004"]
+            ["DANA LEE ", "New York", "555-1004"],
+            ["Evan  Brooks", "Austin", "555-1005"],
+            ["Fiona Hall", "Chicago", "555-1006"],
+            ["Hannah Scott", "New York", "555-1008"],
+            ["Julia Adams", "Austin", "555-1010"]
           ],
           "total": 7
         },

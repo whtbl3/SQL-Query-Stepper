@@ -361,7 +361,20 @@
         "hint": "câu lệnh cần 2 cột từ bảng `products`, cách nhau bằng dấu phẩy.",
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Basic T-Shirt", "15"], ["Linen Shirt", "32"], ["Rain Jacket", "45"]],
+          "rows": [
+            ["Basic T-Shirt", "15"],
+            ["Linen Shirt", "32"],
+            ["Rain Jacket", "45"],
+            ["Denim Jeans", "42"],
+            ["Nova Phone", "599"],
+            ["Nova Phone Pro", "899"],
+            ["Wireless Earbuds", "65"],
+            ["Phone Case", "12"],
+            ["USB-C Cable", "9"],
+            ["Chef Knife Set", "89"],
+            ["Non-stick Pan", "45"],
+            ["Wool Sweater", "NULL"]
+          ],
           "total": 12
         },
         "after": [
@@ -386,7 +399,14 @@
           "rows": [
             ["Alice Carter", "555-1001", "alice.carter@mail.com"],
             ["bob martin", "555-1002", "NULL"],
-            ["  Carol White", "NULL", "carol.white@mail.com"]
+            ["  Carol White", "NULL", "carol.white@mail.com"],
+            ["DANA LEE ", "555-1004", "Dana.Lee@Mail.com"],
+            ["Evan  Brooks", "555-1005", "evan.brooks@mail.com"],
+            ["Fiona Hall", "555-1006", "fiona.hall@mail.com"],
+            ["George King", "NULL", "NULL"],
+            ["Hannah Scott", "555-1008", "hannah.scott@mail.com"],
+            ["Ian Wright", "NULL", "ian.wright@mail.com"],
+            ["Julia Adams", "555-1010", "julia.adams@mail.com"]
           ],
           "total": 10
         },

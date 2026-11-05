@@ -403,7 +403,17 @@
           "rows": [
             ["Ada Lovelace", "Engineering", "khớp"],
             ["Nora Kim", "Engineering", "khớp"],
-            ["Sam Patel", "Engineering", "khớp"]
+            ["Sam Patel", "Engineering", "khớp"],
+            ["Grace Hopper", "Management", "khớp"],
+            ["Mia Wong", "Marketing", "khớp"],
+            ["Ben Ortiz", "Sales", "khớp"],
+            ["Henry Ford", "Sales", "khớp"],
+            ["Ivy Chen", "Sales", "khớp"],
+            ["Lucy Grant", "Sales", "khớp"],
+            ["Tom Baker", "Sales", "khớp"],
+            ["Omar Haddad", "Warehouse", "khớp"],
+            ["Leo Russo", "NULL", "nhân viên chưa có phòng"],
+            ["NULL", "Legal", "phòng chưa có nhân viên"]
           ],
           "total": 13
         },

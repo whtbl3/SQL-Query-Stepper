@@ -365,7 +365,15 @@
           "rows": [
             ["2", "Linen Shirt", "32"],
             ["3", "Rain Jacket", "45"],
-            ["4", "Denim Jeans", "42"]
+            ["4", "Denim Jeans", "42"],
+            ["5", "Nova Phone", "599"],
+            ["6", "Nova Phone Pro", "899"],
+            ["7", "Wireless Earbuds", "65"],
+            ["8", "Phone Case", "12"],
+            ["9", "USB-C Cable", "9"],
+            ["10", "Chef Knife Set", "89"],
+            ["11", "Non-stick Pan", "45"],
+            ["12", "Wool Sweater", "NULL"]
           ],
           "total": 11
         },

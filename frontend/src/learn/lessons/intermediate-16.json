@@ -364,7 +364,7 @@
         },
         "preview": {
           "columns": ["customer_id"],
-          "rows": [["1"], ["3"], ["4"]],
+          "rows": [["1"], ["3"], ["4"], ["8"]],
           "total": 4
         },
         "after": [

@@ -364,7 +364,16 @@
           "rows": [
             ["Nova Phone Pro", "899", "1", "1"],
             ["Nova Phone", "599", "2", "2"],
-            ["Chef Knife Set", "89", "3", "3"]
+            ["Chef Knife Set", "89", "3", "3"],
+            ["Wireless Earbuds", "65", "4", "4"],
+            ["Non-stick Pan", "45", "5", "5"],
+            ["Rain Jacket", "45", "5", "5"],
+            ["Denim Jeans", "42", "7", "6"],
+            ["Linen Shirt", "32", "8", "7"],
+            ["Basic T-Shirt", "15", "9", "8"],
+            ["Phone Case", "12", "10", "9"],
+            ["USB-C Cable", "9", "11", "10"],
+            ["Wool Sweater", "NULL", "12", "11"]
           ],
           "total": 12
         },
@@ -403,7 +412,11 @@
           "rows": [
             ["bob martin", "1510", "1"],
             ["Ian Wright", "911", "2"],
-            ["DANA LEE ", "775", "3"]
+            ["DANA LEE ", "775", "3"],
+            ["Alice Carter", "283", "4"],
+            ["  Carol White", "224", "5"],
+            ["Hannah Scott", "95", "6"],
+            ["Fiona Hall", "60", "7"]
           ],
           "total": 7
         },
@@ -440,7 +453,9 @@
           "rows": [
             ["1", "Grace Hopper", "12000"],
             ["2", "Henry Ford", "7000"],
-            ["3", "Ada Lovelace", "7600"]
+            ["3", "Ada Lovelace", "7600"],
+            ["4", "Mia Wong", "6400"],
+            ["5", "Omar Haddad", "5000"]
           ],
           "total": 5
         },

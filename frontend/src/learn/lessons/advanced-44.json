@@ -298,7 +298,14 @@
         },
         "preview": {
           "columns": ["cay_danh_muc", "cap"],
-          "rows": [["Clothing", "1"], ["— Tops", "2"], ["Electronics", "1"]],
+          "rows": [
+            ["Clothing", "1"],
+            ["— Tops", "2"],
+            ["Electronics", "1"],
+            ["— Accessories", "2"],
+            ["— Phones", "2"],
+            ["Home", "1"]
+          ],
           "total": 6
         },
         "after": [
@@ -336,7 +343,9 @@
           "rows": [
             ["1", "Grace Hopper", "11"],
             ["2", "Henry Ford", "4"],
-            ["3", "Ada Lovelace", "3"]
+            ["3", "Ada Lovelace", "3"],
+            ["8", "Tom Baker", "1"],
+            ["10", "Sam Patel", "1"]
           ],
           "total": 5
         },

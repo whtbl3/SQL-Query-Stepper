@@ -547,8 +547,9 @@ def _keeps_table_order(sql: str) -> bool:
     )
 
 
-def preview(sql: str, rows: int = 3) -> dict:
-    """An exercise's expected result as the learner is shown it: columns and first rows."""
+def preview(sql: str) -> dict:
+    """An exercise's expected result as the learner is shown it: every row, to check against
+    (review of spec 048: the course's tables are small, so a result is never cut)."""
     result = _course_db().execute(_statement(sql))
     columns = [d[0] for d in result.description]
     found = [[_text(v) for v in row] for row in result.fetchall()]
@@ -566,7 +567,7 @@ def preview(sql: str, rows: int = 3) -> dict:
             return out
 
         found.sort(key=natural)
-    return {"columns": columns, "rows": found[:rows], "total": len(found)}
+    return {"columns": columns, "rows": found, "total": len(found)}
 
 
 def _cell_md(value) -> str:

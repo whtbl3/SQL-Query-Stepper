@@ -42,7 +42,16 @@
           "rows": [
             ["Ada Lovelace", "Engineering", "Grace Hopper"],
             ["Nora Kim", "Engineering", "Sam Patel"],
-            ["Sam Patel", "Engineering", "Ada Lovelace"]
+            ["Sam Patel", "Engineering", "Ada Lovelace"],
+            ["Grace Hopper", "Management", "NULL"],
+            ["Mia Wong", "Marketing", "Grace Hopper"],
+            ["Ben Ortiz", "Sales", "Henry Ford"],
+            ["Henry Ford", "Sales", "Grace Hopper"],
+            ["Ivy Chen", "Sales", "Tom Baker"],
+            ["Lucy Grant", "Sales", "Henry Ford"],
+            ["Tom Baker", "Sales", "Henry Ford"],
+            ["Omar Haddad", "Warehouse", "Grace Hopper"],
+            ["Leo Russo", "NULL", "Ada Lovelace"]
           ],
           "total": 12
         },
@@ -111,7 +120,16 @@
           "rows": [
             ["Grace Hopper", "NULL", "NULL"],
             ["Henry Ford", "Grace Hopper", "NULL"],
-            ["Ada Lovelace", "Grace Hopper", "NULL"]
+            ["Ada Lovelace", "Grace Hopper", "NULL"],
+            ["Mia Wong", "Grace Hopper", "NULL"],
+            ["Omar Haddad", "Grace Hopper", "NULL"],
+            ["Lucy Grant", "Henry Ford", "Grace Hopper"],
+            ["Ben Ortiz", "Henry Ford", "Grace Hopper"],
+            ["Tom Baker", "Henry Ford", "Grace Hopper"],
+            ["Ivy Chen", "Tom Baker", "Henry Ford"],
+            ["Sam Patel", "Ada Lovelace", "Grace Hopper"],
+            ["Nora Kim", "Sam Patel", "Ada Lovelace"],
+            ["Leo Russo", "Ada Lovelace", "Grace Hopper"]
           ],
           "total": 12
         },
@@ -152,7 +170,14 @@
           "rows": [
             ["Henry Ford", "Ada Lovelace", "Grace Hopper"],
             ["Henry Ford", "Mia Wong", "Grace Hopper"],
-            ["Henry Ford", "Omar Haddad", "Grace Hopper"]
+            ["Henry Ford", "Omar Haddad", "Grace Hopper"],
+            ["Ada Lovelace", "Mia Wong", "Grace Hopper"],
+            ["Ada Lovelace", "Omar Haddad", "Grace Hopper"],
+            ["Mia Wong", "Omar Haddad", "Grace Hopper"],
+            ["Lucy Grant", "Ben Ortiz", "Henry Ford"],
+            ["Lucy Grant", "Tom Baker", "Henry Ford"],
+            ["Ben Ortiz", "Tom Baker", "Henry Ford"],
+            ["Sam Patel", "Leo Russo", "Ada Lovelace"]
           ],
           "total": 10
         },

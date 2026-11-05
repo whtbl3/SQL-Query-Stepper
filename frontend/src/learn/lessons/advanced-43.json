@@ -390,7 +390,8 @@
           "rows": [
             ["1", "9", "Ivy Chen", "Sales Rep"],
             ["2", "8", "Tom Baker", "Sales Team Lead"],
-            ["3", "2", "Henry Ford", "Head of Sales"]
+            ["3", "2", "Henry Ford", "Head of Sales"],
+            ["4", "1", "Grace Hopper", "Chief Executive"]
           ],
           "total": 4
         },

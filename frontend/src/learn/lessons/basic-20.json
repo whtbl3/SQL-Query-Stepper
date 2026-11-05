@@ -366,7 +366,12 @@
         },
         "preview": {
           "columns": ["status", "payment_method"],
-          "rows": [["cancelled", "cod"], ["delivered", "bank"], ["delivered", "card"]],
+          "rows": [
+            ["cancelled", "cod"],
+            ["delivered", "bank"],
+            ["delivered", "card"],
+            ["delivered", "cod"]
+          ],
           "total": 4
         },
         "after": [
@@ -392,7 +397,7 @@
         },
         "preview": {
           "columns": ["department_id"],
-          "rows": [["1"], ["2"], ["3"]],
+          "rows": [["1"], ["2"], ["3"], ["4"], ["5"]],
           "total": 5
         },
         "after": [

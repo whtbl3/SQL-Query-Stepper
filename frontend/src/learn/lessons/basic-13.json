@@ -26,7 +26,10 @@
           "rows": [
             ["Henry Ford", "2", "Head of Sales"],
             ["Omar Haddad", "5", "Warehouse Lead"],
-            ["Lucy Grant", "2", "Sales Rep"]
+            ["Lucy Grant", "2", "Sales Rep"],
+            ["Ben Ortiz", "2", "Sales Rep"],
+            ["Tom Baker", "2", "Sales Team Lead"],
+            ["Ivy Chen", "2", "Sales Rep"]
           ],
           "total": 6
         },
@@ -78,7 +81,9 @@
           "rows": [
             ["Henry Ford", "Head of Sales"],
             ["Lucy Grant", "Sales Rep"],
-            ["Ben Ortiz", "Sales Rep"]
+            ["Ben Ortiz", "Sales Rep"],
+            ["Tom Baker", "Sales Team Lead"],
+            ["Ivy Chen", "Sales Rep"]
           ],
           "total": 5
         },
@@ -101,7 +106,15 @@
         "hint": "`department_id <> 2` có giữ được người có `department_id` là `NULL` không? Nhớ lại bài B10.",
         "preview": {
           "columns": ["full_name", "department_id"],
-          "rows": [["Grace Hopper", "1"], ["Ada Lovelace", "3"], ["Mia Wong", "4"]],
+          "rows": [
+            ["Grace Hopper", "1"],
+            ["Ada Lovelace", "3"],
+            ["Mia Wong", "4"],
+            ["Omar Haddad", "5"],
+            ["Sam Patel", "3"],
+            ["Nora Kim", "3"],
+            ["Leo Russo", "NULL"]
+          ],
           "total": 7
         },
         "after": [

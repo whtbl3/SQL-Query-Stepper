@@ -205,8 +205,9 @@ test("an exercise shows the result it wants, its tables' schema, and its solutio
   await fresh(page, "#/lesson/basic-12/practice");
   const expected = page.locator(".expected");
   await expect(expected.locator("th")).toHaveText(["full_name", "city"]);
-  await expect(expected.locator("tbody tr")).toHaveCount(3);
-  await expect(expected).toContainText("tổng cộng 10 dòng");
+  // The whole result is shown, with no line about rows left out.
+  await expect(expected.locator("tbody tr")).toHaveCount(10);
+  await expect(expected.locator(".table-more")).toHaveCount(0);
   const schema = page.locator(".schema", { hasText: "customers" });
   await expect(schema.locator("th")).toHaveText(["Cột", "Kiểu", "Mô tả"]);
   await expect(schema).toContainText("Họ tên");

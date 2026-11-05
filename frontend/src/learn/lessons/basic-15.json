@@ -23,7 +23,8 @@
           "rows": [
             ["2", "bob martin", "NULL", "555-1002"],
             ["3", "  Carol White", "carol.white@mail.com", "NULL"],
-            ["7", "George King", "NULL", "NULL"]
+            ["7", "George King", "NULL", "NULL"],
+            ["9", "Ian Wright", "ian.wright@mail.com", "NULL"]
           ],
           "total": 4
         },
@@ -46,7 +47,14 @@
         "hint": "\"có giá trị\" là `IS NOT NULL`; \"đủ cả hai\" là `AND`.",
         "preview": {
           "columns": ["customer_id", "full_name"],
-          "rows": [["1", "Alice Carter"], ["4", "DANA LEE "], ["5", "Evan  Brooks"]],
+          "rows": [
+            ["1", "Alice Carter"],
+            ["4", "DANA LEE "],
+            ["5", "Evan  Brooks"],
+            ["6", "Fiona Hall"],
+            ["8", "Hannah Scott"],
+            ["10", "Julia Adams"]
+          ],
           "total": 6
         },
         "after": [

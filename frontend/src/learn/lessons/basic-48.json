@@ -34,7 +34,8 @@
           "rows": [
             ["delivered", "12", "3858", "322"],
             ["cancelled", "2", "931", "466"],
-            ["shipping", "1", "64", "64"]
+            ["shipping", "1", "64", "64"],
+            ["pending", "1", "36", "36"]
           ],
           "total": 4
         },
@@ -76,7 +77,10 @@
           "rows": [
             ["cancelled", "card", "1"],
             ["delivered", "bank", "1"],
-            ["delivered", "card", "1"]
+            ["delivered", "card", "1"],
+            ["delivered", "cod", "1"],
+            ["pending", "bank", "1"],
+            ["shipping", "card", "1"]
           ],
           "total": 6
         },

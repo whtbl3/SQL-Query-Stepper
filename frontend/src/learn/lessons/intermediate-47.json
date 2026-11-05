@@ -46,7 +46,16 @@
           "rows": [
             ["Nova Phone Pro", "Phones", "2", "1798", "1"],
             ["Nova Phone", "Phones", "2", "1198", "2"],
-            ["Wireless Earbuds", "Accessories", "3", "195", "3"]
+            ["Wireless Earbuds", "Accessories", "3", "195", "3"],
+            ["Non-stick Pan", "Home", "3", "135", "4"],
+            ["Denim Jeans", "Clothing", "3", "126", "5"],
+            ["Linen Shirt", "Tops", "3", "96", "6"],
+            ["Basic T-Shirt", "Tops", "6", "90", "7"],
+            ["Rain Jacket", "Clothing", "2", "90", "7"],
+            ["Chef Knife Set", "Home", "1", "89", "9"],
+            ["USB-C Cable", "Accessories", "9", "81", "10"],
+            ["Phone Case", "Accessories", "5", "60", "11"],
+            ["Wool Sweater", "Clothing", "0", "0", "12"]
           ],
           "total": 12
         },
@@ -87,7 +96,15 @@
           "rows": [
             ["Nova Phone Pro", "1798", "45.4", "45.4"],
             ["Nova Phone", "1198", "30.3", "75.7"],
-            ["Wireless Earbuds", "195", "4.9", "80.6"]
+            ["Wireless Earbuds", "195", "4.9", "80.6"],
+            ["Non-stick Pan", "135", "3.4", "84"],
+            ["Denim Jeans", "126", "3.2", "87.2"],
+            ["Linen Shirt", "96", "2.4", "89.6"],
+            ["Basic T-Shirt", "90", "2.3", "91.9"],
+            ["Rain Jacket", "90", "2.3", "94.2"],
+            ["Chef Knife Set", "89", "2.2", "96.4"],
+            ["USB-C Cable", "81", "2", "98.5"],
+            ["Phone Case", "60", "1.5", "100"]
           ],
           "total": 11
         },
@@ -124,7 +141,9 @@
           "rows": [
             ["Nova Phone Pro", "899", "1", "2", "1"],
             ["Non-stick Pan", "90", "2", "7", "5"],
-            ["Denim Jeans", "84", "3", "10", "7"]
+            ["Denim Jeans", "84", "3", "10", "7"],
+            ["Linen Shirt", "64", "4", "11", "7"],
+            ["Rain Jacket", "45", "5", "7", "2"]
           ],
           "total": 5
         },

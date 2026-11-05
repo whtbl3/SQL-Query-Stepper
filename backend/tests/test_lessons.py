@@ -722,13 +722,16 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
             "names": [],
             # Kept for the checks, not shown: the learner sees DuckDB's own result.
             "result": {"table": [["department_id", "department_name"], ["1", "Ban Giám đốc"]]},
-            # What the learner is shown of the result it wants (spec 048).
+            # The whole result it wants, shown to check against (spec 048).
             "preview": {
                 "columns": ["department_id", "department_name", "location"],
                 "rows": [
                     ["1", "Management", "New York"],
                     ["2", "Sales", "New York"],
                     ["3", "Engineering", "San Francisco"],
+                    ["4", "Marketing", "San Francisco"],
+                    ["5", "Warehouse", "Chicago"],
+                    ["6", "Legal", "New York"],
                 ],
                 "total": 6,
             },
@@ -747,6 +750,8 @@ def test_a_draft_in_the_authors_own_format_becomes_a_lesson():
                     ["1", "Northwind Apparel", "Emma Stone", "555-0201", "New York"],
                     ["2", "Bolt Electronics", "Jack Miller", "555-0202", "San Francisco"],
                     ["3", "HomeGoods Co.", "Olivia Brown", "555-0203", "Chicago"],
+                    ["4", "Pixel Parts", "Liam Davis", "NULL", "Austin"],
+                    ["5", "Linen & Co.", "NULL", "555-0205", "Boston"],
                 ],
                 "total": 5,
             },
@@ -960,7 +965,10 @@ def test_a_preview_keeps_the_tables_order_when_the_query_reads_one_table_in_plac
     """A plain read shows rows as the table holds them; a result with no fixed order (a
     set operation) is sorted, so the preview never changes between runs."""
     plain = lesson_md.preview("SELECT product_name FROM products WHERE price < 40")
-    assert plain["rows"] == [["Basic T-Shirt"], ["Linen Shirt"], ["Phone Case"]]
+    assert plain["rows"] == [["Basic T-Shirt"], ["Linen Shirt"], ["Phone Case"], ["USB-C Cable"]]
+    # The whole result is shown, never cut.
+    whole = lesson_md.preview("SELECT * FROM orders")
+    assert (len(whole["rows"]), whole["total"]) == (16, 16)
     sets = lesson_md.preview("SELECT city FROM customers EXCEPT SELECT location FROM departments")
     assert sets["rows"] == sorted(sets["rows"])
 

@@ -295,7 +295,16 @@
           "rows": [
             ["Grace Hopper", "12000", "144000"],
             ["Henry Ford", "7000", "84000"],
-            ["Ada Lovelace", "7600", "91200"]
+            ["Ada Lovelace", "7600", "91200"],
+            ["Mia Wong", "6400", "76800"],
+            ["Omar Haddad", "5000", "60000"],
+            ["Lucy Grant", "3000", "36000"],
+            ["Ben Ortiz", "3000", "36000"],
+            ["Tom Baker", "4400", "52800"],
+            ["Ivy Chen", "2600", "31200"],
+            ["Sam Patel", "5600", "67200"],
+            ["Nora Kim", "4000", "48000"],
+            ["Leo Russo", "1200", "14400"]
           ],
           "total": 12
         },
@@ -321,7 +330,16 @@
           "rows": [
             ["Basic T-Shirt", "15", "16.5"],
             ["Linen Shirt", "32", "35.2"],
-            ["Rain Jacket", "45", "49.5"]
+            ["Rain Jacket", "45", "49.5"],
+            ["Denim Jeans", "42", "46.2"],
+            ["Nova Phone", "599", "658.9"],
+            ["Nova Phone Pro", "899", "988.9"],
+            ["Wireless Earbuds", "65", "71.5"],
+            ["Phone Case", "12", "13.2"],
+            ["USB-C Cable", "9", "9.9"],
+            ["Chef Knife Set", "89", "97.9"],
+            ["Non-stick Pan", "45", "49.5"],
+            ["Wool Sweater", "NULL", "NULL"]
           ],
           "total": 12
         },

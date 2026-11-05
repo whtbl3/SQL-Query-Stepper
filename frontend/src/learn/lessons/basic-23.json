@@ -36,7 +36,7 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["Chicago"]],
+          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"], ["Seattle"]],
           "total": 5
         },
         "after": [
@@ -70,7 +70,7 @@
         },
         "preview": {
           "columns": ["city"],
-          "rows": [["Austin"], ["Boston"], ["Chicago"]],
+          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"], ["San Francisco"]],
           "total": 5
         },
         "after": [

@@ -414,7 +414,16 @@
           "rows": [
             ["Grace Hopper", "Chief Executive", "NULL"],
             ["Henry Ford", "Head of Sales", "Grace Hopper"],
-            ["Ada Lovelace", "Head of Engineering", "Grace Hopper"]
+            ["Ada Lovelace", "Head of Engineering", "Grace Hopper"],
+            ["Mia Wong", "Head of Marketing", "Grace Hopper"],
+            ["Omar Haddad", "Warehouse Lead", "Grace Hopper"],
+            ["Lucy Grant", "Sales Rep", "Henry Ford"],
+            ["Ben Ortiz", "Sales Rep", "Henry Ford"],
+            ["Tom Baker", "Sales Team Lead", "Henry Ford"],
+            ["Ivy Chen", "Sales Rep", "Tom Baker"],
+            ["Sam Patel", "Software Engineer", "Ada Lovelace"],
+            ["Nora Kim", "QA Engineer", "Sam Patel"],
+            ["Leo Russo", "Intern", "Ada Lovelace"]
           ],
           "total": 12
         },
@@ -453,7 +462,9 @@
           "rows": [
             ["Grace Hopper", "4", "26000"],
             ["Henry Ford", "3", "10400"],
-            ["Ada Lovelace", "2", "6800"]
+            ["Ada Lovelace", "2", "6800"],
+            ["Sam Patel", "1", "4000"],
+            ["Tom Baker", "1", "2600"]
           ],
           "total": 5
         },
@@ -490,7 +501,9 @@
           "rows": [
             ["Henry Ford", "2", "Grace Hopper", "1"],
             ["Ada Lovelace", "3", "Grace Hopper", "1"],
-            ["Mia Wong", "4", "Grace Hopper", "1"]
+            ["Mia Wong", "4", "Grace Hopper", "1"],
+            ["Omar Haddad", "5", "Grace Hopper", "1"],
+            ["Leo Russo", "NULL", "Ada Lovelace", "3"]
           ],
           "total": 5
         },

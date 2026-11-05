@@ -42,7 +42,14 @@
           "rows": [
             ["2", "bob martin", "2", "1510", "2024-09-03", "484"],
             ["9", "Ian Wright", "1", "911", "2025-06-19", "195"],
-            ["4", "DANA LEE ", "3", "811", "2025-12-18", "13"]
+            ["4", "DANA LEE ", "3", "811", "2025-12-18", "13"],
+            ["1", "Alice Carter", "3", "283", "2025-01-08", "357"],
+            ["3", "  Carol White", "2", "224", "2025-04-02", "273"],
+            ["8", "Hannah Scott", "2", "159", "2025-11-28", "33"],
+            ["6", "Fiona Hall", "1", "60", "2024-07-15", "534"],
+            ["5", "Evan  Brooks", "0", "0", "NULL", "NULL"],
+            ["7", "George King", "0", "0", "NULL", "NULL"],
+            ["10", "Julia Adams", "0", "0", "NULL", "NULL"]
           ],
           "total": 10
         },
@@ -115,7 +122,14 @@
           "rows": [
             ["5", "Evan  Brooks", "Chưa mua"],
             ["7", "George King", "Chưa mua"],
-            ["10", "Julia Adams", "Chưa mua"]
+            ["10", "Julia Adams", "Chưa mua"],
+            ["9", "Ian Wright", "Mới"],
+            ["1", "Alice Carter", "Quay lại"],
+            ["3", "  Carol White", "Quay lại"],
+            ["4", "DANA LEE ", "Quay lại"],
+            ["8", "Hannah Scott", "Quay lại"],
+            ["2", "bob martin", "Rời bỏ"],
+            ["6", "Fiona Hall", "Rời bỏ"]
           ],
           "total": 10
         },
