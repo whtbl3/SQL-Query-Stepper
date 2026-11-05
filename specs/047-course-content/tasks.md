@@ -9,4 +9,4 @@
 - [x] Screens: shared `LessonBlocks`; quiz intro, source, after; practice intro, parts, after, worked examples with Mark as read, outro, See hint; reading time with a clock.
 - [x] Curriculum: a practice beyond SELECT with worked examples can be done and counts.
 - [x] e2e fixtures on the course data; e2e for worked examples, chapter-quiz sources and reading time.
-- [ ] Figures: a list of where a picture would explain, for the author to pick (next step).
+- [x] Figures: a list of where a picture would explain, picked by the author; 23 figures (22 places) drawn, previewed, approved and added as one image line each.

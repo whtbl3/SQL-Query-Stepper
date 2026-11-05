@@ -36,8 +36,7 @@ lesson follows.
       and its stated result, with no Check button, and the unit can still be finished.
 - [x] Given a chapter quiz with groups of questions ("B04 · SELECT…"), then each question
       shows which lesson it comes from.
-- [ ] Given a figure, then it was approved from a preview; no figure means no placeholder.
-      (Figures come in a later step, at the author's word: content first.)
+- [x] Given a figure, then it was approved from a preview; no figure means no placeholder.
 
 ## Out of scope
 Rewriting or adding lesson text; running anything but SELECT; per-lesson databases for
