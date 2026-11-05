@@ -160,10 +160,11 @@
         "text": "**Kết quả:**"
       },
       {
-        "text": "| full_name | city |\n|---|---|\n*(Không có dòng nào)*"
+        "table": [["full_name", "city"]],
+        "result": true
       },
       {
-        "table": [["full_name", "city"]]
+        "text": "*(Không có dòng nào)*"
       },
       {
         "heading": "Kết luận"

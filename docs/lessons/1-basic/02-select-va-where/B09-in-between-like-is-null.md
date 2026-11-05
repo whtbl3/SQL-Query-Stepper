@@ -105,6 +105,8 @@ WHERE product_name LIKE '%phone%';
 | product_name |
 |---|
 
+*(Không có dòng nào)*
+
 ## IS NULL: tìm ô trống
 
 Để tìm những ô không có giá trị, dùng `IS NULL`; để tìm những ô có giá trị, dùng `IS NOT NULL`. Nhân viên chưa có số điện thoại:

@@ -668,26 +668,41 @@ kbd {
   border-top: 1px solid var(--border);
 }
 
+/* A query's error (spec 049): the help in Vietnamese, the lesson to read, DuckDB's words. */
 .query-error {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
+  display: grid;
+  gap: 6px;
   padding: 12px 14px;
   border-radius: var(--radius);
   background: color-mix(in oklch, var(--bad) 13%, var(--panel));
 }
 
-.query-error .kind {
-  flex: none;
-  font-size: 13px;
+.query-error .error-title {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
   color: var(--bad);
 }
 
 .query-error p {
-  font: 14.5px / 1.5 var(--font-mono);
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.query-error .error-original-text,
+.query-error .error-original pre {
+  margin: 0;
+  font: 13.5px / 1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--text-2, inherit);
+}
+
+.query-error .error-original summary {
+  cursor: pointer;
+  font-size: 13px;
 }
 
 /* ---------- Pipeline: the signature element (a stepper, spec 018) ---------- */

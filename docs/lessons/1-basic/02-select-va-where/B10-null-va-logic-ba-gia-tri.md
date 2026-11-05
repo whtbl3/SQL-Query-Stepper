@@ -130,8 +130,9 @@ WHERE price <> 15;
 | Linen Shirt | 32 |
 | Rain Jacket | 45 |
 | Denim Jeans | 42 |
-
-*… và 3 dòng nữa*
+| Nova Phone | 599 |
+| Phone Case | 12 |
+| USB-C Cable | 9 |
 
 Sản phẩm giá 15 bị loại vì điều kiện **sai**, điều đó đúng ý. Nhưng "Wool Sweater" chưa có giá cũng bị loại, vì `NULL <> 15` là **không biết**. Nếu bạn muốn giữ cả sản phẩm chưa có giá, hãy nói rõ điều đó với hệ thống:
 
@@ -148,8 +149,10 @@ WHERE price <> 15 OR price IS NULL;
 | Linen Shirt | 32 |
 | Rain Jacket | 45 |
 | Denim Jeans | 42 |
-
-*… và 4 dòng nữa*
+| Nova Phone | 599 |
+| Phone Case | 12 |
+| USB-C Cable | 9 |
+| Wool Sweater | NULL |
 
 Bài học rút ra: mỗi khi viết một điều kiện **phủ định** (`<>`, `NOT`, `NOT IN`), hãy tự hỏi: "cột này có `NULL` không, và tôi có muốn giữ những dòng đó không?"
 

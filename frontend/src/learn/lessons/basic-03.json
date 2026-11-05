@@ -278,41 +278,6 @@
   "practice": {
     "exercises": [
       {
-        "title": "Kiểu dữ liệu của bảng sản phẩm",
-        "task": [
-          {
-            "text": "Xem kiểu dữ liệu các cột của bảng `products`."
-          }
-        ],
-        "tables": [],
-        "hint": "dùng lệnh xem cấu trúc bảng đã giới thiệu trong bài, rồi đọc cột `column_type`.",
-        "worked": true,
-        "solution": [
-          {
-            "sql": "DESCRIBE products;",
-            "run": false
-          },
-          {
-            "text": "**Kết quả:**"
-          },
-          {
-            "table": [
-              ["column_name", "column_type", "null", "key", "default", "extra"],
-              ["product_id", "INTEGER", "NO", "PRI", "NULL", "NULL"],
-              ["product_name", "VARCHAR", "NO", "NULL", "NULL", "NULL"],
-              ["category_id", "INTEGER", "YES", "NULL", "NULL", "NULL"],
-              ["supplier_id", "INTEGER", "YES", "NULL", "NULL", "NULL"],
-              ["price", "INTEGER", "YES", "NULL", "NULL", "NULL"],
-              ["stock", "INTEGER", "NO", "NULL", "NULL", "NULL"]
-            ],
-            "result": true
-          },
-          {
-            "text": "`product_name` là chuỗi (`VARCHAR`); năm cột còn lại (`product_id`, `category_id`, `supplier_id`, `price`, `stock`) đều là số nguyên (`INTEGER`). Cột `price` được phép `NULL` vì có sản phẩm chưa được định giá."
-          }
-        ]
-      },
-      {
         "title": "Viết giá trị đúng kiểu",
         "task": [
           {

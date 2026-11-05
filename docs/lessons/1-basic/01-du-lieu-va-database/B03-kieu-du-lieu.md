@@ -187,32 +187,7 @@ Bạn viết `SELECT 9,5 AS score;` với ý định hiển thị điểm 9,5. C
 
 ## Thực hành
 
-### Bài 1. Kiểu dữ liệu của bảng sản phẩm
-
-Xem kiểu dữ liệu các cột của bảng `products`.
-
-Gợi ý: dùng lệnh xem cấu trúc bảng đã giới thiệu trong bài, rồi đọc cột `column_type`.
-
-**Lời giải**
-
-```sql
-DESCRIBE products;
-```
-
-**Kết quả:**
-
-| column_name | column_type | null | key | default | extra |
-|---|---|---|---|---|---|
-| product_id | INTEGER | NO | PRI | NULL | NULL |
-| product_name | VARCHAR | NO | NULL | NULL | NULL |
-| category_id | INTEGER | YES | NULL | NULL | NULL |
-| supplier_id | INTEGER | YES | NULL | NULL | NULL |
-| price | INTEGER | YES | NULL | NULL | NULL |
-| stock | INTEGER | NO | NULL | NULL | NULL |
-
-`product_name` là chuỗi (`VARCHAR`); năm cột còn lại (`product_id`, `category_id`, `supplier_id`, `price`, `stock`) đều là số nguyên (`INTEGER`). Cột `price` được phép `NULL` vì có sản phẩm chưa được định giá.
-
-### Bài 2. Viết giá trị đúng kiểu
+### Bài 1. Viết giá trị đúng kiểu
 
 Viết một câu `SELECT` (không dùng bảng nào) trả về một dòng gồm 4 cột: chuỗi `SQL` đặt tên `subject`, số nguyên `2024` đặt tên `year`, số thập phân `9.5` đặt tên `score`, và ngày 31/12/2024 đặt tên `exam_date`.
 

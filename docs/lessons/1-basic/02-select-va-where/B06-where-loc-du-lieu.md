@@ -131,8 +131,7 @@ WHERE salary > 5000;
 | Grace Hopper |
 | Henry Ford |
 | Ada Lovelace |
-
-*… và 1 dòng nữa*
+| Sam Patel |
 
 **Thứ hai, alias chưa tồn tại lúc WHERE chạy.** Alias được tạo ở bước `SELECT`, tức là **sau** `WHERE`. Muốn lọc theo một biểu thức, hãy viết lại biểu thức đó trong `WHERE`:
 
@@ -165,10 +164,8 @@ WHERE city = 'new york';
 
 | full_name | city |
 |---|---|
-*(Không có dòng nào)*
 
-| full_name | city |
-|---|---|
+*(Không có dòng nào)*
 
 Khi kết quả rỗng một cách bất ngờ, hãy kiểm tra lại cách viết giá trị trong dữ liệu. Bài B09 sẽ chỉ bạn cách so sánh không phân biệt hoa thường.
 
@@ -187,8 +184,7 @@ WHERE annual_salary > 60000;
 | Grace Hopper | 144000 |
 | Henry Ford | 84000 |
 | Ada Lovelace | 91200 |
-
-*… và 1 dòng nữa*
+| Sam Patel | 67200 |
 
 Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm.
 

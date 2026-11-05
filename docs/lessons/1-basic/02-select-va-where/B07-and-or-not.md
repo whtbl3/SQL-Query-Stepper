@@ -132,10 +132,8 @@ WHERE city = 'New York' AND city = 'Chicago';
 
 | full_name | city |
 |---|---|
-*(Không có dòng nào)*
 
-| full_name | city |
-|---|---|
+*(Không có dòng nào)*
 
 ## Kết luận
 

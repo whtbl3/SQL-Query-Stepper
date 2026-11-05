@@ -25,9 +25,6 @@ from sqlstepper.steps import StepError, build_steps
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 MAX_BYTES = 1_000_000
-_GROUP_BY_HINT = (
-    "Hint: every selected column must be in GROUP BY or inside an aggregate such as COUNT or MAX."
-)
 
 app = FastAPI(title="SQL Query Stepper")
 engine = Engine()
@@ -238,10 +235,8 @@ def _steps(body: StepsIn):
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:
-        message = str(e)
-        if "must appear in the GROUP BY clause" in message:
-            message += f"\n\n{_GROUP_BY_HINT}"
-        return _error("duckdb", message)
+        # DuckDB's own words; the screen explains the common ones in Vietnamese (spec 049).
+        return _error("duckdb", str(e))
     # The tables the query reads and the columns it uses (spec 019): metadata only.
     return {
         "steps": _finite([asdict(step) for step in result]),

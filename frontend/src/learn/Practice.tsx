@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ErrorNote } from "../ErrorNote";
 import { LessonBlocks } from "./LessonBlocks";
 import { SqlCode } from "./SqlCode";
 import { Check, Inline, LessonTable, TextBlock } from "./bits";
@@ -9,7 +10,7 @@ import type { Block, Exercise } from "./lesson";
 export type CheckState =
   | { state: "idle" }
   | { state: "running" }
-  | { state: "error"; message: string }
+  | { state: "error"; message: string; kind?: string }
   | { state: "done"; feedback: Feedback };
 
 type Column = { name: string; type: string; description?: string };
@@ -221,11 +222,11 @@ export function Practice({
             )}
           </div>
           {check.state === "error" && (
-            <div className="result-note bad" role="alert">
-              <h3>Câu lệnh chưa chạy được</h3>
-              <p>{check.message}</p>
-              <p className="meta">Stepper cũng báo lỗi này. Sửa câu lệnh rồi kiểm tra lại.</p>
-            </div>
+            <ErrorNote
+              kind={check.kind ?? "error"}
+              message={check.message}
+              className="practice-error"
+            />
           )}
           {check.state === "done" && (
             <FeedbackView

@@ -48,7 +48,7 @@ Riêng bảng `order_items` dùng **hai** cột `order_id` và `product_id` làm
 
 ![Sơ đồ mười bảng của cửa hàng: mỗi bảng ghi số dòng, khóa chính và khóa ngoại; mũi tên đi từ khóa ngoại tới khóa chính nó trỏ tới, employees và categories trỏ tới chính mình, months đứng riêng vì nối theo ngày](images/basic-02/cac-bang-va-khoa.svg)
 
-Hãy xem vài sản phẩm đầu tiên:
+Hãy xem bảng sản phẩm:
 
 ```sql
 SELECT * FROM products;
@@ -64,8 +64,8 @@ SELECT * FROM products;
 | 4 | Denim Jeans | 1 | 1 | 42 | 60 |
 | 5 | Nova Phone | 5 | 2 | 599 | 25 |
 | 6 | Phone Case | 2 | 3 | 12 | 200 |
-
-*… và 2 dòng nữa*
+| 7 | USB-C Cable | 2 | NULL | 9 | 300 |
+| 8 | Wool Sweater | 1 | 1 | NULL | 50 |
 
 Sản phẩm "Basic T-Shirt" có `category_id` bằng 4. Con số này trỏ tới dòng có `category_id = 4` trong bảng `categories`, tức là danh mục "Tops". Cột chứa giá trị trỏ sang khóa chính của một bảng khác gọi là **khóa ngoại** (foreign key).
 

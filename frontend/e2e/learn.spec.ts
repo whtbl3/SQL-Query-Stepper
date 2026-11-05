@@ -71,7 +71,8 @@ test("the outline lists each chapter's fifty units in order, quizzes and practic
 
 test("a lesson's three steps switch in the page, the Stepper staying mounted", async ({ page }) => {
   await fresh(page, "#/lesson/basic-10");
-  await expect(page).toHaveURL(/#\/lesson\/basic-10$/);
+  // The address says the step it opened at, so solving it does not move the page.
+  await expect(page).toHaveURL(/#\/lesson\/basic-10\/learn$/);
   await expect(step(page, "Bài học")).toHaveClass(/is-current/);
   // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
   await expect(page.locator(".unit-stepper")).toBeHidden();
@@ -156,10 +157,28 @@ test("a query error is the Stepper's own and counts for nothing", async ({ page 
   await fresh(page, "#/lesson/basic-10/practice");
   await typeQuery(page, "DELETE FROM customers");
   await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
-  await expect(
-    page.getByRole("alert").filter({ hasText: "Câu lệnh chưa chạy được" }),
-  ).toContainText("Chỉ xem từng bước được với câu lệnh SELECT");
+  // One note, beside the exercise, in Vietnamese (spec 049); none on the Stepper's side.
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveCount(1);
+  await expect(alert).toContainText("Không phải câu SELECT");
+  await expect(page.locator(".unit-stepper .query-error")).toHaveCount(0);
   await expect(step(page, "Thực hành")).not.toContainText("Xong");
+});
+
+test("an error beside a lesson sits under the query, explained, with its lesson", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-06/learn");
+  await page.getByRole("button", { name: "Mở Stepper" }).click();
+  // Opening it runs the lesson's first example; the query is typed once that is shown.
+  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
+  await typeQuery(page, "SELECT nam FROM customers");
+  await page.locator(".unit-stepper").getByRole("button", { name: RUN }).click();
+  const note = page.locator(".unit-stepper .steps-pane .query-error");
+  await expect(note).toContainText("Không có cột nam");
+  await expect(note.getByRole("link", { name: "SELECT lấy cột và dòng" })).toBeVisible();
+  await expect(note.locator("summary")).toHaveText("Thông báo gốc của DuckDB");
+  await expect(page.locator(".unit-stepper .editor-lower .query-error")).toHaveCount(0);
 });
 
 test("Continue returns to the step opened last", async ({ page }) => {
@@ -296,6 +315,29 @@ test("no old English is left on Home, a lesson, an exercise or the Stepper (spec
   await check();
   await stepper.getByRole("button", { name: "Bước sau" }).click();
   await check();
+});
+
+test("a unit opened without a step stays on it when its last exercise is solved", async ({
+  page,
+}) => {
+  await fresh(page, "#/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({ v: 2, done: ["basic-10/learn", "basic-10/quiz"], skipped: [] }),
+    ),
+  );
+  await page.goto("/#/lesson/basic-10");
+  await page.reload();
+  await expect(page).toHaveURL(/basic-10\/practice$/);
+  await typeQuery(
+    page,
+    "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
+  );
+  await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
+  await expect(page.locator(".unit-complete")).toBeVisible();
+  await expect(step(page, "Thực hành")).toHaveClass(/is-current/);
+  await expect(page).toHaveURL(/basic-10\/practice$/);
 });
 
 test("the next exercise starts with an empty editor and no result left over", async ({ page }) => {

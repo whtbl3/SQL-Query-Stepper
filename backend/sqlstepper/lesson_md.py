@@ -47,6 +47,7 @@ _QUESTION = re.compile(r"^#{3,4}\s+(?:question|câu)\s*\d*\s*(?::\s*(.+)|\.?\s*)
 _EXERCISE = re.compile(r"^#{2,3}\s+(?:exercise|bài|phần|part)\s*\d*\s*[:.]\s*(.+)$", re.I)
 # A chapter quiz's group of questions: "### B04 · SELECT…", "## Câu hỏi tổng hợp".
 _GROUP = re.compile(r"^#{2,3}\s+(.+?)\s*$")
+_NO_ROWS = re.compile(r"^\*\(Không có dòng nào\)\*$")
 _MORE = re.compile(r"^\*…\s*(?:và|and)\s*(\d+)\s*(?:dòng|rows?)\s*(?:nữa|more)\*$", re.I)
 _MINUTES = re.compile(r"^\*(\d+)\s*(?:phút|min)[^*]*\*$", re.I)
 # A draft file named by its unit code: B07-…, I12-…, A41-….
@@ -586,9 +587,9 @@ def _cell_md(value) -> str:
 
 def refresh_results(draft: str) -> str:
     """The draft with every stated result of a query (a table after "**Kết quả:**" right
-    after a SQL fence) recomputed by DuckDB on the course data (spec 048): as many rows as
-    were shown, and "*… và N dòng nữa*" for the rest. Queries that do not run are left as
-    they are."""
+    after a SQL fence) recomputed by DuckDB on the course data (spec 048), whole: the data
+    is small, and a cut result only puzzles (the author, 2026-11-05). An empty result is its
+    header and "*(Không có dòng nào)*". Queries that do not run are left as they are."""
     lines = draft.split("\n")
     out: list[str] = []
     i = 0
@@ -611,25 +612,24 @@ def refresh_results(draft: str) -> str:
             while i < len(lines) and not lines[i].strip():
                 out.append(lines[i])
                 i += 1
-            start = i
             while i < len(lines) and lines[i].strip().startswith("|"):
                 i += 1
-            shown = max(i - start - 2, 1)
             k = i
             while k < len(lines) and not lines[k].strip():
                 k += 1
-            had_more = k < len(lines) and _MORE.match(lines[k].strip())
-            if had_more:
+            if k < len(lines) and (
+                _MORE.match(lines[k].strip()) or _NO_ROWS.match(lines[k].strip())
+            ):
                 i = k + 1
             result = _course_db().execute(_statement(last_sql))
             columns = [d[0] for d in result.description]
             rows = result.fetchall()
             out.append("| " + " | ".join(columns) + " |")
             out.append("|" + "---|" * len(columns))
-            for row in rows[:shown]:
+            for row in rows:
                 out.append("| " + " | ".join(_cell_md(v) for v in row) + " |")
-            if len(rows) > shown:
-                out.extend(["", f"*… và {len(rows) - shown} dòng nữa*"])
+            if not rows:
+                out.extend(["", "*(Không có dòng nào)*"])
             last_sql = None
             continue
         # Words between a query and a table: that table is not the query's result.
@@ -971,7 +971,7 @@ def convert(draft: str, existing: dict | None = None, unit: str | None = None) -
         return out
     if kind == "practice":
         out["practice"] = _whole(lines, kind)
-        return out
+        return _no_worked(out)
     parts = _sections(lines)
     learn = (
         _learn(parts.get("learn", []), unit) if labelled else _blocks(parts.get("learn", []), unit)
@@ -995,6 +995,17 @@ def convert(draft: str, existing: dict | None = None, unit: str | None = None) -
         out["quiz"] = {"questions": questions}
     if exercises := _practice(parts.get("practice", [])):
         out["practice"] = {"exercises": exercises}
+    return _no_worked(out)
+
+
+def _no_worked(out: dict) -> dict:
+    """A rewritten unit has no exercise to only read (the author, 2026-11-05: "Đánh dấu đã
+    đọc" teaches nothing): every exercise is a query DuckDB checks."""
+    if out.get("legacy"):
+        return out
+    worked = [e["title"] for e in out.get("practice", {}).get("exercises", []) if e.get("worked")]
+    if worked:
+        raise DraftError(f"exercise {worked[0]!r} has no SELECT to check: make it one, or drop it")
     return out
 
 

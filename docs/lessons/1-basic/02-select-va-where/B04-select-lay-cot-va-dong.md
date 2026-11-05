@@ -35,8 +35,8 @@ FROM employees;
 | Lucy Grant | Sales Rep | 3000 |
 | Ben Ortiz | Sales Rep | 3000 |
 | Sam Patel | Software Engineer | 5600 |
-
-*… và 2 dòng nữa*
+| Nora Kim | QA Engineer | 5000 |
+| Leo Russo | Intern | 1200 |
 
 Kết quả có đúng 3 cột theo thứ tự bạn viết. Nếu bạn viết `SELECT salary, full_name`, cột lương sẽ đứng trước cột tên: thứ tự cột trong kết quả **không phụ thuộc** vào thứ tự cột trong bảng.
 
@@ -70,7 +70,7 @@ Bạn có thể đã để ý: kết quả ở trên có **tất cả** 8 nhân 
 
 Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FROM`. Hãy xem câu lệnh của trưởng phòng nhân sự được xử lý theo từng bước. (Đây là thứ tự **logic** để dễ hiểu, không phải cách hệ thống thực thi thật bên trong.)
 
-**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 8 dòng và 9 cột. Dưới đây là 4 dòng đầu:
+**Bước 1 – FROM employees.** Hệ thống xác định nguồn dữ liệu là bảng `employees`, gồm 8 dòng và 9 cột:
 
 **Kết quả:**
 
@@ -80,8 +80,10 @@ Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FRO
 | 2 | Henry Ford | henry.ford@shop.com | 555-0102 | 2 | Head of Sales | 7000 | 2016-06-15 | 1 |
 | 3 | Ada Lovelace | ada.lovelace@shop.com | 555-0103 | 3 | Head of Engineering | 7600 | 2016-09-01 | 1 |
 | 4 | Lucy Grant | lucy.grant@shop.com | 555-0104 | 2 | Sales Rep | 3000 | 2019-04-01 | 2 |
-
-*… và 4 dòng nữa*
+| 5 | Ben Ortiz | ben.ortiz@shop.com | 555-0105 | 2 | Sales Rep | 3000 | 2020-07-15 | 2 |
+| 6 | Sam Patel | sam.patel@shop.com | 555-0106 | 3 | Software Engineer | 5600 | 2019-10-05 | 3 |
+| 7 | Nora Kim | nora.kim@shop.com | NULL | 3 | QA Engineer | 5000 | 2022-01-17 | 3 |
+| 8 | Leo Russo | leo.russo@shop.com | NULL | NULL | Intern | 1200 | 2024-06-02 | 3 |
 
 **Bước 2 – SELECT full_name, job_title, salary.** Từ bảng đó, hệ thống chỉ giữ lại 3 cột theo đúng thứ tự bạn viết. Số dòng không thay đổi, vẫn là 8, vì `SELECT` chọn cột chứ không lọc dòng.
 
@@ -93,8 +95,10 @@ Bạn viết `SELECT` trước, nhưng hệ thống lại bắt đầu từ `FRO
 | Henry Ford | Head of Sales | 7000 |
 | Ada Lovelace | Head of Engineering | 7600 |
 | Lucy Grant | Sales Rep | 3000 |
-
-*… và 4 dòng nữa*
+| Ben Ortiz | Sales Rep | 3000 |
+| Sam Patel | Software Engineer | 5600 |
+| Nora Kim | QA Engineer | 5000 |
+| Leo Russo | Intern | 1200 |
 
 ## Viết câu lệnh dễ đọc
 
@@ -120,8 +124,11 @@ FROM employees;
 | Grace Hopper |
 | Henry Ford |
 | Ada Lovelace |
-
-*… và 5 dòng nữa*
+| Lucy Grant |
+| Ben Ortiz |
+| Sam Patel |
+| Nora Kim |
+| Leo Russo |
 
 Vì sao? Khi hai tên đứng cạnh nhau, hệ thống hiểu tên thứ hai là **tên mới** đặt cho cột thứ nhất (bạn sẽ học cách đặt tên này ở bài sau). Câu lệnh không báo lỗi, nên cách phát hiện duy nhất là luôn liếc qua số cột và tên cột của kết quả.
 

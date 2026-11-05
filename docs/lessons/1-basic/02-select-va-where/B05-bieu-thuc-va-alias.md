@@ -24,8 +24,9 @@ FROM products;
 | Rain Jacket | 45 | 0 | 0 |
 | Denim Jeans | 42 | 60 | 2520 |
 | Nova Phone | 599 | 25 | 14975 |
-
-*… và 3 dòng nữa*
+| Phone Case | 12 | 200 | 2400 |
+| USB-C Cable | 9 | 300 | 2700 |
+| Wool Sweater | NULL | 50 | NULL |
 
 Cột thứ tư là giá trị tồn kho của từng sản phẩm. Phép chia `/` có vài điểm cần lưu ý riêng, bạn sẽ gặp ở bài B26.
 
@@ -49,8 +50,9 @@ FROM products;
 | Rain Jacket | 45 | 0 | 0 |
 | Denim Jeans | 42 | 60 | 2520 |
 | Nova Phone | 599 | 25 | 14975 |
-
-*… và 3 dòng nữa*
+| Phone Case | 12 | 200 | 2400 |
+| USB-C Cable | 9 | 300 | 2700 |
+| Wool Sweater | NULL | 50 | NULL |
 
 Bây giờ cột thứ tư mang tên `stock_value`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS employee_name`.
 
@@ -77,7 +79,7 @@ Parser Error: syntax error at or near "trị"
 
 ## Câu lệnh được xử lý như thế nào?
 
-**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 8 dòng. Dưới đây là các cột liên quan của 5 dòng đầu:
+**Bước 1 – FROM products.** Hệ thống lấy bảng `products` với 8 dòng. Dưới đây là các cột liên quan:
 
 **Kết quả:**
 
@@ -88,8 +90,9 @@ Parser Error: syntax error at or near "trị"
 | Rain Jacket | 45 | 0 |
 | Denim Jeans | 42 | 60 |
 | Nova Phone | 599 | 25 |
-
-*… và 3 dòng nữa*
+| Phone Case | 12 | 200 |
+| USB-C Cable | 9 | 300 |
+| Wool Sweater | NULL | 50 |
 
 **Bước 2 – SELECT … price * stock AS stock_value.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `stock_value`. Hãy để ý dòng "Wool Sweater": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`.
 

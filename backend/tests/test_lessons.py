@@ -974,3 +974,21 @@ def test_a_unit_not_yet_rewritten_on_the_new_data_is_marked():
     assert "basic-06" in lesson_md.rewritten()
     old = lesson_md.convert("# Database là gì?\n\n## Database\n\nChữ.\n", unit="basic-49")
     assert old["legacy"] is True
+
+
+def test_a_rewritten_unit_has_no_exercise_to_only_read():
+    """Every exercise of a rewritten unit is a query DuckDB checks (review of spec 048)."""
+    draft = """# Thực hành: Đọc bảng
+
+## Bài 1. Xem cấu trúc
+
+Xem kiểu dữ liệu các cột của bảng `products`.
+
+**Lời giải**
+
+```sql
+DESCRIBE products;
+```
+"""
+    with pytest.raises(lesson_md.DraftError, match="no SELECT to check"):
+        lesson_md.convert(draft, unit="basic-12")

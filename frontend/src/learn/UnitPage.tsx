@@ -98,11 +98,23 @@ export function UnitPage({
 }: { unitId: string; routeStep: StepId | null; progress: Progress; update: Update }) {
   const unit = unitById(unitId);
   const content = unit ? CONTENT[unit.id] : undefined;
+  // Opened without a step, a unit opens at its first step not done, and stays there: when
+  // progress changes (the last exercise solved) the page must not move to another step.
+  const opened = useRef<{ unit: string; step: StepId } | null>(null);
+  if (unit && !(routeStep && unit.steps.includes(routeStep)) && opened.current?.unit !== unit.id) {
+    opened.current = { unit: unit.id, step: firstOpenStep(unit, hasContent, progress) };
+  }
   const step: StepId | null = unit
     ? routeStep && unit.steps.includes(routeStep)
       ? routeStep
-      : firstOpenStep(unit, hasContent, progress)
+      : (opened.current?.step ?? firstOpenStep(unit, hasContent, progress))
     : null;
+  // The address says the step too, so a reload or a link keeps it.
+  useEffect(() => {
+    if (unit && step && routeStep !== step) {
+      history.replaceState(history.state, "", unitHref(unit, step));
+    }
+  }, [unit, step, routeStep]);
 
   const [request, setRequest] = useState<StepperRequest | null>(null);
   // The Stepper beside Learn opens only when asked (spec 044, changed 2026-11-04): Show
@@ -141,7 +153,8 @@ export function UnitPage({
   // never blank.
   useEffect(() => {
     if (step !== "learn" || ranOnce.current || !stepperShown) return;
-    const first = content?.learn?.blocks.find((b) => "sql" in b);
+    // The first example that runs: a syntax pattern (`SELECT cột FROM tên_bảng`) does not.
+    const first = content?.learn?.blocks.find((b) => "sql" in b && b.run !== false);
     if (first && "sql" in first) ask(first.sql, true);
   }, [step, content, ask, stepperShown]);
 
@@ -176,7 +189,7 @@ export function UnitPage({
       if (!waiting || !unit) return;
       awaiting.current = null;
       if (!ran.ok) {
-        setCheck({ state: "error", message: ran.error?.message ?? "" });
+        setCheck({ state: "error", message: ran.error?.message ?? "", kind: ran.error?.kind });
         return;
       }
       checkAnswer(
@@ -411,6 +424,7 @@ export function UnitPage({
             <Stepper
               embedded
               stepsOpen={stepsOpen}
+              showErrors={step !== "practice"}
               onOpenSteps={() => setStepsOpen(true)}
               request={request}
               onSqlChange={(value) => {

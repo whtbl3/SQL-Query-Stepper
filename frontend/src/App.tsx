@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
+import { ErrorNote } from "./ErrorNote";
 import { ExampleList, ExamplesMenu } from "./Examples";
 import { Meaning } from "./Meaning";
 import { Pipeline } from "./Pipeline";
@@ -117,6 +118,8 @@ export interface StepperProps {
    *  steps; true or left out shows the steps, as the Sandbox always does. */
   stepsOpen?: boolean;
   onOpenSteps?: () => void;
+  /** False beside an exercise, whose own note shows the error (spec 049). */
+  showErrors?: boolean;
 }
 
 /** A run's result alone (spec 049): the last step's rows, and the way into the steps. */
@@ -145,6 +148,7 @@ export function Stepper({
   onRan,
   stepsOpen = true,
   onOpenSteps,
+  showErrors = true,
 }: StepperProps = {}) {
   const outputOnly = embedded && !stepsOpen;
   const memory = useRef(readMemory());
@@ -860,7 +864,9 @@ export function Stepper({
         <div
           // With the result alone (spec 049) nothing sits beside the editor: it takes the row.
           className={
-            (steps.length > 0 && !outputOnly) || queryError ? "editor-pane" : "editor-pane solo"
+            (steps.length > 0 && !outputOnly) || (queryError && !embedded)
+              ? "editor-pane"
+              : "editor-pane solo"
           }
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
@@ -912,7 +918,7 @@ export function Stepper({
             </div>
           </section>
 
-          {((steps.length > 0 && !outputOnly) || queryError) && (
+          {((steps.length > 0 && !outputOnly) || (queryError && !embedded)) && (
             // Drag up or down to share the pane between the editor and the meaning.
             <div
               className="pane-split"
@@ -961,11 +967,8 @@ export function Stepper({
                 }
               />
             )}
-            {queryError && (
-              <div className="query-error" role="alert">
-                <span className="kind">{queryError.kind.replace("_", " ")}</span>
-                <p>{queryError.message}</p>
-              </div>
+            {queryError && !embedded && (
+              <ErrorNote kind={queryError.kind} message={queryError.message} />
             )}
           </div>
         </div>
@@ -991,6 +994,10 @@ export function Stepper({
         />
         <div className="steps-pane">
           {/* The run order and the player stay in view while the step's table scrolls. */}
+          {/* Beside a lesson the error sits right under the query, across the pane. */}
+          {queryError && embedded && showErrors && (
+            <ErrorNote kind={queryError.kind} message={queryError.message} />
+          )}
           {outputOnly && steps.length > 0 && !queryError && (
             <RunOutput step={steps[steps.length - 1]} onOpen={onOpenSteps} />
           )}

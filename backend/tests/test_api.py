@@ -184,10 +184,8 @@ def test_ungrouped_column_error_has_a_hint(client):
     assert response.status_code == 400
     body = response.json()
     assert body["kind"] == "duckdb"
-    assert body["error"].endswith(
-        "Hint: every selected column must be in GROUP BY or inside an aggregate "
-        "such as COUNT or MAX."
-    )
+    # DuckDB's own words; the Vietnamese help is the screen's (spec 049).
+    assert 'column "status" must appear in the GROUP BY clause' in body["error"]
 
 
 def test_select_distinct_order_limit_steps_over_http(client):

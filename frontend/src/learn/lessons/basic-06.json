@@ -147,9 +147,8 @@
         "text": "**Kết quả:**"
       },
       {
-        "table": [["full_name"], ["Grace Hopper"], ["Henry Ford"], ["Ada Lovelace"]],
-        "result": true,
-        "more": 1
+        "table": [["full_name"], ["Grace Hopper"], ["Henry Ford"], ["Ada Lovelace"], ["Sam Patel"]],
+        "result": true
       },
       {
         "text": "**Thứ hai, alias chưa tồn tại lúc WHERE chạy.** Alias được tạo ở bước `SELECT`, tức là **sau** `WHERE`. Muốn lọc theo một biểu thức, hãy viết lại biểu thức đó trong `WHERE`:"
@@ -183,10 +182,11 @@
         "text": "**Kết quả:**"
       },
       {
-        "text": "| full_name | city |\n|---|---|\n*(Không có dòng nào)*"
+        "table": [["full_name", "city"]],
+        "result": true
       },
       {
-        "table": [["full_name", "city"]]
+        "text": "*(Không có dòng nào)*"
       },
       {
         "text": "Khi kết quả rỗng một cách bất ngờ, hãy kiểm tra lại cách viết giá trị trong dữ liệu. Bài B09 sẽ chỉ bạn cách so sánh không phân biệt hoa thường."
@@ -205,10 +205,10 @@
           ["full_name", "annual_salary"],
           ["Grace Hopper", "144000"],
           ["Henry Ford", "84000"],
-          ["Ada Lovelace", "91200"]
+          ["Ada Lovelace", "91200"],
+          ["Sam Patel", "67200"]
         ],
-        "result": true,
-        "more": 1
+        "result": true
       },
       {
         "text": "Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm."

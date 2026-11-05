@@ -115,6 +115,9 @@
         "result": true
       },
       {
+        "text": "*(Không có dòng nào)*"
+      },
+      {
         "heading": "IS NULL: tìm ô trống"
       },
       {
