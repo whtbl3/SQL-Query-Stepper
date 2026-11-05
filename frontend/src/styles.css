@@ -865,6 +865,30 @@ kbd {
   min-width: 0;
 }
 
+/* A run's result alone beside a lesson (spec 049); the steps open from its head. */
+.run-output {
+  border-radius: var(--radius);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.run-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+}
+
+.run-output-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.run-output-head .primary {
+  margin-left: auto;
+}
+
 .result-head {
   display: flex;
   flex-wrap: wrap;

@@ -676,6 +676,8 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("button", { name: "Mở Stepper" }).click();
+  // Beside a lesson a run shows its result first; the steps open on request (spec 049).
+  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
   const diagram = page.locator(".unit-stepper .column-diagram");
@@ -704,6 +706,7 @@ test("the run order and the player stay in view while the step's table scrolls",
   // narrow table (24 months, 4 columns) scrolls with the column.
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("button", { name: "Chạy trong Stepper" }).last().click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   const column = page.locator(".unit-stepper .workspace");
   await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));

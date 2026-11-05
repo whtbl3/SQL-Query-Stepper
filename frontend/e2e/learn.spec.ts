@@ -20,6 +20,8 @@ async function typeQuery(page: Page, sql: string) {
 }
 
 const step = (page: Page, name: string) => page.locator(".step-item", { hasText: name });
+/** The Stepper's run button, in either language while the UI moves to Vietnamese. */
+const RUN = /^(Run query|Chạy câu lệnh)$/;
 
 test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
   await fresh(page);
@@ -74,7 +76,9 @@ test("a lesson's three steps switch in the page, the Stepper staying mounted", a
   // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
   await expect(page.locator(".unit-stepper")).toBeHidden();
   await page.getByRole("button", { name: "Mở Stepper" }).click();
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  // A run shows its result first; the steps open on request (spec 049).
+  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await page.evaluate(() => {
     (window as unknown as { stayed: boolean }).stayed = true;
   });
@@ -124,7 +128,7 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   const note = page.locator(".result-note");
   await expect(note).toContainText("Khác dòng");
   await expect(note).toContainText("Thiếu 2 dòng so với kết quả cần có.");
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
 
   await typeQuery(
     page,
@@ -222,13 +226,34 @@ test("an exercise shows the result it wants, its tables' schema, and its solutio
   await expect(page.locator(".exercise-explain")).toContainText("SELECT full_name, city");
 });
 
+test("beside an exercise a run shows its result; the steps open on request and stay open (spec 049)", async ({
+  page,
+}) => {
+  await fresh(page, "#/lesson/basic-14/practice");
+  const stepper = page.locator(".unit-stepper");
+  await typeQuery(page, "SELECT product_name, price FROM products WHERE price < 20");
+  await stepper.getByRole("button", { name: RUN }).click();
+  const output = stepper.locator(".run-output");
+  await expect(output).toContainText("Kết quả");
+  await expect(output.locator("tbody tr")).toHaveCount(3);
+  await expect(stepper.locator(".pipeline")).toHaveCount(0);
+  await stepper.getByRole("button", { name: "Xem từng bước" }).click();
+  await expect(stepper.locator(".pipeline")).toBeVisible();
+  await expect(stepper.locator(".run-output")).toHaveCount(0);
+  // Once opened, the steps stay open for the rest of the unit.
+  await page.getByRole("button", { name: "Bài 2" }).click();
+  await typeQuery(page, "SELECT product_name FROM products");
+  await stepper.getByRole("button", { name: RUN }).click();
+  await expect(stepper.locator(".pipeline")).toBeVisible();
+});
+
 test("the next exercise starts with an empty editor and no result left over", async ({ page }) => {
   await fresh(page, "#/lesson/basic-14/practice");
   await typeQuery(page, "SELECT product_name FROM products");
-  await page.locator(".unit-stepper").getByRole("button", { name: "Run query" }).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toBeVisible();
+  await page.locator(".unit-stepper").getByRole("button", { name: RUN }).click();
+  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
   await page.getByRole("button", { name: "Bài 2" }).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toHaveCount(0);
+  await expect(page.locator(".unit-stepper .run-output")).toHaveCount(0);
   await expect(page.locator(".unit-stepper .cm-content")).toHaveText("");
 });
 
@@ -403,6 +428,7 @@ test("Home's glow switch turns the glow off and on, and leaves the Stepper's mot
   // The Stepper keeps its own motion switch, still on; a lesson has no glow switch.
   await page.goto("/#/lesson/basic-10/learn");
   await page.getByRole("button", { name: "Mở Stepper" }).click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.getByRole("button", { name: "Motion between steps" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -468,7 +494,7 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
   await expect(page.locator(".unit-stepper")).toBeHidden();
   const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
   await page.getByRole("button", { name: "Mở Stepper" }).click();
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
+  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
   expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeLessThan(wide);
   await page.getByRole("button", { name: "Ẩn Stepper" }).click();
   await expect(page.locator(".unit-stepper")).toBeHidden();
@@ -479,6 +505,7 @@ test("the Stepper beside Learn opens only when asked, and not again by itself", 
   // Running an example opens it with that example.
   await page.getByRole("button", { name: "Chạy trong Stepper" }).nth(1).click();
   await expect(page.locator(".unit-stepper")).toBeVisible();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .pipeline")).toContainText("'alice.carter@mail.com'");
   // Its WHERE step draws its diagram.
   await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();

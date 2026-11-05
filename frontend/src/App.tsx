@@ -41,6 +41,7 @@ import samples from "./samples.json";
 // The course's own tables (spec 047): what every lesson runs on, typed as the seed says.
 const COURSE_TABLES = course.tables as GridTable[];
 import { stepAtOffset } from "./sqlTarget";
+import { visibleRows } from "./stepView";
 import {
   type LoadEntry,
   needsRestore,
@@ -112,6 +113,27 @@ export interface StepperProps {
   onSqlChange?: (sql: string) => void;
   onRunningChange?: (running: boolean) => void;
   onRan?: (ran: StepperRan) => void;
+  /** Beside a lesson (spec 049): false shows a run's result only, with a way to open the
+   *  steps; true or left out shows the steps, as the Sandbox always does. */
+  stepsOpen?: boolean;
+  onOpenSteps?: () => void;
+}
+
+/** A run's result alone (spec 049): the last step's rows, and the way into the steps. */
+function RunOutput({ step, onOpen }: { step: Step; onOpen?: () => void }) {
+  const shown = visibleRows(step, true);
+  return (
+    <section className="run-output" aria-label="Kết quả">
+      <div className="run-output-head">
+        <h3>Kết quả</h3>
+        <span className="hint">{shown.length} dòng</span>
+        <button type="button" className="primary" onClick={onOpen}>
+          Xem từng bước
+        </button>
+      </div>
+      <DataTable columns={step.columns} rows={step.rows} rowIndexes={shown} />
+    </section>
+  );
 }
 
 /** The SQL Query Stepper: the whole tool, on its own (the sandbox) or beside a lesson. */
@@ -121,7 +143,10 @@ export function Stepper({
   onSqlChange,
   onRunningChange,
   onRan,
+  stepsOpen = true,
+  onOpenSteps,
 }: StepperProps = {}) {
+  const outputOnly = embedded && !stepsOpen;
   const memory = useRef(readMemory());
   const restoring = useRef<Promise<void> | null>(null);
   const [tables, setTables] = useState<TableInfo[]>([]);
@@ -824,7 +849,10 @@ export function Stepper({
       >
         {/* First in the page, so it stacks on top on narrow screens; on the right when wide. */}
         <div
-          className={steps.length > 0 || queryError ? "editor-pane" : "editor-pane solo"}
+          // With the result alone (spec 049) nothing sits beside the editor: it takes the row.
+          className={
+            (steps.length > 0 && !outputOnly) || queryError ? "editor-pane" : "editor-pane solo"
+          }
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
         >
@@ -875,7 +903,7 @@ export function Stepper({
             </div>
           </section>
 
-          {(steps.length > 0 || queryError) && (
+          {((steps.length > 0 && !outputOnly) || queryError) && (
             // Drag up or down to share the pane between the editor and the meaning.
             <div
               className="pane-split"
@@ -899,7 +927,7 @@ export function Stepper({
             />
           )}
           <div className="editor-lower">
-            {steps.length > 0 && !queryError && (
+            {steps.length > 0 && !queryError && !outputOnly && (
               <Meaning
                 meaning={meaning}
                 steps={steps}
@@ -954,7 +982,10 @@ export function Stepper({
         />
         <div className="steps-pane">
           {/* The run order and the player stay in view while the step's table scrolls. */}
-          {steps.length > 0 && (
+          {outputOnly && steps.length > 0 && !queryError && (
+            <RunOutput step={steps[steps.length - 1]} onOpen={onOpenSteps} />
+          )}
+          {steps.length > 0 && !outputOnly && (
             <div className="steps-track" ref={trackRef}>
               <Pipeline
                 steps={steps}
@@ -982,7 +1013,7 @@ export function Stepper({
             </div>
           )}
 
-          {step ? (
+          {outputOnly && steps.length > 0 ? null : step ? (
             <StepBody
               steps={steps}
               current={current}

@@ -109,6 +109,13 @@ export function UnitPage({
   // Stepper, or running an example. Every lesson starts with the text alone; Practice always
   // shows it, since its editor is where you answer.
   const [stepperShown, setStepperShown] = useState(false);
+  // Beside a lesson a run shows its result; the steps open when asked and stay open for
+  // the rest of the unit (spec 049).
+  const [stepsOpen, setStepsOpen] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new unit closes the steps
+  useEffect(() => {
+    setStepsOpen(false);
+  }, [unitId]);
   const showStepper = setStepperShown;
   const nonce = useRef(0);
   const sql = useRef("");
@@ -403,6 +410,8 @@ export function UnitPage({
           <div className="unit-stepper">
             <Stepper
               embedded
+              stepsOpen={stepsOpen}
+              onOpenSteps={() => setStepsOpen(true)}
               request={request}
               onSqlChange={(value) => {
                 sql.current = value;
