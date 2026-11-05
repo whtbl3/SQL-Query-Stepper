@@ -144,14 +144,14 @@ WHERE salary > 5000;
 **Thứ hai, alias chưa tồn tại lúc WHERE chạy.** Alias được tạo ở bước `SELECT`, tức là **sau** `WHERE`. Muốn lọc theo một biểu thức, hãy viết lại biểu thức đó trong `WHERE`:
 
 ```sql
-SELECT full_name, salary * 12 AS luong_nam
+SELECT full_name, salary * 12 AS annual_salary
 FROM employees
 WHERE salary * 12 > 60000;
 ```
 
 **Kết quả:**
 
-| full_name | luong_nam |
+| full_name | annual_salary |
 |---|---|
 | Grace Hopper | 144000 |
 | Henry Ford | 84000 |
@@ -183,14 +183,14 @@ Khi kết quả rỗng một cách bất ngờ, hãy kiểm tra lại cách vi�
 **Dùng alias trong WHERE.** Câu lệnh sau **chạy được** trong môi trường học, vì môi trường này "dễ tính" và tự hiểu alias:
 
 ```sql
-SELECT full_name, salary * 12 AS luong_nam
+SELECT full_name, salary * 12 AS annual_salary
 FROM employees
-WHERE luong_nam > 60000;
+WHERE annual_salary > 60000;
 ```
 
 **Kết quả:**
 
-| full_name | luong_nam |
+| full_name | annual_salary |
 |---|---|
 | Grace Hopper | 144000 |
 | Henry Ford | 84000 |
@@ -198,7 +198,7 @@ WHERE luong_nam > 60000;
 
 *… và 2 dòng nữa*
 
-Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `luong_nam` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm.
+Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm.
 
 > **Trên các hệ khác.** Với cấu hình mặc định, MySQL so sánh chuỗi **không** phân biệt hoa thường (và cả dấu), nên `city = 'new york'` trên MySQL vẫn tìm ra 3 khách. PostgreSQL và môi trường học thì phân biệt. Đừng dựa vào hành vi không phân biệt hoa thường; hãy viết đúng giá trị như trong dữ liệu.
 

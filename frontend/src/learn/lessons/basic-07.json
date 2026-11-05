@@ -325,8 +325,8 @@
         "preview": {
           "columns": ["full_name", "job_title", "hire_date"],
           "rows": [
-            ["Nora Kim", "QA Engineer", "2022-01-17"],
-            ["Sam Patel", "Software Engineer", "2019-10-05"]
+            ["Sam Patel", "Software Engineer", "2019-10-05"],
+            ["Nora Kim", "QA Engineer", "2022-01-17"]
           ],
           "total": 2
         },

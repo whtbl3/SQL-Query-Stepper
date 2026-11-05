@@ -90,9 +90,9 @@
         "preview": {
           "columns": ["product_name", "supplier_id", "price", "stock"],
           "rows": [
+            ["Wireless Earbuds", "2", "65", "80"],
             ["Phone Case", "4", "12", "200"],
-            ["USB-C Cable", "4", "9", "300"],
-            ["Wireless Earbuds", "2", "65", "80"]
+            ["USB-C Cable", "4", "9", "300"]
           ],
           "total": 3
         },

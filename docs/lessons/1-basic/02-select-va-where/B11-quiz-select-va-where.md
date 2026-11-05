@@ -78,16 +78,16 @@ Bảng `employees` có cột `full_name`. Câu lệnh `SELECT fullname FROM empl
 Cột thứ hai trong kết quả của câu lệnh sau có tên là gì?
 
 ```sql
-SELECT product_name, price * 2 AS gia_gap_doi
+SELECT product_name, price * 2 AS double_price
 FROM products;
 ```
 
 - A. `price`
 - B. `price * 2`
-- C. `gia_gap_doi`
+- C. `double_price`
 - D. `product_name`
 
-**Đáp án: C.** Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức.
+**Đáp án: C.** Alias `double_price` thay thế cho tên tự động của biểu thức.
 
 #### Câu 2
 
@@ -104,19 +104,19 @@ Sản phẩm "Wool Sweater" có `price` là `NULL` và `stock` là 50. Với s�
 
 Alias nào hợp lệ theo chuẩn SQL?
 
-- A. `AS gia tri`
-- B. `AS "Giá trị"`
-- C. `AS gia_tri`
+- A. `AS stock value`
+- B. `AS "Stock value"`
+- C. `AS stock_value`
 - D. Cả B và C
 
 **Đáp án: D.** Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép.
 
 #### Câu 4
 
-Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?
+Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `annual_salary` của giám đốc bằng bao nhiêu?
 
 ```sql
-SELECT full_name, salary * 12 AS luong_nam
+SELECT full_name, salary * 12 AS annual_salary
 FROM employees;
 ```
 
@@ -390,7 +390,7 @@ Bạn muốn tìm sản phẩm có chữ "case" trong tên, không phân biệt 
 
 #### Câu 1
 
-`SELECT NULL = NULL AS kq;` trả về gì?
+`SELECT NULL = NULL AS result;` trả về gì?
 
 - A. `true`
 - B. `false`
@@ -449,12 +449,12 @@ Phát biểu nào đúng về `NULL`?
 
 Bạn cần nhân viên phòng 3 hoặc phòng 4 có lương năm (lương tháng × 12) từ 60000 trở lên. Điều kiện nào đúng theo chuẩn SQL?
 
-- A. `WHERE department_id IN (3, 4) AND luong_nam >= 60000`, với `salary * 12 AS luong_nam` trong `SELECT`
+- A. `WHERE department_id IN (3, 4) AND annual_salary >= 60000`, với `salary * 12 AS annual_salary` trong `SELECT`
 - B. `WHERE department_id IN (3, 4) AND salary * 12 >= 60000`
 - C. `WHERE department_id = 3 OR 4 AND salary * 12 >= 60000`
 - D. `WHERE department_id IN (3, 4) OR salary * 12 >= 60000`
 
-**Đáp án: B.** Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác.
+**Đáp án: B.** Alias `annual_salary` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác.
 
 ### Câu 2
 

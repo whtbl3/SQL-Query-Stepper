@@ -361,7 +361,7 @@
         "hint": "câu lệnh cần 2 cột từ bảng `products`, cách nhau bằng dấu phẩy.",
         "preview": {
           "columns": ["product_name", "price"],
-          "rows": [["Basic T-Shirt", "15"], ["Chef Knife Set", "89"], ["Denim Jeans", "42"]],
+          "rows": [["Basic T-Shirt", "15"], ["Linen Shirt", "32"], ["Rain Jacket", "45"]],
           "total": 12
         },
         "after": [
@@ -384,9 +384,9 @@
         "preview": {
           "columns": ["full_name", "phone", "email"],
           "rows": [
-            ["  Carol White", "NULL", "carol.white@mail.com"],
             ["Alice Carter", "555-1001", "alice.carter@mail.com"],
-            ["DANA LEE ", "555-1004", "Dana.Lee@Mail.com"]
+            ["bob martin", "555-1002", "NULL"],
+            ["  Carol White", "NULL", "carol.white@mail.com"]
           ],
           "total": 10
         },

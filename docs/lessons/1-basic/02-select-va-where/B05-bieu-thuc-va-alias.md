@@ -36,13 +36,13 @@ Nhưng hãy nhìn tên cột thứ tư: hệ thống tự đặt tên theo chín
 **Alias** là tên mới bạn đặt cho một cột trong kết quả, bằng từ khóa `AS`:
 
 ```sql
-SELECT product_name, price, stock, price * stock AS gia_tri_ton
+SELECT product_name, price, stock, price * stock AS stock_value
 FROM products;
 ```
 
 **Kết quả:**
 
-| product_name | price | stock | gia_tri_ton |
+| product_name | price | stock | stock_value |
 |---|---|---|---|
 | Basic T-Shirt | 15 | 120 | 1800 |
 | Linen Shirt | 32 | 45 | 1440 |
@@ -52,20 +52,20 @@ FROM products;
 
 *… và 7 dòng nữa*
 
-Bây giờ cột thứ tư mang tên `gia_tri_ton`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS ho_ten`.
+Bây giờ cột thứ tư mang tên `stock_value`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS employee_name`.
 
 ## Đặt alias thế nào cho đúng?
 
-**Cách an toàn nhất** là dùng chữ thường không dấu, nối các từ bằng dấu gạch dưới: `gia_tri_ton`, `luong_nam`. Cách này chạy được trên mọi hệ quản trị.
+**Cách an toàn nhất** là dùng chữ thường không dấu, nối các từ bằng dấu gạch dưới: `stock_value`, `annual_salary`. Cách này chạy được trên mọi hệ quản trị.
 
-**Nếu cần dấu tiếng Việt hoặc khoảng trắng**, đặt alias trong **nháy kép**: `AS "Giá trị tồn"`. Nhớ lại bài trước: nháy kép dành cho tên, nháy đơn dành cho chuỗi.
+**Nếu cần dấu tiếng Việt hoặc khoảng trắng**, đặt alias trong **nháy kép**: `AS "Stock value"`. Nhớ lại bài trước: nháy kép dành cho tên, nháy đơn dành cho chuỗi.
 
-**Từ khóa AS có thể bỏ**, nhưng đừng bỏ. `price * stock gia_tri_ton` vẫn chạy được, và chính vì `AS` có thể bỏ nên ở bài trước, quên dấu phẩy giữa hai cột lại không báo lỗi. Viết `AS` giúp người đọc thấy ngay đâu là alias.
+**Từ khóa AS có thể bỏ**, nhưng đừng bỏ. `price * stock stock_value` vẫn chạy được, và chính vì `AS` có thể bỏ nên ở bài trước, quên dấu phẩy giữa hai cột lại không báo lỗi. Viết `AS` giúp người đọc thấy ngay đâu là alias.
 
 Đây là điều sẽ xảy ra nếu alias có khoảng trắng mà không có nháy kép: hệ thống không biết alias kết thúc ở đâu, và báo lỗi cú pháp.
 
 ```sql
-SELECT price * stock AS Giá trị tồn
+SELECT price * stock AS Stock value
 FROM products;
 ```
 
@@ -91,11 +91,11 @@ Parser Error: syntax error at or near "trị"
 
 *… và 7 dòng nữa*
 
-**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng "Wool Sweater": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`.
+**Bước 2 – SELECT … price * stock AS stock_value.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `stock_value`. Hãy để ý dòng "Wool Sweater": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`.
 
 **Kết quả:**
 
-| product_name | price | stock | gia_tri_ton |
+| product_name | price | stock | stock_value |
 |---|---|---|---|
 | Basic T-Shirt | 15 | 120 | 1800 |
 | Linen Shirt | 32 | 45 | 1440 |
@@ -138,16 +138,16 @@ Với biểu thức và alias, câu lệnh `SELECT` không chỉ lấy dữ li�
 Cột thứ hai trong kết quả của câu lệnh sau có tên là gì?
 
 ```sql
-SELECT product_name, price * 2 AS gia_gap_doi
+SELECT product_name, price * 2 AS double_price
 FROM products;
 ```
 
 - A. `price`
 - B. `price * 2`
-- C. `gia_gap_doi`
+- C. `double_price`
 - D. `product_name`
 
-**Đáp án: C.** Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức.
+**Đáp án: C.** Alias `double_price` thay thế cho tên tự động của biểu thức.
 
 ### Câu 2
 
@@ -164,19 +164,19 @@ Sản phẩm "Wool Sweater" có `price` là `NULL` và `stock` là 50. Với s�
 
 Alias nào hợp lệ theo chuẩn SQL?
 
-- A. `AS gia tri`
-- B. `AS "Giá trị"`
-- C. `AS gia_tri`
+- A. `AS stock value`
+- B. `AS "Stock value"`
+- C. `AS stock_value`
 - D. Cả B và C
 
 **Đáp án: D.** Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép.
 
 ### Câu 4
 
-Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?
+Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `annual_salary` của giám đốc bằng bao nhiêu?
 
 ```sql
-SELECT full_name, salary * 12 AS luong_nam
+SELECT full_name, salary * 12 AS annual_salary
 FROM employees;
 ```
 
@@ -202,31 +202,31 @@ Vì sao alias dùng được trong `ORDER BY` nhưng không nên dùng trong `WH
 
 ### Bài 1. Lương năm của nhân viên
 
-Hiển thị họ tên, lương tháng và lương năm (lương tháng × 12) của mọi nhân viên. Đặt tên các cột lần lượt là `ho_ten`, `luong_thang`, `luong_nam`.
+Hiển thị họ tên, lương tháng và lương năm (lương tháng × 12) của mọi nhân viên. Đặt tên các cột lần lượt là `employee_name`, `monthly_salary`, `annual_salary`.
 
 Gợi ý: cả ba cột đều cần `AS`; cột thứ ba là biểu thức `salary * 12`.
 
 **Lời giải**
 
 ```sql
-SELECT full_name AS ho_ten,
-       salary AS luong_thang,
-       salary * 12 AS luong_nam
+SELECT full_name AS employee_name,
+       salary AS monthly_salary,
+       salary * 12 AS annual_salary
 FROM employees;
 ```
 
-Nếu bạn quên alias ở cột thứ ba, dữ liệu vẫn đúng nhưng tên cột sẽ là biểu thức `(salary * 12)` thay vì `luong_nam`.
+Nếu bạn quên alias ở cột thứ ba, dữ liệu vẫn đúng nhưng tên cột sẽ là biểu thức `(salary * 12)` thay vì `annual_salary`.
 
 ### Bài 2. Giá sau thuế
 
-Hiển thị tên sản phẩm, giá, và giá sau thuế VAT 10% (giá × 1.1). Đặt tên cột thứ ba là `gia_sau_thue`.
+Hiển thị tên sản phẩm, giá, và giá sau thuế VAT 10% (giá × 1.1). Đặt tên cột thứ ba là `price_with_tax`.
 
 Gợi ý: số thập phân trong SQL viết bằng dấu chấm, và SQL không có ký hiệu `%`: 10% được viết là `0.1`.
 
 **Lời giải**
 
 ```sql
-SELECT product_name, price, price * 1.1 AS gia_sau_thue
+SELECT product_name, price, price * 1.1 AS price_with_tax
 FROM products;
 ```
 

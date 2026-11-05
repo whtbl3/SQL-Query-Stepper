@@ -46,14 +46,14 @@
         "text": "**Alias** là tên mới bạn đặt cho một cột trong kết quả, bằng từ khóa `AS`:"
       },
       {
-        "sql": "SELECT product_name, price, stock, price * stock AS gia_tri_ton\nFROM products;"
+        "sql": "SELECT product_name, price, stock, price * stock AS stock_value\nFROM products;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["product_name", "price", "stock", "gia_tri_ton"],
+          ["product_name", "price", "stock", "stock_value"],
           ["Basic T-Shirt", "15", "120", "1800"],
           ["Linen Shirt", "32", "45", "1440"],
           ["Rain Jacket", "45", "0", "0"],
@@ -64,25 +64,25 @@
         "more": 7
       },
       {
-        "text": "Bây giờ cột thứ tư mang tên `gia_tri_ton`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS ho_ten`."
+        "text": "Bây giờ cột thứ tư mang tên `stock_value`. Lưu ý rằng alias chỉ đổi tên **trong kết quả**; cột trong bảng không bị đổi tên. Bạn cũng có thể đặt alias cho một cột bình thường, ví dụ `full_name AS employee_name`."
       },
       {
         "heading": "Đặt alias thế nào cho đúng?"
       },
       {
-        "text": "**Cách an toàn nhất** là dùng chữ thường không dấu, nối các từ bằng dấu gạch dưới: `gia_tri_ton`, `luong_nam`. Cách này chạy được trên mọi hệ quản trị."
+        "text": "**Cách an toàn nhất** là dùng chữ thường không dấu, nối các từ bằng dấu gạch dưới: `stock_value`, `annual_salary`. Cách này chạy được trên mọi hệ quản trị."
       },
       {
-        "text": "**Nếu cần dấu tiếng Việt hoặc khoảng trắng**, đặt alias trong **nháy kép**: `AS \"Giá trị tồn\"`. Nhớ lại bài trước: nháy kép dành cho tên, nháy đơn dành cho chuỗi."
+        "text": "**Nếu cần dấu tiếng Việt hoặc khoảng trắng**, đặt alias trong **nháy kép**: `AS \"Stock value\"`. Nhớ lại bài trước: nháy kép dành cho tên, nháy đơn dành cho chuỗi."
       },
       {
-        "text": "**Từ khóa AS có thể bỏ**, nhưng đừng bỏ. `price * stock gia_tri_ton` vẫn chạy được, và chính vì `AS` có thể bỏ nên ở bài trước, quên dấu phẩy giữa hai cột lại không báo lỗi. Viết `AS` giúp người đọc thấy ngay đâu là alias."
+        "text": "**Từ khóa AS có thể bỏ**, nhưng đừng bỏ. `price * stock stock_value` vẫn chạy được, và chính vì `AS` có thể bỏ nên ở bài trước, quên dấu phẩy giữa hai cột lại không báo lỗi. Viết `AS` giúp người đọc thấy ngay đâu là alias."
       },
       {
         "text": "Đây là điều sẽ xảy ra nếu alias có khoảng trắng mà không có nháy kép: hệ thống không biết alias kết thúc ở đâu, và báo lỗi cú pháp."
       },
       {
-        "sql": "SELECT price * stock AS Giá trị tồn\nFROM products;",
+        "sql": "SELECT price * stock AS Stock value\nFROM products;",
         "run": false,
         "fails": true
       },
@@ -113,14 +113,14 @@
         "more": 7
       },
       {
-        "text": "**Bước 2 – SELECT … price * stock AS gia_tri_ton.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `gia_tri_ton`. Hãy để ý dòng \"Wool Sweater\": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`."
+        "text": "**Bước 2 – SELECT … price * stock AS stock_value.** Với **từng dòng**, hệ thống nhân `price` với `stock` và đặt tên kết quả là `stock_value`. Hãy để ý dòng \"Wool Sweater\": sản phẩm này chưa có giá (`NULL`), nên giá trị tồn của nó cũng là `NULL`."
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["product_name", "price", "stock", "gia_tri_ton"],
+          ["product_name", "price", "stock", "stock_value"],
           ["Basic T-Shirt", "15", "120", "1800"],
           ["Linen Shirt", "32", "45", "1440"],
           ["Rain Jacket", "45", "0", "0"],
@@ -165,24 +165,24 @@
     "questions": [
       {
         "question": "Cột thứ hai trong kết quả của câu lệnh sau có tên là gì?",
-        "sql": "SELECT product_name, price * 2 AS gia_gap_doi\nFROM products;",
+        "sql": "SELECT product_name, price * 2 AS double_price\nFROM products;",
         "options": [
           {
             "text": "`price`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
             "text": "`price * 2`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
-            "text": "`gia_gap_doi`",
+            "text": "`double_price`",
             "correct": true,
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
             "text": "`product_name`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           }
         ]
       },
@@ -212,15 +212,15 @@
         "question": "Alias nào hợp lệ theo chuẩn SQL?",
         "options": [
           {
-            "text": "`AS gia tri`",
+            "text": "`AS stock value`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
-            "text": "`AS \"Giá trị\"`",
+            "text": "`AS \"Stock value\"`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
-            "text": "`AS gia_tri`",
+            "text": "`AS stock_value`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
@@ -231,8 +231,8 @@
         ]
       },
       {
-        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?",
-        "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees;",
+        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `annual_salary` của giám đốc bằng bao nhiêu?",
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees;",
         "options": [
           {
             "text": "12000",
@@ -283,25 +283,25 @@
         "title": "Lương năm của nhân viên",
         "task": [
           {
-            "text": "Hiển thị họ tên, lương tháng và lương năm (lương tháng × 12) của mọi nhân viên. Đặt tên các cột lần lượt là `ho_ten`, `luong_thang`, `luong_nam`."
+            "text": "Hiển thị họ tên, lương tháng và lương năm (lương tháng × 12) của mọi nhân viên. Đặt tên các cột lần lượt là `employee_name`, `monthly_salary`, `annual_salary`."
           }
         ],
         "tables": ["employees"],
-        "reference": "SELECT full_name AS ho_ten,\n       salary AS luong_thang,\n       salary * 12 AS luong_nam\nFROM employees",
-        "names": ["ho_ten", "luong_thang", "luong_nam"],
+        "reference": "SELECT full_name AS employee_name,\n       salary AS monthly_salary,\n       salary * 12 AS annual_salary\nFROM employees",
+        "names": ["employee_name", "monthly_salary", "annual_salary"],
         "hint": "cả ba cột đều cần `AS`; cột thứ ba là biểu thức `salary * 12`.",
         "preview": {
-          "columns": ["ho_ten", "luong_thang", "luong_nam"],
+          "columns": ["employee_name", "monthly_salary", "annual_salary"],
           "rows": [
-            ["Ada Lovelace", "7600", "91200"],
-            ["Ben Ortiz", "3000", "36000"],
-            ["Grace Hopper", "12000", "144000"]
+            ["Grace Hopper", "12000", "144000"],
+            ["Henry Ford", "7000", "84000"],
+            ["Ada Lovelace", "7600", "91200"]
           ],
           "total": 12
         },
         "after": [
           {
-            "text": "Nếu bạn quên alias ở cột thứ ba, dữ liệu vẫn đúng nhưng tên cột sẽ là biểu thức `(salary * 12)` thay vì `luong_nam`."
+            "text": "Nếu bạn quên alias ở cột thứ ba, dữ liệu vẫn đúng nhưng tên cột sẽ là biểu thức `(salary * 12)` thay vì `annual_salary`."
           }
         ]
       },
@@ -309,19 +309,19 @@
         "title": "Giá sau thuế",
         "task": [
           {
-            "text": "Hiển thị tên sản phẩm, giá, và giá sau thuế VAT 10% (giá × 1.1). Đặt tên cột thứ ba là `gia_sau_thue`."
+            "text": "Hiển thị tên sản phẩm, giá, và giá sau thuế VAT 10% (giá × 1.1). Đặt tên cột thứ ba là `price_with_tax`."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name, price, price * 1.1 AS gia_sau_thue\nFROM products",
-        "names": ["gia_sau_thue"],
+        "reference": "SELECT product_name, price, price * 1.1 AS price_with_tax\nFROM products",
+        "names": ["price_with_tax"],
         "hint": "số thập phân trong SQL viết bằng dấu chấm, và SQL không có ký hiệu `%`: 10% được viết là `0.1`.",
         "preview": {
-          "columns": ["product_name", "price", "gia_sau_thue"],
+          "columns": ["product_name", "price", "price_with_tax"],
           "rows": [
             ["Basic T-Shirt", "15", "16.5"],
-            ["Chef Knife Set", "89", "97.9"],
-            ["Denim Jeans", "42", "46.2"]
+            ["Linen Shirt", "32", "35.2"],
+            ["Rain Jacket", "45", "49.5"]
           ],
           "total": 12
         },

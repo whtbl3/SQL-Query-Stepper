@@ -19,13 +19,13 @@
         "text": "Điều quan trọng là `NULL` **khác** số 0 và **khác** chuỗi rỗng `''`. Số 0 nghĩa là \"đã biết, và giá trị là không\". Chuỗi rỗng nghĩa là \"đã biết, và nó trống\". Còn `NULL` nghĩa là \"không biết\"."
       },
       {
-        "sql": "SELECT '' IS NULL AS chuoi_rong_la_null;"
+        "sql": "SELECT '' IS NULL AS empty_is_null;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
-        "table": [["chuoi_rong_la_null"], ["false"]],
+        "table": [["empty_is_null"], ["false"]],
         "result": true
       },
       {
@@ -35,14 +35,14 @@
         "text": "Nếu không biết giá của một sản phẩm, thì câu hỏi \"giá có bằng 15 không?\" cũng không có câu trả lời. Vì vậy, **mọi phép so sánh với `NULL` đều cho kết quả `NULL`**, kể cả khi so sánh `NULL` với chính nó:"
       },
       {
-        "sql": "SELECT 1 = 1 AS mot_bang_mot,\n       NULL = 1 AS null_bang_mot,\n       NULL = NULL AS null_bang_null,\n       NULL <> 15 AS null_khac_15;"
+        "sql": "SELECT 1 = 1 AS one_eq_one,\n       NULL = 1 AS null_eq_one,\n       NULL = NULL AS null_eq_null,\n       NULL <> 15 AS null_ne_15;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["mot_bang_mot", "null_bang_mot", "null_bang_null", "null_khac_15"],
+          ["one_eq_one", "null_eq_one", "null_eq_null", "null_ne_15"],
           ["true", "NULL", "NULL", "NULL"]
         ],
         "result": true
@@ -201,7 +201,7 @@
   "quiz": {
     "questions": [
       {
-        "question": "`SELECT NULL = NULL AS kq;` trả về gì?",
+        "question": "`SELECT NULL = NULL AS result;` trả về gì?",
         "options": [
           {
             "text": "`true`",

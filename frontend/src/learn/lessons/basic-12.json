@@ -11,25 +11,25 @@
         "title": "Bảng giá hiển thị trên website",
         "task": [
           {
-            "text": "Hệ thống thanh toán cần giá tính bằng **cent**, trong khi dữ liệu đang lưu bằng đô la. Hiển thị cho mọi sản phẩm 3 cột: `ten_san_pham` (tên sản phẩm), `gia_do_la` (giá gốc trong bảng) và `gia_cent` (giá × 100)."
+            "text": "Hệ thống thanh toán cần giá tính bằng **cent**, trong khi dữ liệu đang lưu bằng đô la. Hiển thị cho mọi sản phẩm 3 cột: `product_name` (tên sản phẩm), `price_usd` (giá gốc trong bảng) và `price_cents` (giá × 100)."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name AS ten_san_pham,\n       price AS gia_do_la,\n       price * 100 AS gia_cent\nFROM products",
-        "names": ["ten_san_pham", "gia_do_la", "gia_cent"],
+        "reference": "SELECT product_name AS product_name,\n       price AS price_usd,\n       price * 100 AS price_cents\nFROM products",
+        "names": ["product_name", "price_usd", "price_cents"],
         "hint": "chỉ cần bảng `products` và không cần lọc dòng; cột thứ ba là biểu thức `price * 100`, và mỗi cột cần một `AS`.",
         "preview": {
-          "columns": ["ten_san_pham", "gia_do_la", "gia_cent"],
+          "columns": ["product_name", "price_usd", "price_cents"],
           "rows": [
             ["Basic T-Shirt", "15", "1500"],
-            ["Chef Knife Set", "89", "8900"],
-            ["Denim Jeans", "42", "4200"]
+            ["Linen Shirt", "32", "3200"],
+            ["Rain Jacket", "45", "4500"]
           ],
           "total": 12
         },
         "after": [
           {
-            "text": "Cẩn thận với cách viết số: trong SQL dấu chấm là dấu thập phân, nên `price * 1.00` chỉ là nhân với 1. Sản phẩm \"Wool Sweater\" có `gia_cent` là `NULL`, vì sản phẩm chưa có giá thì giá theo cent cũng không biết."
+            "text": "Cẩn thận với cách viết số: trong SQL dấu chấm là dấu thập phân, nên `price * 1.00` chỉ là nhân với 1. Sản phẩm \"Wool Sweater\" có `price_cents` là `NULL`, vì sản phẩm chưa có giá thì giá theo cent cũng không biết."
           }
         ]
       },
@@ -37,18 +37,18 @@
         "title": "Giá trị hàng tồn của sản phẩm còn hàng",
         "task": [
           {
-            "text": "Bộ phận kho cần danh sách sản phẩm **còn hàng** (tồn kho lớn hơn 0), kèm giá trị hàng tồn. Hiển thị `product_name`, `stock`, `price` và `gia_tri_ton` (giá × tồn kho)."
+            "text": "Bộ phận kho cần danh sách sản phẩm **còn hàng** (tồn kho lớn hơn 0), kèm giá trị hàng tồn. Hiển thị `product_name`, `stock`, `price` và `stock_value` (giá × tồn kho)."
           }
         ],
         "tables": ["products"],
-        "reference": "SELECT product_name, stock, price, price * stock AS gia_tri_ton\nFROM products\nWHERE stock > 0",
-        "names": ["product_name", "stock", "price", "gia_tri_ton"],
+        "reference": "SELECT product_name, stock, price, price * stock AS stock_value\nFROM products\nWHERE stock > 0",
+        "names": ["product_name", "stock", "price", "stock_value"],
         "hint": "lọc dòng theo `stock`; \"còn hàng\" là `stock > 0`, và biểu thức tính giá trị tồn đặt trong `SELECT`.",
         "preview": {
-          "columns": ["product_name", "stock", "price", "gia_tri_ton"],
+          "columns": ["product_name", "stock", "price", "stock_value"],
           "rows": [
             ["Basic T-Shirt", "120", "15", "1800"],
-            ["Chef Knife Set", "15", "89", "1335"],
+            ["Linen Shirt", "45", "32", "1440"],
             ["Denim Jeans", "60", "42", "2520"]
           ],
           "total": 10
@@ -63,19 +63,19 @@
         "title": "Thưởng cuối năm cho nhân viên lâu năm",
         "task": [
           {
-            "text": "Nhân viên vào làm **trước ngày 01/01/2020** được thưởng cuối năm bằng 1,5 tháng lương. Hiển thị `full_name`, `hire_date`, `salary` và `thuong_cuoi_nam` (lương × 1.5)."
+            "text": "Nhân viên vào làm **trước ngày 01/01/2020** được thưởng cuối năm bằng 1,5 tháng lương. Hiển thị `full_name`, `hire_date`, `salary` và `year_end_bonus` (lương × 1.5)."
           }
         ],
         "tables": ["employees"],
-        "reference": "SELECT full_name, hire_date, salary, salary * 1.5 AS thuong_cuoi_nam\nFROM employees\nWHERE hire_date < DATE '2020-01-01'",
-        "names": ["full_name", "hire_date", "salary", "thuong_cuoi_nam"],
+        "reference": "SELECT full_name, hire_date, salary, salary * 1.5 AS year_end_bonus\nFROM employees\nWHERE hire_date < DATE '2020-01-01'",
+        "names": ["full_name", "hire_date", "salary", "year_end_bonus"],
         "hint": "điều kiện lọc trên `hire_date`; \"trước ngày 01/01/2020\" là `<` và không bao gồm chính ngày đó.",
         "preview": {
-          "columns": ["full_name", "hire_date", "salary", "thuong_cuoi_nam"],
+          "columns": ["full_name", "hire_date", "salary", "year_end_bonus"],
           "rows": [
-            ["Ada Lovelace", "2016-09-01", "7600", "11400.0"],
             ["Grace Hopper", "2015-03-01", "12000", "18000.0"],
-            ["Henry Ford", "2016-06-15", "7000", "10500.0"]
+            ["Henry Ford", "2016-06-15", "7000", "10500.0"],
+            ["Ada Lovelace", "2016-09-01", "7600", "11400.0"]
           ],
           "total": 8
         },
@@ -89,15 +89,15 @@
         "title": "Đơn hàng giá trị lớn",
         "task": [
           {
-            "text": "Các đơn hàng có tổng tiền từ 500 đô la trở lên được tặng quà. Hiển thị `order_id`, `customer_id`, `status` và `tong_tien_cent` (tổng tiền tính bằng cent). Chỉ lấy các đơn **không bị hủy**."
+            "text": "Các đơn hàng có tổng tiền từ 500 đô la trở lên được tặng quà. Hiển thị `order_id`, `customer_id`, `status` và `total_cents` (tổng tiền tính bằng cent). Chỉ lấy các đơn **không bị hủy**."
           }
         ],
         "tables": ["orders"],
-        "reference": "SELECT order_id, customer_id, status, total_amount * 100 AS tong_tien_cent\nFROM orders\nWHERE total_amount >= 500 AND status <> 'cancelled'",
-        "names": ["order_id", "customer_id", "status", "tong_tien_cent"],
+        "reference": "SELECT order_id, customer_id, status, total_amount * 100 AS total_cents\nFROM orders\nWHERE total_amount >= 500 AND status <> 'cancelled'",
+        "names": ["order_id", "customer_id", "status", "total_cents"],
         "hint": "so sánh `total_amount` (đô la) với 500; có hai điều kiện (tổng tiền và trạng thái) ghép bằng `AND`.",
         "preview": {
-          "columns": ["order_id", "customer_id", "status", "tong_tien_cent"],
+          "columns": ["order_id", "customer_id", "status", "total_cents"],
           "rows": [
             ["2", "2", "delivered", "61100"],
             ["8", "2", "delivered", "89900"],

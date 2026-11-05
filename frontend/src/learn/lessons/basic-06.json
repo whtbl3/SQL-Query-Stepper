@@ -166,14 +166,14 @@
         "text": "**Thứ hai, alias chưa tồn tại lúc WHERE chạy.** Alias được tạo ở bước `SELECT`, tức là **sau** `WHERE`. Muốn lọc theo một biểu thức, hãy viết lại biểu thức đó trong `WHERE`:"
       },
       {
-        "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees\nWHERE salary * 12 > 60000;"
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees\nWHERE salary * 12 > 60000;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["full_name", "luong_nam"],
+          ["full_name", "annual_salary"],
           ["Grace Hopper", "144000"],
           ["Henry Ford", "84000"],
           ["Ada Lovelace", "91200"],
@@ -207,14 +207,14 @@
         "text": "**Dùng alias trong WHERE.** Câu lệnh sau **chạy được** trong môi trường học, vì môi trường này \"dễ tính\" và tự hiểu alias:"
       },
       {
-        "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees\nWHERE luong_nam > 60000;"
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees\nWHERE annual_salary > 60000;"
       },
       {
         "text": "**Kết quả:**"
       },
       {
         "table": [
-          ["full_name", "luong_nam"],
+          ["full_name", "annual_salary"],
           ["Grace Hopper", "144000"],
           ["Henry Ford", "84000"],
           ["Ada Lovelace", "91200"]
@@ -223,7 +223,7 @@
         "more": 2
       },
       {
-        "text": "Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `luong_nam` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm."
+        "text": "Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm."
       },
       {
         "note": "**Trên các hệ khác.** Với cấu hình mặc định, MySQL so sánh chuỗi **không** phân biệt hoa thường (và cả dấu), nên `city = 'new york'` trên MySQL vẫn tìm ra 3 khách. PostgreSQL và môi trường học thì phân biệt. Đừng dựa vào hành vi không phân biệt hoa thường; hãy viết đúng giá trị như trong dữ liệu."

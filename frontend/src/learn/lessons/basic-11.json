@@ -127,24 +127,24 @@
       {
         "from": "B05 · Biểu thức và alias trong SELECT",
         "question": "Cột thứ hai trong kết quả của câu lệnh sau có tên là gì?",
-        "sql": "SELECT product_name, price * 2 AS gia_gap_doi\nFROM products;",
+        "sql": "SELECT product_name, price * 2 AS double_price\nFROM products;",
         "options": [
           {
             "text": "`price`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
             "text": "`price * 2`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
-            "text": "`gia_gap_doi`",
+            "text": "`double_price`",
             "correct": true,
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           },
           {
             "text": "`product_name`",
-            "why": "Alias `gia_gap_doi` thay thế cho tên tự động của biểu thức."
+            "why": "Alias `double_price` thay thế cho tên tự động của biểu thức."
           }
         ]
       },
@@ -176,15 +176,15 @@
         "question": "Alias nào hợp lệ theo chuẩn SQL?",
         "options": [
           {
-            "text": "`AS gia tri`",
+            "text": "`AS stock value`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
-            "text": "`AS \"Giá trị\"`",
+            "text": "`AS \"Stock value\"`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
-            "text": "`AS gia_tri`",
+            "text": "`AS stock_value`",
             "why": "Tên không dấu nối bằng gạch dưới và tên đặt trong nháy kép đều hợp lệ. A báo lỗi vì có khoảng trắng mà không có nháy kép."
           },
           {
@@ -196,8 +196,8 @@
       },
       {
         "from": "B05 · Biểu thức và alias trong SELECT",
-        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `luong_nam` của giám đốc bằng bao nhiêu?",
-        "sql": "SELECT full_name, salary * 12 AS luong_nam\nFROM employees;",
+        "question": "Giám đốc có lương tháng 12000 đô la. Với câu lệnh sau, `annual_salary` của giám đốc bằng bao nhiêu?",
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees;",
         "options": [
           {
             "text": "12000",
@@ -707,7 +707,7 @@
       },
       {
         "from": "B10 · NULL và logic ba giá trị: vì sao `= NULL` không đúng",
-        "question": "`SELECT NULL = NULL AS kq;` trả về gì?",
+        "question": "`SELECT NULL = NULL AS result;` trả về gì?",
         "options": [
           {
             "text": "`true`",
@@ -825,21 +825,21 @@
         "question": "Bạn cần nhân viên phòng 3 hoặc phòng 4 có lương năm (lương tháng × 12) từ 60000 trở lên. Điều kiện nào đúng theo chuẩn SQL?",
         "options": [
           {
-            "text": "`WHERE department_id IN (3, 4) AND luong_nam >= 60000`, với `salary * 12 AS luong_nam` trong `SELECT`",
-            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
+            "text": "`WHERE department_id IN (3, 4) AND annual_salary >= 60000`, với `salary * 12 AS annual_salary` trong `SELECT`",
+            "why": "Alias `annual_salary` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
             "text": "`WHERE department_id IN (3, 4) AND salary * 12 >= 60000`",
             "correct": true,
-            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
+            "why": "Alias `annual_salary` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
             "text": "`WHERE department_id = 3 OR 4 AND salary * 12 >= 60000`",
-            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
+            "why": "Alias `annual_salary` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           },
           {
             "text": "`WHERE department_id IN (3, 4) OR salary * 12 >= 60000`",
-            "why": "Alias `luong_nam` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
+            "why": "Alias `annual_salary` chưa tồn tại ở bước `WHERE` nên phải viết lại biểu thức (A sai theo chuẩn); C báo lỗi vì vế `4` không phải điều kiện; D dùng `OR` nên lấy cả người phòng khác."
           }
         ]
       },

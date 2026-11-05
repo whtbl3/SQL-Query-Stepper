@@ -13,12 +13,12 @@ Kế toán hỏi bạn: "Cửa hàng có bao nhiêu sản phẩm có giá khác 
 Điều quan trọng là `NULL` **khác** số 0 và **khác** chuỗi rỗng `''`. Số 0 nghĩa là "đã biết, và giá trị là không". Chuỗi rỗng nghĩa là "đã biết, và nó trống". Còn `NULL` nghĩa là "không biết".
 
 ```sql
-SELECT '' IS NULL AS chuoi_rong_la_null;
+SELECT '' IS NULL AS empty_is_null;
 ```
 
 **Kết quả:**
 
-| chuoi_rong_la_null |
+| empty_is_null |
 |---|
 | false |
 
@@ -27,15 +27,15 @@ SELECT '' IS NULL AS chuoi_rong_la_null;
 Nếu không biết giá của một sản phẩm, thì câu hỏi "giá có bằng 15 không?" cũng không có câu trả lời. Vì vậy, **mọi phép so sánh với `NULL` đều cho kết quả `NULL`**, kể cả khi so sánh `NULL` với chính nó:
 
 ```sql
-SELECT 1 = 1 AS mot_bang_mot,
-       NULL = 1 AS null_bang_mot,
-       NULL = NULL AS null_bang_null,
-       NULL <> 15 AS null_khac_15;
+SELECT 1 = 1 AS one_eq_one,
+       NULL = 1 AS null_eq_one,
+       NULL = NULL AS null_eq_null,
+       NULL <> 15 AS null_ne_15;
 ```
 
 **Kết quả:**
 
-| mot_bang_mot | null_bang_mot | null_bang_null | null_khac_15 |
+| one_eq_one | null_eq_one | null_eq_null | null_ne_15 |
 |---|---|---|---|
 | true | NULL | NULL | NULL |
 
@@ -174,7 +174,7 @@ Bài học rút ra: mỗi khi viết một điều kiện **phủ định** (`<>
 
 ### Câu 1
 
-`SELECT NULL = NULL AS kq;` trả về gì?
+`SELECT NULL = NULL AS result;` trả về gì?
 
 - A. `true`
 - B. `false`

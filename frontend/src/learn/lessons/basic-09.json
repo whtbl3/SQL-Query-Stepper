@@ -328,8 +328,8 @@
           "columns": ["full_name", "city", "phone"],
           "rows": [
             ["Alice Carter", "New York", "555-1001"],
-            ["DANA LEE ", "New York", "555-1004"],
-            ["Evan  Brooks", "Austin", "555-1005"]
+            ["bob martin", "Chicago", "555-1002"],
+            ["DANA LEE ", "New York", "555-1004"]
           ],
           "total": 7
         },
