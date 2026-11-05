@@ -169,9 +169,9 @@ def test_group_and_having_steps_over_http(client):
     assert [s["kind"] for s in steps] == ["from", "group", "having", "select"]
     group = steps[1]
     assert group["columns"] == ["customer_id", "COUNT(*)"]
-    assert group["detail"]["calculations"][0] == ["COUNT(*) = 2 rows"]
+    assert group["detail"]["calculations"][0] == ["COUNT(*) = 2 dòng"]
     assert [m["row"] for m in group["detail"]["members"][0]] == [1, 2]
-    assert "NULL keys are grouped together" in group["detail"]["notes"]
+    assert "các khóa NULL được gộp chung một nhóm" in group["detail"]["notes"]
     assert steps[2]["row_status"] == ["kept", "removed", "removed", "removed"]
 
 
@@ -227,7 +227,7 @@ def test_window_and_qualify_steps_over_http(client):
         "status = 'Completed'",
     ]
     assert window["detail"]["frames"][1] == [0, 1]
-    assert window["reasons"][1] == "COUNT(*) = 2 rows"
+    assert window["reasons"][1] == "COUNT(*) = 2 dòng"
     assert steps[2]["row_status"].count("kept") == 4
 
 

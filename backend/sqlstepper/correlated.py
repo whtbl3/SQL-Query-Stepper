@@ -70,7 +70,7 @@ def outer_refs(engine: Engine, body: exp.Select) -> list[exp.Column]:
                 f"DESCRIBE SELECT * FROM {source.sql('duckdb')}"
             ).fetchall()
         except duckdb.Error as e:
-            raise StepError(f"correlated subquery in FROM is not supported yet ({e})") from e
+            raise StepError(f"chưa hỗ trợ truy vấn con tương quan trong FROM ({e})") from e
         names |= {d[0].lower() for d in described}
     refs: dict[str, exp.Column] = {}
     for column in _body_columns(body):
@@ -146,8 +146,8 @@ def per_row_steps(
                     for k, s in enumerate(ref_sql)
                 )
                 raise StepError(
-                    f"{entry.label} returns {row[at]} rows for outer row #{i + 1} ({outer}), "
-                    "but a value needs one row (no row gives NULL)."
+                    f"{entry.label} trả về {row[at]} dòng với dòng ngoài #{i + 1} ({outer}), "
+                    "nhưng một giá trị chỉ được có một dòng (không dòng nào thì là NULL)."
                 )
     query = base.select(*refs, _answer_expression(entry).as_("__val_answer"), append=True)
     columns, rows = fetch(query)
@@ -157,8 +157,8 @@ def per_row_steps(
     inputs = len({tuple(row[i] for i in out_at) for row in rows})
     if inputs > MAX_INPUTS:
         raise StepError(
-            f"{entry.label} would run for {inputs} different outer values; "
-            f"up to {MAX_INPUTS} can be shown. Filter the outer rows first."
+            f"{entry.label} sẽ chạy với {inputs} giá trị ngoài khác nhau; "
+            f"chỉ hiện được tối đa {MAX_INPUTS}. Hãy lọc bớt các dòng ngoài trước."
         )
 
     visible = [i for i, c in enumerate(columns) if not is_hidden(c)]
@@ -188,9 +188,8 @@ def per_row_steps(
             "chosen": entry.chosen,
             "input_count": inputs,
             "notes": [
-                f"{entry.label} reads {', '.join(ref_sql)} from the outer row, so it runs "
-                f"once for each row ({inputs} different "
-                f"{'input' if inputs == 1 else 'inputs'})"
+                f"{entry.label} đọc {', '.join(ref_sql)} từ dòng ngoài, nên nó chạy "
+                f"một lần cho mỗi dòng ({inputs} đầu vào khác nhau)"
             ],
         },
     )
@@ -209,7 +208,7 @@ def per_row_steps(
             step.scope = entry.scope
     first = own_steps[0]
     notes = [
-        f"{s} = {sql_literal(v)} comes from outer row #{entry.chosen + 1}"
+        f"{s} = {sql_literal(v)} lấy từ dòng ngoài #{entry.chosen + 1}"
         for s, v in zip(ref_sql, values, strict=True)
     ]
     first.detail = {

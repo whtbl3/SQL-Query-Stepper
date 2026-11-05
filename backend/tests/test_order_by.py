@@ -41,18 +41,18 @@ def test_ties_are_marked_and_noted(engine):
     assert [r[1] for r in order.rows] == ["Cancelled"] * 2 + ["Completed"] * 3
     assert order.detail["ties"] == [True] * 5
     assert order.detail["tie_groups"] == [1, 1, 2, 2, 2]
-    assert any("tie" in n for n in order.detail["notes"])
+    assert any("bằng nhau" in n for n in order.detail["notes"])
 
 
 def test_nulls_go_last_even_descending_with_a_note(engine):
     order = order_step(engine, "SELECT order_id, customer_id FROM orders ORDER BY customer_id DESC")
     assert order.rows[-1] == [5, None]
-    assert any("NULLs last" in n for n in order.detail["notes"])
+    assert any("NULL cuối cùng" in n for n in order.detail["notes"])
     first = order_step(
         engine, "SELECT order_id, customer_id FROM orders ORDER BY customer_id DESC NULLS FIRST"
     )
     assert first.rows[0] == [5, None]
-    assert not any("NULLs last" in n for n in first.detail["notes"])
+    assert not any("NULL cuối cùng" in n for n in first.detail["notes"])
 
 
 def test_after_distinct_only_kept_rows_are_sorted(engine):

@@ -35,7 +35,7 @@ def test_each_round_is_counted_and_the_last_one_stops(engine):
     assert it.rows == [[0, 1], [1, 2], [2, 3], [3, 4]]
     assert [r["added"] for r in it.detail["rounds"]] == [1, 1, 1, 1, 0]
     assert it.detail["rounds"][-1] == {"round": 4, "read": 1, "added": 0, "dropped": 0}
-    assert any("round 4 added nothing" in n for n in it.detail["notes"])
+    assert any("vòng 4 không thêm được gì" in n for n in it.detail["notes"])
     assert it.detail["cte_result"]["rows"] == 4
 
 
@@ -44,19 +44,19 @@ def test_choosing_a_round_shows_its_steps(engine):
     assert iterations(steps).detail["chosen"] == 3
     from_ = next(s for s in steps if s.kind == "from" and s.scope == "t")
     assert from_.rows == [[3]]
-    assert any("round 2 added (round 3" in n for n in from_.detail["notes"])
+    assert any("vòng 2 thêm vào (vòng 3" in n for n in from_.detail["notes"])
     assert from_.label == "FROM t"
 
 
 def test_union_drops_rows_already_found(engine):
     it = iterations(build_steps(engine, CYCLE))
     assert it.row_status == ["kept", "kept", "removed"]
-    assert it.reasons[2] == "already found in round 0"
-    assert any("ends a cycle" in n for n in it.detail["notes"])
+    assert it.reasons[2] == "đã tìm thấy ở vòng 0"
+    assert any("vòng lặp được cắt" in n for n in it.detail["notes"])
 
 
 def test_a_loop_that_does_not_stop_is_stopped(engine):
-    with pytest.raises(StepError, match="still adding rows after 100 rounds"):
+    with pytest.raises(StepError, match="vẫn đang thêm dòng sau 100 vòng"):
         build_steps(
             engine,
             "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t) SELECT * FROM t",

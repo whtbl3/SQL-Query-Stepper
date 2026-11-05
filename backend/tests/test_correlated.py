@@ -45,7 +45,7 @@ def test_steps_for_the_chosen_outer_row(engine):
     inner = group(build_steps(engine, EXISTS), SUB)[1:]
     assert [s.kind for s in inner] == ["from", "where", "select"]
     assert inner[1].label == "WHERE o.customer_id = 1"
-    assert "c.customer_id = 1 comes from outer row #1" in inner[0].detail["notes"]
+    assert "c.customer_id = 1 lấy từ dòng ngoài #1" in inner[0].detail["notes"]
     chosen = group(build_steps(engine, EXISTS, outer_rows={1: 3}), SUB)
     assert chosen[0].detail["chosen"] == 3
     assert chosen[2].label == "WHERE o.customer_id = 4"
@@ -92,7 +92,7 @@ def test_correlated_subquery_in_select(engine):
     assert scopes(steps) == [None, "subquery 1 (SELECT)", None]
     assert [s.kind for s in steps if s.scope is None] == ["from", "select"]
     assert [r[1] for r in steps[-1].rows] == [2, 1, 1, 0]
-    assert any("runs once for each row" in n for n in steps[-1].detail["notes"])
+    assert any("chạy một lần cho mỗi dòng" in n for n in steps[-1].detail["notes"])
 
 
 def test_unqualified_outer_reference(engine):
@@ -116,7 +116,7 @@ def test_correlated_inside_a_cte(engine):
 
 
 def test_scalar_with_many_rows_names_the_outer_row(engine):
-    with pytest.raises(StepError, match=r"subquery 1 returns 2 rows for outer row #1 \("):
+    with pytest.raises(StepError, match=r"subquery 1 trả về 2 dòng với dòng ngoài #1 \("):
         build_steps(
             engine,
             "SELECT name FROM customers c WHERE 1 = "
@@ -128,7 +128,7 @@ def test_too_many_outer_inputs(engine, monkeypatch):
     from sqlstepper import correlated
 
     monkeypatch.setattr(correlated, "MAX_INPUTS", 2)
-    with pytest.raises(StepError, match="4 different outer values"):
+    with pytest.raises(StepError, match="4 giá trị ngoài khác nhau"):
         build_steps(engine, EXISTS)
 
 

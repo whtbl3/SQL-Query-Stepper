@@ -51,7 +51,7 @@ def build_values_steps(
             )
             values.replace(table)
             rows = len(values.expressions)
-            shown = f"VALUES ({rows} {'row' if rows == 1 else 'rows'})"
+            shown = f"VALUES ({rows} dòng)"
             # sqlglot names an unnamed list `_values`; show the list, not that name.
             exact.append(
                 (table.sql("duckdb"), shown if alias == "_values" else f"{shown} AS {alias}")

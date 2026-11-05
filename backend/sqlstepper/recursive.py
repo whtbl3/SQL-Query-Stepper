@@ -93,7 +93,8 @@ def build_recursive(
     names = [c.name for c in cte.args["alias"].columns or []] or [d[0] for d in described]
     if len(names) != len(described):
         raise StepError(
-            f"{name} names {len(names)} columns but its starting part returns {len(described)}."
+            f"{name} đặt tên {len(names)} cột nhưng phần khởi đầu của nó trả về "
+            f"{len(described)} cột."
         )
     types = [d[1] for d in described]
     cols = ", ".join(quote(c) for c in names)
@@ -151,9 +152,9 @@ def build_recursive(
         for pos, *values, copy, first, seen in checked:
             values = values[: len(names)]
             if distinct and seen is not None:
-                status, reason = "removed", f"already found in round {seen}"
+                status, reason = "removed", f"đã tìm thấy ở vòng {seen}"
             elif distinct and copy > 1:
-                status, reason = "removed", f"same as row #{offset + first}"
+                status, reason = "removed", f"giống dòng #{offset + first}"
             else:
                 status, reason = "kept", None
                 kept.append(pos)
@@ -176,8 +177,8 @@ def build_recursive(
         rounds.append({"round": k, "read": read, "added": len(kept), "dropped": dropped})
         if len(rows) > MAX_ROWS:
             raise StepError(
-                f"{name} stopped after {len(rows):,} rows (round {k}); up to {MAX_ROWS:,} "
-                "can be shown. Check the condition that should end the recursion."
+                f"{name} dừng sau {len(rows):,} dòng (vòng {k}); chỉ hiện được tối đa "
+                f"{MAX_ROWS:,} dòng. Hãy kiểm tra điều kiện dùng để kết thúc phép đệ quy."
             )
         return added
 
@@ -188,10 +189,10 @@ def build_recursive(
         k += 1
         if k > MAX_ROUNDS:
             raise StepError(
-                f"{name} was still adding rows after {MAX_ROUNDS} rounds, so it was stopped. "
-                "Check the condition that should end the recursion"
+                f"{name} vẫn đang thêm dòng sau {MAX_ROUNDS} vòng, nên đã bị dừng. "
+                "Hãy kiểm tra điều kiện dùng để kết thúc phép đệ quy"
                 + (
-                    ", or use UNION instead of UNION ALL to drop repeated rows."
+                    ", hoặc dùng UNION thay cho UNION ALL để bỏ các dòng trùng."
                     if not distinct
                     else "."
                 )
@@ -212,13 +213,13 @@ def build_recursive(
 
     choice = min(max(chosen or 1, 1), last) if last >= 1 else None
     notes = [
-        f"round 0 is the starting part; each round runs the recursive part on the rows "
-        f"the round before added; round {last} added nothing, so the recursion stopped"
+        f"vòng 0 là phần khởi đầu; mỗi vòng chạy phần đệ quy trên các dòng mà vòng trước "
+        f"thêm vào; vòng {last} không thêm được gì, nên phép đệ quy dừng"
     ]
     if distinct and any(r["dropped"] for r in rounds):
         notes.append(
-            "UNION drops rows already found, so a repeated row cannot start another round "
-            "(this is what ends a cycle); UNION ALL would keep them"
+            "UNION bỏ các dòng đã tìm thấy, nên một dòng lặp lại không thể bắt đầu vòng mới "
+            "(nhờ vậy vòng lặp được cắt); UNION ALL thì sẽ giữ chúng"
         )
     result = {"name": name, "kind": "cte", "columns": names, "rows": total, "notes": []}
     iterations = make_step(
@@ -258,8 +259,8 @@ def build_recursive(
             **(first.detail or {}),
             "notes": [
                 *((first.detail or {}).get("notes") or []),
-                f"{name} here is the {read} {'row' if read == 1 else 'rows'} round "
-                f"{choice - 1} added (round {choice} of the recursion)",
+                f"{name} ở đây là {read} dòng mà vòng {choice - 1} thêm vào "
+                f"(vòng {choice} của phép đệ quy)",
             ],
         }
         own += round_steps

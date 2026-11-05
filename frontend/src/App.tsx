@@ -446,7 +446,11 @@ export function Stepper({
     }
   }
 
+  // Each run, and each reset, gets a number: a run that ends after a newer one began (or
+  // after the next exercise cleared the Stepper) is dropped, so an old result never comes back.
+  const runId = useRef(0);
   async function onRun(query: string = sql) {
+    const id = ++runId.current;
     setPlaying(false);
     setTraceOrigin(null);
     // A table waiting to be deleted is gone for the query too.
@@ -456,6 +460,7 @@ export function Stepper({
     await ensureTables();
     try {
       const { steps: fresh, tables: read, meaning: said } = await runQuery(query);
+      if (id !== runId.current) return;
       setMeaning(said);
       setPointedStep(null);
       setQueryTables(read);
@@ -469,6 +474,7 @@ export function Stepper({
       setCurrent(0);
       onRan?.({ sql: query, ok: true, rows: fresh.at(-1)?.rows.length ?? 0, error: null });
     } catch (e) {
+      if (id !== runId.current) return;
       const error = { kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) };
       setSteps([]);
       setQueryTables([]);
@@ -476,7 +482,7 @@ export function Stepper({
       setQueryError(error);
       onRan?.({ sql: query, ok: false, rows: null, error });
     } finally {
-      setRunning(false);
+      if (id === runId.current) setRunning(false);
     }
   }
 
@@ -540,7 +546,10 @@ export function Stepper({
         onRun(request.sql);
       });
     } else {
-      // A new query to write (the next exercise): what the last one showed goes away.
+      // A new query to write (the next exercise): what the last one showed goes away, and a
+      // run still on its way is dropped.
+      runId.current += 1;
+      setRunning(false);
       setSql(request.sql);
       setPlaying(false);
       setSteps([]);

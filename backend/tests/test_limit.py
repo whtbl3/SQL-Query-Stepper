@@ -17,7 +17,7 @@ def test_offset_and_limit_mark_every_row(engine):
     assert limit.label == "LIMIT 2 OFFSET 1"
     assert [r[0] for r in limit.rows] == ["Alice", "Bob", "Carol", "Dan"]
     assert limit.row_status == ["removed", "kept", "kept", "removed"]
-    assert limit.reasons == ["skipped by OFFSET 1", "kept", "kept", "beyond LIMIT 2"]
+    assert limit.reasons == ["bị OFFSET 1 bỏ qua", "được giữ", "được giữ", "vượt quá LIMIT 2"]
     assert limit.detail["previous_rows"] == [1, 2, 3, 4]
 
 
@@ -31,13 +31,13 @@ def test_offset_alone_and_limit_expression(engine):
 
 def test_limit_without_order_by_warns(engine):
     limit = limit_step(engine, "SELECT name FROM customers LIMIT 2")
-    assert any("not guaranteed" in n for n in limit.detail["notes"])
+    assert any("không được đảm bảo" in n for n in limit.detail["notes"])
 
 
 def test_limit_cutting_through_a_tie_warns(engine):
     # Cancelled ×2 then Completed ×3: LIMIT 3 keeps one of the three tied Completed rows.
     limit = limit_step(engine, "SELECT order_id, status FROM orders ORDER BY status LIMIT 3")
-    assert any("rows #3 and #4 tie" in n and "LIMIT keeps" in n for n in limit.detail["notes"])
+    assert any("dòng #3 và #4 bằng nhau" in n and "LIMIT giữ" in n for n in limit.detail["notes"])
     clean = limit_step(engine, "SELECT order_id, status FROM orders ORDER BY status LIMIT 2")
     assert not any("tie" in n for n in clean.detail["notes"])
 

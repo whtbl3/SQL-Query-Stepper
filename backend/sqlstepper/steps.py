@@ -135,14 +135,14 @@ def _parse_query(sql: str) -> exp.Select | exp.SetOperation:
     except ParseError as e:
         raise SqlParseError(str(e)) from e
     if len(statements) != 1:
-        raise NotSelect("Enter exactly one statement.")
+        raise NotSelect("Hãy nhập đúng một câu lệnh.")
     query = statements[0]
     if isinstance(query, exp.SetOperation):
         _check_set_operation(query)
     elif isinstance(query, exp.Select):
         _check_select(query)
     else:
-        raise NotSelect("Only SELECT queries can be visualized.")
+        raise NotSelect("Chỉ xem từng bước được với câu lệnh SELECT.")
     return query
 
 
@@ -153,7 +153,7 @@ parse_query = _parse_query
 def _parse_select(sql: str) -> exp.Select:
     query = _parse_query(sql)
     if not isinstance(query, exp.Select):
-        raise NotSelect("Only SELECT queries can be visualized.")
+        raise NotSelect("Chỉ xem từng bước được với câu lệnh SELECT.")
     return query
 
 
@@ -178,7 +178,7 @@ def _check_set_operation(node: exp.SetOperation) -> None:
         elif isinstance(part, exp.Select):
             _check_select(part)
         else:
-            raise NotSelect("Every part of UNION / INTERSECT / EXCEPT must be a SELECT.")
+            raise NotSelect("Mỗi phần của UNION / INTERSECT / EXCEPT phải là một câu SELECT.")
 
 
 def _projects_rid(select: exp.Select) -> bool:
@@ -190,8 +190,8 @@ def _fetch(engine: Engine, query: exp.Select) -> tuple[list[str], list[tuple[Any
     columns, rows = engine.run(query.limit(MAX_STEP_ROWS + 1).sql("duckdb"))
     if len(rows) > MAX_STEP_ROWS:
         raise TooManyRows(
-            f"This step has more than {MAX_STEP_ROWS:,} rows. "
-            "Use smaller tables or a narrower join condition."
+            f"Bước này có hơn {MAX_STEP_ROWS:,} dòng. "
+            "Hãy dùng bảng nhỏ hơn hoặc điều kiện nối chặt hơn."
         )
     return columns, rows
 
@@ -203,8 +203,8 @@ def _run_text(engine: Engine) -> Callable[[str], tuple[list[str], list[tuple[Any
         columns, rows = engine.run(f"{sql} LIMIT {MAX_STEP_ROWS + 1}")
         if len(rows) > MAX_STEP_ROWS:
             raise TooManyRows(
-                f"This step has more than {MAX_STEP_ROWS:,} rows. "
-                "Use smaller tables or a narrower join condition."
+                f"Bước này có hơn {MAX_STEP_ROWS:,} dòng. "
+                "Hãy dùng bảng nhỏ hơn hoặc điều kiện nối chặt hơn."
             )
         return columns, rows
 
@@ -287,12 +287,12 @@ def _distinct_step(
     kept = [r == 1 for r in ranks]
     if on is None:
         label = "DISTINCT"
-        reasons = [None if k else f"same as row #{f}" for k, f in zip(kept, firsts, strict=True)]
+        reasons = [None if k else f"giống dòng #{f}" for k, f in zip(kept, firsts, strict=True)]
     else:
         on_text = ", ".join(e.sql("duckdb") for e in on)
         label = f"DISTINCT ON ({on_text})"
         reasons = [
-            None if k else f"row #{f} comes first for the same {on_text}"
+            None if k else f"dòng #{f} đứng trước với cùng {on_text}"
             for k, f in zip(kept, firsts, strict=True)
         ]
 
@@ -302,11 +302,11 @@ def _distinct_step(
     )
     if on is None and removed_with_null:
         notes.append(
-            "DISTINCT treats NULLs as equal, so rows that differ only in NULLs count as "
-            "duplicates (unlike WHERE, where NULL = NULL is not TRUE)"
+            "DISTINCT coi các NULL là bằng nhau, nên các dòng chỉ khác nhau ở NULL được tính là "
+            "trùng (khác với WHERE, nơi NULL = NULL không phải TRUE)"
         )
     if on is not None and not ordering:
-        notes.append("without ORDER BY, which row comes first for each key is not guaranteed")
+        notes.append("không có ORDER BY thì dòng nào đứng đầu cho mỗi khóa không được đảm bảo")
     return Step(
         "distinct",
         label,
@@ -365,13 +365,13 @@ def _order_step(
     notes: list[str] = []
     if any(None in key_values(k) and not o.args.get("nulls_first") for k, o in enumerate(ordering)):
         notes.append(
-            "DuckDB puts NULLs last in both directions, also with DESC (PostgreSQL puts them "
-            "first with DESC); write NULLS FIRST to change it"
+            "DuckDB đặt NULL cuối cùng theo cả hai chiều, kể cả với DESC (PostgreSQL đặt chúng "
+            "lên đầu với DESC); viết NULLS FIRST để đổi"
         )
     if any(ties):
         notes.append(
-            "rows marked tie have equal values in every sort key, so their order among "
-            "themselves is not guaranteed; add another sort key to fix it"
+            "các dòng ghi bằng nhau có giá trị như nhau ở mọi khóa sắp xếp, nên thứ tự giữa "
+            "chúng không được đảm bảo; thêm một khóa sắp xếp nữa để cố định"
         )
     return Step(
         "order",
@@ -415,31 +415,31 @@ def _limit_step(engine: Engine, select: exp.Select, previous: Step) -> Step:
     for p in range(1, len(remaining) + 1):
         if p <= offset:
             statuses.append("removed")
-            reasons.append(f"skipped by OFFSET {offset}")
+            reasons.append(f"bị OFFSET {offset} bỏ qua")
         elif limit is None or p <= offset + limit:
             statuses.append("kept")
-            reasons.append("kept")
+            reasons.append("được giữ")
         else:
             statuses.append("removed")
-            reasons.append(f"beyond LIMIT {limit}")
+            reasons.append(f"vượt quá LIMIT {limit}")
 
     notes: list[str] = []
     if previous.kind != "order":
         notes.append(
-            "there is no ORDER BY, so which rows are kept is not guaranteed and may change "
-            "between runs"
+            "không có ORDER BY, nên những dòng nào được giữ không được đảm bảo và có thể đổi "
+            "giữa các lần chạy"
         )
     else:
         groups = [previous.detail["tie_groups"][i] for i in remaining]
         keys = previous.label.removeprefix("ORDER BY ")
         for cut, clause, verb in [
-            (offset, "OFFSET", "skips"),
-            (None if limit is None else offset + limit, "LIMIT", "keeps"),
+            (offset, "OFFSET", "bỏ qua"),
+            (None if limit is None else offset + limit, "LIMIT", "giữ"),
         ]:
             if cut and 0 < cut < len(groups) and groups[cut - 1] == groups[cut]:
                 notes.append(
-                    f"rows #{cut} and #{cut + 1} tie on {keys}; {clause} {verb} one of them "
-                    "arbitrarily"
+                    f"dòng #{cut} và #{cut + 1} bằng nhau ở {keys}; {clause} {verb} một trong hai "
+                    "một cách tùy ý"
                 )
 
     label = " ".join(
@@ -616,7 +616,7 @@ def _run_join_queries(
                     ],
                     "notes": []
                     if colorable
-                    else ["every row pairs with every row, so there are no matches to colour"],
+                    else ["mọi dòng ghép với mọi dòng, nên không có cặp khớp nào để tô màu"],
                 },
             )
         steps.append(step)
@@ -833,7 +833,7 @@ def _window_step(
                 f"{p.sql('duckdb')} = {sql_literal(r[f'__pk_{k}'])}"
                 for k, p in enumerate(first.partition)
             )
-            partitions.append({"part": r["__part"], "label": label or "all rows", "rows": []})
+            partitions.append({"part": r["__part"], "label": label or "mọi dòng", "rows": []})
         partitions[-1]["rows"].append(i)
     source_columns = table["columns"]
     partition_columns = sorted(
@@ -1118,7 +1118,7 @@ def _no_from_step(engine: Engine, select: exp.Select) -> Step:
         [None] * len(rows),
         [],
         [],
-        {"notes": ["there is no FROM, so the SELECT list is computed once, with no rows read"]},
+        {"notes": ["không có FROM, nên danh sách SELECT được tính một lần, không đọc dòng nào"]},
     )
 
 

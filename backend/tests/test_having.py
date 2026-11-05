@@ -24,7 +24,9 @@ def test_having_follows_group_by_and_lists_every_group(engine):
 
 def test_null_aggregate_in_having(engine):
     having = having_step(build_steps(engine, f"{BY_CUSTOMER} HAVING MAX(customer_id) > 1"))
-    assert having.reasons[3] == ("MAX(customer_id) là NULL, nên phép so sánh là NULL, không phải TRUE")
+    assert having.reasons[3] == (
+        "MAX(customer_id) là NULL, nên phép so sánh là NULL, không phải TRUE"
+    )
 
 
 def test_alias_and_aggregate_only_in_having(engine):

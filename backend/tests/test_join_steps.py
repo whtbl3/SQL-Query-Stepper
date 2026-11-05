@@ -122,7 +122,7 @@ def test_join_detail_has_the_right_input_and_match_colours(engine):
 def test_cross_join_is_not_coloured(engine):
     _, join_step, _ = build_steps(engine, "SELECT * FROM customers CROSS JOIN orders")
     assert join_step.detail["colorable"] is False
-    assert "every row pairs with every row" in join_step.detail["notes"][0]
+    assert "mọi dòng ghép với mọi dòng" in join_step.detail["notes"][0]
 
 
 def test_join_detail_names_the_key_columns(engine):

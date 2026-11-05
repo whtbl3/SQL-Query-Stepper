@@ -73,7 +73,10 @@ def test_cross_join(engine):
 
 def test_using_gives_the_same_reasons(engine):
     step = join_step(engine, "SELECT * FROM customers JOIN orders USING (customer_id)")
-    assert unmatched(step)[("left", (("customers", 4),))] == "không có dòng nào của orders có customer_id = 4"
+    assert (
+        unmatched(step)[("left", (("customers", 4),))]
+        == "không có dòng nào của orders có customer_id = 4"
+    )
 
 
 def test_other_conditions_get_generic_reasons(engine):

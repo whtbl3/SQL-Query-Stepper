@@ -159,7 +159,10 @@ def note_sources(
         step.detail = {
             **detail,
             "cte_source": name,
-            "notes": [*(detail.get("notes") or []), f"{name} is {what(name)}, not a loaded table"],
+            "notes": [
+                *(detail.get("notes") or []),
+                f"{name} là {what(name)}, không phải bảng đã nạp",
+            ],
         }
 
 
@@ -212,7 +215,7 @@ def build_cte_steps(
         return name_of
 
     def what(name: str) -> str:
-        return f"a CTE (the result of WITH {name})"
+        return f"một CTE (kết quả của WITH {name})"
 
     try:
         for i, cte in enumerate(with_.expressions):
@@ -247,9 +250,7 @@ def build_cte_steps(
             done = materialise(engine, name, "cte", body_sql, own_steps, column_list, created)
             ctes[name.lower()] = (done.internal, name)
             if name.lower() in loaded:
-                done.result["notes"].append(
-                    f"this CTE hides the loaded table {name} for this query"
-                )
+                done.result["notes"].append(f"CTE này che bảng đã nạp {name} trong câu lệnh này")
             results.append((name.lower(), done.result))
             steps.extend(done.steps)
 
@@ -266,7 +267,7 @@ def build_cte_steps(
         result["reads"] = len(readers)
         result["read_by"] = list(dict.fromkeys(readers))
         if not readers:
-            result["notes"].append("not used: nothing in the query reads this CTE")
+            result["notes"].append("không được dùng: không phần nào của câu lệnh đọc CTE này")
 
     names = [(internal, name) for internal, name in ctes.values()] + inputs
     return display([*steps, *main_steps], names)

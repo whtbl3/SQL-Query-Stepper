@@ -63,7 +63,7 @@ def test_each_query_is_a_group_then_the_combine_step(engine):
         {"name": "query 1", "rows": 5},
         {"name": "query 2", "rows": 4},
     ]
-    assert any("keeps every row" in n for n in last.detail["notes"])
+    assert any("giữ mọi dòng" in n for n in last.detail["notes"])
 
 
 def test_union_removes_rows_equal_to_an_earlier_row(engine):
@@ -72,48 +72,48 @@ def test_union_removes_rows_equal_to_an_earlier_row(engine):
         *["kept", "removed", "kept", "kept", "kept"],
         *["removed", "removed", "removed", "kept"],
     ]
-    assert last.reasons[1] == "same as row #1"
-    assert last.reasons[5:8] == ["same as row #1", "same as row #3", "same as row #4"]
-    assert any("first in written order" in n for n in last.detail["notes"])
+    assert last.reasons[1] == "giống dòng #1"
+    assert last.reasons[5:8] == ["giống dòng #1", "giống dòng #3", "giống dòng #4"]
+    assert any("dòng đầu tiên theo thứ tự viết" in n for n in last.detail["notes"])
 
 
 def test_intersect_keeps_left_rows_the_right_side_has(engine):
     last = combine(build_steps(engine, f"{ORDERS_IDS} INTERSECT {CUSTOMER_IDS}"))
     assert last.row_status[:5] == ["kept", "removed", "kept", "kept", "removed"]
-    assert last.reasons[0] == "query 2 has it too (row #6)"
-    assert last.reasons[1] == "same as row #1"
-    assert last.reasons[4] == "query 2 has no equal row"
+    assert last.reasons[0] == "query 2 cũng có dòng này (dòng #6)"
+    assert last.reasons[1] == "giống dòng #1"
+    assert last.reasons[4] == "query 2 không có dòng nào bằng"
     assert last.row_status[5:] == ["removed"] * 4
-    assert last.reasons[5] == "equal to row #1; INTERSECT returns the left side's row"
-    assert last.reasons[8] == "query 1 has no equal row"
+    assert last.reasons[5] == "bằng dòng #1; INTERSECT trả về dòng của bên trái"
+    assert last.reasons[8] == "query 1 không có dòng nào bằng"
 
 
 def test_except_keeps_left_rows_the_right_side_lacks(engine):
     last = combine(build_steps(engine, f"{CUSTOMER_IDS} EXCEPT {ORDERS_IDS}"))
     assert last.row_status[:4] == ["removed", "removed", "removed", "kept"]
-    assert last.reasons[0] == "query 2 has an equal row (#5)"
-    assert last.reasons[3] == "query 2 has no equal row"
-    assert last.reasons[4] == "removes row #1 (and its copies) from query 1"
-    assert last.reasons[8] == "query 1 has no equal row, so it removes nothing"
+    assert last.reasons[0] == "query 2 có một dòng bằng (#5)"
+    assert last.reasons[3] == "query 2 không có dòng nào bằng"
+    assert last.reasons[4] == "bớt dòng #1 (và các bản của nó) khỏi query 1"
+    assert last.reasons[8] == "query 1 không có dòng nào bằng, nên không bớt gì"
 
 
 def test_intersect_all_counts_copies(engine):
     last = combine(build_steps(engine, f"{ORDERS_IDS} INTERSECT ALL {CUSTOMER_IDS}"))
     assert last.row_status[:5] == ["kept", "removed", "kept", "kept", "removed"]
-    assert last.reasons[1] == "copy 2 of 2 on the left; query 2 has 1 copy, so it is removed"
+    assert last.reasons[1] == "bản 2/2 ở bên trái; query 2 có 1 bản, nên nó bị loại"
 
 
 def test_except_all_counts_copies(engine):
     last = combine(build_steps(engine, f"{ORDERS_IDS} EXCEPT ALL {CUSTOMER_IDS}"))
     assert last.row_status[:5] == ["removed", "kept", "removed", "removed", "kept"]
-    assert last.reasons[1] == "copy 2 of 2 on the left; query 2 removes 1 copy, so it is kept"
-    assert last.reasons[5] == "removes one copy of row #1 from query 1"
+    assert last.reasons[1] == "bản 2/2 ở bên trái; query 2 bớt 1 bản, nên nó được giữ"
+    assert last.reasons[5] == "bớt một bản của dòng #1 khỏi query 1"
 
 
 def test_nulls_count_as_equal(engine):
     last = combine(build_steps(engine, f"{ORDERS_IDS} UNION SELECT NULL FROM customers"))
-    assert last.reasons[5:] == ["same as row #5"] * 4
-    assert any("NULLs as equal" in n for n in last.detail["notes"])
+    assert last.reasons[5:] == ["giống dòng #5"] * 4
+    assert any("coi các NULL là bằng nhau" in n for n in last.detail["notes"])
 
 
 def test_columns_match_by_position_and_keep_the_first_names(engine):
@@ -123,7 +123,7 @@ def test_columns_match_by_position_and_keep_the_first_names(engine):
         )
     )
     assert last.columns == ["id"]
-    assert any("by position" in n and "id ↔ customer_id" in n for n in last.detail["notes"])
+    assert any("theo vị trí" in n and "id ↔ customer_id" in n for n in last.detail["notes"])
 
 
 def test_intersect_is_applied_first(engine):
@@ -177,7 +177,7 @@ def test_order_by_position(engine):
 
 def test_without_order_by_the_order_is_not_guaranteed(engine):
     last = build_steps(engine, f"{ORDERS_IDS} UNION {CUSTOMER_IDS}")[-1]
-    assert any("order of the result is not guaranteed" in n for n in last.detail["notes"])
+    assert any("thứ tự của kết quả không được đảm bảo" in n for n in last.detail["notes"])
 
 
 def test_a_parenthesised_query_keeps_its_own_limit(engine):

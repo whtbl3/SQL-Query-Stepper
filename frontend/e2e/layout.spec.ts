@@ -395,10 +395,10 @@ test("a traced join row lights its pair in both inputs without pointing", async 
 test("the Meaning panel gives the purpose and one sentence per step", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   const panel = page.locator(".meaning");
-  await expect(panel.locator(".meaning-summary")).toContainText("For each city");
+  await expect(panel.locator(".meaning-summary")).toContainText("Với mỗi city");
   await expect(panel.locator(".meaning-steps li")).toHaveCount(7);
   // Pointing at a sentence lights its SQL; clicking it goes to its step.
-  const having = panel.locator(".meaning-steps button", { hasText: "Keep the groups" });
+  const having = panel.locator(".meaning-steps button", { hasText: "Giữ những nhóm" });
   await having.hover();
   await expect(page.locator(".cm-step-main").first()).toContainText("HAVING");
   await having.click();

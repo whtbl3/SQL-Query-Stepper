@@ -30,7 +30,7 @@ def test_members_point_at_rows_of_the_previous_step(engine):
 
 def test_null_keys_are_noted(engine):
     group = group_step(engine, "SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id")
-    assert "NULL keys are grouped together" in group.detail["notes"]
+    assert "các khóa NULL được gộp chung một nhóm" in group.detail["notes"]
 
 
 def test_after_where_only_kept_rows_are_members(engine):
@@ -64,14 +64,14 @@ def test_no_group_by_is_one_group(engine):
     assert group.label == "AGGREGATE COUNT(*), MAX(order_id)"
     assert group.rows == [[5, 5]]
     assert member_rows(group, 0) == [1, 2, 3, 4, 5]
-    assert "no GROUP BY: all rows form one group" in group.detail["notes"]
+    assert "không có GROUP BY: mọi dòng gộp thành một nhóm" in group.detail["notes"]
 
 
 def test_empty_input_without_group_by_still_gives_one_row(engine):
     group = group_step(engine, "SELECT COUNT(*), SUM(order_id) FROM orders WHERE order_id > 99")
     assert group.rows == [[0, None]]
     assert group.detail["members"] == [[]]
-    assert any("still returns one row" in n for n in group.detail["notes"])
+    assert any("vẫn trả về một dòng" in n for n in group.detail["notes"])
 
 
 def test_empty_input_with_group_by_gives_no_groups(engine):
@@ -79,7 +79,7 @@ def test_empty_input_with_group_by_gives_no_groups(engine):
         engine, "SELECT status, COUNT(*) FROM orders WHERE order_id > 99 GROUP BY status"
     )
     assert group.rows == []
-    assert "no rows, so there are no groups" in group.detail["notes"]
+    assert "không có dòng nào, nên không có nhóm nào" in group.detail["notes"]
 
 
 def test_group_by_all_and_alias(engine):
@@ -112,7 +112,7 @@ def test_filter_says_which_member_rows_passed(engine):
     assert group.detail["inputs"][0] == [[1, 2, 3, 4, 5]]
     assert group.detail["passed"][0] == [[False, False, False, True, True]]
     assert group.detail["calculations"][0] == [
-        "SUM(order_id) FILTER(WHERE order_id > 3) = 4 + 5 = 9 (FILTER kept 2 of 5 rows)"
+        "SUM(order_id) FILTER(WHERE order_id > 3) = 4 + 5 = 9 (FILTER giữ 2 trong 5 dòng)"
     ]
 
 
@@ -127,7 +127,7 @@ def test_count_star_filter_counts_the_rows_that_passed(engine):
     assert group.detail["inputs"][0] == [[1, 1], [1, 1]]  # COUNT(*) reads 1 per row
     assert group.detail["passed"][0] == [None, [False, True]]
     assert group.detail["calculations"][0][1] == (
-        "COUNT(*) FILTER(WHERE customer_id > 1) = 1 row (FILTER kept 1 of 2 rows)"
+        "COUNT(*) FILTER(WHERE customer_id > 1) = 1 dòng (FILTER giữ 1 trong 2 dòng)"
     )
 
 

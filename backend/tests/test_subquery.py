@@ -85,7 +85,8 @@ def test_in_subquery_reasons(engine):
     reasons = step(steps, "where").reasons
     assert reasons[0] == "customer_id 1 có trong subquery 1 (1, 3, NULL), nên IN là TRUE"
     assert reasons[1] == (
-        "customer_id 2 không có trong subquery 1 (1, 3, NULL), nhưng danh sách có NULL, nên IN là NULL"
+        "customer_id 2 không có trong subquery 1 (1, 3, NULL), nhưng danh sách có NULL, "
+        "nên IN là NULL"
     )
 
 
@@ -100,7 +101,9 @@ def test_not_in_with_null_keeps_nothing(engine):
         "customer_id 4 không có trong subquery 1 (1, 2, 3, NULL), nhưng danh sách có NULL, "
         "nên NOT IN là NULL"
     )
-    assert where.reasons[0] == "customer_id 1 có trong subquery 1 (1, 2, 3, NULL), nên NOT IN là FALSE"
+    assert (
+        where.reasons[0] == "customer_id 1 có trong subquery 1 (1, 2, 3, NULL), nên NOT IN là FALSE"
+    )
 
 
 def test_exists_is_the_same_for_every_row(engine):

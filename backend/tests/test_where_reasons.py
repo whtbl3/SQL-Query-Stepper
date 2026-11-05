@@ -26,7 +26,8 @@ def test_null_comparison_names_the_null_column(engine):
 def test_not_equal_with_null_has_its_own_note(engine):
     r = reasons(engine, "SELECT * FROM orders WHERE customer_id <> 1")
     assert r[4] == (
-        "customer_id là NULL, nên phép so sánh là NULL, không phải TRUE (NULL là chưa biết, không phải khác)"
+        "customer_id là NULL, nên phép so sánh là NULL, không phải TRUE "
+        "(NULL là chưa biết, không phải khác)"
     )
 
 
@@ -38,7 +39,8 @@ def test_rows_padded_by_an_outer_join_say_so(engine):
     )
     dan = step.reasons[[tuple(x) for x in step.sources].index((4, None))]
     assert dan == (
-        "o.status là NULL (phép nối đã điền NULL cho dòng này), nên phép so sánh là NULL, không phải TRUE"
+        "o.status là NULL (phép nối đã điền NULL cho dòng này), "
+        "nên phép so sánh là NULL, không phải TRUE"
     )
 
 

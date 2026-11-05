@@ -12,7 +12,7 @@ def test_values_in_from(engine):
         engine, "SELECT * FROM (VALUES (1, 'a'), (2, 'b'), (2, 'c')) AS v(n, s) WHERE n = 2"
     )
     assert [s.kind for s in steps] == ["from", "where", "select"]
-    assert steps[0].label == "FROM VALUES (3 rows) AS v"
+    assert steps[0].label == "FROM VALUES (3 dòng) AS v"
     assert steps[0].rows == [[1, "a"], [2, "b"], [2, "c"]]
     assert kept(steps[-1]) == [[2, "b"], [2, "c"]]
 
@@ -24,7 +24,7 @@ def test_values_as_a_cte_with_a_column_list(engine):
         "LEFT JOIN orders o ON o.status = st.status GROUP BY st.status, st.k ORDER BY st.k"
     )
     steps = build_steps(engine, sql)
-    assert steps[0].label == "FROM VALUES (3 rows)"
+    assert steps[0].label == "FROM VALUES (3 dòng)"
     assert steps[1].detail["cte_result"]["columns"] == ["status", "k"]
     assert steps[-1].rows == [["Completed", 3], ["Cancelled", 2], ["Pending", 0]]
 

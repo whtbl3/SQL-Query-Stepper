@@ -219,7 +219,7 @@ def build_subquery_steps(
                 exact.append((key, label))
                 if clause == "SELECT":
                     select_notes.append(
-                        f"{label} runs once for each row (its steps come just before)"
+                        f"{label} chạy một lần cho mỗi dòng (các bước của nó ở ngay trước)"
                     )
                 continue
             if kind == "from":
@@ -285,7 +285,7 @@ def build_subquery_steps(
         main_steps,
         main,
         lambda s: by_position.get(position.get(id(s), -1)),
-        lambda name: f"a subquery's result (built by the steps under {name})",
+        lambda name: f"kết quả của một truy vấn con (do các bước dưới {name} tạo ra)",
     )
     if select_notes:
         for step in main_steps:

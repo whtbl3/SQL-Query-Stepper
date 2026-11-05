@@ -61,9 +61,9 @@ def test_explanations_name_each_function(engine_s):
     )
     assert step.detail["explanations"][1] == [
         "SUM(x) = 10 + 20 = 30",
-        "ROW_NUMBER(): row 2 of 6 in its partition",
+        "ROW_NUMBER(): dòng 2/6 trong phân vùng của nó",
     ]
-    assert any("frames do not apply to ROW_NUMBER" in n for n in step.detail["notes"])
+    assert any("frame không áp dụng cho ROW_NUMBER" in n for n in step.detail["notes"])
 
 
 def test_rows_grouped_by_partition_and_sorted_inside(engine_s):
@@ -103,7 +103,7 @@ def test_explicit_rows_frame(engine_s):
 
 def test_no_partition_and_no_order(engine_s):
     (step,) = window_steps(engine_s, "SELECT id, SUM(x) OVER () AS total FROM s")
-    assert step.detail["partitions"] == [{"label": "all rows", "rows": list(range(6))}]
+    assert step.detail["partitions"] == [{"label": "mọi dòng", "rows": list(range(6))}]
     assert step.detail["frames"][0] == list(range(6))
     assert step.detail["ties"] == [False] * 6
 

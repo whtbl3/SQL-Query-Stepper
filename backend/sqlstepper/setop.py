@@ -159,59 +159,60 @@ def _statuses(
             if first_row == at(r.side, r.pos):
                 status, reason = "kept", None
             else:
-                status, reason = "removed", f"same as row #{first_row}"
+                status, reason = "removed", f"giống dòng #{first_row}"
         elif r.side == 1:
             status, reason = "removed", _right_reason(operator, r, at, left)
         elif operator in ("INTERSECT", "EXCEPT"):
             if r.copy > 1:
-                status, reason = "removed", f"same as row #{at(0, r.left_first)}"
+                status, reason = "removed", f"giống dòng #{at(0, r.left_first)}"
             elif (r.right_n > 0) == (operator == "INTERSECT"):
                 status = "kept"
                 reason = (
-                    f"{right.name} has it too (row #{at(1, r.right_first)})"
+                    f"{right.name} cũng có dòng này (dòng #{at(1, r.right_first)})"
                     if r.right_n
-                    else f"{right.name} has no equal row"
+                    else f"{right.name} không có dòng nào bằng"
                 )
             else:
                 status = "removed"
                 reason = (
-                    f"{right.name} has an equal row (#{at(1, r.right_first)})"
+                    f"{right.name} có một dòng bằng (#{at(1, r.right_first)})"
                     if r.right_n
-                    else f"{right.name} has no equal row"
+                    else f"{right.name} không có dòng nào bằng"
                 )
         else:
             keep = r.copy <= r.right_n if operator == "INTERSECT ALL" else r.copy > r.right_n
             status = "kept" if keep else "removed"
-            has = f"copy {r.copy} of {r.left_n} on the left"
+            word = "được giữ" if keep else "bị loại"
+            has = f"bản {r.copy}/{r.left_n} ở bên trái"
             if operator == "INTERSECT ALL":
-                reason = f"{has}; {right.name} has {_copies(r.right_n)}, so it is {status}"
+                reason = f"{has}; {right.name} có {_copies(r.right_n)}, nên nó {word}"
             else:
-                reason = f"{has}; {right.name} removes {_copies(r.right_n)}, so it is {status}"
+                reason = f"{has}; {right.name} bớt {_copies(r.right_n)}, nên nó {word}"
         statuses.append(status)
         reasons.append(reason)
     return statuses, reasons
 
 
 def _copies(n: int) -> str:
-    return "1 copy" if n == 1 else f"{n} copies"
+    return f"{n} bản"
 
 
 def _right_reason(operator: str, r: _Counts, at: Callable[..., int], left: _Side) -> str:
     """Rows of the right side of INTERSECT / EXCEPT are only compared, never returned."""
     if r.left_n == 0:
-        return f"{left.name} has no equal row" + (
-            "" if operator.startswith("INTERSECT") else ", so it removes nothing"
+        return f"{left.name} không có dòng nào bằng" + (
+            "" if operator.startswith("INTERSECT") else ", nên không bớt gì"
         )
     first = at(0, r.left_first)
     if operator == "INTERSECT":
-        return f"equal to row #{first}; INTERSECT returns the left side's row"
+        return f"bằng dòng #{first}; INTERSECT trả về dòng của bên trái"
     if operator == "EXCEPT":
-        return f"removes row #{first} (and its copies) from {left.name}"
+        return f"bớt dòng #{first} (và các bản của nó) khỏi {left.name}"
     if operator == "INTERSECT ALL":
-        return f"only counted: {left.name} keeps as many copies as both sides have"
+        return f"chỉ để đếm: {left.name} giữ số bản bằng số bản có ở cả hai bên"
     if r.copy <= r.left_n:
-        return f"removes one copy of row #{first} from {left.name}"
-    return f"no copy of row #{first} is left in {left.name} to remove"
+        return f"bớt một bản của dòng #{first} khỏi {left.name}"
+    return f"{left.name} không còn bản nào của dòng #{first} để bớt"
 
 
 def _notes(
@@ -223,26 +224,26 @@ def _notes(
 ) -> list[str]:
     notes: list[str] = []
     if operator == "UNION ALL":
-        notes.append("UNION ALL keeps every row of both sides, duplicates included")
+        notes.append("UNION ALL giữ mọi dòng của hai bên, kể cả dòng trùng")
     if any(None in r.values and r.left_n + r.right_n > 1 for r in rows):
         notes.append(
-            "set operations treat NULLs as equal, so rows that differ only in NULLs count as "
-            "the same row (unlike WHERE, where NULL = NULL is not TRUE)"
+            "phép tập hợp coi các NULL là bằng nhau, nên các dòng chỉ khác nhau ở NULL được "
+            "tính là cùng một dòng (khác với WHERE, nơi NULL = NULL không phải TRUE)"
         )
     if [n.lower() for n in left.names] != [n.lower() for n in right.names]:
         pairs = ", ".join(
             f"{a} ↔ {b}" for a, b in zip(left.names, right.names, strict=True) if a != b
         )
         notes.append(
-            f"columns are matched by position, not by name ({pairs}); the result keeps the "
-            f"names of {left.name}"
+            f"các cột được ghép theo vị trí, không theo tên ({pairs}); kết quả giữ tên cột "
+            f"của {left.name}"
         )
     if operator in ("INTERSECT", "EXCEPT"):
-        notes.append(f"{operator} also removes duplicates; {operator} ALL keeps them")
+        notes.append(f"{operator} cũng bỏ dòng trùng; {operator} ALL thì giữ")
     if operator != "UNION ALL" and "removed" in statuses:
         notes.append(
-            "DuckDB does not say which of several equal rows it keeps; the first in written "
-            "order is shown as kept (the result is the same)"
+            "DuckDB không cho biết nó giữ dòng nào trong các dòng bằng nhau; dòng đầu tiên theo "
+            "thứ tự viết được hiện là giữ lại (kết quả vẫn như nhau)"
         )
     return notes
 
@@ -365,7 +366,7 @@ def build_setop_steps(
         tail = _tail_steps(query, result, build)
         if not tail:
             result.last.detail["notes"].append(
-                "there is no ORDER BY, so the order of the result is not guaranteed"
+                "không có ORDER BY, nên thứ tự của kết quả không được đảm bảo"
             )
         steps.extend(tail)
     finally:

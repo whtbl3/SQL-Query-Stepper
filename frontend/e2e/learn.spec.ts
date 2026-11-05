@@ -158,7 +158,7 @@ test("a query error is the Stepper's own and counts for nothing", async ({ page 
   await page.getByRole("button", { name: "Kiểm tra câu lệnh" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Câu lệnh chưa chạy được" }),
-  ).toContainText("Only SELECT");
+  ).toContainText("Chỉ xem từng bước được với câu lệnh SELECT");
   await expect(step(page, "Thực hành")).not.toContainText("Xong");
 });
 
@@ -245,6 +245,57 @@ test("beside an exercise a run shows its result; the steps open on request and s
   await typeQuery(page, "SELECT product_name FROM products");
   await stepper.getByRole("button", { name: RUN }).click();
   await expect(stepper.locator(".pipeline")).toBeVisible();
+});
+
+test("no old English is left on Home, a lesson, an exercise or the Stepper (spec 049)", async ({
+  page,
+}) => {
+  const OLD = [
+    "Run query",
+    "Purpose",
+    "Next step",
+    "Read ",
+    "Kept ",
+    "Start from",
+    "Keep the",
+    "rows read",
+    "Rows read",
+    "Continue learning",
+    "Start learning",
+    "Not started",
+    "In progress",
+    "No content yet",
+    "Contents",
+    "Sign in",
+    "Sign out",
+    "Show all",
+    "Diagram",
+    "Hide removed",
+    "the condition",
+    " is TRUE",
+    " is FALSE",
+    "Slow",
+    "Fast",
+  ];
+  const check = async () => {
+    const text = await page.locator("body").innerText();
+    for (const old of OLD) expect(text, old).not.toContain(old);
+  };
+  await fresh(page, "#/");
+  await check();
+  await page.goto("/#/course/basic");
+  await check();
+  await page.goto("/#/lesson/basic-06/learn");
+  await check();
+  await page.goto("/#/lesson/basic-14/practice");
+  const stepper = page.locator(".unit-stepper");
+  await typeQuery(page, "SELECT product_name FROM products WHERE price < 20 ORDER BY price");
+  await stepper.getByRole("button", { name: RUN }).click();
+  await stepper.getByRole("button", { name: "Xem từng bước" }).click();
+  await expect(stepper.locator(".pipeline")).toBeVisible();
+  await check();
+  await stepper.getByRole("button", { name: "Bước sau" }).click();
+  await check();
 });
 
 test("the next exercise starts with an empty editor and no result left over", async ({ page }) => {
