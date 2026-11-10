@@ -1,0 +1,282 @@
+{
+  "modeling": [
+    {
+      "title": "Pre-Aggregated Dashboard Tables",
+      "level": "Easy",
+      "topic": "Denormalization",
+      "tags": ["denormalization", "aggregation", "analytics"],
+      "summary": "Thiết kế bảng tổng hợp để dashboard nhanh mà không làm sai grain.",
+      "points": [
+        "Xác định grain của bảng tổng hợp",
+        "Phân biệt metric cộng gộp và không cộng gộp",
+        "Đề xuất lịch refresh và xử lý dữ liệu đến trễ"
+      ]
+    },
+    {
+      "title": "E-Commerce Star Schema",
+      "level": "Easy",
+      "topic": "Dimensional",
+      "tags": ["star schema", "fact/dimension", "e-commerce"],
+      "summary": "Từ đơn hàng, sản phẩm, khách hàng đến star schema phục vụ báo cáo.",
+      "points": [
+        "Chọn fact ở mức dòng đơn hàng",
+        "Thiết kế dimension và các khóa",
+        "Xử lý đơn hàng hoàn trả và nhiều trạng thái"
+      ]
+    },
+    {
+      "title": "Video Streaming Watch History",
+      "level": "Easy",
+      "topic": "Dimensional",
+      "tags": ["star schema", "events", "media"],
+      "summary": "Mô hình hóa lịch sử xem nội dung và thời gian xem.",
+      "points": [
+        "Chọn grain cho sự kiện xem video",
+        "Tách người dùng, nội dung và thiết bị",
+        "Tính watch time không trùng lặp"
+      ]
+    },
+    {
+      "title": "Hospital Patient Visit Analysis",
+      "level": "Easy",
+      "topic": "Dimensional",
+      "tags": ["star schema", "healthcare"],
+      "summary": "Thiết kế mô hình phân tích lượt khám và dịch vụ bệnh viện.",
+      "points": [
+        "Xác định grain của lần khám",
+        "Tách patient, department và provider",
+        "Xử lý một lượt có nhiều dịch vụ"
+      ]
+    },
+    {
+      "title": "User Activity Feed",
+      "level": "Easy",
+      "topic": "Event",
+      "tags": ["event sourcing", "activity", "timeline"],
+      "summary": "Lưu các sự kiện hoạt động, hỗ trợ truy vết và dựng feed.",
+      "points": [
+        "Thiết kế event schema có timestamp",
+        "Hỗ trợ thay đổi loại sự kiện",
+        "Truy vấn timeline hiệu quả"
+      ]
+    },
+    {
+      "title": "Self-Referential Org Chart",
+      "level": "Easy",
+      "topic": "Relationships",
+      "tags": ["hierarchy", "recursive", "org chart"],
+      "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
+      "points": [
+        "Thiết kế khóa ngoại self-reference",
+        "Phát hiện chu trình không hợp lệ",
+        "Truy vấn toàn bộ cấp dưới của một manager"
+      ]
+    },
+    {
+      "title": "Hotel Reservation System",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["normalization", "booking", "one-to-many"],
+      "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
+      "points": [
+        "Tách booking, room và guest",
+        "Thiết kế ràng buộc ngày trùng",
+        "Giữ lịch sử giá tại thời điểm đặt"
+      ]
+    },
+    {
+      "title": "University Course Enrollment",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["many-to-many", "education", "enrollment"],
+      "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
+      "points": [
+        "Tách course và course offering",
+        "Thiết kế quan hệ nhiều-nhiều",
+        "Chống ghi danh trùng"
+      ]
+    },
+    {
+      "title": "Restaurant Order Management",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["transactions", "one-to-many", "ordering"],
+      "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
+      "points": [
+        "Tách order và order item",
+        "Giữ đơn giá lịch sử",
+        "Mô hình hóa trạng thái đơn hàng"
+      ]
+    },
+    {
+      "title": "Customer Address Versioning",
+      "level": "Medium",
+      "topic": "Temporal",
+      "tags": ["SCD type 2", "temporal", "history"],
+      "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
+      "points": [
+        "Thiết kế effective_from/to",
+        "Quản lý current record",
+        "Tránh khoảng thời gian chồng lấn"
+      ]
+    },
+    {
+      "title": "Multi-Source Customer Integration",
+      "level": "Medium",
+      "topic": "Data Vault",
+      "tags": ["hubs", "links", "satellites"],
+      "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
+      "points": [
+        "Tạo hub theo business key",
+        "Liên kết customer với source IDs",
+        "Duy trì lịch sử satellite"
+      ]
+    },
+    {
+      "title": "Product Data from Multiple Vendors",
+      "level": "Medium",
+      "topic": "Data Vault",
+      "tags": ["data vault", "product", "integration"],
+      "summary": "Gộp danh mục sản phẩm từ các vendor khác nhau.",
+      "points": [
+        "Xác định product identity",
+        "Theo dõi thuộc tính từ nhiều nguồn",
+        "Giải quyết conflicting records"
+      ]
+    },
+    {
+      "title": "Denormalized Search Index",
+      "level": "Medium",
+      "topic": "Denormalization",
+      "tags": ["search", "denormalization", "read model"],
+      "summary": "Thiết kế read model hỗ trợ tìm kiếm sản phẩm hiệu quả.",
+      "points": [
+        "Chọn trường cần flatten",
+        "Giữ đồng bộ với source of truth",
+        "Thiết kế xử lý update và delete"
+      ]
+    },
+    {
+      "title": "Ride-Sharing Analytics",
+      "level": "Medium",
+      "topic": "Dimensional",
+      "tags": ["geospatial", "time series", "metrics"],
+      "summary": "Mô hình phân tích chuyến đi, tài xế và doanh thu.",
+      "points": [
+        "Chọn grain cho trip và event",
+        "Phân tích theo thời gian và khu vực",
+        "Tính metric hủy chuyến chính xác"
+      ]
+    },
+    {
+      "title": "Payment Transaction Event Log",
+      "level": "Hard",
+      "topic": "Event",
+      "tags": ["event sourcing", "ledger", "payments"],
+      "summary": "Thiết kế lịch sử giao dịch có thể audit và replay an toàn.",
+      "points": [
+        "Phân biệt transaction và event",
+        "Xử lý idempotency key",
+        "Đảm bảo traceability và trạng thái cuối"
+      ]
+    }
+  ],
+  "interviews": [
+    {
+      "title": "Marketing Funnel Conversion Analysis",
+      "level": "Easy",
+      "topic": "Coding",
+      "tags": ["aggregation", "conditional logic", "joins"],
+      "summary": "Tính conversion từ sự kiện marketing qua nhiều bước.",
+      "points": [
+        "Làm rõ định nghĩa conversion và mẫu số",
+        "Xử lý user lặp qua các bước",
+        "Viết SQL và nêu trade-off"
+      ]
+    },
+    {
+      "title": "DAU/MAU Ratio Trend",
+      "level": "Easy",
+      "topic": "Coding",
+      "tags": ["date functions", "window functions"],
+      "summary": "Tính stickiness theo thời gian và so sánh xu hướng.",
+      "points": [
+        "Định nghĩa active user",
+        "Tính 30-day active đúng cửa sổ",
+        "Giải thích biến động DAU/MAU"
+      ]
+    },
+    {
+      "title": "Order Delivery SLA Analysis",
+      "level": "Easy",
+      "topic": "Coding",
+      "tags": ["date functions", "conditional logic"],
+      "summary": "Phân loại đơn hàng đúng hoặc trễ SLA.",
+      "points": [
+        "Xác định thời điểm bắt đầu/kết thúc",
+        "Xử lý đơn chưa giao",
+        "Tính tỷ lệ SLA theo đơn vị"
+      ]
+    },
+    {
+      "title": "User Engagement Analysis",
+      "level": "Medium",
+      "topic": "Coding",
+      "tags": ["aggregation", "window functions"],
+      "summary": "Đánh giá mức độ hoạt động của người dùng theo cohort.",
+      "points": [
+        "Làm rõ metric engagement",
+        "Tính rolling window",
+        "Kiểm tra bias do event duplication"
+      ]
+    },
+    {
+      "title": "Revenue Cohort & MRR Analysis",
+      "level": "Medium",
+      "topic": "Data Modeling",
+      "tags": ["cohorts", "revenue", "retention"],
+      "summary": "Mô hình retention và MRR với thay đổi gói dịch vụ.",
+      "points": [
+        "Định nghĩa cohort và snapshot",
+        "Phân biệt new / expansion / churn",
+        "Tránh double-counting doanh thu"
+      ]
+    },
+    {
+      "title": "Payment Gateway Reconciliation",
+      "level": "Medium",
+      "topic": "Debugging",
+      "tags": ["joins", "reconciliation", "transactions"],
+      "summary": "Tìm các giao dịch không khớp giữa internal ledger và gateway.",
+      "points": [
+        "Xác định reconciliation keys",
+        "Xử lý retries và duplicate charge",
+        "Đề xuất retry và audit trail"
+      ]
+    },
+    {
+      "title": "Event Stream Sessionization",
+      "level": "Hard",
+      "topic": "System Design",
+      "tags": ["streaming", "watermarks", "session window"],
+      "summary": "Thiết kế nhận diện phiên hoạt động trên luồng event đến muộn.",
+      "points": [
+        "Chọn session timeout",
+        "Xử lý late and out-of-order events",
+        "Đánh giá memory và recovery strategy"
+      ]
+    },
+    {
+      "title": "Inventory Forecasting & Stockout Prediction",
+      "level": "Hard",
+      "topic": "System Design",
+      "tags": ["time series", "supply chain", "pipeline"],
+      "summary": "Thiết kế pipeline tính demand signal để dự báo tồn kho.",
+      "points": [
+        "Làm rõ frequency và latency",
+        "Chọn batch vs streaming",
+        "Đề xuất monitoring và fallback"
+      ]
+    }
+  ]
+}

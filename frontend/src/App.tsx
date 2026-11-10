@@ -41,6 +41,7 @@ import samples from "./samples.json";
 
 // The course's own tables (spec 047): what every lesson runs on, typed as the seed says.
 const COURSE_TABLES = course.tables as GridTable[];
+import { speak } from "./lang";
 import { stepAtOffset } from "./sqlTarget";
 import { visibleRows } from "./stepView";
 import {
@@ -139,7 +140,7 @@ function RunOutput({ step, onOpen }: { step: Step; onOpen?: () => void }) {
   );
 }
 
-/** The SQL Query Stepper: the whole tool, on its own (the sandbox) or beside a lesson. */
+/** The Sandbox, on its own or beside a lesson. */
 export function Stepper({
   embedded = false,
   request = null,
@@ -150,6 +151,9 @@ export function Stepper({
   onOpenSteps,
   showErrors = true,
 }: StepperProps = {}) {
+  // The Stepper speaks Vietnamese; only Home's preview (HomeSandbox) switches to English.
+  speak("vi");
+  const Workspace = embedded ? "div" : "main";
   const outputOnly = embedded && !stepsOpen;
   const memory = useRef(readMemory());
   const restoring = useRef<Promise<void> | null>(null);
@@ -221,7 +225,10 @@ export function Stepper({
   // The editor's share of the right pane's height, the meaning below it (spec 037).
   const [editorHeight, setEditorHeight] = useState(readEditorHeight);
   const editorPane = useRef<HTMLDivElement>(null);
-  const workspace = useRef<HTMLElement>(null);
+  const workspace = useRef<HTMLElement | null>(null);
+  const workspaceRef = useCallback((element: HTMLElement | null) => {
+    workspace.current = element;
+  }, []);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   // Per recursive CTE, the round whose steps are shown (spec 021).
   const [rounds, setRounds] = useState<Record<string, number>>({});
@@ -247,12 +254,13 @@ export function Stepper({
   // One answer per query that ran and language (spec 035).
   const naturalKey = `${naturalLanguage}\n${ranSql}`;
   useEffect(() => {
+    if (!embedded) return;
     llmStatus()
       .then(setLlm)
       .catch(() => setLlm(null));
-  }, []);
+  }, [embedded]);
   useEffect(() => {
-    if (!llm?.available || !naturalOn || !meaning || !ranSql) return;
+    if (!embedded || !llm?.available || !naturalOn || !meaning || !ranSql) return;
     if (natural?.key === naturalKey) return;
     const asked = naturalKey;
     setNatural({ key: asked, result: "pending" });
@@ -267,7 +275,7 @@ export function Stepper({
             : was,
         );
       });
-  }, [llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
+  }, [embedded, llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
 
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
@@ -691,6 +699,9 @@ export function Stepper({
         setTraceOrigin(null);
         setDrawerOpen(false);
       }
+      if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key) && last >= 0) {
+        e.preventDefault();
+      }
       if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
       if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
       if (e.key === "Home") goTo(0);
@@ -734,6 +745,8 @@ export function Stepper({
     if (found) setCurrent(found.index);
   }
   const viewed = tables.find((t) => t.name === viewing);
+  const showMeaning = embedded && steps.length > 0 && !outputOnly;
+  const showEditorLower = showMeaning || (queryError !== null && !embedded);
 
   return (
     <div
@@ -782,17 +795,10 @@ export function Stepper({
               <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
               <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
             </svg>
-            {embedded ? (
-              <span className="brand-title">Stepper</span>
-            ) : (
-              <>
-                <h1>SQL Query Stepper</h1>
-                <span className="brand-sub">steps through SELECT queries</span>
-              </>
-            )}
+            <h1>Sandbox</h1>
           </div>
           {!embedded && (
-            <a className="topbar-link" href="/" title="Các khóa học của Stepwise">
+            <a className="topbar-link" href="/" target="_top" title="Các khóa học của Chalkline">
               Khóa học
             </a>
           )}
@@ -850,8 +856,8 @@ export function Stepper({
         {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
 
-      <main
-        ref={workspace}
+      <Workspace
+        ref={workspaceRef}
         className="workspace"
         style={
           {
@@ -863,11 +869,7 @@ export function Stepper({
         {/* First in the page, so it stacks on top on narrow screens; on the right when wide. */}
         <div
           // With the result alone (spec 049) nothing sits beside the editor: it takes the row.
-          className={
-            (steps.length > 0 && !outputOnly) || (queryError && !embedded)
-              ? "editor-pane"
-              : "editor-pane solo"
-          }
+          className={showEditorLower ? "editor-pane" : "editor-pane solo"}
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
         >
@@ -906,7 +908,7 @@ export function Stepper({
               >
                 Thứ tự
               </button>
-              {!embedded && <ExamplesMenu onPick={tryExample} />}
+              {!embedded && <ExamplesMenu onPick={tryExample} current={sql} />}
               <button
                 type="button"
                 className="primary run"
@@ -918,7 +920,7 @@ export function Stepper({
             </div>
           </section>
 
-          {((steps.length > 0 && !outputOnly) || (queryError && !embedded)) && (
+          {showEditorLower && (
             // Drag up or down to share the pane between the editor and the meaning.
             <div
               className="pane-split"
@@ -941,36 +943,38 @@ export function Stepper({
               }}
             />
           )}
-          <div className="editor-lower">
-            {steps.length > 0 && !queryError && !outputOnly && (
-              <Meaning
-                meaning={meaning}
-                steps={steps}
-                current={current}
-                stale={sql !== ranSql}
-                onSelect={setCurrent}
-                onPoint={setPointedStep}
-                natural={
-                  llm?.available
-                    ? {
-                        model: llm.model,
-                        on: naturalOn,
-                        onToggle: () => setNaturalOn(!naturalOn),
-                        result: natural?.key === naturalKey ? natural.result : null,
-                        language: naturalLanguage,
-                        onLanguage: (language: Language) => {
-                          writeNaturalLanguage(language);
-                          setNaturalLanguage(language);
-                        },
-                      }
-                    : null
-                }
-              />
-            )}
-            {queryError && !embedded && (
-              <ErrorNote kind={queryError.kind} message={queryError.message} />
-            )}
-          </div>
+          {showEditorLower && (
+            <div className="editor-lower">
+              {showMeaning && !queryError && (
+                <Meaning
+                  meaning={meaning}
+                  steps={steps}
+                  current={current}
+                  stale={sql !== ranSql}
+                  onSelect={setCurrent}
+                  onPoint={setPointedStep}
+                  natural={
+                    llm?.available
+                      ? {
+                          model: llm.model,
+                          on: naturalOn,
+                          onToggle: () => setNaturalOn(!naturalOn),
+                          result: natural?.key === naturalKey ? natural.result : null,
+                          language: naturalLanguage,
+                          onLanguage: (language: Language) => {
+                            writeNaturalLanguage(language);
+                            setNaturalLanguage(language);
+                          },
+                        }
+                      : null
+                  }
+                />
+              )}
+              {queryError && !embedded && (
+                <ErrorNote kind={queryError.kind} message={queryError.message} />
+              )}
+            </div>
+          )}
         </div>
         <div
           className="pane-divider"
@@ -1019,6 +1023,7 @@ export function Stepper({
                 onGo={goTo}
                 onPlayPause={playPause}
                 onSpeed={chooseSpeed}
+                learning={embedded}
                 trailing={embedded ? motionButton : undefined}
                 onSkipRows={
                   afterBlock(entries, position) !== null
@@ -1083,7 +1088,7 @@ export function Stepper({
             ))
           )}
         </div>
-      </main>
+      </Workspace>
 
       {pendingDeletes.length > 0 && (
         // The newest three deletes have their own notice; older ones share a line.

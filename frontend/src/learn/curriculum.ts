@@ -1,3 +1,4 @@
+import { contentIndex } from "../content/index";
 import type { Progress } from "./progress";
 
 /** The ten clauses of a SELECT in logical order: the line a course's knowledge map is drawn
@@ -379,7 +380,31 @@ function build(id: CourseId): Course {
   };
 }
 
-export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map(build);
+/** Legacy units keep their IDs/numbers. File-backed chapters join the same outline,
+ * ordered by their manifests, after the existing syllabus during the v1 pilot. */
+export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
+  const course = build(id);
+  let number = course.sections.flatMap((s) => s.units).length;
+  for (const chapter of contentIndex.chapters.filter((c) => c.level_id === id)) {
+    const lessons = contentIndex.lessons.filter((l) => l.chapter_id === chapter.id);
+    if (!lessons.length) continue;
+    const units: Unit[] = lessons.map((lesson) => ({
+      id: lesson.id,
+      kind: "lesson",
+      course: id,
+      section: chapter.id,
+      number: ++number,
+      title: lesson.title,
+      steps: ["learn"],
+      runnable: false,
+    }));
+    course.sections.push({ id: chapter.id, title: chapter.title, units, lessons: units });
+  }
+  const ids = course.sections.flatMap((s) => s.units.map((u) => u.id));
+  if (new Set(ids).size !== ids.length)
+    throw new Error(`File content conflicts with legacy unit ID in ${id}`);
+  return course;
+});
 
 /** Every unit, in course order. */
 export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));

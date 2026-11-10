@@ -1,23 +1,39 @@
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { Prec, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, WidgetType, keymap } from "@codemirror/view";
+import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  WidgetType,
+  keymap,
+  lineNumbers,
+} from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { Highlight } from "./api";
 import { type Badge, editorMarks, toUtf16 } from "./highlight";
+import { t } from "./lang";
 import { codePoints } from "./sqlTarget";
 
 // Colours come from CSS variables, so the editor follows the light/dark theme.
 const syntaxStyle = HighlightStyle.define([
-  { tag: tags.keyword, color: "var(--syntax-keyword)", fontWeight: "600" },
+  {
+    tag: tags.keyword,
+    color: "var(--syntax-keyword)",
+    fontWeight: "600",
+  },
   { tag: [tags.string, tags.special(tags.string)], color: "var(--syntax-string)" },
   { tag: [tags.number, tags.bool, tags.null], color: "var(--syntax-number)" },
   { tag: [tags.operator, tags.punctuation], color: "var(--syntax-punct)" },
   { tag: [tags.comment, tags.lineComment, tags.blockComment], color: "var(--muted)" },
   { tag: [tags.function(tags.variableName), tags.standard(tags.name)], color: "var(--syntax-fn)" },
 ]);
+
+// Line numbers are off by default in an editable editor; the gutter is only hidden, so
+// folding and the active-line logic of basicSetup stay as they were.
+const hiddenGutters = EditorView.theme({ ".cm-gutters": { display: "none" } });
 
 const editorTheme = EditorView.theme({
   "&": { backgroundColor: "transparent", color: "var(--text)", fontSize: "16.5px" },
@@ -79,8 +95,8 @@ class OrderBadge extends WidgetType {
     dom.style.setProperty("--clause", `var(${this.badge.colorVar})`);
     const numbers = this.badge.steps.map((i) => i + 1);
     dom.textContent = numbers.join("·");
-    dom.title = `Chạy ở bước ${numbers.join(" và ")}`;
-    dom.setAttribute("aria-label", `Đến bước ${numbers[0]}`);
+    dom.title = t(`Chạy ở bước ${numbers.join(" và ")}`, `Runs at step ${numbers.join(" and ")}`);
+    dom.setAttribute("aria-label", t(`Đến bước ${numbers[0]}`, `Go to step ${numbers[0]}`));
     dom.addEventListener("mousedown", (e) => e.preventDefault());
     dom.addEventListener("click", () => this.go(this.badge.steps[0]));
     return dom;
@@ -131,8 +147,9 @@ interface Props {
   /** The text to show; when it differs from the editor's (an example was chosen), the
    *  editor takes it. */
   value?: string;
-  onChange: (value: string) => void;
-  onRun: () => void;
+  onChange?: (value: string) => void;
+  onRun?: () => void;
+  readOnly?: boolean;
   /** The current step's spans of the query; null when the text is not the one that ran. */
   highlight?: Highlight | null;
   /** CSS custom property holding the current step's clause colour. */
@@ -145,6 +162,8 @@ interface Props {
   badges?: Badge[];
   current?: number;
   onBadge?: (step: number) => void;
+  /** Show the line-number gutter (the run-order badges are a separate, default-off switch). */
+  lineNumbers?: boolean;
 }
 
 export function SqlEditor({
@@ -152,6 +171,7 @@ export function SqlEditor({
   value,
   onChange,
   onRun,
+  readOnly = false,
   highlight,
   colorVar,
   pick,
@@ -159,6 +179,7 @@ export function SqlEditor({
   badges,
   current,
   onBadge,
+  lineNumbers: showLines = true,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -178,13 +199,18 @@ export function SqlEditor({
             {
               key: "Mod-Enter",
               run: () => {
-                callbacks.current.onRun();
+                const run = callbacks.current.onRun;
+                if (!run) return false;
+                run();
                 return true;
               },
             },
           ]),
         ),
-        basicSetup,
+        readOnly ? lineNumbers() : basicSetup,
+        ...(readOnly || showLines ? [] : [hiddenGutters]),
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
         sql(),
         syntaxHighlighting(syntaxStyle),
         stepMarks,
@@ -218,9 +244,12 @@ export function SqlEditor({
         }),
         editorTheme,
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ "aria-label": "SQL query" }),
+        EditorView.contentAttributes.of({
+          "aria-label": "SQL query",
+          "aria-readonly": String(readOnly),
+        }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+          if (update.docChanged) callbacks.current.onChange?.(update.state.doc.toString());
         }),
       ],
     });
@@ -229,7 +258,7 @@ export function SqlEditor({
       editor.destroy();
       view.current = null;
     };
-  }, []);
+  }, [readOnly, showLines]);
 
   // Take a text set from outside (an example query); typing never gets here, because
   // the parent's value then already equals the editor's text.
@@ -252,10 +281,24 @@ export function SqlEditor({
     editor.dispatch({
       effects: [
         setMarks.of(set),
-        ...(target ? [EditorView.scrollIntoView(target.from, { y: "nearest" })] : []),
+        ...(target && !readOnly ? [EditorView.scrollIntoView(target.from, { y: "nearest" })] : []),
       ],
     });
-  }, [highlight]);
+    if (readOnly && target) {
+      editor.requestMeasure({
+        read: () => {
+          const line = editor.coordsAtPos(target.from);
+          const box = host.current?.getBoundingClientRect();
+          if (!line || !box) return 0;
+          if (line.top < box.top) return line.top - box.top - 8;
+          return line.bottom > box.bottom ? line.bottom - box.bottom + 8 : 0;
+        },
+        write: (offset) => {
+          if (host.current) host.current.scrollTop += offset;
+        },
+      });
+    }
+  }, [highlight, readOnly]);
 
   useEffect(() => {
     const editor = view.current;

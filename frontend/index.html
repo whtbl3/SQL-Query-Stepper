@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Stepwise</title>
-    <meta name="description" content="Stepwise: learn SQL step by step, with every query run in the SQL Query Stepper." />
+    <title>Chalkline — Học dữ liệu từng bước</title>
+    <meta name="description" content="Học SQL, Python và Spark từng bước. Thực hành thiết kế dữ liệu, phỏng vấn và khám phá dữ liệu trong Sandbox." />
+    <script>
+      // Apply the saved (or system) theme before first paint, so there is no flash.
+      try {
+        var t = localStorage.getItem("chalkline.theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

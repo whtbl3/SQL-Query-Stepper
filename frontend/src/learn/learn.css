@@ -381,16 +381,7 @@
   display: flex;
 }
 
-/* The brand (Brand.tsx): three treads and the wordmark, coloured from the tokens, so the
-   one drawing serves every theme; only the top tread takes the accent. */
-.brand-ink,
-.brand-word {
-  fill: var(--color-text);
-}
-
-.brand-step {
-  fill: var(--color-accent);
-}
+/* The brand (Brand.tsx) is styled with the Chalkline rules in datacravio.css. */
 
 .sign-in-card h1 {
   font-size: var(--text-2xl);

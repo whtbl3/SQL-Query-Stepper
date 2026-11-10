@@ -1,0 +1,526 @@
+/* One place for the colour roles. It loads last, so it wins over the older per-screen files.
+   Each SQL clause has one colour, used in the editor, the Stepper, the tables and the chips;
+   the light values are the darker ones (4.5:1 on paper), the dark values the lighter ones. */
+:root,
+.unit.learning-workspace {
+  --clause-select: #3f5fa8;
+  --clause-from: #8a6a2f;
+  --clause-join: #6a5aa8;
+  --clause-where: #a8505a;
+  --clause-group: #3d7f74;
+  --clause-having: #895a9a;
+  --clause-window: #3f7d90;
+  --clause-order: #a8683a;
+  --clause-limit: #667380;
+  --clause-distinct: #3f7d90;
+  --clause-other: #667380;
+  --clause-subquery: #6b7f3e;
+  --clause-setop: #86743a;
+  --lesson-group: var(--clause-group);
+
+  --syntax-keyword: #3f5fa8;
+  --syntax-string: #4a7a58;
+  --syntax-number: #a0693a;
+  --syntax-punct: #6b6f66;
+  --syntax-fn: #895a9a;
+
+  --status-added: #4a7a58;
+  --status-kept: #4a7a58;
+  --status-removed: #a8505a;
+  --status-null: #86743a;
+
+  --match-0: #3f5fa8;
+  --match-1: #895a9a;
+  --match-2: #4a7a58;
+  --match-3: #a8505a;
+  --match-4: #8a6a2f;
+  --match-5: #3f7d90;
+  --match-6: #6a5aa8;
+  --match-7: #a8683a;
+  --agg-0: #895a9a;
+  --agg-1: #3f5fa8;
+  --agg-2: #4a7a58;
+  --agg-3: #a8505a;
+  --agg-4: #8a6a2f;
+  --agg-5: #3f7d90;
+}
+
+/* Dark: the same roles on a deep pine ground. */
+:root[data-theme="dark"],
+:root[data-theme="dark"] .unit.learning-workspace {
+  color-scheme: dark;
+  --color-bg: #0f1a17;
+  --color-surface: #15221e;
+  --color-surface-2: #1b2b26;
+  --color-surface-3: #243830;
+  --color-line: #2e433c;
+  --color-line-2: #6d8a80;
+  --color-text: #f0eee6;
+  --color-text-2: #d3d9d0;
+  --color-muted: #a6b8af;
+  --color-faint: #93a69c;
+  --color-accent: #8fd3c2;
+  --color-accent-strong: #b4e5d8;
+  --color-accent-ink: #0f1a17;
+  --color-accent-soft: #8fd3c21f;
+  --color-focus: #8fd3c2;
+  --color-nav: #0f1a17;
+  --color-lime: #a9d98f;
+  --color-lime-soft: #a9d98f1f;
+  --color-success: #7dc79a;
+  --color-success-soft: #7dc79a1f;
+  --color-error: #e3979b;
+  --color-error-soft: #e3979b1f;
+  --color-trace: #8fd3c2;
+  --color-on-strong: #0f1a17;
+  --color-shadow: #00000066;
+  --color-scrim: #000000a6;
+  --color-grid: #f0eee60a;
+  --color-glow: #8fd3c214;
+  --level-basic: #8fd3c2;
+  --level-intermediate: #b9a6f0;
+  --level-advanced: #f0b08e;
+  --active-line: #f0eee608;
+  --selection: #8fd3c233;
+  --overlay-shadow: #0000008c;
+
+  --clause-select: #86a6e0;
+  --clause-from: #d4b178;
+  --clause-join: #aa9be0;
+  --clause-where: #e09398;
+  --clause-group: #7cc0b2;
+  --clause-having: #d29ac4;
+  --clause-window: #86bccb;
+  --clause-order: #dca57a;
+  --clause-limit: #a0abb5;
+  --clause-distinct: #86bccb;
+  --clause-other: #a0abb5;
+  --clause-subquery: #b4c682;
+  --clause-setop: #d6c486;
+
+  --syntax-keyword: #86a6e0;
+  --syntax-string: #a3cdaa;
+  --syntax-number: #dca57a;
+  --syntax-punct: #8f9fa0;
+  --syntax-fn: #d29ac4;
+
+  --status-added: #7dc79a;
+  --status-kept: #7dc79a;
+  --status-removed: #e3979b;
+  --status-null: #d4b178;
+
+  --match-0: #d9a06c;
+  --match-1: #86a6e0;
+  --match-2: #7dc79a;
+  --match-3: #c49ad4;
+  --match-4: #d6bd6a;
+  --match-5: #7cc0cc;
+  --match-6: #a8a8e0;
+  --match-7: #bda080;
+  --agg-0: #d6bd6a;
+  --agg-1: #c49ad4;
+  --agg-2: #7cc0cc;
+  --agg-3: #d9a06c;
+  --agg-4: #a8a8e0;
+  --agg-5: #7dc79a;
+}
+
+/* Places the older files wired to the light palette by name. */
+:root[data-theme="dark"] .learn-bar.ui {
+  background: var(--color-bg);
+  border-bottom-color: var(--color-line);
+}
+:root[data-theme="dark"] .brand-board {
+  fill: var(--color-yellow-chalk);
+}
+:root[data-theme="dark"] .brand-line {
+  stroke: var(--color-board-green);
+}
+:root[data-theme="dark"] .brand-word {
+  color: var(--color-text);
+}
+:root[data-theme="dark"] .practice-menu {
+  background: var(--color-surface-2);
+  border-color: var(--color-line);
+}
+:root[data-theme="dark"] .practice-menu strong,
+:root[data-theme="dark"] .area-grid > a {
+  color: var(--color-text);
+}
+:root[data-theme="dark"] .area-grid > a,
+:root[data-theme="dark"] .home .planned-card,
+:root[data-theme="dark"] .ui .sign-in-card {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+:root[data-theme="dark"] .home .planned-card {
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+:root[data-theme="dark"] .area-grid > a:hover {
+  border-color: var(--color-accent);
+}
+:root[data-theme="dark"] .area-action {
+  border-top-color: var(--color-line);
+}
+:root[data-theme="dark"]
+  :is(.ui .home-section-label, .area-heading em, .area-category, .area-action) {
+  color: var(--color-accent);
+}
+:root[data-theme="dark"] .home .catalog {
+  background: var(--color-surface-2);
+  border-block-color: var(--color-line);
+}
+:root[data-theme="dark"] .home .pills button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+:root[data-theme="dark"] .sign-in-form input {
+  background-color: var(--color-surface-2);
+}
+:root[data-theme="dark"] .ui .btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+:root[data-theme="dark"] .ui .btn-primary:hover {
+  background-color: var(--color-accent-strong);
+}
+
+/* The theme switch in the top bar. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Dark: the light palette names used as surfaces and ink now name dark ones, so every rule
+   that was wired to them by name (cards, tags, dialogs, tables) follows without its own
+   override. chalk-white stays light: it is the ink on the dark panels. */
+:root[data-theme="dark"] {
+  --color-paper-white: #15221e;
+  --color-notebook-beige: #1b2b26;
+  --color-grid-line: #2e433c;
+  --color-graphite-ink: #f0eee6;
+}
+/* Light fills that carry dark ink keep their own dark ink. */
+:root[data-theme="dark"]
+  :is(
+    .app .cm-order-badge.current,
+    .app .step[aria-current="step"] .step-node,
+    .learning-workspace .pipeline .step[aria-current="step"]
+  ) {
+  color: #20332e;
+}
+/* Fields and tables that used chalk-white as their ground. */
+:root[data-theme="dark"] :is(.practice-dialog :is(input, select, textarea), .schema-tables table) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+/* Pressed filter pills: the accent fill with its own ink. */
+:root[data-theme="dark"] .practice .pills button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+:root[data-theme="dark"] .practice-index {
+  color: var(--color-accent);
+}
+
+:root[data-theme="dark"] .practice-open {
+  color: var(--color-accent);
+}
+
+/* One bar on every screen: the same width, the wordmark at the left, the links and
+   actions at the right. Home's landing used to differ (links beside the wordmark, an
+   extra Sandbox button); Sandbox is already a link of the bar. */
+.pill-nav,
+.home-landing .pill-nav,
+.learn:has(.practice) .pill-nav {
+  width: var(--home-measure);
+}
+.pill-nav .wordmark,
+.home-landing .wordmark {
+  margin-right: auto;
+}
+.home-landing .pill-nav .landing-sandbox-link {
+  display: none;
+}
+.pill-nav .sign-out,
+.home-landing .sign-in-link {
+  border-radius: 4px;
+}
+
+/* Dropdown filters (FilterSelect.tsx): the card ground and a thin line, so one rule serves
+   both themes. */
+.filter-select {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 200px;
+}
+.filter-label {
+  color: var(--color-muted);
+  font: 11px / 1 var(--font-code);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.filter-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.filter-trigger:hover,
+.filter-trigger[aria-expanded="true"] {
+  border-color: var(--color-accent);
+}
+.filter-select[data-active] .filter-trigger {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.filter-trigger svg {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+.filter-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.filter-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max(100%, 260px);
+  padding: 16px 18px 12px;
+  /* Glass: a faint tint over what is behind, blurred and a little more saturated, with a
+     hairline that catches the light on its top edge. */
+  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 10%,
+    color-mix(in srgb, var(--color-surface) 38%, transparent)
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent), 0 18px 44px
+    -16px var(--color-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .filter-panel {
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  }
+}
+.filter-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.filter-find {
+  width: 100%;
+  min-height: 34px;
+  margin: 4px 0 6px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.filter-options {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.filter-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-options label:hover > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filter-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.filter-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-text);
+  border-radius: 2px;
+}
+.filter-options input[type="radio"] + .filter-box {
+  border-radius: 50%;
+}
+.filter-options label.on .filter-box {
+  background: var(--color-text);
+}
+.filter-options label.on .filter-box::after {
+  content: "";
+  width: 7px;
+  height: 3.5px;
+  margin-top: -2px;
+  border-left: 2px solid var(--color-bg);
+  border-bottom: 2px solid var(--color-bg);
+  transform: rotate(-45deg);
+}
+.filter-options input[type="radio"] + .filter-box::after {
+  width: 6px;
+  height: 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-bg);
+  transform: none;
+}
+.filter-options input:focus-visible + .filter-box {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.filter-none {
+  padding: 8px 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+}
+.filter-hint {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.filter-reset {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.filter-reset:disabled {
+  color: var(--color-faint);
+  text-decoration: none;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .filter-select,
+  .practice-filters .practice-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .filter-panel {
+    width: 100%;
+  }
+}
+
+/* The example in use is marked in the Examples list. */
+.example.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel, var(--bg)));
+}
+.example.selected .example-title::after {
+  content: " ✓";
+  color: var(--accent);
+}
+.examples-menu summary {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Home's Sandbox preview: the Examples switch sits on a row of its own above the editor
+   instead of over its first line. */
+.home-sandbox-head {
+  position: relative;
+  inset: auto;
+  margin-bottom: 10px;
+}
+
+/* A course card's subject mark: a plain line icon in a quiet tile, no colour of its own. */
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-title h3 {
+  margin: 0;
+}
+.subject-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 8px;
+  color: var(--color-text-2);
+}
+.subject-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.subject-icon.wide {
+  width: auto;
+  padding: 0 8px;
+}
+.subject-icon.wide svg {
+  width: auto;
+  height: 26px;
+}

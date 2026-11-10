@@ -1,9 +1,18 @@
 import { type FormEvent, useState } from "react";
 import { ApiError } from "../api";
-import { BrandLockup } from "./Brand";
+import { BrandLockup, ChalkPlot } from "./Brand";
 
-/** The sign-in screen (spec 043): one account, name and password, on the page's ground;
- *  why it is asked, and a way back when it was only offered. */
+const BOARD_LINE = [
+  [0, 1],
+  [3, 2],
+  [5, 1],
+  [8, 3],
+  [11, 2],
+  [14, 5],
+] as const;
+
+/** The sign-in screen (spec 043): one account, name and password; why it is asked, and a
+ *  way back when it was only offered. The green board beside the form carries the brand. */
 export function SignIn({
   onSignIn,
   reason = null,
@@ -33,47 +42,57 @@ export function SignIn({
   return (
     <main className="ui page home sign-in">
       <section className="sign-in-card" aria-labelledby="sign-in-title">
-        <p className="wordmark">
-          <BrandLockup height={28} />
-        </p>
-        <h1 id="sign-in-title">Đăng nhập vào Stepwise</h1>
-        {reason && <p className="sign-in-reason">{reason}</p>}
-        <form onSubmit={submit} className="sign-in-form">
-          <label className="field">
-            <span>Tên</span>
-            <input
-              id="sign-in-name"
-              name="name"
-              autoComplete="username"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </label>
-          <label className="field">
-            <span>Mật khẩu</span>
-            <input
-              id="sign-in-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          <p className="sign-in-error" role="alert">
-            {error}
+        <div className="sign-in-board">
+          <BrandLockup height={30} onDark />
+          <p className="sign-in-tagline">
+            Học dữ liệu.
+            <br />
+            Hiểu cách nó <span>vận hành.</span>
           </p>
-          <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
-            {busy ? "Đang đăng nhập" : "Đăng nhập"}
-          </button>
-          {onCancel && (
-            <button type="button" className="btn btn-quiet" onClick={onCancel}>
-              Để sau
+          <ChalkPlot points={BOARD_LINE} cell={34} lit={3} />
+        </div>
+        <div className="sign-in-panel">
+          <h1 id="sign-in-title">Đăng nhập vào Chalkline</h1>
+          <p className="sign-in-reason">
+            {reason ?? "Mở các bài Intermediate, Advanced và theo dõi việc học của bạn."}
+          </p>
+          <form onSubmit={submit} className="sign-in-form">
+            <label className="field">
+              <span>Tên</span>
+              <input
+                id="sign-in-name"
+                name="name"
+                autoComplete="username"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </label>
+            <label className="field">
+              <span>Mật khẩu</span>
+              <input
+                id="sign-in-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+            <p className="sign-in-error" role="alert">
+              {error}
+            </p>
+            <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
+              {busy ? "Đang đăng nhập" : "Đăng nhập"}
             </button>
-          )}
-        </form>
+            {onCancel && (
+              <button type="button" className="btn btn-quiet" onClick={onCancel}>
+                Để sau
+              </button>
+            )}
+          </form>
+        </div>
       </section>
     </main>
   );

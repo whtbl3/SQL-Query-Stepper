@@ -3072,6 +3072,17 @@ kbd {
   gap: 8px;
 }
 
+.venn-columns.with-outside {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* The frame of a condition Venn: every row of the step (spec 049). */
+.venn-universe {
+  fill: none;
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
 .venn-part {
   display: flex;
   flex-direction: column;
@@ -4377,5 +4388,57 @@ code.col-chip-note {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+/* Fit editor actions to the pane width, including the Sandbox embedded on Home. */
+.editor-pane > .editor {
+  container-type: inline-size;
+}
+.editor-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.editor-bar .hint {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.editor-bar > button,
+.editor-bar .examples-menu summary {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor-bar .run {
+  min-width: 0;
+}
+@container (max-width: 480px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 10px;
+  }
+  .editor-bar .hint {
+    grid-column: 1 / -1;
+  }
+  .editor-bar .order-toggle {
+    justify-self: start;
+  }
+  .editor-bar .run {
+    grid-column: 3;
+  }
+}
+@container (max-width: 320px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .editor-bar .examples-menu {
+    justify-self: end;
+  }
+  .editor-bar .run {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="455" height="108" viewBox="0 0 455 108" role="img" aria-labelledby="title">
+ <title id="title">Datacravio</title>
+ <g transform="translate(10 29) scale(1.25)">
+   <path d="M9 9H29V22H22V30H9V9" stroke="#0B2E2A" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+   <circle cx="9" cy="9" r="3.5" fill="#0B2E2A"/><circle cx="9" cy="30" r="3.5" fill="#0B2E2A"/><circle cx="29" cy="22" r="3.5" fill="#0B2E2A"/>
+   <circle cx="29" cy="9" r="4.4" fill="#D7E67B"/>
+ </g>
+ <text x="82" y="74" fill="#0B2E2A" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="800" font-size="64" letter-spacing="-3.4">datacravio</text>
+ <circle cx="405" cy="67" r="6" fill="#D7E67B"/>
+ </svg>

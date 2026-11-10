@@ -1,0 +1,6 @@
+/* Datacravio identity layer. Preserves approved Hybrid V8 architecture and color tokens. */
+.brand{letter-spacing:-.057em;gap:9px;font-size:21px}
+.brand .brand-symbol{display:block;width:29px;height:29px;flex:none}
+.brand .brand-period{color:#9cad47}
+@media(max-width:1150px){.header-inner{gap:24px}.nav-links{gap:15px}}
+@media(max-width:610px){.brand{font-size:21px;letter-spacing:-.055em}.brand .brand-symbol{width:26px;height:26px}}

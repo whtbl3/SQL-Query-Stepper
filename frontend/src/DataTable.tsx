@@ -2,6 +2,7 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
 import { type ColumnKind, columnKind, formatCell, isNumericColumn } from "./format";
+import { t } from "./lang";
 import { matchColor } from "./matchColors";
 import { motionOn } from "./theme";
 
@@ -61,7 +62,8 @@ export interface TruthColumn {
 }
 
 function Truth({ value }: { value: boolean | null | "unknown" }) {
-  if (value === "unknown") return <span className="truth truth-unknown">không TRUE</span>;
+  if (value === "unknown")
+    return <span className="truth truth-unknown">{t("không TRUE", "not TRUE")}</span>;
   const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
   return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
 }
@@ -159,6 +161,11 @@ export function DataTable({
     const tbody = body.current;
     if (!moveFrom || !tbody || rows.length > 100) return;
     if (!motionOn()) return;
+    if (
+      tbody.closest(".learning-workspace") &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const trs = Array.from(tbody.rows);
     const height = trs[0]?.getBoundingClientRect().height ?? 0;
     trs.forEach((tr, i) => {
@@ -166,7 +173,7 @@ export function DataTable({
       const dy = from == null ? 0 : (from - 1 - i) * height;
       if (dy !== 0) {
         tr.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
-          duration: 520,
+          duration: 200,
           easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
         });
       }
@@ -207,7 +214,7 @@ export function DataTable({
         <tr>
           {bands && (
             <th scope="col" className="band">
-              side
+              {t("vế", "side")}
             </th>
           )}
           <th className="rownum" scope="col">
@@ -241,7 +248,10 @@ export function DataTable({
                   <span
                     className="col-resize"
                     aria-hidden="true"
-                    title="Kéo để đổi độ rộng; bấm đúp để vừa nội dung"
+                    title={t(
+                      "Kéo để đổi độ rộng; bấm đúp để vừa nội dung",
+                      "Drag to resize; double-click to fit",
+                    )}
                     onPointerDown={(e) => {
                       e.preventDefault();
                       e.currentTarget.setPointerCapture(e.pointerId);
@@ -272,13 +282,13 @@ export function DataTable({
           })}
           {showFrom && (
             <th scope="col" className="from">
-              from
+              {t("nguồn", "from")}
             </th>
           )}
           {extraColumns.map((e) => (
             <th key={e.header} scope="col" className={e.dropped ? "extra dropped" : "extra"}>
               {e.header}
-              {e.dropped && <span className="type">không được chọn</span>}
+              {e.dropped && <span className="type">{t("không được chọn", "not selected")}</span>}
             </th>
           ))}
           {checks.map((c) => (
@@ -288,7 +298,7 @@ export function DataTable({
           ))}
           {showWhy && (
             <th scope="col" className="why">
-              why
+              {t("lý do", "why")}
             </th>
           )}
         </tr>

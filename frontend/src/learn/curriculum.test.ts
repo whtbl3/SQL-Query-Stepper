@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import syllabus from "../../../docs/syllabus.md?raw";
+import { contentIndex } from "../content/index";
 import {
   COURSES,
   type HasContent,
@@ -29,13 +30,17 @@ function unit(id: string): Unit {
 }
 
 describe("the outline (spec 045)", () => {
-  it("numbers each course's fifty units 01 to 50", () => {
+  it("preserves the legacy fifty unit numbers and appends file-backed units", () => {
     for (const course of COURSES) {
       const numbers = course.sections.flatMap((s) => s.units.map((u) => u.number));
-      expect(numbers).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+      expect(numbers).toEqual(
+        Array.from({ length: course.sections.flatMap((s) => s.units).length }, (_, i) => i + 1),
+      );
     }
     const kinds = COURSES.map((c) => {
-      const units = c.sections.flatMap((s) => s.units);
+      const units = c.sections
+        .flatMap((s) => s.units)
+        .filter((u) => /^basic-\d{2}$|^intermediate-\d{2}$|^advanced-\d{2}$/.test(u.id));
       return ["lesson", "quiz", "practice"].map((k) => units.filter((u) => u.kind === k).length);
     });
     expect(kinds).toEqual([
@@ -51,7 +56,10 @@ describe("the outline (spec 045)", () => {
     COURSES.forEach((course, i) => {
       const block = blocks[i].split("\n---")[0];
       const rows = [...block.matchAll(/^### \d+\. (.+?)(?: \*\(.*\)\*)?\n(.+)$/gm)];
-      expect(rows.map((r) => r[1])).toEqual(course.sections.map((s) => s.title));
+      const legacySections = course.sections.filter(
+        (s) => !contentIndex.chapters.some((c) => c.id === s.id),
+      );
+      expect(rows.map((r) => r[1])).toEqual(legacySections.map((s) => s.title));
       const titles = rows.flatMap((r) =>
         r[2].split(" · ").map((part: string) =>
           part
@@ -60,7 +68,7 @@ describe("the outline (spec 045)", () => {
             .replace(/ \*\((có phần )?khái niệm\)\*$/, ""),
         ),
       );
-      expect(titles).toEqual(course.sections.flatMap((s) => s.units.map((u) => u.title)));
+      expect(titles).toEqual(legacySections.flatMap((s) => s.units.map((u) => u.title)));
     });
   });
 
@@ -166,10 +174,10 @@ describe("steps and units", () => {
     let p = emptyProgress();
     for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
     expect(courseCounts(COURSES[0], written, p)).toEqual({
-      units: 50,
+      units: 50 + contentIndex.lessons.filter((l) => l.level_id === "basic").length,
       done: 1,
       withContent: 1,
-      lessons: 29,
+      lessons: 29 + contentIndex.lessons.filter((l) => l.level_id === "basic").length,
       quizzes: 5,
       practices: 16,
     });

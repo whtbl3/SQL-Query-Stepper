@@ -1,0 +1,82 @@
+/** Public projection of content_contract.py (authoring authority, emits JSON Schemas). */
+export interface MarkdownNode {
+  type: string;
+  raw?: string;
+  attrs?: {
+    level?: number;
+    info?: string;
+    url?: string;
+    title?: string;
+    ordered?: boolean;
+    start?: number;
+    align?: "left" | "center" | "right" | null;
+    head?: boolean;
+  };
+  children?: MarkdownNode[];
+  id?: string;
+  tables?: string[];
+}
+export interface Exercise {
+  id: string;
+  type: "sql_read_only" | "sql_workspace";
+  title: string;
+  instructions: string;
+  difficulty: "easy" | "medium" | "hard";
+  dataset_id: string;
+  allowed_tables: string[];
+  starter_code: string;
+  hints: string[];
+  validation: { mode: "result" | "structure" | "workspace" };
+}
+export interface Quiz {
+  id: string;
+  type:
+    | "multiple_choice"
+    | "multiple_select"
+    | "true_false"
+    | "predict_sql_output"
+    | "find_sql_error";
+  prompt: string;
+  sql?: string | null;
+  options: { id: string; text: string }[];
+  feedback: { mode: "server"; pending_message: string };
+}
+export interface FileLesson {
+  schema_version: 1;
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+  estimated_minutes: number;
+  dataset_id: string;
+  tables_used: string[];
+  prerequisites: string[];
+  status: "draft" | "published";
+  slug: string;
+  chapter_id: string;
+  level_id: "basic" | "intermediate" | "advanced";
+  blocks: MarkdownNode[];
+  exercises: Exercise[];
+  quizzes: Quiz[];
+}
+export interface ContentIndex {
+  schema_version: 1;
+  course_id: string;
+  title: string;
+  levels: {
+    id: FileLesson["level_id"];
+    title: string;
+    order: number;
+    chapters: { path: string; order: number }[];
+  }[];
+  chapters: {
+    id: string;
+    title: string;
+    description: string;
+    order: number;
+    lessons: string[];
+    prerequisites: string[];
+    level_id: FileLesson["level_id"];
+  }[];
+  lessons: FileLesson[];
+}

@@ -1,0 +1,508 @@
+/* Review mockup: warm paper, pine actions, clause colours for learning.
+   Background and neutral tokens follow DESIGN.md exactly; Stepwise's structure, brand and interactions stay. */
+:root,
+.unit.learning-workspace {
+  color-scheme: light;
+  --color-bg: #faf9f5;
+  --color-surface: #f5f0e8;
+  --color-surface-2: #efe9de;
+  --color-surface-3: #e8e0d2;
+  --color-line: #e6dfd8;
+  --color-line-2: #8e8b82;
+  --color-text: #141413;
+  --color-text-2: #3d3d3a;
+  --color-muted: #6c6a64;
+  --color-faint: #6c6a64;
+  --color-accent: #23675c;
+  --color-accent-strong: #194f46;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #23675c12;
+  --color-focus: #23675c;
+  --color-lime: #39724f;
+  --color-lime-soft: #39724f12;
+  --color-success: #39724f;
+  --color-success-soft: #39724f0e;
+  --color-error: #a3444a;
+  --color-error-soft: #a3444a0e;
+  --level-basic: #23675c;
+  --level-intermediate: #635080;
+  --level-advanced: #8b5947;
+  --color-grid: #62685e09;
+  --color-glow: #23675c12;
+  --color-shadow: #282c291c;
+  --color-scrim: #282c293d;
+  --color-nav: #faf9f5;
+  --color-trace: #23675c;
+  --color-on-strong: #ffffff;
+  --shadow-lift: 0 4px 18px -8px var(--color-shadow);
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --raised: var(--color-surface-2);
+  --border: var(--color-line);
+  --text: var(--color-text);
+  --muted: var(--color-muted);
+  --faint: var(--color-faint);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-ink);
+  --ok: var(--color-success);
+  --bad: var(--color-error);
+  --active-line: #282c2905;
+  --selection: #23675c1c;
+  --overlay-shadow: #282c2924;
+  --trace: #23675c;
+
+  --clause-from: #27685d;
+  --clause-join: #476b39;
+  --clause-where: #376b96;
+  --clause-group: #77558d;
+  --clause-having: #934b68;
+  --clause-window: #347986;
+  --clause-select: #555d9a;
+  --clause-order: #746b2d;
+  --clause-limit: #9b5b3f;
+  --clause-other: #64695f;
+  --clause-subquery: #68733b;
+  --clause-setop: #795c39;
+  --lesson-group: var(--clause-group);
+
+  --syntax-keyword: #3c6487;
+  --syntax-string: #4d6d3d;
+  --syntax-number: #8f583e;
+  --syntax-punct: #686b61;
+  --syntax-fn: #77558d;
+  --status-kept: #39724f;
+  --status-added: #39724f;
+  --status-removed: #a3444a;
+  --status-null: #78683a;
+  --match-0: #376b96;
+  --match-1: #77558d;
+  --match-2: #39724f;
+  --match-3: #934b68;
+  --match-4: #746b2d;
+  --match-5: #347986;
+  --match-6: #555d9a;
+  --match-7: #9b5b3f;
+  --agg-0: #77558d;
+  --agg-1: #376b96;
+  --agg-2: #39724f;
+  --agg-3: #934b68;
+  --agg-4: #746b2d;
+  --agg-5: #347986;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Familiar learning screens: the same cards, tabs, progress and navigation. */
+.ui :is(h1, h2, h3) {
+  font-family: var(--font-body);
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+.learn-bar::before {
+  background: var(--color-bg);
+}
+.pill-nav {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--color-line), 0 3px 12px -6px var(--color-shadow);
+}
+.ui :is(.course-card, .section-card, .sign-in-card, .activity-card) {
+  background-color: var(--color-surface);
+}
+.ui :is(.course-card, .section-card, .activity-card) {
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.ui :is(.btn-primary, .btn-primary:hover) {
+  color: var(--color-accent-ink);
+}
+.ui .btn-primary:hover {
+  background-color: var(--color-accent-strong);
+}
+.ui :is(input, textarea, select) {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+.ui :is(.lesson-row.is-current, .map-node.is-current) {
+  background-image: none;
+  background-color: var(--color-accent-soft);
+}
+.ui .sql-code {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* Existing editor/table composition. */
+.learning-workspace .unit-title h1 {
+  color: var(--color-text);
+}
+.learning-workspace .editor {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+.learning-workspace .editor-bar {
+  background: var(--color-surface-2);
+}
+.learning-workspace .pipeline.stepper li .step {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  border-top: 3px solid var(--clause);
+  color: var(--clause);
+}
+.learning-workspace .pipeline.stepper li.done .step {
+  color: var(--color-muted);
+  border-top-color: color-mix(in srgb, var(--clause) 55%, var(--color-line));
+  background: var(--color-bg);
+}
+.learning-workspace .pipeline .step[aria-current="step"] {
+  color: var(--clause);
+  background: color-mix(in srgb, var(--clause) 9%, var(--color-surface));
+  border-color: var(--clause);
+}
+.learning-workspace .pipeline.stepper li .step-order {
+  color: var(--clause);
+}
+.learning-workspace .result-badge {
+  color: var(--clause);
+  background: color-mix(in srgb, var(--clause) 8%, var(--color-surface));
+}
+.learning-workspace .result-summary {
+  border-left: 2px solid var(--clause);
+  padding-left: 10px;
+}
+.learning-workspace .data tr.status-kept td {
+  background-color: color-mix(in srgb, var(--status-kept) 5%, var(--color-surface));
+}
+.learning-workspace .data tr.status-removed td:not(.rownum) {
+  background-color: color-mix(in srgb, var(--status-removed) 5%, var(--color-surface));
+  color: var(--status-removed);
+}
+.learning-workspace .outline-table tr.group-head > *,
+.learning-workspace .outline-table tr.group-member > * {
+  background: color-mix(in srgb, var(--clause-group) 5%, var(--color-surface));
+}
+.learning-workspace .outline-table tr.group-head > :first-child,
+.learning-workspace .outline-table tr.group-member > :first-child {
+  border-left-color: var(--clause-group);
+}
+.learning-workspace .outline-table tr.group-head > * {
+  border-top-color: var(--clause-group);
+}
+.learning-workspace .primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.learning-workspace .primary:hover {
+  background: var(--color-accent-strong);
+}
+.learning-workspace .player .icon-button.play {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* The standalone Sandbox uses the same paper and SQL vocabulary. */
+.app :is(.editor, .result, .sidebar, dialog) {
+  background-color: var(--color-surface);
+}
+.app .data {
+  color: var(--color-text);
+}
+.app .data tbody {
+  font-family: var(--font-mono);
+}
+.app .data thead th {
+  background-color: var(--color-surface-2);
+}
+.app .cm-editor {
+  color-scheme: light;
+}
+:is(.ui, .app) :is(button, a, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui *,
+  .ui *::before,
+  .ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.exercise-hints .hint-line {
+  display: block;
+  max-width: 100%;
+}
+
+/* Keep every existing navigation action reachable on a small screen. */
+@media (max-width: 600px) {
+  .learn-bar {
+    padding-inline: 12px;
+  }
+  .pill-nav {
+    gap: 0;
+  }
+  .pill-nav a,
+  .pill-nav .sign-out {
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .pill-nav .wordmark {
+    padding-inline: 8px;
+  }
+  .pill-nav .wordmark svg {
+    width: auto;
+    height: 18px;
+  }
+  .pill-nav .sign-out {
+    margin-left: 0;
+  }
+  .pill-nav .effects {
+    flex-shrink: 0;
+    width: 28px;
+  }
+}
+
+/* DESIGN.md surface-card, canvas and hairline-soft; no custom cream substitutes. */
+.ui :is(.course-card, .section-card, .activity-card) {
+  background-color: var(--color-surface-2);
+}
+.learning-workspace .editor,
+.app .editor,
+.pill-nav {
+  background-color: var(--color-bg);
+}
+.app .data td {
+  border-color: #ebe6df;
+}
+
+/* Home preview: public discovery, a clear first step, then a personal continuation. */
+.home-intro {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.public-welcome,
+.member-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 64px;
+}
+.welcome-copy h1 {
+  max-width: 16ch;
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+  line-height: 1.1;
+}
+.welcome-copy .lead {
+  margin: 24px 0;
+  max-width: 45ch;
+}
+.welcome-note {
+  margin-top: 16px;
+  max-width: 52ch;
+}
+.guest-resume {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+}
+.learning-preview,
+.first-course-note {
+  width: 100%;
+  padding: 28px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.learning-preview h2,
+.first-course-note h2 {
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  line-height: 1.35;
+}
+.learning-preview ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.learning-preview li {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+}
+.learning-preview li + li {
+  border-top: 1px solid var(--color-line);
+}
+.learning-preview li > span {
+  color: var(--color-accent);
+  font: 0.8rem var(--font-code);
+  padding-top: 4px;
+}
+.learning-preview h3 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+.learning-preview li p,
+.first-course-note p {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+.first-course-note .subject-tag {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.first-course-note .meta {
+  margin-top: 24px;
+}
+.hero.member-continue {
+  gap: 28px;
+}
+.member-heading h1 {
+  font-size: 2.5rem;
+  line-height: 1.15;
+}
+.member-heading .meta {
+  margin-top: 12px;
+}
+.member-continue .continue-row {
+  width: 100%;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+}
+.member-continue .continue-card {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+  box-shadow: none;
+}
+.member-continue .continue-card h2 {
+  font-size: 1.65rem;
+  margin: 16px 0 8px;
+  line-height: 1.3;
+}
+.resume-step {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  margin-bottom: 20px;
+}
+.member-continue .continue-progress {
+  margin-bottom: 24px;
+}
+.member-continue .activity-card {
+  background: var(--color-surface);
+}
+.course-action {
+  margin-left: auto;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .public-welcome,
+  .member-start {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 32px;
+  }
+  .welcome-copy h1 {
+    font-size: 2.5rem;
+  }
+  .member-continue .continue-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-preview,
+  .first-course-note,
+  .member-continue .continue-card {
+    padding: 22px;
+  }
+}
+@media (max-width: 420px) {
+  .pill-nav a,
+  .pill-nav .sign-out {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .pill-nav .wordmark {
+    padding-inline: 6px;
+  }
+  .pill-nav .wordmark svg {
+    height: 16px;
+  }
+  .welcome-copy .actions {
+    gap: 8px;
+  }
+}
+
+.home .welcome-note {
+  margin-top: 16px;
+}
+
+/* Keep accessibility independent of the optional vertical workspace layout. */
+@media (prefers-reduced-motion: reduce) {
+  :root .unit .app *,
+  :root .unit .app *::before,
+  :root .unit .app *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .unit > .unit-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+  .unit .unit-course-progress,
+  .unit .unit-course {
+    display: none;
+  }
+  .unit .unit-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .unit .step-bar {
+    min-width: 0;
+    gap: 4px;
+  }
+  .unit .step-item + .step-item a::before {
+    min-width: 8px;
+    margin-right: 4px;
+  }
+  .unit .step-item a {
+    gap: 6px;
+    padding-right: 4px;
+  }
+  .unit .step-text,
+  .unit .step-state {
+    display: block;
+  }
+  .unit .step-name {
+    font-size: 0.85rem;
+  }
+  .unit .step-no {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.home #courses-title {
+  scroll-margin-top: calc(var(--bar-h) + 16px);
+}
+@media (max-width: 600px) {
+  .home .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .course-card,
+  .home .planned-card {
+    min-width: 0;
+  }
+}

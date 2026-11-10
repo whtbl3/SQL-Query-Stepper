@@ -1,0 +1,403 @@
+/* Spec 050: a vertical query workspace. Schema rail removed at the user's request. */
+.unit.learning-workspace {
+  --color-bg: #17191d;
+  --color-surface: #1d2025;
+  --color-surface-2: #252930;
+  --color-surface-3: #30353e;
+  --color-line: #454b55;
+  --color-line-2: #707985;
+  --color-text: #f1f3f5;
+  --color-text-2: #d5d9df;
+  --color-muted: #b5bdc8;
+  --color-faint: #aab3bf;
+  --color-accent: #91c9f5;
+  --color-accent-ink: #17191d;
+  --color-focus: #91c9f5;
+  --color-success: #8cdbab;
+  --color-error: #f3a4a4;
+  --color-lime: #8cdbab;
+  --level: #91c9f5;
+  --level-basic: #91c9f5;
+  --level-intermediate: #91c9f5;
+  --level-advanced: #91c9f5;
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --raised: var(--color-surface-2);
+  --border: var(--color-line);
+  --text: var(--color-text);
+  --muted: var(--color-muted);
+  --faint: var(--color-faint);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-ink);
+  --ok: var(--color-success);
+  --bad: var(--color-error);
+  --syntax-keyword: #91c9f5;
+  --syntax-string: #d5d9df;
+  --syntax-number: #d5d9df;
+  --syntax-fn: #91c9f5;
+  --syntax-punct: #b5bdc8;
+  --clause-other: #91c9f5;
+  --clause-subquery: #91c9f5;
+  --clause-setop: #91c9f5;
+  --agg-0: #c9b3f5;
+  --agg-1: #c9b3f5;
+  --agg-2: #c9b3f5;
+  --agg-3: #c9b3f5;
+  --agg-4: #c9b3f5;
+  --agg-5: #c9b3f5;
+  --match-0: #91c9f5;
+  --match-1: #91c9f5;
+  --match-2: #91c9f5;
+  --match-3: #91c9f5;
+  --match-4: #91c9f5;
+  --match-5: #91c9f5;
+  --match-6: #91c9f5;
+  --match-7: #91c9f5;
+  --status-kept: #8cdbab;
+  --status-added: #8cdbab;
+  --status-removed: #f3a4a4;
+  --status-null: #b5bdc8;
+  --lesson-group: #c9b3f5;
+  --clause-from: #91c9f5;
+  --clause-join: #91c9f5;
+  --clause-where: #91c9f5;
+  --clause-group: #c9b3f5;
+  --clause-having: #91c9f5;
+  --clause-window: #91c9f5;
+  --clause-select: #91c9f5;
+  --clause-distinct: #91c9f5;
+  --clause-order: #91c9f5;
+  --clause-limit: #91c9f5;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.learning-workspace > .unit-head {
+  grid-column: 1;
+  padding: 20px 28px 0;
+}
+.learning-workspace .unit-title h1 {
+  font: 600 1.8rem / 1.2 var(--font-body);
+}
+.learning-workspace > .unit-body,
+.learning-workspace.with-rail > .unit-body,
+.learning-workspace.stepper-hidden > .unit-body {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: auto;
+  min-width: 0;
+}
+.learning-workspace .unit-column {
+  flex: none;
+  padding: 20px 28px;
+  overflow: visible;
+  max-width: none;
+}
+.learning-workspace:not(.stepper-hidden) .unit-column {
+  max-height: 32vh;
+  overflow-y: auto;
+}
+.learning-workspace .unit-column > * {
+  width: 100%;
+}
+.learning-workspace.with-rail > .unit-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 12px;
+}
+.learning-workspace .learn-contents.rail {
+  display: block;
+}
+.learning-workspace .unit-stepper {
+  flex: 1 0 580px;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  box-shadow: none;
+  border-top: 1px solid var(--color-line);
+}
+.learning-workspace .app.embedded {
+  display: block;
+  overflow: visible;
+  height: 100%;
+  background: var(--color-bg);
+}
+.learning-workspace .app.embedded .workspace {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 28px 32px;
+  gap: 20px;
+  overflow: visible;
+}
+.learning-workspace .app.embedded .editor-pane,
+.learning-workspace .app.embedded .editor-pane.solo {
+  display: block;
+  padding: 0;
+  overflow: visible;
+}
+.learning-workspace .app.embedded .editor-pane > .editor {
+  height: 220px;
+}
+.learning-workspace .app.embedded .editor-lower,
+.learning-workspace .app.embedded .pane-divider,
+.learning-workspace .app.embedded .pane-split {
+  display: none;
+}
+.learning-workspace .app.embedded .steps-pane {
+  padding: 0;
+  overflow: visible;
+}
+.learning-workspace .pipeline.stepper {
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0;
+}
+.learning-workspace .pipeline.stepper li {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+.learning-workspace .pipeline.stepper li::before,
+.learning-workspace .pipeline.stepper li::after,
+.learning-workspace .pipeline .step-node,
+.learning-workspace .pipeline .step-detail,
+.learning-workspace .pipeline .step-count {
+  display: none;
+}
+.learning-workspace .pipeline .step {
+  display: flex;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  box-shadow: none;
+}
+.learning-workspace .pipeline .step-keyword {
+  display: flex;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: inherit;
+}
+.learning-workspace .pipeline .step-order {
+  display: inline;
+  color: inherit;
+}
+.learning-workspace .pipeline .done .step {
+  color: var(--color-muted);
+  background: var(--color-bg);
+}
+.learning-workspace .pipeline .step[aria-current="step"] {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.learning-workspace .steps-track {
+  position: sticky;
+  top: 0;
+  margin-top: 0;
+  padding-top: 0;
+  background: var(--color-bg);
+}
+.learning-workspace .player {
+  border: 0;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.learning-workspace .player-count {
+  color: var(--color-text);
+}
+.learning-workspace .result-head > code {
+  display: none;
+}
+.learning-workspace .result-head {
+  box-shadow: none;
+}
+.learning-workspace .data tr.status-kept td {
+  background-color: #8cdbab14;
+}
+.learning-workspace .data tr.status-removed td:not(.rownum) {
+  opacity: 1;
+  color: var(--status-removed);
+  text-decoration-color: var(--status-removed);
+}
+.learning-workspace .data tr.status-matched {
+  --status: var(--color-accent);
+}
+.learning-workspace .outline-table tr.group-head > *,
+.learning-workspace .outline-table tr.group-member > * {
+  background: #c9b3f512;
+}
+.learning-workspace .outline-table tr.group-head > :first-child,
+.learning-workspace .outline-table tr.group-member > :first-child {
+  border-left: 3px solid var(--lesson-group);
+}
+.learning-workspace .outline-table tr.group-head > * {
+  border-top: 2px solid var(--lesson-group);
+}
+.learning-workspace .group-identity {
+  color: var(--lesson-group);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.learning-workspace .group-legend li::before {
+  background: var(--lesson-group);
+}
+.learning-workspace :is(button, a, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.learning-workspace :is(button, .btn) {
+  box-shadow: none;
+}
+.learning-workspace .btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.learning-workspace .data {
+  background: var(--color-surface);
+}
+.learning-workspace .step-table::after {
+  display: none;
+}
+/* No stagger: a whole step settles within 200ms. */
+:root[data-motion="on"] .learning-workspace .result {
+  animation-duration: 200ms;
+}
+.learning-workspace .app *,
+.learning-workspace .app *::before,
+.learning-workspace .app *::after {
+  animation-duration: 200ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 150ms !important;
+}
+@media (max-width: 900px) {
+  .unit.learning-workspace {
+    height: auto;
+    min-height: calc(100vh - var(--bar-h));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .learning-workspace > .unit-head {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .learning-workspace > .unit-body,
+  .learning-workspace.with-rail > .unit-body,
+  .learning-workspace.stepper-hidden > .unit-body {
+    grid-column: 1;
+    overflow: visible;
+  }
+  .learning-workspace .unit-column,
+  .learning-workspace .app.embedded .workspace {
+    padding: 16px;
+  }
+  .learning-workspace:not(.stepper-hidden) .unit-column {
+    max-height: none;
+  }
+  .learning-workspace .unit-course-progress,
+  .learning-workspace .unit-course {
+    display: none;
+  }
+  .learning-workspace .unit-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-workspace .unit-stepper {
+    min-height: 580px;
+  }
+  .learning-workspace.with-rail > .unit-body {
+    display: flex;
+  }
+  .learning-workspace .learn-contents.rail {
+    position: static;
+    margin: 0;
+    padding: 16px;
+  }
+  .learning-workspace .step-table {
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .learning-workspace .app *,
+  :root .learning-workspace .app *::before,
+  :root .learning-workspace .app *::after,
+  :root .learning-workspace *,
+  :root .learning-workspace *::before,
+  :root .learning-workspace *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.learning-workspace .player-buttons .icon-button {
+  width: auto;
+  padding-inline: 10px;
+  gap: 6px;
+}
+.learning-workspace .cm-editor.cm-focused {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+/* Keep every clause readable at narrow widths. */
+.learning-workspace .pipeline.stepper li.compact,
+.learning-workspace .pipeline.stepper li.tiny,
+.learning-workspace .pipeline.stepper:has(li.compact) li:not(.compact),
+.learning-workspace .pipeline.stepper:has(li.tiny) li:not(.compact) {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+}
+.learning-workspace .pipeline.stepper li .step-keyword {
+  display: flex;
+  max-width: none;
+  overflow: visible;
+  color: inherit;
+}
+.learning-workspace .pipeline.stepper li .step-order {
+  display: inline;
+  position: static;
+  margin: 0;
+  color: inherit;
+}
+.learning-workspace .pipeline.stepper li .step {
+  padding: 8px 12px;
+  flex-direction: row;
+}
+.learning-workspace .player-buttons .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+@media (max-width: 900px) {
+  .learning-workspace .step-bar {
+    min-width: 0;
+    gap: 4px;
+  }
+  .learning-workspace .step-item + .step-item a::before {
+    min-width: 8px;
+    margin-right: 4px;
+  }
+  .learning-workspace .step-item a {
+    gap: 6px;
+    padding-right: 4px;
+  }
+  .learning-workspace .step-text {
+    display: block;
+  }
+  .learning-workspace .step-name {
+    font-size: 0.85rem;
+  }
+  .learning-workspace .step-state {
+    display: block;
+  }
+  .learning-workspace .step-no {
+    width: 24px;
+    height: 24px;
+  }
+}

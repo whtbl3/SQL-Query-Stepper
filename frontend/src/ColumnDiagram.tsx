@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Step } from "./api";
 import { type ColumnPoint, columnDiagram, columnSummary, litColumns } from "./columnDiagram";
+import { t } from "./lang";
 
 const ROW = 34;
 const GAP = 120;
@@ -51,12 +52,12 @@ export function ColumnDiagram({
       <figcaption className="visually-hidden">{columnSummary(model)}</figcaption>
       <div className="column-diagram-scroll">
         <div className="column-diagram-head" aria-hidden="true">
-          <span>Cột đầu vào</span>
+          <span>{t("Cột đầu vào", "Columns in")}</span>
           <span />
-          <span>SELECT trả về</span>
+          <span>{t("SELECT trả về", "SELECT returns")}</span>
         </div>
         <div className="column-diagram-grid" style={{ height }}>
-          <ol className="column-side inputs" aria-label="Cột đầu vào">
+          <ol className="column-side inputs" aria-label={t("Cột đầu vào", "Columns in")}>
             {model.inputs.map((c, i) => (
               <li key={`${c.name}-${i}`} style={{ height: ROW }}>
                 <button
@@ -70,7 +71,9 @@ export function ColumnDiagram({
                   aria-pressed={pinned?.side === "in" && pinned.index === i}
                 >
                   <span className="col-chip-name">{c.name}</span>
-                  {!c.kept && <span className="col-chip-note">không được chọn</span>}
+                  {!c.kept && (
+                    <span className="col-chip-note">{t("không được chọn", "not selected")}</span>
+                  )}
                 </button>
               </li>
             ))}
@@ -93,7 +96,7 @@ export function ColumnDiagram({
               );
             })}
           </svg>
-          <ol className="column-side outputs" aria-label="Cột đầu ra">
+          <ol className="column-side outputs" aria-label={t("Cột đầu ra", "Columns out")}>
             {model.outputs.map((c, o) => (
               <li key={`${c.name}-${o}`} style={{ height: ROW }}>
                 <button

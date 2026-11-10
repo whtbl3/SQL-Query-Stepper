@@ -675,7 +675,7 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   // Measured at rest: the step's slide-in moves it sideways while it plays.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Mở Stepper" }).click();
+  await page.getByRole("button", { name: "Mở Sandbox" }).click();
   // Beside a lesson a run shows its result first; the steps open on request (spec 049).
   await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
@@ -705,10 +705,11 @@ test("the run order and the player stay in view while the step's table scrolls",
   // Beside a lesson the whole column scrolls; the run order sticks to its top too. A long,
   // narrow table (24 months, 4 columns) scrolls with the column.
   await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Chạy trong Stepper" }).last().click();
+  await page.getByRole("button", { name: "Chạy trong Sandbox" }).last().click();
   await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  const column = page.locator(".unit-stepper .workspace");
+  // Spec 050: the lesson and Stepper share the center scroll area.
+  const column = page.locator(".unit-body");
   await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect.poll(() => column.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
   const columnTop = (await box(column)).y;
@@ -716,11 +717,16 @@ test("the run order and the player stay in view while the step's table scrolls",
   expect(Math.abs(lessonTrack.y - columnTop)).toBeLessThan(2);
   await expect(page.locator(".unit-stepper .player")).toBeInViewport();
   // A table that scrolls with the column keeps its heads just under the track.
-  const head = await box(
-    page
-      .locator(".unit-stepper .steps-pane > .result > .result-scroll:not(.wide) > .data th")
-      .first(),
-  );
-  expect(head.y).toBeGreaterThanOrEqual(lessonTrack.y + lessonTrack.height - 2);
-  expect(head.y).toBeLessThan(lessonTrack.y + lessonTrack.height + 4);
+  // The result's entrance settles within 200ms; measure its sticky header after it settles.
+  await expect
+    .poll(async () => {
+      const head = await box(
+        page
+          .locator(".unit-stepper .steps-pane > .result > .result-scroll:not(.wide) > .data th")
+          .first(),
+      );
+      const track = await box(page.locator(".unit-stepper .steps-track"));
+      return Math.abs(head.y - track.y - track.height);
+    })
+    .toBeLessThan(4);
 });

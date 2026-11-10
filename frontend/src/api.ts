@@ -308,10 +308,12 @@ export async function runQuery(
   sql: string,
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
+  demo = false,
+  language: "vi" | "en" = "vi",
 ): Promise<{ steps: Step[]; tables: QueryTable[]; meaning: QueryMeaning | null }> {
   const data = await post<{ steps: Step[]; tables?: QueryTable[]; meaning?: QueryMeaning | null }>(
     "/api/steps",
-    { sql, outer_rows: outerRows, rounds },
+    { sql, outer_rows: outerRows, rounds, demo, language },
   );
   return { steps: data.steps, tables: data.tables ?? [], meaning: data.meaning ?? null };
 }
@@ -320,8 +322,10 @@ export async function runSteps(
   sql: string,
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
+  demo = false,
+  language: "vi" | "en" = "vi",
 ): Promise<Step[]> {
-  return (await runQuery(sql, outerRows, rounds)).steps;
+  return (await runQuery(sql, outerRows, rounds, demo, language)).steps;
 }
 
 /** Rows one result has and the other lacks (spec 040): how many, and a few of them. */

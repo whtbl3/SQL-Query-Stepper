@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Step } from "./api";
 import { clauseOf, stepDetail, stepKeyword } from "./clause";
 import { ClauseIcon } from "./icons";
+import { t } from "./lang";
 import { density, folded } from "./pipelineLayout";
 import { previousInScope, rowsInOut } from "./stepSummary";
 import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepView";
@@ -9,7 +10,7 @@ import { type ScopeGroup, cteResultStep, keptCount, scopeGroups } from "./stepVi
 interface Props {
   steps: Step[];
   current: number;
-  onSelect: (index: number) => void;
+  onSelect?: (index: number) => void;
   /** Following a row (spec 025): the steps it passes, and the one that removed it. */
   traceSteps?: Set<number>;
   traceRemoved?: number | null;
@@ -19,6 +20,7 @@ interface Props {
  *  With CTEs, the steps that build each CTE are grouped under its name, and each group
  *  says which CTEs it reads (a link to the step holding that CTE's table). */
 export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = null }: Props) {
+  const Node = onSelect ? "button" : "span";
   const counts = steps.map(keptCount);
   const groups = scopeGroups(steps);
   const host = useRef<HTMLDivElement>(null);
@@ -74,7 +76,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
   const boxes = (group: ScopeGroup) => (
     <ol
       className="pipeline stepper"
-      aria-label={groups.length > 1 ? undefined : "Các bước của câu lệnh"}
+      aria-label={groups.length > 1 ? undefined : t("Các bước của câu lệnh", "The query's steps")}
     >
       {steps.slice(group.start, group.end).map((step, k) => {
         const i = group.start + k;
@@ -97,12 +99,12 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
               .filter(Boolean)
               .join(" ")}
           >
-            <button
-              type="button"
+            <Node
+              type={onSelect ? "button" : undefined}
               className="step"
               title={`${stepKeyword(step)} ${stepDetail(step)}`}
               aria-current={i === current ? "step" : undefined}
-              onClick={() => onSelect(i)}
+              onClick={onSelect ? () => onSelect(i) : undefined}
             >
               <span className="step-node" aria-hidden="true">
                 <ClauseIcon kind={step.kind} label={step.label} />
@@ -139,7 +141,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
               <span className="step-detail">{stepDetail(step)}</span>
               <span className="step-count">
                 {counts[i]}
-                <span className="rows-word"> dòng</span>
+                <span className="rows-word"> {t("dòng", counts[i] === 1 ? "row" : "rows")}</span>
                 {change !== 0 && (
                   <span className={change < 0 ? "fewer" : "more"}>
                     {" "}
@@ -147,7 +149,7 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
                   </span>
                 )}
               </span>
-            </button>
+            </Node>
           </li>
         );
       })}
@@ -162,11 +164,11 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
     return (
       <ol className="pipeline stepper">
         <li className={passed ? "done folded-node" : "later folded-node"}>
-          <button
-            type="button"
+          <Node
+            type={onSelect ? "button" : undefined}
             className="step"
-            title={`Hiện ${n} bước của ${group.scope}`}
-            onClick={() => setOpened((o) => new Set([...o, group.start]))}
+            title={t(`Hiện ${n} bước của ${group.scope}`, `Show the ${n} steps of ${group.scope}`)}
+            onClick={onSelect ? () => setOpened((o) => new Set([...o, group.start])) : undefined}
           >
             <span className="step-node" aria-hidden="true">
               <ClauseIcon kind="nested" />
@@ -184,10 +186,12 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
               )}
             </span>
             <span className="step-keyword">
-              {n} {n === 1 ? "step" : "steps"}
+              {n} {t("bước", n === 1 ? "step" : "steps")}
             </span>
-            <span className="step-count">{rows} dòng</span>
-          </button>
+            <span className="step-count">
+              {rows} {t("dòng", rows === 1 ? "row" : "rows")}
+            </span>
+          </Node>
         </li>
       </ol>
     );
@@ -205,44 +209,53 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
     <div
       ref={host}
       className={stepped ? "pipeline-groups stepped" : "pipeline-groups"}
-      aria-label="Các bước của câu lệnh"
+      aria-label={t("Các bước của câu lệnh", "Query steps")}
     >
       {groups.map((group, gi) => {
-        const name = group.scope ?? "main query";
+        const name = group.scope ?? t("câu lệnh chính", "main query");
         return (
           <section
             key={group.start}
             className={`pipeline-group${group.scope === null ? " main" : ""}${isFolded[gi] ? " folded" : ""}`}
             // Groups share the width by how many steps they show, so no side is left empty.
             style={isFolded[gi] ? undefined : { flexGrow: group.end - group.start }}
-            aria-label={group.scope ?? "Câu lệnh chính"}
+            aria-label={group.scope ?? t("Câu lệnh chính", "Main query")}
           >
             <header className="pipeline-group-head">
               <span className="pipeline-group-name">{groupTitle(group, steps)}</span>
-              {group.reads.map((source) => {
-                const target = cteResultStep(steps, source, group.start);
-                return (
-                  <button
-                    key={source}
-                    type="button"
-                    className="reads"
-                    title={`${name} đọc ${source}: đến bước chứa các dòng của nó`}
-                    disabled={target === null}
-                    onClick={() => target !== null && onSelect(target)}
-                  >
-                    đọc <code>{source}</code>
-                    {target !== null && <span className="reads-step"> (bước {target + 1})</span>}
-                  </button>
-                );
-              })}
+              {onSelect &&
+                group.reads.map((source) => {
+                  const target = cteResultStep(steps, source, group.start);
+                  return (
+                    <button
+                      key={source}
+                      type="button"
+                      className="reads"
+                      title={t(
+                        `${name} đọc ${source}: đến bước chứa các dòng của nó`,
+                        `${name} reads ${source}: go to the step that holds its rows`,
+                      )}
+                      disabled={target === null}
+                      onClick={() => target !== null && onSelect(target)}
+                    >
+                      {t("đọc", "reads")} <code>{source}</code>
+                      {target !== null && (
+                        <span className="reads-step">
+                          {" "}
+                          ({t("bước", "step")} {target + 1})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               {/* Last, at the right edge. Only a group that would fold: not the one holding the
                   current step. */}
               {opened.has(group.start) && !(current >= group.start && current < group.end) && (
                 <button
                   type="button"
                   className="icon-button fold"
-                  aria-label={`Thu gọn ${group.scope}`}
-                  title="Thu nhóm này lại thành một nút"
+                  aria-label={t(`Thu gọn ${group.scope}`, `Fold ${group.scope}`)}
+                  title={t("Thu nhóm này lại thành một nút", "Fold this group back into one node")}
                   onClick={() => setOpened((o) => new Set([...o].filter((s) => s !== group.start)))}
                 >
                   <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
@@ -269,20 +282,27 @@ export function Pipeline({ steps, current, onSelect, traceSteps, traceRemoved = 
 /** "Main query", "WITH big", "subquery p" (in FROM / JOIN), "subquery 1 (WHERE)",
  *  "query 1" (a query of a set operation). */
 function groupTitle(group: ScopeGroup, steps: Step[]) {
-  if (group.scope === null) return "Câu lệnh chính";
+  if (group.scope === null) return t("Câu lệnh chính", "Main query");
   const iterations = steps.slice(group.start, group.end).find((s) => s.kind === "iterations");
   if (iterations) {
     const last = (iterations.detail?.rounds?.length ?? 1) - 1;
     return (
       <>
         WITH RECURSIVE <code>{group.scope}</code>
-        {iterations.detail?.chosen != null && `, vòng ${iterations.detail.chosen} / ${last}`}
+        {iterations.detail?.chosen != null &&
+          t(
+            `, vòng ${iterations.detail.chosen} / ${last}`,
+            `, round ${iterations.detail.chosen} of ${last}`,
+          )}
       </>
     );
   }
   const first = steps[group.start];
   if (first.kind === "per_row") {
-    return `${group.scope}, một lần mỗi dòng: dòng ngoài ${(first.detail?.chosen ?? 0) + 1} / ${first.rows.length}`;
+    return t(
+      `${group.scope}, một lần mỗi dòng: dòng ngoài ${(first.detail?.chosen ?? 0) + 1} / ${first.rows.length}`,
+      `${group.scope}, once per row: outer row ${(first.detail?.chosen ?? 0) + 1} of ${first.rows.length}`,
+    );
   }
   const kind = steps[group.end - 1].detail?.cte_result?.kind;
   // Subqueries in expressions and the queries of a set operation are named by number.
@@ -291,7 +311,7 @@ function groupTitle(group: ScopeGroup, steps: Step[]) {
   }
   return (
     <>
-      {kind === "from" ? "subquery" : "WITH"} <code>{group.scope}</code>
+      {kind === "from" ? t("truy vấn con", "subquery") : "WITH"} <code>{group.scope}</code>
     </>
   );
 }

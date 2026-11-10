@@ -1,16 +1,20 @@
 import "@fontsource/geist/400.css";
 import "@fontsource/geist/500.css";
 import "@fontsource/geist/600.css";
+import "@fontsource/geist/800.css";
 import "@fontsource/geist-mono/400.css";
 import "@fontsource/geist-mono/500.css";
+import "@fontsource/geist-mono/600.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
+import "./learn/workspace.css";
 import { useEffect, useState } from "react";
 import { Stepper } from "./App";
 import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
+import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
 import { UnitPage } from "./learn/UnitPage";
@@ -44,8 +48,12 @@ export function Shell() {
 
   useEffect(() => {
     document.title =
-      route.name === "sandbox" ? "SQL Query Stepper, Stepwise" : "Stepwise: learn step by step";
-  }, [route.name]);
+      route.name === "sandbox"
+        ? "Sandbox, Chalkline"
+        : route.name === "practice"
+          ? `${route.area === "modeling" ? "Thiết kế dữ liệu" : "Phỏng vấn"}, Chalkline`
+          : "Chalkline: học dữ liệu từng bước";
+  }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
   // Promise from scrollTo, and an effect must return nothing or its cleanup function.
@@ -81,14 +89,20 @@ export function Shell() {
       <LearnBar
         route={route}
         signedIn={signedIn}
+        homeLanding={route.name === "home" && !signedIn}
         onSignIn={() => setAsked(true)}
         onSignOut={leave}
       />
       {/* Keyed by screen; a lesson's steps share one key, so its Stepper is kept between them. */}
       <ScreenError key={route.name === "unit" ? `unit:${route.unit}` : JSON.stringify(route)}>
         {route.name === "home" && (
-          <Home progress={progress} name={signedIn ? session.name : null} />
+          <Home
+            progress={progress}
+            name={signedIn ? session.name : null}
+            onSignIn={() => setAsked(true)}
+          />
         )}
+        {route.name === "practice" && <PracticePage area={route.area} />}
         {route.name === "course" && (
           <CoursePage
             courseId={route.course}

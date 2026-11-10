@@ -221,3 +221,32 @@ export function writeDroppedColumns(on: boolean): void {
     // No storage: the choice lasts until the page closes.
   }
 }
+
+const THEME_KEY = "chalkline.theme";
+
+export type Theme = "light" | "dark";
+
+/** The chosen theme; with no choice, the system's colour scheme decides. */
+export function readTheme(): Theme {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    // No storage: follow the system.
+  }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+export function applyTheme(theme: Theme, remember: boolean): void {
+  document.documentElement.dataset.theme = theme;
+  if (!remember) return;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Not remembered; the theme still applies for this visit.
+  }
+}
+
+export function currentTheme(): Theme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}

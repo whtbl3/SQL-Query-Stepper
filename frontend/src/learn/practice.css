@@ -1,0 +1,503 @@
+/* The Practice pages (PracticePage.tsx): Data Modeling and Interviews, in Home's language:
+   a green board for what the area trains, then its exercises on the paper ground. */
+.practice.page {
+  max-width: none;
+  padding: 0;
+}
+/* The bar lines up with the page's wide measure, as on Home. */
+.learn:has(.practice) .pill-nav {
+  width: var(--home-measure);
+}
+
+/* ---------- The board ---------- */
+.practice-hero {
+  --landing-line: color-mix(in srgb, var(--color-mint-chalk) 27%, transparent);
+  --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
+  --landing-accent: var(--color-yellow-chalk);
+  --color-focus: var(--color-yellow-chalk);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  padding: clamp(56px, 9svh, 104px) var(--home-gutter) clamp(72px, 11svh, 128px);
+  background-color: var(--color-board-green);
+  background-image: linear-gradient(90deg, #cbe5d316 1px, transparent 1px),
+    linear-gradient(#cbe5d316 1px, transparent 1px),
+    linear-gradient(90deg, #cbe5d30e 1px, transparent 1px),
+    linear-gradient(#cbe5d30e 1px, transparent 1px);
+  background-size: 68px 68px, 68px 68px, 272px 272px, 272px 272px;
+  background-position: left bottom;
+  color: var(--color-chalk-white);
+}
+.ui .practice-hero h1 {
+  margin-block: 28px 22px;
+  font-family: var(--font-body);
+  font-size: clamp(44px, 5.4vw, 80px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1.06;
+  color: var(--color-chalk-white);
+}
+.practice-hero h1 span {
+  display: block;
+  color: var(--color-yellow-chalk);
+}
+.ui .practice-hero .lead {
+  max-width: 600px;
+  color: var(--landing-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.practice-process {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--landing-line);
+  list-style: none;
+}
+.practice-process li {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--landing-line);
+  font-size: 15px;
+  font-weight: 600;
+}
+.practice-process span {
+  color: var(--color-yellow-chalk);
+  font: 400 11px / 1 var(--font-code);
+}
+
+/* ---------- The exercises ---------- */
+.practice-catalog {
+  padding: clamp(54px, 7vw, 96px) var(--home-gutter);
+}
+.practice-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ui .practice-head h2 {
+  font-family: var(--font-body);
+  font-size: clamp(32px, 4.2vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+}
+.practice-count {
+  color: var(--color-muted);
+  font: 12px / 1.5 var(--font-code);
+  white-space: nowrap;
+}
+.practice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-block: 32px 28px;
+}
+.practice .pills button {
+  border-radius: 4px;
+}
+.practice .pills button[aria-pressed="true"] {
+  background: var(--color-deep-teal);
+  box-shadow: none;
+  color: var(--color-paper-white);
+}
+.practice-search {
+  flex: 1 1 240px;
+  max-width: 360px;
+  margin-left: auto;
+}
+.practice-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  background: var(--color-paper-white);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.practice-search input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-grid.interviews {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.practice-grid li {
+  display: flex;
+}
+.ui .practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 24px;
+  border: 1px solid var(--color-grid-line);
+  border-radius: 0;
+  background: var(--color-paper-white);
+  color: var(--color-graphite-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.ui .practice-card:hover {
+  border-color: var(--color-deep-teal);
+}
+.ui .practice-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.practice-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.practice-index {
+  color: var(--color-deep-teal);
+  font: 11px / 1.5 var(--font-code);
+  letter-spacing: 0.04em;
+}
+.practice-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-2);
+  font: 11px / 1.5 var(--font-code);
+}
+.practice-level::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-mint-chalk);
+  box-shadow: inset 0 0 0 1px #0b2e2a40;
+}
+.practice-level.medium::before {
+  background: var(--color-yellow-chalk);
+}
+.practice-level.hard::before {
+  background: var(--color-coral-chalk);
+}
+.practice-card strong {
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.practice-summary {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.practice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.practice-tags span {
+  padding: 2px 8px;
+  border: 1px solid var(--color-grid-line);
+  background: var(--color-notebook-beige);
+  color: var(--color-text-2);
+  font: 11px / 1.6 var(--font-code);
+}
+.practice-open {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-grid-line);
+  color: var(--color-deep-teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+.practice-tags + .practice-open {
+  margin-block-start: 14px;
+}
+.practice-grid li .practice-open {
+  margin-top: auto;
+}
+.practice-empty {
+  padding: 48px 24px;
+  border: 1px dashed var(--color-line-2);
+  color: var(--color-muted);
+  text-align: center;
+}
+.ui .practice-note {
+  margin-top: 28px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* ---------- The exercise, over the page ---------- */
+.practice-dialog {
+  width: min(760px, calc(100% - 32px));
+  max-height: calc(100svh - 48px);
+  padding: 0;
+  border: 1px solid var(--color-grid-line);
+  border-radius: 6px;
+  background: var(--color-paper-white);
+  color: var(--color-graphite-ink);
+  box-shadow: 0 30px 60px -30px #0b2e2a80;
+}
+.practice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.practice-dialog::backdrop {
+  background: #0b2e2a99;
+}
+.practice-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 28px;
+  border-bottom: 1px solid var(--color-grid-line);
+  color: var(--color-deep-teal);
+  font: 11px / 1.5 var(--font-code);
+  letter-spacing: 0.06em;
+}
+.practice-dialog > header button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+.practice-dialog > header button:hover {
+  background: var(--color-notebook-beige);
+}
+.practice-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  overflow: auto;
+}
+.ui .practice-dialog h2 {
+  font-family: var(--font-body);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+.ui .practice-dialog .lead {
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.ui .practice-dialog h3,
+.interview-pad label > span,
+.interview-pad legend {
+  margin-top: 10px;
+  color: var(--color-deep-teal);
+  font: 600 11px / 1.5 var(--font-code);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.practice-points {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.practice-dialog :is(input, select, textarea) {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  background: var(--color-chalk-white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.practice-dialog :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.ui .practice-dialog .btn {
+  align-self: start;
+  border-radius: 4px;
+}
+
+.schema-pad,
+.interview-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.schema-tables {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.schema-tables table {
+  width: 100%;
+  border: 1px solid var(--color-grid-line);
+  border-collapse: collapse;
+  background: var(--color-chalk-white);
+  font: 13px / 1.5 var(--font-code);
+}
+.schema-tables caption {
+  padding: 8px 12px;
+  background: var(--color-board-green);
+  color: var(--color-chalk-white);
+  font-weight: 600;
+  text-align: left;
+}
+.schema-tables :is(th, td) {
+  padding: 6px 12px;
+  border-top: 1px solid var(--color-grid-line);
+  font-weight: 400;
+  text-align: left;
+}
+.schema-tables td {
+  color: var(--color-muted);
+  text-align: right;
+}
+.schema-tables td[colspan] {
+  text-align: left;
+}
+.schema-pad form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schema-pad form input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.schema-pad form button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-deep-teal);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-deep-teal);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.schema-pad form button:hover {
+  background: var(--color-notebook-beige);
+}
+.schema-message {
+  display: block;
+  padding: 12px 14px;
+  background: var(--color-notebook-beige);
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.interview-pad > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.interview-pad textarea {
+  min-height: 168px;
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.interview-pad fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.interview-pad legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.interview-pad fieldset label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.interview-pad input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--color-deep-teal);
+}
+.interview-progress,
+.interview-actions output {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.interview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .practice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .practice-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-search {
+    max-width: none;
+    margin-left: 0;
+  }
+}
+@media (max-width: 640px) {
+  .practice-grid,
+  .practice-grid.interviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-head {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+  }
+  .ui .practice-card {
+    padding: 20px;
+  }
+  .practice-dialog-body {
+    padding: 20px;
+  }
+  .practice-dialog > header {
+    padding-left: 20px;
+  }
+}

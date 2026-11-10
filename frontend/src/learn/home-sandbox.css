@@ -1,0 +1,265 @@
+/* Hallmark · component: Sandbox preview · genre: modern-minimal · theme: Hybrid V8 Chalk · v2.0.0 */
+/* SQL, execution order and results use the same surfaces and components as the Sandbox. */
+.home-sandbox {
+  --sandbox-shell: color-mix(in srgb, var(--color-board-green) 74%, black);
+  --sandbox-line: color-mix(in srgb, var(--color-mint-chalk) 28%, var(--sandbox-shell));
+  --sandbox-control-line: color-mix(in srgb, var(--color-mint-chalk) 53%, var(--sandbox-shell));
+  --bg: var(--sandbox-shell);
+  --panel: var(--color-board-green);
+  --raised: var(--color-deep-teal);
+  --border: var(--sandbox-line);
+  --text: var(--color-chalk-white);
+  --muted: var(--landing-muted);
+  --faint: var(--landing-muted);
+  --accent: var(--color-yellow-chalk);
+  --accent-text: var(--color-board-green);
+  --active-line: color-mix(in srgb, var(--raised) 60%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 18%, transparent);
+  /* The Sandbox's roles in chalk: bold blue keywords, purple functions, green strings, warm
+     numbers, punctuation stepped back; names stay chalk white. */
+  --syntax-keyword: var(--color-sky-chalk);
+  --syntax-string: var(--color-mint-chalk);
+  --syntax-number: var(--color-orange-chalk);
+  --syntax-punct: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--sandbox-shell));
+  --syntax-fn: var(--color-lavender-chalk);
+  --status-added: var(--color-mint-chalk);
+  --status-kept: var(--color-mint-chalk);
+  --status-removed: var(--color-coral-chalk);
+  --status-null: var(--color-orange-chalk);
+  --clause-from: var(--color-mint-chalk);
+  --clause-join: var(--color-pink-chalk);
+  --clause-where: var(--color-sky-chalk);
+  --clause-group: var(--color-lavender-chalk);
+  --clause-having: var(--color-lavender-chalk);
+  --clause-window: var(--color-sky-chalk);
+  --clause-select: var(--color-yellow-chalk);
+  --clause-order: var(--color-orange-chalk);
+  --clause-limit: var(--color-orange-chalk);
+  --clause-other: var(--color-mint-chalk);
+  --clause-subquery: var(--color-sky-chalk);
+  --clause-setop: var(--color-pink-chalk);
+  min-width: 0;
+  padding: clamp(12px, 1.5vw, 20px);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  scrollbar-color: var(--sandbox-control-line) var(--bg);
+}
+/* The examples sit in the query's own corner, not on a row above it. */
+.home-sandbox {
+  position: relative;
+}
+.home-sandbox-head {
+  position: absolute;
+  inset: calc(clamp(12px, 1.5vw, 20px) + 8px) calc(clamp(12px, 1.5vw, 20px) + 8px) auto;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.home-sandbox-head > * {
+  pointer-events: auto;
+}
+.home-sandbox .examples-menu {
+  position: static;
+}
+.home-sandbox .examples-menu summary {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--sandbox-line);
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: none;
+  color: var(--muted);
+  font: 500 12px / 1.6 var(--font-body);
+}
+.home-sandbox .examples-menu summary:hover,
+.home-sandbox .examples-menu[open] summary {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+.ui .home-sandbox :is(summary, .example):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.home-sandbox .home-sandbox-head .examples-menu .examples-popover {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px) auto;
+  width: min(360px, 100%);
+  max-height: min(var(--room, 360px), 56svh, 360px);
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--sandbox-control-line);
+  background: var(--bg);
+}
+.home-sandbox .home-sandbox-head .examples-menu.below .examples-popover {
+  inset: calc(100% + 8px) 0 auto auto;
+}
+.home-sandbox .examples.compact .example {
+  min-height: 48px;
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--text);
+}
+.home-sandbox .examples.compact .example:hover,
+.home-sandbox .examples.compact .example:active {
+  background: var(--raised);
+  border-color: var(--sandbox-control-line);
+}
+.home-sandbox .example-icon {
+  color: var(--color-mint-chalk);
+}
+.home-sandbox .example-title {
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.home-sandbox .example-text {
+  color: var(--muted);
+}
+.home-sandbox-query {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.home-sandbox-query .sql-editor,
+.home-sandbox-query .sql-editor .cm-editor {
+  min-height: 0;
+}
+.home-sandbox-query .sql-editor {
+  min-height: 104px;
+  max-height: 224px;
+  overflow: auto;
+}
+.home-sandbox-query .sql-editor .cm-editor {
+  font-size: 13.5px;
+}
+.home-sandbox-query .sql-editor .cm-line {
+  line-height: 1.6;
+}
+.home-sandbox-track {
+  min-height: 124px;
+  margin-block: 12px 8px;
+}
+.home-sandbox .pipeline-groups {
+  overflow-x: auto;
+}
+.home-sandbox .pipeline .step-keyword {
+  font-size: 12px;
+}
+.home-sandbox .pipeline .step-detail,
+.home-sandbox .pipeline .step-count {
+  font-size: 11px;
+}
+.home-sandbox .step[aria-current="step"] .step-node {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+/* The Sandbox's own player (PlayerBar), on the board's colours. */
+.home-sandbox .player {
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+}
+.home-sandbox .player-bar {
+  flex: 1 1 160px;
+}
+.home-sandbox-output {
+  height: clamp(240px, 31svh, 320px);
+  overflow: auto;
+}
+.home-sandbox .result {
+  min-height: 100%;
+}
+.ui .home-sandbox .result-head h2,
+.home-sandbox .result-summary {
+  color: var(--text);
+  font-size: 13px;
+}
+.ui .home-sandbox .result-head h2 {
+  text-wrap: balance;
+}
+.home-sandbox .result-head {
+  padding: 8px 12px;
+}
+.home-sandbox .result-head > code {
+  display: none;
+}
+.home-sandbox .result-scroll {
+  overflow: visible;
+  max-height: none;
+}
+.home-sandbox .data {
+  font-size: 12px;
+}
+.home-sandbox .data :is(th, td) {
+  padding: 4px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.home-sandbox .data .rownum {
+  width: 2.75em;
+}
+.home-sandbox .data .why {
+  min-width: 80px;
+}
+.home-sandbox .data .col-name {
+  display: inline;
+  font-size: 12px;
+}
+.home-sandbox .data :is(.num, .null, .col-kind) {
+  color: inherit;
+}
+.home-sandbox .data .status-removed td:not(.rownum) {
+  color: var(--color-coral-chalk);
+  opacity: 1;
+}
+.ui .home-sandbox .result-note {
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 12px;
+}
+.ui .home-sandbox-message {
+  display: block;
+  min-height: 394px;
+  padding-block: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ui .home-sandbox-message.failed {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  border: 1px dashed var(--sandbox-line);
+  border-radius: 4px;
+  color: var(--text);
+  text-align: center;
+}
+.ui .home-sandbox-message.failed .btn {
+  min-height: 36px;
+  padding-inline: 16px;
+  border: 1px solid var(--sandbox-control-line);
+  border-radius: 4px;
+  color: var(--text);
+}
+.ui .home-sandbox-message.failed .btn:hover {
+  background: var(--raised);
+  border-color: var(--accent);
+}
+.home-sandbox .truth {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-sandbox :is(.result, .step-node, .animate-rows tr) {
+    animation: none;
+  }
+}

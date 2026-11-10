@@ -1,3 +1,4 @@
+import { resolveContent } from "../content/index";
 import type { StepId, Unit } from "./curriculum";
 import { FIXTURES } from "./fixtures";
 
@@ -162,6 +163,7 @@ export function isLegacy(unitId: string): boolean {
 }
 
 export function hasContent(unit: Unit, step: StepId): boolean {
+  if (resolveContent(unit.id)) return step === "learn";
   const content = CONTENT[unit.id];
   if (!content || content.legacy) return false;
   if (step === "learn") return (content.learn?.blocks.length ?? 0) > 0;

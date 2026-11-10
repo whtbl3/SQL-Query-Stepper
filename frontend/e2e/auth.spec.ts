@@ -4,11 +4,13 @@ import { expect, test } from "@playwright/test";
  *  Intermediate and Advanced lessons ask for it. */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const SIGN_IN = { name: "Đăng nhập vào Stepwise" };
+const SIGN_IN = { name: "Đăng nhập vào Chalkline" };
 
 test("Home, a Basic lesson and the sandbox open without signing in", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Học dữ liệu từng bước một" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Học dữ liệu. Hiểu cách nó vận hành." }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
   // No activity card for nobody.
   await expect(page.locator(".activity-card")).toHaveCount(0);
@@ -16,15 +18,15 @@ test("Home, a Basic lesson and the sandbox open without signing in", async ({ pa
   await page.getByLabel("Tên").fill("admin");
   await page.getByLabel("Mật khẩu").fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
-  // Signed in, My Activity shows at once, before any lesson.
-  await expect(page.getByRole("heading", { name: "Bắt đầu học hôm nay" })).toBeVisible();
-  await expect(page.locator(".activity-card")).toContainText("0 XP");
+  // Signed in for the first time: choose a course, without empty activity statistics.
+  await expect(page.getByRole("heading", { name: "Chọn khóa để bắt đầu" })).toBeVisible();
+  await expect(page.locator(".activity-card")).toHaveCount(0);
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await page.goto("/#/lesson/basic-10/learn");
   await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
   await page.goto("/sandbox");
-  await expect(page.getByRole("heading", { name: "SQL Query Stepper" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
   // The Stepper's API answers without a session.
   expect((await page.request.get("/api/tables")).status()).toBe(200);
 });

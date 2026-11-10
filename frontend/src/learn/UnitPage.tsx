@@ -2,6 +2,8 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
+import { LessonRenderer } from "../content/LessonRenderer";
+import { resolveContent } from "../content/index";
 import { LearnContents, sectionsOf } from "./LearnContents";
 import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
@@ -98,6 +100,7 @@ export function UnitPage({
 }: { unitId: string; routeStep: StepId | null; progress: Progress; update: Update }) {
   const unit = unitById(unitId);
   const content = unit ? CONTENT[unit.id] : undefined;
+  const fileLesson = resolveContent(unitId);
   // Opened without a step, a unit opens at its first step not done, and stays there: when
   // progress changes (the last exercise solved) the page must not move to another step.
   const opened = useRef<{ unit: string; step: StepId } | null>(null);
@@ -274,6 +277,21 @@ export function UnitPage({
         </div>
       </div>
     );
+  } else if (fileLesson && step === "learn") {
+    body = (
+      <>
+        <LessonRenderer lesson={fileLesson} />
+        <div className="step-end">
+          <a
+            className="btn btn-primary btn-large"
+            href={onward.href}
+            onClick={() => update((p) => markDone(p, key("learn")))}
+          >
+            Đã đọc bài học · {onward.label}
+          </a>
+        </div>
+      </>
+    );
   } else if (!hasContent(unit, step)) {
     body = <NoContent unit={unit} step={step} next={onward} />;
   } else if (step === "learn") {
@@ -289,7 +307,7 @@ export function UnitPage({
               aria-pressed={stepperShown}
               onClick={() => showStepper(!stepperShown)}
             >
-              {stepperShown ? "Ẩn Stepper" : "Mở Stepper"}
+              {stepperShown ? "Ẩn Sandbox" : "Mở Sandbox"}
             </button>
           </div>
         )}
@@ -372,7 +390,9 @@ export function UnitPage({
           <p className="meta">
             {content?.draft && <span className="draft-tag">Bản nháp</span>}
             {`${KIND_NAME[unit.kind]} ${unit.number}/${units.length}`}
-            {content?.minutes ? <ReadingTime minutes={content.minutes} /> : null}
+            {(fileLesson?.estimated_minutes ?? content?.minutes) ? (
+              <ReadingTime minutes={fileLesson?.estimated_minutes ?? content?.minutes ?? 0} />
+            ) : null}
             {unit.clause && unit.clause !== "beyond" && (
               <>
                 {", về "}

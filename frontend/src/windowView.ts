@@ -1,4 +1,5 @@
 import type { Step } from "./api";
+import { t } from "./lang";
 
 /** Per row of a window step: the chosen row ("current"), other rows of its frame
  *  ("in-frame"), or neither. A hovered row wins over the pinned one. */
@@ -30,24 +31,38 @@ export function windowSummary(step: Step): string {
   const added = step.detail?.result_columns?.length ?? 1;
   const keys = (step.detail?.partition_columns ?? []).map((i) => step.columns[i]);
   const partitions = step.detail?.partitions?.length ?? 1;
-  const rows = `${n} dòng`;
-  const columns = `${added} cột`;
+  const rows = t(`${n} dòng`, `${n} ${n === 1 ? "row" : "rows"}`);
+  const columns = t(`${added} cột`, `${added} ${added === 1 ? "column" : "columns"}`);
   const split =
     keys.length > 0
-      ? `${partitions} phân vùng theo ${keys.join(", ")}.`
-      : "Mọi dòng thuộc một phân vùng.";
+      ? t(
+          `${partitions} phân vùng theo ${keys.join(", ")}.`,
+          `${partitions} ${partitions === 1 ? "partition" : "partitions"} by ${keys.join(", ")}.`,
+        )
+      : t("Mọi dòng thuộc một phân vùng.", "All rows form one partition.");
   const resultColumns = step.detail?.result_columns ?? [];
   const used = (step.detail?.uses ?? [])
     .map((uses, j) => ({ column: step.columns[resultColumns[j]], names: uses.map((u) => u.name) }))
     .filter((u) => u.column !== undefined && u.names.length > 0)
-    .map((u) => `${u.column} được dùng bởi ${andList(u.names)}`);
+    .map((u) =>
+      t(
+        `${u.column} được dùng bởi ${andList(u.names)}`,
+        `${u.column} is used by ${andList(u.names)}`,
+      ),
+    );
   const usage = used.length > 0 ? ` ${used.join("; ")}.` : "";
-  return `${rows} vào, ${rows} ra: window thêm ${columns} vào mỗi dòng và không gộp dòng nào. ${split}${usage}`;
+  return t(
+    `${rows} vào, ${rows} ra: window thêm ${columns} vào mỗi dòng và không gộp dòng nào. ${split}${usage}`,
+    `${rows} in, ${rows} out: the window adds ${columns} to every row and groups nothing. ${split}${usage}`,
+  );
 }
 
 /** "a", "a and b", "a, b and c". */
 function andList(items: string[]): string {
   return items.length < 2
     ? (items[0] ?? "")
-    : `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`;
+    : t(
+        `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`,
+        `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`,
+      );
 }

@@ -41,7 +41,7 @@ function FeedbackView({ feedback, hint }: { feedback: Feedback; hint?: string })
         </div>
       ))}
       {!feedback.correct && (
-        <p className="meta">Chạy câu lệnh trong Stepper để xem các dòng khác nhau ở bước nào.</p>
+        <p className="meta">Chạy câu lệnh trong Sandbox để xem các dòng khác nhau ở bước nào.</p>
       )}
       {!feedback.correct && hint && (
         <p className="hint-line">
@@ -174,6 +174,25 @@ export function Practice({
       {exercise.part && <p className="question-from">{exercise.part}</p>}
       <h2>{exercise.title}</h2>
       <Task task={exercise.task} />
+      {!exercise.worked && exercise.hint && (
+        <div className="exercise-hints">
+          {hintFor !== index && !done && (
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={false}
+              onClick={() => setHintFor(index)}
+            >
+              Gợi ý
+            </button>
+          )}
+          {hintFor === index && (
+            <output className="hint-line">
+              Gợi ý: <Inline text={exercise.hint} />
+            </output>
+          )}
+        </div>
+      )}
       {exercise.worked ? (
         <>
           <div className="exercise-explain worked">
@@ -196,11 +215,6 @@ export function Practice({
         <>
           <Schemas tables={exercise.tables} />
           {exercise.preview && <ExpectedResult preview={exercise.preview} />}
-          {exercise.hint && hintFor === index && (
-            <p className="hint-line">
-              Gợi ý: <Inline text={exercise.hint} />
-            </p>
-          )}
           <div className="quiz-actions">
             <button
               type="button"
@@ -210,11 +224,6 @@ export function Practice({
             >
               {check.state === "running" ? "Đang kiểm tra…" : "Kiểm tra câu lệnh"}
             </button>
-            {exercise.hint && hintFor !== index && !done && (
-              <button type="button" className="btn" onClick={() => setHintFor(index)}>
-                Gợi ý
-              </button>
-            )}
             {!showSolution && (
               <button type="button" className="btn btn-quiet" onClick={() => setShownFor(index)}>
                 Xem lời giải

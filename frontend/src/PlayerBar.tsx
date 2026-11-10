@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Step } from "./api";
 import { ClauseIcon } from "./icons";
+import { t } from "./lang";
 import { SPEEDS, type Speed, announcement, stepAt } from "./playback";
 import { type Entry, barSegments } from "./timeline";
 
@@ -25,6 +26,7 @@ interface Props {
   onSkipRows?: () => void;
   /** A control after the speed switch (beside a lesson: the motion switch). */
   trailing?: ReactNode;
+  learning?: boolean;
 }
 
 const ICONS = {
@@ -44,7 +46,11 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
   );
 }
 
-const SPEED_NAMES: Record<Speed, string> = { slow: "Chậm", normal: "Vừa", fast: "Nhanh" };
+const speedNames = (): Record<Speed, string> => ({
+  slow: t("Chậm", "Slow"),
+  normal: t("Vừa", "Normal"),
+  fast: t("Nhanh", "Fast"),
+});
 
 /** Plays the steps like a recording (spec 014): play / pause, one step back or forward,
  *  first / last, a speed switch, and a progress bar with one segment per step that can
@@ -60,6 +66,7 @@ export function PlayerBar({
   onSpeed,
   onSkipRows,
   trailing,
+  learning = false,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   // With dozens of steps a segment is a thin target: over the bar the wheel moves one step
@@ -105,13 +112,13 @@ export function PlayerBar({
   };
 
   return (
-    <div className="player" aria-label="Phát các bước">
+    <div className="player" aria-label={t("Phát các bước", "Play the steps")}>
       <div className="player-buttons">
         <button
           type="button"
           className="icon-button"
-          aria-label="Bước đầu"
-          title="Bước đầu (Home)"
+          aria-label={t("Bước đầu", "First step")}
+          title={t("Bước đầu (Home)", "First step (Home)")}
           disabled={position === 0}
           onClick={() => onGo(0)}
         >
@@ -120,37 +127,42 @@ export function PlayerBar({
         <button
           type="button"
           className="icon-button"
-          aria-label="Bước trước"
-          title="Bước trước (←)"
+          aria-label={t("Bước trước", "Previous step")}
+          title={t("Bước trước (←)", "Previous step (←)")}
           disabled={position === 0}
           onClick={() => onGo(position - 1)}
         >
           <Icon name="back" />
+          {learning && <span>{t("Trước", "Back")}</span>}
         </button>
         <button
           type="button"
           className="icon-button play"
-          aria-label={playing ? "Tạm dừng" : "Phát"}
-          title={playing ? "Tạm dừng (Space)" : "Phát (Space)"}
+          aria-label={playing ? t("Tạm dừng", "Pause") : t("Phát", "Play")}
+          title={
+            playing ? t("Tạm dừng (Space)", "Pause (Space)") : t("Phát (Space)", "Play (Space)")
+          }
           onClick={onPlayPause}
         >
           <Icon name={playing ? "pause" : "play"} />
+          {learning && <span>{playing ? t("Tạm dừng", "Pause") : t("Phát", "Play")}</span>}
         </button>
         <button
           type="button"
           className="icon-button"
-          aria-label="Bước sau"
-          title="Bước sau (→)"
+          aria-label={t("Bước sau", "Next step")}
+          title={t("Bước sau (→)", "Next step (→)")}
           disabled={position === last}
           onClick={() => onGo(position + 1)}
         >
           <Icon name="forward" />
+          {learning && <span>Sau</span>}
         </button>
         <button
           type="button"
           className="icon-button"
-          aria-label="Bước cuối"
-          title="Bước cuối (End)"
+          aria-label={t("Bước cuối", "Last step")}
+          title={t("Bước cuối (End)", "Last step (End)")}
           disabled={position === last}
           onClick={() => onGo(last)}
         >
@@ -158,16 +170,18 @@ export function PlayerBar({
         </button>
       </div>
       <span className="player-count">
-        {position + 1} / {count}
+        {learning
+          ? t(`Bước ${position + 1}/${count}`, `Step ${position + 1}/${count}`)
+          : `${position + 1} / ${count}`}
       </span>
       {entry?.row !== undefined && (
         <span className="player-row">
           {entry.cte !== undefined
-            ? `vòng ${entry.row} / ${rounds}`
-            : `dòng ${entry.row + 1} / ${rows}`}
+            ? t(`vòng ${entry.row} / ${rounds}`, `round ${entry.row} / ${rounds}`)
+            : t(`dòng ${entry.row + 1} / ${rows}`, `row ${entry.row + 1} / ${rows}`)}
           {onSkipRows && (
             <button type="button" className="link" onClick={onSkipRows}>
-              Bỏ qua các dòng
+              {t("Bỏ qua các dòng", "Skip rows")}
             </button>
           )}
         </span>
@@ -177,7 +191,7 @@ export function PlayerBar({
         className="player-bar"
         role="slider"
         tabIndex={0}
-        aria-label="Step"
+        aria-label={t("Bước", "Step")}
         aria-valuemin={1}
         aria-valuemax={count}
         aria-valuenow={position + 1}
@@ -233,21 +247,23 @@ export function PlayerBar({
               <ClauseIcon kind={parts[pointed].kind} label={parts[pointed].stepLabel} size={13} />
             </span>{" "}
             {parts[pointed].label}
-            <span className="player-tip-hint">bấm, cuộn hoặc ← → để đi một bước</span>
+            <span className="player-tip-hint">
+              {t("bấm, cuộn hoặc ← → để đi một bước", "click · scroll or ← → for one step")}
+            </span>
           </span>
         )}
       </div>
       <fieldset className="player-speed">
-        <legend className="visually-hidden">Tốc độ</legend>
+        <legend className="visually-hidden">{t("Tốc độ", "Speed")}</legend>
         {(Object.keys(SPEEDS) as Speed[]).reverse().map((s) => (
           <button
             key={s}
             type="button"
             aria-pressed={s === speed}
-            title={`${SPEEDS[s] / 1000} giây mỗi bước`}
+            title={t(`${SPEEDS[s] / 1000} giây mỗi bước`, `${SPEEDS[s] / 1000} s per step`)}
             onClick={() => onSpeed(s)}
           >
-            {SPEED_NAMES[s]}
+            {speedNames()[s]}
           </button>
         ))}
       </fieldset>
@@ -256,9 +272,12 @@ export function PlayerBar({
         {entry && steps[entry.step]
           ? announcement(steps[entry.step], entry.step, steps.length) +
             (entry.cte !== undefined
-              ? `, round ${entry.row} of ${rounds}`
+              ? t(`, vòng ${entry.row}/${rounds}`, `, round ${entry.row} of ${rounds}`)
               : entry.row !== undefined
-                ? `, outer row ${entry.row + 1} of ${rows}`
+                ? t(
+                    `, dòng ngoài ${entry.row + 1}/${rows}`,
+                    `, outer row ${entry.row + 1} of ${rows}`,
+                  )
                 : "")
           : ""}
       </p>

@@ -48,7 +48,7 @@ function stateWord(unit: Unit, progress: Progress, marks: Marks) {
   if (marks.locked) {
     return (
       <span className="state locked">
-        <Lock /> Sign in to open
+        <Lock /> Đăng nhập để mở
       </span>
     );
   }

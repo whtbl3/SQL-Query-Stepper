@@ -3,6 +3,7 @@ import { UsesLine } from "./UsesLine";
 import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
+import { t } from "./lang";
 import { aggregateSymbol } from "./stepSummary";
 import { frameState, partitionBands, windowSummary } from "./windowView";
 
@@ -55,7 +56,7 @@ export function WindowView({
         <thead>
           <tr>
             <th scope="col" className="band">
-              <span className="visually-hidden">phân vùng</span>
+              <span className="visually-hidden">{t("phân vùng", "partition")}</span>
             </th>
             <th scope="col" className="rownum">
               #
@@ -77,7 +78,7 @@ export function WindowView({
                     </span>
                   )}
                   {name}
-                  {added.has(i) && <span className="new-tag">mới</span>}
+                  {added.has(i) && <span className="new-tag">{t("mới", "new")}</span>}
                   {added.has(i) && <UsesLine uses={d.uses?.[i - firstAdded]} />}
                 </th>
               );
@@ -120,7 +121,7 @@ export function WindowView({
                 </td>
                 <td className="rownum">
                   {traced?.has(r) ? <span className="trace-chip">{r + 1}</span> : r + 1}
-                  {d.ties?.[r] && <span className="tie">bằng nhau</span>}
+                  {d.ties?.[r] && <span className="tie">{t("bằng nhau", "tie")}</span>}
                 </td>
                 {row.map((cell, c) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
@@ -147,7 +148,12 @@ export function WindowView({
             </ul>
           </>
         ) : (
-          <p>Trỏ vào một dòng để xem frame của nó và cách tính các giá trị; bấm để ghim.</p>
+          <p>
+            {t(
+              "Trỏ vào một dòng để xem frame của nó và cách tính các giá trị; bấm để ghim.",
+              "Point at a row to see its frame and how its values were computed; click to pin it.",
+            )}
+          </p>
         )}
         {d.frame_text && <p className="hint">Frame: {d.frame_text}</p>}
       </div>
