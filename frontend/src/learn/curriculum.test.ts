@@ -11,11 +11,13 @@ import {
   canBeDone,
   continueTarget,
   courseCounts,
+  courseMinutes,
   courseUnits,
   firstOpenStep,
   needsSignIn,
   nextUnit,
   sectionCounts,
+  sectionMinutes,
   stepState,
   unitById,
   unitState,
@@ -28,6 +30,19 @@ function unit(id: string): Unit {
   if (!found) throw new Error(id);
   return found;
 }
+
+describe("estimated learning time", () => {
+  it("sums published file lessons and withholds incomplete chapter/course totals", () => {
+    const basic = COURSES[0];
+    const pilot = basic.sections.find((section) => section.id === "sql-select-where-pilot");
+    expect(pilot).toBeDefined();
+    expect(sectionMinutes(pilot!)).toBe(11);
+    expect(sectionMinutes(basic.sections[0])).toBeNull();
+    expect(courseMinutes(basic)).toBeNull();
+    expect(courseMinutes(COURSES[1])).toBeNull();
+    expect(courseMinutes({ ...basic, sections: [pilot!] })).toBe(11);
+  });
+});
 
 describe("the outline (spec 045)", () => {
   it("preserves the legacy fifty unit numbers and appends file-backed units", () => {

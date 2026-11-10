@@ -1,8 +1,20 @@
 import schemas from "../../../content/datasets.json";
-export const datasets: Record<
-  string,
-  {
-    tables: { name: string; columns: string[] }[];
-    relationships: { from: string; to: string; label: string }[];
-  }
-> = schemas;
+
+export interface DatasetColumn {
+  name: string;
+  type: string;
+  description: string;
+  primary_key: boolean;
+  foreign_key: boolean;
+}
+export interface DatasetTable {
+  name: string;
+  description: string;
+  columns: DatasetColumn[];
+}
+export interface DatasetMetadata {
+  display_name: string;
+  tables: DatasetTable[];
+  relationships: { from: string; to: string; label: string }[];
+}
+export const datasets = schemas as Record<string, DatasetMetadata>;

@@ -53,9 +53,7 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
       <div className="home-landing-content">
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <section className="home-introduction" aria-labelledby="home-title">
-          <p className="home-eyebrow">
-            CHALKLINE / NỀN TẢNG HỌC DỮ LIỆU <span aria-hidden="true">/ 00</span>
-          </p>
+          <p className="home-eyebrow">CHALKLINE / NỀN TẢNG HỌC DỮ LIỆU</p>
           <h1 id="home-title">
             Học dữ liệu.
             <br />
@@ -79,9 +77,9 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
             </a>
           )}
           <ol className="home-hero-foot">
-            <li>01 / HỌC</li>
-            <li>02 / LUYỆN TẬP</li>
-            <li>03 / HIỂU SÂU</li>
+            <li>HỌC</li>
+            <li>LUYỆN TẬP</li>
+            <li>HIỂU SÂU</li>
           </ol>
         </section>
         <HomeSandbox />
@@ -207,7 +205,7 @@ function CourseCard({
         {!signedIn && needsSignIn(course.id) && (
           <span className="card-lock" title="Đăng nhập để mở các bài học">
             <Lock />
-            <span className="visually-hidden">Đăng nhập để mở các bài học</span>
+            <span>Cần đăng nhập</span>
           </span>
         )}
         <span className="subject-tag">sql</span>
@@ -229,12 +227,10 @@ function CourseCard({
         />
       )}
       <div className="card-foot">
-        <span className={started ? "status in-progress" : "status"}>
-          {started ? "Đang học" : "Chưa học"}
-        </span>
+        {started && <span className="status in-progress">Đang học</span>}
         {started && (
           <span className="meta">
-            {n.done}/{n.units} bài xong
+            {n.done}/{n.units} mục xong
           </span>
         )}
         <a className="course-action" href={courseHref(course.id)}>
@@ -278,19 +274,19 @@ export function Home({
         </div>
         <div className="area-grid">
           <a href="#courses-title">
-            <span className="area-category">01 / HỌC</span>
+            <span className="area-category">HỌC</span>
             <h3>Học theo lộ trình</h3>
             <p>Học SQL, Python và Spark qua bài học, quiz và thực hành.</p>
             <span className="area-action">Khám phá khóa học ↗</span>
           </a>
           <a href={hrefOf({ name: "practice", area: "modeling" })}>
-            <span className="area-category">02 / LUYỆN TẬP</span>
+            <span className="area-category">LUYỆN TẬP</span>
             <h3>Thiết kế dữ liệu</h3>
             <p>Luyện thiết kế schema, quan hệ và mô hình cho dữ liệu thực tế.</p>
             <span className="area-action">Thử bài thiết kế ↗</span>
           </a>
           <a href={hrefOf({ name: "practice", area: "interviews" })}>
-            <span className="area-category">03 / LUYỆN TẬP</span>
+            <span className="area-category">LUYỆN TẬP</span>
             <h3>Phỏng vấn</h3>
             <p>Luyện lập trình, thiết kế hệ thống và gỡ lỗi qua từng tình huống.</p>
             <span className="area-action">Xem bài phỏng vấn ↗</span>
@@ -298,7 +294,7 @@ export function Home({
         </div>
       </section>
       <section className="catalog" aria-labelledby="courses-title" data-reveal>
-        <p className="home-section-label">02 / START HERE</p>
+        <p className="home-section-label">02 / BẮT ĐẦU TẠI ĐÂY</p>
         <div className="catalog-head">
           <h2 id="courses-title">Khóa học</h2>
           <div className="filters">
@@ -361,7 +357,6 @@ export function Home({
                     <SubjectIcon subject={entry.subject} />
                     <h3>{entry.title}</h3>
                   </div>
-                  <p>{entry.description}</p>
                 </li>
               ))}
             </ul>

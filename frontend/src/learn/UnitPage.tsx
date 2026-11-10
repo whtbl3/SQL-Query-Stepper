@@ -391,7 +391,10 @@ export function UnitPage({
             {content?.draft && <span className="draft-tag">Bản nháp</span>}
             {`${KIND_NAME[unit.kind]} ${unit.number}/${units.length}`}
             {(fileLesson?.estimated_minutes ?? content?.minutes) ? (
-              <ReadingTime minutes={fileLesson?.estimated_minutes ?? content?.minutes ?? 0} />
+              <ReadingTime
+                minutes={fileLesson?.estimated_minutes ?? content?.minutes ?? 0}
+                label={fileLesson ? "học" : "đọc"}
+              />
             ) : null}
             {unit.clause && unit.clause !== "beyond" && (
               <>

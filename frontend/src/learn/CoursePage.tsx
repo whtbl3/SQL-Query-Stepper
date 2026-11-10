@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { clauseOf } from "../clause";
-import { Check, Lock, ProgressBar, Title } from "./bits";
+import { resolveContent } from "../content/index";
+import { Check, Lock, ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type Course,
   STATIONS,
@@ -8,9 +9,11 @@ import {
   continueTarget,
   courseById,
   courseCounts,
+  courseMinutes,
   needsSignIn,
   nextUnit,
   sectionCounts,
+  sectionMinutes,
   unitState,
 } from "./curriculum";
 import { hasContent, isLegacy, stepProgress } from "./lesson";
@@ -44,6 +47,25 @@ function marksFor(course: Course, progress: Progress, locked: boolean): Marks {
   };
 }
 
+/** A pencil: this lesson is still being written. */
+function Pencil() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="12"
+      height="12"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m10.5 2.5 3 3L5 14H2v-3l8.5-8.5Z" />
+    </svg>
+  );
+}
+
 function stateWord(unit: Unit, progress: Progress, marks: Marks) {
   if (marks.locked) {
     return (
@@ -69,10 +91,12 @@ function stateWord(unit: Unit, progress: Progress, marks: Marks) {
     );
   }
   if (unit.id === marks.next?.id) return <span className="state next">Tiếp theo</span>;
-  if (state === "in-progress") return <span className="state">Đang học</span>;
+  if (state === "in-progress") return <span className="state active">Đang học</span>;
   if (state === "no-content")
     return (
-      <span className="state">{isLegacy(unit.id) ? "Đang viết lại" : "Chưa có nội dung"}</span>
+      <span className="state unwritten">
+        <Pencil /> {isLegacy(unit.id) ? "Đang viết lại" : "Chưa có nội dung"}
+      </span>
     );
   return <span className="state">Chưa học</span>;
 }
@@ -92,6 +116,7 @@ function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): s
 /** How far a unit is: one bar and its percentage. */
 function UnitBar({ unit, progress }: { unit: Unit; progress: Progress }) {
   const { finished, total, percent } = stepProgress(unit, progress);
+  if (finished === 0) return <span className="unit-bar none" aria-hidden="true" />;
   return (
     <span className="unit-bar">
       <ProgressBar done={finished} total={total} label={`Xong ${finished}/${total} bước`} />
@@ -109,48 +134,81 @@ function Outline({
     <div className="outline">
       {course.sections.map((section) => {
         const n = sectionCounts(section, hasContent, progress);
-        return (
+        const minutes = sectionMinutes(section);
+        // Signed out, every row carries its lock, so none are folded away.
+        const soon =
+          !marks.locked &&
+          section.units.every((u) => unitState(u, hasContent, progress) === "no-content");
+        const rows = (
+          <ol className="lesson-rows">
+            {section.units.map((unit) => (
+              <li key={unit.id}>
+                <a
+                  className={rowClass(
+                    unit,
+                    progress,
+                    marks,
+                    unit.kind === "lesson" ? "lesson-row" : `lesson-row ${unit.kind}-row`,
+                  )}
+                  href={unitHref(unit)}
+                >
+                  <span className="lesson-no">{String(unit.number).padStart(2, "0")}</span>
+                  <span className="lesson-title">
+                    <Title text={unit.title} />
+                    {unit.kind !== "lesson" && (
+                      <span className="unit-kind">
+                        {unit.kind === "quiz" ? "Quiz chương" : "Thực hành chương"}
+                      </span>
+                    )}
+                  </span>
+                  {unit.kind === "lesson" && resolveContent(unit.id)?.estimated_minutes ? (
+                    <ReadingTime minutes={resolveContent(unit.id)!.estimated_minutes} />
+                  ) : null}
+                  <UnitBar unit={unit} progress={progress} />
+                  {stateWord(unit, progress, marks)}
+                </a>
+              </li>
+            ))}
+          </ol>
+        );
+        const head = (
+          <>
+            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            <span className="meta section-count">
+              {soon ? (
+                <span className="soon-badge">Sắp ra mắt · {n.units} bài</span>
+              ) : (
+                <>
+                  Xong {n.done}/{n.units}
+                </>
+              )}
+            </span>
+            {minutes !== null && (
+              <span className="meta section-time">
+                <ReadingTime minutes={minutes} />
+              </span>
+            )}
+            {!soon && (
+              <ProgressBar done={n.done} total={n.units} label={`Tiến độ ${section.title}`} />
+            )}
+          </>
+        );
+        // A chapter with nothing written yet is one folded card, not a list of unwritten rows.
+        return soon ? (
+          <details key={section.id} className="section-card section-soon">
+            <summary className="section-head" aria-labelledby={`${section.id}-title`}>
+              {head}
+            </summary>
+            {rows}
+          </details>
+        ) : (
           <section
             key={section.id}
             className="section-card"
             aria-labelledby={`${section.id}-title`}
           >
-            <header className="section-head">
-              <h2 id={`${section.id}-title`}>{section.title}</h2>
-              <div className="section-progress">
-                <span className="meta">
-                  Xong {n.done}/{n.units}
-                </span>
-                <ProgressBar done={n.done} total={n.units} label={`Tiến độ ${section.title}`} />
-              </div>
-            </header>
-            <ol className="lesson-rows">
-              {section.units.map((unit) => (
-                <li key={unit.id}>
-                  <a
-                    className={rowClass(
-                      unit,
-                      progress,
-                      marks,
-                      unit.kind === "lesson" ? "lesson-row" : `lesson-row ${unit.kind}-row`,
-                    )}
-                    href={unitHref(unit)}
-                  >
-                    <span className="lesson-no">{String(unit.number).padStart(2, "0")}</span>
-                    <span className="lesson-title">
-                      <Title text={unit.title} />
-                      {unit.kind !== "lesson" && (
-                        <span className="unit-kind">
-                          {unit.kind === "quiz" ? "Quiz chương" : "Thực hành chương"}
-                        </span>
-                      )}
-                    </span>
-                    <UnitBar unit={unit} progress={progress} />
-                    {stateWord(unit, progress, marks)}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <header className="section-head">{head}</header>
+            {rows}
           </section>
         );
       })}
@@ -292,6 +350,11 @@ export function CoursePage({
             {n.lessons} bài học, {n.quizzes} quiz chương và {n.practices} thực hành chương trong{" "}
             {course.sections.length} chương
           </p>
+          {courseMinutes(course) !== null && (
+            <p className="meta">
+              <ReadingTime minutes={courseMinutes(course)!} />
+            </p>
+          )}
         </div>
         <div className="course-progress">
           <ProgressBar
@@ -301,7 +364,7 @@ export function CoursePage({
             tone="course"
           />
           <p className="meta">
-            Xong {n.done}/{n.units}
+            {n.done}/{n.units} mục
           </p>
           {target && (
             <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>

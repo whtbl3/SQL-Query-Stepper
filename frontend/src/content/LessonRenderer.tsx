@@ -129,14 +129,18 @@ export function SchemaViewer({ lesson, tables }: { lesson: FileLesson; tables: s
   const names = new Set(visible.map((t) => t.name));
   return (
     <aside className="lesson-note" aria-label="Schema liên quan">
-      <p className="meta">Schema · {lesson.dataset_id}</p>
+      <p className="meta">Database · {schema.display_name}</p>
       {visible.map((table) => (
         <div key={table.name}>
           <strong>{table.name}</strong>
+          <p>{table.description}</p>
           <ul>
             {table.columns.map((column) => (
-              <li key={column}>
-                <code>{column}</code>
+              <li key={column.name}>
+                <code>{column.name}</code> <span>{column.type}</span>
+                {column.primary_key && <span> · PK</span>}
+                {column.foreign_key && <span> · FK</span>}
+                <p>{column.description}</p>
               </li>
             ))}
           </ul>

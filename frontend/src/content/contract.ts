@@ -48,6 +48,10 @@ export interface FileLesson {
   description: string;
   order: number;
   estimated_minutes: number;
+  time_breakdown?: { reading: number; practice: number; quiz: number };
+  columns_used?: Record<string, string[]>;
+  replaces_legacy_id?: string | null;
+  supersedes_pilot_ids?: string[];
   dataset_id: string;
   tables_used: string[];
   prerequisites: string[];

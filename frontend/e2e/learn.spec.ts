@@ -31,8 +31,8 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(page.locator(".activity-card")).toHaveCount(0);
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("31 bài học, 5 quiz chương và 16 thực hành chương");
-  await expect(cards.nth(2)).toContainText("31 bài học, 8 quiz chương và 11 thực hành chương");
+  await expect(cards.nth(0)).toContainText("31 bài · 5 quiz · 16 thực hành");
+  await expect(cards.nth(2)).toContainText("31 bài · 8 quiz · 11 thực hành");
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Học tiếp")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
@@ -67,7 +67,8 @@ test("the outline lists legacy units and the content pilot in order, quizzes and
   await expect(where.locator(".quiz-row .unit-kind")).toHaveText("Quiz chương");
   await expect(page.locator(".lesson-row").first()).toContainText("Bắt đầu ở đây");
   const nullLesson = page.locator(".lesson-row", { hasText: "không đúng" });
-  await expect(nullLesson.locator(".unit-percent")).toHaveText("0%");
+  // Nothing done yet: no bar and no "0%", only the state word.
+  await expect(nullLesson.locator(".unit-percent")).toHaveCount(0);
 });
 
 test("a lesson's three steps switch in the page, the Stepper staying mounted", async ({ page }) => {
@@ -148,7 +149,7 @@ test("practice: a wrong answer says what differs; solving it finishes the lesson
   await expect(page.locator(".lesson-row", { hasText: "không đúng" })).toContainText(
     "Xong, bỏ qua quiz",
   );
-  await expect(page.locator(".course-progress")).toContainText("Xong 1/52");
+  await expect(page.locator(".course-progress")).toContainText("1/52 mục");
   await expect(
     page.locator(".lesson-row", { hasText: "không đúng" }).locator(".unit-percent"),
   ).toHaveText("100%");

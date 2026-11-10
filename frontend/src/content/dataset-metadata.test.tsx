@@ -19,7 +19,21 @@ describe("sales_orders_v1 database metadata", () => {
       "order_items",
       "payments",
     ]);
+    expect(schema.display_name).toBe("Chalkline Store");
     expect(schema.tables.reduce((count, table) => count + table.columns.length, 0)).toBe(78);
+    for (const table of schema.tables) {
+      expect(table.description).toBeTruthy();
+      for (const column of table.columns) {
+        expect(column).toMatchObject({
+          name: expect.any(String),
+          type: expect.any(String),
+          description: expect.any(String),
+          primary_key: expect.any(Boolean),
+          foreign_key: expect.any(Boolean),
+        });
+        expect(column.description).toMatch(/[à-ỹ]/i);
+      }
+    }
     expect(schema.relationships).toHaveLength(13);
     expect(schema.relationships.filter((relation) => relation.from === relation.to)).toHaveLength(
       3,
@@ -35,6 +49,10 @@ describe("sales_orders_v1 database metadata", () => {
       <SchemaViewer lesson={lesson} tables={["products", "vendors", "product_vendors"]} />,
     );
     for (const table of lesson.tables_used) expect(html).toContain(`<strong>${table}</strong>`);
+    expect(html).toContain("Database · Chalkline Store");
+    expect(html).toContain("Mã sản phẩm theo danh mục của nhà cung cấp");
+    expect(html).toContain(" · PK");
+    expect(html).toContain(" · FK");
     expect(html).toContain("product_vendors.product_id");
     expect(html).toContain("product_vendors.vendor_id");
     expect(html).not.toContain("<strong>payments</strong>");

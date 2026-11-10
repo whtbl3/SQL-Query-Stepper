@@ -65,8 +65,8 @@
   --color-accent-soft: #8fd3c21f;
   --color-focus: #8fd3c2;
   --color-nav: #0f1a17;
-  --color-lime: #a9d98f;
-  --color-lime-soft: #a9d98f1f;
+  --color-lime: #d6e27a;
+  --color-lime-soft: #d6e27a1f;
   --color-success: #7dc79a;
   --color-success-soft: #7dc79a1f;
   --color-error: #e3979b;
@@ -162,8 +162,7 @@
 :root[data-theme="dark"] .area-action {
   border-top-color: var(--color-line);
 }
-:root[data-theme="dark"]
-  :is(.ui .home-section-label, .area-heading em, .area-category, .area-action) {
+:root[data-theme="dark"] :is(.ui .home-section-label, .area-category, .area-action) {
   color: var(--color-accent);
 }
 :root[data-theme="dark"] .home .catalog {
@@ -523,4 +522,363 @@
 .subject-icon.wide svg {
   width: auto;
   height: 26px;
+}
+
+/* ---------- Glass ----------
+   Cards, menus, dialogs, the top bar and the controls share one material: a clear tint over
+   the page, strongly blurred and more saturated, with a sheen across it and a bright
+   hairline on its top edge. Behind it the page carries a mesh of soft colour (teal,
+   lavender, sky, a warm note) fixed to the window, so the glass has something to refract
+   as the content scrolls past. The tokens change with the theme; the rules below do not. */
+:root {
+  --glass-bg: color-mix(in srgb, #fff 40%, transparent);
+  --glass-bg-strong: color-mix(in srgb, #fff 82%, transparent);
+  --glass-tint: color-mix(in srgb, var(--color-accent) 4%, transparent);
+  --glass-sheen: linear-gradient(135deg, #ffffffa6 0%, #ffffff26 34%, #ffffff00 62%);
+  --glass-line: color-mix(in srgb, #fff 70%, var(--color-line));
+  --glass-edge: inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff59;
+  --glass-shadow: 0 18px 44px -20px #1f3a3459, 0 2px 6px -2px #1f3a3426;
+  --glass-blur: blur(28px) saturate(1.9);
+  --glass-blur-soft: blur(14px) saturate(1.5);
+  --ambient-a: #3fb8a273;
+  --ambient-b: #a98cf073;
+  --ambient-c: #6cb4e068;
+  --ambient-d: #f4c58a66;
+}
+:root[data-theme="dark"] {
+  --glass-bg: color-mix(in srgb, var(--color-surface) 44%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  --glass-tint: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  --glass-sheen: linear-gradient(135deg, #ffffff2e 0%, #ffffff0d 34%, #ffffff00 62%);
+  --glass-line: color-mix(in srgb, var(--color-text) 20%, transparent);
+  --glass-edge: inset 0 1px 0 #ffffff33, inset 0 -1px 0 #ffffff0f;
+  --glass-shadow: 0 22px 50px -20px #000000a6, 0 2px 8px -2px #00000059;
+  --glass-blur: blur(28px) saturate(1.8);
+  --glass-blur-soft: blur(14px) saturate(1.4);
+  --ambient-a: #2fa38e4a;
+  --ambient-b: #7a63e04a;
+  --ambient-c: #3b8fd04a;
+  --ambient-d: #d4895a2a;
+}
+.learn {
+  background-image: radial-gradient(46rem 30rem at 6% 2%, var(--ambient-a), transparent 72%),
+    radial-gradient(44rem 30rem at 94% 20%, var(--ambient-b), transparent 72%),
+    radial-gradient(48rem 32rem at 24% 100%, var(--ambient-c), transparent 72%),
+    radial-gradient(36rem 26rem at 88% 94%, var(--ambient-d), transparent 72%);
+  background-attachment: fixed;
+}
+/* Flat full-width bands would hide the mesh; they become see-through. */
+:root .home .catalog,
+:root .home .explore-areas {
+  background: transparent;
+}
+
+/* The material. `:root` in front lifts these over the older per-screen rules. */
+:root
+  :is(
+    .course-card,
+    .section-card,
+    .activity-card,
+    .planned-card,
+    .continue-card,
+    .first-course-note,
+    .start-card,
+    .quiz-card,
+    .practice-card,
+    .area-grid > a,
+    .sign-in-card,
+    .home .planned-card
+  ),
+:root :is(.practice-menu, .practice-dialog, .dialog, .examples-popover, .filter-panel) {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen), linear-gradient(var(--glass-tint), var(--glass-tint));
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root :is(.practice-menu, .practice-dialog, .dialog, .examples-popover, .filter-panel) {
+  background-color: var(--glass-bg-strong);
+}
+/* Glass wants soft corners. */
+:root
+  :is(
+    .course-card,
+    .section-card,
+    .activity-card,
+    .planned-card,
+    .continue-card,
+    .first-course-note,
+    .start-card,
+    .quiz-card,
+    .practice-card,
+    .area-grid > a,
+    .sign-in-card,
+    .practice-menu,
+    .practice-dialog,
+    .dialog,
+    .examples-popover,
+    .filter-panel
+  ) {
+  border-radius: 16px;
+}
+:root :is(.filter-trigger, .practice-search input, .theme-toggle) {
+  border-radius: 10px;
+}
+:root :is(.course-card, .practice-card, .area-grid > a):is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--glass-line));
+}
+/* The lesson in progress and the hovered row: a glass band, not a flat fill. */
+:root .lesson-row:hover,
+:root :is(.lesson-row.is-current, .map-node.is-current) {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen), linear-gradient(var(--glass-tint), var(--glass-tint));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+/* The planned cards keep their dashed edge, softened. */
+:root .planned-card {
+  border-style: dashed;
+}
+/* No blur available: the tint becomes solid enough to read on its own. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root
+    :is(
+      .course-card,
+      .section-card,
+      .activity-card,
+      .planned-card,
+      .continue-card,
+      .first-course-note,
+      .start-card,
+      .quiz-card,
+      .practice-card,
+      .area-grid > a,
+      .sign-in-card,
+      .practice-menu,
+      .practice-dialog,
+      .dialog,
+      .examples-popover
+    ) {
+    background-color: var(--color-surface);
+  }
+}
+
+/* The top bar and the controls: the same glass, lighter. */
+:root .learn-bar.ui {
+  background: color-mix(in srgb, var(--color-bg) 48%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: var(--glass-edge);
+}
+:root
+  :is(
+    .filter-trigger,
+    .practice-search input,
+    .home .pills button:not([aria-pressed="true"]),
+    .practice .pills button:not([aria-pressed="true"]),
+    .theme-toggle,
+    .ui :is(input, textarea, select)
+  ) {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  backdrop-filter: var(--glass-blur-soft);
+  box-shadow: var(--glass-edge);
+}
+:root .filter-panel {
+  background-color: var(--glass-bg-strong);
+}
+
+/* ---------- The course outline ---------- */
+/* Light: the lime of "done" sits well away from the teal of "you are here". */
+:root:not([data-theme="dark"]) {
+  --color-lime: #5f7f1d;
+  --color-lime-soft: #5f7f1d14;
+}
+/* A state is a word, so it is set in the body face; numbers stay in mono. */
+.ui .state {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+/* One place you are: a filled pill. The next lesson is only an outline; "in progress" a dot. */
+.ui .state.current {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.ui .state.next {
+  padding: 2px 11px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+  color: var(--color-text-2);
+}
+.ui .state.active {
+  color: var(--color-text-2);
+}
+.ui .state.active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.lesson-row.is-current {
+  background: linear-gradient(90deg, var(--color-accent-soft), transparent 80%);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+/* Not written yet: the row is set back, with no hover. */
+.lesson-row.is-no-content {
+  opacity: 0.6;
+}
+:root .lesson-row.is-no-content:hover {
+  background-color: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.ui .state.unwritten {
+  color: var(--color-faint);
+  font-style: italic;
+}
+/* The kind of a chapter unit: a small pill. */
+.lesson-row .unit-kind {
+  padding: 1px 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+  color: var(--color-text-2);
+  font-size: var(--text-xs);
+}
+.unit-bar.none {
+  display: block;
+}
+/* A chapter's head: title and count on a line, the time beneath, the bar across the card. */
+.section-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-lg);
+}
+.section-head .progress {
+  grid-column: 1 / -1;
+  margin-top: var(--space-xs);
+}
+.section-head .section-count {
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.section-head .section-time {
+  grid-column: 1;
+  grid-row: 2;
+}
+/* A folded chapter: a summary row with a badge, the rows inside. */
+.section-soon > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.section-soon > summary::-webkit-details-marker {
+  display: none;
+}
+.section-soon:not([open]) > summary {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.section-soon > summary h2 {
+  color: var(--color-text-2);
+}
+.soon-badge {
+  padding: 3px 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+  color: var(--color-text-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+}
+/* The course head. */
+.course-head .back {
+  color: var(--color-text-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ui .progress.tone-course {
+  height: 8px;
+}
+/* The page you are on in the bar stands out in both themes. */
+.pill-nav a[aria-current="page"] {
+  background-color: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px var(--color-text-2);
+  font-weight: 600;
+}
+
+/* ---------- Home ---------- */
+/* The three areas side by side. */
+@media (min-width: 1000px) {
+  .area-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* "Continue where you left off" is the action a returning visitor wants: a button. */
+.ui .guest-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ui .guest-resume::after {
+  content: "→";
+}
+.ui .guest-resume:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+/* A locked course says why, in words. */
+.course-card .card-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+/* The filters' names are readable. */
+.home .pills legend {
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+}
+/* The footer's name is set like the logo's word. */
+.datacravio-footer > span {
+  color: var(--color-chalk-white);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+/* Two accent roles. Teal is for what you can act on: buttons, links, bars, active pills.
+   The display accent is for the emphasised words of a large heading: lime on the dark
+   ground, a deep green on the light one. (The hero's board is dark in both themes, so its
+   emphasis stays lime.) */
+:root {
+  --accent-display: var(--color-deep-teal);
+}
+:root[data-theme="dark"] {
+  --accent-display: var(--color-yellow-chalk);
+}
+:root .area-heading em,
+:root[data-theme="dark"] .area-heading em {
+  color: var(--accent-display);
+}
+.home-introduction h1 span {
+  color: var(--color-yellow-chalk);
 }

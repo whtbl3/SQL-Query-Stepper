@@ -61,11 +61,14 @@ export function Clock() {
   );
 }
 
-/** How long a unit takes to read, as its draft says. */
-export function ReadingTime({ minutes }: { minutes: number }) {
+/** Estimated lesson duration; legacy reading estimates retain their original meaning. */
+export function ReadingTime({
+  minutes,
+  label = "học",
+}: { minutes: number; label?: "học" | "đọc" }) {
   return (
     <span className="reading-time">
-      <Clock /> {minutes} phút đọc
+      <Clock /> {minutes} phút {label}
     </span>
   );
 }

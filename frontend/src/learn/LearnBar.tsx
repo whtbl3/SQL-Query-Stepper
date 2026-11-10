@@ -129,9 +129,7 @@ export function LearnBar({
         </a>
         <a
           href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
-          aria-current={
-            !homeLanding && (route.name === "home" || route.name === "course") ? "page" : undefined
-          }
+          aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
         >
           {signedIn ? "Việc học của tôi" : "Khóa học"}
         </a>

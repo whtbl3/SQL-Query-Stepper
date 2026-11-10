@@ -1,4 +1,4 @@
-import { contentIndex } from "../content/index";
+import { contentIndex, resolveContent } from "../content/index";
 import type { Progress } from "./progress";
 
 /** The ten clauses of a SELECT in logical order: the line a course's knowledge map is drawn
@@ -53,6 +53,35 @@ export interface Course {
   id: CourseId;
   title: string;
   sections: Section[];
+}
+
+/** null means at least one lesson has no published learning-time estimate. */
+export function sectionMinutes(section: Section): number | null {
+  if (!section.lessons.length) return null;
+  let total = 0;
+  for (const unit of section.lessons) {
+    const lesson = resolveContent(unit.id);
+    if (
+      !lesson ||
+      lesson.status !== "published" ||
+      !Number.isInteger(lesson.estimated_minutes) ||
+      lesson.estimated_minutes <= 0
+    )
+      return null;
+    total += lesson.estimated_minutes;
+  }
+  return total;
+}
+
+export function courseMinutes(course: Course): number | null {
+  if (!course.sections.length) return null;
+  let total = 0;
+  for (const section of course.sections) {
+    const minutes = sectionMinutes(section);
+    if (minutes === null) return null;
+    total += minutes;
+  }
+  return total;
 }
 
 /** One outline row: a title, and a mark: for a lesson its clause ("theory" marks a lesson
@@ -380,13 +409,28 @@ function build(id: CourseId): Course {
   };
 }
 
-/** Legacy units keep their IDs/numbers. File-backed chapters join the same outline,
- * ordered by their manifests, after the existing syllabus during the v1 pilot. */
+/** Legacy replacements keep the outline ID/position and thus the existing progress key.
+ * Other file chapters append after the syllabus; superseded pilots leave the outline. */
 export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
   const course = build(id);
+  const published = contentIndex.lessons.filter((lesson) => lesson.level_id === id);
+  const superseded = new Set(published.flatMap((lesson) => lesson.supersedes_pilot_ids ?? []));
+  for (const lesson of published.filter((item) => item.replaces_legacy_id)) {
+    const section = course.sections.find((candidate) =>
+      candidate.units.some((unit) => unit.id === lesson.replaces_legacy_id),
+    );
+    const old = section?.units.find((unit) => unit.id === lesson.replaces_legacy_id);
+    if (!section || !old || old.kind !== "lesson")
+      throw new Error(`Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`);
+    const replacement: Unit = { ...old, title: lesson.title, steps: ["learn"], runnable: false };
+    section.units = section.units.map((unit) => (unit.id === old.id ? replacement : unit));
+    section.lessons = section.lessons.map((unit) => (unit.id === old.id ? replacement : unit));
+  }
   let number = course.sections.flatMap((s) => s.units).length;
   for (const chapter of contentIndex.chapters.filter((c) => c.level_id === id)) {
-    const lessons = contentIndex.lessons.filter((l) => l.chapter_id === chapter.id);
+    const lessons = published.filter(
+      (l) => l.chapter_id === chapter.id && !l.replaces_legacy_id && !superseded.has(l.id),
+    );
     if (!lessons.length) continue;
     const units: Unit[] = lessons.map((lesson) => ({
       id: lesson.id,
@@ -568,7 +612,7 @@ function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts
 
 /** "29 lessons, 5 chapter quizzes and 16 practices". */
 export function unitsLine(n: Counts): string {
-  return `${n.lessons} bài học, ${n.quizzes} quiz chương và ${n.practices} thực hành chương`;
+  return `${n.lessons} bài · ${n.quizzes} quiz · ${n.practices} thực hành`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {
