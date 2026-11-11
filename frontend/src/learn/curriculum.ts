@@ -92,7 +92,10 @@ type Row = string | [string, Clause | "theory" | "runs"];
 
 /** The author's outline (2026-11-04, docs/syllabus.md), titles as written without the
  *  outline's marks; a test keeps the two the same. */
-const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> = {
+const OUTLINE: Record<
+  CourseId,
+  { title: string; sections: [string, Row[]][] }
+> = {
   basic: {
     title: "Basic",
     sections: [
@@ -138,9 +141,15 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Hàm xử lý dữ liệu",
         [
-          ["Hàm chuỗi: CONCAT, `||`, UPPER, LOWER, SUBSTRING, TRIM, REPLACE", "select"],
+          [
+            "Hàm chuỗi: CONCAT, `||`, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+            "select",
+          ],
           ["Hàm số: phép chia, ROUND, ABS", "select"],
-          ["Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF", "select"],
+          [
+            "Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+            "select",
+          ],
           ["CAST và lỗi chuyển kiểu", "select"],
           "Quiz: Hàm xử lý dữ liệu",
           "Thực hành: Chuẩn hóa tên khách hàng",
@@ -205,7 +214,10 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         [
           ["UNION so với UNION ALL", "distinct"],
           ["INTERSECT và EXCEPT", "distinct"],
-          ["FULL OUTER JOIN: hàng không khớp hai phía, phân biệt với UNION", "join"],
+          [
+            "FULL OUTER JOIN: hàng không khớp hai phía, phân biệt với UNION",
+            "join",
+          ],
           "Quiz: Toán tử tập hợp",
           "Thực hành: Gộp danh sách khách hàng và nhà cung cấp",
         ],
@@ -286,7 +298,10 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
           ["UPDATE/DELETE dựa trên bảng khác", "beyond"],
           ["UPDATE có điều kiện với CASE", "beyond"],
           ["UPSERT: INSERT … ON CONFLICT", "beyond"],
-          ["Đọc lỗi dữ liệu: trùng khóa, sai kiểu, vi phạm CHECK và khóa ngoại", "beyond"],
+          [
+            "Đọc lỗi dữ liệu: trùng khóa, sai kiểu, vi phạm CHECK và khóa ngoại",
+            "beyond",
+          ],
           "Quiz: DML",
           "Thực hành: Nhập đơn hàng",
           "Thực hành: Cập nhật giá hàng loạt",
@@ -296,7 +311,10 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Chất lượng dữ liệu & ràng buộc",
         [
           ["NOT NULL, UNIQUE, DEFAULT, CHECK", "beyond"],
-          ["Xóa dữ liệu liên quan: hành vi chặn mặc định, CASCADE, SET NULL", "beyond"],
+          [
+            "Xóa dữ liệu liên quan: hành vi chặn mặc định, CASCADE, SET NULL",
+            "beyond",
+          ],
           ["Tìm và khử trùng lặp bằng ROW_NUMBER", "window"],
           "Quiz: Ràng buộc & chất lượng dữ liệu",
           "Thực hành: Bảo vệ và làm sạch dữ liệu khách hàng",
@@ -306,7 +324,10 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Transactions",
         [
           ["Transaction và ACID", "beyond"],
-          ["BEGIN TRANSACTION, COMMIT, ROLLBACK; chuyện gì xảy ra khi một lệnh lỗi", "beyond"],
+          [
+            "BEGIN TRANSACTION, COMMIT, ROLLBACK; chuyện gì xảy ra khi một lệnh lỗi",
+            "beyond",
+          ],
           ["SAVEPOINT, locking và giao dịch đồng thời", "beyond"],
           "Quiz: Transactions",
           "Thực hành: Chuyển tiền nguyên tử, kiểm tra cả trường hợp lỗi",
@@ -315,9 +336,15 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Hiệu năng & index",
         [
-          ["Index là gì; hệ cho ứng dụng và hệ cho phân tích; chi phí của index", "beyond"],
+          [
+            "Index là gì; hệ cho ứng dụng và hệ cho phân tích; chi phí của index",
+            "beyond",
+          ],
           ["Đọc EXPLAIN và EXPLAIN ANALYZE", "beyond"],
-          ["Viết truy vấn hiệu quả: chỉ lấy cột cần, lọc sớm, tránh nhân dòng", "where"],
+          [
+            "Viết truy vấn hiệu quả: chỉ lấy cột cần, lọc sớm, tránh nhân dòng",
+            "where",
+          ],
           "Quiz: Hiệu năng",
           "Thực hành: So sánh hai cách viết bằng EXPLAIN ANALYZE",
         ],
@@ -326,7 +353,10 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Views",
         [
           ["CREATE VIEW", "beyond"],
-          ["View để tái sử dụng truy vấn; phân quyền và updatable view", "beyond"],
+          [
+            "View để tái sử dụng truy vấn; phân quyền và updatable view",
+            "beyond",
+          ],
           "Quiz: Views",
           "Thực hành: View báo cáo kinh doanh",
         ],
@@ -345,11 +375,17 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Chuyên đề mở rộng",
         [
           ["Dòng tổng cộng với ROLLUP", "group"],
-          ["GROUPING SETS, CUBE và phân biệt dòng tổng với NULL dữ liệu", "group"],
+          [
+            "GROUPING SETS, CUBE và phân biệt dòng tổng với NULL dữ liệu",
+            "group",
+          ],
           ["CTE đệ quy và điểm dừng", "from"],
           ["Duyệt cây phân cấp", "from"],
           ["Chuỗi liên tiếp và khoảng trống (gaps & islands)", "window"],
-          ["Chọn kỹ thuật cho bài toán: CTE, subquery, window, bảng tạm", "from"],
+          [
+            "Chọn kỹ thuật cho bài toán: CTE, subquery, window, bảng tạm",
+            "from",
+          ],
           "Quiz: Chuyên đề mở rộng",
           ["Thực hành: Sơ đồ tổ chức", "runs"],
           ["Thực hành: Báo cáo tổng nhiều cấp", "runs"],
@@ -381,11 +417,14 @@ function build(id: CourseId): Course {
     sections: outline.sections.map(([title, rows], s) => {
       const section = `${id}-s${s + 1}`;
       const units = rows.map((row): Unit => {
-        const [rowTitle, mark] = typeof row === "string" ? [row, undefined] : row;
+        const [rowTitle, mark] =
+          typeof row === "string" ? [row, undefined] : row;
         number += 1;
         const kind = kindOf(rowTitle);
         const clause =
-          kind === "lesson" && mark && mark !== "theory" && mark !== "runs" ? mark : undefined;
+          kind === "lesson" && mark && mark !== "theory" && mark !== "runs"
+            ? mark
+            : undefined;
         // Basic and Intermediate are SELECT throughout; in Advanced only a lesson on a
         // clause, or a practice marked "runs", is a SELECT.
         const runnable =
@@ -404,32 +443,61 @@ function build(id: CourseId): Course {
           runnable,
         };
       });
-      return { id: section, title, units, lessons: units.filter((u) => u.kind === "lesson") };
+      return {
+        id: section,
+        title,
+        units,
+        lessons: units.filter((u) => u.kind === "lesson"),
+      };
     }),
   };
 }
 
 /** Legacy replacements keep the outline ID/position and thus the existing progress key.
  * Other file chapters append after the syllabus; superseded pilots leave the outline. */
-export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
+export const COURSES: Course[] = (
+  ["basic", "intermediate", "advanced"] as const
+).map((id) => {
   const course = build(id);
-  const published = contentIndex.lessons.filter((lesson) => lesson.level_id === id);
-  const superseded = new Set(published.flatMap((lesson) => lesson.supersedes_pilot_ids ?? []));
+  const published = contentIndex.lessons.filter(
+    (lesson) => lesson.level_id === id,
+  );
+  const superseded = new Set(
+    published.flatMap((lesson) => lesson.supersedes_pilot_ids ?? []),
+  );
   for (const lesson of published.filter((item) => item.replaces_legacy_id)) {
     const section = course.sections.find((candidate) =>
       candidate.units.some((unit) => unit.id === lesson.replaces_legacy_id),
     );
-    const old = section?.units.find((unit) => unit.id === lesson.replaces_legacy_id);
+    const old = section?.units.find(
+      (unit) => unit.id === lesson.replaces_legacy_id,
+    );
     if (!section || !old || old.kind !== "lesson")
-      throw new Error(`Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`);
-    const replacement: Unit = { ...old, title: lesson.title, steps: ["learn"], runnable: false };
-    section.units = section.units.map((unit) => (unit.id === old.id ? replacement : unit));
-    section.lessons = section.lessons.map((unit) => (unit.id === old.id ? replacement : unit));
+      throw new Error(
+        `Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`,
+      );
+    const replacement: Unit = {
+      ...old,
+      title: lesson.title,
+      steps: ["learn", "quiz", "practice"],
+      runnable: false,
+    };
+    section.units = section.units.map((unit) =>
+      unit.id === old.id ? replacement : unit,
+    );
+    section.lessons = section.lessons.map((unit) =>
+      unit.id === old.id ? replacement : unit,
+    );
   }
   let number = course.sections.flatMap((s) => s.units).length;
-  for (const chapter of contentIndex.chapters.filter((c) => c.level_id === id)) {
+  for (const chapter of contentIndex.chapters.filter(
+    (c) => c.level_id === id,
+  )) {
     const lessons = published.filter(
-      (l) => l.chapter_id === chapter.id && !l.replaces_legacy_id && !superseded.has(l.id),
+      (l) =>
+        l.chapter_id === chapter.id &&
+        !l.replaces_legacy_id &&
+        !superseded.has(l.id),
     );
     if (!lessons.length) continue;
     const units: Unit[] = lessons.map((lesson) => ({
@@ -439,10 +507,15 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
       section: chapter.id,
       number: ++number,
       title: lesson.title,
-      steps: ["learn"],
+      steps: ["learn", "quiz", "practice"],
       runnable: false,
     }));
-    course.sections.push({ id: chapter.id, title: chapter.title, units, lessons: units });
+    course.sections.push({
+      id: chapter.id,
+      title: chapter.title,
+      units,
+      lessons: units,
+    });
   }
   const ids = course.sections.flatMap((s) => s.units.map((u) => u.id));
   if (new Set(ids).size !== ids.length)
@@ -451,7 +524,9 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
 });
 
 /** Every unit, in course order. */
-export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
+export const UNITS: Unit[] = COURSES.flatMap((c) =>
+  c.sections.flatMap((s) => s.units),
+);
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
@@ -486,7 +561,8 @@ export const stepKey = (unit: string, step: StepId) => `${unit}/${step}`;
 /** Whether a step has written content (a callback, so tests can choose). */
 export type HasContent = (unit: Unit, step: StepId) => boolean;
 
-export type StepState = "unavailable" | "done" | "skipped" | "no-content" | "open";
+export type StepState =
+  "unavailable" | "done" | "skipped" | "no-content" | "open";
 
 export function stepState(
   unit: Unit,
@@ -494,19 +570,30 @@ export function stepState(
   hasContent: HasContent,
   progress: Progress,
 ): StepState {
-  if (step === "practice" && !practiceOpen(unit, hasContent)) return "unavailable";
+  if (step === "practice" && !practiceOpen(unit, hasContent))
+    return "unavailable";
   const key = stepKey(unit.id, step);
   if (progress.done.includes(key)) return "done";
   if (progress.skipped.includes(key)) return "skipped";
   return hasContent(unit, step) ? "open" : "no-content";
 }
 
-export type UnitState = "no-content" | "not-started" | "in-progress" | "skipped" | "done";
+export type UnitState =
+  "no-content" | "not-started" | "in-progress" | "skipped" | "done";
 
-export function unitState(unit: Unit, hasContent: HasContent, progress: Progress): UnitState {
-  const states = unit.steps.map((s) => stepState(unit, s, hasContent, progress));
+export function unitState(
+  unit: Unit,
+  hasContent: HasContent,
+  progress: Progress,
+): UnitState {
+  const states = unit.steps.map((s) =>
+    stepState(unit, s, hasContent, progress),
+  );
   const needed = states.filter((s) => s !== "unavailable");
-  if (needed.length > 0 && needed.every((s) => s === "done" || s === "skipped")) {
+  if (
+    needed.length > 0 &&
+    needed.every((s) => s === "done" || s === "skipped")
+  ) {
     return needed.includes("skipped") ? "skipped" : "done";
   }
   if (needed.some((s) => s === "done" || s === "skipped")) return "in-progress";
@@ -520,17 +607,29 @@ const finished = (state: UnitState) => state === "done" || state === "skipped";
 /** Whether a unit's Practice can be done here: it runs, or it is written as worked
  *  examples to read (an Advanced practice beyond SELECT, spec 047). */
 export function practiceOpen(unit: Unit, hasContent: HasContent): boolean {
-  return unit.runnable || hasContent(unit, "practice");
+  return (
+    hasContent(unit, "practice") ||
+    (unit.runnable && !hasContent(unit, "learn"))
+  );
 }
 
 /** Whether a unit has a step that can be done here: an Advanced practice beyond SELECT with
  *  nothing written has none, so it is passed over and left out of the counts (spec 045). */
-export function canBeDone(unit: Unit, hasContent: HasContent = () => false): boolean {
-  return unit.steps.some((s) => s !== "practice" || practiceOpen(unit, hasContent));
+export function canBeDone(
+  unit: Unit,
+  hasContent: HasContent = () => false,
+): boolean {
+  return unit.steps.some(
+    (s) => s !== "practice" || practiceOpen(unit, hasContent),
+  );
 }
 
 /** The first step not done or skipped (the first step when all are). */
-export function firstOpenStep(unit: Unit, hasContent: HasContent, progress: Progress): StepId {
+export function firstOpenStep(
+  unit: Unit,
+  hasContent: HasContent,
+  progress: Progress,
+): StepId {
   return (
     unit.steps.find((s) => {
       const state = stepState(unit, s, hasContent, progress);
@@ -553,7 +652,9 @@ export function nextUnit(
   return (
     ordered.find(
       (u) =>
-        u.id !== after && canBeDone(u, hasContent) && !finished(unitState(u, hasContent, progress)),
+        u.id !== after &&
+        canBeDone(u, hasContent) &&
+        !finished(unitState(u, hasContent, progress)),
     ) ?? null
   );
 }
@@ -580,11 +681,15 @@ export function continueTarget(
       return { unit: last, step };
     }
     const next = nextUnit(last.course, hasContent, progress, last.id);
-    return next ? { unit: next, step: firstOpenStep(next, hasContent, progress) } : null;
+    return next
+      ? { unit: next, step: firstOpenStep(next, hasContent, progress) }
+      : null;
   }
   if (!course) return null;
   const next = nextUnit(course, hasContent, progress);
-  return next ? { unit: next, step: firstOpenStep(next, hasContent, progress) } : null;
+  return next
+    ? { unit: next, step: firstOpenStep(next, hasContent, progress) }
+    : null;
 }
 
 export interface Counts {
@@ -597,13 +702,19 @@ export interface Counts {
   practices: number;
 }
 
-function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts {
+function counts(
+  all: Unit[],
+  hasContent: HasContent,
+  progress: Progress,
+): Counts {
   const units = all.filter((u) => canBeDone(u, hasContent));
   const of = (kind: Unit["kind"]) => all.filter((u) => u.kind === kind).length;
   return {
     units: units.length,
-    done: units.filter((u) => finished(unitState(u, hasContent, progress))).length,
-    withContent: units.filter((u) => u.steps.some((s) => hasContent(u, s))).length,
+    done: units.filter((u) => finished(unitState(u, hasContent, progress)))
+      .length,
+    withContent: units.filter((u) => u.steps.some((s) => hasContent(u, s)))
+      .length,
     lessons: of("lesson"),
     quizzes: of("quiz"),
     practices: of("practice"),
@@ -612,10 +723,14 @@ function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts
 
 /** "29 lessons, 5 chapter quizzes and 16 practices". */
 export function unitsLine(n: Counts): string {
-  return `${n.lessons} bài · ${n.quizzes} quiz · ${n.practices} thực hành`;
+  return `${n.lessons} bài, ${n.quizzes} quiz, ${n.practices} thực hành`;
 }
 
-export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {
+export function courseCounts(
+  course: Course,
+  hasContent: HasContent,
+  progress: Progress,
+): Counts {
   return counts(courseUnits(course.id), hasContent, progress);
 }
 

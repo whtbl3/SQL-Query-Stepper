@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { SqlEditor } from "../SqlEditor";
 import { SqlCode } from "../learn/SqlCode";
-import { unitHref } from "../learn/router";
 import {
   type ExecutionStatus,
   type GradingEngine,
@@ -10,9 +9,8 @@ import {
   mockGrading,
   postgresRunner,
 } from "./adapters";
-import type { Exercise, FileLesson, MarkdownNode, Quiz } from "./contract";
+import type { Exercise, FileLesson, MarkdownNode } from "./contract";
 import { datasets } from "./datasets";
-import { contentIndex } from "./index";
 
 function QueryOutput({ result }: { result: QueryResult | null }) {
   if (!result) return null;
@@ -67,7 +65,10 @@ function useQuery(runner: SqlRunner, lesson: FileLesson) {
         exerciseId: exercise?.id,
         datasetId: exercise?.dataset_id ?? lesson.dataset_id,
         allowedTables: exercise?.allowed_tables ?? lesson.tables_used,
-        mode: exercise?.type === "sql_workspace" ? "isolated_workspace" : "read_only",
+        mode:
+          exercise?.type === "sql_workspace"
+            ? "isolated_workspace"
+            : "read_only",
       });
       if (controller.signal.aborted) return;
       setResult(output);
@@ -121,39 +122,78 @@ export function SQLCodeBlock({
     </figure>
   );
 }
-export function SchemaViewer({ lesson, tables }: { lesson: FileLesson; tables: string[] }) {
+export function SchemaViewer({
+  lesson,
+  tables,
+}: {
+  lesson: FileLesson;
+  tables: string[];
+}) {
   const schema = datasets[lesson.dataset_id];
   const visible = schema.tables.filter(
     (t) => tables.includes(t.name) && lesson.tables_used.includes(t.name),
   );
   const names = new Set(visible.map((t) => t.name));
+  const relationships = schema.relationships.filter(
+    (r) => names.has(r.from) && names.has(r.to),
+  );
   return (
-    <aside className="lesson-note" aria-label="Schema liên quan">
+    <section className="schema-viewer" aria-label="Schema liên quan">
       <p className="meta">Database · {schema.display_name}</p>
       {visible.map((table) => (
-        <div key={table.name}>
-          <strong>{table.name}</strong>
-          <p>{table.description}</p>
+        <article key={table.name} className="schema-table">
+          <header>
+            <h3>
+              <code>{table.name}</code>
+            </h3>
+            <p>{table.description}</p>
+          </header>
+          <div className="lesson-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Cột</th>
+                  <th scope="col">Kiểu</th>
+                  <th scope="col">Khóa</th>
+                  <th scope="col">Ý nghĩa</th>
+                </tr>
+              </thead>
+              <tbody>
+                {table.columns.map((column) => (
+                  <tr key={column.name}>
+                    <td>
+                      <code>{column.name}</code>
+                    </td>
+                    <td>{column.type}</td>
+                    <td>
+                      {column.primary_key && (
+                        <span className="schema-key">PK</span>
+                      )}
+                      {column.foreign_key && (
+                        <span className="schema-key">FK</span>
+                      )}
+                    </td>
+                    <td>{column.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      ))}
+      {relationships.length > 0 && (
+        <div className="schema-relations">
+          <p className="meta">Quan hệ giữa các bảng</p>
           <ul>
-            {table.columns.map((column) => (
-              <li key={column.name}>
-                <code>{column.name}</code> <span>{column.type}</span>
-                {column.primary_key && <span> · PK</span>}
-                {column.foreign_key && <span> · FK</span>}
-                <p>{column.description}</p>
+            {relationships.map((r) => (
+              <li key={r.label}>
+                <code>{r.label}</code>
               </li>
             ))}
           </ul>
         </div>
-      ))}
-      {schema.relationships
-        .filter((r) => names.has(r.from) && names.has(r.to))
-        .map((r) => (
-          <p key={r.label}>
-            <code>{r.label}</code>
-          </p>
-        ))}
-    </aside>
+      )}
+    </section>
   );
 }
 export function ExerciseRenderer({
@@ -176,8 +216,13 @@ export function ExerciseRenderer({
     setFeedback("");
     try {
       setFeedback(
-        (await grading.validateSubmission({ lessonId: lesson.id, activityId: exercise.id, sql }))
-          .message,
+        (
+          await grading.validateSubmission({
+            lessonId: lesson.id,
+            activityId: exercise.id,
+            sql,
+          })
+        ).message,
       );
     } catch (error) {
       setFeedback(`Không thể chấm bài: ${String(error)}`);
@@ -194,7 +239,8 @@ export function ExerciseRenderer({
       <h3 id={`${exercise.id}-title`}>{exercise.title}</h3>
       <p>{exercise.instructions}</p>
       <p className="meta">
-        {exercise.difficulty} · {exercise.dataset_id} · {exercise.allowed_tables.join(", ")}
+        {exercise.difficulty} · {exercise.dataset_id} ·{" "}
+        {exercise.allowed_tables.join(", ")}
       </p>
       <div aria-label={`SQL editor: ${exercise.title}`}>
         <SqlEditor
@@ -239,71 +285,6 @@ export function ExerciseRenderer({
     </section>
   );
 }
-export function QuizRenderer({
-  quiz,
-  lesson,
-  grading,
-}: { quiz: Quiz; lesson: FileLesson; grading: GradingEngine }) {
-  const [selected, setSelected] = useState<string[]>([]);
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    setBusy(true);
-    setMessage("");
-    try {
-      const feedback = await grading.validateSubmission({
-        lessonId: lesson.id,
-        activityId: quiz.id,
-        optionIds: selected,
-      });
-      setMessage(
-        feedback.status === "unavailable" ? quiz.feedback.pending_message : feedback.message,
-      );
-    } catch (error) {
-      setMessage(`Không thể chấm câu trả lời: ${String(error)}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <section className="lesson-note" data-content-block="quiz">
-      <fieldset>
-        <legend>{quiz.prompt}</legend>
-        {quiz.sql && <SqlCode code={quiz.sql} />}
-        {quiz.options.map((option) => (
-          <label key={option.id} style={{ display: "block" }}>
-            <input
-              type={quiz.type === "multiple_select" ? "checkbox" : "radio"}
-              name={quiz.id}
-              value={option.id}
-              checked={selected.includes(option.id)}
-              onChange={(event) => {
-                setMessage("");
-                setSelected(
-                  quiz.type !== "multiple_select"
-                    ? [option.id]
-                    : event.target.checked
-                      ? [...selected, option.id]
-                      : selected.filter((id) => id !== option.id),
-                );
-              }}
-            />{" "}
-            {option.text}
-          </label>
-        ))}
-      </fieldset>
-      <button
-        type="button"
-        className="btn btn-small"
-        disabled={!selected.length || busy}
-        onClick={() => void submit()}
-      >
-        Gửi câu trả lời
-      </button>
-      {message && <output>{message}</output>}
-    </section>
-  );
-}
 /** React elements only: no HTML renderer, eval, dynamic component names or innerHTML. */
 export function MarkdownRenderer({
   nodes,
@@ -333,9 +314,16 @@ export function MarkdownRenderer({
       case "block_text":
         return <Fragment key={key}>{children}</Fragment>;
       case "heading": {
-        const Heading = `h${attrs?.level ?? 2}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+        const Heading = `h${attrs?.level ?? 2}` as
+          "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+        const section =
+          nodes.filter((item) => item.type === "heading").indexOf(node) + 1;
         return (
-          <Heading key={key} className="learn-heading">
+          <Heading
+            key={key}
+            id={section > 0 ? `sec-${section}` : undefined}
+            className="learn-heading"
+          >
             {children}
           </Heading>
         );
@@ -424,7 +412,9 @@ export function MarkdownRenderer({
           </td>
         );
       case "schema":
-        return <SchemaViewer key={key} lesson={lesson} tables={node.tables ?? []} />;
+        return (
+          <SchemaViewer key={key} lesson={lesson} tables={node.tables ?? []} />
+        );
       case "exercise": {
         const exercise = lesson.exercises.find((e) => e.id === node.id);
         if (!exercise) throw new Error(`Missing exercise ${node.id}`);
@@ -438,61 +428,72 @@ export function MarkdownRenderer({
           />
         );
       }
-      case "quiz": {
-        const quiz = lesson.quizzes.find((q) => q.id === node.id);
-        if (!quiz) throw new Error(`Missing quiz ${node.id}`);
-        return <QuizRenderer key={key} quiz={quiz} lesson={lesson} grading={grading} />;
-      }
+      case "quiz":
+        // Quiz markers establish authored order; UnitPage renders the shared Quiz step.
+        return null;
       default:
         throw new Error(`Unsupported content block: ${node.type}`);
     }
   };
   return <>{nodes.map(render)}</>;
 }
-function plainText(nodes: MarkdownNode[]): string {
-  return nodes.map((node) => node.raw ?? plainText(node.children ?? [])).join("");
+export function plainText(nodes: MarkdownNode[]): string {
+  return nodes
+    .map((node) => node.raw ?? plainText(node.children ?? []))
+    .join("");
 }
-export function LessonNavigation({ lesson }: { lesson: FileLesson }) {
-  const lessons = contentIndex.lessons.filter((l) => l.level_id === lesson.level_id);
-  const at = lessons.findIndex((l) => l.id === lesson.id);
-  return (
-    <nav className="quiz-actions" aria-label="Điều hướng bài học">
-      {lessons[at - 1] && (
-        <a className="btn" href={unitHref(lessons[at - 1])}>
-          Bài trước
-        </a>
-      )}
-      {lessons[at + 1] && (
-        <a className="btn" href={unitHref(lessons[at + 1])}>
-          Bài tiếp theo
-        </a>
-      )}
-    </nav>
-  );
+export function lessonBlocksForMode(
+  lesson: FileLesson,
+  mode: "learn" | "practice",
+): MarkdownNode[] {
+  const quizAt = lesson.blocks.findIndex((block) => block.type === "quiz");
+  const headingAt =
+    quizAt < 0
+      ? -1
+      : lesson.blocks.findIndex(
+          (block, index) =>
+            index < quizAt &&
+            block.type === "heading" &&
+            /^Kiểm tra(?:\s|$)/.test(plainText(block.children ?? []).trim()),
+        );
+  if (mode === "practice")
+    return lesson.blocks.filter((block) => block.type === "exercise");
+  return lesson.blocks
+    .slice(0, headingAt >= 0 ? headingAt : undefined)
+    .filter((block) => block.type !== "quiz" && block.type !== "exercise");
 }
+
 export function LessonRenderer({
   lesson,
+  mode = "learn",
   runner = postgresRunner,
   grading = mockGrading,
 }: {
   lesson: FileLesson;
+  mode?: "learn" | "practice";
   runner?: SqlRunner;
   grading?: GradingEngine;
 }) {
+  const nodes = lessonBlocksForMode(lesson, mode);
   return (
     <div className="learn-body" data-content-system="v1">
-      <p>{lesson.description}</p>
-      {runner.engine === "mock" && (
+      {mode === "learn" && <p>{lesson.description}</p>}
+      {mode === "practice" && <h2 className="learn-heading">Thực hành</h2>}
+      {mode === "learn" && runner.engine === "mock" && (
         <p className="lesson-note">
-          Pilot kiến trúc · SQL dialect dự kiến: PostgreSQL · Mock adapter: chưa thực thi SQL hoặc
-          chấm điểm.
+          Pilot kiến trúc · SQL dialect dự kiến: PostgreSQL · Mock adapter: chưa
+          thực thi SQL hoặc chấm điểm.
         </p>
       )}
-      {runner.engine === "postgresql" && (
-        <p className="lesson-note">PostgreSQL · Chỉ đọc · Chưa chấm tự động.</p>
+      <MarkdownRenderer
+        nodes={nodes}
+        lesson={lesson}
+        runner={runner}
+        grading={grading}
+      />
+      {mode === "practice" && nodes.length === 0 && (
+        <p>Bài học này chưa có phần thực hành.</p>
       )}
-      <MarkdownRenderer nodes={lesson.blocks} lesson={lesson} runner={runner} grading={grading} />
-      <LessonNavigation lesson={lesson} />
     </div>
   );
 }

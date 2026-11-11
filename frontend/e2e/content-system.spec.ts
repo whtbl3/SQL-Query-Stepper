@@ -22,7 +22,6 @@ test("pilot is discovered in Learning, activities keep position, PostgreSQL adap
   await page.getByRole("link", { name: /SELECT — chọn cột/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("SELECT — chọn cột");
   const content = page.locator('[data-content-system="v1"]');
-  await expect(content).toContainText("PostgreSQL · Chỉ đọc · Chưa chấm tự động.");
   await expect(content.locator(".sx-keyword").first()).toHaveText("SELECT");
   const blocks = await content
     .locator("[data-content-block]")

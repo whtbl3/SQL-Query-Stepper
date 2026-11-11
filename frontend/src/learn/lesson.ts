@@ -1,3 +1,4 @@
+import LESSON_META from "virtual:lesson-meta";
 import { resolveContent } from "../content/index";
 import type { StepId, Unit } from "./curriculum";
 import { FIXTURES } from "./fixtures";
@@ -123,9 +124,32 @@ export interface Content {
   practice?: { intro?: Block[]; exercises: Exercise[]; outro?: Block[] };
 }
 
-const files = import.meta.glob<Content>("./lessons/*.json", {
-  eager: true,
+// Each lesson file is its own chunk, fetched when the lesson is opened; META (a small summary,
+// made at build time) answers "is it written" for every unit without them.
+const loaders = import.meta.glob<Content>("./lessons/*.json", {
   import: "default",
+});
+
+interface Meta {
+  file: string;
+  legacy?: boolean;
+  draft?: boolean;
+  minutes?: number;
+  learn: number;
+  quiz: number;
+  practice: number;
+  has: StepId[];
+}
+
+const metaOf = (content: Content): Meta => ({
+  file: "",
+  legacy: content.legacy,
+  draft: content.draft,
+  minutes: content.minutes,
+  learn: content.learn?.blocks.length ?? 0,
+  quiz: content.quiz?.questions.length ?? 0,
+  practice: content.practice?.exercises.length ?? 0,
+  has: (["learn", "quiz", "practice"] as const).filter((step) => content[step]),
 });
 
 const drawings = import.meta.glob<string>("./figures/*.svg", {
@@ -135,40 +159,64 @@ const drawings = import.meta.glob<string>("./figures/*.svg", {
 });
 
 // A picture a draft names by its file sits beside the drafts: docs/lessons/images/<unit>/.
-const pictures = import.meta.glob<string>("../../../docs/lessons/images/*/*.svg", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-});
+const pictures = import.meta.glob<string>(
+  "../../../docs/lessons/images/*/*.svg",
+  {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  },
+);
 
 /** Every figure's drawing, by name (spec 044): `<name>`, or `<unit>/<name>` for a picture. */
 export const FIGURES: Record<string, string> = Object.fromEntries([
-  ...Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
+  ...Object.entries(drawings).map(([path, svg]) => [
+    path.replace(/^.*\/|\.svg$/g, ""),
+    svg,
+  ]),
   ...Object.entries(pictures).map(([path, svg]) => [
     path.replace(/^.*\/images\/|\.svg$/g, ""),
     svg,
   ]),
 ]);
 
-/** Every written unit, by unit id. In the browser tests' build the test lessons are added
- *  and win over a real one of the same id (spec 045). */
-export const CONTENT: Record<string, Content> = Object.fromEntries(
-  [...Object.values(files), ...FIXTURES].map((content) => [content.unit, content]),
-);
+/** What is known of every unit's lesson without loading it. In the browser tests' build the
+ *  test lessons are added and win over a real one of the same id (spec 045). */
+export const META: Record<string, Meta> = {
+  ...LESSON_META,
+  ...Object.fromEntries(
+    FIXTURES.map((content) => [content.unit, metaOf(content)]),
+  ),
+};
+
+/** A unit's lesson, fetched on demand; a unit being rewritten has nothing to show. */
+export async function loadContent(
+  unitId: string,
+): Promise<Content | undefined> {
+  const fixture = FIXTURES.find((content) => content.unit === unitId);
+  if (fixture) return fixture;
+  const meta = META[unitId];
+  if (!meta || meta.legacy) return undefined;
+  return loaders[`./lessons/${meta.file}`]?.();
+}
 
 /** Whether a step of a unit has been written. */
 /** Units whose content is still on the old data, being rewritten (spec 048). */
 export function isLegacy(unitId: string): boolean {
-  return CONTENT[unitId]?.legacy === true;
+  return META[unitId]?.legacy === true;
 }
 
 export function hasContent(unit: Unit, step: StepId): boolean {
-  if (resolveContent(unit.id)) return step === "learn";
-  const content = CONTENT[unit.id];
-  if (!content || content.legacy) return false;
-  if (step === "learn") return (content.learn?.blocks.length ?? 0) > 0;
-  if (step === "quiz") return (content.quiz?.questions.length ?? 0) > 0;
-  return (content.practice?.exercises.length ?? 0) > 0;
+  const fileLesson = resolveContent(unit.id);
+  if (fileLesson)
+    return (
+      step === "learn" ||
+      (step === "quiz" && fileLesson.quizzes.length > 0) ||
+      (step === "practice" && fileLesson.exercises.length > 0)
+    );
+  const meta = META[unit.id];
+  if (!meta || meta.legacy) return false;
+  return meta[step] > 0;
 }
 
 export const STEP_NAMES: Record<StepId, string> = {
@@ -183,7 +231,10 @@ export function stepProgress(
   progress: { done: string[]; skipped: string[] },
 ): { finished: number; total: number; percent: number } {
   const steps = unit.steps.filter(
-    (s) => s !== "practice" || unit.runnable || hasContent(unit, "practice"),
+    (s) =>
+      s !== "practice" ||
+      hasContent(unit, "practice") ||
+      (unit.runnable && !hasContent(unit, "learn")),
   );
   const finished = steps.filter((s) => {
     const key = `${unit.id}/${s}`;
@@ -192,6 +243,7 @@ export function stepProgress(
   return {
     finished,
     total: steps.length,
-    percent: steps.length === 0 ? 0 : Math.round((finished / steps.length) * 100),
+    percent:
+      steps.length === 0 ? 0 : Math.round((finished / steps.length) * 100),
   };
 }

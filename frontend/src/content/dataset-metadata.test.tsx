@@ -48,14 +48,14 @@ describe("sales_orders_v1 database metadata", () => {
     const html = renderToStaticMarkup(
       <SchemaViewer lesson={lesson} tables={["products", "vendors", "product_vendors"]} />,
     );
-    for (const table of lesson.tables_used) expect(html).toContain(`<strong>${table}</strong>`);
+    for (const table of lesson.tables_used) expect(html).toContain(`<code>${table}</code>`);
     expect(html).toContain("Database · Chalkline Store");
     expect(html).toContain("Mã sản phẩm theo danh mục của nhà cung cấp");
-    expect(html).toContain(" · PK");
-    expect(html).toContain(" · FK");
+    expect(html).toContain(">PK<");
+    expect(html).toContain(">FK<");
     expect(html).toContain("product_vendors.product_id");
     expect(html).toContain("product_vendors.vendor_id");
-    expect(html).not.toContain("<strong>payments</strong>");
-    expect(html).not.toContain("<strong>customers</strong>");
+    expect(html).not.toContain("<code>payments</code>");
+    expect(html).not.toContain("<code>customers</code>");
   });
 });

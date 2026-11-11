@@ -1793,6 +1793,104 @@
   border-top: 1px solid var(--color-line);
 }
 
+/* File lessons read as a continuous chapter; rules belong to authored section breaks. */
+.learn-body[data-content-system="v1"] {
+  gap: 0;
+  max-width: 76ch;
+  font-size: clamp(1.04rem, 0.99rem + 0.22vw, 1.16rem);
+  line-height: 1.78;
+}
+
+.learn-body[data-content-system="v1"] > p {
+  max-width: 68ch;
+  margin: 0 0 1.15em;
+  padding: 0;
+  border: 0;
+}
+
+.learn-body[data-content-system="v1"] > .learn-heading {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 1.75em 0 0.55em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+  .unit.file-lesson.with-rail .unit-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .unit.file-lesson.with-rail .learn-contents.rail {
+    position: static;
+    margin: 0;
+    padding: var(--space-md) var(--space-lg) 0;
+  }
+
+  .unit.file-lesson .unit-column {
+    min-width: 0;
+  }
+}
+
+.learn-body[data-content-system="v1"] > h1.learn-heading {
+  font-size: clamp(1.8rem, 1.5rem + 1.2vw, 2.45rem);
+}
+.learn-body[data-content-system="v1"] > h2.learn-heading {
+  font-size: clamp(1.45rem, 1.25rem + 0.65vw, 1.9rem);
+}
+.learn-body[data-content-system="v1"] > h3.learn-heading {
+  font-size: clamp(1.2rem, 1.1rem + 0.35vw, 1.45rem);
+}
+.learn-body[data-content-system="v1"] > .learn-heading:first-child {
+  margin-top: 0;
+}
+.learn-body[data-content-system="v1"] > hr {
+  width: min(100%, 68ch);
+  margin: 2.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.learn-body[data-content-system="v1"] > .lesson-result,
+.learn-body[data-content-system="v1"] > .lesson-note,
+.learn-body[data-content-system="v1"] > figure,
+.learn-body[data-content-system="v1"] > ul,
+.learn-body[data-content-system="v1"] > ol {
+  margin: 0 0 1.6rem;
+}
+
+.learn-body[data-content-system="v1"] .lesson-result {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+.learn-body[data-content-system="v1"] .lesson-result table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.learn-body[data-content-system="v1"] .lesson-result th,
+.learn-body[data-content-system="v1"] .lesson-result td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.learn-body[data-content-system="v1"] .lesson-result th {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  font-weight: 600;
+}
+.learn-body[data-content-system="v1"] .lesson-result tr:last-child td {
+  border-bottom: 0;
+}
+
 .practice h2 {
   font-size: var(--text-2xl);
   font-weight: 400;
@@ -1935,143 +2033,22 @@
   font-size: var(--text-xs);
 }
 
-/* ---------- The cursor spotlight (cards and buttons) ---------- */
-
-/* A soft glacier glow under the cursor, drawn as a background so it never covers text,
-   clipped by the element's own box, fading in and out; spotlight.ts moves it. */
-@property --spot {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
+/* ---------- Focus and the quiet transitions of cards and buttons ---------- */
 
 :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-  /* Off the element until the pointer gives a place: never a fixed spot. */
-  --mx: -999px;
-  --my: -999px;
-  --spot-tint: var(--color-accent);
-  --spot-size: 90px;
-  background-image: radial-gradient(
-    circle var(--spot-size) at var(--mx) var(--my),
-    color-mix(in oklab, var(--spot-tint) calc(var(--spot) * 14%), transparent),
-    transparent 72%
-  );
-  transition:
-    --spot var(--dur-short) var(--ease-out), background-color var(--dur-micro)
-    var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
-    var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro)
+    var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 
-.course-card {
-  --spot-size: 150px;
-}
-
-/* On a filled glacier button the glow is a lighter sheen. */
-:is(.ui .btn-primary, .app .primary) {
-  --spot-tint: var(--color-on-strong);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):hover {
-    --spot: 1;
-  }
-}
-
-/* The glow lives on Home only, behind its switch: elsewhere, or switched off, no glow on
-   hover or focus and no page lens. */
-:root:not([data-glow="on"])
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-  --spot: 0 !important;
-}
-
-:root:not([data-glow="on"]) .page-spot,
-body:not(:has(.home:not(.sign-in))) .page-spot {
-  display: none;
-}
-
-body:not(:has(.home:not(.sign-in)))
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-  --spot: 0 !important;
-}
-
-/* Keyboard focus: a clear ring, and the glow resting in the middle. */
-:is(.ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):focus-visible {
-  --spot: 0.7;
-  --mx: 50%;
-  --my: 50%;
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
+/* Keyboard focus: a clear ring, there at once. */
+:is(.ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):focus-visible,
 .course-card:has(h3 a:focus-visible) {
-  --spot: 0.7;
-  --mx: 50%;
-  --my: 50%;
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 .course-card h3 a:focus-visible {
   outline: none;
-}
-
-/* The page-wide spotlight: a fixed layer above the page that only lightens, faint enough
-   that text and borders read through it; it never takes the pointer. */
-.page-spot {
-  /* A lens, as in Cobalt: only a small round of the page lights up under the pointer. On
-     Home it brightens the ground's own grid there (aligned to it, scroll included); on
-     every page a small glacier core sits at the pointer. */
-  --lens: 150px;
-  --lens-line: color-mix(in oklab, var(--color-accent) 30%, transparent);
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  pointer-events: none;
-  opacity: 0;
-  background-image: radial-gradient(
-    70px circle at var(--px, -999px) var(--py, -999px),
-    color-mix(in oklab, var(--color-accent) 12%, transparent),
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    var(--lens) circle at var(--px, -999px) var(--py, -999px),
-    var(--color-text) 0,
-    transparent 100%
-  );
-  mix-blend-mode: screen;
-  transition: opacity 320ms var(--ease-out);
-}
-
-body:has(.home) .page-spot {
-  background-image: radial-gradient(
-      70px circle at var(--px, -999px) var(--py, -999px),
-      color-mix(in oklab, var(--color-accent) 12%, transparent),
-      transparent 100%
-    ), linear-gradient(var(--lens-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--lens-line) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
-  background-position: 0 0, 0 calc(-1 * var(--sy, 0px)), 0 calc(-1 * var(--sy, 0px));
-}
-
-.page-spot.is-on {
-  opacity: 1;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .page-spot {
-    display: none;
-  }
-}
-
-/* Reduced motion: no page-wide layer, no fades; a local glow still sits under the pointer. */
-@media (prefers-reduced-motion: reduce) {
-  .page-spot {
-    display: none;
-  }
-
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-    transition: none;
-  }
 }
 
 /* ---------- Locked lessons (spec 043, changed 2026-11-04) ----------
@@ -2680,4 +2657,48 @@ body:has(.home) .page-spot {
   .unit-complete .btn {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------- Schema viewer: one ruled table per table of the database ---------- */
+.schema-viewer {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 100%;
+  margin: 0 0 1.6rem;
+}
+
+.schema-table {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.schema-table header h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.schema-table header p,
+.schema-viewer .meta,
+.schema-relations ul {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.schema-table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.schema-key {
+  display: inline-block;
+  margin-right: var(--space-xs);
+  padding: 0 0.4em;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.8em;
+}
+
+.schema-relations ul {
+  padding-left: 1.2rem;
 }
