@@ -65,10 +65,7 @@ function useQuery(runner: SqlRunner, lesson: FileLesson) {
         exerciseId: exercise?.id,
         datasetId: exercise?.dataset_id ?? lesson.dataset_id,
         allowedTables: exercise?.allowed_tables ?? lesson.tables_used,
-        mode:
-          exercise?.type === "sql_workspace"
-            ? "isolated_workspace"
-            : "read_only",
+        mode: exercise?.type === "sql_workspace" ? "isolated_workspace" : "read_only",
       });
       if (controller.signal.aborted) return;
       setResult(output);
@@ -134,9 +131,7 @@ export function SchemaViewer({
     (t) => tables.includes(t.name) && lesson.tables_used.includes(t.name),
   );
   const names = new Set(visible.map((t) => t.name));
-  const relationships = schema.relationships.filter(
-    (r) => names.has(r.from) && names.has(r.to),
-  );
+  const relationships = schema.relationships.filter((r) => names.has(r.from) && names.has(r.to));
   return (
     <section className="schema-viewer" aria-label="Schema liên quan">
       <p className="meta">Database · {schema.display_name}</p>
@@ -166,12 +161,8 @@ export function SchemaViewer({
                     </td>
                     <td>{column.type}</td>
                     <td>
-                      {column.primary_key && (
-                        <span className="schema-key">PK</span>
-                      )}
-                      {column.foreign_key && (
-                        <span className="schema-key">FK</span>
-                      )}
+                      {column.primary_key && <span className="schema-key">PK</span>}
+                      {column.foreign_key && <span className="schema-key">FK</span>}
                     </td>
                     <td>{column.description}</td>
                   </tr>
@@ -239,8 +230,7 @@ export function ExerciseRenderer({
       <h3 id={`${exercise.id}-title`}>{exercise.title}</h3>
       <p>{exercise.instructions}</p>
       <p className="meta">
-        {exercise.difficulty} · {exercise.dataset_id} ·{" "}
-        {exercise.allowed_tables.join(", ")}
+        {exercise.difficulty} · {exercise.dataset_id} · {exercise.allowed_tables.join(", ")}
       </p>
       <div aria-label={`SQL editor: ${exercise.title}`}>
         <SqlEditor
@@ -314,10 +304,8 @@ export function MarkdownRenderer({
       case "block_text":
         return <Fragment key={key}>{children}</Fragment>;
       case "heading": {
-        const Heading = `h${attrs?.level ?? 2}` as
-          "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-        const section =
-          nodes.filter((item) => item.type === "heading").indexOf(node) + 1;
+        const Heading = `h${attrs?.level ?? 2}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+        const section = nodes.filter((item) => item.type === "heading").indexOf(node) + 1;
         return (
           <Heading
             key={key}
@@ -412,9 +400,7 @@ export function MarkdownRenderer({
           </td>
         );
       case "schema":
-        return (
-          <SchemaViewer key={key} lesson={lesson} tables={node.tables ?? []} />
-        );
+        return <SchemaViewer key={key} lesson={lesson} tables={node.tables ?? []} />;
       case "exercise": {
         const exercise = lesson.exercises.find((e) => e.id === node.id);
         if (!exercise) throw new Error(`Missing exercise ${node.id}`);
@@ -438,9 +424,7 @@ export function MarkdownRenderer({
   return <>{nodes.map(render)}</>;
 }
 export function plainText(nodes: MarkdownNode[]): string {
-  return nodes
-    .map((node) => node.raw ?? plainText(node.children ?? []))
-    .join("");
+  return nodes.map((node) => node.raw ?? plainText(node.children ?? [])).join("");
 }
 export function lessonBlocksForMode(
   lesson: FileLesson,
@@ -456,8 +440,7 @@ export function lessonBlocksForMode(
             block.type === "heading" &&
             /^Kiểm tra(?:\s|$)/.test(plainText(block.children ?? []).trim()),
         );
-  if (mode === "practice")
-    return lesson.blocks.filter((block) => block.type === "exercise");
+  if (mode === "practice") return lesson.blocks.filter((block) => block.type === "exercise");
   return lesson.blocks
     .slice(0, headingAt >= 0 ? headingAt : undefined)
     .filter((block) => block.type !== "quiz" && block.type !== "exercise");
@@ -481,19 +464,12 @@ export function LessonRenderer({
       {mode === "practice" && <h2 className="learn-heading">Thực hành</h2>}
       {mode === "learn" && runner.engine === "mock" && (
         <p className="lesson-note">
-          Pilot kiến trúc · SQL dialect dự kiến: PostgreSQL · Mock adapter: chưa
-          thực thi SQL hoặc chấm điểm.
+          Pilot kiến trúc · SQL dialect dự kiến: PostgreSQL · Mock adapter: chưa thực thi SQL hoặc
+          chấm điểm.
         </p>
       )}
-      <MarkdownRenderer
-        nodes={nodes}
-        lesson={lesson}
-        runner={runner}
-        grading={grading}
-      />
-      {mode === "practice" && nodes.length === 0 && (
-        <p>Bài học này chưa có phần thực hành.</p>
-      )}
+      <MarkdownRenderer nodes={nodes} lesson={lesson} runner={runner} grading={grading} />
+      {mode === "practice" && nodes.length === 0 && <p>Bài học này chưa có phần thực hành.</p>}
     </div>
   );
 }

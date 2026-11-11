@@ -40,8 +40,8 @@ const AREAS = {
     search: "Tìm bài hoặc chủ đề",
     empty: "Không tìm thấy bài phù hợp.",
     open: "Mở bài",
-    index: () => "SCHEMA",
-    dialog: "THIẾT KẾ DỮ LIỆU / BÀI THIẾT KẾ",
+    index: () => "Schema",
+    dialog: "Thiết kế dữ liệu, bài thiết kế",
   },
   interviews: {
     eyebrow: "LUYỆN TẬP / PHỎNG VẤN",
@@ -56,8 +56,8 @@ const AREAS = {
     search: "Tìm tình huống",
     empty: "Không tìm thấy tình huống phù hợp.",
     open: "Bắt đầu",
-    index: (e: Exercise) => e.topic.toUpperCase(),
-    dialog: "PHỎNG VẤN / TỰ LUYỆN",
+    index: (e: Exercise) => e.topic,
+    dialog: "Phỏng vấn, tự luyện",
   },
 } as const;
 
@@ -111,7 +111,6 @@ export function PracticePage({ area }: { area: PracticeArea }) {
       <section className="practice-hero" aria-labelledby="practice-title">
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <div>
-          <p className="home-eyebrow">{about.eyebrow}</p>
           <h1 id="practice-title">
             {about.title}
             <span>{about.accent}</span>
@@ -129,7 +128,6 @@ export function PracticePage({ area }: { area: PracticeArea }) {
       </section>
 
       <section className="practice-catalog" aria-labelledby="practice-list-title" data-reveal>
-        <p className="home-section-label">{about.label}</p>
         <div className="practice-head">
           <h2 id="practice-list-title">{about.heading}</h2>
           <p className="practice-count" aria-live="polite">
@@ -174,7 +172,7 @@ export function PracticePage({ area }: { area: PracticeArea }) {
                 <button type="button" className="practice-card" onClick={() => setOpened(i)}>
                   <span className="practice-card-top">
                     <span className="practice-index">
-                      {about.index(e)} / {two(i + 1)}
+                      {about.index(e)} {two(i + 1)}
                     </span>
                     <span className={`practice-level ${e.level.toLowerCase()}`}>
                       {levelName(e.level)}
@@ -187,9 +185,7 @@ export function PracticePage({ area }: { area: PracticeArea }) {
                       <span key={tag}>{tag}</span>
                     ))}
                   </span>
-                  <span className="practice-open">
-                    {about.open} <span aria-hidden="true">↗</span>
-                  </span>
+                  <span className="practice-open">{about.open}</span>
                 </button>
               </li>
             ))}
@@ -203,7 +199,7 @@ export function PracticePage({ area }: { area: PracticeArea }) {
       <footer className="datacravio-footer">
         <span>Chalkline.</span>
         <p>Luôn tò mò. Xây dựng cùng dữ liệu.</p>
-        <a href="/sandbox">Mở Sandbox ↗</a>
+        <a href="/sandbox">Mở Sandbox</a>
       </footer>
 
       <ExerciseDialog
@@ -354,7 +350,7 @@ function SchemaPad() {
     const dim = tables.some((t) => t.name.startsWith("dim_"));
     const keys = tables.some((t) => t.fields.some(([field]) => field.endsWith("_id")));
     setMessage(
-      `${mark(fact)} có bảng fact_ · ${mark(dim)} có bảng dim_ · ${mark(keys)} có cột khóa _id. Đây chỉ là kiểm tra tên và cấu trúc, không chấm đúng sai của bài.`,
+      `${mark(fact)} có bảng fact_; ${mark(dim)} có bảng dim_; ${mark(keys)} có cột khóa _id. Đây chỉ là kiểm tra tên và cấu trúc, không chấm đúng sai của bài.`,
     );
   }
 

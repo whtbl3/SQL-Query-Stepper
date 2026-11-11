@@ -45,3 +45,39 @@ export function SubjectIcon({ subject }: { subject: SubjectId }) {
     </span>
   );
 }
+
+/** The three areas of Home, as plain line icons in the same quiet tile. */
+export function AreaIcon({ name }: { name: "courses" | "modeling" | "interviews" }) {
+  return (
+    <span className="subject-icon area-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {name === "courses" && (
+          <>
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5v-15Z" />
+            <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5v-15Z" />
+          </>
+        )}
+        {name === "modeling" && (
+          <>
+            <rect x="3.5" y="4" width="7" height="6" rx="1" />
+            <rect x="13.5" y="14" width="7" height="6" rx="1" />
+            <path d="M7 10v4.5a1.5 1.5 0 0 0 1.5 1.5h5" />
+          </>
+        )}
+        {name === "interviews" && (
+          <>
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6A1.5 1.5 0 0 1 14.5 13H9l-3.5 3v-3A1.5 1.5 0 0 1 4 11.5v-6Z" />
+            <path d="M19 9.5A1.5 1.5 0 0 1 20.5 11v5a1.5 1.5 0 0 1-1.5 1.5v2.5L16 17.5h-4" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}

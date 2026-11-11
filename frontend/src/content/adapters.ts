@@ -32,6 +32,7 @@ export interface GradingEngine {
     activityId: string;
     sql?: string;
     optionIds?: string[];
+    preview?: boolean;
     workspaceId?: string;
   }): Promise<GradingFeedback>;
 }
@@ -73,6 +74,33 @@ export const mockGrading: GradingEngine = {
       status: "unavailable",
       message: "Đã nhận bài trong phiên này. Chưa có grading backend; chưa xác định đúng/sai.",
     };
+  },
+};
+
+/** Server-side grading keeps answer keys out of the public content index and bundle. */
+export const serverGrading: GradingEngine = {
+  async validateSubmission(input) {
+    if (!input.optionIds?.length) throw new Error("Chọn đáp án trước khi gửi.");
+    const response = await fetch("/api/content/quiz/grade", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        lesson_id: input.lessonId,
+        quiz_id: input.activityId,
+        option_ids: input.optionIds,
+        preview: input.preview ?? false,
+      }),
+    });
+    const result: unknown = await response.json();
+    if (!response.ok) {
+      const error = result as { error?: { message?: string } };
+      throw new Error(error.error?.message ?? "Không thể chấm Quiz.");
+    }
+    const feedback = result as GradingFeedback;
+    if (!["correct", "incorrect"].includes(feedback.status) || typeof feedback.message !== "string")
+      throw new Error("Phản hồi chấm Quiz không hợp lệ.");
+    return feedback;
   },
 };
 

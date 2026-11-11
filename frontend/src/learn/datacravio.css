@@ -3,7 +3,7 @@
   --color-board-green: #0b2e2a;
   --color-deep-teal: #16443d;
   --color-chalk-white: #f5f1e8;
-  --color-yellow-chalk: #d7e67b;
+  --color-yellow-chalk: #f1d38b;
   --color-sky-chalk: #a9d3e5;
   --color-mint-chalk: #a7d5bf;
   --color-pink-chalk: #e7b5c4;
@@ -191,8 +191,7 @@
   padding: 0;
 }
 .home::before,
-.home::after,
-body:has(.home) .page-spot {
+.home::after {
   display: none;
 }
 
@@ -243,23 +242,6 @@ body:has(.home) .page-spot {
   background-size: 68px 68px, 68px 68px, 272px 272px, 272px 272px;
   /* Ruled from the lower left, where the chalk line (ChalkPlot) starts. */
   background-position: left bottom;
-}
-.home-eyebrow,
-.home-section-label {
-  font: 600 11px / 1.5 var(--font-code);
-  letter-spacing: 0.1em;
-}
-.home-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--landing-muted);
-}
-.home-eyebrow::before {
-  content: "";
-  flex: 0 0 8px;
-  height: 8px;
-  background: var(--landing-accent);
 }
 .ui .home-introduction h1 {
   font-family: var(--font-body);
@@ -319,20 +301,6 @@ body:has(.home) .page-spot {
 .home-introduction .guest-resume:hover {
   color: var(--landing-ink);
 }
-.home-hero-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  list-style: none;
-  padding: 0;
-  margin: 60px 0 0;
-  font: 10px / 1.4 var(--font-code);
-  color: var(--landing-muted);
-}
-.home-hero-foot li + li {
-  padding-left: 18px;
-  border-left: 1px solid var(--landing-line);
-}
 .app .cm-order-badge {
   min-width: 18px;
   height: 18px;
@@ -373,10 +341,6 @@ body:has(.home) .page-spot {
   max-width: none;
   padding: clamp(54px, 7vw, 96px) var(--home-gutter);
 }
-.ui .home-section-label {
-  color: var(--color-deep-teal);
-  margin-bottom: 24px;
-}
 .area-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 385px);
@@ -391,8 +355,7 @@ body:has(.home) .page-spot {
   letter-spacing: -.065em;
   line-height: 1.08;
 }
-.area-heading em {
-  font-style: normal;
+.area-heading .accent {
   color: var(--color-deep-teal);
 }
 .area-heading p {
@@ -418,11 +381,6 @@ body:has(.home) .page-spot {
 }
 .area-grid > a:hover {
   border-color: var(--color-deep-teal);
-}
-.area-category {
-  color: var(--color-deep-teal);
-  font: 11px / 1.5 var(--font-code);
-  margin-bottom: 36px;
 }
 .ui .area-grid h3 {
   font-size: clamp(26px, 2.75vw, 37px);
@@ -564,17 +522,6 @@ body:has(.home) .page-spot {
   .ui .home-introduction h1 {
     font-size: clamp(40px, 11vw, 68px);
     margin-block: 28px 22px;
-  }
-  .home-eyebrow,
-  .home-hero-foot {
-    font-size: 9px;
-    gap: 8px;
-  }
-  .home-hero-foot {
-    margin-top: 32px;
-  }
-  .home-hero-foot li + li {
-    padding-left: 8px;
   }
   .home #courses-title {
     scroll-margin-top: 132px;

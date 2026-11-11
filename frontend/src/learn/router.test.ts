@@ -46,7 +46,10 @@ describe("routes", () => {
 
   it("reads the two Practice pages and gives their addresses back", () => {
     for (const area of ["modeling", "interviews"] as const) {
-      expect(parseRoute(`#/practice/${area}`)).toEqual({ name: "practice", area });
+      expect(parseRoute(`#/practice/${area}`)).toEqual({
+        name: "practice",
+        area,
+      });
       expect(hrefOf({ name: "practice", area })).toBe(`/#/practice/${area}`);
     }
     expect(parseRoute("#/practice/unknown")).toEqual({ name: "home" });

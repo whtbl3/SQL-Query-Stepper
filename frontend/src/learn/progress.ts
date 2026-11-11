@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { dayOf, readDays, recordDays, writeDays } from "./activity";
 import { moveDays, moveKeys, moveLast } from "./migrate";
 
@@ -84,11 +84,11 @@ export function visit(progress: Progress, key: string): Progress {
   return { ...progress, last: key };
 }
 
-function read(): Progress {
+export function loadProgress(readOnly = false): Progress {
   try {
     const text = localStorage.getItem(KEY);
     const progress = parseProgress(text);
-    if (isOldNumbering(text)) {
+    if (!readOnly && isOldNumbering(text)) {
       // Moved once: the days of the steps move with them, and both are stored anew.
       writeDays(moveDays(readDays()));
       write(progress);
@@ -108,20 +108,31 @@ function write(progress: Progress): void {
 }
 
 /** The stored progress and a way to change it; every change is written at once. */
-export function useProgress(): [Progress, (change: (p: Progress) => Progress) => void] {
-  const [progress, setProgress] = useState(read);
-  const update = useCallback((change: (p: Progress) => Progress) => {
-    setProgress((was) => {
-      const next = change(was);
-      if (next !== was) {
-        write(next);
-        // The day of each newly finished step, for the streak (spec 043).
-        const days = readDays();
-        const dated = recordDays(days, was, next, dayOf(new Date()));
-        if (dated !== days) writeDays(dated);
-      }
-      return next;
-    });
-  }, []);
+export function useProgress(
+  readOnly = false,
+): [Progress, (change: (p: Progress) => Progress) => void] {
+  const [progress, setProgress] = useState(() => loadProgress(readOnly));
+  const wasReadOnly = useRef(readOnly);
+  useEffect(() => {
+    if (wasReadOnly.current && !readOnly) setProgress(loadProgress(false));
+    wasReadOnly.current = readOnly;
+  }, [readOnly]);
+  const update = useCallback(
+    (change: (p: Progress) => Progress) => {
+      if (readOnly) return;
+      setProgress((was) => {
+        const next = change(was);
+        if (next !== was) {
+          write(next);
+          // The day of each newly finished step, for the streak (spec 043).
+          const days = readDays();
+          const dated = recordDays(days, was, next, dayOf(new Date()));
+          if (dated !== days) writeDays(dated);
+        }
+        return next;
+      });
+    },
+    [readOnly],
+  );
   return [progress, update];
 }

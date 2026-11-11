@@ -173,8 +173,7 @@
 }
 .practice-index {
   color: var(--color-deep-teal);
-  font: 11px / 1.5 var(--font-code);
-  letter-spacing: 0.04em;
+  font: 13px / 1.5 var(--font-body);
 }
 .practice-level {
   display: inline-flex;
@@ -274,8 +273,7 @@
   padding: 12px 12px 12px 28px;
   border-bottom: 1px solid var(--color-grid-line);
   color: var(--color-deep-teal);
-  font: 11px / 1.5 var(--font-code);
-  letter-spacing: 0.06em;
+  font: 13px / 1.5 var(--font-body);
 }
 .practice-dialog > header button {
   width: 36px;
@@ -314,9 +312,7 @@
 .interview-pad legend {
   margin-top: 10px;
   color: var(--color-deep-teal);
-  font: 600 11px / 1.5 var(--font-code);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px / 1.5 var(--font-body);
 }
 .practice-points {
   display: grid;

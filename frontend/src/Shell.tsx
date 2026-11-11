@@ -8,28 +8,30 @@ import "@fontsource/geist-mono/600.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
-import "./learn/workspace.css";
-import { useEffect, useState } from "react";
-import { Stepper } from "./App";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { DraftPreview } from "./content/DraftPreview";
 import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
 import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
-import { UnitPage } from "./learn/UnitPage";
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
-import { installSpotlight } from "./learn/spotlight";
-import { applyGlow, applyMotion, readGlow, readMotion } from "./theme";
+import { applyMotion, readMotion } from "./theme";
+
+// The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
+// needs them: Home's other parts, the course and Practice pages do not wait for them.
+const Stepper = lazy(() => import("./App").then((m) => ({ default: m.Stepper })));
+const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m.UnitPage })));
 
 /** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. Only
  *  Intermediate and Advanced lessons ask to sign in (spec 043, changed 2026-11-04). */
 export function Shell() {
   const route = useRoute();
-  const [progress, update] = useProgress();
+  const [progress, update] = useProgress(route.name === "draft-preview");
   const { session, enter, leave } = useSession();
   // The bar's "Sign in": the sign-in screen over the page you are on, until you sign in.
   const [asked, setAsked] = useState(false);
@@ -38,12 +40,9 @@ export function Shell() {
     if (signedIn) setAsked(false);
   }, [signedIn]);
 
-  // Motion follows the remembered choice, or the system (the Stepper applies it too); the
-  // glow follows its own switch, and the spotlight paints only on Home.
+  // Motion follows the remembered choice, or the system (the Stepper applies it too).
   useEffect(() => {
     applyMotion(readMotion(), false);
-    applyGlow(readGlow(), false);
-    return installSpotlight();
   }, []);
 
   useEffect(() => {
@@ -62,7 +61,13 @@ export function Shell() {
     window.scrollTo(0, 0);
   }, [JSON.stringify(route)]);
 
-  if (route.name === "sandbox") return <Stepper />;
+  if (route.name === "sandbox") {
+    return (
+      <Suspense fallback={null}>
+        <Stepper />
+      </Suspense>
+    );
+  }
   const unit = route.name === "unit" ? unitById(route.unit) : undefined;
   const locked = !signedIn && unit !== undefined && needsSignIn(unit.course);
   if (asked || locked) {
@@ -103,6 +108,9 @@ export function Shell() {
           />
         )}
         {route.name === "practice" && <PracticePage area={route.area} />}
+        {route.name === "draft-preview" && (
+          <DraftPreview lessonId={route.lesson} routeStep={route.step} />
+        )}
         {route.name === "course" && (
           <CoursePage
             courseId={route.course}
@@ -112,13 +120,15 @@ export function Shell() {
           />
         )}
         {route.name === "unit" && (
-          <UnitPage
-            key={route.unit}
-            unitId={route.unit}
-            routeStep={route.step}
-            progress={progress}
-            update={update}
-          />
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <UnitPage
+              key={route.unit}
+              unitId={route.unit}
+              routeStep={route.step}
+              progress={progress}
+              update={update}
+            />
+          </Suspense>
         )}
       </ScreenError>
     </div>

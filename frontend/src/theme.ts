@@ -131,35 +131,6 @@ export function readNatural(): boolean {
   return false;
 }
 
-const GLOW_KEY = "sqlstepper.glow";
-
-/** The cursor glow on Home (spec 042): on unless turned off; with the system's
- *  reduced-motion setting and no choice, off. */
-export function readGlow(): boolean {
-  try {
-    const stored = localStorage.getItem(GLOW_KEY);
-    if (stored === "on" || stored === "off") return stored === "on";
-  } catch {
-    // No storage: follow the system.
-  }
-  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
-
-export function applyGlow(on: boolean, remember: boolean): void {
-  if (on) document.documentElement.dataset.glow = "on";
-  else delete document.documentElement.dataset.glow;
-  if (!remember) return;
-  try {
-    localStorage.setItem(GLOW_KEY, on ? "on" : "off");
-  } catch {
-    // Not remembered; the setting still applies for this visit.
-  }
-}
-
-export function glowOn(): boolean {
-  return document.documentElement.dataset.glow === "on";
-}
-
 const LANGUAGE_KEY = "sqlstepper.naturalLanguage";
 
 /** The language the local model writes the purpose in (spec 035). */

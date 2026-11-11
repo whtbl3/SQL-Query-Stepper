@@ -8,6 +8,7 @@ export type Route =
   | { name: "home" }
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
+  | { name: "draft-preview"; lesson: string; step?: StepId | null }
   | { name: "practice"; area: "modeling" | "interviews" }
   | { name: "sandbox" };
 
@@ -25,7 +26,19 @@ export function parseRoute(hash: string, pathname = "/"): Route {
     return { name: "practice", area: parts[1] };
   }
   if (parts[0] === "course" && parts[1]) {
-    return { name: "course", course: parts[1], tab: parts[2] === "map" ? "map" : "outline" };
+    return {
+      name: "course",
+      course: parts[1],
+      tab: parts[2] === "map" ? "map" : "outline",
+    };
+  }
+  if (import.meta.env.DEV && parts[0] === "preview" && parts[1] === "lesson" && parts[2]) {
+    const step = STEPS.find((item) => item === parts[3]) ?? null;
+    return {
+      name: "draft-preview",
+      lesson: parts[2],
+      ...(step ? { step } : {}),
+    };
   }
   // Every unit, lesson or chapter quiz or practice, is at #/lesson/<id> (spec 045); the
   // chapter reviews' #/review/ addresses are gone and open Home.
@@ -48,12 +61,22 @@ export function hrefOf(route: Route): string {
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":
       return `/#/lesson/${encodeURIComponent(route.unit)}${route.step ? `/${route.step}` : ""}`;
+    case "draft-preview":
+      return `/#/preview/lesson/${encodeURIComponent(route.lesson)}${route.step ? `/${route.step}` : ""}`;
   }
 }
 
 /** The address of a unit, at one step or at its first open step. */
 export const unitHref = (unit: { id: string }, step?: StepId) =>
   hrefOf({ name: "unit", unit: unit.id, step: step ?? null });
+export const previewNextHref = (next: {
+  id: string;
+  status: "draft" | "published";
+  replaces_legacy_id?: string | null;
+}) =>
+  next.status === "draft"
+    ? hrefOf({ name: "draft-preview", lesson: next.id })
+    : unitHref({ id: next.replaces_legacy_id ?? next.id }, "learn");
 export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
   hrefOf({ name: "course", course, tab });
 

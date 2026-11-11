@@ -31,8 +31,8 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(page.locator(".activity-card")).toHaveCount(0);
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("31 bài · 5 quiz · 16 thực hành");
-  await expect(cards.nth(2)).toContainText("31 bài · 8 quiz · 11 thực hành");
+  await expect(cards.nth(0)).toContainText("31 bài, 5 quiz, 16 thực hành");
+  await expect(cards.nth(2)).toContainText("31 bài, 8 quiz, 11 thực hành");
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Học tiếp")).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);
@@ -453,77 +453,24 @@ test("the bar holds no Continue: continuing is on Home and the course page", asy
   expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(480);
 });
 
-test("a page-wide glow follows the mouse anywhere and fades when it leaves", async ({ page }) => {
+test("no cursor glow: a course card, a page and the focus ring", async ({ page }) => {
   await fresh(page);
-  const layer = page.locator(".page-spot");
-  const at = () =>
-    page.evaluate(() => [
-      document.documentElement.style.getPropertyValue("--px"),
-      document.documentElement.style.getPropertyValue("--py"),
-    ]);
-  // The listener is installed with the page; move only once it is there.
-  await expect(layer).toBeAttached();
-  // Empty ground first, then over a card: the layer's spot is wherever the mouse is.
-  await page.mouse.move(1300, 120);
-  await expect.poll(at).toEqual(["1300px", "120px"]);
-  await expect(layer).toHaveClass(/is-on/);
-  await page.mouse.move(400, 760, { steps: 6 });
-  await expect.poll(at).toEqual(["400px", "760px"]);
-  await page.mouse.move(900, 300, { steps: 6 });
-  await expect.poll(at).toEqual(["900px", "300px"]);
-  // Leaving the window (an out with nowhere to go) fades it out.
-  await page.evaluate(() =>
-    document.body.dispatchEvent(
-      new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: null }),
-    ),
-  );
-  await expect(layer).not.toHaveClass(/is-on/);
-});
-
-test("a course card's glow follows the mouse inside it and changes nothing else", async ({
-  page,
-}) => {
-  await fresh(page);
+  // Nothing follows the mouse: no page lens, and a card's background does not change
+  // under it.
+  await expect(page.locator(".page-spot")).toHaveCount(0);
   const card = page.locator(".course-card").first();
   const before = await card.boundingBox();
   if (!before) throw new Error("no card");
-  const local = () =>
-    card.evaluate((el) => [el.style.getPropertyValue("--mx"), el.style.getPropertyValue("--my")]);
   await page.mouse.move(before.x + 40, before.y + 30);
-  await expect.poll(local).toEqual(["40px", "30px"]);
   await page.mouse.move(before.x + 220, before.y + 90, { steps: 5 });
-  await expect.poll(local).toEqual(["220px", "90px"]);
-  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial");
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toContain("radial");
   expect(await card.boundingBox()).toEqual(before);
 
-  // Keyboard focus shows a ring around the card.
+  // Keyboard focus still shows a ring around the card.
   await card.locator("h3 a").focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
-});
-
-test("only Home glows: a course page and a lesson have no glow", async ({ page }) => {
-  await fresh(page);
-  for (const at of ["/#/course/basic", "/#/lesson/basic-10/learn"]) {
-    await page.goto(at);
-    await expect(page.locator("h1").first()).toBeVisible();
-    await page.mouse.move(400, 300, { steps: 4 });
-    await page.waitForTimeout(100);
-    await expect(page.locator(".page-spot")).toBeHidden();
-  }
-});
-
-test("with reduced motion the glow stays off", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await fresh(page);
-  await expect(page.locator(".page-spot")).toBeHidden();
-  const card = page.locator(".course-card").first();
-  const b = await card.boundingBox();
-  if (!b) throw new Error("no card");
-  await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
-  await page.waitForTimeout(100);
-  expect(await card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("");
 });
 
 test("Home turns from the welcome into a course card, and counts only finished steps", async ({

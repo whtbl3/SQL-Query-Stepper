@@ -1,10 +1,5 @@
 import { Check } from "./bits";
-import {
-  type HasContent,
-  type StepId,
-  type Unit,
-  stepState,
-} from "./curriculum";
+import { type HasContent, type StepId, type Unit, stepState } from "./curriculum";
 import { STEP_NAMES } from "./lesson";
 import type { Progress } from "./progress";
 import { unitHref } from "./router";
@@ -46,14 +41,10 @@ export function StepBar({
                 href={hrefForStep?.(step) ?? unitHref(unit, step)}
                 aria-current={step === current ? "step" : undefined}
               >
-                <span className="step-no">
-                  {state === "done" ? <Check /> : i + 1}
-                </span>
+                <span className="step-no">{state === "done" ? <Check /> : i + 1}</span>
                 <span className="step-text">
                   <span className="step-name">{STEP_NAMES[step]}</span>
-                  {STATE_WORDS[state] && (
-                    <span className="step-state">{STATE_WORDS[state]}</span>
-                  )}
+                  {STATE_WORDS[state] && <span className="step-state">{STATE_WORDS[state]}</span>}
                 </span>
               </a>
             </li>

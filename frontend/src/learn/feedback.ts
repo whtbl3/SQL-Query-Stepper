@@ -57,7 +57,11 @@ export function feedbackFor(result: CheckResult): Feedback {
     }
     if (extra.count > 0) {
       lines.push(`Thừa ${rows(extra.count)} không có trong kết quả cần có.`);
-      samples.push({ label: "Dòng thừa, ví dụ", columns: columns.got, rows: extra.rows });
+      samples.push({
+        label: "Dòng thừa, ví dụ",
+        columns: columns.got,
+        rows: extra.rows,
+      });
     }
   }
   if (missing.count === 0 && extra.count === 0 && result.order_ok === false) {

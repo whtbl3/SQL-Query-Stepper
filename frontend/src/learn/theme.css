@@ -3,126 +3,129 @@
    the light values are the darker ones (4.5:1 on paper), the dark values the lighter ones. */
 :root,
 .unit.learning-workspace {
-  --clause-select: #3f5fa8;
-  --clause-from: #8a6a2f;
-  --clause-join: #6a5aa8;
-  --clause-where: #a8505a;
-  --clause-group: #3d7f74;
-  --clause-having: #895a9a;
-  --clause-window: #3f7d90;
-  --clause-order: #a8683a;
-  --clause-limit: #667380;
-  --clause-distinct: #3f7d90;
-  --clause-other: #667380;
-  --clause-subquery: #6b7f3e;
-  --clause-setop: #86743a;
+  --clause-select: #3a7ea3;
+  --clause-from: #9a7a1c;
+  --clause-join: #7a62b4;
+  --clause-where: #b4587a;
+  --clause-group: #3f8a68;
+  --clause-having: #b8574c;
+  --clause-window: #2f8584;
+  --clause-order: #b36a2e;
+  --clause-limit: #6b7480;
+  --clause-distinct: #2f8584;
+  --clause-other: #6b7480;
+  --clause-subquery: #6f8a45;
+  --clause-setop: #a0765a;
   --lesson-group: var(--clause-group);
 
-  --syntax-keyword: #3f5fa8;
-  --syntax-string: #4a7a58;
-  --syntax-number: #a0693a;
-  --syntax-punct: #6b6f66;
-  --syntax-fn: #895a9a;
+  --syntax-keyword: #3a7ea3;
+  --syntax-string: #3f8a68;
+  --syntax-number: #b36a2e;
+  --syntax-punct: #6b7280;
+  --syntax-fn: #7a62b4;
 
-  --status-added: #4a7a58;
-  --status-kept: #4a7a58;
-  --status-removed: #a8505a;
-  --status-null: #86743a;
+  --status-added: #3f8a68;
+  --status-kept: #3f8a68;
+  --status-removed: #b8574c;
+  --status-null: #9a7a1c;
 
-  --match-0: #3f5fa8;
-  --match-1: #895a9a;
-  --match-2: #4a7a58;
-  --match-3: #a8505a;
-  --match-4: #8a6a2f;
-  --match-5: #3f7d90;
-  --match-6: #6a5aa8;
-  --match-7: #a8683a;
-  --agg-0: #895a9a;
-  --agg-1: #3f5fa8;
-  --agg-2: #4a7a58;
-  --agg-3: #a8505a;
-  --agg-4: #8a6a2f;
-  --agg-5: #3f7d90;
+  --match-0: #3a7ea3;
+  --match-1: #7a62b4;
+  --match-2: #3f8a68;
+  --match-3: #b4587a;
+  --match-4: #9a7a1c;
+  --match-5: #2f8584;
+  --match-6: #b36a2e;
+  --match-7: #b8574c;
+  --agg-0: #7a62b4;
+  --agg-1: #3a7ea3;
+  --agg-2: #3f8a68;
+  --agg-3: #b4587a;
+  --agg-4: #9a7a1c;
+  --agg-5: #2f8584;
+  --level-basic: #3f8a68;
+  --level-intermediate: #7a62b4;
+  --level-advanced: #b36a2e;
 }
 
 /* Dark: the same roles on a deep pine ground. */
 :root[data-theme="dark"],
 :root[data-theme="dark"] .unit.learning-workspace {
   color-scheme: dark;
-  --color-bg: #0f1a17;
-  --color-surface: #15221e;
-  --color-surface-2: #1b2b26;
-  --color-surface-3: #243830;
-  --color-line: #2e433c;
-  --color-line-2: #6d8a80;
-  --color-text: #f0eee6;
-  --color-text-2: #d3d9d0;
-  --color-muted: #a6b8af;
-  --color-faint: #93a69c;
-  --color-accent: #8fd3c2;
-  --color-accent-strong: #b4e5d8;
-  --color-accent-ink: #0f1a17;
-  --color-accent-soft: #8fd3c21f;
-  --color-focus: #8fd3c2;
-  --color-nav: #0f1a17;
-  --color-lime: #d6e27a;
-  --color-lime-soft: #d6e27a1f;
-  --color-success: #7dc79a;
+  --color-bg: #14262d;
+  --color-surface: #1b3239;
+  --color-surface-2: #234049;
+  --color-surface-3: #2c4e59;
+  --color-line: #2f525d;
+  --color-line-2: #5b8793;
+  --color-text: #ecf2f1;
+  --color-text-2: #cfdcdc;
+  --color-muted: #a2b9bc;
+  --color-faint: #8da5a9;
+  --color-accent: var(--color-sky-chalk);
+  --color-accent-strong: #c9e4ef;
+  --color-accent-ink: #14262d;
+  --color-accent-soft: #a9d3e526;
+  --color-focus: var(--color-sky-chalk);
+  --color-nav: #0f1f25;
+  --color-lime: var(--color-mint-chalk);
+  --color-lime-soft: #a7d5bf1f;
+  --color-success: var(--color-mint-chalk);
   --color-success-soft: #7dc79a1f;
-  --color-error: #e3979b;
+  --color-error: var(--color-coral-chalk);
   --color-error-soft: #e3979b1f;
-  --color-trace: #8fd3c2;
-  --color-on-strong: #0f1a17;
+  --color-trace: var(--color-sky-chalk);
+  --color-on-strong: #14262d;
   --color-shadow: #00000066;
   --color-scrim: #000000a6;
-  --color-grid: #f0eee60a;
-  --color-glow: #8fd3c214;
-  --level-basic: #8fd3c2;
-  --level-intermediate: #b9a6f0;
-  --level-advanced: #f0b08e;
-  --active-line: #f0eee608;
-  --selection: #8fd3c233;
+  --color-grid: #ecf2f10a;
+  --color-glow: #a9d3e514;
+  --level-basic: var(--color-mint-chalk);
+  --level-intermediate: var(--color-lavender-chalk);
+  --level-advanced: var(--color-orange-chalk);
+  --active-line: #ecf2f108;
+  --selection: #a9d3e533;
   --overlay-shadow: #0000008c;
 
-  --clause-select: #86a6e0;
-  --clause-from: #d4b178;
-  --clause-join: #aa9be0;
-  --clause-where: #e09398;
-  --clause-group: #7cc0b2;
-  --clause-having: #d29ac4;
-  --clause-window: #86bccb;
-  --clause-order: #dca57a;
-  --clause-limit: #a0abb5;
-  --clause-distinct: #86bccb;
-  --clause-other: #a0abb5;
-  --clause-subquery: #b4c682;
-  --clause-setop: #d6c486;
+  --clause-select: var(--color-sky-chalk);
+  --clause-from: var(--color-yellow-chalk);
+  --clause-join: var(--color-lavender-chalk);
+  --clause-where: var(--color-pink-chalk);
+  --clause-group: var(--color-mint-chalk);
+  --clause-having: var(--color-coral-chalk);
+  --clause-window: var(--color-teal-chalk);
+  --clause-order: var(--color-orange-chalk);
+  --clause-limit: var(--color-gray-chalk);
+  --clause-distinct: var(--color-teal-chalk);
+  --clause-other: var(--color-gray-chalk);
+  --clause-subquery: var(--color-sage-chalk);
+  --clause-setop: var(--color-sand-chalk);
 
-  --syntax-keyword: #86a6e0;
-  --syntax-string: #a3cdaa;
-  --syntax-number: #dca57a;
-  --syntax-punct: #8f9fa0;
-  --syntax-fn: #d29ac4;
+  --syntax-keyword: var(--color-sky-chalk);
+  --syntax-string: var(--color-mint-chalk);
+  --syntax-number: var(--color-orange-chalk);
+  --syntax-punct: #9aa6a1;
+  --syntax-fn: var(--color-lavender-chalk);
 
-  --status-added: #7dc79a;
-  --status-kept: #7dc79a;
-  --status-removed: #e3979b;
-  --status-null: #d4b178;
+  --status-added: var(--color-mint-chalk);
+  --status-kept: var(--color-mint-chalk);
+  --status-removed: var(--color-coral-chalk);
+  --status-null: var(--color-orange-chalk);
 
-  --match-0: #d9a06c;
-  --match-1: #86a6e0;
-  --match-2: #7dc79a;
-  --match-3: #c49ad4;
-  --match-4: #d6bd6a;
-  --match-5: #7cc0cc;
-  --match-6: #a8a8e0;
-  --match-7: #bda080;
-  --agg-0: #d6bd6a;
-  --agg-1: #c49ad4;
-  --agg-2: #7cc0cc;
-  --agg-3: #d9a06c;
-  --agg-4: #a8a8e0;
-  --agg-5: #7dc79a;
+  --match-0: var(--color-sky-chalk);
+  --match-1: var(--color-lavender-chalk);
+  --match-2: var(--color-mint-chalk);
+  --match-3: var(--color-pink-chalk);
+  --match-4: var(--color-yellow-chalk);
+  --match-5: var(--color-teal-chalk);
+  --match-6: var(--color-orange-chalk);
+  --match-7: var(--color-coral-chalk);
+  --agg-0: var(--color-lavender-chalk);
+  --agg-1: var(--color-sky-chalk);
+  --agg-2: var(--color-mint-chalk);
+  --agg-3: var(--color-pink-chalk);
+  --agg-4: var(--color-yellow-chalk);
+  --agg-5: var(--color-teal-chalk);
 }
 
 /* Places the older files wired to the light palette by name. */
@@ -162,7 +165,7 @@
 :root[data-theme="dark"] .area-action {
   border-top-color: var(--color-line);
 }
-:root[data-theme="dark"] :is(.ui .home-section-label, .area-category, .area-action) {
+:root[data-theme="dark"] .area-action {
   color: var(--color-accent);
 }
 :root[data-theme="dark"] .home .catalog {
@@ -210,10 +213,10 @@
    that was wired to them by name (cards, tags, dialogs, tables) follows without its own
    override. chalk-white stays light: it is the ink on the dark panels. */
 :root[data-theme="dark"] {
-  --color-paper-white: #15221e;
-  --color-notebook-beige: #1b2b26;
-  --color-grid-line: #2e433c;
-  --color-graphite-ink: #f0eee6;
+  --color-paper-white: #1b3239;
+  --color-notebook-beige: #234049;
+  --color-grid-line: #2f525d;
+  --color-graphite-ink: #ecf2f1;
 }
 /* Light fills that carry dark ink keep their own dark ink. */
 :root[data-theme="dark"]
@@ -272,9 +275,8 @@
 }
 .filter-label {
   color: var(--color-muted);
-  font: 11px / 1 var(--font-code);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
 }
 .filter-trigger {
   display: flex;
@@ -314,24 +316,11 @@
   min-width: 100%;
   width: max(100%, 260px);
   padding: 16px 18px 12px;
-  /* Glass: a faint tint over what is behind, blurred and a little more saturated, with a
-     hairline that catches the light on its top edge. */
-  border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent);
-  border-radius: 10px;
-  background: color-mix(
-    in srgb,
-    var(--color-accent) 10%,
-    color-mix(in srgb, var(--color-surface) 38%, transparent)
-  );
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent), 0 18px 44px
-    -16px var(--color-shadow);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .filter-panel {
-    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
-  }
+  /* A popover is the one place a shadow is used: a defined edge, a faint lift. */
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 16px -8px var(--color-shadow);
 }
 .filter-panel-head {
   display: flex;
@@ -524,173 +513,6 @@
   height: 26px;
 }
 
-/* ---------- Glass ----------
-   Cards, menus, dialogs, the top bar and the controls share one material: a clear tint over
-   the page, strongly blurred and more saturated, with a sheen across it and a bright
-   hairline on its top edge. Behind it the page carries a mesh of soft colour (teal,
-   lavender, sky, a warm note) fixed to the window, so the glass has something to refract
-   as the content scrolls past. The tokens change with the theme; the rules below do not. */
-:root {
-  --glass-bg: color-mix(in srgb, #fff 40%, transparent);
-  --glass-bg-strong: color-mix(in srgb, #fff 82%, transparent);
-  --glass-tint: color-mix(in srgb, var(--color-accent) 4%, transparent);
-  --glass-sheen: linear-gradient(135deg, #ffffffa6 0%, #ffffff26 34%, #ffffff00 62%);
-  --glass-line: color-mix(in srgb, #fff 70%, var(--color-line));
-  --glass-edge: inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #ffffff59;
-  --glass-shadow: 0 18px 44px -20px #1f3a3459, 0 2px 6px -2px #1f3a3426;
-  --glass-blur: blur(28px) saturate(1.9);
-  --glass-blur-soft: blur(14px) saturate(1.5);
-  --ambient-a: #3fb8a273;
-  --ambient-b: #a98cf073;
-  --ambient-c: #6cb4e068;
-  --ambient-d: #f4c58a66;
-}
-:root[data-theme="dark"] {
-  --glass-bg: color-mix(in srgb, var(--color-surface) 44%, transparent);
-  --glass-bg-strong: color-mix(in srgb, var(--color-surface) 84%, transparent);
-  --glass-tint: color-mix(in srgb, var(--color-accent) 6%, transparent);
-  --glass-sheen: linear-gradient(135deg, #ffffff2e 0%, #ffffff0d 34%, #ffffff00 62%);
-  --glass-line: color-mix(in srgb, var(--color-text) 20%, transparent);
-  --glass-edge: inset 0 1px 0 #ffffff33, inset 0 -1px 0 #ffffff0f;
-  --glass-shadow: 0 22px 50px -20px #000000a6, 0 2px 8px -2px #00000059;
-  --glass-blur: blur(28px) saturate(1.8);
-  --glass-blur-soft: blur(14px) saturate(1.4);
-  --ambient-a: #2fa38e4a;
-  --ambient-b: #7a63e04a;
-  --ambient-c: #3b8fd04a;
-  --ambient-d: #d4895a2a;
-}
-.learn {
-  background-image: radial-gradient(46rem 30rem at 6% 2%, var(--ambient-a), transparent 72%),
-    radial-gradient(44rem 30rem at 94% 20%, var(--ambient-b), transparent 72%),
-    radial-gradient(48rem 32rem at 24% 100%, var(--ambient-c), transparent 72%),
-    radial-gradient(36rem 26rem at 88% 94%, var(--ambient-d), transparent 72%);
-  background-attachment: fixed;
-}
-/* Flat full-width bands would hide the mesh; they become see-through. */
-:root .home .catalog,
-:root .home .explore-areas {
-  background: transparent;
-}
-
-/* The material. `:root` in front lifts these over the older per-screen rules. */
-:root
-  :is(
-    .course-card,
-    .section-card,
-    .activity-card,
-    .planned-card,
-    .continue-card,
-    .first-course-note,
-    .start-card,
-    .quiz-card,
-    .practice-card,
-    .area-grid > a,
-    .sign-in-card,
-    .home .planned-card
-  ),
-:root :is(.practice-menu, .practice-dialog, .dialog, .examples-popover, .filter-panel) {
-  background-color: var(--glass-bg);
-  background-image: var(--glass-sheen), linear-gradient(var(--glass-tint), var(--glass-tint));
-  border: 1px solid var(--glass-line);
-  box-shadow: var(--glass-edge), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
-:root :is(.practice-menu, .practice-dialog, .dialog, .examples-popover, .filter-panel) {
-  background-color: var(--glass-bg-strong);
-}
-/* Glass wants soft corners. */
-:root
-  :is(
-    .course-card,
-    .section-card,
-    .activity-card,
-    .planned-card,
-    .continue-card,
-    .first-course-note,
-    .start-card,
-    .quiz-card,
-    .practice-card,
-    .area-grid > a,
-    .sign-in-card,
-    .practice-menu,
-    .practice-dialog,
-    .dialog,
-    .examples-popover,
-    .filter-panel
-  ) {
-  border-radius: 16px;
-}
-:root :is(.filter-trigger, .practice-search input, .theme-toggle) {
-  border-radius: 10px;
-}
-:root :is(.course-card, .practice-card, .area-grid > a):is(:hover, :focus-within) {
-  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--glass-line));
-}
-/* The lesson in progress and the hovered row: a glass band, not a flat fill. */
-:root .lesson-row:hover,
-:root :is(.lesson-row.is-current, .map-node.is-current) {
-  background-color: var(--glass-bg);
-  background-image: var(--glass-sheen), linear-gradient(var(--glass-tint), var(--glass-tint));
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-edge);
-}
-/* The planned cards keep their dashed edge, softened. */
-:root .planned-card {
-  border-style: dashed;
-}
-/* No blur available: the tint becomes solid enough to read on its own. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root
-    :is(
-      .course-card,
-      .section-card,
-      .activity-card,
-      .planned-card,
-      .continue-card,
-      .first-course-note,
-      .start-card,
-      .quiz-card,
-      .practice-card,
-      .area-grid > a,
-      .sign-in-card,
-      .practice-menu,
-      .practice-dialog,
-      .dialog,
-      .examples-popover
-    ) {
-    background-color: var(--color-surface);
-  }
-}
-
-/* The top bar and the controls: the same glass, lighter. */
-:root .learn-bar.ui {
-  background: color-mix(in srgb, var(--color-bg) 48%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--glass-line);
-  box-shadow: var(--glass-edge);
-}
-:root
-  :is(
-    .filter-trigger,
-    .practice-search input,
-    .home .pills button:not([aria-pressed="true"]),
-    .practice .pills button:not([aria-pressed="true"]),
-    .theme-toggle,
-    .ui :is(input, textarea, select)
-  ) {
-  background-color: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur-soft);
-  backdrop-filter: var(--glass-blur-soft);
-  box-shadow: var(--glass-edge);
-}
-:root .filter-panel {
-  background-color: var(--glass-bg-strong);
-}
-
 /* ---------- The course outline ---------- */
 /* Light: the lime of "done" sits well away from the teal of "you are here". */
 :root:not([data-theme="dark"]) {
@@ -737,8 +559,6 @@
 :root .lesson-row.is-no-content:hover {
   background-color: transparent;
   background-image: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   box-shadow: none;
 }
 .ui .state.unwritten {
@@ -836,9 +656,6 @@
   font-weight: 600;
   text-decoration: none;
 }
-.ui .guest-resume::after {
-  content: "→";
-}
 .ui .guest-resume:hover {
   background: var(--color-accent);
   color: var(--color-accent-ink);
@@ -873,12 +690,394 @@
   --accent-display: var(--color-deep-teal);
 }
 :root[data-theme="dark"] {
-  --accent-display: var(--color-yellow-chalk);
+  --accent-display: #f1d38b;
 }
-:root .area-heading em,
-:root[data-theme="dark"] .area-heading em {
+:root .area-heading .accent,
+:root[data-theme="dark"] .area-heading .accent {
   color: var(--accent-display);
 }
 .home-introduction h1 span {
   color: var(--color-yellow-chalk);
+}
+
+/* ---------- Type and shape, after DESIGN.md ----------
+   Display headings are the serif at weight 400 with slightly negative tracking (the
+   system's editorial voice; Newsreader is already part of the build). Titles inside cards and
+   everything functional stay in the sans. Corners follow one scale: 8px for controls, 12px for
+   cards and dialogs, a pill for badges and filters. Nothing here adds weight to the page: no
+   new font, image or script. */
+:root {
+  --radius-control: 8px;
+  --radius-card: 12px;
+}
+:root
+  :is(
+    .ui .home-introduction h1,
+    .ui .practice-hero h1,
+    .ui .area-heading h2,
+    .home .catalog-head h2,
+    .ui .practice-head h2,
+    .ui .sign-in-card h1,
+    .course-title h1,
+    .unit-title h1,
+    .section-head h2
+  ) {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+:root .ui .home-introduction h1 {
+  font-size: clamp(48px, 6.2vw, 88px);
+  line-height: 1.04;
+}
+:root .ui .practice-hero h1 {
+  font-size: clamp(44px, 5.2vw, 76px);
+}
+/* Card titles: the sans, medium, a touch of tightening. */
+:root
+  :is(.ui .area-grid h3, .home .course-card h3, .practice-card strong, .ui .practice-dialog h2) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Cards and dialogs share one radius; controls another. */
+:root
+  :is(
+    .course-card,
+    .section-card,
+    .activity-card,
+    .planned-card,
+    .continue-card,
+    .first-course-note,
+    .start-card,
+    .quiz-card,
+    .practice-card,
+    .area-grid > a,
+    .sign-in-card,
+    .practice-dialog,
+    .dialog,
+    .practice-menu,
+    .filter-panel
+  ) {
+  border-radius: var(--radius-card);
+}
+:root
+  :is(
+    .ui .btn,
+    .filter-trigger,
+    .practice-search input,
+    .theme-toggle,
+    .ui :is(input, textarea, select)
+  ) {
+  border-radius: var(--radius-control);
+}
+/* Reading: balanced headings and no one-word last lines, at no cost. */
+:is(h1, h2, h3) {
+  text-wrap: balance;
+}
+:is(p, li) {
+  text-wrap: pretty;
+}
+.ui :is(.unit-percent, .meta, .state, .section-count, .practice-count) {
+  font-variant-numeric: tabular-nums;
+}
+::selection {
+  background: var(--color-accent-soft);
+}
+/* Bands breathe at the system's section rhythm. */
+:root :is(.home .explore-areas, .home .catalog) {
+  padding-block: clamp(56px, 8vw, 96px);
+}
+:root .area-grid > a {
+  padding: 32px;
+}
+
+/* ---------- One measure, one voice, flat surfaces ----------
+   The bar, the heroes, the sections and the course pages all share one centred measure, so
+   their edges line up as you move between pages. Labels, tags and counts are the sans at a
+   readable size (mono is for code). Depth comes from hairlines and colour blocks, not from
+   boxes inside boxes. */
+:root {
+  --home-measure: 1200px;
+  --container: calc(1200px + 2 * var(--gutter));
+  --color-muted: #4b5f55;
+  --color-faint: #5a6d63;
+}
+:root[data-theme="dark"] {
+  --color-muted: #a2b9bc;
+  --color-faint: #8da5a9;
+}
+
+/* Labels, tags, counts and states: the sans, 13px or more. */
+:root
+  :is(
+    .ui .subject-tag,
+    .practice-tags span,
+    .ui .meta,
+    .lesson-no,
+    .ui .state,
+    .section-head .section-count,
+    .practice-count,
+    .practice-index,
+    .practice-level,
+    .ui .unit-percent,
+    .area-stat,
+    .datacravio-footer,
+    .datacravio-footer *
+  ) {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+:root :is(.practice-tags span, .lesson-no) {
+  font-size: 13px;
+}
+.datacravio-footer a {
+  text-decoration: none;
+}
+.datacravio-footer {
+  font-size: var(--text-sm);
+}
+
+/* Course outline: chapters are ruled sections on the page, not cards on a card. */
+:root .section-card {
+  padding: var(--space-lg) 0 var(--space-xs);
+  border: 0;
+  border-top: 1px solid var(--color-line-2);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root .section-card .section-head {
+  padding-bottom: var(--space-sm);
+  border-bottom: 0;
+}
+:root .section-card .section-head h2 {
+  font-size: var(--text-xl);
+}
+.section-head .progress {
+  height: 3px;
+}
+:root .section-soon > summary h2 {
+  color: var(--color-text);
+}
+:root .outline {
+  gap: 0;
+}
+/* A row: number, title, time, bar, state. The time cell is always there. */
+.lesson-row {
+  grid-template-columns: 3ch minmax(0, 1fr) 7rem 8rem 9rem;
+}
+:root .lesson-row:hover {
+  background: var(--color-surface-2);
+}
+
+/* Practice: tinted level pills in place of dots, and quieter tags. */
+:root .practice-level {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+  color: var(--color-text);
+}
+:root .practice-level.medium {
+  background: color-mix(in srgb, var(--clause-from) 18%, transparent);
+}
+:root .practice-level.hard {
+  background: color-mix(in srgb, var(--color-error) 16%, transparent);
+}
+:root .practice-level::before {
+  display: none;
+}
+:root .practice-tags span {
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+}
+:root .ui .practice-card {
+  gap: 12px;
+  padding: 24px;
+}
+
+/* Home: the three areas carry an icon, a count and one action. */
+:root .area-grid > a {
+  align-items: stretch;
+  min-height: 0;
+  gap: 8px;
+}
+:root .area-grid .area-icon {
+  margin-bottom: var(--space-md);
+}
+:root .area-grid p {
+  max-width: 34ch;
+  color: var(--color-muted);
+  font-size: var(--text-md);
+}
+.area-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: auto;
+  padding-top: var(--space-lg);
+}
+:root .area-grid > a .area-action {
+  padding: 0;
+  border: 0;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.area-stat {
+  color: var(--color-muted);
+}
+/* The heading and its sentence sit together, not at opposite ends. */
+:root .area-heading {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+:root .area-heading p {
+  max-width: 52ch;
+  font-size: var(--text-md);
+}
+
+/* Course cards on Home: the same reading size, one quiet action. */
+:root .home .course-card .counts {
+  font-size: var(--text-sm);
+}
+:root .course-card .course-action {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.area-stat {
+  white-space: nowrap;
+}
+/* Chapters are ruled, not rounded (the shared card radius would curl their top rule). */
+:root .outline .section-card:is(section, details) {
+  border-radius: 0;
+}
+/* The hero's panel keeps room for a table: a little more than half of the measure. */
+@media (min-width: 1000px) {
+  :root .home-landing-content {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  }
+}
+
+/* ---------- Outline: time on one line, and chapters that hold their shape in the dark ---------- */
+.lesson-row {
+  grid-template-columns: 3ch minmax(0, 1fr) 9.5rem 8rem 9rem;
+}
+.lesson-row [class*="reading"],
+.lesson-row > :nth-child(3) {
+  white-space: nowrap;
+}
+/* On the dark ground a ruled list loses its edges: each chapter is a panel again. */
+:root[data-theme="dark"] .outline .section-card:is(section, details) {
+  padding: var(--space-lg) var(--space-lg) var(--space-xs);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+:root[data-theme="dark"] .outline {
+  gap: var(--space-md);
+}
+:root[data-theme="dark"] .outline .section-soon:not([open]) {
+  padding-block: var(--space-md);
+}
+:root[data-theme="dark"] .lesson-row:hover {
+  background: var(--color-surface-2);
+}
+
+/* ---------- Warm neutrals: a reading page ----------
+   Light is sepia paper with a warm ink, dark is warm charcoal with an off-white that does not
+   glare: easier for long reading than a cool white or a green-black. Brand colours (teal,
+   lime) are untouched. */
+:root {
+  --color-bg: #f6f1e3;
+  --color-surface: #fcf9f0;
+  --color-surface-2: #efe8d6;
+  --color-surface-3: #e5dcc4;
+  --color-line: #e0d6bd;
+  --color-line-2: #aea27f;
+  --color-text: #292519;
+  --color-text-2: #423c2a;
+  --color-muted: #5d5642;
+  --color-faint: #6a614d;
+  --color-nav: #f6f1e3;
+  --color-paper-white: #fcf9f0;
+  --color-notebook-beige: #efe8d6;
+  --color-grid-line: #e0d6bd;
+  --color-graphite-ink: #292519;
+  --code-ink: #8f4326;
+}
+:root[data-theme="dark"] {
+  --code-ink: #f0b27e;
+}
+:root:not([data-theme="dark"]) :is(.learn-bar.ui, .sign-in-form input) {
+  background-color: var(--color-bg);
+}
+
+/* ---------- Reading technical text ----------
+   Keys and code are told apart by weight, colour and a chip, not by a shade of grey:
+   emphasis is full ink and semibold, inline code is a chip in its own warm colour, table
+   heads are labels you can see, and code blocks are always the dark code surface with
+   keywords bold and bright, strings green, numbers orange, functions violet, names plain. */
+.ui :is(p, li, dd, td, .lesson-note) strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.ui :is(p, li, dd, td, th, .lesson-note, .learn-heading + p) code,
+.question-text code,
+.lesson-plain code {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-surface-2);
+  color: var(--code-ink);
+  font-size: 0.9em;
+}
+.lesson-table th {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.lesson-table td {
+  color: var(--color-text);
+}
+.lesson-table td code {
+  font-family: var(--font-mono);
+}
+
+/* Dark: the brand's dark boards take the ink-teal of the ground, so hero, footer and code
+   surfaces belong to the page around them. The light theme keeps the Chalkline green. */
+:root[data-theme="dark"] {
+  --color-board-green: #0e2229;
+  --color-deep-teal: #173a42;
+}
+
+/* ---------- Chalk ----------
+   The palette is a box of coloured chalk. On the slate board (dark theme) the chalks are
+   used as they are, soft and powdery; on paper (light theme) they become their deeper
+   pigments. Each chalk keeps one job across the app: sky for what you act on and for
+   SELECT, yellow for FROM and the big words, mint for done and strings, lavender for JOIN and
+   functions, pink for WHERE, orange for numbers and ORDER BY, coral for what is removed or
+   wrong. */
+:root {
+  --color-teal-chalk: #9dd9d2;
+  --color-gray-chalk: #cfd2cf;
+  --color-sage-chalk: #bcd5a0;
+  --color-sand-chalk: #e9c8b0;
+}
+
+/* A player button that carries a word (Trước, Phát, Sau) is as wide as its content. */
+.player .icon-button:has(> span) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  padding-inline: 10px;
 }

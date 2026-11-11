@@ -13,7 +13,12 @@ describe("moving progress to the 01–50 numbering (spec 045)", () => {
   });
 
   it("moves the day each step was finished with it", () => {
-    expect(moveDays({ "basic-09/learn": "2026-11-03", "basic-r2/quiz": "2026-11-04" })).toEqual({
+    expect(
+      moveDays({
+        "basic-09/learn": "2026-11-03",
+        "basic-r2/quiz": "2026-11-04",
+      }),
+    ).toEqual({
       "basic-10/learn": "2026-11-03",
       "basic-11/quiz": "2026-11-04",
     });

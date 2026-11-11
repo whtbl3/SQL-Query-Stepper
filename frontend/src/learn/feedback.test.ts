@@ -17,7 +17,12 @@ describe("feedback on a checked answer", () => {
     expect(feedbackFor({ ...base, correct: true }).lines).toEqual([
       "Câu lệnh trả về đúng 2 dòng cần có.",
     ]);
-    const empty = feedbackFor({ ...base, correct: true, expected_rows: 0, got_rows: 0 });
+    const empty = feedbackFor({
+      ...base,
+      correct: true,
+      expected_rows: 0,
+      got_rows: 0,
+    });
     expect(empty.lines[0]).toMatch(/không trả về dòng nào, đúng như yêu cầu/);
   });
 
@@ -56,7 +61,11 @@ describe("feedback on a checked answer", () => {
   });
 
   it("says plainly when the answer has no rows", () => {
-    const f = feedbackFor({ ...base, missing: { count: 2, rows: [] }, got_rows: 0 });
+    const f = feedbackFor({
+      ...base,
+      missing: { count: 2, rows: [] },
+      got_rows: 0,
+    });
     expect(f.lines).toEqual(["Câu lệnh không trả về dòng nào; cần có 2 dòng."]);
   });
 

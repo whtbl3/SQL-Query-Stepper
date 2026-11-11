@@ -86,6 +86,9 @@ export function filterShelf(
 ): Subject[] {
   return subjects
     .filter((s) => subject === "all" || s.id === subject)
-    .map((s) => ({ ...s, courses: s.courses.filter((c) => level === "all" || c.level === level) }))
+    .map((s) => ({
+      ...s,
+      courses: s.courses.filter((c) => level === "all" || c.level === level),
+    }))
     .filter((s) => s.courses.length > 0);
 }

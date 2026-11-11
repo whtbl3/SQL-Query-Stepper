@@ -16,7 +16,7 @@ test("Trang chủ dùng bố cục Hybrid V8 và bảng màu Chalk", async ({ pa
   await expect(hero).toHaveCSS("background-color", "rgb(11, 46, 42)");
   await expect(hero.getByRole("link", { name: "Khám phá khóa học" })).toHaveCSS(
     "background-color",
-    "rgb(215, 230, 123)",
+    "rgb(241, 211, 139)",
   );
   for (const width of [1920, 1440, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });

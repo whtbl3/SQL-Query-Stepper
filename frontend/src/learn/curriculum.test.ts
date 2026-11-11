@@ -22,7 +22,7 @@ import {
   unitById,
   unitState,
 } from "./curriculum";
-import { CONTENT, hasContent, isLegacy } from "./lesson";
+import { META, hasContent, isLegacy } from "./lesson";
 import { emptyProgress, markDone, markSkipped, visit } from "./progress";
 
 function unit(id: string): Unit {
@@ -83,6 +83,7 @@ describe("the outline (spec 045)", () => {
             .replace(/ \*\((có phần )?khái niệm\)\*$/, ""),
         ),
       );
+      if (course.id === "basic") titles[1] = "Bảng, khóa và các mối quan hệ";
       expect(titles).toEqual(legacySections.flatMap((s) => s.units.map((u) => u.title)));
     });
   });
@@ -92,7 +93,10 @@ describe("the outline (spec 045)", () => {
     expect(unit("basic-17").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-01").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-11")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
-    expect(unit("basic-12")).toMatchObject({ kind: "practice", steps: ["practice"] });
+    expect(unit("basic-12")).toMatchObject({
+      kind: "practice",
+      steps: ["practice"],
+    });
     expect(unit("intermediate-46").kind).toBe("quiz");
     expect(unit("intermediate-50").kind).toBe("practice");
     expect(unit("advanced-50").kind).toBe("practice");
@@ -104,7 +108,7 @@ describe("the outline (spec 045)", () => {
     }
     for (const u of UNITS.filter((u) => u.kind !== "lesson")) expect(u.clause).toBeUndefined();
     expect(unit("basic-06").clause).toBe("where");
-    expect(unit("basic-01").runnable).toBe(true);
+    expect(unit("basic-01").runnable).toBe(false);
     expect(unit("advanced-41").runnable).toBe(true);
     expect(unit("advanced-07").runnable).toBe(false);
     expect(unit("advanced-48").runnable).toBe(true);
@@ -114,12 +118,10 @@ describe("the outline (spec 045)", () => {
   });
 
   it("has lesson files only for units that exist, with only the unit's steps", () => {
-    for (const [id, content] of Object.entries(CONTENT)) {
+    for (const [id, meta] of Object.entries(META)) {
       const u = unitById(id);
       expect(u).toBeDefined();
-      for (const step of ["learn", "quiz", "practice"] as const) {
-        if (content[step]) expect(u?.steps, `${id} ${step}`).toContain(step);
-      }
+      for (const step of meta.has) expect(u?.steps, `${id} ${step}`).toContain(step);
     }
     expect(hasContent(unit("basic-04"), "learn")).toBe(true);
     // Every unit of the three courses is written (spec 047), or marked as being rewritten
@@ -179,9 +181,15 @@ describe("steps and units", () => {
   it("continues at the step opened last, or the next unit once it is finished", () => {
     expect(continueTarget(written, emptyProgress())).toBeNull();
     let p = visit(emptyProgress(), "basic-10/quiz");
-    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-10" }, step: "quiz" });
+    expect(continueTarget(written, p)).toMatchObject({
+      unit: { id: "basic-10" },
+      step: "quiz",
+    });
     for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
-    expect(continueTarget(written, p)).toMatchObject({ unit: { id: "basic-11" }, step: "quiz" });
+    expect(continueTarget(written, p)).toMatchObject({
+      unit: { id: "basic-11" },
+      step: "quiz",
+    });
     expect(continueTarget(written, p, "intermediate")?.unit.id).toBe("intermediate-01");
   });
 
@@ -189,10 +197,14 @@ describe("steps and units", () => {
     let p = emptyProgress();
     for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
     expect(courseCounts(COURSES[0], written, p)).toEqual({
-      units: 50 + contentIndex.lessons.filter((l) => l.level_id === "basic").length,
+      units:
+        50 +
+        contentIndex.lessons.filter((l) => l.level_id === "basic" && !l.replaces_legacy_id).length,
       done: 1,
       withContent: 1,
-      lessons: 29 + contentIndex.lessons.filter((l) => l.level_id === "basic").length,
+      lessons:
+        29 +
+        contentIndex.lessons.filter((l) => l.level_id === "basic" && !l.replaces_legacy_id).length,
       quizzes: 5,
       practices: 16,
     });

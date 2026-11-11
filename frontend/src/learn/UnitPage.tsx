@@ -1,9 +1,12 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import "./code-surface.css";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
-import { LessonRenderer } from "../content/LessonRenderer";
-import { resolveContent } from "../content/index";
+import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/LessonRenderer";
+import { mockRunner, serverGrading } from "../content/adapters";
+import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
+import { contentIndex, resolveContent } from "../content/index";
 import { LearnContents, sectionsOf } from "./LearnContents";
 import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
@@ -24,9 +27,18 @@ import {
   unitState,
 } from "./curriculum";
 import { feedbackFor } from "./feedback";
-import { CONTENT, type Exercise, STEP_NAMES, hasContent, isLegacy, stepProgress } from "./lesson";
+import {
+  type Content,
+  type Exercise,
+  META,
+  STEP_NAMES,
+  hasContent,
+  isLegacy,
+  loadContent,
+  stepProgress,
+} from "./lesson";
 import { type Progress, markDone, markSkipped, visit } from "./progress";
-import { courseHref, hrefOf, navigate, unitHref } from "./router";
+import { courseHref, hrefOf, navigate, previewNextHref, unitHref } from "./router";
 
 type Update = (change: (p: Progress) => Progress) => void;
 
@@ -44,6 +56,11 @@ const KIND_NAME: Record<Unit["kind"], string> = {
 
 /** The key under which one exercise of a practice step is remembered as solved. */
 const exerciseKey = (unit: string, i: number) => `${unit}/practice-${i + 1}`;
+
+/** Draft reading must never mutate the official progress record. */
+export function finishReading(update: Update, unitId: string, preview: boolean): void {
+  if (!preview) update((progress) => markDone(progress, stepKey(unitId, "learn")));
+}
 
 function NoContent({
   unit,
@@ -97,27 +114,87 @@ export function UnitPage({
   routeStep,
   progress,
   update,
-}: { unitId: string; routeStep: StepId | null; progress: Progress; update: Update }) {
-  const unit = unitById(unitId);
-  const content = unit ? CONTENT[unit.id] : undefined;
-  const fileLesson = resolveContent(unitId);
+  previewLesson,
+  previewNext,
+  previewPrevious,
+  previewChapterTitle,
+}: {
+  unitId: string;
+  routeStep: StepId | null;
+  progress: Progress;
+  update: Update;
+  previewLesson?: FileLesson;
+  previewNext?: {
+    id: string;
+    title: string;
+    status: "draft" | "published";
+    replaces_legacy_id?: string | null;
+  } | null;
+  previewPrevious?: {
+    id: string;
+    title: string;
+    status: "draft" | "published";
+    replaces_legacy_id?: string | null;
+  } | null;
+  previewChapterTitle?: string;
+}) {
+  const baseUnit = unitById(unitId);
+  const unit =
+    previewLesson && baseUnit
+      ? {
+          ...baseUnit,
+          title: previewLesson.title,
+          steps: ["learn", "quiz", "practice"] as StepId[],
+          runnable: false,
+        }
+      : baseUnit;
+  // The lesson's body arrives as its own file; until then the page shows only its frame.
+  const [loaded, setLoaded] = useState<{ unit: string; content: Content | undefined } | null>(null);
+  const content = !previewLesson && loaded?.unit === unitId ? loaded.content : undefined;
+  const loading =
+    !previewLesson &&
+    unit !== undefined &&
+    loaded?.unit !== unitId &&
+    unitId in META &&
+    !META[unitId].legacy;
+  useEffect(() => {
+    if (previewLesson) return;
+    let live = true;
+    loadContent(unitId).then((c) => live && setLoaded({ unit: unitId, content: c }));
+    return () => {
+      live = false;
+    };
+  }, [unitId, previewLesson]);
+  const fileLesson = previewLesson ?? resolveContent(unitId);
+  const available = (candidate: Unit, candidateStep: StepId) =>
+    previewLesson && candidate.id === unitId
+      ? candidateStep === "learn" ||
+        (candidateStep === "quiz" && previewLesson.quizzes.length > 0) ||
+        (candidateStep === "practice" && previewLesson.exercises.length > 0)
+      : hasContent(candidate, candidateStep);
   // Opened without a step, a unit opens at its first step not done, and stays there: when
   // progress changes (the last exercise solved) the page must not move to another step.
   const opened = useRef<{ unit: string; step: StepId } | null>(null);
   if (unit && !(routeStep && unit.steps.includes(routeStep)) && opened.current?.unit !== unit.id) {
-    opened.current = { unit: unit.id, step: firstOpenStep(unit, hasContent, progress) };
+    opened.current = { unit: unit.id, step: firstOpenStep(unit, available, progress) };
   }
   const step: StepId | null = unit
     ? routeStep && unit.steps.includes(routeStep)
       ? routeStep
-      : (opened.current?.step ?? firstOpenStep(unit, hasContent, progress))
+      : (opened.current?.step ?? firstOpenStep(unit, available, progress))
     : null;
   // The address says the step too, so a reload or a link keeps it.
   useEffect(() => {
     if (unit && step && routeStep !== step) {
-      history.replaceState(history.state, "", unitHref(unit, step));
+      history.replaceState(
+        history.state,
+        "",
+        previewLesson
+          ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step })
+          : unitHref(unit, step),
+      );
     }
-  }, [unit, step, routeStep]);
+  }, [unit, step, routeStep, previewLesson]);
 
   const [request, setRequest] = useState<StepperRequest | null>(null);
   // The Stepper beside Learn opens only when asked (spec 044, changed 2026-11-04): Show
@@ -149,8 +226,8 @@ export function UnitPage({
   }, []);
 
   useEffect(() => {
-    if (unit && step) update((p) => visit(p, stepKey(unit.id, step)));
-  }, [unit, step, update]);
+    if (unit && step && !previewLesson) update((p) => visit(p, stepKey(unit.id, step)));
+  }, [unit, step, update, previewLesson]);
 
   // Shown without an example of its own, the Stepper runs the lesson's first one, so it is
   // never blank.
@@ -223,25 +300,62 @@ export function UnitPage({
       </main>
     );
   }
+  if (loading) return <main className="ui page" aria-busy="true" />;
 
   const course = courseById(unit.course);
   const section = sectionOf(unit);
+  const chapterTitle =
+    previewChapterTitle ??
+    (fileLesson
+      ? contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id)?.title
+      : undefined) ??
+    section?.title;
   const counts = course ? courseCounts(course, hasContent, progress) : null;
   const units = courseUnits(unit.course);
   const at = units.findIndex((u) => u.id === unit.id);
   const nextUnit = units[at + 1] ?? null;
+  // Quiz is a separate step; quizzes.json is its ordered manifest even when Markdown has no markers.
+  const fileQuestions: FileQuiz[] = fileLesson?.quizzes ?? [];
+  const previousUnit = units[at - 1] ?? null;
   const stepAt = unit.steps.indexOf(step);
-  const nextStep = unit.steps[stepAt + 1] as StepId | undefined;
+  const nextStep = fileLesson
+    ? unit.steps.slice(stepAt + 1).find((candidate) => available(unit, candidate))
+    : (unit.steps[stepAt + 1] as StepId | undefined);
   const onward = nextStep
-    ? { href: unitHref(unit, nextStep), label: `Sang ${STEP_NAMES[nextStep].toLowerCase()}` }
-    : nextUnit
-      ? {
-          href: unitHref(nextUnit),
-          label: NEXT_LABEL[nextUnit.kind],
-        }
-      : { href: courseHref(unit.course), label: "Về trang khóa học" };
-  const written = unit.steps.some((s) => hasContent(unit, s));
-  const steps = stepProgress(unit, progress);
+    ? {
+        href: previewLesson
+          ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: nextStep })
+          : unitHref(unit, nextStep),
+        label: `Sang ${STEP_NAMES[nextStep].toLowerCase()}`,
+      }
+    : previewLesson && previewNext
+      ? { href: previewNextHref(previewNext), label: `Bài tiếp theo: ${previewNext.title}` }
+      : nextUnit
+        ? {
+            href: unitHref(nextUnit),
+            label: NEXT_LABEL[nextUnit.kind],
+          }
+        : { href: courseHref(unit.course), label: "Về trang khóa học" };
+  const previousStep = unit.steps
+    .slice(0, stepAt)
+    .reverse()
+    .find((candidate) => available(unit, candidate));
+  const backward = previousStep
+    ? {
+        href: previewLesson
+          ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: previousStep })
+          : unitHref(unit, previousStep),
+        label: `Về ${STEP_NAMES[previousStep].toLowerCase()}`,
+      }
+    : previewLesson && previewPrevious
+      ? { href: previewNextHref(previewPrevious), label: `Bài trước: ${previewPrevious.title}` }
+      : previousUnit
+        ? { href: unitHref(previousUnit), label: `Bài trước: ${previousUnit.title}` }
+        : null;
+  const written = unit.steps.some((s) => available(unit, s));
+  const steps = previewLesson
+    ? { finished: 0, total: unit.steps.filter((s) => available(unit, s)).length, percent: 0 }
+    : stepProgress(unit, progress);
   const withStepper = unit.runnable && written;
   const solved = exercises
     .map((_, i) => i)
@@ -254,10 +368,20 @@ export function UnitPage({
     : undefined;
   const stepperHidden = withStepper && step === "learn" && !stepperShown;
   // The contents rail sits beside the text while no Stepper is open (spec 044).
-  const sections = step === "learn" ? sectionsOf(content?.learn?.blocks ?? []) : [];
+  const sections =
+    step !== "learn"
+      ? []
+      : fileLesson
+        ? lessonBlocksForMode(fileLesson, "learn")
+            .filter((block) => block.type === "heading")
+            .map((block, index) => ({
+              id: `sec-${index + 1}`,
+              title: plainText(block.children ?? []),
+            }))
+        : sectionsOf(content?.learn?.blocks ?? []);
   const withRail = sections.length >= 2 && (!withStepper || !stepperShown);
   const key = (s: StepId) => stepKey(unit.id, s);
-  const state = unitState(unit, hasContent, progress);
+  const state = previewLesson ? "open" : unitState(unit, hasContent, progress);
   const finished = state === "done" || state === "skipped";
   if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
   const complete = finished ? (
@@ -265,7 +389,7 @@ export function UnitPage({
   ) : null;
 
   let body: JSX.Element;
-  if (step === "practice" && !unit.runnable && !hasContent(unit, "practice")) {
+  if (step === "practice" && !unit.runnable && !available(unit, "practice")) {
     body = (
       <div className="empty-note">
         <h2>Chưa có phần thực hành</h2>
@@ -280,19 +404,60 @@ export function UnitPage({
   } else if (fileLesson && step === "learn") {
     body = (
       <>
-        <LessonRenderer lesson={fileLesson} />
+        {previewLesson && <p className="lesson-note">Bản xem trước · Không lưu tiến độ học tập.</p>}
+        <LessonRenderer lesson={fileLesson} runner={previewLesson ? mockRunner : undefined} />
         <div className="step-end">
           <a
             className="btn btn-primary btn-large"
             href={onward.href}
-            onClick={() => update((p) => markDone(p, key("learn")))}
+            onClick={() => finishReading(update, unit.id, Boolean(previewLesson))}
           >
-            Đã đọc bài học · {onward.label}
+            Đã đọc bài học, {onward.label.toLowerCase()}
           </a>
         </div>
       </>
     );
-  } else if (!hasContent(unit, step)) {
+  } else if (fileLesson && step === "quiz" && fileQuestions.length) {
+    body = (
+      <Quiz
+        key={fileLesson.id}
+        questions={[]}
+        fileQuestions={fileQuestions}
+        grade={(question, optionIds) =>
+          serverGrading.validateSubmission({
+            lessonId: fileLesson.id,
+            activityId: question.id,
+            optionIds,
+            preview: Boolean(previewLesson),
+          })
+        }
+        done={!previewLesson && progress.done.includes(key("quiz"))}
+        onFinish={() => {
+          if (!previewLesson) update((p) => markDone(p, key("quiz")));
+        }}
+        onSkip={() => {
+          if (!previewLesson) update((p) => markSkipped(p, key("quiz")));
+          navigate(onward.href);
+        }}
+        after={onward}
+      />
+    );
+  } else if (fileLesson && step === "practice") {
+    body = (
+      <>
+        <LessonRenderer
+          lesson={fileLesson}
+          mode="practice"
+          runner={previewLesson ? mockRunner : undefined}
+        />
+        <div className="step-end">
+          <a className="btn btn-primary btn-large" href={onward.href}>
+            {onward.label}
+          </a>
+        </div>
+      </>
+    );
+  } else if (!available(unit, step)) {
     body = <NoContent unit={unit} step={step} next={onward} />;
   } else if (step === "learn") {
     const blocks = content?.learn?.blocks ?? [];
@@ -374,7 +539,7 @@ export function UnitPage({
 
   return (
     <main
-      className={`unit step-${step}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}${withRail ? " with-rail" : ""}`}
+      className={`unit step-${step}${fileLesson ? " file-lesson" : ""}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}${withRail ? " with-rail" : ""}`}
       style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
     >
       <header className="unit-head ui">
@@ -382,13 +547,13 @@ export function UnitPage({
           <nav className="crumbs" aria-label="Đường dẫn">
             <a href={courseHref(unit.course)}>{course?.title}</a>
             <span aria-hidden="true">/</span>
-            <span>{section?.title}</span>
+            <span>{chapterTitle}</span>
           </nav>
           <h1 id="unit-title">
             <Title text={unit.title} />
           </h1>
           <p className="meta">
-            {content?.draft && <span className="draft-tag">Bản nháp</span>}
+            {(content?.draft || previewLesson) && <span className="draft-tag">Bản nháp</span>}
             {`${KIND_NAME[unit.kind]} ${unit.number}/${units.length}`}
             {(fileLesson?.estimated_minutes ?? content?.minutes) ? (
               <ReadingTime
@@ -422,7 +587,18 @@ export function UnitPage({
           </div>
         )}
         <div className="unit-steps">
-          <StepBar unit={unit} current={step} hasContent={hasContent} progress={progress} />
+          <StepBar
+            unit={unit}
+            current={step}
+            hasContent={available}
+            progress={progress}
+            hrefForStep={
+              previewLesson
+                ? (candidate) =>
+                    hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: candidate })
+                : undefined
+            }
+          />
           <div className="unit-course">
             <ProgressBar
               done={steps.finished}
@@ -440,6 +616,13 @@ export function UnitPage({
         {withRail && <LearnContents sections={sections} rail />}
         <section className="unit-column ui" aria-labelledby="unit-title">
           {body}
+          {backward && (
+            <nav className="quiz-actions" aria-label="Bài trước">
+              <a className="btn btn-quiet" href={backward.href}>
+                {backward.label}
+              </a>
+            </nav>
+          )}
         </section>
         {/* The Stepper sits on the right of the text (spec 042). */}
         {withStepper && (

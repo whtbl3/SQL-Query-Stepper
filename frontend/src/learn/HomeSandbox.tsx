@@ -10,6 +10,7 @@ import { speak } from "../lang";
 import { SPEEDS, type Speed, play } from "../playback";
 import { keptCount } from "../stepView";
 import { useMedia } from "../theme";
+import "./code-surface.css";
 import "./home-sandbox.css";
 
 const STARTER: SampleExample = {

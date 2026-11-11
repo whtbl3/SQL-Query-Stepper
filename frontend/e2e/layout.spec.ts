@@ -56,7 +56,7 @@ test("the editor sits on the right of the steps on a wide window", async ({ page
 
 test("the examples menu opens inside the editor pane", async ({ page }) => {
   await runExample(page, "JOIN");
-  await page.getByText("Examples", { exact: true }).click();
+  await page.locator(".examples-menu summary").click();
   const popover = await box(page.locator(".examples-popover"));
   const pane = await box(page.locator(".editor-pane"));
   expect(popover.x).toBeGreaterThanOrEqual(pane.x - 1);

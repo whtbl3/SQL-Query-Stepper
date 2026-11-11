@@ -159,21 +159,15 @@ const drawings = import.meta.glob<string>("./figures/*.svg", {
 });
 
 // A picture a draft names by its file sits beside the drafts: docs/lessons/images/<unit>/.
-const pictures = import.meta.glob<string>(
-  "../../../docs/lessons/images/*/*.svg",
-  {
-    eager: true,
-    query: "?raw",
-    import: "default",
-  },
-);
+const pictures = import.meta.glob<string>("../../../docs/lessons/images/*/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
 
 /** Every figure's drawing, by name (spec 044): `<name>`, or `<unit>/<name>` for a picture. */
 export const FIGURES: Record<string, string> = Object.fromEntries([
-  ...Object.entries(drawings).map(([path, svg]) => [
-    path.replace(/^.*\/|\.svg$/g, ""),
-    svg,
-  ]),
+  ...Object.entries(drawings).map(([path, svg]) => [path.replace(/^.*\/|\.svg$/g, ""), svg]),
   ...Object.entries(pictures).map(([path, svg]) => [
     path.replace(/^.*\/images\/|\.svg$/g, ""),
     svg,
@@ -184,15 +178,11 @@ export const FIGURES: Record<string, string> = Object.fromEntries([
  *  test lessons are added and win over a real one of the same id (spec 045). */
 export const META: Record<string, Meta> = {
   ...LESSON_META,
-  ...Object.fromEntries(
-    FIXTURES.map((content) => [content.unit, metaOf(content)]),
-  ),
+  ...Object.fromEntries(FIXTURES.map((content) => [content.unit, metaOf(content)])),
 };
 
 /** A unit's lesson, fetched on demand; a unit being rewritten has nothing to show. */
-export async function loadContent(
-  unitId: string,
-): Promise<Content | undefined> {
+export async function loadContent(unitId: string): Promise<Content | undefined> {
   const fixture = FIXTURES.find((content) => content.unit === unitId);
   if (fixture) return fixture;
   const meta = META[unitId];
@@ -243,7 +233,6 @@ export function stepProgress(
   return {
     finished,
     total: steps.length,
-    percent:
-      steps.length === 0 ? 0 : Math.round((finished / steps.length) * 100),
+    percent: steps.length === 0 ? 0 : Math.round((finished / steps.length) * 100),
   };
 }

@@ -163,7 +163,9 @@ function Outline({
                   </span>
                   {unit.kind === "lesson" && resolveContent(unit.id)?.estimated_minutes ? (
                     <ReadingTime minutes={resolveContent(unit.id)!.estimated_minutes} />
-                  ) : null}
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
                   <UnitBar unit={unit} progress={progress} />
                   {stateWord(unit, progress, marks)}
                 </a>
@@ -176,7 +178,7 @@ function Outline({
             <h2 id={`${section.id}-title`}>{section.title}</h2>
             <span className="meta section-count">
               {soon ? (
-                <span className="soon-badge">Sắp ra mắt · {n.units} bài</span>
+                <span className="soon-badge">Sắp ra mắt: {n.units} bài</span>
               ) : (
                 <>
                   Xong {n.done}/{n.units}

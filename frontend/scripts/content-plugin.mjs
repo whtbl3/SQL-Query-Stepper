@@ -6,13 +6,14 @@ import { promisify } from "node:util";
 const app = fileURLToPath(new URL("../../", import.meta.url));
 const privateRoot = resolve(app, "private");
 const localRoot = resolve(app, ".local");
+const importsRoot = resolve(app, "_imports");
 const contentRoot = resolve(app, "content");
 const virtualId = "virtual:chalkline-content";
-export async function compileContent() {
+export async function compileContent(includeDrafts = false) {
   const python = process.env.CONTENT_PYTHON || resolve(app, "backend/.venv/bin/python");
   const { stdout, stderr } = await promisify(execFile)(
     python,
-    ["-m", "sqlstepper.content_system", "--json"],
+    ["-m", "sqlstepper.content_system", "--json", ...(includeDrafts ? ["--include-drafts"] : [])],
     {
       cwd: resolve(app, "backend"),
       encoding: "utf8",
@@ -35,7 +36,7 @@ export function assertPublicModule(path) {
   }
   if (
     [clean, canonical].some((candidate) =>
-      [privateRoot, localRoot].some(
+      [privateRoot, localRoot, importsRoot].some(
         (root) => candidate === root || candidate.startsWith(`${root}/`),
       ),
     )
@@ -47,7 +48,9 @@ export function assertPublicModule(path) {
 export function assertPublicSource(source, path) {
   for (const token of [
     "CHALKLINE_PRIVATE_GRADING_NEVER_SHIP_73b91",
-    "correct_option_ids",
+    "correct_option_id",
+    "wrong_option_reasons",
+    "Tập hợp bản ghi không phải hệ quản trị",
     "reference_sql",
   ])
     if (source.includes(token)) throw new Error(`Private answer leakage in ${path}: ${token}`);
@@ -75,6 +78,37 @@ export function contentPlugin() {
       if (id === `\0${virtualId}`) return `export default ${compiled || (await compileContent())};`;
     },
     configureServer(server) {
+      // Served only by Vite's development server. Production builds never contain draft data.
+      server.middlewares.use("/__chalkline/draft-preview", async (request, response) => {
+        const id = new URL(request.url ?? "/", "http://localhost").searchParams.get("id") ?? "";
+        if (!/^[a-z][a-z0-9_-]*$/.test(id)) {
+          response.writeHead(400).end();
+          return;
+        }
+        try {
+          const index = JSON.parse(await compileContent(true));
+          const lesson = index.lessons.find((item) => item.id === id && item.status === "draft");
+          const next = lesson
+            ? index.lessons.find((item) => item.chapter_id === lesson.chapter_id && item.order > lesson.order)
+            : null;
+          const previous = lesson
+            ? index.lessons.filter((item) => item.chapter_id === lesson.chapter_id && item.order < lesson.order).at(-1)
+            : null;
+          const chapter = lesson ? index.chapters.find((item) => item.id === lesson.chapter_id) : null;
+          const lessonLink = (item) => item ? { id: item.id, title: item.title, status: item.status,
+            replaces_legacy_id: item.replaces_legacy_id } : null;
+          response.setHeader("Cache-Control", "no-store");
+          response.setHeader("Content-Type", "application/json; charset=utf-8");
+          response.writeHead(lesson ? 200 : 404).end(JSON.stringify(lesson ? {
+            lesson,
+            chapter: chapter ? { id: chapter.id, title: chapter.title } : null,
+            next: lessonLink(next),
+            previous: lessonLink(previous),
+          } : { error: "Draft not found" }));
+        } catch (error) {
+          response.writeHead(500).end(JSON.stringify({ error: String(error) }));
+        }
+      });
       server.watcher.add(contentRoot);
       server.watcher.on("all", async (_event, path) => {
         if (path.startsWith(`${contentRoot}/`)) {

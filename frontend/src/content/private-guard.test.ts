@@ -9,6 +9,11 @@ describe("frontend private grading build guards", () => {
     for (const path of [privateFile, `${privateFile}?raw`, `/@fs${privateFile}?import`]) {
       expect(() => assertPublicModule(path)).toThrow("Private grading data");
     }
+    const importZip = decodeURIComponent(
+      new URL("../../../_imports/chalkline-bai02-content-va-dap-an-review.zip", import.meta.url)
+        .pathname,
+    );
+    expect(() => assertPublicModule(importZip)).toThrow("Private grading data");
     const localFile = decodeURIComponent(
       new URL("../../../.local/sales-orders-postgres/runner.json", import.meta.url).pathname,
     );
@@ -22,6 +27,8 @@ describe("frontend private grading build guards", () => {
     for (const source of [
       '{"reference_sql":"hidden"}',
       '{correct_option_ids:["x"]}',
+      '{correct_option_id:"x"}',
+      '{wrong_option_reasons:{x:"hidden"}}',
       "CHALKLINE_PRIVATE_GRADING_NEVER_SHIP_73b91",
     ]) {
       expect(() => assertPublicSource(source, "asset.js")).toThrow("Private answer leakage");

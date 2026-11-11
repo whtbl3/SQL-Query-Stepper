@@ -18,7 +18,11 @@ describe("activity (spec 043)", () => {
 
   it("counts the days in a row with a finished step, ending today or yesterday", () => {
     const today = "2026-11-04";
-    const three = { "a/learn": "2026-11-02", "a/quiz": "2026-11-03", "b/learn": "2026-11-04" };
+    const three = {
+      "a/learn": "2026-11-02",
+      "a/quiz": "2026-11-03",
+      "b/learn": "2026-11-04",
+    };
     expect(streakOf(three, today)).toBe(3);
     // Nothing yet today: the run that ended yesterday still holds.
     expect(streakOf({ "a/learn": "2026-11-02", "a/quiz": "2026-11-03" }, today)).toBe(2);
@@ -35,7 +39,10 @@ describe("activity (spec 043)", () => {
 
   it("dates only the steps newly done; earlier progress keeps its XP and starts no streak", () => {
     const before = { ...emptyProgress(), done: ["basic-04/learn"] };
-    const after = { ...before, done: ["basic-04/learn", "basic-09/learn", "basic-09/practice-1"] };
+    const after = {
+      ...before,
+      done: ["basic-04/learn", "basic-09/learn", "basic-09/practice-1"],
+    };
     const days = recordDays({}, before, after, "2026-11-04");
     expect(days).toEqual({ "basic-09/learn": "2026-11-04" });
     expect(streakOf({}, "2026-11-04")).toBe(0);

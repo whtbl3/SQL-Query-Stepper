@@ -1,7 +1,29 @@
-import { describe, expect, it } from "vitest";
-import { emptyProgress, markDone, markSkipped, parseProgress, visit } from "./progress";
+import { describe, expect, it, vi } from "vitest";
+import {
+  emptyProgress,
+  loadProgress,
+  markDone,
+  markSkipped,
+  parseProgress,
+  visit,
+} from "./progress";
 
 describe("progress", () => {
+  it("reads old progress for draft preview without writing its migration", () => {
+    const old = JSON.stringify({
+      done: ["basic-05/learn"],
+      skipped: [],
+      last: "basic-05/learn",
+    });
+    const setItem = vi.fn();
+    vi.stubGlobal("localStorage", { getItem: () => old, setItem });
+    try {
+      expect(loadProgress(true).done).toEqual(["basic-06/learn"]);
+      expect(setItem).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("reads nothing, broken text or an earlier build's shape as no progress", () => {
     expect(parseProgress(null)).toEqual(emptyProgress());
     expect(parseProgress("{nope")).toEqual(emptyProgress());
