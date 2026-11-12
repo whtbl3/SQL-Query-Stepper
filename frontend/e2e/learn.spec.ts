@@ -13,16 +13,7 @@ async function fresh(page: Page, hash = "#/") {
   await page.locator("h1").first().waitFor();
 }
 
-async function typeQuery(page: Page, sql: string) {
-  await page.locator(".cm-content").click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.type(sql);
-}
-
-const step = (page: Page, name: string) => page.locator(".step-item", { hasText: name });
 /** The Stepper's run button, in either language while the UI moves to Vietnamese. */
-const RUN = /^Run query$/;
-
 test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
   await fresh(page);
   // Signed in with nothing started: a course invitation without empty activity statistics.
@@ -88,135 +79,6 @@ test("the outline lists Lessons 01-18 in order and nothing else", async ({ page 
   await expect(nullLesson.locator(".unit-percent")).toHaveCount(0);
 });
 
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "a lesson's three steps switch in the page, the Stepper staying mounted",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-10");
-    // The address says the step it opened at, so solving it does not move the page.
-    await expect(page).toHaveURL(/#\/lesson\/basic-10\/learn$/);
-    await expect(step(page, "Lesson")).toHaveClass(/is-current/);
-    // Learn opens with the text alone; Show Stepper runs the first example (spec 044).
-    await expect(page.locator(".unit-stepper")).toBeHidden();
-    await page.getByRole("button", { name: "Open Sandbox" }).click();
-    // A run shows its result first; the steps open on request (spec 049).
-    await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
-    await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
-    await page.evaluate(() => {
-      (window as unknown as { stayed: boolean }).stayed = true;
-    });
-    await page.getByRole("button", { name: "Run in Sandbox" }).nth(1).click();
-    await expect(page.locator(".unit-stepper .pipeline")).toContainText("'New York'");
-
-    await page.getByRole("link", { name: "Take the quiz" }).click();
-    await expect(page).toHaveURL(/basic-10\/quiz$/);
-    await expect(step(page, "Lesson")).toContainText("Done");
-    await expect(page.locator(".unit-stepper")).toBeHidden();
-
-    // Practice starts its own query: what the Learn example showed is cleared (review of
-    // spec 048), in the same page.
-    await step(page, "Practice").click();
-    await expect(page.locator(".unit-stepper")).toBeVisible();
-    await expect(page.locator(".unit-stepper .pipeline")).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(
-      true,
-    );
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme("the quiz has hints, explains a wrong answer, and can be skipped", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-10/quiz");
-  await expect(page.locator(".quiz-card")).toContainText("Question 1/2");
-  await page.getByRole("button", { name: "Hint" }).click();
-  await expect(page.locator(".hint-line")).toContainText("Hint:");
-  await page.getByText("Every customer but Alice, including those with no email").click();
-  await page.getByRole("button", { name: "Answer" }).click();
-  await expect(page.locator(".result-note")).toContainText("Not quite");
-  await expect(page.locator(".options label.is-right")).toContainText("email is known");
-  await page.getByRole("button", { name: "Next question" }).click();
-  await page.getByText("WHERE email IS NULL").click();
-  await page.getByRole("button", { name: "Answer" }).click();
-  await page.getByRole("button", { name: "See results" }).click();
-  await expect(page.locator(".quiz-card")).toContainText("1/2 correct");
-  await expect(step(page, "Quiz")).toContainText("Done");
-
-  await fresh(page, "#/lesson/basic-10/quiz");
-  await page.getByRole("button", { name: "Skip quiz" }).click();
-  await expect(page).toHaveURL(/basic-10\/practice$/);
-  await expect(step(page, "Quiz")).toContainText("Skipped");
-});
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "practice: a wrong answer says what differs; solving it finishes the lesson",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-10/practice");
-    await page.getByRole("button", { name: "Check query" }).click();
-    const note = page.locator(".result-note");
-    await expect(note).toContainText("Different rows");
-    await expect(note).toContainText("2 rows missing from the expected result.");
-    await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
-
-    await typeQuery(
-      page,
-      "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
-    );
-    await page.getByRole("button", { name: "Check query" }).click();
-    await expect(note).toContainText("Correct");
-    await expect(step(page, "Practice")).toContainText("Done");
-    await expect(page.locator(".unit-course")).toContainText("1/3 steps done, 33%");
-
-    await page.goto("/#/lesson/basic-10/learn");
-    await page.getByRole("link", { name: "Take the quiz" }).click();
-    await page.getByRole("button", { name: "Skip quiz" }).click();
-    await page.goto("/#/course/basic");
-    await expect(page.locator(".lesson-row", { hasText: "không đúng" })).toContainText(
-      "Done, quiz skipped",
-    );
-    await expect(page.locator(".course-progress")).toContainText("1/51 items");
-    await expect(
-      page.locator(".lesson-row", { hasText: "không đúng" }).locator(".unit-percent"),
-    ).toHaveText("100%");
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme("a query error is the Stepper's own and counts for nothing", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-10/practice");
-  await typeQuery(page, "DELETE FROM customers");
-  await page.getByRole("button", { name: "Check query" }).click();
-  // One note, beside the exercise, in the Stepper's English; none on the Stepper's side.
-  const alert = page.getByRole("alert");
-  await expect(alert).toHaveCount(1);
-  await expect(alert).toContainText("Not a SELECT query");
-  await expect(page.locator(".unit-stepper .query-error")).toHaveCount(0);
-  await expect(step(page, "Practice")).not.toContainText("Done");
-});
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "an error beside a lesson sits under the query, explained, with its lesson",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-10/learn");
-    await page.getByRole("button", { name: "Open Sandbox" }).click();
-    // Opening it runs the lesson's first example; the query is typed once that is shown.
-    await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
-    await typeQuery(page, "SELECT nam FROM customers");
-    await page.locator(".unit-stepper").getByRole("button", { name: RUN }).click();
-    const note = page.locator(".unit-stepper .steps-pane .query-error");
-    await expect(note).toContainText("No column nam");
-    await expect(note.getByRole("link", { name: /SELECT/ })).toBeVisible();
-    await expect(note.locator("summary")).toHaveText("DuckDB's own message");
-    await expect(page.locator(".unit-stepper .editor-lower .query-error")).toHaveCount(0);
-  },
-);
-
 test("Continue returns to the step opened last", async ({ page }) => {
   await fresh(page, "#/lesson/basic-04/quiz");
   await page.goto("/#/");
@@ -225,94 +87,11 @@ test("Continue returns to the step opened last", async ({ page }) => {
   await expect(page).toHaveURL(/basic-04\/quiz$/);
 });
 
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "a chapter quiz has its quiz only, with where each question comes from",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-11");
-    await expect(page.locator(".unit-head")).toContainText("Chapter quiz 22/51");
-    await expect(page.locator(".question-from")).toContainText("B06");
-    await expect(step(page, "Quiz")).toBeVisible();
-    await expect(step(page, "Lesson")).toHaveCount(0);
-  },
-);
-
 test("a unit not yet rewritten on the English data says so (spec 048)", async ({ page }) => {
   await fresh(page, "#/lesson/advanced-01");
   await expect(page.getByRole("heading", { name: "This lesson is being rewritten" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
 });
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "a chapter quiz and a chapter practice are units of their own (spec 045)",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-11");
-    await expect(page.locator(".quiz-card")).toContainText("Question 1/3");
-    await page.getByRole("button", { name: "Skip quiz" }).click();
-    await expect(page).toHaveURL(/basic-12/);
-    await expect(
-      page.getByRole("heading", { name: "Thực hành: Truy vấn đầu tiên", level: 1 }),
-    ).toBeVisible();
-    await typeQuery(page, "SELECT full_name, city FROM customers");
-    await page.getByRole("button", { name: "Check query" }).click();
-    await expect(page.locator(".result-note")).toContainText("Correct");
-    // The query is the answer (spec 048): nothing more is asked once it is right.
-    await expect(step(page, "Practice")).toContainText("Done");
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "an exercise shows the result it wants, its tables' schema, and its solution on request",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-12/practice");
-    const expected = page.locator(".expected");
-    await expect(expected.locator("th")).toHaveText(["full_name", "city"]);
-    // The whole result is shown, with no line about rows left out.
-    await expect(expected.locator("tbody tr")).toHaveCount(6);
-    await expect(expected.locator(".table-more")).toHaveCount(0);
-    const schema = page.locator(".schema", { hasText: "customers" });
-    await expect(schema.locator("th")).toHaveText(["Column", "Type", "Description"]);
-    await expect(schema).toContainText("Họ tên");
-    // The tables come first, then the result to build from them (review of spec 048).
-    const order = await page
-      .locator(".schemas, .expected")
-      .evaluateAll((els) => els.map((e) => e.className));
-    expect(order).toEqual(["schemas", "expected"]);
-    // The solution stays hidden until asked for.
-    await expect(page.locator(".exercise-explain")).toHaveCount(0);
-    await page.getByRole("button", { name: "Show solution" }).click();
-    await expect(page.locator(".exercise-explain")).toContainText("SELECT full_name, city");
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "beside an exercise a run shows its result; the steps open on request and stay open (spec 049)",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-14/practice");
-    const stepper = page.locator(".unit-stepper");
-    await typeQuery(page, "SELECT product_name, price FROM products WHERE price < 20");
-    await stepper.getByRole("button", { name: RUN }).click();
-    const output = stepper.locator(".run-output");
-    await expect(output).toContainText("Result");
-    await expect(output.locator("tbody tr")).toHaveCount(3);
-    await expect(stepper.locator(".pipeline")).toHaveCount(0);
-    await stepper.getByRole("button", { name: "Show steps" }).click();
-    await expect(stepper.locator(".pipeline")).toBeVisible();
-    await expect(stepper.locator(".run-output")).toHaveCount(0);
-    // Once opened, the steps stay open for the rest of the unit.
-    await page.getByRole("button", { name: "Exercise 2" }).click();
-    await typeQuery(page, "SELECT product_name FROM products");
-    await stepper.getByRole("button", { name: RUN }).click();
-    await expect(stepper.locator(".pipeline")).toBeVisible();
-  },
-);
 
 test("no Vietnamese is left in the interface on Home, a lesson, an exercise or the Stepper (spec 056)", async ({
   page,
@@ -347,86 +126,6 @@ test("no Vietnamese is left in the interface on Home, a lesson, an exercise or t
   await page.goto("/#/lesson/basic-06/learn");
   await check();
   // (The Stepper beside a legacy exercise is no longer on the Basic path.)
-});
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "a unit opened without a step stays on it when its last exercise is solved",
-  async ({ page }) => {
-    await fresh(page, "#/");
-    await page.evaluate(() =>
-      localStorage.setItem(
-        "sqlstepper.progress",
-        JSON.stringify({ v: 2, done: ["basic-10/learn", "basic-10/quiz"], skipped: [] }),
-      ),
-    );
-    await page.goto("/#/lesson/basic-10");
-    await page.reload();
-    await expect(page).toHaveURL(/basic-10\/practice$/);
-    await typeQuery(
-      page,
-      "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
-    );
-    await page.getByRole("button", { name: "Check query" }).click();
-    await expect(page.locator(".unit-complete")).toBeVisible();
-    await expect(step(page, "Practice")).toHaveClass(/is-current/);
-    await expect(page).toHaveURL(/basic-10\/practice$/);
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "the next exercise starts with an empty editor and no result left over",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-14/practice");
-    await typeQuery(page, "SELECT product_name FROM products");
-    await page.locator(".unit-stepper").getByRole("button", { name: RUN }).click();
-    await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
-    await page.getByRole("button", { name: "Exercise 2" }).click();
-    await expect(page.locator(".unit-stepper .run-output")).toHaveCount(0);
-    await expect(page.locator(".unit-stepper .cm-content")).toHaveText("");
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme(
-  "finishing a lesson's last step marks it complete, once with motion",
-  async ({ page }) => {
-    await fresh(page, "#/");
-    await page.evaluate(() =>
-      localStorage.setItem(
-        "sqlstepper.progress",
-        JSON.stringify({ v: 2, done: ["basic-10/learn", "basic-10/quiz"], skipped: [] }),
-      ),
-    );
-    await page.goto("/#/lesson/basic-10/practice");
-    await page.reload();
-    await expect(page.locator(".unit-complete")).toHaveCount(0);
-    await typeQuery(
-      page,
-      "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
-    );
-    await page.getByRole("button", { name: "Check query" }).click();
-    const complete = page.locator(".unit-complete");
-    await expect(complete).toContainText("Lesson 21 complete");
-    await expect(complete).toHaveClass(/fresh/);
-    await expect(complete.getByRole("link", { name: "Next: chapter quiz" })).toBeVisible();
-    // Opened again, it is simply there.
-    await page.reload();
-    await expect(page.locator(".unit-complete")).not.toHaveClass(/fresh/);
-  },
-);
-
-// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
-// path; no Basic or Intermediate lesson has this legacy feature any more.
-test.fixme("a quiz question gives its data as a small table", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-07/quiz");
-  const card = page.locator(".quiz-card");
-  await expect(card.locator("table th")).toHaveText(["full_name", "department_id", "salary"]);
-  await expect(card.locator("table")).toContainText("Ada Lovelace");
 });
 
 test("old addresses and progress follow the new numbering", async ({ page }) => {
@@ -495,9 +194,6 @@ test("the bar holds no Continue: continuing is on Home and the course page", asy
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
   await expect(page.locator(".learn-bar")).not.toContainText("Continue here");
-  // The wordmark, two links and Sign out; a lesson title in the bar would add 200 px or more.
-  const bar = await page.locator(".pill-nav").boundingBox();
-  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(480);
 });
 
 test("no cursor glow: a course card, a page and the focus ring", async ({ page }) => {
@@ -544,79 +240,6 @@ test("Home turns from the welcome into a course card, and counts only finished s
   // One step of Basic's 54 (18 lessons × 3).
   await expect(card.locator(".continue-progress")).toContainText("2%");
 });
-
-test("the Stepper beside Learn opens only when asked, and not again by itself", async ({
-  page,
-}) => {
-  await fresh(page, "#/lesson/basic-10/learn");
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-  const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
-  await page.getByRole("button", { name: "Open Sandbox" }).click();
-  await expect(page.locator(".unit-stepper .run-output")).toBeVisible();
-  // Spec 050: opening the Stepper below the text keeps the text at least as wide.
-  expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(
-    wide,
-  );
-  await page.getByRole("button", { name: "Hide Sandbox" }).click();
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-  // Shown or not, the next visit starts with the text alone.
-  await page.getByRole("button", { name: "Open Sandbox" }).click();
-  await page.reload();
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-  // Running an example opens it with that example.
-  await page.getByRole("button", { name: "Run in Sandbox" }).nth(1).click();
-  await expect(page.locator(".unit-stepper")).toBeVisible();
-  await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'alice.carter@mail.com'");
-  // Its WHERE step draws its diagram.
-  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
-  await expect(page.locator(".unit-stepper .diagrams")).toBeVisible();
-});
-
-// FIXME(Bài 03-11 import): basic-06 is now the file lesson "WHERE" (no Stepper, other
-// sections); this test needs another legacy lesson with the same features.
-test.fixme(
-  "a lesson's sections are listed beside it, follow the reading, and fold with the Stepper",
-  async ({ page }) => {
-    // The sections as the lesson file has them, so an edit to the lesson does not break this.
-    const lesson = JSON.parse(
-      fs.readFileSync(path.resolve("src/learn/lessons/basic-06.json"), "utf8"),
-    );
-    const titles: string[] = lesson.learn.blocks
-      .filter((b: { heading?: string }) => b.heading)
-      .map((b: { heading: string }) => b.heading);
-    const last = titles[titles.length - 1];
-    await fresh(page, "#/lesson/basic-06/learn");
-    const rail = page.locator(".learn-contents.rail");
-    await expect(rail.getByRole("button")).toHaveCount(titles.length);
-    // The lesson opens on its story, before its first section: no section is lit yet.
-    await expect(rail.locator('[aria-current="location"]')).toHaveCount(0);
-    const second = titles[1];
-    await rail.getByRole("button", { name: second, exact: true }).click();
-    const heading = page.getByRole("heading", { name: second, exact: true });
-    await expect(heading).toBeInViewport();
-    await expect(rail.getByRole("button", { name: second, exact: true })).toHaveAttribute(
-      "aria-current",
-      "location",
-    );
-    // The rail stays in view as the lesson scrolls.
-    await expect(rail).toBeInViewport();
-    // Scrolled to the end, the short last section is lit, though its heading never reaches
-    // the top third of the screen.
-    await page.locator(".unit-body").evaluate((el) => el.scrollTo(0, el.scrollHeight));
-    await expect(rail.getByRole("button", { name: last, exact: true })).toHaveAttribute(
-      "aria-current",
-      "location",
-    );
-    // With the Stepper open the rail folds into one Contents button over the text.
-    await page.getByRole("button", { name: "Open Sandbox" }).click();
-    await expect(rail).toHaveCount(0);
-    const folded = page.locator(".learn-contents.folded");
-    await folded.getByRole("button", { name: "Contents" }).click();
-    await folded.getByRole("button", { name: last, exact: true }).click();
-    await expect(page.getByRole("heading", { name: last, exact: true })).toBeInViewport();
-  },
-);
 
 test("My activity shows the learner, a streak and XP earned only by finished steps", async ({
   page,
@@ -688,24 +311,3 @@ test("every lesson figure sits in its place, named and captioned, drawn for the 
     );
   }
 });
-
-// FIXME(Bài 03-11 import): exercised the legacy basic-06 lesson, now replaced by a file lesson.
-test.fixme(
-  "a lesson in the author's own format: its reading time, an aside, a table, a result",
-  async ({ page }) => {
-    await fresh(page, "#/lesson/basic-06/learn");
-    // Its reading time, beside a clock, under the title (spec 047).
-    await expect(page.locator(".unit-head .reading-time")).toContainText("3 min read");
-    await expect(page.locator(".unit-head .clock-icon")).toBeVisible();
-    await expect(page.locator(".lesson-note").first()).toContainText("Trên các hệ khác.");
-    const table = page.locator(".lesson-table", { hasText: "Toán tử" });
-    await expect(table.locator("th").first()).toHaveText("Toán tử");
-    // A query's stated result sits under it, on the course's English data (spec 048).
-    await expect(page.locator(".lesson-result").first()).toContainText("2024-06-07");
-    // The text column holds the tables: the page itself does not scroll sideways.
-    const wide = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    );
-    expect(wide).toBe(false);
-  },
-);

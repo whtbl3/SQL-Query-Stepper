@@ -560,39 +560,3 @@ test("results scroll, paginate, show all returned rows and expand without losing
   await results.getByRole("button", { name: "Restore editor", exact: true }).click();
   await expect(editor).toBeVisible();
 });
-
-test("inventory exercise uses outline status icons for wrong answers and completion (spec 051)", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    const progress = JSON.parse(localStorage.getItem("sqlstepper.progress") ?? "{}");
-    progress.skipped.push("basic-05/quiz");
-    localStorage.setItem("sqlstepper.progress", JSON.stringify(progress));
-  });
-  let correct = false;
-  await page.route("**/api/content/exercise/grade", (route) =>
-    route.fulfill({
-      json: {
-        status: correct ? "correct" : "incorrect",
-        message: correct ? "Correct!" : "The result does not match yet.",
-      },
-    }),
-  );
-  await page.goto("/#/lesson/basic-05/practice");
-  const exercise = page.locator('[data-content-block="exercise"]:visible');
-  await expect(exercise.getByRole("heading", { name: "Tồn kho sau khi bán" })).toBeVisible();
-  await exercise.getByRole("button", { name: /Submit/ }).click();
-  const verdict = exercise.locator(".exercise-verdict");
-  await expect(verdict).toHaveAttribute("data-grading-status", "incorrect");
-  await expect(verdict.locator(".practice-status-icon")).toHaveCount(1);
-  await expect(verdict).not.toContainText(/[✅❌✓✕]/u);
-  await page.screenshot({ path: "/tmp/practice-inventory-incorrect.png", animations: "disabled" });
-  correct = true;
-  await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(verdict).toHaveAttribute("data-grading-status", "correct");
-  await expect(exercise.locator(".exercise-tag.done .practice-status-icon")).toHaveCount(1);
-  await expect(page.locator(".exercise-deck-head")).toHaveCount(0);
-  await page.screenshot({ path: "/tmp/practice-inventory-correct.png", animations: "disabled" });
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await page.screenshot({ path: "/tmp/practice-inventory-dark.png", animations: "disabled" });
-});

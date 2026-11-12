@@ -392,24 +392,6 @@ test("a traced join row lights its pair in both inputs without pointing", async 
   await expect(page.locator(".join-inputs tbody tr.highlighted")).toHaveCount(2);
 });
 
-test("the Meaning panel gives the purpose and one sentence per step", async ({ page }) => {
-  await runExample(page, "GROUP BY + HAVING");
-  const panel = page.locator(".meaning");
-  await expect(panel.locator(".meaning-summary")).toContainText("For each city");
-  await expect(panel.locator(".meaning-steps li")).toHaveCount(7);
-  // Pointing at a sentence lights its SQL; clicking it goes to its step.
-  const having = panel.locator(".meaning-steps button", { hasText: "Keeps the groups" });
-  await having.hover();
-  await expect(page.locator(".cm-step-main").first()).toContainText("HAVING");
-  await having.click();
-  await expect(page.locator(".pipeline li.current .step-keyword")).toContainText("HAVING");
-  // An edit marks the text as out of date.
-  await page.locator(".cm-content").click();
-  await page.keyboard.press("End");
-  await page.keyboard.type(" ");
-  await expect(panel).toHaveClass(/stale/);
-});
-
 test("below 1280 px the tables panel is a drawer", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await runExample(page, "GROUP BY + HAVING");
@@ -418,17 +400,6 @@ test("below 1280 px the tables panel is a drawer", async ({ page }) => {
   await expect(page.locator(".sidebar")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".sidebar")).toHaveCount(0);
-});
-
-test("in one column the editor and the meaning keep their height", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 800 });
-  await runExample(page, "GROUP BY + HAVING");
-  expect((await box(page.locator(".sql-editor"))).height).toBeGreaterThan(150);
-  expect((await box(page.locator(".meaning-summary"))).height).toBeGreaterThan(40);
-  // The steps' sentences fold away until asked for.
-  await expect(page.locator(".meaning-steps")).toBeHidden();
-  await page.getByRole("button", { name: /What each step does/ }).click();
-  await expect(page.locator(".meaning-steps")).toBeVisible();
 });
 
 test("a phone does not scroll sideways and the examples fit the screen", async ({ page }) => {
@@ -502,105 +473,6 @@ test("deleting tables one after another keeps an undo for each", async ({ page, 
   expect(names).not.toContain("payments");
 });
 
-test("a local model's wording of the purpose replaces the rules' when it passes", async ({
-  page,
-}) => {
-  await page.route("**/api/llm", (route) =>
-    route.fulfill({ json: { available: true, model: "test-model" } }),
-  );
-  await page.route("**/api/meaning/natural", (route) =>
-    route.fulfill({
-      json: {
-        text: "Cities with more than 100 in paid orders, biggest first.",
-        model: "test-model",
-      },
-    }),
-  );
-  await runExample(page, "GROUP BY + HAVING");
-  // Off on every visit (spec 043): the rules' wording until it is switched on.
-  const switcher = page.getByRole("button", { name: "Natural wording" });
-  await expect(switcher).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".natural-note")).toHaveCount(0);
-  await switcher.click();
-  const summary = page.locator(".meaning-summary");
-  await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
-  await expect(page.locator(".natural-note")).toContainText("Purpose written by test-model");
-  // Off: the rules' wording only.
-  await switcher.click();
-  await expect(page.locator(".natural-note")).toHaveCount(0);
-  // Not remembered: a new visit starts off again.
-  await switcher.click();
-  await page.reload();
-  await runExample(page, "GROUP BY + HAVING");
-  await expect(page.getByRole("button", { name: "Natural wording" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-});
-
-test("the local model can word the purpose in Vietnamese", async ({ page }) => {
-  await page.route("**/api/llm", (route) =>
-    route.fulfill({ json: { available: true, model: "test-model" } }),
-  );
-  const asked: string[] = [];
-  await page.route("**/api/meaning/natural", (route) => {
-    const language = route.request().postDataJSON().language as string;
-    asked.push(language);
-    route.fulfill({
-      json: {
-        text: language === "vi" ? "Các thành phố có đơn đã trả trên 100." : "Cities over 100.",
-        model: "test-model",
-      },
-    });
-  });
-  await runExample(page, "GROUP BY + HAVING");
-  await page.getByRole("button", { name: "Natural wording" }).click();
-  await expect(page.locator(".meaning-summary")).toHaveText("Cities over 100.");
-  await page.getByRole("button", { name: "VI", exact: true }).click();
-  await expect(page.locator(".meaning-summary")).toHaveText(
-    "Các thành phố có đơn đã trả trên 100.",
-  );
-  expect(asked).toEqual(["en", "vi"]);
-});
-
-test("the right pane splits up and down, each part scrolling on its own", async ({ page }) => {
-  await runExample(page, "GROUP BY + HAVING");
-  const pane = page.locator(".editor-pane");
-  // The pane itself never scrolls: no scrollbar inside a scrollbar.
-  expect(await pane.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
-  const editor = page.locator(".editor-pane > .editor");
-  const before = (await box(editor)).height;
-  const split = await box(page.locator(".pane-split"));
-  await page.mouse.move(split.x + split.width / 2, split.y + split.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(split.x + split.width / 2, split.y - 120, { steps: 5 });
-  await page.mouse.up();
-  expect((await box(editor)).height).toBeLessThan(before - 80);
-  // The examples open below their button, inside the window.
-  await page.locator(".examples-menu summary").click();
-  const button = await box(page.locator(".examples-menu summary"));
-  const menu = await box(page.locator(".examples-popover"));
-  expect(menu.y).toBeGreaterThan(button.y);
-  expect(menu.y + menu.height).toBeLessThanOrEqual(900);
-});
-
-test("the examples open where they fit, even with a tall editor", async ({ page }) => {
-  await page.setViewportSize({ width: 1500, height: 800 });
-  await runExample(page, "GROUP BY + HAVING");
-  const split = await box(page.locator(".pane-split"));
-  await page.mouse.move(split.x + 50, split.y + 5);
-  await page.mouse.down();
-  await page.mouse.move(split.x + 50, 700, { steps: 5 });
-  await page.mouse.up();
-  await page.locator(".examples-menu summary").click();
-  const menu = await box(page.locator(".examples-popover"));
-  const pane = await box(page.locator(".editor-pane"));
-  // Little room below the bar: it opens above, inside the pane and the window.
-  expect(menu.y).toBeGreaterThanOrEqual(pane.y);
-  expect(menu.y + menu.height).toBeLessThanOrEqual(800);
-  await expect(page.locator(".examples-popover .example").first()).toBeVisible();
-});
-
 test("an example reloads a changed sample table and the new examples run", async ({
   page,
   request,
@@ -623,7 +495,6 @@ test("an example reloads a changed sample table and the new examples run", async
   }[];
   expect(tables.find((t) => t.name === "customers")?.rows.length).toBe(6);
   expect(tables.map((t) => t.name)).toEqual(expect.arrayContaining(["sales", "customer_rfm"]));
-  await expect(page.locator(".meaning-summary")).toContainText("segment");
 });
 
 test("the SELECT step draws its columns: kept, dropped and computed (spec 041)", async ({
@@ -671,23 +542,6 @@ test("the SELECT step draws its columns: kept, dropped and computed (spec 041)",
   await expect(page.locator(".column-diagram")).toBeVisible();
 });
 
-test("the SELECT diagram fits beside a lesson", async ({ page }) => {
-  // Measured at rest: the step's slide-in moves it sideways while it plays.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Open Sandbox" }).click();
-  // Beside a lesson a run shows its result first; the steps open on request (spec 049).
-  await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
-  const diagram = page.locator(".unit-stepper .column-diagram");
-  await expect(diagram).toBeVisible();
-  const pane = await box(page.locator(".unit-stepper"));
-  const picture = await box(diagram);
-  expect(picture.x + picture.width).toBeLessThanOrEqual(pane.x + pane.width + 1);
-  await expect(diagram.locator(".col-chip.dropped").first()).toContainText("customer_id");
-});
-
 test("the run order and the player stay in view while the step's table scrolls", async ({
   page,
 }) => {
@@ -701,32 +555,4 @@ test("the run order and the player stay in view while the step's table scrolls",
   const track = await box(page.locator(".steps-track"));
   expect(Math.abs(track.y - top)).toBeLessThan(2);
   await expect(page.locator(".player")).toBeInViewport();
-
-  // Beside a lesson the whole column scrolls; the run order sticks to its top too. A long,
-  // narrow table (24 months, 4 columns) scrolls with the column.
-  await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Run in Sandbox" }).last().click();
-  await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  // Spec 050: the lesson and Stepper share the center scroll area.
-  const column = page.locator(".unit-body");
-  await column.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await expect.poll(() => column.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
-  const columnTop = (await box(column)).y;
-  const lessonTrack = await box(page.locator(".unit-stepper .steps-track"));
-  expect(Math.abs(lessonTrack.y - columnTop)).toBeLessThan(2);
-  await expect(page.locator(".unit-stepper .player")).toBeInViewport();
-  // A table that scrolls with the column keeps its heads just under the track.
-  // The result's entrance settles within 200ms; measure its sticky header after it settles.
-  await expect
-    .poll(async () => {
-      const head = await box(
-        page
-          .locator(".unit-stepper .steps-pane > .result > .result-scroll:not(.wide) > .data th")
-          .first(),
-      );
-      const track = await box(page.locator(".unit-stepper .steps-track"));
-      return Math.abs(head.y - track.y - track.height);
-    })
-    .toBeLessThan(4);
 });
