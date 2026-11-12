@@ -4,7 +4,6 @@
     "ignore": [
       "dist",
       "dist-e2e",
-      "public/datacravio",
       "node_modules",
       "test-results",
       "playwright-report",

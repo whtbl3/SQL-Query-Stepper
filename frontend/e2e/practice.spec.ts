@@ -103,8 +103,7 @@ test("Một bài thiết kế không có thì báo không tìm thấy", async ({
 test("Interviews: thư viện VI/EN, chạy SQL thật, giữ bản nháp và đánh dấu sample", async ({
   page,
 }) => {
-  await page.goto("/datacravio/interviews.html");
-  await expect(page).toHaveURL(/#\/practice\/interviews$/);
+  await page.goto("/#/practice/interviews");
   const rows = page.locator(".iv-problem-list tbody tr");
   await expect(rows).toHaveCount(16);
   await expect(page.locator(".practice-card")).toHaveCount(0);

@@ -1,7 +1,7 @@
 """Build the Data Modeling practice content from the LeetData crawl and its Vietnamese
 strings (spec 052).
 
-In:  _imports/leetdata-modeling/{index.json, en/<slug>.json, vi/<slug>.json}
+In:  .local/imports/leetdata-modeling/{index.json, en/<slug>.json, vi/<slug>.json}
 Out: frontend/src/learn/modeling/<slug>.json   one exercise, loaded when opened
      frontend/src/learn/practice-data.json     its "modeling" list (the library cards)
 
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from check_leetdata_vi import problems_of  # noqa: E402
 
 APP = Path(__file__).resolve().parent.parent
-SRC = APP / "_imports" / "leetdata-modeling"
+SRC = APP / ".local" / "imports" / "leetdata-modeling"
 OUT = APP / "frontend" / "src" / "learn" / "modeling"
 PRACTICE = APP / "frontend" / "src" / "learn" / "practice-data.json"
 

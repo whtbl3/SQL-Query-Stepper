@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from leetdata_strings import strings_of  # noqa: E402
 
-BASE = Path(__file__).resolve().parent.parent / "_imports" / "leetdata-modeling"
+BASE = Path(__file__).resolve().parent.parent / ".local" / "imports" / "leetdata-modeling"
 CODE = re.compile(r"`[^`]+`")
 IDENT = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
 
