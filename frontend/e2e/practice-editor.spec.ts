@@ -109,10 +109,8 @@ test("Format SQL preserves literals and comments, supports undo and leaves inval
   await expect(exercise.locator(".sql-format-error")).toBeHidden();
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(exercise.locator('[data-result-side="actual"] .result-count')).toHaveText("1 row");
-  await expect(exercise.locator(".result-comparison")).not.toContainText(
-    "Các giá trị hiển thị khớp",
-  );
-  await expect(exercise.locator(".result-comparison")).not.toContainText("xét thứ tự dòng");
+  await expect(exercise.locator(".result-comparison")).not.toContainText("The shown values match");
+  await expect(exercise.locator(".result-comparison")).not.toContainText("row order");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(exercise.getByRole("button", { name: "Format SQL", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -139,7 +137,7 @@ test("the practice title selects published topics and keeps the existing quiz ga
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/lesson\/basic-26\/practice$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Các hàm số trong SQL");
-  await expect(page.getByText("Làm xong quiz trước đã")).toBeVisible();
+  await expect(page.getByText("Finish the quiz first")).toBeVisible();
   await picker.click();
   await search.fill("where");
   await menu.locator('a[href="/#/lesson/basic-06/practice"]').click();
@@ -149,7 +147,7 @@ test("the practice title selects published topics and keeps the existing quiz ga
   await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
   await page.screenshot({ path: "/tmp/practice-topics-desktop.png", animations: "disabled" });
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Chuyển sang giao diện tối" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await picker.click();
   await page.screenshot({ path: "/tmp/practice-topics-dark.png", animations: "disabled" });
   await page.keyboard.press("Escape");
@@ -185,7 +183,7 @@ test("the divider resizes both columns with pointer and keyboard and remembers i
   await page.reload();
   await expect(divider).toHaveAttribute("aria-valuenow", String(adjusted));
   await page.route("**/api/content/exercise/grade", (route) =>
-    route.fulfill({ json: { status: "correct", message: "Chính xác!" } }),
+    route.fulfill({ json: { status: "correct", message: "Correct!" } }),
   );
   await exercise.getByRole("button", { name: /Submit/ }).click();
   await expect(exercise.locator("output")).toContainText("PASS");
@@ -205,8 +203,8 @@ test("PASS stays beside the editor, results remain visible, and a small split st
       json: {
         status: correct ? "correct" : "incorrect",
         message: correct
-          ? "Chính xác. Kết quả khớp với kết quả mong đợi trên dữ liệu thật."
-          : "Kết quả chưa khớp.",
+          ? "Correct. The result matches the expected result on the real data."
+          : "The result does not match yet.",
       },
     }),
   );
@@ -217,7 +215,7 @@ test("PASS stays beside the editor, results remain visible, and a small split st
   await exercise.getByRole("button", { name: /Submit/ }).click();
   await expect(exercise.locator("output")).toContainText("PASS");
   await expect(exercise.locator("output")).toContainText("Matches expected output.");
-  await expect(exercise.locator("output")).not.toContainText("Chính xác");
+  await expect(exercise.locator("output")).not.toContainText("Correct");
   await expect(exercise.locator('[data-result-side="actual"] .result-count')).toHaveText("1 row");
   await expect(exercise.getByRole("dialog")).toBeHidden();
   await expect(
@@ -250,7 +248,7 @@ test("a late grade never marks edited SQL as passed", async ({ page }) => {
   });
   await page.route("**/api/content/exercise/grade", async (route) => {
     await pending;
-    await route.fulfill({ json: { status: "correct", message: "Chính xác!" } });
+    await route.fulfill({ json: { status: "correct", message: "Correct!" } });
   });
   const exercise = page.locator('[data-content-block="exercise"]:visible');
   const request = page.waitForRequest("**/api/content/exercise/grade");
@@ -321,7 +319,7 @@ test("schema suggestions include allowed tables and alias columns; syntax colors
     ]);
   expect(new Set(await colors()).size).toBe(3);
   await page.screenshot({ path: "/tmp/practice-syntax-light.png", animations: "disabled" });
-  await page.getByRole("button", { name: "Chuyển sang giao diện tối" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   expect(new Set(await colors()).size).toBe(3);
   await page.screenshot({ path: "/tmp/practice-syntax-dark.png", animations: "disabled" });
   await setSql("SELECT * FROM customers c WHERE c.");
@@ -343,8 +341,8 @@ test("task, schema and editor stay together without view switches on mobile", as
   const editor = exercise.locator(".cm-content");
   await expect(editor).toBeVisible();
   await expect(exercise.locator(".exercise-instructions")).toBeVisible();
-  await expect(exercise.getByRole("button", { name: "Đề bài", exact: true })).toHaveCount(0);
-  await expect(exercise.getByRole("button", { name: "Viết SQL", exact: true })).toHaveCount(0);
+  await expect(exercise.getByRole("button", { name: "Problem", exact: true })).toHaveCount(0);
+  await expect(exercise.getByRole("button", { name: "Write SQL", exact: true })).toHaveCount(0);
   await editor.click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText("SELECT customer_id FROM customers;");
@@ -462,7 +460,7 @@ test("result comparison highlights missing/extra rows and the stepper follows a 
   await expect(exercise.locator(".exercise-console [data-result-side='expected']")).toHaveCount(0);
   await expect(exercise.locator(".exercise-brief [data-expected-output]")).toBeVisible();
   await expect(exercise.locator(".exercise-console")).not.toContainText(
-    /Của bạn có|Kết quả của bạn|Kết quả mong đợi/,
+    /Yours has|Your result|Expected/,
   );
   await expect(
     exercise.locator('[data-result-side="actual"] tr[data-difference="extra"]'),
@@ -576,7 +574,7 @@ test("inventory exercise uses outline status icons for wrong answers and complet
     route.fulfill({
       json: {
         status: correct ? "correct" : "incorrect",
-        message: correct ? "Chính xác!" : "Kết quả chưa khớp.",
+        message: correct ? "Correct!" : "The result does not match yet.",
       },
     }),
   );
@@ -595,6 +593,6 @@ test("inventory exercise uses outline status icons for wrong answers and complet
   await expect(exercise.locator(".exercise-tag.done .practice-status-icon")).toHaveCount(1);
   await expect(page.locator(".exercise-deck-head")).toHaveCount(0);
   await page.screenshot({ path: "/tmp/practice-inventory-correct.png", animations: "disabled" });
-  await page.getByRole("button", { name: "Chuyển sang giao diện tối" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await page.screenshot({ path: "/tmp/practice-inventory-dark.png", animations: "disabled" });
 });

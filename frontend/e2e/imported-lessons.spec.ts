@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-/** Basic Bài 12–18 and Intermediate Bài 01–18, each end to end on the real backend, the real
+/** Basic lessons 12–18 and Intermediate lessons 01–18, each end to end on the real backend, the real
  *  seeded PostgreSQL and the private keys: the lesson runs its SQL, every quiz question and
  *  every practice exercise is answered in the page and graded by the server, and the progress
  *  is kept under the unit's ID (the legacy ID a lesson replaces, else its stable ID).
@@ -79,7 +79,7 @@ async function answer(card: Locator, activity: Activity) {
       const want = key.correct_matches?.[left[i]] as string;
       for (let j = order.indexOf(want); j > i; j--) {
         await card
-          .getByRole("button", { name: `Đưa “${text.get(want)}” lên`, exact: true })
+          .getByRole("button", { name: `Move “${text.get(want)}” up`, exact: true })
           .click();
         [order[j - 1], order[j]] = [order[j], order[j - 1]];
       }
@@ -105,7 +105,7 @@ for (const lesson of lessons) {
     await expect(content).toBeVisible();
     await expect(page.locator("h1").first()).toContainText(lesson.title.slice(0, 20));
     if (lesson.runnable) {
-      await content.getByRole("button", { name: "Chạy SQL", exact: true }).first().click();
+      await content.getByRole("button", { name: "Run SQL", exact: true }).first().click();
       await expect(content.locator("table").first()).toBeVisible();
       await expect(content.getByRole("alert")).toHaveCount(0);
     }
@@ -115,11 +115,11 @@ for (const lesson of lessons) {
     const card = page.locator(".quiz-card");
     for (const quiz of lesson.quizzes) {
       await answer(card, quiz);
-      await page.getByRole("button", { name: "Trả lời" }).click();
-      await expect(card.locator(".result-note"), quiz.id).toContainText(/Đúng rồi|Chính xác/);
-      await page.getByRole("button", { name: /Câu tiếp theo|Xem kết quả/ }).click();
+      await page.getByRole("button", { name: "Answer" }).click();
+      await expect(card.locator(".result-note"), quiz.id).toContainText(/Correct/);
+      await page.getByRole("button", { name: /Next question|See results/ }).click();
     }
-    await expect(card).toContainText(`Đúng ${lesson.quizzes.length}/${lesson.quizzes.length} câu`);
+    await expect(card).toContainText(`${lesson.quizzes.length}/${lesson.quizzes.length} correct`);
     expect((await progress(page)).done).toContain(`${lesson.unit}/quiz`);
 
     // Practice: opens after the quiz; one exercise at a time, each graded by the server.
@@ -152,9 +152,9 @@ for (const lesson of lessons) {
         await answer(shown, exercise);
       }
       const sqlPractice = exercise.type.startsWith("sql_");
-      await shown.getByRole("button", { name: sqlPractice ? /Submit/ : /Nộp bài/ }).click();
+      await shown.getByRole("button", { name: /Submit/ }).click();
       await expect(shown.locator("output"), exercise.id).toContainText(
-        sqlPractice ? "Matches expected output." : "Chính xác",
+        sqlPractice ? "Matches expected output." : "Correct",
       );
       const last = i === lesson.exercises.length - 1;
       const nextLabel = sqlPractice
@@ -162,11 +162,11 @@ for (const lesson of lessons) {
           ? /View summary/
           : /^Next$/
         : last
-          ? /Xem kết quả/
-          : /Tiếp tục/;
+          ? /See results/
+          : /Continue/;
       await shown.getByRole("button", { name: nextLabel }).click();
     }
-    await expect(page.getByText("Hoàn thành phần thực hành!")).toBeVisible();
+    await expect(page.getByText("Practice complete")).toBeVisible();
     const done = (await progress(page)).done as string[];
     // Each exercise is kept by its ID, so reordering a Practice never moves it.
     for (const exercise of lesson.exercises)

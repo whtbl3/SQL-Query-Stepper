@@ -2,32 +2,32 @@ import { expect, test } from "@playwright/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("Practice là trang của app: mở từ thanh nav, lọc, tìm và mở bài trên trang riêng", async ({
+test("Practice is an app page: open it from the nav, filter, search and open an exercise on its own page", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.locator(".practice-nav summary").click();
   await page
-    .getByRole("link", { name: /Thiết kế dữ liệu/ })
+    .getByRole("link", { name: /Data modeling/ })
     .first()
     .click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
-  await expect(page).toHaveTitle("Thiết kế dữ liệu, Chalkline");
+  await expect(page).toHaveTitle("Data modeling, Chalkline");
   await expect(page.locator(".practice-nav")).not.toHaveAttribute("open", "");
-  await expect(page.getByRole("link", { name: "Chalkline, trang chủ" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   const cards = page.locator(".practice-card");
   await expect(cards).toHaveCount(43);
-  await expect(page.locator(".practice-count")).toHaveText("43 bài tập");
-  await page.getByRole("button", { name: /Tất cả độ khó/ }).click();
-  await page.getByRole("radio", { name: "Khó" }).click({ force: true });
+  await expect(page.locator(".practice-count")).toHaveText("43 exercises");
+  await page.getByRole("button", { name: /All levels/ }).click();
+  await page.getByRole("radio", { name: "Hard" }).click({ force: true });
   await expect(cards).toHaveCount(15);
-  await page.locator(".filter-trigger", { hasText: "Khó" }).click();
-  await page.getByRole("button", { name: "Đặt lại" }).click();
+  await page.locator(".filter-trigger", { hasText: "Hard" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
   await page.keyboard.press("Escape");
   await expect(cards).toHaveCount(43);
-  await page.getByPlaceholder("Tìm bài hoặc chủ đề…").fill("thương mại điện tử");
+  await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
   await expect(cards.first()).toContainText("Star schema cho thương mại điện tử");
 
   // Spec 052: an exercise has a page of its own, its brief beside its schema draft.
@@ -37,8 +37,8 @@ test("Practice là trang của app: mở từ thanh nav, lọc, tìm và mở b�
     "Star schema cho thương mại điện tử",
   );
   await expect(page).toHaveTitle(/Star schema cho thương mại điện tử/);
-  await expect(page.getByRole("heading", { name: "Yêu cầu" })).toBeVisible();
-  const hint = page.locator(".mw-brief .exercise-hints details", { hasText: "Gợi ý 1" });
+  await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
+  const hint = page.locator(".mw-brief .exercise-hints details", { hasText: "Hint 1" });
   await hint.locator("summary").click();
   await expect(hint).toHaveAttribute("open", "");
 
@@ -53,7 +53,7 @@ test("Practice là trang của app: mở từ thanh nav, lọc, tìm và mở b�
     await field.press("Enter");
   };
   await addTable("1bad");
-  await expect(work.locator(".er-error")).toContainText("Tên chỉ gồm chữ không dấu");
+  await expect(work.locator(".er-error")).toContainText("Use letters, digits and underscores only");
   await work.getByLabel("Table name").fill("dim_customers");
   await work.getByLabel("Table name").press("Enter");
   // "Add column" adds one at once, its name selected: type over it, with its type.
@@ -75,12 +75,14 @@ test("Practice là trang của app: mở từ thanh nav, lọc, tìm và mở b�
   await work.getByLabel("Column name").press("Enter");
   await expect(work.locator(".mw-canvas .react-flow__edge")).toHaveCount(1);
   // Named for dim_customers' key, the column linked itself.
-  await expect(work.locator(".mw-message")).toContainText("tự nối → dim_customers.customer_id");
+  await expect(work.locator(".mw-message")).toContainText(
+    "Linked fact_orders.customer_id → dim_customers.customer_id",
+  );
 
   await work.getByRole("button", { name: "Check" }).click();
   await expect(work.locator(".mw-results-head")).toContainText(/\d+\/\d+ passed/);
   const facts = work.locator(".modeling-report li", { hasText: "fact_orders" }).first();
-  await expect(facts).toContainText("Thiếu");
+  await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
 
   // The draft is kept in this browser.
@@ -88,64 +90,58 @@ test("Practice là trang của app: mở từ thanh nav, lọc, tìm và mở b�
   await expect(page.locator(".mw-canvas .er-table")).toHaveCount(2);
   await expect(page.locator(".mw-canvas .react-flow__edge")).toHaveCount(1);
   await page
-    .getByRole("navigation", { name: "Đường dẫn" })
-    .getByRole("link", { name: "Thiết kế dữ liệu" })
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Data modeling" })
     .click();
   await expect(page).toHaveURL(/#\/practice\/modeling$/);
 });
 
-test("Một bài thiết kế không có thì báo không tìm thấy", async ({ page }) => {
+test("a modeling exercise that does not exist says it was not found", async ({ page }) => {
   await page.goto("/#/practice/modeling/khong-co-bai-nay");
-  await expect(page.getByRole("heading", { name: "Không tìm thấy bài này." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Về thư viện bài tập" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Exercise not found." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to the exercise library" })).toBeVisible();
 });
 
-test("Interviews: thư viện VI/EN, chạy SQL thật, giữ bản nháp và đánh dấu sample", async ({
+test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mark", async ({
   page,
 }) => {
   await page.goto("/#/practice/interviews");
-  const rows = page.locator(".iv-problem-list tbody tr");
+  const rows = page.locator(".iv-rows li");
   await expect(rows).toHaveCount(16);
-  await expect(page.locator(".practice-card")).toHaveCount(0);
-  await page.getByRole("button", { name: "EN", exact: true }).click();
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
   await page.getByRole("searchbox").fill("");
-  await page.getByRole("button", { name: "All companies" }).click();
-  await page.getByRole("radio", { name: "Stripe", exact: true }).click({ force: true });
-  await expect(rows).toHaveCount(1);
-  await page.keyboard.press("Escape");
   await page.goto("/#/practice/interviews/second-salary");
-  await expect(page.locator(".iv-workspace")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".iv-unit")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("button", { name: "Run SQL", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Show solution", exact: true }).click();
+  await page.getByRole("button", { name: "Show answer", exact: true }).click();
   await page.getByRole("button", { name: "Use in editor", exact: true }).click();
-  const editor = page.locator(".iv-editor .cm-content");
+  const editor = page.locator(".iv-unit .cm-content");
   const sql = await editor.innerText();
-  await page.getByRole("button", { name: "Check sample", exact: true }).click();
-  await expect(page.locator(".iv-editor-actions output")).toContainText("PASS");
-  await expect(page.locator(".iv-results .result-scroll tbody tr")).toHaveCount(1);
-  await page.screenshot({ path: "/tmp/interviews-workspace.png" });
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.locator(".iv-verdict")).toHaveAttribute("data-grading-status", "correct");
+  await expect(page.locator(".iv-verdict")).toContainText(/(\d+)\/\1 test cases passed/);
   await page.getByRole("button", { name: "VI", exact: true }).click();
-  await expect(page.locator(".iv-workspace")).toHaveAttribute("lang", "vi");
+  await expect(page.locator(".iv-unit")).toHaveAttribute("lang", "vi");
+  // The labels stay English; only the problem's own text changes.
+  await expect(page.getByRole("button", { name: "Show answer", exact: true })).toHaveCount(0);
   await expect(editor).toHaveText(sql);
   await page.reload();
   await expect(editor).toHaveText(sql);
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();
-  await expect(page.locator(".iv-results .result-scroll tbody tr")).toHaveCount(1);
-  await page.getByRole("button", { name: "Expand results", exact: true }).click();
-  await expect(editor).not.toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(editor).toBeVisible();
-  await page.getByRole("link", { name: /Thư viện phỏng vấn/ }).click();
-  await expect(page.locator(".iv-problem-list [aria-label='Đã khớp dữ liệu mẫu']")).toHaveCount(1);
+  await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
+  await page
+    .getByRole("link", { name: /Library/ })
+    .first()
+    .click();
+  await expect(page.locator(".iv-rows [aria-label='Sample checks passed']")).toHaveCount(1);
 });
 
-test("Interview: không tìm thấy bài và bố cục màn hình nhỏ", async ({ page }) => {
+test("Interview: a missing problem and the small-screen layout", async ({ page }) => {
   await page.goto("/#/practice/interviews/missing");
-  await expect(page.getByRole("heading", { name: "Không tìm thấy bài này." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Problem not found." })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/practice/interviews/second-salary");
-  await expect(page.locator(".iv-editor .cm-content")).toBeVisible();
+  await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });

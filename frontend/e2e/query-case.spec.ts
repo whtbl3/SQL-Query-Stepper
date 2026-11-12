@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 test.use({ storageState: { cookies: [], origins: [] } });
-test("Sandbox trên Home tự chuyển bước, bấm được từng bước, nói tiếng Anh; SQL chỉ đọc", async ({
+test("the Home Sandbox steps on its own, each step can be clicked, it speaks English and its SQL is read-only", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -55,12 +55,12 @@ test("Sandbox trên Home tự chuyển bước, bấm được từng bước, n
   }
   expect(await (await page.request.get("/api/tables")).json()).toEqual(tables);
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("link", { name: "Thử Sandbox" }).click();
+  await page.getByRole("link", { name: "Try the Sandbox" }).click();
   await expect(page).toHaveURL(/\/sandbox$/);
   await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
 });
 
-test("thanh chạy Sandbox vừa editor ở desktop và điện thoại", async ({ page }) => {
+test("the Sandbox run bar fits the editor on desktop and phone", async ({ page }) => {
   await page.goto("/sandbox");
   await page.getByRole("button", { name: /^JOIN/ }).first().click();
   for (const width of [1440, 1100, 768, 390]) {
@@ -105,7 +105,7 @@ test("thanh chạy Sandbox vừa editor ở desktop và điện thoại", async 
   await page.screenshot({ path: "/tmp/sandbox-responsive.png", fullPage: true });
 });
 
-test("Sandbox độc lập bỏ mục đích và vẫn chạy ví dụ", async ({ page }) => {
+test("the standalone Sandbox drops the purpose and still runs the examples", async ({ page }) => {
   await page.goto("/#/sandbox");
   await page.getByRole("button", { name: /^JOIN/ }).first().click();
   await expect(page.locator(".result")).toBeVisible();

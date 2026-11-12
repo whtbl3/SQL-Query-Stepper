@@ -21,6 +21,7 @@ import {
   applyNodeChanges,
   getSmoothStepPath,
   useReactFlow,
+  useUpdateNodeInternals,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
@@ -483,6 +484,14 @@ function TableNode({ data, selected }: NodeProps<Node<TableNodeData>>) {
   const editField = useRef<HTMLInputElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const focusAdd = () => focusSoon(addButton);
+  // Each column has its own handles, named for the column: when the columns change, React
+  // Flow must measure them again, or a key to a new or renamed column draws no line.
+  const updateInternals = useUpdateNodeInternals();
+  const handleIds = table.columns.map((c) => c.name).join("\n");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: handleIds is the trigger.
+  useEffect(() => {
+    updateInternals(table.name);
+  }, [handleIds, table.name, updateInternals]);
 
   useEffect(() => {
     if (renaming) focusSoon(nameField, true);

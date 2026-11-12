@@ -12,7 +12,7 @@ async function quizSkipped(page: import("@playwright/test").Page, lesson: string
   }, `${lesson}/quiz`);
 }
 
-test("Bài 04: the lesson is in order, runs on PostgreSQL, and quiz and coding practice are graded by the server", async ({
+test("Lesson 04: the lesson is in order, runs on PostgreSQL, and quiz and coding practice are graded by the server", async ({
   page,
 }) => {
   // No fixtures: the real backend, the real seeded PostgreSQL and the private answer keys.
@@ -23,20 +23,20 @@ test("Bài 04: the lesson is in order, runs on PostgreSQL, and quiz and coding p
   await expect(page).toHaveURL(/#\/lesson\/basic-04/);
   const content = page.locator('[data-content-system="v1"]');
   await expect(content.locator(".sx-keyword").first()).toBeVisible();
-  await expect(content).not.toContainText("Chưa chấm tự động");
-  await content.getByRole("button", { name: "Chạy SQL", exact: true }).first().click();
+  await expect(content).not.toContainText("Not graded");
+  await content.getByRole("button", { name: "Run SQL", exact: true }).first().click();
   await expect(content.locator("table").first()).toBeVisible();
 
   await page.goto("/#/lesson/basic-04/quiz");
   await page.locator(".quiz-card label").first().click();
-  await page.getByRole("button", { name: "Trả lời", exact: true }).click();
+  await page.getByRole("button", { name: "Answer", exact: true }).click();
   // The verdict and explanation come from the server's private key, never from the page.
-  await expect(page.locator(".quiz-card")).toContainText(/Chính xác|Chưa đúng|Đúng|Sai/);
-  await expect(page.locator(".quiz-card")).not.toContainText("Chưa có kết quả chấm tự động");
+  await expect(page.locator(".quiz-card")).toContainText(/Correct|Not quite/);
+  await expect(page.locator(".quiz-card")).not.toContainText("could be graded automatically");
 
   await page.goto("/#/lesson/basic-04/practice");
   // The practice opens once its quiz is answered or skipped (the gate says so first).
-  await expect(page.getByText("Làm xong quiz trước đã")).toBeVisible();
+  await expect(page.getByText("Finish the quiz first")).toBeVisible();
   await quizSkipped(page, "basic-04");
   await page.reload();
   const exercise = page.locator('[data-content-block="exercise"]').first();
@@ -44,7 +44,7 @@ test("Bài 04: the lesson is in order, runs on PostgreSQL, and quiz and coding p
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("SELECT customer_id, name FROM customers LIMIT 3");
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Số dòng chưa đúng");
+  await expect(exercise.locator("output")).toContainText("Wrong row count");
   await exercise.locator(".cm-content").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("SELECT customer_id, name FROM customers");
@@ -54,12 +54,12 @@ test("Bài 04: the lesson is in order, runs on PostgreSQL, and quiz and coding p
   expect(saved).toContain("basic-04/practice-sql-basic-04-ex-01");
 });
 
-test("Bài 05 Coding Practice: starter, expected output, run, errors, grading and completion", async ({
+test("Lesson 05 Coding Practice: starter, expected output, run, errors, grading and completion", async ({
   page,
 }) => {
   await page.goto("/#/lesson/basic-06/practice");
   // The practice opens once its quiz is answered or skipped (the gate says so first).
-  await expect(page.getByText("Làm xong quiz trước đã")).toBeVisible();
+  await expect(page.getByText("Finish the quiz first")).toBeVisible();
   await quizSkipped(page, "basic-06");
   await page.reload();
   const exercise = page.locator('[data-content-block="exercise"]').first();
@@ -79,7 +79,7 @@ test("Bài 05 Coding Practice: starter, expected output, run, errors, grading an
   await expect(editor).toContainText("FROM customers;");
   // The Expected Output (rows, never the reference SQL) is shown.
   const expected = exercise.locator("[data-expected-output]");
-  await expect(expected).toContainText("Kết quả mong đợi · 2 dòng");
+  await expect(expected).toContainText("2 rows");
   await expect(expected).toContainText("Alex Rivers");
   expect(await page.content()).not.toMatch(/reference_sql|expected_output/);
 
@@ -92,25 +92,25 @@ test("Bài 05 Coding Practice: starter, expected output, run, errors, grading an
   ).toHaveCount(30);
   await expect(exercise.getByRole("alert")).toHaveCount(0);
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Số dòng chưa đúng");
+  await expect(exercise.locator("output")).toContainText("Wrong row count");
 
   // A wrong column name: the learner's SQL, explained, with what to check.
   await setSql("SELECT customer_id, nme FROM customers WHERE name = 'Alex Rivers';");
   await exercise.getByRole("button", { name: "Run SQL", exact: true }).click();
   const alert = exercise.getByRole("alert");
-  await expect(alert).toContainText("Lỗi trong câu SQL của bạn");
-  await expect(alert).toContainText("Không có cột “nme”");
-  await expect(alert).toContainText("Gợi ý kiểm tra");
+  await expect(alert).toContainText("An error in your SQL");
+  await expect(alert).toContainText("No column “nme”");
+  await expect(alert).toContainText("What to check");
   // A syntax slip is the learner's too, never a parser/system fault.
   await setSql("SELECT customer_id, name, email FROM customers WHERE");
   await exercise.getByRole("button", { name: "Run SQL", exact: true }).click();
-  await expect(alert).toContainText("Lỗi trong câu SQL của bạn");
-  await expect(alert).toContainText("Lỗi cú pháp SQL");
-  await expect(alert).not.toContainText("Lỗi hệ thống");
+  await expect(alert).toContainText("An error in your SQL");
+  await expect(alert).toContainText("SQL syntax error");
+  await expect(alert).not.toContainText("A system error");
   // Submitting it explains too, and does not complete the exercise.
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Truy vấn chưa chạy được");
-  await expect(exercise).not.toContainText("Đã hoàn thành");
+  await expect(exercise.locator("output")).toContainText("The query did not run");
+  await expect(exercise).not.toContainText("Done");
   // A wrong answer is fixed and sent again: there is no way on to the next exercise.
   await expect(exercise.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
 
@@ -124,7 +124,7 @@ test("Bài 05 Coding Practice: starter, expected output, run, errors, grading an
   ).toHaveCount(2);
   await exercise.getByRole("button", { name: /Submit/ }).click();
   await expect(exercise.locator("output")).toContainText("Matches expected output.");
-  await expect(exercise).toContainText("Đã hoàn thành");
+  await expect(exercise).toContainText("Done");
   const saved = await page.evaluate(() => localStorage.getItem("sqlstepper.progress"));
   expect(saved).toContain("basic-06/practice-sql-basic-05-ex-01");
   await expect(exercise.getByRole("button", { name: /^Next$/ })).toBeVisible();
@@ -141,7 +141,7 @@ test("Bài 05 Coding Practice: starter, expected output, run, errors, grading an
   await page.keyboard.type("SELECT product_id, unit_price FROM products WHERE unit_price > 40;");
   await second.getByRole("button", { name: /Submit/ }).click();
   await expect(second.locator("output")).toContainText("Matches expected output.");
-  await expect(second).toContainText("Đã hoàn thành");
+  await expect(second).toContainText("Done");
   await second.getByRole("button", { name: /^Next$/ }).click();
 
   // A backend or connection fault is not blamed on the learner's SQL.
@@ -149,15 +149,17 @@ test("Bài 05 Coding Practice: starter, expected output, run, errors, grading an
   await expect(third).toBeVisible();
   await page.route("**/api/sql/execute", (route) => route.abort());
   await third.getByRole("button", { name: "Run SQL", exact: true }).click();
-  await expect(third.getByRole("alert")).toContainText("Lỗi hệ thống, không phải lỗi SQL của bạn");
+  await expect(third.getByRole("alert")).toContainText("A system error, not an error in your SQL");
   await page.route("**/api/content/exercise/grade", (route) =>
     route.fulfill({
       status: 503,
-      json: { error: { code: "RUNNER_UNAVAILABLE", message: "Không thể xác minh dataset." } },
+      json: {
+        error: { code: "RUNNER_UNAVAILABLE", message: "The dataset could not be verified." },
+      },
     }),
   );
   await third.getByRole("button", { name: /Submit/ }).click();
-  await expect(third.locator("output")).toContainText("Lỗi hệ thống, không phải lỗi SQL của bạn");
+  await expect(third.locator("output")).toContainText("A system error, not an error in your SQL");
 });
 
 test("private grading cannot be fetched or found in production artifacts", async ({ request }) => {

@@ -1,5 +1,5 @@
 # Spec 056: The interface in English
-Status: In progress (interface and meaning done 2026-11-12; e2e specs left) · Intent: chat 2026-11-12 · Author: Claude (for the owner)
+Status: Implemented (2026-11-12) · Intent: chat 2026-11-12 · Author: Claude (for the owner)
 
 ## Problem
 One screen mixes two languages. "Luyện tập", "Đăng nhập", "BỐI CẢNH" and "Đã thêm bảng" sit
@@ -28,7 +28,12 @@ the Stepper's step reasons, the query meaning, grading feedback, empty and loadi
 - [x] Tests that assert Vietnamese UI text are updated to the English text (unit tests;
       `scripts/scan_vietnamese_ui.py` reports 0). Tests of the Vietnamese half of
       `t(vi, en)` pin `speak("vi")`.
-- [ ] The Playwright e2e specs still assert Vietnamese text; they are not in `make check`.
+- [x] The Playwright e2e specs assert the English text. The spec 049 check ("no old English")
+      now looks for the old Vietnamese labels instead. Twelve e2e tests still fail for reasons
+      that are not language: nine Sandbox layout tests expect the Meaning panel on the
+      standalone Sandbox, which shows it only inside a lesson since 37b10a6; three expect
+      lesson content that moved (`basic-10`, the `basic-05/quiz` key, lesson 05's expected
+      output).
 - [x] The query meaning and purpose: done in spec 057.
 
 ## Out of scope

@@ -349,7 +349,8 @@ export function UnitPage({
               step: nextStep,
             })
           : unitHref(unit, nextStep),
-        label: `Sang ${STEP_NAMES[nextStep].toLowerCase()}`,
+        label:
+          nextStep === "quiz" ? "Take the quiz" : `Go to ${STEP_NAMES[nextStep].toLowerCase()}`,
       }
     : previewLesson && previewNext
       ? {

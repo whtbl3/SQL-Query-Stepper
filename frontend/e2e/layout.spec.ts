@@ -395,10 +395,10 @@ test("a traced join row lights its pair in both inputs without pointing", async 
 test("the Meaning panel gives the purpose and one sentence per step", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
   const panel = page.locator(".meaning");
-  await expect(panel.locator(".meaning-summary")).toContainText("Với mỗi city");
+  await expect(panel.locator(".meaning-summary")).toContainText("For each city");
   await expect(panel.locator(".meaning-steps li")).toHaveCount(7);
   // Pointing at a sentence lights its SQL; clicking it goes to its step.
-  const having = panel.locator(".meaning-steps button", { hasText: "Giữ những nhóm" });
+  const having = panel.locator(".meaning-steps button", { hasText: "Keeps the groups" });
   await having.hover();
   await expect(page.locator(".cm-step-main").first()).toContainText("HAVING");
   await having.click();
@@ -427,7 +427,7 @@ test("in one column the editor and the meaning keep their height", async ({ page
   expect((await box(page.locator(".meaning-summary"))).height).toBeGreaterThan(40);
   // The steps' sentences fold away until asked for.
   await expect(page.locator(".meaning-steps")).toBeHidden();
-  await page.getByRole("button", { name: /Mỗi bước làm gì/ }).click();
+  await page.getByRole("button", { name: /What each step does/ }).click();
   await expect(page.locator(".meaning-steps")).toBeVisible();
 });
 
@@ -524,7 +524,7 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   await switcher.click();
   const summary = page.locator(".meaning-summary");
   await expect(summary).toHaveText("Cities with more than 100 in paid orders, biggest first.");
-  await expect(page.locator(".natural-note")).toContainText("Mục đích do test-model viết");
+  await expect(page.locator(".natural-note")).toContainText("Purpose written by test-model");
   // Off: the rules' wording only.
   await switcher.click();
   await expect(page.locator(".natural-note")).toHaveCount(0);
@@ -675,7 +675,7 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   // Measured at rest: the step's slide-in moves it sideways while it plays.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Mở Sandbox" }).click();
+  await page.getByRole("button", { name: "Open Sandbox" }).click();
   // Beside a lesson a run shows its result first; the steps open on request (spec 049).
   await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
@@ -705,7 +705,7 @@ test("the run order and the player stay in view while the step's table scrolls",
   // Beside a lesson the whole column scrolls; the run order sticks to its top too. A long,
   // narrow table (24 months, 4 columns) scrolls with the column.
   await page.goto("/#/lesson/basic-04/learn");
-  await page.getByRole("button", { name: "Chạy trong Sandbox" }).last().click();
+  await page.getByRole("button", { name: "Run in Sandbox" }).last().click();
   await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   // Spec 050: the lesson and Stepper share the center scroll area.
