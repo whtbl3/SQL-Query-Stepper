@@ -160,7 +160,7 @@ export function Practice({
               aria-current={i === index ? "true" : undefined}
               onClick={() => onPick(i)}
             >
-              Bài {i + 1}
+              Exercise {i + 1}
               {solved.includes(i) && (
                 <>
                   <Check />

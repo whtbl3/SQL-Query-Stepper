@@ -26,6 +26,12 @@ import {
 import { META, hasContent, isLegacy } from "./lesson";
 import { emptyProgress, markDone, markSkipped, visit } from "./progress";
 
+/** The value, or a failed test when it is missing. */
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("missing test fixture");
+  return value;
+}
+
 function unit(id: string): Unit {
   const found = unitById(id);
   if (!found) throw new Error(id);
@@ -43,7 +49,7 @@ describe("estimated learning time", () => {
       contentIndex.lessons
         .filter((l) => l.chapter_id === chapter)
         .reduce((sum, l) => sum + l.estimated_minutes, 0);
-    expect(sectionMinutes(core!)).toBe(total("sql-co-ban-cot-loi"));
+    expect(sectionMinutes(must(core))).toBe(total("sql-co-ban-cot-loi"));
     expect(sectionMinutes(basic.sections[0])).toBe(total("sql-du-lieu-database"));
     // Basic and Intermediate are file lessons only, so their totals are known; Advanced's
     // legacy units still being rewritten keep its total unknown.
@@ -55,7 +61,7 @@ describe("estimated learning time", () => {
     expect(courseMinutes(basic)).toBe(level("basic"));
     expect(courseMinutes(COURSES[1])).toBe(level("intermediate"));
     expect(courseMinutes(COURSES[2])).toBeNull();
-    expect(courseMinutes({ ...basic, sections: [basic.sections[0], core!] })).toBe(
+    expect(courseMinutes({ ...basic, sections: [basic.sections[0], must(core)] })).toBe(
       total("sql-du-lieu-database") + total("sql-co-ban-cot-loi"),
     );
   });
@@ -272,7 +278,7 @@ describe("steps and units", () => {
       quizzes: 8,
       practices: 11,
     });
-    expect(sectionCounts(sectionOf(unit("advanced-46"))!, written, p)).toMatchObject({
+    expect(sectionCounts(must(sectionOf(unit("advanced-46"))), written, p)).toMatchObject({
       units: 9,
       done: 1,
     });

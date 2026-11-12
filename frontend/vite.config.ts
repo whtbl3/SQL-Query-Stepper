@@ -12,7 +12,16 @@ export default defineConfig(({ mode }) => ({
   resolve: mode === "e2e" ? { alias: [{ find: /^\.\/fixtures$/, replacement: fixtures }] } : {},
   server: {
     host: "127.0.0.1",
-    fs: { deny: ["**/.env*", "**/private/**", "**/_imports/**", "**/.local/**", "**/*.pgpass", "**/.git/**"] },
+    fs: {
+      deny: [
+        "**/.env*",
+        "**/private/**",
+        "**/_imports/**",
+        "**/.local/**",
+        "**/*.pgpass",
+        "**/.git/**",
+      ],
+    },
     proxy: { "/api": "http://127.0.0.1:8000" },
   },
   // Browser tests in e2e/ run with Playwright (`make e2e`), not Vitest.

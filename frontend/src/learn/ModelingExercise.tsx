@@ -451,7 +451,7 @@ function ReportView({ report, stale }: { report: Report; stale: boolean }) {
   return (
     <div className={`modeling-report${stale ? " stale" : ""}`}>
       <p className="modeling-score" aria-live="polite">
-        Đạt {passed}/{total} tiêu chí tự động
+        {passed}/{total} automatic checks passed
         {stale && <span> · The draft changed. Check again.</span>}
       </p>
       <section>
@@ -462,7 +462,7 @@ function ReportView({ report, stale }: { report: Report; stale: boolean }) {
               <Mark status={e.status} />
               <span>
                 <code>{e.table ?? e.role}</code> <Inline text={e.description} />
-                {e.status === "missing" && <small>Chưa có bảng ứng với vai trò {e.role}.</small>}
+                {e.status === "missing" && <small>No table plays the {e.role} role yet.</small>}
                 {e.status === "partial" && (
                   <small>
                     {e.missingColumns.length > 0 &&

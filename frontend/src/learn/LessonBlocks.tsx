@@ -60,7 +60,7 @@ export function LessonBlocks({ blocks, run }: { blocks: Block[]; run?: (sql: str
           return (
             <div key={key} className={block.result ? "lesson-result" : undefined}>
               <LessonTable rows={block.table} />
-              {block.more ? <p className="table-more">… và {block.more} dòng nữa</p> : null}
+              {block.more ? <p className="table-more">… and {block.more} more rows</p> : null}
             </div>
           );
         }

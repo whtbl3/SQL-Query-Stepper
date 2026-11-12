@@ -111,8 +111,12 @@ def scan(path: Path) -> list[tuple[int, str]]:
         found.append((text.count("\n", 0, m.start()) + 1, m.group(0)[:90]))
     # JSX text between tags (>…<), with string literals blanked so `a > b` in code is not read.
     blank = STRING.sub(lambda m: " " * len(m.group(0)), text)
-    for m in re.finditer(r">([^<>{}]*)<", blank):
-        if VI.search(m.group(1)) and m.group(1).strip():
+    # Text may sit beside {expressions}: blank those, then read what is left between tags.
+    for m in re.finditer(r">([^<>]*)<", blank):
+        text = re.sub(r"\{[^{}]*\}", " ", m.group(1))
+        if "=>" in text or ";" in text:
+            continue
+        if VI.search(text) and text.strip():
             found.append((text.count("\n", 0, m.start()) + 1, m.group(1).strip()[:90]))
     return sorted(set(found))
 

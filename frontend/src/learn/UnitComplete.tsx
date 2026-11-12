@@ -29,7 +29,7 @@ export function UnitComplete({
         <path className="complete-tick" d="M20 33l8 8 16-18" pathLength={1} />
       </svg>
       <div className="complete-text">
-        <h2>Hoàn thành bài {unit.number}</h2>
+        <h2>Lesson {unit.number} complete</h2>
         <p>
           {unit.title}
           <span className="complete-steps">

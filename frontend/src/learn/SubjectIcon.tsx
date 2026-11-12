@@ -26,6 +26,7 @@ export function SubjectIcon({ subject }: { subject: SubjectId }) {
     <span className="subject-icon" aria-hidden="true">
       {subject === "sql" ? (
         <svg
+          aria-hidden="true"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -38,7 +39,7 @@ export function SubjectIcon({ subject }: { subject: SubjectId }) {
           <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
         </svg>
       ) : (
-        <svg viewBox="0 0 24 24" fill="currentColor">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
           <path d={PYTHON} />
         </svg>
       )}
@@ -51,6 +52,7 @@ export function AreaIcon({ name }: { name: "courses" | "modeling" | "interviews"
   return (
     <span className="subject-icon area-icon" aria-hidden="true">
       <svg
+        aria-hidden="true"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

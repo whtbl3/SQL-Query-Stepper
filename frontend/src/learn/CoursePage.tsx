@@ -140,7 +140,7 @@ function Outline({
           !marks.locked &&
           section.units.every((u) => unitState(u, hasContent, progress) === "no-content");
         const rows = (
-          <ol className="lesson-rows">
+          <ol key="rows" className="lesson-rows">
             {section.units.map((unit) => (
               <li key={unit.id}>
                 <a
@@ -162,7 +162,7 @@ function Outline({
                     )}
                   </span>
                   {unit.kind === "lesson" && resolveContent(unit.id)?.estimated_minutes ? (
-                    <ReadingTime minutes={resolveContent(unit.id)!.estimated_minutes} />
+                    <ReadingTime minutes={resolveContent(unit.id)?.estimated_minutes ?? 0} />
                   ) : (
                     <span aria-hidden="true" />
                   )}
@@ -175,13 +175,15 @@ function Outline({
         );
         const head = (
           <>
-            <h2 id={`${section.id}-title`}>{section.title}</h2>
-            <span className="meta section-count">
+            <h2 key="title" id={`${section.id}-title`}>
+              {section.title}
+            </h2>
+            <span key="count" className="meta section-count">
               {soon ? (
                 <span className="soon-badge">Coming soon: {n.units} lessons</span>
               ) : (
                 <>
-                  Xong {n.done}/{n.units}
+                  {n.done}/{n.units} done
                 </>
               )}
             </span>
@@ -354,7 +356,7 @@ export function CoursePage({
           </p>
           {courseMinutes(course) !== null && (
             <p className="meta">
-              <ReadingTime minutes={courseMinutes(course)!} />
+              <ReadingTime minutes={courseMinutes(course) ?? 0} />
             </p>
           )}
         </div>

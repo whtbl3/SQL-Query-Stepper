@@ -9,9 +9,15 @@ import { LessonRenderer, SchemaViewer } from "./LessonRenderer";
 import { mockGrading, mockRunner } from "./adapters";
 import { contentIndex, exercisesFor, quizzesFor, resolveContent } from "./index";
 
-const pilot = contentIndex.lessons.find((lesson) => lesson.id === "sql-pilot-select")!;
+/** The value, or a failed test when it is missing. */
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("missing test fixture");
+  return value;
+}
+
+const pilot = must(contentIndex.lessons.find((lesson) => lesson.id === "sql-pilot-select"));
 // Bài 04, which supersedes the first pilot, drives the unit-level assertions below.
-const sample = contentIndex.lessons.find((lesson) => lesson.id === "sql-basic-select-from")!;
+const sample = must(contentIndex.lessons.find((lesson) => lesson.id === "sql-basic-select-from"));
 const superseded = new Set(contentIndex.lessons.flatMap((lesson) => lesson.supersedes_pilot_ids));
 // The pilots are superseded by Bài 04/05; their content still renders, but they are no unit.
 
@@ -49,7 +55,7 @@ describe("file-based Learning integration", () => {
     expect(COURSES).toHaveLength(3);
     expect(courseById("basic")?.sections[0].units[0].id).toBe("basic-01");
     expect(unitById("basic-50")).toBeDefined();
-    const basic = courseById("basic")!;
+    const basic = must(courseById("basic"));
     const order = basic.sections
       .filter((s) => s.id === "basic-s1" || s.id === "sql-co-ban-cot-loi")
       .flatMap((s) => s.lessons.map((l) => l.id));
@@ -108,7 +114,7 @@ describe("file-based Learning integration", () => {
     expect(quiz).not.toMatch(/reference_sql|correct_option_ids|CHALKLINE_PRIVATE/);
   });
   it("only shows contextual tables and relationships whose endpoints are visible", () => {
-    const lesson = contentIndex.lessons.find((item) => item.id === "sql-pilot-where")!;
+    const lesson = must(contentIndex.lessons.find((item) => item.id === "sql-pilot-where"));
     const html = renderToStaticMarkup(
       <SchemaViewer lesson={lesson} tables={["orders", "customers"]} />,
     );

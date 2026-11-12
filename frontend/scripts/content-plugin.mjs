@@ -89,22 +89,43 @@ export function contentPlugin() {
           const index = JSON.parse(await compileContent(true));
           const lesson = index.lessons.find((item) => item.id === id && item.status === "draft");
           const next = lesson
-            ? index.lessons.find((item) => item.chapter_id === lesson.chapter_id && item.order > lesson.order)
+            ? index.lessons.find(
+                (item) => item.chapter_id === lesson.chapter_id && item.order > lesson.order,
+              )
             : null;
           const previous = lesson
-            ? index.lessons.filter((item) => item.chapter_id === lesson.chapter_id && item.order < lesson.order).at(-1)
+            ? index.lessons
+                .filter(
+                  (item) => item.chapter_id === lesson.chapter_id && item.order < lesson.order,
+                )
+                .at(-1)
             : null;
-          const chapter = lesson ? index.chapters.find((item) => item.id === lesson.chapter_id) : null;
-          const lessonLink = (item) => item ? { id: item.id, title: item.title, status: item.status,
-            replaces_legacy_id: item.replaces_legacy_id } : null;
+          const chapter = lesson
+            ? index.chapters.find((item) => item.id === lesson.chapter_id)
+            : null;
+          const lessonLink = (item) =>
+            item
+              ? {
+                  id: item.id,
+                  title: item.title,
+                  status: item.status,
+                  replaces_legacy_id: item.replaces_legacy_id,
+                }
+              : null;
           response.setHeader("Cache-Control", "no-store");
           response.setHeader("Content-Type", "application/json; charset=utf-8");
-          response.writeHead(lesson ? 200 : 404).end(JSON.stringify(lesson ? {
-            lesson,
-            chapter: chapter ? { id: chapter.id, title: chapter.title } : null,
-            next: lessonLink(next),
-            previous: lessonLink(previous),
-          } : { error: "Draft not found" }));
+          response.writeHead(lesson ? 200 : 404).end(
+            JSON.stringify(
+              lesson
+                ? {
+                    lesson,
+                    chapter: chapter ? { id: chapter.id, title: chapter.title } : null,
+                    next: lessonLink(next),
+                    previous: lessonLink(previous),
+                  }
+                : { error: "Draft not found" },
+            ),
+          );
         } catch (error) {
           response.writeHead(500).end(JSON.stringify({ error: String(error) }));
         }
