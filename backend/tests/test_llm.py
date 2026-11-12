@@ -71,7 +71,8 @@ def test_a_value_left_out_is_asked_for_once_more(client, monkeypatch):
     monkeypatch.setattr(llm, "_generate", fake)
     sql = "SELECT order_id FROM orders WHERE status = 'Completed' LIMIT 2"
     first = client.post("/api/meaning/natural", json={"sql": sql}).json()
-    assert first == {"text": None, "model": llm.MODEL, "reason": "was not used because it leaves out 2"}
+    reason = "was not used because it leaves out 2"
+    assert first == {"text": None, "model": llm.MODEL, "reason": reason}
     assert len(prompts) == 2 and "left out 2" in prompts[1]
     # The same query does not ask the model again.
     client.post("/api/meaning/natural", json={"sql": sql})
