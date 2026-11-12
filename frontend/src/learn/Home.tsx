@@ -255,11 +255,30 @@ function CourseCard({
 }
 
 /** Home (spec 042): the hero to continue, then the catalog to browse. */
+/** The number of interview problems the server serves (/api/interviews/count); null until known. */
+function useInterviewCount() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/interviews/count", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value: { count?: unknown } | null) => {
+        if (live && typeof value?.count === "number") setCount(value.count);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return count;
+}
+
 export function Home({
   progress,
   name,
 }: { progress: Progress; name: string | null; onSignIn: () => void }) {
   const page = useRef<HTMLElement>(null);
+  const interviewCount = useInterviewCount();
   // The sections below the hero rise into place as they scroll into view (reveal.ts).
   // biome-ignore lint/correctness/useExhaustiveDependencies: the page differs once signed in
   useEffect(() => (page.current ? installReveal(page.current) : undefined), [name]);
@@ -308,7 +327,9 @@ export function Home({
             <h3>Interviews</h3>
             <p>Practice SQL interview problems, run on sample data and checked on edge cases.</p>
             <span className="area-foot">
-              <span className="area-stat">{practiceData.interviews.length} scenarios</span>
+              <span className="area-stat">
+                {interviewCount === null ? "SQL problems" : `${interviewCount} problems`}
+              </span>
               <span className="area-action">See the interview problems</span>
             </span>
           </a>

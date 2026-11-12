@@ -452,6 +452,12 @@ def list_cases():
     }
 
 
+@router.get("/count")
+def count_cases():
+    """How many problems the catalogue holds, for the Home card, without the 600 KB list."""
+    return {"count": len(catalog()["cases"])}
+
+
 @router.get("/{case_id}/solution")
 def solution(case_id: str):
     case = problem(case_id)

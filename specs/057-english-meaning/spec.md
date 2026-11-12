@@ -1,6 +1,8 @@
 # Spec 057: The query's meaning and purpose in English
 Status: Implemented · Intent: chat 2026-11-12 ("làm dần luôn đi", after spec 056) · Author: Claude
 
+> Spec 058 later removed `narrative.py` and `llm.py`; the summary and the solution text remain.
+
 ## Problem
 The Stepper's summary, CTE texts and purpose (backend `meaning.py`, `narrative.py`,
 `solution_text.py`, and the rule check of `llm.py`) are built from Vietnamese phrases only.

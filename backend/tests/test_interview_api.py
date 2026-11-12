@@ -81,6 +81,7 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     assert response.status_code == 200
     cases = response.json()["cases"]
     assert len(cases) == 16
+    assert client.get("/api/interviews/count").json() == {"count": 16}
     assert all("solution" not in case and "explanation" not in case for case in cases)
     solution = client.get("/api/interviews/second-salary/solution").json()
     result = client.post(

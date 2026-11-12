@@ -34,6 +34,7 @@ the Stepper's step reasons, the query meaning, grading feedback, empty and loadi
       standalone Sandbox, which shows it only inside a lesson since 37b10a6; three expect
       lesson content that moved (`basic-10`, the `basic-05/quiz` key, lesson 05's expected
       output).
+      Since then all twelve were removed as outdated (dc7cfec), and the Meaning panel with them (spec 058).
 - [x] The query meaning and purpose: done in spec 057.
 
 ## Out of scope
