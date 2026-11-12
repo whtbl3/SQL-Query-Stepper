@@ -308,19 +308,22 @@ function ExerciseSchema({ datasetId, tables }: { datasetId: string; tables: stri
                 <tr>
                   <th scope="col">Column</th>
                   <th scope="col">Type</th>
-                  <th scope="col">Description</th>
                 </tr>
               </thead>
               <tbody>
                 {table.columns.map((column) => (
                   <tr key={column.name}>
+                    {/* The description sits under the name, so a narrow brief does not
+                        squeeze it into one word per line. */}
                     <td>
                       <code>{column.name}</code>
                       {column.primary_key && <span className="schema-key">PK</span>}
                       {column.foreign_key && <span className="schema-key">FK</span>}
+                      {column.description && (
+                        <span className="exercise-schema-note">{column.description}</span>
+                      )}
                     </td>
                     <td className="exercise-schema-type">{column.type}</td>
-                    <td>{column.description}</td>
                   </tr>
                 ))}
               </tbody>

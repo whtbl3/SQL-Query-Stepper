@@ -520,7 +520,7 @@
   );
   --mw-shadow: color-mix(in srgb, #000 16%, transparent);
   max-width: none;
-  padding: 16px clamp(16px, 2.4vw, 48px) 32px;
+  padding: 0 var(--gutter) 32px;
   color: var(--mw-ink);
 }
 /* Dark: the SQL lesson's lifted ground (theme.css, "Lesson ground"), so the two
@@ -536,36 +536,28 @@
   --mw-bad: var(--color-error);
   --mw-shadow: color-mix(in srgb, #000 45%, transparent);
 }
-.modeling-head {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
+/* The head of a lesson's practice (practice-editor.css): the same padding, crumbs and title,
+   so the three workspaces start at the same place. */
+.ui.modeling-head {
+  align-items: center;
+  gap: 12px;
+  /* 12px as a lesson's head, then the 16px a lesson's column leaves above the card. */
+  padding: 12px 0 28px;
 }
-.modeling-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  color: var(--mw-muted);
-  font-size: 13px;
+.ui.modeling-head .crumbs {
+  font-size: 12px;
 }
-.ui .modeling-crumbs a {
-  color: var(--mw-ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.ui .modeling-crumbs a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.ui .modeling-head h1 {
-  min-width: 0;
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(24px, 2.4vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+:root .ui.modeling-head .unit-title h1 {
+  margin-block: 4px;
+  font: 500 clamp(20px, 2.2vw, 28px) / 1.25 var(--font-body);
+  letter-spacing: -0.035em;
   overflow-wrap: break-word;
+}
+.modeling-head .unit-back {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 .modeling-missing {
   display: grid;
@@ -575,12 +567,12 @@
 
 /* The card */
 .mw {
-  --brief: minmax(340px, 34%);
+  --brief: minmax(300px, var(--brief-share, 30%));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: max(640px, calc(100svh - var(--bar-h) - 110px));
   border: 1px solid var(--mw-line);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--mw-card);
 }
@@ -607,9 +599,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  min-height: 52px;
-  padding: 8px 12px 8px 20px;
+  padding: 8px 12px 8px 16px;
   border-bottom: 1px solid var(--mw-line);
+  background: var(--mw-card);
 }
 .mw-head {
   display: flex;
@@ -660,18 +652,30 @@
   background: transparent;
 }
 .ui .mw-tool:focus-visible,
-.ui .mw-check:focus-visible,
 .ui .mw-results-head:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 .mw-bar-title {
-  font-size: 15px;
+  font: 500 15px / 21px var(--font-body);
+  letter-spacing: -0.02em;
 }
 .mw-body {
   display: grid;
   grid-template-columns: var(--brief) minmax(0, 1fr);
   min-height: 0;
+}
+/* The brief's width is dragged on a bar between it and the diagram, as in a lesson. */
+@media (min-width: 901px) {
+  .mw-body:has(> .exercise-width-split) {
+    grid-template-columns: var(--brief) 8px minmax(0, 1fr);
+  }
+  .mw-body > .exercise-width-split {
+    grid-row: 1;
+  }
+  .mw-body:has(> .exercise-width-split) > .mw-brief {
+    border-right: 0;
+  }
 }
 .mw.brief-closed .mw-body {
   grid-template-columns: minmax(0, 1fr);
@@ -717,15 +721,16 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.mw-lang {
+/* The brief's VI / EN switch, in the head as an interview problem's is (interviews.css). */
+.modeling-head .iv-language {
   display: inline-flex;
-  align-self: flex-end;
-  margin: 0 0 -6px;
+  flex: none;
+  margin: 0;
   padding: 2px;
   border: 1px solid var(--mw-line);
   border-radius: 999px;
 }
-.ui .mw-lang button {
+.ui .modeling-head .iv-language button {
   min-width: 40px;
   min-height: 26px;
   padding: 0 10px;
@@ -736,11 +741,11 @@
   font: 600 12px / 1 var(--font-body);
   cursor: pointer;
 }
-.ui .mw-lang button[aria-pressed="true"] {
+.ui .modeling-head .iv-language button[aria-pressed="true"] {
   background: var(--mw-accent-soft);
   color: var(--mw-accent);
 }
-.ui .mw-lang button:focus-visible {
+.ui .modeling-head .iv-language button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
@@ -806,7 +811,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 10px 14px;
+  padding: 8px 16px;
   border-top: 1px solid var(--mw-line);
   background: var(--mw-card);
 }
@@ -832,23 +837,6 @@
   text-align: right;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.ui .mw-check {
-  min-height: 34px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--color-yellow-chalk);
-  color: var(--color-board-green);
-  font: 700 13px / 1 var(--font-body);
-  cursor: pointer;
-}
-.ui .mw-check:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-.ui .mw-check:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 .mw-results {
   display: flex;

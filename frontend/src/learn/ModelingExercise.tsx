@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
@@ -23,6 +23,15 @@ const library = hrefOf({ name: "practice", area: "modeling" });
  *  draft and its check on the right (spec 052). */
 export function ModelingExercise({ slug }: { slug: string }) {
   const [exercise, setExercise] = useState<Exercise | null | undefined>(undefined);
+  const [lang, setLang] = useState<Lang>(readLang);
+  const pick = (next: Lang) => {
+    setLang(next);
+    try {
+      localStorage.setItem(LANG_KEY, next);
+    } catch {
+      // The choice holds for this visit only.
+    }
+  };
   useEffect(() => {
     let live = true;
     const pending = load(slug);
@@ -52,21 +61,49 @@ export function ModelingExercise({ slug }: { slug: string }) {
   }
   return (
     <main className="ui page modeling-page">
-      <header className="modeling-head">
-        <nav className="modeling-crumbs" aria-label="Breadcrumb">
-          <a href={library}>Data modeling</a>
-          <span aria-hidden="true">/</span>
-          <span>{exercise.topic}</span>
+      {/* The head of a lesson's practice (and an interview problem): crumbs and title on
+          the left; the brief's language and the way back on the right. */}
+      <header className="unit-head ui modeling-head">
+        <div className="unit-title">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <a href={library}>Data modeling</a>
+            <span aria-hidden="true">/</span>
+            <span>{exercise.topic}</span>
+          </nav>
+          <h1>{(lang === "en" && exercise.en?.title) || exercise.title}</h1>
+        </div>
+        <nav className="unit-back" aria-label="Library">
+          {exercise.en && (
+            <fieldset className="iv-language">
+              <legend className="visually-hidden">Language of the brief</legend>
+              {(["vi", "en"] as const).map((l) => (
+                <button key={l} type="button" aria-pressed={lang === l} onClick={() => pick(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </fieldset>
+          )}
+          <a className="btn btn-quiet btn-small" href={library}>
+            ← Library
+          </a>
         </nav>
-        <h1>{exercise.title}</h1>
       </header>
-      <Workspace exercise={exercise} key={exercise.slug} />
+      <Workspace exercise={exercise} lang={lang} key={exercise.slug} />
     </main>
   );
 }
 
 type Lang = "vi" | "en";
 const LANG_KEY = "chalkline_modeling_lang";
+const SHARE_KEY = "chalkline_modeling_brief_share";
+function readShare(): number {
+  try {
+    const value = Number(localStorage.getItem(SHARE_KEY));
+    return value >= 0.2 && value <= 0.6 ? value : 0.3;
+  } catch {
+    return 0.3;
+  }
+}
 function readLang(): Lang {
   try {
     return localStorage.getItem(LANG_KEY) === "vi" ? "vi" : "en";
@@ -98,16 +135,7 @@ const WORDS = {
 
 /** The brief, in the SQL exercises' manner (labelled parts, folded hints and answer), in
  *  Vietnamese or in LeetData's English. */
-function Brief({ exercise }: { exercise: Exercise }) {
-  const [lang, setLang] = useState<Lang>(readLang);
-  const pick = (next: Lang) => {
-    setLang(next);
-    try {
-      localStorage.setItem(LANG_KEY, next);
-    } catch {
-      // The choice holds for this visit only.
-    }
-  };
+function Brief({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
   const en = lang === "en" ? exercise.en : undefined;
   const w = WORDS[en ? "en" : "vi"];
   // The scenario and the editorial open with a heading the page already shows.
@@ -118,16 +146,6 @@ function Brief({ exercise }: { exercise: Exercise }) {
   const alternatives = en?.alternatives ?? exercise.alternatives;
   return (
     <article className="mw-brief-body" lang={en ? "en" : "vi"}>
-      {exercise.en && (
-        <fieldset className="mw-lang">
-          <legend className="visually-hidden">Language of the brief</legend>
-          {(["vi", "en"] as const).map((l) => (
-            <button key={l} type="button" aria-pressed={lang === l} onClick={() => pick(l)}>
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </fieldset>
-      )}
       <section className="exercise-instructions">
         <strong className="exercise-label">{w.context}:</strong>
         <Markdown text={scenario} />
@@ -284,13 +302,25 @@ function saveDraft(slug: string, tables: PlacedTable[]) {
  *  its bar with the diagram's tools, the brief on the left, the diagram on the right with
  *  its check and results under it. The draft is kept in this browser; a later edit marks
  *  the results old. */
-function Workspace({ exercise }: { exercise: Exercise }) {
+function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
   const [tables, setTables] = useState<PlacedTable[]>(() => readDraft(exercise.slug));
   const [message, setMessage] = useState("");
   const [report, setReport] = useState<{ report: Report; tables: PlacedTable[] } | null>(null);
   const [open, setOpen] = useState(true);
   const [briefOpen, setBriefOpen] = useState(true);
   const api = useRef<CanvasApi | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // The brief's share of the card's width, dragged as a lesson's is, and kept.
+  const [briefShare, setBriefShare] = useState(readShare);
+  const resize = (value: number) => {
+    const clamped = Math.min(0.6, Math.max(0.2, value));
+    setBriefShare(clamped);
+    try {
+      localStorage.setItem(SHARE_KEY, String(clamped));
+    } catch {
+      // Kept for this visit only.
+    }
+  };
 
   const change = (next: PlacedTable[], note?: string) => {
     setTables(next);
@@ -359,10 +389,44 @@ function Workspace({ exercise }: { exercise: Exercise }) {
           )}
         </div>
       </header>
-      <div className="mw-body">
+      <div
+        className="mw-body"
+        ref={body}
+        style={{ "--brief-share": `${briefShare * 100}%` } as CSSProperties}
+      >
         <div className="mw-brief" hidden={!briefOpen}>
-          <Brief exercise={exercise} />
+          <Brief exercise={exercise} lang={lang} />
         </div>
+        {briefOpen && (
+          <div
+            className="exercise-width-split"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize brief and diagram"
+            aria-valuemin={20}
+            aria-valuemax={60}
+            aria-valuenow={Math.round(briefShare * 100)}
+            tabIndex={0}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.currentTarget.focus();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              e.currentTarget.dataset.dragging = "true";
+            }}
+            onLostPointerCapture={(e) => delete e.currentTarget.dataset.dragging}
+            onPointerMove={(e) => {
+              const box = body.current?.getBoundingClientRect();
+              if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+              resize((e.clientX - box.left) / box.width);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                resize(briefShare + (e.key === "ArrowLeft" ? -0.025 : 0.025));
+              }
+            }}
+          />
+        )}
         <div className="mw-main">
           <div className="mw-canvas">
             <SchemaCanvas tables={tables} onChange={change} status={status} api={api} />
@@ -382,7 +446,7 @@ function Workspace({ exercise }: { exercise: Exercise }) {
             </output>
             <button
               type="button"
-              className="mw-check"
+              className="btn btn-primary btn-small mw-check"
               onClick={check}
               disabled={tables.length === 0}
             >

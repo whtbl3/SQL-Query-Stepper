@@ -1150,9 +1150,9 @@ function Canvas({ tables, onChange = () => {}, status, readOnly = false, api }: 
         {tables.length === 0 && !readOnly && (
           <div className="er-empty">
             <p>
-              Each table is a card. Add columns and pick their types on the card; click <b>PK</b>
-              to set the primary key; drag a column's ● onto a column in another table to link a
-              foreign key.
+              Each table is a card. Add columns and pick their types on the card; click <b>PK</b> to
+              set the primary key; name a column like another table's key, or pick its <b>FK</b>, to
+              link it.
             </p>
             <button type="button" className="er-small primary big" onClick={() => addTable()}>
               Add table

@@ -33,9 +33,8 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   // Spec 052: an exercise has a page of its own, its brief beside its schema draft.
   await cards.first().click();
   await expect(page).toHaveURL(/#\/practice\/modeling\/ecommerce-star$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Star schema cho thương mại điện tử",
-  );
+  // The brief and its title are in English unless VI is picked.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E-Commerce Star Schema");
   await expect(page).toHaveTitle(/Star schema cho thương mại điện tử/);
   await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
   const hint = page.locator(".mw-brief .exercise-hints details", { hasText: "Hint 1" });
