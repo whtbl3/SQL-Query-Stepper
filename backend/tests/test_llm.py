@@ -71,7 +71,7 @@ def test_a_value_left_out_is_asked_for_once_more(client, monkeypatch):
     monkeypatch.setattr(llm, "_generate", fake)
     sql = "SELECT order_id FROM orders WHERE status = 'Completed' LIMIT 2"
     first = client.post("/api/meaning/natural", json={"sql": sql}).json()
-    assert first == {"text": None, "model": llm.MODEL, "reason": "không được dùng vì bỏ sót 2"}
+    assert first == {"text": None, "model": llm.MODEL, "reason": "was not used because it leaves out 2"}
     assert len(prompts) == 2 and "left out 2" in prompts[1]
     # The same query does not ask the model again.
     client.post("/api/meaning/natural", json={"sql": sql})
@@ -110,7 +110,7 @@ def test_without_a_model_nothing_breaks(client, monkeypatch):
     monkeypatch.setattr(llm, "_generate", down)
     answer = client.post("/api/meaning/natural", json={"sql": "SELECT 1"}).json()
     assert answer["text"] is None
-    assert "không trả lời được" in answer["reason"]
+    assert "gave no answer" in answer["reason"]
 
 
 def test_without_a_key_there_is_no_model(monkeypatch):

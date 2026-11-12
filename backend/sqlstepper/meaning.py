@@ -1,4 +1,5 @@
-"""What the query means, in plain words (spec 028), in Vietnamese (spec 049).
+"""What the query means, in plain words (spec 028), in Vietnamese (spec 049) and English
+(spec 057): every phrase is written once in both with `t(vi, en)`.
 
 Fixed rules over the user's parsed query: each step gets one sentence about its clause
 (found by the step's path, as for highlights), and the query a summary of what it
@@ -15,6 +16,7 @@ from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.qualify import qualify
 
 from sqlstepper.astutil import find_outside_subqueries
+from sqlstepper.i18n import t
 from sqlstepper.paths import resolve
 from sqlstepper.window import find_windows, group_windows
 
@@ -69,12 +71,16 @@ def code(node: exp.Expression | str) -> str:
     if isinstance(node, exp.Column) and not node.table:
         owner = (_owners.get() or {}).get((node.this.meta.get("start"), node.this.meta.get("end")))
         if owner:
-            return f"`{node.sql(dialect='duckdb')}` của `{owner}`"
+            return t(
+                f"`{node.sql(dialect='duckdb')}` của `{owner}`",
+                f"`{owner}`.`{node.sql(dialect='duckdb')}`",
+            )
     text = node if isinstance(node, str) else node.sql(dialect="duckdb")
     return f"`{text}`"
 
 
-def _join_words(items: list[str], last: str = "và") -> str:
+def _join_words(items: list[str], last: str | None = None) -> str:
+    last = last or t("và", "and")
     if len(items) <= 1:
         return "".join(items)
     return f"{', '.join(items[:-1])} {last} {items[-1]}"
@@ -83,14 +89,14 @@ def _join_words(items: list[str], last: str = "và") -> str:
 # ---------- Expressions ----------
 
 _COMPARE = {
-    exp.EQ: "bằng",
-    exp.NEQ: "khác",
-    exp.GT: "lớn hơn",
-    exp.GTE: "lớn hơn hoặc bằng",
-    exp.LT: "nhỏ hơn",
-    exp.LTE: "nhỏ hơn hoặc bằng",
-    exp.NullSafeEQ: "giống",
-    exp.NullSafeNEQ: "không giống",
+    exp.EQ: ("bằng", "equals"),
+    exp.NEQ: ("khác", "is not"),
+    exp.GT: ("lớn hơn", "is greater than"),
+    exp.GTE: ("lớn hơn hoặc bằng", "is at least"),
+    exp.LT: ("nhỏ hơn", "is less than"),
+    exp.LTE: ("nhỏ hơn hoặc bằng", "is at most"),
+    exp.NullSafeEQ: ("giống", "is the same as"),
+    exp.NullSafeNEQ: ("không giống", "is not the same as"),
 }
 
 
@@ -110,7 +116,7 @@ def _value(node: exp.Expression) -> str:
     if isinstance(node, exp.Window):
         return _window(node)
     if isinstance(node, (exp.Subquery, exp.Select)):
-        return f"giá trị của ({subquery_words(node)})"
+        return t(f"giá trị của ({subquery_words(node)})", f"the value of ({subquery_words(node)})")
     return code(node)
 
 
@@ -119,22 +125,25 @@ def _aggregate(node: exp.Expression) -> str | None:
     if isinstance(node, exp.Count):
         arg = node.this
         if arg is None or isinstance(arg, exp.Star):
-            return "số dòng"
+            return t("số dòng", "the number of rows")
         if isinstance(arg, exp.Distinct):
-            return f"số giá trị khác nhau của {_join_words([code(e) for e in arg.expressions])}"
-        return f"số dòng có {code(arg)}"
+            values = _join_words([code(e) for e in arg.expressions])
+            return t(f"số giá trị khác nhau của {values}", f"the number of distinct {values}")
+        return t(f"số dòng có {code(arg)}", f"the number of rows with {code(arg)}")
     words = {
-        exp.Sum: "tổng {}",
-        exp.Avg: "trung bình {}",
-        exp.Min: "{} nhỏ nhất",
-        exp.Max: "{} lớn nhất",
+        exp.Sum: t("tổng {}", "the total {}"),
+        exp.Avg: t("trung bình {}", "the average {}"),
+        exp.Min: t("{} nhỏ nhất", "the smallest {}"),
+        exp.Max: t("{} lớn nhất", "the largest {}"),
     }
     for kind, word in words.items():
         if isinstance(node, kind):
             arg = node.this
             if isinstance(arg, exp.Distinct):
                 values = _join_words([code(e) for e in arg.expressions])
-                return word.format(f"các giá trị khác nhau của {values}")
+                return word.format(
+                    t(f"các giá trị khác nhau của {values}", f"of the distinct {values}")
+                )
             return word.format(code(arg))
     return None
 
@@ -146,12 +155,20 @@ def _like(node: exp.Expression, pattern: exp.Expression, case: str) -> str:
         inner = p.strip("%")
         if "%" not in inner and "_" not in inner and inner:
             if p.startswith("%") and p.endswith("%") and len(p) > 1:
-                return f"{target} chứa '{inner}'{case}"
+                return t(f"{target} chứa '{inner}'{case}", f"{target} contains '{inner}'{case}")
             if p.endswith("%") and not p.startswith("%"):
-                return f"{target} bắt đầu bằng '{inner}'{case}"
+                return t(
+                    f"{target} bắt đầu bằng '{inner}'{case}",
+                    f"{target} starts with '{inner}'{case}",
+                )
             if p.startswith("%") and not p.endswith("%"):
-                return f"{target} kết thúc bằng '{inner}'{case}"
-    return f"{target} khớp mẫu {_value(pattern)}{case}"
+                return t(
+                    f"{target} kết thúc bằng '{inner}'{case}", f"{target} ends with '{inner}'{case}"
+                )
+    return t(
+        f"{target} khớp mẫu {_value(pattern)}{case}",
+        f"{target} matches the pattern {_value(pattern)}{case}",
+    )
 
 
 def condition(node: exp.Expression, nested: bool = False) -> str:
@@ -159,61 +176,75 @@ def condition(node: exp.Expression, nested: bool = False) -> str:
     if isinstance(node, exp.Paren):
         return condition(node.this, nested)
     if isinstance(node, exp.And):
-        text = f"{condition(node.left, True)} và {condition(node.right, True)}"
+        text = f"{condition(node.left, True)} {t('và', 'and')} {condition(node.right, True)}"
         return text
     if isinstance(node, exp.Or):
-        text = f"{condition(node.left, True)} hoặc {condition(node.right, True)}"
+        text = f"{condition(node.left, True)} {t('hoặc', 'or')} {condition(node.right, True)}"
         return f"({text})" if nested else text
     if isinstance(node, exp.Not):
         inner = node.this.unnest() if isinstance(node.this, exp.Paren) else node.this
         if isinstance(inner, exp.Is):
-            return f"{_value(inner.this)} có giá trị"
+            return t(f"{_value(inner.this)} có giá trị", f"{_value(inner.this)} has a value")
         if isinstance(inner, exp.In):
             return _in(inner, negated=True)
         if isinstance(inner, exp.Exists):
-            return f"không có dòng nào trong {_rows_of(inner.this)}"
+            return t(
+                f"không có dòng nào trong {_rows_of(inner.this)}",
+                f"no row in {_rows_of(inner.this)}",
+            )
         if isinstance(inner, exp.Like):
-            return "không: " + _like(inner.this, inner.expression, "")
+            return t("không: ", "not: ") + _like(inner.this, inner.expression, "")
         if isinstance(inner, exp.Between):
             low, high = _value(inner.args["low"]), _value(inner.args["high"])
-            return f"{_value(inner.this)} không nằm trong khoảng {low} đến {high}"
-        return f"không phải ({condition(inner)})"
-    for kind, word in _COMPARE.items():
+            return t(
+                f"{_value(inner.this)} không nằm trong khoảng {low} đến {high}",
+                f"{_value(inner.this)} is not between {low} and {high}",
+            )
+        return t(f"không phải ({condition(inner)})", f"not ({condition(inner)})")
+    for kind, (vi, en) in _COMPARE.items():
         if isinstance(node, kind):
-            return f"{_value(node.left)} {word} {_compared(node.right)}"
+            return f"{_value(node.left)} {t(vi, en)} {_compared(node.right)}"
     if isinstance(node, exp.Is):
         if isinstance(node.expression, exp.Null):
-            return f"{_value(node.this)} là NULL"
-        return f"{_value(node.this)} là {_value(node.expression)}"
+            return t(f"{_value(node.this)} là NULL", f"{_value(node.this)} is NULL")
+        return t(
+            f"{_value(node.this)} là {_value(node.expression)}",
+            f"{_value(node.this)} is {_value(node.expression)}",
+        )
     if isinstance(node, exp.In):
         return _in(node, negated=False)
     if isinstance(node, exp.Exists):
-        return f"có dòng trong {_rows_of(node.this)}"
+        return t(f"có dòng trong {_rows_of(node.this)}", f"a row exists in {_rows_of(node.this)}")
     if isinstance(node, exp.Like):
         return _like(node.this, node.expression, "")
     if isinstance(node, exp.ILike):
-        return _like(node.this, node.expression, " (không phân biệt hoa thường)")
+        return _like(
+            node.this, node.expression, t(" (không phân biệt hoa thường)", " (ignoring case)")
+        )
     if isinstance(node, exp.Between):
-        return (
-            f"{_value(node.this)} nằm trong khoảng {_value(node.args['low'])} "
-            f"đến {_value(node.args['high'])}"
+        low, high = _value(node.args["low"]), _value(node.args["high"])
+        return t(
+            f"{_value(node.this)} nằm trong khoảng {low} đến {high}",
+            f"{_value(node.this)} is between {low} and {high}",
         )
     if isinstance(node, (exp.Column, exp.Boolean)):
-        return f"{_value(node)} là TRUE"
+        return t(f"{_value(node)} là TRUE", f"{_value(node)} is TRUE")
     return code(node)
 
 
 def _compared(node: exp.Expression) -> str:
     """The right side of a comparison: ANY / ALL of a subquery, or a value."""
     if isinstance(node, exp.Any):
-        return f"bất kỳ giá trị nào trong ({subquery_words(node.this)})"
+        inner = subquery_words(node.this)
+        return t(f"bất kỳ giá trị nào trong ({inner})", f"any value in ({inner})")
     if isinstance(node, exp.All):
-        return f"mọi giá trị trong ({subquery_words(node.this)})"
+        inner = subquery_words(node.this)
+        return t(f"mọi giá trị trong ({inner})", f"every value in ({inner})")
     return _value(node)
 
 
 def _in(node: exp.In, negated: bool) -> str:
-    word = "không thuộc" if negated else "thuộc"
+    word = t("không thuộc", "is not in") if negated else t("thuộc", "is in")
     query = node.args.get("query")
     if query is not None:
         return f"{_value(node.this)} {word} ({subquery_words(query)})"
@@ -226,24 +257,30 @@ def _in(node: exp.In, negated: bool) -> str:
 def _window_fn(fn: exp.Expression) -> str:
     """A window function without its OVER: a row number, the previous `x`, …"""
     names = {
-        exp.RowNumber: "số thứ tự dòng",
-        exp.Rank: "thứ hạng (bằng nhau thì chung hạng, hạng sau bị bỏ qua)",
-        exp.DenseRank: "thứ hạng (bằng nhau thì chung hạng, không bỏ hạng nào)",
-        exp.PercentRank: "thứ hạng theo phần trăm",
-        exp.CumeDist: "tỉ lệ tích lũy",
-        exp.Ntile: "số thứ tự nhóm",
+        exp.RowNumber: t("số thứ tự dòng", "a row number"),
+        exp.Rank: t(
+            "thứ hạng (bằng nhau thì chung hạng, hạng sau bị bỏ qua)",
+            "a rank (ties share a rank, and the next ranks are skipped)",
+        ),
+        exp.DenseRank: t(
+            "thứ hạng (bằng nhau thì chung hạng, không bỏ hạng nào)",
+            "a rank (ties share a rank, and no rank is skipped)",
+        ),
+        exp.PercentRank: t("thứ hạng theo phần trăm", "a percent rank"),
+        exp.CumeDist: t("tỉ lệ tích lũy", "a cumulative share"),
+        exp.Ntile: t("số thứ tự nhóm", "a bucket number"),
     }
     for kind, word in names.items():
         if isinstance(fn, kind):
             return word
     if isinstance(fn, exp.Lag):
-        return f"{code(fn.this)} của dòng trước"
+        return t(f"{code(fn.this)} của dòng trước", f"the previous row's {code(fn.this)}")
     if isinstance(fn, exp.Lead):
-        return f"{code(fn.this)} của dòng sau"
+        return t(f"{code(fn.this)} của dòng sau", f"the next row's {code(fn.this)}")
     if isinstance(fn, exp.FirstValue):
-        return f"{code(fn.this)} đầu tiên"
+        return t(f"{code(fn.this)} đầu tiên", f"the first {code(fn.this)}")
     if isinstance(fn, exp.LastValue):
-        return f"{code(fn.this)} cuối cùng"
+        return t(f"{code(fn.this)} cuối cùng", f"the last {code(fn.this)}")
     return _aggregate(fn) or code(fn)
 
 
@@ -251,10 +288,12 @@ def _over(window: exp.Window) -> str:
     parts = []
     partition = window.args.get("partition_by") or []
     if partition:
-        parts.append(f"theo từng {_join_words([code(p) for p in partition])}")
+        keys = _join_words([code(p) for p in partition])
+        parts.append(t(f"theo từng {keys}", f"per {keys}"))
     order = window.args.get("order")
     if order is not None:
-        parts.append(f"theo thứ tự {_ordering(order.expressions)}")
+        keys = _ordering(order.expressions)
+        parts.append(t(f"theo thứ tự {keys}", f"in order of {keys}"))
     return " ".join(parts)
 
 
@@ -262,7 +301,7 @@ def _window(window: exp.Window) -> str:
     fn = window.this
     words = _window_fn(fn)
     if _aggregate(fn) and window.args.get("order") is not None:
-        words = f"{words} lũy kế"
+        words = t(f"{words} lũy kế", f"the running {words.removeprefix('the ')}")
     over = _over(window)
     return f"{words} {over}".strip()
 
@@ -275,10 +314,10 @@ def case_words(node: exp.Case) -> str:
         test = when.this
         if subject is not None:
             test = exp.EQ(this=subject.copy(), expression=test.copy())
-        parts.append(f"{_value(when.args['true'])} khi {condition(test)}")
+        parts.append(f"{_value(when.args['true'])} {t('khi', 'when')} {condition(test)}")
     default = node.args.get("default")
     if default is not None:
-        parts.append(f"ngược lại {_value(default)}")
+        parts.append(t(f"ngược lại {_value(default)}", f"otherwise {_value(default)}"))
     return ", ".join(parts)
 
 
@@ -325,7 +364,9 @@ def expression_words(node: exp.Expression) -> str:
     """A computed value in words where a rule knows it, else its SQL."""
     plain = strip_default(node)
     if plain is not node:
-        return f"{expression_words(plain)} (0 nếu không có)"
+        return t(
+            f"{expression_words(plain)} (0 nếu không có)", f"{expression_words(plain)} (0 if none)"
+        )
     if isinstance(node, exp.Case):
         return case_words(node)
     if isinstance(node, exp.Window):
@@ -333,9 +374,10 @@ def expression_words(node: exp.Expression) -> str:
     found = share(node)
     if found:
         part, percent = found
-        return (
-            f"{expression_words(strip_default(part))} tính theo tỉ lệ trên tổng chung"
-            f"{', theo phần trăm' if percent else ''}"
+        words = expression_words(strip_default(part))
+        return t(
+            f"{words} tính theo tỉ lệ trên tổng chung{', theo phần trăm' if percent else ''}",
+            f"{words} as a share of the overall total{', in percent' if percent else ''}",
         )
     if isinstance(node, (exp.Column, exp.Literal)):
         return _value(node)
@@ -349,13 +391,15 @@ def column_words(node: exp.Expression) -> str:
         alias = node.alias
         node = node.this
     if isinstance(node, exp.Star):
-        return "mọi cột"
+        return t("mọi cột", "every column")
     if isinstance(node, exp.Column) and isinstance(node.this, exp.Star):
-        return f"mọi cột của {code(node.table)}"
+        return t(f"mọi cột của {code(node.table)}", f"every column of {code(node.table)}")
     if isinstance(node, exp.Case) and alias:
         return f"{code(alias)} ({case_words(node)})"
     words = expression_words(node)
-    return f"{words} (đặt tên {code(alias)})" if alias else words
+    return (
+        t(f"{words} (đặt tên {code(alias)})", f"{words} (named {code(alias)})") if alias else words
+    )
 
 
 def _ordering(ordered: list[exp.Expression]) -> str:
@@ -364,11 +408,11 @@ def _ordering(ordered: list[exp.Expression]) -> str:
         if isinstance(o, exp.Ordered):
             item = _value(o.this)
             if o.args.get("desc"):
-                item += " giảm dần"
+                item += t(" giảm dần", " descending")
         else:
             item = _value(o)
         items.append(item)
-    return ", rồi ".join(items)
+    return t(", rồi ", ", then ").join(items)
 
 
 # ---------- Sources ----------
@@ -377,18 +421,28 @@ def _ordering(ordered: list[exp.Expression]) -> str:
 def _table(node: exp.Expression | None) -> str:
     """A source as named in FROM / JOIN: `orders` (as `o`), a subquery, a list of values."""
     if node is None:
-        return "không gì"
+        return t("không gì", "nothing")
     alias = node.alias if node.alias else None
     if isinstance(node, exp.Table):
         name = code(node.name)
-        return f"{name} (đặt tên {code(alias)})" if alias and alias != node.name else name
+        if alias and alias != node.name:
+            return t(f"{name} (đặt tên {code(alias)})", f"{name} (as {code(alias)})")
+        return name
     if isinstance(node, exp.Subquery):
         inner = subquery_words(node.this)
-        return f"{code(alias)}, tức là ({inner})" if alias else f"({inner})"
+        return (
+            t(f"{code(alias)}, tức là ({inner})", f"{code(alias)}, that is ({inner})")
+            if alias
+            else f"({inner})"
+        )
     if isinstance(node, exp.Values):
         n = len(node.expressions)
-        named = f" (đặt tên {code(alias)})" if alias and alias != "_values" else ""
-        return f"một danh sách cố định {n} dòng{named}"
+        named = (
+            t(f" (đặt tên {code(alias)})", f" (as {code(alias)})")
+            if alias and alias != "_values"
+            else ""
+        )
+        return t(f"một danh sách cố định {n} dòng{named}", f"a fixed list of {n} rows{named}")
     return code(node)
 
 
@@ -396,16 +450,17 @@ def _short(node: exp.Expression) -> str:
     """A source by the name the query uses for it: its alias, or its table name."""
     if node.alias:
         return code(node.alias)
-    return code(node.name) if isinstance(node, exp.Table) else "nó"
+    return code(node.name) if isinstance(node, exp.Table) else t("nó", "it")
 
 
 def _match(join: exp.Join) -> str:
     on = join.args.get("on")
     using = join.args.get("using")
     if on is not None:
-        return f" khi {condition(on)}"
+        return t(f" khi {condition(on)}", f" where {condition(on)}")
     if using:
-        return f" khi {_join_words([code(u) for u in using])} giống nhau ở hai bên"
+        keys = _join_words([code(u) for u in using])
+        return t(f" khi {keys} giống nhau ở hai bên", f" where {keys} is the same on both sides")
     return ""
 
 
@@ -416,24 +471,36 @@ def join_words(join: exp.Join) -> str:
     on = join.args.get("on")
     using = join.args.get("using")
     if kind == "CROSS" or (on is None and not using):
-        return f"Ghép mỗi dòng với mọi dòng của {table} (mọi tổ hợp)."
+        return t(
+            f"Ghép mỗi dòng với mọi dòng của {table} (mọi tổ hợp).",
+            f"Pairs every row with every row of {table} (every combination).",
+        )
     match = _match(join)
     if side == "LEFT":
-        return (
+        return t(
             f"Ghép mỗi dòng với các dòng của {table}{match}; dòng không có dòng khớp vẫn được "
-            f"giữ, với NULL ở các cột của {_short(join.this)}."
+            f"giữ, với NULL ở các cột của {_short(join.this)}.",
+            f"Pairs each row with the rows of {table}{match}; a row with no match is kept, "
+            f"with NULL in the columns of {_short(join.this)}.",
         )
     if side == "RIGHT":
-        return (
+        return t(
             f"Ghép mỗi dòng của {table} với các dòng đến giờ{match}; dòng của "
-            f"{_short(join.this)} không có dòng khớp vẫn được giữ, với NULL ở các cột còn lại."
+            f"{_short(join.this)} không có dòng khớp vẫn được giữ, với NULL ở các cột còn lại.",
+            f"Pairs each row of {table} with the rows so far{match}; a row of "
+            f"{_short(join.this)} with no match is kept, with NULL in the other columns.",
         )
     if side == "FULL":
-        return (
+        return t(
             f"Ghép các dòng với các dòng của {table}{match}; dòng không có dòng khớp ở bên nào "
-            "cũng được giữ, với NULL ở các cột của bên kia."
+            "cũng được giữ, với NULL ở các cột của bên kia.",
+            f"Pairs the rows with the rows of {table}{match}; a row with no match on either "
+            "side is kept, with NULL in the other side's columns.",
         )
-    return f"Ghép mỗi dòng với các dòng của {table}{match}; dòng không có dòng khớp bị bỏ."
+    return t(
+        f"Ghép mỗi dòng với các dòng của {table}{match}; dòng không có dòng khớp bị bỏ.",
+        f"Pairs each row with the rows of {table}{match}; a row with no match is dropped.",
+    )
 
 
 # ---------- Whole queries ----------
@@ -441,11 +508,12 @@ def join_words(join: exp.Join) -> str:
 
 def _sources(select: exp.Select) -> str:
     from_ = select.args.get("from_")
-    first = _table(from_.this) if from_ is not None else "không gì"
+    first = _table(from_.this) if from_ is not None else t("không gì", "nothing")
     joins = select.args.get("joins") or []
     if not joins:
         return first
-    return f"{first} ghép với {_join_words([_table(j.this) for j in joins])}"
+    others = _join_words([_table(j.this) for j in joins])
+    return t(f"{first} ghép với {others}", f"{first} joined with {others}")
 
 
 def _aggregates_of(select: exp.Select) -> list[exp.Expression]:
@@ -468,13 +536,14 @@ def subquery_words(node: exp.Expression) -> str:
     if not isinstance(node, exp.Select):
         return code(node)
     columns = _join_words([column_words(e) for e in node.expressions])
-    text = f"{columns} của {_sources(node)}"
+    text = t(f"{columns} của {_sources(node)}", f"{columns} of {_sources(node)}")
     where = node.args.get("where")
     if where is not None:
-        text += f" khi {condition(where.this)}"
+        text += t(f" khi {condition(where.this)}", f" where {condition(where.this)}")
     group = node.args.get("group")
     if group is not None and group.expressions:
-        text += f", theo từng {_join_words([code(e) for e in group.expressions])}"
+        keys = _join_words([code(e) for e in group.expressions])
+        text += t(f", theo từng {keys}", f", per {keys}")
     return text
 
 
@@ -485,7 +554,11 @@ def _rows_of(node: exp.Expression) -> str:
     if not isinstance(node, exp.Select):
         return code(node)
     where = node.args.get("where")
-    return _sources(node) + (f" khi {condition(where.this)}" if where is not None else "")
+    return _sources(node) + (
+        t(f" khi {condition(where.this)}", f" where {condition(where.this)}")
+        if where is not None
+        else ""
+    )
 
 
 def select_summary(select: exp.Select) -> str:
@@ -495,41 +568,66 @@ def select_summary(select: exp.Select) -> str:
     columns = _join_words([column_words(e) for e in select.expressions])
     sentences = []
     if group is not None and (keys or group.args.get("all")):
-        per = _join_words([code(k) for k in keys]) if keys else "tổ hợp các cột thường"
-        sentences.append(f"Một dòng cho mỗi {per}, hiện {columns}.")
+        per = (
+            _join_words([code(k) for k in keys])
+            if keys
+            else t("tổ hợp các cột thường", "combination of the plain columns")
+        )
+        sentences.append(
+            t(f"Một dòng cho mỗi {per}, hiện {columns}.", f"One row per {per}, showing {columns}.")
+        )
     elif _aggregates_of(select):
-        sentences.append(f"Một dòng duy nhất, hiện {columns}.")
+        sentences.append(
+            t(f"Một dòng duy nhất, hiện {columns}.", f"A single row, showing {columns}.")
+        )
     else:
-        sentences.append(f"Một dòng cho mỗi dòng của {_sources(select)}, hiện {columns}.")
+        sources = _sources(select)
+        sentences.append(
+            t(
+                f"Một dòng cho mỗi dòng của {sources}, hiện {columns}.",
+                f"One row per row of {sources}, showing {columns}.",
+            )
+        )
     rows = (
-        f"Các dòng lấy từ {_sources(select)}" if group is not None or _aggregates_of(select) else ""
+        t(f"Các dòng lấy từ {_sources(select)}", f"The rows come from {_sources(select)}")
+        if group is not None or _aggregates_of(select)
+        else ""
     )
     where = select.args.get("where")
     if where is not None:
+        test = condition(where.this)
         rows = (
-            f"{rows}, chỉ những dòng mà {condition(where.this)}"
+            t(f"{rows}, chỉ những dòng mà {test}", f"{rows}, only those where {test}")
             if rows
-            else f"Chỉ những dòng mà {condition(where.this)}"
+            else t(f"Chỉ những dòng mà {test}", f"Only the rows where {test}")
         )
     if rows:
         sentences.append(rows + ".")
     having = select.args.get("having")
     if having is not None:
-        sentences.append(f"Chỉ giữ những nhóm mà {condition(having.this)}.")
+        test = condition(having.this)
+        sentences.append(
+            t(f"Chỉ giữ những nhóm mà {test}.", f"Only the groups where {test} are kept.")
+        )
     qualify = select.args.get("qualify")
     if qualify is not None:
-        sentences.append(f"Chỉ giữ những dòng mà {condition(qualify.this)}.")
+        test = condition(qualify.this)
+        sentences.append(
+            t(f"Chỉ giữ những dòng mà {test}.", f"Only the rows where {test} are kept.")
+        )
     distinct = select.args.get("distinct")
     if distinct is not None:
         on = distinct.args.get("on")
+        keys = _join_words([code(e) for e in on.expressions]) if on is not None else ""
         sentences.append(
-            f"Chỉ dòng đầu tiên cho mỗi {_join_words([code(e) for e in on.expressions])}."
+            t(f"Chỉ dòng đầu tiên cho mỗi {keys}.", f"Only the first row per {keys}.")
             if on is not None
-            else "Dòng trùng chỉ hiện một lần."
+            else t("Dòng trùng chỉ hiện một lần.", "Duplicate rows show once.")
         )
     order = select.args.get("order")
     if order is not None:
-        sentences.append(f"Sắp xếp theo {_ordering(order.expressions)}.")
+        keys = _ordering(order.expressions)
+        sentences.append(t(f"Sắp xếp theo {keys}.", f"Sorted by {keys}."))
     limit = _limit_words(select)
     if limit:
         sentences.append(limit)
@@ -544,28 +642,42 @@ def _number(node: exp.Expression | None) -> str | None:
 
 
 def _rows(n: str) -> str:
-    return "dòng đầu" if n == "1" else f"{n} dòng đầu"
+    if n == "1":
+        return t("dòng đầu", "the first row")
+    return t(f"{n} dòng đầu", f"the first {n} rows")
 
 
 def _limit_words(select: exp.Expression) -> str | None:
     limit = _number(select.args.get("limit"))
     offset = _number(select.args.get("offset"))
     if limit and offset:
-        return f"Bỏ qua {_rows(offset)}, rồi giữ {limit} dòng."
+        return t(
+            f"Bỏ qua {_rows(offset)}, rồi giữ {limit} dòng.",
+            f"Skips {_rows(offset)}, then keeps {limit} rows.",
+        )
     if limit:
-        return f"Giữ {_rows(limit)}."
+        return t(f"Giữ {_rows(limit)}.", f"Keeps {_rows(limit)}.")
     if offset:
-        return f"Bỏ qua {_rows(offset)}."
+        return t(f"Bỏ qua {_rows(offset)}.", f"Skips {_rows(offset)}.")
     return None
 
 
 _SET_WORDS = {
-    (exp.Union, True): "gộp lại, dòng trùng chỉ hiện một lần",
-    (exp.Union, False): "gộp lại, giữ cả dòng trùng",
-    (exp.Intersect, True): "chỉ những dòng có ở cả hai",
-    (exp.Intersect, False): "chỉ những dòng có ở cả hai, với số lần có ở cả hai",
-    (exp.Except, True): "những dòng của phần đầu không có ở phần sau",
-    (exp.Except, False): "những dòng của phần đầu, bớt đi số bản có ở phần sau",
+    (exp.Union, True): ("gộp lại, dòng trùng chỉ hiện một lần", "combined, duplicates shown once"),
+    (exp.Union, False): ("gộp lại, giữ cả dòng trùng", "combined, duplicates kept"),
+    (exp.Intersect, True): ("chỉ những dòng có ở cả hai", "only the rows in both"),
+    (exp.Intersect, False): (
+        "chỉ những dòng có ở cả hai, với số lần có ở cả hai",
+        "only the rows in both, as many times as both have them",
+    ),
+    (exp.Except, True): (
+        "những dòng của phần đầu không có ở phần sau",
+        "the first part's rows that the second does not have",
+    ),
+    (exp.Except, False): (
+        "những dòng của phần đầu, bớt đi số bản có ở phần sau",
+        "the first part's rows, less the copies the second has",
+    ),
 }
 
 
@@ -575,15 +687,18 @@ def query_summary(node: exp.Expression) -> str:
     if isinstance(node, exp.SetOperation):
         distinct = bool(node.args.get("distinct"))
         how = next(
-            (w for (k, d), w in _SET_WORDS.items() if isinstance(node, k) and d == distinct), ""
+            (t(*w) for (k, d), w in _SET_WORDS.items() if isinstance(node, k) and d == distinct),
+            "",
         )
-        text = (
-            f"Hai phần, {how}. Phần đầu: {query_summary(node.this)} "
-            f"Phần sau: {query_summary(node.expression)}"
+        first, second = query_summary(node.this), query_summary(node.expression)
+        text = t(
+            f"Hai phần, {how}. Phần đầu: {first} Phần sau: {second}",
+            f"Two parts, {how}. First part: {first} Second part: {second}",
         )
         order = node.args.get("order")
         if order is not None:
-            text += f" Sắp xếp theo {_ordering(order.expressions)}."
+            keys = _ordering(order.expressions)
+            text += t(f" Sắp xếp theo {keys}.", f" Sorted by {keys}.")
         limit = _limit_words(node)
         if limit:
             text += f" {limit}"
@@ -596,10 +711,13 @@ def query_summary(node: exp.Expression) -> str:
 def _recursive_summary(cte: exp.CTE) -> str:
     body = cte.this
     if isinstance(body, exp.Union):
-        return (
-            f"Bắt đầu với: {query_summary(body.this)} Sau đó, mỗi vòng thêm: "
-            f"{query_summary(body.expression)} Dừng khi một vòng không thêm được gì"
-            + (" (dòng trùng bị bỏ)." if body.args.get("distinct") else ".")
+        start, step = query_summary(body.this), query_summary(body.expression)
+        dropped = body.args.get("distinct")
+        return t(
+            f"Bắt đầu với: {start} Sau đó, mỗi vòng thêm: {step} Dừng khi một vòng không thêm "
+            "được gì" + (" (dòng trùng bị bỏ)." if dropped else "."),
+            f"Starts with: {start} Then each round adds: {step} Stops when a round adds nothing"
+            + (" (duplicates dropped)." if dropped else "."),
         )
     return query_summary(body)
 
@@ -635,7 +753,7 @@ def values_list(cte: exp.CTE) -> str | None:
     ]
     n = len(body.expressions)
     columns = f" ({', '.join(code(c) for c in names)})" if names else ""
-    return f"Một danh sách cố định {n} dòng{columns}."
+    return t(f"Một danh sách cố định {n} dòng{columns}.", f"A fixed list of {n} rows{columns}.")
 
 
 def _query_meaning(tree: exp.Expression) -> dict[str, Any]:
@@ -657,12 +775,30 @@ def _query_meaning(tree: exp.Expression) -> dict[str, Any]:
 # ---------- Steps ----------
 
 _SET_STEP = {
-    (exp.Union, True): "Gộp các dòng của hai phần; dòng trùng chỉ hiện một lần.",
-    (exp.Union, False): "Gộp các dòng của hai phần, giữ cả dòng trùng.",
-    (exp.Intersect, True): "Giữ những dòng có ở cả hai phần, mỗi dòng một lần.",
-    (exp.Intersect, False): "Giữ những dòng có ở cả hai phần, với số lần có ở cả hai.",
-    (exp.Except, True): "Giữ những dòng của phần đầu mà phần sau không có.",
-    (exp.Except, False): "Giữ những dòng của phần đầu, bớt một bản cho mỗi bản có ở phần sau.",
+    (exp.Union, True): (
+        "Gộp các dòng của hai phần; dòng trùng chỉ hiện một lần.",
+        "Combines the rows of both parts; duplicates show once.",
+    ),
+    (exp.Union, False): (
+        "Gộp các dòng của hai phần, giữ cả dòng trùng.",
+        "Combines the rows of both parts, keeping duplicates.",
+    ),
+    (exp.Intersect, True): (
+        "Giữ những dòng có ở cả hai phần, mỗi dòng một lần.",
+        "Keeps the rows both parts have, each once.",
+    ),
+    (exp.Intersect, False): (
+        "Giữ những dòng có ở cả hai phần, với số lần có ở cả hai.",
+        "Keeps the rows both parts have, as many times as both have them.",
+    ),
+    (exp.Except, True): (
+        "Giữ những dòng của phần đầu mà phần sau không có.",
+        "Keeps the first part's rows that the second does not have.",
+    ),
+    (exp.Except, False): (
+        "Giữ những dòng của phần đầu, bớt một bản cho mỗi bản có ở phần sau.",
+        "Keeps the first part's rows, one copy fewer for each the second has.",
+    ),
 }
 
 
@@ -678,73 +814,107 @@ def _step_sentence(select: exp.Expression, step: Any, joins: int, windows: int) 
     kind = step.kind
     if isinstance(select, exp.SetOperation) and kind in ("setop", "iterations"):
         if kind == "iterations":
-            return (
+            return t(
                 "Chạy lại phần đệ quy trên các dòng mà vòng trước vừa thêm, "
-                "cho tới khi một vòng không thêm được gì."
+                "cho tới khi một vòng không thêm được gì.",
+                "Runs the recursive part again on the rows the last round added, "
+                "until a round adds nothing.",
             )
         distinct = bool(select.args.get("distinct"))
         return next(
-            (w for (k, d), w in _SET_STEP.items() if isinstance(select, k) and d == distinct),
+            (t(*w) for (k, d), w in _SET_STEP.items() if isinstance(select, k) and d == distinct),
             None,
         )
     if kind == "per_row":
-        label = (step.detail or {}).get("subquery") or "truy vấn con"
+        label = (step.detail or {}).get("subquery") or t("truy vấn con", "the subquery")
         if isinstance(select, exp.Exists):
             rows = _rows_of(select.this)
-            return f"Chạy {label} một lần cho mỗi dòng: có dòng nào trong {rows} không?"
-        return f"Chạy {label} một lần cho mỗi dòng: {subquery_words(select)}."
+            return t(
+                f"Chạy {label} một lần cho mỗi dòng: có dòng nào trong {rows} không?",
+                f"Runs {label} once per row: is there a row in {rows}?",
+            )
+        words = subquery_words(select)
+        return t(
+            f"Chạy {label} một lần cho mỗi dòng: {words}.", f"Runs {label} once per row: {words}."
+        )
     if isinstance(select, exp.SetOperation) and kind in ("order", "limit"):
         if kind == "order" and select.args.get("order"):
-            return f"Sắp xếp các dòng đã gộp theo {_ordering(select.args['order'].expressions)}."
+            keys = _ordering(select.args["order"].expressions)
+            return t(f"Sắp xếp các dòng đã gộp theo {keys}.", f"Sorts the combined rows by {keys}.")
         return _limit_words(select) if kind == "limit" else None
     if not isinstance(select, exp.Select):
         return None
     args = select.args
     if kind == "group" and not args.get("group"):
         aggs = _join_words(_unique(_aggregate(a) or code(a) for a in _aggregates_of(select)))
-        return f"Tính {aggs} trên mọi dòng (một nhóm)." if aggs else None
+        return (
+            t(
+                f"Tính {aggs} trên mọi dòng (một nhóm).",
+                f"Computes {aggs} over every row (one group).",
+            )
+            if aggs
+            else None
+        )
     if kind == "from":
         from_ = args.get("from_")
         if from_ is None:
             return None
         source = (step.detail or {}).get("cte_source")
         table = isinstance(from_.this, exp.Table)
-        made = " (do câu WITH của nó tạo ra)" if source and table else ""
+        made = t(" (do câu WITH của nó tạo ra)", " (made by its WITH)") if source and table else ""
         if isinstance(from_.this, exp.Values):
-            return f"Bắt đầu từ {_table(from_.this)}."
-        return f"Bắt đầu từ các dòng của {_table(from_.this)}{made}."
+            return t(f"Bắt đầu từ {_table(from_.this)}.", f"Starts from {_table(from_.this)}.")
+        return t(
+            f"Bắt đầu từ các dòng của {_table(from_.this)}{made}.",
+            f"Starts from the rows of {_table(from_.this)}{made}.",
+        )
     if kind == "join":
         all_joins = args.get("joins") or []
         return join_words(all_joins[joins]) if joins < len(all_joins) else None
     if kind == "where" and args.get("where"):
-        return f"Giữ những dòng mà {condition(args['where'].this)}."
+        test = condition(args["where"].this)
+        return t(f"Giữ những dòng mà {test}.", f"Keeps the rows where {test}.")
     if kind == "group" and args.get("group"):
         group = args["group"]
         keys = _join_words([code(k) for k in group.expressions])
-        per = keys or "tổ hợp các cột thường"
+        per = keys or t("tổ hợp các cột thường", "combination of the plain columns")
         aggs = _unique(_aggregate(a) or code(a) for a in _aggregates_of(select))
-        tail = f"; với mỗi nhóm, tính {_join_words(aggs)}" if aggs else ""
-        return f"Tạo một nhóm cho mỗi {per}{tail}."
+        computed = _join_words(aggs)
+        tail = (
+            t(f"; với mỗi nhóm, tính {computed}", f"; for each group, computes {computed}")
+            if aggs
+            else ""
+        )
+        return t(f"Tạo một nhóm cho mỗi {per}{tail}.", f"Makes one group per {per}{tail}.")
     if kind == "having" and args.get("having"):
-        return f"Giữ những nhóm mà {condition(args['having'].this)}."
+        test = condition(args["having"].this)
+        return t(f"Giữ những nhóm mà {test}.", f"Keeps the groups where {test}.")
     if kind == "window":
         groups = group_windows(find_windows(select))
         if windows < len(groups):
             fns = [_window(fn.node) for fn in groups[windows].functions]
-            return f"Tính {_join_words(fns)}."
+            return t(f"Tính {_join_words(fns)}.", f"Computes {_join_words(fns)}.")
         return None
     if kind == "qualify" and args.get("qualify"):
-        return f"Giữ những dòng mà {condition(args['qualify'].this)}."
+        test = condition(args["qualify"].this)
+        return t(f"Giữ những dòng mà {test}.", f"Keeps the rows where {test}.")
     if kind == "select":
-        return f"Hiện {_join_words([column_words(e) for e in select.expressions])}."
+        shown = _join_words([column_words(e) for e in select.expressions])
+        return t(f"Hiện {shown}.", f"Shows {shown}.")
     if kind == "distinct" and args.get("distinct"):
         on = args["distinct"].args.get("on")
         if on is not None:
             keys = _join_words([code(e) for e in on.expressions])
-            return f"Chỉ giữ dòng đầu tiên cho mỗi {keys}."
-        return "Bỏ dòng trùng: mỗi dòng khác nhau được giữ một lần."
+            return t(
+                f"Chỉ giữ dòng đầu tiên cho mỗi {keys}.", f"Keeps only the first row per {keys}."
+            )
+        return t(
+            "Bỏ dòng trùng: mỗi dòng khác nhau được giữ một lần.",
+            "Drops duplicates: each distinct row is kept once.",
+        )
     if kind == "order" and args.get("order"):
-        return f"Sắp xếp theo {_ordering(args['order'].expressions)}."
+        keys = _ordering(args["order"].expressions)
+        return t(f"Sắp xếp theo {keys}.", f"Sorts by {keys}.")
     if kind == "limit":
         return _limit_words(select)
     return None

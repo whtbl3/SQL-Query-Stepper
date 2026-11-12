@@ -1,5 +1,5 @@
 # Spec 056: The interface in English
-Status: In progress (interface done 2026-11-12; query-meaning engine and e2e left) · Intent: chat 2026-11-12 · Author: Claude (for the owner)
+Status: In progress (interface and meaning done 2026-11-12; e2e specs left) · Intent: chat 2026-11-12 · Author: Claude (for the owner)
 
 ## Problem
 One screen mixes two languages. "Luyện tập", "Đăng nhập", "BỐI CẢNH" and "Đã thêm bảng" sit
@@ -29,10 +29,7 @@ the Stepper's step reasons, the query meaning, grading feedback, empty and loadi
       `scripts/scan_vietnamese_ui.py` reports 0). Tests of the Vietnamese half of
       `t(vi, en)` pin `speak("vi")`.
 - [ ] The Playwright e2e specs still assert Vietnamese text; they are not in `make check`.
-- [ ] The query meaning and purpose (backend `meaning.py`, `narrative.py`,
-      `solution_text.py`, and the rule check in `llm.py`) are written in Vietnamese
-      grammar only, with no `t(vi, en)`. Making them English means writing them again in
-      English, not translating strings.
+- [x] The query meaning and purpose: done in spec 057.
 
 ## Out of scope
 - Course content written in Vietnamese: lesson bodies, exercise instructions, quizzes, and
