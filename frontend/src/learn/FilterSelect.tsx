@@ -16,6 +16,7 @@ type Props = {
   /** "Tên một mục" for a single choice, or a count word for several: `${n} ${countWord}`. */
   countWord: string;
   hint?: string;
+  locale?: "vi" | "en";
 } & (
   | { multiple: true; value: string[]; onChange: (next: string[]) => void }
   | { multiple?: false; value: string | null; onChange: (next: string | null) => void }
@@ -105,7 +106,7 @@ export function FilterSelect(props: Props) {
           <button
             type="button"
             className="filter-panel-head"
-            aria-label={`Đóng ${label.toLowerCase()}`}
+            aria-label={`Close ${label.toLowerCase()}`}
             onClick={() => {
               setOpen(false);
               trigger.current?.focus();
@@ -128,8 +129,8 @@ export function FilterSelect(props: Props) {
               type="search"
               className="filter-find"
               value={needle}
-              placeholder="Lọc danh sách…"
-              aria-label={`Lọc ${label.toLowerCase()}`}
+              placeholder={"Filter list…"}
+              aria-label={`Filter ${label.toLowerCase()}`}
               onChange={(e) => setNeedle(e.target.value)}
             />
           )}
@@ -151,7 +152,7 @@ export function FilterSelect(props: Props) {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="filter-none">Không có mục phù hợp</li>}
+            {shown.length === 0 && <li className="filter-none">"No matches"</li>}
           </ul>
           <div className="filter-foot">
             {hint && <span className="filter-hint">{hint}</span>}
@@ -161,7 +162,7 @@ export function FilterSelect(props: Props) {
               onClick={reset}
               disabled={!chosen.length}
             >
-              Đặt lại
+              Reset
             </button>
           </div>
         </div>

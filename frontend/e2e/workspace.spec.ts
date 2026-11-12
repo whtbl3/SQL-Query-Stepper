@@ -9,7 +9,7 @@ ORDER BY total DESC
 LIMIT 5`;
 
 test("không gian học không có sidebar, đồng bộ editor và bàn phím", async ({ page }) => {
-  await page.goto("/#/lesson/basic-06/practice");
+  await page.goto("/#/lesson/basic-10/practice");
   await expect(page.getByRole("complementary", { name: "Schema khóa học" })).toHaveCount(0);
   const hint = page.getByRole("button", { name: "Gợi ý", exact: true });
   await hint.click();
@@ -19,8 +19,8 @@ test("không gian học không có sidebar, đồng bộ editor và bàn phím",
   await editor.click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText(query);
-  await page.getByRole("button", { name: "Chạy câu lệnh", exact: true }).click();
-  await page.getByRole("button", { name: "Xem từng bước", exact: true }).click();
+  await page.getByRole("button", { name: "Run query", exact: true }).click();
+  await page.getByRole("button", { name: "Show steps", exact: true }).click();
   const chips = page.locator(".pipeline .step");
   await expect(chips).toHaveCount(7);
   for (const [i, clause] of [
@@ -51,10 +51,10 @@ test("không gian học không có sidebar, đồng bộ editor và bàn phím",
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator(".player-count")).toContainText("Bước 2/7");
   await page.keyboard.press("Space");
-  await expect(page.getByRole("button", { name: "Tạm dừng", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await expect(page.locator(".player-count")).toContainText("Bước 3/7", { timeout: 2500 });
   await page.keyboard.press("Space");
-  await expect(page.getByRole("button", { name: "Phát", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await editor.click();
   await page.keyboard.insertText(" ");
   await expect(page.locator(".cm-order-badge")).toHaveCount(0);
@@ -75,13 +75,16 @@ test("không gian học không có sidebar, đồng bộ editor và bàn phím",
 });
 
 test("bài legacy giữ thông báo đang viết lại", async ({ page }) => {
-  await page.goto("/#/lesson/basic-41/learn");
+  // Basic and Intermediate are file lessons only; a legacy unit being rewritten is Advanced's.
+  await page.goto("/#/lesson/advanced-01/learn");
   await expect(page.getByRole("heading", { name: "Bài này đang được viết lại" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
 });
 
-test("Basic 01 giữ bố cục cũ và nút mở ẩn Stepper", async ({ page }) => {
-  await page.goto("/#/lesson/basic-01/learn");
+// FIXME(Basic/Intermediate file-only path): exercised a legacy Basic unit, now off the
+// path; no Basic or Intermediate lesson has this legacy feature any more.
+test.fixme("Basic 01 giữ bố cục cũ và nút mở ẩn Stepper", async ({ page }) => {
+  await page.goto("/#/lesson/basic-07/learn");
   await expect(page.locator(".unit")).not.toHaveClass(/learning-workspace/);
   await expect(page.locator(".unit-stepper")).toBeHidden();
   await expect(page.locator(".learn-contents.rail")).toBeVisible();

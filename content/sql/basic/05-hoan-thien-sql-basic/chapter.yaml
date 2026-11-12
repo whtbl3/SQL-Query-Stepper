@@ -1,0 +1,10 @@
+schema_version: 1
+id: sql-hoan-thien-sql-basic
+title: Điều kiện và thực hành tổng hợp
+description: CASE, thứ tự SELECT và bài thực hành tổng kết khóa Basic.
+order: 5
+lessons:
+- 16-case-when
+- 17-cau-select-hoan-chinh
+- 18-thuc-hanh-tong-hop
+prerequisites: []

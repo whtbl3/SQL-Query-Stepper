@@ -34,7 +34,7 @@ export function SignIn({
     try {
       await onSignIn(name, password);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Không kết nối được tới máy chủ; thử lại nhé.");
+      setError(e instanceof ApiError ? e.message : "Could not reach the server. Try again.");
       setBusy(false);
     }
   }
@@ -45,20 +45,21 @@ export function SignIn({
         <div className="sign-in-board">
           <BrandLockup height={30} onDark />
           <p className="sign-in-tagline">
-            Học dữ liệu.
+            Learn data.
             <br />
-            Hiểu cách nó <span>vận hành.</span>
+            See how it <span>works.</span>
           </p>
           <ChalkPlot points={BOARD_LINE} cell={34} lit={3} />
         </div>
         <div className="sign-in-panel">
-          <h1 id="sign-in-title">Đăng nhập vào Chalkline</h1>
+          <h1 id="sign-in-title">Sign in to Chalkline</h1>
           <p className="sign-in-reason">
-            {reason ?? "Mở các bài Intermediate, Advanced và theo dõi việc học của bạn."}
+            {reason ??
+              "Open the Intermediate and Advanced lessons and keep track of your learning."}
           </p>
           <form onSubmit={submit} className="sign-in-form">
             <label className="field">
-              <span>Tên</span>
+              <span>Name</span>
               <input
                 id="sign-in-name"
                 name="name"
@@ -69,7 +70,7 @@ export function SignIn({
               />
             </label>
             <label className="field">
-              <span>Mật khẩu</span>
+              <span>Password</span>
               <input
                 id="sign-in-password"
                 name="password"
@@ -84,11 +85,11 @@ export function SignIn({
               {error}
             </p>
             <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
-              {busy ? "Đang đăng nhập" : "Đăng nhập"}
+              {busy ? "Signing in" : "Sign in"}
             </button>
             {onCancel && (
               <button type="button" className="btn btn-quiet" onClick={onCancel}>
-                Để sau
+                Later
               </button>
             )}
           </form>

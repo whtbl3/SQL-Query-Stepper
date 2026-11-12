@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-01-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "INNER JOIN giữ dòng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ cặp dòng khớp điều kiện ON"
+        },
+        {
+          "id": "b",
+          "text": "Mọi dòng bảng trái"
+        },
+        {
+          "id": "c",
+          "text": "Mọi tổ hợp hai bảng"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dòng không khớp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn những phát biểu đúng về JOIN.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ON xác định điều kiện ghép"
+        },
+        {
+          "id": "b",
+          "text": "Hai khách cùng tên luôn cùng customer_id"
+        },
+        {
+          "id": "c",
+          "text": "Một khách có thể có nhiều đơn"
+        },
+        {
+          "id": "d",
+          "text": "Nên xác định grain sau JOIN"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ON"
+        },
+        {
+          "id": "l2",
+          "text": "WHERE"
+        },
+        {
+          "id": "l3",
+          "text": "Foreign Key"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Lọc dòng"
+        },
+        {
+          "id": "r2",
+          "text": "Cột liên kết tham chiếu khóa"
+        },
+        {
+          "id": "r3",
+          "text": "Quy tắc ghép"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Cột customer_id cần ghi rõ bí danh khi xuất hiện ở hai bảng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đúng, để tránh tham chiếu mơ hồ"
+        },
+        {
+          "id": "b",
+          "text": "Sai, PostgreSQL tự đoán theo tên"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

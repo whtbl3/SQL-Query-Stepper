@@ -14,6 +14,8 @@ from sqlstepper.astutil import find_outside_subqueries
 from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.joins import sql_literal
 
+from .i18n import t
+
 # Where an aggregate is used: {"kind": "column" | "clause", "name": "deliveries" | "HAVING"}.
 Use = dict[str, str]
 
@@ -152,15 +154,19 @@ def _listing(values: list[Any], separator: str) -> str:
 
 def _count_note(values: list[Any], what: str) -> str:
     n = len(values)
-    return f" ({n} {_WORDS.get(what, what)})" if n > 10 else ""
+    if n <= 10:
+        return ""
+    return t(
+        f" ({n} {_WORDS.get(what, what)})", f" ({n} {what if what.endswith('s') else what + 's'})"
+    )
 
 
 _WORDS = {"row": "dòng", "values": "giá trị"}
 
 
 def _plural(n: int, word: str) -> str:
-    """3 rows → 3 dòng: Vietnamese has no plural."""
-    return f"{n} {_WORDS.get(word, word)}"
+    """3 rows → 3 dòng: Vietnamese has no plural; English adds its s."""
+    return t(f"{n} {_WORDS.get(word, word)}", f"{n} {word}{'' if n == 1 else 's'}")
 
 
 def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -> str:
@@ -176,22 +182,43 @@ def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -
     if distinct:
         present = list(dict.fromkeys(present))
     nulls = sum(v is None for v in inputs)
-    skipped = f" (bỏ qua {_plural(nulls, 'NULL')})" if nulls else ""
-    kept = f" (FILTER giữ {len(inputs)} trong {rows} dòng)" if isinstance(agg, exp.Filter) else ""
+    skipped = (
+        t(f" (bỏ qua {_plural(nulls, 'NULL')})", f" ({_plural(nulls, 'NULL')} skipped)")
+        if nulls
+        else ""
+    )
+    kept = (
+        t(
+            f" (FILTER giữ {len(inputs)} trong {rows} dòng)",
+            f" (FILTER kept {len(inputs)} of {rows} rows)",
+        )
+        if isinstance(agg, exp.Filter)
+        else ""
+    )
 
     if isinstance(inner, exp.Count):
         if aggregate_argument(agg) is None:
             return f"{name} = {_plural(value, 'row')}{kept}"
         if distinct:
-            return f"{name} = {value}: các giá trị khác nhau {_listing(present, ', ')}{kept}"
+            return t(
+                f"{name} = {value}: các giá trị khác nhau {_listing(present, ', ')}{kept}",
+                f"{name} = {value}: distinct values {_listing(present, ', ')}{kept}",
+            )
         return f"{name} = {value}{skipped}{kept}"
 
     if value is None and isinstance(inner, (exp.Sum, exp.Avg, exp.Min, exp.Max)):
-        why = "mọi giá trị đều là NULL" if inputs else "không có dòng nào"
-        return f"{name} là NULL: {why}{kept}"
+        why = (
+            t("mọi giá trị đều là NULL", "every value is NULL")
+            if inputs
+            else t("không có dòng nào", "there are no rows")
+        )
+        return t(f"{name} là NULL: {why}{kept}", f"{name} is NULL: {why}{kept}")
 
     if isinstance(inner, (exp.Sum, exp.Avg)) and len(present) == 1:
-        return f"{name} = {show_value(value)}: giá trị duy nhất{skipped}{kept}"
+        return t(
+            f"{name} = {show_value(value)}: giá trị duy nhất{skipped}{kept}",
+            f"{name} = {show_value(value)}: the only value{skipped}{kept}",
+        )
     if isinstance(inner, exp.Sum):
         return (
             f"{name} = {_listing(present, ' + ')} = {show_value(value)}"
@@ -203,27 +230,46 @@ def calculation(agg: exp.Expression, value: Any, inputs: list[Any], rows: int) -
             f"{skipped}{kept}"
         )
     if isinstance(inner, (exp.Min, exp.Max)):
-        word = "nhỏ nhất" if isinstance(inner, exp.Min) else "lớn nhất"
-        return (
-            f"{name} = {show_value(value)}: {word} trong {_listing(present, ', ')}{skipped}{kept}"
+        least = isinstance(inner, exp.Min)
+        listed = _listing(present, ", ")
+        return t(
+            f"{name} = {show_value(value)}: {'nhỏ nhất' if least else 'lớn nhất'} trong {listed}"
+            f"{skipped}{kept}",
+            f"{name} = {show_value(value)}: the {'smallest' if least else 'largest'} of {listed}"
+            f"{skipped}{kept}",
         )
-    return f"{name} = {show_value(value)} từ {_listing(inputs, ', ')}{kept}"
+    listed = _listing(inputs, ", ")
+    return t(
+        f"{name} = {show_value(value)} từ {listed}{kept}",
+        f"{name} = {show_value(value)} from {listed}{kept}",
+    )
 
 
 def group_notes(grouping: GroupingSpec, rows: list[list[Any]], empty: bool) -> list[str]:
     notes: list[str] = []
     if not grouping.keys:
-        notes.append("không có GROUP BY: mọi dòng gộp thành một nhóm")
+        notes.append(
+            t(
+                "không có GROUP BY: mọi dòng gộp thành một nhóm",
+                "no GROUP BY: all rows form one group",
+            )
+        )
         if empty:
             notes.append(
-                "không có dòng nào tới bước này; không có GROUP BY thì hàm tổng hợp vẫn trả về "
-                "một dòng (COUNT là 0, SUM là NULL)"
+                t(
+                    "không có dòng nào tới bước này; không "
+                    "có GROUP BY thì hàm tổng hợp vẫn trả về ",
+                    "no rows reached this step; without GROUP BY an aggregate still returns ",
+                )
+                + t("một dòng (COUNT là 0, SUM là NULL)", "one row (COUNT is 0, SUM is NULL)")
             )
         return notes
     if not rows:
-        notes.append("không có dòng nào, nên không có nhóm nào")
+        notes.append(
+            t("không có dòng nào, nên không có nhóm nào", "no rows, so there are no groups")
+        )
     elif any(v is None for row in rows for v in row[: len(grouping.keys)]):
-        notes.append("các khóa NULL được gộp chung một nhóm")
+        notes.append(t("các khóa NULL được gộp chung một nhóm", "NULL keys are grouped together"))
     return notes
 
 

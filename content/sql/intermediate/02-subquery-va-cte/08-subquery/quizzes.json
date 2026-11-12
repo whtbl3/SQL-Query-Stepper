@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-08-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Scalar Subquery trong ngữ cảnh giá trị đơn trả về tối đa bao nhiêu dòng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 dòng"
+        },
+        {
+          "id": "b",
+          "text": "10 dòng"
+        },
+        {
+          "id": "c",
+          "text": "Không giới hạn"
+        },
+        {
+          "id": "d",
+          "text": "Bắt buộc 2 dòng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng về Subquery.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Row Subquery có thể có nhiều cột"
+        },
+        {
+          "id": "b",
+          "text": "Derived Table thường đặt trong FROM"
+        },
+        {
+          "id": "c",
+          "text": "Correlated Subquery tham chiếu truy vấn ngoài"
+        },
+        {
+          "id": "d",
+          "text": "NOT IN với NULL luôn giống NOT EXISTS"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Scalar"
+        },
+        {
+          "id": "l2",
+          "text": "Row"
+        },
+        {
+          "id": "l3",
+          "text": "Table/derived table"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Một dòng nhiều cột"
+        },
+        {
+          "id": "r2",
+          "text": "Tối đa một dòng một cột"
+        },
+        {
+          "id": "r3",
+          "text": "Tập kết quả nhiều dòng/cột"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "EXISTS quan tâm điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ít nhất một dòng khớp"
+        },
+        {
+          "id": "b",
+          "text": "Số cột đúng bằng 2"
+        },
+        {
+          "id": "c",
+          "text": "Giá trị luôn khác NULL"
+        },
+        {
+          "id": "d",
+          "text": "Tên cột SELECT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

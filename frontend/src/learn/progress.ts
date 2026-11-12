@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dayOf, readDays, recordDays, writeDays } from "./activity";
+import { moveExerciseKeys } from "./exerciseKeys";
 import { moveDays, moveKeys, moveLast } from "./migrate";
 
 /** What the learner has done (spec 040), kept in this browser only. */
@@ -35,7 +36,9 @@ export function isOldNumbering(text: string | null): boolean {
 /** Reads stored progress; anything of another shape (such as an earlier build's) is none.
  *  Progress in the numbering before spec 045 is moved to the units it was made on. */
 export function parseProgress(text: string | null): Progress {
-  const progress = parseShape(text);
+  const read = parseShape(text);
+  // A file lesson's exercises are kept by ID; keys saved by position move to theirs.
+  const progress = { ...read, done: moveExerciseKeys(read.done) };
   if (!isOldNumbering(text)) return progress;
   const done = moveKeys(progress.done);
   return {

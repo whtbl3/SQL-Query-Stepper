@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-08-ex-01",
+      "type": "sql_read_only",
+      "title": "Giá cao hơn trung bình toàn cửa hàng",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy product_id, unit_price của sản phẩm 1–5 có giá > AVG(unit_price) toàn bảng products, sắp product_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Đặt scalar subquery AVG trong điều kiện WHERE."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-08-ex-03",
+      "type": "sql_read_only",
+      "title": "Khách có đơn trong nhóm 1–3",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về customer_id, name của các khách có đơn mang mã 1–3; sắp customer_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers",
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers\nWHERE customer_id <= 5\nORDER BY customer_id;",
+      "hints": [
+        "IN nhận danh sách customer_id từ subquery."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -75,8 +75,8 @@ test("the tables panel puts the query's tables first", async ({ page }) => {
 
 test("playing moves to the next step on its own", async ({ page }) => {
   await runExample(page, "JOIN");
-  await page.getByRole("button", { name: "Nhanh" }).click();
-  await page.getByRole("button", { name: "Phát" }).click();
+  await page.getByRole("button", { name: "Fast" }).click();
+  await page.getByRole("button", { name: "Play" }).click();
   await expect(page.locator(".player-count")).toHaveText(/^2 \//, { timeout: 4000 });
 });
 
@@ -94,15 +94,15 @@ for (const width of [1280, 1100]) {
 
 test("a recursive CTE plays round by round", async ({ page }) => {
   await runExample(page, "Recursive CTE");
-  await expect(page.locator(".pipeline-group-name", { hasText: "vòng 1 /" })).toBeVisible();
+  await expect(page.locator(".pipeline-group-name", { hasText: "round 1 of" })).toBeVisible();
   // Forward through round 1's steps into round 2.
   const title = page.locator(".pipeline-group-name", { hasText: "WITH RECURSIVE" });
   for (let i = 0; i < 8 && !(await title.textContent())?.includes("round 2"); i++) {
-    await page.getByRole("button", { name: "Bước sau" }).click();
+    await page.getByRole("button", { name: "Next step" }).click();
     await page.waitForTimeout(150);
   }
-  await expect(title).toContainText("vòng 2 /");
-  await expect(page.locator(".player-row")).toContainText("vòng 2 / 4");
+  await expect(title).toContainText("round 2 of");
+  await expect(page.locator(".player-row")).toContainText("round 2 / 4");
 });
 
 test("the iterations step grows round by round", async ({ page }) => {
@@ -113,9 +113,9 @@ test("the iterations step grows round by round", async ({ page }) => {
   await expect(page.locator(".iterations-table tbody.round-group:not(.round-later)")).toHaveCount(
     1,
   );
-  await expect(page.locator(".input-tag")).toHaveText("đầu vào của vòng 1");
+  await expect(page.locator(".input-tag")).toHaveText("input of round 1");
   await page.locator(".round-strip button", { hasText: "3" }).first().click();
-  await expect(page.locator(".input-tag")).toHaveText("đầu vào của vòng 3");
+  await expect(page.locator(".input-tag")).toHaveText("input of round 3");
   await expect(page.locator(".iterations-table tbody.round-group:not(.round-later)")).toHaveCount(
     3,
   );
@@ -123,7 +123,7 @@ test("the iterations step grows round by round", async ({ page }) => {
 
 test("movements end before the next playing beat", async ({ page }) => {
   await runExample(page, "GROUP BY + HAVING");
-  await page.getByRole("button", { name: "Bước sau" }).click();
+  await page.getByRole("button", { name: "Next step" }).click();
   // Fast plays a step every 1.5 s; every movement must be over well before.
   await page.waitForTimeout(1000);
   const running = await page.evaluate(
@@ -157,7 +157,7 @@ test("nothing moves when the system asks for reduced motion", async ({ page }) =
 test("the motion button turns motion on even with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await runExample(page, "JOIN");
-  await page.getByRole("button", { name: "Chuyển động giữa các bước" }).click();
+  await page.getByRole("button", { name: "Motion between steps" }).click();
   await page.locator(".pipeline .step", { hasText: "ORDER BY" }).first().click();
   expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
 });
@@ -185,7 +185,7 @@ test("a step table that fits scrolls with the pane and shows column kinds", asyn
   await expect(scroll).not.toHaveClass(/wide/);
   expect(await scroll.evaluate((el) => getComputedStyle(el).overflowY)).toBe("visible");
   await expect(page.locator(".result .col-kind").first()).toBeVisible();
-  await expect(page.locator(".grid-bar")).toContainText("cột");
+  await expect(page.locator(".grid-bar")).toContainText("columns");
 });
 
 test("a column can be widened by dragging its header edge", async ({ page }) => {
@@ -322,11 +322,11 @@ test("a diagram part filters the table, and the diagram can be hidden", async ({
   await page.locator(".sieve-false").click();
   await expect(page.locator(".filter-bar")).toContainText("FALSE");
   expect(await table.count()).toBeLessThan(all);
-  await page.locator(".filter-bar").getByRole("button", { name: "Hiện tất cả" }).click();
+  await page.locator(".filter-bar").getByRole("button", { name: "Show all" }).click();
   expect(await table.count()).toBe(all);
-  await page.getByRole("button", { name: "Sơ đồ" }).click();
+  await page.getByRole("button", { name: "Diagram" }).click();
   await expect(page.locator(".diagrams")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sơ đồ" }).click();
+  await page.getByRole("button", { name: "Diagram" }).click();
   await expect(page.locator(".diagrams")).toHaveCount(1);
 });
 
@@ -346,7 +346,7 @@ test("a row can be followed through the steps until WHERE removes it", async ({ 
   await removed.click();
   const trail = page.locator(".trace-trail");
   await expect(trail).toBeVisible();
-  await expect(trail.locator(".trace-end")).toContainText("bị loại ở WHERE");
+  await expect(trail.locator(".trace-end")).toContainText("removed at WHERE");
   await expect(page.locator(".pipeline .traced").first()).toBeVisible();
   // Back in FROM the same row is marked.
   await trail.getByRole("button", { name: /FROM/ }).first().click();
@@ -360,7 +360,7 @@ test("the editor numbers each clause in run order; a badge goes to its step", as
   const badges = page.locator(".cm-order-badge");
   // The numbers are off until Order turns them on.
   await expect(badges).toHaveCount(0);
-  await page.getByRole("button", { name: "Thứ tự", exact: true }).click();
+  await page.getByRole("button", { name: "Order", exact: true }).click();
   await expect(badges.first()).toHaveText("6");
   await expect(badges.nth(1)).toHaveText("1");
   await badges.nth(1).click();
@@ -373,9 +373,9 @@ test("the editor numbers each clause in run order; a badge goes to its step", as
   await page.keyboard.press("ControlOrMeta+c");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied.startsWith("SELECT c.city")).toBe(true);
-  await page.getByRole("button", { name: "Thứ tự", exact: true }).click();
+  await page.getByRole("button", { name: "Order", exact: true }).click();
   await expect(badges).toHaveCount(0);
-  await page.getByRole("button", { name: "Thứ tự", exact: true }).click();
+  await page.getByRole("button", { name: "Order", exact: true }).click();
   await expect(badges).not.toHaveCount(0);
   // An edit takes them away until the next run.
   await page.locator(".cm-content").click();
@@ -518,7 +518,7 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   );
   await runExample(page, "GROUP BY + HAVING");
   // Off on every visit (spec 043): the rules' wording until it is switched on.
-  const switcher = page.getByRole("button", { name: "Diễn đạt tự nhiên" });
+  const switcher = page.getByRole("button", { name: "Natural wording" });
   await expect(switcher).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".natural-note")).toHaveCount(0);
   await switcher.click();
@@ -532,7 +532,7 @@ test("a local model's wording of the purpose replaces the rules' when it passes"
   await switcher.click();
   await page.reload();
   await runExample(page, "GROUP BY + HAVING");
-  await expect(page.getByRole("button", { name: "Diễn đạt tự nhiên" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Natural wording" })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
@@ -554,7 +554,7 @@ test("the local model can word the purpose in Vietnamese", async ({ page }) => {
     });
   });
   await runExample(page, "GROUP BY + HAVING");
-  await page.getByRole("button", { name: "Diễn đạt tự nhiên" }).click();
+  await page.getByRole("button", { name: "Natural wording" }).click();
   await expect(page.locator(".meaning-summary")).toHaveText("Cities over 100.");
   await page.getByRole("button", { name: "VI", exact: true }).click();
   await expect(page.locator(".meaning-summary")).toHaveText(
@@ -635,7 +635,7 @@ test("the SELECT step draws its columns: kept, dropped and computed (spec 041)",
   await page.keyboard.type(
     "SELECT c.name, o.amount * 2 AS twice FROM customers c JOIN orders o ON o.customer_id = c.customer_id",
   );
-  await page.getByRole("button", { name: "Chạy câu lệnh" }).click();
+  await page.getByRole("button", { name: "Run query" }).click();
   await expect(page.locator(".pipeline")).toContainText("twice");
   await page.locator(".pipeline .step", { hasText: "SELECT" }).last().click();
   const diagram = page.locator(".column-diagram");
@@ -656,18 +656,18 @@ test("the SELECT step draws its columns: kept, dropped and computed (spec 041)",
   await expect(page.locator(".data th.col-lit")).toContainText("twice");
 
   // The dropped columns join the table on request, struck through, and stay on.
-  await page.getByLabel("Hiện các cột bị bỏ").check();
+  await page.getByLabel("Show dropped columns").check();
   await expect(page.locator(".data th.extra.dropped")).toHaveCount(6);
   await page.reload();
-  await expect(page.getByLabel("Hiện các cột bị bỏ")).toHaveCount(0);
+  await expect(page.getByLabel("Show dropped columns")).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("sqlstepper.dropped-columns"))).toBe("on");
 
   // The Diagram switch hides it with the other diagrams.
   await runExample(page, "JOIN");
   await page.locator(".pipeline .step", { hasText: "SELECT" }).last().click();
-  await page.getByRole("button", { name: "Sơ đồ" }).click();
+  await page.getByRole("button", { name: "Diagram" }).click();
   await expect(page.locator(".column-diagram")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sơ đồ" }).click();
+  await page.getByRole("button", { name: "Diagram" }).click();
   await expect(page.locator(".column-diagram")).toBeVisible();
 });
 
@@ -677,9 +677,9 @@ test("the SELECT diagram fits beside a lesson", async ({ page }) => {
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("button", { name: "Mở Sandbox" }).click();
   // Beside a lesson a run shows its result first; the steps open on request (spec 049).
-  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  await page.locator(".unit-stepper").getByRole("button", { name: "Bước sau" }).click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Next step" }).click();
   const diagram = page.locator(".unit-stepper .column-diagram");
   await expect(diagram).toBeVisible();
   const pane = await box(page.locator(".unit-stepper"));
@@ -706,7 +706,7 @@ test("the run order and the player stay in view while the step's table scrolls",
   // narrow table (24 months, 4 columns) scrolls with the column.
   await page.goto("/#/lesson/basic-04/learn");
   await page.getByRole("button", { name: "Chạy trong Sandbox" }).last().click();
-  await page.locator(".unit-stepper").getByRole("button", { name: "Xem từng bước" }).click();
+  await page.locator(".unit-stepper").getByRole("button", { name: "Show steps" }).click();
   await expect(page.locator(".unit-stepper .result")).toBeVisible();
   // Spec 050: the lesson and Stepper share the center scroll area.
   const column = page.locator(".unit-body");

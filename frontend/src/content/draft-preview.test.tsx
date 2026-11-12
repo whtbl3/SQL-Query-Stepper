@@ -17,8 +17,42 @@ describe("development draft preview", () => {
     expect(published.lessons.map((item: { id: string }) => item.id)).toEqual([
       "sql-basic-database-la-gi",
       "sql-basic-bang-khoa-quan-he",
+      "sql-basic-kieu-du-lieu-null",
       "sql-pilot-select",
       "sql-pilot-where",
+      "sql-basic-select-from",
+      "sql-basic-where",
+      "sql-basic-order-limit-offset",
+      "sql-basic-distinct",
+      "sql-basic-in-between-like",
+      "sql-basic-ham-sql-co-ban",
+      "sql-basic-ham-tong-hop",
+      "sql-basic-group-by-having",
+      "sql-basic-bieu-thuc-so-hoc",
+      "sql-basic-ham-so",
+      "sql-basic-ngay-gio",
+      "sql-basic-cast-chuyen-kieu",
+      "sql-basic-case-when",
+      "sql-basic-cau-select-hoan-chinh",
+      "sql-basic-thuc-hanh-tong-hop",
+      "sql-intermediate-inner-join",
+      "sql-intermediate-left-join",
+      "sql-intermediate-join-nhieu-bang",
+      "sql-intermediate-right-full-join",
+      "sql-intermediate-self-join",
+      "sql-intermediate-cross-join",
+      "sql-intermediate-set-operations",
+      "sql-intermediate-subquery",
+      "sql-intermediate-cte",
+      "sql-intermediate-conditional-aggregation",
+      "sql-intermediate-ranking-window",
+      "sql-intermediate-aggregate-window",
+      "sql-intermediate-value-offset-window",
+      "sql-intermediate-distribution-window",
+      "sql-intermediate-advanced-grouping",
+      "sql-intermediate-index-sargable",
+      "sql-intermediate-explain-plan",
+      "sql-intermediate-thuc-hanh-tong-hop",
     ]);
     expect(preview.lessons.filter((item: { status: string }) => item.status === "draft")).toEqual(
       [],
@@ -59,11 +93,11 @@ describe("development draft preview", () => {
           update={() => {}}
         />,
       );
-      expect(quiz).toContain(`Câu 1/${lesson.quizzes.length}`);
+      expect(quiz).toContain(`Question 1/${lesson.quizzes.length}`);
       expect(quiz).toContain(lesson.quizzes[0].prompt);
       expect(quiz).not.toContain(lesson.quizzes[1].prompt);
       expect(quiz.match(/class="quiz-card"/g)).toHaveLength(1);
-      expect(quiz).toContain("Bỏ qua quiz");
+      expect(quiz).toContain("Skip quiz");
       const firstQuiz = lesson.blocks.findIndex((block: { type: string }) => block.type === "quiz");
       if (firstQuiz >= 0) {
         expect(
@@ -110,16 +144,21 @@ describe("development draft preview", () => {
       />,
     );
     const legacy = renderToStaticMarkup(
-      <UnitPage unitId="basic-17" routeStep="learn" progress={emptyProgress()} update={() => {}} />,
+      <UnitPage
+        unitId="advanced-17"
+        routeStep="learn"
+        progress={emptyProgress()}
+        update={() => {}}
+      />,
     );
     expect(legacy).toContain('<main class="unit step-learn');
-    expect(legacy).toContain('aria-label="Đường dẫn"');
-    expect(legacy).toContain('aria-label="Các bước"');
+    expect(legacy).toContain('aria-label="Breadcrumb"');
+    expect(legacy).toContain('aria-label="Steps"');
     expect(draft).toContain('<main class="unit step-learn');
-    expect(draft).toContain('aria-label="Đường dẫn"');
-    expect(draft).toContain('aria-label="Các bước"');
-    expect(draft).toContain('aria-label="Mục lục"');
-    expect(draft).toContain("Bản xem trước · Không lưu tiến độ học tập.");
+    expect(draft).toContain('aria-label="Breadcrumb"');
+    expect(draft).toContain('aria-label="Steps"');
+    expect(draft).toContain('aria-label="Contents"');
+    expect(draft).toContain("Preview · Progress is not saved.");
     expect(draft).toContain('href="/#/preview/lesson/sql-basic-database-la-gi/quiz"');
     expect(draft).not.toContain('href="/#/lesson/basic-01/quiz"');
     const quiz = renderToStaticMarkup(
@@ -133,8 +172,8 @@ describe("development draft preview", () => {
     );
     expect(quiz).toContain('<main class="unit step-quiz');
     expect(quiz.match(/class="quiz-card"/g)).toHaveLength(1);
-    expect(quiz).toContain(`Câu 1/${lesson.quizzes.length}`);
-    expect(quiz).not.toContain("Bản xem trước · Không lưu tiến độ học tập.");
+    expect(quiz).toContain(`Question 1/${lesson.quizzes.length}`);
+    expect(quiz).not.toContain("Preview · Progress is not saved.");
     expect(quiz).not.toContain('href="/#/lesson/basic-01/practice"');
   });
 

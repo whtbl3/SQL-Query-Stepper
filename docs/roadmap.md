@@ -53,3 +53,8 @@ Later, not committed:
 JSON / Excel input.
 
 Status: Planned · In spec · In progress · Implemented · Withdrawn
+
+
+Spec 050 — Không gian học SQL theo bước: Implemented.
+Schema thu gọn bên trái; bài học/gợi ý trên editor; pipeline chip, màu theo dữ liệu thật,
+huy hiệu, phím tắt và reduced motion. Xem [050](../specs/050-learning-workspace/spec.md).

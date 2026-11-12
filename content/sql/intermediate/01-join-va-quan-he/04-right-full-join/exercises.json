@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-04-ex-01",
+      "type": "sql_read_only",
+      "title": "RIGHT JOIN giữ đơn",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy order_id và customer_name của đơn 1 và 7, dùng RIGHT JOIN với orders phía phải; sắp mã.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers",
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1,7)\nORDER BY order_id;",
+      "hints": [
+        "RIGHT JOIN giữ bảng nằm bên phải."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-04-ex-03",
+      "type": "sql_read_only",
+      "title": "Danh mục không có sản phẩm trực tiếp",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về category_id và name của các danh mục không có product_id liên kết trực tiếp; sắp category_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "categories",
+        "products"
+      ],
+      "starter_code": "SELECT category_id, name\nFROM categories\nORDER BY category_id;",
+      "hints": [
+        "LEFT JOIN rồi lọc khóa bên phải IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

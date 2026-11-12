@@ -64,11 +64,11 @@ export function Clock() {
 /** Estimated lesson duration; legacy reading estimates retain their original meaning. */
 export function ReadingTime({
   minutes,
-  label = "học",
-}: { minutes: number; label?: "học" | "đọc" }) {
+  label = "study",
+}: { minutes: number; label?: "study" | "read" }) {
   return (
     <span className="reading-time">
-      <Clock /> {minutes} phút {label}
+      <Clock /> {minutes} min{label === "read" ? " read" : ""}
     </span>
   );
 }

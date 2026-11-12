@@ -9,7 +9,7 @@ export type Route =
   | { name: "course"; course: string; tab: "outline" | "map" }
   | { name: "unit"; unit: string; step: StepId | null }
   | { name: "draft-preview"; lesson: string; step?: StepId | null }
-  | { name: "practice"; area: "modeling" | "interviews" }
+  | { name: "practice"; area: "modeling" | "interviews"; item?: string }
   | { name: "sandbox" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
@@ -23,6 +23,8 @@ export function parseRoute(hash: string, pathname = "/"): Route {
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
   if (parts[0] === "practice" && (parts[1] === "modeling" || parts[1] === "interviews")) {
+    // Modeling and interview exercises each have a stable address of their own.
+    if (parts[2]) return { name: "practice", area: parts[1], item: parts[2] };
     return { name: "practice", area: parts[1] };
   }
   if (parts[0] === "course" && parts[1]) {
@@ -56,7 +58,7 @@ export function hrefOf(route: Route): string {
     case "home":
       return "/#/";
     case "practice":
-      return `/#/practice/${route.area}`;
+      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-03-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Một dòng sau JOIN orders–order_items thường đại diện cho gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Một dòng hàng"
+        },
+        {
+          "id": "b",
+          "text": "Một khách hàng"
+        },
+        {
+          "id": "c",
+          "text": "Một cửa hàng"
+        },
+        {
+          "id": "d",
+          "text": "Một danh mục"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "JOIN một-nhiều có thể tăng số dòng"
+        },
+        {
+          "id": "b",
+          "text": "SUM(orders.total) sau JOIN dòng hàng có thể đếm trùng"
+        },
+        {
+          "id": "c",
+          "text": "Tên khách là khóa liên kết tin cậy nhất"
+        },
+        {
+          "id": "d",
+          "text": "product_vendors thể hiện quan hệ nhiều-nhiều"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "orders"
+        },
+        {
+          "id": "l2",
+          "text": "order_items"
+        },
+        {
+          "id": "l3",
+          "text": "product_vendors"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Dòng hàng của đơn"
+        },
+        {
+          "id": "r2",
+          "text": "Đơn hàng"
+        },
+        {
+          "id": "r3",
+          "text": "Liên kết sản phẩm–nhà cung cấp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "COUNT(*) trên các dòng hàng luôn bằng số đơn khác nhau?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "private_canary": "CHALKLINE_PRIVATE_GRADING_NEVER_SHIP_73b91",
+  "exercises": {
+    "sql-ex-select": { "reference_sql": "SELECT customer_id, name FROM customers", "ordered": false },
+    "sql-ex-where": { "reference_sql": "SELECT order_id, total FROM orders WHERE total > 100", "ordered": false }
+  },
+  "quizzes": {
+    "sql-quiz-select": { "correct_option_ids": ["columns"], "feedback": "SELECT chọn cột." },
+    "sql-quiz-where": { "correct_option_ids": ["false"], "feedback": "Điều kiện > không bao gồm giá trị bằng 100." }
+  }
+}

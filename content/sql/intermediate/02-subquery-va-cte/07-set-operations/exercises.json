@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-07-ex-01",
+      "type": "sql_read_only",
+      "title": "Trạng thái có trong hai nhóm",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về cột status không trùng của đơn 1,4 và đơn 4,5 bằng UNION; sắp status.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
+      "hints": [
+        "Ghép hai SELECT bằng UNION."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-07-ex-03",
+      "type": "sql_read_only",
+      "title": "Phần giao trạng thái",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về cột status có ở cả nhóm đơn 1,4 và nhóm đơn 4,5, sắp theo status.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
+      "hints": [
+        "INTERSECT chỉ lấy phần chung."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-10-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "COUNT(*) FILTER (WHERE status='completed') có nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ đếm đơn completed trong hàm COUNT này"
+        },
+        {
+          "id": "b",
+          "text": "Lọc toàn bộ dữ liệu của mọi aggregate"
+        },
+        {
+          "id": "c",
+          "text": "Đếm mọi đơn"
+        },
+        {
+          "id": "d",
+          "text": "Thay đổi trạng thái đơn"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "SUM(CASE WHEN ... THEN 1 ELSE 0 END) có thể dùng đếm điều kiện"
+        },
+        {
+          "id": "b",
+          "text": "FILTER áp dụng cho hàm tổng hợp tương ứng"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) và SUM(...) luôn trả 0 trên tập rỗng"
+        },
+        {
+          "id": "d",
+          "text": "NULLIF có thể giúp tránh chia cho 0"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "WHERE"
+        },
+        {
+          "id": "l2",
+          "text": "FILTER"
+        },
+        {
+          "id": "l3",
+          "text": "COUNT(o.order_id) sau LEFT JOIN"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Đếm khóa đơn không NULL"
+        },
+        {
+          "id": "r2",
+          "text": "Lọc dòng đầu vào toàn truy vấn"
+        },
+        {
+          "id": "r3",
+          "text": "Lọc đầu vào một aggregate"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Completed 36 trên tổng 120 tương đương bao nhiêu phần trăm?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30%"
+        },
+        {
+          "id": "b",
+          "text": "36%"
+        },
+        {
+          "id": "c",
+          "text": "60%"
+        },
+        {
+          "id": "d",
+          "text": "3%"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

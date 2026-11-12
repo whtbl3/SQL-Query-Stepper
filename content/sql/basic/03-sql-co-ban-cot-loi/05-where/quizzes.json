@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-05-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "WHERE làm gì trong truy vấn SELECT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi tên cột"
+        },
+        {
+          "id": "b",
+          "text": "Chọn những dòng thỏa điều kiện"
+        },
+        {
+          "id": "c",
+          "text": "Luôn sắp dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Tạo khóa chính"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Chọn sản phẩm có giá từ 20 đến dưới 50 bằng điều kiện nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price > 20 AND unit_price > 50"
+        },
+        {
+          "id": "b",
+          "text": "unit_price >= 20 OR unit_price < 50"
+        },
+        {
+          "id": "c",
+          "text": "unit_price >= 20 AND unit_price < 50"
+        },
+        {
+          "id": "d",
+          "text": "unit_price = 20 AND unit_price = 50"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "Điều kiện customer_id = 1 OR customer_id = 2 AND order_id > 10 được hiểu sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mọi đơn đều có order_id > 10"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ khách hàng số 2"
+        },
+        {
+          "id": "c",
+          "text": "Khách hàng số 1 cũng phải có order_id > 10"
+        },
+        {
+          "id": "d",
+          "text": "Khách hàng 1 hoặc khách hàng 2 với order_id > 10"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Cách tìm orders có customer_id NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "customer_id = NULL"
+        },
+        {
+          "id": "b",
+          "text": "customer_id IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "customer_id = 0"
+        },
+        {
+          "id": "d",
+          "text": "customer_id <> NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Truy vấn hợp lệ trả về 0 dòng nghĩa là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn lỗi cú pháp"
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL đã xóa bản ghi"
+        },
+        {
+          "id": "c",
+          "text": "Có thể không có bản ghi nào thỏa điều kiện"
+        },
+        {
+          "id": "d",
+          "text": "Phải dùng FROM thay WHERE"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { RowStatus, Step } from "./api";
 import { diagramFor, inVenn } from "./diagrams";
+import { speak } from "./lang";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const base = (kind: string, extra: Partial<Step>): Step => ({
   kind,

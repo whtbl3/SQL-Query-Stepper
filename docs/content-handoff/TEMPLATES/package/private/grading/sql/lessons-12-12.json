@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-side keys for Bài 12: its quiz questions and its choice exercises; do not ship in frontend",
+  "lessons": {
+    "sql-basic-bai-moi": {
+      "sql-basic-12-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "AS đặt tên cho cột trong bảng kết quả; bảng gốc không đổi.",
+        "wrong_option_reasons": {
+          "a": "Lọc dòng là việc của WHERE.",
+          "c": "Sắp xếp là việc của ORDER BY.",
+          "d": "SELECT không tạo bảng mới."
+        }
+      },
+      "sql-basic-12-quiz-02": {
+        "correct_option_id": "false",
+        "explanation": "Alias chỉ đổi tên cột trong kết quả của câu lệnh; bảng products giữ nguyên."
+      },
+      "sql-basic-12-quiz-03": {
+        "correct_option_ids": [
+          "a",
+          "c"
+        ],
+        "explanation": "Biểu thức tính trên một hay nhiều cột, có thể đặt tên bằng AS, và không đổi dữ liệu trong bảng."
+      },
+      "sql-basic-12-quiz-04": {
+        "correct_option_id": "b",
+        "explanation": "product_id và double_price: hai cột."
+      },
+      "sql-basic-12-quiz-05": {
+        "correct_matches": {
+          "plain": "col-unit",
+          "alias": "col-gia"
+        },
+        "explanation": "Không có AS thì cột mang tên của cột gốc; có AS thì mang tên alias."
+      }
+    }
+  }
+}

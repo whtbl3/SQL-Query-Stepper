@@ -1,5 +1,10 @@
+import os
+
 import duckdb
 import pytest
+
+# Tests cover the committed catalogue only, never a developer's local study copies.
+os.environ["CHALKLINE_LOCAL_INTERVIEWS"] = "0"
 
 from sqlstepper.csvfile import parse_csv
 from sqlstepper.engine import RID, Engine, ParsedTable

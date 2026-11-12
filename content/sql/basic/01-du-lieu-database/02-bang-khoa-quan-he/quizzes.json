@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-rel-quiz-pk",
+      "type": "multiple_choice",
+      "prompt": "Vì sao cột name trong customers không phù hợp làm khóa chính nếu hai khách hàng đều có tên Alex Rivers?",
+      "options": [
+        {
+          "id": "notunique",
+          "text": "Tên có thể trùng và có thể thay đổi, không định danh duy nhất bản ghi"
+        },
+        {
+          "id": "string",
+          "text": "Khóa chính luôn bắt buộc là một số nguyên"
+        },
+        {
+          "id": "order",
+          "text": "Bảng khách hàng không có thứ tự hàng cố định"
+        },
+        {
+          "id": "foreign",
+          "text": "Mọi cột name đều phải là khóa ngoại"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-fk",
+      "type": "multiple_choice",
+      "prompt": "Trong Chalkline Store, hai đơn hàng có cùng orders.customer_id = 1. Kết luận nào đúng?",
+      "options": [
+        {
+          "id": "valid",
+          "text": "Hợp lệ: nhiều đơn hàng có thể tham chiếu cùng một khách hàng"
+        },
+        {
+          "id": "bad",
+          "text": "Sai vì khóa ngoại cũng phải duy nhất như khóa chính"
+        },
+        {
+          "id": "duplicate",
+          "text": "Chứng tỏ hai bản ghi trong orders là một bản ghi bị nhân đôi"
+        },
+        {
+          "id": "null",
+          "text": "Chỉ hợp lệ nếu customer_id đồng thời là NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-composite",
+      "type": "multiple_choice",
+      "prompt": "Bảng order_items có khóa chính (order_id, line_number). Hai dòng (1, 1) và (1, 2) có vi phạm khóa chính không?",
+      "options": [
+        {
+          "id": "distinct",
+          "text": "Không. Hai cặp khóa chính khác nhau vì line_number khác nhau"
+        },
+        {
+          "id": "same_order",
+          "text": "Có. order_id trùng nhau nên hai dòng chắc chắn vi phạm"
+        },
+        {
+          "id": "line_only",
+          "text": "Có. line_number phải duy nhất trên toàn bộ bảng"
+        },
+        {
+          "id": "products",
+          "text": "Chỉ hợp lệ nếu cả hai dòng có cùng product_id"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-many",
+      "type": "multiple_choice",
+      "prompt": "Tại sao bảng order_items cần thiết khi một đơn có nhiều sản phẩm và một sản phẩm nằm trong nhiều đơn?",
+      "options": [
+        {
+          "id": "link",
+          "text": "Để biểu diễn từng dòng sản phẩm của đơn hàng và quan hệ nhiều-nhiều"
+        },
+        {
+          "id": "users",
+          "text": "Để thay thế hoàn toàn bảng customers"
+        },
+        {
+          "id": "copy",
+          "text": "Để sao chép toàn bộ thông tin sản phẩm vào mọi bảng"
+        },
+        {
+          "id": "sort",
+          "text": "Để bảo đảm các đơn hàng luôn được sắp xếp theo thời gian"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-normalization",
+      "type": "multiple_choice",
+      "prompt": "Một khách hàng đổi email. Vì sao hệ thống thường lưu email ở customers thay vì sao chép email vào mọi dòng đơn hàng?",
+      "options": [
+        {
+          "id": "consistent",
+          "text": "Để cập nhật thông tin khách hàng tại một nơi và hạn chế dữ liệu không nhất quán"
+        },
+        {
+          "id": "unique_email",
+          "text": "Vì email luôn luôn là khóa chính tốt hơn customer_id"
+        },
+        {
+          "id": "order_pk",
+          "text": "Vì orders không thể có khóa chính nếu không sao chép email"
+        },
+        {
+          "id": "no_join",
+          "text": "Vì các bảng quan hệ không thể kết hợp dữ liệu với nhau"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    }
+  ]
+}

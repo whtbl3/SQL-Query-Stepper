@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-18-ex-01",
+      "type": "sql_read_only",
+      "title": "Đếm đơn theo trạng thái",
+      "instructions": "Bối cảnh: Người quản lý cần thống kê đơn hàng.\nNhiệm vụ: Trả về status, order_count từ orders; chỉ lấy nhóm có ít nhất 27 đơn, sắp theo số đơn giảm và trạng thái tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Sử dụng HAVING COUNT(*) >= 27 sau GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-03",
+      "type": "sql_read_only",
+      "title": "Email chưa có",
+      "instructions": "Bối cảnh: Bộ phận chăm sóc muốn xem khách hàng chưa cung cấp email.\nNhiệm vụ: Trả về customer_id, name, email của khách hàng email IS NULL; sắp theo customer_id tăng.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers\nORDER BY customer_id;",
+      "hints": [
+        "Thêm WHERE email IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-05",
+      "type": "sql_read_only",
+      "title": "Giá trị tồn kho cao nhất",
+      "instructions": "Bối cảnh: Phân tích giá trị tồn kho theo giá niêm yết.\nNhiệm vụ: Trả về product_id, inventory_value của năm sản phẩm đầu, sắp theo inventory_value giảm và product_id tăng, LIMIT 3.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Tính unit_price * stock_quantity, đặt bí danh inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

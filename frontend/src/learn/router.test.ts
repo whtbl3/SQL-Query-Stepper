@@ -54,4 +54,13 @@ describe("routes", () => {
     }
     expect(parseRoute("#/practice/unknown")).toEqual({ name: "home" });
   });
+
+  it("gives each Data Modeling exercise an address of its own (spec 052)", () => {
+    const route = { name: "practice", area: "modeling", item: "ecommerce-star" } as const;
+    expect(parseRoute("#/practice/modeling/ecommerce-star")).toEqual(route);
+    expect(hrefOf(route)).toBe("/#/practice/modeling/ecommerce-star");
+    const interview = { name: "practice", area: "interviews", item: "second-salary" } as const;
+    expect(parseRoute("#/practice/interviews/second-salary")).toEqual(interview);
+    expect(hrefOf(interview)).toBe("/#/practice/interviews/second-salary");
+  });
 });

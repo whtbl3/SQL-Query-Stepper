@@ -14,8 +14,31 @@ export interface QueryResult {
   columns: string[];
   rows: Cell[][];
   truncated: boolean;
-  error?: { code: string; message: string };
-  engine: "mock" | "postgresql";
+  error?: QueryError;
+  engine: "mock" | "postgresql" | "duckdb";
+}
+/** `kind` says whose fault it is: "sql" the learner's query, "unsupported" valid SQL this
+ *  learning runner does not allow, "system" the parser, the database or the connection. */
+export interface QueryError {
+  code: string;
+  message: string;
+  kind?: "sql" | "unsupported" | "system";
+  hint?: string;
+  detail?: string;
+}
+export interface ExpectedOutput {
+  columns: string[];
+  rows: Cell[][];
+  row_count: number;
+  ordered: boolean;
+}
+export interface Solution {
+  sql: string;
+  explanation?: {
+    summary: string | null;
+    steps: { clause: string; text: string }[];
+    output?: string;
+  };
 }
 export interface GradingFeedback {
   status: "correct" | "incorrect" | "unavailable";
@@ -27,11 +50,17 @@ export interface SqlRunner {
   resetWorkspace(workspaceId: string): Promise<void>;
 }
 export interface GradingEngine {
+  /** The Expected Output a coding exercise is graded against; never the reference SQL. */
+  expectedOutput?(lessonId: string, exerciseId: string): Promise<ExpectedOutput | null>;
+  /** The reference SQL and its explanation, fetched only when the learner asks for them. */
+  solution?(lessonId: string, exerciseId: string): Promise<Solution>;
   validateSubmission(input: {
     lessonId: string;
     activityId: string;
     sql?: string;
     optionIds?: string[];
+    /** matching: each left item's right item. */
+    matches?: Record<string, string>;
     preview?: boolean;
     workspaceId?: string;
   }): Promise<GradingFeedback>;
@@ -40,14 +69,17 @@ export interface GradingEngine {
 export const mockRunner: SqlRunner = {
   engine: "mock",
   async execute(request) {
-    if (request.signal?.aborted) throw new Error("Đã hủy mô phỏng.");
+    if (request.signal?.aborted) throw new Error("Preview cancelled.");
     if (request.mode === "isolated_workspace")
       return {
         engine: "mock",
         columns: [],
         rows: [],
         truncated: false,
-        error: { code: "WORKSPACE_UNAVAILABLE", message: "Workspace cô lập chưa được triển khai." },
+        error: {
+          code: "WORKSPACE_UNAVAILABLE",
+          message: "The isolated workspace is not built yet.",
+        },
       };
     if (!request.sql.trim())
       return {
@@ -55,32 +87,89 @@ export const mockRunner: SqlRunner = {
         columns: [],
         rows: [],
         truncated: false,
-        error: { code: "EMPTY_QUERY", message: "Nhập SQL trước khi chạy mô phỏng." },
+        error: {
+          code: "EMPTY_QUERY",
+          message: "Enter SQL before running the preview.",
+        },
       };
     return {
       engine: "mock",
       columns: ["mock_status"],
-      rows: [["Dữ liệu UI mẫu; SQL chưa được thực thi."]],
+      rows: [["Sample UI data; the SQL was not run."]],
       truncated: false,
     };
   },
   async resetWorkspace() {
-    throw new Error("Mock không có workspace để reset.");
+    throw new Error("The mock has no workspace to reset.");
   },
 };
 export const mockGrading: GradingEngine = {
   async validateSubmission() {
     return {
       status: "unavailable",
-      message: "Đã nhận bài trong phiên này. Chưa có grading backend; chưa xác định đúng/sai.",
+      message:
+        "Received in this session. There is no grading backend, so it is not marked right or wrong.",
     };
   },
 };
 
 /** Server-side grading keeps answer keys out of the public content index and bundle. */
 export const serverGrading: GradingEngine = {
+  async solution(lessonId, exerciseId) {
+    const response = await fetch("/api/content/exercise/solution", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ lesson_id: lessonId, exercise_id: exerciseId }),
+    });
+    const result = (await response.json()) as Partial<Solution> & { error?: { message?: string } };
+    if (!response.ok || typeof result.sql !== "string")
+      throw new Error(result.error?.message ?? "Could not load the answer.");
+    return { sql: result.sql, explanation: result.explanation };
+  },
+  async expectedOutput(lessonId, exerciseId) {
+    try {
+      const response = await fetch("/api/content/exercise/expected", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ lesson_id: lessonId, exercise_id: exerciseId }),
+      });
+      if (!response.ok) return null;
+      const result = (await response.json()) as ExpectedOutput;
+      return Array.isArray(result.columns) && Array.isArray(result.rows) ? result : null;
+    } catch {
+      return null; // no expected output to show is not an error the learner can fix
+    }
+  },
   async validateSubmission(input) {
-    if (!input.optionIds?.length) throw new Error("Chọn đáp án trước khi gửi.");
+    if (input.sql !== undefined) {
+      const response = await fetch("/api/content/exercise/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          lesson_id: input.lessonId,
+          exercise_id: input.activityId,
+          sql: input.sql,
+          preview: input.preview ?? false,
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const error = result as { error?: { message?: string } };
+        throw new Error(error.error?.message ?? "Could not grade the exercise.");
+      }
+      const feedback = result as GradingFeedback;
+      if (
+        !["correct", "incorrect"].includes(feedback.status) ||
+        typeof feedback.message !== "string"
+      )
+        throw new Error("The grading response is not valid.");
+      return feedback;
+    }
+    if (!input.optionIds?.length && !input.matches)
+      throw new Error("Pick an answer before submitting.");
     const response = await fetch("/api/content/quiz/grade", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -88,18 +177,18 @@ export const serverGrading: GradingEngine = {
       body: JSON.stringify({
         lesson_id: input.lessonId,
         quiz_id: input.activityId,
-        option_ids: input.optionIds,
+        ...(input.matches ? { matches: input.matches } : { option_ids: input.optionIds }),
         preview: input.preview ?? false,
       }),
     });
     const result: unknown = await response.json();
     if (!response.ok) {
       const error = result as { error?: { message?: string } };
-      throw new Error(error.error?.message ?? "Không thể chấm Quiz.");
+      throw new Error(error.error?.message ?? "Could not grade the quiz.");
     }
     const feedback = result as GradingFeedback;
     if (!["correct", "incorrect"].includes(feedback.status) || typeof feedback.message !== "string")
-      throw new Error("Phản hồi chấm Quiz không hợp lệ.");
+      throw new Error("The quiz grading response is not valid.");
     return feedback;
   },
 };
@@ -108,9 +197,8 @@ export const serverGrading: GradingEngine = {
 export const postgresRunner: SqlRunner = {
   engine: "postgresql",
   async execute(request) {
-    if (request.mode !== "read_only")
-      throw new Error("Workspace ghi dữ liệu chưa được triển khai.");
-    if (!request.lessonId) throw new Error("Thiếu ngữ cảnh bài học.");
+    if (request.mode !== "read_only") throw new Error("The writable workspace is not built yet.");
+    if (!request.lessonId) throw new Error("The lesson context is missing.");
     const response = await fetch("/api/sql/execute", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -129,11 +217,11 @@ export const postgresRunner: SqlRunner = {
       !Array.isArray(result.columns) ||
       !Array.isArray(result.rows)
     )
-      throw new Error("Phản hồi PostgreSQL không hợp lệ.");
-    if (!response.ok && !result.error) throw new Error("Không thể chạy truy vấn PostgreSQL.");
+      throw new Error("The PostgreSQL response is not valid.");
+    if (!response.ok && !result.error) throw new Error("Could not run the PostgreSQL query.");
     return result;
   },
   async resetWorkspace() {
-    throw new Error("Read-only runner không có workspace để reset.");
+    throw new Error("The read-only runner has no workspace to reset.");
   },
 };

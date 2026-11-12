@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
 import { clauseOf } from "./clause";
+import { speak } from "./lang";
 import { filtersRows } from "./stepView";
 import { frameState, partitionBands, windowSummary } from "./windowView";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step: Step = {
   kind: "window",

@@ -97,21 +97,21 @@ export function LearnContents({ sections, rail }: { sections: Section[]; rail: b
   };
   if (rail) {
     return (
-      <nav className="learn-contents rail ui" aria-label="Mục lục">
-        <p className="contents-title">Mục lục</p>
+      <nav className="learn-contents rail ui" aria-label="Contents">
+        <p className="contents-title">Contents</p>
         <List sections={sections} current={current} go={go} />
       </nav>
     );
   }
   return (
-    <nav className="learn-contents folded" aria-label="Mục lục">
+    <nav className="learn-contents folded" aria-label="Contents">
       <button
         type="button"
         className="btn btn-small"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        Mục lục
+        Contents
       </button>
       {open && <List sections={sections} current={current} go={go} />}
     </nav>

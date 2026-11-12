@@ -1,0 +1,67 @@
+"""Quiz grading endpoint; private answers never enter Content System's public index."""
+
+import os
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from sqlstepper.content_system import load_content
+from sqlstepper.pg_api import published_content
+from sqlstepper.pg_runner import RunnerError
+from sqlstepper.quiz_grading import GradingError, grade_quiz, load_keys
+
+router = APIRouter()
+
+
+class GradeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    lesson_id: str = Field(pattern=r"^[a-z][a-z0-9_-]*$", max_length=100)
+    quiz_id: str = Field(pattern=r"^[a-z][a-z0-9_-]*$", max_length=100)
+    # A choice: the picked options. matching: each left item's right item.
+    option_ids: list[str] = Field(default_factory=list, max_length=20)
+    matches: dict[str, str] | None = Field(default=None, max_length=20)
+    preview: bool = False
+
+
+@router.post("/api/content/quiz/grade")
+async def grade(request: Request):
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 8192:
+            return JSONResponse(
+                {"error": {"code": "INVALID_REQUEST", "message": "The request is too large."}},
+                status_code=413,
+            )
+        raw.extend(chunk)
+    try:
+        body = GradeIn.model_validate_json(bytes(raw))
+        if body.preview:
+            if os.getenv("CHALKLINE_ENABLE_DRAFT_GRADING") != "1":
+                raise GradingError("LESSON_NOT_FOUND", "Lesson not found.", 404)
+            index, _warnings = load_content(include_drafts=True)
+        else:
+            index = published_content()
+        result = grade_quiz(
+            index,
+            load_keys(),
+            body.lesson_id,
+            body.quiz_id,
+            body.option_ids,
+            allow_draft=body.preview,
+            matches=body.matches,
+        )
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+    except ValidationError:
+        error = GradingError("INVALID_REQUEST", "The quiz request is not valid.")
+    except GradingError as caught:
+        error = caught
+    except RunnerError as caught:
+        error = GradingError(caught.code, caught.message, caught.status)
+    except (OSError, ValueError):
+        error = GradingError("CONTENT_INVALID", "The lesson content is not valid.", 503)
+    return JSONResponse(
+        {"error": {"code": error.code, "message": error.message}},
+        status_code=error.status,
+        headers={"Cache-Control": "no-store"},
+    )

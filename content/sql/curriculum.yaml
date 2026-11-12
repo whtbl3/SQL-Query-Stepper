@@ -1,0 +1,34 @@
+schema_version: 1
+course_id: sql
+title: SQL
+levels:
+- id: basic
+  title: Basic
+  order: 1
+  chapters:
+  - path: basic/01-du-lieu-database
+    order: 1
+  - path: basic/02-select-where
+    order: 2
+  - path: basic/03-sql-co-ban-cot-loi
+    order: 3
+  - path: basic/04-bieu-thuc-va-ham
+    order: 4
+  - path: basic/05-hoan-thien-sql-basic
+    order: 5
+- id: intermediate
+  title: Intermediate
+  order: 2
+  chapters:
+  - path: intermediate/01-join-va-quan-he
+    order: 1
+  - path: intermediate/02-subquery-va-cte
+    order: 2
+  - path: intermediate/03-phan-tich-nang-cao
+    order: 3
+  - path: intermediate/04-tong-hop-va-hieu-nang
+    order: 4
+- id: advanced
+  title: Advanced
+  order: 3
+  chapters: []

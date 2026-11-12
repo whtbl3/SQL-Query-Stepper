@@ -1,0 +1,303 @@
+{
+  "slug": "evolve-add-multi-currency",
+  "title": "Thêm đa tiền tệ vào schema thanh toán sẵn có",
+  "level": "Medium",
+  "topic": "Schema Evolution",
+  "domain": "fintech",
+  "summary": "Tiến hóa schema hóa đơn chỉ có USD sang đa tiền tệ bằng thay đổi cộng thêm, không phá tương thích ngược.",
+  "points": [],
+  "scenario": "## Thêm đa tiền tệ vào schema thanh toán sẵn có\n\nBạn đang mở rộng một hệ thống thanh toán hiện chỉ hỗ trợ USD. Công ty đang mở rộng ra quốc tế và cần hỗ trợ giao dịch bằng EUR, GBP, JPY và hơn 20 loại tiền tệ khác. Thách thức: schema hiện tại đã chạy production 3 năm với hàng triệu dòng, và bạn không được phá tương thích ngược.\n\nSchema hiện tại có hóa đơn với một cột `amount` duy nhất (ngầm hiểu là USD). Bạn cần tiến hóa nó để hỗ trợ nhiều tiền tệ trong khi vẫn báo cáo được doanh thu hợp nhất bằng một tiền tệ báo cáo duy nhất. Dữ liệu cũ phải giữ nguyên hiệu lực, và các truy vấn cũ phải tiếp tục chạy.\n\n### Yêu cầu\n\n- Thêm **hỗ trợ tiền tệ** cho các bảng invoices và payments hiện có\n- Tạo bảng tham chiếu **currencies** và bảng **exchange_rates**\n- Lưu số tiền ở cả **tiền tệ gốc** lẫn **tiền tệ báo cáo** (USD)\n- Đảm bảo dữ liệu chỉ có USD hiện có vẫn hợp lệ mà không cần migration\n- Thiết kế việc tiến hóa thành các thay đổi cộng thêm (cột mới, bảng mới) — không có thay đổi phá hủy\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo tiền tệ mỗi tháng\n2. Doanh thu hợp nhất bằng USD trên mọi tiền tệ\n3. Ảnh hưởng của quy đổi tiền tệ lên doanh thu báo cáo\n4. Số tiền hóa đơn ở cả nội tệ lẫn tiền tệ báo cáo\n5. Tỷ giá lịch sử đã dùng cho mỗi lần quy đổi",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Doanh thu theo tiền tệ mỗi tháng",
+      "concepts": ["invoices.currency_code", "invoices.amount_local", "invoices.invoice_date"]
+    },
+    {
+      "id": "bq2",
+      "text": "Doanh thu hợp nhất bằng USD",
+      "concepts": ["invoices.amount_reporting", "invoices.invoice_date"]
+    },
+    {
+      "id": "bq3",
+      "text": "Ảnh hưởng của quy đổi tiền tệ",
+      "concepts": ["invoices.amount_local", "invoices.amount_reporting", "invoices.currency_code"]
+    },
+    {
+      "id": "bq4",
+      "text": "Số tiền hóa đơn ở cả hai tiền tệ",
+      "concepts": [
+        "invoices.amount_local",
+        "invoices.amount_reporting",
+        "invoices.exchange_rate_used"
+      ]
+    },
+    {
+      "id": "bq5",
+      "text": "Tỷ giá lịch sử cho mỗi lần quy đổi",
+      "concepts": ["exchange_rates.rate", "exchange_rates.rate_date"]
+    }
+  ],
+  "constraints": [
+    "Hóa đơn USD hiện có phải giữ hiệu lực — amount_local mặc định bằng amount cũ, tiền tệ mặc định là USD",
+    "Không được xóa hay đổi tên cột nào",
+    "Cột mới phải cho phép null hoặc có giá trị mặc định để tương thích ngược",
+    "Bảng tỷ giá phải hỗ trợ tỷ giá hằng ngày cho mọi cặp tiền tệ"
+  ],
+  "hints": [
+    "Tiến hóa schema nghĩa là thay đổi cộng thêm. Cột 'amount' cũ được giữ — thêm cột mới bên cạnh nó.",
+    "Với các dòng USD cũ: currency_code mặc định là 'USD', amount_local = amount, amount_reporting = amount, exchange_rate_used = 1.0.",
+    "Hóa đơn quốc tế mới điền cả ba trường số tiền: amount (cũ), amount_local (tiền tệ thực tế), amount_reporting (quy đổi ra USD).",
+    "Bảng exchange_rates có hai cột FK tới currencies — from_currency và to_currency — giống mẫu xuất phát/đích.",
+    "Lưu exchange_rate_used trên hóa đơn tạo audit trail cho thấy chính xác việc quy đổi đã được tính thế nào."
+  ],
+  "alternatives": [
+    {
+      "name": "Bảng hóa đơn đa tiền tệ riêng",
+      "description": "Tạo bảng invoice_amounts mới thay vì thêm cột vào bảng invoices hiện có",
+      "tradeoff": "Không đổi schema trên bảng nóng nhưng phải join để lấy dữ liệu tiền tệ",
+      "valid": true
+    },
+    {
+      "name": "Quy đổi mọi số tiền lúc truy vấn",
+      "description": "Chỉ lưu nội tệ và quy đổi bằng JOIN với exchange_rates lúc truy vấn",
+      "tradeoff": "Không lưu số tiền dư thừa nhưng truy vấn báo cáo nào cũng chậm và phức tạp hơn",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nCách tiến hóa schema này thêm hỗ trợ đa tiền tệ chỉ bằng các thay đổi cộng thêm — không cột cũ nào bị xóa hay đổi tên.\n\n### Tiến hóa tương thích ngược\n\nCột `amount` gốc được giữ nguyên. Ba cột mới được thêm: `amount_local` (theo tiền tệ giao dịch), `amount_reporting` (quy đổi ra USD) và `currency_code`. Với các dòng USD cũ, một migration backfill đặt currency_code='USD', amount_local=amount, amount_reporting=amount.\n\n### Vì sao giữ cột amount gốc?\n\nCode ứng dụng và báo cáo hiện có tham chiếu `invoices.amount`. Xóa nó sẽ làm hỏng các bên dùng phía sau. Lộ trình migration: code cũ tiếp tục dùng `amount`, còn code mới dùng `amount_local` và `amount_reporting`. Cuối cùng `amount` bị đánh dấu deprecated nhưng không bao giờ bị xóa.\n\n### Audit trail tỷ giá\n\nLưu `exchange_rate_used` trên mỗi hóa đơn tạo ra audit trail. Nếu một hóa đơn có amount_local=100 EUR và amount_reporting=108 USD, thì exchange_rate_used=1.08 chứng minh chính xác việc quy đổi đã được tính thế nào.",
+  "rules": {
+    "entities": [
+      {
+        "role": "invoices",
+        "description": "Bảng invoices mở rộng hỗ trợ đa tiền tệ",
+        "nameHints": ["invoices", "invoice", "billing_records", "bills"],
+        "columns": ["amount_local", "amount_reporting", "currency_code"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "currencies",
+        "description": "Bảng tham chiếu tiền tệ",
+        "nameHints": ["currencies", "currency", "currency_codes", "supported_currencies"],
+        "columns": ["currency_code", "currency_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "exchange_rates",
+        "description": "Bảng tỷ giá hằng ngày",
+        "nameHints": ["exchange_rates", "fx_rates", "currency_rates", "rates"],
+        "columns": ["rate", "rate_date"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "invoices",
+        "to": "currencies",
+        "cardinality": "N:1",
+        "description": "Mỗi hóa đơn có một tiền tệ"
+      },
+      {
+        "from": "exchange_rates",
+        "to": "currencies",
+        "cardinality": "N:1",
+        "description": "Tỷ giá tham chiếu các tiền tệ"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "breaking_change",
+        "text": "Không được xóa hay đổi tên các cột hiện có",
+        "severity": "error"
+      },
+      {
+        "id": "single_amount_column",
+        "text": "Phải lưu cả số tiền nội tệ lẫn tiền tệ báo cáo",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "exchange_rate_on_invoice",
+        "text": "Hóa đơn lưu exchange_rate_used để kiểm toán",
+        "points": 5
+      },
+      {
+        "id": "default_usd",
+        "text": "Dòng cũ mặc định USD với amount_local = amount",
+        "points": 5
+      },
+      {
+        "id": "rate_type",
+        "text": "Tỷ giá hỗ trợ nhiều loại (giao ngay, trung bình)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "invoices",
+        "columns": [
+          {
+            "name": "invoice_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "amount_local",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "amount_reporting",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "currency_code",
+            "type": "STRING"
+          },
+          {
+            "name": "exchange_rate_used",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "invoice_date",
+            "type": "DATE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "currencies",
+        "columns": [
+          {
+            "name": "currency_code",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "currency_name",
+            "type": "STRING"
+          },
+          {
+            "name": "symbol",
+            "type": "STRING"
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "exchange_rates",
+        "columns": [
+          {
+            "name": "rate_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "from_currency",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "currencies.currency_code"
+          },
+          {
+            "name": "to_currency",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "currencies.currency_code"
+          },
+          {
+            "name": "rate",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "rate_date",
+            "type": "DATE"
+          },
+          {
+            "name": "rate_type",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "invoices.currency_code",
+        "to": "currencies.currency_code",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "exchange_rates.from_currency",
+        "to": "currencies.currency_code",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "exchange_rates.to_currency",
+        "to": "currencies.currency_code",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Add Multi-Currency to Existing Billing Schema",
+    "scenario": "## Add Multi-Currency to Existing Billing Schema\n\nYou are extending an existing billing system that currently only supports USD. The company is expanding internationally and needs to support transactions in EUR, GBP, JPY, and 20+ other currencies. The challenge: the existing schema has been in production for 3 years with millions of rows, and you cannot break backward compatibility.\n\nThe current schema has invoices with a single `amount` column (assumed USD). You need to evolve it to support multiple currencies while maintaining the ability to report consolidated revenue in a single reporting currency. Existing data must remain valid, and existing queries must continue to work.\n\n### Requirements\n\n- Add **currency support** to the existing invoices and payments tables\n- Create a **currencies** reference table and an **exchange_rates** table\n- Store amounts in both **original currency** and **reporting currency** (USD)\n- Ensure existing USD-only data remains valid without migration\n- Design the evolution as additive changes (new columns, new tables) — no destructive changes\n\n### Business Questions This Schema Must Support\n\n1. Revenue by currency per month\n2. Consolidated revenue in USD across all currencies\n3. Currency conversion impact on reported revenue\n4. Invoice amounts in both local and reporting currency\n5. Historical exchange rates used for each conversion",
+    "questions": [
+      "Revenue by currency per month",
+      "Consolidated revenue in USD",
+      "Currency conversion impact",
+      "Invoice amounts in both currencies",
+      "Historical exchange rates for each conversion"
+    ],
+    "constraints": [
+      "Existing USD invoices must remain valid — amount_local defaults to existing amount, currency defaults to USD",
+      "No columns can be removed or renamed",
+      "New columns must be nullable or have defaults for backward compatibility",
+      "Exchange rate table must support daily rates for all currency pairs"
+    ],
+    "hints": [
+      "Schema evolution means additive changes. The existing 'amount' column stays — add new columns alongside it.",
+      "For existing USD rows: currency_code defaults to 'USD', amount_local = amount, amount_reporting = amount, exchange_rate_used = 1.0.",
+      "New international invoices populate all three amount fields: amount (legacy), amount_local (actual currency), amount_reporting (converted to USD).",
+      "The exchange_rates table has two FK columns to currencies — from_currency and to_currency — like origin/destination.",
+      "Storing exchange_rate_used on invoices creates an audit trail showing exactly how conversion was calculated."
+    ],
+    "editorial": "## Solution\n\nThis schema evolution adds multi-currency support through additive changes only — no existing columns are removed or renamed.\n\n### Backward-Compatible Evolution\n\nThe original `amount` column remains untouched. Three new columns are added: `amount_local` (in transaction currency), `amount_reporting` (converted to USD), and `currency_code`. For existing USD rows, a backfill migration sets currency_code='USD', amount_local=amount, amount_reporting=amount.\n\n### Why Keep the Original Amount Column?\n\nExisting application code and reports reference `invoices.amount`. Removing it would break downstream consumers. The migration path: existing code continues using `amount`, while new code uses `amount_local` and `amount_reporting`. Eventually, `amount` is deprecated but never removed.\n\n### Exchange Rate Audit Trail\n\nStoring `exchange_rate_used` on each invoice provides an audit trail. If an invoice shows amount_local=100 EUR and amount_reporting=108 USD, the exchange_rate_used=1.08 proves exactly how the conversion was calculated.",
+    "alternatives": [
+      {
+        "name": "Separate Multi-Currency Invoice Table",
+        "description": "Create a new invoice_amounts table instead of adding columns to existing invoices",
+        "tradeoff": "No schema change on the hot table but requires joins for currency data"
+      },
+      {
+        "name": "Convert All Amounts at Query Time",
+        "description": "Store only local currency and convert via JOIN to exchange_rates at query time",
+        "tradeoff": "Avoids storing redundant amounts but makes every report query slower and more complex"
+      }
+    ]
+  }
+}

@@ -316,3 +316,19 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 <!-- One line per decision, link to docs/decisions/NNNN-*.md. Status: Proposed | Final | Superseded -->
 - [0001](decisions/0001-steps-computed-by-duckdb.md) Steps are computed by DuckDB via query decomposition (sqlglot) — Final
 - [0002](decisions/0002-python-backend-react-frontend.md) Python (FastAPI) backend + React/Vite/TS frontend — Final
+
+
+## Spec 050: Không gian học SQL (2026-11-09)
+Mô tả giao diện trong yêu cầu của tác giả thay mockup HTML không tìm thấy. Trên bài học
+có nội dung và chạy SELECT, schema khóa học ở trái (bảng/cột/kiểu từ course-data.json,
+thu gọn bằng details); bài học/đề bài/gợi ý thật ở trên editor, pipeline chip và bảng
+ở dưới. Giữ output-first của 049, bài legacy vẫn báo đang viết lại. Gợi ý hiện có mở
+ngay sau đề bài; không tự tạo thêm tầng gợi ý.
+Huy hiệu thứ tự bật mặc định trong bài học, đánh số theo steps thực tế; highlight chỉ
+định vị SQL, xóa khi sửa câu lệnh. Màu dòng từ row_status, nhóm từ detail.members:
+giữ xanh, loại đỏ gạch nhẹ, nhóm tím có nhãn/dải chung; không giả lập trạng thái nhóm.
+Trước/Phát hoặc Tạm dừng/Sau, bộ đếm Bước k/n, phím mũi tên và Space dùng playback
+hiện có. Tốc độ Nhanh là 1,2 giây (cả Sandbox); Vừa/Chậm và lựa chọn đã lưu được giữ.
+Màn hình học dùng nền trung tính, một màu nhấn và ba màu trạng thái; focus bàn phím rõ,
+pipeline giữ nhãn ở mobile, chuyển động tối đa 200ms, không chuyển động khi hệ thống
+yêu cầu giảm chuyển động. Không đổi backend, contract Step, dependency hay dịch vụ mạng.

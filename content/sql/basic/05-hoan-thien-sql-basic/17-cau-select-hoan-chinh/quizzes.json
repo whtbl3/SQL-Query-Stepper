@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-17-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Mệnh đề nào được xử lý logic trước GROUP BY?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT"
+        },
+        {
+          "id": "b",
+          "text": "WHERE"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE lọc dòng trước tổng hợp"
+        },
+        {
+          "id": "b",
+          "text": "HAVING lọc nhóm sau tổng hợp"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY luôn được xử lý trước WHERE"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT giới hạn kết quả cuối"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép mệnh đề SQL với chức năng.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "FROM"
+        },
+        {
+          "id": "l2",
+          "text": "WHERE"
+        },
+        {
+          "id": "l3",
+          "text": "GROUP BY"
+        },
+        {
+          "id": "l4",
+          "text": "HAVING"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Lọc nhóm"
+        },
+        {
+          "id": "r2",
+          "text": "Nguồn bảng"
+        },
+        {
+          "id": "r3",
+          "text": "Nhóm dòng"
+        },
+        {
+          "id": "r4",
+          "text": "Lọc dòng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Để lọc nhóm trạng thái có COUNT(*) >= 27, dùng mệnh đề nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE COUNT(*) >= 27"
+        },
+        {
+          "id": "b",
+          "text": "HAVING COUNT(*) >= 27"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY COUNT(*) >= 27"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT 27"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-02",
+      "type": "matching",
+      "prompt": "Ghép mệnh đề với hành động.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "FROM"
+        },
+        {
+          "id": "l2",
+          "text": "GROUP BY"
+        },
+        {
+          "id": "l3",
+          "text": "HAVING"
+        },
+        {
+          "id": "l4",
+          "text": "ORDER BY"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Sắp xếp đầu ra"
+        },
+        {
+          "id": "r2",
+          "text": "Chọn bảng nguồn"
+        },
+        {
+          "id": "r3",
+          "text": "Lọc nhóm"
+        },
+        {
+          "id": "r4",
+          "text": "Nhóm dữ liệu"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-04",
+      "type": "multiple_select",
+      "prompt": "Những mệnh đề nào dùng sau tổng hợp để xác định dòng kết quả hiển thị?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "b",
+          "text": "LIMIT"
+        },
+        {
+          "id": "c",
+          "text": "FROM"
+        },
+        {
+          "id": "d",
+          "text": "OFFSET"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

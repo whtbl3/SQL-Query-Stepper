@@ -497,3 +497,1133 @@
     padding-left: 20px;
   }
 }
+
+/* ---------- A Data Modeling exercise, on its own page (spec 052) ----------
+   Laid out as the SQL exercises are (one card: a bar, the brief, the work area), in the
+   theme's colour roles so it follows light and dark. The diagram is React Flow. */
+.ui a.practice-card {
+  text-decoration: none;
+}
+.modeling-page.page {
+  --mw-ok: #39724f;
+  --mw-bad: #a3444a;
+  --mw-card: var(--color-surface);
+  --mw-sunk: var(--color-bg);
+  --mw-raised: var(--color-surface-2);
+  --mw-line: var(--color-line);
+  --mw-ink: var(--color-text);
+  --mw-muted: var(--color-muted);
+  --mw-accent: var(--color-accent);
+  --mw-accent-soft: var(
+    --color-accent-soft,
+    color-mix(in srgb, var(--color-accent) 14%, transparent)
+  );
+  --mw-shadow: color-mix(in srgb, #000 16%, transparent);
+  max-width: none;
+  padding: 16px clamp(16px, 2.4vw, 48px) 32px;
+  color: var(--mw-ink);
+}
+/* Dark: the SQL lesson's lifted ground (theme.css, "Lesson ground"), so the two
+   workspaces read as one product. */
+:root[data-theme="dark"] .modeling-page.page {
+  --color-bg: #1e363e;
+  --color-surface: #264149;
+  --color-surface-2: #2e4c55;
+  --color-surface-3: #375862;
+  --color-line: #3b5f69;
+  background: var(--color-bg);
+  --mw-ok: var(--color-success);
+  --mw-bad: var(--color-error);
+  --mw-shadow: color-mix(in srgb, #000 45%, transparent);
+}
+.modeling-head {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.modeling-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.ui .modeling-crumbs a {
+  color: var(--mw-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ui .modeling-crumbs a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui .modeling-head h1 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.modeling-missing {
+  display: grid;
+  gap: 16px;
+  padding: 64px 0;
+}
+
+/* The card */
+.mw {
+  --brief: minmax(340px, 34%);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(640px, calc(100svh - var(--bar-h) - 110px));
+  border: 1px solid var(--mw-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mw-card);
+}
+/* On a wide screen the page fits the window, as a lesson's practice does: the page is the
+   window's height under the top bar, and the card takes what the head leaves, so nothing
+   is guessed and the page never scrolls; the brief and the diagram scroll inside. */
+@media (min-width: 901px) {
+  .modeling-page.page:has(> .mw) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(100svh - var(--bar-h));
+    padding-bottom: 16px;
+  }
+  .modeling-page.page > .mw {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+.mw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 52px;
+  padding: 8px 12px 8px 20px;
+  border-bottom: 1px solid var(--mw-line);
+}
+.mw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.ui .mw-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.mw-topic {
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.mw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.mw-count {
+  margin-right: 8px;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.ui .mw-tool {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mw-ink);
+  font: 600 13px / 1 var(--font-body);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.ui .mw-tool:hover {
+  background: var(--mw-raised);
+}
+.ui .mw-tool:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: transparent;
+}
+.ui .mw-tool:focus-visible,
+.ui .mw-check:focus-visible,
+.ui .mw-results-head:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.mw-bar-title {
+  font-size: 15px;
+}
+.mw-body {
+  display: grid;
+  grid-template-columns: var(--brief) minmax(0, 1fr);
+  min-height: 0;
+}
+.mw.brief-closed .mw-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The brief */
+.mw-brief {
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--mw-line);
+}
+.mw-brief-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  color: var(--color-text-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+.mw-brief-body .exercise-instructions {
+  gap: 6px;
+}
+.mw-brief-body :is(ul, ol) {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+.mw-brief-body p {
+  margin: 0;
+}
+.modeling-prose {
+  display: grid;
+  gap: 8px;
+}
+/* A part inside the scenario ("Yêu cầu", "Câu hỏi nghiệp vụ…") reads as the SQL brief's
+   part labels do. */
+.ui .modeling-prose :is(h3, h4) {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font: 600 var(--text-xs) / 1.5 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mw-lang {
+  display: inline-flex;
+  align-self: flex-end;
+  margin: 0 0 -6px;
+  padding: 2px;
+  border: 1px solid var(--mw-line);
+  border-radius: 999px;
+}
+.ui .mw-lang button {
+  min-width: 40px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--mw-muted);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .mw-lang button[aria-pressed="true"] {
+  background: var(--mw-accent-soft);
+  color: var(--mw-accent);
+}
+.ui .mw-lang button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.mw-brief-body .exercise-hints details > :not(summary) {
+  margin: 0;
+  padding: 0 0.8rem 0.7rem;
+}
+.mw-brief-body .exercise-hints summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.mw-solution[open] {
+  display: grid;
+  gap: 8px;
+}
+.modeling-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--mw-sunk);
+  color: var(--mw-ink);
+  font: 13px / 1.6 var(--font-sql);
+}
+.modeling-code code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.modeling-alternatives {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.modeling-alternatives dt {
+  font-weight: 700;
+}
+.modeling-alternatives dd {
+  margin: 0;
+}
+.modeling-tradeoff {
+  color: var(--mw-muted);
+}
+
+/* The work area */
+.mw-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mw-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+.mw-canvas .er-canvas {
+  position: absolute;
+  inset: 0;
+}
+.mw-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--mw-line);
+  background: var(--mw-card);
+}
+.mw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--mw-muted);
+  font-size: 12px;
+}
+.mw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mw-message {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mw-muted);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui .mw-check {
+  min-height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-yellow-chalk);
+  color: var(--color-board-green);
+  font: 700 13px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .mw-check:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.ui .mw-check:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mw-results {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34%, 280px);
+  min-height: 0;
+  border-top: 1px solid var(--mw-line);
+  background: var(--mw-card);
+}
+.ui .mw-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.mw-results-head > span:first-child {
+  font-weight: 700;
+}
+.mw-results-head strong {
+  color: var(--mw-bad);
+}
+.mw-results-head strong.all {
+  color: var(--mw-ok);
+}
+.mw-results-head em {
+  color: var(--mw-muted);
+  font-style: normal;
+}
+.mw-results-toggle {
+  margin-left: auto;
+  color: var(--mw-accent);
+  font-weight: 600;
+}
+.mw-results .modeling-report {
+  overflow: auto;
+  padding: 4px 14px 16px;
+}
+
+/* The diagram (React Flow) */
+.er-canvas {
+  position: relative;
+  height: 100%;
+  background: var(--mw-sunk);
+}
+/* Dark: the diagram sits on the code editor's ground (code-surface.css, --sandbox-shell),
+   so the cards stand out the way the editor's text does. */
+:root[data-theme="dark"] .er-canvas {
+  --mw-sunk: color-mix(in srgb, var(--color-board-green) 74%, black);
+  --mw-shadow: color-mix(in srgb, #000 60%, transparent);
+  background: var(--mw-sunk);
+}
+/* The chalkboard ruling: 68px cells (the Practice board's), a finer 17px one inside. */
+.er-canvas .er-grid-minor {
+  --xy-background-pattern-color: color-mix(in srgb, var(--mw-ink) 4%, transparent);
+}
+.er-canvas .er-grid-major {
+  --xy-background-pattern-color: color-mix(in srgb, var(--mw-ink) 9%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-grid-minor {
+  --xy-background-pattern-color: color-mix(in srgb, var(--color-mint-chalk) 4%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-grid-major {
+  --xy-background-pattern-color: color-mix(in srgb, var(--color-mint-chalk) 12%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-table {
+  border-color: color-mix(in srgb, var(--color-mint-chalk) 22%, var(--mw-line));
+}
+.er-reference .er-canvas {
+  height: 360px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.er-canvas .react-flow {
+  /* Its background layers sit at z-index -1: keep them above the canvas's own ground. */
+  isolation: isolate;
+  --xy-background-color-default: transparent;
+  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--mw-ink) 16%, transparent);
+  --xy-edge-stroke-default: color-mix(in srgb, var(--mw-accent) 75%, transparent);
+  --xy-edge-stroke-selected-default: var(--color-coral-chalk);
+  --xy-edge-stroke-width-default: 1.75;
+  --xy-connectionline-stroke-default: var(--mw-accent);
+  --xy-connectionline-stroke-width-default: 1.75;
+  --xy-controls-button-background-color-default: var(--mw-card);
+  --xy-controls-button-background-color-hover-default: var(--mw-raised);
+  --xy-controls-button-color-default: var(--mw-ink);
+  --xy-controls-button-color-hover-default: var(--mw-ink);
+  --xy-controls-button-border-color-default: var(--mw-line);
+  --xy-controls-box-shadow-default: 0 2px 8px -4px var(--mw-shadow);
+  --xy-node-boxshadow-selected-default: none;
+  --xy-edge-label-background-color-default: var(--mw-card);
+  font-family: var(--font-body);
+}
+.er-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 2.5;
+}
+.ui .er-edge-action {
+  position: absolute;
+  padding: 4px 10px;
+  border: 1px solid var(--color-coral-chalk);
+  border-radius: 999px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 600 12px var(--font-body);
+  pointer-events: all;
+  cursor: pointer;
+}
+.ui .er-edge-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-empty {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(420px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.er-empty p {
+  margin: 0;
+  color: var(--mw-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Small buttons inside the diagram */
+.ui .er-small {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .er-small.primary {
+  border-color: var(--mw-accent);
+  background: var(--mw-accent);
+  color: var(--mw-card);
+}
+.ui .er-small.danger {
+  color: var(--mw-bad);
+}
+.ui .er-small.big {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.ui .er-small:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A table card */
+.er-canvas .er-table {
+  width: 320px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 1px 2px var(--mw-shadow), 0 10px 28px -18px var(--mw-shadow);
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+}
+.er-canvas .er-table.selected {
+  border-color: var(--mw-accent);
+  box-shadow: 0 0 0 1px var(--mw-accent), 0 10px 28px -18px var(--mw-shadow);
+}
+.er-canvas .er-table.partial {
+  border-color: var(--mw-bad);
+  box-shadow: 0 0 0 1px var(--mw-bad), 0 10px 28px -18px var(--mw-shadow);
+}
+.er-canvas .er-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px 0 16px;
+  border-bottom: 1px solid var(--mw-line);
+  border-radius: 8px 8px 0 0;
+  background: var(--mw-raised);
+  cursor: grab;
+}
+.er-canvas .er-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 8px 0 0 0;
+  background: var(--mw-accent);
+}
+.er-canvas .er-table.ok .er-head::before {
+  background: var(--mw-ok);
+}
+.er-canvas .er-table.partial .er-head::before {
+  background: var(--mw-bad);
+}
+.er-canvas .er-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 700 14px / 1.3 var(--font-body);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.er-canvas button.er-name {
+  cursor: text;
+}
+.er-canvas .er-head input {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--mw-accent);
+  border-radius: 4px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 700 14px var(--font-body);
+}
+.ui .er-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--mw-muted);
+  cursor: pointer;
+}
+.ui .er-remove:hover {
+  background: color-mix(in srgb, var(--mw-bad) 14%, transparent);
+  color: var(--mw-bad);
+}
+.ui .er-remove:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-canvas .er-columns {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.er-canvas .er-columns:empty {
+  display: none;
+}
+.er-canvas .er-columns li {
+  position: relative;
+  display: grid;
+}
+.er-canvas .er-columns li:hover,
+.er-canvas .er-columns li.editing {
+  background: var(--mw-raised);
+}
+.er-canvas .er-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px 0 14px;
+}
+.er-canvas .er-col-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.er-canvas button.er-col-name {
+  cursor: text;
+}
+.er-canvas li.fk .er-col-name {
+  color: var(--syntax-number, var(--mw-accent));
+}
+
+/* PK and FK, as the SQL exercises mark them */
+.ui .er-tag {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font: 600 10.5px / 1.6 var(--font-code);
+}
+.ui .er-pk {
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.ui .er-pk:hover:not(:disabled) {
+  opacity: 1;
+}
+.ui .er-pk.on {
+  border: 1px solid transparent;
+  background: var(--mw-accent-soft);
+  color: var(--mw-accent);
+  opacity: 1;
+}
+.ui .er-pk:disabled {
+  cursor: default;
+}
+.ui .er-pk:disabled:not(.on) {
+  display: none;
+}
+.ui .er-fk-pick {
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.ui .er-fk-pick:hover,
+.ui .er-fk-pick[aria-expanded="true"] {
+  opacity: 1;
+}
+.ui .er-fk-pick.on {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 16%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+  opacity: 1;
+}
+.ui .er-fk-pick.auto {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 45%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+  opacity: 1;
+}
+.er-type.wide {
+  display: block;
+}
+.ui .er-tag.er-fk.off {
+  background: none;
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+}
+.er-type-note {
+  padding: 6px 8px;
+  color: var(--mw-muted);
+  font: 12px / 1.4 var(--font-body);
+}
+.ui .er-fk {
+  background: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 16%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+}
+.ui .er-tag:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Types, with the Sandbox's marks */
+.er-kind {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mw-ink) 8%, transparent);
+  color: var(--mw-muted);
+  font: 700 12px / 1 var(--font-code);
+}
+.er-kind.kind-number {
+  color: var(--syntax-number, var(--clause-from));
+}
+.er-kind.kind-date,
+.er-kind.kind-time {
+  color: var(--clause-window);
+}
+.er-kind.kind-bool {
+  color: var(--clause-group);
+  font-size: 10.5px;
+  letter-spacing: -0.5px;
+}
+.er-type {
+  position: relative;
+  flex: none;
+}
+.er-type.compact {
+  margin-left: auto;
+}
+.ui .er-type-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 12px var(--font-code);
+  cursor: pointer;
+}
+.ui .er-type.compact .er-type-button {
+  border-color: transparent;
+  background: none;
+  color: var(--mw-muted);
+}
+.ui .er-type.compact button.er-type-button:hover,
+.ui .er-type button.er-type-button[aria-expanded="true"] {
+  border-color: var(--mw-line);
+  background: var(--mw-card);
+  color: var(--mw-ink);
+}
+.ui .er-type-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-type-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 12px 30px -14px var(--mw-shadow);
+}
+.ui .er-type-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px var(--font-code);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-type-list button:hover,
+.ui .er-type-list button[aria-pressed="true"] {
+  background: var(--mw-raised);
+}
+.ui .er-type-list button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* A column's name, edited where it stands: the same place and type as the name. */
+.er-canvas .er-col-input {
+  flex: 0 1 auto;
+  width: 14ch;
+  min-width: 6ch;
+  height: 24px;
+  margin-left: -5px;
+  padding: 0 4px;
+  border: 1px solid var(--mw-accent);
+  border-radius: 4px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+}
+.er-canvas .er-col-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--mw-accent-soft);
+}
+/* Delete a column: at the row's end, quiet until the row is pointed at. */
+.ui .er-canvas .er-col-remove {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-muted);
+  font: 15px / 1 var(--font-body);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.ui .er-canvas .er-columns li:hover .er-col-remove,
+.ui .er-canvas .er-col-remove:focus-visible {
+  opacity: 1;
+}
+.ui .er-canvas .er-col-remove:hover {
+  background: color-mix(in srgb, var(--mw-bad) 18%, transparent);
+  color: var(--mw-bad);
+}
+/* The foreign-key chooser, opened from a row's FK tag: the likeliest key first. */
+.er-fk-box {
+  position: relative;
+  flex: none;
+}
+.er-fk-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -8px;
+  z-index: 20;
+  display: grid;
+  width: 320px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 12px 30px -14px var(--mw-shadow);
+}
+.ui .er-fk-list input {
+  min-width: 0;
+  height: 28px;
+  margin: 0 0 4px;
+  padding: 0 8px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-sunk);
+  color: var(--mw-ink);
+  font: 12.5px var(--font-code);
+}
+.ui .er-fk-list input:focus {
+  border-color: var(--mw-accent);
+  outline: none;
+}
+.ui .er-fk-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-ink);
+  font: 12.5px var(--font-code);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-fk-list button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui .er-fk-list button b {
+  font-weight: 600;
+}
+.ui .er-fk-list button small {
+  flex: none;
+  color: var(--mw-muted);
+  font: 11px var(--font-body);
+}
+.ui .er-fk-list button:hover,
+.ui .er-fk-list button[aria-pressed="true"] {
+  background: var(--mw-raised);
+}
+.ui .er-fk-list button.best {
+  background: var(--mw-accent-soft);
+}
+.ui .er-fk-list button.best small {
+  color: var(--mw-accent);
+  font-weight: 600;
+}
+.ui .er-fk-list button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.ui .er-fk-list .er-fk-none {
+  margin-top: 4px;
+  border-top: 1px solid var(--mw-line);
+  border-radius: 0 0 4px 4px;
+  color: var(--mw-bad);
+  font-family: var(--font-body);
+}
+/* "Add column", always at the foot of a card: one click adds a column to name. */
+.ui .er-canvas .er-add-column {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-top: 1px solid var(--mw-line);
+  border-radius: 0 0 8px 8px;
+  background: color-mix(in srgb, var(--mw-raised) 55%, transparent);
+  color: var(--mw-accent);
+  font: 500 12.5px / 1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-canvas .er-add-column:hover {
+  background: var(--mw-raised);
+}
+.ui .er-canvas .er-add-column:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.er-canvas .er-columns li.drop {
+  background: var(--mw-accent-soft);
+}
+.er-canvas .er-table.drop {
+  border-color: var(--mw-accent);
+}
+.er-canvas .er-error {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--mw-bad);
+  font: 12px / 1.45 var(--font-body);
+}
+.er-canvas .er-handle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.er-canvas .er-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--mw-accent);
+  background: var(--mw-card);
+}
+.er-canvas li.fk .react-flow__handle-right,
+.er-canvas .er-handle.connectingfrom,
+.er-canvas .er-handle.connectingto,
+.er-canvas .er-handle:hover {
+  background: var(--mw-accent);
+}
+.er-canvas .er-table :is(button, input, select):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* The check's report */
+.modeling-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.modeling-report.stale > * {
+  opacity: 0.6;
+}
+.modeling-score {
+  display: none;
+}
+.ui .modeling-report h3 {
+  margin: 0 0 6px;
+  color: var(--mw-muted);
+  font: 700 13px / 1.5 var(--font-body);
+}
+.modeling-report ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.modeling-report li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+}
+.modeling-report small {
+  display: block;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.modeling-report code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--mw-raised);
+  font-size: 0.88em;
+}
+.modeling-mark {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.modeling-mark .practice-status-icon {
+  display: block;
+  flex: none;
+}
+.modeling-mark.ok {
+  color: var(--mw-ok);
+}
+.modeling-mark.partial {
+  color: var(--mw-muted);
+}
+.modeling-mark.missing {
+  color: var(--mw-bad);
+}
+.modeling-self {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.modeling-self legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--mw-muted);
+  font: 700 13px / 1.5 var(--font-body);
+}
+.modeling-self label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  cursor: pointer;
+}
+.modeling-self input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--mw-accent);
+}
+
+@media (max-width: 1000px) {
+  .mw {
+    height: auto;
+  }
+  .mw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mw-brief {
+    max-height: 50svh;
+    border-right: 0;
+    border-bottom: 1px solid var(--mw-line);
+  }
+  .mw-canvas {
+    height: 70svh;
+    flex: none;
+  }
+  .mw-results {
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  .mw-bar {
+    padding-left: 14px;
+  }
+  .mw-message {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .modeling-report li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

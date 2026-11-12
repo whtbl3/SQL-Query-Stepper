@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-15-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "CAST dùng để làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi kiểu biểu diễn của giá trị hợp lệ"
+        },
+        {
+          "id": "b",
+          "text": "Tự sửa dữ liệu sai"
+        },
+        {
+          "id": "c",
+          "text": "Xóa cột"
+        },
+        {
+          "id": "d",
+          "text": "Đổi tên bảng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các biểu thức hợp lệ trong PostgreSQL.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CAST('25' AS INT)"
+        },
+        {
+          "id": "b",
+          "text": "'101'::INT"
+        },
+        {
+          "id": "c",
+          "text": "CAST('hello' AS INT)"
+        },
+        {
+          "id": "d",
+          "text": "CAST('2024-02-29' AS DATE)"
+        }
+      ],
+      "hints": [
+        "Chuỗi hello không phải số nguyên."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép kiểu dữ liệu với giá trị phù hợp.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INT"
+        },
+        {
+          "id": "l2",
+          "text": "DECIMAL"
+        },
+        {
+          "id": "l3",
+          "text": "DATE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Ngày"
+        },
+        {
+          "id": "r2",
+          "text": "Số nguyên"
+        },
+        {
+          "id": "r3",
+          "text": "Số thập phân"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "CAST(NULL AS INT) trả về gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "NULL"
+        },
+        {
+          "id": "c",
+          "text": "Lỗi"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-15-ex-02",
+      "type": "matching",
+      "prompt": "Ghép từng biểu thức với kiểu dữ liệu tạo ra.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "CAST('25' AS INT)"
+        },
+        {
+          "id": "l2",
+          "text": "CAST('2.50' AS DECIMAL)"
+        },
+        {
+          "id": "l3",
+          "text": "CAST('2024-02-29' AS DATE)"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "DATE"
+        },
+        {
+          "id": "r2",
+          "text": "DECIMAL"
+        },
+        {
+          "id": "r3",
+          "text": "INT"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-15-ex-04",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng về CAST.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CAST có thể thay đổi kết quả phép chia số nguyên"
+        },
+        {
+          "id": "b",
+          "text": "CAST tự sửa mọi chuỗi ngày sai"
+        },
+        {
+          "id": "c",
+          "text": ":: là cú pháp chuyển kiểu của PostgreSQL"
+        },
+        {
+          "id": "d",
+          "text": "CAST(NULL AS INT) luôn trở thành 0"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

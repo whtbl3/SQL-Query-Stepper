@@ -60,13 +60,13 @@ test("an Advanced lesson asks to sign in; a wrong password says so", async ({ pa
 test("admin / admin opens the Intermediate lesson; signing out locks it again", async ({
   page,
 }) => {
-  await page.goto("/#/lesson/intermediate-05/learn");
+  await page.goto("/#/lesson/sql-intermediate-self-join/learn");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   await page.getByLabel("Tên").fill("admin");
   await page.getByLabel("Mật khẩu").fill("admin");
   await page.locator(".sign-in-form").getByRole("button", { name: "Đăng nhập" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/lesson\/intermediate-05/);
+  await expect(page).toHaveURL(/#\/lesson\/sql-intermediate-self-join/);
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
   // The model's wording is for signed-in learners only.

@@ -210,9 +210,9 @@ export function hasContent(unit: Unit, step: StepId): boolean {
 }
 
 export const STEP_NAMES: Record<StepId, string> = {
-  learn: "Bài học",
+  learn: "Lesson",
   quiz: "Quiz",
-  practice: "Thực hành",
+  practice: "Practice",
 };
 
 /** Steps of a unit done or skipped, of those that can be done here. */

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-07-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "UNION mặc định làm gì với dòng trùng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ mọi dòng"
+        },
+        {
+          "id": "b",
+          "text": "Loại dòng trùng"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lấy phần giao"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ lấy phần khác"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNION ALL giữ dòng trùng"
+        },
+        {
+          "id": "b",
+          "text": "INTERSECT lấy dòng xuất hiện ở cả hai"
+        },
+        {
+          "id": "c",
+          "text": "EXCEPT có tính thứ tự hai tập"
+        },
+        {
+          "id": "d",
+          "text": "Hai SELECT ghép được dù khác số cột"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "UNION"
+        },
+        {
+          "id": "l2",
+          "text": "INTERSECT"
+        },
+        {
+          "id": "l3",
+          "text": "EXCEPT"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Phần A có B không có"
+        },
+        {
+          "id": "r2",
+          "text": "Gộp kết quả loại trùng"
+        },
+        {
+          "id": "r3",
+          "text": "Phần giao"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Cột trong UNION ghép theo vị trí hay tự ghép theo tên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Theo vị trí"
+        },
+        {
+          "id": "b",
+          "text": "Theo tên"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

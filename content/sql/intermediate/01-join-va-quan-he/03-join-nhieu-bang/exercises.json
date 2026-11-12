@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-03-ex-01",
+      "type": "sql_read_only",
+      "title": "Các dòng sản phẩm của đơn",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Cho đơn 1–2: trả về order_id, line_number, product_name, line_total. Sắp order_id rồi line_number.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "order_items",
+        "products"
+      ],
+      "starter_code": "SELECT order_id, line_number, product_id, line_total\nFROM order_items\nWHERE order_id IN (1, 2)\nORDER BY order_id, line_number;",
+      "hints": [
+        "Ghép order_items với products theo product_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-03-ex-03",
+      "type": "sql_read_only",
+      "title": "Đếm đơn sau JOIN",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với đơn 1–2, trả về item_rows và distinct_orders sau khi JOIN orders với order_items.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "order_items"
+      ],
+      "starter_code": "SELECT order_id\nFROM orders\nWHERE order_id IN (1, 2);",
+      "hints": [
+        "COUNT(*) đếm dòng sau JOIN; COUNT(DISTINCT order_id) đếm đơn."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

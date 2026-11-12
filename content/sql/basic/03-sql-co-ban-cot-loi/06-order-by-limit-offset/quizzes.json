@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-06-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Thiếu ORDER BY thì thứ tự kết quả thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn theo khóa chính"
+        },
+        {
+          "id": "b",
+          "text": "Theo thứ tự nhập dữ liệu"
+        },
+        {
+          "id": "c",
+          "text": "Không được bảo đảm"
+        },
+        {
+          "id": "d",
+          "text": "Luôn theo cột đầu tiên"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Muốn lấy ba sản phẩm đắt nhất, đồng giá ưu tiên product_id nhỏ hơn, dùng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ORDER BY unit_price ASC LIMIT 3"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY unit_price DESC, product_id ASC LIMIT 3"
+        },
+        {
+          "id": "c",
+          "text": "LIMIT 3 ORDER BY unit_price DESC"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY product_id DESC LIMIT 3"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "LIMIT 5 OFFSET 10 có nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bỏ 5 lấy 10"
+        },
+        {
+          "id": "b",
+          "text": "Luôn trả 15 dòng"
+        },
+        {
+          "id": "c",
+          "text": "Lấy 5–10 dòng"
+        },
+        {
+          "id": "d",
+          "text": "Bỏ 10 lấy tối đa 5 dòng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "ORDER BY email ASC NULLS FIRST có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đưa các dòng có email NULL lên đầu"
+        },
+        {
+          "id": "b",
+          "text": "Thay NULL bằng chuỗi rỗng"
+        },
+        {
+          "id": "c",
+          "text": "Xóa dòng NULL"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ lấy email không NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

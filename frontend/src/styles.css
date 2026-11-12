@@ -63,6 +63,7 @@
 
   --font-ui: var(--font-body, "Geist"), ui-sans-serif, sans-serif;
   --font-mono: var(--font-code, "Geist Mono"), ui-monospace, monospace;
+  --font-sql: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
   /* Chalkline's outlier face: queries, column names, figures. */
   --font-outlier: var(--font-code);
   --radius-card: 10px;

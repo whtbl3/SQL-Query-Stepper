@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { duckdbText, errorHelp } from "./errorHelp";
+import { speak } from "./lang";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 // The messages are DuckDB's and sqlglot's own, as the API returns them (spec 049).
 describe("errors in Vietnamese (spec 049)", () => {

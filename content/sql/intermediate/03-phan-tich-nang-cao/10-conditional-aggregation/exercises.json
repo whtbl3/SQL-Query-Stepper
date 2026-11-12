@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-10-ex-01",
+      "type": "sql_read_only",
+      "title": "Báo cáo trạng thái tổng hợp",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về total_orders, completed_orders, shipped_orders, cancelled_orders của toàn bảng orders bằng conditional aggregation.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
+      "hints": [
+        "Mỗi COUNT có FILTER theo trạng thái."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-10-ex-03",
+      "type": "sql_read_only",
+      "title": "Tỷ lệ completed",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về total_orders và completed_percentage phần trăm (làm tròn hai chữ số) trên toàn bộ orders.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
+      "hints": [
+        "Dùng FILTER, phép chia thập phân và NULLIF."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

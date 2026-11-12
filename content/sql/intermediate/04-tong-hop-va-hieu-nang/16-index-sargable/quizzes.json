@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-16-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Index có bắt buộc được dùng mỗi khi tồn tại không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "B-Tree hữu ích với nhiều điều kiện bằng/khoảng"
+        },
+        {
+          "id": "b",
+          "text": "Tính toán trên cột có thể hạn chế index thường"
+        },
+        {
+          "id": "c",
+          "text": "Thứ tự cột composite index quan trọng"
+        },
+        {
+          "id": "d",
+          "text": "Mọi Seq Scan đều chậm hơn Index Scan"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Seq Scan"
+        },
+        {
+          "id": "l2",
+          "text": "Index Scan"
+        },
+        {
+          "id": "l3",
+          "text": "Expression Index"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Index trên biểu thức"
+        },
+        {
+          "id": "r2",
+          "text": "Quét tuần tự bảng"
+        },
+        {
+          "id": "r3",
+          "text": "Truy cập qua index"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Lọc cả tháng 3 nên dùng khoảng nào theo UTC?",
+      "options": [
+        {
+          "id": "a",
+          "text": ">= 2024-03-01 và < 2024-04-01"
+        },
+        {
+          "id": "b",
+          "text": "= 2024-03-01"
+        },
+        {
+          "id": "c",
+          "text": "<= 2024-03-01"
+        },
+        {
+          "id": "d",
+          "text": "EXTRACT MONTH=3 không xét năm"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

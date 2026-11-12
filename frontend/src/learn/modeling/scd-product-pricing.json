@@ -1,0 +1,374 @@
+{
+  "slug": "scd-product-pricing",
+  "title": "Lịch sử giá sản phẩm",
+  "level": "Medium",
+  "topic": "Temporal",
+  "domain": "e-commerce",
+  "summary": "Tách danh mục sản phẩm khỏi lịch sử giá SCD Type 2 và ghi giá bán thực tế trên từng dòng đơn.",
+  "points": [],
+  "scenario": "## Lịch sử giá sản phẩm\n\nBạn đang thiết kế hệ thống giá cho một nhà bán lẻ online lớn với 50.000 SKU. Giá thay đổi thường xuyên do khuyến mãi, bám giá đối thủ và điều chỉnh theo mùa. Đội merchandising cần phân tích ảnh hưởng của thay đổi giá lên sản lượng bán, còn đội tài chính cần giá lịch sử để ghi nhận doanh thu chính xác.\n\nHệ thống hiện tại ghi đè giá, nên nhà phân tích không trả lời được những câu như 'giá là bao nhiêu khi đơn này được đặt?' hay 'đợt giảm giá Black Friday ảnh hưởng thế nào tới số lượng bán?'. Giải pháp cần theo dõi toàn bộ lịch sử giá của mọi sản phẩm bằng SCD Type 2.\n\n### Yêu cầu\n\n- Theo dõi **sản phẩm** với thuộc tính ổn định (tên, danh mục, thương hiệu)\n- Theo dõi **lịch sử giá** bằng SCD Type 2 với ngày hiệu lực\n- Theo dõi **đơn hàng** và **dòng đơn** để đối chiếu giá với doanh số\n- Hỗ trợ phân tích giá tại thời điểm bán\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Giá tại thời điểm mỗi đơn được đặt\n2. Ảnh hưởng của thay đổi giá lên số lượng bán\n3. Sản phẩm đổi giá thường xuyên nhất\n4. Giá bán trung bình so với giá niêm yết hiện tại theo danh mục\n5. Doanh thu nếu mọi đơn dùng giá hiện tại (phân tích độ nhạy giá)",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Giá tại thời điểm mỗi đơn được đặt",
+      "concepts": [
+        "price_history.price",
+        "price_history.effective_from",
+        "price_history.effective_to",
+        "order_items.ordered_at"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Ảnh hưởng của thay đổi giá lên số lượng bán",
+      "concepts": ["price_history.price", "price_history.effective_from", "order_items.quantity"]
+    },
+    {
+      "id": "bq3",
+      "text": "Sản phẩm đổi giá thường xuyên nhất",
+      "concepts": ["price_history.product_id", "price_history.effective_from"]
+    },
+    {
+      "id": "bq4",
+      "text": "Giá bán trung bình so với giá niêm yết hiện tại theo danh mục",
+      "concepts": ["price_history.price", "price_history.is_current", "products.category"]
+    },
+    {
+      "id": "bq5",
+      "text": "Doanh thu nếu mọi đơn dùng giá hiện tại",
+      "concepts": ["price_history.price", "price_history.is_current", "order_items.quantity"]
+    }
+  ],
+  "constraints": [
+    "Giá không bao giờ được cập nhật — phiên bản mới được insert kèm ngày hiệu lực",
+    "Tại mọi thời điểm, mỗi sản phẩm chỉ có một giá hiện hành",
+    "Dòng đơn phải ghi giá bán thực tế tại thời điểm bán",
+    "Lịch sử giá theo dõi thay đổi giá niêm yết; giá bán thực tế có thể khác do coupon"
+  ],
+  "hints": [
+    "Lịch sử giá là SCD Type 2: mỗi lần đổi giá tạo một dòng mới kèm ngày hiệu lực.",
+    "unit_price trên order_items ghi giá bán thực tế — có thể khác giá niêm yết do coupon hoặc khuyến mãi.",
+    "Bảng price_history trả lời 'giá niêm yết là bao nhiêu?' còn order_items trả lời 'khách đã trả bao nhiêu?'.",
+    "Để so sánh giá hiện tại với lịch sử: lọc price_history WHERE is_current = true cho giá hiện tại, dùng temporal join cho lịch sử."
+  ],
+  "alternatives": [
+    {
+      "name": "Chỉ ghi giá trên dòng đơn",
+      "description": "Lưu unit_price trên order_items nhưng không duy trì bảng price_history riêng",
+      "tradeoff": "Ghi được giá bán thực tế nhưng không phân tích được thay đổi giá niêm yết độc lập với doanh số",
+      "valid": true
+    },
+    {
+      "name": "Timestamp hiệu lực thay cho ngày",
+      "description": "Dùng TIMESTAMP cho effective_from/effective_to thay vì DATE để hỗ trợ đổi giá trong ngày",
+      "tradeoff": "Chính xác hơn nhưng phức tạp thêm cho truy vấn báo cáo theo ngày",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này tách danh mục sản phẩm (thuộc tính ổn định) khỏi phiên bản giá (thay đổi theo thời gian), và ghi giá bán thực tế trên mỗi dòng đơn.\n\n### Theo dõi hai loại giá\n\nCó hai khái niệm giá:\n1. **Giá niêm yết** (price_history) — giá công ty đặt ra\n2. **Giá bán** (order_items.unit_price) — số tiền khách thực sự trả\n\nHai giá này có thể khác nhau do coupon, giảm giá nhân viên hoặc giá theo số lượng. Cả hai đều cần: giá niêm yết cho phân tích merchandising, giá bán cho ghi nhận doanh thu.\n\n### Phân tích ảnh hưởng của giá\n\nĐể đo ảnh hưởng của một lần đổi giá: so sánh số lượng đơn trong giai đoạn trước và sau ngày effective_from. Bảng price_history làm việc này đơn giản — tìm ngày đổi giá, rồi tổng hợp order_items ở hai phía.",
+  "rules": {
+    "entities": [
+      {
+        "role": "products",
+        "description": "Danh mục sản phẩm với thuộc tính ổn định",
+        "nameHints": ["products", "product", "items", "skus", "product_catalog"],
+        "columns": ["name", "category"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "price_history",
+        "description": "Phiên bản giá sản phẩm theo SCD Type 2",
+        "nameHints": [
+          "price_history",
+          "prices",
+          "product_prices",
+          "pricing_history",
+          "price_versions"
+        ],
+        "columns": ["price", "effective_from", "effective_to", "is_current"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "orders",
+        "description": "Đơn hàng của khách",
+        "nameHints": ["orders", "order", "sales_orders", "customer_orders"],
+        "columns": ["order_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "order_items",
+        "description": "Dòng đơn ghi lại giá bán",
+        "nameHints": ["order_items", "order_item", "line_items", "order_lines", "order_details"],
+        "columns": ["quantity", "unit_price"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "price_history",
+        "to": "products",
+        "cardinality": "N:1",
+        "description": "Nhiều phiên bản giá cho mỗi sản phẩm"
+      },
+      {
+        "from": "order_items",
+        "to": "orders",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng đơn thuộc về một đơn"
+      },
+      {
+        "from": "order_items",
+        "to": "products",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng đơn tham chiếu một sản phẩm"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "mutable_price",
+        "text": "Ghi đè giá trên bảng products thay vì phiên bản hóa",
+        "severity": "error"
+      },
+      {
+        "id": "no_unit_price_on_order",
+        "text": "Dòng đơn phải ghi unit_price tại thời điểm bán",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "customers_table",
+        "text": "Có bảng customers liên kết với orders",
+        "points": 5
+      },
+      {
+        "id": "price_change_reason",
+        "text": "Lịch sử giá có trường lý do (khuyến mãi, bám giá đối thủ, theo mùa)",
+        "points": 5
+      },
+      {
+        "id": "cost_price",
+        "text": "Lịch sử giá theo dõi cả giá niêm yết lẫn giá vốn để phân tích biên lợi nhuận",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "category",
+            "type": "STRING"
+          },
+          {
+            "name": "brand",
+            "type": "STRING"
+          },
+          {
+            "name": "sku",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "price_history",
+        "columns": [
+          {
+            "name": "price_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "products.product_id"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "cost",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "change_reason",
+            "type": "STRING"
+          },
+          {
+            "name": "effective_from",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_to",
+            "type": "DATE"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "order_date",
+            "type": "DATE"
+          },
+          {
+            "name": "total_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "order_items",
+        "columns": [
+          {
+            "name": "order_item_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "orders.order_id"
+          },
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "products.product_id"
+          },
+          {
+            "name": "quantity",
+            "type": "INT"
+          },
+          {
+            "name": "unit_price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "line_total",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "price_history.product_id",
+        "to": "products.product_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "orders.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.order_id",
+        "to": "orders.order_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.product_id",
+        "to": "products.product_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Product Price History",
+    "scenario": "## Product Price History\n\nYou are designing the pricing system for a large online retailer with 50,000 SKUs. Prices change frequently due to promotions, competitor matching, and seasonal adjustments. The merchandising team needs to analyze price change impact on sales volume, while finance needs historical pricing for accurate revenue recognition.\n\nThe current system overwrites prices, so analysts can't answer questions like 'what was the price when this order was placed?' or 'how did the Black Friday price cut affect unit sales?'. The solution requires tracking the full price history for every product using SCD Type 2.\n\n### Requirements\n\n- Track **products** with stable attributes (name, category, brand)\n- Track **price history** using SCD Type 2 with effective dates\n- Track **orders** and **order items** to correlate prices with sales\n- Support price-at-time-of-sale analysis\n\n### Business Questions This Schema Must Support\n\n1. Price at the time each order was placed\n2. Impact of price changes on unit sales volume\n3. Products with the most frequent price changes\n4. Average selling price vs. current list price by category\n5. Revenue if all orders used current pricing (price sensitivity analysis)",
+    "questions": [
+      "Price at the time each order was placed",
+      "Impact of price changes on unit sales volume",
+      "Products with the most frequent price changes",
+      "Average selling price vs. current list price by category",
+      "Revenue if all orders used current pricing"
+    ],
+    "constraints": [
+      "Prices are never updated — new versions are inserted with effective dates",
+      "Only one price per product can be current at any time",
+      "Order items should capture the actual selling price at time of sale",
+      "Price history tracks list price changes; actual selling price may differ due to coupons"
+    ],
+    "hints": [
+      "Price history is SCD Type 2: each price change creates a new row with effective dates.",
+      "unit_price on order_items captures the actual selling price — this may differ from the list price due to coupons or promotions.",
+      "The price_history table answers 'what was the list price?' while order_items answers 'what did the customer pay?'.",
+      "To compare current pricing vs. historical: filter price_history WHERE is_current = true for current, use temporal join for historical."
+    ],
+    "editorial": "## Solution\n\nThis schema separates the product catalog (stable attributes) from price versioning (changes over time), and captures the actual selling price on each order line item.\n\n### Dual Price Tracking\n\nThere are two price concepts:\n1. **List price** (price_history) — what the company sets as the price\n2. **Selling price** (order_items.unit_price) — what the customer actually paid\n\nThese can differ due to coupons, employee discounts, or bulk pricing. Both are needed: list price for merchandising analysis, selling price for revenue recognition.\n\n### Price Impact Analysis\n\nTo measure the impact of a price change: compare order volumes in the period before vs. after the effective_from date. The price_history table makes this straightforward — find the change date, then aggregate order_items on either side.",
+    "alternatives": [
+      {
+        "name": "Price Captured on Order Item Only",
+        "description": "Store unit_price on order_items but don't maintain a separate price_history table",
+        "tradeoff": "Captures the actual selling price but can't analyze list price changes independent of sales"
+      },
+      {
+        "name": "Effective Timestamp Instead of Date",
+        "description": "Use TIMESTAMP for effective_from/effective_to instead of DATE for intra-day price changes",
+        "tradeoff": "More precise but adds complexity for daily reporting queries"
+      }
+    ]
+  }
+}

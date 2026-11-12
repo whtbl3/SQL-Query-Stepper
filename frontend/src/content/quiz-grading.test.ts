@@ -63,7 +63,7 @@ describe("server-backed Content System quiz grading", () => {
         json: async () => ({ status: "unavailable", message: "?" }),
       })),
     );
-    await expect(serverGrading.validateSubmission(submission)).rejects.toThrow("không hợp lệ");
+    await expect(serverGrading.validateSubmission(submission)).rejects.toThrow("not valid");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => ({
@@ -74,6 +74,6 @@ describe("server-backed Content System quiz grading", () => {
     await expect(serverGrading.validateSubmission(submission)).rejects.toThrow("Quiz không hợp lệ");
     await expect(
       serverGrading.validateSubmission({ ...submission, optionIds: [] }),
-    ).rejects.toThrow("Chọn đáp án");
+    ).rejects.toThrow("Pick an answer");
   });
 });

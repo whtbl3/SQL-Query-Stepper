@@ -16,6 +16,8 @@ from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.grouping import show_value
 from sqlstepper.joins import sql_literal
 
+from .i18n import t
+
 _OPERATORS: dict[type[exp.Expression], str] = {
     exp.EQ: "=",
     exp.NEQ: "<>",
@@ -76,7 +78,7 @@ def _values_text(values: list[Any]) -> str:
     """Distinct values in order, up to 10."""
     shown = [show_value(v) for v in dict.fromkeys(values)]
     if len(shown) > 10:
-        shown = [*shown[:9], f"… ({len(shown)} giá trị)"]
+        shown = [*shown[:9], t(f"… ({len(shown)} giá trị)", f"… ({len(shown)} values)")]
     return ", ".join(shown)
 
 
@@ -93,48 +95,72 @@ def explain_subquery(
         word = "NOT EXISTS" if negated else "EXISTS"
         n = r["count"]
         returns = "không trả về dòng nào" if n == 0 else f"trả về {n} dòng"
+        rows = "no rows" if n == 0 else f"{n} row" if n == 1 else f"{n} rows"
         if r.get("per_row"):
-            return f"{r['label']} {returns} với dòng này, nên {word} là {truth(value)}"
-        return f"{r['label']} {returns}, nên {word} là {truth(value)} với mọi dòng"
+            return t(
+                f"{r['label']} {returns} với dòng này, nên {word} là {truth(value)}",
+                f"{r['label']} returns {rows} for this row, so {word} is {truth(value)}",
+            )
+        return t(
+            f"{r['label']} {returns}, nên {word} là {truth(value)} với mọi dòng",
+            f"{r['label']} returns {rows}, so {word} is {truth(value)}, whatever the row",
+        )
     for_row = ""
     if isinstance(part, exp.In) and (r := own_result(part.args.get("query") or part, row)):
-        for_row = " với dòng này" if r.get("per_row") else ""
+        for_row = t(" với dòng này", " for this row") if r.get("per_row") else ""
         word = "NOT IN" if negated else "IN"
         values, label = r["values"], r["label"]
         if not values:
-            return f"{label} không trả về dòng nào{for_row}, nên {word} là {truth(value)}"
+            return t(
+                f"{label} không trả về dòng nào{for_row}, nên {word} là {truth(value)}",
+                f"{label} returns no rows{for_row}, so {word} is {truth(value)}",
+            )
         if operands is None:
             return None
         left, column = operands[0], part.this.sql("duckdb")
         if left is None:
-            return f"{column} là NULL, nên {word} là NULL"
+            return t(
+                f"{column} là NULL, nên {word} là NULL", f"{column} is NULL, so {word} is NULL"
+            )
         literal = isinstance(part.this, exp.Literal)
         subject = show_value(left) if literal else f"{column} {show_value(left)}"
         listing = f"{label} ({_values_text(values)}){for_row}"
         if left in values:
-            return f"{subject} có trong {listing}, nên {word} là {truth(value)}"
-        if r["has_null"]:
-            return (
-                f"{subject} không có trong {listing}, nhưng danh sách có NULL, "
-                f"nên {word} là {truth(value)}"
+            return t(
+                f"{subject} có trong {listing}, nên {word} là {truth(value)}",
+                f"{subject} is in {listing}, so {word} is {truth(value)}",
             )
-        return f"{subject} không có trong {listing}, nên {word} là {truth(value)}"
+        if r["has_null"]:
+            return t(
+                f"{subject} không có trong {listing}, nhưng danh sách có NULL, ",
+                f"{subject} is not in {listing}, but the list contains NULL, ",
+            ) + t(f"nên {word} là {truth(value)}", f"so {word} is {truth(value)}")
+        return t(
+            f"{subject} không có trong {listing}, nên {word} là {truth(value)}",
+            f"{subject} is not in {listing}, so {word} is {truth(value)}",
+        )
     if (
         isinstance(part, COMPARISONS)
         and isinstance(part.expression, (exp.Any, exp.All))
         and (r := own_result(part.expression.this, row))
     ):
-        for_row = " với dòng này" if r.get("per_row") else ""
+        for_row = t(" với dòng này", " for this row") if r.get("per_row") else ""
         word = "ALL" if isinstance(part.expression, exp.All) else "ANY"
         values, label = r["values"], r["label"]
         if not values:
             empty = "TRUE" if word == "ALL" else "FALSE"
-            return f"{label} không trả về dòng nào{for_row}, và {word} trên tập rỗng là {empty}"
+            return t(
+                f"{label} không trả về dòng nào{for_row}, và {word} trên tập rỗng là {empty}",
+                f"{label} returns no rows{for_row}, and {word} over no values is {empty}",
+            )
         if operands is None:
             return None
         op = _OPERATORS[type(part)]
         listing = f"{label} ({_values_text(values)}){for_row}"
-        text = f"{show_value(operands[0])} {op} {word} {listing} là {truth(value)}"
+        text = t(
+            f"{show_value(operands[0])} {op} {word} {listing} là {truth(value)}",
+            f"{show_value(operands[0])} {op} {word} {listing} is {truth(value)}",
+        )
         return f"NOT ({text})" if negated else text
     if (
         isinstance(part, COMPARISONS)
@@ -145,10 +171,10 @@ def explain_subquery(
     ):
         op = _OPERATORS[type(part)]
         left, right = operands
-        text = (
-            f"{show_value(left)} {op} {entry.label} ({show_value(right)} với dòng này) "
-            f"là {truth(value)}"
-        )
+        text = t(
+            f"{show_value(left)} {op} {entry.label} ({show_value(right)} với dòng này) ",
+            f"{show_value(left)} {op} {entry.label} ({show_value(right)} for this row) ",
+        ) + t(f"là {truth(value)}", f"is {truth(value)}")
         return f"NOT ({text})" if negated else text
     return None
 
@@ -184,7 +210,10 @@ def expand_aliases(
     def replace(node: exp.Expression) -> exp.Expression:
         if isinstance(node, exp.Column) and not node.table and node.name.lower() in aliases:
             target = aliases[node.name.lower()]
-            note = f"{node.name} là {target.sql('duckdb')} lấy từ SELECT"
+            note = t(
+                f"{node.name} là {target.sql('duckdb')} lấy từ SELECT",
+                f"{node.name} is {target.sql('duckdb')} from SELECT",
+            )
             if note not in notes:
                 notes.append(note)
             copy = target.copy()
@@ -232,20 +261,32 @@ class WhereExplainer:
         if text is not None:
             return text
         if _not_in_with_null(part) and value is not True:
-            return "danh sách của NOT IN có NULL, nên NOT IN không bao giờ là TRUE"
+            return t(
+                "danh sách của NOT IN có NULL, nên NOT IN không bao giờ là TRUE",
+                "the NOT IN list contains NULL, so NOT IN is never TRUE",
+            )
         if operands is None or not isinstance(part, COMPARISONS):
-            return f"{part.sql('duckdb')} là {truth(value)}"
+            return t(
+                f"{part.sql('duckdb')} là {truth(value)}", f"{part.sql('duckdb')} is {truth(value)}"
+            )
         left, right = operands
         op = _OPERATORS[type(part)]
         if value is not None:
-            return f"{sql_literal(left)} {op} {sql_literal(right)} là {truth(value)}"
+            return t(
+                f"{sql_literal(left)} {op} {sql_literal(right)} là {truth(value)}",
+                f"{sql_literal(left)} {op} {sql_literal(right)} is {truth(value)}",
+            )
         null_side = part.this if left is None else part.expression
-        text = f"{null_side.sql('duckdb')} là NULL"
+        text = t(f"{null_side.sql('duckdb')} là NULL", f"{null_side.sql('duckdb')} is NULL")
         if isinstance(null_side, exp.Column) and self.owner_of(null_side) in padded:
-            text += " (phép nối đã điền NULL cho dòng này)"
-        text += ", nên phép so sánh là NULL, không phải TRUE"
+            text += t(
+                " (phép nối đã điền NULL cho dòng này)", " (the join padded this row with NULL)"
+            )
+        text += t(
+            ", nên phép so sánh là NULL, không phải TRUE", ", so the comparison is NULL, not TRUE"
+        )
         if isinstance(part, exp.NEQ):
-            text += " (NULL là chưa biết, không phải khác)"
+            text += t(" (NULL là chưa biết, không phải khác)", " (NULL is unknown, not different)")
         return text
 
 
@@ -274,13 +315,16 @@ def explain_where(
     for i, result in enumerate(values.results):
         if not exact:
             reasons.append(
-                "điều kiện là TRUE"
+                t("điều kiện là TRUE", "the condition is TRUE")
                 if result is True
-                else "điều kiện không phải TRUE (FALSE hoặc NULL)"
+                else t(
+                    "điều kiện không phải TRUE (FALSE hoặc NULL)",
+                    "the condition is not TRUE (FALSE or NULL)",
+                )
             )
             continue
         if values.part_values is None or values.operands is None:
-            reasons.append(f"điều kiện là {truth(result)}")
+            reasons.append(t(f"điều kiện là {truth(result)}", f"the condition is {truth(result)}"))
             continue
         part_values, operands = values.part_values[i], values.operands[i]
 
@@ -290,17 +334,25 @@ def explain_where(
                 reasons.append(text)
                 continue
         if combinator == "NOT" and _not_in_with_null(exp.Not(this=parts[0])) and result is not True:
-            reasons.append("danh sách của NOT IN có NULL, nên NOT IN không bao giờ là TRUE")
+            reasons.append(
+                t(
+                    "danh sách của NOT IN có NULL, nên NOT IN không bao giờ là TRUE",
+                    "the NOT IN list contains NULL, so NOT IN is never TRUE",
+                )
+            )
             continue
         if combinator is None:
             reasons.append(explainer.part(parts[0], result, operands[0], padded[i], i))
             continue
 
         if combinator == "NOT":
-            combined = f"NOT {truth(part_values[0])} là {truth(result)}"
+            combined = t(
+                f"NOT {truth(part_values[0])} là {truth(result)}",
+                f"NOT {truth(part_values[0])} is {truth(result)}",
+            )
         else:
             combined = f" {combinator} ".join(truth(v) for v in part_values)
-            combined += f" là {truth(result)}"
+            combined += t(f" là {truth(result)}", f" is {truth(result)}")
         if result is True:
             reasons.append(combined)
             continue

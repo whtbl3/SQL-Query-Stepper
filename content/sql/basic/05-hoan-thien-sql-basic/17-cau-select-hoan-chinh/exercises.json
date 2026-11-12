@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-17-ex-01",
+      "type": "sql_read_only",
+      "title": "Trạng thái có nhiều đơn",
+      "instructions": "Bối cảnh: Cần các nhóm trạng thái có ít nhất 27 đơn.\nNhiệm vụ: Trả về status, order_count. Không lấy draft, lọc nhóm có COUNT(*) >= 27, sắp theo order_count giảm rồi status tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Lọc dòng draft bằng WHERE, lọc nhóm đếm bằng HAVING."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-03",
+      "type": "sql_read_only",
+      "title": "Top 3 giá trị tồn kho",
+      "instructions": "Bối cảnh: Muốn xem 3 sản phẩm có giá trị tồn kho lớn nhất trong mã 1–5.\nNhiệm vụ: Trả về product_id và inventory_value, sắp giảm theo inventory_value, hòa theo product_id tăng, LIMIT 3.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Đặt phép nhân trong SELECT, ORDER BY theo bí danh inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

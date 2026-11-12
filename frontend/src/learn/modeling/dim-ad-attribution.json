@@ -1,0 +1,458 @@
+{
+  "slug": "dim-ad-attribution",
+  "title": "Phân bổ chuyển đổi cho chiến dịch quảng cáo",
+  "level": "Medium",
+  "topic": "Dimensional",
+  "domain": "ad-tech",
+  "summary": "Dựng star schema (biến thể snowflake) để đo ROAS, CTR, CPA của chiến dịch quảng cáo trên nhiều kênh.",
+  "points": [],
+  "scenario": "## Phân bổ chuyển đổi cho chiến dịch quảng cáo\n\nBạn là data engineer ở một agency quảng cáo số quản lý chiến dịch trên nhiều kênh (Google Ads, Facebook, LinkedIn, programmatic display). Đội phân tích cần một star schema để phân bổ (attribute) chuyển đổi về đúng chiến dịch đã tạo ra chúng và đo ROI trên toàn bộ phễu marketing.\n\nAgency chạy đồng thời hàng trăm chiến dịch cho hàng chục khách hàng. Mỗi chiến dịch thuộc một kênh, nhắm tới một phân khúc khán giả cụ thể và có ngân sách theo ngày. Lượt hiển thị, lượt nhấp và chuyển đổi được theo dõi ở cấp quảng cáo. Đội tài chính cần so sánh chi phí với doanh thu mà mỗi chiến dịch tạo ra.\n\n### Yêu cầu\n\n- Một **fact table** cho hiệu quả quảng cáo, ghi lượt hiển thị, lượt nhấp, chuyển đổi, chi phí và doanh thu\n- Các **bảng dimension** cho chiến dịch, kênh, nhà quảng cáo, ngày và phân khúc khán giả\n- Chiến dịch có cấu trúc phân cấp: nhà quảng cáo → chiến dịch → nhóm quảng cáo → quảng cáo\n- Theo dõi cả chi phí và doanh thu được phân bổ cho mỗi quảng cáo mỗi ngày\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Lợi nhuận trên chi phí quảng cáo (ROAS) theo chiến dịch và kênh\n2. Tỷ lệ nhấp (CTR) theo phân khúc khán giả\n3. Xu hướng chi phí mỗi chuyển đổi (CPA) theo tháng\n4. Mẫu quảng cáo hiệu quả nhất theo tỷ lệ chuyển đổi\n5. Mức sử dụng ngân sách — chi tiêu thực tế so với ngân sách ngày theo chiến dịch",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "ROAS theo chiến dịch và kênh",
+      "concepts": [
+        "fact_ad_performance.spend",
+        "fact_ad_performance.revenue",
+        "dim_campaigns.campaign_name",
+        "dim_channels.channel_name"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Tỷ lệ nhấp theo phân khúc khán giả",
+      "concepts": [
+        "fact_ad_performance.impressions",
+        "fact_ad_performance.clicks",
+        "dim_audiences.segment_name"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Xu hướng chi phí mỗi chuyển đổi theo tháng",
+      "concepts": [
+        "fact_ad_performance.spend",
+        "fact_ad_performance.conversions",
+        "dim_dates.month"
+      ]
+    },
+    {
+      "id": "bq4",
+      "text": "Mẫu quảng cáo hiệu quả nhất theo tỷ lệ chuyển đổi",
+      "concepts": [
+        "fact_ad_performance.clicks",
+        "fact_ad_performance.conversions",
+        "dim_campaigns.campaign_name"
+      ]
+    },
+    {
+      "id": "bq5",
+      "text": "Mức sử dụng ngân sách — chi tiêu thực tế so với ngân sách ngày theo chiến dịch",
+      "concepts": ["fact_ad_performance.spend", "dim_campaigns.daily_budget"]
+    }
+  ],
+  "constraints": [
+    "Grain của fact table là một dòng cho mỗi quảng cáo mỗi ngày",
+    "Chiến dịch phải tham chiếu cả kênh lẫn nhà quảng cáo",
+    "Chi phí và doanh thu phải là hai measure riêng — không bù trừ chúng"
+  ],
+  "hints": [
+    "Grain của fact table là một dòng cho mỗi quảng cáo mỗi ngày — điều này quyết định measure nào có nghĩa.",
+    "Để ý phân cấp chiến dịch tạo thành một snowflake nhỏ: chiến dịch → kênh, chiến dịch → nhà quảng cáo.",
+    "ROAS = doanh thu / chi phí. Cả hai phải là measure riêng trong fact table.",
+    "Một dimension khán giả cho phép phân tích theo phân khúc nhắm tới — ta đang tiếp cận ai?",
+    "Ngân sách nằm trên dimension chiến dịch (không đổi hằng ngày), còn chi phí nằm trên fact table (thay đổi hằng ngày)."
+  ],
+  "alternatives": [
+    {
+      "name": "Star thuần (làm phẳng phân cấp)",
+      "description": "Denormalize thuộc tính kênh và nhà quảng cáo thẳng vào dimension chiến dịch thay vì để bảng riêng",
+      "tradeoff": "Truy vấn đơn giản hơn, ít join hơn nhưng lặp dữ liệu nhà quảng cáo và kênh trên các chiến dịch",
+      "valid": true
+    },
+    {
+      "name": "Fact phân bổ đa điểm chạm",
+      "description": "Thêm fact table riêng cho đường đi chuyển đổi, ghi chuỗi điểm chạm dẫn tới mỗi chuyển đổi",
+      "tradeoff": "Cho phép mô hình phân bổ đa điểm chạm nhưng tăng mạnh khối lượng dữ liệu và độ phức tạp truy vấn",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này là một biến thể snowflake của star schema. Fact table (`fact_ad_performance`) ghi số liệu cấp quảng cáo theo ngày, với dimension chiến dịch nối ra các dimension kênh và nhà quảng cáo.\n\n### Vì sao dùng snowflake ở đây?\n\nPhân cấp chiến dịch (nhà quảng cáo → chiến dịch → kênh) rất hợp để snowflake. Kênh và nhà quảng cáo có thuộc tính riêng (industry, platform_url) sẽ bị lặp thừa nếu làm phẳng vào dimension chiến dịch.\n\n### Các measure chính\n\nFact table mang năm measure cộng dồn được: lượt hiển thị, lượt nhấp, chuyển đổi, chi phí và doanh thu. Mọi KPI marketing chính — CTR (lượt nhấp/lượt hiển thị), CPA (chi phí/chuyển đổi) và ROAS (doanh thu/chi phí) — đều suy ra được từ các measure gốc này.\n\n### Ngân sách và chi phí\n\nNgân sách là thuộc tính cấp chiến dịch (đặt một lần, thỉnh thoảng mới đổi), nên nằm trên `dim_campaigns`. Chi phí là measure theo ngày (thay đổi mỗi ngày), nên nằm trên fact table. So sánh hai thứ cần join fact với chiến dịch và tổng hợp chi phí theo ngày.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_ad_performance",
+        "description": "Số liệu hiệu quả cấp quảng cáo theo ngày",
+        "nameHints": [
+          "fact_ad_performance",
+          "fct_ads",
+          "fact_ads",
+          "fact_ad_metrics",
+          "ad_performance_facts"
+        ],
+        "columns": ["impressions", "clicks", "conversions", "spend"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "dim_campaigns",
+        "description": "Phân cấp chiến dịch kèm thông tin ngân sách",
+        "nameHints": ["dim_campaigns", "dim_campaign", "campaign_dim", "d_campaigns"],
+        "columns": ["campaign_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_channels",
+        "description": "Các kênh quảng cáo (Google, Facebook, v.v.)",
+        "nameHints": ["dim_channels", "dim_channel", "channel_dim", "d_channels", "dim_platforms"],
+        "columns": ["channel_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_advertisers",
+        "description": "Thực thể nhà quảng cáo/khách hàng",
+        "nameHints": [
+          "dim_advertisers",
+          "dim_advertiser",
+          "dim_clients",
+          "advertiser_dim",
+          "d_advertisers"
+        ],
+        "columns": ["advertiser_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_dates",
+        "description": "Dimension ngày để phân tích theo thời gian",
+        "nameHints": ["dim_dates", "dim_date", "date_dim", "d_dates", "dim_calendar"],
+        "columns": ["month", "quarter", "year"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_ad_performance",
+        "to": "dim_campaigns",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng hiệu quả quảng cáo tham chiếu một chiến dịch"
+      },
+      {
+        "from": "fact_ad_performance",
+        "to": "dim_dates",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng là cho một ngày"
+      },
+      {
+        "from": "dim_campaigns",
+        "to": "dim_channels",
+        "cardinality": "N:1",
+        "description": "Mỗi chiến dịch chạy trên một kênh"
+      },
+      {
+        "from": "dim_campaigns",
+        "to": "dim_advertisers",
+        "cardinality": "N:1",
+        "description": "Mỗi chiến dịch thuộc về một nhà quảng cáo"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "netting_spend_revenue",
+        "text": "Chi phí và doanh thu phải là hai measure riêng, không phải một cột lợi nhuận",
+        "severity": "warning"
+      },
+      {
+        "id": "flat_campaign_hierarchy",
+        "text": "Phân cấp chiến dịch (nhà quảng cáo → chiến dịch → kênh) phải được mô hình hóa bằng khóa ngoại",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "audience_dimension",
+        "text": "Có dimension khán giả/phân khúc để phân tích nhắm mục tiêu",
+        "points": 10
+      },
+      {
+        "id": "revenue_measure",
+        "text": "Có doanh thu được phân bổ bên cạnh chi phí để tính ROAS",
+        "points": 5
+      },
+      {
+        "id": "daily_budget",
+        "text": "Chiến dịch có daily_budget để phân tích mức sử dụng",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "fact_ad_performance",
+        "columns": [
+          {
+            "name": "performance_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "campaign_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_campaigns.campaign_id"
+          },
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_dates.date_id"
+          },
+          {
+            "name": "audience_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_audiences.audience_id"
+          },
+          {
+            "name": "ad_name",
+            "type": "STRING"
+          },
+          {
+            "name": "impressions",
+            "type": "INT"
+          },
+          {
+            "name": "clicks",
+            "type": "INT"
+          },
+          {
+            "name": "conversions",
+            "type": "INT"
+          },
+          {
+            "name": "spend",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "revenue",
+            "type": "DOUBLE"
+          }
+        ]
+      },
+      {
+        "name": "dim_campaigns",
+        "columns": [
+          {
+            "name": "campaign_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "campaign_name",
+            "type": "STRING"
+          },
+          {
+            "name": "advertiser_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_advertisers.advertiser_id"
+          },
+          {
+            "name": "channel_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_channels.channel_id"
+          },
+          {
+            "name": "daily_budget",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "start_date",
+            "type": "DATE"
+          },
+          {
+            "name": "end_date",
+            "type": "DATE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_channels",
+        "columns": [
+          {
+            "name": "channel_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "channel_name",
+            "type": "STRING"
+          },
+          {
+            "name": "channel_type",
+            "type": "STRING"
+          },
+          {
+            "name": "platform_url",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_advertisers",
+        "columns": [
+          {
+            "name": "advertiser_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "advertiser_name",
+            "type": "STRING"
+          },
+          {
+            "name": "industry",
+            "type": "STRING"
+          },
+          {
+            "name": "contact_email",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_audiences",
+        "columns": [
+          {
+            "name": "audience_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "segment_name",
+            "type": "STRING"
+          },
+          {
+            "name": "age_range",
+            "type": "STRING"
+          },
+          {
+            "name": "interest_category",
+            "type": "STRING"
+          },
+          {
+            "name": "geo_target",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_dates",
+        "columns": [
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "day_of_week",
+            "type": "STRING"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "quarter",
+            "type": "INT"
+          },
+          {
+            "name": "year",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_ad_performance.campaign_id",
+        "to": "dim_campaigns.campaign_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_ad_performance.date_id",
+        "to": "dim_dates.date_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_ad_performance.audience_id",
+        "to": "dim_audiences.audience_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dim_campaigns.channel_id",
+        "to": "dim_channels.channel_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dim_campaigns.advertiser_id",
+        "to": "dim_advertisers.advertiser_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Ad Campaign Attribution",
+    "scenario": "## Ad Campaign Attribution\n\nYou are a data engineer at a digital advertising agency managing campaigns across multiple channels (Google Ads, Facebook, LinkedIn, programmatic display). The analytics team needs a star schema to attribute conversions to the campaigns that drove them and measure ROI across the full marketing funnel.\n\nThe agency runs hundreds of campaigns simultaneously for dozens of clients. Each campaign belongs to a channel, targets a specific audience segment, and has a daily budget. Ad impressions, clicks, and conversions are tracked at the ad-level. The finance team needs to compare spend against revenue generated by each campaign.\n\n### Requirements\n\n- A **fact table** for ad performance capturing impressions, clicks, conversions, spend, and revenue\n- **Dimension tables** for campaigns, channels, advertisers, dates, and audience segments\n- Campaigns have a hierarchical structure: advertiser → campaign → ad group → ad\n- Track both spend (cost) and attributed revenue per ad per day\n\n### Business Questions This Schema Must Support\n\n1. Return on ad spend (ROAS) by campaign and channel\n2. Click-through rate (CTR) by audience segment\n3. Cost per acquisition (CPA) trends by month\n4. Top-performing ad creatives by conversion rate\n5. Budget utilization — actual spend vs. daily budget by campaign",
+    "questions": [
+      "Return on ad spend (ROAS) by campaign and channel",
+      "Click-through rate by audience segment",
+      "Cost per acquisition trends by month",
+      "Top-performing ad creatives by conversion rate",
+      "Budget utilization — actual spend vs. daily budget by campaign"
+    ],
+    "constraints": [
+      "The fact table grain is one row per ad per day",
+      "Campaigns must reference both a channel and an advertiser",
+      "Spend and revenue must be separate measures — do not net them"
+    ],
+    "hints": [
+      "The grain of the fact table is one row per ad per day — this determines what measures make sense.",
+      "Notice the campaign hierarchy forms a mini-snowflake: campaign → channel, campaign → advertiser.",
+      "ROAS = revenue / spend. Both must be separate measures in the fact table.",
+      "An audience dimension enables analysis by targeting segment — who are we reaching?",
+      "Budget lives on the campaign dimension (it doesn't change daily), while spend lives on the fact table (it varies daily)."
+    ],
+    "editorial": "## Solution\n\nThis schema is a snowflake variant of a star schema. The fact table (`fact_ad_performance`) records daily ad-level metrics, with the campaign dimension linking outward to channel and advertiser dimensions.\n\n### Why a Snowflake Here?\n\nThe campaign hierarchy (advertiser → campaign → channel) is a natural fit for snowflaking. Channels and advertisers have their own attributes (industry, platform_url) that would be redundantly repeated if flattened into the campaign dimension.\n\n### Key Measures\n\nThe fact table carries five additive measures: impressions, clicks, conversions, spend, and revenue. All key marketing KPIs — CTR (clicks/impressions), CPA (spend/conversions), and ROAS (revenue/spend) — are derivable from these base measures.\n\n### Budget vs. Spend\n\nBudget is a campaign-level attribute (set once, changed occasionally), so it lives on `dim_campaigns`. Spend is a daily measure (varies every day), so it lives on the fact table. Comparing them requires joining fact to campaign and aggregating spend by day.",
+    "alternatives": [
+      {
+        "name": "Pure Star (Flatten Hierarchy)",
+        "description": "Denormalize channel and advertiser attributes directly into the campaigns dimension instead of separate tables",
+        "tradeoff": "Simpler queries with fewer joins but duplicates advertiser and channel data across campaigns"
+      },
+      {
+        "name": "Multi-Touch Attribution Fact",
+        "description": "Add a separate fact table for conversion paths that captures the sequence of touchpoints leading to each conversion",
+        "tradeoff": "Enables multi-touch attribution models but significantly increases data volume and query complexity"
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ export function DraftPreview({
       cache: "no-store",
     })
       .then((response) => {
-        if (!response.ok) throw new Error("Không tìm thấy lesson draft.");
+        if (!response.ok) throw new Error("Lesson draft not found.");
         return response.json() as Promise<PreviewPayload>;
       })
       .then(setPayload)

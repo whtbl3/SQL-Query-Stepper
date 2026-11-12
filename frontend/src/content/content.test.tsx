@@ -10,10 +10,14 @@ import { mockGrading, mockRunner } from "./adapters";
 import { contentIndex, exercisesFor, quizzesFor, resolveContent } from "./index";
 
 const pilot = contentIndex.lessons.find((lesson) => lesson.id === "sql-pilot-select")!;
+// Bài 04, which supersedes the first pilot, drives the unit-level assertions below.
+const sample = contentIndex.lessons.find((lesson) => lesson.id === "sql-basic-select-from")!;
+const superseded = new Set(contentIndex.lessons.flatMap((lesson) => lesson.supersedes_pilot_ids));
+// The pilots are superseded by Bài 04/05; their content still renders, but they are no unit.
 
 describe("file-based Learning integration", () => {
   it("discovers lessons as ordinary Learning units with stable routes", () => {
-    for (const lesson of contentIndex.lessons) {
+    for (const lesson of contentIndex.lessons.filter((item) => !superseded.has(item.id))) {
       const unit = unitById(lesson.replaces_legacy_id ?? lesson.id);
       expect(unit).toMatchObject({
         course: lesson.level_id,
@@ -34,21 +38,41 @@ describe("file-based Learning integration", () => {
   });
   it("renders file content inside the existing UnitPage layout", () => {
     const html = renderToStaticMarkup(
-      <UnitPage unitId={pilot.id} routeStep="learn" progress={emptyProgress()} update={() => {}} />,
+      <UnitPage unitId="basic-04" routeStep="learn" progress={emptyProgress()} update={() => {}} />,
     );
     expect(html).toContain('class="unit step-learn');
     expect(html).toContain('data-content-system="v1"');
-    expect(html).toContain("Đã đọc bài học");
-    expect(html).not.toContain("Không có bài này");
+    expect(html).toContain("Done reading");
+    expect(html).not.toContain("Lesson not found");
   });
-  it("keeps legacy curriculum IDs and appends ordered file chapters", () => {
+  it("keeps legacy curriculum IDs, orders Bài 01 → 11 and lists no pilot twice", () => {
     expect(COURSES).toHaveLength(3);
     expect(courseById("basic")?.sections[0].units[0].id).toBe("basic-01");
     expect(unitById("basic-50")).toBeDefined();
-    const section = courseById("basic")?.sections.find((s) => s.id === pilot.chapter_id);
-    expect(section?.lessons.map((l) => l.id)).toEqual(
-      contentIndex.lessons.filter((l) => l.chapter_id === pilot.chapter_id).map((l) => l.id),
-    );
+    const basic = courseById("basic")!;
+    const order = basic.sections
+      .filter((s) => s.id === "basic-s1" || s.id === "sql-co-ban-cot-loi")
+      .flatMap((s) => s.lessons.map((l) => l.id));
+    expect(order).toEqual([
+      "basic-01",
+      "basic-02",
+      "basic-03",
+      "basic-04",
+      "basic-06",
+      "basic-16",
+      "basic-20",
+      "basic-09",
+      "basic-25",
+      "basic-32",
+      "basic-41",
+    ]);
+    expect(order.map((id) => resolveContent(id)?.order).slice(0, 3)).toEqual([1, 2, 3]);
+    const ids = basic.sections.flatMap((s) => s.units.map((u) => u.id));
+    for (const id of superseded) expect(ids).not.toContain(id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // Overlapped legacy lessons stay (written content, own progress), after the new path.
+    expect(ids).toContain("basic-05");
+    expect(ids.indexOf("basic-05")).toBeGreaterThan(ids.indexOf("basic-41"));
     expect(unitById("basic-02")?.title).toBe("Bảng, khóa và các mối quan hệ");
     for (const [legacy, file] of [
       ["basic-01", "sql-basic-database-la-gi"],
@@ -65,7 +89,7 @@ describe("file-based Learning integration", () => {
       <LessonRenderer lesson={pilot} mode="learn" runner={mockRunner} />,
     );
     const quiz = renderToStaticMarkup(
-      <UnitPage unitId={pilot.id} routeStep="quiz" progress={emptyProgress()} update={() => {}} />,
+      <UnitPage unitId="basic-04" routeStep="quiz" progress={emptyProgress()} update={() => {}} />,
     );
     const practice = renderToStaticMarkup(
       <LessonRenderer lesson={pilot} mode="practice" runner={mockRunner} />,
@@ -75,11 +99,11 @@ describe("file-based Learning integration", () => {
     expect(learn).toContain("<table>");
     expect(learn).not.toContain('data-content-block="quiz"');
     expect(learn).not.toContain('data-content-block="exercise"');
-    expect(quiz).toContain(`Câu 1/${pilot.quizzes.length}`);
-    expect(quiz).toContain(pilot.quizzes[0].prompt);
+    expect(quiz).toContain(`Question 1/${sample.quizzes.length}`);
+    expect(quiz).toContain(sample.quizzes[0].prompt);
     expect(quiz).toContain('class="quiz-card"');
     expect(quiz).not.toContain('class="content-quiz"');
-    expect(quiz).toContain("Bỏ qua quiz");
+    expect(quiz).toContain("Skip quiz");
     expect(practice.match(/data-content-block="exercise"/g)).toHaveLength(pilot.exercises.length);
     expect(quiz).not.toMatch(/reference_sql|correct_option_ids|CHALKLINE_PRIVATE/);
   });
@@ -109,7 +133,7 @@ describe("file-based Learning integration", () => {
       mode: "read_only",
     });
     expect(result.engine).toBe("mock");
-    expect(result.rows[0][0]).toContain("chưa được thực thi");
+    expect(result.rows[0][0]).toContain("was not run");
     expect(
       (
         await mockRunner.execute({
@@ -130,6 +154,6 @@ describe("file-based Learning integration", () => {
         })
       ).error?.code,
     ).toBe("WORKSPACE_UNAVAILABLE");
-    await expect(mockRunner.resetWorkspace("test")).rejects.toThrow("không có workspace");
+    await expect(mockRunner.resetWorkspace("test")).rejects.toThrow("has no workspace");
   });
 });

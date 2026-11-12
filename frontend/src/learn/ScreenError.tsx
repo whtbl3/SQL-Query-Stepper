@@ -15,14 +15,14 @@ export class ScreenError extends Component<{ children: ReactNode }, { error: Err
     return (
       <main className="ui page">
         <div className="empty-note" role="alert">
-          <h1>Màn hình này chưa tải được</h1>
+          <h1>This screen did not load</h1>
           <p>
             <code>{error.message}</code>
           </p>
-          <p className="meta">Quay lại trang khóa học, hoặc tải lại trang.</p>
+          <p className="meta">Go back to the courses, or reload the page.</p>
           <p>
             <a className="btn btn-primary" href="/#/">
-              Tất cả khóa học
+              All courses
             </a>
           </p>
         </div>

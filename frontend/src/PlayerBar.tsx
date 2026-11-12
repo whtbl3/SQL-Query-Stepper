@@ -156,7 +156,7 @@ export function PlayerBar({
           onClick={() => onGo(position + 1)}
         >
           <Icon name="forward" />
-          {learning && <span>Sau</span>}
+          {learning && <span>{t("Sau", "Next")}</span>}
         </button>
         <button
           type="button"

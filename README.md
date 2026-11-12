@@ -68,8 +68,12 @@ You need [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/getting-star
 git clone https://github.com/whtbl3/SQL-Query-Stepper.git
 cd SQL-Query-Stepper
 make install     # backend (uv sync) and frontend (npm ci) dependencies
-make dev         # builds the UI and serves everything on http://127.0.0.1:8000
+make start       # frontend + backend; open http://127.0.0.1:5173
 ```
+
+Run `make start` from `app/`; press Ctrl+C to stop both servers. Draft lesson preview
+and draft Quiz grading are enabled for this local development command. If port 5173 or
+8000 is already in use, the command reports the port and leaves the existing process alone.
 
 Without `make` (e.g. on Windows without WSL), run the same steps by hand:
 
@@ -146,3 +150,7 @@ make format
 
 Design documents live in `docs/` (intent, project spec, roadmap, decisions) and each
 feature's spec, plan and tasks in `specs/`.
+
+## File-Based Content System v1
+
+Pilot SQL content, Content Contract v1, authoring instructions and validation commands: [content/README.md](content/README.md).

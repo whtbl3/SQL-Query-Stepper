@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-17-ex-01",
+      "type": "sql_read_only",
+      "title": "Truy vấn Select để phân tích kế hoạch",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Viết truy vấn chỉ đọc: lấy product_id, name, unit_price của sản phẩm giá >= 50, sắp product_id. Không viết EXPLAIN (runner hiện chưa hỗ trợ).",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, name, unit_price\nFROM products\nORDER BY product_id;",
+      "hints": [
+        "Giữ SELECT; bổ sung điều kiện unit_price >= 50."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-17-ex-03",
+      "type": "sql_read_only",
+      "title": "JOIN đúng trước tối ưu",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy order_id, customer_name của đơn 1–3 có khách, sắp order_id; không sử dụng EXPLAIN trong bài chạy SQL.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
+      "hints": [
+        "Sửa tính đúng của JOIN trước khi phân tích hiệu năng."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

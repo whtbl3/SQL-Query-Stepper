@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-12-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Biểu thức unit_price * stock_quantity dùng để tính gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Số lượng sản phẩm đã bán"
+        },
+        {
+          "id": "b",
+          "text": "Giá niêm yết nhân số lượng tồn kho"
+        },
+        {
+          "id": "c",
+          "text": "Giá trung bình của các sản phẩm"
+        },
+        {
+          "id": "d",
+          "text": "Số đơn hàng chứa sản phẩm"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Trong bảng products, những biểu thức nào hợp lệ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "b",
+          "text": "unit_price * stock_quantity"
+        },
+        {
+          "id": "c",
+          "text": "price - 5"
+        },
+        {
+          "id": "d",
+          "text": "stock_quantity % 2"
+        }
+      ],
+      "hints": [
+        "Kiểm tra lại tên cột của bảng products."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-03",
+      "type": "predict_sql_output",
+      "prompt": "Câu lệnh sau trả về giá trị nào?",
+      "sql": "SELECT 5 / 2 AS result;",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "2.5"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-04",
+      "type": "matching",
+      "prompt": "Ghép biểu thức với ý nghĩa của nó.",
+      "left": [
+        {
+          "id": "add",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "multiply",
+          "text": "unit_price * 2"
+        },
+        {
+          "id": "remainder",
+          "text": "stock_quantity % 2"
+        }
+      ],
+      "right": [
+        {
+          "id": "mod",
+          "text": "Phần dư khi chia số lượng cho 2"
+        },
+        {
+          "id": "double",
+          "text": "Giá gấp đôi"
+        },
+        {
+          "id": "increase",
+          "text": "Tăng giá thêm 10"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Kết quả của biểu thức (2 + 3) * 4 là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "14"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "24"
+        },
+        {
+          "id": "d",
+          "text": "9"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-02",
+      "type": "matching",
+      "prompt": "Ghép biểu thức SQL với kết quả muốn tính.",
+      "left": [
+        {
+          "id": "add",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "inventory",
+          "text": "unit_price * stock_quantity"
+        },
+        {
+          "id": "rem",
+          "text": "stock_quantity % 2"
+        },
+        {
+          "id": "half",
+          "text": "unit_price / 2"
+        }
+      ],
+      "right": [
+        {
+          "id": "q",
+          "text": "Giá chia thành hai phần"
+        },
+        {
+          "id": "r",
+          "text": "Phần dư khi chia số lượng cho 2"
+        },
+        {
+          "id": "i",
+          "text": "Giá niêm yết của hàng tồn kho"
+        },
+        {
+          "id": "a",
+          "text": "Giá tăng thêm 10"
+        }
+      ],
+      "hints": [
+        "Nhìn vào các toán tử +, *, / và %."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-04",
+      "type": "multiple_select",
+      "prompt": "Chọn tất cả biểu thức có thể tính toán được trên bảng products mà không gây lỗi chia cho 0.",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price * 2"
+        },
+        {
+          "id": "b",
+          "text": "stock_quantity - 10"
+        },
+        {
+          "id": "c",
+          "text": "unit_price / 0"
+        },
+        {
+          "id": "d",
+          "text": "unit_price + 5"
+        }
+      ],
+      "hints": [
+        "Một phép chia có thể gây lỗi khi số chia là 0."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

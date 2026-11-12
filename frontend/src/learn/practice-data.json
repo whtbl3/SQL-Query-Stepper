@@ -1,22 +1,11 @@
 {
   "modeling": [
     {
-      "title": "Pre-Aggregated Dashboard Tables",
-      "level": "Easy",
-      "topic": "Denormalization",
-      "tags": ["denormalization", "aggregation", "analytics"],
-      "summary": "Thiết kế bảng tổng hợp để dashboard nhanh mà không làm sai grain.",
-      "points": [
-        "Xác định grain của bảng tổng hợp",
-        "Phân biệt metric cộng gộp và không cộng gộp",
-        "Đề xuất lịch refresh và xử lý dữ liệu đến trễ"
-      ]
-    },
-    {
-      "title": "E-Commerce Star Schema",
+      "slug": "ecommerce-star",
+      "title": "Star schema cho thương mại điện tử",
       "level": "Easy",
       "topic": "Dimensional",
-      "tags": ["star schema", "fact/dimension", "e-commerce"],
+      "tags": ["star-schema", "e-commerce"],
       "summary": "Từ đơn hàng, sản phẩm, khách hàng đến star schema phục vụ báo cáo.",
       "points": [
         "Chọn fact ở mức dòng đơn hàng",
@@ -25,10 +14,11 @@
       ]
     },
     {
-      "title": "Video Streaming Watch History",
+      "slug": "dim-streaming-media",
+      "title": "Lịch sử xem video streaming",
       "level": "Easy",
       "topic": "Dimensional",
-      "tags": ["star schema", "events", "media"],
+      "tags": ["star-schema", "media-analytics", "media"],
       "summary": "Mô hình hóa lịch sử xem nội dung và thời gian xem.",
       "points": [
         "Chọn grain cho sự kiện xem video",
@@ -37,10 +27,11 @@
       ]
     },
     {
-      "title": "Hospital Patient Visit Analysis",
+      "slug": "dim-hospital-visits",
+      "title": "Phân tích lượt khám bệnh nhân tại bệnh viện",
       "level": "Easy",
       "topic": "Dimensional",
-      "tags": ["star schema", "healthcare"],
+      "tags": ["star-schema", "healthcare-analytics", "healthcare"],
       "summary": "Thiết kế mô hình phân tích lượt khám và dịch vụ bệnh viện.",
       "points": [
         "Xác định grain của lần khám",
@@ -49,118 +40,11 @@
       ]
     },
     {
-      "title": "User Activity Feed",
-      "level": "Easy",
-      "topic": "Event",
-      "tags": ["event sourcing", "activity", "timeline"],
-      "summary": "Lưu các sự kiện hoạt động, hỗ trợ truy vết và dựng feed.",
-      "points": [
-        "Thiết kế event schema có timestamp",
-        "Hỗ trợ thay đổi loại sự kiện",
-        "Truy vấn timeline hiệu quả"
-      ]
-    },
-    {
-      "title": "Self-Referential Org Chart",
-      "level": "Easy",
-      "topic": "Relationships",
-      "tags": ["hierarchy", "recursive", "org chart"],
-      "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
-      "points": [
-        "Thiết kế khóa ngoại self-reference",
-        "Phát hiện chu trình không hợp lệ",
-        "Truy vấn toàn bộ cấp dưới của một manager"
-      ]
-    },
-    {
-      "title": "Hotel Reservation System",
-      "level": "Easy",
-      "topic": "Normalization",
-      "tags": ["normalization", "booking", "one-to-many"],
-      "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
-      "points": [
-        "Tách booking, room và guest",
-        "Thiết kế ràng buộc ngày trùng",
-        "Giữ lịch sử giá tại thời điểm đặt"
-      ]
-    },
-    {
-      "title": "University Course Enrollment",
-      "level": "Easy",
-      "topic": "Normalization",
-      "tags": ["many-to-many", "education", "enrollment"],
-      "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
-      "points": [
-        "Tách course và course offering",
-        "Thiết kế quan hệ nhiều-nhiều",
-        "Chống ghi danh trùng"
-      ]
-    },
-    {
-      "title": "Restaurant Order Management",
-      "level": "Easy",
-      "topic": "Normalization",
-      "tags": ["transactions", "one-to-many", "ordering"],
-      "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
-      "points": [
-        "Tách order và order item",
-        "Giữ đơn giá lịch sử",
-        "Mô hình hóa trạng thái đơn hàng"
-      ]
-    },
-    {
-      "title": "Customer Address Versioning",
-      "level": "Medium",
-      "topic": "Temporal",
-      "tags": ["SCD type 2", "temporal", "history"],
-      "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
-      "points": [
-        "Thiết kế effective_from/to",
-        "Quản lý current record",
-        "Tránh khoảng thời gian chồng lấn"
-      ]
-    },
-    {
-      "title": "Multi-Source Customer Integration",
-      "level": "Medium",
-      "topic": "Data Vault",
-      "tags": ["hubs", "links", "satellites"],
-      "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
-      "points": [
-        "Tạo hub theo business key",
-        "Liên kết customer với source IDs",
-        "Duy trì lịch sử satellite"
-      ]
-    },
-    {
-      "title": "Product Data from Multiple Vendors",
-      "level": "Medium",
-      "topic": "Data Vault",
-      "tags": ["data vault", "product", "integration"],
-      "summary": "Gộp danh mục sản phẩm từ các vendor khác nhau.",
-      "points": [
-        "Xác định product identity",
-        "Theo dõi thuộc tính từ nhiều nguồn",
-        "Giải quyết conflicting records"
-      ]
-    },
-    {
-      "title": "Denormalized Search Index",
-      "level": "Medium",
-      "topic": "Denormalization",
-      "tags": ["search", "denormalization", "read model"],
-      "summary": "Thiết kế read model hỗ trợ tìm kiếm sản phẩm hiệu quả.",
-      "points": [
-        "Chọn trường cần flatten",
-        "Giữ đồng bộ với source of truth",
-        "Thiết kế xử lý update và delete"
-      ]
-    },
-    {
-      "title": "Ride-Sharing Analytics",
+      "slug": "ride-sharing",
+      "title": "Phân tích dịch vụ gọi xe",
       "level": "Medium",
       "topic": "Dimensional",
-      "tags": ["geospatial", "time series", "metrics"],
+      "tags": ["time-series", "geospatial", "logistics"],
       "summary": "Mô hình phân tích chuyến đi, tài xế và doanh thu.",
       "points": [
         "Chọn grain cho trip và event",
@@ -169,114 +53,400 @@
       ]
     },
     {
-      "title": "Payment Transaction Event Log",
+      "slug": "dim-ad-attribution",
+      "title": "Phân bổ chuyển đổi cho chiến dịch quảng cáo",
+      "level": "Medium",
+      "topic": "Dimensional",
+      "tags": ["star-schema", "attribution", "ad-tech"],
+      "summary": "Dựng star schema (biến thể snowflake) để đo ROAS, CTR, CPA của chiến dịch quảng cáo trên nhiều kênh.",
+      "points": []
+    },
+    {
+      "slug": "dim-supply-chain",
+      "title": "Theo dõi lô hàng chuỗi cung ứng",
+      "level": "Medium",
+      "topic": "Dimensional",
+      "tags": ["star-schema", "supply-chain", "logistics"],
+      "summary": "Dựng star schema cho lô hàng với role-playing dimension cơ sở đi/đến để đo tỷ lệ giao đúng hạn và thời gian vận chuyển.",
+      "points": []
+    },
+    {
+      "slug": "dim-gaming-economy",
+      "title": "Phân tích nền kinh tế trong game",
       "level": "Hard",
+      "topic": "Dimensional",
+      "tags": ["star-schema", "gaming-analytics", "multi-fact", "gaming"],
+      "summary": "Thiết kế galaxy schema với hai fact table: giao dịch tiền thật (IAP) và giao dịch tiền ảo, dùng chung dimension.",
+      "points": []
+    },
+    {
+      "slug": "dim-multi-currency",
+      "title": "Báo cáo tài chính đa tiền tệ",
+      "level": "Hard",
+      "topic": "Dimensional",
+      "tags": ["star-schema", "multi-currency", "financial-reporting", "fintech"],
+      "summary": "Thiết kế mô hình dimensional lưu song song số tiền nguyên tệ và tiền tệ báo cáo, kèm bảng tỷ giá theo loại tỷ giá.",
+      "points": []
+    },
+    {
+      "slug": "norm-hotel-booking",
+      "title": "Hệ thống đặt phòng khách sạn",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["one-to-many", "booking-systems", "hospitality"],
+      "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
+      "points": [
+        "Tách booking, room và guest",
+        "Thiết kế ràng buộc ngày trùng",
+        "Giữ lịch sử giá tại thời điểm đặt"
+      ]
+    },
+    {
+      "slug": "norm-university-enrollment",
+      "title": "Đăng ký môn học đại học",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["many-to-many", "academic-systems", "education"],
+      "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
+      "points": [
+        "Tách course và course offering",
+        "Thiết kế quan hệ nhiều-nhiều",
+        "Chống ghi danh trùng"
+      ]
+    },
+    {
+      "slug": "norm-restaurant-ordering",
+      "title": "Quản lý gọi món nhà hàng",
+      "level": "Easy",
+      "topic": "Normalization",
+      "tags": ["one-to-many", "order-systems", "food-service"],
+      "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
+      "points": [
+        "Tách order và order item",
+        "Giữ đơn giá lịch sử",
+        "Mô hình hóa trạng thái đơn hàng"
+      ]
+    },
+    {
+      "slug": "social-feed",
+      "title": "News feed mạng xã hội",
+      "level": "Medium",
+      "topic": "Normalization",
+      "tags": ["many-to-many", "social-media"],
+      "summary": "Thiết kế schema OLTP chuẩn hóa cho bài đăng, bình luận, lượt thích và theo dõi, với các ràng buộc chống trùng.",
+      "points": []
+    },
+    {
+      "slug": "norm-insurance-claims",
+      "title": "Xử lý hồ sơ bồi thường bảo hiểm",
+      "level": "Medium",
+      "topic": "Normalization",
+      "tags": ["one-to-many", "claims-processing", "insurance"],
+      "summary": "Mô hình hóa chuỗi một–nhiều: chủ hợp đồng → hợp đồng → hồ sơ bồi thường → các khoản chi trả, kèm người thẩm định.",
+      "points": []
+    },
+    {
+      "slug": "norm-library-catalog",
+      "title": "Thư viện số có cho mượn",
+      "level": "Medium",
+      "topic": "Normalization",
+      "tags": ["many-to-many", "library-systems", "education"],
+      "summary": "Phân biệt đầu sách với bản sao vật lý, dùng bảng nối sách–tác giả và theo dõi lượt mượn của bạn đọc.",
+      "points": []
+    },
+    {
+      "slug": "norm-healthcare-ehr",
+      "title": "Hồ sơ sức khỏe điện tử",
+      "level": "Hard",
+      "topic": "Normalization",
+      "tags": ["many-to-many", "healthcare", "complex-relationships", "healthcare"],
+      "summary": "Thiết kế EHR lấy lượt khám làm trung tâm, nối chẩn đoán mã ICD-10, đơn thuốc và xét nghiệm.",
+      "points": []
+    },
+    {
+      "slug": "norm-banking-ledger",
+      "title": "Sổ cái ngân hàng bút toán kép",
+      "level": "Hard",
+      "topic": "Normalization",
+      "tags": ["double-entry", "financial-systems", "ledger", "fintech"],
+      "summary": "Thiết kế sổ cái theo nguyên tắc bút toán kép: mỗi giao dịch có các bút toán nợ/có cân bằng, số dư luôn được suy ra.",
+      "points": []
+    },
+    {
+      "slug": "denorm-dashboard-tables",
+      "title": "Bảng tổng hợp sẵn cho dashboard",
+      "level": "Easy",
+      "topic": "Denormalization",
+      "tags": ["aggregation", "dashboard-optimization", "analytics"],
+      "summary": "Thiết kế bảng tổng hợp để dashboard nhanh mà không làm sai grain.",
+      "points": [
+        "Xác định grain của bảng tổng hợp",
+        "Phân biệt metric cộng gộp và không cộng gộp",
+        "Đề xuất lịch refresh và xử lý dữ liệu đến trễ"
+      ]
+    },
+    {
+      "slug": "denorm-search-index",
+      "title": "Search index sản phẩm denormalize",
+      "level": "Medium",
+      "topic": "Denormalization",
+      "tags": ["search-optimization", "flattening", "e-commerce"],
+      "summary": "Thiết kế read model hỗ trợ tìm kiếm sản phẩm hiệu quả.",
+      "points": [
+        "Chọn trường cần flatten",
+        "Giữ đồng bộ với source of truth",
+        "Thiết kế xử lý update và delete"
+      ]
+    },
+    {
+      "slug": "denorm-reporting-obt",
+      "title": "One Big Table cho báo cáo điều hành",
+      "level": "Medium",
+      "topic": "Denormalization",
+      "tags": ["obt", "executive-reporting", "analytics"],
+      "summary": "Dựng một bảng OBT ở grain dòng hóa đơn để nhà phân tích trả lời mọi câu hỏi chỉ với SELECT, WHERE, GROUP BY.",
+      "points": []
+    },
+    {
+      "slug": "denorm-recommendation-engine",
+      "title": "Feature store người dùng–nội dung",
+      "level": "Hard",
+      "topic": "Denormalization",
+      "tags": ["feature-store", "ml-features", "recommendation", "ml"],
+      "summary": "Thiết kế feature store tính sẵn cho hệ gợi ý: feature người dùng, feature nội dung và feature tương tác, phục vụ dưới 10ms.",
+      "points": []
+    },
+    {
+      "slug": "denorm-real-time-leaderboard",
+      "title": "Bảng xếp hạng game với số liệu xếp hạng tính sẵn",
+      "level": "Hard",
+      "topic": "Denormalization",
+      "tags": ["leaderboard", "ranked-aggregates", "gaming", "gaming"],
+      "summary": "Thiết kế các bảng leaderboard denormalize, cập nhật tăng dần sau mỗi trận, trả lời truy vấn xếp hạng dưới 50ms.",
+      "points": []
+    },
+    {
+      "slug": "rel-org-hierarchy",
+      "title": "Sơ đồ tổ chức tự tham chiếu với chuỗi báo cáo",
+      "level": "Easy",
+      "topic": "Relationships",
+      "tags": ["self-referential", "hierarchy", "org-chart", "recursive", "hr"],
+      "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
+      "points": [
+        "Thiết kế khóa ngoại self-reference",
+        "Phát hiện chu trình không hợp lệ",
+        "Truy vấn toàn bộ cấp dưới của một manager"
+      ]
+    },
+    {
+      "slug": "rel-tagging-system",
+      "title": "Hệ thống gắn tag đa hình",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["polymorphic-relationships", "tagging", "many-to-many", "social-media"],
+      "summary": "Dùng một bảng nối taggings đa hình để gắn tag cho bài đăng, ảnh và video, hỗ trợ tìm kiếm và tag thịnh hành.",
+      "points": []
+    },
+    {
+      "slug": "rel-marketplace-roles",
+      "title": "Người dùng vừa là người mua vừa là người bán",
+      "level": "Medium",
+      "topic": "Relationships",
+      "tags": ["multi-role", "marketplace", "self-referential-relationships", "e-commerce"],
+      "summary": "Thiết kế marketplace hai phía với một bảng users chung, đơn hàng có hai khóa ngoại buyer_id và seller_id cùng trỏ về users.",
+      "points": []
+    },
+    {
+      "slug": "rel-permission-system",
+      "title": "Phân quyền theo vai trò có kế thừa",
+      "level": "Hard",
+      "topic": "Relationships",
+      "tags": ["rbac", "access-control", "role-inheritance", "many-to-many", "saas"],
+      "summary": "Thiết kế RBAC đa tenant: hai bảng nối user–role và role–permission, cùng vai trò kế thừa qua parent_role_id.",
+      "points": []
+    },
+    {
+      "slug": "event-user-activity",
+      "title": "Bảng tin hoạt động người dùng",
+      "level": "Easy",
       "topic": "Event",
-      "tags": ["event sourcing", "ledger", "payments"],
+      "tags": ["event-sourcing", "activity-feed", "timeline", "social-media"],
+      "summary": "Lưu các sự kiện hoạt động, hỗ trợ truy vết và dựng feed.",
+      "points": [
+        "Thiết kế event schema có timestamp",
+        "Hỗ trợ thay đổi loại sự kiện",
+        "Truy vấn timeline hiệu quả"
+      ]
+    },
+    {
+      "slug": "event-payment-ledger",
+      "title": "Event log giao dịch thanh toán",
+      "level": "Medium",
+      "topic": "Event",
+      "tags": ["event-sourcing", "payment-processing", "ledger", "fintech"],
       "summary": "Thiết kế lịch sử giao dịch có thể audit và replay an toàn.",
       "points": [
         "Phân biệt transaction và event",
         "Xử lý idempotency key",
         "Đảm bảo traceability và trạng thái cuối"
       ]
+    },
+    {
+      "slug": "event-iot-sensors",
+      "title": "Pipeline dữ liệu cảm biến IoT",
+      "level": "Medium",
+      "topic": "Event",
+      "tags": ["event-sourcing", "time-series", "iot", "sensor-data", "iot"],
+      "summary": "Mô hình hóa tòa nhà → khu vực → cảm biến → số đo dạng time-series, kèm tầng quy tắc và cảnh báo.",
+      "points": []
+    },
+    {
+      "slug": "event-tracking",
+      "title": "Theo dõi sự kiện clickstream",
+      "level": "Hard",
+      "topic": "Event",
+      "tags": ["event-sourcing", "sessionization", "ad-tech"],
+      "summary": "Thiết kế schema phân tầng cho clickstream: sự kiện thô, phiên, page view, chuyển đổi và bảng tổng hợp theo ngày.",
+      "points": []
+    },
+    {
+      "slug": "event-order-lifecycle",
+      "title": "Sự kiện state machine của đơn hàng",
+      "level": "Hard",
+      "topic": "Event",
+      "tags": ["event-sourcing", "state-machine", "order-management", "e-commerce"],
+      "summary": "Mô hình hóa vòng đời đơn hàng bằng hai luồng sự kiện song song (đơn hàng và lô giao), hỗ trợ giao tách và trả hàng từng phần.",
+      "points": []
+    },
+    {
+      "slug": "scd-address-history",
+      "title": "Phiên bản hóa địa chỉ khách hàng",
+      "level": "Easy",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "temporal-data", "address-history", "e-commerce"],
+      "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
+      "points": [
+        "Thiết kế effective_from/to",
+        "Quản lý current record",
+        "Tránh khoảng thời gian chồng lấn"
+      ]
+    },
+    {
+      "slug": "scd-product-pricing",
+      "title": "Lịch sử giá sản phẩm",
+      "level": "Medium",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "temporal-data", "pricing-history", "e-commerce"],
+      "summary": "Tách danh mục sản phẩm khỏi lịch sử giá SCD Type 2 và ghi giá bán thực tế trên từng dòng đơn.",
+      "points": []
+    },
+    {
+      "slug": "scd-employee-transfers",
+      "title": "Điều chuyển phòng ban của nhân viên",
+      "level": "Medium",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "temporal-data", "hr-analytics", "hr"],
+      "summary": "Áp dụng SCD Type 2 cho việc phân công nhân viên (phòng ban, chức danh, lương, quản lý) để đếm headcount tại mọi thời điểm.",
+      "points": []
+    },
+    {
+      "slug": "subscription-billing",
+      "title": "Thanh toán subscription (SCD Type 2)",
+      "level": "Hard",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "temporal-data", "saas"],
+      "summary": "Thiết kế warehouse cho SaaS với lịch sử khách hàng SCD Type 2 và chuỗi subscription → hóa đơn → thanh toán.",
+      "points": []
+    },
+    {
+      "slug": "scd-policy-versioning",
+      "title": "Theo dõi phiên bản hợp đồng bảo hiểm",
+      "level": "Hard",
+      "topic": "Temporal",
+      "tags": ["scd-type-2", "temporal-data", "policy-management", "bi-temporal", "insurance"],
+      "summary": "Thiết kế phiên bản hóa bi-temporal cho hợp đồng bảo hiểm: ngày hiệu lực thực tế và ngày ghi nhận trong hệ thống.",
+      "points": []
+    },
+    {
+      "slug": "evolve-add-multi-currency",
+      "title": "Thêm đa tiền tệ vào schema thanh toán sẵn có",
+      "level": "Medium",
+      "topic": "Schema Evolution",
+      "tags": ["multi-currency", "backward-compatibility", "fintech"],
+      "summary": "Tiến hóa schema hóa đơn chỉ có USD sang đa tiền tệ bằng thay đổi cộng thêm, không phá tương thích ngược.",
+      "points": []
+    },
+    {
+      "slug": "evolve-split-monolith",
+      "title": "Tách một bảng monolith thành các thực thể chuẩn hóa",
+      "level": "Medium",
+      "topic": "Schema Evolution",
+      "tags": ["normalization", "refactoring", "e-commerce"],
+      "summary": "Thiết kế schema đích chuẩn hóa để tách bảng orders_flat 45 cột, loại bỏ bất thường khi cập nhật và migrate không downtime.",
+      "points": []
+    },
+    {
+      "slug": "evolve-add-audit-trail",
+      "title": "Thêm audit log cho schema sẵn có",
+      "level": "Hard",
+      "topic": "Schema Evolution",
+      "tags": ["audit-trail", "compliance", "change-tracking", "compliance"],
+      "summary": "Thiết kế tầng audit log chỉ ghi thêm, theo dõi thay đổi cấp trường mà không sửa các bảng ứng dụng hiện có.",
+      "points": []
+    },
+    {
+      "slug": "evolve-merge-acquisitions",
+      "title": "Hợp nhất schema của hai công ty được mua lại",
+      "level": "Hard",
+      "topic": "Schema Evolution",
+      "tags": ["schema-merge", "data-integration", "acquisition", "enterprise"],
+      "summary": "Gộp hai database khách hàng thành golden record với bảng ánh xạ nguồn, hợp nhất định danh và giữ nguồn gốc dữ liệu.",
+      "points": []
+    },
+    {
+      "slug": "vault-customer-360",
+      "title": "Tích hợp khách hàng đa nguồn",
+      "level": "Medium",
+      "topic": "Data Vault",
+      "tags": ["hub-sat-link", "customer-360", "crm"],
+      "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
+      "points": [
+        "Tạo hub theo business key",
+        "Liên kết customer với source IDs",
+        "Duy trì lịch sử satellite"
+      ]
+    },
+    {
+      "slug": "vault-product-catalog",
+      "title": "Dữ liệu sản phẩm từ nhiều nhà cung cấp",
+      "level": "Medium",
+      "topic": "Data Vault",
+      "tags": ["hub-sat-link", "product-integration", "e-commerce"],
+      "summary": "Gộp danh mục sản phẩm từ các vendor khác nhau.",
+      "points": [
+        "Xác định product identity",
+        "Theo dõi thuộc tính từ nhiều nguồn",
+        "Giải quyết conflicting records"
+      ]
+    },
+    {
+      "slug": "vault-financial-compliance",
+      "title": "Vault kiểm toán giao dịch tài chính",
+      "level": "Hard",
+      "topic": "Data Vault",
+      "tags": ["hub-sat-link", "audit", "compliance", "fintech"],
+      "summary": "Data Vault phục vụ tuân thủ chống rửa tiền: truy vết mọi giao dịch về nguồn và dựng lại toàn bộ lịch sử.",
+      "points": []
+    },
+    {
+      "slug": "vault-healthcare-integration",
+      "title": "Dữ liệu bệnh nhân từ nhiều bệnh viện",
+      "level": "Hard",
+      "topic": "Data Vault",
+      "tags": ["hub-sat-link", "healthcare-integration", "patient-matching", "healthcare"],
+      "summary": "Data Vault cho mạng trao đổi thông tin y tế: hợp nhất định danh bệnh nhân giữa bốn bệnh viện mà vẫn giữ nguồn gốc dữ liệu.",
+      "points": []
     }
   ],
-  "interviews": [
-    {
-      "title": "Marketing Funnel Conversion Analysis",
-      "level": "Easy",
-      "topic": "Coding",
-      "tags": ["aggregation", "conditional logic", "joins"],
-      "summary": "Tính conversion từ sự kiện marketing qua nhiều bước.",
-      "points": [
-        "Làm rõ định nghĩa conversion và mẫu số",
-        "Xử lý user lặp qua các bước",
-        "Viết SQL và nêu trade-off"
-      ]
-    },
-    {
-      "title": "DAU/MAU Ratio Trend",
-      "level": "Easy",
-      "topic": "Coding",
-      "tags": ["date functions", "window functions"],
-      "summary": "Tính stickiness theo thời gian và so sánh xu hướng.",
-      "points": [
-        "Định nghĩa active user",
-        "Tính 30-day active đúng cửa sổ",
-        "Giải thích biến động DAU/MAU"
-      ]
-    },
-    {
-      "title": "Order Delivery SLA Analysis",
-      "level": "Easy",
-      "topic": "Coding",
-      "tags": ["date functions", "conditional logic"],
-      "summary": "Phân loại đơn hàng đúng hoặc trễ SLA.",
-      "points": [
-        "Xác định thời điểm bắt đầu/kết thúc",
-        "Xử lý đơn chưa giao",
-        "Tính tỷ lệ SLA theo đơn vị"
-      ]
-    },
-    {
-      "title": "User Engagement Analysis",
-      "level": "Medium",
-      "topic": "Coding",
-      "tags": ["aggregation", "window functions"],
-      "summary": "Đánh giá mức độ hoạt động của người dùng theo cohort.",
-      "points": [
-        "Làm rõ metric engagement",
-        "Tính rolling window",
-        "Kiểm tra bias do event duplication"
-      ]
-    },
-    {
-      "title": "Revenue Cohort & MRR Analysis",
-      "level": "Medium",
-      "topic": "Data Modeling",
-      "tags": ["cohorts", "revenue", "retention"],
-      "summary": "Mô hình retention và MRR với thay đổi gói dịch vụ.",
-      "points": [
-        "Định nghĩa cohort và snapshot",
-        "Phân biệt new / expansion / churn",
-        "Tránh double-counting doanh thu"
-      ]
-    },
-    {
-      "title": "Payment Gateway Reconciliation",
-      "level": "Medium",
-      "topic": "Debugging",
-      "tags": ["joins", "reconciliation", "transactions"],
-      "summary": "Tìm các giao dịch không khớp giữa internal ledger và gateway.",
-      "points": [
-        "Xác định reconciliation keys",
-        "Xử lý retries và duplicate charge",
-        "Đề xuất retry và audit trail"
-      ]
-    },
-    {
-      "title": "Event Stream Sessionization",
-      "level": "Hard",
-      "topic": "System Design",
-      "tags": ["streaming", "watermarks", "session window"],
-      "summary": "Thiết kế nhận diện phiên hoạt động trên luồng event đến muộn.",
-      "points": [
-        "Chọn session timeout",
-        "Xử lý late and out-of-order events",
-        "Đánh giá memory và recovery strategy"
-      ]
-    },
-    {
-      "title": "Inventory Forecasting & Stockout Prediction",
-      "level": "Hard",
-      "topic": "System Design",
-      "tags": ["time series", "supply chain", "pipeline"],
-      "summary": "Thiết kế pipeline tính demand signal để dự báo tồn kho.",
-      "points": [
-        "Làm rõ frequency và latency",
-        "Chọn batch vs streaming",
-        "Đề xuất monitoring và fallback"
-      ]
-    }
-  ]
+  "interviews": []
 }

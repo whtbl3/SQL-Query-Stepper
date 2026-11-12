@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => ({
   },
   // Browser tests in e2e/ run with Playwright (`make e2e`), not Vitest.
   build: {
+    // The browser tests' build goes beside the app's, so a test run never replaces the
+    // build `make dev` serves.
+    outDir: mode === "e2e" ? "dist-e2e" : "dist",
     rollupOptions: {
       output: {
         // Libraries that change rarely sit in their own files, so a new release of the app

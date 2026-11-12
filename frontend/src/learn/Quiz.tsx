@@ -1,6 +1,15 @@
 import { type ReactNode, useState } from "react";
 import type { GradingFeedback } from "../content/adapters";
 import type { Quiz as FileQuestion } from "../content/contract";
+import {
+  type ChoiceAnswer,
+  ChoiceHints,
+  ChoiceInput,
+  ChoicePrompt,
+  answerIsComplete,
+  startingAnswer,
+  toSubmission,
+} from "./Choice";
 import { LessonBlocks } from "./LessonBlocks";
 import { sqlSpans } from "./SqlCode";
 import { Inline } from "./bits";
@@ -29,12 +38,16 @@ export function Quiz({
   questions: Question[];
   /** Public file questions; correct answers stay on the grading service. */
   fileQuestions?: FileQuestion[];
-  grade?: (question: FileQuestion, optionIds: string[]) => Promise<GradingFeedback>;
+  grade?: (
+    question: FileQuestion,
+    answer: ReturnType<typeof toSubmission>,
+  ) => Promise<GradingFeedback>;
   /** A chapter quiz's opening (spec 047), above its first question. */
   intro?: Block[];
   done: boolean;
   onFinish: (right: number) => void;
-  onSkip: () => void;
+  /** Left out where the quiz must be answered before the practice (a file lesson). */
+  onSkip?: () => void;
   /** Where to go once the quiz is over (the practice, or the next unit). */
   after: { href: string; label: string };
   /** The unit finished with this quiz: its completion, in place of the way on. */
@@ -42,7 +55,12 @@ export function Quiz({
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
+  // A file question's answer: picked options, or pairs (matching).
+  const [choice, setChoice] = useState<ChoiceAnswer>(() =>
+    fileQuestions?.[0] ? startingAnswer(fileQuestions[0]) : { optionIds: [] },
+  );
+  // Questions already scored: a retry is for learning, the first answer is the score.
+  const [scored, setScored] = useState<ReadonlySet<number>>(new Set());
   const [feedback, setFeedback] = useState<GradingFeedback | null>(null);
   const [graded, setGraded] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -58,7 +76,8 @@ export function Quiz({
   function restart() {
     setIndex(0);
     setPicked(null);
-    setSelected([]);
+    setChoice(fileQuestions?.[0] ? startingAnswer(fileQuestions[0]) : { optionIds: [] });
+    setScored(new Set());
     setFeedback(null);
     setGraded(0);
     setSubmitted(false);
@@ -73,15 +92,15 @@ export function Quiz({
         <div className="quiz-card" aria-live="polite">
           <h2>
             {fileQuestions && graded !== count
-              ? `Đã trả lời ${count}/${count} câu`
-              : `Đúng ${right}/${count} câu`}
+              ? `Answered ${count}/${count} questions`
+              : `${right}/${count} correct`}
           </h2>
           <p className="meta">
             {fileQuestions && graded !== count
-              ? "Chưa có kết quả chấm tự động cho tất cả câu hỏi."
+              ? "Not every question could be graded automatically."
               : right === count
-                ? "Bạn trả lời đúng tất cả."
-                : "Đọc lại lời giải thích, hoặc làm lại quiz."}
+                ? "You got every question right."
+                : "Read the explanations again, or retake the quiz."}
           </p>
           <div className="quiz-actions">
             {!complete && (
@@ -90,7 +109,7 @@ export function Quiz({
               </a>
             )}
             <button type="button" className="btn btn-quiet" onClick={restart}>
-              Làm lại quiz
+              Retake quiz
             </button>
           </div>
         </div>
@@ -109,24 +128,25 @@ export function Quiz({
           if (submitted) {
             if (last) setFinished(true);
             else {
+              const nextQuestion = fileQuestions?.[index + 1];
               setIndex(index + 1);
-              setSelected([]);
+              setChoice(nextQuestion ? startingAnswer(nextQuestion) : { optionIds: [] });
               setFeedback(null);
               setSubmitted(false);
             }
             return;
           }
-          if (!selected.length || !grade) return;
+          if (!answerIsComplete(choice) || !grade) return;
           setBusy(true);
           let result: GradingFeedback;
           let gradingFailed = false;
           try {
-            result = await grade(fileQuestion, selected);
+            result = await grade(fileQuestion, toSubmission(choice));
           } catch (error) {
             gradingFailed = true;
             result = {
               status: "unavailable",
-              message: `Không thể chấm câu trả lời: ${String(error)}`,
+              message: `Could not grade the answer: ${String(error)}`,
             };
           }
           setBusy(false);
@@ -136,6 +156,9 @@ export function Quiz({
               : result,
           );
           setSubmitted(true);
+          // Only the first graded answer to a question counts; a retry does not add to it.
+          if (scored.has(index) || result.status === "unavailable") return;
+          setScored(new Set(scored).add(index));
           const score = nextQuizScore(right, graded, result);
           setGraded(score.graded);
           setRight(score.right);
@@ -144,38 +167,22 @@ export function Quiz({
       >
         <div className="quiz-progress">
           <span className="meta">
-            Câu {index + 1}/{count}
+            Question {index + 1}/{count}
           </span>
-          {done && <span className="meta">Bạn đã làm xong quiz này.</span>}
+          {done && <span className="meta">You finished this quiz.</span>}
         </div>
-        <p className="question">{fileQuestion.prompt}</p>
-        {fileQuestion.sql && (
-          <pre className="quiz-sql">
-            <code>{sqlSpans(fileQuestion.sql)}</code>
-          </pre>
+        <ChoicePrompt activity={fileQuestion} />
+        <ChoiceInput
+          key={fileQuestion.id}
+          activity={fileQuestion}
+          answer={choice}
+          onChange={setChoice}
+          disabled={submitted || busy}
+          name={fileQuestion.id}
+        />
+        {!submitted && (
+          <ChoiceHints key={`${fileQuestion.id}-hints`} hints={fileQuestion.hints ?? []} />
         )}
-        <fieldset className="options" disabled={submitted || busy}>
-          <legend className="visually-hidden">Các phương án</legend>
-          {fileQuestion.options.map((option) => (
-            <label key={option.id} className={selected.includes(option.id) ? "chosen" : ""}>
-              <input
-                type={fileQuestion.type === "multiple_select" ? "checkbox" : "radio"}
-                name="answer"
-                checked={selected.includes(option.id)}
-                onChange={(event) =>
-                  setSelected(
-                    fileQuestion.type === "multiple_select"
-                      ? event.target.checked
-                        ? [...selected, option.id]
-                        : selected.filter((id) => id !== option.id)
-                      : [option.id],
-                  )
-                }
-              />
-              <span>{option.text}</span>
-            </label>
-          ))}
-        </fieldset>
         {feedback && (
           <div
             className={feedback.status === "correct" ? "result-note good" : "result-note bad"}
@@ -183,10 +190,10 @@ export function Quiz({
           >
             <h3>
               {feedback.status === "correct"
-                ? "Đúng rồi"
+                ? "Correct"
                 : feedback.status === "incorrect"
-                  ? "Chưa đúng"
-                  : "Chưa thể chấm tự động"}
+                  ? "Not quite"
+                  : "Could not grade automatically"}
             </h3>
             <p>{feedback.message}</p>
           </div>
@@ -195,13 +202,28 @@ export function Quiz({
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={busy || (!submitted && !selected.length)}
+            disabled={busy || (!submitted && !answerIsComplete(choice))}
           >
-            {submitted ? (last ? "Xem kết quả" : "Câu tiếp theo") : "Trả lời"}
+            {submitted ? (last ? "See results" : "Next question") : "Answer"}
           </button>
-          <button type="button" className="btn btn-quiet push-end" onClick={onSkip}>
-            Bỏ qua quiz
-          </button>
+          {/* A wrong answer can be tried again, the choice kept to change. */}
+          {submitted && feedback?.status === "incorrect" && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setSubmitted(false);
+                setFeedback(null);
+              }}
+            >
+              Try again
+            </button>
+          )}
+          {onSkip && (
+            <button type="button" className="btn btn-quiet push-end" onClick={onSkip}>
+              Skip quiz
+            </button>
+          )}
         </div>
       </form>
     );
@@ -239,9 +261,9 @@ export function Quiz({
       >
         <div className="quiz-progress">
           <span className="meta">
-            Câu {index + 1}/{questions.length}
+            Question {index + 1}/{questions.length}
           </span>
-          {done && <span className="meta">Bạn đã làm xong quiz này.</span>}
+          {done && <span className="meta">You finished this quiz.</span>}
         </div>
         {question.from && <p className="question-from">{question.from}</p>}
         <p className="question">
@@ -259,7 +281,7 @@ export function Quiz({
         )}
         {question.blocks && <LessonBlocks blocks={question.blocks} />}
         <fieldset className="options" disabled={submitted}>
-          <legend className="visually-hidden">Các phương án</legend>
+          <legend className="visually-hidden">Options</legend>
           {question.options.map((option, i) => {
             const mark = submitted
               ? option.correct
@@ -285,7 +307,7 @@ export function Quiz({
         </fieldset>
         {hint && question.hint && !submitted && (
           <p className="hint-line">
-            Gợi ý: <Inline text={question.hint} />
+            Hint: <Inline text={question.hint} />
           </p>
         )}
         {answer && (
@@ -293,7 +315,7 @@ export function Quiz({
             className={answer.correct ? "result-note good" : "result-note bad"}
             aria-live="polite"
           >
-            <h3>{answer.correct ? "Đúng rồi" : "Chưa đúng"}</h3>
+            <h3>{answer.correct ? "Correct" : "Not quite"}</h3>
             <p>
               <Inline text={answer.why} />
             </p>
@@ -305,7 +327,7 @@ export function Quiz({
             className="btn btn-primary"
             disabled={!submitted && picked === null}
           >
-            {submitted ? (last ? "Xem kết quả" : "Câu tiếp theo") : "Trả lời"}
+            {submitted ? (last ? "See results" : "Next question") : "Answer"}
           </button>
           {question.hint && !submitted && (
             <button
@@ -314,12 +336,14 @@ export function Quiz({
               onClick={() => setHint(!hint)}
               aria-pressed={hint}
             >
-              {hint ? "Ẩn gợi ý" : "Gợi ý"}
+              {hint ? "Hide hint" : "Hint"}
             </button>
           )}
-          <button type="button" className="btn btn-quiet push-end" onClick={onSkip}>
-            Bỏ qua quiz
-          </button>
+          {onSkip && (
+            <button type="button" className="btn btn-quiet push-end" onClick={onSkip}>
+              Skip quiz
+            </button>
+          )}
         </div>
       </form>
     </>

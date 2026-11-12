@@ -1,0 +1,680 @@
+{
+  "sales_orders_v1": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của khách hàng.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của khách hàng.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "description": "Địa chỉ email liên hệ; có thể chưa được cung cấp.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "description": "Số điện thoại liên hệ; có thể chưa được cung cấp.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "description": "Thành phố cư trú; có thể chưa xác định.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "joined_on",
+            "type": "date",
+            "description": "Ngày khách hàng tham gia.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết hồ sơ khách hàng còn hoạt động.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Hồ sơ khách hàng của cửa hàng."
+      },
+      {
+        "name": "stores",
+        "columns": [
+          {
+            "name": "store_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của cửa hàng.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "store_code",
+            "type": "varchar(30)",
+            "description": "Mã cửa hàng duy nhất.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của cửa hàng.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "description": "Thành phố đặt cửa hàng.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "opened_on",
+            "type": "date",
+            "description": "Ngày cửa hàng bắt đầu hoạt động.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết cửa hàng còn nhận đơn mới.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Các cửa hàng ghi nhận đơn bán hàng."
+      },
+      {
+        "name": "employees",
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của nhân viên.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "store_id",
+            "type": "integer",
+            "description": "Cửa hàng nhân viên được phân công.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "manager_id",
+            "type": "integer",
+            "description": "Mã nhân viên quản lý trực tiếp; NULL nếu là người đứng đầu.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của nhân viên.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "description": "Địa chỉ email công việc duy nhất.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "job_title",
+            "type": "text",
+            "description": "Chức danh công việc.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "hired_on",
+            "type": "date",
+            "description": "Ngày bắt đầu làm việc.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "salary",
+            "type": "numeric(12,2)",
+            "description": "Lương tháng tính bằng USD; NULL nếu chưa công bố.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết nhân viên còn hoạt động.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Nhân viên làm việc tại cửa hàng và quan hệ quản lý trực tiếp."
+      },
+      {
+        "name": "categories",
+        "columns": [
+          {
+            "name": "category_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của danh mục.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "parent_category_id",
+            "type": "integer",
+            "description": "Danh mục cấp cha; NULL nếu là danh mục gốc.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "category_code",
+            "type": "varchar(30)",
+            "description": "Mã danh mục duy nhất.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của danh mục.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết danh mục còn được sử dụng.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Danh mục sản phẩm, có thể lồng theo cấp cha và cấp con."
+      },
+      {
+        "name": "products",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của sản phẩm.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "category_id",
+            "type": "integer",
+            "description": "Danh mục của sản phẩm.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "sku",
+            "type": "varchar(40)",
+            "description": "Mã SKU duy nhất của sản phẩm.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của sản phẩm.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "unit_price",
+            "type": "numeric(12,2)",
+            "description": "Giá niêm yết cho một đơn vị, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "stock_quantity",
+            "type": "integer",
+            "description": "Số lượng sản phẩm hiện có trong kho.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "discontinued_on",
+            "type": "date",
+            "description": "Ngày ngừng kinh doanh; NULL nếu vẫn còn kinh doanh.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết sản phẩm có thể được bán.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Sản phẩm được bán và phân loại trong cửa hàng."
+      },
+      {
+        "name": "vendors",
+        "columns": [
+          {
+            "name": "vendor_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của nhà cung cấp.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "vendor_code",
+            "type": "varchar(30)",
+            "description": "Mã nhà cung cấp duy nhất.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "description": "Tên hiển thị của nhà cung cấp.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "description": "Địa chỉ email liên hệ; có thể chưa có.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "description": "Thành phố của nhà cung cấp; có thể chưa xác định.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Cho biết nhà cung cấp còn hoạt động.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Nhà cung cấp sản phẩm cho hệ thống cửa hàng."
+      },
+      {
+        "name": "product_vendors",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "integer",
+            "description": "Sản phẩm do nhà cung cấp này cung ứng.",
+            "primary_key": true,
+            "foreign_key": true
+          },
+          {
+            "name": "vendor_id",
+            "type": "integer",
+            "description": "Nhà cung cấp cung ứng sản phẩm.",
+            "primary_key": true,
+            "foreign_key": true
+          },
+          {
+            "name": "vendor_sku",
+            "type": "varchar(60)",
+            "description": "Mã sản phẩm theo danh mục của nhà cung cấp; có thể chưa có.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "unit_cost",
+            "type": "numeric(12,2)",
+            "description": "Giá vốn cho một đơn vị, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "lead_time_days",
+            "type": "integer",
+            "description": "Số ngày dự kiến để giao hàng; có thể chưa biết.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "is_preferred",
+            "type": "boolean",
+            "description": "Cho biết đây có phải nhà cung cấp ưu tiên của sản phẩm.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Liên kết nhiều-nhiều giữa sản phẩm và nhà cung cấp."
+      },
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của đơn hàng.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "order_number",
+            "type": "varchar(40)",
+            "description": "Mã đơn hàng duy nhất để tra cứu.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "customer_id",
+            "type": "integer",
+            "description": "Khách hàng đặt đơn; NULL nếu không xác định.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "store_id",
+            "type": "integer",
+            "description": "Cửa hàng ghi nhận đơn hàng.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "employee_id",
+            "type": "integer",
+            "description": "Nhân viên phụ trách; NULL nếu đơn trực tuyến.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "ordered_at",
+            "type": "timestamptz",
+            "description": "Thời điểm đơn hàng được tạo.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "description": "Trạng thái hiện tại của đơn hàng.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "shipped_at",
+            "type": "timestamptz",
+            "description": "Thời điểm đơn được gửi đi; NULL nếu chưa gửi.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "delivered_at",
+            "type": "timestamptz",
+            "description": "Thời điểm đơn được giao; NULL nếu chưa giao.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "cancelled_at",
+            "type": "timestamptz",
+            "description": "Thời điểm đơn bị hủy; NULL nếu chưa hủy.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "total",
+            "type": "numeric(18,2)",
+            "description": "Tổng giá trị các dòng hàng của đơn, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "description": "Ghi chú không nhạy cảm về đơn hàng; có thể không có.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Đơn hàng do khách đặt tại một cửa hàng."
+      },
+      {
+        "name": "order_items",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "integer",
+            "description": "Đơn hàng chứa dòng sản phẩm này.",
+            "primary_key": true,
+            "foreign_key": true
+          },
+          {
+            "name": "line_number",
+            "type": "integer",
+            "description": "Số thứ tự dòng trong đơn hàng.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "product_id",
+            "type": "integer",
+            "description": "Sản phẩm được đặt.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "description": "Số lượng sản phẩm trong dòng hàng.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "unit_price",
+            "type": "numeric(12,2)",
+            "description": "Giá bán một đơn vị tại thời điểm đặt, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "discount_amount",
+            "type": "numeric(18,2)",
+            "description": "Tổng mức giảm giá của dòng hàng, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "unit_cost",
+            "type": "numeric(12,2)",
+            "description": "Giá vốn một đơn vị tại thời điểm đặt; NULL nếu chưa biết.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "line_total",
+            "type": "numeric(18,2)",
+            "description": "Thành tiền dòng hàng sau giảm giá, được tính tự động.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Các dòng sản phẩm và giá bán được chốt tại thời điểm đặt hàng."
+      },
+      {
+        "name": "payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "type": "integer",
+            "description": "Mã định danh duy nhất của giao dịch thanh toán.",
+            "primary_key": true,
+            "foreign_key": false
+          },
+          {
+            "name": "order_id",
+            "type": "integer",
+            "description": "Đơn hàng liên quan đến giao dịch.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "refund_of_payment_id",
+            "type": "integer",
+            "description": "Khoản thanh toán gốc được hoàn; NULL nếu không phải hoàn tiền.",
+            "primary_key": false,
+            "foreign_key": true
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "description": "Loại giao dịch: thu tiền hoặc hoàn tiền.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "status",
+            "type": "text",
+            "description": "Trạng thái xử lý giao dịch.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "method",
+            "type": "text",
+            "description": "Phương thức thanh toán.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "amount",
+            "type": "numeric(18,2)",
+            "description": "Số tiền giao dịch, tính bằng USD.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "requested_at",
+            "type": "timestamptz",
+            "description": "Thời điểm yêu cầu thanh toán hoặc hoàn tiền.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "processed_at",
+            "type": "timestamptz",
+            "description": "Thời điểm giao dịch được xử lý; NULL nếu chưa xử lý.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "provider_reference",
+            "type": "varchar(100)",
+            "description": "Mã tham chiếu giả lập từ đơn vị xử lý; có thể chưa có.",
+            "primary_key": false,
+            "foreign_key": false
+          },
+          {
+            "name": "failure_reason",
+            "type": "text",
+            "description": "Lý do giao dịch thất bại; chỉ có khi cần ghi nhận.",
+            "primary_key": false,
+            "foreign_key": false
+          }
+        ],
+        "description": "Các khoản thu và hoàn tiền gắn với đơn hàng."
+      }
+    ],
+    "relationships": [
+      {
+        "from": "orders",
+        "to": "customers",
+        "label": "orders.customer_id → customers.customer_id"
+      },
+      {
+        "from": "employees",
+        "to": "stores",
+        "label": "employees.store_id → stores.store_id"
+      },
+      {
+        "from": "employees",
+        "to": "employees",
+        "label": "employees.manager_id → employees.employee_id"
+      },
+      {
+        "from": "categories",
+        "to": "categories",
+        "label": "categories.parent_category_id → categories.category_id"
+      },
+      {
+        "from": "products",
+        "to": "categories",
+        "label": "products.category_id → categories.category_id"
+      },
+      {
+        "from": "product_vendors",
+        "to": "products",
+        "label": "product_vendors.product_id → products.product_id"
+      },
+      {
+        "from": "product_vendors",
+        "to": "vendors",
+        "label": "product_vendors.vendor_id → vendors.vendor_id"
+      },
+      {
+        "from": "orders",
+        "to": "stores",
+        "label": "orders.store_id → stores.store_id"
+      },
+      {
+        "from": "orders",
+        "to": "employees",
+        "label": "orders.employee_id → employees.employee_id"
+      },
+      {
+        "from": "order_items",
+        "to": "orders",
+        "label": "order_items.order_id → orders.order_id"
+      },
+      {
+        "from": "order_items",
+        "to": "products",
+        "label": "order_items.product_id → products.product_id"
+      },
+      {
+        "from": "payments",
+        "to": "orders",
+        "label": "payments.order_id → orders.order_id"
+      },
+      {
+        "from": "payments",
+        "to": "payments",
+        "label": "payments.(order_id, refund_of_payment_id) → payments.(order_id, payment_id)"
+      }
+    ],
+    "display_name": "Chalkline Store"
+  }
+}

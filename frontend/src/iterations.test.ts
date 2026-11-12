@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
 import { roundGroups, roundStrip } from "./iterations";
+import { speak } from "./lang";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (chosen: number | null): Step => ({
   kind: "iterations",

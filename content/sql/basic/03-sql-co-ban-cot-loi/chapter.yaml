@@ -1,0 +1,15 @@
+schema_version: 1
+id: sql-co-ban-cot-loi
+title: Truy vấn SQL cơ bản
+description: SELECT, WHERE, sắp xếp, tìm kiếm, hàm và tổng hợp dữ liệu.
+order: 3
+lessons:
+  - 04-select-from
+  - 05-where
+  - 06-order-by-limit-offset
+  - 07-distinct
+  - 08-in-between-like
+  - 09-ham-sql-co-ban
+  - 10-ham-tong-hop
+  - 11-group-by-having
+prerequisites: []

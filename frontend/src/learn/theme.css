@@ -1081,3 +1081,1640 @@
   width: auto;
   padding-inline: 10px;
 }
+
+/* ---------- Lesson ground, a step lighter in dark ----------
+   The deep pine read as near-black behind long text: lessons sit on a lifted slate-teal,
+   with surfaces and rules lifted with it so cards still separate. An interview problem is an
+   exercise too, so it sits on the same ground. */
+:root[data-theme="dark"] :is(.unit, .iv-workspace) {
+  --color-bg: #1e363e;
+  --color-surface: #264149;
+  --color-surface-2: #2e4c55;
+  --color-surface-3: #375862;
+  --color-line: #3b5f69;
+  background: var(--color-bg);
+}
+
+/* ---------- Results: never a page-long list ----------
+   A head with the row count, a box that scrolls under a fixed column head, NULL told apart. */
+.learn-body[data-content-system="v1"] .lesson-result {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.lesson-result .result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.lesson-result .result-count {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.lesson-result .result-foot {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-faint);
+  font-size: var(--text-xs);
+}
+.lesson-result .result-scroll {
+  max-height: 18rem;
+  overflow: auto;
+}
+.learn-body[data-content-system="v1"] .lesson-result .result-scroll table {
+  font-size: var(--text-sm);
+}
+.learn-body[data-content-system="v1"] .lesson-result .result-scroll :is(th, td) {
+  padding: 0.4rem 0.8rem;
+}
+.lesson-result .result-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-family: var(--font-code);
+  font-weight: 600;
+}
+.lesson-result td.cell-null {
+  color: var(--color-faint);
+  font-style: italic;
+}
+.lesson-result .result-more {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.lesson-result .result-more:hover {
+  background: var(--color-accent-soft);
+}
+/* A runnable lesson query: its result hangs under the code, inside the same frame. */
+.sql-block > .lesson-result,
+.sql-block > .query-error {
+  border-width: 1px 0 0 !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- Practice: a workbench, not a card in the reading column ----------
+   The brief (context, task, tables, expected rows, hints) on the left; the editor with its
+   run and submit bar, the verdict and the result console on the right. */
+/* Practice uses the whole width, its edges on the page's own gutter like the header's. */
+.unit.file-lesson.step-practice .unit-body {
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+}
+.unit.file-lesson.step-practice .unit-column {
+  padding-inline: var(--gutter);
+}
+.learn-body[data-mode="practice"] {
+  max-width: none;
+  gap: var(--space-xl);
+}
+.learn-body[data-mode="practice"] > .learn-heading {
+  margin: 0;
+}
+.exercise {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.exercise[data-solved] {
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-line));
+}
+.exercise-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  border-right: 1px solid var(--color-line);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+.exercise-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.exercise-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.exercise-tags {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+.exercise-tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.exercise-tag.level-easy {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+}
+.exercise-tag.level-medium {
+  color: var(--level-intermediate);
+  background: color-mix(in srgb, var(--level-intermediate) 14%, transparent);
+}
+.exercise-tag.level-hard {
+  color: var(--level-advanced);
+  background: color-mix(in srgb, var(--level-advanced) 14%, transparent);
+}
+.exercise-tag.done {
+  color: var(--color-on-strong);
+  background: var(--color-success);
+}
+.exercise-instructions {
+  display: grid;
+  gap: var(--space-sm);
+  color: var(--color-text-2);
+}
+.exercise-instructions p {
+  margin: 0;
+}
+.exercise-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-muted) !important;
+  font-size: var(--text-xs);
+  font-weight: 600 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.exercise-tables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.exercise-brief .exercise-expected .result-scroll {
+  max-height: 10rem;
+}
+.exercise-hints {
+  display: grid;
+  gap: 6px;
+}
+.exercise-hints details {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+.exercise-hints summary {
+  padding: 0.4rem 0.8rem;
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.exercise-hints details p {
+  margin: 0;
+  padding: 0 0.8rem 0.6rem;
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+}
+.exercise-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-bg);
+}
+.exercise-editor {
+  border-bottom: 1px solid var(--color-line);
+}
+.exercise-editor .cm-editor {
+  min-height: 9rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.exercise-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.exercise-verdict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin: var(--space-md) var(--space-md) 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.exercise-verdict-text {
+  display: grid;
+  gap: 2px;
+}
+.exercise-verdict-text strong {
+  font-size: var(--text-md);
+}
+.exercise-verdict-tip {
+  opacity: 0.85;
+}
+.exercise-verdict {
+  --v-ok: var(--color-success);
+  --v-warn: var(--level-advanced);
+  --v-bad: var(--color-error);
+}
+:root[data-theme="dark"] .exercise-verdict {
+  --v-ok: var(--color-mint-chalk);
+  --v-warn: var(--color-orange-chalk);
+  --v-bad: var(--color-coral-chalk);
+}
+.exercise-verdict[data-grading-status="correct"] {
+  --v: var(--v-ok);
+}
+.exercise-verdict[data-grading-status="incorrect"] {
+  --v: var(--v-warn);
+}
+.exercise-verdict[data-grading-status="unavailable"] {
+  --v: var(--v-bad);
+}
+.exercise-verdict[data-grading-status] {
+  border: 1px solid color-mix(in srgb, var(--v) 40%, transparent);
+  background: color-mix(in srgb, var(--v) 14%, var(--bg));
+  color: var(--v);
+}
+.exercise-verdict .btn {
+  flex: none;
+}
+.exercise-console {
+  flex: 1;
+  min-height: 8rem;
+  padding: var(--space-md);
+}
+.exercise-console .lesson-result .result-scroll {
+  max-height: 16rem;
+}
+.exercise-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 6rem;
+  margin: 0;
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-card);
+  color: var(--color-faint);
+  font-size: var(--text-sm);
+}
+@media (max-width: 900px) {
+  .exercise {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exercise-brief {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}
+
+/* ---------- One exercise at a time ----------
+   A numbered strip over a workbench that fits the screen: the brief scrolls on its own, the
+   result fills what the editor leaves, nothing pushes the next exercise down the page. */
+.learn-body[data-mode="practice"] {
+  gap: var(--space-md);
+}
+.exercise-deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.exercise-deck-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.exercise-deck-head .learn-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+.exercise-deck-head .meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.exercise-deck .exercise {
+  height: clamp(30rem, calc(100vh - 21rem), 46rem);
+}
+.exercise-deck .exercise-brief {
+  overflow-y: auto;
+}
+.exercise-deck .exercise-work {
+  min-height: 0;
+}
+.exercise-deck .exercise-editor {
+  flex: none;
+}
+.exercise-deck .exercise-editor .cm-editor {
+  height: 11rem;
+}
+.exercise-deck .exercise-editor .cm-scroller {
+  overflow: auto;
+}
+.exercise-deck .exercise-console {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.exercise-deck .exercise-console > .lesson-result {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+.exercise-deck .exercise-console .lesson-result .result-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+.exercise-deck .exercise-console > .query-error {
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .exercise-deck .exercise {
+    height: auto;
+  }
+  .exercise-deck .exercise-console {
+    min-height: 14rem;
+  }
+}
+
+.exercise-deck-head {
+  align-items: center;
+}
+.exercise-deck-head .meta {
+  flex: none;
+}
+
+/* The exercises in order: a numbered strip; one not yet open is locked until those before it
+   are right. */
+.exercise-strip {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px;
+}
+.exercise-deck .exercise-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  max-width: 16rem;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.exercise-deck .exercise-pill:hover:not(:disabled) {
+  border-color: var(--color-line-2);
+  color: var(--color-text);
+}
+.exercise-deck .exercise-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.exercise-deck .exercise-pill[aria-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+.exercise-pill-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.exercise-pill[aria-selected="true"] .exercise-pill-num {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.exercise-pill[data-done] .exercise-pill-num {
+  background: var(--color-success);
+  color: var(--color-on-strong);
+}
+.exercise-pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The editor and the result sit on the Sandbox's dark surface, as code does everywhere else. */
+.exercise-work {
+  background: var(--bg);
+  color: var(--text);
+}
+.exercise-work .exercise-toolbar {
+  background: var(--panel);
+}
+.exercise-work .exercise-editor .cm-editor {
+  background: var(--bg);
+}
+
+/* Every exercise right: the summary and the way on. */
+.practice-complete {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+}
+.practice-complete h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+}
+.practice-complete > p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--color-text-2);
+}
+.practice-complete-mark {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-success) 8%, transparent);
+}
+.practice-complete-mark svg {
+  width: 3rem;
+  height: 3rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-success);
+  fill: none;
+  stroke: var(--color-on-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-sizing: content-box;
+}
+:root[data-motion="on"] .practice-complete-mark {
+  animation: practice-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes practice-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.practice-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin: var(--space-xs) 0;
+}
+.practice-stats > div {
+  display: grid;
+  gap: 2px;
+  min-width: 8.5rem;
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+.practice-stats dt {
+  order: 2;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.practice-stats dd {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.practice-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+/* The editor shows its focus by its caret: no ring around the text, which only showed as a
+   coloured bar down its left edge. */
+:is(.ui, .app) .cm-editor :focus-visible,
+:is(.ui, .app) .cm-content:focus-visible {
+  outline: none;
+}
+
+/* SQL sets in JetBrains Mono wherever it is written or shown. */
+.cm-editor .cm-content,
+.cm-editor .cm-gutters,
+.lesson-sql,
+.sql-block pre,
+.sql-code {
+  font-family: var(--font-sql);
+}
+
+/* ---------- Home on the light theme: paper, not the dark board ----------
+   The landing and its Sandbox preview take the light roles; the dark board is the dark
+   theme's alone, so the two themes no longer look the same. */
+:root:not([data-theme="dark"]) .home-landing-content {
+  --landing-bg: var(--color-bg);
+  --landing-panel: var(--color-surface);
+  --landing-line: var(--color-line);
+  --landing-ink: var(--color-text);
+  --landing-muted: var(--color-muted);
+  --landing-accent: var(--color-accent);
+  --color-focus: var(--color-accent);
+  background-image: linear-gradient(90deg, #29251910 1px, transparent 1px),
+    linear-gradient(#29251910 1px, transparent 1px),
+    linear-gradient(90deg, #2925190a 1px, transparent 1px),
+    linear-gradient(#2925190a 1px, transparent 1px);
+}
+:root:not([data-theme="dark"]) .ui .home-introduction .btn-primary {
+  color: var(--color-accent-ink);
+}
+:root:not([data-theme="dark"]) .ui .home-introduction .btn-primary:hover {
+  background: var(--color-accent-strong);
+}
+:root:not([data-theme="dark"]) .chalk-plot polyline {
+  stroke: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+:root:not([data-theme="dark"]) .chalk-plot circle {
+  fill: var(--color-bg);
+  stroke: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+:root:not([data-theme="dark"]) .chalk-plot circle.lit {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+:root:not([data-theme="dark"]) .home-sandbox {
+  color-scheme: light;
+  border-color: var(--color-line);
+  background: var(--color-surface);
+  scrollbar-color: var(--color-line) var(--color-surface);
+}
+/* The way back to the lesson left open reads on either ground. */
+.ui .home-introduction .guest-resume {
+  border-color: var(--landing-line);
+  background: var(--landing-panel);
+  color: var(--landing-ink);
+}
+.ui .home-introduction .guest-resume:hover {
+  border-color: var(--landing-accent);
+  background: var(--landing-accent);
+  color: var(--landing-bg);
+}
+/* The code surface's own rules, named for the dark board, read the page's lines on light. */
+:root:not([data-theme="dark"]) :is(.home-sandbox, .unit-stepper, .exercise-work) {
+  --sandbox-shell: var(--color-bg);
+  --sandbox-line: var(--color-line);
+  --sandbox-control-line: var(--color-line-2);
+  --landing-muted: var(--color-muted);
+}
+
+:root:not([data-theme="dark"]) .home-introduction h1 span {
+  color: var(--color-accent);
+}
+.exercise-kbd {
+  margin-right: auto;
+  color: var(--color-faint);
+  font-size: var(--text-xs);
+}
+.exercise-kbd kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-inline);
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+}
+
+/* An exercise's tables: each one's columns, with type, key and meaning, to write against. */
+.exercise-schema {
+  display: grid;
+  gap: var(--space-xs);
+}
+.exercise-schema details {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.exercise-schema summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0.45rem 0.8rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.exercise-schema details[open] summary {
+  border-bottom: 1px solid var(--color-line);
+}
+.exercise-schema-desc {
+  flex-basis: 100%;
+  color: var(--color-faint);
+  font-size: var(--text-xs);
+}
+.exercise-schema .result-scroll {
+  max-height: 14rem;
+  overflow: auto;
+}
+.exercise-schema table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.exercise-schema :is(th, td) {
+  padding: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.exercise-schema tr:last-child td {
+  border-bottom: 0;
+}
+.exercise-schema thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.exercise-schema td:first-child {
+  white-space: nowrap;
+}
+.exercise-schema .schema-key {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: var(--radius-inline);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.exercise-schema-type {
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* The answer, on request: under the hints, with a way to put it in the editor. */
+.exercise-answer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.exercise-answer .lesson-sql {
+  width: 100%;
+  margin: 0;
+}
+.exercise-answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The brief scrolls as one column: none of its parts is squeezed to fit its height (the
+   Expected Output was squeezed to nothing under a tall schema). */
+.exercise-brief > * {
+  flex-shrink: 0;
+}
+.exercise-brief .exercise-expected .result-scroll {
+  max-height: 16rem;
+}
+
+/* The answer's explanation: a line on the whole, then each clause in run order. */
+.answer-explain {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.answer-explain p {
+  margin: 0;
+}
+.answer-explain-head {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.answer-explain ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.answer-explain li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: baseline;
+}
+.answer-clause {
+  color: var(--syntax-keyword);
+  font-family: var(--font-sql);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.answer-output {
+  padding-top: 6px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* ---------- Practice fits the screen ----------
+   On a wide screen the page does not scroll: the workbench takes the height under the step
+   bar, and the brief, the editor's result and the expected rows each scroll on their own. */
+@media (min-width: 901px) {
+  .unit.file-lesson.step-practice .unit-body {
+    overflow: hidden;
+  }
+  .unit.file-lesson.step-practice .unit-column {
+    height: 100%;
+    min-height: 0;
+    padding-block: var(--space-md);
+    overflow: hidden;
+  }
+  .unit.file-lesson.step-practice .learn-body[data-mode="practice"] {
+    flex: 1;
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-deck {
+    flex: 1;
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-deck > .exercise-panel:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise {
+    height: 100%;
+  }
+  .unit.file-lesson.step-practice .practice-complete {
+    overflow-y: auto;
+  }
+}
+
+.exercise-steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: 0;
+}
+.exercise-steps-track {
+  flex: none;
+}
+.exercise-steps-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+.exercise-steps-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+/* The verdict on the bar: one compact line beside the submit, coloured by its state. */
+.exercise-toolbar .exercise-verdict {
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.exercise-toolbar .exercise-verdict strong {
+  flex: none;
+  font-size: var(--text-sm);
+}
+.exercise-toolbar .exercise-verdict + .btn {
+  margin-left: var(--space-xs);
+}
+.lesson-result .result-head-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.lesson-result .result-head-end .btn {
+  padding-block: 2px;
+}
+
+/* An exercise's steps: a large dialog, the run order on top and the step's rows below. */
+.dialog.wide:has(.exercise-steps) {
+  width: min(1400px, calc(100% - 48px));
+  height: calc(100vh - 64px);
+}
+.dialog .dialog-body:has(.exercise-steps) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog .exercise-steps-body {
+  border: 0;
+}
+
+/* On a short screen the result keeps room for its rows: the editor gives up height first, and
+   below that the workbench keeps a floor and the page scrolls instead of squeezing the rows. */
+.exercise-deck .exercise-editor .cm-editor {
+  height: clamp(5.5rem, 18vh, 11rem);
+}
+.exercise-deck .exercise-console {
+  min-height: 12rem;
+}
+@media (min-width: 901px) {
+  .unit.file-lesson.step-practice .exercise-deck .exercise {
+    min-height: 30rem;
+  }
+  .unit.file-lesson.step-practice .unit-column {
+    overflow-y: auto;
+  }
+}
+/* The query above the steps takes its own lines, not an editor's height. */
+.exercise-steps-query {
+  flex: none;
+}
+.exercise-steps-query .cm-editor {
+  height: auto;
+  min-height: 0;
+  max-height: 8rem;
+}
+
+/* In the steps dialog the box scrolls both ways itself: a wide step table no longer hides
+   its own horizontal bar below the fold. */
+.exercise-steps-body .result-scroll.wide {
+  max-height: none;
+  overflow: visible;
+}
+.exercise-steps-body {
+  overflow: auto;
+}
+
+/* Room between the brief's scroll bar and the editor's line numbers. */
+.exercise-deck .exercise-editor .cm-gutters {
+  padding-left: 6px;
+}
+.exercise-deck .exercise-brief {
+  scrollbar-gutter: stable;
+  padding-right: var(--space-md);
+}
+
+/* ---------- The practice summary, refined ----------
+   A calm card: the mark, the title, one line, three figures in one row, and the way on as
+   the one strong button with the review as a plain link beside it. */
+.practice-complete {
+  gap: var(--space-sm);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+}
+.practice-complete-mark {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: var(--space-xs);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-success) 7%, transparent);
+}
+.practice-complete-mark svg {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.5rem;
+}
+.practice-complete h2 {
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+.practice-complete > p {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.practice-stats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  width: 100%;
+  max-width: 30rem;
+  margin: var(--space-md) 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.practice-stats > div {
+  min-width: 0;
+  padding: var(--space-md) var(--space-sm);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+}
+.practice-stats > div + div {
+  border-left: 1px solid var(--color-line);
+}
+.practice-stats dd {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.practice-stats dt {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.practice-complete-actions {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.practice-complete-actions .btn-large {
+  min-width: 14rem;
+  justify-content: center;
+}
+.practice-complete-actions .btn-quiet {
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.practice-complete-actions .btn-quiet:hover {
+  color: var(--color-text);
+}
+.exercise-steps-query.editor,
+.exercise-steps-query .cm-scroller {
+  height: auto;
+  min-height: 0;
+}
+
+/* ---------- Buttons: one family across the learning screens ----------
+   Rounded rectangles, not pills. The one primary action is a solid block with a soft lift
+   (the Sandbox's chalk yellow on the dark theme, the pine teal on the light one); a second
+   action is a quiet filled block with a hairline; a link-like action is plain text. */
+:root .ui .btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background-color: var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-line-2) 55%, transparent);
+  color: var(--color-text);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 0.15s, box-shadow 0.15s, color 0.15s, transform 0.1s;
+}
+:root .ui .btn:hover {
+  background-color: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+}
+:root .ui .btn-primary,
+:root .ui .btn-primary:hover {
+  --btn-fill: var(--color-accent);
+  background-color: var(--btn-fill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.25);
+  color: var(--color-accent-ink);
+}
+:root .ui .btn-primary:hover {
+  background-color: color-mix(in srgb, var(--btn-fill) 88%, white);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 3px 8px rgb(0 0 0 / 0.25);
+}
+:root[data-theme="dark"] .ui .btn-primary,
+:root[data-theme="dark"] .ui .btn-primary:hover {
+  --btn-fill: var(--color-yellow-chalk);
+  color: #1a2a22;
+}
+:root[data-theme="dark"] .ui .btn-primary:hover {
+  background-color: color-mix(in srgb, var(--btn-fill) 88%, white);
+}
+:root .ui .btn-quiet {
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-muted);
+}
+:root .ui .btn-quiet:hover {
+  background-color: var(--color-surface-2);
+  box-shadow: none;
+  color: var(--color-text);
+}
+:root .ui .btn:disabled,
+:root .ui .btn:disabled:hover {
+  background-color: var(--color-surface-2);
+  box-shadow: none;
+  color: var(--color-faint);
+  opacity: 0.7;
+}
+:root .ui .btn-small {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: var(--text-xs);
+}
+:root .ui .btn-large {
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-size: var(--text-md);
+}
+
+/* A verdict that is right says so in one small line; the result's head is one slim row. */
+.exercise-toolbar .exercise-verdict[data-grading-status="correct"] {
+  padding-block: 4px;
+}
+.exercise-toolbar .exercise-verdict span {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.exercise-console .lesson-result .result-head {
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  font-size: var(--text-xs);
+}
+.exercise-console .lesson-result .result-head-end .btn {
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+}
+.exercise-console {
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* ---------- The engine a query runs on ----------
+   Small spaced capitals with a dot: the dot pulses while the engine is live. */
+.exercise-editor {
+  position: relative;
+}
+.exercise-editor > .engine-badge {
+  position: absolute;
+  top: 7px;
+  left: 12px;
+  z-index: 2;
+}
+.engine-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--color-line-2) 60%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.engine-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-faint);
+}
+.engine-badge.live {
+  color: var(--color-text-2);
+}
+.engine-badge.live .engine-dot {
+  background: var(--color-success);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-success) 70%, transparent);
+}
+.engine-badge.live .engine-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-success);
+  opacity: 0;
+}
+.engine-badge.live .engine-dot::after {
+  animation: engine-pulse 2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .engine-badge.live .engine-dot::after {
+    animation: none;
+  }
+}
+@keyframes engine-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.dialog-head h2 .engine-badge {
+  margin-left: 6px;
+  font-size: 0.62rem;
+}
+
+/* The open exercise is a soft fill with its number lit: no bright ring around it, and keyboard
+   focus shows as the same soft fill rather than a ring the strip would clip. */
+.exercise-deck .exercise-pill[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+}
+.exercise-deck .exercise-pill:focus-visible {
+  outline: none;
+  border-color: transparent;
+  background: var(--color-accent-soft);
+}
+
+/* ---------- The workbench shares its height by what it holds ----------
+   The result takes the height its rows need (up to most of the column) and the editor takes
+   the rest, so a short result leaves no empty well under it. */
+@media (min-width: 901px) {
+  .unit.file-lesson.step-practice .exercise-deck .exercise-work {
+    display: flex;
+    flex-direction: column;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 9rem;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .sql-editor,
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor .cm-editor {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-toolbar {
+    flex: none;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-console {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 62%;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-console .exercise-empty {
+    height: auto;
+    min-height: 5rem;
+  }
+}
+@media (min-width: 901px) {
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .sql-editor {
+    display: flex;
+    flex-direction: column;
+  }
+}
+/* The engine label and format control share the toolbar above the query. */
+.exercise-editor .cm-content {
+  padding-right: 12px;
+}
+
+/* The verdict's line reads at the size of the text around it. */
+.exercise-toolbar .exercise-verdict {
+  font-size: var(--text-sm);
+}
+.exercise-toolbar .exercise-verdict strong {
+  font-size: var(--text-md);
+}
+.exercise-toolbar .exercise-verdict span {
+  font-size: var(--text-sm);
+  opacity: 0.9;
+}
+
+/* ---------- The lesson's three steps, compact, on every step ----------
+   Lesson, quiz and practice read as one small row of steps under the title, the same on all
+   three screens: the open step filled, a finished one ticked, no hairline across the page and
+   no second progress bar repeating the ticks. The workbench and the reading get the room. */
+.ui .unit-steps {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 0 var(--space-sm);
+  border: 0;
+}
+.ui .unit-steps .unit-course {
+  display: none;
+}
+.ui .unit-steps .step-bar {
+  gap: 4px;
+}
+.ui .unit-steps .step-item + .step-item,
+.ui .unit-steps .step-item + .step-item a {
+  flex: none;
+}
+.ui .unit-steps .step-item + .step-item a::before {
+  content: none;
+}
+.ui .unit-steps .step-item a {
+  gap: 7px;
+  min-height: 30px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+.ui .unit-steps .step-item a:hover {
+  border-color: var(--color-line-2);
+}
+.ui .unit-steps .step-no {
+  width: 22px;
+  height: 22px;
+  font-size: 0.7rem;
+}
+.ui .unit-steps .step-state {
+  display: none;
+}
+.ui .unit-steps .step-item.is-current a {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+}
+.ui .unit-steps .step-item.is-done .step-no {
+  background: color-mix(in srgb, var(--color-lime) 18%, transparent);
+}
+@media (min-width: 901px) {
+  /* The Sandbox caps its editor at 320px; the workbench's editor takes the room it is given. */
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .sql-editor {
+    max-height: none;
+  }
+}
+/* The strip scrolls sideways only: no vertical scroll arrows beside it. */
+.exercise-deck .exercise-strip {
+  overflow-y: hidden;
+}
+
+/* The steps share the title's meta line: the reading time on the left, the three steps right
+   after it, no row of their own. */
+.ui .unit-title {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: var(--space-lg);
+}
+.ui .unit-title > :is(nav, h1) {
+  flex-basis: 100%;
+}
+.ui .unit-title > .meta {
+  margin: 0;
+}
+.ui .unit-title > .unit-steps {
+  padding: 0;
+}
+
+/* ---------- No step bar: the steps lead on from their own ends ----------
+   The lesson ends with the way to its quiz, the quiz with the way to its practice (or back to
+   the lesson), the practice with the next lesson and a way back to the lesson or the quiz. */
+.unit.file-lesson .unit-steps {
+  display: none;
+}
+.practice-complete-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+.practice-gate {
+  max-width: 34rem;
+  margin: var(--space-2xl) auto 0;
+  text-align: center;
+}
+.practice-gate .quiz-actions {
+  justify-content: center;
+}
+
+/* The head's right side: the way back to the lesson or the quiz, where the course's progress
+   used to take a block of its own. */
+.unit-back {
+  display: flex;
+  justify-content: flex-end;
+  align-self: end;
+  gap: var(--space-xs);
+}
+.ui .unit-back .btn {
+  border: 1px solid var(--color-line);
+}
+
+/* ---------- The workbench's split: a fixed share, dragged on a bar ----------
+   The query takes its share of the height (remembered), the result the rest; the bar between
+   them moves the line. */
+.exercise-split {
+  display: none;
+}
+@media (min-width: 901px) {
+  .unit.file-lesson.step-practice .exercise-deck .exercise-editor {
+    flex: 0 0 var(--editor-share, 45%);
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-deck .exercise-console {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+  .exercise-deck .exercise-split {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 9px;
+    margin: -4px 0;
+    z-index: 3;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .exercise-deck .exercise-split::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 44px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-line-2);
+    opacity: 0.6;
+    transform: translateX(-50%);
+    transition: opacity 0.15s, background-color 0.15s;
+  }
+  .exercise-deck .exercise-split:hover::after,
+  .exercise-deck .exercise-split:focus-visible::after {
+    background: var(--color-accent);
+    opacity: 1;
+  }
+  .exercise-deck .exercise-split:focus-visible {
+    outline: none;
+  }
+}
+
+/* ---------- The verdict, plain ----------
+   No box: a small coloured mark, the word in its colour, the reason in the text's own. */
+.exercise-toolbar .exercise-verdict[data-grading-status] {
+  align-items: center;
+  gap: 4px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.exercise-toolbar .exercise-verdict strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--v);
+  font-weight: 600;
+}
+.exercise-verdict-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--v);
+  color: var(--bg);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.exercise-toolbar .exercise-verdict span:not(.exercise-verdict-icon) {
+  color: var(--text);
+  opacity: 0.8;
+}
+
+/* ---------- Choice activities: single choice, multiple select, matching ----------
+   Built on the quiz's options and the exercise card; matching pairs a fixed left column with
+   a right column put in order by dragging (or its arrows), as Hyperskill does. */
+.choice-help {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.matching-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.matching-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr);
+  align-items: center;
+}
+.matching-left {
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.matching-row.spare .matching-left {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-faint);
+  font-style: italic;
+}
+.matching-link {
+  color: var(--color-faint);
+  text-align: center;
+}
+.matching-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  cursor: grab;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.matching-right:hover {
+  border-color: var(--color-accent);
+}
+.matching-right.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+.matching[aria-disabled] .matching-right {
+  cursor: default;
+}
+.matching-grip {
+  color: var(--color-faint);
+  font-size: 0.8rem;
+  letter-spacing: -2px;
+}
+.matching-text {
+  flex: 1;
+  min-width: 0;
+}
+.matching-moves {
+  display: inline-flex;
+  gap: 2px;
+}
+.matching-moves button {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.matching-moves button:hover:not(:disabled) {
+  border-color: var(--color-line-2);
+  color: var(--color-text);
+}
+.matching-moves button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.choice-hints {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.choice-hints .hint-line {
+  width: 100%;
+  margin: 0;
+}
+
+/* A choice exercise in the practice: one card, the size of a quiz question. */
+.exercise-deck .exercise.choice-exercise {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: var(--space-xl);
+}
+.unit.file-lesson.step-practice .exercise-deck .exercise.choice-exercise {
+  height: auto;
+  overflow-y: auto;
+}
+.choice-card {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 48rem;
+}
+.choice-card .question {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+}
+.exercise-tag.kind {
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+}
+.choice-actions {
+  display: flex;
+  gap: var(--space-xs);
+}
+.choice-verdict[data-grading-status] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--text-sm);
+}
+.choice-verdict strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--v);
+}
+.choice-verdict > span {
+  color: var(--color-text-2);
+}
+.choice-verdict {
+  --v-ok: var(--color-success);
+  --v-warn: var(--level-advanced);
+  --v-bad: var(--color-error);
+}
+:root[data-theme="dark"] .choice-verdict {
+  --v-ok: var(--color-mint-chalk);
+  --v-warn: var(--color-orange-chalk);
+  --v-bad: var(--color-coral-chalk);
+}
+.choice-verdict .exercise-verdict-icon {
+  color: var(--color-bg);
+}
+.exercise-verdict.choice-verdict[data-grading-status] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.exercise-verdict.choice-verdict[data-grading-status] {
+  justify-content: flex-start;
+}

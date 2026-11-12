@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-quiz-where",
+      "type": "true_false",
+      "prompt": "WHERE total > 100 giữ dòng có total = 100.",
+      "options": [
+        {
+          "id": "true",
+          "text": "Đúng"
+        },
+        {
+          "id": "false",
+          "text": "Sai"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đã ghi nhận lựa chọn trong phiên này. Chưa có grading backend; chưa xác định đúng/sai."
+      }
+    }
+  ]
+}

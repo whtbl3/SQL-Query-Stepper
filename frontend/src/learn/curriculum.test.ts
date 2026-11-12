@@ -18,6 +18,7 @@ import {
   nextUnit,
   sectionCounts,
   sectionMinutes,
+  sectionOf,
   stepState,
   unitById,
   unitState,
@@ -31,21 +32,37 @@ function unit(id: string): Unit {
   return found;
 }
 
+const supersededPilots = new Set(contentIndex.lessons.flatMap((l) => l.supersedes_pilot_ids));
+
 describe("estimated learning time", () => {
   it("sums published file lessons and withholds incomplete chapter/course totals", () => {
     const basic = COURSES[0];
-    const pilot = basic.sections.find((section) => section.id === "sql-select-where-pilot");
-    expect(pilot).toBeDefined();
-    expect(sectionMinutes(pilot!)).toBe(11);
-    expect(sectionMinutes(basic.sections[0])).toBeNull();
-    expect(courseMinutes(basic)).toBeNull();
-    expect(courseMinutes(COURSES[1])).toBeNull();
-    expect(courseMinutes({ ...basic, sections: [pilot!] })).toBe(11);
+    const core = basic.sections.find((section) => section.id === "sql-co-ban-cot-loi");
+    expect(core).toBeDefined();
+    const total = (chapter: string) =>
+      contentIndex.lessons
+        .filter((l) => l.chapter_id === chapter)
+        .reduce((sum, l) => sum + l.estimated_minutes, 0);
+    expect(sectionMinutes(core!)).toBe(total("sql-co-ban-cot-loi"));
+    expect(sectionMinutes(basic.sections[0])).toBe(total("sql-du-lieu-database"));
+    // Basic and Intermediate are file lessons only, so their totals are known; Advanced's
+    // legacy units still being rewritten keep its total unknown.
+    const level = (id: string) =>
+      contentIndex.lessons
+        .filter((l) => l.level_id === id)
+        .filter((l) => !supersededPilots.has(l.id))
+        .reduce((sum, l) => sum + l.estimated_minutes, 0);
+    expect(courseMinutes(basic)).toBe(level("basic"));
+    expect(courseMinutes(COURSES[1])).toBe(level("intermediate"));
+    expect(courseMinutes(COURSES[2])).toBeNull();
+    expect(courseMinutes({ ...basic, sections: [basic.sections[0], core!] })).toBe(
+      total("sql-du-lieu-database") + total("sql-co-ban-cot-loi"),
+    );
   });
 });
 
 describe("the outline (spec 045)", () => {
-  it("preserves the legacy fifty unit numbers and appends file-backed units", () => {
+  it("numbers units by position and keeps legacy IDs, minus the lessons a replacement merged", () => {
     for (const course of COURSES) {
       const numbers = course.sections.flatMap((s) => s.units.map((u) => u.number));
       expect(numbers).toEqual(
@@ -58,48 +75,87 @@ describe("the outline (spec 045)", () => {
         .filter((u) => /^basic-\d{2}$|^intermediate-\d{2}$|^advanced-\d{2}$/.test(u.id));
       return ["lesson", "quiz", "practice"].map((k) => units.filter((u) => u.kind === k).length);
     });
+    // Basic keeps legacy IDs only for its 17 replacements (basic-50, once a practice, is Bài
+    // 18); Intermediate has none; Advanced is its legacy outline.
     expect(kinds).toEqual([
-      [29, 5, 16],
-      [27, 6, 17],
+      [17, 0, 0],
+      [0, 0, 0],
       [31, 8, 11],
     ]);
     expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
   });
 
-  it("matches the author's syllabus, titles as written without its marks", () => {
-    const blocks = syllabus.split(/^## KHÓA \d · /m).slice(1, 4);
-    COURSES.forEach((course, i) => {
-      const block = blocks[i].split("\n---")[0];
-      const rows = [...block.matchAll(/^### \d+\. (.+?)(?: \*\(.*\)\*)?\n(.+)$/gm)];
-      const legacySections = course.sections.filter(
-        (s) => !contentIndex.chapters.some((c) => c.id === s.id),
-      );
-      expect(rows.map((r) => r[1])).toEqual(legacySections.map((s) => s.title));
-      const titles = rows.flatMap((r) =>
-        r[2].split(" · ").map((part: string) =>
-          part
-            .replace(/\.$/, "")
-            .replace(/^\d\d (✅|↪️|🆕) /u, "")
-            .replace(/ \*\((có phần )?khái niệm\)\*$/, ""),
-        ),
-      );
-      if (course.id === "basic") titles[1] = "Bảng, khóa và các mối quan hệ";
-      expect(titles).toEqual(legacySections.flatMap((s) => s.units.map((u) => u.title)));
-    });
+  it("puts only the file lessons, Bài 01-18, on the Basic and Intermediate paths", () => {
+    for (const [i, level] of (["basic", "intermediate"] as const).entries()) {
+      const lessons = contentIndex.lessons
+        .filter((l) => l.level_id === level && !supersededPilots.has(l.id))
+        .map((l) => l.replaces_legacy_id ?? l.id);
+      const units = COURSES[i].sections.flatMap((s) => s.units);
+      expect(units.map((u) => u.id)).toEqual(lessons);
+      expect(units).toHaveLength(18);
+      expect(units.every((u) => u.kind === "lesson")).toBe(true);
+    }
+    // The knowledge map has every Intermediate lesson but the closing practice on a clause.
+    const unplaced = COURSES[1].sections
+      .flatMap((s) => s.units)
+      .filter((u) => !u.clause)
+      .map((u) => u.id);
+    expect(unplaced).toEqual(["sql-intermediate-thuc-hanh-tong-hop"]);
+    expect(unit("sql-basic-case-when").clause).toBe("select");
+    // The legacy units neither path kept are gone from it: their files and progress stay.
+    expect(unitById("basic-11")).toBeUndefined();
+    expect(unitById("basic-49")).toBeUndefined();
+    expect(unitById("intermediate-01")).toBeUndefined();
+    expect(new Set(UNITS.map((u) => u.id)).size).toBe(UNITS.length);
+  });
+
+  it("keeps Advanced as the author's syllabus, titles as written without its marks", () => {
+    const block = syllabus.split(/^## KHÓA \d · /m)[3].split("\n---")[0];
+    const rows = [...block.matchAll(/^### \d+\. (.+?)(?: \*\(.*\)\*)?\n(.+)$/gm)];
+    const titles = rows.flatMap((r) =>
+      r[2].split(" · ").map((part: string) =>
+        part
+          .replace(/\.$/, "")
+          .replace(/^\d\d (✅|↪️|🆕) /u, "")
+          .replace(/ \*\((có phần )?khái niệm\)\*$/, ""),
+      ),
+    );
+    const advanced = COURSES[2];
+    const units = advanced.sections.flatMap((s) => s.units);
+    expect(units).toHaveLength(titles.length);
+    for (const u of units) expect(u.title, u.id).toBe(titles[Number(u.id.slice(-2)) - 1]);
+    expect(rows.map((r) => r[1])).toEqual(advanced.sections.map((s) => s.title));
   });
 
   it("gives a lesson Learn, Quiz and Practice, a chapter quiz a quiz, a practice a practice", () => {
-    expect(unit("basic-16").title).toBe("ORDER BY");
-    expect(unit("basic-17").steps).toEqual(["learn", "quiz", "practice"]);
+    expect(unit("basic-16").title).toBe("ORDER BY, LIMIT và OFFSET");
+    expect(unit("basic-27").steps).toEqual(["learn", "quiz", "practice"]);
     expect(unit("basic-01").steps).toEqual(["learn", "quiz", "practice"]);
-    expect(unit("basic-11")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
-    expect(unit("basic-12")).toMatchObject({
+    expect(unit("advanced-05")).toMatchObject({ kind: "quiz", steps: ["quiz"] });
+    expect(unit("advanced-48")).toMatchObject({
       kind: "practice",
       steps: ["practice"],
     });
-    expect(unit("intermediate-46").kind).toBe("quiz");
-    expect(unit("intermediate-50").kind).toBe("practice");
+    expect(unit("advanced-47").kind).toBe("quiz");
     expect(unit("advanced-50").kind).toBe("practice");
+  });
+
+  it("keeps a chapter's new lessons in its order beside replacements, and lets a lesson take a practice's place", () => {
+    // Bài 18 takes legacy practice basic-50's ID (and progress) as a full lesson.
+    expect(unit("basic-50")).toMatchObject({
+      kind: "lesson",
+      steps: ["learn", "quiz", "practice"],
+      section: "sql-hoan-thien-sql-basic",
+    });
+    // Bài 16 has no legacy ID: it sits first in its chapter, not after the syllabus.
+    const chapter = COURSES[0].sections.filter((s) => s.id === "sql-hoan-thien-sql-basic");
+    expect(chapter).toHaveLength(1);
+    expect(chapter[0].units.map((u) => u.id)).toEqual([
+      "sql-basic-case-when",
+      "basic-45",
+      "basic-50",
+    ]);
+    expect(unit("sql-basic-case-when").number).toBe(16);
   });
 
   it("puts clauses on lessons and runs the Stepper only for SELECT", () => {
@@ -120,7 +176,9 @@ describe("the outline (spec 045)", () => {
   it("has lesson files only for units that exist, with only the unit's steps", () => {
     for (const [id, meta] of Object.entries(META)) {
       const u = unitById(id);
-      expect(u).toBeDefined();
+      // Legacy Basic/Intermediate files no path keeps (kept on disk) have no unit.
+      if (!u && /^(basic|intermediate)-\d\d$/.test(id)) continue;
+      expect(u, id).toBeDefined();
       for (const step of meta.has) expect(u?.steps, `${id} ${step}`).toContain(step);
     }
     expect(hasContent(unit("basic-04"), "learn")).toBe(true);
@@ -138,82 +196,86 @@ describe("the outline (spec 045)", () => {
 });
 
 describe("steps and units", () => {
-  const written: HasContent = (u) => u.id === "basic-10";
+  const written: HasContent = (u) => u.id === "advanced-46";
 
   it("knows each step's state", () => {
-    const p = markSkipped(markDone(emptyProgress(), "basic-10/learn"), "basic-10/quiz");
-    expect(stepState(unit("basic-10"), "learn", written, p)).toBe("done");
-    expect(stepState(unit("basic-10"), "quiz", written, p)).toBe("skipped");
-    expect(stepState(unit("basic-10"), "practice", written, p)).toBe("open");
-    expect(stepState(unit("basic-17"), "learn", written, p)).toBe("no-content");
+    const p = markSkipped(markDone(emptyProgress(), "advanced-46/learn"), "advanced-46/quiz");
+    expect(stepState(unit("advanced-46"), "learn", written, p)).toBe("done");
+    expect(stepState(unit("advanced-46"), "quiz", written, p)).toBe("skipped");
+    expect(stepState(unit("advanced-46"), "practice", written, p)).toBe("open");
+    expect(stepState(unit("basic-27"), "learn", written, p)).toBe("no-content");
     expect(stepState(unit("advanced-07"), "practice", written, p)).toBe("unavailable");
   });
 
   it("finishes a unit when every available step is done or skipped", () => {
-    const u = unit("basic-10");
+    const u = unit("advanced-46");
     expect(unitState(u, written, emptyProgress())).toBe("not-started");
-    expect(unitState(unit("basic-17"), written, emptyProgress())).toBe("no-content");
-    let p = visit(emptyProgress(), "basic-10/learn");
+    expect(unitState(unit("basic-27"), written, emptyProgress())).toBe("no-content");
+    let p = visit(emptyProgress(), "advanced-46/learn");
     expect(unitState(u, written, p)).toBe("in-progress");
-    p = markDone(markDone(p, "basic-10/learn"), "basic-10/practice");
+    p = markDone(markDone(p, "advanced-46/learn"), "advanced-46/practice");
     expect(unitState(u, written, p)).toBe("in-progress");
-    expect(unitState(u, written, markSkipped(p, "basic-10/quiz"))).toBe("skipped");
-    expect(unitState(u, written, markDone(p, "basic-10/quiz"))).toBe("done");
+    expect(unitState(u, written, markSkipped(p, "advanced-46/quiz"))).toBe("skipped");
+    expect(unitState(u, written, markDone(p, "advanced-46/quiz"))).toBe("done");
     // Beyond SELECT the practice is not available, so Learn and Quiz finish the lesson.
     const a = markDone(markDone(emptyProgress(), "advanced-07/learn"), "advanced-07/quiz");
     expect(unitState(unit("advanced-07"), written, a)).toBe("done");
   });
 
   it("opens a unit at its first step not done", () => {
-    const p = markDone(emptyProgress(), "basic-10/learn");
-    expect(firstOpenStep(unit("basic-10"), written, p)).toBe("quiz");
+    const p = markDone(emptyProgress(), "advanced-46/learn");
+    expect(firstOpenStep(unit("advanced-46"), written, p)).toBe("quiz");
   });
 
   it("goes on to the next unit, chapter quizzes included, passing over what cannot be done", () => {
     let p = emptyProgress();
-    p = markDone(p, "basic-11/quiz");
-    expect(nextUnit("basic", written, emptyProgress(), "basic-10")?.id).toBe("basic-11");
-    expect(nextUnit("basic", written, p, "basic-10")?.id).toBe("basic-12");
+    p = markDone(p, "advanced-47/quiz");
+    expect(nextUnit("advanced", written, emptyProgress(), "advanced-46")?.id).toBe("advanced-47");
+    expect(nextUnit("advanced", written, p, "advanced-46")?.id).toBe("advanced-48");
     expect(nextUnit("basic", written, emptyProgress())?.id).toBe("basic-01");
     expect(nextUnit("advanced", written, emptyProgress(), "advanced-05")?.id).toBe("advanced-07");
   });
 
   it("continues at the step opened last, or the next unit once it is finished", () => {
     expect(continueTarget(written, emptyProgress())).toBeNull();
-    let p = visit(emptyProgress(), "basic-10/quiz");
+    let p = visit(emptyProgress(), "advanced-46/quiz");
     expect(continueTarget(written, p)).toMatchObject({
-      unit: { id: "basic-10" },
+      unit: { id: "advanced-46" },
       step: "quiz",
     });
-    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
+    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `advanced-46/${s}`);
     expect(continueTarget(written, p)).toMatchObject({
-      unit: { id: "basic-11" },
+      unit: { id: "advanced-47" },
       step: "quiz",
     });
-    expect(continueTarget(written, p, "intermediate")?.unit.id).toBe("intermediate-01");
+    expect(continueTarget(written, p, "intermediate")?.unit.id).toBe("sql-intermediate-inner-join");
   });
 
   it("counts units done in a course and in a chapter", () => {
     let p = emptyProgress();
-    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `basic-10/${s}`);
+    for (const s of ["learn", "quiz", "practice"]) p = markDone(p, `advanced-46/${s}`);
+    // Basic is its 18 lessons, no chapter quiz or practice of its own.
     expect(courseCounts(COURSES[0], written, p)).toEqual({
-      units:
-        50 +
-        contentIndex.lessons.filter((l) => l.level_id === "basic" && !l.replaces_legacy_id).length,
-      done: 1,
-      withContent: 1,
-      lessons:
-        29 +
-        contentIndex.lessons.filter((l) => l.level_id === "basic" && !l.replaces_legacy_id).length,
-      quizzes: 5,
-      practices: 16,
-    });
-    expect(sectionCounts(COURSES[0].sections[1], written, p)).toMatchObject({
-      units: 12,
-      done: 1,
+      units: 18,
+      done: 0,
+      withContent: 0,
+      lessons: 18,
+      quizzes: 0,
+      practices: 0,
     });
     // Nine Advanced practices beyond SELECT cannot be done here, so they are not counted.
-    expect(courseCounts(COURSES[2], written, p).units).toBe(41);
+    expect(courseCounts(COURSES[2], written, p)).toEqual({
+      units: 41,
+      done: 1,
+      withContent: 1,
+      lessons: 31,
+      quizzes: 8,
+      practices: 11,
+    });
+    expect(sectionCounts(sectionOf(unit("advanced-46"))!, written, p)).toMatchObject({
+      units: 9,
+      done: 1,
+    });
   });
 });
 

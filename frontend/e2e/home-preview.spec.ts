@@ -6,17 +6,24 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const HOME_TITLE = "Học dữ liệu. Hiểu cách nó vận hành.";
 
 test("Trang chủ dùng bố cục Hybrid V8 và bảng màu Chalk", async ({ page }) => {
+  // The dark board is the dark theme's; the light theme puts Home on paper.
   await page.goto("/");
+  await expect(page.locator(".home-landing-content")).toHaveCSS(
+    "background-color",
+    "rgb(246, 241, 227)",
+  );
+  await page.evaluate(() => localStorage.setItem("chalkline.theme", "dark"));
+  await page.reload();
   const hero = page.locator(".home-landing-content");
   const heading = hero.getByRole("heading", { name: HOME_TITLE });
   const sandbox = hero.getByRole("region", { name: "Sandbox" });
   await expect(sandbox.getByRole("table")).toBeVisible();
   await expect(sandbox.getByRole("heading", { name: "Sandbox", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(hero).toHaveCSS("background-color", "rgb(11, 46, 42)");
+  await expect(hero).toHaveCSS("background-color", "rgb(14, 34, 41)");
   await expect(hero.getByRole("link", { name: "Khám phá khóa học" })).toHaveCSS(
     "background-color",
-    "rgb(241, 211, 139)",
+    "rgb(169, 211, 229)",
   );
   for (const width of [1920, 1440, 800, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });

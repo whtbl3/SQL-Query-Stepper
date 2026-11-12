@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-12-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "SUM(unit_price) OVER() khác SUM(unit_price) không OVER ở điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ dòng chi tiết"
+        },
+        {
+          "id": "b",
+          "text": "Tự cập nhật bảng"
+        },
+        {
+          "id": "c",
+          "text": "Tự tạo index"
+        },
+        {
+          "id": "d",
+          "text": "Bỏ mọi NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn những phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PARTITION BY chia nhóm tính độc lập"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY trong OVER có thể xác định thứ tự tính"
+        },
+        {
+          "id": "c",
+          "text": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW lấy tối đa ba dòng"
+        },
+        {
+          "id": "d",
+          "text": "2 PRECEDING nghĩa hai ngày trước"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "PARTITION BY"
+        },
+        {
+          "id": "l2",
+          "text": "ORDER BY trong OVER"
+        },
+        {
+          "id": "l3",
+          "text": "ROWS frame"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Phạm vi dòng tính toán"
+        },
+        {
+          "id": "r2",
+          "text": "Chia partition độc lập"
+        },
+        {
+          "id": "r3",
+          "text": "Sắp thứ tự tính"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "SUM(...) OVER(ORDER BY ... ROWS UNBOUNDED PRECEDING...) thường tính gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Running Total"
+        },
+        {
+          "id": "b",
+          "text": "Distinct count"
+        },
+        {
+          "id": "c",
+          "text": "JOIN"
+        },
+        {
+          "id": "d",
+          "text": "Index"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

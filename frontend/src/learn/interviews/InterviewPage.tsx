@@ -1,0 +1,1197 @@
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Dialog } from "../../Dialog";
+import { ErrorNote } from "../../ErrorNote";
+import { SqlEditor, type SqlSchema } from "../../SqlEditor";
+import { ExerciseSteps } from "../../content/ExerciseSteps";
+import { Instructions } from "../../content/Instructions";
+import { EngineBadge } from "../../content/LessonRenderer";
+import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
+import {
+  ExpectedOutputTable,
+  ResultComparison,
+  SampleRowsTable,
+} from "../../content/ResultComparison";
+import type { ExpectedOutput, QueryResult } from "../../content/adapters";
+import type { MarkdownNode } from "../../content/contract";
+import { speak, speaking } from "../../lang";
+import "../../content/practice-editor.css";
+import "../code-surface.css";
+import { FilterSelect } from "../FilterSelect";
+import { SqlCode } from "../SqlCode";
+import { hrefOf } from "../router";
+import { Md } from "./Md";
+import "./interviews.css";
+
+type Lang = "vi" | "en";
+type Text = Record<Lang, string>;
+interface Case {
+  id: string;
+  title: Text;
+  prompt: Text;
+  difficulty: "Easy" | "Medium" | "Hard";
+  topic: string;
+  minutes: number;
+  tables: string[];
+  starter: string;
+  ordered: boolean;
+  expected: { columns: string[]; rows: QueryResult["rows"] };
+  hints: Record<Lang, string[]>;
+  reference: { provider: string; company: string; title: string; url: string };
+  /** Local study copies only (never in the committed catalogue). */
+  source?: string;
+  /** sql-practice: the problem's pattern, shown under its title in the library. */
+  pattern?: string;
+  prompt_blocks?: MarkdownNode[];
+  hint_blocks?: MarkdownNode[][];
+  table_data?: Record<string, Table>;
+  runnable?: boolean;
+  gradable?: boolean;
+}
+interface Table {
+  columns: [string, string][];
+  rows: QueryResult["rows"];
+}
+interface Catalog {
+  schema_version: number;
+  cases: Case[];
+  tables: Record<string, Table>;
+}
+interface Solution {
+  sql: string;
+  explanation: Record<Lang, string[]>;
+  blocks?: MarkdownNode[] | null;
+}
+interface RunResult extends QueryResult {
+  elapsed_ms: number;
+  verdict?: "correct" | "incorrect";
+  /** sql-practice: each hidden data set, run once the visible one passes. */
+  /** Submit only: whether the sample data set matches. */
+  sample_passed?: boolean;
+  /** sql-practice: every hidden data set, with its rows so a miss can be read. */
+  hidden?: HiddenCase[];
+}
+interface HiddenCase {
+  name: string;
+  passed: boolean;
+  error?: string;
+  tables: Record<string, Table>;
+  expected: { columns: string[]; rows: QueryResult["rows"] };
+  columns?: string[];
+  rows?: QueryResult["rows"];
+}
+type Cell = QueryResult["rows"][number][number];
+function cellKey(value: Cell) {
+  if (value === null || value === undefined) return "\u0000null";
+  if (typeof value === "number") return String(Number(value));
+  if (typeof value === "string" && /^-?\d+(\.\d+)?$/.test(value)) return String(Number(value));
+  return String(value);
+}
+/** Which rows of each side have no partner on the other: by position when the order is
+ *  asked for, as a multiset otherwise. Different columns make every row a miss. */
+function missRows(
+  output: { columns: string[]; rows: QueryResult["rows"] },
+  expected: { columns: string[]; rows: QueryResult["rows"] },
+  ordered: boolean,
+) {
+  const sameColumns =
+    output.columns.map((c) => c.toLowerCase()).join("\u0001") ===
+    expected.columns.map((c) => c.toLowerCase()).join("\u0001");
+  const key = (row: Cell[]) => row.map(cellKey).join("\u0001");
+  if (!sameColumns)
+    return { output: output.rows.map(() => true), expected: expected.rows.map(() => true) };
+  if (ordered)
+    return {
+      output: output.rows.map((row, i) => !expected.rows[i] || key(row) !== key(expected.rows[i])),
+      expected: expected.rows.map((row, i) => !output.rows[i] || key(row) !== key(output.rows[i])),
+    };
+  const left = new Map<string, number>();
+  for (const row of expected.rows) left.set(key(row), (left.get(key(row)) ?? 0) + 1);
+  const outputMiss = output.rows.map((row) => {
+    const n = left.get(key(row)) ?? 0;
+    if (n > 0) left.set(key(row), n - 1);
+    return n === 0;
+  });
+  const right = new Map<string, number>();
+  for (const row of output.rows) right.set(key(row), (right.get(key(row)) ?? 0) + 1);
+  const expectedMiss = expected.rows.map((row) => {
+    const n = right.get(key(row)) ?? 0;
+    if (n > 0) right.set(key(row), n - 1);
+    return n === 0;
+  });
+  return { output: outputMiss, expected: expectedMiss };
+}
+/** A small table of one data set; the rows with no partner on the other side are red. */
+function CaseTable({
+  title,
+  columns,
+  rows,
+  miss,
+}: {
+  title: string;
+  columns: string[];
+  rows: QueryResult["rows"];
+  miss?: boolean[];
+}) {
+  return (
+    <section className="iv-case-table">
+      <header>
+        <span>{title}</span>
+        <span>
+          {rows.length} {rows.length === 1 ? "row" : "rows"}
+        </span>
+      </header>
+      <div className="iv-case-scroll">
+        <table>
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th key={column}>{column}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: rows of a fixed data set
+              <tr key={index} data-miss={miss?.[index] || undefined}>
+                {row.map((value, at) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
+                  <td key={at} className={value === null ? "null" : undefined}>
+                    {value === null ? "NULL" : String(value)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
+  const output = { columns: test.columns ?? [], rows: test.rows ?? [] };
+  const miss = test.error ? null : missRows(output, test.expected, ordered);
+  return (
+    <div className="iv-case">
+      <p className="iv-case-head">Failed test case</p>
+      <div className="iv-case-grid">
+        <div className="iv-case-inputs">
+          {Object.entries(test.tables).map(([name, table]) => (
+            <CaseTable
+              key={name}
+              title={`Input · ${name}`}
+              columns={table.columns.map(([column]) => column)}
+              rows={table.rows}
+            />
+          ))}
+        </div>
+        <div className="iv-case-compare">
+          {test.error ? (
+            <div className="iv-query-error" role="alert">
+              <strong>Query error</strong>
+              <p>{test.error}</p>
+            </div>
+          ) : (
+            <CaseTable
+              title="Your output"
+              columns={output.columns}
+              rows={output.rows}
+              miss={miss?.output}
+            />
+          )}
+          <CaseTable
+            title="Expected"
+            columns={test.expected.columns}
+            rows={test.expected.rows}
+            miss={miss?.expected}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+let request: Promise<Catalog> | null = null;
+
+/** A query that did not run: DuckDB's message, what kind it is and the line it points at. */
+class QueryError extends Error {
+  constructor(
+    message: string,
+    readonly kind: string,
+    readonly line: number | null,
+  ) {
+    super(message);
+  }
+}
+async function json<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, { credentials: "same-origin", ...init });
+  const value = await response.json();
+  if (!response.ok) {
+    const detail = value.detail;
+    if (detail && typeof detail === "object" && typeof detail.message === "string")
+      throw new QueryError(detail.message, detail.kind ?? "duckdb", detail.line ?? null);
+    throw new Error(typeof detail === "string" ? detail : "Unable to load this request.");
+  }
+  return value as T;
+}
+function library() {
+  request ??= json<Catalog>("/api/interviews").catch((error) => {
+    request = null;
+    throw error;
+  });
+  return request;
+}
+function stored(key: string, fallback: string) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* The workspace remains usable without storage. */
+  }
+}
+function fold(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replaceAll("đ", "d");
+}
+function savedPasses(): string[] {
+  try {
+    const value: unknown = JSON.parse(stored("chalkline.interviews.passed", "[]"));
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+/** The workspace's words: English in both (spec 056); the VI / EN switch changes only the
+ *  problem's own text. */
+const ENGLISH = {
+  title: "SQL interviews.",
+  lead: "Find the grain. Explain your query.",
+  intro:
+    "Practice the SQL patterns used in data interviews. Read in Vietnamese or English, run queries against sample data, then work through an original explanation.",
+  library: "Problem library",
+  search: "Search problems, tags or patterns…",
+  topic: "Skill",
+  allTopics: "All skills",
+  difficulty: "Difficulty",
+  allLevels: "All levels",
+  allTags: "All",
+  problems: "problems",
+  problemsShort: "problems",
+  doneShort: "done",
+  ungraded: "not graded",
+  problem: "Problem",
+  reference: "Reference",
+  passed: "Sample checks passed",
+  practice: "Practice",
+  empty: "No matching problems. Try another search or filter.",
+  back: "Library",
+  crumb: "Interviews",
+  choose: "Choose another problem",
+  searchShort: "Search problems…",
+  task: "Task",
+  hint: "Hint",
+  solution: "Show answer",
+  loadingAnswer: "Loading answer…",
+  answer: "Answer",
+  explanation: "Explanation",
+  done: "Solved",
+  next: "Next problem →",
+  time: "Time",
+  loading: "Loading interview library…",
+  retry: "Retry",
+  notFound: "Problem not found.",
+  table: "Table",
+  column: "Column",
+  type: "Type",
+  sample: "Sample rows",
+  levels: { Easy: "Easy", Medium: "Medium", Hard: "Hard" },
+};
+const COPY = { vi: ENGLISH, en: ENGLISH };
+
+export function InterviewPage({ caseId }: { caseId?: string }) {
+  const [lang, setLang] = useState<Lang>(() =>
+    stored("chalkline.interviews.language", "en") === "vi" ? "vi" : "en",
+  );
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState<string | null>(null);
+  const [difficulty, setDifficulty] = useState<string | null>(null);
+  const [passed, setPassed] = useState(savedPasses);
+  const copy = COPY[lang];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed library request.
+  useEffect(() => {
+    let live = true;
+    setError("");
+    library().then(
+      (value) => {
+        if (live) setCatalog(value);
+      },
+      (reason: unknown) => {
+        if (live) setError(reason instanceof Error ? reason.message : String(reason));
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [revision]);
+  const language = (
+    <fieldset className="iv-language" aria-label="Language">
+      {(["vi", "en"] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={lang === value}
+          onClick={() => {
+            setLang(value);
+            save("chalkline.interviews.language", value);
+          }}
+        >
+          {value.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
+  );
+  if (!catalog)
+    return (
+      <main className="ui page iv-page">
+        <div className="iv-loading">
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              <button className="btn" type="button" onClick={() => setRevision(revision + 1)}>
+                {copy.retry}
+              </button>
+            </>
+          ) : (
+            <p aria-busy="true">{copy.loading}</p>
+          )}
+        </div>
+      </main>
+    );
+  const selected = caseId ? catalog.cases.find((item) => item.id === caseId) : null;
+  if (caseId)
+    return selected ? (
+      <InterviewWorkspace
+        key={caseId}
+        exercise={selected}
+        catalog={catalog}
+        lang={lang}
+        language={language}
+        passed={passed.includes(caseId)}
+        onPass={() => {
+          setPassed((before) => {
+            const next = [...new Set([...before, caseId])];
+            save("chalkline.interviews.passed", JSON.stringify(next));
+            return next;
+          });
+        }}
+      />
+    ) : (
+      <main className="ui page iv-page">
+        <h1>{copy.notFound}</h1>
+        <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.back}</a>
+      </main>
+    );
+  const needle = fold(query.trim());
+  const shown = catalog.cases.filter(
+    (item) =>
+      (!difficulty || item.difficulty === difficulty) &&
+      fold(
+        [item.title.vi, item.title.en, item.prompt[lang], item.topic, item.pattern ?? ""].join(" "),
+      ).includes(needle),
+  );
+  // Sections by tag, in the order the tags first appear in the catalogue.
+  const tags = [...new Set(catalog.cases.map((item) => item.topic))];
+  const groups = tags
+    .map((tag) => ({ tag, cases: shown.filter((item) => item.topic === tag) }))
+    .filter((group) => group.cases.length > 0 && (!topic || group.tag === topic));
+  const solved = (item: Case) => passed.includes(item.id);
+  return (
+    <main className="ui page iv-page" lang={lang}>
+      <header className="iv-library-head">
+        <div>
+          <p className="iv-eyebrow">Practice / Interviews</p>
+          <h1>
+            {copy.title}
+            <span>{copy.lead}</span>
+          </h1>
+          <p className="iv-intro">{copy.intro}</p>
+        </div>
+        {language}
+      </header>
+      <div className="iv-library-stats">
+        <span>
+          <strong>{catalog.cases.length}</strong> {copy.problems}
+        </span>
+        <span>
+          <strong>{tags.length}</strong> tag
+        </span>
+        <span>
+          <strong>{catalog.cases.filter(solved).length}</strong> {copy.passed.toLowerCase()}
+        </span>
+      </div>
+      <section className="iv-catalog" aria-label={copy.library}>
+        <div className="iv-filters">
+          <label className="iv-search">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <span className="visually-hidden">{copy.search}</span>
+            <input
+              type="search"
+              value={query}
+              placeholder={copy.search}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <FilterSelect
+            locale={lang}
+            label={copy.difficulty}
+            allLabel={copy.allLevels}
+            countWord={copy.difficulty}
+            options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
+              id,
+              label: copy.levels[id],
+            }))}
+            value={difficulty}
+            onChange={setDifficulty}
+          />
+        </div>
+        <nav className="iv-tags" aria-label="Tags">
+          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
+            {copy.allTags} <span>{shown.length}</span>
+          </button>
+          {tags.map((tag) => {
+            const count = shown.filter((item) => item.topic === tag).length;
+            return (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={topic === tag}
+                disabled={count === 0}
+                onClick={() => setTopic(topic === tag ? null : tag)}
+              >
+                {tag} <span>{count}</span>
+              </button>
+            );
+          })}
+        </nav>
+        {groups.map((group) => (
+          <section
+            key={group.tag}
+            className="iv-group"
+            aria-labelledby={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}
+          >
+            <header className="iv-group-head">
+              <h2 id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}>{group.tag}</h2>
+              <span>
+                {group.cases.length} {copy.problemsShort} · {group.cases.filter(solved).length}/
+                {group.cases.length} {copy.doneShort}
+              </span>
+            </header>
+            <ol className="iv-rows">
+              {group.cases.map((item, index) => (
+                <li key={item.id} data-passed={solved(item) || undefined}>
+                  <span className="iv-state" aria-label={solved(item) ? copy.passed : undefined}>
+                    {solved(item) ? <PracticeStatusIcon /> : <span className="iv-open" />}
+                  </span>
+                  <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
+                  {/* The link covers the whole row: a click anywhere opens the problem. */}
+                  <a
+                    className="iv-problem-title"
+                    href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+                  >
+                    {item.title[lang]}
+                  </a>
+                  <span className="iv-pattern">
+                    {[item.pattern, item.gradable === false && copy.ungraded]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
+                    {copy.levels[item.difficulty]}
+                  </span>
+                  <span className="iv-duration">{item.minutes} min</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        {groups.length === 0 && <p className="iv-empty">{copy.empty}</p>}
+      </section>
+    </main>
+  );
+}
+
+const BRIEF_SHARE_KEY = "chalkline.exercise-brief-share";
+const EDITOR_SHARE_KEY = "chalkline.exercise-editor-share";
+function share(key: string, low: number, high: number, fallback: number) {
+  const value = Number.parseFloat(stored(key, ""));
+  return value >= low && value <= high ? value : fallback;
+}
+
+/** The title of the problem opens a list of every problem, by skill, as a lesson's practice
+ *  title opens its topics (PracticeTopicPicker). */
+function ProblemPicker({
+  exercise,
+  catalog,
+  lang,
+}: { exercise: Case; catalog: Catalog; lang: Lang }) {
+  const copy = COPY[lang];
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const menuId = useId();
+  const needle = fold(query.trim());
+  const groups = [...new Set(catalog.cases.map((item) => item.topic))]
+    .map((topic) => ({
+      topic,
+      cases: catalog.cases.filter(
+        (item) =>
+          item.topic === topic &&
+          fold(`${item.title.vi} ${item.title.en} ${item.topic}`).includes(needle),
+      ),
+    }))
+    .filter((group) => group.cases.length > 0);
+  useEffect(() => {
+    if (!open) return;
+    search.current?.focus();
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+  return (
+    <div
+      className="practice-topic-picker"
+      ref={root}
+      onBlur={(event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (!open) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+          trigger.current?.focus();
+          return;
+        }
+        const links = Array.from(
+          root.current?.querySelectorAll<HTMLAnchorElement>(".practice-topic-option") ?? [],
+        );
+        const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+        if (event.key === "ArrowDown" || (event.key === "ArrowUp" && at >= 0)) {
+          event.preventDefault();
+          links[(at + (event.key === "ArrowDown" ? 1 : links.length - 1)) % links.length]?.focus();
+        }
+      }}
+    >
+      <h1 id="unit-title" aria-label={exercise.title[lang]}>
+        <button
+          type="button"
+          className="practice-topic-trigger"
+          ref={trigger}
+          aria-label={copy.choose}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => {
+            setQuery("");
+            setOpen(!open);
+          }}
+        >
+          {exercise.title[lang]}
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+      </h1>
+      {open && (
+        <dialog open id={menuId} className="practice-topic-menu" aria-label={copy.library}>
+          <div className="practice-topic-search">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+            <input
+              ref={search}
+              type="search"
+              aria-label={copy.search}
+              placeholder={copy.searchShort}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <div className="practice-topic-options">
+            {groups.map((group) => (
+              <section key={group.topic} aria-label={group.topic}>
+                <h2>{group.topic}</h2>
+                {group.cases.map((item) => (
+                  <a
+                    key={item.id}
+                    href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+                    className="practice-topic-option"
+                    aria-current={item.id === exercise.id ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    <span>{item.title[lang]}</span>
+                    {item.id === exercise.id && (
+                      <svg
+                        viewBox="0 0 20 20"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.5" />
+                      </svg>
+                    )}
+                  </a>
+                ))}
+              </section>
+            ))}
+            {groups.length === 0 && <p className="practice-topic-empty">{copy.empty}</p>}
+          </div>
+        </dialog>
+      )}
+    </div>
+  );
+}
+
+/** One problem, laid out as a lesson's practice step (UnitPage + ExerciseRenderer): the page
+ *  head with the way back, then the card with the brief, the editor and the result. */
+function InterviewWorkspace({
+  exercise,
+  catalog,
+  lang,
+  language,
+  passed,
+  onPass,
+}: {
+  exercise: Case;
+  catalog: Catalog;
+  lang: Lang;
+  language: React.ReactNode;
+  passed: boolean;
+  onPass: () => void;
+}) {
+  // The workspace's own words (Run SQL, Results, errors) are English, as a judge's are; the
+  // language the app spoke before comes back when the workspace closes.
+  const spokeBefore = useRef(speaking());
+  speak("en");
+  useEffect(() => {
+    const before = spokeBefore.current;
+    return () => speak(before);
+  }, []);
+  const copy = COPY[lang];
+  const draftKey = `chalkline.interviews.sql.${exercise.id}`;
+  const [sql, setSql] = useState(() => stored(draftKey, exercise.starter));
+  const latest = useRef(sql);
+  latest.current = sql;
+  const [result, setResult] = useState<(RunResult & { sql: string; graded: boolean }) | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<{ message: string; kind: string; line: number | null } | null>(
+    null,
+  );
+  const [solution, setSolution] = useState<Solution | null>(null);
+  const [solutionError, setSolutionError] = useState("");
+  const [loadingSolution, setLoadingSolution] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
+  const work = useRef<HTMLDivElement>(null);
+  const [briefShare, setBriefShare] = useState(() => share(BRIEF_SHARE_KEY, 0.2, 0.6, 0.3));
+  const [editorShare, setEditorShare] = useState(() => share(EDITOR_SHARE_KEY, 0.2, 0.8, 0.6));
+  useEffect(() => () => controller.current?.abort(), []);
+  const tableOf = (name: string) => exercise.table_data?.[name] ?? catalog.tables[name];
+  const runnable = exercise.runnable !== false;
+  const gradable = runnable && exercise.gradable !== false;
+  const at = catalog.cases.indexOf(exercise);
+  const next = catalog.cases[at + 1];
+  const schema = useMemo<SqlSchema>(
+    () =>
+      Object.fromEntries(
+        exercise.tables.map((name) => [
+          name,
+          {
+            self: { label: name, type: "class", detail: "Table" },
+            children: (exercise.table_data?.[name] ?? catalog.tables[name]).columns.map(
+              ([label, detail]) => ({
+                label,
+                detail,
+                type: "property",
+              }),
+            ),
+          },
+        ]),
+      ),
+    [exercise.tables, exercise.table_data, catalog.tables],
+  );
+  const names = useMemo(
+    () =>
+      new Set([
+        ...exercise.tables,
+        ...exercise.tables.flatMap((name) =>
+          (exercise.table_data?.[name] ?? catalog.tables[name]).columns.map(([column]) => column),
+        ),
+        ...exercise.expected.columns,
+      ]),
+    [exercise.tables, exercise.table_data, exercise.expected.columns, catalog.tables],
+  );
+  const expected: ExpectedOutput = {
+    ...exercise.expected,
+    row_count: exercise.expected.rows.length,
+    ordered: exercise.ordered,
+  };
+  const edit = (value: string) => {
+    latest.current = value;
+    setSql(value);
+    save(draftKey, value);
+    setError(null);
+  };
+  const resizeWidth = (value: number) => {
+    const clamped = Math.min(0.6, Math.max(0.2, value));
+    setBriefShare(clamped);
+    save(BRIEF_SHARE_KEY, String(clamped));
+  };
+  const resizeHeight = (value: number) => {
+    const clamped = Math.min(0.8, Math.max(0.2, value));
+    setEditorShare(clamped);
+    save(EDITOR_SHARE_KEY, String(clamped));
+  };
+  async function run(grade = false) {
+    if (busy) return;
+    controller.current?.abort();
+    const abort = new AbortController();
+    controller.current = abort;
+    const submitted = sql;
+    setBusy(true);
+    setError(null);
+    try {
+      const value = await json<RunResult>(`/api/interviews/${exercise.id}/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sql: submitted, grade }),
+        signal: abort.signal,
+      });
+      if (abort.signal.aborted) return;
+      setResult({ ...value, sql: submitted, graded: grade });
+      if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
+    } catch (reason) {
+      if (!abort.signal.aborted)
+        setError(
+          reason instanceof QueryError
+            ? { message: reason.message, kind: reason.kind, line: reason.line }
+            : {
+                message: reason instanceof Error ? reason.message : String(reason),
+                kind: "policy",
+                line: null,
+              },
+        );
+    } finally {
+      if (!abort.signal.aborted) setBusy(false);
+    }
+  }
+  async function reveal() {
+    setLoadingSolution(true);
+    setSolutionError("");
+    try {
+      setSolution(await json<Solution>(`/api/interviews/${exercise.id}/solution`));
+    } catch (reason) {
+      setSolutionError(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      setLoadingSolution(false);
+    }
+  }
+  const [stepsOpen, setStepsOpen] = useState(false);
+
+  const current = result?.sql === sql;
+  const verdict = current && result?.graded ? result.verdict : undefined;
+  // As a judge reports it: how many test cases pass, and only the first one that fails.
+  const hiddenTests = (current && result?.graded && result.hidden) || [];
+  const testsTotal = hiddenTests.length + 1;
+  const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
+  const failedCase = result?.sample_passed ? hiddenTests.find((test) => !test.passed) : undefined;
+  return (
+    <main className="unit step-practice file-lesson iv-unit" lang={lang}>
+      <header className="unit-head ui">
+        <div className="unit-title">
+          <nav className="crumbs" aria-label={copy.back}>
+            <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
+            <span aria-hidden="true">/</span>
+            <span>{exercise.topic}</span>
+          </nav>
+          <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
+        </div>
+        <nav className="unit-back" aria-label={copy.back}>
+          {language}
+          <a
+            className="btn btn-quiet btn-small"
+            href={hrefOf({ name: "practice", area: "interviews" })}
+          >
+            ← {copy.back}
+          </a>
+        </nav>
+      </header>
+      <div className="unit-body">
+        <section className="unit-column ui" aria-labelledby="unit-title">
+          <div className="learn-body" data-content-system="v1" data-mode="practice">
+            <div className="exercise-deck">
+              <div className="exercise-panel">
+                <section
+                  className="exercise"
+                  ref={card}
+                  style={{ "--brief-share": `${briefShare * 100}%` } as React.CSSProperties}
+                  aria-labelledby="iv-exercise-title"
+                  data-solved={passed || undefined}
+                >
+                  <header className="exercise-layout-bar">
+                    <div className="exercise-head">
+                      <h3 id="iv-exercise-title">{exercise.title[lang]}</h3>
+                      <p className="exercise-tags">
+                        <span className={`exercise-tag level-${exercise.difficulty.toLowerCase()}`}>
+                          {copy.levels[exercise.difficulty]}
+                        </span>
+                        {passed && (
+                          <span className="exercise-tag done">
+                            <PracticeStatusIcon /> {copy.done}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <div className="exercise-editor-tools">
+                      <EngineBadge engine="duckdb" />
+                      <div className="exercise-format-controls" ref={toolbar} />
+                    </div>
+                  </header>
+                  <div className="exercise-brief">
+                    <div className="exercise-task-panel">
+                      {exercise.prompt_blocks ? (
+                        <div className="exercise-instructions">
+                          <strong className="exercise-label">{copy.task}:</strong>
+                          <Md nodes={exercise.prompt_blocks} />
+                        </div>
+                      ) : (
+                        <Instructions
+                          text={`${copy.task}: ${exercise.prompt[lang]}`}
+                          names={names}
+                        />
+                      )}
+                      {exercise.tables.length > 0 && (
+                        <div className="exercise-schema">
+                          {exercise.tables.map((name) => (
+                            <details key={name} open={exercise.tables.length === 1}>
+                              <summary>
+                                <span>{copy.table}</span> <code>{name}</code>
+                              </summary>
+                              <div className="result-scroll">
+                                <table>
+                                  <thead>
+                                    <tr>
+                                      <th scope="col">{copy.column}</th>
+                                      <th scope="col">{copy.type}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {tableOf(name).columns.map(([column, type]) => (
+                                      <tr key={column}>
+                                        <td>
+                                          <code>{column}</code>
+                                        </td>
+                                        <td className="exercise-schema-type">
+                                          {type.toLowerCase()}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </details>
+                          ))}
+                        </div>
+                      )}
+                      {expected.columns.length > 0 && (
+                        <ExpectedOutputTable expected={expected} actual={result} />
+                      )}
+                      {/* The sample rows stay folded, as hints do: the brief reads as a course
+                          exercise's, and the data is a click away. */}
+                      <div className="exercise-hints">
+                        {exercise.tables.map((name) => (
+                          <details key={name} className="iv-sample">
+                            <summary>
+                              {copy.sample} · {name}
+                            </summary>
+                            <SampleRowsTable
+                              title={name}
+                              columns={tableOf(name).columns.map(([column]) => column)}
+                              rows={tableOf(name).rows}
+                            />
+                          </details>
+                        ))}
+                        {exercise.hint_blocks
+                          ? exercise.hint_blocks.map((nodes, index) => (
+                              <details key={String(index)}>
+                                <summary>
+                                  {exercise.hint_blocks?.length === 1
+                                    ? copy.hint
+                                    : `${copy.hint} ${index + 1}`}
+                                </summary>
+                                <Md nodes={nodes} />
+                              </details>
+                            ))
+                          : exercise.hints[lang].length > 0 && (
+                              <details>
+                                <summary>{copy.hint}</summary>
+                                {exercise.hints[lang].map((line) => (
+                                  <p key={line}>{line}</p>
+                                ))}
+                              </details>
+                            )}
+                      </div>
+                      <div className="exercise-answer iv-solution">
+                        {solution ? (
+                          <>
+                            <p className="exercise-answer-head">
+                              <span>{copy.answer}</span>
+                              <button
+                                type="button"
+                                className="btn btn-quiet btn-small"
+                                onClick={() => edit(solution.sql)}
+                              >
+                                Use in editor
+                              </button>
+                            </p>
+                            {solution.sql && <SqlCode code={solution.sql} />}
+                            {solution.blocks ? (
+                              <Md nodes={solution.blocks} />
+                            ) : (
+                              <div className="answer-explain">
+                                <p className="answer-explain-head">{copy.explanation}</p>
+                                {solution.explanation[lang].map((line) => {
+                                  // "Ý tưởng: …", "Lỗi hay gặp: …": the label leads its paragraph.
+                                  const label = /^([^:]{2,24}):\s+(.*)$/.exec(line);
+                                  return (
+                                    <p key={line}>
+                                      {label ? (
+                                        <>
+                                          <strong>{label[1]}:</strong> {label[2]}
+                                        </>
+                                      ) : (
+                                        line
+                                      )}
+                                    </p>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-quiet btn-small"
+                            disabled={loadingSolution}
+                            onClick={() => void reveal()}
+                          >
+                            {loadingSolution ? copy.loadingAnswer : copy.solution}
+                          </button>
+                        )}
+                        {solutionError && <p className="meta">{solutionError}</p>}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className="exercise-width-split"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Resize problem and editor"
+                    aria-valuemin={20}
+                    aria-valuemax={60}
+                    aria-valuenow={Math.round(briefShare * 100)}
+                    tabIndex={0}
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      e.currentTarget.focus();
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      e.currentTarget.dataset.dragging = "true";
+                    }}
+                    onLostPointerCapture={(e) => delete e.currentTarget.dataset.dragging}
+                    onPointerMove={(e) => {
+                      const box = card.current?.getBoundingClientRect();
+                      if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                      resizeWidth((e.clientX - box.left) / box.width);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                        e.preventDefault();
+                        resizeWidth(briefShare + (e.key === "ArrowLeft" ? -0.025 : 0.025));
+                      }
+                    }}
+                  />
+                  <div
+                    className="exercise-work"
+                    ref={work}
+                    style={{ "--editor-share": `${editorShare * 100}%` } as React.CSSProperties}
+                  >
+                    <div
+                      className="exercise-editor"
+                      aria-label={`SQL editor: ${exercise.title[lang]}`}
+                    >
+                      <SqlEditor
+                        initialValue={sql}
+                        value={sql}
+                        onChange={edit}
+                        onRun={() => void run()}
+                        schema={schema}
+                        formatToolbarRef={toolbar}
+                        errorLine={error?.line ?? null}
+                      />
+                      <div className="exercise-toolbar">
+                        {verdict && (
+                          <output
+                            className="exercise-verdict iv-verdict"
+                            data-grading-status={verdict}
+                          >
+                            <strong>
+                              {testsPassed}/{testsTotal} test cases passed
+                            </strong>
+                          </output>
+                        )}
+                        {verdict !== "correct" && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-small"
+                              disabled={busy || !runnable}
+                              onClick={() => void run()}
+                            >
+                              {busy ? "Running…" : "Run SQL"}
+                            </button>
+                            {gradable && (
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-small"
+                                disabled={busy}
+                                onClick={() => void run(true)}
+                              >
+                                {busy ? "Submitting…" : "Submit"}
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {next && (verdict === "correct" || passed) && (
+                          <a
+                            className="btn btn-primary btn-small"
+                            href={hrefOf({ name: "practice", area: "interviews", item: next.id })}
+                          >
+                            {copy.next}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <div
+                      className="exercise-split"
+                      role="separator"
+                      aria-orientation="horizontal"
+                      aria-label="Resize editor and results"
+                      aria-valuemin={20}
+                      aria-valuemax={80}
+                      aria-valuenow={Math.round(editorShare * 100)}
+                      tabIndex={0}
+                      onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+                      onPointerMove={(e) => {
+                        const box = work.current?.getBoundingClientRect();
+                        if (!box || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                        resizeHeight((e.clientY - box.top) / box.height);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                          e.preventDefault();
+                          resizeHeight(editorShare + (e.key === "ArrowUp" ? -0.05 : 0.05));
+                        }
+                      }}
+                    />
+                    <div className="exercise-console">
+                      {error ? (
+                        <div className="iv-error">
+                          {error.line && (
+                            <p className="iv-error-line">Error on line {error.line}</p>
+                          )}
+                          <ErrorNote kind={error.kind} message={error.message} review={false} />
+                        </div>
+                      ) : result ? (
+                        <>
+                          {failedCase ? (
+                            <CaseDetail test={failedCase} ordered={exercise.ordered} />
+                          ) : (
+                            <ResultComparison
+                              actual={result}
+                              expected={expected}
+                              stale={!current}
+                              action={
+                                <button
+                                  type="button"
+                                  className="btn btn-quiet btn-small"
+                                  onClick={() => setStepsOpen(true)}
+                                >
+                                  View steps
+                                </button>
+                              }
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <p className="exercise-empty">
+                          {busy ? "Running your query…" : "Run your query to see results here."}
+                        </p>
+                      )}
+                    </div>
+                    {result && (
+                      <Dialog
+                        open={stepsOpen}
+                        wide
+                        title={
+                          <>
+                            Query steps: {exercise.title[lang]} <EngineBadge engine="duckdb" />
+                          </>
+                        }
+                        onClose={() => setStepsOpen(false)}
+                      >
+                        {stepsOpen && (
+                          <ExerciseSteps
+                            sql={result.sql}
+                            datasetId={{ interview: exercise.id }}
+                            schema={schema}
+                          />
+                        )}
+                      </Dialog>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

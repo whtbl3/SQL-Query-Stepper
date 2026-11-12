@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-18-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Cần lọc nhóm theo số lượng đơn, dùng mệnh đề nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HAVING"
+        },
+        {
+          "id": "b",
+          "text": "WHERE"
+        },
+        {
+          "id": "c",
+          "text": "LIMIT"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các kỹ thuật đã học trong SQL Basic.",
+      "options": [
+        {
+          "id": "a",
+          "text": "GROUP BY và HAVING"
+        },
+        {
+          "id": "b",
+          "text": "CASE WHEN"
+        },
+        {
+          "id": "c",
+          "text": "INNER JOIN"
+        },
+        {
+          "id": "d",
+          "text": "CAST và phép tính số học"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-03",
+      "type": "matching",
+      "prompt": "Chọn công cụ theo yêu cầu.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Tìm email NULL"
+        },
+        {
+          "id": "l2",
+          "text": "Đếm số đơn theo trạng thái"
+        },
+        {
+          "id": "l3",
+          "text": "Tìm giá trị tồn kho"
+        },
+        {
+          "id": "l4",
+          "text": "Tìm Top 3"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "ORDER BY + LIMIT"
+        },
+        {
+          "id": "r2",
+          "text": "IS NULL"
+        },
+        {
+          "id": "r3",
+          "text": "Phép nhân hai cột"
+        },
+        {
+          "id": "r4",
+          "text": "GROUP BY + COUNT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Nếu truy vấn không trả về dòng nào thì luôn là lỗi SQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-02",
+      "type": "multiple_select",
+      "prompt": "Những phát biểu nào đúng khi làm bài SQL Basic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL cần dùng IS NULL để kiểm tra"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY giúp có thứ tự rõ ràng"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) bỏ qua dòng có cột NULL"
+        },
+        {
+          "id": "d",
+          "text": "SELECT không tự thay đổi dữ liệu gốc"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-04",
+      "type": "matching",
+      "prompt": "Chọn kỹ thuật chính cho từng câu hỏi.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Lọc khách hàng theo tên"
+        },
+        {
+          "id": "l2",
+          "text": "Đếm nhóm trạng thái"
+        },
+        {
+          "id": "l3",
+          "text": "Thêm nhãn High / Low"
+        },
+        {
+          "id": "l4",
+          "text": "Lấy Top N giá cao"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "CASE"
+        },
+        {
+          "id": "r2",
+          "text": "ORDER BY + LIMIT"
+        },
+        {
+          "id": "r3",
+          "text": "WHERE"
+        },
+        {
+          "id": "r4",
+          "text": "GROUP BY + COUNT"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

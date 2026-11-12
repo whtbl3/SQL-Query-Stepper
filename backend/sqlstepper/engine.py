@@ -251,7 +251,7 @@ class Engine:
         only after the SELECT-only check on the parsed tree; this checks DuckDB agrees."""
         statements = self.con.extract_statements(sql)
         if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
-            raise NotSelect("Chỉ xem từng bước được với câu lệnh SELECT.")
+            raise NotSelect("Only SELECT queries can be stepped through.")
         # Bound, not run: errors found only while running (a subquery giving many rows) are
         # left to the steps, which say which row caused them.
         self.con.sql(statements[0].query)

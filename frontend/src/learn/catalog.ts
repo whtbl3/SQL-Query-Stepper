@@ -28,9 +28,9 @@ export interface Subject {
 }
 
 const SQL_DESCRIPTIONS: Record<CourseId, string> = {
-  basic: "SELECT và WHERE, sắp xếp, hàm, hàm tổng hợp và GROUP BY.",
-  intermediate: "JOIN, toán tử tập hợp, truy vấn con và CTE, CASE WHEN, window function.",
-  advanced: "Thiết kế bảng, thay đổi dữ liệu, ràng buộc, transaction, index, view.",
+  basic: "SELECT and WHERE, sorting, functions, aggregates and GROUP BY.",
+  intermediate: "JOINs, set operators, subqueries and CTEs, CASE WHEN, window functions.",
+  advanced: "Table design, changing data, constraints, transactions, indexes, views.",
 };
 
 export const SUBJECTS: Subject[] = [
@@ -55,7 +55,7 @@ export const SUBJECTS: Subject[] = [
         key: "python-basic",
         level: "basic",
         title: "Python Basic",
-        description: "Chưa có khóa Python.",
+        description: "No Python course yet.",
       },
     ],
   },
@@ -68,7 +68,7 @@ export const SUBJECTS: Subject[] = [
         key: "spark-intermediate",
         level: "intermediate",
         title: "Spark Intermediate",
-        description: "Chưa có khóa Spark.",
+        description: "No Spark course yet.",
       },
     ],
   },

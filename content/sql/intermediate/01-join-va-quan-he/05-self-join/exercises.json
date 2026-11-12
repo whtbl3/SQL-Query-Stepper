@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-05-ex-01",
+      "type": "sql_read_only",
+      "title": "Nhân viên và quản lý",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy employee_id, employee_name, manager_name của nhân viên 1–5, giữ cả người không có quản lý; sắp employee_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "employees"
+      ],
+      "starter_code": "SELECT employee_id, name, manager_id\nFROM employees\nWHERE employee_id BETWEEN 1 AND 5\nORDER BY employee_id;",
+      "hints": [
+        "Dùng hai bí danh trên cùng bảng employees."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-05-ex-03",
+      "type": "sql_read_only",
+      "title": "Danh mục cha",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy category_id, category_name và parent_name của danh mục 1–5, giữ cả danh mục gốc; sắp mã.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "categories"
+      ],
+      "starter_code": "SELECT category_id, name, parent_category_id\nFROM categories\nWHERE category_id BETWEEN 1 AND 5\nORDER BY category_id;",
+      "hints": [
+        "Ghép categories với chính nó qua parent_category_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

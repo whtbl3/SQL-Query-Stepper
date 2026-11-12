@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Private SQL reference answers for grading; never expose to frontend.",
+  "exercises": {
+    "sql-basic-15-ex-01": {
+      "lesson_id": "sql-basic-cast-chuyen-kieu",
+      "reference_sql": "SELECT product_id, stock_quantity, ROUND(stock_quantity::DECIMAL / 2, 1) AS half_stock FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "stock_quantity",
+        "half_stock"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "stock_quantity",
+          "half_stock"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-15-ex-03": {
+      "lesson_id": "sql-basic-cast-chuyen-kieu",
+      "reference_sql": "SELECT product_id, unit_price, CAST(unit_price AS TEXT) AS price_text FROM products WHERE product_id BETWEEN 1 AND 3 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "price_text"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "price_text"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-16-ex-01": {
+      "lesson_id": "sql-basic-case-when",
+      "reference_sql": "SELECT product_id, unit_price, CASE WHEN unit_price >= 50 THEN 'High' ELSE 'Low' END AS price_group FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "price_group"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "price_group"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-16-ex-03": {
+      "lesson_id": "sql-basic-case-when",
+      "reference_sql": "SELECT customer_id, CASE WHEN email IS NULL THEN 'Chưa có email' ELSE 'Đã có email' END AS email_status FROM customers WHERE customer_id BETWEEN 1 AND 5 ORDER BY customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "email_status"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "email_status"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-17-ex-01": {
+      "lesson_id": "sql-basic-cau-select-hoan-chinh",
+      "reference_sql": "SELECT status, COUNT(*) AS order_count FROM orders WHERE status <> 'draft' GROUP BY status HAVING COUNT(*) >= 27 ORDER BY order_count DESC, status;",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-17-ex-03": {
+      "lesson_id": "sql-basic-cau-select-hoan-chinh",
+      "reference_sql": "SELECT product_id, unit_price * stock_quantity AS inventory_value FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY inventory_value DESC, product_id LIMIT 3;",
+      "expected_columns": [
+        "product_id",
+        "inventory_value"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "inventory_value"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-18-ex-01": {
+      "lesson_id": "sql-basic-thuc-hanh-tong-hop",
+      "reference_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status HAVING COUNT(*) >= 27 ORDER BY order_count DESC, status;",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-18-ex-03": {
+      "lesson_id": "sql-basic-thuc-hanh-tong-hop",
+      "reference_sql": "SELECT customer_id, name, email FROM customers WHERE email IS NULL ORDER BY customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "name",
+        "email"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "name",
+          "email"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-basic-18-ex-05": {
+      "lesson_id": "sql-basic-thuc-hanh-tong-hop",
+      "reference_sql": "SELECT product_id, unit_price * stock_quantity AS inventory_value FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY inventory_value DESC, product_id LIMIT 3;",
+      "expected_columns": [
+        "product_id",
+        "inventory_value"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "inventory_value"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    }
+  }
+}

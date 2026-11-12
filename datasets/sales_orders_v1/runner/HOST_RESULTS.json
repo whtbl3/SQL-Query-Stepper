@@ -1,0 +1,23 @@
+{
+  "engine": "PostgreSQL 16.15 (Ubuntu 16.15-1.pgdg22.04+2) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 64-bit",
+  "mode": "native PostgreSQL multi-user real login",
+  "current_user": "chalkline_reader",
+  "session_user": "chalkline_reader",
+  "database": "chalkline_sales_orders",
+  "reader_privilege_audit": "PASS",
+  "dataset_sql_assertions": 68,
+  "dataset_concurrency": {
+    "status": "GAPS CONFIRMED",
+    "cases": [
+      "stale overpayment decisions",
+      "concurrent manager cycle",
+      "lost stock reservation intent"
+    ],
+    "note": "These reproduce missing guards, not protection against races."
+  },
+  "api_live_tests_exit_code": 0,
+  "api_live_tests": "PASS",
+  "pytest_summary": "33 passed in 2.88s",
+  "automatic_grading": false,
+  "ddl_dml_workspaces": false
+}

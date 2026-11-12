@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "ChapterReference": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "order": {
+          "exclusiveMinimum": 0,
+          "title": "Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "order"
+      ],
+      "title": "ChapterReference",
+      "type": "object"
+    },
+    "Level": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "basic",
+            "intermediate",
+            "advanced"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "order": {
+          "exclusiveMinimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "chapters": {
+          "items": {
+            "$ref": "#/$defs/ChapterReference"
+          },
+          "title": "Chapters",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "order",
+        "chapters"
+      ],
+      "title": "Level",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "course_id": {
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "title": "Course Id",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/Level"
+      },
+      "title": "Levels",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "course_id",
+    "title",
+    "levels"
+  ],
+  "title": "Curriculum",
+  "type": "object"
+}

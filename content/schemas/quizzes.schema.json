@@ -1,0 +1,165 @@
+{
+  "$defs": {
+    "Feedback": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "server",
+          "title": "Mode",
+          "type": "string"
+        },
+        "pending_message": {
+          "minLength": 1,
+          "title": "Pending Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "pending_message"
+      ],
+      "title": "Feedback",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Quiz": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "multiple_choice",
+            "multiple_select",
+            "true_false",
+            "predict_sql_output",
+            "find_sql_error",
+            "matching"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "prompt": {
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sql"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Option"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Left"
+        },
+        "right": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Option"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Right"
+        },
+        "hints": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Hints",
+          "type": "array"
+        },
+        "feedback": {
+          "$ref": "#/$defs/Feedback"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "prompt",
+        "feedback"
+      ],
+      "title": "Quiz",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "quizzes": {
+      "items": {
+        "$ref": "#/$defs/Quiz"
+      },
+      "title": "Quizzes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "quizzes"
+  ],
+  "title": "Quizzes",
+  "type": "object"
+}

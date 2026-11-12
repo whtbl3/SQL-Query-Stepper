@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-ex-select",
+      "type": "sql_read_only",
+      "title": "Thực hành SELECT",
+      "instructions": "Lấy customer_id và name từ customers.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT\nFROM customers;",
+      "hints": [
+        "Xem tên cột trong schema."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

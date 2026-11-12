@@ -5,6 +5,8 @@ test("Sandbox trên Home tự chuyển bước, bấm được từng bước, n
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const tables = await (await page.request.get("/api/tables")).json();
+  // The chalk colours below are the dark theme's board.
+  await page.addInitScript(() => localStorage.setItem("chalkline.theme", "dark"));
   await page.goto("/");
   const sandbox = page.getByRole("region", { name: "Sandbox" });
   const rows = sandbox.locator(".result .data tbody tr");
@@ -46,7 +48,7 @@ test("Sandbox trên Home tự chuyển bước, bấm được từng bước, n
     if (column === "amount") {
       await expect(sandbox.locator(".result-note")).toHaveCSS(
         "background-color",
-        "rgb(22, 68, 61)",
+        "rgb(23, 58, 66)",
       );
       await expect(sandbox.locator(".result-note")).toHaveCSS("color", "rgb(245, 241, 232)");
     }
@@ -64,7 +66,7 @@ test("thanh chạy Sandbox vừa editor ở desktop và điện thoại", async 
   for (const width of [1440, 1100, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const bar = page.locator(".editor-bar");
-    await expect(bar.getByRole("button", { name: "Chạy câu lệnh", exact: true })).toBeVisible();
+    await expect(bar.getByRole("button", { name: "Run query", exact: true })).toBeVisible();
     expect(
       await bar.evaluate((el) => {
         const parent = el.getBoundingClientRect();

@@ -127,12 +127,14 @@ export interface StepperProps {
 function RunOutput({ step, onOpen }: { step: Step; onOpen?: () => void }) {
   const shown = visibleRows(step, true);
   return (
-    <section className="run-output" aria-label="Kết quả">
+    <section className="run-output" aria-label="Result">
       <div className="run-output-head">
-        <h3>Kết quả</h3>
-        <span className="hint">{shown.length} dòng</span>
+        <h3>Result</h3>
+        <span className="hint">
+          {shown.length} {shown.length === 1 ? "row" : "rows"}
+        </span>
         <button type="button" className="primary" onClick={onOpen}>
-          Xem từng bước
+          Show steps
         </button>
       </div>
       <DataTable columns={step.columns} rows={step.rows} rowIndexes={shown} />
@@ -151,8 +153,8 @@ export function Stepper({
   onOpenSteps,
   showErrors = true,
 }: StepperProps = {}) {
-  // The Stepper speaks Vietnamese; only Home's preview (HomeSandbox) switches to English.
-  speak("vi");
+  // The Stepper speaks English, in the Sandbox and beside a lesson alike.
+  speak("en");
   const Workspace = embedded ? "div" : "main";
   const outputOnly = embedded && !stepsOpen;
   const memory = useRef(readMemory());
@@ -204,8 +206,8 @@ export function Stepper({
       type="button"
       className={motion ? "icon-button motion-toggle on" : "icon-button motion-toggle"}
       aria-pressed={motion}
-      aria-label="Chuyển động giữa các bước"
-      title={motion ? "Chuyển động đang bật: bấm để tắt" : "Chuyển động đang tắt: bấm để bật"}
+      aria-label="Motion between steps"
+      title={motion ? "Motion is on: click to turn it off" : "Motion is off: click to turn it on"}
       onClick={toggleMotion}
     >
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -471,7 +473,11 @@ export function Stepper({
     setRunning(true);
     await ensureTables();
     try {
-      const { steps: fresh, tables: read, meaning: said } = await runQuery(query);
+      const {
+        steps: fresh,
+        tables: read,
+        meaning: said,
+      } = await runQuery(query, {}, {}, false, "en");
       if (id !== runId.current) return;
       setMeaning(said);
       setPointedStep(null);
@@ -599,7 +605,7 @@ export function Stepper({
     const key = JSON.stringify(choice);
     let found = fetched.current.get(key);
     if (!found) {
-      found = runSteps(ranSql, choice.outerRows, choice.rounds);
+      found = runSteps(ranSql, choice.outerRows, choice.rounds, false, "en");
       // A failed fetch is not kept: the next try asks again.
       found.catch(() => fetched.current.delete(key));
       fetched.current.set(key, found);
@@ -798,11 +804,11 @@ export function Stepper({
             <h1>Sandbox</h1>
           </div>
           {!embedded && (
-            <a className="topbar-link" href="/" target="_top" title="Các khóa học của Chalkline">
-              Khóa học
+            <a className="topbar-link" href="/" target="_top" title="Chalkline's courses">
+              Courses
             </a>
           )}
-          <span className="engine" title="Mọi bước đều do DuckDB tính">
+          <span className="engine" title="Every step is computed by DuckDB">
             DuckDB
           </span>
           {motionButton}
@@ -873,7 +879,7 @@ export function Stepper({
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
         >
-          <section className="editor" aria-label="Câu lệnh">
+          <section className="editor" aria-label="Query">
             <SqlEditor
               initialValue={sql}
               value={sql}
@@ -892,7 +898,7 @@ export function Stepper({
             />
             <div className="editor-bar">
               <span className="hint">
-                <kbd>Ctrl</kbd> <kbd>Enter</kbd> để chạy
+                <kbd>Ctrl</kbd> <kbd>Enter</kbd> to run
               </span>
               <button
                 type="button"
@@ -900,13 +906,13 @@ export function Stepper({
                   showOrder ? "diagram-toggle order-toggle on" : "diagram-toggle order-toggle"
                 }
                 aria-pressed={showOrder}
-                title="Đánh số mỗi mệnh đề theo thứ tự chạy"
+                title="Number each clause in the order it runs"
                 onClick={() => {
                   writeOrderBadges(!showOrder);
                   setShowOrder(!showOrder);
                 }}
               >
-                Thứ tự
+                Order
               </button>
               {!embedded && <ExamplesMenu onPick={tryExample} current={sql} />}
               <button
@@ -915,7 +921,7 @@ export function Stepper({
                 onClick={() => onRun()}
                 disabled={running}
               >
-                {running ? "Đang chạy…" : "Chạy câu lệnh"}
+                {running ? "Running…" : "Run query"}
               </button>
             </div>
           </section>
@@ -926,7 +932,7 @@ export function Stepper({
               className="pane-split"
               role="separator"
               aria-orientation="horizontal"
-              aria-label="Đổi kích thước editor và phần ý nghĩa"
+              aria-label="Resize the editor and the meaning"
               aria-valuemin={20}
               aria-valuemax={85}
               aria-valuenow={Math.round(editorHeight * 100)}
@@ -980,7 +986,7 @@ export function Stepper({
           className="pane-divider"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Đổi kích thước editor"
+          aria-label="Resize the editor"
           aria-valuemin={25}
           aria-valuemax={60}
           aria-valuenow={Math.round(editorShare * 100)}
@@ -1053,8 +1059,8 @@ export function Stepper({
             (embedded ? (
               <div className="empty embedded-empty">
                 <p className="hint">
-                  Chạy một câu lệnh để xem kết quả ở đây; bấm "Xem từng bước" để xem từng mệnh đề.
-                  Các ví dụ của bài tự nạp bảng của khóa học.
+                  Run a query to see its result here; press "Show steps" to walk through each
+                  clause. The lesson's examples load the course tables themselves.
                 </p>
               </div>
             ) : (

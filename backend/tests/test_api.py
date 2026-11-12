@@ -101,8 +101,8 @@ def test_join_steps_over_http(client):
     assert len(join["sources"]) == len(join["reasons"]) == len(join["rows"]) == 4
     assert join["detail"]["join_type"] == "JOIN"
     assert {u["reason"] for u in join["detail"]["unmatched"]} == {
-        "không có dòng nào của orders có customer_id = 4",
-        "không thể khớp: o.customer_id là NULL",
+        "no orders row has customer_id = 4",
+        "cannot match: o.customer_id is NULL",
     }
 
 
@@ -139,7 +139,7 @@ def test_where_step_over_http(client):
     assert where["row_status"].count("kept") == len(steps[3]["rows"]) == 2
     assert where["detail"]["parts"] == ["o.status = 'Completed'"]
     assert where["detail"]["exact"] is True
-    assert any("điền NULL" in (r or "") for r in where["reasons"])
+    assert any("padded this row with NULL" in (r or "") for r in where["reasons"])
 
 
 def test_choosing_an_outer_row_over_http(client):
@@ -169,9 +169,9 @@ def test_group_and_having_steps_over_http(client):
     assert [s["kind"] for s in steps] == ["from", "group", "having", "select"]
     group = steps[1]
     assert group["columns"] == ["customer_id", "COUNT(*)"]
-    assert group["detail"]["calculations"][0] == ["COUNT(*) = 2 dòng"]
+    assert group["detail"]["calculations"][0] == ["COUNT(*) = 2 rows"]
     assert [m["row"] for m in group["detail"]["members"][0]] == [1, 2]
-    assert "các khóa NULL được gộp chung một nhóm" in group["detail"]["notes"]
+    assert "NULL keys are grouped together" in group["detail"]["notes"]
     assert steps[2]["row_status"] == ["kept", "removed", "removed", "removed"]
 
 
@@ -225,7 +225,7 @@ def test_window_and_qualify_steps_over_http(client):
         "status = 'Completed'",
     ]
     assert window["detail"]["frames"][1] == [0, 1]
-    assert window["reasons"][1] == "COUNT(*) = 2 dòng"
+    assert window["reasons"][1] == "COUNT(*) = 2 rows"
     assert steps[2]["row_status"].count("kept") == 4
 
 

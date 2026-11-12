@@ -1,0 +1,11 @@
+schema_version: 1
+id: sql-intermediate-hieu-nang
+title: Tổng hợp đa chiều và hiệu năng SQL
+description: ROLLUP, chỉ mục, execution plan và thực hành cuối khóa.
+order: 4
+lessons:
+- 15-advanced-grouping
+- 16-index-sargable
+- 17-explain-plan
+- 18-thuc-hanh-tong-hop
+prerequisites: []

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-10-ex-01",
+      "type": "sql_read_only",
+      "title": "Đếm khách hàng",
+      "instructions": "Bối cảnh: Ban quản lý hỏi: hiện có bao nhiêu khách hàng?\nNhiệm vụ: Từ customers, đếm tất cả khách hàng. Kết quả là một dòng, một cột tên total_customers.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id\nFROM customers;",
+      "hints": [
+        "COUNT(*) đếm số dòng.",
+        "COUNT(*) AS total_customers, và bỏ cột customer_id khỏi SELECT."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-02",
+      "type": "sql_read_only",
+      "title": "Đếm email",
+      "instructions": "Bối cảnh: Bạn muốn biết bao nhiêu khách hàng đã cung cấp email.\nNhiệm vụ: Từ customers, trả về một dòng với hai cột: total_customers (tổng số khách hàng) và customers_with_email (số khách hàng có email khác NULL).",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, email\nFROM customers;",
+      "hints": [
+        "COUNT(*) đếm mọi dòng; COUNT(cột) chỉ đếm giá trị khác NULL.",
+        "COUNT(*) AS total_customers, COUNT(email) AS ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-03",
+      "type": "sql_read_only",
+      "title": "Tổng quan giá",
+      "instructions": "Bối cảnh: Bạn cần một cái nhìn tổng quan về giá bán.\nNhiệm vụ: Từ products, trả về một dòng gồm lowest_price (giá thấp nhất), highest_price (giá cao nhất) và average_price (giá trung bình, làm tròn 2 chữ số thập phân).",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Dùng MIN, MAX, AVG trên cột unit_price.",
+        "Làm tròn: ROUND(AVG(unit_price), 2) AS average_price."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-04",
+      "type": "sql_read_only",
+      "title": "Sản phẩm có giá từ 40",
+      "instructions": "Bối cảnh: Bạn muốn biết có bao nhiêu sản phẩm thuộc nhóm giá từ 40 trở lên.\nNhiệm vụ: Từ products, đếm số sản phẩm có unit_price >= 40. Kết quả một dòng, một cột tên product_count.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "WHERE lọc dòng trước, rồi COUNT mới đếm các dòng còn lại.",
+        "SELECT COUNT(*) AS product_count FROM products WHERE ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-05",
+      "type": "sql_read_only",
+      "title": "Đơn hàng khách vãng lai",
+      "instructions": "Bối cảnh: Bạn muốn đo mức độ khách vãng lai (đơn không gắn khách hàng).\nNhiệm vụ: Từ orders, đếm số đơn có customer_id là NULL. Kết quả một dòng, một cột tên guest_order_count.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "Điều kiện về NULL dùng IS NULL.",
+        "SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

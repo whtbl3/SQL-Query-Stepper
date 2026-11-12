@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-13-ex-01",
+      "type": "sql_read_only",
+      "title": "Giá của dòng trước",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, trả về product_id, unit_price, previous_price lấy bằng LAG theo product_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "LAG nhìn dòng trước theo thứ tự trong OVER."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-13-ex-03",
+      "type": "sql_read_only",
+      "title": "So sánh giá dòng sau",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, trả về product_id, unit_price, next_price dùng LEAD theo product_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "LEAD nhìn dòng sau; cuối partition trả NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "engine": "PostgreSQL 16.15 (Ubuntu 16.15-1.pgdg22.04+2) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 64-bit",
+  "mode": "real PostgreSQL single-user; SESSION AUTHORIZATION reader",
+  "role_sql_replay": "PASS",
+  "role_assertions": [
+    "reader identity and no elevated flags",
+    "reader denied UPDATE",
+    "reader denied DELETE",
+    "reader denied TRUNCATE",
+    "reader denied CREATE",
+    "reader denied CREATE",
+    "reader denied CREATE",
+    "reader denied SELECT",
+    "reader denied SET",
+    "seed counts unchanged",
+    "read-only transaction can read dataset",
+    "actual backend privilege audit SQL",
+    "compiled query executes as reader",
+    "compiled query executes as reader",
+    "compiled query executes as reader",
+    "compiled query executes as reader",
+    "compiled query executes as reader",
+    "compiled query executes as reader"
+  ],
+  "compiled_select_join_cte_window": "6 PASS",
+  "baseline_unchanged": "PASS",
+  "api_driver_login": "NOT RUN: sandbox denies socket connections",
+  "multi_user_concurrency": "NOT RUN"
+}

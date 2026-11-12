@@ -1,0 +1,4 @@
+# Merge this entry into content/sql/curriculum.yaml → levels[id=basic].chapters.
+# Do not overwrite the file: keep every chapter already listed there.
+- path: basic/04-chuong-moi
+  order: 4

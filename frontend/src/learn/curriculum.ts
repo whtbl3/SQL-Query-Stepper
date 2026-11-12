@@ -414,6 +414,96 @@ function build(id: CourseId): Course {
   };
 }
 
+/** Replacements keep their legacy ID (and progress) but follow the file chapters' order,
+ *  not the legacy outline's scattered positions, so the path reads Bài 01 → 11. The legacy
+ *  lessons a replacement overlaps (basic-05, 07, 08, 10, …) are written lessons with their
+ *  own progress: they stay where they were, after the new path. Units are numbered by
+ *  position; IDs and progress keys never change. */
+/** The knowledge-map clause of file lessons that replace no legacy unit (a replacement keeps
+ *  its unit's). Taken from the legacy unit on the same topic; index and plans are "beyond";
+ *  a closing practice has none, as legacy practices do. */
+const FILE_CLAUSE: Record<string, Clause> = {
+  "sql-basic-case-when": "select",
+  "sql-intermediate-inner-join": "join",
+  "sql-intermediate-left-join": "join",
+  "sql-intermediate-join-nhieu-bang": "join",
+  "sql-intermediate-right-full-join": "join",
+  "sql-intermediate-self-join": "join",
+  "sql-intermediate-cross-join": "join",
+  "sql-intermediate-set-operations": "distinct",
+  "sql-intermediate-subquery": "where",
+  "sql-intermediate-cte": "from",
+  "sql-intermediate-conditional-aggregation": "group",
+  "sql-intermediate-ranking-window": "window",
+  "sql-intermediate-aggregate-window": "window",
+  "sql-intermediate-value-offset-window": "window",
+  "sql-intermediate-distribution-window": "window",
+  "sql-intermediate-advanced-grouping": "group",
+  "sql-intermediate-index-sargable": "beyond",
+  "sql-intermediate-explain-plan": "beyond",
+};
+
+function newUnit(course: CourseId, lesson: (typeof contentIndex.lessons)[number]): Unit {
+  const clause = FILE_CLAUSE[lesson.id];
+  return {
+    id: lesson.id,
+    kind: "lesson",
+    course,
+    section: lesson.chapter_id,
+    number: 0,
+    title: lesson.title,
+    ...(clause ? { clause } : {}),
+    steps: ["learn", "quiz", "practice"],
+    runnable: false,
+  };
+}
+
+function orderByChapters(
+  course: Course,
+  published: typeof contentIndex.lessons,
+  superseded: Set<string>,
+): Section[] {
+  const chapterSections: Section[] = [];
+  for (const chapter of contentIndex.chapters.filter((c) => c.level_id === course.id)) {
+    const lessons = published
+      .filter((l) => l.chapter_id === chapter.id && !superseded.has(l.id))
+      .sort((a, b) => a.order - b.order);
+    // A chapter joins the path when it replaces a legacy unit; its new lessons (no legacy
+    // ID) then sit at their own order inside it, under their stable ID.
+    if (!lessons.some((l) => l.replaces_legacy_id)) continue;
+    const byId = new Map(course.sections.flatMap((s) => s.units).map((u) => [u.id, u] as const));
+    const units = lessons.map((l) =>
+      l.replaces_legacy_id ? (byId.get(l.replaces_legacy_id) as Unit) : newUnit(course.id, l),
+    );
+    const home = course.sections.find((s) => s.units.some((u) => u.id === units[0].id));
+    const reuse =
+      home && home.units.length === units.length && home.units.every((u, i) => u === units[i]);
+    chapterSections.push(
+      reuse ? home : { id: chapter.id, title: chapter.title, units, lessons: units },
+    );
+  }
+  const taken = new Set(chapterSections.flatMap((s) => s.units.map((u) => u.id)));
+  const rest = course.sections
+    .filter((s) => !chapterSections.includes(s))
+    .map((s) => {
+      const units = s.units.filter((u) => !taken.has(u.id));
+      return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+    })
+    .filter((s) => s.units.length > 0);
+  let number = 0;
+  return [...chapterSections, ...rest].map((s) => {
+    const units = s.units.map((u) => ({
+      ...u,
+      section: s.id,
+      number: ++number,
+    }));
+    return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+  });
+}
+
+/** Courses whose path is their file lessons alone (Bài 01–18); Advanced keeps its legacy units. */
+const FILE_ONLY = new Set<CourseId>(["basic", "intermediate"]);
+
 /** Legacy replacements keep the outline ID/position and thus the existing progress key.
  * Other file chapters append after the syllabus; superseded pilots leave the outline. */
 export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
@@ -425,10 +515,13 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
       candidate.units.some((unit) => unit.id === lesson.replaces_legacy_id),
     );
     const old = section?.units.find((unit) => unit.id === lesson.replaces_legacy_id);
-    if (!section || !old || old.kind !== "lesson")
+    // A full lesson may also take a legacy practice's place (basic-50): the unit becomes a
+    // lesson, and the practice progress saved under that ID is kept.
+    if (!section || !old || (old.kind !== "lesson" && old.kind !== "practice"))
       throw new Error(`Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`);
     const replacement: Unit = {
       ...old,
+      kind: "lesson",
       title: lesson.title,
       steps: ["learn", "quiz", "practice"],
       runnable: false,
@@ -436,21 +529,29 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
     section.units = section.units.map((unit) => (unit.id === old.id ? replacement : unit));
     section.lessons = section.lessons.map((unit) => (unit.id === old.id ? replacement : unit));
   }
+  course.sections = orderByChapters(course, published, superseded);
+  if (FILE_ONLY.has(id)) {
+    // Only the file lessons are on the path; the rest of the legacy outline is gone from it
+    // (its JSON and saved progress stay). Replacements still keep their legacy ID.
+    const kept = new Set(published.map((l) => l.replaces_legacy_id ?? l.id));
+    course.sections = course.sections
+      .map((s) => {
+        const units = s.units.filter((u) => kept.has(u.id));
+        return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+      })
+      .filter((s) => s.units.length > 0);
+  }
   let number = course.sections.flatMap((s) => s.units).length;
   for (const chapter of contentIndex.chapters.filter((c) => c.level_id === id)) {
-    const lessons = published.filter(
-      (l) => l.chapter_id === chapter.id && !l.replaces_legacy_id && !superseded.has(l.id),
-    );
-    if (!lessons.length) continue;
+    const lessons = published
+      .filter((l) => l.chapter_id === chapter.id && !superseded.has(l.id))
+      .sort((a, b) => a.order - b.order);
+    // Chapters with a legacy replacement are already on the path (orderByChapters).
+    if (!lessons.length || lessons.some((l) => l.replaces_legacy_id)) continue;
     const units: Unit[] = lessons.map((lesson) => ({
-      id: lesson.id,
-      kind: "lesson",
-      course: id,
+      ...newUnit(id, lesson),
       section: chapter.id,
       number: ++number,
-      title: lesson.title,
-      steps: ["learn", "quiz", "practice"],
-      runnable: false,
     }));
     course.sections.push({
       id: chapter.id,
@@ -627,7 +728,7 @@ function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts
 
 /** "29 lessons, 5 chapter quizzes and 16 practices". */
 export function unitsLine(n: Counts): string {
-  return `${n.lessons} bài, ${n.quizzes} quiz, ${n.practices} thực hành`;
+  return `${n.lessons} lessons, ${n.quizzes} quizzes, ${n.practices} practices`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {

@@ -33,7 +33,7 @@ export function UnitComplete({
         <p>
           {unit.title}
           <span className="complete-steps">
-            {unit.steps.length > 1 ? `Đã xong cả ${unit.steps.length} bước` : "Đã xong"}
+            {unit.steps.length > 1 ? `All ${unit.steps.length} steps done` : "Done"}
           </span>
         </p>
       </div>

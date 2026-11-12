@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Step } from "./api";
+import { speak } from "./lang";
 import { SPEEDS, announcement, play, readSpeed, stepAt, tick, writeSpeed } from "./playback";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (kind: string, label: string, scope: string | null = null): Step => ({
   kind,

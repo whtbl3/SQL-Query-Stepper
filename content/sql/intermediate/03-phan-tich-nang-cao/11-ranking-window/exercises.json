@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-11-ex-01",
+      "type": "sql_read_only",
+      "title": "Đánh số sản phẩm theo giá",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, lấy product_id, unit_price, row_num theo giá giảm và mã tăng; hiển thị theo row_num.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "ROW_NUMBER() OVER(ORDER BY unit_price DESC, product_id)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-11-ex-03",
+      "type": "sql_read_only",
+      "title": "Số thứ tự trong mỗi trạng thái",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy order_id, status, order_position của đơn 1–5; ROW_NUMBER khởi động lại trong từng trạng thái, sắp cuối theo order_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
+      "hints": [
+        "PARTITION BY status và ORDER BY order_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

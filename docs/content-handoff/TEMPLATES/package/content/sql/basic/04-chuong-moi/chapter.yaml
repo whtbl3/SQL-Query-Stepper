@@ -1,0 +1,11 @@
+schema_version: 1
+# Stable chapter ID: never change it once published.
+id: sql-chuong-moi
+title: Tên chương mới
+description: Một câu mô tả chương (hiện trên trang khóa học).
+# Must equal this chapter's `order` in content/sql/curriculum.yaml.
+order: 4
+# Lesson folders of this chapter. The display order comes from each lesson's `order`.
+lessons:
+  - 12-bai-moi
+prerequisites: []

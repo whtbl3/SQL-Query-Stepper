@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: {
     // No model in browser tests (specs 034, 038): no API key; they fake its answers.
     command:
-      "cd ../backend && SQLSTEPPER_LLM_KEY= GEMINI_API_KEY= uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
+      "cd ../backend && CHALKLINE_FRONTEND_DIST=../frontend/dist-e2e CHALKLINE_LOCAL_INTERVIEWS=0 SQLSTEPPER_LLM_KEY= GEMINI_API_KEY= uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
     url: "http://127.0.0.1:8765",
     reuseExistingServer: false,
     timeout: 60_000,

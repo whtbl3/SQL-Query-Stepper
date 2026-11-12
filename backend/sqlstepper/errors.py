@@ -17,5 +17,5 @@ class UnsupportedFeature(StepError):
     kind = "unsupported"
 
     def __init__(self, feature: str) -> None:
-        super().__init__(f"Chưa hỗ trợ {feature}.")
+        super().__init__(f"{feature} is not supported yet.")
         self.feature = feature

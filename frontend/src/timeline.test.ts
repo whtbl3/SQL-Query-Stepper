@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
+import { speak } from "./lang";
 import { afterBlock, barSegments, blocks, positionOf, sameInputAs, timeline } from "./timeline";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (kind: string, scope: string | null = null, detail: Step["detail"] = null): Step => ({
   kind,

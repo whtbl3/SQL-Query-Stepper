@@ -1,32 +1,50 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
+import json
 import math
+import os
 import threading
 from collections.abc import Callable
 from dataclasses import asdict
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
 import duckdb
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, llm
+from sqlstepper import auth, interview_api, llm
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
+from sqlstepper.exercise_api import router as exercise_router
+from sqlstepper.i18n import speaking
+from sqlstepper.interview_api import router as interview_router
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.meaning import query_meaning, schema_of
 from sqlstepper.narrative import narrate
+from sqlstepper.pg_api import router as pg_router
+from sqlstepper.pg_dataset import dataset_engine
+from sqlstepper.pg_runner import RunnerError
+from sqlstepper.quiz_api import router as quiz_router
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
-FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+# The built frontend this server serves; the browser tests point it at their own build.
+FRONTEND_DIST = Path(
+    os.environ.get("CHALKLINE_FRONTEND_DIST")
+    or Path(__file__).resolve().parents[2] / "frontend" / "dist"
+).resolve()
 MAX_BYTES = 1_000_000
 
-app = FastAPI(title="SQL Query Stepper")
+app = FastAPI(title="Chalkline Sandbox")
+app.include_router(pg_router)
+app.include_router(quiz_router)
+app.include_router(exercise_router)
+app.include_router(interview_router)
 engine = Engine()
 
 
@@ -36,8 +54,16 @@ async def _signed_in_only(request: Request, call_next):
     calls the author's model, needs a signed-in browser (spec 043, changed 2026-11-04)."""
     gated = request.url.path == "/api/meaning/natural"
     if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
-        return JSONResponse({"error": "Hãy đăng nhập trước", "kind": "auth"}, status_code=401)
+        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def _english(request: Request, call_next):
+    """The app speaks English (spec 056): every answer's own words, step reasons, grading
+    feedback and errors, take their English half unless a request asks for Vietnamese."""
+    with speaking("en"):
+        return await call_next(request)
 
 
 @app.middleware("http")
@@ -81,6 +107,13 @@ class NaturalIn(BaseModel):
 
 class StepsIn(BaseModel):
     sql: str
+    demo: bool = False
+    # An exercise's own dataset (the PostgreSQL rows it is graded on), copied into DuckDB.
+    dataset: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$", max_length=64)
+    # An interview problem: the steps run on that case's own sample tables.
+    interview: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9-]*$", max_length=80)
+    # The language of the steps' words: English, the app's language (spec 056).
+    language: Literal["vi", "en"] = "en"
     # Correlated subqueries (spec 010): per subquery number, the outer row to step through.
     outer_rows: dict[int, int] = Field(default_factory=dict)
     # Per recursive CTE (by name), the round whose steps are shown (spec 021).
@@ -189,10 +222,9 @@ def delete_table(name: str):
     return {"deleted": name}
 
 
-def _meaning(sql: str) -> dict | None:
+def _meaning(sql: str, source: Engine) -> dict | None:
     """The summary and CTE texts (spec 028) and the purpose (spec 030)."""
-    with _engine_lock:
-        schema = schema_of(engine)
+    schema = schema_of(source)
     meaning = query_meaning(sql, schema=schema)
     if meaning is None:
         return None
@@ -213,8 +245,38 @@ def natural_meaning(body: NaturalIn):
 
 @app.post("/api/steps")
 def steps(body: StepsIn):
-    with _engine_lock:
-        return _steps(body)
+    if body.interview:
+        try:
+            source, sql = interview_api.steps_source(body.interview, body.sql)
+        except HTTPException as e:
+            return _error("dataset", str(e.detail))
+        with _engine_lock, speaking(body.language):
+            return _steps(body.model_copy(update={"sql": sql}), source)
+    if body.dataset:
+        try:
+            source = dataset_engine(body.dataset)
+        except RunnerError as e:
+            return _error("dataset", e.message)
+        with _engine_lock, speaking(body.language):
+            return _steps(body, source)
+    with _engine_lock, speaking(body.language):
+        return _steps(body, _demo_engine() if body.demo else engine)
+
+
+@cache
+def _demo_engine() -> Engine:
+    """Load the same fixtures as the full Sandbox into a separate database."""
+    sample_path = Path(__file__).resolve().parents[2] / "frontend" / "src" / "samples.json"
+    samples = json.loads(sample_path.read_text(encoding="utf-8"))
+    source = Engine()
+    source.load_tables(
+        [
+            table
+            for entry in samples["tables"]
+            for table in parse_markdown_tables(entry["markdown"], entry["name"])
+        ]
+    )
+    return source
 
 
 def _finite(value: Any) -> Any:
@@ -229,9 +291,9 @@ def _finite(value: Any) -> Any:
     return value
 
 
-def _steps(body: StepsIn):
+def _steps(body: StepsIn, source: Engine):
     try:
-        result = build_steps(engine, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
+        result = build_steps(source, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:
@@ -240,9 +302,9 @@ def _steps(body: StepsIn):
     # The tables the query reads and the columns it uses (spec 019): metadata only.
     return {
         "steps": _finite([asdict(step) for step in result]),
-        "tables": tables_used(body.sql, engine),
+        "tables": tables_used(body.sql, source),
         # What the query returns, in plain words (spec 028).
-        "meaning": _meaning(body.sql),
+        "meaning": _meaning(body.sql, source),
     }
 
 
@@ -261,7 +323,7 @@ def check(body: CheckIn):
 @app.post("/api/session")
 def sign_in(body: SessionIn):
     if not auth.check(body.name, body.password):
-        return JSONResponse({"error": "Sai tên hoặc mật khẩu", "kind": "auth"}, status_code=401)
+        return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
     response = JSONResponse({"name": body.name})
     # No max-age: the cookie lasts as long as the browser session.
     response.set_cookie(
@@ -275,7 +337,7 @@ def sign_in(body: SessionIn):
 def session(request: Request):
     name = auth.name_of(request.cookies.get(auth.COOKIE))
     if name is None:
-        response = JSONResponse({"error": "Chưa đăng nhập", "kind": "auth"}, status_code=401)
+        response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
         response.delete_cookie(auth.HINT, path="/")
         return response
     return {"name": name}

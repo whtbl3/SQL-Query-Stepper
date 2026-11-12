@@ -1,0 +1,13 @@
+schema_version: 1
+id: sql-intermediate-join
+title: JOIN và quan hệ giữa các bảng
+description: Kết hợp dữ liệu theo khóa và hiểu grain của kết quả.
+order: 1
+lessons:
+- 01-inner-join
+- 02-left-join
+- 03-join-nhieu-bang
+- 04-right-full-join
+- 05-self-join
+- 06-cross-join
+prerequisites: []

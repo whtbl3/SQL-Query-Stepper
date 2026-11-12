@@ -7,7 +7,7 @@ import { type Route, hrefOf } from "./router";
 function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(currentTheme);
   const next: Theme = theme === "dark" ? "light" : "dark";
-  const label = next === "dark" ? "Chuyển sang giao diện tối" : "Chuyển sang giao diện sáng";
+  const label = next === "dark" ? "Switch to dark theme" : "Switch to light theme";
   return (
     <button
       type="button"
@@ -73,7 +73,7 @@ function PracticeMenu({ current }: { current: boolean }) {
   return (
     <details className="practice-nav" ref={ref}>
       <summary aria-current={current ? "page" : undefined}>
-        Luyện tập
+        Practice
         <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
           <path
             d="M2.5 4.5 6 8l3.5-3.5"
@@ -94,12 +94,12 @@ function PracticeMenu({ current }: { current: boolean }) {
         }}
       >
         <a href={hrefOf({ name: "practice", area: "modeling" })}>
-          <strong>Thiết kế dữ liệu</strong>
-          <small>Thiết kế schema và quan hệ</small>
+          <strong>Data modeling</strong>
+          <small>Schemas and relationships</small>
         </a>
         <a href={hrefOf({ name: "practice", area: "interviews" })}>
-          <strong>Phỏng vấn</strong>
-          <small>Lập trình, thiết kế hệ thống, gỡ lỗi</small>
+          <strong>Interviews</strong>
+          <small>SQL interview problems</small>
         </a>
       </div>
     </details>
@@ -121,28 +121,66 @@ export function LearnBar({
   onSignIn: () => void;
   onSignOut: () => void;
 }) {
+  const compact =
+    (route.name === "unit" || route.name === "draft-preview") && route.step === "practice";
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: navigating closes the menu while the bar stays mounted.
+  useEffect(() => {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }, [route]);
   return (
-    <header className={`learn-bar ui${homeLanding ? " home-landing" : ""}`}>
-      <nav className="pill-nav" aria-label="Chính">
-        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Chalkline, trang chủ">
+    <header
+      className={`learn-bar ui${homeLanding ? " home-landing" : ""}${compact ? " compact-workspace" : ""}`}
+    >
+      <nav className="pill-nav" aria-label="Main">
+        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Chalkline, home">
           <BrandLockup height={28} />
         </a>
         <a
           href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
           aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
         >
-          {signedIn ? "Việc học của tôi" : "Khóa học"}
+          {signedIn ? "My learning" : "Courses"}
         </a>
         <PracticeMenu current={route.name === "practice"} />
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
         <ThemeToggle />
+        {compact && (
+          <details
+            className="workspace-menu"
+            ref={mobileMenu}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && mobileMenu.current) {
+                mobileMenu.current.open = false;
+                mobileMenu.current.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary>Menu</summary>
+            <div>
+              {(route.name === "unit" || route.name === "draft-preview") && (
+                <>
+                  <a href={hrefOf({ ...route, step: "learn" })}>View lesson</a>
+                  <a href={hrefOf({ ...route, step: "quiz" })}>Xem quiz</a>
+                </>
+              )}
+              <a href={hrefOf({ name: "home" })}>My learning</a>
+              <a href={hrefOf({ name: "practice", area: "modeling" })}>Data modeling</a>
+              <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
+              <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+              <button type="button" onClick={signedIn ? onSignOut : onSignIn}>
+                {signedIn ? "Sign out" : "Sign in"}
+              </button>
+            </div>
+          </details>
+        )}
         {signedIn ? (
           <button type="button" className="sign-out" onClick={onSignOut}>
-            Đăng xuất
+            Sign out
           </button>
         ) : (
           <button type="button" className="sign-out sign-in-link" onClick={onSignIn}>
-            Đăng nhập
+            Sign in
           </button>
         )}
       </nav>

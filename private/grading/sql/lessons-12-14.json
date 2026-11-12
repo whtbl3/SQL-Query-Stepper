@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-side Quiz and choice/matching exercise keys. Never expose in frontend.",
+  "lessons": {
+    "sql-basic-bieu-thuc-so-hoc": {
+      "sql-basic-12-quiz-01": {
+        "explanation": "Nhân giá niêm yết của một đơn vị với số lượng tồn kho cho giá trị tồn kho tính theo giá niêm yết.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-12-quiz-02": {
+        "explanation": "products có unit_price và stock_quantity; không có cột price.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-12-quiz-03": {
+        "explanation": "Trong PostgreSQL, phép chia giữa hai số nguyên bỏ phần lẻ, nên 5 / 2 trả về 2.",
+        "correct_option_id": "a"
+      },
+      "sql-basic-12-quiz-04": {
+        "explanation": "Dấu + cộng, dấu * nhân và dấu % lấy phần dư.",
+        "correct_matches": {
+          "add": "increase",
+          "multiply": "double",
+          "remainder": "mod"
+        }
+      },
+      "sql-basic-12-quiz-05": {
+        "explanation": "Dấu ngoặc khiến 2 + 3 được tính trước, sau đó nhân với 4, kết quả là 20.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-12-ex-02": {
+        "explanation": "Mỗi toán tử số học có một tác dụng riêng: cộng, nhân, chia hoặc lấy phần dư.",
+        "correct_matches": {
+          "add": "a",
+          "inventory": "i",
+          "rem": "r",
+          "half": "q"
+        }
+      },
+      "sql-basic-12-ex-04": {
+        "explanation": "Các phép cộng, trừ, nhân ở đây đều hợp lệ; phép chia cho 0 gây lỗi.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      }
+    },
+    "sql-basic-ham-so": {
+      "sql-basic-13-quiz-01": {
+        "explanation": "Khi còn phần hàng dư vẫn cần thêm một thùng, nên làm tròn lên bằng CEIL.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-13-quiz-02": {
+        "explanation": "FLOOR(2.9) trả về 2; các phát biểu còn lại đều đúng với kiểu NUMERIC.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-13-quiz-03": {
+        "explanation": "CEIL(6.25) là 7; FLOOR(6.25) là 6.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-13-quiz-04": {
+        "explanation": "ROUND làm tròn, ABS lấy độ lớn, CEIL làm tròn lên và FLOOR làm tròn xuống theo trục số.",
+        "correct_matches": {
+          "round": "v_round",
+          "abs": "v_abs",
+          "ceil": "v_ceil",
+          "floor": "v_floor"
+        }
+      },
+      "sql-basic-13-quiz-05": {
+        "explanation": "FLOOR(-2.2) bằng -3 vì -3 là số nguyên lớn nhất không vượt quá -2.2.",
+        "correct_option_id": "false"
+      },
+      "sql-basic-13-ex-02": {
+        "explanation": "CEIL để đủ thùng; FLOOR để đếm thùng đầy; ABS đo chênh lệch và ROUND làm tròn.",
+        "correct_matches": {
+          "boxes": "ceil",
+          "distance": "abs",
+          "money": "round",
+          "full": "floor"
+        }
+      },
+      "sql-basic-13-ex-04": {
+        "explanation": "CEIL(2.2), FLOOR(3.9) và ROUND(2.6, 0) đều bằng 3; ABS(-2) bằng 2.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    },
+    "sql-basic-ngay-gio": {
+      "sql-basic-14-quiz-01": {
+        "explanation": "EXTRACT(MONTH FROM ordered_at) lấy số tháng từ thời điểm.",
+        "correct_option_id": "a"
+      },
+      "sql-basic-14-quiz-02": {
+        "explanation": "DATE_TRUNC với month đưa thời điểm về đầu tháng 3 năm 2024 theo UTC.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-14-quiz-03": {
+        "explanation": "EXTRACT(MONTH ...) chỉ trả về số tháng; ba phát biểu còn lại đúng.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-basic-14-quiz-04": {
+        "explanation": "EXTRACT lấy thành phần, DATE_TRUNC đưa về đầu một khoảng, INTERVAL biểu diễn độ dài thời gian.",
+        "correct_matches": {
+          "extract": "part",
+          "trunc": "start",
+          "interval": "duration"
+        }
+      },
+      "sql-basic-14-quiz-05": {
+        "explanation": "Khoảng từ đầu ngày 01/03 đến trước đầu ngày 01/04/2024 bao trọn tháng 3 của năm 2024 theo UTC.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-14-ex-02": {
+        "explanation": "EXTRACT lấy năm; DATE_TRUNC đưa về đầu tháng; INTERVAL cho khoảng bảy ngày.",
+        "correct_matches": {
+          "year": "extract",
+          "month": "trunc",
+          "week": "interval"
+        }
+      },
+      "sql-basic-14-ex-04": {
+        "explanation": "DATE_TRUNC và INTERVAL được dùng đúng; phép trừ có thể ra NULL; còn số tháng không chứa năm.",
+        "correct_option_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      }
+    }
+  }
+}

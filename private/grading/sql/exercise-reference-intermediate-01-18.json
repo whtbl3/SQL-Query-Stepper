@@ -1,0 +1,815 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Private SQL reference answers for grading; never expose to frontend.",
+  "exercises": {
+    "sql-intermediate-01-ex-01": {
+      "lesson_id": "sql-intermediate-inner-join",
+      "reference_sql": "SELECT o.order_id, c.customer_id, c.name AS customer_name FROM orders o INNER JOIN customers c ON o.customer_id = c.customer_id WHERE o.order_id BETWEEN 1 AND 3 ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-01-ex-03": {
+      "lesson_id": "sql-intermediate-inner-join",
+      "reference_sql": "SELECT o.order_id, c.name AS customer_name FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.order_id BETWEEN 1 AND 5 AND o.status = 'completed' ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-02-ex-01": {
+      "lesson_id": "sql-intermediate-left-join",
+      "reference_sql": "SELECT o.order_id, c.name AS customer_name FROM orders o LEFT JOIN customers c ON o.customer_id=c.customer_id WHERE o.order_id IN (1,7) ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-02-ex-03": {
+      "lesson_id": "sql-intermediate-left-join",
+      "reference_sql": "SELECT c.customer_id, COUNT(o.order_id) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id=o.customer_id WHERE c.customer_id BETWEEN 1 AND 5 GROUP BY c.customer_id ORDER BY c.customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-03-ex-01": {
+      "lesson_id": "sql-intermediate-join-nhieu-bang",
+      "reference_sql": "SELECT oi.order_id, oi.line_number, p.name AS product_name, oi.line_total FROM order_items oi JOIN products p ON oi.product_id=p.product_id WHERE oi.order_id IN (1,2) ORDER BY oi.order_id, oi.line_number;",
+      "expected_columns": [
+        "order_id",
+        "line_number",
+        "product_name",
+        "line_total"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "line_number",
+          "product_name",
+          "line_total"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-03-ex-03": {
+      "lesson_id": "sql-intermediate-join-nhieu-bang",
+      "reference_sql": "SELECT COUNT(*) AS item_rows, COUNT(DISTINCT o.order_id) AS distinct_orders FROM orders o JOIN order_items oi ON oi.order_id=o.order_id WHERE o.order_id IN (1,2);",
+      "expected_columns": [
+        "item_rows",
+        "distinct_orders"
+      ],
+      "order_sensitive": false,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "item_rows",
+          "distinct_orders"
+        ],
+        "compare_rows": "multiset"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-04-ex-01": {
+      "lesson_id": "sql-intermediate-right-full-join",
+      "reference_sql": "SELECT o.order_id, c.name AS customer_name FROM customers c RIGHT JOIN orders o ON c.customer_id=o.customer_id WHERE o.order_id IN (1,7) ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-04-ex-03": {
+      "lesson_id": "sql-intermediate-right-full-join",
+      "reference_sql": "SELECT c.category_id, c.name FROM categories c LEFT JOIN products p ON p.category_id=c.category_id WHERE p.product_id IS NULL ORDER BY c.category_id;",
+      "expected_columns": [
+        "category_id",
+        "name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "category_id",
+          "name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-05-ex-01": {
+      "lesson_id": "sql-intermediate-self-join",
+      "reference_sql": "SELECT e.employee_id, e.name AS employee_name, m.name AS manager_name FROM employees e LEFT JOIN employees m ON m.employee_id=e.manager_id WHERE e.employee_id BETWEEN 1 AND 5 ORDER BY e.employee_id;",
+      "expected_columns": [
+        "employee_id",
+        "employee_name",
+        "manager_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "employee_id",
+          "employee_name",
+          "manager_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-05-ex-03": {
+      "lesson_id": "sql-intermediate-self-join",
+      "reference_sql": "SELECT c.category_id, c.name AS category_name, p.name AS parent_name FROM categories c LEFT JOIN categories p ON c.parent_category_id=p.category_id WHERE c.category_id BETWEEN 1 AND 5 ORDER BY c.category_id;",
+      "expected_columns": [
+        "category_id",
+        "category_name",
+        "parent_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "category_id",
+          "category_name",
+          "parent_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-06-ex-01": {
+      "lesson_id": "sql-intermediate-cross-join",
+      "reference_sql": "SELECT s.store_id, p.product_id FROM stores s CROSS JOIN products p WHERE s.store_id IN (1,2) AND p.product_id BETWEEN 1 AND 3 ORDER BY s.store_id, p.product_id;",
+      "expected_columns": [
+        "store_id",
+        "product_id"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "store_id",
+          "product_id"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-06-ex-03": {
+      "lesson_id": "sql-intermediate-cross-join",
+      "reference_sql": "SELECT COUNT(*) AS combination_count FROM stores CROSS JOIN products;",
+      "expected_columns": [
+        "combination_count"
+      ],
+      "order_sensitive": false,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "combination_count"
+        ],
+        "compare_rows": "multiset"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-07-ex-01": {
+      "lesson_id": "sql-intermediate-set-operations",
+      "reference_sql": "SELECT status FROM orders WHERE order_id IN (1,4) UNION SELECT status FROM orders WHERE order_id IN (4,5) ORDER BY status;",
+      "expected_columns": [
+        "status"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-07-ex-03": {
+      "lesson_id": "sql-intermediate-set-operations",
+      "reference_sql": "SELECT status FROM orders WHERE order_id IN (1,4) INTERSECT SELECT status FROM orders WHERE order_id IN (4,5) ORDER BY status;",
+      "expected_columns": [
+        "status"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-08-ex-01": {
+      "lesson_id": "sql-intermediate-subquery",
+      "reference_sql": "SELECT product_id, unit_price FROM products WHERE product_id BETWEEN 1 AND 5 AND unit_price > (SELECT AVG(unit_price) FROM products) ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-08-ex-03": {
+      "lesson_id": "sql-intermediate-subquery",
+      "reference_sql": "SELECT customer_id, name FROM customers WHERE customer_id IN (SELECT customer_id FROM orders WHERE order_id BETWEEN 1 AND 3) ORDER BY customer_id;",
+      "expected_columns": [
+        "customer_id",
+        "name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "customer_id",
+          "name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-09-ex-01": {
+      "lesson_id": "sql-intermediate-cte",
+      "reference_sql": "WITH status_counts AS (SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status) SELECT status, order_count FROM status_counts WHERE order_count >= 30 ORDER BY order_count DESC, status;",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-09-ex-03": {
+      "lesson_id": "sql-intermediate-cte",
+      "reference_sql": "WITH iv AS (SELECT product_id, unit_price*stock_quantity AS inventory_value FROM products WHERE product_id BETWEEN 1 AND 5) SELECT product_id, inventory_value FROM iv WHERE inventory_value >= 4000 ORDER BY inventory_value DESC, product_id;",
+      "expected_columns": [
+        "product_id",
+        "inventory_value"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "inventory_value"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-10-ex-01": {
+      "lesson_id": "sql-intermediate-conditional-aggregation",
+      "reference_sql": "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE status = 'completed') AS completed_orders, COUNT(*) FILTER (WHERE status = 'shipped') AS shipped_orders, COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_orders FROM orders;",
+      "expected_columns": [
+        "total_orders",
+        "completed_orders",
+        "shipped_orders",
+        "cancelled_orders"
+      ],
+      "order_sensitive": false,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "total_orders",
+          "completed_orders",
+          "shipped_orders",
+          "cancelled_orders"
+        ],
+        "compare_rows": "multiset"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-10-ex-03": {
+      "lesson_id": "sql-intermediate-conditional-aggregation",
+      "reference_sql": "SELECT COUNT(*) AS total_orders, ROUND(COUNT(*) FILTER (WHERE status = 'completed') * 100.0 / NULLIF(COUNT(*),0),2) AS completed_percentage FROM orders;",
+      "expected_columns": [
+        "total_orders",
+        "completed_percentage"
+      ],
+      "order_sensitive": false,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "total_orders",
+          "completed_percentage"
+        ],
+        "compare_rows": "multiset"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-11-ex-01": {
+      "lesson_id": "sql-intermediate-ranking-window",
+      "reference_sql": "SELECT product_id, unit_price, ROW_NUMBER() OVER (ORDER BY unit_price DESC, product_id) AS row_num FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY row_num;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "row_num"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "row_num"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-11-ex-03": {
+      "lesson_id": "sql-intermediate-ranking-window",
+      "reference_sql": "SELECT order_id, status, ROW_NUMBER() OVER (PARTITION BY status ORDER BY order_id) AS order_position FROM orders WHERE order_id BETWEEN 1 AND 5 ORDER BY order_id;",
+      "expected_columns": [
+        "order_id",
+        "status",
+        "order_position"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "status",
+          "order_position"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-12-ex-01": {
+      "lesson_id": "sql-intermediate-aggregate-window",
+      "reference_sql": "SELECT product_id, unit_price, SUM(unit_price) OVER (ORDER BY product_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "running_total"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "running_total"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-12-ex-03": {
+      "lesson_id": "sql-intermediate-aggregate-window",
+      "reference_sql": "SELECT product_id, ROUND(AVG(unit_price) OVER (ORDER BY product_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) AS moving_avg FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "moving_avg"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "moving_avg"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-13-ex-01": {
+      "lesson_id": "sql-intermediate-value-offset-window",
+      "reference_sql": "SELECT product_id, unit_price, LAG(unit_price) OVER (ORDER BY product_id) AS previous_price FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "previous_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "previous_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-13-ex-03": {
+      "lesson_id": "sql-intermediate-value-offset-window",
+      "reference_sql": "SELECT product_id, unit_price, LEAD(unit_price) OVER (ORDER BY product_id) AS next_price FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "next_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "next_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-14-ex-01": {
+      "lesson_id": "sql-intermediate-distribution-window",
+      "reference_sql": "SELECT product_id, unit_price, RANK() OVER (ORDER BY unit_price DESC) AS price_rank, DENSE_RANK() OVER (ORDER BY unit_price DESC) AS dense_rank FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY unit_price DESC, product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "price_rank",
+        "dense_rank"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "price_rank",
+          "dense_rank"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-14-ex-03": {
+      "lesson_id": "sql-intermediate-distribution-window",
+      "reference_sql": "SELECT order_id, status, COUNT(*) OVER (PARTITION BY status) AS status_count FROM orders WHERE order_id BETWEEN 1 AND 5 ORDER BY order_id;",
+      "expected_columns": [
+        "order_id",
+        "status",
+        "status_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "status",
+          "status_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-15-ex-01": {
+      "lesson_id": "sql-intermediate-advanced-grouping",
+      "reference_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status ORDER BY status;",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-15-ex-03": {
+      "lesson_id": "sql-intermediate-advanced-grouping",
+      "reference_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status HAVING COUNT(*) >= 27 ORDER BY order_count DESC, status;",
+      "expected_columns": [
+        "status",
+        "order_count"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "status",
+          "order_count"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-16-ex-01": {
+      "lesson_id": "sql-intermediate-index-sargable",
+      "reference_sql": "SELECT product_id, unit_price FROM products WHERE unit_price > 50 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-16-ex-03": {
+      "lesson_id": "sql-intermediate-index-sargable",
+      "reference_sql": "SELECT order_id, ordered_at FROM orders WHERE ordered_at >= TIMESTAMPTZ '2024-03-01 00:00:00+00' AND ordered_at < TIMESTAMPTZ '2024-04-01 00:00:00+00' ORDER BY ordered_at, order_id;",
+      "expected_columns": [
+        "order_id",
+        "ordered_at"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "ordered_at"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-17-ex-01": {
+      "lesson_id": "sql-intermediate-explain-plan",
+      "reference_sql": "SELECT product_id, name, unit_price FROM products WHERE unit_price >= 50 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "name",
+        "unit_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "name",
+          "unit_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-17-ex-03": {
+      "lesson_id": "sql-intermediate-explain-plan",
+      "reference_sql": "SELECT o.order_id, c.name AS customer_name FROM orders o JOIN customers c ON c.customer_id=o.customer_id WHERE o.order_id BETWEEN 1 AND 3 ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-18-ex-01": {
+      "lesson_id": "sql-intermediate-thuc-hanh-tong-hop",
+      "reference_sql": "SELECT o.order_id, o.status, CASE WHEN o.customer_id IS NULL THEN 'Khách vãng lai' ELSE c.name END AS customer_name FROM orders o LEFT JOIN customers c ON o.customer_id=c.customer_id WHERE o.order_id IN (1,7) ORDER BY o.order_id;",
+      "expected_columns": [
+        "order_id",
+        "status",
+        "customer_name"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "status",
+          "customer_name"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-18-ex-03": {
+      "lesson_id": "sql-intermediate-thuc-hanh-tong-hop",
+      "reference_sql": "WITH iv AS (SELECT product_id, unit_price*stock_quantity AS inventory_value FROM products WHERE product_id BETWEEN 1 AND 5), ranked AS (SELECT product_id, inventory_value, ROW_NUMBER() OVER (ORDER BY inventory_value DESC, product_id) AS position FROM iv) SELECT position, product_id, inventory_value FROM ranked WHERE position <= 3 ORDER BY position;",
+      "expected_columns": [
+        "position",
+        "product_id",
+        "inventory_value"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "position",
+          "product_id",
+          "inventory_value"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    },
+    "sql-intermediate-18-ex-05": {
+      "lesson_id": "sql-intermediate-thuc-hanh-tong-hop",
+      "reference_sql": "SELECT product_id, unit_price FROM products WHERE product_id BETWEEN 1 AND 5 AND unit_price > (SELECT AVG(unit_price) FROM products WHERE product_id BETWEEN 1 AND 5) ORDER BY unit_price DESC, product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Đối chiếu trên PostgreSQL revision 1; giữ đúng grain và tên cột."
+    }
+  }
+}

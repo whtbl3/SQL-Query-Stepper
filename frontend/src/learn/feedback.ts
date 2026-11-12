@@ -11,19 +11,19 @@ export interface Feedback {
   samples: { label: string; columns: string[]; rows: Cell[][] }[];
 }
 
-const rows = (n: number) => `${n} dòng`;
-const list = (names: string[]) => (names.length === 0 ? "không có" : names.join(", "));
+const rows = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
+const list = (names: string[]) => (names.length === 0 ? "none" : names.join(", "));
 
 export function feedbackFor(result: CheckResult): Feedback {
   const { columns, missing, extra } = result;
   if (result.correct) {
     return {
       correct: true,
-      title: "Đúng rồi",
+      title: "Correct",
       lines: [
         result.got_rows === 0
-          ? "Câu lệnh không trả về dòng nào, đúng như yêu cầu."
-          : `Câu lệnh trả về đúng ${rows(result.got_rows)} cần có.`,
+          ? "The query returns no rows, as asked."
+          : `The query returns the ${rows(result.got_rows)} expected.`,
       ],
       samples: [],
     };
@@ -33,39 +33,39 @@ export function feedbackFor(result: CheckResult): Feedback {
   const samples: Feedback["samples"] = [];
   if (!missing || !extra) {
     lines.push(
-      `Câu lệnh của bạn trả về ${columns.got.length} cột (${list(columns.got)}); kết quả cần có ${columns.expected.length} cột (${list(columns.expected)}).`,
+      `Your query returns ${columns.got.length} columns (${list(columns.got)}); the expected result has ${columns.expected.length} (${list(columns.expected)}).`,
     );
-    return { correct: false, title: "Khác số cột", lines, samples };
+    return { correct: false, title: "Different column count", lines, samples };
   }
 
   const sameNames =
     columns.got.map((c) => c.toLowerCase()).join("\n") ===
     columns.expected.map((c) => c.toLowerCase()).join("\n");
   if (!sameNames) {
-    lines.push(`Tên cột: của bạn là ${list(columns.got)}; cần là ${list(columns.expected)}.`);
+    lines.push(`Column names: yours are ${list(columns.got)}; expected ${list(columns.expected)}.`);
   }
   if (result.got_rows === 0 && result.expected_rows > 0) {
-    lines.push(`Câu lệnh không trả về dòng nào; cần có ${rows(result.expected_rows)}.`);
+    lines.push(`The query returns no rows; expected ${rows(result.expected_rows)}.`);
   } else {
     if (missing.count > 0) {
-      lines.push(`Thiếu ${rows(missing.count)} so với kết quả cần có.`);
+      lines.push(`${rows(missing.count)} missing from the expected result.`);
       samples.push({
-        label: "Dòng bị thiếu, ví dụ",
+        label: "Missing rows, for example",
         columns: columns.expected,
         rows: missing.rows,
       });
     }
     if (extra.count > 0) {
-      lines.push(`Thừa ${rows(extra.count)} không có trong kết quả cần có.`);
+      lines.push(`${rows(extra.count)} not in the expected result.`);
       samples.push({
-        label: "Dòng thừa, ví dụ",
+        label: "Extra rows, for example",
         columns: columns.got,
         rows: extra.rows,
       });
     }
   }
   if (missing.count === 0 && extra.count === 0 && result.order_ok === false) {
-    lines.push("Các dòng đã đúng, nhưng chưa đúng thứ tự đề yêu cầu.");
+    lines.push("The rows are right, but not in the order asked for.");
   }
   if (
     missing.count === 0 &&
@@ -73,14 +73,14 @@ export function feedbackFor(result: CheckResult): Feedback {
     sameNames === false &&
     result.order_ok !== false
   ) {
-    lines.push("Các dòng thì đã khớp.");
+    lines.push("The rows match.");
   }
   const title =
     missing.count === 0 && extra.count === 0
       ? result.order_ok === false
-        ? "Sai thứ tự"
-        : "Khác tên cột"
-      : "Khác dòng";
+        ? "Wrong order"
+        : "Different column names"
+      : "Different rows";
   return { correct: false, title, lines, samples };
 }
 

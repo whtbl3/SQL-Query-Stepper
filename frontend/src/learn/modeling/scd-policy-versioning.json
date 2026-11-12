@@ -1,0 +1,473 @@
+{
+  "slug": "scd-policy-versioning",
+  "title": "Theo dõi phiên bản hợp đồng bảo hiểm",
+  "level": "Hard",
+  "topic": "Temporal",
+  "domain": "insurance",
+  "summary": "Thiết kế phiên bản hóa bi-temporal cho hợp đồng bảo hiểm: ngày hiệu lực thực tế và ngày ghi nhận trong hệ thống.",
+  "points": [],
+  "scenario": "## Theo dõi phiên bản hợp đồng bảo hiểm\n\nBạn đang thiết kế hệ thống quản trị hợp đồng cho một công ty bảo hiểm. Hợp đồng trải qua sửa đổi bổ sung (endorsement — thay đổi giữa kỳ), tái tục và hủy. Mỗi thay đổi tạo ra một phiên bản mới của hợp đồng, và hệ thống phải hỗ trợ cả ngày hiệu lực (khi thay đổi có hiệu lực ngoài đời thực) lẫn ngày giao dịch (khi thay đổi được nhập vào hệ thống).\n\nĐây là bài toán bi-temporal. Một endorsement có thể được nhập hôm nay nhưng hiệu lực lùi về tháng trước. Đội pháp lý cần xem hợp đồng trông thế nào tại ngày hiệu lực, còn đội kiểm toán cần xem hệ thống có gì tại ngày giao dịch. Hồ sơ bồi thường phải được thẩm định theo phiên bản hợp đồng có hiệu lực tại thời điểm xảy ra sự cố.\n\n### Yêu cầu\n\n- Theo dõi **chủ hợp đồng** với định danh ổn định\n- Theo dõi **phiên bản hợp đồng** với ngày bi-temporal (hiệu lực và giao dịch)\n- Theo dõi **endorsement** như các thay đổi áp lên hợp đồng\n- Theo dõi **quyền lợi bảo hiểm** theo từng phiên bản hợp đồng (một hợp đồng có thể có nhiều loại quyền lợi)\n- Liên kết **hồ sơ bồi thường** với đúng phiên bản hợp đồng dựa theo ngày xảy ra sự cố\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Điều khoản hợp đồng có hiệu lực tại một ngày xảy ra sự cố cho trước\n2. Mọi thay đổi được nhập vào hệ thống trong một khoảng ngày cụ thể (kiểm toán)\n3. Lịch sử thay đổi phí bảo hiểm do endorsement\n4. Hạn mức quyền lợi tại thời điểm của một hồ sơ bồi thường cụ thể\n5. Hợp đồng bị lùi ngày hiệu lực hơn 30 ngày",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Điều khoản hợp đồng có hiệu lực tại một ngày xảy ra sự cố",
+      "concepts": ["policy_versions.effective_from", "policy_versions.effective_to"]
+    },
+    {
+      "id": "bq2",
+      "text": "Mọi thay đổi được nhập vào hệ thống trong một khoảng ngày",
+      "concepts": ["policy_versions.transaction_from", "policy_versions.transaction_to"]
+    },
+    {
+      "id": "bq3",
+      "text": "Lịch sử thay đổi phí bảo hiểm do endorsement",
+      "concepts": ["policy_versions.premium", "endorsements.endorsement_type"]
+    },
+    {
+      "id": "bq4",
+      "text": "Hạn mức quyền lợi tại thời điểm của một hồ sơ bồi thường",
+      "concepts": [
+        "coverages.limit_amount",
+        "claims.incident_date",
+        "policy_versions.effective_from"
+      ]
+    },
+    {
+      "id": "bq5",
+      "text": "Hợp đồng bị lùi ngày hiệu lực hơn 30 ngày",
+      "concepts": ["policy_versions.effective_from", "policy_versions.transaction_from"]
+    }
+  ],
+  "constraints": [
+    "Phiên bản hợp đồng có cả ngày hiệu lực (đời thực) lẫn ngày giao dịch (nhập hệ thống)",
+    "Endorsement tạo phiên bản hợp đồng mới — không bao giờ sửa phiên bản hiện có",
+    "Hồ sơ bồi thường tham chiếu hợp đồng, và phiên bản đúng được xác định theo ngày xảy ra sự cố",
+    "Bản ghi quyền lợi theo từng phiên bản hợp đồng — endorsement có thể thêm, bỏ hoặc sửa quyền lợi"
+  ],
+  "hints": [
+    "Bi-temporal = hai trục thời gian. Ngày hiệu lực trả lời 'điều này áp dụng ngoài đời thực khi nào?' Ngày giao dịch trả lời 'ta ghi nhận điều này vào hệ thống khi nào?'",
+    "effective_from/effective_to theo dõi hiệu lực ngoài đời thực. transaction_from/transaction_to theo dõi những gì hệ thống biết.",
+    "Endorsement tạo phiên bản hợp đồng mới. Bảng endorsement liên kết phiên bản cũ với phiên bản mới.",
+    "Hồ sơ bồi thường tham chiếu hợp đồng (không phải phiên bản). Phiên bản đúng được tìm bằng cách khớp incident_date với khoảng ngày hiệu lực.",
+    "Quyền lợi nằm theo từng phiên bản vì endorsement có thể thay đổi hạn mức quyền lợi."
+  ],
+  "alternatives": [
+    {
+      "name": "Chỉ một trục thời gian",
+      "description": "Chỉ theo dõi ngày hiệu lực, không có ngày giao dịch",
+      "tradeoff": "Đơn giản hơn nhưng mất khả năng kiểm toán hệ thống đã biết gì tại một thời điểm",
+      "valid": true
+    },
+    {
+      "name": "Hợp đồng event-sourced",
+      "description": "Lưu mọi thay đổi hợp đồng thành sự kiện bất biến và suy ra trạng thái hiện tại",
+      "tradeoff": "Audit trail hoàn hảo và phát lại được nhưng cần projection sự kiện cho truy vấn trạng thái hiện tại",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này hiện thực phiên bản hóa bi-temporal — mẫu thời gian phức tạp nhất dùng trong hệ thống bảo hiểm và tài chính.\n\n### Hai trục thời gian\n\n1. **Thời gian hiệu lực** (effective_from/effective_to): Khi điều khoản hợp đồng áp dụng ngoài đời thực. Một endorsement lùi ngày sẽ đổi ngày hiệu lực trong quá khứ.\n2. **Thời gian giao dịch** (transaction_from/transaction_to): Khi bản ghi được nhập và bị thay thế trong hệ thống. Đây là audit trail.\n\nĐể trả lời 'hợp đồng trông thế nào vào ngày X?' — dùng ngày hiệu lực. Để trả lời 'ta biết gì về hợp đồng vào ngày Y?' — dùng ngày giao dịch. Để trả lời cả hai — áp cả hai bộ lọc.\n\n### Endorsement là liên kết phiên bản\n\nBảng endorsements nối phiên bản cũ với phiên bản mới, tạo thành một change log. Mỗi endorsement ghi lại cái gì đã đổi (endorsement_type), khi nào được xử lý, và liên kết previous_version_id với new_version_id.\n\n### Xác định quyền lợi cho hồ sơ bồi thường\n\nHồ sơ bồi thường tham chiếu policy_id (ổn định), không phải một phiên bản cụ thể. Để xác định quyền lợi tại thời điểm xảy ra sự cố:\n```sql\nSELECT c.*\nFROM claims cl\nJOIN policy_versions pv ON cl.policy_id = pv.policy_id\n  AND cl.incident_date BETWEEN pv.effective_from AND COALESCE(pv.effective_to, '9999-12-31')\nJOIN coverages c ON pv.version_id = c.version_id\n```",
+  "rules": {
+    "entities": [
+      {
+        "role": "policyholders",
+        "description": "Khách hàng bảo hiểm với định danh ổn định",
+        "nameHints": ["policyholders", "policyholder", "customers", "insureds", "clients"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "policies",
+        "description": "Đầu hợp đồng với số hợp đồng ổn định",
+        "nameHints": ["policies", "policy", "insurance_policies", "policy_headers"],
+        "columns": ["policy_number"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "policy_versions",
+        "description": "Chi tiết hợp đồng phiên bản hóa bi-temporal",
+        "nameHints": [
+          "policy_versions",
+          "policy_version",
+          "policy_terms",
+          "policy_history",
+          "policy_snapshots"
+        ],
+        "columns": ["premium", "effective_from", "effective_to", "transaction_from"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "coverages",
+        "description": "Loại quyền lợi và hạn mức theo từng phiên bản hợp đồng",
+        "nameHints": [
+          "coverages",
+          "coverage",
+          "policy_coverages",
+          "coverage_lines",
+          "insured_coverages"
+        ],
+        "columns": ["coverage_type", "limit_amount"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "claims",
+        "description": "Hồ sơ bồi thường nộp theo hợp đồng",
+        "nameHints": ["claims", "claim", "loss_events", "insurance_claims"],
+        "columns": ["incident_date", "status"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "policies",
+        "to": "policyholders",
+        "cardinality": "N:1",
+        "description": "Mỗi hợp đồng thuộc về một chủ hợp đồng"
+      },
+      {
+        "from": "policy_versions",
+        "to": "policies",
+        "cardinality": "N:1",
+        "description": "Nhiều phiên bản cho mỗi hợp đồng"
+      },
+      {
+        "from": "coverages",
+        "to": "policy_versions",
+        "cardinality": "N:1",
+        "description": "Chi tiết quyền lợi theo từng phiên bản hợp đồng"
+      },
+      {
+        "from": "claims",
+        "to": "policies",
+        "cardinality": "N:1",
+        "description": "Mỗi hồ sơ bồi thường là theo một hợp đồng"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "no_bi_temporal",
+        "text": "Phiên bản hợp đồng cần cả ngày hiệu lực lẫn ngày giao dịch để đáp ứng kiểm toán",
+        "severity": "error"
+      },
+      {
+        "id": "mutable_versions",
+        "text": "Phiên bản hợp đồng phải bất biến — endorsement tạo phiên bản mới",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "endorsements_table",
+        "text": "Có bảng endorsements liên kết sự kiện thay đổi với phiên bản mới",
+        "points": 10
+      },
+      {
+        "id": "transaction_to",
+        "text": "Phiên bản hợp đồng có transaction_to cho thời điểm bản ghi hệ thống bị thay thế",
+        "points": 5
+      },
+      {
+        "id": "deductible",
+        "text": "Quyền lợi có deductible_amount bên cạnh limit_amount",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "policyholders",
+        "columns": [
+          {
+            "name": "policyholder_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "policies",
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policyholder_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policyholders.policyholder_id"
+          },
+          {
+            "name": "policy_number",
+            "type": "STRING"
+          },
+          {
+            "name": "product_type",
+            "type": "STRING"
+          },
+          {
+            "name": "inception_date",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "policy_versions",
+        "columns": [
+          {
+            "name": "version_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policies.policy_id"
+          },
+          {
+            "name": "version_number",
+            "type": "INT"
+          },
+          {
+            "name": "premium",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "effective_from",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_to",
+            "type": "DATE"
+          },
+          {
+            "name": "transaction_from",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "transaction_to",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "endorsements",
+        "columns": [
+          {
+            "name": "endorsement_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policies.policy_id"
+          },
+          {
+            "name": "previous_version_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policy_versions.version_id"
+          },
+          {
+            "name": "new_version_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policy_versions.version_id"
+          },
+          {
+            "name": "endorsement_type",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "processed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "coverages",
+        "columns": [
+          {
+            "name": "coverage_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "version_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policy_versions.version_id"
+          },
+          {
+            "name": "coverage_type",
+            "type": "STRING"
+          },
+          {
+            "name": "limit_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "deductible_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "premium_portion",
+            "type": "DOUBLE"
+          }
+        ]
+      },
+      {
+        "name": "claims",
+        "columns": [
+          {
+            "name": "claim_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policies.policy_id"
+          },
+          {
+            "name": "incident_date",
+            "type": "DATE"
+          },
+          {
+            "name": "filed_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "total_paid",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "policies.policyholder_id",
+        "to": "policyholders.policyholder_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "policy_versions.policy_id",
+        "to": "policies.policy_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "endorsements.policy_id",
+        "to": "policies.policy_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "endorsements.previous_version_id",
+        "to": "policy_versions.version_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "endorsements.new_version_id",
+        "to": "policy_versions.version_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "coverages.version_id",
+        "to": "policy_versions.version_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claims.policy_id",
+        "to": "policies.policy_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Insurance Policy Version Tracking",
+    "scenario": "## Insurance Policy Version Tracking\n\nYou are designing the policy administration system for an insurance carrier. Policies undergo endorsements (mid-term changes), renewals, and cancellations. Each change creates a new version of the policy, and the system must support both the effective date (when the change takes effect in the real world) and the transaction date (when the change was entered into the system).\n\nThis is a bi-temporal problem. An endorsement might be entered today but backdated to last month. The legal team needs to see what the policy looked like at the effective date, while audit needs to see what was in the system at the transaction date. Claims must be adjudicated against the policy version that was in effect at the time of the incident.\n\n### Requirements\n\n- Track **policyholders** with stable identity\n- Track **policy versions** with bi-temporal dates (effective and transaction)\n- Track **endorsements** as changes applied to policies\n- Track **coverages** per policy version (a policy can have multiple coverage types)\n- Link **claims** to the correct policy version based on incident date\n\n### Business Questions This Schema Must Support\n\n1. Policy terms in effect at a given incident date\n2. All changes entered into the system in a specific date range (audit)\n3. Premium change history due to endorsements\n4. Coverage limits at the time of a specific claim\n5. Policies that were backdated more than 30 days",
+    "questions": [
+      "Policy terms in effect at a given incident date",
+      "All changes entered into the system in a date range",
+      "Premium change history due to endorsements",
+      "Coverage limits at the time of a specific claim",
+      "Policies that were backdated more than 30 days"
+    ],
+    "constraints": [
+      "Policy versions have both effective dates (real-world) and transaction dates (system entry)",
+      "Endorsements create new policy versions — they never modify existing versions",
+      "Claims reference the policy, and the correct version is determined by incident date",
+      "Coverage records are per policy version — endorsements can add, remove, or modify coverages"
+    ],
+    "hints": [
+      "Bi-temporal = two time axes. Effective dates answer 'when did this apply in reality?' Transaction dates answer 'when did we record this in the system?'",
+      "effective_from/effective_to track real-world validity. transaction_from/transaction_to track system knowledge.",
+      "Endorsements create new policy versions. The endorsement table links the old version to the new version.",
+      "Claims reference policies (not versions). The correct version is found by matching incident_date to the effective date range.",
+      "Coverages are per version because endorsements can change coverage limits."
+    ],
+    "editorial": "## Solution\n\nThis schema implements bi-temporal versioning — the most complex temporal pattern used in insurance and financial systems.\n\n### Two Time Axes\n\n1. **Effective time** (effective_from/effective_to): When the policy terms apply in the real world. A backdated endorsement changes effective dates in the past.\n2. **Transaction time** (transaction_from/transaction_to): When the record was entered and superseded in the system. This is the audit trail.\n\nTo answer 'what did the policy look like on date X?' — use effective dates. To answer 'what did we know about the policy on date Y?' — use transaction dates. To answer both — apply both filters.\n\n### Endorsements as Version Links\n\nThe endorsements table connects old and new versions, creating a change log. Each endorsement records what changed (endorsement_type), when it was processed, and links the previous_version_id to the new_version_id.\n\n### Claims Resolution\n\nClaims reference the policy_id (stable), not a specific version. To determine coverage at the time of an incident:\n```sql\nSELECT c.*\nFROM claims cl\nJOIN policy_versions pv ON cl.policy_id = pv.policy_id\n  AND cl.incident_date BETWEEN pv.effective_from AND COALESCE(pv.effective_to, '9999-12-31')\nJOIN coverages c ON pv.version_id = c.version_id\n```",
+    "alternatives": [
+      {
+        "name": "Uni-Temporal Only",
+        "description": "Track only effective dates without transaction dates",
+        "tradeoff": "Simpler but loses the ability to audit what the system knew at a given point in time"
+      },
+      {
+        "name": "Event-Sourced Policies",
+        "description": "Store every policy change as an immutable event and derive current state",
+        "tradeoff": "Perfect audit trail and replayability but requires event projection for current-state queries"
+      }
+    ]
+  }
+}

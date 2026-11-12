@@ -16,7 +16,7 @@ export interface MarkdownNode {
   id?: string;
   tables?: string[];
 }
-export interface Exercise {
+export interface SqlExercise {
   id: string;
   type: "sql_read_only" | "sql_workspace";
   title: string;
@@ -28,17 +28,41 @@ export interface Exercise {
   hints: string[];
   validation: { mode: "result" | "structure" | "workspace" };
 }
-export interface Quiz {
+export interface ChoiceItem {
+  id: string;
+  text: string;
+}
+/** What a choice activity shows (never its answer): options, or two columns to pair. */
+export interface ChoiceFields {
+  prompt: string;
+  sql?: string | null;
+  options: ChoiceItem[];
+  /** matching only: the left column in order, the right column as shown. */
+  left?: ChoiceItem[] | null;
+  right?: ChoiceItem[] | null;
+  /** Revealed one at a time on request. */
+  hints?: string[];
+}
+/** A practice exercise answered by choosing or pairing, graded like a quiz question. */
+export interface ChoiceExercise extends ChoiceFields {
+  id: string;
+  type: "multiple_choice" | "multiple_select" | "matching";
+  title: string;
+  difficulty: "easy" | "medium" | "hard";
+  hints: string[];
+}
+export type Exercise = SqlExercise | ChoiceExercise;
+export const isSqlExercise = (exercise: Exercise): exercise is SqlExercise =>
+  exercise.type === "sql_read_only" || exercise.type === "sql_workspace";
+export interface Quiz extends ChoiceFields {
   id: string;
   type:
     | "multiple_choice"
     | "multiple_select"
     | "true_false"
     | "predict_sql_output"
-    | "find_sql_error";
-  prompt: string;
-  sql?: string | null;
-  options: { id: string; text: string }[];
+    | "find_sql_error"
+    | "matching";
   feedback: { mode: "server"; pending_message: string };
 }
 export interface FileLesson {

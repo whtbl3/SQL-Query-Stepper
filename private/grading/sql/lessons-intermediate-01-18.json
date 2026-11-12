@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Private quiz and choice/matching keys. Do not ship in frontend.",
+  "lessons": {
+    "sql-intermediate-inner-join": {
+      "sql-intermediate-01-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-01-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "sql-intermediate-01-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r1",
+          "l3": "r2"
+        }
+      },
+      "sql-intermediate-01-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-left-join": {
+      "sql-intermediate-02-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-02-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-02-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        }
+      },
+      "sql-intermediate-02-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-join-nhieu-bang": {
+      "sql-intermediate-03-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-03-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-intermediate-03-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        }
+      },
+      "sql-intermediate-03-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-right-full-join": {
+      "sql-intermediate-04-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b"
+      },
+      "sql-intermediate-04-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-04-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r1",
+          "l3": "r2"
+        }
+      },
+      "sql-intermediate-04-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-self-join": {
+      "sql-intermediate-05-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-05-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-05-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-05-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-cross-join": {
+      "sql-intermediate-06-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b"
+      },
+      "sql-intermediate-06-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-intermediate-06-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-06-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-set-operations": {
+      "sql-intermediate-07-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b"
+      },
+      "sql-intermediate-07-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-07-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-07-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-subquery": {
+      "sql-intermediate-08-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-08-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-08-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        }
+      },
+      "sql-intermediate-08-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-cte": {
+      "sql-intermediate-09-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b"
+      },
+      "sql-intermediate-09-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-intermediate-09-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r2",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-09-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-conditional-aggregation": {
+      "sql-intermediate-10-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-10-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-intermediate-10-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-10-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-ranking-window": {
+      "sql-intermediate-11-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "c"
+      },
+      "sql-intermediate-11-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-11-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        }
+      },
+      "sql-intermediate-11-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-aggregate-window": {
+      "sql-intermediate-12-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-12-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-12-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-12-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-value-offset-window": {
+      "sql-intermediate-13-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-13-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-13-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r4",
+          "l3": "r1",
+          "l4": "r3"
+        }
+      },
+      "sql-intermediate-13-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-distribution-window": {
+      "sql-intermediate-14-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-14-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-14-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-14-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-advanced-grouping": {
+      "sql-intermediate-15-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-15-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-15-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-15-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-index-sargable": {
+      "sql-intermediate-16-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b"
+      },
+      "sql-intermediate-16-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-16-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-16-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a"
+      }
+    },
+    "sql-intermediate-explain-plan": {
+      "sql-intermediate-17-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-17-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-17-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-intermediate-17-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    },
+    "sql-intermediate-thuc-hanh-tong-hop": {
+      "sql-intermediate-18-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a"
+      },
+      "sql-intermediate-18-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sql-intermediate-18-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r4",
+          "l3": "r2",
+          "l4": "r1"
+        }
+      },
+      "sql-intermediate-18-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b"
+      }
+    }
+  }
+}

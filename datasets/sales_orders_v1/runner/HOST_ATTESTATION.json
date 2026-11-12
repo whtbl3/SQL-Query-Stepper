@@ -1,0 +1,11 @@
+{
+  "recorded_date": "2026-11-10",
+  "source": "User statement in this development session",
+  "environment": "PostgreSQL 16 native, multi-user host",
+  "reported_commands": ["make dataset-init", "make dataset-test"],
+  "reported_sql_assertions_passed": 68,
+  "raw_host_json_received": false,
+  "agent_socket_access": "denied",
+  "phase4_api_login_tests": "Pending make runner-init and make runner-test on host",
+  "note": "User-reported dataset results are not synthesized into Phase 4 API/login/concurrency proof."
+}

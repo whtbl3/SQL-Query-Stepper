@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Private quiz and choice/matching keys. Do not ship in frontend.",
+  "lessons": {
+    "sql-basic-cast-chuyen-kieu": {
+      "sql-basic-15-quiz-01": {
+        "explanation": "CAST chuyển biểu thức sang kiểu dữ liệu chỉ định khi hợp lệ.",
+        "correct_option_id": "a"
+      },
+      "sql-basic-15-quiz-02": {
+        "explanation": "Các chuỗi biểu diễn số và ngày hợp lệ có thể chuyển kiểu.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-15-quiz-03": {
+        "explanation": "INT là số nguyên, DECIMAL là thập phân, DATE là ngày.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-basic-15-quiz-04": {
+        "explanation": "NULL sau phép CAST thông thường vẫn là NULL.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-15-ex-02": {
+        "explanation": "Mỗi phép CAST chuyển dữ liệu sang kiểu được chỉ định.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r2",
+          "l3": "r1"
+        }
+      },
+      "sql-basic-15-ex-04": {
+        "explanation": "CAST có thể làm phép chia giữ phần lẻ; cú pháp :: hợp lệ.",
+        "correct_option_ids": [
+          "a",
+          "c"
+        ]
+      }
+    },
+    "sql-basic-case-when": {
+      "sql-basic-16-quiz-01": {
+        "explanation": "WHERE giữ/lọc dòng; CASE chọn giá trị theo điều kiện.",
+        "correct_option_id": "a"
+      },
+      "sql-basic-16-quiz-02": {
+        "explanation": "CASE xử lý các WHEN theo thứ tự và ELSE là tùy chọn.",
+        "correct_option_ids": [
+          "a",
+          "c",
+          "d"
+        ]
+      },
+      "sql-basic-16-quiz-03": {
+        "explanation": "Ngưỡng cao cần kiểm tra trước ngưỡng trung bình.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        }
+      },
+      "sql-basic-16-quiz-04": {
+        "explanation": "IS NULL là cách kiểm tra giá trị NULL trong SQL.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-16-ex-02": {
+        "explanation": "Hãy xét điều kiện lớn nhất trước.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r1",
+          "l3": "r2"
+        }
+      },
+      "sql-basic-16-ex-04": {
+        "explanation": "Không có nhánh phù hợp hoặc nhánh được chọn là NULL thì kết quả có thể NULL.",
+        "correct_option_ids": [
+          "a",
+          "c"
+        ]
+      }
+    },
+    "sql-basic-cau-select-hoan-chinh": {
+      "sql-basic-17-quiz-01": {
+        "explanation": "WHERE lọc các dòng trước khi nhóm.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-17-quiz-02": {
+        "explanation": "WHERE khác HAVING, LIMIT giới hạn kết quả sau các bước trước đó.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-17-quiz-03": {
+        "explanation": "FROM cung cấp nguồn; WHERE lọc dòng; GROUP BY nhóm; HAVING lọc nhóm.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r4",
+          "l3": "r3",
+          "l4": "r1"
+        }
+      },
+      "sql-basic-17-quiz-04": {
+        "explanation": "HAVING lọc sau khi nhóm.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-17-ex-02": {
+        "explanation": "Nhóm dữ liệu sau khi chọn nguồn và lọc dòng.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r4",
+          "l3": "r3",
+          "l4": "r1"
+        }
+      },
+      "sql-basic-17-ex-04": {
+        "explanation": "ORDER BY, LIMIT và OFFSET quyết định thứ tự và phần hiển thị cuối.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      }
+    },
+    "sql-basic-thuc-hanh-tong-hop": {
+      "sql-basic-18-quiz-01": {
+        "explanation": "HAVING lọc nhóm sau tổng hợp.",
+        "correct_option_id": "a"
+      },
+      "sql-basic-18-quiz-02": {
+        "explanation": "JOIN nhiều bảng thuộc SQL Intermediate.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-18-quiz-03": {
+        "explanation": "Mỗi công cụ giải quyết một nhiệm vụ.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r4",
+          "l3": "r3",
+          "l4": "r1"
+        }
+      },
+      "sql-basic-18-quiz-04": {
+        "explanation": "Không có dòng thỏa điều kiện là kết quả hợp lệ.",
+        "correct_option_id": "b"
+      },
+      "sql-basic-18-ex-02": {
+        "explanation": "COUNT(*) đếm dòng, còn COUNT(column) bỏ qua NULL.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ]
+      },
+      "sql-basic-18-ex-04": {
+        "explanation": "Dùng điều kiện, tổng hợp, CASE và LIMIT đúng mục đích.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r4",
+          "l3": "r1",
+          "l4": "r2"
+        }
+      }
+    }
+  }
+}

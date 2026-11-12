@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-04-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "RIGHT JOIN giữ đầy đủ phía nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phía trái"
+        },
+        {
+          "id": "b",
+          "text": "Phía phải"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ dòng khớp"
+        },
+        {
+          "id": "d",
+          "text": "Không phía nào"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-02",
+      "type": "multiple_select",
+      "prompt": "FULL OUTER JOIN có thể giữ những loại dòng nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ trái"
+        },
+        {
+          "id": "b",
+          "text": "Khớp ở cả hai"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ phải"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dòng đầu bảng"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INNER"
+        },
+        {
+          "id": "l2",
+          "text": "LEFT"
+        },
+        {
+          "id": "l3",
+          "text": "FULL OUTER"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Giữ toàn trái"
+        },
+        {
+          "id": "r2",
+          "text": "Giữ cả hai phía kể cả không khớp"
+        },
+        {
+          "id": "r3",
+          "text": "Chỉ cặp khớp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "FULL JOIN luôn trả nhiều dòng hơn LEFT JOIN trên cùng điều kiện?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn đúng"
+        },
+        {
+          "id": "b",
+          "text": "Không nhất thiết"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

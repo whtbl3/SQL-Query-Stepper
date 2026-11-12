@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-09-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "UPPER(name) có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cập nhật tên vĩnh viễn"
+        },
+        {
+          "id": "b",
+          "text": "Trả về phiên bản chữ hoa"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ lấy tên vốn viết hoa"
+        },
+        {
+          "id": "d",
+          "text": "Xóa khoảng trắng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "TRIM('  Alex Rivers  ') trả về gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AlexRivers"
+        },
+        {
+          "id": "b",
+          "text": "alex rivers"
+        },
+        {
+          "id": "c",
+          "text": "Alex Rivers"
+        },
+        {
+          "id": "d",
+          "text": "Chuỗi rỗng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "COALESCE(email, 'Not provided') trả gì khi email NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL"
+        },
+        {
+          "id": "b",
+          "text": "FALSE"
+        },
+        {
+          "id": "c",
+          "text": "Email tự tạo"
+        },
+        {
+          "id": "d",
+          "text": "Not provided"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "ROUND(149.99::numeric, 0) bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "150"
+        },
+        {
+          "id": "b",
+          "text": "149"
+        },
+        {
+          "id": "c",
+          "text": "149.99"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Phát biểu nào đúng về các hàm trong SELECT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn cập nhật bảng"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ được dùng một hàm"
+        },
+        {
+          "id": "c",
+          "text": "Có thể lồng hàm xử lý đầu ra"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dùng với khóa chính"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

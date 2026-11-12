@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-10-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Ba email gồm NULL, NULL và customer4@example.test thì COUNT(email) bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "COUNT(*) có nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ dòng không có NULL"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ giá trị khác nhau"
+        },
+        {
+          "id": "c",
+          "text": "Đếm tất cả dòng đầu vào"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ dùng với products"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "AVG(unit_price) xử lý giá trị NULL thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bỏ qua NULL"
+        },
+        {
+          "id": "b",
+          "text": "Tự đổi thành 0"
+        },
+        {
+          "id": "c",
+          "text": "Luôn báo lỗi"
+        },
+        {
+          "id": "d",
+          "text": "Tự thay bằng max"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Vì sao SUM(products.unit_price) không phải doanh thu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SUM chỉ dùng với INTEGER"
+        },
+        {
+          "id": "b",
+          "text": "Giá không cộng được"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL không hỗ trợ doanh thu"
+        },
+        {
+          "id": "d",
+          "text": "Tổng giá niêm yết không phản ánh số lượng và giá trị bán thực tế"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Nếu không có dòng đầu vào, COUNT(*) và SUM(unit_price) ra gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL và NULL"
+        },
+        {
+          "id": "b",
+          "text": "0 và 0"
+        },
+        {
+          "id": "c",
+          "text": "0 và NULL"
+        },
+        {
+          "id": "d",
+          "text": "Báo lỗi"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

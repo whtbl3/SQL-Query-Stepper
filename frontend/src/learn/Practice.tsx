@@ -41,11 +41,11 @@ function FeedbackView({ feedback, hint }: { feedback: Feedback; hint?: string })
         </div>
       ))}
       {!feedback.correct && (
-        <p className="meta">Chạy câu lệnh trong Sandbox để xem các dòng khác nhau ở bước nào.</p>
+        <p className="meta">Run the query in the Sandbox to see at which step the rows differ.</p>
       )}
       {!feedback.correct && hint && (
         <p className="hint-line">
-          Gợi ý: <Inline text={hint} />
+          Hint: <Inline text={hint} />
         </p>
       )}
     </div>
@@ -79,10 +79,10 @@ function Task({ task }: { task: string | Block[] }) {
 /** The result the exercise wants (spec 048): all of it, from DuckDB, to check against. */
 function ExpectedResult({ preview }: { preview: NonNullable<Exercise["preview"]> }) {
   return (
-    <section className="expected" aria-label="Kết quả cần có">
-      <h3>Kết quả cần có</h3>
+    <section className="expected" aria-label="Expected result">
+      <h3>Expected result</h3>
       <LessonTable rows={[preview.columns, ...preview.rows]} />
-      {preview.total === 0 && <p className="table-more">Không có dòng nào.</p>}
+      {preview.total === 0 && <p className="table-more">No rows.</p>}
     </section>
   );
 }
@@ -92,15 +92,15 @@ function Schemas({ tables }: { tables: string[] }) {
   const known = tables.filter((t) => SCHEMAS.has(t));
   if (known.length === 0) return null;
   return (
-    <section className="schemas" aria-label="Bảng dùng">
+    <section className="schemas" aria-label="Tables used">
       {known.map((name) => (
         <div key={name} className="schema">
           <p className="schema-name">
-            Bảng <code>{name}</code>
+            Table <code>{name}</code>
           </p>
           <LessonTable
             rows={[
-              ["Cột", "Kiểu", "Mô tả"],
+              ["Column", "Type", "Description"],
               ...(SCHEMAS.get(name) ?? []).map((c) => [
                 `\`${c.name}\``,
                 TYPE_NAMES[c.type] ?? c.type.toUpperCase(),
@@ -151,7 +151,7 @@ export function Practice({
         </div>
       )}
       {exercises.length > 1 && (
-        <nav className="exercise-tabs" aria-label="Các bài tập">
+        <nav className="exercise-tabs" aria-label="Exercises">
           {exercises.map((e, i) => (
             <button
               key={e.title}
@@ -164,7 +164,7 @@ export function Practice({
               {solved.includes(i) && (
                 <>
                   <Check />
-                  <span className="visually-hidden">đã xong</span>
+                  <span className="visually-hidden">done</span>
                 </>
               )}
             </button>
@@ -183,12 +183,12 @@ export function Practice({
               aria-expanded={false}
               onClick={() => setHintFor(index)}
             >
-              Gợi ý
+              Hint
             </button>
           )}
           {hintFor === index && (
             <output className="hint-line">
-              Gợi ý: <Inline text={exercise.hint} />
+              Hint: <Inline text={exercise.hint} />
             </output>
           )}
         </div>
@@ -196,17 +196,17 @@ export function Practice({
       {exercise.worked ? (
         <>
           <div className="exercise-explain worked">
-            <h3>Lời giải</h3>
+            <h3>Solution</h3>
             <LessonBlocks blocks={exercise.solution ?? []} />
           </div>
           <div className="quiz-actions">
             {solved.includes(index) ? (
               <span className="meta">
-                <Check /> Đã đọc
+                <Check /> Read
               </span>
             ) : (
               <button type="button" className="btn btn-primary" onClick={onRead}>
-                Đánh dấu đã đọc
+                Mark as read
               </button>
             )}
           </div>
@@ -222,11 +222,11 @@ export function Practice({
               onClick={onCheck}
               disabled={check.state === "running"}
             >
-              {check.state === "running" ? "Đang kiểm tra…" : "Kiểm tra câu lệnh"}
+              {check.state === "running" ? "Checking…" : "Check query"}
             </button>
             {!showSolution && (
               <button type="button" className="btn btn-quiet" onClick={() => setShownFor(index)}>
-                Xem lời giải
+                Show solution
               </button>
             )}
           </div>
@@ -244,11 +244,11 @@ export function Practice({
             />
           )}
           {!right && solved.includes(index) && check.state === "idle" && (
-            <p className="meta">Bạn đã làm xong bài này.</p>
+            <p className="meta">You finished this exercise.</p>
           )}
           {showSolution && exercise.reference && (
             <div className="exercise-explain">
-              <h3>Lời giải</h3>
+              <h3>Solution</h3>
               <SqlCode code={exercise.reference} />
               {exercise.after && <LessonBlocks blocks={exercise.after} />}
             </div>
@@ -263,7 +263,7 @@ export function Practice({
       {done && index + 1 < exercises.length && (
         <div className="quiz-actions">
           <button type="button" className="btn btn-primary" onClick={() => onPick(index + 1)}>
-            Bài tiếp theo
+            Next exercise
           </button>
         </div>
       )}

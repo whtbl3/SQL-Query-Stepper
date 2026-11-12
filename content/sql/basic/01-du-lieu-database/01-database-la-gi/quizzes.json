@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-db-quiz-dbms",
+      "type": "multiple_choice",
+      "prompt": "Trong Chalkline Store, PostgreSQL đóng vai trò gì?",
+      "options": [
+        {
+          "id": "data",
+          "text": "Chính là tập hợp các bản ghi bán hàng"
+        },
+        {
+          "id": "manager",
+          "text": "Là hệ quản trị cơ sở dữ liệu (DBMS)"
+        },
+        {
+          "id": "language",
+          "text": "Là ngôn ngữ dùng để viết truy vấn"
+        },
+        {
+          "id": "spreadsheet",
+          "text": "Là bảng tính lưu thông tin khách hàng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    },
+    {
+      "id": "sql-basic-db-quiz-sql",
+      "type": "multiple_choice",
+      "prompt": "Khi muốn lấy tên và email khách hàng từ một bảng, SQL giúp chúng ta làm gì?",
+      "options": [
+        {
+          "id": "request",
+          "text": "Mô tả dữ liệu cần lấy để DBMS xử lý yêu cầu"
+        },
+        {
+          "id": "disk",
+          "text": "Chỉ chính xác vị trí từng bản ghi trên ổ đĩa"
+        },
+        {
+          "id": "copy",
+          "text": "Tự động tạo bản sao dữ liệu vĩnh viễn"
+        },
+        {
+          "id": "replace",
+          "text": "Thay thế hoàn toàn chức năng của DBMS"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Không thể chấm câu hỏi lúc này. Hãy thử lại sau."
+      }
+    }
+  ]
+}

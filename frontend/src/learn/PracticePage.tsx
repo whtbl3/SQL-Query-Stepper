@@ -1,13 +1,16 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ChalkPlot } from "./Brand";
 import { FilterSelect } from "./FilterSelect";
 import data from "./practice-data.json";
 import { installReveal } from "./reveal";
+import { hrefOf } from "./router";
 import "./practice.css";
 
 export type PracticeArea = "modeling" | "interviews";
 
 interface Exercise {
+  /** A Data Modeling exercise's page (spec 052); interview cases have none. */
+  slug?: string;
   title: string;
   level: string;
   topic: string;
@@ -17,47 +20,46 @@ interface Exercise {
 }
 
 const LEVELS = ["Easy", "Medium", "Hard"];
-const LEVEL_NAMES: Record<string, string> = { Easy: "Dễ", Medium: "Vừa", Hard: "Khó" };
+const LEVEL_NAMES: Record<string, string> = { Easy: "Easy", Medium: "Medium", Hard: "Hard" };
 const levelName = (level: string) => LEVEL_NAMES[level] ?? level;
 
 /** What each of the two Practice pages says about itself; the exercises are in
  *  practice-data.json. */
 const AREAS = {
   modeling: {
-    eyebrow: "LUYỆN TẬP / THIẾT KẾ DỮ LIỆU",
-    title: "Thiết kế dữ liệu.",
-    accent: "Đúng từ grain.",
-    lead: "Luyện xác định grain, quan hệ, khóa và lịch sử thay đổi. Thực hành mô hình trước khi triển khai.",
+    eyebrow: "PRACTICE / DATA MODELING",
+    title: "Data modeling.",
+    accent: "Right from the grain.",
+    lead: "Practice finding the grain, relationships, keys and change history. Model it before you build it.",
     process: [
-      "Xác định grain và thực thể",
-      "Thiết kế bảng và quan hệ",
-      "Kiểm tra ràng buộc dữ liệu",
+      "Find the grain and the entities",
+      "Design tables and relationships",
+      "Check the data's constraints",
     ],
-    label: "BÀI TẬP SCHEMA",
-    heading: "Thư viện bài tập",
-    unit: "bài tập",
-    topicName: "chủ đề",
-    search: "Tìm bài hoặc chủ đề",
-    empty: "Không tìm thấy bài phù hợp.",
-    open: "Mở bài",
+    label: "SCHEMA EXERCISES",
+    heading: "Exercise library",
+    unit: "exercises",
+    topicName: "topics",
+    search: "Search exercises or topics",
+    empty: "No matching exercises.",
+    open: "Open",
     index: () => "Schema",
-    dialog: "Thiết kế dữ liệu, bài thiết kế",
   },
   interviews: {
-    eyebrow: "LUYỆN TẬP / PHỎNG VẤN",
-    title: "Nghĩ cho rõ.",
-    accent: "Giải thích quyết định.",
-    lead: "Thực hành các tình huống Coding, System Design, Debugging và Data Modeling. Đọc đề, giải quyết và tự kiểm tra theo tiêu chí.",
-    process: ["Làm rõ yêu cầu", "Trình bày hướng giải", "Tự kiểm tra theo tiêu chí"],
-    label: "LUYỆN PHỎNG VẤN",
-    heading: "Thư viện tình huống",
-    unit: "tình huống",
-    topicName: "dạng bài",
-    search: "Tìm tình huống",
-    empty: "Không tìm thấy tình huống phù hợp.",
-    open: "Bắt đầu",
+    eyebrow: "PRACTICE / INTERVIEWS",
+    title: "Think it through.",
+    accent: "Explain your decisions.",
+    lead: "Practice Coding, System Design, Debugging and Data Modeling scenarios. Read the brief, solve it, and check yourself against the criteria.",
+    process: ["Clarify the requirements", "Lay out your approach", "Check against the criteria"],
+    label: "INTERVIEW PRACTICE",
+    heading: "Scenario library",
+    unit: "scenarios",
+    topicName: "kinds",
+    search: "Search scenarios",
+    empty: "No matching scenarios.",
+    open: "Start",
     index: (e: Exercise) => e.topic,
-    dialog: "Phỏng vấn, tự luyện",
+    dialog: "Interview, self-practice",
   },
 } as const;
 
@@ -137,19 +139,19 @@ export function PracticePage({ area }: { area: PracticeArea }) {
         <div className="practice-filters">
           <FilterSelect
             multiple
-            label={about.topicName === "dạng bài" ? "Dạng bài" : "Chủ đề"}
+            label={about.topicName === "kinds" ? "Kind" : "Topic"}
             options={topics.map((id) => ({ id, label: id }))}
-            allLabel={about.topicName === "dạng bài" ? "Tất cả dạng bài" : "Tất cả chủ đề"}
+            allLabel={about.topicName === "kinds" ? "All kinds" : "All topics"}
             countWord={about.topicName}
-            hint="Có thể chọn nhiều mục"
+            hint="Pick one or more"
             value={chosenTopics}
             onChange={setTopics}
           />
           <FilterSelect
-            label="Độ khó"
+            label="Difficulty"
             options={LEVELS.map((id) => ({ id, label: levelName(id) }))}
-            allLabel="Tất cả độ khó"
-            countWord="mức"
+            allLabel="All levels"
+            countWord="levels"
             value={level}
             onChange={setLevel}
           />
@@ -169,7 +171,12 @@ export function PracticePage({ area }: { area: PracticeArea }) {
           <ul className={`practice-grid ${area}`}>
             {shown.map(({ exercise: e, i }) => (
               <li key={e.title}>
-                <button type="button" className="practice-card" onClick={() => setOpened(i)}>
+                <Card
+                  href={
+                    e.slug ? hrefOf({ name: "practice", area: "modeling", item: e.slug }) : null
+                  }
+                  onOpen={() => setOpened(i)}
+                >
                   <span className="practice-card-top">
                     <span className="practice-index">
                       {about.index(e)} {two(i + 1)}
@@ -186,34 +193,51 @@ export function PracticePage({ area }: { area: PracticeArea }) {
                     ))}
                   </span>
                   <span className="practice-open">{about.open}</span>
-                </button>
+                </Card>
               </li>
             ))}
           </ul>
         )}
         <p className="practice-note">
-          Các tiêu chí trong bài dùng để tự đánh giá; chưa có chấm điểm tự động.
+          The criteria are for checking yourself; nothing is graded automatically yet.
         </p>
       </section>
 
       <footer className="datacravio-footer">
         <span>Chalkline.</span>
-        <p>Luôn tò mò. Xây dựng cùng dữ liệu.</p>
-        <a href="/sandbox">Mở Sandbox</a>
+        <p>Stay curious. Build with data.</p>
+        <a href="/sandbox">Open the Sandbox</a>
       </footer>
 
-      <ExerciseDialog
-        kind={about.dialog}
-        exercise={current}
-        onClose={() => setOpened(null)}
-        key={opened ?? "none"}
-      >
-        {current && area === "modeling" && <SchemaPad />}
-        {current && area === "interviews" && opened !== null && (
-          <InterviewPad exercise={current} index={opened} />
-        )}
-      </ExerciseDialog>
+      {area === "interviews" && (
+        <ExerciseDialog
+          kind={AREAS.interviews.dialog}
+          exercise={current}
+          onClose={() => setOpened(null)}
+          key={opened ?? "none"}
+        >
+          {current && opened !== null && <InterviewPad exercise={current} index={opened} />}
+        </ExerciseDialog>
+      )}
     </main>
+  );
+}
+
+/** A library card: a Data Modeling exercise links to its page; an interview case opens
+ *  over the page. */
+function Card({
+  href,
+  onOpen,
+  children,
+}: { href: string | null; onOpen: () => void; children: ReactNode }) {
+  return href ? (
+    <a className="practice-card" href={href}>
+      {children}
+    </a>
+  ) : (
+    <button type="button" className="practice-card" onClick={onOpen}>
+      {children}
+    </button>
   );
 }
 
@@ -254,14 +278,14 @@ function ExerciseDialog({
         <>
           <header>
             <span>{kind}</span>
-            <button type="button" aria-label="Đóng" onClick={onClose}>
+            <button type="button" aria-label="Close" onClick={onClose}>
               ✕
             </button>
           </header>
           <div className="practice-dialog-body">
             <h2 id="practice-dialog-title">{exercise.title}</h2>
             <p className="lead">{exercise.summary}</p>
-            <h3>Cần làm rõ</h3>
+            <h3>To clarify</h3>
             <ul className="practice-points">
               {exercise.points.map((point) => (
                 <li key={point}>{point}</li>
@@ -272,146 +296,6 @@ function ExerciseDialog({
         </>
       )}
     </dialog>
-  );
-}
-
-interface Table {
-  name: string;
-  fields: [string, string][];
-}
-
-const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const TYPES = ["STRING", "BIGINT", "DATE", "DECIMAL", "BOOLEAN"];
-const START: Table[] = [
-  {
-    name: "fact_orders",
-    fields: [
-      ["order_id", "BIGINT"],
-      ["customer_id", "BIGINT"],
-      ["order_date", "DATE"],
-    ],
-  },
-  {
-    name: "dim_customer",
-    fields: [
-      ["customer_id", "BIGINT"],
-      ["customer_name", "STRING"],
-    ],
-  },
-];
-
-/** A place to sketch a schema: tables and their columns, kept for this visit only. Its check
- *  looks at names alone (a fact_ table, a dim_ table, an _id key); it does not grade. */
-function SchemaPad() {
-  const [tables, setTables] = useState<Table[]>(START);
-  const [tableName, setTableName] = useState("");
-  const [into, setInto] = useState(START[0].name);
-  const [column, setColumn] = useState("");
-  const [type, setType] = useState(TYPES[0]);
-  const [message, setMessage] = useState(
-    "Thêm bảng và cột để phác thảo schema. Chưa có kiểm định theo từng bài.",
-  );
-
-  function addTable(event: FormEvent) {
-    event.preventDefault();
-    const name = tableName.trim();
-    if (!NAME.test(name)) {
-      setMessage("Tên bảng chỉ gồm chữ, số, dấu gạch dưới; bắt đầu bằng chữ hoặc _.");
-    } else if (tables.some((t) => t.name === name)) {
-      setMessage("Tên bảng đã tồn tại.");
-    } else {
-      setTables([...tables, { name, fields: [] }]);
-      setInto(name);
-      setTableName("");
-      setMessage(`Đã thêm bảng ${name}.`);
-    }
-  }
-
-  function addColumn(event: FormEvent) {
-    event.preventDefault();
-    const name = column.trim();
-    const target = tables.find((t) => t.name === into);
-    if (!target || !NAME.test(name)) {
-      setMessage("Chọn bảng và nhập tên cột hợp lệ.");
-    } else if (target.fields.some(([field]) => field === name)) {
-      setMessage("Cột đã tồn tại trong bảng này.");
-    } else {
-      setTables(
-        tables.map((t) => (t === target ? { ...t, fields: [...t.fields, [name, type]] } : t)),
-      );
-      setColumn("");
-      setMessage(`Đã thêm ${into}.${name}.`);
-    }
-  }
-
-  function check() {
-    const mark = (ok: boolean) => (ok ? "✓" : "–");
-    const fact = tables.some((t) => t.name.startsWith("fact_"));
-    const dim = tables.some((t) => t.name.startsWith("dim_"));
-    const keys = tables.some((t) => t.fields.some(([field]) => field.endsWith("_id")));
-    setMessage(
-      `${mark(fact)} có bảng fact_; ${mark(dim)} có bảng dim_; ${mark(keys)} có cột khóa _id. Đây chỉ là kiểm tra tên và cấu trúc, không chấm đúng sai của bài.`,
-    );
-  }
-
-  return (
-    <section className="schema-pad" aria-labelledby="schema-pad-title">
-      <h3 id="schema-pad-title">Bảng nháp schema</h3>
-      <div className="schema-tables">
-        {tables.map((table) => (
-          <table key={table.name}>
-            <caption>{table.name}</caption>
-            <tbody>
-              {table.fields.length === 0 && (
-                <tr>
-                  <td colSpan={2}>Chưa có cột</td>
-                </tr>
-              )}
-              {table.fields.map(([field, kind]) => (
-                <tr key={field}>
-                  <th scope="row">{field}</th>
-                  <td>{kind}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ))}
-      </div>
-      <form onSubmit={addTable}>
-        <input
-          aria-label="Tên bảng mới"
-          placeholder="Tên bảng mới"
-          maxLength={40}
-          value={tableName}
-          onChange={(e) => setTableName(e.target.value)}
-        />
-        <button type="submit">+ Bảng</button>
-      </form>
-      <form onSubmit={addColumn}>
-        <select aria-label="Chọn bảng" value={into} onChange={(e) => setInto(e.target.value)}>
-          {tables.map((table) => (
-            <option key={table.name}>{table.name}</option>
-          ))}
-        </select>
-        <input
-          aria-label="Tên cột"
-          placeholder="Tên cột"
-          maxLength={40}
-          value={column}
-          onChange={(e) => setColumn(e.target.value)}
-        />
-        <select aria-label="Kiểu dữ liệu" value={type} onChange={(e) => setType(e.target.value)}>
-          {TYPES.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-        <button type="submit">+ Cột</button>
-      </form>
-      <output className="schema-message">{message}</output>
-      <button type="button" className="btn btn-primary" onClick={check}>
-        Kiểm tra cấu trúc
-      </button>
-    </section>
   );
 }
 
@@ -450,10 +334,10 @@ function InterviewPad({ exercise, index }: { exercise: Exercise; index: number }
   return (
     <section className="interview-pad">
       <label>
-        <span>Hướng giải quyết của bạn</span>
+        <span>Your approach</span>
         <textarea
           value={notes}
-          placeholder="Viết cách tiếp cận, giả định, thiết kế hoặc truy vấn SQL…"
+          placeholder="Write your approach, assumptions, design or SQL query…"
           onChange={(e) => {
             setNotes(e.target.value);
             setSaved("");
@@ -461,7 +345,7 @@ function InterviewPad({ exercise, index }: { exercise: Exercise; index: number }
         />
       </label>
       <fieldset>
-        <legend>Tự kiểm tra theo tiêu chí</legend>
+        <legend>Check against the criteria</legend>
         {exercise.points.map((point) => (
           <label key={point}>
             <input
@@ -477,16 +361,16 @@ function InterviewPad({ exercise, index }: { exercise: Exercise; index: number }
           </label>
         ))}
         <p className="interview-progress" aria-live="polite">
-          {ticked.size} / {exercise.points.length} tiêu chí đã đánh dấu
+          {ticked.size} / {exercise.points.length} criteria ticked
         </p>
       </fieldset>
       <div className="interview-actions">
         <button type="button" className="btn btn-primary" onClick={save}>
-          Lưu ghi chú trên trình duyệt
+          Save notes in this browser
         </button>
         <output>
-          {saved === "yes" && "Đã lưu trong trình duyệt này."}
-          {saved === "failed" && "Trình duyệt không cho lưu."}
+          {saved === "yes" && "Saved in this browser."}
+          {saved === "failed" && "This browser would not save it."}
         </output>
       </div>
     </section>

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-13-ex-01",
+      "type": "sql_read_only",
+      "title": "Chênh lệch so với giá 50 USD",
+      "instructions": "Bối cảnh: Cửa hàng muốn biết mỗi sản phẩm cách mức giá 50 USD bao nhiêu.\nNhiệm vụ: Lấy product_id, unit_price và cột price_difference = giá trị tuyệt đối của unit_price trừ 50. Chỉ xét product_id <= 5, sắp theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "ABS giúp lấy độ lớn không xét dấu âm dương.",
+        "Đặt tên cột mới bằng AS price_difference."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-03",
+      "type": "sql_read_only",
+      "title": "Chia giá thành 12 phần",
+      "instructions": "Bối cảnh: Cửa hàng muốn hiển thị giá chia đều thành 12 phần.\nNhiệm vụ: Lấy product_id, unit_price và price_per_part = unit_price chia 12, làm tròn hai chữ số thập phân. Chỉ xét product_id <= 5 và sắp theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Phép chia dùng dấu /.",
+        "Dùng ROUND(biểu_thức, 2) và AS price_per_part."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-05",
+      "type": "sql_read_only",
+      "title": "Số thùng tối thiểu",
+      "instructions": "Bối cảnh: Một thùng chứa tối đa 12 sản phẩm.\nNhiệm vụ: Lấy product_id, stock_quantity và cột boxes_needed là số thùng tối thiểu để chứa hết sản phẩm. Chỉ xét product_id <= 5, sắp tăng theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Dùng phép chia với 12.0 để có phần thập phân.",
+        "Hàm nào dùng để làm tròn lên?"
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

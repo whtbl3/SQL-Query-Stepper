@@ -50,7 +50,7 @@ it("preserves structured database errors and never falls back to fake success", 
 });
 it("rejects workspace execution and forwards abort signals", async () => {
   await expect(postgresRunner.execute({ ...request, mode: "isolated_workspace" })).rejects.toThrow(
-    "chưa được triển khai",
+    "not built yet",
   );
   const fetch = vi.fn().mockResolvedValue({
     ok: true,

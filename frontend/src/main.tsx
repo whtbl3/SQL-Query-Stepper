@@ -5,6 +5,7 @@ import "./styles.css";
 import "./learn/warm-preview.css";
 import "./learn/datacravio.css";
 import "./learn/theme.css";
+import "./learn/code-surface.css";
 import { applyTheme, readTheme } from "./theme";
 
 applyTheme(readTheme(), false);

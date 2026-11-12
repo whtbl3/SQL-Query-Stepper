@@ -5,6 +5,9 @@ import "@fontsource/geist/800.css";
 import "@fontsource/geist-mono/400.css";
 import "@fontsource/geist-mono/500.css";
 import "@fontsource/geist-mono/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
@@ -25,7 +28,14 @@ import { applyMotion, readMotion } from "./theme";
 // The Stepper (with the code editor) and the lessons that embed it are loaded when a screen
 // needs them: Home's other parts, the course and Practice pages do not wait for them.
 const Stepper = lazy(() => import("./App").then((m) => ({ default: m.Stepper })));
+// A Data Modeling exercise brings the diagram editor (React Flow); it loads with its page.
+const ModelingExercise = lazy(() =>
+  import("./learn/ModelingExercise").then((m) => ({ default: m.ModelingExercise })),
+);
 const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m.UnitPage })));
+const InterviewPage = lazy(() =>
+  import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
+);
 
 /** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. Only
  *  Intermediate and Advanced lessons ask to sign in (spec 043, changed 2026-11-04). */
@@ -50,8 +60,8 @@ export function Shell() {
       route.name === "sandbox"
         ? "Sandbox, Chalkline"
         : route.name === "practice"
-          ? `${route.area === "modeling" ? "Thiết kế dữ liệu" : "Phỏng vấn"}, Chalkline`
-          : "Chalkline: học dữ liệu từng bước";
+          ? `${route.area === "modeling" ? "Data modeling" : "Interviews"}, Chalkline`
+          : "Chalkline: learn data step by step";
   }, [route]);
 
   // A new screen starts at its top. The body is a statement: newer browsers return a
@@ -83,7 +93,7 @@ export function Shell() {
         />
         <SignIn
           onSignIn={enter}
-          reason={locked ? "Đăng nhập để mở các bài Intermediate và Advanced." : null}
+          reason={locked ? "Sign in to open the Intermediate and Advanced lessons." : null}
           onCancel={asked && !locked ? () => setAsked(false) : null}
         />
       </div>
@@ -107,7 +117,18 @@ export function Shell() {
             onSignIn={() => setAsked(true)}
           />
         )}
-        {route.name === "practice" && <PracticePage area={route.area} />}
+        {route.name === "practice" &&
+          (route.area === "interviews" ? (
+            <Suspense fallback={null}>
+              <InterviewPage caseId={route.item} />
+            </Suspense>
+          ) : route.item ? (
+            <Suspense fallback={null}>
+              <ModelingExercise slug={route.item} />
+            </Suspense>
+          ) : (
+            <PracticePage area={route.area} />
+          ))}
         {route.name === "draft-preview" && (
           <DraftPreview lessonId={route.lesson} routeStep={route.step} />
         )}

@@ -34,7 +34,7 @@ const HomeSandbox = lazy(() => import("./HomeSandbox").then((m) => ({ default: m
 const COURSE_STAT = (() => {
   const courses = SUBJECTS.flatMap((s) => s.courses).filter((c) => c.course);
   const units = courses.reduce((n, c) => n + (c.course ? courseUnits(c.course.id).length : 0), 0);
-  return `${courses.length} khóa, ${units} mục`;
+  return `${courses.length} courses, ${units} items`;
 })();
 
 const levelStyle = (level: Level) => ({ "--level": `var(--level-${level})` }) as CSSProperties;
@@ -64,25 +64,25 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
         <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
         <section className="home-introduction" aria-labelledby="home-title">
           <h1 id="home-title">
-            Học dữ liệu.
+            Learn data.
             <br />
-            Hiểu cách nó <span>vận hành.</span>
+            See how it <span>works.</span>
           </h1>
           <p className="lead">
-            Học SQL, Python, Spark và các công nghệ dữ liệu theo từng bước. Thực hành thiết kế mô
-            hình và giải quyết các tình huống thực tế.
+            Learn SQL, Python, Spark and other data tools step by step. Practice data modeling and
+            work through real-world problems.
           </p>
           <div className="actions">
             <a className="btn btn-primary" href="#courses-title">
-              Khám phá khóa học
+              Explore the courses
             </a>
             <a className="btn btn-quiet" href="/sandbox">
-              Thử Sandbox
+              Try the Sandbox
             </a>
           </div>
           {target && unit && (
             <a className="guest-resume" href={unitHref(unit, target.step)}>
-              Tiếp tục bài đã mở: {unit.title}
+              Continue where you left off: {unit.title}
             </a>
           )}
         </section>
@@ -101,21 +101,21 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
     return (
       <section className="hero member-start" aria-labelledby="continue-title">
         <div className="welcome-copy">
-          <p className="home-intro">Xin chào, {name}</p>
-          <h1 id="continue-title">Chọn khóa để bắt đầu</h1>
+          <p className="home-intro">Hi, {name}</p>
+          <h1 id="continue-title">Pick a course to start</h1>
           <p className="lead">
-            Bạn chưa bắt đầu khóa học nào. Basic là nơi làm quen với SQL, từ câu SELECT đầu tiên.
+            You have not started a course yet. Basic is where you meet SQL, from your first SELECT.
           </p>
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
-            Bắt đầu với Basic
+            Start with Basic
           </a>
-          <p className="meta welcome-note">Tiến độ hiện được lưu trong trình duyệt này.</p>
+          <p className="meta welcome-note">Your progress is saved in this browser.</p>
         </div>
         <div className="first-course-note">
           <span className="subject-tag">SQL Basic</span>
-          <h2>Từ đọc dữ liệu đến gom nhóm</h2>
-          <p>SELECT, WHERE, sắp xếp, hàm và GROUP BY.</p>
-          <p className="meta">{courseUnits("basic").length} bài, gồm bài học, quiz và thực hành</p>
+          <h2>From reading data to grouping it</h2>
+          <p>SELECT, WHERE, sorting, functions and GROUP BY.</p>
+          <p className="meta">{courseUnits("basic").length} items: lessons, quizzes and practice</p>
         </div>
       </section>
     );
@@ -133,32 +133,32 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
       style={levelStyle(course.id)}
     >
       <div className="member-heading">
-        <p className="home-intro">Xin chào, {name}</p>
-        <h1 id="continue-title">Tiếp tục học</h1>
-        <p className="meta">Bài học và tiến độ của bạn trong trình duyệt này.</p>
+        <p className="home-intro">Hi, {name}</p>
+        <h1 id="continue-title">Continue learning</h1>
+        <p className="meta">Your lessons and progress in this browser.</p>
       </div>
       <div className="continue-row">
         <div className="continue-card">
           <p className="level">SQL {course.title}</p>
           <h2>{unit.title}</h2>
           <p className="resume-step">
-            Bài {unit.number}, {STEP_NAMES[target.step]}
+            Lesson {unit.number}, {STEP_NAMES[target.step]}
           </p>
           <div className="continue-progress">
             <ProgressBar
               done={Math.round(finished * 100)}
               total={lessons.length * 100}
-              label={`Tiến độ ${course.title}`}
+              label={`Progress in ${course.title}`}
               tone="course"
             />
             <span className="meta">{share}%</span>
           </div>
           <div className="actions">
             <a className="btn btn-primary btn-large" href={unitHref(unit, target.step)}>
-              Tiếp tục học
+              Continue learning
             </a>
             <a className="btn" href={courseHref(course.id)}>
-              Xem lộ trình
+              View the path
             </a>
           </div>
         </div>
@@ -176,7 +176,7 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
   return (
     <aside className="activity-card" aria-labelledby="activity-title">
       <h2 id="activity-title" className="activity-head">
-        Hoạt động của tôi
+        My activity
       </h2>
       <div className="activity-body">
         <div className="who">
@@ -187,11 +187,13 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
         </div>
         <dl className="activity-figures">
           <div>
-            <dt>Chuỗi ngày học</dt>
-            <dd>{streak} ngày</dd>
+            <dt>Day streak</dt>
+            <dd>
+              {streak} {streak === 1 ? "day" : "days"}
+            </dd>
           </div>
           <div>
-            <dt>Tổng XP</dt>
+            <dt>Total XP</dt>
             <dd>{xp.toLocaleString("vi")} XP</dd>
           </div>
         </dl>
@@ -215,9 +217,9 @@ function CourseCard({
       <div className="card-top">
         <span className="level">{levelName(entry.level)}</span>
         {!signedIn && needsSignIn(course.id) && (
-          <span className="card-lock" title="Đăng nhập để mở các bài học">
+          <span className="card-lock" title="Sign in to open the lessons">
             <Lock />
-            <span>Cần đăng nhập</span>
+            <span>Sign-in needed</span>
           </span>
         )}
       </div>
@@ -233,19 +235,19 @@ function CourseCard({
         <ProgressBar
           done={n.done}
           total={n.units}
-          label={`Tiến độ ${course.title}`}
+          label={`Progress in ${course.title}`}
           tone="course"
         />
       )}
       <div className="card-foot">
-        {started && <span className="status in-progress">Đang học</span>}
+        {started && <span className="status in-progress">In progress</span>}
         {started && (
           <span className="meta">
-            {n.done}/{n.units} mục xong
+            {n.done}/{n.units} done
           </span>
         )}
         <a className="course-action" href={courseHref(course.id)}>
-          {signedIn ? "Xem lộ trình" : needsSignIn(course.id) ? "Xem nội dung" : "Xem khóa học"}
+          {signedIn ? "View the path" : needsSignIn(course.id) ? "View contents" : "View course"}
         </a>
       </div>
     </li>
@@ -275,49 +277,49 @@ export function Home({
       <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
         <div className="area-heading">
           <h2 id="areas-title">
-            Học có lộ trình. <span className="accent">Luyện tập có mục tiêu.</span>
+            Learn with a path. <span className="accent">Practice with a goal.</span>
           </h2>
           <p>
-            Khóa học SQL, Python và Spark nằm chung một thư viện. Thiết kế dữ liệu và Phỏng vấn là
-            nơi áp dụng kiến thức.
+            The SQL, Python and Spark courses share one library. Data modeling and Interviews are
+            where you apply what you learn.
           </p>
         </div>
         <div className="area-grid">
           <a href="#courses-title">
             <AreaIcon name="courses" />
-            <h3>Học theo lộ trình</h3>
-            <p>Học SQL, Python và Spark qua bài học, quiz và thực hành.</p>
+            <h3>Follow a learning path</h3>
+            <p>Learn SQL, Python and Spark through lessons, quizzes and practice.</p>
             <span className="area-foot">
               <span className="area-stat">{COURSE_STAT}</span>
-              <span className="area-action">Khám phá khóa học</span>
+              <span className="area-action">Explore the courses</span>
             </span>
           </a>
           <a href={hrefOf({ name: "practice", area: "modeling" })}>
             <AreaIcon name="modeling" />
-            <h3>Thiết kế dữ liệu</h3>
-            <p>Luyện thiết kế schema, quan hệ và mô hình cho dữ liệu thực tế.</p>
+            <h3>Data modeling</h3>
+            <p>Practice designing schemas, relationships and models for real data.</p>
             <span className="area-foot">
-              <span className="area-stat">{practiceData.modeling.length} bài tập</span>
-              <span className="area-action">Thử bài thiết kế</span>
+              <span className="area-stat">{practiceData.modeling.length} exercises</span>
+              <span className="area-action">Try a modeling exercise</span>
             </span>
           </a>
           <a href={hrefOf({ name: "practice", area: "interviews" })}>
             <AreaIcon name="interviews" />
-            <h3>Phỏng vấn</h3>
-            <p>Luyện lập trình, thiết kế hệ thống và gỡ lỗi qua từng tình huống.</p>
+            <h3>Interviews</h3>
+            <p>Practice SQL interview problems, run on sample data and checked on edge cases.</p>
             <span className="area-foot">
-              <span className="area-stat">{practiceData.interviews.length} tình huống</span>
-              <span className="area-action">Xem bài phỏng vấn</span>
+              <span className="area-stat">{practiceData.interviews.length} scenarios</span>
+              <span className="area-action">See the interview problems</span>
             </span>
           </a>
         </div>
       </section>
       <section className="catalog" aria-labelledby="courses-title" data-reveal>
         <div className="catalog-head">
-          <h2 id="courses-title">Khóa học</h2>
+          <h2 id="courses-title">Courses</h2>
           <div className="filters">
             <fieldset className="pills">
-              <legend>môn</legend>
+              <legend>subject</legend>
               {(["all", ...SUBJECTS.map((s) => s.id)] as SubjectFilter[]).map((id) => (
                 <button
                   key={id}
@@ -325,14 +327,14 @@ export function Home({
                   aria-pressed={subject === id}
                   onClick={() => setSubject(id)}
                 >
-                  {id === "all" ? "Tất cả" : SUBJECTS.find((s) => s.id === id)?.name}
+                  {id === "all" ? "All" : SUBJECTS.find((s) => s.id === id)?.name}
                 </button>
               ))}
             </fieldset>
             <fieldset className="pills">
-              <legend>cấp độ</legend>
+              <legend>level</legend>
               <button type="button" aria-pressed={level === "all"} onClick={() => setLevel("all")}>
-                Tất cả
+                All
               </button>
               {LEVELS.map((l) => (
                 <button
@@ -363,7 +365,7 @@ export function Home({
         )}
         {planned.length > 0 && (
           <div className="planned">
-            <h3 className="planned-head">Sắp có</h3>
+            <h3 className="planned-head">Coming soon</h3>
             <ul className="cards">
               {planned.map((entry) => (
                 <li key={entry.key} className="planned-card" style={levelStyle(entry.level)}>
@@ -381,7 +383,7 @@ export function Home({
         )}
         {shelf.length === 0 && (
           <p className="catalog-empty">
-            Không có khóa học phù hợp với bộ lọc.{" "}
+            No courses match the filters.{" "}
             <button
               type="button"
               className="btn btn-small"
@@ -390,15 +392,15 @@ export function Home({
                 setLevel("all");
               }}
             >
-              Xem tất cả khóa học
+              See all courses
             </button>
           </p>
         )}
       </section>
       <footer className="datacravio-footer">
         <span>Chalkline.</span>
-        <p>Luôn tò mò. Xây dựng cùng dữ liệu.</p>
-        <a href="/sandbox">Mở Sandbox</a>
+        <p>Stay curious. Build with data.</p>
+        <a href="/sandbox">Open the Sandbox</a>
       </footer>
     </main>
   );

@@ -1,0 +1,10 @@
+schema_version: 1
+id: sql-du-lieu-database
+title: Dữ liệu & Database
+description: Giới thiệu cơ sở dữ liệu, mô hình quan hệ, khóa và kiểu dữ liệu.
+order: 1
+lessons:
+  - 01-database-la-gi
+  - 02-bang-khoa-quan-he
+  - 03-kieu-du-lieu-null
+prerequisites: []

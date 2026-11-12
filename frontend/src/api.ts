@@ -309,11 +309,21 @@ export async function runQuery(
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
   demo = false,
-  language: "vi" | "en" = "vi",
+  language: "vi" | "en" = "en",
+  /** An exercise's dataset: the steps run on the rows it is graded on. An interview problem
+   *  names its case instead, whose own sample tables the steps then run on. */
+  dataset?: string | { interview: string },
 ): Promise<{ steps: Step[]; tables: QueryTable[]; meaning: QueryMeaning | null }> {
   const data = await post<{ steps: Step[]; tables?: QueryTable[]; meaning?: QueryMeaning | null }>(
     "/api/steps",
-    { sql, outer_rows: outerRows, rounds, demo, language },
+    {
+      sql,
+      outer_rows: outerRows,
+      rounds,
+      demo,
+      language,
+      ...(typeof dataset === "string" ? { dataset } : (dataset ?? {})),
+    },
   );
   return { steps: data.steps, tables: data.tables ?? [], meaning: data.meaning ?? null };
 }
@@ -323,9 +333,10 @@ export async function runSteps(
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
   demo = false,
-  language: "vi" | "en" = "vi",
+  language: "vi" | "en" = "en",
+  dataset?: string | { interview: string },
 ): Promise<Step[]> {
-  return (await runQuery(sql, outerRows, rounds, demo, language)).steps;
+  return (await runQuery(sql, outerRows, rounds, demo, language, dataset)).steps;
 }
 
 /** Rows one result has and the other lacks (spec 040): how many, and a few of them. */

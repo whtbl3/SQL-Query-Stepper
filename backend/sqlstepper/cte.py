@@ -17,6 +17,8 @@ from sqlglot import exp
 from sqlstepper.engine import RID, Engine, is_hidden
 from sqlstepper.errors import UnsupportedFeature
 
+from .i18n import t
+
 _counter = itertools.count()
 
 # What each expression subquery returned, by temp table, for the reasons of the steps that
@@ -161,7 +163,10 @@ def note_sources(
             "cte_source": name,
             "notes": [
                 *(detail.get("notes") or []),
-                f"{name} là {what(name)}, không phải bảng đã nạp",
+                t(
+                    f"{name} là {what(name)}, không phải bảng đã nạp",
+                    f"{name} is {what(name)}, not a loaded table",
+                ),
             ],
         }
 
@@ -215,7 +220,7 @@ def build_cte_steps(
         return name_of
 
     def what(name: str) -> str:
-        return f"một CTE (kết quả của WITH {name})"
+        return t(f"một CTE (kết quả của WITH {name})", f"a CTE (the result of WITH {name})")
 
     try:
         for i, cte in enumerate(with_.expressions):
@@ -250,7 +255,12 @@ def build_cte_steps(
             done = materialise(engine, name, "cte", body_sql, own_steps, column_list, created)
             ctes[name.lower()] = (done.internal, name)
             if name.lower() in loaded:
-                done.result["notes"].append(f"CTE này che bảng đã nạp {name} trong câu lệnh này")
+                done.result["notes"].append(
+                    t(
+                        f"CTE này che bảng đã nạp {name} trong câu lệnh này",
+                        f"this CTE hides the loaded table {name} in this query",
+                    )
+                )
             results.append((name.lower(), done.result))
             steps.extend(done.steps)
 
@@ -267,7 +277,12 @@ def build_cte_steps(
         result["reads"] = len(readers)
         result["read_by"] = list(dict.fromkeys(readers))
         if not readers:
-            result["notes"].append("không được dùng: không phần nào của câu lệnh đọc CTE này")
+            result["notes"].append(
+                t(
+                    "không được dùng: không phần nào của câu lệnh đọc CTE này",
+                    "not used: nothing in the query reads this CTE",
+                )
+            )
 
     names = [(internal, name) for internal, name in ctes.values()] + inputs
     return display([*steps, *main_steps], names)

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-03-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Vì sao giá bán thường dùng NUMERIC thay vì TEXT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NUMERIC luôn tiết kiệm dung lượng hơn TEXT"
+        },
+        {
+          "id": "b",
+          "text": "NUMERIC cho phép tính toán thập phân chính xác"
+        },
+        {
+          "id": "c",
+          "text": "TEXT không thể chứa chữ số"
+        },
+        {
+          "id": "d",
+          "text": "NUMERIC tự động đảm bảo giá dương"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Nếu orders.customer_id là NULL, điều nào đúng nhất?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đơn hàng chắc chắn không tồn tại"
+        },
+        {
+          "id": "b",
+          "text": "customer_id bằng số 0"
+        },
+        {
+          "id": "c",
+          "text": "Không có mã khách hàng đăng ký được ghi nhận tại cột này"
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL tự xóa khách hàng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "DATE khác TIMESTAMP ở điểm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DATE chỉ có ngày, TIMESTAMP có thêm giờ"
+        },
+        {
+          "id": "b",
+          "text": "DATE chỉ ghi quá khứ"
+        },
+        {
+          "id": "c",
+          "text": "TIMESTAMP lưu văn bản"
+        },
+        {
+          "id": "d",
+          "text": "Hai kiểu hoàn toàn giống nhau"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Làm sao kiểm tra một cột có giá trị NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "column = NULL"
+        },
+        {
+          "id": "b",
+          "text": "column = ''"
+        },
+        {
+          "id": "c",
+          "text": "column = 0"
+        },
+        {
+          "id": "d",
+          "text": "column IS NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
+import { speak } from "./lang";
 import {
   calculationNote,
   cteResultStep,
@@ -15,6 +16,9 @@ import {
   truthColumns,
   visibleRows,
 } from "./stepView";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const where: Step = {
   kind: "where",

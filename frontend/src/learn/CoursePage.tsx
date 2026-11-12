@@ -70,7 +70,7 @@ function stateWord(unit: Unit, progress: Progress, marks: Marks) {
   if (marks.locked) {
     return (
       <span className="state locked">
-        <Lock /> Đăng nhập để mở
+        <Lock /> Sign in to open
       </span>
     );
   }
@@ -82,23 +82,23 @@ function stateWord(unit: Unit, progress: Progress, marks: Marks) {
       </span>
     );
   }
-  if (state === "skipped") return <span className="state skipped">Xong, bỏ qua quiz</span>;
+  if (state === "skipped") return <span className="state skipped">Done, quiz skipped</span>;
   if (unit.id === marks.current?.id) {
     return (
       <span className="state current">
-        {state === "in-progress" ? "Đang học" : "Bắt đầu ở đây"}
+        {state === "in-progress" ? "In progress" : "Start here"}
       </span>
     );
   }
-  if (unit.id === marks.next?.id) return <span className="state next">Tiếp theo</span>;
-  if (state === "in-progress") return <span className="state active">Đang học</span>;
+  if (unit.id === marks.next?.id) return <span className="state next">Next</span>;
+  if (state === "in-progress") return <span className="state active">In progress</span>;
   if (state === "no-content")
     return (
       <span className="state unwritten">
-        <Pencil /> {isLegacy(unit.id) ? "Đang viết lại" : "Chưa có nội dung"}
+        <Pencil /> {isLegacy(unit.id) ? "Being rewritten" : "No content yet"}
       </span>
     );
-  return <span className="state">Chưa học</span>;
+  return <span className="state">Not started</span>;
 }
 
 function rowClass(unit: Unit, progress: Progress, marks: Marks, base: string): string {
@@ -119,7 +119,7 @@ function UnitBar({ unit, progress }: { unit: Unit; progress: Progress }) {
   if (finished === 0) return <span className="unit-bar none" aria-hidden="true" />;
   return (
     <span className="unit-bar">
-      <ProgressBar done={finished} total={total} label={`Xong ${finished}/${total} bước`} />
+      <ProgressBar done={finished} total={total} label={`${finished}/${total} steps done`} />
       <span className="unit-percent">{percent}%</span>
     </span>
   );
@@ -157,7 +157,7 @@ function Outline({
                     <Title text={unit.title} />
                     {unit.kind !== "lesson" && (
                       <span className="unit-kind">
-                        {unit.kind === "quiz" ? "Quiz chương" : "Thực hành chương"}
+                        {unit.kind === "quiz" ? "Chapter quiz" : "Chapter practice"}
                       </span>
                     )}
                   </span>
@@ -178,7 +178,7 @@ function Outline({
             <h2 id={`${section.id}-title`}>{section.title}</h2>
             <span className="meta section-count">
               {soon ? (
-                <span className="soon-badge">Sắp ra mắt: {n.units} bài</span>
+                <span className="soon-badge">Coming soon: {n.units} lessons</span>
               ) : (
                 <>
                   Xong {n.done}/{n.units}
@@ -191,7 +191,7 @@ function Outline({
               </span>
             )}
             {!soon && (
-              <ProgressBar done={n.done} total={n.units} label={`Tiến độ ${section.title}`} />
+              <ProgressBar done={n.done} total={n.units} label={`Progress in ${section.title}`} />
             )}
           </>
         );
@@ -232,7 +232,7 @@ function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress
       {marks.locked && (
         <span className="chip-lock">
           <Lock />
-          <span className="visually-hidden">Đăng nhập để mở</span>
+          <span className="visually-hidden">Sign in to open</span>
         </span>
       )}
       {(state === "done" || state === "skipped") && (
@@ -241,8 +241,8 @@ function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress
           <span className="visually-hidden">Xong</span>
         </span>
       )}
-      {lesson.id === marks.current?.id && <span className="chip-tag">Học tiếp ở đây</span>}
-      {lesson.id === marks.nextLesson?.id && <span className="chip-tag">Tiếp theo</span>}
+      {lesson.id === marks.current?.id && <span className="chip-tag">Continue here</span>}
+      {lesson.id === marks.nextLesson?.id && <span className="chip-tag">Next</span>}
     </a>
   );
 }
@@ -259,8 +259,8 @@ function CourseMap({
   return (
     <div className="course-map">
       <p className="lead">
-        Các bài học của khóa xếp theo mệnh đề chúng dạy, đúng thứ tự một câu SELECT chạy. Quiz
-        chương và thực hành chương nằm trong mục lục.
+        The course's lessons are placed by the clause they teach, in the order a SELECT runs.
+        Chapter quizzes and practices are in the contents.
       </p>
       <ol className="stations">
         {STATIONS.map((station, i) => {
@@ -287,8 +287,8 @@ function CourseMap({
       </ol>
       {beyond.length > 0 && (
         <section className="beyond" aria-labelledby="beyond-title">
-          <h2 id="beyond-title">Ngoài SELECT</h2>
-          <p className="meta">Các câu lệnh này được dạy ở đây nhưng không chạy trong Stepper.</p>
+          <h2 id="beyond-title">Beyond SELECT</h2>
+          <p className="meta">These statements are taught here but do not run in the Stepper.</p>
           <div className="beyond-groups">
             {beyond.map((g) => (
               <div key={g.section.id} className="beyond-group">
@@ -318,9 +318,9 @@ export function CoursePage({
   if (!course) {
     return (
       <main className="ui page">
-        <h1>Không có khóa học này</h1>
+        <h1>Course not found</h1>
         <p>
-          <a href={hrefOf({ name: "home" })}>Tất cả khóa học</a>
+          <a href={hrefOf({ name: "home" })}>All courses</a>
         </p>
       </main>
     );
@@ -336,21 +336,21 @@ export function CoursePage({
       <header className="course-head">
         <div className="course-title">
           <a className="back" href={hrefOf({ name: "home" })}>
-            Tất cả khóa học
+            All courses
           </a>
           <p className="tagline">
             <span className="subject-tag">sql</span>
             <span className="level">{course.title}</span>
             {marks.locked && (
               <span className="locked-note">
-                <Lock /> Đăng nhập để mở các bài học
+                <Lock /> Sign in to open the lessons
               </span>
             )}
           </p>
           <h1>{course.title}</h1>
           <p className="meta">
-            {n.lessons} bài học, {n.quizzes} quiz chương và {n.practices} thực hành chương trong{" "}
-            {course.sections.length} chương
+            {n.lessons} lessons, {n.quizzes} chapter quizzes and {n.practices} chapter practices in{" "}
+            {course.sections.length} chapters
           </p>
           {courseMinutes(course) !== null && (
             <p className="meta">
@@ -362,25 +362,25 @@ export function CoursePage({
           <ProgressBar
             done={n.done}
             total={n.units}
-            label={`Tiến độ ${course.title}`}
+            label={`Progress in ${course.title}`}
             tone="course"
           />
           <p className="meta">
-            {n.done}/{n.units} mục
+            {n.done}/{n.units} items
           </p>
           {target && (
             <a className="btn btn-primary btn-large" href={unitHref(target.unit, target.step)}>
-              {n.done === 0 && !progress.last ? "Bắt đầu khóa học" : "Học tiếp"}
+              {n.done === 0 && !progress.last ? "Start the course" : "Continue"}
             </a>
           )}
         </div>
       </header>
-      <nav className="tabs" aria-label="Cách xem khóa học">
+      <nav className="tabs" aria-label="Course views">
         <a href={courseHref(course.id)} aria-current={tab === "outline" ? "page" : undefined}>
-          Mục lục
+          Contents
         </a>
         <a href={courseHref(course.id, "map")} aria-current={tab === "map" ? "page" : undefined}>
-          Bản đồ kiến thức
+          Knowledge map
         </a>
       </nav>
       {tab === "outline" ? (

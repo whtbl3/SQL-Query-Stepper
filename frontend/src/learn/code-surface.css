@@ -1,7 +1,12 @@
-/* The dark surface code runs on: Home's Sandbox panel, and the Stepper of a lesson. One set of
-   tokens for both, so code is in a dark block wherever it is run, in either theme. */
-.home-sandbox,
-.unit-stepper {
+/* The dark surface code runs on, in the dark theme: Home's Sandbox panel, the Stepper of a
+   lesson, an exercise's editor, an interview problem's editor and the Sandbox's editor pane.
+   In the light theme they take the page's own light roles, so a light page is light all
+   through. */
+:root[data-theme="dark"] .home-sandbox,
+:root[data-theme="dark"] .unit-stepper,
+:root[data-theme="dark"] .exercise-work,
+:root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .editor-pane {
   --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
   --sandbox-shell: color-mix(in srgb, var(--color-board-green) 74%, black);
   --sandbox-line: color-mix(in srgb, var(--color-mint-chalk) 28%, var(--sandbox-shell));
@@ -43,8 +48,12 @@
 }
 
 /* In a lesson the rest of the page is light (or dark in its own way): the colour roles the
-   workspace rules read are pointed at the code surface inside the Stepper. */
-.unit-stepper {
+   workspace rules read are pointed at the code surface inside the Stepper, and inside an
+   exercise's editor and result, so practice runs on the Sandbox's own surface. */
+:root[data-theme="dark"] .unit-stepper,
+:root[data-theme="dark"] .exercise-work,
+:root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .editor-pane {
   --color-bg: var(--bg);
   --color-surface: var(--panel);
   --color-surface-2: var(--raised);
@@ -62,17 +71,41 @@
   --color-focus: var(--accent);
   --color-success: var(--color-mint-chalk);
   --color-error: var(--color-coral-chalk);
-  background: var(--bg);
-  color: var(--text);
   color-scheme: dark;
 }
-
-/* One syntax palette for every block of code, read against the dark code surface. */
-.home-sandbox,
 .unit-stepper,
-.lesson-sql,
-.sql-block pre,
-.sql-code {
+.exercise-work,
+.iv-work {
+  background: var(--bg);
+  color: var(--text);
+}
+/* The Sandbox's editor pane: the same surface, and the editor sits on it without a panel of
+   its own, as an exercise's editor does. Dark theme only; the light Sandbox is unchanged. */
+:root[data-theme="dark"] .editor-pane {
+  background: var(--bg);
+  color: var(--text);
+}
+:root[data-theme="dark"] .editor-pane .editor {
+  background: transparent;
+}
+/* One editor size wherever a query is written at full width. */
+.editor-pane .sql-editor .cm-editor {
+  font-size: 15px;
+}
+
+/* One syntax palette for every block of code on the dark code surface; on the light theme the
+   page's own (darker) syntax roles read against light paper. */
+:root[data-theme="dark"]
+  :is(
+    .home-sandbox,
+    .unit-stepper,
+    .exercise-work,
+    .iv-work,
+    .editor-pane,
+    .lesson-sql,
+    .sql-block pre,
+    .sql-code
+  ) {
   --syntax-keyword: var(--color-sky-chalk);
   --syntax-fn: var(--color-lavender-chalk);
   --syntax-string: var(--color-mint-chalk);
@@ -90,15 +123,22 @@
   color: #8c9a94;
   font-style: italic;
 }
-/* Code in a lesson's text is the dark block too, whatever the page around it. */
+/* Code in a lesson's text: a dark block on the dark theme, a light one on the light theme. */
 .lesson-sql,
 .sql-code {
-  border: 1px solid var(--sandbox-line, #1f3a35);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
 }
 .lesson-sql,
 .sql-block pre,
 .sql-code {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-code) {
+  border-color: #1f3a35;
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-block pre, .sql-code) {
   background: var(--color-board-green);
   color: var(--color-chalk-white);
 }

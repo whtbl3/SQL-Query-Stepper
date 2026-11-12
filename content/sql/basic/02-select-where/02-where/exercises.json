@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-ex-where",
+      "type": "sql_read_only",
+      "title": "Thực hành WHERE",
+      "instructions": "Lấy order_id và total cho đơn hàng có total > 100.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, total FROM orders\nWHERE ;",
+      "hints": [
+        "Xem tên cột trong schema."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

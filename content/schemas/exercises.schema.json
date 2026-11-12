@@ -1,0 +1,269 @@
+{
+  "$defs": {
+    "ChoiceExercise": {
+      "additionalProperties": false,
+      "description": "A practice exercise answered by choosing or pairing, graded on the server like a quiz\nquestion (its key sits with the lesson's quiz keys).",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "multiple_choice",
+            "multiple_select",
+            "matching"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "prompt": {
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sql"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "left": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Option"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Left"
+        },
+        "right": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Option"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Right"
+        },
+        "hints": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Hints",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "prompt",
+        "difficulty",
+        "hints"
+      ],
+      "title": "ChoiceExercise",
+      "type": "object"
+    },
+    "Exercise": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "sql_read_only",
+            "sql_workspace"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "instructions": {
+          "minLength": 1,
+          "title": "Instructions",
+          "type": "string"
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "dataset_id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "allowed_tables": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "Allowed Tables",
+          "type": "array"
+        },
+        "starter_code": {
+          "title": "Starter Code",
+          "type": "string"
+        },
+        "hints": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Hints",
+          "type": "array"
+        },
+        "validation": {
+          "$ref": "#/$defs/Validation"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "instructions",
+        "difficulty",
+        "dataset_id",
+        "allowed_tables",
+        "starter_code",
+        "hints",
+        "validation"
+      ],
+      "title": "Exercise",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Validation": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "result",
+            "structure",
+            "workspace"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "Validation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "exercises": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "matching": "#/$defs/ChoiceExercise",
+            "multiple_choice": "#/$defs/ChoiceExercise",
+            "multiple_select": "#/$defs/ChoiceExercise",
+            "sql_read_only": "#/$defs/Exercise",
+            "sql_workspace": "#/$defs/Exercise"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Exercise"
+          },
+          {
+            "$ref": "#/$defs/ChoiceExercise"
+          }
+        ]
+      },
+      "title": "Exercises",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "exercises"
+  ],
+  "title": "Exercises",
+  "type": "object"
+}

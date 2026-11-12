@@ -13,6 +13,8 @@ from sqlglot import exp
 
 from sqlstepper.errors import UnsupportedFeature
 
+from .i18n import t
+
 ColumnsOf = Callable[[str], list[str]]
 
 
@@ -194,14 +196,14 @@ class JoinExplainer:
 
     def _left_tables_text(self) -> str:
         table = self._left_table()
-        return f"dòng của {table}" if table else "dòng đến giờ"
+        return t(f"dòng của {table}", f"{table} row") if table else t("dòng đến giờ", "row so far")
 
     def matched(self, row: dict[str, Any]) -> str:
         keys = self.spec.keys
         if keys == []:
-            return "mọi cặp dòng"
+            return t("mọi cặp dòng", "every pair of rows")
         if keys is None:
-            return "điều kiện ON là TRUE"
+            return t("điều kiện ON là TRUE", "the ON condition was true")
         return " AND ".join(
             f"{self._left_name(k)} = {self._right_name(k)} "
             f"({sql_literal(row[self._left_name(k)])} = {sql_literal(row[self._right_name(k)])})"
@@ -211,10 +213,13 @@ class JoinExplainer:
     def left_without_match(self, row: dict[str, Any]) -> str:
         keys, table = self.spec.keys, self.spec.source.table
         if not keys:
-            return f"điều kiện ON là FALSE hoặc NULL với mọi dòng của {table}"
+            return t(
+                f"điều kiện ON là FALSE hoặc NULL với mọi dòng của {table}",
+                f"the ON condition was false or NULL for every {table} row",
+            )
         nulls = [self._left_name(k) for k in keys if row[self._left_name(k)] is None]
         if nulls:
-            return f"không thể khớp: {nulls[0]} là NULL"
+            return t(f"không thể khớp: {nulls[0]} là NULL", f"cannot match: {nulls[0]} is NULL")
         return self._no_row(
             table, [k.right_column for k in keys], [row[self._left_name(k)] for k in keys]
         )
@@ -222,12 +227,15 @@ class JoinExplainer:
     def right_without_match(self, row: dict[str, Any]) -> str:
         keys = self.spec.keys
         if not keys:
-            return f"điều kiện ON là FALSE hoặc NULL với mọi {self._left_tables_text()}"
+            return t(
+                f"điều kiện ON là FALSE hoặc NULL với mọi {self._left_tables_text()}",
+                f"the ON condition was false or NULL for every {self._left_tables_text()}",
+            )
         nulls = [self._right_name(k) for k in keys if row[self._right_name(k)] is None]
         if nulls:
-            return f"không thể khớp: {nulls[0]} là NULL"
+            return t(f"không thể khớp: {nulls[0]} là NULL", f"cannot match: {nulls[0]} is NULL")
         return self._no_row(
-            self._left_table() or "các dòng đến giờ",
+            self._left_table() or t("các dòng đến giờ", "the rows so far"),
             [k.left_column for k in keys],
             [row[self._right_name(k)] for k in keys],
         )
@@ -235,10 +243,16 @@ class JoinExplainer:
     @staticmethod
     def _no_row(table: str, columns: list[str], values: list[Any]) -> str:
         if len(columns) == 1:
-            return f"không có dòng nào của {table} có {columns[0]} = {sql_literal(values[0])}"
+            return t(
+                f"không có dòng nào của {table} có {columns[0]} = {sql_literal(values[0])}",
+                f"no {table} row has {columns[0]} = {sql_literal(values[0])}",
+            )
         cols = ", ".join(columns)
         vals = ", ".join(sql_literal(v) for v in values)
-        return f"không có dòng nào của {table} có ({cols}) = ({vals})"
+        return t(
+            f"không có dòng nào của {table} có ({cols}) = ({vals})",
+            f"no {table} row has ({cols}) = ({vals})",
+        )
 
 
 def explain_join(
@@ -277,13 +291,19 @@ def explain_join(
             right_seen[right_key] += 1
             if left_counts[left_key] > 1:
                 text += (
-                    f"; khớp thứ {left_seen[left_key]}/{left_counts[left_key]} của "
-                    f"{row_label(left_names, list(left_key))}"
+                    t(
+                        f"; khớp thứ {left_seen[left_key]}/{left_counts[left_key]} của ",
+                        f"; {left_seen[left_key]} of {left_counts[left_key]} matches for ",
+                    )
+                    + f"{row_label(left_names, list(left_key))}"
                 )
             if right_counts[right_key] > 1:
                 text += (
-                    f"; khớp thứ {right_seen[right_key]}/{right_counts[right_key]} của "
-                    f"{right_name} #{right_key}"
+                    t(
+                        f"; khớp thứ {right_seen[right_key]}/{right_counts[right_key]} của ",
+                        f"; {right_seen[right_key]} of {right_counts[right_key]} matches for ",
+                    )
+                    + f"{right_name} #{right_key}"
                 )
         reasons.append(text)
 

@@ -1,0 +1,327 @@
+{
+  "slug": "denorm-dashboard-tables",
+  "title": "Bảng tổng hợp sẵn cho dashboard",
+  "level": "Easy",
+  "topic": "Denormalization",
+  "domain": "analytics",
+  "summary": "Thiết kế bảng tổng hợp để dashboard nhanh mà không làm sai grain.",
+  "points": [
+    "Xác định grain của bảng tổng hợp",
+    "Phân biệt metric cộng gộp và không cộng gộp",
+    "Đề xuất lịch refresh và xử lý dữ liệu đến trễ"
+  ],
+  "scenario": "## Bảng tổng hợp sẵn cho dashboard\n\nBạn đang tối ưu mô hình dữ liệu cho một dashboard phân tích nội bộ phục vụ báo cáo điều hành ở một công ty SaaS. Schema chuẩn hóa hiện tại đòi hỏi join nhiều bảng phức tạp và bị timeout mỗi khi CEO mở dashboard. Giải pháp là tạo các bảng denormalize, tổng hợp sẵn để dashboard truy vấn trực tiếp.\n\nDữ liệu nguồn gồm subscription, sự kiện sử dụng và ticket hỗ trợ của 10.000 khách hàng. Dashboard cần hiển thị KPI theo ngày, tuần và tháng mà không chạm vào các bảng giao dịch thô. Đánh đổi ở đây là rõ ràng: chấp nhận dữ liệu trùng lặp để đổi lấy truy vấn dashboard dưới một giây.\n\n### Yêu cầu\n\n- Tạo bảng **daily metrics** với KPI tính sẵn cho mỗi ngày\n- Tạo bảng **customer summary** với các chỉ số tổng hợp trọn đời cho mỗi khách hàng\n- Tạo bảng **monthly cohort** để phân tích retention\n- Mọi bảng phải tự đủ — truy vấn dashboard không cần join\n- Ghi lại các bảng chuẩn hóa nguồn mà các bảng này được suy ra\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. MRR, tỷ lệ churn và số khách hàng mới theo ngày (quét một bảng duy nhất)\n2. Giá trị vòng đời và điểm sức khỏe của khách hàng (tra một dòng duy nhất)\n3. Retention theo tháng của từng cohort đăng ký\n4. Khách hàng có doanh thu cao nhất trong tháng này\n5. Xu hướng số ticket hỗ trợ theo tuần",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "MRR, tỷ lệ churn và khách hàng mới theo ngày trong một truy vấn",
+      "concepts": ["daily_metrics.mrr", "daily_metrics.churn_rate", "daily_metrics.new_customers"]
+    },
+    {
+      "id": "bq2",
+      "text": "Giá trị vòng đời và điểm sức khỏe khách hàng",
+      "concepts": ["customer_summary.ltv", "customer_summary.health_score"]
+    },
+    {
+      "id": "bq3",
+      "text": "Retention theo cohort đăng ký",
+      "concepts": ["monthly_cohort.cohort_month", "monthly_cohort.retained_count"]
+    },
+    {
+      "id": "bq4",
+      "text": "Khách hàng doanh thu cao nhất tháng này",
+      "concepts": ["customer_summary.current_mrr", "customer_summary.customer_name"]
+    },
+    {
+      "id": "bq5",
+      "text": "Xu hướng số ticket hỗ trợ theo tuần",
+      "concepts": ["daily_metrics.support_tickets", "daily_metrics.metric_date"]
+    }
+  ],
+  "constraints": [
+    "Mỗi bảng denormalize phải truy vấn được mà không cần join",
+    "Bảng daily metrics có một dòng mỗi ngày",
+    "Bảng customer summary có một dòng mỗi khách hàng",
+    "Các bảng này được pipeline làm mới — không cập nhật theo thời gian thực"
+  ],
+  "hints": [
+    "Denormalization là cố ý đảo ngược chuẩn hóa để tăng hiệu năng truy vấn. Nó phù hợp với phân tích thiên về đọc.",
+    "Bảng daily_metrics là chuỗi thời gian của các KPI tính sẵn. Mỗi dòng tự đủ — không cần join.",
+    "Bảng customer_summary làm phẳng thông tin từ nhiều bảng chuẩn hóa (customers, subscriptions, tickets, usage) thành một dòng mỗi khách hàng.",
+    "Bảng monthly_cohort tính sẵn retention: với mỗi tháng đăng ký, bao nhiêu khách hàng vẫn còn hoạt động sau N tháng?",
+    "Thêm last_refreshed_at để dashboard hiển thị cảnh báo dữ liệu đã cũ."
+  ],
+  "alternatives": [
+    {
+      "name": "Materialized view",
+      "description": "Dùng materialized view của database thay vì các bảng vật lý riêng",
+      "tradeoff": "Ít code ETL hơn nhưng việc làm mới do database quản lý và có thể không hỗ trợ mọi phép biến đổi",
+      "valid": true
+    },
+    {
+      "name": "OLAP cube",
+      "description": "Dựng cube đa chiều để cắt lát tùy ý thay vì các bảng dashboard cố định",
+      "tradeoff": "Phân tích linh hoạt hơn nhưng hạ tầng phức tạp hơn và hiệu năng truy vấn khó đoán hơn",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này đánh đổi chuẩn hóa lấy tốc độ truy vấn, tạo ba bảng chuyên dụng phục vụ từng panel dashboard mà không cần join.\n\n### Triết lý thiết kế\n\nTrong schema chuẩn hóa, tính MRR cần join các bảng subscription, plan và customer rồi mới tổng hợp. Bảng daily_metrics tính sẵn việc này một lần (trong pipeline) và lưu kết quả. Truy vấn dashboard trở thành câu SELECT đơn giản trên một bảng.\n\n### Retention theo cohort\n\nBảng monthly_cohort hiện thực tam giác retention: mỗi dòng là một ô trong ma trận cohort × months_since_signup. Tính sẵn giúp tránh window function và self-join phức tạp lúc truy vấn.\n\n### Chiến lược làm mới\n\nCác bảng này được dựng lại bởi một pipeline theo lịch (ví dụ dbt chạy hằng đêm). Cột last_refreshed_at cho phép dashboard hiển thị 'Dữ liệu tính đến: 2025-01-15 03:00 UTC' để người dùng biết độ mới.",
+  "rules": {
+    "entities": [
+      {
+        "role": "daily_metrics",
+        "description": "KPI theo ngày tính sẵn cho dashboard",
+        "nameHints": [
+          "daily_metrics",
+          "daily_kpis",
+          "daily_summary",
+          "daily_stats",
+          "dashboard_daily"
+        ],
+        "columns": ["metric_date", "mrr", "new_customers"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "customer_summary",
+        "description": "Các chỉ số tổng hợp denormalize ở cấp khách hàng",
+        "nameHints": [
+          "customer_summary",
+          "customer_rollup",
+          "customer_dashboard",
+          "customer_aggregate",
+          "customer_overview"
+        ],
+        "columns": ["customer_name", "ltv"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "monthly_cohort",
+        "description": "Bảng retention theo cohort tháng",
+        "nameHints": [
+          "monthly_cohort",
+          "cohort_retention",
+          "retention_cohort",
+          "cohort_analysis",
+          "monthly_retention"
+        ],
+        "columns": ["cohort_month", "retained_count"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Bảng đứng riêng được chấp nhận trong denormalization — kiểm tra này được nới lỏng",
+        "severity": "warning"
+      },
+      {
+        "id": "joins_required",
+        "text": "Bảng dashboard không được cần join để trả lời các câu hỏi mục tiêu",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "churn_rate",
+        "text": "Daily metrics có tỷ lệ churn tính sẵn",
+        "points": 5
+      },
+      {
+        "id": "health_score",
+        "text": "Customer summary có điểm sức khỏe được tính sẵn",
+        "points": 5
+      },
+      {
+        "id": "refresh_timestamp",
+        "text": "Các bảng có cột last_refreshed_at để theo dõi dữ liệu cũ",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "daily_metrics",
+        "columns": [
+          {
+            "name": "metric_date",
+            "type": "DATE",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "mrr",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "new_customers",
+            "type": "INT"
+          },
+          {
+            "name": "churned_customers",
+            "type": "INT"
+          },
+          {
+            "name": "churn_rate",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "total_customers",
+            "type": "INT"
+          },
+          {
+            "name": "support_tickets",
+            "type": "INT"
+          },
+          {
+            "name": "avg_ticket_resolution_hours",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "total_revenue",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "last_refreshed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "customer_summary",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE"
+          },
+          {
+            "name": "current_plan",
+            "type": "STRING"
+          },
+          {
+            "name": "current_mrr",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "ltv",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "total_tickets",
+            "type": "INT"
+          },
+          {
+            "name": "last_login_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "health_score",
+            "type": "INT"
+          },
+          {
+            "name": "is_churned",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "last_refreshed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "monthly_cohort",
+        "columns": [
+          {
+            "name": "cohort_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "cohort_month",
+            "type": "DATE"
+          },
+          {
+            "name": "months_since_signup",
+            "type": "INT"
+          },
+          {
+            "name": "cohort_size",
+            "type": "INT"
+          },
+          {
+            "name": "retained_count",
+            "type": "INT"
+          },
+          {
+            "name": "retention_rate",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "cohort_revenue",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "last_refreshed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": []
+  },
+  "en": {
+    "title": "Pre-Aggregated Dashboard Tables",
+    "scenario": "## Pre-Aggregated Dashboard Tables\n\nYou are optimizing the data model for an internal analytics dashboard that powers executive reporting at a SaaS company. The current normalized schema requires complex multi-table joins that time out when the CEO opens the dashboard. The solution is to create denormalized, pre-aggregated tables that the dashboard queries directly.\n\nThe source data includes subscriptions, usage events, and support tickets across 10,000 customers. The dashboard needs to show daily, weekly, and monthly KPIs without hitting the raw transaction tables. The trade-off is explicit: duplicate data in exchange for sub-second dashboard queries.\n\n### Requirements\n\n- Create a **daily metrics** table with pre-computed KPIs per day\n- Create a **customer summary** table with lifetime aggregates per customer\n- Create a **monthly cohort** table for retention analysis\n- All tables should be self-contained — no joins needed for dashboard queries\n- Document the source normalized tables these are derived from\n\n### Business Questions This Schema Must Support\n\n1. Daily MRR, churn rate, and new customer count (single table scan)\n2. Customer lifetime value and health score (single row lookup)\n3. Month-over-month retention by signup cohort\n4. Top customers by revenue this month\n5. Weekly trend of support ticket volume",
+    "questions": [
+      "Daily MRR, churn rate, and new customers in one query",
+      "Customer lifetime value and health score",
+      "Retention by signup cohort",
+      "Top customers by revenue this month",
+      "Weekly support ticket volume trend"
+    ],
+    "constraints": [
+      "Each denormalized table must be queryable without any joins",
+      "Daily metrics table has one row per day",
+      "Customer summary table has one row per customer",
+      "These tables are refreshed by a pipeline — not updated in real time"
+    ],
+    "hints": [
+      "Denormalization is the intentional reversal of normalization for query performance. It's appropriate for read-heavy analytics.",
+      "The daily_metrics table is a time series of pre-computed KPIs. Each row is self-contained — no joins needed.",
+      "The customer_summary table flattens information from multiple normalized tables (customers, subscriptions, tickets, usage) into one row per customer.",
+      "The monthly_cohort table pre-computes retention: for each signup month, how many customers are still active N months later?",
+      "Include last_refreshed_at so dashboards can show data staleness warnings."
+    ],
+    "editorial": "## Solution\n\nThis schema trades normalization for query speed, creating three purpose-built tables that serve specific dashboard panels without any joins.\n\n### Design Philosophy\n\nIn a normalized schema, computing MRR requires joining subscriptions, plans, and customer tables, then aggregating. The daily_metrics table pre-computes this once (in a pipeline) and stores the result. Dashboard queries become simple SELECT statements on a single table.\n\n### Cohort Retention\n\nThe monthly_cohort table implements the retention triangle: each row represents one cell in a cohort × months_since_signup matrix. Pre-computing this avoids complex window functions and self-joins at query time.\n\n### Refresh Strategy\n\nThese tables are rebuilt by a scheduled pipeline (e.g., dbt run nightly). The last_refreshed_at column lets dashboards display 'Data as of: 2025-01-15 03:00 UTC' so users know the freshness.",
+    "alternatives": [
+      {
+        "name": "Materialized Views",
+        "description": "Use database materialized views instead of separate physical tables",
+        "tradeoff": "Less ETL code but refresh is database-managed and may not support all transformations"
+      },
+      {
+        "name": "OLAP Cube",
+        "description": "Build a multidimensional cube for ad-hoc slicing instead of fixed dashboard tables",
+        "tradeoff": "More flexible analysis but higher infrastructure complexity and less predictable query performance"
+      }
+    ]
+  }
+}

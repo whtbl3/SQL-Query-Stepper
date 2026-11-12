@@ -1,0 +1,757 @@
+/* Approved Practice interface: specs/051-practice-interface/spec.md.
+   Keep task/schema and editor together; no view toggles or emoji status icons. */
+:root .unit.file-lesson.step-practice > .unit-head {
+  padding-block: 12px;
+  gap: 12px;
+  align-items: center;
+}
+:root .unit.file-lesson.step-practice .unit-title h1 {
+  margin-block: 4px;
+  font: 500 clamp(20px, 2.2vw, 28px) / 1.25 var(--font-body);
+  letter-spacing: -0.035em;
+}
+.unit.file-lesson.step-practice .unit-title > .meta {
+  display: none;
+}
+.unit.file-lesson.step-practice .unit-steps {
+  display: none;
+}
+.unit.file-lesson.step-practice .crumbs {
+  font-size: 12px;
+}
+.practice-topic-picker {
+  position: relative;
+  flex-basis: 100%;
+  min-width: 0;
+}
+.practice-topic-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.practice-topic-trigger svg {
+  flex: none;
+  color: var(--color-muted);
+}
+.practice-topic-trigger:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.practice-topic-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.practice-topic-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+}
+.practice-topic-search:focus-within {
+  border-bottom-color: var(--color-line-2);
+}
+.practice-topic-search > svg {
+  flex: none;
+}
+:root .practice-topic-menu .practice-topic-search input,
+:root .practice-topic-menu .practice-topic-search input:focus-visible {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font: 13px / 1.5 var(--font-body);
+  box-shadow: none;
+}
+.practice-topic-search input::placeholder {
+  color: var(--color-faint);
+  opacity: 1;
+}
+.practice-topic-options {
+  max-height: min(360px, calc(100svh - 250px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.practice-topic-options section + section {
+  margin-top: 8px;
+}
+:root .practice-topic-options h2 {
+  margin: 0;
+  padding: 7px 10px 5px;
+  color: var(--color-muted);
+  font: 500 11px / 1.5 var(--font-body);
+}
+:root .practice-topic-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 5px;
+  color: var(--color-text);
+  font: 400 13px / 1.4 var(--font-body);
+  text-decoration: none;
+}
+.practice-topic-option svg {
+  flex: none;
+  color: var(--color-muted);
+}
+.practice-topic-option[aria-current="page"],
+.practice-topic-option:hover,
+.practice-topic-option:focus-visible {
+  outline: none;
+  background: var(--color-surface-2);
+}
+.practice-topic-option:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+}
+.practice-topic-empty {
+  margin: 0;
+  padding: 20px 10px;
+  color: var(--color-muted);
+  font: 13px / 1.5 var(--font-body);
+}
+:root .unit.file-lesson.step-practice .exercise-deck .exercise {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 32rem;
+}
+.exercise-width-split {
+  display: none;
+}
+@media (min-width: 901px) {
+  :root .unit.file-lesson.step-practice .exercise-deck .exercise:not(.choice-exercise) {
+    grid-template-columns: minmax(280px, var(--brief-share, 30%)) 8px minmax(0, 1fr);
+  }
+  .exercise-width-split {
+    position: relative;
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    border-inline: 1px solid var(--color-line);
+    background: var(--color-surface);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .exercise-width-split::after {
+    position: absolute;
+    content: "";
+    top: calc(50% - 16px);
+    left: 2px;
+    width: 2px;
+    height: 32px;
+    border-radius: 2px;
+    background: var(--color-line-2);
+  }
+  .exercise-width-split:hover,
+  .exercise-width-split[data-dragging] {
+    background: var(--color-surface-2);
+  }
+  .exercise-width-split:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+  .exercise:has(.exercise-width-split[data-dragging]) {
+    user-select: none;
+  }
+  .exercise:has(> .exercise-width-split) > .exercise-brief {
+    border-right: 0;
+  }
+  .exercise:has(> .exercise-width-split) > .exercise-work {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+:root .unit.file-lesson.step-practice .exercise-editor .cm-editor {
+  font-size: 15px;
+}
+.exercise-layout-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.exercise-layout-bar .exercise-head {
+  gap: 8px;
+  min-width: 0;
+}
+.exercise-layout-bar .exercise-head h3 {
+  font: 500 15px / 1.4 var(--font-body);
+  letter-spacing: -0.02em;
+}
+.exercise-editor-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.exercise-format-controls {
+  min-height: 26px;
+}
+.comparison-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.comparison-tabs button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-muted);
+  font: 500 12px / 1.5 var(--font-body);
+  cursor: pointer;
+}
+.comparison-tabs button[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+.comparison-tabs button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.exercise-task-panel {
+  display: grid;
+  gap: 16px;
+}
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 clamp(220px, var(--editor-share, 60%), calc(100% - 220px));
+  min-height: 0;
+}
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .sql-editor,
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor .cm-editor {
+  display: flex;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .sql-editor {
+  max-height: none;
+}
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-console {
+  flex: 1 1 0;
+  min-height: 200px;
+  padding: 0;
+  overflow: auto;
+}
+.exercise-console > .exercise-empty {
+  margin: 12px;
+}
+:root .exercise-toolbar {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+:root .exercise-toolbar .exercise-verdict {
+  flex: 1;
+  min-width: 0;
+}
+.exercise-toolbar .exercise-verdict[data-grading-status="correct"] strong {
+  letter-spacing: 0.03em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion="on"] .exercise-verdict[data-grading-status="correct"] .exercise-verdict-icon {
+    animation: practice-pop 450ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+/* A scrolled table holds its visually hidden caption (position: absolute): without a
+   positioned box of its own the caption escapes the scroll box and lengthens the page, so a
+   practice workbench that should fit the window scrolls by a few rows. */
+.result-scroll {
+  position: relative;
+}
+.result-comparison {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--color-text);
+}
+.comparison-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+.comparison-toolbar p,
+.comparison-stale {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.comparison-toolbar .btn {
+  flex: none;
+}
+.comparison-stale {
+  padding: 6px 12px;
+  background: var(--color-surface-2);
+}
+.comparison-tabs {
+  display: none;
+}
+.comparison-tables {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.comparison-tables > div {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.comparison-tables > div + div {
+  border-left: 1px solid var(--color-line);
+}
+:root .exercise-console .result-comparison > .comparison-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+:root .result-comparison .comparison-pane .result-head {
+  padding: 8px 12px;
+  align-items: center;
+  flex: none;
+}
+.comparison-pane .result-head h4 {
+  margin: 0;
+  color: var(--color-text);
+  font: 500 12px / 1.5 var(--font-body);
+}
+:root .result-comparison .comparison-pane .result-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.result-scroll:focus-visible {
+  outline: 1px solid var(--color-line-2);
+  outline-offset: -1px;
+}
+.result-pagination {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  background: var(--color-surface);
+  font: 11px / 1.5 var(--font-body);
+}
+.result-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:root .result-pagination select {
+  min-height: 24px;
+  max-width: 110px;
+  padding: 2px 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.result-range {
+  margin-left: auto;
+  white-space: nowrap;
+  font-family: var(--font-code);
+}
+:root .result-page-button,
+:root .result-head-end .result-expand {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.result-page-button {
+  font: 18px / 1 var(--font-body);
+}
+.result-page-button:hover:not(:disabled),
+.result-expand:hover {
+  background: var(--color-surface-2);
+}
+.result-page-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.result-limit-note {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font: 11px / 1.5 var(--font-body);
+}
+:root
+  .unit.file-lesson.step-practice
+  .exercise-deck
+  .exercise-work:has(.result-comparison[data-expanded])
+  > .exercise-editor,
+:root
+  .unit.file-lesson.step-practice
+  .exercise-deck
+  .exercise-work:has(.result-comparison[data-expanded])
+  > .exercise-split {
+  display: none;
+}
+:is(.result-comparison, .exercise-expected) table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  color: var(--color-text-2);
+  font-family: var(--font-sql);
+}
+:root :is(.result-comparison, .exercise-expected) .result-scroll :is(th, td) {
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+  text-align: left;
+}
+:root :is(.result-comparison, .exercise-expected) .result-scroll thead th {
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font: 500 11px / 1.5 var(--font-sql);
+}
+:root :is(.result-comparison, .exercise-expected) .result-scroll tr > :last-child {
+  border-right: 0;
+}
+:root
+  :is(.result-comparison, .exercise-expected)
+  .result-scroll
+  .practice-result-table
+  .comparison-row-number {
+  width: 34px;
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--color-faint);
+  font: 400 10px / 1.5 var(--font-sql);
+  text-align: right;
+}
+:root .exercise-expected .comparison-pane {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+:root .exercise-expected .comparison-pane .result-head {
+  align-items: center;
+  padding: 8px 10px;
+}
+:is(.result-comparison, .exercise-expected) .result-scroll tbody tr:hover {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--color-text) 3%, transparent);
+}
+:is(.result-comparison, .exercise-expected) .comparison-row-number {
+  color: var(--color-faint);
+  font-weight: 400;
+  text-align: right;
+  width: 1%;
+}
+:is(.result-comparison, .exercise-expected) .comparison-row-state {
+  width: 1%;
+  color: var(--color-muted);
+  font: 11px / 1.5 var(--font-body);
+}
+:is(.result-comparison, .exercise-expected) tr[data-difference="extra"] {
+  background: color-mix(in srgb, var(--color-error) 7%, var(--color-surface));
+}
+:is(.result-comparison, .exercise-expected) tr[data-difference="missing"] {
+  background: color-mix(in srgb, var(--color-success) 7%, var(--color-surface));
+}
+:is(.result-comparison, .exercise-expected) tr[data-difference="position"] {
+  background: var(--color-accent-soft);
+}
+:is(.result-comparison, .exercise-expected) th[data-different] {
+  text-decoration: underline wavy;
+  text-decoration-color: var(--color-error);
+  text-underline-offset: 4px;
+}
+:is(.result-comparison, .exercise-expected) tr[data-difference="extra"] .comparison-row-state {
+  color: var(--color-error);
+}
+:is(.result-comparison, .exercise-expected) tr[data-difference="missing"] .comparison-row-state {
+  color: var(--color-success);
+}
+.comparison-empty {
+  padding: 16px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.exercise-steps-sql {
+  flex: none;
+  border-bottom: 1px solid var(--color-line);
+}
+.exercise-steps-sql > summary {
+  padding: 8px 0;
+  color: var(--color-muted);
+  font: 13px / 1.5 var(--font-body);
+  cursor: pointer;
+}
+.exercise-steps-guide {
+  flex: none;
+  margin: 0;
+  color: var(--color-muted);
+  font: 13px / 1.5 var(--font-body);
+}
+.workspace-menu {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .comparison-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison-tabs {
+    display: flex;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .result-comparison[data-active-side="actual"] [data-side="expected"],
+  .result-comparison[data-active-side="expected"] [data-side="actual"] {
+    display: none;
+  }
+  .comparison-tables > div + div {
+    border-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  :root .unit.file-lesson.step-practice .unit-column {
+    padding-inline: 16px;
+  }
+  :root .unit.file-lesson.step-practice .exercise-deck .exercise {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exercise-layout-bar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .exercise-layout-bar .exercise-head {
+    flex: 1 1 0;
+  }
+  :root .unit.file-lesson.step-practice .exercise-deck .exercise-brief {
+    max-height: min(32svh, 280px);
+    overflow-y: auto;
+    padding: 16px;
+  }
+  :root .unit.file-lesson.step-practice .exercise-deck .exercise-work {
+    height: max(480px, calc(100svh - 260px));
+    min-height: 0;
+  }
+  .unit.file-lesson.step-practice .exercise-editor > .engine-badge {
+    top: 7px;
+    right: auto;
+    left: 10px;
+    margin: 0;
+    font-size: 9px;
+  }
+  .unit.file-lesson.step-practice .exercise-editor .cm-content {
+    padding: 6px 12px 12px 0;
+  }
+  :root .unit.file-lesson.step-practice .exercise-editor .cm-editor {
+    font-size: 13.5px;
+  }
+  .exercise-toolbar .exercise-kbd {
+    display: none;
+  }
+  :root .exercise-toolbar .exercise-verdict {
+    flex-basis: 100%;
+  }
+  .exercise-toolbar .exercise-verdict > span {
+    overflow-wrap: anywhere;
+  }
+  .exercise-steps-track .player {
+    flex-wrap: wrap;
+  }
+  :root .dialog.wide:has(.exercise-steps) {
+    width: calc(100% - 16px);
+    max-height: calc(100svh - 16px);
+    height: calc(100svh - 16px);
+  }
+  .dialog:has(.exercise-steps) .dialog-head h2 {
+    font-size: 14px;
+  }
+  .dialog:has(.exercise-steps) .dialog-body {
+    padding: 12px;
+  }
+  :root .learn-bar.ui.compact-workspace {
+    min-height: 56px;
+    height: 56px;
+    padding: 0 16px;
+  }
+  .compact-workspace .pill-nav {
+    min-height: 56px;
+    padding: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .compact-workspace .pill-nav > a:not(.wordmark),
+  .compact-workspace .pill-nav > .practice-nav,
+  .compact-workspace .pill-nav > .sign-out {
+    display: none;
+  }
+  .compact-workspace .pill-nav .wordmark {
+    flex-basis: auto;
+    justify-content: flex-start;
+    margin-right: auto;
+    padding: 0;
+  }
+  .compact-workspace .workspace-menu {
+    position: relative;
+    display: block;
+  }
+  .workspace-menu > summary {
+    padding: 8px;
+    font: 13px / 1.5 var(--font-body);
+    cursor: pointer;
+  }
+  .workspace-menu > div {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: 220px;
+    padding: 6px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lift);
+  }
+  .compact-workspace .workspace-menu :is(a, button) {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text);
+    font: 13px / 1.5 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .workspace-menu :is(a, button):hover {
+    background: var(--color-surface-2);
+  }
+  :root .unit.file-lesson.step-practice > .unit-head {
+    padding: 10px 16px;
+  }
+  .unit.file-lesson.step-practice .unit-back {
+    display: none;
+  }
+}
+
+.practice-status-icon {
+  display: block;
+  flex: none;
+}
+:root .exercise-layout-bar .exercise-tag.done,
+:root .choice-exercise .exercise-tag.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-weight: 500;
+}
+:root .exercise-pill[data-done] .exercise-pill-num {
+  background: transparent;
+  color: var(--color-success);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 28%, transparent);
+}
+:root .exercise-verdict[data-grading-status="incorrect"] {
+  --v: var(--color-error);
+}
+:root .exercise-verdict .exercise-verdict-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--v) 9%, transparent);
+  color: var(--v);
+}
+
+/* A result table reads as the Sandbox grid does: an icon for each column's kind, numbers in
+   the number colour with figures aligned, TRUE/FALSE in the keyword colour, NULL as a mark. */
+.practice-result-table .col-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+:root :is(.result-comparison, .exercise-expected) .practice-result-table td.num {
+  color: var(--syntax-number);
+  font-variant-numeric: tabular-nums;
+}
+:root :is(.result-comparison, .exercise-expected) .practice-result-table td.bool {
+  color: var(--syntax-keyword);
+}
+:root :is(.result-comparison, .exercise-expected) .practice-result-table .null {
+  padding: 1px 6px;
+  border-radius: var(--radius-inline);
+  background: color-mix(in srgb, var(--status-null) 14%, transparent);
+  color: var(--status-null);
+  font-size: 0.92em;
+  font-style: italic;
+}

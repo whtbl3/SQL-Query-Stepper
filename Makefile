@@ -1,5 +1,5 @@
 # Rule: `make check` is the only quality gate (no CI). Run it before every commit.
-.PHONY: install format lint test check e2e media dev dev-ui lesson-check lesson lesson-watch lesson-dev
+.PHONY: install format lint test check e2e media start dev serve dev-ui lesson-check lesson lesson-watch lesson-dev content-validate content-schemas content-test content-audit
 
 # Node is installed with nvm locally; non-interactive shells don't load it.
 NVM_NODE_BIN := $(lastword $(sort $(wildcard $(HOME)/.nvm/versions/node/v20*/bin)))
@@ -59,12 +59,25 @@ media:
 # Build the UI, then serve API + UI on http://127.0.0.1:8000
 # A .env next to this file (git-ignored), if there is one, sets the server's environment,
 # e.g. the model's API key (spec 038); see .env.example.
+start:
+	@bash scripts/start-dev.sh
+
+# One address for development: the API (:8000, reloads on save) and the app with hot reload,
+# both in one terminal. Open http://localhost:5173 only; Ctrl+C stops both.
 dev:
+	@trap 'kill 0' EXIT; \
+	( cd backend && set -a && { [ ! -f ../.env ] || . ../.env; } && set +a && \
+		CHALKLINE_ENABLE_DRAFT_GRADING=1 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload ) & \
+	( cd frontend && npm run dev -- --clearScreen false ) & \
+	sleep 3; echo; echo "  Chalkline: http://localhost:5173"; echo; wait
+
+# The built app as it ships, from the API server alone (http://127.0.0.1:8000).
+serve:
 	cd frontend && npm run build
 	cd backend && set -a && { [ ! -f ../.env ] || . ../.env; } && set +a && \
-		uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload
+		CHALKLINE_ENABLE_DRAFT_GRADING=1 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload
 
-# Vite dev server with hot reload; proxies /api to `make dev`
+# The app with hot reload alone, beside a server already on :8000.
 dev-ui:
 	cd frontend && npm run dev
 
@@ -77,7 +90,46 @@ lesson-dev:
 	  echo "Using the server already on :8000"; \
 	else \
 	  ( cd backend && set -a && { [ ! -f ../.env ] || . ../.env; } && set +a && \
-	    uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload ) & \
+	    CHALKLINE_ENABLE_DRAFT_GRADING=1 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8000 --reload ) & \
 	fi; \
 	( cd backend && uv run python -m sqlstepper.lesson_md --watch ) & \
 	( cd frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort ); wait
+
+# File-Based Content System v1 (strict validation is also part of every Vite build).
+content-validate:
+	cd backend && uv run python -m sqlstepper.content_system
+
+content-schemas:
+	cd backend && uv run python -m sqlstepper.content_system --schemas ../content/schemas
+
+content-test:
+	cd backend && uv run pytest -q tests/test_content_system.py
+	cd frontend && npx vitest run src/content
+
+content-audit:
+	cd frontend && node scripts/check-content-artifacts.mjs
+
+# Sales Orders v1: separate PostgreSQL dataset lifecycle, no product SQL runner.
+.PHONY: dataset-init dataset-test dataset-test-single dataset-review
+dataset-init:
+	./datasets/sales_orders_v1/manage.sh init
+
+dataset-test:
+	./datasets/sales_orders_v1/manage.sh test
+
+dataset-test-single:
+	python3 datasets/sales_orders_v1/run_tests.py --single
+
+dataset-review:
+	python3 datasets/sales_orders_v1/package_review.py
+
+# Native PostgreSQL read-only runner. Provisioning is explicit, never an API side effect.
+.PHONY: runner-init runner-test runner-unit-test
+runner-init:
+	./datasets/sales_orders_v1/manage.sh runner-init
+
+runner-test:
+	./datasets/sales_orders_v1/manage.sh runner-test
+
+runner-unit-test:
+	cd backend && uv run pytest -q tests/test_pg_policy.py tests/test_pg_runner.py tests/test_pg_api.py

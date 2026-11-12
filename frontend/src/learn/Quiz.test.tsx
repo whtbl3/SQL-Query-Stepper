@@ -44,11 +44,11 @@ describe("shared lesson Quiz", () => {
         ]}
       />,
     );
-    expect(html).toContain("Câu 1/2");
+    expect(html).toContain("Question 1/2");
     expect(html).toContain("Câu đầu");
     expect(html).not.toContain("Câu sau");
-    expect(html).toContain("Trả lời");
-    expect(html).toContain("Bỏ qua quiz");
+    expect(html).toContain("Answer");
+    expect(html).toContain("Skip quiz");
   });
 
   it("shows one file question at a time using the same card without exposing private answers", () => {
@@ -65,7 +65,7 @@ describe("shared lesson Quiz", () => {
         grade={async () => ({ status: "unavailable", message: "Chưa chấm" })}
       />,
     );
-    expect(html).toContain("Câu 1/2");
+    expect(html).toContain("Question 1/2");
     expect(html).toContain(lesson.quizzes[0].prompt);
     expect(html).not.toContain("Câu hỏi tiếp theo");
     expect(html).toContain('class="quiz-card"');

@@ -1,0 +1,293 @@
+{
+  "slug": "event-user-activity",
+  "title": "Bảng tin hoạt động người dùng",
+  "level": "Easy",
+  "topic": "Event",
+  "domain": "social-media",
+  "summary": "Lưu các sự kiện hoạt động, hỗ trợ truy vết và dựng feed.",
+  "points": [
+    "Thiết kế event schema có timestamp",
+    "Hỗ trợ thay đổi loại sự kiện",
+    "Truy vấn timeline hiệu quả"
+  ],
+  "scenario": "## Bảng tin hoạt động người dùng\n\nBạn đang thiết kế backend cho activity feed của một mạng xã hội — dòng thời gian cho người dùng thấy những người họ kết nối đã làm gì. Hoạt động gồm đăng bài, bình luận, thích, chia sẻ và theo dõi. Feed phải sắp theo thời gian và lọc được theo loại hoạt động.\n\nĐội sản phẩm muốn có news feed kiểu Facebook, nơi người dùng thấy hoạt động của những người họ theo dõi, sắp theo độ mới. Đội phân tích cần đo mức tương tác theo loại hoạt động và nhận diện nội dung đang thịnh hành.\n\n### Yêu cầu\n\n- Theo dõi **người dùng** với thông tin hồ sơ\n- Ghi **hoạt động** như các sự kiện bất biến với loại, người thực hiện và đối tượng (nếu có)\n- Hoạt động tham chiếu **đối tượng đích** (bài đăng, bình luận, người dùng) theo kiểu đa hình hoặc qua các cột riêng\n- Theo dõi **kết nối** (ai theo dõi ai) để dựng feed\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Activity feed của một người dùng — hoạt động gần đây của những người họ theo dõi\n2. Người dùng tích cực nhất theo số hoạt động mỗi tuần\n3. Phân tích mức tương tác theo loại hoạt động\n4. Nội dung thịnh hành — đối tượng nhận nhiều tương tác nhất trong 24 giờ qua\n5. Tần suất hoạt động của người dùng theo thời gian",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Activity feed — hoạt động gần đây của người được theo dõi",
+      "concepts": ["activities.user_id", "connections.follower_id", "activities.created_at"]
+    },
+    {
+      "id": "bq2",
+      "text": "Người dùng tích cực nhất theo số hoạt động mỗi tuần",
+      "concepts": ["activities.user_id", "activities.created_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Phân tích tương tác theo loại hoạt động",
+      "concepts": ["activities.activity_type"]
+    },
+    {
+      "id": "bq4",
+      "text": "Nội dung thịnh hành trong 24 giờ qua",
+      "concepts": ["activities.target_id", "activities.created_at"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tần suất hoạt động của người dùng theo thời gian",
+      "concepts": ["activities.user_id", "activities.created_at"]
+    }
+  ],
+  "constraints": [
+    "Hoạt động là bất biến — đã tạo thì không bao giờ cập nhật",
+    "Mỗi hoạt động có một người thực hiện (người dùng) và một loại hành động",
+    "Tham chiếu đối tượng đích là tùy chọn (hoạt động 'post' tạo nội dung; hoạt động 'like' nhắm vào nội dung có sẵn)",
+    "Feed được dựng từ bảng connections — hiển thị hoạt động của người được theo dõi"
+  ],
+  "hints": [
+    "Hoạt động là sự kiện — bản ghi bất biến về một điều đã xảy ra. Hãy nghĩ về chúng như một log chỉ ghi thêm.",
+    "Mẫu target_type + target_id là tham chiếu đa hình — nó có thể trỏ tới bài đăng, bình luận hoặc người dùng tùy loại hoạt động.",
+    "Dựng feed: join connections với activities WHERE connections.follower_id = current_user AND activities.user_id = connections.followed_id.",
+    "Trường metadata lưu dữ liệu riêng theo loại dưới dạng JSON — ví dụ hoạt động 'like' có thể kèm tiêu đề bài đăng để hiển thị."
+  ],
+  "alternatives": [
+    {
+      "name": "Mỗi loại hoạt động một bảng",
+      "description": "Tạo các bảng posts, likes, comments, shares riêng thay vì một bảng activities chung",
+      "tradeoff": "Kiểu dữ liệu chặt chẽ nhưng phải dùng UNION ALL để dựng feed hợp nhất",
+      "valid": true
+    },
+    {
+      "name": "Bảng feed vật chất hóa sẵn",
+      "description": "Fan out hoạt động vào bảng feed của từng người dùng ngay lúc ghi",
+      "tradeoff": "Đọc feed nhanh nhưng khuếch đại ghi tốn kém với người dùng nổi tiếng",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này dùng mẫu event log hợp nhất cho activity feed, với tham chiếu đối tượng đích kiểu đa hình.\n\n### Log hoạt động hợp nhất\n\nMọi loại hoạt động (post, like, comment, share, follow) đều vào một bảng `activities`. Cột `activity_type` phân biệt chúng. Điều này giúp truy vấn feed đơn giản — chỉ cần lọc và sắp theo created_at.\n\n### Tham chiếu đa hình\n\nMẫu `target_type` + `target_id` cho phép một hoạt động tham chiếu nhiều loại thực thể khác nhau. Hoạt động 'like' nhắm vào bài đăng (target_type='post', target_id=123), còn hoạt động 'follow' nhắm vào người dùng (target_type='user', target_id=456). Cách này tránh phải tạo cột FK riêng cho từng loại đích có thể có.\n\n### Dựng feed\n\nĐể dựng feed của một người dùng: tìm mọi người họ theo dõi (connections), rồi lấy các hoạt động gần đây của những người đó. Đây là mô hình feed kiểu pull kinh điển.",
+  "rules": {
+    "entities": [
+      {
+        "role": "users",
+        "description": "Hồ sơ người dùng",
+        "nameHints": ["users", "user", "profiles", "accounts", "members"],
+        "columns": ["username"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "activities",
+        "description": "Sự kiện hoạt động bất biến với loại và người thực hiện",
+        "nameHints": [
+          "activities",
+          "activity",
+          "events",
+          "activity_log",
+          "user_activities",
+          "activity_events"
+        ],
+        "columns": ["activity_type", "created_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "connections",
+        "description": "Quan hệ theo dõi giữa người dùng",
+        "nameHints": ["connections", "follows", "followers", "user_connections", "friendships"],
+        "columns": [],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "activities",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Mỗi hoạt động là của một người dùng"
+      },
+      {
+        "from": "connections",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Connections tham chiếu người dùng cho cả người theo dõi lẫn người được theo dõi"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "mutable_activities",
+        "text": "Sự kiện hoạt động phải chỉ ghi thêm, không bao giờ cập nhật hay xóa",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "target_fields",
+        "text": "Hoạt động có target_type và target_id để tham chiếu nhiều loại thực thể",
+        "points": 5
+      },
+      {
+        "id": "metadata",
+        "text": "Hoạt động có trường metadata/properties cho dữ liệu riêng theo loại",
+        "points": 5
+      },
+      {
+        "id": "connection_timestamps",
+        "text": "Connections có created_at cho dòng thời gian theo dõi/bỏ theo dõi",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "username",
+            "type": "STRING"
+          },
+          {
+            "name": "display_name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "activities",
+        "columns": [
+          {
+            "name": "activity_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "activity_type",
+            "type": "STRING"
+          },
+          {
+            "name": "target_type",
+            "type": "STRING"
+          },
+          {
+            "name": "target_id",
+            "type": "INT"
+          },
+          {
+            "name": "metadata",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "connections",
+        "columns": [
+          {
+            "name": "connection_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "follower_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "followed_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "activities.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "connections.follower_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "connections.followed_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "User Activity Feed",
+    "scenario": "## User Activity Feed\n\nYou are designing the backend for a social platform's activity feed — the timeline that shows users what their connections have been doing. Activities include posting, commenting, liking, sharing, and following. The feed must be ordered chronologically and filterable by activity type.\n\nThe product team wants to support a Facebook-style news feed where a user sees activities from people they follow, ordered by recency. The analytics team needs to measure engagement by activity type and identify trending content.\n\n### Requirements\n\n- Track **users** with profile information\n- Record **activities** as immutable events with type, actor, and optional target\n- Activities reference **target entities** (post, comment, user) polymorphically or via separate columns\n- Track **connections** (who follows whom) to power the feed\n\n### Business Questions This Schema Must Support\n\n1. Activity feed for a user — recent activities from people they follow\n2. Most active users by activity count per week\n3. Engagement breakdown by activity type\n4. Trending content — items receiving the most interactions in the last 24 hours\n5. User activity frequency over time",
+    "questions": [
+      "Activity feed — recent activities from followed users",
+      "Most active users by activity count per week",
+      "Engagement breakdown by activity type",
+      "Trending content in the last 24 hours",
+      "User activity frequency over time"
+    ],
+    "constraints": [
+      "Activities are immutable — once created, they are never updated",
+      "Each activity has an actor (user) and an action type",
+      "Target references are optional (a 'post' activity creates content; a 'like' activity targets existing content)",
+      "The feed is driven by the connections table — show activities from followed users"
+    ],
+    "hints": [
+      "Activities are events — immutable records of something that happened. Think of them as an append-only log.",
+      "The target_type + target_id pattern is a polymorphic reference — it can point to posts, comments, or users depending on the activity type.",
+      "Feed generation: join connections to activities WHERE connections.follower_id = current_user AND activities.user_id = connections.followed_id.",
+      "The metadata field stores type-specific data as JSON — e.g., a 'like' activity might include the post title for display."
+    ],
+    "editorial": "## Solution\n\nThis schema uses a unified event log pattern for the activity feed, with a polymorphic target reference.\n\n### Unified Activity Log\n\nAll activity types (post, like, comment, share, follow) go into one `activities` table. The `activity_type` column distinguishes them. This makes feed queries simple — just filter and sort by created_at.\n\n### Polymorphic References\n\nThe `target_type` + `target_id` pattern allows an activity to reference different entity types. A 'like' activity targets a post (target_type='post', target_id=123), while a 'follow' activity targets a user (target_type='user', target_id=456). This avoids creating separate FK columns for each possible target.\n\n### Feed Generation\n\nTo build a user's feed: find all users they follow (connections), then fetch recent activities from those users. This is the classic pull-based feed model.",
+    "alternatives": [
+      {
+        "name": "Separate Tables per Activity Type",
+        "description": "Create posts, likes, comments, shares as separate tables instead of a unified activities table",
+        "tradeoff": "Strongly typed but requires UNION ALL queries to build a unified feed"
+      },
+      {
+        "name": "Pre-Materialized Feed Table",
+        "description": "Fan out activities into a per-user feed table at write time",
+        "tradeoff": "Fast reads for feed display but expensive write amplification for popular users"
+      }
+    ]
+  }
+}

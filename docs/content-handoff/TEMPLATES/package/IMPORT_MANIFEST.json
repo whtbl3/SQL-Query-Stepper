@@ -1,0 +1,36 @@
+{
+  "package": "chalkline-sql-basic-bai-12-mau",
+  "purpose": "Template package: one lesson; choice types (single, multiple select, matching) in the Quiz, SQL coding in the Practice. Replace every sample ID, title and text before use.",
+  "publish_requested": false,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "lessons": [
+    {
+      "lesson_id": "sql-basic-bai-moi",
+      "sequence_number": 12,
+      "path": "content/sql/basic/04-chuong-moi/12-bai-moi",
+      "chapter_id": "sql-chuong-moi",
+      "new_chapter": true,
+      "replaces_legacy_id": "basic-05",
+      "legacy_original_title": "Biểu thức và alias trong SELECT",
+      "status": "draft",
+      "quizzes": 5,
+      "exercises": {
+        "sql_read_only": 1
+      }
+    }
+  ],
+  "files": {
+    "content": [
+      "content/sql/curriculum.chapter-entry.yaml",
+      "content/sql/basic/04-chuong-moi/chapter.yaml",
+      "content/sql/basic/04-chuong-moi/12-bai-moi/lesson.md",
+      "content/sql/basic/04-chuong-moi/12-bai-moi/exercises.json",
+      "content/sql/basic/04-chuong-moi/12-bai-moi/quizzes.json"
+    ],
+    "private": [
+      "private/grading/sql/lessons-12-12.json",
+      "private/grading/sql/exercise-reference-12-12.json"
+    ]
+  }
+}
