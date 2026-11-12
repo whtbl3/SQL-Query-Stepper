@@ -1,13 +1,11 @@
-"""The query's meaning, purpose, solution text and model facts in English (spec 057)."""
+"""The query's summary and the answer's explanation in English (spec 057)."""
 
 import re
 
 import pytest
 
-from sqlstepper import llm
 from sqlstepper.i18n import speaking
 from sqlstepper.meaning import query_meaning
-from sqlstepper.narrative import narrate
 from sqlstepper.solution_text import explain
 
 VIETNAMESE = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùý]")
@@ -32,10 +30,8 @@ QUERIES = [
 def texts(sql: str) -> list[str]:
     meaning = query_meaning(sql, strict=True, schema=SCHEMA) or {}
     found = [meaning.get("summary") or "", *(p["text"] for p in meaning.get("parts", []))]
-    found.append((narrate(sql, SCHEMA, strict=True) or {}).get("purpose") or "")
     solution = explain(sql) or {"steps": []}
     found += [step["text"] for step in solution["steps"]]
-    found.append(llm.key_facts(sql))
     return found
 
 
@@ -49,13 +45,11 @@ def test_no_vietnamese_is_left_when_english_is_spoken(sql):
 def test_the_english_reads_as_english():
     with speaking("en"):
         summary = query_meaning(QUERIES[0], strict=True, schema=SCHEMA)["summary"]
-        purpose = narrate(QUERIES[0], SCHEMA, strict=True)["purpose"]
         steps = {s["clause"]: s["text"] for s in explain(QUERIES[0])["steps"]}
     assert summary.startswith("One row per `c.name`, showing `c.name`, the number of rows")
     assert "`o.status` is in 'paid', 'shipped'" in summary
     assert "`c.city` starts with 'Ha'" in summary
     assert summary.endswith("Keeps the first 5 rows.")
-    assert purpose.startswith("Find the rows of `customers` with at least 2 rows of `orders`")
     assert steps["GROUP BY"] == "Groups the rows that share `c.name`."
     assert steps["LIMIT"] == "Takes only `5` rows."
 

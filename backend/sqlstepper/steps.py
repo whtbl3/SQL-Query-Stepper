@@ -33,7 +33,6 @@ from sqlstepper.joins import (
     sql_literal,
 )
 from sqlstepper.lineage import column_lineage
-from sqlstepper.meaning import add_meanings, schema_of
 from sqlstepper.paths import Path
 from sqlstepper.setop import build_setop_steps
 from sqlstepper.subquery import build_subquery_steps, has_subqueries
@@ -120,8 +119,6 @@ class Step:
     scope: str | None = None
     # The part of the user's SQL this step runs (spec 012): {main, reads, context}.
     highlight: dict[str, list[list[int]]] | None = None
-    # What the step does, in one plain sentence (spec 028).
-    meaning: str | None = None
 
 
 @dataclass
@@ -1128,7 +1125,6 @@ def build_steps(
     engine.validate(sql)
     steps = _build_query(engine, sql, (), itertools.count(1), choices, itertools.count(1))
     add_highlights(sql, steps)
-    add_meanings(sql, steps, schema=schema_of(engine))
     return steps
 
 

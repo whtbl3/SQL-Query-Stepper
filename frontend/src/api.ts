@@ -27,16 +27,6 @@ export interface Step {
   /** CTE queries: the CTE this step builds; null for the main query. */
   scope?: string | null;
   highlight?: Highlight | null;
-  /** What the step does, in one plain sentence (spec 028). */
-  meaning?: string | null;
-}
-
-/** What the query returns, in plain words (spec 028), and each CTE's table. */
-export interface QueryMeaning {
-  summary: string;
-  parts: { name: string; text: string }[];
-  /** Spec 030: what the query is for (null: not a shape the rules know). */
-  purpose?: string | null;
 }
 
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
@@ -263,30 +253,6 @@ export async function loadGrid(table: GridTable): Promise<LoadResult[]> {
   return data.tables;
 }
 
-/** A model on this computer that can word the purpose naturally (spec 034). */
-export interface LlmStatus {
-  available: boolean;
-  model: string;
-  reason?: string;
-}
-
-export interface NaturalMeaning {
-  /** The model's sentence, or null when it was not used. */
-  text: string | null;
-  model: string;
-  reason?: string;
-}
-
-export async function llmStatus(): Promise<LlmStatus> {
-  return request<LlmStatus>("GET", "/api/llm");
-}
-
-export type Language = "en" | "vi";
-
-export async function naturalMeaning(sql: string, language: Language): Promise<NaturalMeaning> {
-  return post<NaturalMeaning>("/api/meaning/natural", { sql, language });
-}
-
 export async function listTables(): Promise<TableInfo[]> {
   const data = await request<{ tables: TableInfo[] }>("GET", "/api/tables");
   return data.tables;
@@ -313,19 +279,16 @@ export async function runQuery(
   /** An exercise's dataset: the steps run on the rows it is graded on. An interview problem
    *  names its case instead, whose own sample tables the steps then run on. */
   dataset?: string | { interview: string },
-): Promise<{ steps: Step[]; tables: QueryTable[]; meaning: QueryMeaning | null }> {
-  const data = await post<{ steps: Step[]; tables?: QueryTable[]; meaning?: QueryMeaning | null }>(
-    "/api/steps",
-    {
-      sql,
-      outer_rows: outerRows,
-      rounds,
-      demo,
-      language,
-      ...(typeof dataset === "string" ? { dataset } : (dataset ?? {})),
-    },
-  );
-  return { steps: data.steps, tables: data.tables ?? [], meaning: data.meaning ?? null };
+): Promise<{ steps: Step[]; tables: QueryTable[] }> {
+  const data = await post<{ steps: Step[]; tables?: QueryTable[] }>("/api/steps", {
+    sql,
+    outer_rows: outerRows,
+    rounds,
+    demo,
+    language,
+    ...(typeof dataset === "string" ? { dataset } : (dataset ?? {})),
+  });
+  return { steps: data.steps, tables: data.tables ?? [] };
 }
 
 export async function runSteps(

@@ -290,20 +290,17 @@ def test_choosing_a_round_over_http(client):
     assert it["highlight"]["main"]
 
 
-def test_requests_at_the_same_time_do_not_share_the_connection(client, monkeypatch):
-    """Steps and the meaning asked at once (spec 034) must not run on DuckDB together."""
+def test_requests_at_the_same_time_do_not_share_the_connection(client):
+    """Steps and table lists asked at once must not run on DuckDB together."""
     from concurrent.futures import ThreadPoolExecutor
-
-    from sqlstepper import llm
-
-    monkeypatch.setattr(llm, "_generate", lambda prompt: "Names, one row each.")
 
     client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
     sql = "SELECT name FROM customers WHERE customer_id > 1"
 
     def run(i: int) -> int:
-        path = "/api/steps" if i % 2 else "/api/meaning/natural"
-        return client.post(path, json={"sql": sql}).status_code
+        if i % 2:
+            return client.get("/api/tables").status_code
+        return client.post("/api/steps", json={"sql": sql}).status_code
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert set(pool.map(run, range(40))) == {200}

@@ -125,34 +125,9 @@ export function useMedia(query: string): boolean {
   return matches;
 }
 
-/** The purpose worded by a model (spec 034): off on every visit until switched on, since
- *  it calls the model for signed-in learners only (spec 043, changed 2026-11-04). */
-export function readNatural(): boolean {
-  return false;
-}
-
-const LANGUAGE_KEY = "sqlstepper.naturalLanguage";
-
-/** The language the local model writes the purpose in (spec 035). */
-export function readNaturalLanguage(): "en" | "vi" {
-  try {
-    return localStorage.getItem(LANGUAGE_KEY) === "vi" ? "vi" : "en";
-  } catch {
-    return "en";
-  }
-}
-
-export function writeNaturalLanguage(language: "en" | "vi"): void {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, language);
-  } catch {
-    // No storage: the choice lasts until the page closes.
-  }
-}
-
 const EDITOR_HEIGHT_KEY = "sqlstepper.editor-height";
 
-/** The editor's share of the right pane's height, above the meaning (spec 037). */
+/** The editor's share of the right pane's height, above the error (spec 037). */
 export function clampEditorHeight(share: number): number {
   return Math.min(Math.max(share, 0.2), 0.85);
 }

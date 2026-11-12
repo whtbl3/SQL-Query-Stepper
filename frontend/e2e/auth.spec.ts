@@ -69,11 +69,8 @@ test("admin / admin opens the Intermediate lesson; signing out locks it again", 
   await expect(page).toHaveURL(/#\/lesson\/sql-intermediate-self-join/);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  // The model's wording is for signed-in learners only.
-  const natural = await page.request.post("/api/meaning/natural", {
-    data: { sql: "SELECT 1", language: "en" },
-  });
-  expect(natural.status()).toBe(401);
+  // Signed out, the server knows no session either.
+  expect((await page.request.get("/api/session")).status()).toBe(401);
 });
 
 test("the bar's Sign in offers the screen, and Not now goes back", async ({ page }) => {

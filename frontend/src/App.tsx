@@ -4,7 +4,6 @@ import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
 import { ErrorNote } from "./ErrorNote";
 import { ExampleList, ExamplesMenu } from "./Examples";
-import { Meaning } from "./Meaning";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
 import { SqlEditor } from "./SqlEditor";
@@ -13,21 +12,15 @@ import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type GridTable,
-  type Language,
-  type LlmStatus,
   type LoadResult,
-  type NaturalMeaning,
-  type QueryMeaning,
   type QueryTable,
   type Step,
   type TableInfo,
   deleteTable,
   listTables,
-  llmStatus,
   loadCsv,
   loadGrid,
   loadMarkdown,
-  naturalMeaning,
   runQuery,
   runSteps,
 } from "./api";
@@ -60,14 +53,11 @@ import {
   readEditorHeight,
   readEditorShare,
   readMotion,
-  readNatural,
-  readNaturalLanguage,
   readOrderBadges,
   readSidebarOpen,
   useMedia,
   writeEditorHeight,
   writeEditorShare,
-  writeNaturalLanguage,
   writeOrderBadges,
   writeSidebarOpen,
 } from "./theme";
@@ -242,43 +232,6 @@ export function Stepper({
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
-  // What the query means (spec 028), and the step whose sentence is pointed at.
-  const [meaning, setMeaning] = useState<QueryMeaning | null>(null);
-  const [pointedStep, setPointedStep] = useState<number | null>(null);
-  // The purpose worded by a local model (spec 034): asked once per query that ran.
-  const [llm, setLlm] = useState<LlmStatus | null>(null);
-  const [naturalOn, setNaturalOn] = useState(readNatural);
-  const [naturalLanguage, setNaturalLanguage] = useState(readNaturalLanguage);
-  const [natural, setNatural] = useState<{
-    key: string;
-    result: NaturalMeaning | "pending";
-  } | null>(null);
-  // One answer per query that ran and language (spec 035).
-  const naturalKey = `${naturalLanguage}\n${ranSql}`;
-  useEffect(() => {
-    if (!embedded) return;
-    llmStatus()
-      .then(setLlm)
-      .catch(() => setLlm(null));
-  }, [embedded]);
-  useEffect(() => {
-    if (!embedded || !llm?.available || !naturalOn || !meaning || !ranSql) return;
-    if (natural?.key === naturalKey) return;
-    const asked = naturalKey;
-    setNatural({ key: asked, result: "pending" });
-    naturalMeaning(ranSql, naturalLanguage)
-      .then((result) => setNatural((was) => (was?.key === asked ? { key: asked, result } : was)))
-      .catch((e) => {
-        // The model is for signed-in learners only (spec 043).
-        const reason = e instanceof ApiError && e.kind === "auth" ? "sign in" : "not reachable";
-        setNatural((was) =>
-          was?.key === asked
-            ? { key: asked, result: { text: null, model: llm.model, reason } }
-            : was,
-        );
-      });
-  }, [embedded, llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
-
   /** Bring back remembered tables if the server lost them (e.g. it restarted). */
   const ensureTables = useCallback(async () => {
     restoring.current ??= (async () => {
@@ -473,14 +426,8 @@ export function Stepper({
     setRunning(true);
     await ensureTables();
     try {
-      const {
-        steps: fresh,
-        tables: read,
-        meaning: said,
-      } = await runQuery(query, {}, {}, false, "en");
+      const { steps: fresh, tables: read } = await runQuery(query, {}, {}, false, "en");
       if (id !== runId.current) return;
-      setMeaning(said);
-      setPointedStep(null);
       setQueryTables(read);
       fetched.current = new Map([
         [JSON.stringify({ outerRows: {}, rounds: {} }), Promise.resolve(fresh)],
@@ -496,7 +443,6 @@ export function Stepper({
       const error = { kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) };
       setSteps([]);
       setQueryTables([]);
-      setMeaning(null);
       setQueryError(error);
       onRan?.({ sql: query, ok: false, rows: null, error });
     } finally {
@@ -572,7 +518,6 @@ export function Stepper({
       setPlaying(false);
       setSteps([]);
       setQueryTables([]);
-      setMeaning(null);
       setQueryError(null);
       setRanSql("");
       setCurrent(0);
@@ -738,7 +683,6 @@ export function Stepper({
   );
 
   // The editor lights the step whose sentence is pointed at, else the current one.
-  const shownStep = (pointedStep !== null ? steps[pointedStep] : undefined) ?? step;
 
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
@@ -751,8 +695,8 @@ export function Stepper({
     if (found) setCurrent(found.index);
   }
   const viewed = tables.find((t) => t.name === viewing);
-  const showMeaning = embedded && steps.length > 0 && !outputOnly;
-  const showEditorLower = showMeaning || (queryError !== null && !embedded);
+  // Under the editor: the error of a query that did not run (the Sandbox page).
+  const showEditorLower = queryError !== null && !embedded;
 
   return (
     <div
@@ -886,8 +830,8 @@ export function Stepper({
               onChange={onEdit}
               onRun={onRun}
               // Spans point into the text that ran; after an edit they would point astray.
-              highlight={shownStep && sql === ranSql ? shownStep.highlight : null}
-              colorVar={shownStep ? clauseOf(shownStep.kind).colorVar : undefined}
+              highlight={step && sql === ranSql ? step.highlight : null}
+              colorVar={step ? clauseOf(step.kind).colorVar : undefined}
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
@@ -927,12 +871,12 @@ export function Stepper({
           </section>
 
           {showEditorLower && (
-            // Drag up or down to share the pane between the editor and the meaning.
+            // Drag up or down to share the pane between the editor and the error.
             <div
               className="pane-split"
               role="separator"
               aria-orientation="horizontal"
-              aria-label="Resize the editor and the meaning"
+              aria-label="Resize the editor and the error"
               aria-valuemin={20}
               aria-valuemax={85}
               aria-valuenow={Math.round(editorHeight * 100)}
@@ -951,31 +895,6 @@ export function Stepper({
           )}
           {showEditorLower && (
             <div className="editor-lower">
-              {showMeaning && !queryError && (
-                <Meaning
-                  meaning={meaning}
-                  steps={steps}
-                  current={current}
-                  stale={sql !== ranSql}
-                  onSelect={setCurrent}
-                  onPoint={setPointedStep}
-                  natural={
-                    llm?.available
-                      ? {
-                          model: llm.model,
-                          on: naturalOn,
-                          onToggle: () => setNaturalOn(!naturalOn),
-                          result: natural?.key === naturalKey ? natural.result : null,
-                          language: naturalLanguage,
-                          onLanguage: (language: Language) => {
-                            writeNaturalLanguage(language);
-                            setNaturalLanguage(language);
-                          },
-                        }
-                      : null
-                  }
-                />
-              )}
               {queryError && !embedded && (
                 <ErrorNote kind={queryError.kind} message={queryError.message} />
               )}

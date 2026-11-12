@@ -186,6 +186,8 @@ reaches. Escape or a new run clears it.
 Spec 026: after a run each step's part of the query carries a badge with the step's
 number in the pipeline (current one filled); clicking a badge goes to the step; an edit
 clears them; an "Order" switch in the editor bar hides them (remembered).
+Removed by spec 058 (2026-11-12): the Meaning panel, step sentences, purpose and model of
+specs 028–038 below; only the summary stays, for an answer's explanation.
 Spec 028: a "Meaning" panel under the editor: what the query returns in plain words,
 one text per CTE, and one sentence per step (from fixed rules over the parsed query, no
 model; unknown parts quoted as SQL); pointing at a sentence lights its SQL, a click goes
@@ -294,8 +296,7 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 - **Correctness:** for every query in the test corpus, the last step's rows equal
   DuckDB's result for the original query (as a multiset; ordered when ORDER BY is used).
 - **Performance:** a query on tables of ≤ 500 rows returns its StepTree in < 1 s.
-- **Security:** bind to 127.0.0.1 only. `/api/meaning/natural`, which calls the model,
-  needs a signed-in session (spec 043, changed 2026-11-04); the Stepper's API is open: an HTTP-only, same-site cookie for the browser session,
+- **Security:** bind to 127.0.0.1 only. The Stepper's API is open; sign-in (spec 043) is an HTTP-only, same-site cookie for the browser session,
   opened by the one local account (`STEPWISE_USER` / `STEPWISE_PASSWORD`, admin / admin when
   unset) and kept in the server's memory, so a restart signs out. Only a single query is accepted whose parts are all
   SELECTs (one SELECT, or UNION / INTERSECT / EXCEPT of SELECTs; checked on the sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,

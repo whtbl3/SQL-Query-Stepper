@@ -1,10 +1,9 @@
 """What the query means, in plain words (spec 028), in Vietnamese (spec 049) and English
 (spec 057): every phrase is written once in both with `t(vi, en)`.
 
-Fixed rules over the user's parsed query: each step gets one sentence about its clause
-(found by the step's path, as for highlights), and the query a summary of what it
-returns, with one for each CTE. Pieces of SQL stay inside backticks; anything without a
-wording is quoted as SQL, never dropped or guessed.
+Fixed rules over the parsed query: a summary of what it returns, with one for each CTE.
+The answer's explanation (solution_text.py) opens with it. Pieces of SQL stay inside
+backticks; anything without a wording is quoted as SQL, never dropped or guessed.
 """
 
 from contextvars import ContextVar
@@ -12,13 +11,10 @@ from typing import Any
 
 import sqlglot
 from sqlglot import exp
-from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.qualify import qualify
 
 from sqlstepper.astutil import find_outside_subqueries
 from sqlstepper.i18n import t
-from sqlstepper.paths import resolve
-from sqlstepper.window import find_windows, group_windows
 
 # Spec 029: per column written without its table (by its place in the text), the table
 # it comes from, in queries that read more than one. Set for the length of one call.
@@ -446,63 +442,6 @@ def _table(node: exp.Expression | None) -> str:
     return code(node)
 
 
-def _short(node: exp.Expression) -> str:
-    """A source by the name the query uses for it: its alias, or its table name."""
-    if node.alias:
-        return code(node.alias)
-    return code(node.name) if isinstance(node, exp.Table) else t("nó", "it")
-
-
-def _match(join: exp.Join) -> str:
-    on = join.args.get("on")
-    using = join.args.get("using")
-    if on is not None:
-        return t(f" khi {condition(on)}", f" where {condition(on)}")
-    if using:
-        keys = _join_words([code(u) for u in using])
-        return t(f" khi {keys} giống nhau ở hai bên", f" where {keys} is the same on both sides")
-    return ""
-
-
-def join_words(join: exp.Join) -> str:
-    table = _table(join.this)
-    side = (join.side or "").upper()
-    kind = (join.kind or "").upper()
-    on = join.args.get("on")
-    using = join.args.get("using")
-    if kind == "CROSS" or (on is None and not using):
-        return t(
-            f"Ghép mỗi dòng với mọi dòng của {table} (mọi tổ hợp).",
-            f"Pairs every row with every row of {table} (every combination).",
-        )
-    match = _match(join)
-    if side == "LEFT":
-        return t(
-            f"Ghép mỗi dòng với các dòng của {table}{match}; dòng không có dòng khớp vẫn được "
-            f"giữ, với NULL ở các cột của {_short(join.this)}.",
-            f"Pairs each row with the rows of {table}{match}; a row with no match is kept, "
-            f"with NULL in the columns of {_short(join.this)}.",
-        )
-    if side == "RIGHT":
-        return t(
-            f"Ghép mỗi dòng của {table} với các dòng đến giờ{match}; dòng của "
-            f"{_short(join.this)} không có dòng khớp vẫn được giữ, với NULL ở các cột còn lại.",
-            f"Pairs each row of {table} with the rows so far{match}; a row of "
-            f"{_short(join.this)} with no match is kept, with NULL in the other columns.",
-        )
-    if side == "FULL":
-        return t(
-            f"Ghép các dòng với các dòng của {table}{match}; dòng không có dòng khớp ở bên nào "
-            "cũng được giữ, với NULL ở các cột của bên kia.",
-            f"Pairs the rows with the rows of {table}{match}; a row with no match on either "
-            "side is kept, with NULL in the other side's columns.",
-        )
-    return t(
-        f"Ghép mỗi dòng với các dòng của {table}{match}; dòng không có dòng khớp bị bỏ.",
-        f"Pairs each row with the rows of {table}{match}; a row with no match is dropped.",
-    )
-
-
 # ---------- Whole queries ----------
 
 
@@ -770,193 +709,3 @@ def _query_meaning(tree: exp.Expression) -> dict[str, Any]:
             )
             parts.append({"name": cte.alias, "text": text})
     return {"summary": query_summary(tree), "parts": parts}
-
-
-# ---------- Steps ----------
-
-_SET_STEP = {
-    (exp.Union, True): (
-        "Gộp các dòng của hai phần; dòng trùng chỉ hiện một lần.",
-        "Combines the rows of both parts; duplicates show once.",
-    ),
-    (exp.Union, False): (
-        "Gộp các dòng của hai phần, giữ cả dòng trùng.",
-        "Combines the rows of both parts, keeping duplicates.",
-    ),
-    (exp.Intersect, True): (
-        "Giữ những dòng có ở cả hai phần, mỗi dòng một lần.",
-        "Keeps the rows both parts have, each once.",
-    ),
-    (exp.Intersect, False): (
-        "Giữ những dòng có ở cả hai phần, với số lần có ở cả hai.",
-        "Keeps the rows both parts have, as many times as both have them.",
-    ),
-    (exp.Except, True): (
-        "Giữ những dòng của phần đầu mà phần sau không có.",
-        "Keeps the first part's rows that the second does not have.",
-    ),
-    (exp.Except, False): (
-        "Giữ những dòng của phần đầu, bớt một bản cho mỗi bản có ở phần sau.",
-        "Keeps the first part's rows, one copy fewer for each the second has.",
-    ),
-}
-
-
-def _unique(items: Any) -> list[str]:
-    out: list[str] = []
-    for item in items:
-        if item not in out:
-            out.append(item)
-    return out
-
-
-def _step_sentence(select: exp.Expression, step: Any, joins: int, windows: int) -> str | None:
-    kind = step.kind
-    if isinstance(select, exp.SetOperation) and kind in ("setop", "iterations"):
-        if kind == "iterations":
-            return t(
-                "Chạy lại phần đệ quy trên các dòng mà vòng trước vừa thêm, "
-                "cho tới khi một vòng không thêm được gì.",
-                "Runs the recursive part again on the rows the last round added, "
-                "until a round adds nothing.",
-            )
-        distinct = bool(select.args.get("distinct"))
-        return next(
-            (t(*w) for (k, d), w in _SET_STEP.items() if isinstance(select, k) and d == distinct),
-            None,
-        )
-    if kind == "per_row":
-        label = (step.detail or {}).get("subquery") or t("truy vấn con", "the subquery")
-        if isinstance(select, exp.Exists):
-            rows = _rows_of(select.this)
-            return t(
-                f"Chạy {label} một lần cho mỗi dòng: có dòng nào trong {rows} không?",
-                f"Runs {label} once per row: is there a row in {rows}?",
-            )
-        words = subquery_words(select)
-        return t(
-            f"Chạy {label} một lần cho mỗi dòng: {words}.", f"Runs {label} once per row: {words}."
-        )
-    if isinstance(select, exp.SetOperation) and kind in ("order", "limit"):
-        if kind == "order" and select.args.get("order"):
-            keys = _ordering(select.args["order"].expressions)
-            return t(f"Sắp xếp các dòng đã gộp theo {keys}.", f"Sorts the combined rows by {keys}.")
-        return _limit_words(select) if kind == "limit" else None
-    if not isinstance(select, exp.Select):
-        return None
-    args = select.args
-    if kind == "group" and not args.get("group"):
-        aggs = _join_words(_unique(_aggregate(a) or code(a) for a in _aggregates_of(select)))
-        return (
-            t(
-                f"Tính {aggs} trên mọi dòng (một nhóm).",
-                f"Computes {aggs} over every row (one group).",
-            )
-            if aggs
-            else None
-        )
-    if kind == "from":
-        from_ = args.get("from_")
-        if from_ is None:
-            return None
-        source = (step.detail or {}).get("cte_source")
-        table = isinstance(from_.this, exp.Table)
-        made = t(" (do câu WITH của nó tạo ra)", " (made by its WITH)") if source and table else ""
-        if isinstance(from_.this, exp.Values):
-            return t(f"Bắt đầu từ {_table(from_.this)}.", f"Starts from {_table(from_.this)}.")
-        return t(
-            f"Bắt đầu từ các dòng của {_table(from_.this)}{made}.",
-            f"Starts from the rows of {_table(from_.this)}{made}.",
-        )
-    if kind == "join":
-        all_joins = args.get("joins") or []
-        return join_words(all_joins[joins]) if joins < len(all_joins) else None
-    if kind == "where" and args.get("where"):
-        test = condition(args["where"].this)
-        return t(f"Giữ những dòng mà {test}.", f"Keeps the rows where {test}.")
-    if kind == "group" and args.get("group"):
-        group = args["group"]
-        keys = _join_words([code(k) for k in group.expressions])
-        per = keys or t("tổ hợp các cột thường", "combination of the plain columns")
-        aggs = _unique(_aggregate(a) or code(a) for a in _aggregates_of(select))
-        computed = _join_words(aggs)
-        tail = (
-            t(f"; với mỗi nhóm, tính {computed}", f"; for each group, computes {computed}")
-            if aggs
-            else ""
-        )
-        return t(f"Tạo một nhóm cho mỗi {per}{tail}.", f"Makes one group per {per}{tail}.")
-    if kind == "having" and args.get("having"):
-        test = condition(args["having"].this)
-        return t(f"Giữ những nhóm mà {test}.", f"Keeps the groups where {test}.")
-    if kind == "window":
-        groups = group_windows(find_windows(select))
-        if windows < len(groups):
-            fns = [_window(fn.node) for fn in groups[windows].functions]
-            return t(f"Tính {_join_words(fns)}.", f"Computes {_join_words(fns)}.")
-        return None
-    if kind == "qualify" and args.get("qualify"):
-        test = condition(args["qualify"].this)
-        return t(f"Giữ những dòng mà {test}.", f"Keeps the rows where {test}.")
-    if kind == "select":
-        shown = _join_words([column_words(e) for e in select.expressions])
-        return t(f"Hiện {shown}.", f"Shows {shown}.")
-    if kind == "distinct" and args.get("distinct"):
-        on = args["distinct"].args.get("on")
-        if on is not None:
-            keys = _join_words([code(e) for e in on.expressions])
-            return t(
-                f"Chỉ giữ dòng đầu tiên cho mỗi {keys}.", f"Keeps only the first row per {keys}."
-            )
-        return t(
-            "Bỏ dòng trùng: mỗi dòng khác nhau được giữ một lần.",
-            "Drops duplicates: each distinct row is kept once.",
-        )
-    if kind == "order" and args.get("order"):
-        keys = _ordering(args["order"].expressions)
-        return t(f"Sắp xếp theo {keys}.", f"Sorts by {keys}.")
-    if kind == "limit":
-        return _limit_words(select)
-    return None
-
-
-def schema_of(engine: Any) -> Schema:
-    """The loaded tables' columns, for telling which table a column comes from."""
-    return {t: {c: "VARCHAR" for c in engine.columns_of(t)} for t in engine.table_names()}
-
-
-def add_meanings(
-    sql: str, steps: list[Any], strict: bool = False, schema: Schema | None = None
-) -> None:
-    """Set each step's `meaning`: one sentence about what it does to the rows."""
-    try:
-        tree = sqlglot.parse_one(sql, read="duckdb")
-    except SqlglotError:
-        return
-    token = _owners.set(owners(tree, schema))
-    try:
-        _add_meanings(tree, steps, strict)
-    finally:
-        _owners.reset(token)
-
-
-def _add_meanings(tree: exp.Expression, steps: list[Any], strict: bool) -> None:
-    joins: dict[tuple, int] = {}
-    windows: dict[tuple, int] = {}
-    for step in steps:
-        path = getattr(step, "_path", None)
-        node = resolve(tree, path) if path is not None else None
-        if node is None:
-            continue
-        j = joins.get(path, 0)
-        w = windows.get(path, 0)
-        try:
-            step.meaning = _step_sentence(node, step, j, w)
-        except Exception:  # noqa: BLE001 - a wording bug must never break the steps
-            if strict:
-                raise
-            step.meaning = None
-        if step.kind == "join":
-            joins[path] = j + 1
-        if step.kind == "window":
-            windows[path] = w + 1

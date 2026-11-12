@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, interview_api, llm
+from sqlstepper import auth, interview_api
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
@@ -24,8 +24,6 @@ from sqlstepper.exercise_api import router as exercise_router
 from sqlstepper.i18n import speaking
 from sqlstepper.interview_api import router as interview_router
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
-from sqlstepper.meaning import query_meaning, schema_of
-from sqlstepper.narrative import narrate
 from sqlstepper.pg_api import router as pg_router
 from sqlstepper.pg_dataset import dataset_engine
 from sqlstepper.pg_runner import RunnerError
@@ -46,16 +44,6 @@ app.include_router(quiz_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
 engine = Engine()
-
-
-@app.middleware("http")
-async def _signed_in_only(request: Request, call_next):
-    """The Stepper's API is open to everyone; only the model's wording of a query, which
-    calls the author's model, needs a signed-in browser (spec 043, changed 2026-11-04)."""
-    gated = request.url.path == "/api/meaning/natural"
-    if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
-        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
-    return await call_next(request)
 
 
 @app.middleware("http")
@@ -97,12 +85,6 @@ class GridIn(BaseModel):
     name: str
     columns: list[GridColumn]
     rows: list[list[str | None]]
-
-
-class NaturalIn(BaseModel):
-    sql: str
-    # The language the local model writes in (spec 035); the rules stay in English.
-    language: Literal["en", "vi"] = "en"
 
 
 class StepsIn(BaseModel):
@@ -222,27 +204,6 @@ def delete_table(name: str):
     return {"deleted": name}
 
 
-def _meaning(sql: str, source: Engine) -> dict | None:
-    """The summary and CTE texts (spec 028) and the purpose (spec 030)."""
-    schema = schema_of(source)
-    meaning = query_meaning(sql, schema=schema)
-    if meaning is None:
-        return None
-    return {**meaning, **(narrate(sql, schema) or {"purpose": None})}
-
-
-@app.get("/api/llm")
-def llm_status():
-    """Whether a model can write the purpose in natural words (specs 034, 038)."""
-    return llm.status()
-
-
-@app.post("/api/meaning/natural")
-def natural_meaning(body: NaturalIn):
-    """The query's purpose in one natural sentence by the model (specs 034-038)."""
-    return llm.natural(body.sql, body.language)
-
-
 @app.post("/api/steps")
 def steps(body: StepsIn):
     if body.interview:
@@ -303,8 +264,6 @@ def _steps(body: StepsIn, source: Engine):
     return {
         "steps": _finite([asdict(step) for step in result]),
         "tables": tables_used(body.sql, source),
-        # What the query returns, in plain words (spec 028).
-        "meaning": _meaning(body.sql, source),
     }
 
 
