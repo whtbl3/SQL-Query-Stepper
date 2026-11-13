@@ -247,8 +247,3 @@ Khi kết quả khác mong đợi, hãy kiểm tra xem bạn có dùng đúng d�
 `WHERE` giúp chọn dòng theo điều kiện. Dùng toán tử so sánh để kiểm tra giá trị, `AND` khi tất cả điều kiện phải đúng, `OR` khi chỉ cần một điều kiện đúng, `NOT` để phủ định và dấu ngoặc để làm rõ cách kết hợp. Đối với NULL, hãy dùng `IS NULL` hoặc `IS NOT NULL`.
 
 Bài tiếp theo sẽ hướng dẫn **sắp xếp kết quả và chỉ lấy số dòng cần xem**.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, Chương 4 (*Filtering*).
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019, phần `WHERE` và điều kiện tìm kiếm.
-- [PostgreSQL 16 — SELECT](https://www.postgresql.org/docs/16/sql-select.html) và [Comparison Functions](https://www.postgresql.org/docs/16/functions-comparison.html).

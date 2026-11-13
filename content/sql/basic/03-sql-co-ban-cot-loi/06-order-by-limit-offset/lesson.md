@@ -218,9 +218,3 @@ Truy vấn yêu cầu: **tìm các sản phẩm có giá từ 40 trở lên, s�
 Dùng `ORDER BY` khi cần sắp xếp, `LIMIT` khi chỉ cần một số dòng đầu và `OFFSET` khi muốn bỏ qua các dòng trước đó. Khi lấy top sản phẩm hay phân trang, hãy sắp xếp rõ ràng để không phụ thuộc thứ tự ngẫu nhiên của kết quả.
 
 Bài tiếp theo sẽ hướng dẫn cách **loại bỏ những dòng trùng nhau trong kết quả** bằng `DISTINCT`.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020 — các phần truy vấn, sắp xếp và giới hạn kết quả.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — các phần về `ORDER BY` và truy vấn kết quả.
-- [PostgreSQL 16 — Sorting Rows](https://www.postgresql.org/docs/16/queries-order.html).
-- [PostgreSQL 16 — LIMIT and OFFSET](https://www.postgresql.org/docs/16/queries-limit.html).

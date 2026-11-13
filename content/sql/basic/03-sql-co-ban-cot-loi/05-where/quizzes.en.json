@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-05-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does WHERE do in a SELECT query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Renames columns"
+        },
+        {
+          "id": "b",
+          "text": "Picks the rows that meet a condition"
+        },
+        {
+          "id": "c",
+          "text": "Always sorts the data"
+        },
+        {
+          "id": "d",
+          "text": "Creates a primary key"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Which condition picks products priced from 20 up to, but not including, 50?",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price > 20 AND unit_price > 50"
+        },
+        {
+          "id": "b",
+          "text": "unit_price >= 20 OR unit_price < 50"
+        },
+        {
+          "id": "c",
+          "text": "unit_price >= 20 AND unit_price < 50"
+        },
+        {
+          "id": "d",
+          "text": "unit_price = 20 AND unit_price = 50"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "How is the condition customer_id = 1 OR customer_id = 2 AND order_id > 10 read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every order has order_id > 10"
+        },
+        {
+          "id": "b",
+          "text": "Only customer 2"
+        },
+        {
+          "id": "c",
+          "text": "Customer 1 must also have order_id > 10"
+        },
+        {
+          "id": "d",
+          "text": "Customer 1, or customer 2 with order_id > 10"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "How do you find orders whose customer_id is NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "customer_id = NULL"
+        },
+        {
+          "id": "b",
+          "text": "customer_id IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "customer_id = 0"
+        },
+        {
+          "id": "d",
+          "text": "customer_id <> NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-05-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "What does it mean when a valid query returns 0 rows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is always a syntax error"
+        },
+        {
+          "id": "b",
+          "text": "PostgreSQL deleted the records"
+        },
+        {
+          "id": "c",
+          "text": "Possibly no record meets the condition"
+        },
+        {
+          "id": "d",
+          "text": "You must use FROM instead of WHERE"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

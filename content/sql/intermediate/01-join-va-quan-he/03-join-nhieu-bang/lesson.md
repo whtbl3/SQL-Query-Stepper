@@ -144,10 +144,3 @@ Hai nhà cung cấp có cùng tên nhưng mã khác nhau. Ghép theo `vendor_id`
 ## Kết luận
 
 Khi JOIN nhiều bảng, hãy xác định quan hệ 1–N/N–N và grain của từng dòng. Tổng tiền đơn hàng và tổng tiền dòng hàng là hai cấp dữ liệu khác nhau. Nắm rõ cấp độ kết quả trước khi COUNT hoặc SUM.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

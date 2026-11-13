@@ -225,10 +225,3 @@ Hãy bắt đầu bằng những hàm đơn giản. Khi kết quả đúng rồi
 `LOWER` và `UPPER` đổi chữ hoa, chữ thường; `TRIM` loại khoảng trắng hai đầu; `LENGTH` đếm ký tự; `ROUND` làm tròn số; `COALESCE` tạo giá trị thay thế khi gặp NULL. Các hàm này giúp biến đổi **giá trị trả về trong SELECT**, không tự sửa dữ liệu nguồn.
 
 Bài tiếp theo sẽ giới thiệu những hàm dùng để **tính toán trên nhiều dòng cùng lúc**.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, các chương về biểu thức, hàm và xử lý dữ liệu.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — các phần về hàm và biểu thức SQL.
-- [PostgreSQL 16 — String Functions](https://www.postgresql.org/docs/16/functions-string.html).
-- [PostgreSQL 16 — Mathematical Functions](https://www.postgresql.org/docs/16/functions-math.html).
-- [PostgreSQL 16 — Conditional Expressions](https://www.postgresql.org/docs/16/functions-conditional.html).

@@ -174,9 +174,3 @@ Vì vậy, chỉ dùng `DISTINCT` khi câu hỏi thực sự cần **những gi�
 `DISTINCT` loại các dòng trùng lặp trong kết quả truy vấn. Với một cột, nó lấy những giá trị khác nhau của cột đó. Với nhiều cột, nó xét toàn bộ tổ hợp giá trị. Trong phép loại trùng, những NULL giống nhau được thể hiện bằng một dòng NULL.
 
 Bài tiếp theo sẽ giúp bạn tìm dữ liệu thuận tiện hơn bằng **IN, BETWEEN và LIKE**.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020 — các phần SELECT và kết quả truy vấn.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — SELECT DISTINCT và truy vấn bảng quan hệ.
-- [PostgreSQL 16 — Select Lists](https://www.postgresql.org/docs/16/queries-select-lists.html).
-- [PostgreSQL 16 — SELECT](https://www.postgresql.org/docs/16/sql-select.html).

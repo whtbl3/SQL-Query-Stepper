@@ -243,9 +243,3 @@ Sau truy vấn trên, giá gốc của Product 1 vẫn là `75.00`. `discounted_
 - Bạn có thể đặt phép cộng, trừ, nhân, chia và chia lấy phần dư ngay trong `SELECT`.
 - Biểu thức có thể kết hợp các cột và giá trị cố định; `AS` giúp đặt tên cột kết quả.
 - Hãy chú ý phép chia số nguyên và dùng dấu ngoặc khi biểu thức có nhiều phép tính.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition — biểu thức và phép tính trong SQL.
-- *SQL For Dummies*, Allen G. Taylor, 9th Edition — toán tử và biểu thức.
-- [PostgreSQL 16 — Mathematical Functions and Operators](https://www.postgresql.org/docs/16/functions-math.html).

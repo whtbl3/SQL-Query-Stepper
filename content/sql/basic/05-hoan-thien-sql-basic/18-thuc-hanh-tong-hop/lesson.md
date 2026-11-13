@@ -124,9 +124,3 @@ Nhớ dùng `IS NULL` thay vì `= NULL`.
 ## Kết luận
 
 Sau khi hoàn thành Quiz và Practice tổng hợp, bạn đã đủ nền tảng để tự đọc yêu cầu cơ bản, viết SQL có điều kiện, tính toán và tổng hợp trên một bảng. Khóa Intermediate sẽ mở rộng sang truy vấn nhiều bảng và phân tích nâng cao.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

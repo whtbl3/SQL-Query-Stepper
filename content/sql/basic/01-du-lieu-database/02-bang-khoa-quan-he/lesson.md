@@ -213,9 +213,3 @@ Bằng cách chia dữ liệu thành những bảng có trách nhiệm rõ ràng
 Thông qua quan hệ một-nhiều và nhiều-nhiều, chúng ta biểu diễn được hoạt động kinh doanh mà không phải gom mọi thông tin vào một bảng duy nhất. Đây là nền tảng cho khả năng quan trọng của SQL: **kết hợp dữ liệu từ nhiều bảng** để trả lời những câu hỏi mà một bảng riêng lẻ không thể cung cấp đầy đủ.
 
 Ở bước **Quiz** cuối bài, bạn sẽ kiểm tra lại các khái niệm vừa học. Đây là phần riêng sau khi đọc xong lý thuyết; bạn không cần viết SQL trong bài này.
-
-### Tài liệu tham khảo
-
-- Alan Beaulieu, *Learning SQL*, 3rd Edition (2020), Chapter 1: *The Relational Model* và *Some Terminology*.
-- Allen G. Taylor, *SQL For Dummies*, 9th Edition (2019), Chapter 5: *Building a Multi-table Relational Database*.
-- [PostgreSQL 16 — Constraints](https://www.postgresql.org/docs/16/ddl-constraints.html).

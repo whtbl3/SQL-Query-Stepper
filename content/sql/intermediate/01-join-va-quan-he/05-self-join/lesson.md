@@ -121,10 +121,3 @@ ORDER BY c.category_id;
 ## Kết luận
 
 SELF JOIN là một cách dùng JOIN, không phải từ khóa riêng. Hãy chọn bí danh theo hai vai trò và chọn LEFT JOIN khi muốn giữ các dòng không có cha/người quản lý.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

@@ -98,10 +98,3 @@ UNION, INTERSECT, EXCEPT mặc định xét các dòng trùng theo quy tắc t�
 ## Kết luận
 
 UNION gộp dòng không trùng, UNION ALL giữ trùng, INTERSECT lấy phần chung, EXCEPT lấy phần riêng của truy vấn thứ nhất. Khác với JOIN, các phép này làm việc trên **tập dòng kết quả SELECT**.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

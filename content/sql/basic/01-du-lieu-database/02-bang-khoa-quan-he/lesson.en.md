@@ -195,9 +195,3 @@ A **primary key** uniquely identifies a record. A **foreign key** describes a re
 Through one-to-many and many-to-many relationships, we can represent a business without gathering all information into a single table. This is the foundation of one of SQL's most important abilities: **combining data from several tables** to answer questions no single table can answer fully.
 
 In the **Quiz** step at the end of the lesson, you will check the ideas you just learned. It is a separate step after the reading; you do not need to write SQL in this lesson.
-
-### References
-
-- Alan Beaulieu, *Learning SQL*, 3rd Edition (2020), Chapter 1: *The Relational Model* and *Some Terminology*.
-- Allen G. Taylor, *SQL For Dummies*, 9th Edition (2019), Chapter 5: *Building a Multi-table Relational Database*.
-- [PostgreSQL 16 — Constraints](https://www.postgresql.org/docs/16/ddl-constraints.html).

@@ -86,6 +86,8 @@ export interface FileLesson {
   blocks: MarkdownNode[];
   exercises: Exercise[];
   quizzes: Quiz[];
+  /** Set by localizeLesson (spec 060): the language this copy is read in. */
+  read_in?: "vi" | "en";
   /** The lesson in English (spec 060): the same activities, in other words. */
   en?: {
     title: string;

@@ -120,9 +120,3 @@ LIMIT 3;
 ## Kết luận
 
 Một câu SELECT hoàn chỉnh là sự phối hợp của nhiều thành phần, mỗi phần có vai trò riêng. Nhớ phân biệt thứ tự **viết** với thứ tự **xử lý logic**, và phân biệt WHERE trên dòng với HAVING trên nhóm.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

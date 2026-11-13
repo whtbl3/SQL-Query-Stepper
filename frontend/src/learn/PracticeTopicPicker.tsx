@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { resolveContent } from "../content/index";
+import { sectionTitleIn, unitTitleIn, useContentLang } from "../content/lang";
 import { Title } from "./bits";
 import type { Course, Unit } from "./curriculum";
 import { unitHref } from "./router";
@@ -19,6 +20,8 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
   const trigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const menuId = useId();
+  // Titles in the language lessons are read in (spec 060).
+  const [lang] = useContentLang();
   const sections = course.sections
     .map((section) => ({
       ...section,
@@ -27,7 +30,7 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
         return (
           lesson?.status === "published" &&
           lesson.exercises.length > 0 &&
-          searchText(candidate.title).includes(searchText(query))
+          searchText(unitTitleIn(candidate, lang)).includes(searchText(query))
         );
       }),
     }))
@@ -74,7 +77,7 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
         }
       }}
     >
-      <h1 id="unit-title" aria-label={unit.title}>
+      <h1 id="unit-title" aria-label={unitTitleIn(unit, lang)}>
         <button
           type="button"
           className="practice-topic-trigger"
@@ -88,7 +91,7 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
             setOpen(!open);
           }}
         >
-          <Title text={unit.title} />
+          <Title text={unitTitleIn(unit, lang)} />
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
             <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="1.5" />
           </svg>
@@ -112,8 +115,8 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
           </div>
           <div className="practice-topic-options">
             {sections.map((section) => (
-              <section key={section.id} aria-label={section.title}>
-                <h2>{section.title}</h2>
+              <section key={section.id} aria-label={sectionTitleIn(section, lang)}>
+                <h2>{sectionTitleIn(section, lang)}</h2>
                 {section.units.map((candidate) => (
                   <a
                     key={candidate.id}
@@ -122,7 +125,7 @@ export function PracticeTopicPicker({ unit, course }: { unit: Unit; course: Cour
                     aria-current={candidate.id === unit.id ? "page" : undefined}
                     onClick={() => setOpen(false)}
                   >
-                    <span>{candidate.title.replaceAll("`", "")}</span>
+                    <span>{unitTitleIn(candidate, lang).replaceAll("`", "")}</span>
                     {candidate.id === unit.id && (
                       <svg
                         viewBox="0 0 20 20"

@@ -1,5 +1,5 @@
 # Spec 060: Lessons in Vietnamese and English
-Status: In progress (Basic chapter 1 translated) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
+Status: In progress (Basic chapters 1 and 3 translated) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
 
 ## Problem
 Every lesson, quiz, exercise and quiz explanation is written in Vietnamese only, while the
@@ -7,7 +7,7 @@ interface is English (spec 056). A learner who reads English cannot follow the c
 
 ## Outcome
 A lesson can be read in Vietnamese or English. The learner switches with VI | EN in the
-lesson; the choice is remembered (first visit: the browser's language) and also names
+lesson; the choice is remembered (first visit: Vietnamese, as written) and also names
 lessons and chapters on the course page and Home. The interface stays English.
 
 ## How a lesson is translated
@@ -29,11 +29,15 @@ in English. SQL in code blocks, starter code and quiz SQL may differ (comments).
       exercises at once; the quiz's server feedback comes in the chosen language.
 - [x] The choice is remembered; the course page, Home and the breadcrumb use it.
 - [x] Basic chapter 1 (lessons 01–03) is in English.
-- [ ] Basic lessons 04–18.
+- [x] Basic lessons 04–11 (chapter 3), with the dataset's table and column descriptions.
+- [ ] Basic lessons 12–18.
 - [ ] Intermediate lessons 01–18.
 - [ ] Advanced, written in both languages.
 - [x] `make check` passes, and so does the e2e suite.
 
 ## Decisions
+- English briefs put table and column names in backticks; only those (with quoted values
+  and SQL words) are set as code, since names such as customers or name are everyday words.
+  A test refuses an English brief with an unmarked underscore name.
 - The pilot chapter (basic/02-select-where) was already superseded by lessons 04 and 05
   and is hidden from the path; it stays as a test fixture and is not translated.

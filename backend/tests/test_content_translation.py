@@ -97,3 +97,23 @@ def test_a_translated_lesson_needs_every_explanation_in_english():
     keys.lessons["sql-basic-database-la-gi"]["sql-basic-db-quiz-sql"].explanation_en = None
     with pytest.raises(Exception, match="not valid"):
         validate_keys(index, keys, "sql-basic-database-la-gi")
+
+
+def test_english_briefs_mark_their_names_in_backticks():
+    """An English brief sets as code only what it puts in backticks (Instructions.tsx), since
+    words such as customers or name are table and column names too. So every name with an
+    underscore, which can only be a name, must be in backticks."""
+    import re
+
+    index, _ = load_content()
+    unmarked = []
+    for lesson in index["lessons"]:
+        for exercise in lesson.get("en", {}).get("exercises", []):
+            if not exercise["type"].startswith("sql_"):
+                continue
+            text = re.sub(r"`[^`]+`|'[^']*'", "", exercise["instructions"])
+            unmarked += [
+                f"{exercise['id']}: {word}"
+                for word in re.findall(r"\b[a-z]+(?:_[a-z0-9]+)+\b", text)
+            ]
+    assert unmarked == []

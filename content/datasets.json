@@ -8,6 +8,7 @@
             "name": "customer_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của khách hàng.",
+            "description_en": "Unique identifier of the customer.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -15,6 +16,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của khách hàng.",
+            "description_en": "The customer's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -22,6 +24,7 @@
             "name": "email",
             "type": "text",
             "description": "Địa chỉ email liên hệ; có thể chưa được cung cấp.",
+            "description_en": "Contact email address; may not have been given.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -29,6 +32,7 @@
             "name": "phone",
             "type": "text",
             "description": "Số điện thoại liên hệ; có thể chưa được cung cấp.",
+            "description_en": "Contact phone number; may not have been given.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -36,6 +40,7 @@
             "name": "city",
             "type": "text",
             "description": "Thành phố cư trú; có thể chưa xác định.",
+            "description_en": "City of residence; may be unknown.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -43,6 +48,7 @@
             "name": "joined_on",
             "type": "date",
             "description": "Ngày khách hàng tham gia.",
+            "description_en": "The day the customer joined.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -50,11 +56,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết hồ sơ khách hàng còn hoạt động.",
+            "description_en": "Whether the customer profile is still active.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Hồ sơ khách hàng của cửa hàng."
+        "description": "Hồ sơ khách hàng của cửa hàng.",
+        "description_en": "The shop's customer profiles."
       },
       {
         "name": "stores",
@@ -63,6 +71,7 @@
             "name": "store_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của cửa hàng.",
+            "description_en": "Unique identifier of the store.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -70,6 +79,7 @@
             "name": "store_code",
             "type": "varchar(30)",
             "description": "Mã cửa hàng duy nhất.",
+            "description_en": "Unique store code.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -77,6 +87,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của cửa hàng.",
+            "description_en": "The store's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -84,6 +95,7 @@
             "name": "city",
             "type": "text",
             "description": "Thành phố đặt cửa hàng.",
+            "description_en": "City where the store is located.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -91,6 +103,7 @@
             "name": "opened_on",
             "type": "date",
             "description": "Ngày cửa hàng bắt đầu hoạt động.",
+            "description_en": "The day the store opened.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -98,11 +111,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết cửa hàng còn nhận đơn mới.",
+            "description_en": "Whether the store still takes new orders.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Các cửa hàng ghi nhận đơn bán hàng."
+        "description": "Các cửa hàng ghi nhận đơn bán hàng.",
+        "description_en": "The stores that record sales orders."
       },
       {
         "name": "employees",
@@ -111,6 +126,7 @@
             "name": "employee_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của nhân viên.",
+            "description_en": "Unique identifier of the employee.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -118,6 +134,7 @@
             "name": "store_id",
             "type": "integer",
             "description": "Cửa hàng nhân viên được phân công.",
+            "description_en": "The store the employee is assigned to.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -125,6 +142,7 @@
             "name": "manager_id",
             "type": "integer",
             "description": "Mã nhân viên quản lý trực tiếp; NULL nếu là người đứng đầu.",
+            "description_en": "ID of the employee's direct manager; NULL for the person at the top.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -132,6 +150,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của nhân viên.",
+            "description_en": "The employee's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -139,6 +158,7 @@
             "name": "email",
             "type": "text",
             "description": "Địa chỉ email công việc duy nhất.",
+            "description_en": "Unique work email address.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -146,6 +166,7 @@
             "name": "job_title",
             "type": "text",
             "description": "Chức danh công việc.",
+            "description_en": "Job title.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -153,6 +174,7 @@
             "name": "hired_on",
             "type": "date",
             "description": "Ngày bắt đầu làm việc.",
+            "description_en": "The day the employee started.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -160,6 +182,7 @@
             "name": "salary",
             "type": "numeric(12,2)",
             "description": "Lương tháng tính bằng USD; NULL nếu chưa công bố.",
+            "description_en": "Monthly salary in USD; NULL if not disclosed.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -167,11 +190,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết nhân viên còn hoạt động.",
+            "description_en": "Whether the employee is still active.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Nhân viên làm việc tại cửa hàng và quan hệ quản lý trực tiếp."
+        "description": "Nhân viên làm việc tại cửa hàng và quan hệ quản lý trực tiếp.",
+        "description_en": "Staff working at the stores, with their direct reporting line."
       },
       {
         "name": "categories",
@@ -180,6 +205,7 @@
             "name": "category_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của danh mục.",
+            "description_en": "Unique identifier of the category.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -187,6 +213,7 @@
             "name": "parent_category_id",
             "type": "integer",
             "description": "Danh mục cấp cha; NULL nếu là danh mục gốc.",
+            "description_en": "The parent category; NULL for a top-level category.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -194,6 +221,7 @@
             "name": "category_code",
             "type": "varchar(30)",
             "description": "Mã danh mục duy nhất.",
+            "description_en": "Unique category code.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -201,6 +229,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của danh mục.",
+            "description_en": "The category's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -208,11 +237,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết danh mục còn được sử dụng.",
+            "description_en": "Whether the category is still in use.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Danh mục sản phẩm, có thể lồng theo cấp cha và cấp con."
+        "description": "Danh mục sản phẩm, có thể lồng theo cấp cha và cấp con.",
+        "description_en": "Product categories, which can nest as parents and children."
       },
       {
         "name": "products",
@@ -221,6 +252,7 @@
             "name": "product_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của sản phẩm.",
+            "description_en": "Unique identifier of the product.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -228,6 +260,7 @@
             "name": "category_id",
             "type": "integer",
             "description": "Danh mục của sản phẩm.",
+            "description_en": "The product's category.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -235,6 +268,7 @@
             "name": "sku",
             "type": "varchar(40)",
             "description": "Mã SKU duy nhất của sản phẩm.",
+            "description_en": "The product's unique SKU.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -242,6 +276,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của sản phẩm.",
+            "description_en": "The product's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -249,6 +284,7 @@
             "name": "unit_price",
             "type": "numeric(12,2)",
             "description": "Giá niêm yết cho một đơn vị, tính bằng USD.",
+            "description_en": "List price for one unit, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -256,6 +292,7 @@
             "name": "stock_quantity",
             "type": "integer",
             "description": "Số lượng sản phẩm hiện có trong kho.",
+            "description_en": "Units of the product currently in stock.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -263,6 +300,7 @@
             "name": "discontinued_on",
             "type": "date",
             "description": "Ngày ngừng kinh doanh; NULL nếu vẫn còn kinh doanh.",
+            "description_en": "The day the product was discontinued; NULL if still sold.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -270,11 +308,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết sản phẩm có thể được bán.",
+            "description_en": "Whether the product can be sold.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Sản phẩm được bán và phân loại trong cửa hàng."
+        "description": "Sản phẩm được bán và phân loại trong cửa hàng.",
+        "description_en": "Products sold and categorized in the shop."
       },
       {
         "name": "vendors",
@@ -283,6 +323,7 @@
             "name": "vendor_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của nhà cung cấp.",
+            "description_en": "Unique identifier of the vendor.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -290,6 +331,7 @@
             "name": "vendor_code",
             "type": "varchar(30)",
             "description": "Mã nhà cung cấp duy nhất.",
+            "description_en": "Unique vendor code.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -297,6 +339,7 @@
             "name": "name",
             "type": "text",
             "description": "Tên hiển thị của nhà cung cấp.",
+            "description_en": "The vendor's display name.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -304,6 +347,7 @@
             "name": "contact_email",
             "type": "text",
             "description": "Địa chỉ email liên hệ; có thể chưa có.",
+            "description_en": "Contact email address; may be missing.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -311,6 +355,7 @@
             "name": "city",
             "type": "text",
             "description": "Thành phố của nhà cung cấp; có thể chưa xác định.",
+            "description_en": "The vendor's city; may be unknown.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -318,11 +363,13 @@
             "name": "is_active",
             "type": "boolean",
             "description": "Cho biết nhà cung cấp còn hoạt động.",
+            "description_en": "Whether the vendor is still active.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Nhà cung cấp sản phẩm cho hệ thống cửa hàng."
+        "description": "Nhà cung cấp sản phẩm cho hệ thống cửa hàng.",
+        "description_en": "Suppliers that provide products to the stores."
       },
       {
         "name": "product_vendors",
@@ -331,6 +378,7 @@
             "name": "product_id",
             "type": "integer",
             "description": "Sản phẩm do nhà cung cấp này cung ứng.",
+            "description_en": "The product this vendor supplies.",
             "primary_key": true,
             "foreign_key": true
           },
@@ -338,6 +386,7 @@
             "name": "vendor_id",
             "type": "integer",
             "description": "Nhà cung cấp cung ứng sản phẩm.",
+            "description_en": "The vendor supplying the product.",
             "primary_key": true,
             "foreign_key": true
           },
@@ -345,6 +394,7 @@
             "name": "vendor_sku",
             "type": "varchar(60)",
             "description": "Mã sản phẩm theo danh mục của nhà cung cấp; có thể chưa có.",
+            "description_en": "The product's code in the vendor's catalogue; may be missing.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -352,6 +402,7 @@
             "name": "unit_cost",
             "type": "numeric(12,2)",
             "description": "Giá vốn cho một đơn vị, tính bằng USD.",
+            "description_en": "Cost of one unit, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -359,6 +410,7 @@
             "name": "lead_time_days",
             "type": "integer",
             "description": "Số ngày dự kiến để giao hàng; có thể chưa biết.",
+            "description_en": "Expected days to deliver; may be unknown.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -366,11 +418,13 @@
             "name": "is_preferred",
             "type": "boolean",
             "description": "Cho biết đây có phải nhà cung cấp ưu tiên của sản phẩm.",
+            "description_en": "Whether this is the product's preferred vendor.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Liên kết nhiều-nhiều giữa sản phẩm và nhà cung cấp."
+        "description": "Liên kết nhiều-nhiều giữa sản phẩm và nhà cung cấp.",
+        "description_en": "The many-to-many link between products and vendors."
       },
       {
         "name": "orders",
@@ -379,6 +433,7 @@
             "name": "order_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của đơn hàng.",
+            "description_en": "Unique identifier of the order.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -386,6 +441,7 @@
             "name": "order_number",
             "type": "varchar(40)",
             "description": "Mã đơn hàng duy nhất để tra cứu.",
+            "description_en": "Unique order number for lookups.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -393,6 +449,7 @@
             "name": "customer_id",
             "type": "integer",
             "description": "Khách hàng đặt đơn; NULL nếu không xác định.",
+            "description_en": "The customer who placed the order; NULL if unknown.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -400,6 +457,7 @@
             "name": "store_id",
             "type": "integer",
             "description": "Cửa hàng ghi nhận đơn hàng.",
+            "description_en": "The store that recorded the order.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -407,6 +465,7 @@
             "name": "employee_id",
             "type": "integer",
             "description": "Nhân viên phụ trách; NULL nếu đơn trực tuyến.",
+            "description_en": "The employee in charge; NULL for online orders.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -414,6 +473,7 @@
             "name": "ordered_at",
             "type": "timestamptz",
             "description": "Thời điểm đơn hàng được tạo.",
+            "description_en": "When the order was created.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -421,6 +481,7 @@
             "name": "status",
             "type": "text",
             "description": "Trạng thái hiện tại của đơn hàng.",
+            "description_en": "The order's current status.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -428,6 +489,7 @@
             "name": "shipped_at",
             "type": "timestamptz",
             "description": "Thời điểm đơn được gửi đi; NULL nếu chưa gửi.",
+            "description_en": "When the order was shipped; NULL if not yet shipped.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -435,6 +497,7 @@
             "name": "delivered_at",
             "type": "timestamptz",
             "description": "Thời điểm đơn được giao; NULL nếu chưa giao.",
+            "description_en": "When the order was delivered; NULL if not yet delivered.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -442,6 +505,7 @@
             "name": "cancelled_at",
             "type": "timestamptz",
             "description": "Thời điểm đơn bị hủy; NULL nếu chưa hủy.",
+            "description_en": "When the order was cancelled; NULL if not cancelled.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -449,6 +513,7 @@
             "name": "total",
             "type": "numeric(18,2)",
             "description": "Tổng giá trị các dòng hàng của đơn, tính bằng USD.",
+            "description_en": "Total value of the order's lines, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -456,11 +521,13 @@
             "name": "notes",
             "type": "text",
             "description": "Ghi chú không nhạy cảm về đơn hàng; có thể không có.",
+            "description_en": "Non-sensitive notes on the order; may be empty.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Đơn hàng do khách đặt tại một cửa hàng."
+        "description": "Đơn hàng do khách đặt tại một cửa hàng.",
+        "description_en": "Orders placed by customers at a store."
       },
       {
         "name": "order_items",
@@ -469,6 +536,7 @@
             "name": "order_id",
             "type": "integer",
             "description": "Đơn hàng chứa dòng sản phẩm này.",
+            "description_en": "The order this line belongs to.",
             "primary_key": true,
             "foreign_key": true
           },
@@ -476,6 +544,7 @@
             "name": "line_number",
             "type": "integer",
             "description": "Số thứ tự dòng trong đơn hàng.",
+            "description_en": "The line's number within the order.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -483,6 +552,7 @@
             "name": "product_id",
             "type": "integer",
             "description": "Sản phẩm được đặt.",
+            "description_en": "The product ordered.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -490,6 +560,7 @@
             "name": "quantity",
             "type": "integer",
             "description": "Số lượng sản phẩm trong dòng hàng.",
+            "description_en": "Quantity of the product on the line.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -497,6 +568,7 @@
             "name": "unit_price",
             "type": "numeric(12,2)",
             "description": "Giá bán một đơn vị tại thời điểm đặt, tính bằng USD.",
+            "description_en": "Selling price of one unit at order time, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -504,6 +576,7 @@
             "name": "discount_amount",
             "type": "numeric(18,2)",
             "description": "Tổng mức giảm giá của dòng hàng, tính bằng USD.",
+            "description_en": "Total discount on the line, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -511,6 +584,7 @@
             "name": "unit_cost",
             "type": "numeric(12,2)",
             "description": "Giá vốn một đơn vị tại thời điểm đặt; NULL nếu chưa biết.",
+            "description_en": "Cost of one unit at order time; NULL if unknown.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -518,11 +592,13 @@
             "name": "line_total",
             "type": "numeric(18,2)",
             "description": "Thành tiền dòng hàng sau giảm giá, được tính tự động.",
+            "description_en": "The line's amount after discount, calculated automatically.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Các dòng sản phẩm và giá bán được chốt tại thời điểm đặt hàng."
+        "description": "Các dòng sản phẩm và giá bán được chốt tại thời điểm đặt hàng.",
+        "description_en": "Product lines and the selling price fixed when the order was placed."
       },
       {
         "name": "payments",
@@ -531,6 +607,7 @@
             "name": "payment_id",
             "type": "integer",
             "description": "Mã định danh duy nhất của giao dịch thanh toán.",
+            "description_en": "Unique identifier of the payment transaction.",
             "primary_key": true,
             "foreign_key": false
           },
@@ -538,6 +615,7 @@
             "name": "order_id",
             "type": "integer",
             "description": "Đơn hàng liên quan đến giao dịch.",
+            "description_en": "The order the transaction relates to.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -545,6 +623,7 @@
             "name": "refund_of_payment_id",
             "type": "integer",
             "description": "Khoản thanh toán gốc được hoàn; NULL nếu không phải hoàn tiền.",
+            "description_en": "The original payment being refunded; NULL if this is not a refund.",
             "primary_key": false,
             "foreign_key": true
           },
@@ -552,6 +631,7 @@
             "name": "type",
             "type": "text",
             "description": "Loại giao dịch: thu tiền hoặc hoàn tiền.",
+            "description_en": "Transaction type: payment or refund.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -559,6 +639,7 @@
             "name": "status",
             "type": "text",
             "description": "Trạng thái xử lý giao dịch.",
+            "description_en": "Processing status of the transaction.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -566,6 +647,7 @@
             "name": "method",
             "type": "text",
             "description": "Phương thức thanh toán.",
+            "description_en": "Payment method.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -573,6 +655,7 @@
             "name": "amount",
             "type": "numeric(18,2)",
             "description": "Số tiền giao dịch, tính bằng USD.",
+            "description_en": "Transaction amount, in USD.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -580,6 +663,7 @@
             "name": "requested_at",
             "type": "timestamptz",
             "description": "Thời điểm yêu cầu thanh toán hoặc hoàn tiền.",
+            "description_en": "When the payment or refund was requested.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -587,6 +671,7 @@
             "name": "processed_at",
             "type": "timestamptz",
             "description": "Thời điểm giao dịch được xử lý; NULL nếu chưa xử lý.",
+            "description_en": "When the transaction was processed; NULL if not yet processed.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -594,6 +679,7 @@
             "name": "provider_reference",
             "type": "varchar(100)",
             "description": "Mã tham chiếu giả lập từ đơn vị xử lý; có thể chưa có.",
+            "description_en": "Simulated reference from the payment processor; may be missing.",
             "primary_key": false,
             "foreign_key": false
           },
@@ -601,11 +687,13 @@
             "name": "failure_reason",
             "type": "text",
             "description": "Lý do giao dịch thất bại; chỉ có khi cần ghi nhận.",
+            "description_en": "Why the transaction failed; present only when recorded.",
             "primary_key": false,
             "foreign_key": false
           }
         ],
-        "description": "Các khoản thu và hoàn tiền gắn với đơn hàng."
+        "description": "Các khoản thu và hoàn tiền gắn với đơn hàng.",
+        "description_en": "Payments and refunds tied to orders."
       }
     ],
     "relationships": [

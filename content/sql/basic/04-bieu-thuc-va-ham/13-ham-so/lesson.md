@@ -199,9 +199,3 @@ Câu SQL sẽ ưu tiên sản phẩm có độ chênh lệch nhỏ nhất. Bạn
 - `CEIL` và `FLOOR` có ý nghĩa khác nhau: đủ số đơn vị hay chỉ tính đơn vị đầy.
 - `ABS` giúp tính khoảng cách không phụ thuộc dấu âm/dương.
 - Chú ý phép chia số nguyên trước khi sử dụng hàm làm tròn.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition — biểu thức và hàm SQL.
-- *SQL For Dummies*, Allen G. Taylor, 9th Edition — tính toán với SQL.
-- [PostgreSQL 16 — Mathematical Functions and Operators](https://www.postgresql.org/docs/16/functions-math.html).

@@ -135,10 +135,3 @@ Không đặt Window Function trực tiếp trong WHERE. Dùng CTE hoặc Subque
 ## Kết luận
 
 Aggregate Window Functions áp dụng COUNT/SUM/AVG/MIN/MAX lên window và giữ dòng chi tiết. Running Total, Moving Average và tỷ trọng phụ thuộc mạnh vào PARTITION, ORDER và Window Frame.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

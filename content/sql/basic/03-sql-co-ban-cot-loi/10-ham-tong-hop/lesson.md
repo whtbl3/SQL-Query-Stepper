@@ -236,9 +236,3 @@ Chúng ta cần chia đơn hàng thành các nhóm theo `customer_id`, rồi đ�
 `COUNT` dùng để đếm, `SUM` tính tổng, `AVG` tính trung bình, `MIN` và `MAX` tìm giá trị nhỏ nhất, lớn nhất. Trước khi đọc một kết quả tổng hợp, hãy xác định rõ **đang đếm hoặc tính trên những dòng nào** và **kết quả có ý nghĩa gì**.
 
 Bài 11 sẽ hướng dẫn tổng hợp dữ liệu **riêng cho từng nhóm** bằng `GROUP BY`.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, chương về nhóm và tổng hợp dữ liệu.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — các phần về aggregate functions.
-- [PostgreSQL 16 — Aggregate Functions](https://www.postgresql.org/docs/16/functions-aggregate.html).
-- [PostgreSQL 16 — SELECT](https://www.postgresql.org/docs/16/sql-select.html).

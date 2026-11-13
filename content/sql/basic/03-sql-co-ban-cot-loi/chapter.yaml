@@ -2,6 +2,8 @@ schema_version: 1
 id: sql-co-ban-cot-loi
 title: Truy vấn SQL cơ bản
 description: SELECT, WHERE, sắp xếp, tìm kiếm, hàm và tổng hợp dữ liệu.
+title_en: Core SQL queries
+description_en: SELECT, WHERE, sorting, searching, functions and aggregating data.
 order: 3
 lessons:
   - 04-select-from

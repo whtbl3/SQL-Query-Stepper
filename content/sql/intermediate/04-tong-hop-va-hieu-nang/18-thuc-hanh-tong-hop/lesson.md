@@ -174,10 +174,3 @@ Khi truy vấn chậm, kiểm tra logic JOIN và grain trước, rồi xem khố
 ## Kết luận
 
 Hoàn thành khóa Intermediate không chỉ là nhớ tên JOIN hay Window Function. Quan trọng hơn là biết cách biến một câu hỏi kinh doanh thành truy vấn SQL đúng và **giải thích được từng dòng kết quả**.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

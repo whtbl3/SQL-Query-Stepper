@@ -147,9 +147,3 @@ CAST dùng để chuyển đổi kiểu; ROUND để làm tròn số; còn đị
 ## Kết luận
 
 `CAST(expression AS type)` và `expression::type` chuyển giá trị sang kiểu phù hợp. Hãy kiểm tra nội dung đầu vào và chú ý phép chia số nguyên. Ở Bài 16, chúng ta sẽ dùng CASE WHEN để tạo giá trị theo điều kiện.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

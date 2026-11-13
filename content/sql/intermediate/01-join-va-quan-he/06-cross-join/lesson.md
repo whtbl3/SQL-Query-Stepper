@@ -93,10 +93,3 @@ Một đơn có ba dòng hàng nên JOIN orders–order_items tạo ba dòng là
 ## Kết luận
 
 CROSS JOIN tạo mọi tổ hợp. Số dòng bằng tích số dòng của hai phía trước bước lọc ngoài; hãy dùng có chủ đích và không nhầm tổ hợp với giao dịch thực tế.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

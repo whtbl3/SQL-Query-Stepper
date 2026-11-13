@@ -95,10 +95,3 @@ Trong Chalkline Store có hai khách hàng cùng tên Alex Rivers nhưng khóa k
 ## Kết luận
 
 INNER JOIN kết hợp các dòng theo điều kiện ON và chỉ giữ các cặp khớp. Hãy dùng đúng PK/FK, đặt bí danh, xác định cardinality và grain. Ở bài tiếp theo, chúng ta sẽ giữ lại cả những dòng không có bản ghi liên quan bằng LEFT JOIN.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

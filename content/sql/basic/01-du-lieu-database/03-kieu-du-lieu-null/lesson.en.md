@@ -111,9 +111,3 @@ Likewise, a text column can hold a string that is not a valid email if there is 
 Columns in a database have data types because each kind of information needs its own handling. Integers, decimals, text, dates and times, and true/false values serve different purposes. NULL represents information that has no known value, and is neither zero nor an empty string.
 
 The next lesson takes us from reading a table's structure to **retrieving data ourselves with SELECT and FROM**.
-
-## References
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, Chapter 2 (*Creating and Populating a Database*): data types and table structure.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019, the sections on data types and NULL.
-- [PostgreSQL 16 — Numeric Types](https://www.postgresql.org/docs/16/datatype-numeric.html).
-- [PostgreSQL 16 — Date/Time Types](https://www.postgresql.org/docs/16/datatype-datetime.html) and [Comparison Functions and Operators](https://www.postgresql.org/docs/16/functions-comparison.html).

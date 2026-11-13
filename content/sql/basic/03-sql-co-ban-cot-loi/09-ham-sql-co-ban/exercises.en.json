@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-09-ex-01",
+      "type": "sql_read_only",
+      "title": "Normalizing names",
+      "instructions": "Context: You want to compare customer names without upper and lower case getting in the way.\nTask: From `customers`, take `customer_id`, `name` and a column `normalized_name` that is `name` in lower case (LOWER). Sort by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "The function LOWER(column) returns the text in lower case.",
+        "Name the new column with AS: LOWER(name) AS ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-02",
+      "type": "sql_read_only",
+      "title": "Name length",
+      "instructions": "Context: You are checking for unusually long customer names.\nTask: From `customers`, take `customer_id`, `name` and a column `name_length` with the number of characters in `name`. Keep only customers whose name is longer than 10 characters, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "LENGTH(name) gives the number of characters.",
+        "Use LENGTH(name) both in SELECT (with AS) and in WHERE (with > 10)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-03",
+      "type": "sql_read_only",
+      "title": "Rounding prices",
+      "instructions": "Context: The shop page only shows prices rounded to whole units.\nTask: From `products`, take `product_id`, `unit_price` and a column `rounded_price` with `unit_price` rounded to a whole number. Sort by `product_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "ROUND(value, decimal_places) rounds a number.",
+        "Rounding to a whole number means 0 decimal places."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-04",
+      "type": "sql_read_only",
+      "title": "Showing the email",
+      "instructions": "Context: The report should show text instead of an empty email cell.\nTask: From `customers`, take `customer_id`, `name` and a column `display_email`: if `email` is NULL show the text Not provided, otherwise keep the email. Sort by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "COALESCE(a, b) returns a when a is not NULL, otherwise b.",
+        "COALESCE(email, 'Not provided') AS display_email."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-05",
+      "type": "sql_read_only",
+      "title": "Combining two functions",
+      "instructions": "Context: Some names have extra spaces at both ends and mixed upper and lower case.\nTask: From `customers`, take `customer_id` and a column `normalized_name`: `name` with the spaces at both ends removed, then turned into lower case. Sort by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "You can put one function inside another.",
+        "LOWER(TRIM(name)): TRIM runs first, then LOWER."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

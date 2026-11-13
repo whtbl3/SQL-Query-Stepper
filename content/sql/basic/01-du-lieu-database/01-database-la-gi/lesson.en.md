@@ -142,14 +142,6 @@ A database is not just a place that holds a lot of data. Its real value is that 
 
 In a relational database, information is represented as tables that can be linked to one another. The DBMS provides what is needed to manage those tables and the data inside them. SQL is the language we use to ask the database system to work with that data.
 
----
-
-### References
-
-- Alan Beaulieu, *Learning SQL*, 3rd Edition (2020), Chapter 1: *A Little Background*.
-- Allen G. Taylor, *SQL For Dummies*, 9th Edition (2019), Chapter 1: *Relational Database Fundamentals*.
-- [PostgreSQL 16 — SQL Language](https://www.postgresql.org/docs/16/sql.html).
-
 ## Check your understanding
 
 <!-- dc:quiz id="sql-basic-db-quiz-dbms" -->

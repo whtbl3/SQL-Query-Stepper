@@ -188,8 +188,3 @@ Khi gặp lỗi này, hãy kiểm tra các cột trong Database Explorer và s�
 Một câu truy vấn SELECT đơn giản có hai câu hỏi: **lấy cột nào?** và **lấy từ bảng nào?** `SELECT` trả lời câu thứ nhất, `FROM` trả lời câu thứ hai. Dùng `*` khi cần xem toàn bộ cột và `AS` khi muốn đặt tên đầu ra rõ hơn.
 
 Ở Bài 05, chúng ta sẽ học `WHERE` để chọn **đúng những dòng** mình cần, thay vì lấy tất cả khách hàng hoặc sản phẩm.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, Chương 3 (*Query Primer*).
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019, phần SQL Fundamentals và SELECT.
-- [PostgreSQL 16 — SELECT](https://www.postgresql.org/docs/16/sql-select.html) và [Select Lists](https://www.postgresql.org/docs/16/queries-select-lists.html).

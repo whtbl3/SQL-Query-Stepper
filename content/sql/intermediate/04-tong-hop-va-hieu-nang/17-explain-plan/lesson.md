@@ -102,10 +102,3 @@ Nút Sort liên quan sắp xếp; Aggregate và HashAggregate xử lý tổng h�
 ## Kết luận
 
 EXPLAIN giải thích kế hoạch; EXPLAIN ANALYZE thực thi và đo. Tối ưu dựa vào bằng chứng, không phải bắt mọi truy vấn phải hiện Index Scan hay Hash Join.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

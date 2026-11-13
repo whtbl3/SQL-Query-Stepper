@@ -120,10 +120,3 @@ NTILE(4) gán dòng vào bốn nhóm gần bằng về kích thước. Nó **kh�
 ## Kết luận
 
 NTILE để phân nhóm dòng; PERCENT_RANK đo vị trí hạng tương đối; CUME_DIST đo tỷ lệ tích lũy. Luôn kiểm tra chiều ORDER BY và cách xử lý giá trị đồng hạng.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

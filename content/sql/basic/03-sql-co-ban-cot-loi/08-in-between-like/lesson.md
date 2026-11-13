@@ -203,9 +203,3 @@ Khi đọc câu SQL này, hãy nhớ: `IN` kiểm tra danh sách, `LIKE` kiểm 
 Dùng `IN` để tìm trong danh sách giá trị, `BETWEEN` để lọc khoảng gồm cả hai đầu, `LIKE` để so khớp mẫu ký tự và `ILIKE` để tìm không phân biệt hoa thường trong PostgreSQL. Chọn đúng công cụ sẽ giúp câu SQL dễ đọc và ít nhầm điều kiện hơn.
 
 Ở Bài 09, chúng ta sẽ học cách **xử lý và biến đổi giá trị ngay trong SELECT** bằng các hàm SQL.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, Chương 4 (*Filtering*).
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — các phần về điều kiện tìm kiếm.
-- [PostgreSQL 16 — Pattern Matching](https://www.postgresql.org/docs/16/functions-matching.html).
-- [PostgreSQL 16 — Comparison Functions](https://www.postgresql.org/docs/16/functions-comparison.html).

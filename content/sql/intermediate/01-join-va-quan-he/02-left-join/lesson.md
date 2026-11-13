@@ -112,10 +112,3 @@ LIMIT 5;
 ## Kết luận
 
 LEFT JOIN giữ mọi dòng của bảng bên trái. Hãy chọn bảng trái theo yêu cầu, phân biệt ON/WHERE và cẩn thận COUNT sau OUTER JOIN. Ở bài tiếp theo, chúng ta mở rộng sang nhiều bảng và quan hệ nhiều–nhiều.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

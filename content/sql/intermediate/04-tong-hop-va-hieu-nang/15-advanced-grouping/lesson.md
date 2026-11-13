@@ -107,10 +107,3 @@ GROUP BY thường cho một cấp nhóm; ROLLUP cho các cấp phân cấp; CUB
 ## Kết luận
 
 ROLLUP, CUBE và GROUPING SETS mở rộng GROUP BY để tạo nhiều cấp tổng hợp. GROUPING() giúp nhận diện những dòng tổng phụ/tổng toàn bộ. Nội dung này là lý thuyết PostgreSQL chuẩn, chờ hỗ trợ runner trước khi trở thành SQL Coding bắt buộc.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

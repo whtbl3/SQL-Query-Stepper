@@ -34,6 +34,7 @@ import {
   isSqlExercise,
 } from "./contract";
 import { datasets } from "./datasets";
+import { describedIn } from "./lang";
 import "./practice-editor.css";
 
 const ERROR_TITLE = {
@@ -235,7 +236,7 @@ export function SchemaViewer({
             <h3>
               <code>{table.name}</code>
             </h3>
-            <p>{table.description}</p>
+            <p>{describedIn(table, lesson)}</p>
           </header>
           <div className="lesson-table">
             <table>
@@ -258,7 +259,7 @@ export function SchemaViewer({
                       {column.primary_key && <span className="schema-key">PK</span>}
                       {column.foreign_key && <span className="schema-key">FK</span>}
                     </td>
-                    <td>{column.description}</td>
+                    <td>{describedIn(column, lesson)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -282,7 +283,16 @@ export function SchemaViewer({
   );
 }
 /** The tables an exercise may read, each with its columns: name, type, key and meaning. */
-function ExerciseSchema({ datasetId, tables }: { datasetId: string; tables: string[] }) {
+function ExerciseSchema({
+  datasetId,
+  tables,
+  lesson,
+}: {
+  datasetId: string;
+  tables: string[];
+  /** Whose language the descriptions follow (spec 060). */
+  lesson: Pick<FileLesson, "read_in">;
+}) {
   const schema = datasets[datasetId];
   const known = (schema?.tables ?? []).filter((t) => tables.includes(t.name));
   if (known.length === 0)
@@ -300,7 +310,9 @@ function ExerciseSchema({ datasetId, tables }: { datasetId: string; tables: stri
         <details key={table.name} open={known.length === 1}>
           <summary>
             <span>Table</span> <code>{table.name}</code>
-            {table.description && <span className="exercise-schema-desc">{table.description}</span>}
+            {table.description && (
+              <span className="exercise-schema-desc">{describedIn(table, lesson)}</span>
+            )}
           </summary>
           <div className="result-scroll">
             <table>
@@ -320,7 +332,7 @@ function ExerciseSchema({ datasetId, tables }: { datasetId: string; tables: stri
                       {column.primary_key && <span className="schema-key">PK</span>}
                       {column.foreign_key && <span className="schema-key">FK</span>}
                       {column.description && (
-                        <span className="exercise-schema-note">{column.description}</span>
+                        <span className="exercise-schema-note">{describedIn(column, lesson)}</span>
                       )}
                     </td>
                     <td className="exercise-schema-type">{column.type}</td>
@@ -442,6 +454,7 @@ export function ExerciseRenderer({
     };
   }, [grading, lesson.id, exercise.id]);
   const [sql, setSql] = useState(exercise.starter_code);
+  const readIn = lesson.read_in;
   const editorSchema = useMemo<SqlSchema>(
     () =>
       Object.fromEntries(
@@ -454,19 +467,19 @@ export function ExerciseRenderer({
                 label: name,
                 type: "class",
                 detail: "Table",
-                info: table?.description,
+                info: describedIn(table, { read_in: readIn }),
               },
               children: (table?.columns ?? []).map((column) => ({
                 label: column.name,
                 type: "property",
                 detail: column.type,
-                info: column.description,
+                info: describedIn(column, { read_in: readIn }),
               })),
             },
           ];
         }),
       ),
-    [exercise.allowed_tables, exercise.dataset_id],
+    [exercise.allowed_tables, exercise.dataset_id, readIn],
   );
   const [feedback, setFeedback] = useState("");
   const [status, setStatus] = useState<"correct" | "incorrect" | "unavailable" | "">("");
@@ -611,7 +624,11 @@ export function ExerciseRenderer({
               )
             }
           />
-          <ExerciseSchema datasetId={exercise.dataset_id} tables={exercise.allowed_tables} />
+          <ExerciseSchema
+            datasetId={exercise.dataset_id}
+            tables={exercise.allowed_tables}
+            lesson={lesson}
+          />
           {expected && <ExpectedOutputTable expected={expected} actual={query.result} />}
           {exercise.hints.length > 0 && (
             <div className="exercise-hints">

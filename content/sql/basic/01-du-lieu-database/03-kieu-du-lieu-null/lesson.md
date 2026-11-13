@@ -140,9 +140,3 @@ Tương tự, một cột văn bản có thể chứa chuỗi không phải emai
 Các cột trong database có kiểu dữ liệu vì mỗi loại thông tin cần cách xử lý riêng. Số nguyên, số thập phân, văn bản, ngày giờ và giá trị đúng/sai phục vụ những mục đích khác nhau. NULL giúp biểu diễn thông tin chưa có giá trị xác định và không được xem là số không hoặc chuỗi rỗng.
 
 Bài tiếp theo sẽ đưa chúng ta từ việc đọc cấu trúc bảng sang **tự truy xuất dữ liệu bằng SELECT và FROM**.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, Chương 2 (*Creating and Populating a Database*) — kiểu dữ liệu và cấu trúc bảng.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019, các phần về data types và NULL.
-- [PostgreSQL 16 — Numeric Types](https://www.postgresql.org/docs/16/datatype-numeric.html).
-- [PostgreSQL 16 — Date/Time Types](https://www.postgresql.org/docs/16/datatype-datetime.html) và [Comparison Functions and Operators](https://www.postgresql.org/docs/16/functions-comparison.html).

@@ -169,10 +169,3 @@ Khách 1 không có đơn trong phạm vi 1–3; điều đó **không có nghĩ
 ## Kết luận
 
 Scalar Subquery có một cột, tối đa một dòng; Row Subquery là một dòng nhiều cột; Table Subquery là tập kết quả nhiều dòng/cột. IN, EXISTS, NOT EXISTS và correlated subquery giải quyết những nhu cầu khác nhau; chú ý NULL khi dùng NOT IN.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

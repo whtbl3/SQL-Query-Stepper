@@ -10,17 +10,16 @@ export type ContentLang = "vi" | "en";
 const KEY = "chalkline.content-lang";
 const CHANGED = "chalkline:content-lang";
 
-/** The remembered choice; at first, the browser's language (Vietnamese → vi, else en). */
+/** The remembered choice; at first, Vietnamese, the language the lessons are written in
+ *  (many learners here browse in English, so the browser's language does not decide). */
 export function contentLang(): ContentLang {
   try {
     const stored = localStorage.getItem(KEY);
     if (stored === "vi" || stored === "en") return stored;
   } catch {
-    /* No storage: the browser's language decides. */
+    /* No storage: the lessons as written. */
   }
-  // No browser to ask (a server render, a test): the lessons as written.
-  if (typeof navigator === "undefined" || !navigator.languages?.length) return "vi";
-  return navigator.languages.some((l) => l.toLowerCase().startsWith("vi")) ? "vi" : "en";
+  return "vi";
 }
 
 export function setContentLang(lang: ContentLang): void {
@@ -50,7 +49,7 @@ export function useContentLang(): [ContentLang, (lang: ContentLang) => void] {
 /** The lesson as read in `lang`: its English words where it has them, else as written. */
 export function localizeLesson(lesson: FileLesson, lang: ContentLang): FileLesson {
   if (lang !== "en" || !lesson.en) return lesson;
-  return { ...lesson, ...lesson.en };
+  return { ...lesson, ...lesson.en, read_in: "en" };
 }
 
 /** Whether `lesson` is actually shown in English for `lang`. */
@@ -74,3 +73,9 @@ export function sectionTitleIn(section: { id: string; title: string }, lang: Con
   if (lang !== "en") return section.title;
   return contentIndex.chapters.find((c) => c.id === section.id)?.title_en ?? section.title;
 }
+
+/** A dataset table's or column's description in the language its lesson is read in. */
+export const describedIn = (
+  item: { description: string; description_en?: string } | undefined,
+  lesson: Pick<FileLesson, "read_in">,
+) => (item ? (lesson.read_in === "en" && item.description_en) || item.description : undefined);

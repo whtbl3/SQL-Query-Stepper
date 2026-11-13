@@ -167,9 +167,3 @@ Mỗi đơn completed tạo 1, đơn khác tạo 0; SUM cộng lại. Ở Interm
 ## Kết luận
 
 CASE tạo giá trị dựa trên điều kiện mà không tự lọc dòng. Hãy kiểm tra thứ tự WHEN, dùng ELSE để có kết quả thay thế và nhớ `IS NULL` khi làm việc với dữ liệu thiếu.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

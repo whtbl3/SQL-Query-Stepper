@@ -242,9 +242,3 @@ Mỗi dòng kết quả đại diện cho **một mức giá**, còn `product_co
 Khi viết một truy vấn tổng hợp, hãy tự hỏi: **“Mỗi dòng trong kết quả đang đại diện cho điều gì?”** Trả lời được câu hỏi này sẽ giúp bạn chọn đúng cột nhóm và tránh diễn giải sai báo cáo.
 
 Ở bài tiếp theo, chúng ta sẽ học **JOIN** để kết hợp dữ liệu từ nhiều bảng.
-
-## Nguồn tham khảo
-- Alan Beaulieu, *Learning SQL*, 3rd ed., O’Reilly, 2020, chương về nhóm và hàm tổng hợp.
-- Allen G. Taylor, *SQL For Dummies*, 9th ed., Wiley, 2019 — các phần về `GROUP BY` và `HAVING`.
-- [PostgreSQL 16 — Table Expressions (GROUP BY and HAVING)](https://www.postgresql.org/docs/16/queries-table-expressions.html).
-- [PostgreSQL 16 — Aggregate Functions](https://www.postgresql.org/docs/16/functions-aggregate.html).

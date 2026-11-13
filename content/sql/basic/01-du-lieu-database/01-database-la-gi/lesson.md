@@ -158,14 +158,6 @@ Database không đơn thuần là nơi chứa thật nhiều dữ liệu. Giá t
 
 Trong cơ sở dữ liệu quan hệ, thông tin được biểu diễn bằng các bảng có thể liên kết với nhau. DBMS cung cấp những chức năng cần thiết để quản lý các bảng và dữ liệu bên trong. SQL là ngôn ngữ giúp chúng ta đưa ra yêu cầu làm việc với dữ liệu thông qua hệ quản trị.
 
----
-
-### Tài liệu tham khảo
-
-- Alan Beaulieu, *Learning SQL*, 3rd Edition (2020), Chapter 1: *A Little Background*.
-- Allen G. Taylor, *SQL For Dummies*, 9th Edition (2019), Chapter 1: *Relational Database Fundamentals*.
-- [PostgreSQL 16 — SQL Language](https://www.postgresql.org/docs/16/sql.html).
-
 ## Kiểm tra kiến thức
 
 <!-- dc:quiz id="sql-basic-db-quiz-dbms" -->

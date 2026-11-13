@@ -119,10 +119,3 @@ COUNT(*) trả về 0 khi không có dòng. SUM trên tập rỗng thường tr�
 ## Kết luận
 
 Conditional Aggregation giúp tạo nhiều chỉ số bằng CASE hoặc FILTER. Hãy kiểm tra grain, mẫu số khi tính tỷ lệ và phân biệt WHERE của truy vấn với FILTER của từng hàm.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

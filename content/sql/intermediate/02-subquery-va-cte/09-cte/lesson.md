@@ -121,10 +121,3 @@ PostgreSQL hỗ trợ `WITH RECURSIVE` cho cây danh mục hoặc chuỗi quản
 ## Kết luận
 
 CTE đặt tên các bước xử lý, giúp đọc và bảo trì truy vấn dễ hơn. Nó không thay thế mọi subquery và không phải bảng lưu trữ lâu dài.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

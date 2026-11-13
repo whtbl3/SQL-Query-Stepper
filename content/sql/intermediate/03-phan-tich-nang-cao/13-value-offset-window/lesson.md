@@ -168,10 +168,3 @@ LAG/LEAD dựa trên vị trí dòng trong partition và ORDER BY, **không bị
 ## Kết luận
 
 Value/Offset Functions giúp truy xuất dòng trước, sau, đầu, cuối hay vị trí thứ N. Kết quả chỉ có ý nghĩa khi xác định đúng thứ tự, partition và frame.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

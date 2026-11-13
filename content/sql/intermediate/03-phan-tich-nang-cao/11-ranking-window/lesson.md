@@ -145,10 +145,3 @@ Không đặt Window Function trực tiếp trong WHERE của cùng cấp: tính
 ## Kết luận
 
 ROW_NUMBER đánh số duy nhất; RANK và DENSE_RANK xử lý đồng hạng theo hai quy tắc khác nhau. PARTITION BY giúp xếp hạng theo nhóm; CTE hỗ trợ lọc kết quả window.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).

@@ -1,17 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-/** A lesson in Vietnamese or English (spec 060): the VI | EN switch in the lesson changes
- *  its words, its quiz and the quiz's feedback; the choice is remembered, and the course
- *  page names the lesson and its chapter in it. */
+/** A lesson in Vietnamese or English (spec 060): lessons open in Vietnamese; the VI | EN
+ *  switch in the lesson changes its words, its quiz and the quiz's feedback; the choice is
+ *  remembered, and the course page names the lesson and its chapter in it. */
 test("the lesson switches between Vietnamese and English, quiz feedback included", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem("lang-seeded")) {
-      sessionStorage.setItem("lang-seeded", "1");
-      localStorage.setItem("chalkline.content-lang", "vi");
-    }
-  });
   await page.goto("/#/lesson/basic-01/learn");
   const title = page.locator("#unit-title");
   await expect(title).toHaveText("Database là gì?");
@@ -50,7 +44,8 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
 });
 
 test("a lesson without English shows no switch", async ({ page }) => {
-  await page.goto("/#/lesson/basic-04/learn");
+  // Lesson 12 (on the legacy address basic-05) is not translated yet.
+  await page.goto("/#/lesson/basic-05/learn");
   await expect(page.locator("#unit-title")).toBeVisible();
   await expect(page.getByRole("group", { name: "Lesson language" })).toHaveCount(0);
 });

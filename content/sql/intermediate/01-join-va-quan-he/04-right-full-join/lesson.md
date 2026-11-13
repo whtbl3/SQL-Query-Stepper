@@ -107,10 +107,3 @@ Nếu viết `WHERE p.product_id = 1` sau FULL JOIN, những dòng không khớp
 ## Kết luận
 
 RIGHT JOIN và FULL OUTER JOIN mở rộng lựa chọn về những dòng được giữ. Kiểm tra ý nghĩa của NULL và vị trí điều kiện lọc để không vô tình làm mất những dòng muốn xem.
-
-## Nguồn tham khảo
-
-- *Learning SQL*, Alan Beaulieu, 3rd Edition.
-- *SQL Queries for Mere Mortals*, John L. Viescas, 4th Edition.
-- *Effective SQL*, John L. Viescas, Douglas J. Steele và Ben G. Clothier.
-- [PostgreSQL 16 Documentation](https://www.postgresql.org/docs/16/).
