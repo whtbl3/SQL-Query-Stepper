@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-16-ex-01",
+      "type": "sql_read_only",
+      "title": "A price condition that is easy to search",
+      "instructions": "Context: The manager wants the higher-priced products, with a query an index could help.\nTask: Return `product_id`, `unit_price` of the products priced > 50, sorted by `product_id`, without putting a calculation on the column in WHERE.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nORDER BY product_id;",
+      "hints": [
+        "Use the direct condition unit_price > 50."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-16-ex-03",
+      "type": "sql_read_only",
+      "title": "Filtering March orders in UTC",
+      "instructions": "Context: The manager wants the orders placed in March 2024.\nTask: Return `order_id`, `ordered_at` where `ordered_at` >= 2024-03-01 UTC and < 2024-04-01 UTC, sorted by time and `order_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at\nFROM orders\nORDER BY ordered_at, order_id;",
+      "hints": [
+        "Use a half-open range with explicit UTC boundaries."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

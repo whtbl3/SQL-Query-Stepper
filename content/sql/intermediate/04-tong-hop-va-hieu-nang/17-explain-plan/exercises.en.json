@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-17-ex-01",
+      "type": "sql_read_only",
+      "title": "A SELECT for plan analysis",
+      "instructions": "Context: An analyst is preparing a query to study its plan.\nTask: Write a read-only query returning `product_id`, `name`, `unit_price` of the products priced >= 50, sorted by `product_id`. Do not write EXPLAIN (the editor does not run it yet).",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, name, unit_price\nFROM products\nORDER BY product_id;",
+      "hints": [
+        "Keep the SELECT; add the condition unit_price >= 50."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-17-ex-03",
+      "type": "sql_read_only",
+      "title": "A correct JOIN before optimising",
+      "instructions": "Context: Before tuning, the analyst makes sure the JOIN is right.\nTask: Return `order_id`, `customer_name` for orders 1–3 that have a customer, sorted by `order_id`; do not use EXPLAIN in the SQL exercise.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
+      "hints": [
+        "Make the JOIN correct before analysing performance."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

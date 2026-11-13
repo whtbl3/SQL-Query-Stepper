@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-15-ex-01",
+      "type": "sql_read_only",
+      "title": "A report of status groups",
+      "instructions": "Context: The manager wants the number of orders in each status.\nTask: Return `status`, `order_count` over all `orders`, sorted by `status` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nORDER BY status;",
+      "hints": [
+        "GROUP BY status and COUNT(*)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-15-ex-03",
+      "type": "sql_read_only",
+      "title": "Groups with at least 27 orders",
+      "instructions": "Context: The manager wants only the larger status groups.\nTask: Return `status`, `order_count` for the groups with 27 or more orders, sorted by count descending and status ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Use HAVING on COUNT(*) after GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

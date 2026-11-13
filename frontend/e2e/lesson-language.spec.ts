@@ -43,13 +43,6 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
   await expect(title).toHaveText("Database là gì?");
 });
 
-test("a lesson without English shows no switch", async ({ page }) => {
-  // Intermediate chapter 4 is not translated yet.
-  await page.goto("/#/lesson/sql-intermediate-advanced-grouping/learn");
-  await expect(page.locator("#unit-title")).toBeVisible();
-  await expect(page.getByRole("group", { name: "Lesson language" })).toHaveCount(0);
-});
-
 test.describe("a new visitor", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

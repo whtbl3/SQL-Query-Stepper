@@ -1,5 +1,5 @@
 # Spec 060: Lessons in Vietnamese and English
-Status: In progress (all of Basic translated) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
+Status: In progress (Basic and Intermediate translated; Advanced to be written bilingual) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
 
 ## Problem
 Every lesson, quiz, exercise and quiz explanation is written in Vietnamese only, while the

@@ -2,6 +2,8 @@ schema_version: 1
 id: sql-intermediate-hieu-nang
 title: Tổng hợp đa chiều và hiệu năng SQL
 description: ROLLUP, chỉ mục, execution plan và thực hành cuối khóa.
+title_en: Multi-level aggregation and SQL performance
+description_en: ROLLUP, indexes, execution plans and the end-of-course practice.
 order: 4
 lessons:
 - 15-advanced-grouping

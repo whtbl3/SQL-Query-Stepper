@@ -428,7 +428,8 @@
     "sql-intermediate-advanced-grouping": {
       "sql-intermediate-15-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "ROLLUP walks down its column list: (channel,status), then (channel), then ()."
       },
       "sql-intermediate-15-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -436,7 +437,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "CUBE makes every combination, GROUPING SETS takes the levels you list and GROUPING marks summary rows. CUBE also adds per-status totals that ROLLUP does not."
       },
       "sql-intermediate-15-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -444,17 +446,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "ROLLUP is hierarchical, CUBE takes every combination and GROUPING SETS takes the levels you name."
       },
       "sql-intermediate-15-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "Not yet: ROLLUP is standard PostgreSQL, but the practice editor here does not run it."
       }
     },
     "sql-intermediate-index-sargable": {
       "sql-intermediate-16-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "No: the planner picks by estimated cost, and a Seq Scan can be cheaper for small tables or large shares of rows."
       },
       "sql-intermediate-16-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -462,7 +467,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "B-trees serve equality and ranges, calculations on the column hurt SARGability, and composite column order matters. A Seq Scan is often the right choice."
       },
       "sql-intermediate-16-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -470,17 +476,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "A Seq Scan reads in order, an Index Scan goes through an index, and an expression index indexes a computed value."
       },
       "sql-intermediate-16-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "A half-open range from the start of March to the start of April covers the whole month and suits an index."
       }
     },
     "sql-intermediate-explain-plan": {
       "sql-intermediate-17-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "Cost is a relative estimate the planner uses to compare plans, not a time."
       },
       "sql-intermediate-17-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -488,7 +497,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "EXPLAIN ANALYZE runs the query, Seq Scans suit small tables and row-estimate gaps point to problems. Nested Loop is an algorithm; LEFT JOIN is a result meaning."
       },
       "sql-intermediate-17-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -496,17 +506,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "Seq Scan reads in order, Hash Join matches keys through a hash table, and WindowAgg computes window functions."
       },
       "sql-intermediate-17-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "No: EXPLAIN ANALYZE really executes the DELETE, so rows are removed."
       }
     },
     "sql-intermediate-thuc-hanh-tong-hop": {
       "sql-intermediate-18-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "A fast query with the wrong result is still wrong, so correctness and grain come first."
       },
       "sql-intermediate-18-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -514,7 +527,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "JOINs change the grain, LEFT JOIN keeps unmatched orders and CTEs organise steps. Window functions must be filtered in an outer query."
       },
       "sql-intermediate-18-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -523,11 +537,13 @@
           "l2": "r4",
           "l3": "r2",
           "l4": "r1"
-        }
+        },
+        "explanation_en": "JOIN combines related data, a CTE names a step, ROW_NUMBER numbers rows, and EXPLAIN shows the plan."
       },
       "sql-intermediate-18-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "Each order line becomes one row, so order 1 appears twice."
       }
     }
   }

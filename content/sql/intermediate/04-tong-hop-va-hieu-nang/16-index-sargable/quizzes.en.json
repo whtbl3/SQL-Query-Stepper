@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-16-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Must an index be used whenever it exists?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A B-tree helps with many equality and range conditions"
+        },
+        {
+          "id": "b",
+          "text": "A calculation on the column can keep an ordinary index from being used"
+        },
+        {
+          "id": "c",
+          "text": "The column order of a composite index matters"
+        },
+        {
+          "id": "d",
+          "text": "Every Seq Scan is slower than an Index Scan"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-03",
+      "type": "matching",
+      "prompt": "Match each concept with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Seq Scan"
+        },
+        {
+          "id": "l2",
+          "text": "Index Scan"
+        },
+        {
+          "id": "l3",
+          "text": "Expression index"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "An index on an expression"
+        },
+        {
+          "id": "r2",
+          "text": "Reads the table in order"
+        },
+        {
+          "id": "r3",
+          "text": "Accesses rows through an index"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-16-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Which range should you use to filter all of March in UTC?",
+      "options": [
+        {
+          "id": "a",
+          "text": ">= 2024-03-01 and < 2024-04-01"
+        },
+        {
+          "id": "b",
+          "text": "= 2024-03-01"
+        },
+        {
+          "id": "c",
+          "text": "<= 2024-03-01"
+        },
+        {
+          "id": "d",
+          "text": "EXTRACT MONTH=3, ignoring the year"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}
