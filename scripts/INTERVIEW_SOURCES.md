@@ -34,8 +34,7 @@ Downloaded records also contain `question_markdown`, `tables`, `code_blocks`,
 `hints`. No translation or publication happens automatically.
 
 Publication (2026-11-13, the owner's decision): the cases built from these records
-(`cases.json`) are uploaded by `deploy/push.sh` and shown on the hosted site, each with
-"Source: DataLemur" linking to the original question. The raw crawl stays local.
+(`cases.json`) are uploaded by `deploy/push.sh` and shown on the hosted site. The raw crawl stays local.
 
 ```bash
 # Short local check; an unfinished crawl exits with status 2.

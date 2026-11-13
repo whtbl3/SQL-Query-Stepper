@@ -658,26 +658,6 @@ function ProblemPicker({
   );
 }
 
-/** Credit for a problem that comes from elsewhere (2026-11-13): a copy of a DataLemur
- *  question names it as the source; the catalogue's own variants name the problem they
- *  are related to. Opens the original in a new tab. */
-function SourceLink({ exercise }: { exercise: Case }) {
-  const { provider, url } = exercise.reference ?? {};
-  if (!url || !provider) return null;
-  const copied = exercise.source !== undefined && exercise.source !== "sql-practice";
-  return (
-    <a
-      className="exercise-tag source"
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={`${exercise.reference.title} on ${provider}`}
-    >
-      {copied ? "Source" : "Related"}: {provider} ↗
-    </a>
-  );
-}
-
 /** One problem, laid out as a lesson's practice step (UnitPage + ExerciseRenderer): the page
  *  head with the way back, then the card with the brief, the editor and the result. */
 function InterviewWorkspace({
@@ -874,7 +854,6 @@ function InterviewWorkspace({
                             <PracticeStatusIcon /> {copy.done}
                           </span>
                         )}
-                        <SourceLink exercise={exercise} />
                       </p>
                     </div>
                     <div className="exercise-editor-tools">

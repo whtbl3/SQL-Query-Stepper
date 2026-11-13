@@ -114,8 +114,7 @@ trên server. `private/` (đáp án) có lên server vì backend chấm bài c�
 giờ được trả về trình duyệt.
 
 Ngoại lệ (từ 2026-11-13, theo quyết định của chủ dự án): `push.sh` upload đúng 2 file bài
-interview ngoài git, `.local/interview-sources/cases.json` (54 bài DataLemur, ghi nguồn
-"Source: DataLemur" kèm link bài gốc) và `practice.json` (122 bài sql-practice), và server
+interview ngoài git, `.local/interview-sources/cases.json` (54 bài DataLemur) và `practice.json` (122 bài sql-practice), và server
 đặt `CHALKLINE_LOCAL_INTERVIEWS=1`. Tổng cộng 192 bài. Đặt `0` rồi restart thì chỉ còn 16 bài
 gốc của app.
 

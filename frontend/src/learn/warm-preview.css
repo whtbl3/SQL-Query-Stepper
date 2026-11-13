@@ -278,8 +278,12 @@ body {
 .pill-nav {
   background-color: var(--color-bg);
 }
-.app .data td {
-  border-color: #ebe6df;
+/* The light theme's cream cell lines: bottom and right only, so the row-number column's
+   left edge stays free for the row's status colour, and never in the dark theme, where
+   the cream drew bright lines (2026-11-13). */
+:root:not([data-theme="dark"]) .app .data td {
+  border-bottom-color: #ebe6df;
+  border-right-color: #ebe6df;
 }
 
 /* Home preview: public discovery, a clear first step, then a personal continuation. */
