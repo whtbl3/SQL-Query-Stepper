@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-13-ex-01",
+      "type": "sql_read_only",
+      "title": "The previous row's price",
+      "instructions": "Context: An analyst is comparing each product's price with the one before it.\nTask: For products 1–5, return `product_id`, `unit_price`, `previous_price` taken with LAG by `product_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "LAG looks at the row before, in the order inside OVER."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-13-ex-03",
+      "type": "sql_read_only",
+      "title": "Comparing with the next row's price",
+      "instructions": "Context: An analyst is comparing each product's price with the one after it.\nTask: For products 1–5, return `product_id`, `unit_price`, `next_price` using LEAD by `product_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "LEAD looks at the row after; at the end of the partition it returns NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

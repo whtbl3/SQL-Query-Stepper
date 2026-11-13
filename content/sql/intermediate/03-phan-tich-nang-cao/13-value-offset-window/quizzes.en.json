@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-13-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where does LAG get its data from?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The row before, in the window's order"
+        },
+        {
+          "id": "b",
+          "text": "The column to the left"
+        },
+        {
+          "id": "c",
+          "text": "Another table"
+        },
+        {
+          "id": "d",
+          "text": "The last row of the database"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "LEAD takes the row after"
+        },
+        {
+          "id": "b",
+          "text": "LAST_VALUE depends on the window frame"
+        },
+        {
+          "id": "c",
+          "text": "NTH_VALUE counts positions from 1"
+        },
+        {
+          "id": "d",
+          "text": "LAG skips NULLs by itself in PostgreSQL 16"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-03",
+      "type": "matching",
+      "prompt": "Match each function with what it returns.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "LAG"
+        },
+        {
+          "id": "l2",
+          "text": "LEAD"
+        },
+        {
+          "id": "l3",
+          "text": "LAST_VALUE"
+        },
+        {
+          "id": "l4",
+          "text": "NTH_VALUE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The end of the frame"
+        },
+        {
+          "id": "r2",
+          "text": "The row before"
+        },
+        {
+          "id": "r3",
+          "text": "The Nth position in the frame"
+        },
+        {
+          "id": "r4",
+          "text": "The row after"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Without an explicit frame, is LAST_VALUE always the last row of the partition?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-14-ex-01",
+      "type": "sql_read_only",
+      "title": "Reviewing RANK and DENSE_RANK",
+      "instructions": "Context: The manager wants products ranked by price.\nTask: For products 1–5, return `product_id`, `unit_price`, `price_rank` and `dense_rank` by `unit_price` DESC (equal prices share a rank); display by price descending and `product_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY unit_price DESC, product_id;",
+      "hints": [
+        "The editor runs RANK and DENSE_RANK."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-14-ex-03",
+      "type": "sql_read_only",
+      "title": "Counting orders per status, keeping the detail",
+      "instructions": "Context: The manager wants each order shown with the size of its status group.\nTask: For orders 1–5, return `order_id`, `status`, and `status_count`, the number of rows with the same status in this set; sort by `order_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
+      "hints": [
+        "Use COUNT(*) OVER(PARTITION BY status)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

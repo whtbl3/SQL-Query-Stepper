@@ -277,7 +277,8 @@
     "sql-intermediate-conditional-aggregation": {
       "sql-intermediate-10-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "FILTER limits the input of the one aggregate it follows; other aggregates in the query still see every row."
       },
       "sql-intermediate-10-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -285,7 +286,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "SUM(CASE) counts by condition, FILTER belongs to one aggregate and NULLIF guards the denominator. On an empty set SUM returns NULL, not 0."
       },
       "sql-intermediate-10-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -293,17 +295,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "WHERE filters the whole query, FILTER one aggregate, and COUNT(o.order_id) counts only real orders."
       },
       "sql-intermediate-10-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "36 × 100 / 120 = 30%."
       }
     },
     "sql-intermediate-ranking-window": {
       "sql-intermediate-11-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "c"
+        "correct_option_id": "c",
+        "explanation_en": "ROW_NUMBER numbers every row uniquely, even when values tie."
       },
       "sql-intermediate-11-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -311,7 +316,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "RANK leaves gaps, DENSE_RANK does not, and PARTITION BY ranks each group on its own. Window functions cannot go in WHERE at the same level."
       },
       "sql-intermediate-11-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -319,17 +325,20 @@
           "l1": "r2",
           "l2": "r1",
           "l3": "r3"
-        }
+        },
+        "explanation_en": "ROW_NUMBER is unique, RANK leaves gaps after ties and DENSE_RANK does not."
       },
       "sql-intermediate-11-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "With ties, RANK can give several rows rank 1 or 2; ROW_NUMBER guarantees at most two rows."
       }
     },
     "sql-intermediate-aggregate-window": {
       "sql-intermediate-12-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "With OVER, every detail row stays and carries the total; without it, the rows collapse into one."
       },
       "sql-intermediate-12-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -337,7 +346,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "PARTITION BY groups, ORDER BY orders and the frame takes the current row plus up to two before. PRECEDING counts rows, not days."
       },
       "sql-intermediate-12-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -345,17 +355,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "PARTITION BY splits, ORDER BY orders, and the frame picks the rows the function sees."
       },
       "sql-intermediate-12-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "Adding everything from the first row up to the current row is a running total."
       }
     },
     "sql-intermediate-value-offset-window": {
       "sql-intermediate-13-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "LAG reads the previous row in the order set inside OVER."
       },
       "sql-intermediate-13-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -363,7 +376,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "LEAD looks forward, LAST_VALUE reads the end of the frame and NTH_VALUE counts from 1. PostgreSQL 16 has no IGNORE NULLS for LAG."
       },
       "sql-intermediate-13-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -372,17 +386,20 @@
           "l2": "r4",
           "l3": "r1",
           "l4": "r3"
-        }
+        },
+        "explanation_en": "LAG looks back, LEAD forward, LAST_VALUE at the end of the frame and NTH_VALUE at position N."
       },
       "sql-intermediate-13-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "No: with ORDER BY, the default frame ends at the current row and its peers, so LAST_VALUE can return the current row's value."
       }
     },
     "sql-intermediate-distribution-window": {
       "sql-intermediate-14-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "NTILE(4) deals rows into four groups whose sizes differ by at most one."
       },
       "sql-intermediate-14-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -390,7 +407,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "PERCENT_RANK is (RANK − 1)/(N − 1), CUME_DIST is cumulative, and NTILE balances group sizes even across ties. The ORDER BY direction changes every result."
       },
       "sql-intermediate-14-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -398,11 +416,13 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "NTILE makes even groups, PERCENT_RANK places a rank between 0 and 1, and CUME_DIST gives the cumulative share."
       },
       "sql-intermediate-14-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "PostgreSQL returns 0 for a single-row partition."
       }
     },
     "sql-intermediate-advanced-grouping": {

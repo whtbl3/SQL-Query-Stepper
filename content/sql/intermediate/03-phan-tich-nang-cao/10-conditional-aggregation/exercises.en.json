@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-10-ex-01",
+      "type": "sql_read_only",
+      "title": "A combined status report",
+      "instructions": "Context: The manager wants every status figure on one row.\nTask: Return `total_orders`, `completed_orders`, `shipped_orders`, `cancelled_orders` for the whole `orders` table using conditional aggregation.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
+      "hints": [
+        "Give each COUNT a FILTER on the status."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-10-ex-03",
+      "type": "sql_read_only",
+      "title": "The completed share",
+      "instructions": "Context: The manager wants to know what share of orders are completed.\nTask: Return `total_orders` and `completed_percentage` as a percentage (rounded to two decimals) over all `orders`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT COUNT(*) AS total_orders\nFROM orders;",
+      "hints": [
+        "Use FILTER, decimal division and NULLIF."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

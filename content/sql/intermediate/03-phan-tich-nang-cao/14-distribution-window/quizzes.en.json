@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-14-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does NTILE(4) do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Splits the rows into 4 groups of about the same size"
+        },
+        {
+          "id": "b",
+          "text": "Computes exact quartile cut-offs"
+        },
+        {
+          "id": "c",
+          "text": "Deletes duplicate rows"
+        },
+        {
+          "id": "d",
+          "text": "Works out a running total"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PERCENT_RANK is based on RANK"
+        },
+        {
+          "id": "b",
+          "text": "CUME_DIST measures a cumulative share"
+        },
+        {
+          "id": "c",
+          "text": "NTILE can put two equal prices into two groups"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY does not affect the distribution"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-03",
+      "type": "matching",
+      "prompt": "Match each function with what it measures.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "NTILE"
+        },
+        {
+          "id": "l2",
+          "text": "PERCENT_RANK"
+        },
+        {
+          "id": "l3",
+          "text": "CUME_DIST"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The cumulative share"
+        },
+        {
+          "id": "r2",
+          "text": "Groups of about the same number of rows"
+        },
+        {
+          "id": "r3",
+          "text": "The relative position of a rank"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What is PERCENT_RANK in a partition with only one row?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "NULL"
+        },
+        {
+          "id": "d",
+          "text": "100"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

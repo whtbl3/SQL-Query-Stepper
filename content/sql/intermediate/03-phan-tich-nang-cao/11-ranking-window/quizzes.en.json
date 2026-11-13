@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-11-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which function gives each row a unique sequence number?",
+      "options": [
+        {
+          "id": "a",
+          "text": "RANK"
+        },
+        {
+          "id": "b",
+          "text": "DENSE_RANK"
+        },
+        {
+          "id": "c",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "d",
+          "text": "COUNT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "RANK can skip numbers after a tie"
+        },
+        {
+          "id": "b",
+          "text": "DENSE_RANK does not skip numbers after a tie"
+        },
+        {
+          "id": "c",
+          "text": "PARTITION BY splits rows into independent groups"
+        },
+        {
+          "id": "d",
+          "text": "ROW_NUMBER can be used directly in WHERE at the same level"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-03",
+      "type": "matching",
+      "prompt": "Match each function with how it numbers rows.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "l2",
+          "text": "RANK"
+        },
+        {
+          "id": "l3",
+          "text": "DENSE_RANK"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Ties share a rank, with gaps"
+        },
+        {
+          "id": "r2",
+          "text": "A unique sequence number"
+        },
+        {
+          "id": "r3",
+          "text": "Ties share a rank, without gaps"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "To keep at most 2 rows per group by filtering rn<=2, which function should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "b",
+          "text": "RANK"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

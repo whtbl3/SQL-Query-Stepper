@@ -2,6 +2,8 @@ schema_version: 1
 id: sql-intermediate-phan-tich-nang-cao
 title: Tổng hợp điều kiện và Window Functions
 description: Tính chỉ số, thứ hạng, giá trị lệch và phân phối theo cửa sổ.
+title_en: Conditional aggregation and window functions
+description_en: Measures, ranks, offsets and distributions calculated over windows.
 order: 3
 lessons:
 - 10-conditional-aggregation
