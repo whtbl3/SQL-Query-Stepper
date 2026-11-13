@@ -33,6 +33,7 @@ frontend/e2e/.auth.json
 # Review bundles, imports and local tool folders: kept on this machine, not in the repo.
 /*.zip
 /.local/imports/
+/.local/accounts.sqlite3*
 /.agents/
 /.codex/
 /.hallmark/

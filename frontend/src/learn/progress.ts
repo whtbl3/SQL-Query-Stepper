@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dayOf, readDays, recordDays, writeDays } from "./activity";
+import { PROGRESS_SYNCED, progressChanged } from "./cloud";
 import { moveExerciseKeys } from "./exerciseKeys";
 import { moveDays, moveKeys, moveLast } from "./migrate";
 
@@ -105,6 +106,7 @@ export function loadProgress(readOnly = false): Progress {
 function write(progress: Progress): void {
   try {
     localStorage.setItem(KEY, JSON.stringify({ v: VERSION, ...progress }));
+    progressChanged();
   } catch {
     // Not remembered; progress still counts for this visit.
   }
@@ -119,6 +121,12 @@ export function useProgress(
   useEffect(() => {
     if (wasReadOnly.current && !readOnly) setProgress(loadProgress(false));
     wasReadOnly.current = readOnly;
+  }, [readOnly]);
+  // A Google account's progress merged in (spec 059): read it again.
+  useEffect(() => {
+    const reread = () => setProgress(loadProgress(readOnly));
+    window.addEventListener(PROGRESS_SYNCED, reread);
+    return () => window.removeEventListener(PROGRESS_SYNCED, reread);
   }, [readOnly]);
   const update = useCallback(
     (change: (p: Progress) => Progress) => {

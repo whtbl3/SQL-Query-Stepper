@@ -85,8 +85,8 @@ deploy/push.sh chalkline
 ```
 
 Build, upload phần đã đổi, cập nhật thư viện Python, restart app (mất vài giây). Ai đang làm
-bài sẽ mất bảng tự thêm trong Sandbox (Sandbox lưu trong RAM); tiến độ học không mất vì lưu
-trong trình duyệt. Nên cập nhật ngoài giờ học.
+bài sẽ mất bảng tự thêm trong Sandbox (Sandbox lưu trong RAM); không ai bị đăng xuất, và
+tiến độ học không mất (lưu trong trình duyệt, và trên server với tài khoản Google). Nên cập nhật ngoài giờ học.
 
 Nội dung bài học thay đổi → chỉ cần `push.sh`. Dữ liệu PostgreSQL (`datasets/sales_orders_v1`)
 thay đổi → hỏi lại trước khi làm, cluster trên server không tự migrate.
@@ -105,6 +105,40 @@ trình duyệt chỉ thấy một địa chỉ (cookie hoạt động bình thư
 - Máy mới: `npx vercel login`, rồi chạy `deploy/push-vercel.sh` một lần; tên thư mục
   `chalklinedata` chính là tên project trên Vercel.
 - Nếu đổi tên miền của server Oracle, sửa `destination` trong `deploy/vercel/vercel.json`.
+
+## Đăng nhập bằng Google (spec 059)
+
+Màn hình đăng nhập hiện **Continue with Google** khi server có đủ 3 biến trong
+`~/chalkline/.env`. Tài khoản chung (`STEPWISE_USER`) vẫn dùng được. Phiên đăng nhập, tài
+khoản Google và tiến độ học của từng người lưu trong `~/chalkline/.local/accounts.sqlite3`
+trên server (`push.sh` không đụng tới), nên deploy hay restart không ai bị đăng xuất.
+
+Tạo OAuth client (làm một lần, miễn phí):
+
+1. Mở <https://console.cloud.google.com/>, tạo project mới, ví dụ `chalkline`.
+2. **APIs & Services → OAuth consent screen** (hoặc **Google Auth Platform → Branding**):
+   - User type: **External**. App name `Chalkline`, điền email hỗ trợ và email liên hệ.
+   - **Audience**: bấm **Publish app** (đưa sang *In production*). Nếu để *Testing* thì chỉ
+     những email có trong danh sách *Test users* đăng nhập được. App chỉ xin
+     `openid email profile`, nên không phải chờ Google duyệt.
+3. **Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**.
+   - Authorized JavaScript origins: `https://chalklinedata.vercel.app`
+   - Authorized redirect URIs: `https://chalklinedata.vercel.app/api/auth/google/callback`
+   - **Create**, rồi copy *Client ID* và *Client secret*.
+4. Thêm vào `.env` trên server, rồi restart:
+   ```bash
+   ssh chalkline
+   nano ~/chalkline/.env
+   #   CHALKLINE_PUBLIC_URL=https://chalklinedata.vercel.app
+   #   CHALKLINE_GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+   #   CHALKLINE_GOOGLE_CLIENT_SECRET=....
+   sudo systemctl restart chalkline
+   ```
+5. Thử: `curl -s https://chalklinedata.vercel.app/api/auth/providers` phải ra `"google":true`.
+
+Đổi tên miền thì sửa `CHALKLINE_PUBLIC_URL` và redirect URI trong Google cho khớp.
+Sao lưu tài khoản: `scp chalkline:chalkline/.local/accounts.sqlite3 ~/`.
 
 ## Không bao giờ lên server
 
@@ -135,8 +169,9 @@ gốc của app.
 
 ## Giới hạn hiện tại
 
-- Một tài khoản đăng nhập chung cho mọi người (`STEPWISE_USER` / `STEPWISE_PASSWORD`).
-- Chạy đúng **1 worker**: phiên đăng nhập và Sandbox của từng trình duyệt nằm trong RAM của
-  tiến trình. Đừng thêm `--workers`.
+- Ngoài Google, chỉ có một tài khoản chung (`STEPWISE_USER` / `STEPWISE_PASSWORD`); tài
+  khoản chung không lưu tiến độ lên server (nhiều người dùng chung).
+- Chạy đúng **1 worker**: Sandbox của từng trình duyệt nằm trong RAM của tiến trình (phiên
+  đăng nhập thì đã lưu ở SQLite). Đừng thêm `--workers`.
 - Mỗi trình duyệt một Sandbox riêng (tối đa 200, tự đóng sau 30 phút không dùng); chấm bài
   PostgreSQL 4 lượt song song, Interview 4 lượt, quá thì xếp hàng tối đa 5 giây.

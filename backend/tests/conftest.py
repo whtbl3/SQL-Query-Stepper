@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 import duckdb
 import pytest
@@ -9,6 +10,14 @@ os.environ["CHALKLINE_LOCAL_INTERVIEWS"] = "0"
 from sqlstepper.csvfile import parse_csv
 from sqlstepper.engine import RID, Engine, ParsedTable
 from sqlstepper.markdown import parse_markdown_table
+
+# Read when first used, so set here: sessions and accounts (spec 059) go to a file of
+# the test run's own, never .local, and Google sign-in starts unset.
+os.environ["CHALKLINE_ACCOUNTS_DB"] = os.path.join(
+    tempfile.mkdtemp(prefix="chalkline-accounts-"), "accounts.sqlite3"
+)
+for _google in ("CLIENT_ID", "CLIENT_SECRET"):
+    os.environ.pop(f"CHALKLINE_GOOGLE_{_google}", None)
 
 CUSTOMERS = """
 | customer_id | name  |

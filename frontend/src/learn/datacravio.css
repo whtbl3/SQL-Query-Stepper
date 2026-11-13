@@ -636,6 +636,33 @@
   align-self: center;
   min-height: 36px;
 }
+/* Continue with Google (spec 059): the theme's own button, with Google's "G" in its colours;
+   then a rule naming the shared account below it. */
+.ui .sign-in-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: var(--space-sm);
+  border-radius: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ui .sign-in-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: var(--space-xs) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.ui .sign-in-or::before,
+.ui .sign-in-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-line);
+}
 @media (max-width: 720px) {
   .ui .sign-in-card {
     grid-template-columns: minmax(0, 1fr);

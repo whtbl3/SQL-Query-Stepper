@@ -1,3 +1,4 @@
+import { progressChanged } from "./cloud";
 import { unitById } from "./curriculum";
 import type { Progress } from "./progress";
 
@@ -78,6 +79,7 @@ export function readDays(): Days {
 export function writeDays(days: Days): void {
   try {
     localStorage.setItem(DAYS_KEY, JSON.stringify(days));
+    progressChanged();
   } catch {
     // Not remembered; the streak simply does not grow on this visit.
   }

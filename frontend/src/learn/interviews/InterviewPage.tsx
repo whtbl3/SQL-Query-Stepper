@@ -19,6 +19,7 @@ import "../code-surface.css";
 import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
+import { PROGRESS_SYNCED, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
 import { Md } from "./Md";
 import "./interviews.css";
@@ -333,6 +334,12 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   const [topic, setTopic] = useState<string | null>(null);
   const [difficulty, setDifficulty] = useState<string | null>(null);
   const [passed, setPassed] = useState(savedPasses);
+  // A Google account's passes merged in (spec 059).
+  useEffect(() => {
+    const reread = () => setPassed(savedPasses());
+    window.addEventListener(PROGRESS_SYNCED, reread);
+    return () => window.removeEventListener(PROGRESS_SYNCED, reread);
+  }, []);
   const copy = COPY[lang];
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed library request.
   useEffect(() => {
@@ -380,6 +387,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
           setPassed((before) => {
             const next = [...new Set([...before, caseId])];
             save("chalkline.interviews.passed", JSON.stringify(next));
+            progressChanged();
             return next;
           });
         }}

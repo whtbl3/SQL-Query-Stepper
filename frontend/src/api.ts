@@ -209,21 +209,42 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 /** Sent on window when the server says there is no session (spec 043). */
 export const SIGNED_OUT = "stepwise:signed-out";
 
-/** Signs in with the local account; throws ApiError ("Wrong name or password") if wrong. */
-export function signIn(name: string, password: string): Promise<{ name: string }> {
+/** Who is signed in: a name, and whether it is a learner's own (Google) account (spec 059). */
+export interface SessionInfo {
+  name: string;
+  personal: boolean;
+}
+
+/** Signs in with the shared account; throws ApiError ("Wrong name or password") if wrong. */
+export function signIn(name: string, password: string): Promise<SessionInfo> {
   return request("POST", "/api/session", { name, password });
 }
+
+/** Whether "Continue with Google" can be offered (spec 059). */
+export async function googleSignInReady(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/auth/providers");
+    if (!response.ok) return false;
+    return Boolean(((await response.json()) as { google?: boolean }).google);
+  } catch {
+    return false;
+  }
+}
+
+/** Where "Continue with Google" goes; the server returns the browser to `next`. */
+export const googleSignInHref = (next: string) =>
+  `/api/auth/google/start?next=${encodeURIComponent(next)}`;
 
 export function signOut(): Promise<unknown> {
   return request("DELETE", "/api/session");
 }
 
-/** The signed-in name, or null without a session. Never raises the signed-out event. */
-export async function currentSession(): Promise<string | null> {
+/** Who is signed in, or null without a session. Never raises the signed-out event. */
+export async function currentSession(): Promise<SessionInfo | null> {
   const response = await fetch("/api/session");
   if (!response.ok) return null;
-  const data = (await response.json()) as { name: string };
-  return data.name;
+  const data = (await response.json()) as { name: string; personal?: boolean };
+  return { name: data.name, personal: Boolean(data.personal) };
 }
 
 const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);

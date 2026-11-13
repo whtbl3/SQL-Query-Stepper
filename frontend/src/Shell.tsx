@@ -44,7 +44,15 @@ export function Shell() {
   const [progress, update] = useProgress(route.name === "draft-preview");
   const { session, enter, leave } = useSession();
   // The bar's "Sign in": the sign-in screen over the page you are on, until you sign in.
-  const [asked, setAsked] = useState(false);
+  // Google sent the learner back without a sign-in (spec 059): say so on the sign-in screen.
+  const [googleFailed] = useState(() => {
+    const failed = new URLSearchParams(window.location.search).get("signin") === "failed";
+    if (failed) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+    return failed;
+  });
+  const [asked, setAsked] = useState(googleFailed);
   const signedIn = session.state === "in";
   useEffect(() => {
     if (signedIn) setAsked(false);
@@ -93,6 +101,7 @@ export function Shell() {
         />
         <SignIn
           onSignIn={enter}
+          googleFailed={googleFailed}
           reason={locked ? "Sign in to open the Intermediate and Advanced lessons." : null}
           onCancel={asked && !locked ? () => setAsked(false) : null}
         />

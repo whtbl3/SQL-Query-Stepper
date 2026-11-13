@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, interview_api, sandboxes
+from sqlstepper import auth, google_auth, interview_api, sandboxes
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
@@ -43,6 +43,7 @@ app.include_router(pg_router)
 app.include_router(quiz_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
+app.include_router(google_auth.router)
 # A fixed engine for every Sandbox request (tests set one); None in the app, where each
 # browser has its own Sandbox (sandboxes.py).
 engine: Engine | None = None
@@ -131,6 +132,11 @@ class CheckIn(BaseModel):
 class SessionIn(BaseModel):
     name: str
     password: str
+
+
+class ProgressIn(BaseModel):
+    # The browser's progress keys (spec 059); others are dropped, the whole kept small.
+    data: dict[str, str]
 
 
 class _TooLarge(ValueError):
@@ -314,7 +320,7 @@ def check(body: CheckIn, request: Request):
 def sign_in(body: SessionIn):
     if not auth.check(body.name, body.password):
         return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
-    response = JSONResponse({"name": body.name})
+    response = JSONResponse({"name": body.name, "personal": False})
     # No max-age: the cookie lasts as long as the browser session.
     response.set_cookie(
         auth.COOKIE, auth.open_session(body.name), httponly=True, samesite="lax", path="/"
@@ -325,12 +331,46 @@ def sign_in(body: SessionIn):
 
 @app.get("/api/session")
 def session(request: Request):
-    name = auth.name_of(request.cookies.get(auth.COOKIE))
-    if name is None:
+    account = auth.account_of(request.cookies.get(auth.COOKIE))
+    if account is None:
         response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
         response.delete_cookie(auth.HINT, path="/")
         return response
-    return {"name": name}
+    return {"name": account.name, "personal": account.personal}
+
+
+def _personal(request: Request) -> auth.Account | JSONResponse:
+    account = auth.account_of(request.cookies.get(auth.COOKIE))
+    if account is None:
+        return JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+    if not account.personal:
+        return JSONResponse(
+            {"error": "The shared account keeps no progress", "kind": "auth"}, status_code=403
+        )
+    return account
+
+
+@app.get("/api/progress")
+def get_progress(request: Request):
+    """A Google account's progress (spec 059), as the browser's progress keys."""
+    account = _personal(request)
+    if isinstance(account, JSONResponse):
+        return account
+    assert account.user_id is not None
+    return {"data": auth.progress_of(account.user_id)}
+
+
+@app.put("/api/progress")
+def put_progress(body: ProgressIn, request: Request):
+    account = _personal(request)
+    if isinstance(account, JSONResponse):
+        return account
+    assert account.user_id is not None
+    try:
+        auth.save_progress(account.user_id, body.data)
+    except ValueError:
+        return JSONResponse({"error": "Progress is too large", "kind": "limit"}, status_code=413)
+    return {"saved": True}
 
 
 @app.delete("/api/session")

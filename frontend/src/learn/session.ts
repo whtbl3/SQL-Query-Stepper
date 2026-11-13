@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { SIGNED_OUT, currentSession, signIn, signOut } from "../api";
+import { startSync, stopSync } from "./cloud";
 
 /** Who is signed in (spec 043): checking while the server is asked, then out or in. */
-export type Session = { state: "checking" } | { state: "out" } | { state: "in"; name: string };
+export type Session =
+  | { state: "checking" }
+  | { state: "out" }
+  | { state: "in"; name: string; personal?: boolean };
 
 function hintedName(): string | null {
   const found = document.cookie.split("; ").find((c) => c.startsWith("stepwise_user="));
   if (!found) return null;
   try {
-    return decodeURIComponent(found.slice("stepwise_user=".length)) || null;
+    // The server quotes the name (a Google name may hold spaces or accents).
+    return decodeURIComponent(found.slice("stepwise_user=".length).replace(/^"|"$/g, "")) || null;
   } catch {
     return null;
   }
@@ -25,14 +30,20 @@ export function useSession() {
   useEffect(() => {
     let live = true;
     currentSession()
-      .then((name) => {
-        if (live) setSession(name ? { state: "in", name } : { state: "out" });
+      .then((info) => {
+        if (!live) return;
+        setSession(info ? { state: "in", ...info } : { state: "out" });
+        // A learner's own account keeps their progress (spec 059).
+        if (info?.personal) void startSync().catch(() => undefined);
       })
       .catch(() => {
         if (live) setSession({ state: "out" });
       });
     // Any API call that finds the session gone signs the page out.
-    const out = () => setSession({ state: "out" });
+    const out = () => {
+      void stopSync();
+      setSession({ state: "out" });
+    };
     window.addEventListener(SIGNED_OUT, out);
     return () => {
       live = false;
@@ -42,11 +53,12 @@ export function useSession() {
 
   const enter = useCallback(async (name: string, password: string) => {
     const signed = await signIn(name, password);
-    setSession({ state: "in", name: signed.name });
+    setSession({ state: "in", ...signed });
   }, []);
 
   const leave = useCallback(async () => {
     try {
+      await stopSync();
       await signOut();
     } finally {
       setSession({ state: "out" });

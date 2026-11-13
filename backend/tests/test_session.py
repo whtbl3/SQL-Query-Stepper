@@ -22,8 +22,8 @@ def client(monkeypatch) -> TestClient:
 def test_the_default_account_signs_in(client):
     r = client.post("/api/session", json={"name": "admin", "password": "admin"})
     assert r.status_code == 200
-    assert r.json() == {"name": "admin"}
-    assert client.get("/api/session").json() == {"name": "admin"}
+    assert r.json() == {"name": "admin", "personal": False}
+    assert client.get("/api/session").json() == {"name": "admin", "personal": False}
 
 
 def test_a_wrong_name_or_password_says_the_same_and_signs_nothing_in(client):
@@ -43,7 +43,7 @@ def test_the_account_comes_from_the_environment(client, monkeypatch):
         client.post("/api/session", json={"name": "admin", "password": "admin"}).status_code == 401
     )
     r = client.post("/api/session", json={"name": "phuc", "password": "s3cret"})
-    assert r.json() == {"name": "phuc"}
+    assert r.json() == {"name": "phuc", "personal": False}
 
 
 def test_the_steppers_api_is_open_without_a_session(client):

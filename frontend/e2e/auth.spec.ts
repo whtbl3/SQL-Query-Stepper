@@ -86,3 +86,77 @@ test("the bar's Sign in offers the screen, and Not now goes back", async ({ page
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect(page.locator(".lesson-row").first()).toBeVisible();
 });
+
+test("Continue with Google shows only when the server has it set up (spec 059)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
+  await expect(page.locator(".sign-in-google")).toHaveCount(0);
+
+  await page.route("/api/auth/providers", (route) =>
+    route.fulfill({ json: { password: true, google: true } }),
+  );
+  await page.goto("/#/course/intermediate");
+  await page.reload();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const google = page.getByRole("link", { name: "Continue with Google" });
+  await expect(google).toBeVisible();
+  expect(await google.getAttribute("href")).toBe(
+    `/api/auth/google/start?next=${encodeURIComponent("/#/course/intermediate")}`,
+  );
+  // The shared account's form stays below it.
+  await expect(page.getByLabel("Password")).toBeVisible();
+});
+
+test("a Google sign-in that did not finish opens the sign-in screen saying so", async ({
+  page,
+}) => {
+  await page.goto("/?signin=failed#/");
+  await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText("Google sign-in did not finish. Try again.");
+  expect(new URL(page.url()).search).toBe("");
+});
+
+test("a Google account's progress is merged in and sent back (spec 059)", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({ v: 2, done: ["basic-01/learn"], skipped: [], last: "basic-01/learn" }),
+    );
+  });
+  await page.route("/api/session", (route) =>
+    route.fulfill({ json: { name: "Lan", personal: true } }),
+  );
+  const sent: Record<string, string>[] = [];
+  await page.route("/api/progress", (route) => {
+    if (route.request().method() === "PUT") {
+      sent.push(route.request().postDataJSON().data);
+      return route.fulfill({ json: { saved: true } });
+    }
+    return route.fulfill({
+      json: {
+        data: {
+          "sqlstepper.progress": JSON.stringify({
+            v: 2,
+            done: ["basic-02/learn"],
+            skipped: [],
+            last: null,
+          }),
+          "chalkline.interviews.passed": JSON.stringify(["second-salary"]),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
+  const merged = JSON.parse(sent[0]["sqlstepper.progress"]);
+  expect(merged.done.sort()).toEqual(["basic-01/learn", "basic-02/learn"]);
+  expect(merged.last).toBe("basic-01/learn");
+  expect(await page.evaluate(() => localStorage.getItem("chalkline.interviews.passed"))).toBe(
+    JSON.stringify(["second-salary"]),
+  );
+});
