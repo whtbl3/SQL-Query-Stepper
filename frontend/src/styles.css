@@ -1430,10 +1430,17 @@ kbd {
   font-family: var(--font-mono);
 }
 
+/* Each input table in its own frame (2026-11-13), as a practice result pane is: its cells
+   carry only inner hairlines now, so the frame draws the outer edge. */
 .join-input-scroll {
   max-height: 360px;
   overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   border-radius: var(--radius);
+}
+
+.join-input-scroll tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* Join steps start plain. Pointing at a row lights up every row with the same key in all
