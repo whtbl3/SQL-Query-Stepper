@@ -90,10 +90,16 @@ thay đổi → hỏi lại trước khi làm, cluster trên server không tự 
 
 ## Không bao giờ lên server
 
-`push.sh` loại ra: `.env` (mật khẩu), `.local/` (cluster Postgres ở máy và câu hỏi interview
-crawl về), `.git`, `node_modules`, `.venv`. Trên server luôn đặt `CHALKLINE_LOCAL_INTERVIEWS=0`
-và **không** bật `CHALKLINE_ENABLE_DRAFT_GRADING`. `private/` (đáp án) có lên server vì
-backend chấm bài cần nó, nhưng không bao giờ được trả về trình duyệt.
+`push.sh` loại ra: `.env` (mật khẩu), `.local/` (cluster Postgres ở máy, file crawl thô
+`datalemur.json`), `.git`, `node_modules`, `.venv`. **Không** bật `CHALKLINE_ENABLE_DRAFT_GRADING`
+trên server. `private/` (đáp án) có lên server vì backend chấm bài cần nó, nhưng không bao
+giờ được trả về trình duyệt.
+
+Ngoại lệ (từ 2026-11-13, theo quyết định của chủ dự án): `push.sh` upload đúng 2 file bài
+interview ngoài git, `.local/interview-sources/cases.json` (54 bài DataLemur, ghi nguồn
+"Source: DataLemur" kèm link bài gốc) và `practice.json` (122 bài sql-practice), và server
+đặt `CHALKLINE_LOCAL_INTERVIEWS=1`. Tổng cộng 192 bài. Đặt `0` rồi restart thì chỉ còn 16 bài
+gốc của app.
 
 ## Khi có sự cố
 

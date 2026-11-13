@@ -16,9 +16,10 @@ API, `/_next/data`, browser automation, cookies, or credentials.
 
 Both pages embed their data in the HTML document itself (the inline `__NEXT_DATA__`
 script). The crawler reads that first, because the rendered DOM drops inline code such as
-table names; it falls back to the DOM parser when the script is missing. Only the question
-statement is kept: the solution explanation, reference query, and hints are never copied,
-and the site's closing boilerplate paragraphs are removed. Each structured table carries
+table names; it falls back to the DOM parser when the script is missing. From the embedded
+data it also keeps the public solution explanation (`solution_markdown`), reference query
+(`solution_query`) and hints (`hints`); the DOM fallback keeps the question statement only.
+The site's closing boilerplate paragraphs are removed. Each structured table carries
 the table `name` taken from its heading. The DOM fallback stops before Solution,
 Discussion, or Submissions.
 Premium entries retain catalogue metadata; protected content is not requested. An
@@ -29,8 +30,12 @@ Output defaults to `.local/interview-sources/datalemur.json` (git ignored). Each
 contains `slug`, `url`, `title`, `company`, `category`, `difficulty`, `access`, and `status`.
 Downloaded records also contain `question_markdown`, `tables`, `code_blocks`,
 `page_heading`, `fetched_at`, `html_sha256`, and, from embedded data, `served_tables`,
-`runtimes`, and `source_updated_at`. No translation or publication happens
-automatically.
+`runtimes`, `source_updated_at`, `starter_query`, `solution_markdown`, `solution_query` and
+`hints`. No translation or publication happens automatically.
+
+Publication (2026-11-13, the owner's decision): the cases built from these records
+(`cases.json`) are uploaded by `deploy/push.sh` and shown on the hosted site, each with
+"Source: DataLemur" linking to the original question. The raw crawl stays local.
 
 ```bash
 # Short local check; an unfinished crawl exits with status 2.

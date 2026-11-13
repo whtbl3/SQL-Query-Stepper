@@ -25,6 +25,15 @@ sys.path.insert(0, str(ROOT / "backend"))
 interview_api = importlib.import_module("sqlstepper.interview_api")
 
 OUT = ROOT / ".local/interview-sources/practice.json"
+# English for the notes written in Vietnamese (2026-11-13): explanation.en takes these, and
+# explanation.vi keeps the notes as written. Notes already in English need no entry.
+ENGLISH = {
+    key: lines
+    for key, lines in json.loads(
+        (ROOT / "scripts/practice_explanations_en.json").read_text(encoding="utf-8")
+    ).items()
+    if not key.startswith("_")
+}
 SKIP = {"func", "dml"}  # functions, procedures, triggers and DML: not one SELECT (spec 054)
 MINUTES = {"Easy": 10, "Medium": 20, "Hard": 30}
 # The group's tag as the library shows it; the three shared with the catalogue use its names.
@@ -281,7 +290,7 @@ def build(repo: Path) -> tuple[list[dict], list[tuple[str, str]]]:
                 "hidden_tests": hidden_of(repo / "hidden" / group / path.name),
                 "forbid": forbid,
                 "solution": sql,
-                "explanation": {"vi": notes, "en": notes},
+                "explanation": {"vi": notes, "en": ENGLISH.get(f"sp-{group}-{number}", notes)},
                 "runnable": True,
                 "gradable": bool(expected),
             }

@@ -52,8 +52,9 @@ if [[ ! -f "$app/.env" ]]; then
 # Server settings (deploy/setup-server.sh). Never commit this file.
 STEPWISE_USER=admin
 STEPWISE_PASSWORD=$password
-# The crawled interview questions are for local study only: never on the public site.
-CHALKLINE_LOCAL_INTERVIEWS=0
+# The interview problems outside git (.local/interview-sources: the DataLemur copies and
+# the sql-practice set, uploaded by push.sh) are shown; 0 shows only the catalogue's own.
+CHALKLINE_LOCAL_INTERVIEWS=1
 EOF
   echo "Created $app/.env  ->  sign in with  admin / $password"
 else

@@ -2,9 +2,9 @@
 # Upload the app from this machine to the server, then restart it.
 #   deploy/push.sh ubuntu@<server-ip>
 # Builds the frontend here (the server needs no Node), then copies the code with rsync.
-# Never copies: secrets (.env), .local (the local Postgres cluster and the crawled interview
-# questions), virtualenvs, node_modules, git and test output. On the server, .env, .local
-# and backend/.venv stay as they are.
+# Never copies: secrets (.env), .local (the local Postgres cluster, the raw crawl), except
+# the two interview problem files below, virtualenvs, node_modules, git and test output.
+# On the server, .env, .local and backend/.venv stay as they are.
 set -euo pipefail
 
 target="${1:?Usage: deploy/push.sh user@host}"
@@ -38,6 +38,18 @@ rsync -az --delete \
   "$app_dir/" "$target:$remote_dir/"
 # .env.example is left out by the .env.* pattern; it carries no secret.
 rsync -az "$app_dir/.env.example" "$target:$remote_dir/.env.example"
+
+# The interview problems kept outside git (2026-11-13: published by the owner's choice):
+# the DataLemur copies and the sql-practice set. Only these two files go; the raw crawl
+# (datalemur.json) and the rest of .local, such as the Postgres cluster, never do.
+interviews=()
+for name in cases.json practice.json; do
+  [[ -f "$app_dir/.local/interview-sources/$name" ]] && interviews+=("$app_dir/.local/interview-sources/$name")
+done
+if [[ ${#interviews[@]} -gt 0 ]]; then
+  ssh "$target" "mkdir -p ~/$remote_dir/.local/interview-sources"
+  rsync -az "${interviews[@]}" "$target:$remote_dir/.local/interview-sources/"
+fi
 
 echo "==> Updating Python packages and restarting"
 ssh "$target" bash -s <<'REMOTE'
