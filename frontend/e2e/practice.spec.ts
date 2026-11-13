@@ -120,11 +120,8 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.locator(".iv-verdict")).toHaveAttribute("data-grading-status", "correct");
   await expect(page.locator(".iv-verdict")).toContainText(/(\d+)\/\1 test cases passed/);
-  await page.getByRole("button", { name: "VI", exact: true }).click();
-  await expect(page.locator(".iv-unit")).toHaveAttribute("lang", "vi");
-  // The labels stay English; only the problem's own text changes.
-  await expect(page.getByRole("button", { name: "Show answer", exact: true })).toHaveCount(0);
-  await expect(editor).toHaveText(sql);
+  // English only: no VI / EN switch (2026-11-12).
+  await expect(page.locator(".iv-language")).toHaveCount(0);
   await page.reload();
   await expect(editor).toHaveText(sql);
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();

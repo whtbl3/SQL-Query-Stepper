@@ -270,13 +270,13 @@ function savedPasses(): string[] {
     return [];
   }
 }
-/** The workspace's words: English in both (spec 056); the VI / EN switch changes only the
- *  problem's own text. */
+/** The workspace's words, in English (spec 056). Problems are shown in English only; the
+ *  VI / EN switch was removed (2026-11-12). */
 const ENGLISH = {
   title: "SQL interviews.",
   lead: "Find the grain. Explain your query.",
   intro:
-    "Practice the SQL patterns used in data interviews. Read in Vietnamese or English, run queries against sample data, then work through an original explanation.",
+    "Practice the SQL patterns used in data interviews. Run queries against sample data, then work through an original explanation.",
   library: "Problem library",
   search: "Search problems, tags or patterns…",
   topic: "Skill",
@@ -318,9 +318,7 @@ const ENGLISH = {
 const COPY = { vi: ENGLISH, en: ENGLISH };
 
 export function InterviewPage({ caseId }: { caseId?: string }) {
-  const [lang, setLang] = useState<Lang>(() =>
-    stored("chalkline.interviews.language", "en") === "vi" ? "vi" : "en",
-  );
+  const lang: Lang = "en";
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
@@ -345,23 +343,6 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       live = false;
     };
   }, [revision]);
-  const language = (
-    <fieldset className="iv-language" aria-label="Language">
-      {(["vi", "en"] as const).map((value) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={lang === value}
-          onClick={() => {
-            setLang(value);
-            save("chalkline.interviews.language", value);
-          }}
-        >
-          {value.toUpperCase()}
-        </button>
-      ))}
-    </fieldset>
-  );
   if (!catalog)
     return (
       <main className="ui page iv-page">
@@ -387,7 +368,6 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
         exercise={selected}
         catalog={catalog}
         lang={lang}
-        language={language}
         passed={passed.includes(caseId)}
         onPass={() => {
           setPassed((before) => {
@@ -428,7 +408,6 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
           </h1>
           <p className="iv-intro">{copy.intro}</p>
         </div>
-        {language}
       </header>
       <div className="iv-library-stats">
         <span>
@@ -684,14 +663,12 @@ function InterviewWorkspace({
   exercise,
   catalog,
   lang,
-  language,
   passed,
   onPass,
 }: {
   exercise: Case;
   catalog: Catalog;
   lang: Lang;
-  language: React.ReactNode;
   passed: boolean;
   onPass: () => void;
 }) {
@@ -844,7 +821,6 @@ function InterviewWorkspace({
           <ProblemPicker exercise={exercise} catalog={catalog} lang={lang} />
         </div>
         <nav className="unit-back" aria-label={copy.back}>
-          {language}
           <a
             className="btn btn-quiet btn-small"
             href={hrefOf({ name: "practice", area: "interviews" })}
