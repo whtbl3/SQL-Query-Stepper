@@ -186,7 +186,7 @@ test("the divider resizes both columns with pointer and keyboard and remembers i
     route.fulfill({ json: { status: "correct", message: "Correct!" } }),
   );
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Correct");
+  await expect(exercise.locator("output")).toContainText("PASS");
   await exercise.getByRole("button", { name: /^Next$/ }).click();
   await expect(divider).toHaveAttribute("aria-valuenow", String(adjusted));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -213,10 +213,9 @@ test("PASS stays beside the editor, results remain visible, and a small split st
   await expect(exercise.locator("output")).toContainText("Not quite");
   correct = true;
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Correct");
+  await expect(exercise.locator("output")).toContainText("PASS");
   await expect(exercise.locator("output")).toContainText("Matches expected output.");
-  // The server's own wording stays out of the verdict: it says what matched, nothing more.
-  await expect(exercise.locator("output")).not.toContainText("on the real data");
+  await expect(exercise.locator("output")).not.toContainText("Correct");
   await expect(exercise.locator('[data-result-side="actual"] .result-count')).toHaveText("1 row");
   await expect(exercise.getByRole("dialog")).toBeHidden();
   await expect(
@@ -236,7 +235,7 @@ test("PASS stays beside the editor, results remain visible, and a small split st
   await page.keyboard.insertText(" ");
   await expect(exercise.getByRole("button", { name: /Submit/ })).toBeVisible();
   await exercise.getByRole("button", { name: /Submit/ }).click();
-  await expect(exercise.locator("output")).toContainText("Correct");
+  await expect(exercise.locator("output")).toContainText("PASS");
   await exercise.getByRole("button", { name: /^Next$/ }).click();
   await expect(page.locator('[data-content-block="exercise"]').first()).toBeHidden();
   await expect(page.locator('[data-content-block="exercise"]').nth(1)).toBeVisible();

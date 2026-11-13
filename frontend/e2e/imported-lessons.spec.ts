@@ -141,7 +141,7 @@ for (const lesson of lessons) {
           await page.keyboard.press("ControlOrMeta+a");
           await page.keyboard.insertText("SELECT 1 AS x;");
           await shown.getByRole("button", { name: /Submit/ }).click();
-          await expect(shown.locator("output")).not.toContainText("Correct");
+          await expect(shown.locator("output")).not.toContainText("PASS");
           await expect(shown.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
           wrongTried = true;
         }

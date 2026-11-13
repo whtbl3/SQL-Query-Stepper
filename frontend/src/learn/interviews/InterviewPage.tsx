@@ -1072,11 +1072,6 @@ function InterviewWorkspace({
                             data-grading-status={verdict}
                           >
                             <strong>
-                              <span className="exercise-verdict-icon" aria-hidden="true">
-                                <PracticeStatusIcon
-                                  state={verdict === "correct" ? "correct" : "incorrect"}
-                                />
-                              </span>
                               {testsPassed}/{testsTotal} test cases passed
                             </strong>
                             {verdict === "correct" && attempt > 0 && <Celebrate />}
