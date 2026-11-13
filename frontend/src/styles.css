@@ -3997,3 +3997,52 @@ code.col-chip-note {
     width: 100%;
   }
 }
+
+/* Step tables read like a practice / interview result table (2026-11-12): the SQL font at
+   12px, a quiet 11px header on the raised surface, soft hairlines between cells, no zebra
+   stripes, values left-aligned with numbers in the number colour, small faint row numbers.
+   Row status, highlights and traces keep their own colours (higher specificity). */
+.steps-pane > .result > .grid-bar {
+  padding: 8px 14px;
+  font: 11px / 1.5 var(--font-ui);
+}
+.steps-pane > .result > .result-scroll > .data {
+  font: 12px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result > .result-scroll > .data th,
+.steps-pane > .result > .result-scroll > .data td {
+  padding: 7px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  text-align: left;
+}
+.steps-pane > .result > .result-scroll > .data th:last-child,
+.steps-pane > .result > .result-scroll > .data td:last-child {
+  border-right: 0;
+}
+.steps-pane > .result > .result-scroll > .data thead th {
+  background: var(--raised);
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font: 500 11px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result > .result-scroll > .data .col-kind {
+  font-size: 11px;
+}
+.steps-pane > .result > .result-scroll > .data .rownum {
+  width: 34px;
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--faint);
+  font-size: 10px;
+  text-align: right;
+}
+:where(.steps-pane > .result > .result-scroll) > .data tbody tr:nth-child(even) td {
+  background: transparent;
+}
+:where(.steps-pane > .result > .result-scroll) > .data tbody tr:hover td {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.steps-pane > .result > .result-scroll.fill-grid {
+  --stripe: transparent;
+  --line: color-mix(in srgb, var(--border) 40%, transparent);
+}
