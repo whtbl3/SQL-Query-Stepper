@@ -151,8 +151,7 @@
   color: var(--color-text);
 }
 :root[data-theme="dark"] .area-grid > a,
-:root[data-theme="dark"] .home .planned-card,
-:root[data-theme="dark"] .ui .sign-in-card {
+:root[data-theme="dark"] .home .planned-card {
   background: var(--color-surface);
   border-color: var(--color-line);
 }
@@ -175,9 +174,6 @@
 :root[data-theme="dark"] .home .pills button[aria-pressed="true"] {
   background: var(--color-accent);
   color: var(--color-accent-ink);
-}
-:root[data-theme="dark"] .sign-in-form input {
-  background-color: var(--color-surface-2);
 }
 :root[data-theme="dark"] .ui .btn-primary {
   background-color: var(--color-accent);
@@ -717,7 +713,6 @@
     .ui .area-heading h2,
     .home .catalog-head h2,
     .ui .practice-head h2,
-    .ui .sign-in-card h1,
     .course-title h1,
     .unit-title h1,
     .section-head h2
@@ -753,7 +748,6 @@
     .quiz-card,
     .practice-card,
     .area-grid > a,
-    .sign-in-card,
     .practice-dialog,
     .dialog,
     .practice-menu,
@@ -1014,7 +1008,7 @@
 :root[data-theme="dark"] {
   --code-ink: #f0b27e;
 }
-:root:not([data-theme="dark"]) :is(.learn-bar.ui, .sign-in-form input) {
+:root:not([data-theme="dark"]) .learn-bar.ui {
   background-color: var(--color-bg);
 }
 

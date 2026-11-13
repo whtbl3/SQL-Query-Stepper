@@ -106,7 +106,9 @@ test("Continue with Google shows only when the server has it set up (spec 059)",
   expect(await google.getAttribute("href")).toBe(
     `/api/auth/google/start?next=${encodeURIComponent("/#/course/intermediate")}`,
   );
-  // The shared account's form stays below it.
+  // The shared account's form is folded below it.
+  await expect(page.getByLabel("Password")).toBeHidden();
+  await page.getByText("Use the shared account").click();
   await expect(page.getByLabel("Password")).toBeVisible();
 });
 
@@ -115,7 +117,9 @@ test("a Google sign-in that did not finish opens the sign-in screen saying so", 
 }) => {
   await page.goto("/?signin=failed#/");
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveText("Google sign-in did not finish. Try again.");
+  await expect(page.locator(".sign-in-notice")).toHaveText(
+    "Google sign-in did not finish. Try again.",
+  );
   expect(new URL(page.url()).search).toBe("");
 });
 

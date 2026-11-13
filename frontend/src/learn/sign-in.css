@@ -1,0 +1,292 @@
+/* ---------- Sign in (spec 043, spec 059; redesigned 2026-11-13) ----------
+   The page splits in two below the bar: the green board, with what Chalkline offers, and
+   the sign-in column on the page's own ground. The board is the same green in either theme. */
+
+.sign-in-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100svh - var(--bar-h));
+  background: var(--color-bg);
+}
+
+/* The board */
+.sign-in-side {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  overflow: hidden;
+  padding: 44px clamp(28px, 5vw, 72px) 170px;
+  background-color: #0b2e2a;
+  background-image: linear-gradient(90deg, #cbe5d314 1px, transparent 1px),
+    linear-gradient(#cbe5d314 1px, transparent 1px);
+  background-size: 34px 34px;
+  background-position: left bottom;
+  color: #f5f1e8;
+}
+.sign-in-pitch {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 30rem;
+}
+.ui .sign-in-chip {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #f1d38b55;
+  border-radius: 999px;
+  color: #f1d38b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ui .sign-in-tagline {
+  margin: 0;
+  color: #f5f1e8;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+.sign-in-tagline span {
+  color: #f1d38b;
+}
+.sign-in-offers {
+  display: grid;
+  gap: 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sign-in-offers li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.sign-in-offer-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbe5d32e;
+  border-radius: 8px;
+  background: #cbe5d30d;
+  color: #f1d38b;
+}
+.ui .sign-in-offers li strong {
+  display: block;
+  color: #f5f1e8;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ui .sign-in-offers li > span:last-child > span {
+  display: block;
+  margin-top: 2px;
+  color: #f5f1e8b3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* The chalk line runs along the board's foot, behind the words. */
+.sign-in-side .chalk-plot {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  opacity: 0.55;
+}
+
+/* The sign-in column */
+.sign-in-main {
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+.sign-in-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(380px, 100%);
+}
+.ui .sign-in-column h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ui .sign-in-reason {
+  margin: 0 0 10px;
+  color: var(--color-muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.ui .sign-in-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+  color: var(--color-error);
+  font-size: 13.5px;
+}
+
+/* Continue with Google: a light button in either theme, as Google's guidelines ask. */
+.ui .sign-in-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 1px 2px #0b2e2a14;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.ui .sign-in-google:hover {
+  border-color: #c4c7c5;
+  background: #f8faf9;
+  box-shadow: 0 2px 6px #0b2e2a1f;
+}
+.ui .sign-in-google:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+.ui .sign-in-last {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e6f0ec;
+  color: #1d5a4e;
+  font-size: 11px;
+  font-weight: 600;
+}
+.ui .sign-in-new {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* The shared account, folded under a rule when Google is offered. */
+.sign-in-shared {
+  margin-top: 6px;
+}
+.sign-in-shared > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.sign-in-shared > summary::-webkit-details-marker {
+  display: none;
+}
+.sign-in-shared > summary::before,
+.sign-in-shared > summary::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-line);
+}
+.sign-in-shared > summary:hover {
+  color: var(--color-text);
+}
+.sign-in-shared > summary .sign-in-last {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-text-2);
+}
+.sign-in-shared[open] > summary {
+  margin-bottom: 14px;
+}
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sign-in-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sign-in-form input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-2, var(--color-line));
+  border-radius: 8px;
+  background-color: var(--color-paper-white, var(--color-surface));
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 400;
+}
+.sign-in-form input:hover {
+  border-color: var(--color-muted);
+}
+.sign-in-form input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 1px;
+}
+.ui .sign-in-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 13px;
+}
+.sign-in-error:empty {
+  display: none;
+}
+.ui .sign-in-form .btn-primary {
+  min-height: 46px;
+  border-radius: 8px;
+}
+.ui .sign-in-fine {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+.ui .sign-in-later {
+  align-self: center;
+  min-height: 36px;
+  margin-top: 4px;
+}
+
+:root[data-theme="dark"] .sign-in-form input {
+  background-color: var(--color-surface-2);
+}
+
+/* A phone: the board shrinks to a band over the column. */
+@media (max-width: 820px) {
+  .sign-in-page {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .sign-in-side {
+    gap: 20px;
+    padding: 28px 20px 28px;
+  }
+  .sign-in-side .chalk-plot,
+  .sign-in-offers,
+  .ui .sign-in-chip {
+    display: none;
+  }
+  .ui .sign-in-tagline {
+    font-size: 30px;
+  }
+  .sign-in-main {
+    padding: 32px 16px 40px;
+  }
+}

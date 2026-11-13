@@ -111,7 +111,7 @@ body {
   backdrop-filter: none;
   box-shadow: inset 0 0 0 1px var(--color-line), 0 3px 12px -6px var(--color-shadow);
 }
-.ui :is(.course-card, .section-card, .sign-in-card, .activity-card) {
+.ui :is(.course-card, .section-card, .activity-card) {
   background-color: var(--color-surface);
 }
 .ui :is(.course-card, .section-card, .activity-card) {

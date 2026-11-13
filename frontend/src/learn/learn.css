@@ -357,78 +357,6 @@
   outline-offset: 2px;
 }
 
-/* ---------- Sign in (spec 043): one small well on the page's ground ---------- */
-
-.sign-in {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding-block: var(--space-2xl);
-}
-
-.sign-in-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  width: min(22.5rem, 100%);
-  padding: var(--space-xl);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
-}
-
-.sign-in-card .wordmark {
-  display: flex;
-}
-
-/* The brand (Brand.tsx) is styled with the Chalkline rules in datacravio.css. */
-
-.sign-in-card h1 {
-  font-size: var(--text-2xl);
-}
-
-.sign-in-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.sign-in-form .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  color: var(--color-text-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-.sign-in-form input {
-  min-height: 44px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-line-2);
-  border-radius: var(--radius-control);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--text-md);
-  font-weight: 400;
-}
-
-.sign-in-form input:hover {
-  border-color: var(--color-muted);
-}
-
-.sign-in-form input:focus-visible {
-  border-color: var(--color-accent);
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
-}
-
-.sign-in-error {
-  min-height: 1lh;
-  color: var(--color-error);
-  font-size: var(--text-sm);
-}
-
 /* ---------- Pages ---------- */
 
 .page {
@@ -2078,12 +2006,6 @@
   align-items: center;
   gap: var(--space-2xs);
   color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-.sign-in-reason {
-  margin-top: calc(-1 * var(--space-sm));
-  color: var(--color-text-2);
   font-size: var(--text-sm);
 }
 
