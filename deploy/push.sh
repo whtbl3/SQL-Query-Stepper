@@ -66,4 +66,19 @@ else
   echo "Not set up yet: on the server run  bash ~/chalkline/deploy/setup-server.sh <domain>"
 fi
 REMOTE
+# The Vercel front (chalklinedata.vercel.app) serves the same build; once this machine
+# has deployed it (deploy/push-vercel.sh), every push updates it too.
+if [[ -f "$app_dir/deploy/.vercel-site/chalklinedata/.vercel/project.json" ]]; then
+  echo "==> Updating the Vercel front"
+  log="$(mktemp)"
+  if "$app_dir/deploy/push-vercel.sh" >"$log" 2>&1; then
+    echo "vercel: https://chalklinedata.vercel.app updated"
+    rm -f "$log"
+  else
+    echo "Vercel deploy FAILED (the Oracle server was updated):" >&2
+    tail -30 "$log" >&2
+    rm -f "$log"
+    exit 1
+  fi
+fi
 echo "==> Done"

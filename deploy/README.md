@@ -88,6 +88,21 @@ trong trình duyệt. Nên cập nhật ngoài giờ học.
 Nội dung bài học thay đổi → chỉ cần `push.sh`. Dữ liệu PostgreSQL (`datasets/sales_orders_v1`)
 thay đổi → hỏi lại trước khi làm, cluster trên server không tự migrate.
 
+## Tên miền chalklinedata.vercel.app (Vercel, miễn phí)
+
+Từ 2026-11-13, Vercel (gói Hobby) phục vụ phần giao diện tại **https://chalklinedata.vercel.app**.
+Mọi request `/api/*` được Vercel chuyển tiếp về server Oracle (`deploy/vercel/vercel.json`),
+nên đăng nhập, Sandbox riêng của từng trình duyệt và chấm bài PostgreSQL vẫn ở server, và
+trình duyệt chỉ thấy một địa chỉ (cookie hoạt động bình thường). `chalkline.duckdns.org` vẫn
+chạy song song.
+
+- `deploy/push.sh` tự cập nhật luôn Vercel sau khi cập nhật server (khi máy đã liên kết
+  project, tức có `deploy/.vercel-site/chalklinedata/.vercel/project.json`).
+- Chỉ cập nhật Vercel: `deploy/push-vercel.sh` (sau khi đã build `frontend/dist`).
+- Máy mới: `npx vercel login`, rồi chạy `deploy/push-vercel.sh` một lần; tên thư mục
+  `chalklinedata` chính là tên project trên Vercel.
+- Nếu đổi tên miền của server Oracle, sửa `destination` trong `deploy/vercel/vercel.json`.
+
 ## Không bao giờ lên server
 
 `push.sh` loại ra: `.env` (mật khẩu), `.local/` (cluster Postgres ở máy, file crawl thô
