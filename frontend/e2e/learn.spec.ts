@@ -22,8 +22,13 @@ test("Home lists the three courses and offers Basic on a fresh start", async ({ 
   await expect(page.locator(".activity-card")).toHaveCount(0);
   const cards = page.locator(".course-card");
   await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("18 lessons");
-  await expect(cards.nth(2)).toContainText("31 lessons, 8 quizzes, 11 practices");
+  // Each card gives its size as figures; a kind a course does not have is left out.
+  await expect(cards.nth(0).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
+  await expect(cards.nth(0).locator(".course-facts")).toContainText("Study time");
+  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute(
+    "aria-label",
+    "31 lessons, 8 quizzes, 11 practices",
+  );
   // A fresh start is a welcome, not an empty Continue card.
   await expect(page.getByText("Continue", { exact: true })).toHaveCount(0);
   await expect(page.locator(".hero .progress")).toHaveCount(0);

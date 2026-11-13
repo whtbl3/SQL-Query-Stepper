@@ -8,6 +8,7 @@ import "./learn/theme.css";
 import "./learn/code-surface.css";
 import "./learn/motion.css";
 import "./learn/level.css";
+import "./learn/verdict.css";
 import { applyTheme, readTheme } from "./theme";
 
 applyTheme(readTheme(), false);

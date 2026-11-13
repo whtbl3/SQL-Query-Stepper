@@ -1,3 +1,5 @@
+import { durationLabel } from "./curriculum";
+
 /** A title from the outline; text between backticks is SQL, set in the code face. */
 export function Title({ text }: { text: string }) {
   const parts = text.split("`");
@@ -68,7 +70,8 @@ export function ReadingTime({
 }: { minutes: number; label?: "study" | "read" }) {
   return (
     <span className="reading-time">
-      <Clock /> {minutes} min{label === "read" ? " read" : ""}
+      <Clock /> {durationLabel(minutes)}
+      {label === "read" ? " read" : ""}
     </span>
   );
 }

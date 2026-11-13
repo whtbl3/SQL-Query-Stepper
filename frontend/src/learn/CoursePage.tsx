@@ -10,12 +10,14 @@ import {
   continueTarget,
   courseById,
   courseCounts,
+  courseFacts,
   courseMinutes,
   needsSignIn,
   nextUnit,
   sectionCounts,
   sectionMinutes,
   unitState,
+  unitsLine,
 } from "./curriculum";
 import { hasContent, isLegacy, stepProgress } from "./lesson";
 import type { Progress } from "./progress";
@@ -336,6 +338,7 @@ export function CoursePage({
     );
   }
   const n = courseCounts(course, hasContent, progress);
+  const facts = courseFacts(course);
   const marks = marksFor(course, progress, !signedIn && needsSignIn(course.id));
   const target = continueTarget(hasContent, progress, course.id);
   return (
@@ -359,14 +362,13 @@ export function CoursePage({
           </p>
           <h1>{course.title}</h1>
           <p className="meta">
-            {n.lessons} lessons, {n.quizzes} chapter quizzes and {n.practices} chapter practices in{" "}
-            {course.sections.length} chapters
+            {unitsLine(n)} in {course.sections.length} chapters
           </p>
-          {courseMinutes(course) !== null && (
-            <p className="meta">
-              <ReadingTime minutes={courseMinutes(course) ?? 0} />
-            </p>
-          )}
+          <p className="meta course-meta-line">
+            {courseMinutes(course) !== null && <ReadingTime minutes={courseMinutes(course) ?? 0} />}
+            {facts.questions > 0 && <span>{facts.questions} quiz questions</span>}
+            {facts.exercises > 0 && <span>{facts.exercises} SQL exercises</span>}
+          </p>
         </div>
         <div className="course-progress">
           <ProgressBar

@@ -14,11 +14,16 @@ import {
   filterShelf,
 } from "./catalog";
 import {
+  type Counts,
+  type Course,
   canBeDone,
   continueTarget,
   courseById,
   courseCounts,
+  courseFacts,
+  courseMinutes,
   courseUnits,
+  durationLabel,
   needsSignIn,
   unitsLine,
 } from "./curriculum";
@@ -214,6 +219,29 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
   );
 }
 
+/** A course's size at a glance (2026-11-13): its lessons, the time they take, and what there
+ *  is to practise. A count the course does not have is left out. */
+function CourseFactsList({ course, n }: { course: Course; n: Counts }) {
+  const minutes = courseMinutes(course);
+  const { questions, exercises } = courseFacts(course);
+  const facts: [string, string | number][] = [["Lessons", n.lessons]];
+  if (n.quizzes) facts.push(["Chapter quizzes", n.quizzes]);
+  if (n.practices) facts.push(["Practices", n.practices]);
+  if (minutes) facts.push(["Study time", durationLabel(minutes, true)]);
+  if (questions) facts.push(["Quiz questions", questions]);
+  if (exercises) facts.push(["SQL exercises", exercises]);
+  return (
+    <dl className="course-facts" aria-label={unitsLine(n)}>
+      {facts.slice(0, 4).map(([term, value]) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** One real course: its level, name, what it covers, its size and where the learner is. */
 function CourseCard({
   entry,
@@ -242,7 +270,7 @@ function CourseCard({
         </h3>
       </div>
       <p className="desc">{entry.description}</p>
-      <p className="meta counts">{unitsLine(n)}</p>
+      <CourseFactsList course={course} n={n} />
       {started && (
         <ProgressBar
           done={n.done}
@@ -252,14 +280,24 @@ function CourseCard({
         />
       )}
       <div className="card-foot">
-        {started && <span className="status in-progress">In progress</span>}
-        {started && (
-          <span className="meta">
-            {n.done}/{n.units} done
-          </span>
+        {started ? (
+          <>
+            <span className="status in-progress">In progress</span>
+            <span className="meta">
+              {n.done}/{n.units} done
+            </span>
+          </>
+        ) : (
+          <span className="status">{n.withContent ? "Not started" : "Coming soon"}</span>
         )}
         <a className="course-action" href={courseHref(course.id)}>
-          {signedIn ? "View the path" : needsSignIn(course.id) ? "View contents" : "View course"}
+          {!signedIn && needsSignIn(course.id)
+            ? "View contents"
+            : started
+              ? "View the path"
+              : n.withContent
+                ? "Start the course"
+                : "View course"}
         </a>
       </div>
     </li>

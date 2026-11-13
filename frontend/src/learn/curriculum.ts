@@ -1,3 +1,4 @@
+import { isSqlExercise } from "../content/contract";
 import { contentIndex, resolveContent } from "../content/index";
 import type { Progress } from "./progress";
 
@@ -728,7 +729,37 @@ function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts
 
 /** "29 lessons, 5 chapter quizzes and 16 practices". */
 export function unitsLine(n: Counts): string {
-  return `${n.lessons} lessons, ${n.quizzes} quizzes, ${n.practices} practices`;
+  // A kind the course does not have is left out, never shown as "0 quizzes" (2026-11-13).
+  return [
+    `${n.lessons} lessons`,
+    n.quizzes ? `${n.quizzes} quizzes` : "",
+    n.practices ? `${n.practices} practices` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** What a course holds beyond its units: its quiz questions and SQL exercises, counted from
+ *  the published lessons (2026-11-13). */
+export function courseFacts(course: Course): { questions: number; exercises: number } {
+  let questions = 0;
+  let exercises = 0;
+  for (const unit of courseUnits(course.id)) {
+    const lesson = resolveContent(unit.id);
+    if (!lesson) continue;
+    questions += lesson.quizzes.length;
+    exercises += lesson.exercises.filter(isSqlExercise).length;
+  }
+  return { questions, exercises };
+}
+
+/** "35 min", "1 h", "12 h 45 min"; short, for a figure in a tight row: "12h 45m". */
+export function durationLabel(minutes: number, short = false): string {
+  if (minutes < 60) return short ? `${minutes}m` : `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (short) return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {

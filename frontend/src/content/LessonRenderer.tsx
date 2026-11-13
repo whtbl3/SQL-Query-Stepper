@@ -730,7 +730,7 @@ export function ExerciseRenderer({
                     <PracticeStatusIcon state={status || "unavailable"} />
                   </span>
                   {status === "correct"
-                    ? "PASS"
+                    ? "Correct"
                     : status === "incorrect"
                       ? "Not quite"
                       : "Unable to grade"}
