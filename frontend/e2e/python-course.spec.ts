@@ -86,3 +86,20 @@ test("the orientation is reading only and completes when read", async ({ page })
   await page.goto("/#/course/python-basic");
   await expect(page.locator(".lesson-row").first()).toContainText("Xong");
 });
+
+test("The Python console sits on the editor's surface in both themes", async ({ page }) => {
+  // Regression (2026-11-13): in the light theme the console kept a hard-coded dark fill.
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/");
+    await page.evaluate((t) => localStorage.setItem("chalkline.theme", t), theme);
+    await page.goto("/#/lesson/python-basic-variables/practice");
+    await page.reload();
+    const panel = page.locator(".python-panel");
+    await expect(panel).toBeVisible();
+    const editorBg = await page
+      .locator(".cm-editor")
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+    await expect(panel).toHaveCSS("background-color", editorBg);
+  }
+});

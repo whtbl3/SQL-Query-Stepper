@@ -312,7 +312,8 @@
   gap: 0 !important;
   min-height: 0;
   padding: 0 !important;
-  background: var(--code-bg, #0b1a1f);
+  /* The editor's own surface, in either theme: the console is part of the same pane. */
+  background: var(--color-bg);
 }
 .py-strip {
   display: flex;
