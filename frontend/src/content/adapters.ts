@@ -1,3 +1,5 @@
+import { contentLang } from "./lang";
+
 export type ExecutionStatus = "idle" | "running" | "success" | "error";
 export type Cell = string | number | boolean | null;
 export interface QueryRequest {
@@ -179,6 +181,8 @@ export const serverGrading: GradingEngine = {
         quiz_id: input.activityId,
         ...(input.matches ? { matches: input.matches } : { option_ids: input.optionIds }),
         preview: input.preview ?? false,
+        // The explanation comes in the language the lesson is read in (spec 060).
+        lang: contentLang(),
       }),
     });
     const result: unknown = await response.json();

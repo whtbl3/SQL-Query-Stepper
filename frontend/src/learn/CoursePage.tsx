@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { clauseOf } from "../clause";
 import { resolveContent } from "../content/index";
+import { sectionTitleIn, unitTitleIn, useContentLang } from "../content/lang";
 import { Check, Lock, ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type Course,
@@ -130,6 +131,7 @@ function Outline({
   progress,
   marks,
 }: { course: Course; progress: Progress; marks: Marks }) {
+  const [lang] = useContentLang();
   return (
     <div className="outline">
       {course.sections.map((section) => {
@@ -154,7 +156,7 @@ function Outline({
                 >
                   <span className="lesson-no">{String(unit.number).padStart(2, "0")}</span>
                   <span className="lesson-title">
-                    <Title text={unit.title} />
+                    <Title text={unitTitleIn(unit, lang)} />
                     {unit.kind !== "lesson" && (
                       <span className="unit-kind">
                         {unit.kind === "quiz" ? "Chapter quiz" : "Chapter practice"}
@@ -176,7 +178,7 @@ function Outline({
         const head = (
           <>
             <h2 key="title" id={`${section.id}-title`}>
-              {section.title}
+              {sectionTitleIn(section, lang)}
             </h2>
             <span key="count" className="meta section-count">
               {soon ? (
@@ -193,7 +195,11 @@ function Outline({
               </span>
             )}
             {!soon && (
-              <ProgressBar done={n.done} total={n.units} label={`Progress in ${section.title}`} />
+              <ProgressBar
+                done={n.done}
+                total={n.units}
+                label={`Progress in ${sectionTitleIn(section, lang)}`}
+              />
             )}
           </>
         );
@@ -221,6 +227,7 @@ function Outline({
 }
 
 function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress; marks: Marks }) {
+  const [lang] = useContentLang();
   const state = unitState(lesson, hasContent, progress);
   return (
     <a
@@ -229,7 +236,7 @@ function MapChip({ lesson, progress, marks }: { lesson: Unit; progress: Progress
     >
       <span className="lesson-no">{String(lesson.number).padStart(2, "0")}</span>
       <span className="chip-title">
-        <Title text={lesson.title} />
+        <Title text={unitTitleIn(lesson, lang)} />
       </span>
       {marks.locked && (
         <span className="chip-lock">
@@ -254,6 +261,7 @@ function CourseMap({
   progress,
   marks,
 }: { course: Course; progress: Progress; marks: Marks }) {
+  const [lang] = useContentLang();
   const lessons = course.sections.flatMap((s) => s.lessons);
   const beyond = course.sections
     .map((s) => ({ section: s, lessons: s.lessons.filter((l) => l.clause === "beyond") }))
@@ -294,7 +302,7 @@ function CourseMap({
           <div className="beyond-groups">
             {beyond.map((g) => (
               <div key={g.section.id} className="beyond-group">
-                <h3>{g.section.title}</h3>
+                <h3>{sectionTitleIn(g.section, lang)}</h3>
                 <div className="beyond-lessons">
                   {g.lessons.map((l) => (
                     <MapChip key={l.id} lesson={l} progress={progress} marks={marks} />

@@ -21,6 +21,32 @@
       "title": "Description",
       "type": "string"
     },
+    "title_en": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title En"
+    },
+    "description_en": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description En"
+    },
     "order": {
       "exclusiveMinimum": 0,
       "title": "Order",

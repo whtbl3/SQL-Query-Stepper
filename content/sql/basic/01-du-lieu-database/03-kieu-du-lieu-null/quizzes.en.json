@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-03-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Why is a selling price usually stored as NUMERIC rather than TEXT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NUMERIC always takes less space than TEXT"
+        },
+        {
+          "id": "b",
+          "text": "NUMERIC allows exact decimal calculation"
+        },
+        {
+          "id": "c",
+          "text": "TEXT cannot contain digits"
+        },
+        {
+          "id": "d",
+          "text": "NUMERIC automatically makes sure the price is positive"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "If orders.customer_id is NULL, which statement is most accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The order certainly does not exist"
+        },
+        {
+          "id": "b",
+          "text": "customer_id equals the number 0"
+        },
+        {
+          "id": "c",
+          "text": "No registered customer ID is recorded in this column"
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL deletes the customer automatically"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "How does DATE differ from TIMESTAMP?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DATE has only the day; TIMESTAMP adds the time"
+        },
+        {
+          "id": "b",
+          "text": "DATE only records the past"
+        },
+        {
+          "id": "c",
+          "text": "TIMESTAMP stores text"
+        },
+        {
+          "id": "d",
+          "text": "The two types are exactly the same"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-03-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "How do you check whether a column holds NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "column = NULL"
+        },
+        {
+          "id": "b",
+          "text": "column = ''"
+        },
+        {
+          "id": "c",
+          "text": "column = 0"
+        },
+        {
+          "id": "d",
+          "text": "column IS NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

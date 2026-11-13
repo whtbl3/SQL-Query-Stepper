@@ -49,6 +49,9 @@ class PrivateAnswer(BaseModel):
     explanation: str = Field(min_length=1)
     # Single choice only, optional: why each wrong option is wrong.
     wrong_option_reasons: dict[str, str] = Field(default_factory=dict)
+    # English (spec 060): the same words for a lesson read in English.
+    explanation_en: str | None = Field(default=None, min_length=1)
+    wrong_option_reasons_en: dict[str, str] = Field(default_factory=dict)
 
 
 class PrivateKeys(BaseModel):
@@ -90,8 +93,18 @@ def choice_activities(lesson: dict) -> list[dict]:
     ]
 
 
-def key_fits(activity: dict, answer: PrivateAnswer) -> bool:
+def key_fits(activity: dict, answer: PrivateAnswer, english: bool = False) -> bool:
     kind = activity["type"]
+    # English (spec 060): a lesson read in English has every explanation in English too,
+    # and the wrong-option reasons for the same options.
+    if english and answer.explanation_en is None:
+        return False
+    if answer.wrong_option_reasons_en and set(answer.wrong_option_reasons_en) != set(
+        answer.wrong_option_reasons
+    ):
+        return False
+    if english and answer.wrong_option_reasons and not answer.wrong_option_reasons_en:
+        return False
     given = [
         answer.correct_option_id is not None,
         answer.correct_option_ids is not None,
@@ -139,7 +152,7 @@ def validate_keys(index: dict, keys: PrivateKeys, lesson_id: str | None = None) 
         if set(answers) != {activity["id"] for activity in activities}:
             raise GradingError("GRADING_DATA_INVALID", "The quiz grading data is not valid.", 503)
         for activity in activities:
-            if not key_fits(activity, answers[activity["id"]]):
+            if not key_fits(activity, answers[activity["id"]], english="en" in lesson):
                 raise GradingError(
                     "GRADING_DATA_INVALID", "The quiz grading data is not valid.", 503
                 )
@@ -153,8 +166,10 @@ def grade_quiz(
     option_ids: list[str] | None = None,
     allow_draft: bool = False,
     matches: dict[str, str] | None = None,
+    lang: str = "vi",
 ) -> dict[str, str]:
-    """Grade one choice activity of a lesson (a quiz question or a choice exercise)."""
+    """Grade one choice activity of a lesson (a quiz question or a choice exercise). With
+    lang "en", the explanation is the English one where the key has it (spec 060)."""
     lesson = next((item for item in index["lessons"] if item["id"] == lesson_id), None)
     if not lesson or (lesson["status"] != "published" and not allow_draft):
         raise GradingError("LESSON_NOT_FOUND", "Lesson not found.", 404)
@@ -180,11 +195,14 @@ def grade_quiz(
             raise GradingError("INVALID_SELECTION", "The chosen answer is not valid.")
     validate_keys(index, keys, lesson_id)
     answer = keys.lessons[lesson_id][quiz_id]
+    english = lang == "en" and answer.explanation_en is not None
+    explanation = answer.explanation_en if english else answer.explanation
+    reasons = answer.wrong_option_reasons_en if english else answer.wrong_option_reasons
     if kind == "matching":
         assert matches is not None and answer.correct_matches is not None
         right_pairs = sum(matches[item] == answer.correct_matches[item] for item in matches)
         if right_pairs == len(answer.correct_matches):
-            return {"status": "correct", "message": answer.explanation}
+            return {"status": "correct", "message": explanation}
         return {
             "status": "incorrect",
             "message": f"{right_pairs}/{len(answer.correct_matches)} pairs right. "
@@ -194,16 +212,12 @@ def grade_quiz(
         assert answer.correct_option_ids is not None
         chosen, key = set(option_ids), set(answer.correct_option_ids)
         if chosen == key:
-            return {"status": "correct", "message": answer.explanation}
+            return {"status": "correct", "message": explanation}
         hit, extra = len(chosen & key), len(chosen - key)
         message = f"You picked {hit}/{len(key)} correct answers"
         message += f" and {extra} wrong {'one' if extra == 1 else 'ones'}." if extra else "."
         return {"status": "incorrect", "message": f"{message} Try again."}
     # Single choice: as it always was (the reason for the picked option, then the why).
     correct = option_ids == [answer.correct_option_id]
-    message = (
-        answer.explanation
-        if correct
-        else f"{answer.wrong_option_reasons.get(option_ids[0], '')} {answer.explanation}".strip()
-    )
+    message = explanation if correct else f"{reasons.get(option_ids[0], '')} {explanation}".strip()
     return {"status": "correct" if correct else "incorrect", "message": message}

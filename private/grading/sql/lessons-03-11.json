@@ -7,19 +7,23 @@
     "sql-basic-kieu-du-lieu-null": {
       "sql-basic-03-quiz-01": {
         "correct_option_id": "b",
-        "explanation": "NUMERIC hỗ trợ tính toán thập phân chính xác. Muốn ngăn giá âm cần thêm ràng buộc như CHECK."
+        "explanation": "NUMERIC hỗ trợ tính toán thập phân chính xác. Muốn ngăn giá âm cần thêm ràng buộc như CHECK.",
+        "explanation_en": "NUMERIC supports exact decimal calculation. To forbid negative prices, you need an extra constraint such as CHECK."
       },
       "sql-basic-03-quiz-02": {
         "correct_option_id": "c",
-        "explanation": "NULL cho biết không có giá trị mã khách hàng ở cột này, không phải 0 hay bằng chứng xóa khách hàng."
+        "explanation": "NULL cho biết không có giá trị mã khách hàng ở cột này, không phải 0 hay bằng chứng xóa khách hàng.",
+        "explanation_en": "NULL means there is no customer ID value in this column; it is not 0, and it is no evidence that a customer was deleted."
       },
       "sql-basic-03-quiz-03": {
         "correct_option_id": "a",
-        "explanation": "DATE biểu diễn ngày theo lịch; TIMESTAMP biểu diễn ngày và giờ, không kèm múi giờ."
+        "explanation": "DATE biểu diễn ngày theo lịch; TIMESTAMP biểu diễn ngày và giờ, không kèm múi giờ.",
+        "explanation_en": "DATE represents a calendar day; TIMESTAMP represents a day and a time, without a time zone."
       },
       "sql-basic-03-quiz-04": {
         "correct_option_id": "d",
-        "explanation": "IS NULL là cú pháp kiểm tra NULL. So sánh với = NULL cho UNKNOWN."
+        "explanation": "IS NULL là cú pháp kiểm tra NULL. So sánh với = NULL cho UNKNOWN.",
+        "explanation_en": "IS NULL is the syntax for checking NULL. Comparing with = NULL gives UNKNOWN."
       }
     },
     "sql-basic-select-from": {

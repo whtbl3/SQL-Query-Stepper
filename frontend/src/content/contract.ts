@@ -86,6 +86,14 @@ export interface FileLesson {
   blocks: MarkdownNode[];
   exercises: Exercise[];
   quizzes: Quiz[];
+  /** The lesson in English (spec 060): the same activities, in other words. */
+  en?: {
+    title: string;
+    description: string;
+    blocks: MarkdownNode[];
+    exercises: Exercise[];
+    quizzes: Quiz[];
+  };
 }
 export interface ContentIndex {
   schema_version: 1;
@@ -101,6 +109,8 @@ export interface ContentIndex {
     id: string;
     title: string;
     description: string;
+    title_en?: string | null;
+    description_en?: string | null;
     order: number;
     lessons: string[];
     prerequisites: string[];

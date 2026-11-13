@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-db-quiz-dbms",
+      "type": "multiple_choice",
+      "prompt": "In Chalkline Store, what role does PostgreSQL play?",
+      "options": [
+        {
+          "id": "data",
+          "text": "It is the collection of sales records itself"
+        },
+        {
+          "id": "manager",
+          "text": "It is the database management system (DBMS)"
+        },
+        {
+          "id": "language",
+          "text": "It is the language used to write queries"
+        },
+        {
+          "id": "spreadsheet",
+          "text": "It is a spreadsheet holding customer information"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-db-quiz-sql",
+      "type": "multiple_choice",
+      "prompt": "When you want customers' names and emails from a table, what does SQL let you do?",
+      "options": [
+        {
+          "id": "request",
+          "text": "Describe the data you want, for the DBMS to handle the request"
+        },
+        {
+          "id": "disk",
+          "text": "Point to the exact location of each record on disk"
+        },
+        {
+          "id": "copy",
+          "text": "Automatically make a permanent copy of the data"
+        },
+        {
+          "id": "replace",
+          "text": "Replace the DBMS entirely"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

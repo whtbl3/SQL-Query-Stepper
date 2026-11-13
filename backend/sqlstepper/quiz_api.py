@@ -1,6 +1,7 @@
 """Quiz grading endpoint; private answers never enter Content System's public index."""
 
 import os
+from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -22,6 +23,8 @@ class GradeIn(BaseModel):
     option_ids: list[str] = Field(default_factory=list, max_length=20)
     matches: dict[str, str] | None = Field(default=None, max_length=20)
     preview: bool = False
+    # The language the lesson is read in (spec 060): the explanation comes in it.
+    lang: Literal["vi", "en"] = "vi"
 
 
 @router.post("/api/content/quiz/grade")
@@ -50,6 +53,7 @@ async def grade(request: Request):
             body.option_ids,
             allow_draft=body.preview,
             matches=body.matches,
+            lang=body.lang,
         )
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except ValidationError:

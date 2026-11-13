@@ -50,9 +50,21 @@ class Chapter(StrictModel):
     id: Id
     title: Text
     description: Text
+    # English (spec 060): shown when the learner reads lessons in English.
+    title_en: Text | None = None
+    description_en: Text | None = None
     order: Order
     lessons: Annotated[list[Text], Field(min_length=1)]
     prerequisites: list[Id] = Field(default_factory=list)
+
+
+class LessonTranslation(StrictModel):
+    """lesson.en.md's frontmatter (spec 060): only the words; every other field is the
+    Vietnamese lesson's."""
+
+    schema_version: Literal[1]
+    title: Text
+    description: Text
 
 
 class TimeBreakdown(StrictModel):

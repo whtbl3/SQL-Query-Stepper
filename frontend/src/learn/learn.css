@@ -2624,3 +2624,39 @@
 .schema-relations ul {
   padding-left: 1.2rem;
 }
+
+/* Lesson language (spec 060): VI | EN, a small pill pair at the end of the lesson's meta
+   line, shown only for a lesson written in both. */
+.lang-switch {
+  display: inline-flex;
+  margin: 8px 0 0;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  vertical-align: middle;
+  background: var(--color-surface, transparent);
+}
+.lang-switch button {
+  min-width: 34px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font: 600 11px / 1 var(--font-body);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.lang-switch button:hover {
+  color: var(--color-text);
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink, #fff);
+}
+.lang-switch button:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 1px;
+}

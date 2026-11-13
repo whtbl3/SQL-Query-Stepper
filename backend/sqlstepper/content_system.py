@@ -9,7 +9,14 @@ from pathlib import Path
 import mistune
 import yaml
 
-from sqlstepper.content_contract import Chapter, Curriculum, Exercises, Lesson, Quizzes
+from sqlstepper.content_contract import (
+    Chapter,
+    Curriculum,
+    Exercises,
+    Lesson,
+    LessonTranslation,
+    Quizzes,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "content" / "sql"
@@ -134,6 +141,58 @@ def parse_lesson(source):
     return metadata, parse_markdown(match[2])
 
 
+def parse_translation(source):
+    """lesson.en.md (spec 060): the English words of a lesson, frontmatter and body."""
+    match = re.match(r"\A---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)\Z", source)
+    if not match:
+        raise ContentError("Missing YAML frontmatter")
+    metadata = LessonTranslation.model_validate(parse_yaml(match[1])).model_dump()
+    return metadata, parse_markdown(match[2])
+
+
+# What a translation must keep as it is (spec 060): everything but the words.
+_EXERCISE_SHAPE = ("id", "type", "difficulty", "dataset_id", "allowed_tables", "validation")
+_QUIZ_SHAPE = ("id", "type")
+
+
+def _items(activity, key):
+    value = activity.get(key)
+    return None if value is None else [item["id"] for item in value]
+
+
+def check_translation(vi_blocks, en_blocks, vi, en):
+    """English must be the Vietnamese lesson in other words: the same activities in the same
+    places, the same choices with the same IDs, the same number of hints. Raises on a
+    difference, naming it."""
+
+    def places(blocks):
+        return [
+            (b["type"], b.get("id"), tuple(b.get("tables", ())))
+            for b in blocks
+            if b["type"] in {"exercise", "quiz", "schema"}
+        ]
+
+    if places(vi_blocks) != places(en_blocks):
+        raise ContentError(
+            "lesson.en.md: its exercise, quiz and schema markers must match lesson.md's"
+        )
+    for kind, shape in (("exercises", _EXERCISE_SHAPE), ("quizzes", _QUIZ_SHAPE)):
+        ours, theirs = vi[kind], en[kind]
+        if [a["id"] for a in ours] != [a["id"] for a in theirs]:
+            raise ContentError(f"{kind}.en.json: IDs or their order differ from {kind}.json")
+        for a, b in zip(ours, theirs, strict=True):
+            for field in shape:
+                if a.get(field) != b.get(field):
+                    raise ContentError(f"{kind}.en.json: {a['id']}: {field} differs")
+            for column in ("options", "left", "right"):
+                if _items(a, column) != _items(b, column):
+                    raise ContentError(f"{kind}.en.json: {a['id']}: {column} IDs differ")
+            if len(a.get("hints", [])) != len(b.get("hints", [])):
+                raise ContentError(f"{kind}.en.json: {a['id']}: hint count differs")
+            if kind == "quizzes" and a["feedback"]["mode"] != b["feedback"]["mode"]:
+                raise ContentError(f"{kind}.en.json: {a['id']}: feedback mode differs")
+
+
 def load_content(root=CONTENT, include_drafts=False, datasets_path=DATASETS):
     root = Path(root).resolve()
     warnings, ids, chapters, lessons = [], set(), [], []
@@ -210,6 +269,35 @@ def load_content(root=CONTENT, include_drafts=False, datasets_path=DATASETS):
                 claim(metadata["id"])
                 for activity in exercises["exercises"] + quizzes["quizzes"]:
                     claim(activity["id"])
+                english = None
+                # English (spec 060): lesson.en.md with its exercises and quizzes, or none.
+                if safe(f"{lesson_path}/lesson.en.md").exists():
+                    try:
+                        words, en_blocks = parse_translation(read(f"{lesson_path}/lesson.en.md"))
+                        en_exercises = structured(
+                            f"{lesson_path}/exercises.en.json", Exercises, True
+                        )
+                        en_quizzes = structured(f"{lesson_path}/quizzes.en.json", Quizzes, True)
+                        check_translation(
+                            blocks,
+                            en_blocks,
+                            {**exercises, **quizzes},
+                            {**en_exercises, **en_quizzes},
+                        )
+                    except (ValueError, yaml.YAMLError) as error:
+                        raise ContentError(f"{lesson_path}: {error}") from error
+                    english = {
+                        "title": words["title"],
+                        "description": words["description"],
+                        "blocks": en_blocks,
+                        "exercises": en_exercises["exercises"],
+                        "quizzes": en_quizzes["quizzes"],
+                    }
+                elif any(
+                    safe(f"{lesson_path}/{name}").exists()
+                    for name in ("exercises.en.json", "quizzes.en.json")
+                ):
+                    raise ContentError(f"{lesson_path}: English activities without lesson.en.md")
                 chapter_lessons.append(
                     {
                         **metadata,
@@ -219,6 +307,7 @@ def load_content(root=CONTENT, include_drafts=False, datasets_path=DATASETS):
                         "level_id": level["id"],
                         "exercises": exercises["exercises"],
                         "quizzes": quizzes["quizzes"],
+                        **({"en": english} if english else {}),
                     }
                 )
             lessons.extend(ordering(chapter_lessons, chapter["id"]))

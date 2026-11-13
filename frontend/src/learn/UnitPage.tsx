@@ -7,6 +7,12 @@ import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/Lesso
 import { mockRunner, serverGrading } from "../content/adapters";
 import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
 import { contentIndex, resolveContent } from "../content/index";
+import {
+  type ContentLang,
+  chapterTitle as chapterTitleIn,
+  localizeLesson,
+  useContentLang,
+} from "../content/lang";
 import { LearnContents, sectionsOf } from "./LearnContents";
 import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
@@ -175,7 +181,10 @@ export function UnitPage({
       live = false;
     };
   }, [unitId, previewLesson]);
-  const fileLesson = previewLesson ?? resolveContent(unitId);
+  const sourceLesson = previewLesson ?? resolveContent(unitId);
+  // Read in Vietnamese or English (spec 060); an untranslated lesson stays as written.
+  const [lang, setLang] = useContentLang();
+  const fileLesson = sourceLesson ? localizeLesson(sourceLesson, lang) : undefined;
   const available = (candidate: Unit, candidateStep: StepId) =>
     previewLesson && candidate.id === unitId
       ? candidateStep === "learn" ||
@@ -327,7 +336,10 @@ export function UnitPage({
   const chapterTitle =
     previewChapterTitle ??
     (fileLesson
-      ? contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id)?.title
+      ? chapterTitleIn(
+          contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id),
+          lang,
+        )
       : undefined) ??
     section?.title;
   const units = courseUnits(unit.course);
@@ -641,7 +653,7 @@ export function UnitPage({
             <PracticeTopicPicker unit={unit} course={course} />
           ) : (
             <h1 id="unit-title">
-              <Title text={unit.title} />
+              <Title text={fileLesson?.title ?? unit.title} />
             </h1>
           )}
           <p className="meta">
@@ -662,6 +674,7 @@ export function UnitPage({
               </>
             )}
           </p>
+          {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
           <div className="unit-steps">
             <StepBar
               unit={unit}
@@ -745,5 +758,32 @@ export function UnitPage({
         )}
       </div>
     </main>
+  );
+}
+
+/** Vietnamese or English for a lesson that has both (spec 060). */
+function LangSwitch({
+  lang,
+  onChange,
+}: {
+  lang: ContentLang;
+  onChange: (lang: ContentLang) => void;
+}) {
+  return (
+    <fieldset className="lang-switch">
+      <legend className="visually-hidden">Lesson language</legend>
+      {(["vi", "en"] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={lang === code}
+          lang={code}
+          title={code === "vi" ? "Tiếng Việt" : "English"}
+          onClick={() => onChange(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
   );
 }

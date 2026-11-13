@@ -1,4 +1,5 @@
 import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { unitTitleIn, useContentLang } from "../content/lang";
 import { ChalkPlot } from "./Brand";
 import { AreaIcon, SubjectIcon } from "./SubjectIcon";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
@@ -65,6 +66,7 @@ function Hero({
   name,
   personal,
 }: { progress: Progress; name: string | null; personal: boolean }) {
+  const [lang] = useContentLang();
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
@@ -92,7 +94,7 @@ function Hero({
           </div>
           {target && unit && (
             <a className="guest-resume" href={unitHref(unit, target.step)}>
-              Continue where you left off: {unit.title}
+              Continue where you left off: {unitTitleIn(unit, lang)}
             </a>
           )}
         </section>
@@ -150,7 +152,7 @@ function Hero({
       <div className="continue-row">
         <div className="continue-card">
           <p className="level">SQL {course.title}</p>
-          <h2>{unit.title}</h2>
+          <h2>{unitTitleIn(unit, lang)}</h2>
           <p className="resume-step">
             Lesson {unit.number}, {STEP_NAMES[target.step]}
           </p>
