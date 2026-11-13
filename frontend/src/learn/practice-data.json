@@ -3,10 +3,12 @@
     {
       "slug": "ecommerce-star",
       "title": "Star schema cho thương mại điện tử",
+      "title_en": "E-Commerce Star Schema",
       "level": "Easy",
       "topic": "Dimensional",
       "tags": ["star-schema", "e-commerce"],
       "summary": "Từ đơn hàng, sản phẩm, khách hàng đến star schema phục vụ báo cáo.",
+      "summary_en": "From orders, products and customers to a star schema for reporting.",
       "points": [
         "Chọn fact ở mức dòng đơn hàng",
         "Thiết kế dimension và các khóa",
@@ -16,10 +18,12 @@
     {
       "slug": "dim-streaming-media",
       "title": "Lịch sử xem video streaming",
+      "title_en": "Video Streaming Watch History",
       "level": "Easy",
       "topic": "Dimensional",
       "tags": ["star-schema", "media-analytics", "media"],
       "summary": "Mô hình hóa lịch sử xem nội dung và thời gian xem.",
+      "summary_en": "Model what people watch and how long they watch it.",
       "points": [
         "Chọn grain cho sự kiện xem video",
         "Tách người dùng, nội dung và thiết bị",
@@ -29,10 +33,12 @@
     {
       "slug": "dim-hospital-visits",
       "title": "Phân tích lượt khám bệnh nhân tại bệnh viện",
+      "title_en": "Hospital Patient Visit Analysis",
       "level": "Easy",
       "topic": "Dimensional",
       "tags": ["star-schema", "healthcare-analytics", "healthcare"],
       "summary": "Thiết kế mô hình phân tích lượt khám và dịch vụ bệnh viện.",
+      "summary_en": "Design an analytics model for patient visits and hospital services.",
       "points": [
         "Xác định grain của lần khám",
         "Tách patient, department và provider",
@@ -42,10 +48,12 @@
     {
       "slug": "ride-sharing",
       "title": "Phân tích dịch vụ gọi xe",
+      "title_en": "Ride-Sharing Analytics",
       "level": "Medium",
       "topic": "Dimensional",
       "tags": ["time-series", "geospatial", "logistics"],
       "summary": "Mô hình phân tích chuyến đi, tài xế và doanh thu.",
+      "summary_en": "An analytics model for trips, drivers and revenue.",
       "points": [
         "Chọn grain cho trip và event",
         "Phân tích theo thời gian và khu vực",
@@ -55,46 +63,56 @@
     {
       "slug": "dim-ad-attribution",
       "title": "Phân bổ chuyển đổi cho chiến dịch quảng cáo",
+      "title_en": "Ad Campaign Attribution",
       "level": "Medium",
       "topic": "Dimensional",
       "tags": ["star-schema", "attribution", "ad-tech"],
       "summary": "Dựng star schema (biến thể snowflake) để đo ROAS, CTR, CPA của chiến dịch quảng cáo trên nhiều kênh.",
+      "summary_en": "Build a star schema (a snowflake variant) to measure ROAS, CTR and CPA of ad campaigns across channels.",
       "points": []
     },
     {
       "slug": "dim-supply-chain",
       "title": "Theo dõi lô hàng chuỗi cung ứng",
+      "title_en": "Supply Chain Shipment Tracking",
       "level": "Medium",
       "topic": "Dimensional",
       "tags": ["star-schema", "supply-chain", "logistics"],
       "summary": "Dựng star schema cho lô hàng với role-playing dimension cơ sở đi/đến để đo tỷ lệ giao đúng hạn và thời gian vận chuyển.",
+      "summary_en": "Build a star schema for shipments, with origin and destination role-playing dimensions, to measure on-time delivery and transit time.",
       "points": []
     },
     {
       "slug": "dim-gaming-economy",
       "title": "Phân tích nền kinh tế trong game",
+      "title_en": "In-Game Economy Analytics",
       "level": "Hard",
       "topic": "Dimensional",
       "tags": ["star-schema", "gaming-analytics", "multi-fact", "gaming"],
       "summary": "Thiết kế galaxy schema với hai fact table: giao dịch tiền thật (IAP) và giao dịch tiền ảo, dùng chung dimension.",
+      "summary_en": "Design a galaxy schema with two fact tables, real-money purchases (IAP) and virtual-currency transactions, sharing their dimensions.",
       "points": []
     },
     {
       "slug": "dim-multi-currency",
       "title": "Báo cáo tài chính đa tiền tệ",
+      "title_en": "Multi-Currency Financial Reporting",
       "level": "Hard",
       "topic": "Dimensional",
       "tags": ["star-schema", "multi-currency", "financial-reporting", "fintech"],
       "summary": "Thiết kế mô hình dimensional lưu song song số tiền nguyên tệ và tiền tệ báo cáo, kèm bảng tỷ giá theo loại tỷ giá.",
+      "summary_en": "Design a dimensional model that keeps amounts in the original and the reporting currency side by side, with an exchange-rate table by rate type.",
       "points": []
     },
     {
       "slug": "norm-hotel-booking",
       "title": "Hệ thống đặt phòng khách sạn",
+      "title_en": "Hotel Reservation System",
       "level": "Easy",
       "topic": "Normalization",
       "tags": ["one-to-many", "booking-systems", "hospitality"],
       "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
+      "summary_en": "Design rooms, reservations and guests so that no room is double-booked.",
       "points": [
         "Tách booking, room và guest",
         "Thiết kế ràng buộc ngày trùng",
@@ -104,10 +122,12 @@
     {
       "slug": "norm-university-enrollment",
       "title": "Đăng ký môn học đại học",
+      "title_en": "University Course Enrollment",
       "level": "Easy",
       "topic": "Normalization",
       "tags": ["many-to-many", "academic-systems", "education"],
       "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
+      "summary_en": "Design students, course sections and their enrollment history.",
       "points": [
         "Tách course và course offering",
         "Thiết kế quan hệ nhiều-nhiều",
@@ -117,10 +137,12 @@
     {
       "slug": "norm-restaurant-ordering",
       "title": "Quản lý gọi món nhà hàng",
+      "title_en": "Restaurant Order Management",
       "level": "Easy",
       "topic": "Normalization",
       "tags": ["one-to-many", "order-systems", "food-service"],
       "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
+      "summary_en": "Design orders, order lines, prices and payment status.",
       "points": [
         "Tách order và order item",
         "Giữ đơn giá lịch sử",
@@ -130,55 +152,67 @@
     {
       "slug": "social-feed",
       "title": "News feed mạng xã hội",
+      "title_en": "Social Media Feed",
       "level": "Medium",
       "topic": "Normalization",
       "tags": ["many-to-many", "social-media"],
       "summary": "Thiết kế schema OLTP chuẩn hóa cho bài đăng, bình luận, lượt thích và theo dõi, với các ràng buộc chống trùng.",
+      "summary_en": "Design a normalized OLTP schema for posts, comments, likes and follows, with constraints that prevent duplicates.",
       "points": []
     },
     {
       "slug": "norm-insurance-claims",
       "title": "Xử lý hồ sơ bồi thường bảo hiểm",
+      "title_en": "Insurance Claims Processing",
       "level": "Medium",
       "topic": "Normalization",
       "tags": ["one-to-many", "claims-processing", "insurance"],
       "summary": "Mô hình hóa chuỗi một–nhiều: chủ hợp đồng → hợp đồng → hồ sơ bồi thường → các khoản chi trả, kèm người thẩm định.",
+      "summary_en": "Model a one-to-many chain: policyholder → policy → claim → payouts, with the adjuster who handles it.",
       "points": []
     },
     {
       "slug": "norm-library-catalog",
       "title": "Thư viện số có cho mượn",
+      "title_en": "Digital Library with Lending",
       "level": "Medium",
       "topic": "Normalization",
       "tags": ["many-to-many", "library-systems", "education"],
       "summary": "Phân biệt đầu sách với bản sao vật lý, dùng bảng nối sách–tác giả và theo dõi lượt mượn của bạn đọc.",
+      "summary_en": "Tell titles apart from physical copies, link books and authors with a junction table, and track each reader's loans.",
       "points": []
     },
     {
       "slug": "norm-healthcare-ehr",
       "title": "Hồ sơ sức khỏe điện tử",
+      "title_en": "Electronic Health Records",
       "level": "Hard",
       "topic": "Normalization",
       "tags": ["many-to-many", "healthcare", "complex-relationships", "healthcare"],
       "summary": "Thiết kế EHR lấy lượt khám làm trung tâm, nối chẩn đoán mã ICD-10, đơn thuốc và xét nghiệm.",
+      "summary_en": "Design an EHR centred on the visit, linking ICD-10 diagnoses, prescriptions and lab tests.",
       "points": []
     },
     {
       "slug": "norm-banking-ledger",
       "title": "Sổ cái ngân hàng bút toán kép",
+      "title_en": "Double-Entry Banking Ledger",
       "level": "Hard",
       "topic": "Normalization",
       "tags": ["double-entry", "financial-systems", "ledger", "fintech"],
       "summary": "Thiết kế sổ cái theo nguyên tắc bút toán kép: mỗi giao dịch có các bút toán nợ/có cân bằng, số dư luôn được suy ra.",
+      "summary_en": "Design a double-entry ledger: every transaction has balanced debit and credit entries, and balances are always derived.",
       "points": []
     },
     {
       "slug": "denorm-dashboard-tables",
       "title": "Bảng tổng hợp sẵn cho dashboard",
+      "title_en": "Pre-Aggregated Dashboard Tables",
       "level": "Easy",
       "topic": "Denormalization",
       "tags": ["aggregation", "dashboard-optimization", "analytics"],
       "summary": "Thiết kế bảng tổng hợp để dashboard nhanh mà không làm sai grain.",
+      "summary_en": "Design pre-aggregated tables so dashboards are fast without getting the grain wrong.",
       "points": [
         "Xác định grain của bảng tổng hợp",
         "Phân biệt metric cộng gộp và không cộng gộp",
@@ -188,10 +222,12 @@
     {
       "slug": "denorm-search-index",
       "title": "Search index sản phẩm denormalize",
+      "title_en": "Denormalized Search Index for Products",
       "level": "Medium",
       "topic": "Denormalization",
       "tags": ["search-optimization", "flattening", "e-commerce"],
       "summary": "Thiết kế read model hỗ trợ tìm kiếm sản phẩm hiệu quả.",
+      "summary_en": "Design a read model that makes product search efficient.",
       "points": [
         "Chọn trường cần flatten",
         "Giữ đồng bộ với source of truth",
@@ -201,37 +237,45 @@
     {
       "slug": "denorm-reporting-obt",
       "title": "One Big Table cho báo cáo điều hành",
+      "title_en": "One Big Table for Executive Reporting",
       "level": "Medium",
       "topic": "Denormalization",
       "tags": ["obt", "executive-reporting", "analytics"],
       "summary": "Dựng một bảng OBT ở grain dòng hóa đơn để nhà phân tích trả lời mọi câu hỏi chỉ với SELECT, WHERE, GROUP BY.",
+      "summary_en": "Build one big table at the invoice-line grain, so analysts answer any question with just SELECT, WHERE and GROUP BY.",
       "points": []
     },
     {
       "slug": "denorm-recommendation-engine",
       "title": "Feature store người dùng–nội dung",
+      "title_en": "User-Item Feature Store",
       "level": "Hard",
       "topic": "Denormalization",
       "tags": ["feature-store", "ml-features", "recommendation", "ml"],
       "summary": "Thiết kế feature store tính sẵn cho hệ gợi ý: feature người dùng, feature nội dung và feature tương tác, phục vụ dưới 10ms.",
+      "summary_en": "Design a precomputed feature store for recommendations: user, item and interaction features, served in under 10 ms.",
       "points": []
     },
     {
       "slug": "denorm-real-time-leaderboard",
       "title": "Bảng xếp hạng game với số liệu xếp hạng tính sẵn",
+      "title_en": "Gaming Leaderboard with Ranked Aggregates",
       "level": "Hard",
       "topic": "Denormalization",
       "tags": ["leaderboard", "ranked-aggregates", "gaming", "gaming"],
       "summary": "Thiết kế các bảng leaderboard denormalize, cập nhật tăng dần sau mỗi trận, trả lời truy vấn xếp hạng dưới 50ms.",
+      "summary_en": "Design denormalized leaderboard tables, updated incrementally after every match, that answer ranking queries in under 50 ms.",
       "points": []
     },
     {
       "slug": "rel-org-hierarchy",
       "title": "Sơ đồ tổ chức tự tham chiếu với chuỗi báo cáo",
+      "title_en": "Self-Referential Org Chart with Reporting Chains",
       "level": "Easy",
       "topic": "Relationships",
       "tags": ["self-referential", "hierarchy", "org-chart", "recursive", "hr"],
       "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
+      "summary_en": "Model staff with several levels of management.",
       "points": [
         "Thiết kế khóa ngoại self-reference",
         "Phát hiện chu trình không hợp lệ",
@@ -241,37 +285,45 @@
     {
       "slug": "rel-tagging-system",
       "title": "Hệ thống gắn tag đa hình",
+      "title_en": "Polymorphic Tagging System",
       "level": "Medium",
       "topic": "Relationships",
       "tags": ["polymorphic-relationships", "tagging", "many-to-many", "social-media"],
       "summary": "Dùng một bảng nối taggings đa hình để gắn tag cho bài đăng, ảnh và video, hỗ trợ tìm kiếm và tag thịnh hành.",
+      "summary_en": "Use one polymorphic taggings junction table to tag posts, photos and videos, with search and trending tags.",
       "points": []
     },
     {
       "slug": "rel-marketplace-roles",
       "title": "Người dùng vừa là người mua vừa là người bán",
+      "title_en": "Users as Both Buyers and Sellers",
       "level": "Medium",
       "topic": "Relationships",
       "tags": ["multi-role", "marketplace", "self-referential-relationships", "e-commerce"],
       "summary": "Thiết kế marketplace hai phía với một bảng users chung, đơn hàng có hai khóa ngoại buyer_id và seller_id cùng trỏ về users.",
+      "summary_en": "Design a two-sided marketplace with one shared users table, where orders have two foreign keys, buyer_id and seller_id, both pointing to users.",
       "points": []
     },
     {
       "slug": "rel-permission-system",
       "title": "Phân quyền theo vai trò có kế thừa",
+      "title_en": "Role-Based Access Control with Inheritance",
       "level": "Hard",
       "topic": "Relationships",
       "tags": ["rbac", "access-control", "role-inheritance", "many-to-many", "saas"],
       "summary": "Thiết kế RBAC đa tenant: hai bảng nối user–role và role–permission, cùng vai trò kế thừa qua parent_role_id.",
+      "summary_en": "Design multi-tenant RBAC: user–role and role–permission junction tables, with roles inheriting through parent_role_id.",
       "points": []
     },
     {
       "slug": "event-user-activity",
       "title": "Bảng tin hoạt động người dùng",
+      "title_en": "User Activity Feed",
       "level": "Easy",
       "topic": "Event",
       "tags": ["event-sourcing", "activity-feed", "timeline", "social-media"],
       "summary": "Lưu các sự kiện hoạt động, hỗ trợ truy vết và dựng feed.",
+      "summary_en": "Store activity events so they can be traced and turned into a feed.",
       "points": [
         "Thiết kế event schema có timestamp",
         "Hỗ trợ thay đổi loại sự kiện",
@@ -281,10 +333,12 @@
     {
       "slug": "event-payment-ledger",
       "title": "Event log giao dịch thanh toán",
+      "title_en": "Payment Transaction Event Log",
       "level": "Medium",
       "topic": "Event",
       "tags": ["event-sourcing", "payment-processing", "ledger", "fintech"],
       "summary": "Thiết kế lịch sử giao dịch có thể audit và replay an toàn.",
+      "summary_en": "Design a transaction history that can be audited and safely replayed.",
       "points": [
         "Phân biệt transaction và event",
         "Xử lý idempotency key",
@@ -294,37 +348,45 @@
     {
       "slug": "event-iot-sensors",
       "title": "Pipeline dữ liệu cảm biến IoT",
+      "title_en": "IoT Sensor Data Pipeline",
       "level": "Medium",
       "topic": "Event",
       "tags": ["event-sourcing", "time-series", "iot", "sensor-data", "iot"],
       "summary": "Mô hình hóa tòa nhà → khu vực → cảm biến → số đo dạng time-series, kèm tầng quy tắc và cảnh báo.",
+      "summary_en": "Model building → zone → sensor → time-series readings, with a layer of rules and alerts.",
       "points": []
     },
     {
       "slug": "event-tracking",
       "title": "Theo dõi sự kiện clickstream",
+      "title_en": "Clickstream Event Tracking",
       "level": "Hard",
       "topic": "Event",
       "tags": ["event-sourcing", "sessionization", "ad-tech"],
       "summary": "Thiết kế schema phân tầng cho clickstream: sự kiện thô, phiên, page view, chuyển đổi và bảng tổng hợp theo ngày.",
+      "summary_en": "Design a layered clickstream schema: raw events, sessions, page views, conversions and daily rollups.",
       "points": []
     },
     {
       "slug": "event-order-lifecycle",
       "title": "Sự kiện state machine của đơn hàng",
+      "title_en": "Order State Machine Events",
       "level": "Hard",
       "topic": "Event",
       "tags": ["event-sourcing", "state-machine", "order-management", "e-commerce"],
       "summary": "Mô hình hóa vòng đời đơn hàng bằng hai luồng sự kiện song song (đơn hàng và lô giao), hỗ trợ giao tách và trả hàng từng phần.",
+      "summary_en": "Model the order lifecycle as two parallel event streams (orders and shipments), supporting split shipments and partial returns.",
       "points": []
     },
     {
       "slug": "scd-address-history",
       "title": "Phiên bản hóa địa chỉ khách hàng",
+      "title_en": "Customer Address Versioning",
       "level": "Easy",
       "topic": "Temporal",
       "tags": ["scd-type-2", "temporal-data", "address-history", "e-commerce"],
       "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
+      "summary_en": "Keep customer addresses over time without losing history.",
       "points": [
         "Thiết kế effective_from/to",
         "Quản lý current record",
@@ -334,82 +396,100 @@
     {
       "slug": "scd-product-pricing",
       "title": "Lịch sử giá sản phẩm",
+      "title_en": "Product Price History",
       "level": "Medium",
       "topic": "Temporal",
       "tags": ["scd-type-2", "temporal-data", "pricing-history", "e-commerce"],
       "summary": "Tách danh mục sản phẩm khỏi lịch sử giá SCD Type 2 và ghi giá bán thực tế trên từng dòng đơn.",
+      "summary_en": "Separate the product catalogue from an SCD Type 2 price history, and record the actual selling price on each order line.",
       "points": []
     },
     {
       "slug": "scd-employee-transfers",
       "title": "Điều chuyển phòng ban của nhân viên",
+      "title_en": "Employee Department Transfers",
       "level": "Medium",
       "topic": "Temporal",
       "tags": ["scd-type-2", "temporal-data", "hr-analytics", "hr"],
       "summary": "Áp dụng SCD Type 2 cho việc phân công nhân viên (phòng ban, chức danh, lương, quản lý) để đếm headcount tại mọi thời điểm.",
+      "summary_en": "Apply SCD Type 2 to staff assignments (department, title, salary, manager) to count headcount at any point in time.",
       "points": []
     },
     {
       "slug": "subscription-billing",
       "title": "Thanh toán subscription (SCD Type 2)",
+      "title_en": "Subscription Billing (SCD Type 2)",
       "level": "Hard",
       "topic": "Temporal",
       "tags": ["scd-type-2", "temporal-data", "saas"],
       "summary": "Thiết kế warehouse cho SaaS với lịch sử khách hàng SCD Type 2 và chuỗi subscription → hóa đơn → thanh toán.",
+      "summary_en": "Design a SaaS warehouse with SCD Type 2 customer history and a subscription → invoice → payment chain.",
       "points": []
     },
     {
       "slug": "scd-policy-versioning",
       "title": "Theo dõi phiên bản hợp đồng bảo hiểm",
+      "title_en": "Insurance Policy Version Tracking",
       "level": "Hard",
       "topic": "Temporal",
       "tags": ["scd-type-2", "temporal-data", "policy-management", "bi-temporal", "insurance"],
       "summary": "Thiết kế phiên bản hóa bi-temporal cho hợp đồng bảo hiểm: ngày hiệu lực thực tế và ngày ghi nhận trong hệ thống.",
+      "summary_en": "Design bi-temporal versioning for insurance policies: when a change is effective, and when the system recorded it.",
       "points": []
     },
     {
       "slug": "evolve-add-multi-currency",
       "title": "Thêm đa tiền tệ vào schema thanh toán sẵn có",
+      "title_en": "Add Multi-Currency to Existing Billing Schema",
       "level": "Medium",
       "topic": "Schema Evolution",
       "tags": ["multi-currency", "backward-compatibility", "fintech"],
       "summary": "Tiến hóa schema hóa đơn chỉ có USD sang đa tiền tệ bằng thay đổi cộng thêm, không phá tương thích ngược.",
+      "summary_en": "Evolve a USD-only billing schema to multiple currencies with additive changes that stay backward compatible.",
       "points": []
     },
     {
       "slug": "evolve-split-monolith",
       "title": "Tách một bảng monolith thành các thực thể chuẩn hóa",
+      "title_en": "Decompose a Monolithic Table into Normalized Entities",
       "level": "Medium",
       "topic": "Schema Evolution",
       "tags": ["normalization", "refactoring", "e-commerce"],
       "summary": "Thiết kế schema đích chuẩn hóa để tách bảng orders_flat 45 cột, loại bỏ bất thường khi cập nhật và migrate không downtime.",
+      "summary_en": "Design a normalized target schema to split the 45-column orders_flat table, remove update anomalies and migrate without downtime.",
       "points": []
     },
     {
       "slug": "evolve-add-audit-trail",
       "title": "Thêm audit log cho schema sẵn có",
+      "title_en": "Add Audit Logging to an Existing Schema",
       "level": "Hard",
       "topic": "Schema Evolution",
       "tags": ["audit-trail", "compliance", "change-tracking", "compliance"],
       "summary": "Thiết kế tầng audit log chỉ ghi thêm, theo dõi thay đổi cấp trường mà không sửa các bảng ứng dụng hiện có.",
+      "summary_en": "Design an append-only audit log layer that tracks field-level changes without modifying the existing application tables.",
       "points": []
     },
     {
       "slug": "evolve-merge-acquisitions",
       "title": "Hợp nhất schema của hai công ty được mua lại",
+      "title_en": "Merge Schemas from Two Acquired Companies",
       "level": "Hard",
       "topic": "Schema Evolution",
       "tags": ["schema-merge", "data-integration", "acquisition", "enterprise"],
       "summary": "Gộp hai database khách hàng thành golden record với bảng ánh xạ nguồn, hợp nhất định danh và giữ nguồn gốc dữ liệu.",
+      "summary_en": "Merge two customer databases into golden records, with a source mapping table, identity resolution and data lineage.",
       "points": []
     },
     {
       "slug": "vault-customer-360",
       "title": "Tích hợp khách hàng đa nguồn",
+      "title_en": "Multi-Source Customer Integration",
       "level": "Medium",
       "topic": "Data Vault",
       "tags": ["hub-sat-link", "customer-360", "crm"],
       "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
+      "summary_en": "Bring customer information together from several source systems.",
       "points": [
         "Tạo hub theo business key",
         "Liên kết customer với source IDs",
@@ -419,10 +499,12 @@
     {
       "slug": "vault-product-catalog",
       "title": "Dữ liệu sản phẩm từ nhiều nhà cung cấp",
+      "title_en": "Product Data from Multiple Vendors",
       "level": "Medium",
       "topic": "Data Vault",
       "tags": ["hub-sat-link", "product-integration", "e-commerce"],
       "summary": "Gộp danh mục sản phẩm từ các vendor khác nhau.",
+      "summary_en": "Merge product catalogues from different vendors.",
       "points": [
         "Xác định product identity",
         "Theo dõi thuộc tính từ nhiều nguồn",
@@ -432,19 +514,23 @@
     {
       "slug": "vault-financial-compliance",
       "title": "Vault kiểm toán giao dịch tài chính",
+      "title_en": "Financial Transaction Audit Vault",
       "level": "Hard",
       "topic": "Data Vault",
       "tags": ["hub-sat-link", "audit", "compliance", "fintech"],
       "summary": "Data Vault phục vụ tuân thủ chống rửa tiền: truy vết mọi giao dịch về nguồn và dựng lại toàn bộ lịch sử.",
+      "summary_en": "A Data Vault for anti-money-laundering compliance: trace every transaction to its source and rebuild its full history.",
       "points": []
     },
     {
       "slug": "vault-healthcare-integration",
       "title": "Dữ liệu bệnh nhân từ nhiều bệnh viện",
+      "title_en": "Multi-Hospital Patient Data",
       "level": "Hard",
       "topic": "Data Vault",
       "tags": ["hub-sat-link", "healthcare-integration", "patient-matching", "healthcare"],
       "summary": "Data Vault cho mạng trao đổi thông tin y tế: hợp nhất định danh bệnh nhân giữa bốn bệnh viện mà vẫn giữ nguồn gốc dữ liệu.",
+      "summary_en": "A Data Vault for a health information exchange: resolve patient identities across four hospitals while keeping data lineage.",
       "points": []
     }
   ],

@@ -1615,3 +1615,29 @@
     gap: 2px;
   }
 }
+
+/* ---------- The board on the light theme: paper, as Home's landing (theme.css) ----------
+   The dark green board is the dark theme's alone; on light, the Practice pages open on the
+   same ruled paper, ink and accent as Home (chat 2026-11-13). */
+:root:not([data-theme="dark"]) .practice-hero {
+  --landing-line: var(--color-line);
+  --landing-muted: var(--color-muted);
+  --landing-accent: var(--color-accent);
+  --color-focus: var(--color-accent);
+  background-color: var(--color-bg);
+  background-image: linear-gradient(90deg, #29251910 1px, transparent 1px),
+    linear-gradient(#29251910 1px, transparent 1px),
+    linear-gradient(90deg, #2925190a 1px, transparent 1px),
+    linear-gradient(#2925190a 1px, transparent 1px);
+  color: var(--color-text);
+}
+:root:not([data-theme="dark"]) .ui .practice-hero h1 {
+  color: var(--color-text);
+}
+:root:not([data-theme="dark"]) .practice-hero h1 span,
+:root:not([data-theme="dark"]) .practice-process span {
+  color: var(--color-accent);
+}
+:root:not([data-theme="dark"]) .practice-hero .iv-library-stats strong {
+  color: var(--color-text);
+}

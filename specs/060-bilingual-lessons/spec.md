@@ -7,7 +7,7 @@ interface is English (spec 056). A learner who reads English cannot follow the c
 
 ## Outcome
 A lesson can be read in Vietnamese or English. The learner switches with VI | EN in the
-lesson; the choice is remembered (first visit: Vietnamese, as written) and also names
+lesson; the choice is remembered (first visit: English, chat 2026-11-13) and also names
 lessons and chapters on the course page and Home. The interface stays English.
 
 ## How a lesson is translated
@@ -36,6 +36,9 @@ in English. SQL in code blocks, starter code and quiz SQL may differ (comments).
 - [x] `make check` passes, and so does the e2e suite.
 
 ## Decisions
+- One choice for lessons and Data modeling (its old switch's choice is honoured once); the
+  modeling library's cards have `title_en` / `summary_en` (practice-data.json, kept by the
+  importer).
 - English briefs put table and column names in backticks; only those (with quoted values
   and SQL words) are set as code, since names such as customers or name are everyday words.
   A test refuses an English brief with an unmarked underscore name.

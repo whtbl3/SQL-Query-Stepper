@@ -674,7 +674,6 @@ export function UnitPage({
               </>
             )}
           </p>
-          {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
           <div className="unit-steps">
             <StepBar
               unit={unit}
@@ -704,10 +703,12 @@ export function UnitPage({
             </div>
           </div>
         </div>
-        {/* Instead of the course's progress: the way back to the steps before this one. */}
-        {fileLesson && step !== "learn" && (
+        {/* The head's right side, as a modeling exercise's: the lesson's language (spec 060),
+            then, instead of the course's progress, the way back to the steps before this one. */}
+        {(sourceLesson?.en || (fileLesson && step !== "learn")) && (
           <nav className="unit-back" aria-label="Back">
-            {unit.steps
+            {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
+            {(fileLesson && step !== "learn" ? unit.steps : [])
               .slice(0, unit.steps.indexOf(step))
               .filter((s) => s !== "practice")
               .map((s) => (

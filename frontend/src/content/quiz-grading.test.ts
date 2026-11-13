@@ -37,8 +37,8 @@ describe("server-backed Content System quiz grading", () => {
       quiz_id: submission.activityId,
       option_ids: ["manager"],
       preview: true,
-      // The lesson's language (spec 060): Vietnamese where no browser says otherwise.
-      lang: "vi",
+      // The lesson's language (spec 060): English unless Vietnamese was chosen.
+      lang: "en",
     });
     expect(body).not.toHaveProperty("correct_option_ids");
   });

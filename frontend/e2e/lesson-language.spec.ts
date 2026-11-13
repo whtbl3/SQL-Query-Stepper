@@ -49,3 +49,28 @@ test("a lesson without English shows no switch", async ({ page }) => {
   await expect(page.locator("#unit-title")).toBeVisible();
   await expect(page.getByRole("group", { name: "Lesson language" })).toHaveCount(0);
 });
+
+test.describe("a new visitor", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("reads lessons and modeling in English first", async ({ page }) => {
+    await page.goto("/#/lesson/basic-01/learn");
+    await expect(page.locator("#unit-title")).toHaveText("What is a database?");
+    await expect(
+      page.getByRole("group", { name: "Lesson language" }).getByRole("button", { name: "EN" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.goto("/#/practice/modeling");
+    await expect(page.getByText("E-Commerce Star Schema")).toBeVisible();
+  });
+
+  test("a locked lesson opens the sign-in box over its course, and closing it stays there", async ({
+    page,
+  }) => {
+    await page.goto("/#/lesson/sql-intermediate-self-join/learn");
+    await expect(page.getByRole("dialog", { name: "Sign in to Chalkline" })).toBeVisible();
+    await expect(page.locator(".lesson-row").first()).toBeAttached();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page).toHaveURL(/#\/course\/intermediate$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});

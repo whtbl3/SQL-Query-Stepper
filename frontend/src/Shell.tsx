@@ -21,7 +21,7 @@ import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
 import { needsSignIn, unitById } from "./learn/curriculum";
 import { emptyProgress, useProgress } from "./learn/progress";
-import { useRoute } from "./learn/router";
+import { courseHref, useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
 import { applyMotion, readMotion } from "./theme";
 
@@ -106,10 +106,14 @@ export function Shell() {
           onSignIn={() => setAsked(true)}
           onSignOut={leave}
         />
+        {/* The lesson's course behind, the sign-in box over it, as from the bar; closing it
+            stays on the course (2026-11-13). */}
+        <CoursePage courseId={unit.course} tab="outline" progress={progress} signedIn={false} />
         <SignIn
           onSignIn={enter}
           googleFailed={googleFailed}
           reason="Sign in to open the Intermediate and Advanced lessons."
+          onCancel={() => window.location.assign(courseHref(unit.course))}
         />
       </div>
     );

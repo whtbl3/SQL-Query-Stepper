@@ -106,7 +106,8 @@ describe("file-based Learning integration", () => {
     expect(learn).not.toContain('data-content-block="quiz"');
     expect(learn).not.toContain('data-content-block="exercise"');
     expect(quiz).toContain(`Question 1/${sample.quizzes.length}`);
-    expect(quiz).toContain(sample.quizzes[0].prompt);
+    // Read in English by default (spec 060), where the lesson has it.
+    expect(quiz).toContain((sample.en ?? sample).quizzes[0].prompt);
     expect(quiz).toContain('class="quiz-card"');
     expect(quiz).not.toContain('class="content-quiz"');
     expect(quiz).toContain("Skip quiz");

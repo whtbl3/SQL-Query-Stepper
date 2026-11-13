@@ -94,8 +94,10 @@ describe("development draft preview", () => {
         />,
       );
       expect(quiz).toContain(`Question 1/${lesson.quizzes.length}`);
-      expect(quiz).toContain(lesson.quizzes[0].prompt);
-      expect(quiz).not.toContain(lesson.quizzes[1].prompt);
+      // Read in English by default (spec 060), where the lesson has it.
+      const read = lesson.en ?? lesson;
+      expect(quiz).toContain(read.quizzes[0].prompt);
+      expect(quiz).not.toContain(read.quizzes[1].prompt);
       expect(quiz.match(/class="quiz-card"/g)).toHaveLength(1);
       expect(quiz).toContain("Skip quiz");
       const firstQuiz = lesson.blocks.findIndex((block: { type: string }) => block.type === "quiz");

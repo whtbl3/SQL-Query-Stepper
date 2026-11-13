@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
+import { useContentLang } from "../content/lang";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
 import {
@@ -23,15 +24,8 @@ const library = hrefOf({ name: "practice", area: "modeling" });
  *  draft and its check on the right (spec 052). */
 export function ModelingExercise({ slug }: { slug: string }) {
   const [exercise, setExercise] = useState<Exercise | null | undefined>(undefined);
-  const [lang, setLang] = useState<Lang>(readLang);
-  const pick = (next: Lang) => {
-    setLang(next);
-    try {
-      localStorage.setItem(LANG_KEY, next);
-    } catch {
-      // The choice holds for this visit only.
-    }
-  };
+  // The same choice as the lessons' VI | EN (spec 060).
+  const [lang, pick] = useContentLang();
   useEffect(() => {
     let live = true;
     const pending = load(slug);
@@ -45,8 +39,9 @@ export function ModelingExercise({ slug }: { slug: string }) {
     };
   }, [slug]);
   useEffect(() => {
-    if (exercise) document.title = `${exercise.title}, Data modeling, Chalkline`;
-  }, [exercise]);
+    if (exercise)
+      document.title = `${(lang === "en" && exercise.en?.title) || exercise.title}, Data modeling, Chalkline`;
+  }, [exercise, lang]);
 
   if (exercise === undefined) return <main className="ui page modeling-page" aria-busy="true" />;
   if (exercise === null) {
@@ -94,7 +89,6 @@ export function ModelingExercise({ slug }: { slug: string }) {
 }
 
 type Lang = "vi" | "en";
-const LANG_KEY = "chalkline_modeling_lang";
 const SHARE_KEY = "chalkline_modeling_brief_share";
 function readShare(): number {
   try {
@@ -102,13 +96,6 @@ function readShare(): number {
     return value >= 0.2 && value <= 0.6 ? value : 0.3;
   } catch {
     return 0.3;
-  }
-}
-function readLang(): Lang {
-  try {
-    return localStorage.getItem(LANG_KEY) === "vi" ? "vi" : "en";
-  } catch {
-    return "en";
   }
 }
 const WORDS = {

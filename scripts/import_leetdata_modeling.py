@@ -148,6 +148,11 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):
         old.unlink()
+    english_summaries = {
+        e["slug"]: e["summary_en"]
+        for e in practice["modeling"]
+        if e.get("slug") and e.get("summary_en")
+    }
     cards, matched = [], 0
     for item in index:
         en = load(SRC / "en" / f"{item['slug']}.json")
@@ -163,10 +168,14 @@ def main() -> int:
             {
                 "slug": ex["slug"],
                 "title": ex["title"],
+                # English for the library (spec 060): the crawl's title; its summary was
+                # written by hand and is kept from the previous library.
+                "title_en": en["title"],
                 "level": ex["level"],
                 "topic": ex["topic"],
                 "tags": [*others, en["domain"]],
                 "summary": ex["summary"],
+                "summary_en": english_summaries.get(ex["slug"], ex["summary"]),
                 "points": ex["points"],
             }
         )

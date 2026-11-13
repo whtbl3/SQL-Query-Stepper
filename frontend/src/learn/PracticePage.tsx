@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useContentLang } from "../content/lang";
 import { FilterSelect } from "./FilterSelect";
 import { PracticeHero } from "./PracticeHero";
 import data from "./practice-data.json";
@@ -12,10 +13,13 @@ interface Exercise {
   /** A Data Modeling exercise's page (spec 052); interview cases have none. */
   slug?: string;
   title: string;
+  /** English (spec 060), for a modeling card. */
+  title_en?: string;
   level: string;
   topic: string;
   tags: string[];
   summary: string;
+  summary_en?: string;
   points: string[];
 }
 
@@ -85,6 +89,10 @@ export function PracticePage({ area }: { area: PracticeArea }) {
   const [opened, setOpened] = useState<number | null>(null);
   const page = useRef<HTMLElement>(null);
   useEffect(() => (page.current ? installReveal(page.current) : undefined), []);
+  // A card reads in the language chosen for lessons and exercises (spec 060).
+  const [lang] = useContentLang();
+  const titleOf = (e: Exercise) => (lang === "en" && e.title_en) || e.title;
+  const summaryOf = (e: Exercise) => (lang === "en" && e.summary_en) || e.summary;
 
   const needle = query.trim().toLowerCase();
   const shown = exercises
@@ -93,7 +101,10 @@ export function PracticePage({ area }: { area: PracticeArea }) {
       ({ exercise: e }) =>
         (chosenTopics.length === 0 || chosenTopics.includes(e.topic)) &&
         (level === null || e.level === level) &&
-        [e.title, e.topic, e.summary, ...e.tags].join(" ").toLowerCase().includes(needle),
+        [e.title, e.title_en, e.topic, e.summary, e.summary_en, ...e.tags]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
     );
   const current = opened === null ? null : exercises[opened];
 
@@ -162,8 +173,8 @@ export function PracticePage({ area }: { area: PracticeArea }) {
                       {levelName(e.level)}
                     </span>
                   </span>
-                  <strong>{e.title}</strong>
-                  <span className="practice-summary">{e.summary}</span>
+                  <strong>{titleOf(e)}</strong>
+                  <span className="practice-summary">{summaryOf(e)}</span>
                   <span className="practice-tags">
                     {tagsOf(e, area).map((tag) => (
                       <span key={tag}>{tag}</span>

@@ -2,24 +2,24 @@ import { useEffect, useState } from "react";
 import type { FileLesson } from "./contract";
 import { contentIndex, resolveContent } from "./index";
 
-/** The language lessons are read in (spec 060): Vietnamese, or English where a lesson has
- *  its English text. The interface itself stays English (spec 056); only lesson content,
- *  its quizzes, exercises and their feedback, and lesson and chapter titles follow this. */
+/** The language lessons and modeling exercises are read in (spec 060): English where a
+ *  lesson has its English text, or Vietnamese. The interface itself stays English (spec 056);
+ *  only content, quizzes, exercises and their feedback, and titles follow this. */
 export type ContentLang = "vi" | "en";
 
 const KEY = "chalkline.content-lang";
 const CHANGED = "chalkline:content-lang";
 
-/** The remembered choice; at first, Vietnamese, the language the lessons are written in
- *  (many learners here browse in English, so the browser's language does not decide). */
+/** The remembered choice; at first, English (chat 2026-11-13: "mặc định để tiếng anh"). A
+ *  choice made earlier on a modeling exercise's switch counts too. */
 export function contentLang(): ContentLang {
   try {
-    const stored = localStorage.getItem(KEY);
+    const stored = localStorage.getItem(KEY) ?? localStorage.getItem("chalkline_modeling_lang");
     if (stored === "vi" || stored === "en") return stored;
   } catch {
-    /* No storage: the lessons as written. */
+    /* No storage: English. */
   }
-  return "vi";
+  return "en";
 }
 
 export function setContentLang(lang: ContentLang): void {
