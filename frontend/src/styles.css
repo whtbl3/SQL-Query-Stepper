@@ -2790,6 +2790,16 @@ kbd {
   display: none;
 }
 
+/* Chrome: a scrollbar-color inherited from .ui (base.css) turns the thin, rounded
+   scrollbars above off and brings back the system's arrows; result tables keep them
+   (2026-11-13). Firefox keeps its own thin scrollbars (below). */
+@supports not (-moz-appearance: none) {
+  .ui .result-scroll {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+}
+
 @supports (-moz-appearance: none) {
   * {
     scrollbar-width: thin;

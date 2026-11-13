@@ -917,6 +917,10 @@ function InterviewWorkspace({
                           <details key={name} className="iv-sample">
                             <summary>
                               {copy.sample} · {name}
+                              <span className="iv-sample-count">
+                                {tableOf(name).rows.length}{" "}
+                                {tableOf(name).rows.length === 1 ? "row" : "rows"}
+                              </span>
                             </summary>
                             <SampleRowsTable
                               title={name}

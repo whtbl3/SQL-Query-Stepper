@@ -28,8 +28,35 @@
 .iv-unit .exercise-task-panel {
   grid-template-columns: minmax(0, 1fr);
 }
+/* Sample rows (2026-11-13): inside the brief's width (a wide table scrolls sideways in
+   its card), one frame only (the card's; the table's own head would repeat the summary,
+   which now carries the row count), and about eight rows before it scrolls. */
+.iv-unit .exercise-hints {
+  grid-template-columns: minmax(0, 1fr);
+}
+.iv-unit .exercise-hints .iv-sample {
+  min-width: 0;
+}
+/* The count floats right; the summary stays a list item, so its open / closed marker stays. */
+.iv-unit .iv-sample-count {
+  float: right;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
 .iv-unit .exercise-hints .iv-sample .exercise-expected {
-  margin: 0 0.8rem 0.6rem;
+  margin: 0;
+  border-top: 1px solid var(--color-line);
+}
+:root .iv-unit .iv-sample .exercise-expected .comparison-pane {
+  border: 0;
+  border-radius: 0;
+}
+.iv-unit .iv-sample .comparison-pane .result-head {
+  display: none;
+}
+.iv-unit .iv-sample .exercise-expected .result-scroll {
+  max-height: 18rem;
 }
 .iv-unit .exercise-expected .result-scroll {
   max-height: 10rem;
