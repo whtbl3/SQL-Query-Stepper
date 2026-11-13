@@ -7,7 +7,8 @@
     "sql-basic-cast-chuyen-kieu": {
       "sql-basic-15-quiz-01": {
         "explanation": "CAST chuyển biểu thức sang kiểu dữ liệu chỉ định khi hợp lệ.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "CAST converts an expression to the given data type, when the value is valid for it."
       },
       "sql-basic-15-quiz-02": {
         "explanation": "Các chuỗi biểu diễn số và ngày hợp lệ có thể chuyển kiểu.",
@@ -15,7 +16,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "Strings that represent valid numbers and dates can be converted."
       },
       "sql-basic-15-quiz-03": {
         "explanation": "INT là số nguyên, DECIMAL là thập phân, DATE là ngày.",
@@ -23,11 +25,13 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "INT is a whole number, DECIMAL a decimal, DATE a date."
       },
       "sql-basic-15-quiz-04": {
         "explanation": "NULL sau phép CAST thông thường vẫn là NULL.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "A NULL stays NULL after an ordinary CAST."
       },
       "sql-basic-15-ex-02": {
         "explanation": "Mỗi phép CAST chuyển dữ liệu sang kiểu được chỉ định.",
@@ -35,20 +39,23 @@
           "l1": "r3",
           "l2": "r2",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "Each CAST converts the data to the type it names."
       },
       "sql-basic-15-ex-04": {
         "explanation": "CAST có thể làm phép chia giữ phần lẻ; cú pháp :: hợp lệ.",
         "correct_option_ids": [
           "a",
           "c"
-        ]
+        ],
+        "explanation_en": "CAST can make a division keep its fraction, and the :: syntax is valid."
       }
     },
     "sql-basic-case-when": {
       "sql-basic-16-quiz-01": {
         "explanation": "WHERE giữ/lọc dòng; CASE chọn giá trị theo điều kiện.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "WHERE keeps or filters rows; CASE picks a value by condition."
       },
       "sql-basic-16-quiz-02": {
         "explanation": "CASE xử lý các WHEN theo thứ tự và ELSE là tùy chọn.",
@@ -56,7 +63,8 @@
           "a",
           "c",
           "d"
-        ]
+        ],
+        "explanation_en": "CASE handles the WHEN branches in order, and ELSE is optional."
       },
       "sql-basic-16-quiz-03": {
         "explanation": "Ngưỡng cao cần kiểm tra trước ngưỡng trung bình.",
@@ -64,11 +72,13 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "The high threshold has to be checked before the middle one."
       },
       "sql-basic-16-quiz-04": {
         "explanation": "IS NULL là cách kiểm tra giá trị NULL trong SQL.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "IS NULL is how SQL checks for a NULL value."
       },
       "sql-basic-16-ex-02": {
         "explanation": "Hãy xét điều kiện lớn nhất trước.",
@@ -76,20 +86,23 @@
           "l1": "r3",
           "l2": "r1",
           "l3": "r2"
-        }
+        },
+        "explanation_en": "Check the largest condition first."
       },
       "sql-basic-16-ex-04": {
         "explanation": "Không có nhánh phù hợp hoặc nhánh được chọn là NULL thì kết quả có thể NULL.",
         "correct_option_ids": [
           "a",
           "c"
-        ]
+        ],
+        "explanation_en": "With no matching branch, or when the branch taken is NULL, the result can be NULL."
       }
     },
     "sql-basic-cau-select-hoan-chinh": {
       "sql-basic-17-quiz-01": {
         "explanation": "WHERE lọc các dòng trước khi nhóm.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "WHERE filters the rows before they are grouped."
       },
       "sql-basic-17-quiz-02": {
         "explanation": "WHERE khác HAVING, LIMIT giới hạn kết quả sau các bước trước đó.",
@@ -97,7 +110,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "WHERE differs from HAVING, and LIMIT caps the result after the earlier steps."
       },
       "sql-basic-17-quiz-03": {
         "explanation": "FROM cung cấp nguồn; WHERE lọc dòng; GROUP BY nhóm; HAVING lọc nhóm.",
@@ -106,11 +120,13 @@
           "l2": "r4",
           "l3": "r3",
           "l4": "r1"
-        }
+        },
+        "explanation_en": "FROM gives the source; WHERE filters rows; GROUP BY groups; HAVING filters groups."
       },
       "sql-basic-17-quiz-04": {
         "explanation": "HAVING lọc sau khi nhóm.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "HAVING filters after grouping."
       },
       "sql-basic-17-ex-02": {
         "explanation": "Nhóm dữ liệu sau khi chọn nguồn và lọc dòng.",
@@ -119,7 +135,8 @@
           "l2": "r4",
           "l3": "r3",
           "l4": "r1"
-        }
+        },
+        "explanation_en": "Data is grouped after the source is chosen and the rows are filtered."
       },
       "sql-basic-17-ex-04": {
         "explanation": "ORDER BY, LIMIT và OFFSET quyết định thứ tự và phần hiển thị cuối.",
@@ -127,13 +144,15 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "ORDER BY, LIMIT and OFFSET decide the order and the part finally shown."
       }
     },
     "sql-basic-thuc-hanh-tong-hop": {
       "sql-basic-18-quiz-01": {
         "explanation": "HAVING lọc nhóm sau tổng hợp.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "HAVING filters groups after aggregating."
       },
       "sql-basic-18-quiz-02": {
         "explanation": "JOIN nhiều bảng thuộc SQL Intermediate.",
@@ -141,7 +160,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "JOINs across several tables belong to SQL Intermediate."
       },
       "sql-basic-18-quiz-03": {
         "explanation": "Mỗi công cụ giải quyết một nhiệm vụ.",
@@ -150,11 +170,13 @@
           "l2": "r4",
           "l3": "r3",
           "l4": "r1"
-        }
+        },
+        "explanation_en": "Each tool solves one task."
       },
       "sql-basic-18-quiz-04": {
         "explanation": "Không có dòng thỏa điều kiện là kết quả hợp lệ.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "Having no rows that meet the condition is a valid result."
       },
       "sql-basic-18-ex-02": {
         "explanation": "COUNT(*) đếm dòng, còn COUNT(column) bỏ qua NULL.",
@@ -162,7 +184,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "COUNT(*) counts rows, while COUNT(column) skips NULL."
       },
       "sql-basic-18-ex-04": {
         "explanation": "Dùng điều kiện, tổng hợp, CASE và LIMIT đúng mục đích.",
@@ -171,7 +194,8 @@
           "l2": "r4",
           "l3": "r1",
           "l4": "r2"
-        }
+        },
+        "explanation_en": "Use conditions, aggregation, CASE and LIMIT for what each is for."
       }
     }
   }

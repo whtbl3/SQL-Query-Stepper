@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-12-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does the expression unit_price * stock_quantity work out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The number of units sold"
+        },
+        {
+          "id": "b",
+          "text": "The list price times the units in stock"
+        },
+        {
+          "id": "c",
+          "text": "The average price of the products"
+        },
+        {
+          "id": "d",
+          "text": "The number of orders containing the product"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-02",
+      "type": "multiple_select",
+      "prompt": "In the products table, which expressions are valid?",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "b",
+          "text": "unit_price * stock_quantity"
+        },
+        {
+          "id": "c",
+          "text": "price - 5"
+        },
+        {
+          "id": "d",
+          "text": "stock_quantity % 2"
+        }
+      ],
+      "hints": [
+        "Check the column names of the products table again."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-03",
+      "type": "predict_sql_output",
+      "prompt": "What value does this statement return?",
+      "sql": "SELECT 5 / 2 AS result;",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "2.5"
+        },
+        {
+          "id": "c",
+          "text": "3"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-04",
+      "type": "matching",
+      "prompt": "Match each expression with its meaning.",
+      "left": [
+        {
+          "id": "add",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "multiply",
+          "text": "unit_price * 2"
+        },
+        {
+          "id": "remainder",
+          "text": "stock_quantity % 2"
+        }
+      ],
+      "right": [
+        {
+          "id": "mod",
+          "text": "The remainder of the quantity divided by 2"
+        },
+        {
+          "id": "double",
+          "text": "Double the price"
+        },
+        {
+          "id": "increase",
+          "text": "The price raised by 10"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "What is the result of the expression (2 + 3) * 4?",
+      "options": [
+        {
+          "id": "a",
+          "text": "14"
+        },
+        {
+          "id": "b",
+          "text": "20"
+        },
+        {
+          "id": "c",
+          "text": "24"
+        },
+        {
+          "id": "d",
+          "text": "9"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-02",
+      "type": "matching",
+      "prompt": "Match each SQL expression with what it works out.",
+      "left": [
+        {
+          "id": "add",
+          "text": "unit_price + 10"
+        },
+        {
+          "id": "inventory",
+          "text": "unit_price * stock_quantity"
+        },
+        {
+          "id": "rem",
+          "text": "stock_quantity % 2"
+        },
+        {
+          "id": "half",
+          "text": "unit_price / 2"
+        }
+      ],
+      "right": [
+        {
+          "id": "q",
+          "text": "The price split in two"
+        },
+        {
+          "id": "r",
+          "text": "The remainder of the quantity divided by 2"
+        },
+        {
+          "id": "i",
+          "text": "The list-price value of the stock"
+        },
+        {
+          "id": "a",
+          "text": "The price raised by 10"
+        }
+      ],
+      "hints": [
+        "Look at the operators +, *, / and %."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-04",
+      "type": "multiple_select",
+      "prompt": "Pick every expression that can be calculated on the products table without a division-by-zero error.",
+      "options": [
+        {
+          "id": "a",
+          "text": "unit_price * 2"
+        },
+        {
+          "id": "b",
+          "text": "stock_quantity - 10"
+        },
+        {
+          "id": "c",
+          "text": "unit_price / 0"
+        },
+        {
+          "id": "d",
+          "text": "unit_price + 5"
+        }
+      ],
+      "hints": [
+        "A division fails when the divisor is 0."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

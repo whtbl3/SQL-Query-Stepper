@@ -1,5 +1,5 @@
 # Spec 060: Lessons in Vietnamese and English
-Status: In progress (Basic chapters 1 and 3 translated) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
+Status: In progress (all of Basic translated) · Intent: chat 2026-11-13 ("lần này có cả tiếng anh lẫn tiếng việt"; switch in the lesson only; Basic → Intermediate → Advanced) · Author: Claude
 
 ## Problem
 Every lesson, quiz, exercise and quiz explanation is written in Vietnamese only, while the
@@ -30,7 +30,7 @@ in English. SQL in code blocks, starter code and quiz SQL may differ (comments).
 - [x] The choice is remembered; the course page, Home and the breadcrumb use it.
 - [x] Basic chapter 1 (lessons 01–03) is in English.
 - [x] Basic lessons 04–11 (chapter 3), with the dataset's table and column descriptions.
-- [ ] Basic lessons 12–18.
+- [x] Basic lessons 12–18 (chapters 4 and 5): all of Basic is in English.
 - [ ] Intermediate lessons 01–18.
 - [ ] Advanced, written in both languages.
 - [x] `make check` passes, and so does the e2e suite.

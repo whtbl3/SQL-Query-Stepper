@@ -2,6 +2,8 @@ schema_version: 1
 id: sql-bieu-thuc-va-ham
 title: Biểu thức, hàm số và thời gian
 description: Tính toán trong SELECT, làm tròn và xử lý ngày giờ trên Chalkline Store.
+title_en: Expressions, numeric functions and time
+description_en: Calculating in SELECT, rounding, and handling dates and times on Chalkline Store.
 order: 4
 lessons:
   - 12-bieu-thuc-so-hoc

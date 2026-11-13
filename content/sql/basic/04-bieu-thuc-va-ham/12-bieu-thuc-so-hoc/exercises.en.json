@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-12-ex-01",
+      "type": "sql_read_only",
+      "title": "Stock after a sale",
+      "instructions": "Context: Each product has just sold 5 units.\nTask: Take `product_id`, `stock_quantity` and a column `remaining_stock` equal to `stock_quantity` minus 5. Consider only `product_id` <= 5, sorted by `product_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "You can put a subtraction in the SELECT list.",
+        "Use AS to name the calculated column."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-03",
+      "type": "sql_read_only",
+      "title": "Stock value",
+      "instructions": "Context: A manager wants to estimate the stock's value at list price.\nTask: Take `product_id`, `unit_price`, `stock_quantity` and make `inventory_value` as price times quantity. Consider only `product_id` <= 5, sorted by `product_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "You can multiply two columns of the same row.",
+        "Name the result column inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-05",
+      "type": "sql_read_only",
+      "title": "Units left over in pairs",
+      "instructions": "Context: The shop packs products two to a box.\nTask: Take `product_id`, `stock_quantity` and a column `remaining_items` with the remainder of the quantity divided by 2. Consider only `product_id` from 1 to 5, sorted by `product_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Use the remainder operator %.",
+        "The divisor is 2, and the new column is called remaining_items."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

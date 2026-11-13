@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-14-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which expression takes the month number from the ordered_at column?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXTRACT(MONTH FROM ordered_at)"
+        },
+        {
+          "id": "b",
+          "text": "COUNT(ordered_at)"
+        },
+        {
+          "id": "c",
+          "text": "ABS(ordered_at)"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY MONTH"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-02",
+      "type": "predict_sql_output",
+      "prompt": "Assuming the PostgreSQL session uses the UTC time zone, what does this SQL return?",
+      "sql": "SELECT DATE_TRUNC('month', TIMESTAMPTZ '2024-03-31 10:00:00+00');",
+      "options": [
+        {
+          "id": "a",
+          "text": "2024-03-31 00:00:00+00"
+        },
+        {
+          "id": "b",
+          "text": "2024-03-01 00:00:00+00"
+        },
+        {
+          "id": "c",
+          "text": "2024-04-01 00:00:00+00"
+        },
+        {
+          "id": "d",
+          "text": "2024-03-31 10:00:00+00"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-03",
+      "type": "multiple_select",
+      "prompt": "Pick every true statement.",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXTRACT(YEAR FROM ordered_at) takes the year"
+        },
+        {
+          "id": "b",
+          "text": "DATE_TRUNC('month', ordered_at) brings the moment back to the start of the month"
+        },
+        {
+          "id": "c",
+          "text": "INTERVAL '1 day' represents one day"
+        },
+        {
+          "id": "d",
+          "text": "EXTRACT(MONTH FROM ordered_at) returns both the year and the month"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-04",
+      "type": "matching",
+      "prompt": "Match each tool with what it does.",
+      "left": [
+        {
+          "id": "extract",
+          "text": "EXTRACT"
+        },
+        {
+          "id": "trunc",
+          "text": "DATE_TRUNC"
+        },
+        {
+          "id": "interval",
+          "text": "INTERVAL"
+        }
+      ],
+      "right": [
+        {
+          "id": "duration",
+          "text": "Represents a span of time"
+        },
+        {
+          "id": "part",
+          "text": "Takes one part of a moment"
+        },
+        {
+          "id": "start",
+          "text": "Brings a moment back to the start of a period"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Which condition picks every order created in March 2024, in UTC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ordered_at = '2024-03-01'"
+        },
+        {
+          "id": "b",
+          "text": "ordered_at >= '2024-03-01 00:00:00+00' AND ordered_at < '2024-04-01 00:00:00+00'"
+        },
+        {
+          "id": "c",
+          "text": "EXTRACT(MONTH FROM ordered_at) = 3"
+        },
+        {
+          "id": "d",
+          "text": "ordered_at > '2024-04-01'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-02",
+      "type": "matching",
+      "prompt": "Match each request with the tool that handles it.",
+      "left": [
+        {
+          "id": "year",
+          "text": "Take the order's year"
+        },
+        {
+          "id": "month",
+          "text": "Bring the moment back to the start of the month"
+        },
+        {
+          "id": "week",
+          "text": "Add seven days"
+        }
+      ],
+      "right": [
+        {
+          "id": "interval",
+          "text": "INTERVAL"
+        },
+        {
+          "id": "extract",
+          "text": "EXTRACT"
+        },
+        {
+          "id": "trunc",
+          "text": "DATE_TRUNC"
+        }
+      ],
+      "hints": [
+        "EXTRACT takes a part; DATE_TRUNC goes back to the start of a period."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-04",
+      "type": "multiple_select",
+      "prompt": "Pick every true statement.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DATE_TRUNC('month', ordered_at) can help group orders by month"
+        },
+        {
+          "id": "b",
+          "text": "EXTRACT(MONTH FROM ordered_at) tells January of different years apart on its own"
+        },
+        {
+          "id": "c",
+          "text": "ordered_at + INTERVAL '1 day' gives the moment one day later"
+        },
+        {
+          "id": "d",
+          "text": "shipped_at - ordered_at can be NULL if shipped_at is NULL"
+        }
+      ],
+      "hints": [
+        "EXTRACT(MONTH ...) only returns a number from 1 to 12."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

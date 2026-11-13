@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-16-ex-01",
+      "type": "sql_read_only",
+      "title": "Two price groups",
+      "instructions": "Context: A manager wants each product labelled as high or low priced.\nTask: Take `product_id`, `unit_price`, and `price_group` = 'High' when `unit_price` >= 50, otherwise 'Low'. Take only `product_id` <= 5, sorted by `product_id`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Use CASE WHEN unit_price >= 50 THEN ... ELSE ... END."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-03",
+      "type": "sql_read_only",
+      "title": "Whether an email was given",
+      "instructions": "Context: You want to know whether each customer has an email yet.\nTask: Take `customer_id` and `email_status` = 'Chưa có email' (no email yet) when `email` IS NULL, otherwise 'Đã có email' (has an email); write the two labels exactly as quoted. Consider only `customer_id` 1–5, sorted by ID.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, email\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
+      "hints": [
+        "Use CASE WHEN email IS NULL; the answer needs only two columns."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}
