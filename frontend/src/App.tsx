@@ -1018,14 +1018,6 @@ export function Stepper({
                   </button>
                   <span className="hint">{samples.tables.map((t) => t.name).join(", ")}</span>
                 </div>
-                <div className="welcome-load">
-                  <button type="button" onClick={loadCourse} disabled={missingCourse.length === 0}>
-                    {missingCourse.length === 0 ? "Course data loaded" : "Load the course data"}
-                  </button>
-                  <span className="hint">
-                    The tables the lessons use: {COURSE_TABLES.map((t) => t.name).join(", ")}
-                  </span>
-                </div>
                 <ExampleList onPick={tryExample} />
               </div>
             ))
