@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://chalkline.duckdns.org/api/:path*"
+      "destination": "https://168-110-38-21.sslip.io/api/:path*"
     },
     {
       "source": "/sandbox",

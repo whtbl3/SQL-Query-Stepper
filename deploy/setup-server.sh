@@ -15,7 +15,7 @@
 #   - The firewall inside the VM (Oracle images block everything but SSH by default).
 set -euo pipefail
 
-[[ $# -ge 1 ]] || { echo "Usage: setup-server.sh <domain> [more domains...]   (e.g. chalkline.duckdns.org)" >&2; exit 1; }
+[[ $# -ge 1 ]] || { echo "Usage: setup-server.sh <domain> [more domains...]   (e.g. 168-110-38-21.sslip.io)" >&2; exit 1; }
 domains=("$@")
 domain="${domains[0]}"
 # Caddy's site address for all of them: "a.example, b.example".

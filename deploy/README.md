@@ -20,8 +20,9 @@ Trình duyệt ──HTTPS──> Caddy :443 ──> uvicorn 127.0.0.1:8000 (1 w
    - SSH keys: **Save private key**, lưu vào WSL, ví dụ `~/.ssh/oracle.key`, rồi `chmod 600 ~/.ssh/oracle.key`.
 3. Mở cổng web: vào instance → **Subnet** → **Security List** mặc định → **Add Ingress Rules**,
    thêm 2 rule: Source `0.0.0.0/0`, TCP, Destination port `80`, và một rule y vậy cho `443`.
-4. Tên miền miễn phí: vào <https://www.duckdns.org>, tạo ví dụ `chalkline.duckdns.org` và
-   điền **public IP** của máy ảo.
+4. Tên miền của server: dùng `<ip-gạch-ngang>.sslip.io`, tự trỏ về IP, không cần đăng ký
+   (máy hiện tại: `168-110-38-21.sslip.io`). Người dùng vào qua Vercel (mục bên dưới), nên
+   tên này chỉ là địa chỉ gốc của server.
 
 ### Tạo máy bằng script (khi web báo "Out of capacity")
 
@@ -67,13 +68,15 @@ Trên WSL, trong thư mục `app/`:
 
 ```bash
 deploy/push.sh chalkline                                   # build frontend + upload
-ssh chalkline 'bash ~/chalkline/deploy/setup-server.sh chalkline.duckdns.org'
+ssh chalkline 'bash ~/chalkline/deploy/setup-server.sh 168-110-38-21.sslip.io'
 ```
 
 `setup-server.sh` in ra mật khẩu đăng nhập (`admin / ...`), lưu nó lại. Mật khẩu nằm trong
 `~/chalkline/.env` trên server; sửa ở đó rồi `sudo systemctl restart chalkline` để đổi.
 
-Mở `https://chalkline.duckdns.org`. Lần đầu Caddy xin chứng chỉ HTTPS mất khoảng nửa phút.
+Mở `https://168-110-38-21.sslip.io`. Lần đầu Caddy xin chứng chỉ HTTPS mất khoảng nửa phút.
+Chạy lại `setup-server.sh` thì truyền **mọi** tên server cần trả lời: tên không có trong lệnh
+sẽ ngừng chạy.
 
 ## 4. Cập nhật về sau
 
@@ -93,8 +96,8 @@ thay đổi → hỏi lại trước khi làm, cluster trên server không tự 
 Từ 2026-11-13, Vercel (gói Hobby) phục vụ phần giao diện tại **https://chalklinedata.vercel.app**.
 Mọi request `/api/*` được Vercel chuyển tiếp về server Oracle (`deploy/vercel/vercel.json`),
 nên đăng nhập, Sandbox riêng của từng trình duyệt và chấm bài PostgreSQL vẫn ở server, và
-trình duyệt chỉ thấy một địa chỉ (cookie hoạt động bình thường). `chalkline.duckdns.org` vẫn
-chạy song song.
+trình duyệt chỉ thấy một địa chỉ (cookie hoạt động bình thường). Đích chuyển tiếp là
+`https://168-110-38-21.sslip.io` (DuckDNS đã gỡ ngày 2026-11-13).
 
 - `deploy/push.sh` tự cập nhật luôn Vercel sau khi cập nhật server (khi máy đã liên kết
   project, tức có `deploy/.vercel-site/chalklinedata/.vercel/project.json`).
