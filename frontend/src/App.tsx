@@ -39,11 +39,14 @@ import { stepAtOffset } from "./sqlTarget";
 import { visibleRows } from "./stepView";
 import {
   type LoadEntry,
+  currentTables,
+  markSamplesOffered,
   needsRestore,
   readMemory,
   recordDelete,
   recordLoad,
   restore,
+  samplesOffered,
   writeMemory,
 } from "./storage";
 import {
@@ -232,12 +235,27 @@ export function Stepper({
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
-  /** Bring back remembered tables if the server lost them (e.g. it restarted). */
+  /** Bring back remembered tables if the server lost them (a restart, or this browser's
+   *  Sandbox closed after 30 idle minutes: backend/sqlstepper/sandboxes.py). */
   const ensureTables = useCallback(async () => {
     restoring.current ??= (async () => {
       try {
         const onServer = await listTables();
+        // A first visit (spec 039's sample shop, 2026-11-13): this browser's own Sandbox
+        // starts empty, so give it the sample tables once, as remembered tables.
         if (
+          !embedded &&
+          onServer.length === 0 &&
+          currentTables(memory.current).length === 0 &&
+          !samplesOffered()
+        ) {
+          markSamplesOffered();
+          for (const t of samples.tables) {
+            const entry = { kind: "markdown" as const, text: t.markdown, name: t.name };
+            const results = await sendLoad({ ...entry, tables: [] });
+            remember(recordLoad(memory.current, { ...entry, tables: results.map((r) => r.name) }));
+          }
+        } else if (
           needsRestore(
             memory.current,
             onServer.map((t) => t.name),
@@ -247,7 +265,7 @@ export function Stepper({
             load: async (entry) => (await sendLoad(entry)).map((r) => r.name),
             remove: deleteTable,
           });
-          setNotice("Restored remembered tables after a server restart.");
+          setNotice("Restored your tables (the server had let them go).");
         }
         setTables(await listTables());
       } catch (e) {
@@ -257,7 +275,7 @@ export function Stepper({
       }
     })();
     return restoring.current;
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
     ensureTables();

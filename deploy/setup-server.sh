@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time setup of an Ubuntu 24.04 server (Oracle Cloud Always Free, ARM or x86):
-#   bash ~/chalkline/deploy/setup-server.sh <domain>
+#   bash ~/chalkline/deploy/setup-server.sh <domain> [more domains...]
 # Run it as the normal user (ubuntu), after deploy/push.sh has uploaded the code. Safe to
 # run again: each step skips what is already done.
 #
@@ -9,11 +9,17 @@
 #     only, no TCP port; the app connects with the read-only chalkline_reader role.
 #   - The app: uvicorn on 127.0.0.1:8000, ONE worker (sessions and Sandboxes live in
 #     memory), as a systemd service that starts after Postgres and on boot.
-#   - Caddy in front: HTTPS from Let's Encrypt for <domain>, on ports 80/443.
+#   - Caddy in front: HTTPS from Let's Encrypt for every <domain> given, on ports 80/443.
+#     Give every name the site should answer to: the Caddyfile is rewritten with exactly
+#     these (a name left out stops working).
 #   - The firewall inside the VM (Oracle images block everything but SSH by default).
 set -euo pipefail
 
-domain="${1:?Usage: setup-server.sh <domain>   (e.g. chalkline.duckdns.org)}"
+[[ $# -ge 1 ]] || { echo "Usage: setup-server.sh <domain> [more domains...]   (e.g. chalkline.duckdns.org)" >&2; exit 1; }
+domains=("$@")
+domain="${domains[0]}"
+# Caddy's site address for all of them: "a.example, b.example".
+sites="$(IFS=,; echo "${domains[*]}" | sed 's/,/, /g')"
 app="$HOME/chalkline"
 user="$(id -un)"
 [[ "$user" != root ]] || { echo "Run as the normal user (ubuntu), not root." >&2; exit 1; }
@@ -57,17 +63,17 @@ fi
 step "PostgreSQL cluster and read-only runner"
 export CHALKLINE_PG_BIN="$pg_bin"
 manage="$app/datasets/sales_orders_v1/manage.sh"
-if [[ ! -f "$app/.local/sales-orders-postgres/runner.json" ]]; then
+if [[ -f "$app/.local/sales-orders-postgres/runner.json" ]]; then
+  # Run again on a set-up server: systemd already runs the cluster; leave it alone.
+  echo "Runner already configured."
+else
   "$manage" init
   "$manage" runner-init
-else
-  "$manage" up
-  echo "Runner already configured."
+  # From here on systemd runs the cluster.
+  "$manage" down >/dev/null
 fi
 # The socket lives in /tmp/chalkline-*: keep systemd's tmp cleaner away from it.
 echo 'x /tmp/chalkline-*' | sudo tee /etc/tmpfiles.d/chalkline.conf >/dev/null
-# From here on systemd runs the cluster.
-"$manage" down >/dev/null
 
 step "Keep Postgres' shared memory when SSH sessions close"
 # The cluster runs as this (non-system) user: by default systemd-logind removes a user's
@@ -131,7 +137,7 @@ if ! command -v caddy >/dev/null; then
   sudo apt-get install -y -qq caddy >/dev/null
 fi
 sudo tee /etc/caddy/Caddyfile >/dev/null <<EOF
-$domain {
+$sites {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8000
 	header {
@@ -162,6 +168,6 @@ cat <<EOF
 Done. Open https://$domain
 If the page does not open from outside: in the Oracle console, add Ingress rules for
 TCP 80 and 443 (source 0.0.0.0/0) to the VCN's security list (see deploy/README.md), and
-check that $domain points to this server's public IP.
+check that ${domains[*]} point(s) to this server's public IP.
 Logs:  journalctl -u chalkline -f      Restart:  sudo systemctl restart chalkline
 EOF
