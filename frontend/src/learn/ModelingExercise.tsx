@@ -11,6 +11,9 @@ import {
   score,
 } from "./modeling/grade";
 import { hrefOf } from "./router";
+// The resize bar between the brief and the diagram is styled with the lessons' one; a
+// lesson's CSS loads only with a lesson, so the page brings it itself.
+import "../content/practice-editor.css";
 import "./practice.css";
 
 /** Each exercise is its own chunk, loaded when its page opens (spec 052). */

@@ -144,3 +144,12 @@ test("Interview: a missing problem and the small-screen layout", async ({ page }
   await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
+
+test("A modeling exercise opened directly shows its brief beside the diagram", async ({ page }) => {
+  // Regression (2026-11-13): opened without a lesson first, the page lacked the lessons' CSS
+  // for the resize bar, which then took the brief's column and left the brief 8px wide.
+  await page.goto("/#/practice/modeling/ecommerce-star");
+  const brief = page.locator(".mw-brief");
+  await expect(brief).toContainText("star schema");
+  expect((await brief.boundingBox())!.width).toBeGreaterThan(250);
+});
