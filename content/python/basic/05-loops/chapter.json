@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-loops",
+  "title": "Vòng lặp",
+  "title_en": "Loops",
+  "description": "Duyệt dữ liệu và kiểm soát lúc dừng.",
+  "description_en": "Iterate over data and control when to stop.",
+  "order": 5,
+  "prerequisites": [
+    "python-basic-boolean-operators"
+  ],
+  "lessons": [
+    "12-for-loop",
+    "13-while-loop",
+    "14-loop-control"
+  ]
+}

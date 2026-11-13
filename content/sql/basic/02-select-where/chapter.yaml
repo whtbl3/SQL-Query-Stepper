@@ -1,0 +1,9 @@
+schema_version: 1
+id: sql-select-where-pilot
+title: 'SELECT & WHERE · Content pilot'
+description: Hai bài mẫu kiểm thử Content System v1, không phải chương hoàn chỉnh.
+order: 2
+lessons:
+  - 01-select
+  - 02-where
+prerequisites: []

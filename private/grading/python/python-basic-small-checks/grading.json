@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-small-checks",
+  "exercises": {
+    "python-basic-small-checks-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "30\n",
+          "expected_stdout": "30\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Chọn giá trị khởi đầu hợp lý. Trả tổng sau khi duyệt xong."
+      },
+      "explanation_en": {
+        "summary": "Choose a suitable initial value. Return the result after the loop."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-small-checks-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Danh sách rỗng không có lượt nào.",
+      "explanation_en": "An empty list has no passes.",
+      "wrong_option_reasons": {
+        "c": "Một mục vẫn có một lượt.",
+        "a": "Số 0 ở đây vẫn là một mục."
+      },
+      "wrong_option_reasons_en": {
+        "c": "One item gives one pass.",
+        "a": "The zero here is still an item."
+      }
+    }
+  }
+}

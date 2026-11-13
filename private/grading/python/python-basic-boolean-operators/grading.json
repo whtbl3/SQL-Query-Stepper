@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-boolean-operators",
+  "exercises": {
+    "python-basic-boolean-operators-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "15\nyes\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "15\nno\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "14\nyes\n",
+          "expected_stdout": "False\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "So sánh dòng nhập với chuỗi yes. Kết hợp hai phép kiểm tra bằng and."
+      },
+      "explanation_en": {
+        "summary": "Compare the input with yes. Combine both checks with and."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-boolean-operators-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Một điều kiện sai là đủ để and sai.",
+      "explanation_en": "One false operand makes this and false.",
+      "wrong_option_reasons": {
+        "a": "or mới chấp nhận chỉ một vế đúng.",
+        "b": "Hai toán hạng trong ví dụ là Boolean."
+      },
+      "wrong_option_reasons_en": {
+        "a": "or accepts just one true operand.",
+        "b": "Both operands here are Booleans."
+      }
+    }
+  }
+}

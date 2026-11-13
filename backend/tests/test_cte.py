@@ -65,7 +65,7 @@ def test_main_query_notes_its_cte_sources(engine):
     from_step = build_steps(engine, CHAINED)[6]
     assert from_step.detail["cte_source"] == "per_customer"
     assert (
-        "per_customer is a CTE (the result of WITH per_customer), not a loaded table"
+        "per_customer là một CTE (kết quả của WITH per_customer), không phải bảng đã nạp"
         in (from_step.detail["notes"])
     )
     assert from_step.rows == [[2, 1], [3, 1], [None, 1]]
@@ -107,9 +107,9 @@ def test_read_twice_unused_and_hiding_a_table(engine):
     spare = [s for s in steps if s.scope == "spare"][-1].detail["cte_result"]
     assert hiding["reads"] == 2
     assert hiding["read_by"] == [None]
-    assert any("hides the loaded table orders" in n for n in hiding["notes"])
+    assert any("che bảng đã nạp orders" in n for n in hiding["notes"])
     assert spare["reads"] == 0
-    assert any("not used" in n for n in spare["notes"])
+    assert any("không được dùng" in n for n in spare["notes"])
 
 
 def test_cte_row_numbers_follow_the_cte_order(engine):

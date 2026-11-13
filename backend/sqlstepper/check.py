@@ -82,7 +82,48 @@ def _rows(engine: Engine, select: exp.Select) -> list[tuple[Any, ...]]:
     return engine.run(select.sql(dialect="duckdb"))[1]
 
 
-def check_answer(engine: Engine, sql: str, reference: str, ordered: bool) -> CheckResult:
+def _column_values(engine: Engine, select: exp.Select, count: int) -> list[str]:
+    """Each column's values, sorted, as DuckDB writes them: a column's fingerprint."""
+    renamed = exp.select(
+        *[exp.column(name, table="w").as_(f"c{i}") for i, name in enumerate(select.named_selects)]
+    ).from_(select.subquery("w"))
+    sized = exp.select(
+        *[
+            exp.func(
+                "list_sort",
+                exp.func("list", exp.cast(exp.column(f"c{i}", table="v"), "VARCHAR")),
+            ).as_(f"f{i}")
+            for i in range(count)
+        ]
+    ).from_(renamed.subquery("v"))
+    _, ((*values,),) = engine.run(sized.sql(dialect="duckdb"))
+    return [str(v) for v in values]
+
+
+def _matching(engine, want, have, wanted_names, got_names, count) -> list[int] | None:
+    """For each expected column, the learner's column holding the same values (its name
+    breaking ties), or None when no such matching exists (2026-11-05)."""
+    a = _column_values(engine, want, count)
+    b = _column_values(engine, have, count)
+    free = list(range(count))
+    out = []
+    for i in range(count):
+        same = [j for j in free if b[j] == a[i]]
+        if not same:
+            return None
+        named = [j for j in same if got_names[j].casefold() == wanted_names[i].casefold()]
+        pick = named[0] if named else (i if i in same else same[0])
+        out.append(pick)
+        free.remove(pick)
+    return out
+
+
+def check_answer(
+    engine: Engine, sql: str, reference: str, ordered: bool, names: list[str] | None = None
+) -> CheckResult:
+    """`names`: the column names the exercise asks for; None means all of them, as written.
+    Columns may come in any order: each is matched to the expected one with the same values,
+    and DuckDB compares the rows of the columns so lined up."""
     try:
         expected = _shape(engine, parse_query(reference))
     except Exception as e:  # noqa: BLE001 - any failure of the reference is a content bug
@@ -93,12 +134,27 @@ def check_answer(engine: Engine, sql: str, reference: str, ordered: bool) -> Che
     expected_rows = _rows(engine, want)
     got_rows = _rows(engine, have)
     columns = {"expected": expected.visible_names, "got": got.visible_names}
-    same_names = [n.casefold() for n in expected.visible_names] == [
-        n.casefold() for n in got.visible_names
-    ]
 
     if len(expected.visible) != len(got.visible):
         return CheckResult(False, columns, None, None, None, len(expected_rows), len(got_rows))
+
+    count = len(expected.visible)
+    lined = _matching(engine, want, have, expected.visible_names, got.visible_names, count)
+    if lined is not None and lined != list(range(count)):
+        have = exp.select(*[have.expressions[j].copy() for j in lined]).from_(
+            have.args["from_"].copy()
+        )
+        got_rows = _rows(engine, have)
+        ordered_names = [got.visible_names[j] for j in lined]
+    else:
+        ordered_names = got.visible_names
+    wanted = expected.visible_names if names is None else names
+    asked = {n.casefold() for n in wanted}
+    same_names = all(
+        g.casefold() == w.casefold()
+        for g, w in zip(ordered_names, expected.visible_names, strict=True)
+        if w.casefold() in asked
+    )
 
     missing = _difference(engine, want, have)
     extra = _difference(engine, have, want)

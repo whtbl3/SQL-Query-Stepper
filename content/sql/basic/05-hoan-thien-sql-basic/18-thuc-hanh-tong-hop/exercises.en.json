@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-18-ex-01",
+      "type": "sql_read_only",
+      "title": "Orders per status",
+      "instructions": "Context: A manager needs order statistics.\nTask: Return `status`, `order_count` from `orders`; keep only the groups with at least 27 orders, sorted by number of orders descending, then status ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Use HAVING COUNT(*) >= 27 after GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-03",
+      "type": "sql_read_only",
+      "title": "Missing emails",
+      "instructions": "Context: Customer care wants to see the customers who have not given an email.\nTask: Return `customer_id`, `name`, `email` for the customers whose `email` IS NULL, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers\nORDER BY customer_id;",
+      "hints": [
+        "Add WHERE email IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-05",
+      "type": "sql_read_only",
+      "title": "The highest stock values",
+      "instructions": "Context: Analysing stock value at list price.\nTask: Return `product_id`, `inventory_value` for the first five products, sorted by `inventory_value` descending and `product_id` ascending, LIMIT 3.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Work out unit_price * stock_quantity and give it the alias inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

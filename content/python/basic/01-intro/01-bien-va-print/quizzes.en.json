@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-variables-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "After `a = 10; b = a; a = 15`, what is `b`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An undefined name"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "15"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

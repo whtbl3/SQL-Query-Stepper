@@ -28,6 +28,8 @@ from sqlstepper.errors import StepError, UnsupportedFeature
 from sqlstepper.grouping import show_value
 from sqlstepper.paths import Path, path_of
 
+from .i18n import t
+
 _HOLDERS = (exp.Subquery, exp.Exists)
 
 
@@ -124,12 +126,22 @@ def _returns(kind: str, values: list[list[Any]]) -> dict[str, Any]:
 def _check_shape(kind: str, label: str, columns: int, rows: int) -> None:
     if kind == "exists":
         return
-    use = {"scalar": "a value", "list": "IN", "any": "ANY", "all": "ALL"}[kind]
+    use = {"scalar": t("một giá trị", "a value"), "list": "IN", "any": "ANY", "all": "ALL"}[kind]
     if columns != 1:
-        raise StepError(f"{label} returns {columns} columns, but {use} needs exactly one.")
+        raise StepError(
+            t(
+                f"{label} trả về {columns} cột, nhưng {use} cần đúng một cột.",
+                f"{label} returns {columns} columns, but {use} needs exactly one.",
+            )
+        )
     if kind == "scalar" and rows > 1:
         raise StepError(
-            f"{label} returns {rows} rows, but a value needs one row (no row gives NULL)."
+            t(
+                f"{label} trả về {rows} dòng, nhưng một giá trị chỉ được có một dòng "
+                "(không dòng nào thì là NULL).",
+                f"{label} returns {rows} rows, but a value can only have one row "
+                "(no row at all is NULL).",
+            )
         )
 
 
@@ -218,7 +230,10 @@ def build_subquery_steps(
                 exact.append((key, label))
                 if clause == "SELECT":
                     select_notes.append(
-                        f"{label} runs once for each row (its steps come just before)"
+                        t(
+                            f"{label} chạy một lần cho mỗi dòng (các bước của nó ở ngay trước)",
+                            f"{label} runs once for each row (its steps come just before)",
+                        )
                     )
                 continue
             if kind == "from":
@@ -284,7 +299,10 @@ def build_subquery_steps(
         main_steps,
         main,
         lambda s: by_position.get(position.get(id(s), -1)),
-        lambda name: f"a subquery's result (built by the steps under {name})",
+        lambda name: t(
+            f"kết quả của một truy vấn con (do các bước dưới {name} tạo ra)",
+            f"a subquery's result (built by the steps under {name})",
+        ),
     )
     if select_notes:
         for step in main_steps:

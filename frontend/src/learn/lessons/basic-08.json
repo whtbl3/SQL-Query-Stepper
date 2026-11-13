@@ -1,71 +1,288 @@
 {
   "unit": "basic-08",
-  "draft": true,
+  "minutes": 3,
   "learn": {
     "blocks": [
       {
-        "text": "IN tests a value against a list. BETWEEN tests a range, both ends included. LIKE matches text with % for any run of characters and _ for one character. IS NULL finds missing values."
+        "text": "\"Cho tôi các đơn từ tháng 7/2024 thanh toán bằng thẻ hoặc chuyển khoản.\" Yêu cầu nghe rất rõ ràng. Bạn viết đúng từng chữ ra SQL, chạy, và nhận về một danh sách trông có vẻ hợp lý. Chỉ có điều, trong đó lẫn cả những đơn chuyển khoản của **nửa đầu năm**. Câu lệnh không báo lỗi, con số sai, và có thể không ai phát hiện ra."
       },
       {
-        "sql": "SELECT name, city\nFROM customers\nWHERE city IN ('Hue', 'Da Nang')",
-        "caption": "Customers in Hue or Da Nang."
+        "text": "Thủ phạm là **thứ tự ưu tiên** của các toán tử logic. Bài này giúp bạn hiểu nó, và chỉ cho bạn một thói quen đơn giản để không bao giờ mắc lỗi này: dùng dấu ngoặc."
       },
       {
-        "sql": "SELECT name, price\nFROM products\nWHERE price BETWEEN 3 AND 18",
-        "caption": "Products from 3 to 18, both ends included."
+        "heading": "AND được tính trước OR"
       },
       {
-        "sql": "SELECT name\nFROM products\nWHERE name LIKE '%e%'",
-        "caption": "Product names that contain an e."
+        "text": "Hồi tiểu học, bạn đã biết phép nhân được tính trước phép cộng: `2 + 3 × 4` bằng 14 chứ không phải 20. Các toán tử logic trong SQL cũng có thứ tự riêng:"
+      },
+      {
+        "text": "1. `NOT` được tính trước tiên,\n2. rồi đến `AND`,\n3. cuối cùng mới đến `OR`."
+      },
+      {
+        "text": "Vì vậy, `a OR b AND c` được hiểu là `a OR (b AND c)`, chứ không phải `(a OR b) AND c`."
+      },
+      {
+        "heading": "Khi thiếu ngoặc, kết quả sai"
+      },
+      {
+        "text": "Quay lại yêu cầu ở đầu bài: đơn từ tháng 7/2024, thanh toán bằng thẻ (`card`) **hoặc** chuyển khoản (`bank`). Đây là cách viết thiếu ngoặc:"
+      },
+      {
+        "sql": "SELECT order_id, order_date, payment_method\nFROM orders\nWHERE order_date >= DATE '2024-07-01' AND payment_method = 'card' OR payment_method = 'bank';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "order_date", "payment_method"],
+          ["3", "2024-03-02", "bank"],
+          ["7", "2024-08-03", "bank"],
+          ["8", "2024-10-21", "card"],
+          ["9", "2024-11-28", "card"],
+          ["10", "2024-12-18", "bank"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Vì `AND` được tính trước, hệ thống hiểu câu lệnh là: `(từ tháng 7 AND thẻ) OR chuyển khoản`. Kết quả là **mọi** đơn chuyển khoản, kể cả đơn đặt trước tháng 7, đều lọt vào danh sách: 5 dòng."
+      },
+      {
+        "text": "Đặt ngoặc quanh phần \"hoặc\", câu lệnh mới đúng ý:"
+      },
+      {
+        "sql": "SELECT order_id, order_date, payment_method\nFROM orders\nWHERE order_date >= DATE '2024-07-01' AND (payment_method = 'card' OR payment_method = 'bank');"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "order_date", "payment_method"],
+          ["7", "2024-08-03", "bank"],
+          ["8", "2024-10-21", "card"],
+          ["9", "2024-11-28", "card"],
+          ["10", "2024-12-18", "bank"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Kết quả đúng có 4 dòng. Chênh lệch 1 dòng chính là đơn chuyển khoản số 3, đặt hồi tháng 3."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem một ví dụ nhỏ hơn để thấy rõ sự khác biệt: tìm sản phẩm thuộc danh mục Clothing (1) **hoặc** Tops (4), có giá dưới 40."
+      },
+      {
+        "sql": "SELECT product_name, category_id, price\nFROM products\nWHERE (category_id = 1 OR category_id = 4) AND price < 40;"
+      },
+      {
+        "text": "**Bước 1 – FROM products.** Hệ thống lấy toàn bộ 8 sản phẩm."
+      },
+      {
+        "text": "**Bước 2 – WHERE.** Điều kiện được kiểm tra trên từng dòng. Bảng dưới so sánh hai cách viết cho 5 sản phẩm thuộc danh mục 1 và 4 (3 sản phẩm còn lại cho kết quả `false` ở cả hai cách, vì chúng không thuộc hai danh mục này):"
+      },
+      {
+        "text": "- cột `with_parens` là `(category_id = 1 OR category_id = 4) AND price < 40`;\n- cột `without_parens` là `category_id = 1 OR category_id = 4 AND price < 40`, tức là `category_id = 1 OR (category_id = 4 AND price < 40)`."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "category_id", "price", "with_parens", "without_parens"],
+          ["1", "Basic T-Shirt", "4", "15", "true", "true"],
+          ["2", "Linen Shirt", "4", "32", "true", "true"],
+          ["3", "Rain Jacket", "1", "45", "false", "true"],
+          ["4", "Denim Jeans", "1", "42", "false", "true"],
+          ["8", "Wool Sweater", "1", "NULL", "NULL", "true"]
+        ]
+      },
+      {
+        "text": "Với cách viết không ngoặc, **mọi** sản phẩm thuộc danh mục 1 đều lọt vào, bất kể giá bao nhiêu, vì vế `category_id = 1` đứng một mình trước `OR`. Riêng \"Wool Sweater\" có giá `NULL`, nên `price < 40` cho kết quả \"không biết\"; bài B10 sẽ nói kỹ về trường hợp này."
+      },
+      {
+        "text": "**Bước 3 – SELECT.** Cách viết có ngoặc giữ lại 2 sản phẩm:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_name", "category_id", "price"],
+          ["Basic T-Shirt", "4", "15"],
+          ["Linen Shirt", "4", "32"]
+        ]
+      },
+      {
+        "heading": "Thói quen nên có: luôn dùng ngoặc"
+      },
+      {
+        "text": "Khi một điều kiện có cả `AND` lẫn `OR`, hãy **luôn đặt dấu ngoặc**, kể cả khi bạn chắc chắn mình nhớ thứ tự ưu tiên. Dấu ngoặc thừa không làm hại gì, nhưng giúp người đọc, và cả chính bạn vài tháng sau, hiểu ngay ý định của câu lệnh."
+      },
+      {
+        "text": "Tương tự, khi dùng `NOT` cho một nhóm điều kiện, hãy đặt nhóm đó trong ngoặc: `NOT (status = 'delivered' OR status = 'cancelled')`. Câu này nghĩa là \"không phải đã giao, **và** cũng không phải đã hủy\"."
+      },
+      {
+        "note": "**Bạn có biết?** \"Không phải (A hoặc B)\" tương đương với \"không phải A **và** không phải B\". Quy tắc này có tên là luật De Morgan. Vì vậy `NOT (status = 'delivered' OR status = 'cancelled')` cũng có thể viết là `status <> 'delivered' AND status <> 'cancelled'`."
+      },
+      {
+        "heading": "Hai lỗi hay gặp"
+      },
+      {
+        "text": "**Nghĩ rằng hệ thống đọc từ trái sang phải.** `a AND b OR c` không có nghĩa là \"a, rồi b hoặc c\". Nó là `(a AND b) OR c`."
+      },
+      {
+        "text": "**Đặt ngoặc sai chỗ.** Câu `WHERE (order_date >= DATE '2024-07-01' AND payment_method = 'card') OR payment_method = 'bank'` có ngoặc, nhưng vẫn sai ý: ngoặc ở đây chỉ làm rõ đúng cách hiểu sai. Ngoặc phải bao quanh **phần \"hoặc\"** mà bạn muốn được tính trước."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Thứ tự ưu tiên là nguồn gốc của nhiều kết quả sai \"trông có vẻ đúng\". Hãy nhớ:"
+      },
+      {
+        "text": "- `NOT` được tính trước, rồi `AND`, cuối cùng là `OR`;\n- `a OR b AND c` được hiểu là `a OR (b AND c)`;\n- khi điều kiện có cả `AND` và `OR`, luôn dùng dấu ngoặc quanh phần \"hoặc\";\n- `NOT` đặt trước một nhóm điều kiện thì nhóm đó phải nằm trong ngoặc;\n- dấu ngoặc thừa không bao giờ làm hại câu lệnh."
       }
     ]
   },
   "quiz": {
     "questions": [
       {
-        "question": "Does price BETWEEN 3 AND 18 keep a product that costs 18?",
-        "hint": "Think of BETWEEN as >= and <=.",
+        "question": "Điều kiện `a OR b AND c` được hiểu là gì?",
         "options": [
           {
-            "text": "Yes",
-            "why": "BETWEEN includes both ends: it means price >= 3 AND price <= 18.",
-            "correct": true
+            "text": "`(a OR b) AND c`",
+            "why": "`AND` được tính trước `OR`."
           },
           {
-            "text": "No",
-            "why": "BETWEEN is not a strict range; 18 is kept."
+            "text": "`a OR (b AND c)`",
+            "correct": true,
+            "why": "`AND` được tính trước `OR`."
+          },
+          {
+            "text": "`(a AND c) OR (b AND c)`",
+            "why": "`AND` được tính trước `OR`."
+          },
+          {
+            "text": "Báo lỗi vì thiếu ngoặc",
+            "why": "`AND` được tính trước `OR`."
           }
         ]
       },
       {
-        "question": "Which pattern matches names that start with K?",
+        "question": "Điều kiện sau giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
+        "sql": "WHERE category_id = 1 OR category_id = 4 AND price < 40",
         "options": [
           {
-            "text": "LIKE 'K%'",
-            "why": "K, then any run of characters.",
-            "correct": true
+            "text": "Basic T-Shirt và Linen Shirt",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "LIKE '%K'",
-            "why": "That matches names that end with K."
+            "text": "Cả năm sản phẩm",
+            "correct": true,
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           },
           {
-            "text": "LIKE 'K_'",
-            "why": "_ is exactly one character, so only two-letter names."
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
+          },
+          {
+            "text": "Không sản phẩm nào",
+            "why": "Điều kiện được hiểu là `category_id = 1 OR (category_id = 4 AND price < 40)`: mọi sản phẩm danh mục 1, bất kể giá, cộng hai sản phẩm danh mục 4 giá dưới 40."
           }
         ]
       },
       {
-        "question": "Review from the last lesson: how is a OR b AND c read?",
+        "question": "Vẫn bảng ấy, nhưng điều kiện có thêm dấu ngoặc. Điều kiện sau giữ những sản phẩm nào?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "category_id", "price"],
+              ["Rain Jacket", "1", "45"],
+              ["Denim Jeans", "1", "42"],
+              ["Wool Sweater", "1", "NULL"],
+              ["Basic T-Shirt", "4", "15"],
+              ["Linen Shirt", "4", "32"]
+            ]
+          }
+        ],
+        "sql": "WHERE (category_id = 1 OR category_id = 4) AND price < 40",
         "options": [
           {
-            "text": "a OR (b AND c)",
-            "why": "AND goes first.",
-            "correct": true
+            "text": "Basic T-Shirt và Linen Shirt",
+            "correct": true,
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
           },
           {
-            "text": "(a OR b) AND c",
-            "why": "Only with brackets."
+            "text": "Cả năm sản phẩm",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
+          },
+          {
+            "text": "Rain Jacket, Denim Jeans và Wool Sweater",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
+          },
+          {
+            "text": "Không sản phẩm nào",
+            "why": "Giờ điều kiện giá áp dụng cho cả hai danh mục: chỉ Basic T-Shirt và Linen Shirt vừa thuộc danh mục 1 hoặc 4, vừa có giá dưới 40. Wool Sweater giá `NULL` cũng bị loại."
+          }
+        ]
+      },
+      {
+        "question": "Điều kiện nào tương đương với `NOT (status = 'delivered' OR status = 'cancelled')`?",
+        "options": [
+          {
+            "text": "`status <> 'delivered' OR status <> 'cancelled'`",
+            "why": "\"Không phải (A hoặc B)\" là \"không phải A và không phải B\". A luôn đúng với mọi đơn; C thiếu ngoặc nên `NOT` chỉ áp dụng cho vế đầu; D bỏ sót trạng thái `pending`."
+          },
+          {
+            "text": "`status <> 'delivered' AND status <> 'cancelled'`",
+            "correct": true,
+            "why": "\"Không phải (A hoặc B)\" là \"không phải A và không phải B\". A luôn đúng với mọi đơn; C thiếu ngoặc nên `NOT` chỉ áp dụng cho vế đầu; D bỏ sót trạng thái `pending`."
+          },
+          {
+            "text": "`NOT status = 'delivered' OR status = 'cancelled'`",
+            "why": "\"Không phải (A hoặc B)\" là \"không phải A và không phải B\". A luôn đúng với mọi đơn; C thiếu ngoặc nên `NOT` chỉ áp dụng cho vế đầu; D bỏ sót trạng thái `pending`."
+          },
+          {
+            "text": "`status = 'shipping'`",
+            "why": "\"Không phải (A hoặc B)\" là \"không phải A và không phải B\". A luôn đúng với mọi đơn; C thiếu ngoặc nên `NOT` chỉ áp dụng cho vế đầu; D bỏ sót trạng thái `pending`."
+          }
+        ]
+      },
+      {
+        "question": "Bạn cần nhân viên phòng 2 **hoặc** phòng 4, có lương trên 4000. Cách viết nào đúng?",
+        "options": [
+          {
+            "text": "`WHERE department_id = 2 OR department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
+          },
+          {
+            "text": "`WHERE (department_id = 2 OR department_id = 4) AND salary > 4000`",
+            "correct": true,
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
+          },
+          {
+            "text": "`WHERE department_id = 2 AND department_id = 4 AND salary > 4000`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
+          },
+          {
+            "text": "`WHERE (department_id = 2 OR department_id = 4 AND salary > 4000)`",
+            "why": "Ngoặc phải bao quanh phần \"hoặc\". A và D cùng được hiểu là \"phòng 2, hoặc (phòng 4 và lương trên 4000)\"; C luôn rỗng."
           }
         ]
       }
@@ -74,20 +291,53 @@
   "practice": {
     "exercises": [
       {
-        "title": "Orders in a range",
-        "task": "List the order_id and amount of the orders with an amount from 50 to 120.",
-        "tables": ["orders"],
-        "reference": "SELECT order_id, amount FROM orders WHERE amount BETWEEN 50 AND 120",
-        "starter": "SELECT order_id, amount\nFROM orders",
-        "hint": "BETWEEN includes both ends."
+        "title": "Nhân viên lương cao ở hai phòng",
+        "task": [
+          {
+            "text": "Tìm nhân viên thuộc phòng Sales (2) **hoặc** Engineering (3) có lương trên 4000. Hiển thị `full_name`, `department_id`, `salary`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, department_id, salary\nFROM employees\nWHERE (department_id = 2 OR department_id = 3) AND salary > 4000",
+        "names": ["full_name", "department_id", "salary"],
+        "hint": "điều kiện gồm một phần \"hoặc\" (phòng ban) và một phần \"và\" (lương). Phần \"hoặc\" phải nằm trong ngoặc.",
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [
+            ["Henry Ford", "2", "7000"],
+            ["Ada Lovelace", "3", "7600"],
+            ["Sam Patel", "3", "5600"],
+            ["Nora Kim", "3", "5000"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Nếu thiếu ngoặc, bạn sẽ nhận 6 dòng, trong đó có cả hai nhân viên phòng Sales lương 3000, vì điều kiện lương chỉ còn áp dụng cho phòng Engineering."
+          }
+        ]
       },
       {
-        "title": "Kitchen or home",
-        "task": "List the name of the products in the kitchen or home category, using IN.",
+        "title": "Đồ điện tử cao cấp còn hàng",
+        "task": [
+          {
+            "text": "Tìm sản phẩm thuộc danh mục Phones (5) hoặc Electronics (2), còn hàng (`stock > 0`) và có giá từ 500 trở lên. Hiển thị `product_name`, `category_id`, `price`, `stock`."
+          }
+        ],
         "tables": ["products"],
-        "reference": "SELECT name FROM products WHERE category IN ('kitchen', 'home')",
-        "starter": "SELECT name\nFROM products",
-        "hint": "IN takes a list in brackets: IN ('kitchen', 'home')."
+        "reference": "SELECT product_name, category_id, price, stock\nFROM products\nWHERE (category_id = 5 OR category_id = 2) AND stock > 0 AND price >= 500",
+        "names": ["product_name", "category_id", "price", "stock"],
+        "hint": "có ba ý, nhưng chỉ phần danh mục là \"hoặc\"; hai ý còn lại ghép bằng `AND`.",
+        "preview": {
+          "columns": ["product_name", "category_id", "price", "stock"],
+          "rows": [["Nova Phone", "5", "599", "25"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Một điều thú vị: nếu bỏ ngoặc, kết quả với dữ liệu hiện tại **vẫn đúng**, vì chiếc điện thoại duy nhất giá trên 500 cũng còn hàng. Nhưng câu lệnh thiếu ngoặc sẽ sai ngay khi cửa hàng có thêm một chiếc điện thoại hết hàng. Một câu lệnh đúng phải đúng với dữ liệu của ngày mai, không chỉ với dữ liệu hôm nay."
+          }
+        ]
       }
     ]
   }

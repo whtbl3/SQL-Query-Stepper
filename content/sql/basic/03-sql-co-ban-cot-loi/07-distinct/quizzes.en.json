@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-07-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does SELECT DISTINCT name FROM customers; do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletes customers with repeated names"
+        },
+        {
+          "id": "b",
+          "text": "Takes only the primary key"
+        },
+        {
+          "id": "c",
+          "text": "Returns the different name values"
+        },
+        {
+          "id": "d",
+          "text": "Takes the first customer"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Given (1, Alex Rivers) and (2, Alex Rivers), how many rows does SELECT DISTINCT customer_id, name return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "It cannot be known"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "How does DISTINCT email handle several NULL rows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each NULL always gets its own row"
+        },
+        {
+          "id": "b",
+          "text": "One NULL in the set of distinct results"
+        },
+        {
+          "id": "c",
+          "text": "It raises an error"
+        },
+        {
+          "id": "d",
+          "text": "It turns NULL into an empty string"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "How does WHERE differ from DISTINCT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE filters rows; DISTINCT removes repeats from the result"
+        },
+        {
+          "id": "b",
+          "text": "They are the same"
+        },
+        {
+          "id": "c",
+          "text": "DISTINCT takes the newest row"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT only works on numbers"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

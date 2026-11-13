@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-while-loop",
+  "exercises": {
+    "python-basic-while-loop-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3\n",
+          "expected_stdout": "3\n2\n1\nGo\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": "Go\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Kiểm tra remaining trước mỗi lượt. Giảm remaining trong thân vòng lặp."
+      },
+      "explanation_en": {
+        "summary": "Check remaining before each pass. Decrease remaining inside the loop."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-while-loop-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Điều kiện sai ngay lần kiểm tra đầu.",
+      "explanation_en": "The first condition check is false.",
+      "wrong_option_reasons": {
+        "c": "while kiểm tra trước khi vào thân.",
+        "a": "Điều kiện không bao giờ đúng ở đây."
+      },
+      "wrong_option_reasons_en": {
+        "c": "while checks before the body.",
+        "a": "The condition is never true here."
+      }
+    }
+  }
+}

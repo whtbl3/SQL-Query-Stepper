@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-17-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Cost trong EXPLAIN có nghĩa là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đơn vị chi phí ước tính tương đối"
+        },
+        {
+          "id": "b",
+          "text": "Số mili giây chính xác"
+        },
+        {
+          "id": "c",
+          "text": "Giá tiền query"
+        },
+        {
+          "id": "d",
+          "text": "Số dòng thực tế"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXPLAIN ANALYZE thực thi câu lệnh"
+        },
+        {
+          "id": "b",
+          "text": "Seq Scan có thể hợp lý với bảng nhỏ"
+        },
+        {
+          "id": "c",
+          "text": "actual rows và estimated rows nên so sánh"
+        },
+        {
+          "id": "d",
+          "text": "Nested Loop Join và LEFT JOIN là cùng một loại khái niệm"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Seq Scan"
+        },
+        {
+          "id": "l2",
+          "text": "Hash Join"
+        },
+        {
+          "id": "l3",
+          "text": "WindowAgg"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Xử lý các hàm OVER"
+        },
+        {
+          "id": "r2",
+          "text": "Quét tuần tự bảng"
+        },
+        {
+          "id": "r3",
+          "text": "Thuật toán ghép sử dụng bảng băm"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Có thể khẳng định EXPLAIN ANALYZE trên DELETE không làm đổi dữ liệu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

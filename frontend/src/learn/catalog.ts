@@ -1,9 +1,9 @@
-import { COURSES, type Course, type CourseId } from "./curriculum";
+import { COURSES, type Course, PYTHON_COURSES, type SqlCourseId } from "./curriculum";
 
 /** The subjects Home shows (spec 042). SQL's courses are the real ones from the outline;
  *  a planned subject has a place on the shelf and no lessons, counts or progress yet. */
 export type SubjectId = "sql" | "python" | "spark";
-export type Level = CourseId;
+export type Level = SqlCourseId;
 
 export const LEVELS: { id: Level; name: string }[] = [
   { id: "basic", name: "Basic" },
@@ -27,10 +27,17 @@ export interface Subject {
   courses: ShelfCourse[];
 }
 
-const SQL_DESCRIPTIONS: Record<CourseId, string> = {
+const SQL_DESCRIPTIONS: Record<SqlCourseId, string> = {
   basic: "SELECT and WHERE, sorting, functions, aggregates and GROUP BY.",
   intermediate: "JOINs, set operators, subqueries and CTEs, CASE WHEN, window functions.",
   advanced: "Table design, changing data, constraints, transactions, indexes, views.",
+};
+
+const PYTHON_DESCRIPTIONS: Record<SqlCourseId, string> = {
+  basic:
+    "Values and types, lists and dicts, conditions, loops and functions, up to an order report.",
+  intermediate: "Scope, modules, files, CSV and JSON, classes, tests and a command-line tool.",
+  advanced: "The object model, iterators and generators, context managers, decorators, asyncio.",
 };
 
 export const SUBJECTS: Subject[] = [
@@ -40,24 +47,36 @@ export const SUBJECTS: Subject[] = [
     planned: false,
     courses: COURSES.map((course) => ({
       key: `sql-${course.id}`,
-      level: course.id,
+      level: course.id as SqlCourseId,
       title: `SQL ${course.title}`,
-      description: SQL_DESCRIPTIONS[course.id],
+      description: SQL_DESCRIPTIONS[course.id as SqlCourseId],
       course,
     })),
   },
   {
     id: "python",
     name: "Python",
-    planned: true,
-    courses: [
-      {
-        key: "python-basic",
-        level: "basic",
-        title: "Python Basic",
-        description: "No Python course exists yet.",
-      },
-    ],
+    // The Python course (spec 061): its three levels, each a course on the shelf.
+    planned: PYTHON_COURSES.length === 0,
+    courses: PYTHON_COURSES.length
+      ? PYTHON_COURSES.map((course) => {
+          const level = course.id.replace(/^python-/, "") as SqlCourseId;
+          return {
+            key: course.id,
+            level,
+            title: `Python ${course.title}`,
+            description: PYTHON_DESCRIPTIONS[level],
+            course,
+          };
+        })
+      : [
+          {
+            key: "python-basic",
+            level: "basic",
+            title: "Python Basic",
+            description: "No Python course yet.",
+          },
+        ],
   },
   {
     id: "spark",
@@ -68,7 +87,7 @@ export const SUBJECTS: Subject[] = [
         key: "spark-intermediate",
         level: "intermediate",
         title: "Spark Intermediate",
-        description: "No Spark course exists yet.",
+        description: "No Spark course yet.",
       },
     ],
   },
@@ -86,6 +105,9 @@ export function filterShelf(
 ): Subject[] {
   return subjects
     .filter((s) => subject === "all" || s.id === subject)
-    .map((s) => ({ ...s, courses: s.courses.filter((c) => level === "all" || c.level === level) }))
+    .map((s) => ({
+      ...s,
+      courses: s.courses.filter((c) => level === "all" || c.level === level),
+    }))
     .filter((s) => s.courses.length > 0);
 }

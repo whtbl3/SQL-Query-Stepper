@@ -1,6 +1,7 @@
 import type { TruthColumn } from "./DataTable";
 import type { Cell, CteResult, Step } from "./api";
 import { formatCell } from "./format";
+import { t } from "./lang";
 
 /** Rows a step holds after it runs: everything except rows it removed (WHERE). */
 export function keptCount(step: Step): number {
@@ -22,13 +23,19 @@ export function filtersRows(step: Step): boolean {
 export function tailColumns(step: Step): { header: string; values: Cell[] }[] {
   const d = step.detail;
   const from = (d?.previous_rows ?? []).map((k) => (k === null ? null : `#${k}`));
-  if (step.kind === "select" && d?.previous_rows) return [{ header: "from", values: from }];
+  if (step.kind === "select" && d?.previous_rows)
+    return [{ header: t("từ", "from"), values: from }];
   if (step.kind === "order" && d?.previous_rows) {
-    const was = from.map((k, i) => (k !== null && d.ties?.[i] ? `${k} · tie` : k));
+    const was = from.map((k, i) =>
+      k !== null && d.ties?.[i] ? t(`${k} · bằng nhau`, `${k} · tie`) : k,
+    );
     return [
-      { header: "was", values: was },
+      { header: t("trước đó", "was"), values: was },
       ...(d.extra ?? []).map((e) => ({
-        header: `${e.header} (sort key, not selected)`,
+        header: t(
+          `${e.header} (khóa sắp xếp, không được chọn)`,
+          `${e.header} (sort key, not selected)`,
+        ),
         values: e.values,
       })),
     ];
@@ -46,18 +53,25 @@ export function headerNotes(step: Step): (string | null)[] | undefined {
     return step.columns.map((_, i) => {
       const k = cols.indexOf(i);
       if (k < 0) return null;
-      const arrow = step.detail?.sort_desc?.[k] ? "↓ sorted, descending" : "↑ sorted, ascending";
-      return several ? `${arrow} (key ${step.detail?.sort_rank?.[k] ?? k + 1})` : arrow;
+      const arrow = step.detail?.sort_desc?.[k]
+        ? t("↓ sắp xếp giảm dần", "↓ sorted, descending")
+        : t("↑ sắp xếp tăng dần", "↑ sorted, ascending");
+      return several
+        ? t(
+            `${arrow} (khóa ${step.detail?.sort_rank?.[k] ?? k + 1})`,
+            `${arrow} (key ${step.detail?.sort_rank?.[k] ?? k + 1})`,
+          )
+        : arrow;
     });
   }
   if (step.kind === "per_row") {
     const kind = step.detail?.answer_kind;
     const note =
       kind === "exists"
-        ? "rows it returns"
+        ? t("các dòng nó trả về", "rows it returns")
         : kind === "scalar"
-          ? "its value"
-          : "the values it returns";
+          ? t("giá trị của nó", "its value")
+          : t("các giá trị nó trả về", "the values it returns");
     return step.columns.map((_, i) => (i === step.columns.length - 1 ? note : null));
   }
   const expressions = step.detail?.expressions;
@@ -127,16 +141,29 @@ export function cteResultStep(steps: Step[], name: string, before: number): numb
 
 /** "t and the main query" / "not read by the rest of the query". */
 function readersText(readBy: (string | null)[], reads: number): string {
-  if (reads === 0) return "not read by the rest of the query";
-  const names = readBy.map((r) => r ?? "the main query");
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-  return `read by ${list}${reads > names.length ? ` (${reads} times)` : ""}`;
+  if (reads === 0)
+    return t("không được phần còn lại của câu lệnh đọc", "not read by the rest of the query");
+  const names = readBy.map((r) => r ?? t("câu lệnh chính", "the main query"));
+  const list =
+    names.length > 1
+      ? t(
+          `${names.slice(0, -1).join(", ")} và ${names.at(-1)}`,
+          `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`,
+        )
+      : names[0];
+  return t(
+    `được ${list} đọc${reads > names.length ? ` (${reads} lần)` : ""}`,
+    `read by ${list}${reads > names.length ? ` (${reads} times)` : ""}`,
+  );
 }
 
 function valuesText(values: Cell[]): string {
   const shown = [...new Set(values)].map(formatCell);
   return shown.length > 10
-    ? `${shown.slice(0, 9).join(", ")}, … (${shown.length} values)`
+    ? t(
+        `${shown.slice(0, 9).join(", ")}, … (${shown.length} giá trị)`,
+        `${shown.slice(0, 9).join(", ")}, … (${shown.length} values)`,
+      )
     : shown.join(", ");
 }
 
@@ -145,31 +172,66 @@ export function cteResultText(result: CteResult): string {
   const r = result.returns;
   if (r?.kind === "value") {
     return result.rows === 0
-      ? "This subquery returns no row, so its value is NULL."
-      : `This subquery returns one value: ${formatCell(r.value)}. The query uses it in place of the subquery.`;
+      ? t(
+          "Truy vấn con này không trả về dòng nào, nên giá trị của nó là NULL.",
+          "This subquery returns no row, so its value is NULL.",
+        )
+      : t(
+          `Truy vấn con này trả về một giá trị: ${formatCell(r.value)}. Câu lệnh dùng giá trị này thay cho truy vấn con.`,
+          `This subquery returns one value: ${formatCell(r.value)}. The query uses it in place of the subquery.`,
+        );
   }
   if (r?.kind === "list") {
     if (r.values.length === 0)
-      return "This subquery returns no rows: IN is FALSE and NOT IN TRUE for every row.";
-    const text = `This subquery returns the list (${valuesText(r.values)}).`;
-    return r.has_null ? `${text} It contains NULL: NOT IN can never be TRUE.` : text;
+      return t(
+        "Truy vấn con này không trả về dòng nào: IN là FALSE và NOT IN là TRUE với mọi dòng.",
+        "This subquery returns no rows: IN is FALSE and NOT IN TRUE for every row.",
+      );
+    const text = t(
+      `Truy vấn con này trả về danh sách (${valuesText(r.values)}).`,
+      `This subquery returns the list (${valuesText(r.values)}).`,
+    );
+    return r.has_null
+      ? t(
+          `${text} Danh sách có NULL: NOT IN không bao giờ là TRUE.`,
+          `${text} It contains NULL: NOT IN can never be TRUE.`,
+        )
+      : text;
   }
   if (r?.kind === "rows") {
     return r.count === 0
-      ? "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row."
-      : `This subquery returns ${r.count} ${r.count === 1 ? "row" : "rows"}, so EXISTS is TRUE (and NOT EXISTS FALSE) for every row.`;
+      ? t(
+          "Truy vấn con này không trả về dòng nào, nên EXISTS là FALSE (và NOT EXISTS là TRUE) với mọi dòng.",
+          "This subquery returns no rows, so EXISTS is FALSE (and NOT EXISTS TRUE) for every row.",
+        )
+      : t(
+          `Truy vấn con này trả về ${r.count} dòng, nên EXISTS là TRUE (và NOT EXISTS là FALSE) với mọi dòng.`,
+          `This subquery returns ${r.count} ${r.count === 1 ? "row" : "rows"}, so EXISTS is TRUE (and NOT EXISTS FALSE) for every row.`,
+        );
   }
   if (result.kind === "query" || result.kind === "set") {
-    const what = result.kind === "set" ? `the result of ${result.name}` : result.name;
-    const by = (result.read_by ?? []).join(" and ");
-    return `These rows are ${what} (${result.columns.join(", ")}): ${result.rows} ${result.rows === 1 ? "row" : "rows"}, combined by ${by} in a later step.`;
+    const what =
+      result.kind === "set"
+        ? t(`kết quả của ${result.name}`, `the result of ${result.name}`)
+        : result.name;
+    const by = (result.read_by ?? []).join(t(" và ", " and "));
+    return t(
+      `Các dòng này là ${what} (${result.columns.join(", ")}): ${result.rows} dòng, được ${by} kết hợp ở một bước sau.`,
+      `These rows are ${what} (${result.columns.join(", ")}): ${result.rows} ${result.rows === 1 ? "row" : "rows"}, combined by ${by} in a later step.`,
+    );
   }
   const table = `${result.name}${result.columns.length ? ` (${result.columns.join(", ")})` : ""}`;
-  const size = `${result.rows} ${result.rows === 1 ? "row" : "rows"}`;
+  const size = t(`${result.rows} dòng`, `${result.rows} ${result.rows === 1 ? "row" : "rows"}`);
   if (result.kind === "from") {
-    return `These rows are the subquery ${table}: ${size}, read by the query around it.`;
+    return t(
+      `Các dòng này là truy vấn con ${table}: ${size}, được câu lệnh bao quanh đọc.`,
+      `These rows are the subquery ${table}: ${size}, read by the query around it.`,
+    );
   }
-  return `These rows are the table ${table}: ${size}, ${readersText(result.read_by ?? [], result.reads ?? 0)}.`;
+  return t(
+    `Các dòng này là bảng ${table}: ${size}, ${readersText(result.read_by ?? [], result.reads ?? 0)}.`,
+    `These rows are the table ${table}: ${size}, ${readersText(result.read_by ?? [], result.reads ?? 0)}.`,
+  );
 }
 
 /** A per_row step: indexes of the outer columns its subquery reads. */

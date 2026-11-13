@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-loop-control-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Sau continue trong vòng for, Python làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thoát vòng lặp"
+        },
+        {
+          "id": "b",
+          "text": "Chạy lại từ đầu danh sách"
+        },
+        {
+          "id": "c",
+          "text": "Chuyển sang lượt tiếp theo nếu còn mục"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "unit": "basic-23",
+  "legacy": true,
+  "practice": {
+    "intro": [
+      {
+        "text": "Công ty đang cân nhắc mở thêm điểm giao hàng, và cần biết khách hàng, nhà cung cấp và các văn phòng đang tập trung ở những thành phố nào. Bốn bài dưới đây luyện cách dùng `DISTINCT` kết hợp với `WHERE` và `ORDER BY`."
+      },
+      {
+        "text": "Nhắc lại: môi trường học sắp chuỗi theo mã ký tự, nên các chữ có dấu như \"Đ\" đứng sau toàn bộ chữ cái không dấu. Đừng ngạc nhiên nếu thứ tự trông hơi khác bảng chữ cái tiếng Việt."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Thành phố có khách hàng",
+        "task": [
+          {
+            "text": "Liệt kê các thành phố có khách hàng, mỗi thành phố một lần, sắp xếp tăng dần."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT DISTINCT city\nFROM customers\nORDER BY city",
+        "ordered": true,
+        "names": ["city"],
+        "hint": "`SELECT DISTINCT` trên cột `city` của `customers`, rồi sắp theo chính cột đó.",
+        "result": {
+          "table": [
+            ["city"],
+            ["Cần Thơ"],
+            ["Hà Nội"],
+            ["Hải Phòng"],
+            ["Nha Trang"],
+            ["TP. Hồ Chí Minh"],
+            ["Đà Nẵng"]
+          ]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"]],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "\"Đà Nẵng\" đứng cuối vì kết quả được sắp theo mã ký tự. Nếu sắp theo bảng chữ cái tiếng Việt, \"Đà Nẵng\" phải đứng ngay sau \"Cần Thơ\". Đó không phải lỗi của câu lệnh, mà là cách môi trường học so sánh chuỗi."
+          }
+        ]
+      },
+      {
+        "title": "Thành phố có nhà cung cấp",
+        "task": [
+          {
+            "text": "Liệt kê các thành phố có nhà cung cấp, không trùng lặp, sắp tăng dần. Quan sát vị trí của \"Huế\" so với \"Hà Nội\"."
+          }
+        ],
+        "tables": ["suppliers"],
+        "reference": "SELECT DISTINCT city\nFROM suppliers\nORDER BY city",
+        "ordered": true,
+        "names": [],
+        "hint": "làm giống Bài 1 nhưng trên bảng `suppliers`; hãy so sánh ký tự thứ hai của \"Huế\" và \"Hà Nội\".",
+        "result": {
+          "table": [
+            ["city"],
+            ["Cần Thơ"],
+            ["Huế"],
+            ["Hà Nội"],
+            ["Hải Phòng"],
+            ["TP. Hồ Chí Minh"],
+            ["Đà Nẵng"]
+          ]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["New York"], ["San Francisco"]],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "\"Huế\" đứng **trước** \"Hà Nội\": cả hai cùng bắt đầu bằng \"H\", và ở ký tự thứ hai, chữ \"u\" không dấu có mã nhỏ hơn chữ \"à\" có dấu. Bảng `suppliers` có cả Huế, nơi chưa có khách hàng nào."
+          }
+        ]
+      },
+      {
+        "title": "Địa điểm văn phòng",
+        "task": [
+          {
+            "text": "Các phòng ban đặt văn phòng ở những thành phố nào? Liệt kê không trùng lặp, sắp tăng dần."
+          }
+        ],
+        "tables": ["departments"],
+        "reference": "SELECT DISTINCT location\nFROM departments\nORDER BY location",
+        "ordered": true,
+        "names": ["location"],
+        "hint": "dùng bảng `departments`, cột `location`.",
+        "result": {
+          "table": [["location"], ["Hà Nội"], ["TP. Hồ Chí Minh"], ["Đà Nẵng"]]
+        },
+        "preview": {
+          "columns": ["location"],
+          "rows": [["New York"], ["San Francisco"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Sáu phòng ban nằm ở 3 thành phố. Nếu bạn thêm `department_name` vào `SELECT DISTINCT`, kết quả sẽ có 6 dòng, vì `DISTINCT` áp dụng cho cả dòng và mỗi phòng ban có một tên khác nhau."
+          }
+        ]
+      },
+      {
+        "title": "Thành phố có khách hàng mới",
+        "task": [
+          {
+            "text": "Liệt kê các thành phố có khách hàng **tham gia từ ngày 01/01/2024 trở đi**, không trùng lặp, sắp xếp tăng dần."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT DISTINCT city\nFROM customers\nWHERE joined_date >= DATE '2024-01-01'\nORDER BY city",
+        "ordered": true,
+        "names": [],
+        "hint": "lọc khách theo `joined_date` trước, rồi mới lấy các thành phố không trùng.",
+        "result": {
+          "table": [
+            ["city"],
+            ["Cần Thơ"],
+            ["Hà Nội"],
+            ["Nha Trang"],
+            ["TP. Hồ Chí Minh"],
+            ["Đà Nẵng"]
+          ]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Hải Phòng không có trong kết quả, vì khách hàng duy nhất ở Hải Phòng tham gia từ năm 2023. Môi trường học cho phép viết `ORDER BY joined_date` ở câu này, nhưng PostgreSQL sẽ báo lỗi: sau khi gộp, một thành phố có nhiều ngày tham gia khác nhau, nên không biết sắp theo ngày nào. Hãy sắp theo `city`."
+          }
+        ]
+      }
+    ]
+  }
+}

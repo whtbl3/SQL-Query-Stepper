@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-13-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Muốn tính số thùng tối thiểu để chứa hết 101 sản phẩm, mỗi thùng 12 sản phẩm, nên dùng hàm nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FLOOR"
+        },
+        {
+          "id": "b",
+          "text": "CEIL"
+        },
+        {
+          "id": "c",
+          "text": "ABS"
+        },
+        {
+          "id": "d",
+          "text": "MIN"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn tất cả phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ABS(-5) trả về 5"
+        },
+        {
+          "id": "b",
+          "text": "CEIL(2.1) trả về 3"
+        },
+        {
+          "id": "c",
+          "text": "FLOOR(2.9) trả về 3"
+        },
+        {
+          "id": "d",
+          "text": "ROUND(2.75, 1) trả về 2.8"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-quiz-03",
+      "type": "predict_sql_output",
+      "prompt": "Cặp kết quả nào đúng?",
+      "sql": "SELECT CEIL(6.25) AS a, FLOOR(6.25) AS b;",
+      "options": [
+        {
+          "id": "a",
+          "text": "a = 6, b = 7"
+        },
+        {
+          "id": "b",
+          "text": "a = 7, b = 6"
+        },
+        {
+          "id": "c",
+          "text": "a = 6, b = 6"
+        },
+        {
+          "id": "d",
+          "text": "a = 7, b = 7"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-quiz-04",
+      "type": "matching",
+      "prompt": "Ghép hàm với tác dụng.",
+      "left": [
+        {
+          "id": "round",
+          "text": "ROUND"
+        },
+        {
+          "id": "abs",
+          "text": "ABS"
+        },
+        {
+          "id": "ceil",
+          "text": "CEIL"
+        },
+        {
+          "id": "floor",
+          "text": "FLOOR"
+        }
+      ],
+      "right": [
+        {
+          "id": "v_abs",
+          "text": "Lấy giá trị tuyệt đối"
+        },
+        {
+          "id": "v_floor",
+          "text": "Số nguyên lớn nhất không lớn hơn giá trị"
+        },
+        {
+          "id": "v_round",
+          "text": "Làm tròn theo số chữ số"
+        },
+        {
+          "id": "v_ceil",
+          "text": "Số nguyên nhỏ nhất không nhỏ hơn giá trị"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-quiz-05",
+      "type": "true_false",
+      "prompt": "FLOOR(-2.2) trả về -2.",
+      "options": [
+        {
+          "id": "true",
+          "text": "Đúng"
+        },
+        {
+          "id": "false",
+          "text": "Sai"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-02",
+      "type": "matching",
+      "prompt": "Ghép mỗi tình huống với hàm số thích hợp.",
+      "left": [
+        {
+          "id": "boxes",
+          "text": "Cần bao nhiêu thùng để chứa hết hàng"
+        },
+        {
+          "id": "distance",
+          "text": "Mức chênh lệch giá không xét dấu"
+        },
+        {
+          "id": "money",
+          "text": "Làm tròn tiền đến 2 chữ số thập phân"
+        },
+        {
+          "id": "full",
+          "text": "Đóng được bao nhiêu thùng đầy"
+        }
+      ],
+      "right": [
+        {
+          "id": "floor",
+          "text": "FLOOR"
+        },
+        {
+          "id": "abs",
+          "text": "ABS"
+        },
+        {
+          "id": "round",
+          "text": "ROUND"
+        },
+        {
+          "id": "ceil",
+          "text": "CEIL"
+        }
+      ],
+      "hints": [
+        "Chỉ một phần thùng dư cũng phải chuẩn bị thêm một thùng."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-04",
+      "type": "multiple_select",
+      "prompt": "Chọn tất cả biểu thức có kết quả bằng 3.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CEIL(2.2)"
+        },
+        {
+          "id": "b",
+          "text": "FLOOR(3.9)"
+        },
+        {
+          "id": "c",
+          "text": "ROUND(2.6, 0)"
+        },
+        {
+          "id": "d",
+          "text": "ABS(-2)"
+        }
+      ],
+      "hints": [
+        "Hãy tự tính từng biểu thức."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

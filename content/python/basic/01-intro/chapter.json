@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-intro",
+  "title": "Làm quen với Python",
+  "title_en": "Getting Started with Python",
+  "description": "Tìm hiểu Python trước khi học tên biến và chạy chương trình.",
+  "description_en": "Meet Python before learning variable names and running programs.",
+  "order": 1,
+  "prerequisites": [],
+  "lessons": [
+    "00-orientation",
+    "01-bien-va-print",
+    "02-run-script"
+  ]
+}

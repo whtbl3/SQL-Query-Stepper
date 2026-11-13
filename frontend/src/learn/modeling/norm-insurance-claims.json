@@ -1,0 +1,421 @@
+{
+  "slug": "norm-insurance-claims",
+  "title": "Xử lý hồ sơ bồi thường bảo hiểm",
+  "level": "Medium",
+  "topic": "Normalization",
+  "domain": "insurance",
+  "summary": "Mô hình hóa chuỗi một–nhiều: chủ hợp đồng → hợp đồng → hồ sơ bồi thường → các khoản chi trả, kèm người thẩm định.",
+  "points": [],
+  "scenario": "## Xử lý hồ sơ bồi thường bảo hiểm\n\nBạn đang thiết kế database cho một công ty bảo hiểm tài sản và trách nhiệm. Khi chủ hợp đồng gặp một sự kiện được bảo hiểm (tai nạn xe, hư hại tài sản, mất trộm), họ nộp hồ sơ bồi thường (claim). Mỗi hồ sơ đi qua quy trình thẩm định với nhiều lần đổi trạng thái, có thể liên quan nhiều người yêu cầu bồi thường và nhân chứng, và dẫn tới một hoặc nhiều khoản chi trả.\n\nCông ty bán hợp đồng bảo hiểm cho khách hàng, mỗi hợp đồng bảo hiểm cho những rủi ro cụ thể với hạn mức xác định. Khi một hồ sơ được nộp, một người thẩm định (adjuster) được phân công điều tra và xác định số tiền chi trả. Hồ sơ có thể liên quan nhiều bên và nhiều lần giải ngân theo thời gian.\n\n### Yêu cầu\n\n- Theo dõi **chủ hợp đồng** với thông tin liên hệ\n- Theo dõi **hợp đồng** với loại bảo hiểm, hạn mức và phí bảo hiểm\n- Ghi **hồ sơ bồi thường** nộp theo hợp đồng kèm chi tiết sự cố\n- Theo dõi **người thẩm định** được phân công điều tra hồ sơ\n- Ghi **khoản chi trả bồi thường** như từng lần giải ngân riêng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ tổn thất theo loại bảo hiểm (tiền bồi thường đã trả / phí bảo hiểm đã thu)\n2. Thời gian xử lý hồ sơ trung bình từ lúc nộp đến lần chi trả cuối\n3. Khối lượng công việc của người thẩm định và giá trị hồ sơ trung bình mỗi người\n4. Tần suất bồi thường theo loại hợp đồng và khu vực\n5. Tuổi của hồ sơ đang mở — hồ sơ đã chờ bao lâu",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Tỷ lệ tổn thất theo loại bảo hiểm",
+      "concepts": ["claim_payments.amount", "policies.premium", "policies.coverage_type"]
+    },
+    {
+      "id": "bq2",
+      "text": "Thời gian xử lý trung bình từ lúc nộp đến lần chi trả cuối",
+      "concepts": ["claims.filed_at", "claim_payments.paid_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Khối lượng công việc và giá trị hồ sơ trung bình của người thẩm định",
+      "concepts": ["adjusters.adjuster_id", "claims.claim_id", "claim_payments.amount"]
+    },
+    {
+      "id": "bq4",
+      "text": "Tần suất bồi thường theo loại hợp đồng và khu vực",
+      "concepts": ["policies.coverage_type", "policyholders.state"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tuổi của hồ sơ đang mở",
+      "concepts": ["claims.status", "claims.filed_at"]
+    }
+  ],
+  "constraints": [
+    "Một hồ sơ bồi thường được nộp theo đúng một hợp đồng",
+    "Một hợp đồng thuộc về đúng một chủ hợp đồng",
+    "Một người thẩm định có thể xử lý nhiều hồ sơ cùng lúc",
+    "Một hồ sơ có thể có nhiều khoản chi trả theo thời gian (chi trả một phần, bổ sung)"
+  ],
+  "hints": [
+    "Chuỗi là: policyholders → policies → claims → claim_payments. Mỗi mắt xích là một–nhiều.",
+    "Hồ sơ bồi thường luôn được nộp theo một hợp đồng cụ thể. Hợp đồng quyết định hạn mức bảo hiểm.",
+    "Hồ sơ có nhiều khoản chi trả vì người thẩm định có thể chi tạm ứng ban đầu, chi bổ sung và quyết toán cuối cùng.",
+    "Tỷ lệ tổn thất (tiền bồi thường đã trả / phí bảo hiểm) là chỉ số lợi nhuận nền tảng của ngành bảo hiểm.",
+    "Tách incident_date khỏi filed_at là quan trọng — sự cố có thể được báo sau nhiều ngày hoặc nhiều tuần."
+  ],
+  "alternatives": [
+    {
+      "name": "Bảng lịch sử trạng thái hồ sơ",
+      "description": "Theo dõi các lần đổi trạng thái hồ sơ thành bảng riêng với timestamp cho mỗi lần chuyển",
+      "tradeoff": "Audit trail đầy đủ về đổi trạng thái nhưng phải join mới lấy được trạng thái hiện tại",
+      "valid": true
+    },
+    {
+      "name": "Hồ sơ nhiều bên",
+      "description": "Thêm bảng nối claim_parties cho nhiều người yêu cầu bồi thường và bên thứ ba trong mỗi hồ sơ",
+      "tradeoff": "Xử lý được tai nạn nhiều xe phức tạp nhưng thêm độ phức tạp schema cho hồ sơ đơn giản",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này mô hình hóa vòng đời hồ sơ bồi thường bảo hiểm bằng một chuỗi quan hệ một–nhiều gọn gàng.\n\n### Chuỗi hồ sơ bồi thường\n\nPolicyholders → Policies → Claims → Claim Payments. Mỗi bước là một–nhiều: một chủ hợp đồng có thể có nhiều hợp đồng, mỗi hợp đồng có thể có nhiều hồ sơ, và mỗi hồ sơ có thể có nhiều khoản chi trả.\n\n### Vì sao tách khoản chi trả?\n\nHồ sơ bồi thường hiếm khi kết thúc bằng một khoản chi trả duy nhất. Người thẩm định có thể chi trả ban đầu cho sửa chữa khẩn cấp, chi bổ sung sau khi điều tra thêm, và quyết toán cuối cùng. Lưu khoản chi trả thành bảng riêng phản ánh đúng độ phức tạp thực tế này.\n\n### Tính tỷ lệ tổn thất\n\nTỷ lệ tổn thất — chỉ số quan trọng nhất trong bảo hiểm — cần join dọc chuỗi: SUM(claim_payments.amount) / SUM(policies.premium) nhóm theo coverage_type. Cấu trúc truy vấn đơn giản này xác nhận thiết kế schema là đúng.",
+  "rules": {
+    "entities": [
+      {
+        "role": "policyholders",
+        "description": "Khách hàng bảo hiểm đứng tên hợp đồng",
+        "nameHints": [
+          "policyholders",
+          "policyholder",
+          "customers",
+          "insureds",
+          "clients",
+          "members"
+        ],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "policies",
+        "description": "Hợp đồng bảo hiểm với chi tiết phạm vi bảo hiểm",
+        "nameHints": ["policies", "policy", "insurance_policies", "coverage", "contracts"],
+        "columns": ["coverage_type", "premium"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "claims",
+        "description": "Hồ sơ bồi thường nộp theo hợp đồng",
+        "nameHints": ["claims", "claim", "insurance_claims", "incidents", "loss_events"],
+        "columns": ["status", "filed_at"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "adjusters",
+        "description": "Người thẩm định điều tra và quyết định bồi thường",
+        "nameHints": ["adjusters", "adjuster", "investigators", "claims_adjusters", "examiners"],
+        "columns": ["name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "claim_payments",
+        "description": "Từng lần giải ngân trên hồ sơ bồi thường",
+        "nameHints": ["claim_payments", "payments", "disbursements", "payouts", "claim_payouts"],
+        "columns": ["amount"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "policies",
+        "to": "policyholders",
+        "cardinality": "N:1",
+        "description": "Mỗi hợp đồng thuộc về một chủ hợp đồng"
+      },
+      {
+        "from": "claims",
+        "to": "policies",
+        "cardinality": "N:1",
+        "description": "Mỗi hồ sơ được nộp theo một hợp đồng"
+      },
+      {
+        "from": "claims",
+        "to": "adjusters",
+        "cardinality": "N:1",
+        "description": "Mỗi hồ sơ được giao cho một người thẩm định"
+      },
+      {
+        "from": "claim_payments",
+        "to": "claims",
+        "cardinality": "N:1",
+        "description": "Mỗi khoản chi trả là cho một hồ sơ"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "single_payment",
+        "text": "Lưu khoản chi trả thành một cột duy nhất trên claims thay vì bảng payments riêng",
+        "severity": "warning"
+      },
+      {
+        "id": "missing_status",
+        "text": "Hồ sơ phải có trường status để theo dõi vòng đời",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "coverage_limit",
+        "text": "Hợp đồng có coverage_limit để kiểm tra mức chi trả tối đa",
+        "points": 5
+      },
+      {
+        "id": "incident_date",
+        "text": "Hồ sơ ghi riêng incident_date và filed_at",
+        "points": 5
+      },
+      {
+        "id": "payment_type",
+        "text": "Khoản chi trả có loại (initial, supplement, final)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "policyholders",
+        "columns": [
+          {
+            "name": "policyholder_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "state",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "policies",
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policyholder_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policyholders.policyholder_id"
+          },
+          {
+            "name": "policy_number",
+            "type": "STRING"
+          },
+          {
+            "name": "coverage_type",
+            "type": "STRING"
+          },
+          {
+            "name": "coverage_limit",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "premium",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "effective_date",
+            "type": "DATE"
+          },
+          {
+            "name": "expiration_date",
+            "type": "DATE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "adjusters",
+        "columns": [
+          {
+            "name": "adjuster_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "specialty",
+            "type": "STRING"
+          },
+          {
+            "name": "region",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "claims",
+        "columns": [
+          {
+            "name": "claim_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policies.policy_id"
+          },
+          {
+            "name": "adjuster_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "adjusters.adjuster_id"
+          },
+          {
+            "name": "claim_number",
+            "type": "STRING"
+          },
+          {
+            "name": "incident_date",
+            "type": "DATE"
+          },
+          {
+            "name": "filed_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "closed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "claim_payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "claim_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "claims.claim_id"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "payment_type",
+            "type": "STRING"
+          },
+          {
+            "name": "paid_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "payee_name",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "policies.policyholder_id",
+        "to": "policyholders.policyholder_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claims.policy_id",
+        "to": "policies.policy_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claims.adjuster_id",
+        "to": "adjusters.adjuster_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claim_payments.claim_id",
+        "to": "claims.claim_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Insurance Claims Processing",
+    "scenario": "## Insurance Claims Processing\n\nYou are designing the database for a property and casualty insurance company. When a policyholder experiences a covered event (car accident, property damage, theft), they file a claim. Each claim goes through an adjudication process with multiple status changes, may involve multiple claimants and witnesses, and results in one or more payments.\n\nThe company sells policies to customers, each policy covers specific risks with defined coverage limits. When a claim is filed, an adjuster is assigned to investigate and determine the payout. Claims can involve multiple parties and multiple payment disbursements over time.\n\n### Requirements\n\n- Track **policyholders** with contact information\n- Track **policies** with coverage type, limits, and premium\n- Record **claims** filed against policies with incident details\n- Track **adjusters** assigned to investigate claims\n- Record **claim payments** as individual disbursements\n\n### Business Questions This Schema Must Support\n\n1. Loss ratio by coverage type (claims paid / premiums collected)\n2. Average claim processing time from filing to final payment\n3. Adjuster workload and average claim value per adjuster\n4. Claims frequency by policy type and region\n5. Open claims aging — how long claims have been pending",
+    "questions": [
+      "Loss ratio by coverage type",
+      "Average claim processing time from filing to final payment",
+      "Adjuster workload and average claim value",
+      "Claims frequency by policy type and region",
+      "Open claims aging"
+    ],
+    "constraints": [
+      "A claim is filed against exactly one policy",
+      "A policy belongs to exactly one policyholder",
+      "An adjuster can handle multiple claims simultaneously",
+      "A claim can have multiple payments over time (partial payments, supplements)"
+    ],
+    "hints": [
+      "The chain is: policyholders → policies → claims → claim_payments. Each link is one-to-many.",
+      "A claim is always filed against a specific policy. The policy determines coverage limits.",
+      "Claims have multiple payments because adjusters may issue initial estimates, supplements, and final settlements.",
+      "The loss ratio (claims paid / premiums) is the fundamental insurance profitability metric.",
+      "Separating incident_date from filed_at matters — incidents can be reported days or weeks later."
+    ],
+    "editorial": "## Solution\n\nThis schema models the insurance claims lifecycle with a clean chain of one-to-many relationships.\n\n### The Claims Chain\n\nPolicyholders → Policies → Claims → Claim Payments. Each step is one-to-many: a policyholder can have multiple policies, each policy can have multiple claims, and each claim can have multiple payments.\n\n### Why Separate Payments?\n\nInsurance claims rarely result in a single payment. An adjuster might issue an initial payment for emergency repairs, a supplemental payment after further investigation, and a final settlement. Storing payments as a separate table captures this real-world complexity.\n\n### Loss Ratio Calculation\n\nThe loss ratio — the most important metric in insurance — requires joining across the chain: SUM(claim_payments.amount) / SUM(policies.premium) grouped by coverage_type. This straightforward query structure validates the schema design.",
+    "alternatives": [
+      {
+        "name": "Claim Status History Table",
+        "description": "Track claim status changes as a separate table with timestamps for each state transition",
+        "tradeoff": "Full audit trail of status changes but requires joining to get current status"
+      },
+      {
+        "name": "Multi-Party Claims",
+        "description": "Add a claim_parties junction table for multiple claimants and third parties involved in each claim",
+        "tradeoff": "Handles complex multi-vehicle accidents but adds schema complexity for simple claims"
+      }
+    ]
+  }
+}

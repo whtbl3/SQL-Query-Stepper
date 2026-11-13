@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-coroutines-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Hai await nối tiếp có tự chạy đồng thời không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không"
+        },
+        {
+          "id": "b",
+          "text": "Có"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khi in ra số"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

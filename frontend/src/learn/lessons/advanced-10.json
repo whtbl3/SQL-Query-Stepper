@@ -1,0 +1,452 @@
+{
+  "unit": "advanced-10",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Giảm giá 10% cho mọi sản phẩm của các nhà cung cấp ở Đà Nẵng.\" Câu lệnh `UPDATE` sẽ sửa bảng `products`, nhưng điều kiện \"nhà cung cấp ở Đà Nẵng\" lại nằm ở bảng `suppliers`. \"Xóa các dòng hàng của những đơn bị hủy\": câu lệnh `DELETE` xóa trong `order_items`, nhưng trạng thái đơn nằm ở `orders`. Và \"cập nhật giá theo bảng giá mới mà phòng mua hàng vừa gửi\": giá trị mới nằm hẳn ở một bảng khác."
+      },
+      {
+        "text": "Ở bài A09, bạn phải tự liệt kê mã đơn, `WHERE order_id IN (6, 12)`. Cách đó ổn với hai đơn, nhưng không thể dùng với hai nghìn đơn. Bài này cho bạn thấy cách để `UPDATE` và `DELETE` dựa vào dữ liệu của một bảng khác, trước hết bằng truy vấn con, cách viết chạy được trên mọi hệ quản trị, rồi bằng những cách viết gọn hơn mà một số hệ hỗ trợ."
+      },
+      {
+        "heading": "Điều kiện nằm ở bảng khác"
+      },
+      {
+        "text": "Bạn đã biết dùng truy vấn con với `IN` trong `WHERE` của `SELECT`, ở bài I21. Trong `UPDATE` và `DELETE`, nó hoạt động y hệt. Trước hết, xem những sản phẩm sẽ được giảm giá:"
+      },
+      {
+        "sql": "SELECT product_id, product_name, price, ROUND(price * 0.9) AS gia_moi\nFROM products\nWHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE city = 'Đà Nẵng')\nORDER BY product_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "price", "gia_moi"],
+          ["12", "Nồi chiên không dầu", "1890", "1701"],
+          ["13", "Bộ dao nhà bếp", "650", "585"],
+          ["14", "Chảo chống dính 26cm", "320", "288"],
+          ["15", "Máy xay sinh tố", "990", "891"]
+        ],
+        "result": true
+      },
+      {
+        "sql": "UPDATE products\nSET price = ROUND(price * 0.9)\nWHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE city = 'Đà Nẵng');",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 4 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Bốn sản phẩm được giảm giá, khớp với câu `SELECT` tập dượt. Truy vấn con tìm mã các nhà cung cấp ở Đà Nẵng; `UPDATE` sửa những sản phẩm có `supplier_id` nằm trong danh sách đó."
+      },
+      {
+        "text": "Xóa dòng hàng của mọi đơn bị hủy, rồi xóa chính các đơn đó, cũng theo cách tương tự:"
+      },
+      {
+        "sql": "DELETE FROM order_items\nWHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\n\nDELETE FROM orders\nWHERE status = 'cancelled';",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 4 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Bốn dòng hàng và bốn đơn bị xóa, không phải liệt kê mã đơn nào. Thứ tự vẫn là bảng con trước, bảng cha sau; và hãy để ý câu `DELETE` thứ hai phải chạy **sau**, vì nếu xóa các đơn trước, truy vấn con của câu thứ nhất sẽ không còn tìm thấy đơn bị hủy nào."
+      },
+      {
+        "heading": "Giá trị mới lấy từ bảng khác"
+      },
+      {
+        "text": "Phòng mua hàng gửi một bảng giá mới cho ba sản phẩm:"
+      },
+      {
+        "sql": "CREATE TABLE bang_gia_moi (\n    product_id  INTEGER PRIMARY KEY REFERENCES products (product_id),\n    gia_moi     INTEGER NOT NULL\n);\n\nINSERT INTO bang_gia_moi VALUES (1, 160), (4, 450), (9, 100);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 3 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Lần này, chính **giá trị mới** nằm ở bảng khác. Bạn có thể đặt một truy vấn con tương quan, như ở bài I23, ngay trong `SET`: với mỗi sản phẩm được sửa, truy vấn con tìm giá mới của chính sản phẩm đó. Nhưng trước khi chạy trên bảng thật, hãy xem điều gì xảy ra nếu bạn quên một chi tiết, trên một bản sao:"
+      },
+      {
+        "sql": "CREATE TABLE products_thu AS SELECT * FROM products;\n\nUPDATE products_thu\nSET price = (SELECT b.gia_moi\n             FROM bang_gia_moi b\n             WHERE b.product_id = products_thu.product_id);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 20 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_sp_mat_gia\nFROM products_thu\nWHERE price IS NULL;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_sp_mat_gia"], ["17"]],
+        "result": true
+      },
+      {
+        "text": "Câu lệnh không có `WHERE`, nên sửa **cả 20 sản phẩm**. Với ba sản phẩm có trong bảng giá mới, truy vấn con trả về giá mới; với 17 sản phẩm còn lại, truy vấn con không tìm thấy dòng nào, và như bạn đã học ở bài I20, giá trị của nó là `NULL`. Kết quả: 17 sản phẩm bị **mất giá**. Đây là một trong những lỗi `UPDATE` phổ biến và tai hại nhất."
+      },
+      {
+        "text": "Cách sửa: thêm `WHERE` để chỉ sửa những sản phẩm **có** trong bảng giá mới."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "UPDATE products\nSET price = (SELECT b.gia_moi\n             FROM bang_gia_moi b\n             WHERE b.product_id = products.product_id)\nWHERE product_id IN (SELECT product_id FROM bang_gia_moi);",
+        "run": false
+      },
+      {
+        "text": "**Bước 1 – WHERE.** Truy vấn con `SELECT product_id FROM bang_gia_moi` cho danh sách (1, 4, 9). Chỉ ba sản phẩm này được chọn để sửa; 17 sản phẩm còn lại không bị đụng tới."
+      },
+      {
+        "text": "**Bước 2 – Tính SET cho từng dòng được chọn.** Với mỗi sản phẩm được chọn, truy vấn con tương quan tìm dòng của chính sản phẩm đó trong bảng giá mới. Bảng dưới đặt giá hiện tại cạnh giá sẽ được đặt:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "gia_hien_tai", "gia_se_dat"],
+          ["1", "150", "160"],
+          ["4", "420", "450"],
+          ["9", "90", "100"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – Kiểm tra ràng buộc và ghi.** Ba giá mới đều hợp lệ, ba dòng được sửa."
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 3 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT product_id, product_name, price\nFROM products\nWHERE product_id IN (1, 2, 4, 9)\nORDER BY product_id;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "price"],
+          ["1", "Áo thun nam basic", "160"],
+          ["2", "Áo sơ mi nữ", "320"],
+          ["4", "Quần jean nam", "450"],
+          ["9", "Hộp đựng tai nghe", "100"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Ba sản phẩm có giá mới; sản phẩm 2, không có trong bảng giá, giữ nguyên giá 320. Quy tắc: **khi `SET` dùng truy vấn con, `WHERE` phải giới hạn đúng những dòng mà truy vấn con tìm được giá trị**."
+      },
+      {
+        "heading": "Cách viết gọn: UPDATE … FROM và DELETE … USING"
+      },
+      {
+        "text": "PostgreSQL và môi trường học cho phép viết những câu lệnh trên gọn hơn, bằng cách nối thẳng bảng khác vào câu `UPDATE` hay `DELETE`:"
+      },
+      {
+        "sql": "UPDATE products p\nSET price = b.gia_moi\nFROM bang_gia_moi b\nWHERE b.product_id = p.product_id;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 3 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "`FROM bang_gia_moi b` đưa bảng giá mới vào câu lệnh, và `WHERE` đóng vai trò điều kiện nối. Chỉ những sản phẩm khớp với một dòng của bảng giá mới mới bị sửa, nên không có cái bẫy `NULL` như cách viết bằng truy vấn con. Tương tự, `DELETE … USING` nối thêm bảng vào câu `DELETE`:"
+      },
+      {
+        "sql": "DELETE FROM order_items oi\nUSING orders o\nWHERE o.order_id = oi.order_id\n  AND o.status = 'cancelled';",
+        "run": false
+      },
+      {
+        "text": "Cách viết này gọn và dễ đọc, nhưng có hai điều cần nhớ. Thứ nhất, nó không thuộc chuẩn SQL, và mỗi hệ có cú pháp riêng. Thứ hai, nếu một dòng cần sửa khớp với **nhiều** dòng của bảng kia, hệ thống sẽ lấy giá trị từ một dòng bất kỳ, và kết quả không xác định. Ở đây, `product_id` là khóa chính của `bang_gia_moi`, nên mỗi sản phẩm khớp tối đa một dòng."
+      },
+      {
+        "note": "**Trên các hệ khác.** MySQL dùng cú pháp nối ngay sau `UPDATE`: `UPDATE products p JOIN bang_gia_moi b ON b.product_id = p.product_id SET p.price = b.gia_moi;`, và `DELETE oi FROM order_items oi JOIN orders o ON … WHERE …;` cho câu xóa. SQL Server viết `UPDATE p SET p.price = b.gia_moi FROM products p JOIN bang_gia_moi b ON …;`. Cách viết bằng truy vấn con với `IN` hoặc `EXISTS` chạy được trên **mọi** hệ, nên đó là cách nên học trước."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`UPDATE` và `DELETE` có thể dựa vào dữ liệu của bảng khác:"
+      },
+      {
+        "text": "- dùng truy vấn con trong `WHERE`, như `WHERE cột IN (SELECT …)`, khi điều kiện nằm ở bảng khác;\n- dùng truy vấn con tương quan trong `SET` khi giá trị mới nằm ở bảng khác;\n- khi `SET` dùng truy vấn con, phải có `WHERE` giới hạn đúng những dòng tìm được giá trị, nếu không các dòng còn lại sẽ bị đặt thành `NULL`;\n- khi xóa theo điều kiện trên bảng cha, hãy xóa bảng con trước, và chú ý thứ tự để truy vấn con vẫn còn tìm thấy dữ liệu;\n- `UPDATE … FROM` và `DELETE … USING` gọn hơn nhưng khác nhau giữa các hệ; cách viết bằng truy vấn con chạy được ở mọi nơi."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Câu lệnh nào tăng giá 5% cho mọi sản phẩm thuộc danh mục tên là \"Điện thoại\"?",
+        "options": [
+          {
+            "text": "`UPDATE products SET price = ROUND(price * 1.05) WHERE category_name = 'Điện thoại';`",
+            "why": "A báo lỗi vì `products` không có cột `category_name`; C sửa nhầm bảng; D tăng giá mọi sản phẩm."
+          },
+          {
+            "text": "`UPDATE products SET price = ROUND(price * 1.05) WHERE category_id IN (SELECT category_id FROM categories WHERE category_name = 'Điện thoại');`",
+            "correct": true,
+            "why": "A báo lỗi vì `products` không có cột `category_name`; C sửa nhầm bảng; D tăng giá mọi sản phẩm."
+          },
+          {
+            "text": "`UPDATE categories SET price = ROUND(price * 1.05) WHERE category_name = 'Điện thoại';`",
+            "why": "A báo lỗi vì `products` không có cột `category_name`; C sửa nhầm bảng; D tăng giá mọi sản phẩm."
+          },
+          {
+            "text": "`UPDATE products SET price = ROUND(price * 1.05);`",
+            "why": "A báo lỗi vì `products` không có cột `category_name`; C sửa nhầm bảng; D tăng giá mọi sản phẩm."
+          }
+        ]
+      },
+      {
+        "question": "Bảng `bang_gia_moi` chỉ có giá mới của 3 trong 20 sản phẩm. Câu lệnh sau làm gì?",
+        "sql": "UPDATE products\nSET price = (SELECT b.gia_moi FROM bang_gia_moi b WHERE b.product_id = products.product_id);",
+        "options": [
+          {
+            "text": "Cập nhật đúng 3 sản phẩm, giữ nguyên 17 sản phẩm còn lại",
+            "why": "Không có `WHERE`, mọi sản phẩm đều bị sửa; với sản phẩm không có trong bảng giá mới, truy vấn con trả về `NULL`."
+          },
+          {
+            "text": "Cập nhật 3 sản phẩm, và đặt giá của 17 sản phẩm còn lại thành `NULL`",
+            "correct": true,
+            "why": "Không có `WHERE`, mọi sản phẩm đều bị sửa; với sản phẩm không có trong bảng giá mới, truy vấn con trả về `NULL`."
+          },
+          {
+            "text": "Báo lỗi vì truy vấn con không tìm thấy dòng",
+            "why": "Không có `WHERE`, mọi sản phẩm đều bị sửa; với sản phẩm không có trong bảng giá mới, truy vấn con trả về `NULL`."
+          },
+          {
+            "text": "Không cập nhật sản phẩm nào",
+            "why": "Không có `WHERE`, mọi sản phẩm đều bị sửa; với sản phẩm không có trong bảng giá mới, truy vấn con trả về `NULL`."
+          }
+        ]
+      },
+      {
+        "question": "Bạn cần xóa các đơn bị hủy và dòng hàng của chúng. Thứ tự nào đúng?",
+        "options": [
+          {
+            "text": "`DELETE FROM orders WHERE status = 'cancelled';` rồi `DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');`",
+            "why": "Ở A, câu đầu bị khóa ngoại chặn lại; mà kể cả nếu chạy được, câu thứ hai cũng sẽ không còn tìm thấy đơn bị hủy nào để xóa dòng hàng."
+          },
+          {
+            "text": "`DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');` rồi `DELETE FROM orders WHERE status = 'cancelled';`",
+            "correct": true,
+            "why": "Ở A, câu đầu bị khóa ngoại chặn lại; mà kể cả nếu chạy được, câu thứ hai cũng sẽ không còn tìm thấy đơn bị hủy nào để xóa dòng hàng."
+          },
+          {
+            "text": "Thứ tự nào cũng được",
+            "why": "Ở A, câu đầu bị khóa ngoại chặn lại; mà kể cả nếu chạy được, câu thứ hai cũng sẽ không còn tìm thấy đơn bị hủy nào để xóa dòng hàng."
+          },
+          {
+            "text": "Chỉ cần câu thứ nhất của A",
+            "why": "Ở A, câu đầu bị khóa ngoại chặn lại; mà kể cả nếu chạy được, câu thứ hai cũng sẽ không còn tìm thấy đơn bị hủy nào để xóa dòng hàng."
+          }
+        ]
+      },
+      {
+        "question": "Điểm khác biệt quan trọng của `UPDATE products p SET price = b.gia_moi FROM bang_gia_moi b WHERE b.product_id = p.product_id;` so với cách viết bằng truy vấn con **không có** `WHERE` là gì?",
+        "options": [
+          {
+            "text": "Cách viết `FROM` chỉ sửa những sản phẩm có trong bảng giá mới",
+            "correct": true,
+            "why": "Điều kiện nối trong `WHERE` chỉ giữ những sản phẩm khớp với một dòng của bảng giá mới."
+          },
+          {
+            "text": "Cách viết `FROM` sửa mọi sản phẩm",
+            "why": "Điều kiện nối trong `WHERE` chỉ giữ những sản phẩm khớp với một dòng của bảng giá mới."
+          },
+          {
+            "text": "Cách viết `FROM` đặt giá của sản phẩm không có trong bảng giá thành 0",
+            "why": "Điều kiện nối trong `WHERE` chỉ giữ những sản phẩm khớp với một dòng của bảng giá mới."
+          },
+          {
+            "text": "Không có khác biệt",
+            "why": "Điều kiện nối trong `WHERE` chỉ giữ những sản phẩm khớp với một dòng của bảng giá mới."
+          }
+        ]
+      },
+      {
+        "question": "Cách viết nào chạy được trên **mọi** hệ quản trị phổ biến?",
+        "options": [
+          {
+            "text": "`UPDATE … FROM …`",
+            "why": "A, B và C là cú pháp riêng của từng nhóm hệ quản trị."
+          },
+          {
+            "text": "`UPDATE … JOIN … SET …`",
+            "why": "A, B và C là cú pháp riêng của từng nhóm hệ quản trị."
+          },
+          {
+            "text": "`DELETE … USING …`",
+            "why": "A, B và C là cú pháp riêng của từng nhóm hệ quản trị."
+          },
+          {
+            "text": "`UPDATE … SET … WHERE cột IN (SELECT …)`",
+            "correct": true,
+            "why": "A, B và C là cú pháp riêng của từng nhóm hệ quản trị."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Tăng giá hàng của nhà cung cấp TP. Hồ Chí Minh",
+        "task": [
+          {
+            "text": "Các nhà cung cấp ở TP. Hồ Chí Minh tăng giá nhập, và cửa hàng tăng giá bán 5% (làm tròn đến hàng đơn vị) cho mọi sản phẩm của họ. Hãy tập dượt bằng `SELECT`, chạy `UPDATE`, rồi kiểm tra lại."
+          }
+        ],
+        "tables": [],
+        "hint": "thành phố nằm ở bảng `suppliers`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT product_id, product_name, price, ROUND(price * 1.05) AS gia_moi\nFROM products\nWHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE city = 'TP. Hồ Chí Minh')\nORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "product_name", "price", "gia_moi"],
+              ["6", "Điện thoại Nova 5", "5990", "6290"],
+              ["7", "Điện thoại Nova 5 Pro", "8990", "9440"],
+              ["10", "Sạc nhanh 20W", "250", "263"],
+              ["20", "Đồng hồ thông minh Fit", "2490", "2615"]
+            ],
+            "result": true
+          },
+          {
+            "sql": "UPDATE products\nSET price = ROUND(price * 1.05)\nWHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE city = 'TP. Hồ Chí Minh');",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 4 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT product_id, product_name, price\nFROM products\nWHERE supplier_id IN (SELECT supplier_id FROM suppliers WHERE city = 'TP. Hồ Chí Minh')\nORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "product_name", "price"],
+              ["6", "Điện thoại Nova 5", "6290"],
+              ["7", "Điện thoại Nova 5 Pro", "9440"],
+              ["10", "Sạc nhanh 20W", "263"],
+              ["20", "Đồng hồ thông minh Fit", "2615"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Bốn sản phẩm của \"Điện máy Sao Mai\" được tăng giá. Ba câu lệnh dùng **cùng một** điều kiện `WHERE`: tập dượt, sửa, kiểm tra. Hãy để ý \"Bình giữ nhiệt 500ml\", sản phẩm chưa rõ nhà cung cấp, không bị ảnh hưởng: `NULL IN (…)` là \"không biết\", nên dòng đó không được chọn."
+          }
+        ]
+      },
+      {
+        "title": "Giữ hàng cho đơn đang chờ",
+        "task": [
+          {
+            "text": "Các đơn `pending` cần được giữ hàng: trừ vào tồn kho của mỗi sản phẩm tổng số lượng của sản phẩm đó trong các đơn `pending`. Chỉ sửa những sản phẩm có mặt trong ít nhất một đơn `pending`. Kiểm tra tồn kho của các sản phẩm 1, 2, 3 và 19 trước và sau khi sửa."
+          }
+        ],
+        "tables": [],
+        "hint": "số lượng cần trừ là một truy vấn con tương quan nối `order_items` với `orders`. Giới hạn `WHERE` thế nào để không trừ nhầm, và không đặt tồn kho của sản phẩm khác thành `NULL`?",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT product_id, stock FROM products WHERE product_id IN (1, 2, 3, 19) ORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "stock"],
+              ["1", "120"],
+              ["2", "45"],
+              ["3", "30"],
+              ["19", "75"]
+            ],
+            "result": true
+          },
+          {
+            "sql": "UPDATE products\nSET stock = stock - (SELECT SUM(oi.quantity)\n                     FROM order_items oi\n                     JOIN orders o ON o.order_id = oi.order_id\n                     WHERE o.status = 'pending'\n                       AND oi.product_id = products.product_id)\nWHERE product_id IN (SELECT oi.product_id\n                     FROM order_items oi\n                     JOIN orders o ON o.order_id = oi.order_id\n                     WHERE o.status = 'pending');",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 4 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT product_id, stock FROM products WHERE product_id IN (1, 2, 3, 19) ORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "stock"],
+              ["1", "119"],
+              ["2", "44"],
+              ["3", "29"],
+              ["19", "72"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Bốn sản phẩm có trong đơn `pending`, và tồn kho của chúng giảm đúng bằng số lượng đang chờ: 1 chiếc với ba sản phẩm đầu, 3 chiếc với \"Bình giữ nhiệt 500ml\". Nếu thiếu `WHERE`, mọi sản phẩm khác sẽ có `stock - NULL`, tức `NULL`, và câu lệnh bị từ chối vì cột `stock` là `NOT NULL`. Ràng buộc đã cứu bạn lần này; với một cột cho phép `NULL`, nó sẽ không làm vậy."
+          }
+        ]
+      },
+      {
+        "title": "Tính lại tổng tiền đơn hàng",
+        "task": [
+          {
+            "text": "Khách của đơn 38 (đơn `pending`) gọi điện tăng số lượng \"Áo sơ mi nữ\" (sản phẩm 2) từ 1 lên 2 chiếc. Hãy sửa dòng hàng, rồi **tính lại** `total_amount` của đơn 38 từ các dòng hàng của nó. Kiểm tra rằng tổng tiền khớp với dòng hàng."
+          }
+        ],
+        "tables": [],
+        "hint": "hai câu `UPDATE`: một trên `order_items`, một trên `orders` với truy vấn con tương quan trong `SET`, giới hạn bằng `WHERE order_id = 38`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "UPDATE order_items\nSET quantity = 2\nWHERE order_id = 38 AND product_id = 2;\n\nUPDATE orders\nSET total_amount = (SELECT SUM(oi.quantity * oi.unit_price)\n                    FROM order_items oi\n                    WHERE oi.order_id = orders.order_id)\nWHERE order_id = 38;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT o.order_id, o.total_amount,\n       SUM(oi.quantity * oi.unit_price) AS tong_dong_hang\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 38\nGROUP BY o.order_id, o.total_amount;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["order_id", "total_amount", "tong_dong_hang"], ["38", "1090", "1090"]],
+            "result": true
+          },
+          {
+            "text": "Tổng tiền của đơn 38 tăng từ 770 lên 1090, khớp với dòng hàng. Khi dữ liệu được lưu dư thừa có chủ đích, như cột `total_amount`, mỗi lần sửa nguồn (dòng hàng) đều phải đi kèm một lần cập nhật bản sao (tổng tiền đơn). Quên bước thứ hai chính là cách các con số trong database bắt đầu lệch nhau. Hãy để ý thêm rằng nếu áp dụng câu lệnh tính lại này cho một đơn **không có** dòng hàng nào, tổng tiền sẽ thành `NULL`; khi đó, `COALESCE(…, 0)` sẽ giúp bạn."
+          }
+        ]
+      }
+    ]
+  }
+}

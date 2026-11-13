@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-methods-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "In `first.total(2)`, what is self?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2"
+        },
+        {
+          "id": "b",
+          "text": "The Order class"
+        },
+        {
+          "id": "c",
+          "text": "first"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

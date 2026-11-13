@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-properties-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Setter nên gán vào đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "self.quantity"
+        },
+        {
+          "id": "b",
+          "text": "Tên lớp Order"
+        },
+        {
+          "id": "c",
+          "text": "self._quantity"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

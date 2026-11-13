@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-inheritance",
+  "exercises": {
+    "python-intermediate-inheritance-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "30\n2\n",
+          "expected_stdout": "63\n"
+        },
+        {
+          "stdin": "0\n0\n",
+          "expected_stdout": "3\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng super để lấy kết quả cơ sở. Cộng 3 vào kết quả đó."
+      },
+      "explanation_en": {
+        "summary": "Use super for the base result. Add 3 to that result."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-inheritance-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Order là lớp cơ sở duy nhất.",
+      "explanation_en": "Order is the sole base class.",
+      "wrong_option_reasons": {
+        "c": "Việc tìm phương thức thuộc về lớp.",
+        "a": "super tiếp tục sau FeeOrder."
+      },
+      "wrong_option_reasons_en": {
+        "c": "Method lookup uses classes.",
+        "a": "super continues after FeeOrder."
+      }
+    }
+  }
+}

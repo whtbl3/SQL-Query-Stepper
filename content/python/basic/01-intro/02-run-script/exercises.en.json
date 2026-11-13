@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-run-script-ex-01",
+      "type": "python_code",
+      "title": "Running Python and Reading Error Messages",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read the initial score and bonus. Fix the incorrect name on the output line and print the updated score.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input()) + int(input())\n# Starter should print the updated score.\nprint(scores)\n",
+      "hints": [
+        "Compare the assignment and output names.",
+        "Use `score` in both places."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n5\n",
+      "public_examples": [
+        {
+          "stdin": "10\n5\n",
+          "stdout": "15\n"
+        }
+      ]
+    }
+  ]
+}

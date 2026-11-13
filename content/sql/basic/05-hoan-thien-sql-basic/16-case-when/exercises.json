@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-16-ex-01",
+      "type": "sql_read_only",
+      "title": "Phân loại giá thành hai nhóm",
+      "instructions": "Bối cảnh: Quản lý muốn gắn nhãn giá cao hay thấp cho từng sản phẩm.\nNhiệm vụ: Lấy product_id, unit_price, price_group = High nếu unit_price >= 50, ngược lại Low. Chỉ lấy product_id <= 5, sắp theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Dùng CASE WHEN unit_price >= 50 THEN ... ELSE ... END."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-03",
+      "type": "sql_read_only",
+      "title": "Trạng thái cung cấp email",
+      "instructions": "Bối cảnh: Muốn biết khách hàng đã có email hay chưa.\nNhiệm vụ: Lấy customer_id, email_status = Chưa có email khi email IS NULL, còn lại Đã có email. Chỉ xét customer_id 1–5, sắp theo mã.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, email\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
+      "hints": [
+        "Dùng CASE WHEN email IS NULL; câu trả lời chỉ cần hai cột."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

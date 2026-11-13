@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-project-sales-report-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Why does summarize accept an open source?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To ignore all errors"
+        },
+        {
+          "id": "b",
+          "text": "It can be tested with StringIO"
+        },
+        {
+          "id": "c",
+          "text": "To print immediately"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

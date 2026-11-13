@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-15-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which levels does ROLLUP(channel,status) produce?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Detail, totals per channel, and the grand total"
+        },
+        {
+          "id": "b",
+          "text": "Detail only"
+        },
+        {
+          "id": "c",
+          "text": "Totals per status only"
+        },
+        {
+          "id": "d",
+          "text": "No grand total"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CUBE makes every combination of the grouping dimensions"
+        },
+        {
+          "id": "b",
+          "text": "GROUPING SETS lets you choose the grouping levels"
+        },
+        {
+          "id": "c",
+          "text": "GROUPING helps tell a summary NULL apart"
+        },
+        {
+          "id": "d",
+          "text": "ROLLUP and CUBE are always the same"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-03",
+      "type": "matching",
+      "prompt": "Match each construct with what it produces.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ROLLUP"
+        },
+        {
+          "id": "l2",
+          "text": "CUBE"
+        },
+        {
+          "id": "l3",
+          "text": "GROUPING SETS"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The levels the author chooses"
+        },
+        {
+          "id": "r2",
+          "text": "Hierarchical subtotals"
+        },
+        {
+          "id": "r3",
+          "text": "Every combination of dimensions"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Does the Chalkline editor run ROLLUP yet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "Not yet"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

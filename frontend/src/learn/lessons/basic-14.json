@@ -1,0 +1,107 @@
+{
+  "unit": "basic-14",
+  "practice": {
+    "intro": [
+      {
+        "text": "Đội website đang làm bộ lọc sản phẩm. Mỗi khi khách chọn một bộ lọc hay gõ một từ khóa, ứng dụng sẽ gửi một câu SQL tới database. Nhiệm vụ của bạn là viết những câu SQL đó."
+      },
+      {
+        "text": "Nhắc lại mã danh mục: 1 là Clothing, 2 là Electronics, 3 là Home, 4 là Tops, 5 là Phones. Giá tính bằng đô la."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Sản phẩm hết hàng",
+        "task": [
+          {
+            "text": "Hiển thị `product_id`, `product_name`, `stock` của các sản phẩm đã hết hàng, để bộ phận mua hàng nhập thêm."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_id, product_name, stock\nFROM products\nWHERE stock = 0",
+        "names": ["product_id", "product_name", "stock"],
+        "hint": "\"hết hàng\" nghĩa là tồn kho bằng 0.",
+        "preview": {
+          "columns": ["product_id", "product_name", "stock"],
+          "rows": [["3", "Rain Jacket", "0"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 1 sản phẩm. Hết hàng là một giá trị **đã biết** (bằng 0), nên viết `stock IS NULL` sẽ không tìm được gì."
+          }
+        ]
+      },
+      {
+        "title": "Bộ lọc giá cho quần áo",
+        "task": [
+          {
+            "text": "Khách chọn danh mục Clothing (1) và khoảng giá từ 40 đến 100 đô la (tính cả hai mức). Hiển thị `product_name`, `price`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, price\nFROM products\nWHERE category_id = 1 AND price BETWEEN 40 AND 100",
+        "names": ["product_name", "price"],
+        "hint": "hai điều kiện, một cho danh mục và một cho khoảng giá với `BETWEEN`.",
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [["Rain Jacket", "45"], ["Denim Jeans", "42"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Có 2 sản phẩm. Viết `BETWEEN 4000 AND 10000` (tính theo cent) sẽ không ra dòng nào, vì giá lưu bằng đô la."
+          }
+        ]
+      },
+      {
+        "title": "Ô tìm kiếm \"shirt\"",
+        "task": [
+          {
+            "text": "Khách gõ \"shirt\" vào ô tìm kiếm. Tìm mọi sản phẩm có chữ \"shirt\" ở bất kỳ vị trí nào trong tên, không phân biệt hoa thường. Hiển thị `product_id`, `product_name`, `price`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_id, product_name, price\nFROM products\nWHERE LOWER(product_name) LIKE '%shirt%'",
+        "names": ["product_id", "product_name", "price"],
+        "hint": "trong tên sản phẩm, chữ \"Shirt\" viết hoa chữ đầu.",
+        "preview": {
+          "columns": ["product_id", "product_name", "price"],
+          "rows": [["1", "Basic T-Shirt", "15"], ["2", "Linen Shirt", "32"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Kết quả gồm \"Basic T-Shirt\" và \"Linen Shirt\". Nếu bỏ `LOWER`, bạn sẽ không tìm thấy gì, vì cả hai tên đều viết \"Shirt\" với chữ S hoa. Còn nếu gõ mẫu `'%shirts%'` (số nhiều), kết quả cũng rỗng: `LIKE` so từng ký tự, không hiểu nghĩa của từ."
+          }
+        ]
+      },
+      {
+        "title": "Hàng giá mềm từ hai nhà cung cấp",
+        "task": [
+          {
+            "text": "Tìm sản phẩm của nhà cung cấp 1 hoặc 3, giá dưới 100 và còn hàng. Hiển thị `product_name`, `supplier_id`, `price`, `stock`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, supplier_id, price, stock\nFROM products\nWHERE supplier_id IN (1, 3) AND price < 100 AND stock > 0",
+        "names": ["product_name", "supplier_id", "price", "stock"],
+        "hint": "dùng `supplier_id IN (1, 3)` thay cho chuỗi `OR`; cách này còn giúp bạn tránh được lỗi thiếu ngoặc.",
+        "preview": {
+          "columns": ["product_name", "supplier_id", "price", "stock"],
+          "rows": [
+            ["Basic T-Shirt", "1", "15", "120"],
+            ["Denim Jeans", "1", "42", "60"],
+            ["Phone Case", "3", "12", "200"]
+          ],
+          "total": 3
+        },
+        "after": [
+          {
+            "text": "Có 3 sản phẩm. Nếu viết `supplier_id = 1 OR supplier_id = 3 AND price < 100 AND stock > 0` mà không có ngoặc, bạn sẽ nhận 5 dòng, trong đó có cả Rain Jacket đã hết hàng và Wool Sweater chưa có giá, vì điều kiện giá và tồn kho chỉ còn áp dụng cho nhà cung cấp 3."
+          }
+        ]
+      }
+    ]
+  }
+}

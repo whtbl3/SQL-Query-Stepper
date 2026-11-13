@@ -1,0 +1,12 @@
+schema_version: 1
+id: sql-intermediate-truy-van-nhieu-buoc
+title: Set Operations, Subquery và CTE
+description: Tổ chức truy vấn, kiểm tra sự tồn tại và tạo kết quả trung gian.
+title_en: Set operations, subqueries and CTEs
+description_en: Organising queries, checking that rows exist, and building intermediate results.
+order: 2
+lessons:
+- 07-set-operations
+- 08-subquery
+- 09-cte
+prerequisites: []

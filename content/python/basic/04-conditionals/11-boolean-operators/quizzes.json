@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-boolean-operators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "`True and False` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "Một chuỗi"
+        },
+        {
+          "id": "c",
+          "text": "False"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

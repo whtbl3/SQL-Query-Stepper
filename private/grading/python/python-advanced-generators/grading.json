@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-generators",
+  "exercises": {
+    "python-advanced-generators-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "\n An \nMai\n",
+          "expected_stdout": "An\n"
+        },
+        {
+          "stdin": "  \n",
+          "expected_stdout": "end\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Lọc sau khi strip. Dùng yield cho từng dòng hợp lệ."
+      },
+      "explanation_en": {
+        "summary": "Filter after stripping. Yield each valid line."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-generators-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Lời gọi chỉ tạo generator.",
+      "explanation_en": "The call creates a generator.",
+      "wrong_option_reasons": {
+        "b": "Phần xử lý được trì hoãn.",
+        "c": "def tạo hàm."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Processing is deferred.",
+        "c": "def creates the function."
+      }
+    }
+  }
+}

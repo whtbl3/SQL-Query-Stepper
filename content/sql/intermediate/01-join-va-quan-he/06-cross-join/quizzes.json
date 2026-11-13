@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-06-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "CROSS JOIN với hai tập 4 và 30 dòng tạo bao nhiêu dòng trước lọc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "34"
+        },
+        {
+          "id": "b",
+          "text": "120"
+        },
+        {
+          "id": "c",
+          "text": "26"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CROSS JOIN không cần ON"
+        },
+        {
+          "id": "b",
+          "text": "Tổ hợp cửa hàng–sản phẩm không chứng minh có hàng trong kho"
+        },
+        {
+          "id": "c",
+          "text": "CROSS JOIN luôn đếm số đơn thực tế"
+        },
+        {
+          "id": "d",
+          "text": "Tích Descartes có thể làm số dòng rất lớn"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INNER JOIN"
+        },
+        {
+          "id": "l2",
+          "text": "CROSS JOIN"
+        },
+        {
+          "id": "l3",
+          "text": "LEFT JOIN"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Giữ mọi dòng bên trái"
+        },
+        {
+          "id": "r2",
+          "text": "Ghép theo điều kiện khớp"
+        },
+        {
+          "id": "r3",
+          "text": "Tạo mọi tổ hợp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Nếu vô tình quên điều kiện JOIN, số dòng có thể bị nhân lên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

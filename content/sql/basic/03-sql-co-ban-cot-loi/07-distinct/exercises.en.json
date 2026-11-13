@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-07-ex-01",
+      "type": "sql_read_only",
+      "title": "Different customer names",
+      "instructions": "Context: You want to know which customer names the shop has, ignoring repeats.\nTask: From `customers`, take the different `name` values. One column, `name`, sorted ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name\nFROM customers;",
+      "hints": [
+        "DISTINCT goes right after SELECT and removes repeated rows.",
+        "SELECT DISTINCT name ..., then ORDER BY name."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-02",
+      "type": "sql_read_only",
+      "title": "Recorded emails",
+      "instructions": "Context: The marketing team needs a mailing list, each address once.\nTask: From `customers`, take the different emails, leaving out customers with no email (NULL). One column, `email`, sorted ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT email\nFROM customers;",
+      "hints": [
+        "Filter out NULL with WHERE; remove repeats with DISTINCT.",
+        "WHERE email IS NOT NULL; remember ORDER BY email."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-03",
+      "type": "sql_read_only",
+      "title": "Different list prices",
+      "instructions": "Context: You want to know which price points the shop sells at.\nTask: From `products`, take the different `unit_price` values, sorted from highest to lowest. One column, `unit_price`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT unit_price\nFROM products;",
+      "hints": [
+        "DISTINCT removes the repeated prices.",
+        "ORDER BY unit_price DESC sorts from highest to lowest."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-04",
+      "type": "sql_read_only",
+      "title": "DISTINCT on two columns",
+      "instructions": "Context: Two customers may share a name but have different emails; you want to see each different (name, email) pair.\nTask: From `customers`, take the different `name`, `email` pairs. Sort by `name` ascending, then `email` ascending, with NULL last.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name, email\nFROM customers;",
+      "hints": [
+        "DISTINCT applies to the whole pair of columns after SELECT, not to one column alone.",
+        "ORDER BY name ASC, email ASC NULLS LAST."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

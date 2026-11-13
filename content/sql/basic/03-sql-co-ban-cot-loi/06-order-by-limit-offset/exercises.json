@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-06-ex-01",
+      "type": "sql_read_only",
+      "title": "Sắp xếp khách hàng",
+      "instructions": "Bối cảnh: Danh bạ khách hàng cần được in theo thứ tự mã.\nNhiệm vụ: Từ customers, lấy customer_id và name, sắp theo customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers\nORDER BY name DESC;",
+      "hints": [
+        "Mệnh đề ORDER BY quyết định thứ tự dòng; câu mẫu đang sắp theo name giảm dần.",
+        "Đổi cột sắp xếp thành customer_id và dùng ASC (tăng dần)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-02",
+      "type": "sql_read_only",
+      "title": "Top 5 sản phẩm",
+      "instructions": "Bối cảnh: Trang chủ muốn nêu bật những sản phẩm đắt nhất.\nNhiệm vụ: Từ products, lấy năm sản phẩm có unit_price cao nhất (product_id, unit_price). Sắp giá giảm dần; nếu giá bằng nhau thì product_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Sắp xếp trước, rồi mới giới hạn số dòng bằng LIMIT.",
+        "ORDER BY unit_price DESC, product_id ASC rồi LIMIT 5."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-03",
+      "type": "sql_read_only",
+      "title": "Lọc và sắp xếp",
+      "instructions": "Bối cảnh: Bạn cần danh sách sản phẩm có giá từ 40 trở lên, rẻ nhất xếp trước.\nNhiệm vụ: Từ products, giữ sản phẩm có unit_price từ 40 trở lên (product_id, unit_price). Sắp giá tăng dần, rồi product_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "WHERE lọc dòng; ORDER BY sắp xếp. WHERE luôn đứng trước ORDER BY.",
+        "WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-04",
+      "type": "sql_read_only",
+      "title": "Trang thứ hai",
+      "instructions": "Bối cảnh: Giao diện quản trị hiển thị năm khách hàng mỗi trang, theo mã tăng dần.\nNhiệm vụ: Từ customers, lấy customer_id và name của trang thứ hai (khách hàng thứ 6 đến thứ 10), sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "Trang 2 nghĩa là bỏ qua 5 dòng đầu, rồi lấy 5 dòng tiếp theo.",
+        "Sau ORDER BY thêm LIMIT 5 và OFFSET 5."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-05",
+      "type": "sql_read_only",
+      "title": "Đưa NULL lên đầu",
+      "instructions": "Bối cảnh: Bộ phận dữ liệu muốn thấy ngay những khách hàng chưa có email.\nNhiệm vụ: Từ customers, lấy customer_id, name, email. Sắp theo email tăng dần với NULL đứng đầu; nếu email bằng nhau thì customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "Mặc định, khi sắp tăng dần PostgreSQL xếp NULL ở cuối.",
+        "ORDER BY email ASC NULLS FIRST, customer_id ASC."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

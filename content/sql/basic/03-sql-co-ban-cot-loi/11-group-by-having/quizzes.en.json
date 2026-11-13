@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-11-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does GROUP BY customer_id do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Creates a primary key"
+        },
+        {
+          "id": "b",
+          "text": "Deletes repeated orders"
+        },
+        {
+          "id": "c",
+          "text": "Gathers rows by customer_id so they can be aggregated"
+        },
+        {
+          "id": "d",
+          "text": "Sorts by time"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Which clause keeps the groups with at least two orders?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE COUNT(*) >= 2"
+        },
+        {
+          "id": "b",
+          "text": "HAVING COUNT(*) >= 2"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY COUNT(*) >= 2"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT COUNT(*) >= 2"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "How do WHERE and HAVING differ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE filters rows before grouping; HAVING filters groups after aggregating"
+        },
+        {
+          "id": "b",
+          "text": "WHERE is only for TEXT"
+        },
+        {
+          "id": "c",
+          "text": "WHERE deletes data"
+        },
+        {
+          "id": "d",
+          "text": "The two clauses are the same"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "With GROUP BY customer_id, how are several orders with a NULL customer_id handled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new ID is made for them"
+        },
+        {
+          "id": "b",
+          "text": "Each NULL is a separate customer"
+        },
+        {
+          "id": "c",
+          "text": "An error is raised"
+        },
+        {
+          "id": "d",
+          "text": "They go into one NULL group"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Why can grouping by name miscount the number of separate customers?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GROUP BY does not support TEXT"
+        },
+        {
+          "id": "b",
+          "text": "Two customers can share a name"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL turns names into NULL"
+        },
+        {
+          "id": "d",
+          "text": "You can only group by a foreign key"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

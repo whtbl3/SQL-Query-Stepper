@@ -56,6 +56,7 @@ export function readMotion(): boolean {
   return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Motion between the Stepper's steps (spec 022); the Stepper's own switch sets it. */
 export function applyMotion(on: boolean, remember: boolean): void {
   if (on) document.documentElement.dataset.motion = "on";
   else delete document.documentElement.dataset.motion;
@@ -95,7 +96,8 @@ const ORDER_KEY = "sqlstepper.order";
 /** Execution order badges in the editor (spec 026): on unless turned off. */
 export function readOrderBadges(): boolean {
   try {
-    return localStorage.getItem(ORDER_KEY) !== "off";
+    // Off until the learner turns them on.
+    return localStorage.getItem(ORDER_KEY) === "on";
   } catch {
     return true;
   }
@@ -123,47 +125,9 @@ export function useMedia(query: string): boolean {
   return matches;
 }
 
-const NATURAL_KEY = "sqlstepper.natural";
-
-/** The purpose worded by a local model (spec 034): on unless turned off. */
-export function readNatural(): boolean {
-  try {
-    return localStorage.getItem(NATURAL_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-export function writeNatural(on: boolean): void {
-  try {
-    localStorage.setItem(NATURAL_KEY, on ? "on" : "off");
-  } catch {
-    // No storage: the choice lasts until the page closes.
-  }
-}
-
-const LANGUAGE_KEY = "sqlstepper.naturalLanguage";
-
-/** The language the local model writes the purpose in (spec 035). */
-export function readNaturalLanguage(): "en" | "vi" {
-  try {
-    return localStorage.getItem(LANGUAGE_KEY) === "vi" ? "vi" : "en";
-  } catch {
-    return "en";
-  }
-}
-
-export function writeNaturalLanguage(language: "en" | "vi"): void {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, language);
-  } catch {
-    // No storage: the choice lasts until the page closes.
-  }
-}
-
 const EDITOR_HEIGHT_KEY = "sqlstepper.editor-height";
 
-/** The editor's share of the right pane's height, above the meaning (spec 037). */
+/** The editor's share of the right pane's height, above the error (spec 037). */
 export function clampEditorHeight(share: number): number {
   return Math.min(Math.max(share, 0.2), 0.85);
 }
@@ -204,21 +168,31 @@ export function writeDroppedColumns(on: boolean): void {
   }
 }
 
-const LESSON_STEPPER_KEY = "sqlstepper.lesson-stepper";
+const THEME_KEY = "chalkline.theme";
 
-/** Whether the Stepper shows beside a lesson's Learn step (spec 042); shown unless hidden. */
-export function readLessonStepper(): boolean {
+export type Theme = "light" | "dark";
+
+/** The chosen theme; with no choice, the system's colour scheme decides. */
+export function readTheme(): Theme {
   try {
-    return localStorage.getItem(LESSON_STEPPER_KEY) !== "hidden";
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === "light" || stored === "dark") return stored;
   } catch {
-    return true;
+    // No storage: follow the system.
+  }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+export function applyTheme(theme: Theme, remember: boolean): void {
+  document.documentElement.dataset.theme = theme;
+  if (!remember) return;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Not remembered; the theme still applies for this visit.
   }
 }
 
-export function writeLessonStepper(shown: boolean): void {
-  try {
-    localStorage.setItem(LESSON_STEPPER_KEY, shown ? "shown" : "hidden");
-  } catch {
-    // Not remembered; the choice still holds for this visit.
-  }
+export function currentTheme(): Theme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-11-ex-01",
+      "type": "sql_read_only",
+      "title": "Numbering products by price",
+      "instructions": "Context: The manager wants products listed from most to least expensive.\nTask: For products 1–5, return `product_id`, `unit_price`, `row_num` by price descending and ID ascending; display in `row_num` order.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "ROW_NUMBER() OVER(ORDER BY unit_price DESC, product_id)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-11-ex-03",
+      "type": "sql_read_only",
+      "title": "Position within each status",
+      "instructions": "Context: The manager wants to number orders within each status.\nTask: Return `order_id`, `status`, `order_position` for orders 1–5; the ROW_NUMBER restarts in each status, and the final sort is by `order_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
+      "hints": [
+        "PARTITION BY status and ORDER BY order_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

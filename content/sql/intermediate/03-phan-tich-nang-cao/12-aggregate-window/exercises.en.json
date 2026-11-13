@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-12-ex-01",
+      "type": "sql_read_only",
+      "title": "A running total of prices",
+      "instructions": "Context: An analyst wants to see prices add up product by product.\nTask: For products 1–5, return `product_id`, `unit_price`, `running_total` adding from the first row to the current row by `product_id`; sort by ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Use SUM OVER with a ROWS frame that starts at the beginning."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-12-ex-03",
+      "type": "sql_read_only",
+      "title": "A three-row moving average",
+      "instructions": "Context: An analyst wants to smooth out the prices.\nTask: For products 1–5, return `product_id` and `moving_avg` of the current price and up to 2 rows before, ROUND to 2 decimals, sorted by `product_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "AVG OVER with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

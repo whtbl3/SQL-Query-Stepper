@@ -14,6 +14,8 @@ from sqlglot import exp
 from sqlstepper.cte import display, quote
 from sqlstepper.engine import RID, Engine
 
+from .i18n import t
+
 _counter = itertools.count()
 
 
@@ -51,7 +53,7 @@ def build_values_steps(
             )
             values.replace(table)
             rows = len(values.expressions)
-            shown = f"VALUES ({rows} {'row' if rows == 1 else 'rows'})"
+            shown = t(f"VALUES ({rows} dòng)", f"VALUES ({rows} {'row' if rows == 1 else 'rows'})")
             # sqlglot names an unnamed list `_values`; show the list, not that name.
             exact.append(
                 (table.sql("duckdb"), shown if alias == "_values" else f"{shown} AS {alias}")

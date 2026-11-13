@@ -1,0 +1,753 @@
+{
+  "unit": "basic-29",
+  "legacy": true,
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này giới thiệu bốn nhóm hàm: hàm chuỗi, hàm số, hàm ngày tháng và chuyển kiểu bằng `CAST`. Trong thực tế, chúng hiếm khi đứng một mình mà thường được lồng vào nhau. Bài quiz gom lại câu hỏi của các bài B25 đến B28, rồi kết thúc bằng những câu hỏi tổng hợp mà bạn cần đọc kỹ từng lớp hàm mới trả lời được."
+      }
+    ],
+    "questions": [
+      {
+        "from": "B25 · Hàm chuỗi: CONCAT, ||, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+        "question": "Khách số 2 có `email` là `NULL`. Cột `ket_qua` có giá trị gì?",
+        "sql": "SELECT 'Email: ' || email AS ket_qua\nFROM customers\nWHERE customer_id = 2;",
+        "options": [
+          {
+            "text": "`Email: `",
+            "why": "Với `||`, chỉ cần một phần là `NULL` thì cả kết quả là `NULL`."
+          },
+          {
+            "text": "`Email: NULL`",
+            "why": "Với `||`, chỉ cần một phần là `NULL` thì cả kết quả là `NULL`."
+          },
+          {
+            "text": "`NULL`",
+            "correct": true,
+            "why": "Với `||`, chỉ cần một phần là `NULL` thì cả kết quả là `NULL`."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Với `||`, chỉ cần một phần là `NULL` thì cả kết quả là `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["NULL"]]
+          }
+        ]
+      },
+      {
+        "from": "B25 · Hàm chuỗi: CONCAT, ||, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT LENGTH('  Lê') AS do_dai;",
+        "options": [
+          {
+            "text": "2",
+            "why": "Hai khoảng trắng cộng hai chữ \"L\" và \"ê\": 4 ký tự. Chữ có dấu vẫn chỉ tính là một ký tự."
+          },
+          {
+            "text": "3",
+            "why": "Hai khoảng trắng cộng hai chữ \"L\" và \"ê\": 4 ký tự. Chữ có dấu vẫn chỉ tính là một ký tự."
+          },
+          {
+            "text": "4",
+            "correct": true,
+            "why": "Hai khoảng trắng cộng hai chữ \"L\" và \"ê\": 4 ký tự. Chữ có dấu vẫn chỉ tính là một ký tự."
+          },
+          {
+            "text": "5",
+            "why": "Hai khoảng trắng cộng hai chữ \"L\" và \"ê\": 4 ký tự. Chữ có dấu vẫn chỉ tính là một ký tự."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["do_dai"], ["4"]]
+          }
+        ]
+      },
+      {
+        "from": "B25 · Hàm chuỗi: CONCAT, ||, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUBSTRING('0901234567', 1, 4) AS ket_qua;",
+        "options": [
+          {
+            "text": "`0901`",
+            "correct": true,
+            "why": "Bắt đầu từ vị trí 1, lấy 4 ký tự."
+          },
+          {
+            "text": "`9012`",
+            "why": "Bắt đầu từ vị trí 1, lấy 4 ký tự."
+          },
+          {
+            "text": "`090`",
+            "why": "Bắt đầu từ vị trí 1, lấy 4 ký tự."
+          },
+          {
+            "text": "`4567`",
+            "why": "Bắt đầu từ vị trí 1, lấy 4 ký tự."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["0901"]]
+          }
+        ]
+      },
+      {
+        "from": "B25 · Hàm chuỗi: CONCAT, ||, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT TRIM('  Hoàng  Minh  ') AS ket_qua;",
+        "options": [
+          {
+            "text": "`Hoàng Minh`",
+            "why": "`TRIM` chỉ bỏ khoảng trắng ở đầu và cuối; khoảng trắng ở giữa giữ nguyên."
+          },
+          {
+            "text": "`Hoàng  Minh`, vẫn còn hai khoảng trắng ở giữa",
+            "correct": true,
+            "why": "`TRIM` chỉ bỏ khoảng trắng ở đầu và cuối; khoảng trắng ở giữa giữ nguyên."
+          },
+          {
+            "text": "`HoàngMinh`",
+            "why": "`TRIM` chỉ bỏ khoảng trắng ở đầu và cuối; khoảng trắng ở giữa giữ nguyên."
+          },
+          {
+            "text": "`  Hoàng  Minh`",
+            "why": "`TRIM` chỉ bỏ khoảng trắng ở đầu và cuối; khoảng trắng ở giữa giữ nguyên."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["'Hoàng··Minh'"]]
+          },
+          {
+            "text": "*Dấu · biểu thị một khoảng trắng.*"
+          }
+        ]
+      },
+      {
+        "from": "B25 · Hàm chuỗi: CONCAT, ||, UPPER, LOWER, SUBSTRING, TRIM, REPLACE",
+        "question": "Với `UPPER(TRIM(full_name))`, hàm nào được tính trước?",
+        "options": [
+          {
+            "text": "`UPPER`",
+            "why": "Các hàm lồng nhau được tính từ trong ra ngoài: `TRIM` trước, rồi `UPPER` trên kết quả của `TRIM`."
+          },
+          {
+            "text": "`TRIM`",
+            "correct": true,
+            "why": "Các hàm lồng nhau được tính từ trong ra ngoài: `TRIM` trước, rồi `UPPER` trên kết quả của `TRIM`."
+          },
+          {
+            "text": "Hai hàm được tính cùng lúc",
+            "why": "Các hàm lồng nhau được tính từ trong ra ngoài: `TRIM` trước, rồi `UPPER` trên kết quả của `TRIM`."
+          },
+          {
+            "text": "Tùy hệ quản trị",
+            "why": "Các hàm lồng nhau được tính từ trong ra ngoài: `TRIM` trước, rồi `UPPER` trên kết quả của `TRIM`."
+          }
+        ]
+      },
+      {
+        "from": "B26 · Hàm số: phép chia, ROUND, ABS",
+        "question": "Trong môi trường học, `7 / 2` bằng bao nhiêu?",
+        "sql": "SELECT 7 / 2 AS ket_qua;",
+        "options": [
+          {
+            "text": "3",
+            "why": "Môi trường học, giống MySQL, trả về số thập phân. Trên PostgreSQL hay SQL Server, kết quả lại là 3."
+          },
+          {
+            "text": "3.5",
+            "correct": true,
+            "why": "Môi trường học, giống MySQL, trả về số thập phân. Trên PostgreSQL hay SQL Server, kết quả lại là 3."
+          },
+          {
+            "text": "4",
+            "why": "Môi trường học, giống MySQL, trả về số thập phân. Trên PostgreSQL hay SQL Server, kết quả lại là 3."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Môi trường học, giống MySQL, trả về số thập phân. Trên PostgreSQL hay SQL Server, kết quả lại là 3."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["3.5"]]
+          }
+        ]
+      },
+      {
+        "from": "B26 · Hàm số: phép chia, ROUND, ABS",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT 17 % 5 AS ket_qua;",
+        "options": [
+          {
+            "text": "3.4",
+            "why": "17 = 3 × 5 + 2, nên phần dư là 2."
+          },
+          {
+            "text": "3",
+            "why": "17 = 3 × 5 + 2, nên phần dư là 2."
+          },
+          {
+            "text": "2",
+            "correct": true,
+            "why": "17 = 3 × 5 + 2, nên phần dư là 2."
+          },
+          {
+            "text": "5",
+            "why": "17 = 3 × 5 + 2, nên phần dư là 2."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["2"]]
+          }
+        ]
+      },
+      {
+        "from": "B26 · Hàm số: phép chia, ROUND, ABS",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT ROUND(2.5) AS a, ROUND(-2.5) AS b;",
+        "options": [
+          {
+            "text": "a = 2, b = −2",
+            "why": "`ROUND` làm tròn `.5` ra xa số 0."
+          },
+          {
+            "text": "a = 3, b = −2",
+            "why": "`ROUND` làm tròn `.5` ra xa số 0."
+          },
+          {
+            "text": "a = 3, b = −3",
+            "correct": true,
+            "why": "`ROUND` làm tròn `.5` ra xa số 0."
+          },
+          {
+            "text": "a = 2, b = −3",
+            "why": "`ROUND` làm tròn `.5` ra xa số 0."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["a", "b"], ["3", "-3"]]
+          }
+        ]
+      },
+      {
+        "from": "B26 · Hàm số: phép chia, ROUND, ABS",
+        "question": "Bạn cần tính tỉ lệ phần trăm `a / b * 100` cho đúng **trên cả PostgreSQL và môi trường học**, với `a`, `b` là số nguyên. Viết thế nào?",
+        "options": [
+          {
+            "text": "`a / b * 100`",
+            "why": "`100.0` là số thập phân, nên ngay phép nhân đầu tiên đã cho ra số thập phân, và phép chia sau đó không bị cắt phần lẻ. Với B, PostgreSQL vẫn thực hiện phép chia số nguyên, ví dụ `100 * 1 / 3` cho ra 33."
+          },
+          {
+            "text": "`100 * a / b`",
+            "why": "`100.0` là số thập phân, nên ngay phép nhân đầu tiên đã cho ra số thập phân, và phép chia sau đó không bị cắt phần lẻ. Với B, PostgreSQL vẫn thực hiện phép chia số nguyên, ví dụ `100 * 1 / 3` cho ra 33."
+          },
+          {
+            "text": "`100.0 * a / b`",
+            "correct": true,
+            "why": "`100.0` là số thập phân, nên ngay phép nhân đầu tiên đã cho ra số thập phân, và phép chia sau đó không bị cắt phần lẻ. Với B, PostgreSQL vẫn thực hiện phép chia số nguyên, ví dụ `100 * 1 / 3` cho ra 33."
+          },
+          {
+            "text": "`ROUND(a / b) * 100`",
+            "why": "`100.0` là số thập phân, nên ngay phép nhân đầu tiên đã cho ra số thập phân, và phép chia sau đó không bị cắt phần lẻ. Với B, PostgreSQL vẫn thực hiện phép chia số nguyên, ví dụ `100 * 1 / 3` cho ra 33."
+          }
+        ]
+      },
+      {
+        "from": "B26 · Hàm số: phép chia, ROUND, ABS",
+        "question": "`ROUND(1234, -2)` cho kết quả bao nhiêu?",
+        "options": [
+          {
+            "text": "12.34",
+            "why": "Tham số âm làm tròn về bên trái dấu thập phân: `-2` là làm tròn đến hàng trăm."
+          },
+          {
+            "text": "1234",
+            "why": "Tham số âm làm tròn về bên trái dấu thập phân: `-2` là làm tròn đến hàng trăm."
+          },
+          {
+            "text": "1200",
+            "correct": true,
+            "why": "Tham số âm làm tròn về bên trái dấu thập phân: `-2` là làm tròn đến hàng trăm."
+          },
+          {
+            "text": "1300",
+            "why": "Tham số âm làm tròn về bên trái dấu thập phân: `-2` là làm tròn đến hàng trăm."
+          }
+        ]
+      },
+      {
+        "from": "B27 · Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT EXTRACT(QUARTER FROM DATE '2024-08-15') AS quy;",
+        "options": [
+          {
+            "text": "2",
+            "why": "Tháng 8 thuộc quý 3, gồm các tháng 7, 8, 9."
+          },
+          {
+            "text": "3",
+            "correct": true,
+            "why": "Tháng 8 thuộc quý 3, gồm các tháng 7, 8, 9."
+          },
+          {
+            "text": "8",
+            "why": "Tháng 8 thuộc quý 3, gồm các tháng 7, 8, 9."
+          },
+          {
+            "text": "15",
+            "why": "Tháng 8 thuộc quý 3, gồm các tháng 7, 8, 9."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["quy"], ["3"]]
+          }
+        ]
+      },
+      {
+        "from": "B27 · Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT DATE_DIFF('day', DATE '2024-01-05', DATE '2024-01-08') AS so_ngay;",
+        "options": [
+          {
+            "text": "−3",
+            "why": "Từ ngày 5 đến ngày 8 là 3 ngày. Nếu đảo thứ tự hai ngày, kết quả sẽ là −3."
+          },
+          {
+            "text": "3",
+            "correct": true,
+            "why": "Từ ngày 5 đến ngày 8 là 3 ngày. Nếu đảo thứ tự hai ngày, kết quả sẽ là −3."
+          },
+          {
+            "text": "4",
+            "why": "Từ ngày 5 đến ngày 8 là 3 ngày. Nếu đảo thứ tự hai ngày, kết quả sẽ là −3."
+          },
+          {
+            "text": "8",
+            "why": "Từ ngày 5 đến ngày 8 là 3 ngày. Nếu đảo thứ tự hai ngày, kết quả sẽ là −3."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_ngay"], ["3"]]
+          }
+        ]
+      },
+      {
+        "from": "B27 · Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST(DATE '2024-01-31' + INTERVAL '1' MONTH AS DATE) AS ket_qua;",
+        "options": [
+          {
+            "text": "2024-02-31",
+            "why": "Tháng 2/2024 không có ngày 31, nên kết quả dồn về ngày cuối cùng của tháng 2, là ngày 29 vì năm 2024 là năm nhuận."
+          },
+          {
+            "text": "2024-03-02",
+            "why": "Tháng 2/2024 không có ngày 31, nên kết quả dồn về ngày cuối cùng của tháng 2, là ngày 29 vì năm 2024 là năm nhuận."
+          },
+          {
+            "text": "2024-02-29",
+            "correct": true,
+            "why": "Tháng 2/2024 không có ngày 31, nên kết quả dồn về ngày cuối cùng của tháng 2, là ngày 29 vì năm 2024 là năm nhuận."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Tháng 2/2024 không có ngày 31, nên kết quả dồn về ngày cuối cùng của tháng 2, là ngày 29 vì năm 2024 là năm nhuận."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["2024-02-29"]]
+          }
+        ]
+      },
+      {
+        "from": "B27 · Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT DATE_DIFF('year', DATE '2024-12-31', DATE '2025-01-01') AS so_nam;",
+        "options": [
+          {
+            "text": "0",
+            "why": "Với `'year'`, `DATE_DIFF` đếm số lần vượt qua ranh giới năm. Hai ngày chỉ cách nhau một ngày nhưng nằm ở hai năm khác nhau."
+          },
+          {
+            "text": "1",
+            "correct": true,
+            "why": "Với `'year'`, `DATE_DIFF` đếm số lần vượt qua ranh giới năm. Hai ngày chỉ cách nhau một ngày nhưng nằm ở hai năm khác nhau."
+          },
+          {
+            "text": "0.003",
+            "why": "Với `'year'`, `DATE_DIFF` đếm số lần vượt qua ranh giới năm. Hai ngày chỉ cách nhau một ngày nhưng nằm ở hai năm khác nhau."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Với `'year'`, `DATE_DIFF` đếm số lần vượt qua ranh giới năm. Hai ngày chỉ cách nhau một ngày nhưng nằm ở hai năm khác nhau."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_nam"], ["1"]]
+          }
+        ]
+      },
+      {
+        "from": "B27 · Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF",
+        "question": "Trên MySQL, `DATEDIFF(DATE '2024-01-08', DATE '2024-01-05')` cho kết quả 3. Cách viết nào cho cùng kết quả trong môi trường học?",
+        "options": [
+          {
+            "text": "`DATE_DIFF('day', DATE '2024-01-08', DATE '2024-01-05')`",
+            "why": "`DATEDIFF` của MySQL nhận ngày kết thúc trước, còn `DATE_DIFF` của môi trường học nhận ngày bắt đầu trước. A cho ra −3; C không tồn tại trong môi trường học; D thiếu tham số đơn vị."
+          },
+          {
+            "text": "`DATE_DIFF('day', DATE '2024-01-05', DATE '2024-01-08')`",
+            "correct": true,
+            "why": "`DATEDIFF` của MySQL nhận ngày kết thúc trước, còn `DATE_DIFF` của môi trường học nhận ngày bắt đầu trước. A cho ra −3; C không tồn tại trong môi trường học; D thiếu tham số đơn vị."
+          },
+          {
+            "text": "`DATEDIFF(DATE '2024-01-08', DATE '2024-01-05')`",
+            "why": "`DATEDIFF` của MySQL nhận ngày kết thúc trước, còn `DATE_DIFF` của môi trường học nhận ngày bắt đầu trước. A cho ra −3; C không tồn tại trong môi trường học; D thiếu tham số đơn vị."
+          },
+          {
+            "text": "`DATE_DIFF(DATE '2024-01-05', DATE '2024-01-08')`",
+            "why": "`DATEDIFF` của MySQL nhận ngày kết thúc trước, còn `DATE_DIFF` của môi trường học nhận ngày bắt đầu trước. A cho ra −3; C không tồn tại trong môi trường học; D thiếu tham số đơn vị."
+          }
+        ]
+      },
+      {
+        "from": "B28 · CAST và lỗi chuyển kiểu",
+        "question": "Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT CAST('2024-02-30' AS DATE) AS ket_qua;",
+        "options": [
+          {
+            "text": "2024-03-01",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "2024-02-29",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          },
+          {
+            "text": "Lỗi chuyển kiểu",
+            "correct": true,
+            "why": "Ngày 30/02 không tồn tại nên không chuyển được sang `DATE`; `CAST` báo lỗi chứ không trả về `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Conversion Error: date field value out of range: \"2024-02-30\""
+          }
+        ]
+      },
+      {
+        "from": "B28 · CAST và lỗi chuyển kiểu",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST(2.7 AS INTEGER) AS ket_qua;",
+        "options": [
+          {
+            "text": "2",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "3",
+            "correct": true,
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "2.7",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Môi trường học làm tròn khi chuyển sang số nguyên. Trên SQL Server, kết quả lại là 2."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["3"]]
+          }
+        ]
+      },
+      {
+        "from": "B28 · CAST và lỗi chuyển kiểu",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST('0901234567' AS BIGINT) AS ket_qua;",
+        "options": [
+          {
+            "text": "`0901234567`",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "`901234567`",
+            "correct": true,
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "Báo lỗi vì có số 0 ở đầu",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Với kiểu số, số 0 ở đầu không mang ý nghĩa nên bị bỏ đi. Đó là lý do số điện thoại nên được lưu dạng chuỗi."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["901234567"]]
+          }
+        ]
+      },
+      {
+        "from": "B28 · CAST và lỗi chuyển kiểu",
+        "question": "Câu lệnh `SELECT '10' + 5;` báo lỗi trong môi trường học. Cách sửa nào đúng và chạy được ở mọi hệ?",
+        "options": [
+          {
+            "text": "`SELECT \"10\" + 5;`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT CAST('10' AS INTEGER) + 5;`",
+            "correct": true,
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT '10' || 5;`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          },
+          {
+            "text": "`SELECT '10' + '5';`",
+            "why": "`CAST` chuyển chuỗi sang số trước khi cộng. A dùng nháy kép nên bị hiểu là tên cột; C ghép chuỗi thành `'105'` chứ không cộng; D vẫn là chuỗi."
+          }
+        ]
+      },
+      {
+        "from": "B28 · CAST và lỗi chuyển kiểu",
+        "question": "Một cột có 1000 dòng, trong đó 999 dòng là chuỗi số hợp lệ và một dòng là `'N/A'`. Chạy `SELECT CAST(cot AS INTEGER) FROM bang;` sẽ thế nào?",
+        "options": [
+          {
+            "text": "Trả về 999 dòng, bỏ qua dòng lỗi",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Trả về 1000 dòng, dòng lỗi là `NULL`",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Báo lỗi và không trả về kết quả nào",
+            "correct": true,
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          },
+          {
+            "text": "Trả về 1000 dòng, dòng lỗi là 0",
+            "why": "Một giá trị không chuyển được là đủ làm cả câu lệnh dừng lại."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT UPPER(TRIM('  trần thị bình ')) AS ket_qua;",
+        "options": [
+          {
+            "text": "`  TRẦN THỊ BÌNH `",
+            "why": "Hàm trong cùng chạy trước: `TRIM` bỏ khoảng trắng hai đầu, rồi `UPPER` viết hoa, giữ nguyên dấu tiếng Việt."
+          },
+          {
+            "text": "`TRẦN THỊ BÌNH`",
+            "correct": true,
+            "why": "Hàm trong cùng chạy trước: `TRIM` bỏ khoảng trắng hai đầu, rồi `UPPER` viết hoa, giữ nguyên dấu tiếng Việt."
+          },
+          {
+            "text": "`Trần Thị Bình`",
+            "why": "Hàm trong cùng chạy trước: `TRIM` bỏ khoảng trắng hai đầu, rồi `UPPER` viết hoa, giữ nguyên dấu tiếng Việt."
+          },
+          {
+            "text": "`TRAN THI BINH`",
+            "why": "Hàm trong cùng chạy trước: `TRIM` bỏ khoảng trắng hai đầu, rồi `UPPER` viết hoa, giữ nguyên dấu tiếng Việt."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["TRẦN THỊ BÌNH"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Từ 05/01/2024 đến 04/02/2024 là 30 ngày. Câu lệnh sau trả về gì?",
+        "sql": "SELECT ROUND(DATE_DIFF('day', DATE '2024-01-05', DATE '2024-02-04') * 1.0 / 7, 1) AS so_tuan;",
+        "options": [
+          {
+            "text": "4",
+            "why": "30 / 7 = 4.2857…, làm tròn một chữ số thập phân là 4.3. Nhân với `1.0` giúp phép chia cho kết quả thập phân trên mọi hệ."
+          },
+          {
+            "text": "4.2",
+            "why": "30 / 7 = 4.2857…, làm tròn một chữ số thập phân là 4.3. Nhân với `1.0` giúp phép chia cho kết quả thập phân trên mọi hệ."
+          },
+          {
+            "text": "4.3",
+            "correct": true,
+            "why": "30 / 7 = 4.2857…, làm tròn một chữ số thập phân là 4.3. Nhân với `1.0` giúp phép chia cho kết quả thập phân trên mọi hệ."
+          },
+          {
+            "text": "5",
+            "why": "30 / 7 = 4.2857…, làm tròn một chữ số thập phân là 4.3. Nhân với `1.0` giúp phép chia cho kết quả thập phân trên mọi hệ."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_tuan"], ["4.3"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT CAST(EXTRACT(YEAR FROM DATE '2025-11-28') AS VARCHAR)\n       || '-Q'\n       || CAST(EXTRACT(QUARTER FROM DATE '2025-11-28') AS VARCHAR) AS ky;",
+        "options": [
+          {
+            "text": "`2025-Q4`",
+            "correct": true,
+            "why": "Lấy năm (2025) và quý (tháng 11 thuộc quý 4), chuyển sang chuỗi, rồi ghép lại."
+          },
+          {
+            "text": "`2025-Q11`",
+            "why": "Lấy năm (2025) và quý (tháng 11 thuộc quý 4), chuyển sang chuỗi, rồi ghép lại."
+          },
+          {
+            "text": "`2025-11-28-Q4`",
+            "why": "Lấy năm (2025) và quý (tháng 11 thuộc quý 4), chuyển sang chuỗi, rồi ghép lại."
+          },
+          {
+            "text": "Báo lỗi vì không thể ghép số",
+            "why": "Lấy năm (2025) và quý (tháng 11 thuộc quý 4), chuyển sang chuỗi, rồi ghép lại."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ky"], ["2025-Q4"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT LENGTH(CAST(1290 AS VARCHAR)) AS so_ky_tu;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Sau khi chuyển sang chuỗi, `'1290'` có 4 ký tự."
+          },
+          {
+            "text": "4",
+            "correct": true,
+            "why": "Sau khi chuyển sang chuỗi, `'1290'` có 4 ký tự."
+          },
+          {
+            "text": "1290",
+            "why": "Sau khi chuyển sang chuỗi, `'1290'` có 4 ký tự."
+          },
+          {
+            "text": "Báo lỗi vì `LENGTH` chỉ dùng cho chuỗi",
+            "why": "Sau khi chuyển sang chuỗi, `'1290'` có 4 ký tự."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_ky_tu"], ["4"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Biểu thức nào cho **cùng một kết quả** trên MySQL, PostgreSQL và môi trường học?",
+        "options": [
+          {
+            "text": "`7 / 2`",
+            "why": "`EXTRACT` là cú pháp chuẩn. Với A, PostgreSQL cho 3; với B, MySQL cho `NULL`; với D, `||` trên MySQL mặc định là phép OR."
+          },
+          {
+            "text": "`CONCAT('a', NULL)`",
+            "why": "`EXTRACT` là cú pháp chuẩn. Với A, PostgreSQL cho 3; với B, MySQL cho `NULL`; với D, `||` trên MySQL mặc định là phép OR."
+          },
+          {
+            "text": "`EXTRACT(YEAR FROM DATE '2024-03-05')`",
+            "correct": true,
+            "why": "`EXTRACT` là cú pháp chuẩn. Với A, PostgreSQL cho 3; với B, MySQL cho `NULL`; với D, `||` trên MySQL mặc định là phép OR."
+          },
+          {
+            "text": "`'a' || 'b'`",
+            "why": "`EXTRACT` là cú pháp chuẩn. Với A, PostgreSQL cho 3; với B, MySQL cho `NULL`; với D, `||` trên MySQL mặc định là phép OR."
+          }
+        ]
+      }
+    ]
+  }
+}

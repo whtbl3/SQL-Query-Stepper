@@ -4,6 +4,7 @@
  *  an entry names the row its block needs. */
 import type { Cell, Step } from "./api";
 import { clauseOf } from "./clause";
+import { t as say } from "./lang";
 
 export interface Block {
   subquery: string;
@@ -144,11 +145,14 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
     const scope = step.scope ? ` (${step.scope})` : "";
     const row =
       e.cte !== undefined
-        ? `, round ${e.row}`
+        ? say(`, vòng ${e.row}`, `, round ${e.row}`)
         : e.row !== undefined
-          ? `, outer row ${e.row + 1}`
+          ? say(`, dòng ngoài ${e.row + 1}`, `, outer row ${e.row + 1}`)
           : "";
-    return `Step ${e.step + 1}: ${step.label}${scope}${row}`;
+    return say(
+      `Bước ${e.step + 1}: ${step.label}${scope}${row}`,
+      `Step ${e.step + 1}: ${step.label}${scope}${row}`,
+    );
   };
   const collapse = entries.length > MAX_SEGMENTS;
   const segs: BarSegment[] = [];
@@ -170,9 +174,12 @@ export function barSegments(entries: Entry[], steps: Step[]): BarSegment[] {
       stepLabel: step.label,
       label:
         collapse && e.cte !== undefined
-          ? `${e.cte}, round ${e.row}`
+          ? say(`${e.cte}, vòng ${e.row}`, `${e.cte}, round ${e.row}`)
           : collapse && e.subquery !== undefined
-            ? `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`
+            ? say(
+                `truy vấn con ${e.subquery}, dòng ngoài ${(e.row ?? 0) + 1}`,
+                `subquery ${e.subquery}, outer row ${(e.row ?? 0) + 1}`,
+              )
             : label(e),
       groupStart: newGroup || newRow,
     });

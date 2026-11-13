@@ -1,49 +1,314 @@
 {
   "unit": "basic-07",
-  "draft": true,
+  "minutes": 3,
   "learn": {
     "blocks": [
       {
-        "text": "When AND and OR meet, AND is worked out first, just as multiplication comes before addition. Brackets change that order."
+        "text": "Câu hỏi ngoài đời hiếm khi chỉ có một điều kiện. \"Cho tôi danh sách nhân viên phòng Sales **và** có lương trên 3000 đô la.\" \"Liệt kê khách ở New York **hoặc** Chicago.\" \"Những đơn hàng **không** phải đã giao.\" Để diễn đạt những câu như vậy, SQL có ba toán tử logic: `AND`, `OR` và `NOT`."
       },
       {
-        "sql": "SELECT name, department, salary\nFROM employees\nWHERE department = 'sales' OR department = 'tech' AND salary > 1900",
-        "caption": "Read as: sales, or (tech and salary over 1900). Look at the WHERE step to see which rows pass."
+        "text": "Nghe đơn giản, nhưng ghép điều kiện sai là một trong những lỗi phổ biến nhất của người mới học SQL. Lý do rất đáng sợ: câu lệnh vẫn chạy bình thường, chỉ có kết quả là sai."
       },
       {
-        "sql": "SELECT name, department, salary\nFROM employees\nWHERE (department = 'sales' OR department = 'tech') AND salary > 1900",
-        "caption": "With brackets: sales or tech first, then the salary test for both."
+        "heading": "AND: cả hai điều kiện đều đúng"
+      },
+      {
+        "text": "`điều_kiện_1 AND điều_kiện_2` chỉ đúng khi **cả hai** điều kiện cùng đúng. Nhân viên phòng Sales (`department_id = 2`) **và** có lương trên 3000:"
+      },
+      {
+        "sql": "SELECT full_name, department_id, salary\nFROM employees\nWHERE department_id = 2 AND salary > 3000;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["full_name", "department_id", "salary"], ["Henry Ford", "2", "7000"]],
+        "result": true
+      },
+      {
+        "text": "Phòng Sales có 3 người, nhưng hai người lương đúng 3000 nên bị loại: `> 3000` không gồm chính mức 3000."
+      },
+      {
+        "heading": "OR: ít nhất một điều kiện đúng"
+      },
+      {
+        "text": "`điều_kiện_1 OR điều_kiện_2` đúng khi **ít nhất một** trong hai điều kiện đúng. Khách hàng ở New York **hoặc** Chicago:"
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York' OR city = 'Chicago';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "city"],
+          ["Alice Carter", "New York"],
+          ["bob martin", "Chicago"],
+          ["'DANA·LEE·'", "New York"]
+        ],
+        "result": true
+      },
+      {
+        "note": "**Lưu ý.** Trong lời nói hằng ngày, ta hay nói \"danh sách khách ở New York **và** Chicago\". Nhưng trong SQL, đó là `OR`, vì không một khách nào ở cả hai thành phố cùng lúc."
+      },
+      {
+        "heading": "NOT: đảo ngược điều kiện"
+      },
+      {
+        "text": "`NOT điều_kiện` đúng khi điều kiện **sai**, và ngược lại. Các đơn hàng **không** ở trạng thái đã giao:"
+      },
+      {
+        "sql": "SELECT order_id, status\nFROM orders\nWHERE NOT status = 'delivered';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["order_id", "status"], ["6", "cancelled"], ["9", "shipping"], ["10", "pending"]],
+        "result": true
+      },
+      {
+        "text": "`NOT status = 'delivered'` tương đương với `status <> 'delivered'`. Bạn có thể chọn cách viết nào mình thấy dễ đọc hơn."
+      },
+      {
+        "heading": "Bảng chân trị"
+      },
+      {
+        "text": "Cách `AND`, `OR`, `NOT` kết hợp các giá trị đúng/sai được tóm tắt trong bảng sau:"
+      },
+      {
+        "table": [
+          ["A", "B", "A AND B", "A OR B", "NOT A"],
+          ["TRUE", "TRUE", "TRUE", "TRUE", "FALSE"],
+          ["TRUE", "FALSE", "FALSE", "TRUE", "FALSE"],
+          ["FALSE", "TRUE", "FALSE", "TRUE", "TRUE"],
+          ["FALSE", "FALSE", "FALSE", "FALSE", "TRUE"]
+        ]
+      },
+      {
+        "text": "Khi dữ liệu có `NULL`, có thêm một giá trị thứ ba là \"không biết\". Bài B10 sẽ bổ sung bảng này cho trường hợp đó."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem lại câu lệnh tìm nhân viên phòng Sales có lương trên 3000."
+      },
+      {
+        "text": "**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 8 nhân viên."
+      },
+      {
+        "text": "**Bước 2 – WHERE department_id = 2 AND salary > 3000.** Với từng dòng, hệ thống tính **từng vế** của điều kiện, rồi ghép chúng bằng `AND`. Chỉ những dòng có cột `both_true` là `true` mới được giữ."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          [
+            "employee_id",
+            "full_name",
+            "department_id",
+            "salary",
+            "in_sales",
+            "over_3000",
+            "both_true"
+          ],
+          ["1", "Grace Hopper", "1", "12000", "false", "true", "false"],
+          ["2", "Henry Ford", "2", "7000", "true", "true", "true"],
+          ["3", "Ada Lovelace", "3", "7600", "false", "true", "false"],
+          ["4", "Lucy Grant", "2", "3000", "true", "false", "false"],
+          ["5", "Ben Ortiz", "2", "3000", "true", "false", "false"],
+          ["6", "Sam Patel", "3", "5600", "false", "true", "false"],
+          ["7", "Nora Kim", "3", "5000", "false", "true", "false"],
+          ["8", "Leo Russo", "NULL", "1200", "NULL", "false", "false"]
+        ]
+      },
+      {
+        "text": "Hãy để ý nhân viên \"Leo Russo\": nhân viên này chưa được phân phòng ban (`department_id` là `NULL`), nên vế `in_sales` không phải `true` cũng không phải `false`, mà là `NULL`, nghĩa là \"không biết\". Dòng này không được giữ. Bài B10 sẽ giải thích quy tắc này."
+      },
+      {
+        "text": "**Bước 3 – SELECT full_name, department_id, salary.** Còn lại 1 nhân viên với 3 cột cần hiển thị."
+      },
+      {
+        "heading": "Hai lỗi hay gặp"
+      },
+      {
+        "text": "**Viết tắt điều kiện OR như văn nói.** \"Thành phố là New York hoặc Chicago\" nghe rất tự nhiên, nên nhiều người viết:"
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York' OR 'Chicago';",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Conversion Error: Could not convert string 'Chicago' to BOOL"
+      },
+      {
+        "text": "Hệ thống cố hiểu `'Chicago'` như một giá trị đúng/sai, và báo lỗi vì không thể. Trong SQL, **mỗi vế phải là một điều kiện đầy đủ**: `city = 'New York' OR city = 'Chicago'`. (Ở bài B09, bạn sẽ có một cách viết gọn hơn với `IN`.)"
+      },
+      {
+        "text": "**Dùng AND khi ý là OR.** Câu lệnh dưới đây chạy được, nhưng luôn trả về 0 dòng, vì một khách không thể ở hai thành phố cùng lúc:"
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York' AND city = 'Chicago';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["full_name", "city"]],
+        "result": true
+      },
+      {
+        "text": "*(Không có dòng nào)*"
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Ba toán tử logic giúp bạn diễn đạt những điều kiện phức tạp hơn. Hãy nhớ:"
+      },
+      {
+        "text": "- `AND` đúng khi cả hai vế đều đúng;\n- `OR` đúng khi ít nhất một vế đúng; một dòng thỏa cả hai vế vẫn chỉ xuất hiện một lần;\n- `NOT` đảo ngược kết quả của điều kiện;\n- mỗi vế của `AND`, `OR` phải là một điều kiện đầy đủ;\n- \"khách ở New York và Chicago\" trong lời nói thường là `OR` trong SQL."
       }
     ]
   },
   "quiz": {
     "questions": [
       {
-        "question": "How is a OR b AND c read?",
-        "hint": "AND binds tighter than OR.",
+        "question": "Điều kiện `WHERE department_id = 3 AND salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "department_id", "salary"],
+              ["Henry Ford", "2", "7000"],
+              ["Ada Lovelace", "3", "7600"],
+              ["Sam Patel", "3", "5600"],
+              ["Nora Kim", "3", "5000"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "(a OR b) AND c",
-            "why": "That needs brackets; without them AND goes first."
+            "text": "Chỉ Ada Lovelace",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           },
           {
-            "text": "a OR (b AND c)",
-            "why": "AND is worked out before OR.",
-            "correct": true
+            "text": "Ada Lovelace và Sam Patel",
+            "correct": true,
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
+          },
+          {
+            "text": "Ada Lovelace, Sam Patel và Nora Kim",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
+          },
+          {
+            "text": "Henry Ford, Ada Lovelace và Sam Patel",
+            "why": "`AND` cần cả hai vế đúng: phòng 3 **và** lương trên 5000. Nora Kim trượt vế sau; Henry Ford lương cao nhưng ở phòng 2 nên trượt vế đầu."
           }
         ]
       },
       {
-        "question": "Review from the last lesson: when does OR keep a row?",
+        "question": "Điều kiện `WHERE price < 40 OR stock > 50` giữ những sản phẩm nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["product_name", "price", "stock"],
+              ["USB-C Cable", "9", "300"],
+              ["Linen Shirt", "32", "45"],
+              ["Nova Phone", "599", "25"],
+              ["Denim Jeans", "42", "60"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "When at least one condition is TRUE",
-            "why": "OR needs only one TRUE side.",
-            "correct": true
+            "text": "USB-C Cable và Linen Shirt",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 40, Denim Jeans có tồn kho trên 50. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
           },
           {
-            "text": "Only when both are TRUE",
-            "why": "That is AND."
+            "text": "USB-C Cable, Linen Shirt và Denim Jeans",
+            "correct": true,
+            "why": "USB-C Cable và Linen Shirt có giá dưới 40, Denim Jeans có tồn kho trên 50. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+          },
+          {
+            "text": "Chỉ USB-C Cable",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 40, Denim Jeans có tồn kho trên 50. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+          },
+          {
+            "text": "USB-C Cable, Linen Shirt, Denim Jeans, và USB-C Cable thêm một lần nữa vì nó thỏa cả hai vế",
+            "why": "USB-C Cable và Linen Shirt có giá dưới 40, Denim Jeans có tồn kho trên 50. USB-C Cable thỏa **cả hai** vế nhưng vẫn chỉ là **một** dòng: `OR` không nhân đôi dòng."
+          }
+        ]
+      },
+      {
+        "question": "Điều kiện nào tương đương với `NOT payment_method = 'cod'`?",
+        "options": [
+          {
+            "text": "`payment_method = NOT 'cod'`",
+            "why": "`NOT` đảo kết quả của phép so sánh. C chỉ đúng nếu cửa hàng có hai phương thức thanh toán, nhưng thực tế có ba: `cod`, `card`, `bank`."
+          },
+          {
+            "text": "`payment_method <> 'cod'`",
+            "correct": true,
+            "why": "`NOT` đảo kết quả của phép so sánh. C chỉ đúng nếu cửa hàng có hai phương thức thanh toán, nhưng thực tế có ba: `cod`, `card`, `bank`."
+          },
+          {
+            "text": "`payment_method = 'card'`",
+            "why": "`NOT` đảo kết quả của phép so sánh. C chỉ đúng nếu cửa hàng có hai phương thức thanh toán, nhưng thực tế có ba: `cod`, `card`, `bank`."
+          },
+          {
+            "text": "`NOT payment_method`",
+            "why": "`NOT` đảo kết quả của phép so sánh. C chỉ đúng nếu cửa hàng có hai phương thức thanh toán, nhưng thực tế có ba: `cod`, `card`, `bank`."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'New York' OR 'Chicago';",
+        "options": [
+          {
+            "text": "Các khách ở New York và Chicago",
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+          },
+          {
+            "text": "Chỉ các khách ở New York",
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+          },
+          {
+            "text": "0 dòng",
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+          },
+          {
+            "text": "Thông báo lỗi",
+            "correct": true,
+            "why": "Vế sau của `OR` phải là một điều kiện. `'Chicago'` chỉ là một chuỗi, không thể chuyển thành đúng/sai."
+          }
+        ]
+      },
+      {
+        "question": "Yêu cầu \"liệt kê đơn hàng thanh toán bằng thẻ hoặc chuyển khoản\" nên viết thế nào?",
+        "options": [
+          {
+            "text": "`WHERE payment_method = 'card' AND payment_method = 'bank'`",
+            "why": "Một đơn chỉ có một phương thức thanh toán, nên A luôn rỗng; C báo lỗi; D lấy cả đơn chuyển khoản lẫn đơn trả khi nhận hàng."
+          },
+          {
+            "text": "`WHERE payment_method = 'card' OR payment_method = 'bank'`",
+            "correct": true,
+            "why": "Một đơn chỉ có một phương thức thanh toán, nên A luôn rỗng; C báo lỗi; D lấy cả đơn chuyển khoản lẫn đơn trả khi nhận hàng."
+          },
+          {
+            "text": "`WHERE payment_method = 'card' OR 'bank'`",
+            "why": "Một đơn chỉ có một phương thức thanh toán, nên A luôn rỗng; C báo lỗi; D lấy cả đơn chuyển khoản lẫn đơn trả khi nhận hàng."
+          },
+          {
+            "text": "`WHERE NOT payment_method = 'card'`",
+            "why": "Một đơn chỉ có một phương thức thanh toán, nên A luôn rỗng; C báo lỗi; D lấy cả đơn chuyển khoản lẫn đơn trả khi nhận hàng."
           }
         ]
       }
@@ -52,12 +317,51 @@
   "practice": {
     "exercises": [
       {
-        "title": "Sales or tech, well paid",
-        "task": "List the name of the employees in sales or tech who earn more than 1400.",
+        "title": "Kỹ sư vào làm gần đây",
+        "task": [
+          {
+            "text": "Tìm nhân viên phòng Engineering (`department_id = 3`) vào làm từ ngày 01/01/2019 trở đi. Hiển thị `full_name`, `job_title`, `hire_date`."
+          }
+        ],
         "tables": ["employees"],
-        "reference": "SELECT name FROM employees WHERE (department = 'sales' OR department = 'tech') AND salary > 1400",
-        "starter": "SELECT name\nFROM employees\nWHERE department = 'sales' OR department = 'tech' AND salary > 1400",
-        "hint": "Without brackets the salary test only applies to tech. Put brackets around the two departments."
+        "reference": "SELECT full_name, job_title, hire_date\nFROM employees\nWHERE department_id = 3 AND hire_date >= DATE '2019-01-01'",
+        "names": ["full_name", "job_title", "hire_date"],
+        "hint": "có hai điều kiện và cả hai đều phải đúng; điều kiện ngày viết dạng `hire_date >= DATE '2019-01-01'`.",
+        "preview": {
+          "columns": ["full_name", "job_title", "hire_date"],
+          "rows": [
+            ["Sam Patel", "Software Engineer", "2019-10-05"],
+            ["Nora Kim", "QA Engineer", "2022-01-17"]
+          ],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Nếu dùng `OR`, bạn sẽ nhận về 6 dòng, gồm cả nhân viên phòng khác vào làm từ năm 2019 và kỹ sư vào làm trước năm 2019."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng chưa giao xong",
+        "task": [
+          {
+            "text": "Liệt kê các đơn hàng đang giao (`shipping`) hoặc chờ xử lý (`pending`): `order_id`, `customer_id`, `order_date`, `status`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, customer_id, order_date, status\nFROM orders\nWHERE status = 'shipping' OR status = 'pending'",
+        "names": ["order_id", "customer_id", "order_date", "status"],
+        "hint": "một đơn chỉ có một trạng thái, nên cần \"hoặc\"; mỗi vế là một điều kiện đầy đủ trên cột `status`.",
+        "preview": {
+          "columns": ["order_id", "customer_id", "order_date", "status"],
+          "rows": [["9", "1", "2024-11-28", "shipping"], ["10", "3", "2024-12-18", "pending"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Có 2 đơn. Viết `NOT (status = 'delivered' OR status = 'cancelled')` cũng cho cùng kết quả; dấu ngoặc trong cách viết đó quan trọng thế nào, bạn sẽ thấy ở bài tiếp theo."
+          }
+        ]
       }
     ]
   }

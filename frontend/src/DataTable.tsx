@@ -1,7 +1,9 @@
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { KindIcon } from "./KindIcon";
 import type { Cell, RowStatus } from "./api";
 import { sourceLabel, splitQualified } from "./clause";
-import { type ColumnKind, columnKind, formatCell, isNumericColumn } from "./format";
+import { columnKind, formatCell, isNumericColumn } from "./format";
+import { t } from "./lang";
 import { matchColor } from "./matchColors";
 import { motionOn } from "./theme";
 
@@ -61,56 +63,10 @@ export interface TruthColumn {
 }
 
 function Truth({ value }: { value: boolean | null | "unknown" }) {
-  if (value === "unknown") return <span className="truth truth-unknown">not TRUE</span>;
+  if (value === "unknown")
+    return <span className="truth truth-unknown">{t("không TRUE", "not TRUE")}</span>;
   const text = value === null ? "NULL" : value ? "TRUE" : "FALSE";
   return <span className={`truth truth-${text.toLowerCase()}`}>{text}</span>;
-}
-
-const KIND_TITLE: Record<ColumnKind, string> = {
-  number: "number",
-  text: "text",
-  date: "date",
-  time: "date and time",
-  bool: "true / false",
-  list: "list",
-};
-
-/** A column's kind as a small icon before its name (spec 023). */
-function KindIcon({ kind }: { kind: ColumnKind }) {
-  // Letters where they read well; drawn icons for a date (calendar), a timestamp (clock)
-  // and true / false ("1|0").
-  const glyph =
-    kind === "date" ? (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path
-          d="M2.5 4h11v9.5h-11z M2.5 7h11 M5.5 2.5v3 M10.5 2.5v3"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ) : kind === "time" ? (
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M8 5v3.2l2.2 1.4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ) : (
-      { number: "#", text: "A", bool: "1|0", list: "[]" }[kind]
-    );
-  return (
-    <span className={`col-kind kind-${kind}`} title={KIND_TITLE[kind]} aria-hidden="true">
-      {glyph}
-    </span>
-  );
 }
 
 function CellView({ value }: { value: Cell }) {
@@ -159,6 +115,11 @@ export function DataTable({
     const tbody = body.current;
     if (!moveFrom || !tbody || rows.length > 100) return;
     if (!motionOn()) return;
+    if (
+      tbody.closest(".learning-workspace") &&
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     const trs = Array.from(tbody.rows);
     const height = trs[0]?.getBoundingClientRect().height ?? 0;
     trs.forEach((tr, i) => {
@@ -166,7 +127,7 @@ export function DataTable({
       const dy = from == null ? 0 : (from - 1 - i) * height;
       if (dy !== 0) {
         tr.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
-          duration: 520,
+          duration: 200,
           easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
         });
       }
@@ -207,7 +168,7 @@ export function DataTable({
         <tr>
           {bands && (
             <th scope="col" className="band">
-              side
+              {t("vế", "side")}
             </th>
           )}
           <th className="rownum" scope="col">
@@ -241,7 +202,10 @@ export function DataTable({
                   <span
                     className="col-resize"
                     aria-hidden="true"
-                    title="Drag to resize; double-click to fit"
+                    title={t(
+                      "Kéo để đổi độ rộng; bấm đúp để vừa nội dung",
+                      "Drag to resize; double-click to fit",
+                    )}
                     onPointerDown={(e) => {
                       e.preventDefault();
                       e.currentTarget.setPointerCapture(e.pointerId);
@@ -272,13 +236,13 @@ export function DataTable({
           })}
           {showFrom && (
             <th scope="col" className="from">
-              from
+              {t("nguồn", "from")}
             </th>
           )}
           {extraColumns.map((e) => (
             <th key={e.header} scope="col" className={e.dropped ? "extra dropped" : "extra"}>
               {e.header}
-              {e.dropped && <span className="type">not selected</span>}
+              {e.dropped && <span className="type">{t("không được chọn", "not selected")}</span>}
             </th>
           ))}
           {checks.map((c) => (
@@ -288,7 +252,7 @@ export function DataTable({
           ))}
           {showWhy && (
             <th scope="col" className="why">
-              why
+              {t("lý do", "why")}
             </th>
           )}
         </tr>

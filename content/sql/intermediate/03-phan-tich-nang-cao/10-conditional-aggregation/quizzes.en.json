@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-10-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does COUNT(*) FILTER (WHERE status='completed') mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "This COUNT counts only the completed orders"
+        },
+        {
+          "id": "b",
+          "text": "Filters the input of every aggregate"
+        },
+        {
+          "id": "c",
+          "text": "Counts every order"
+        },
+        {
+          "id": "d",
+          "text": "Changes the orders' status"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "SUM(CASE WHEN ... THEN 1 ELSE 0 END) can count by condition"
+        },
+        {
+          "id": "b",
+          "text": "FILTER applies to its own aggregate function"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) and SUM(...) always return 0 on an empty set"
+        },
+        {
+          "id": "d",
+          "text": "NULLIF can help avoid dividing by zero"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-03",
+      "type": "matching",
+      "prompt": "Match each concept with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "WHERE"
+        },
+        {
+          "id": "l2",
+          "text": "FILTER"
+        },
+        {
+          "id": "l3",
+          "text": "COUNT(o.order_id) after a LEFT JOIN"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Counts the non-NULL order keys"
+        },
+        {
+          "id": "r2",
+          "text": "Filters the input rows of the whole query"
+        },
+        {
+          "id": "r3",
+          "text": "Filters the input of one aggregate"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-10-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "36 completed out of 120 in total is what percentage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "30%"
+        },
+        {
+          "id": "b",
+          "text": "36%"
+        },
+        {
+          "id": "c",
+          "text": "60%"
+        },
+        {
+          "id": "d",
+          "text": "3%"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

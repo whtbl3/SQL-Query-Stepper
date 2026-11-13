@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-09-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "CTE được khai báo bằng từ khóa nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JOIN"
+        },
+        {
+          "id": "b",
+          "text": "WITH"
+        },
+        {
+          "id": "c",
+          "text": "HAVING"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn những phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CTE có tên để truy vấn chính sử dụng"
+        },
+        {
+          "id": "b",
+          "text": "Một CTE có thể đọc CTE đã khai báo trước"
+        },
+        {
+          "id": "c",
+          "text": "CTE luôn tồn tại như bảng lâu dài"
+        },
+        {
+          "id": "d",
+          "text": "CTE không mặc định nhanh hơn Subquery"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "CTE"
+        },
+        {
+          "id": "l2",
+          "text": "Derived Table"
+        },
+        {
+          "id": "l3",
+          "text": "View"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Đối tượng có định nghĩa lưu trong database"
+        },
+        {
+          "id": "r2",
+          "text": "Subquery được đặt trong FROM"
+        },
+        {
+          "id": "r3",
+          "text": "Kết quả được đặt tên bởi WITH"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "WITH RECURSIVE hiện được runner Chalkline xác nhận hỗ trợ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Chưa hỗ trợ"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

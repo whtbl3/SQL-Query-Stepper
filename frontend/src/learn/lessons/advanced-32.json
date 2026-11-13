@@ -1,0 +1,470 @@
+{
+  "unit": "advanced-32",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Bộ phận kinh doanh có hơn chục báo cáo: doanh thu theo tháng, theo thành phố, theo nhân viên, theo nhóm sản phẩm… Báo cáo nào cũng bắt đầu bằng cùng một ý: chỉ tính những đơn hàng **đã giao**, vì đơn đang chờ hay đã hủy chưa phải là doanh thu. Điều kiện `status = 'delivered'` vì thế xuất hiện ở hơn chục nơi. Rồi một ngày, ban giám đốc quyết định tính cả đơn đang giao vào doanh thu. Bạn phải sửa hơn chục câu truy vấn, và chỉ cần quên một chỗ là hai báo cáo sẽ cho hai con số khác nhau."
+      },
+      {
+        "text": "**View** giải quyết đúng vấn đề này. Một view là một câu truy vấn được **đặt tên** và lưu trong database; sau đó, bạn dùng tên đó như dùng một bảng. Quy tắc \"thế nào là doanh thu\" được viết đúng một lần, ở đúng một nơi."
+      },
+      {
+        "heading": "Tạo view đầu tiên"
+      },
+      {
+        "text": "View được tạo bằng `CREATE VIEW tên AS`, theo sau là một câu `SELECT`:"
+      },
+      {
+        "sql": "CREATE VIEW v_don_doanh_thu AS\nSELECT order_id, customer_id, employee_id, order_date, total_amount\nFROM orders\nWHERE status = 'delivered';",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Từ đây, `v_don_doanh_thu` dùng được ở mọi nơi mà một bảng dùng được trong câu `SELECT`:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM v_don_doanh_thu;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don", "doanh_thu"], ["29", "70420"]],
+        "result": true
+      },
+      {
+        "text": "Kể cả trong một phép nối:"
+      },
+      {
+        "sql": "SELECT c.city, COUNT(*) AS so_don, SUM(v.total_amount) AS doanh_thu\nFROM v_don_doanh_thu v\nJOIN customers c ON c.customer_id = v.customer_id\nGROUP BY c.city\nORDER BY doanh_thu DESC;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "so_don", "doanh_thu"],
+          ["Hà Nội", "11", "26090"],
+          ["TP. Hồ Chí Minh", "7", "21410"],
+          ["Đà Nẵng", "5", "14200"],
+          ["Nha Trang", "4", "6990"],
+          ["Cần Thơ", "1", "990"],
+          ["Hải Phòng", "1", "740"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Câu truy vấn ngắn hơn, và quan trọng hơn, nó không cần biết doanh thu được định nghĩa thế nào: điều đó đã nằm trong view. Tiền tố `v_` là một quy ước đặt tên phổ biến, giúp người đọc phân biệt ngay view với bảng."
+      },
+      {
+        "heading": "View không chứa dữ liệu"
+      },
+      {
+        "figure": "advanced-32/view",
+        "alt": "View doanh_thu_thang chỉ lưu câu truy vấn trên orders và order_items, không lưu dòng; mỗi lần đọc view, câu truy vấn chạy lại trên bảng gốc nên kết quả đổi theo dữ liệu"
+      },
+      {
+        "text": "Một view **không phải** là một bản sao dữ liệu. Database chỉ lưu câu truy vấn; mỗi khi bạn đọc view, câu truy vấn đó được chạy lại trên dữ liệu hiện tại. Hãy thử chuyển đơn hàng 34, đang giao, sang trạng thái đã giao, trong một transaction để có thể hoàn tác:"
+      },
+      {
+        "sql": "BEGIN TRANSACTION;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "UPDATE orders\nSET status = 'delivered', delivered_date = DATE '2025-12-02'\nWHERE order_id = 34;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM v_don_doanh_thu;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don", "doanh_thu"], ["30", "71020"]],
+        "result": true
+      },
+      {
+        "sql": "ROLLBACK;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Không ai sửa view, nhưng nó đã thấy ngay đơn hàng 34: 30 đơn thay vì 29. Sau `ROLLBACK`, nó lại thấy 29 đơn. Đây là khác biệt cốt lõi giữa một view và một bảng tạo bằng `CREATE TABLE … AS SELECT` ở bài A02: bảng là một **bức ảnh chụp** dữ liệu tại một thời điểm, còn view là một **cửa sổ** luôn nhìn vào dữ liệu hiện tại."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Khi bạn đọc một view, hệ quản trị làm gì? Hãy theo dõi câu truy vấn doanh thu theo thành phố ở trên."
+      },
+      {
+        "text": "**Bước 1 – Thay tên view bằng định nghĩa của nó.** Hệ quản trị viết lại câu truy vấn, đặt định nghĩa của `v_don_doanh_thu` vào đúng chỗ của nó, như một bảng dẫn xuất ở bài I22. Câu truy vấn sau là những gì hệ quản trị thực sự chạy, và nó cho đúng kết quả của câu truy vấn trên view:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "so_don", "doanh_thu"],
+          ["Hà Nội", "11", "26090"],
+          ["TP. Hồ Chí Minh", "7", "21410"],
+          ["Đà Nẵng", "5", "14200"],
+          ["Nha Trang", "4", "6990"],
+          ["Cần Thơ", "1", "990"],
+          ["Hải Phòng", "1", "740"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – Tối ưu như mọi câu truy vấn khác.** Bộ tối ưu không đối xử đặc biệt với view: nó đẩy điều kiện của view xuống sát chỗ đọc bảng, và chỉ đọc những cột cần dùng. Trong kế hoạch thực thi, view biến mất; chỉ còn bảng `orders` với điều kiện `status = 'delivered'`:"
+      },
+      {
+        "text": "**Kế hoạch thực thi**"
+      },
+      {
+        "plain": "╭─ Order By ────────────────────────────╮\n│ Order By: doanh_thu DESC              │\n│ ~4 rows                               │\n╰───────────────────┬───────────────────╯\n╭─ Hash Group By ───┴───────────────────╮\n│ Groups: #0                            │\n│ Aggregates: count_star(), sum(#1)     │\n│ ~4 rows                               │\n╰───────────────────┬───────────────────╯\n╭─ Projection ──────┴───────────────────╮\n│ Projections: city, total_amount       │\n│ ~10 rows                              │\n╰───────────────────┬───────────────────╯\n╭─ Hash Join ───────┴───────────────────╮\n│ Join Type: INNER                      │\n│ Conditions: customer_id = customer_id │\n│ ~10 rows                              │\n╰───────────────────┬───────────────────╯\n                    ├──────────────────────────────────────╮\n╭─ Seq Scan ────────┴───────────────────╮  ╭─ Seq Scan ────┴───────────────╮\n│ Table: memory.main.customers          │  │ Table: memory.main.orders     │\n│ Type: Sequential Scan                 │  │ Type: Sequential Scan         │\n│ Projections: customer_id, city        │  │ Projections: customer_id,     │\n│ Filters: customer_id <= 14            │  │              total_amount     │\n│ ~15 rows                              │  │ Filters: status = 'delivered' │\n╰───────────────────────────────────────╯  │ ~10 rows                      │\n                                           ╰───────────────────────────────╯"
+      },
+      {
+        "text": "Để ý rằng `employee_id` và `order_date` có trong view nhưng không được đọc, vì câu truy vấn không dùng tới chúng. Dùng view vì thế không làm câu truy vấn chậm đi: nó chỉ là một cách viết gọn hơn của cùng một câu truy vấn."
+      },
+      {
+        "heading": "Đặt tên cột và view dựa trên view"
+      },
+      {
+        "text": "Mỗi cột của view phải có một tên rõ ràng. Với các cột lấy thẳng từ bảng, tên cột của bảng được dùng lại; với các biểu thức như `SUM(total_amount)`, hãy luôn đặt tên bằng `AS`, vì đó sẽ là tên mà mọi người dùng view nhìn thấy. Một view cũng có thể được xây trên một view khác:"
+      },
+      {
+        "sql": "CREATE VIEW v_doanh_thu_khach AS\nSELECT customer_id,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM v_don_doanh_thu\nGROUP BY customer_id;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "SELECT customer_id, so_don, doanh_thu\nFROM v_doanh_thu_khach\nORDER BY doanh_thu DESC\nLIMIT 3;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "so_don", "doanh_thu"],
+          ["6", "3", "13540"],
+          ["9", "2", "10580"],
+          ["8", "3", "10290"]
+        ],
+        "result": true
+      },
+      {
+        "text": "`v_doanh_thu_khach` dựa trên `v_don_doanh_thu`, nên nó thừa hưởng định nghĩa doanh thu của view kia. Khi định nghĩa đó thay đổi, mọi view xây trên nó tự động thay đổi theo."
+      },
+      {
+        "note": "**Lưu ý.** Đừng đặt `ORDER BY` trong định nghĩa view với hy vọng mọi người đọc view sẽ nhận được dữ liệu đã sắp xếp. Hãy coi một view như một bảng: các dòng không có thứ tự nào được bảo đảm, và người dùng view tự sắp xếp khi cần, như ở câu truy vấn trên. SQL Server còn không cho phép `ORDER BY` trong view, trừ vài trường hợp đặc biệt."
+      },
+      {
+        "heading": "Sửa và xóa view"
+      },
+      {
+        "text": "Để thay đổi định nghĩa của một view, dùng `CREATE OR REPLACE VIEW`. Chẳng hạn, thêm cột phương thức thanh toán vào `v_don_doanh_thu`:"
+      },
+      {
+        "sql": "CREATE OR REPLACE VIEW v_don_doanh_thu AS\nSELECT order_id, customer_id, employee_id, order_date, total_amount,\n       payment_method\nFROM orders\nWHERE status = 'delivered';",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Một view không còn dùng nữa thì xóa bằng `DROP VIEW`; cũng như với bảng, `DROP VIEW IF EXISTS` không báo lỗi khi view không tồn tại:"
+      },
+      {
+        "sql": "CREATE VIEW v_thu AS SELECT order_id FROM orders;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "DROP VIEW IF EXISTS v_thu;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Xóa một view không bao giờ xóa dữ liệu: view không có dữ liệu nào để xóa."
+      },
+      {
+        "note": "**Trên các hệ khác.** `CREATE VIEW` và `DROP VIEW` viết giống nhau ở mọi hệ phổ biến. `CREATE OR REPLACE VIEW` có trên PostgreSQL, MySQL và Oracle; SQL Server dùng `CREATE OR ALTER VIEW`. PostgreSQL chỉ cho `CREATE OR REPLACE` khi các cột cũ giữ nguyên tên và kiểu, và cột mới được thêm vào cuối, như ở ví dụ trên; muốn thay đổi nhiều hơn, bạn phải xóa view rồi tạo lại."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "View cho phép viết một câu truy vấn một lần và dùng lại ở mọi nơi:"
+      },
+      {
+        "text": "- `CREATE VIEW tên AS SELECT …` lưu một câu truy vấn dưới một cái tên; sau đó, view được dùng như một bảng trong `SELECT`;\n- view không chứa dữ liệu: mỗi lần đọc, câu truy vấn của nó chạy lại trên dữ liệu hiện tại;\n- khi chạy, hệ quản trị thay view bằng định nghĩa của nó rồi tối ưu như mọi câu truy vấn khác, nên dùng view không làm chậm câu truy vấn;\n- hãy đặt tên rõ ràng cho mọi cột của view, nhất là các biểu thức; đừng dựa vào `ORDER BY` trong view;\n- view có thể xây trên view khác, và thừa hưởng định nghĩa của nó;\n- `CREATE OR REPLACE VIEW` thay đổi định nghĩa; `DROP VIEW` xóa view mà không đụng tới dữ liệu."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Một view lưu gì trong database?",
+        "options": [
+          {
+            "text": "Một bản sao kết quả tại thời điểm tạo view",
+            "why": "Vì vậy view luôn phản ánh dữ liệu hiện tại."
+          },
+          {
+            "text": "Câu truy vấn định nghĩa nó; kết quả được tính lại mỗi khi view được đọc",
+            "correct": true,
+            "why": "Vì vậy view luôn phản ánh dữ liệu hiện tại."
+          },
+          {
+            "text": "Một index trên các bảng mà nó dùng",
+            "why": "Vì vậy view luôn phản ánh dữ liệu hiện tại."
+          },
+          {
+            "text": "Không lưu gì cả; view mất đi khi đóng phiên làm việc",
+            "why": "Vì vậy view luôn phản ánh dữ liệu hiện tại."
+          }
+        ]
+      },
+      {
+        "question": "View `v_don_doanh_thu` được tạo khi có 29 đơn đã giao. Sau đó, một đơn khác chuyển sang trạng thái đã giao. `SELECT COUNT(*) FROM v_don_doanh_thu` trả về bao nhiêu?",
+        "options": [
+          {
+            "text": "29, vì view được tạo khi có 29 đơn",
+            "why": "View chạy lại câu truy vấn của nó trên dữ liệu hiện tại. Một bảng tạo bằng `CREATE TABLE … AS SELECT` thì vẫn chỉ có 29 dòng."
+          },
+          {
+            "text": "30",
+            "correct": true,
+            "why": "View chạy lại câu truy vấn của nó trên dữ liệu hiện tại. Một bảng tạo bằng `CREATE TABLE … AS SELECT` thì vẫn chỉ có 29 dòng."
+          },
+          {
+            "text": "Báo lỗi, vì view cần được tạo lại",
+            "why": "View chạy lại câu truy vấn của nó trên dữ liệu hiện tại. Một bảng tạo bằng `CREATE TABLE … AS SELECT` thì vẫn chỉ có 29 dòng."
+          },
+          {
+            "text": "0",
+            "why": "View chạy lại câu truy vấn của nó trên dữ liệu hiện tại. Một bảng tạo bằng `CREATE TABLE … AS SELECT` thì vẫn chỉ có 29 dòng."
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn **thêm** một cột vào view `v_don_doanh_thu` đã có. Câu lệnh nào phù hợp?",
+        "options": [
+          {
+            "text": "`ALTER TABLE v_don_doanh_thu ADD COLUMN payment_method VARCHAR;`",
+            "why": "Các cột của view đến từ câu `SELECT` định nghĩa nó, nên muốn thêm cột thì phải viết lại câu `SELECT` đó."
+          },
+          {
+            "text": "`CREATE OR REPLACE VIEW v_don_doanh_thu AS SELECT …, payment_method FROM orders WHERE status = 'delivered';`",
+            "correct": true,
+            "why": "Các cột của view đến từ câu `SELECT` định nghĩa nó, nên muốn thêm cột thì phải viết lại câu `SELECT` đó."
+          },
+          {
+            "text": "`INSERT INTO v_don_doanh_thu (payment_method) …`",
+            "why": "Các cột của view đến từ câu `SELECT` định nghĩa nó, nên muốn thêm cột thì phải viết lại câu `SELECT` đó."
+          },
+          {
+            "text": "`UPDATE v_don_doanh_thu SET payment_method = …`",
+            "why": "Các cột của view đến từ câu `SELECT` định nghĩa nó, nên muốn thêm cột thì phải viết lại câu `SELECT` đó."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao dùng view thường **không** làm câu truy vấn chậm hơn so với viết thẳng câu truy vấn gốc?",
+        "options": [
+          {
+            "text": "Vì view được lưu sẵn kết quả",
+            "why": "Trong kế hoạch thực thi, view biến mất, chỉ còn các bảng gốc."
+          },
+          {
+            "text": "Vì hệ quản trị thay view bằng định nghĩa của nó, rồi tối ưu cả câu truy vấn như bình thường",
+            "correct": true,
+            "why": "Trong kế hoạch thực thi, view biến mất, chỉ còn các bảng gốc."
+          },
+          {
+            "text": "Vì view luôn có index",
+            "why": "Trong kế hoạch thực thi, view biến mất, chỉ còn các bảng gốc."
+          },
+          {
+            "text": "Vì view chỉ đọc 10 dòng đầu",
+            "why": "Trong kế hoạch thực thi, view biến mất, chỉ còn các bảng gốc."
+          }
+        ]
+      },
+      {
+        "question": "Lợi ích lớn nhất của việc đặt quy tắc \"doanh thu chỉ tính đơn đã giao\" vào một view là gì?",
+        "options": [
+          {
+            "text": "Báo cáo chạy nhanh hơn",
+            "why": "Đây là lý do chính để dùng view: một định nghĩa duy nhất cho mọi người."
+          },
+          {
+            "text": "Quy tắc được viết ở đúng một nơi; khi nó thay đổi, chỉ cần sửa view, và mọi báo cáo dùng view đều thay đổi theo",
+            "correct": true,
+            "why": "Đây là lý do chính để dùng view: một định nghĩa duy nhất cho mọi người."
+          },
+          {
+            "text": "Dữ liệu được bảo vệ khỏi việc bị xóa",
+            "why": "Đây là lý do chính để dùng view: một định nghĩa duy nhất cho mọi người."
+          },
+          {
+            "text": "Không cần dùng `WHERE` nữa",
+            "why": "Đây là lý do chính để dùng view: một định nghĩa duy nhất cho mọi người."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Danh bạ khách hàng sạch",
+        "task": [
+          {
+            "text": "Dữ liệu khách hàng có tên thừa khoảng trắng và email lúc hoa lúc thường. Thay vì bắt mọi báo cáo tự làm sạch, hãy tạo view `v_danh_ba_khach` gồm: `customer_id`, `ho_ten` (họ tên đã bỏ khoảng trắng ở hai đầu), `email` (đã chuẩn hóa thành chữ thường, không khoảng trắng ở hai đầu), `phone`, `city`. Sau đó, dùng view để liệt kê khách hàng ở Hà Nội."
+          }
+        ],
+        "tables": [],
+        "hint": "các biểu thức trong view cần tên cột rõ ràng bằng `AS`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_danh_ba_khach AS\nSELECT customer_id,\n       TRIM(full_name) AS ho_ten,\n       LOWER(TRIM(email)) AS email,\n       phone,\n       city\nFROM customers;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT customer_id, ho_ten, email, phone\nFROM v_danh_ba_khach\nWHERE city = 'Hà Nội'\nORDER BY customer_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["customer_id", "ho_ten", "email", "phone"],
+              ["1", "Nguyễn Văn An", "an.nguyen@mail.vn", "0901234567"],
+              ["4", "PHẠM THỊ DUNG", "dung.pham@mail.vn", "0987654321"],
+              ["8", "Bùi Thị Hạnh", "hanh.bui@mail.vn", "0934567812"],
+              ["12", "Trương Thị Ngân", "ngan.truong@mail.vn", "0956781234"],
+              ["15", "Lâm Văn Sơn", "son.lam@mail.vn", "0989012345"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Email của Phạm Thị Dung, vốn được lưu là `'Dung.Pham@Mail.vn'`, giờ hiện ra ở dạng chữ thường, mà dữ liệu gốc không hề bị sửa. Lưu ý rằng view chỉ làm sạch những gì hàm có thể làm: tên viết hoa toàn bộ như \"PHẠM THỊ DUNG\" vẫn giữ nguyên. Còn nếu muốn sửa tận gốc, cách đúng vẫn là làm sạch dữ liệu và thêm ràng buộc, như ở chương trước."
+          }
+        ]
+      },
+      {
+        "title": "Doanh thu theo tháng",
+        "task": [
+          {
+            "text": "Tạo view `v_doanh_thu_thang` dựa trên `v_don_doanh_thu`, gồm các cột `nam`, `thang`, `so_don`, `doanh_thu`. Dùng nó để xem doanh thu các tháng của năm 2025, sắp theo tháng."
+          }
+        ],
+        "tables": [],
+        "hint": "`EXTRACT(YEAR FROM …)` và `EXTRACT(MONTH FROM …)`; trong `GROUP BY`, viết lại đầy đủ các biểu thức.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE VIEW v_doanh_thu_thang AS\nSELECT EXTRACT(YEAR FROM order_date) AS nam,\n       EXTRACT(MONTH FROM order_date) AS thang,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu\nFROM v_don_doanh_thu\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT nam, thang, so_don, doanh_thu\nFROM v_doanh_thu_thang\nWHERE nam = 2025\nORDER BY thang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["nam", "thang", "so_don", "doanh_thu"],
+              ["2025", "1", "2", "2190"],
+              ["2025", "2", "1", "640"],
+              ["2025", "4", "1", "1890"],
+              ["2025", "5", "2", "1580"],
+              ["2025", "6", "1", "1190"],
+              ["2025", "7", "1", "5990"],
+              ["2025", "8", "1", "470"],
+              ["2025", "9", "1", "590"],
+              ["2025", "10", "1", "9110"],
+              ["2025", "11", "2", "4820"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Năm 2025 có 10 tháng có doanh thu; tháng 3 và tháng 12 không có đơn nào đã giao. Nếu báo cáo cần đủ 12 tháng, bạn có thể nối view với bảng lịch `months` như ở bài I36."
+          }
+        ]
+      },
+      {
+        "title": "Quy tắc thay đổi",
+        "task": [
+          {
+            "text": "Ban giám đốc quyết định tính cả những đơn **đang giao** (`'shipping'`) vào doanh thu. Hãy sửa đúng một view để áp dụng quy tắc mới, rồi xem lại doanh thu tháng 11 và tháng 12 năm 2025 qua `v_doanh_thu_thang`, mà không sửa view đó."
+          }
+        ],
+        "tables": [],
+        "hint": "`v_doanh_thu_thang` dựa trên `v_don_doanh_thu`. Giữ nguyên các cột cũ của view khi viết lại.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE OR REPLACE VIEW v_don_doanh_thu AS\nSELECT order_id, customer_id, employee_id, order_date, total_amount,\n       payment_method\nFROM orders\nWHERE status IN ('delivered', 'shipping');",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT nam, thang, so_don, doanh_thu\nFROM v_doanh_thu_thang\nWHERE nam = 2025 AND thang >= 11\nORDER BY thang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["nam", "thang", "so_don", "doanh_thu"],
+              ["2025", "11", "3", "5420"],
+              ["2025", "12", "1", "5990"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Tháng 11 giờ có 3 đơn với doanh thu 5420, thay vì 2 đơn và 4820; tháng 12 lần đầu có doanh thu, 5990, từ đơn hàng 35 đang được giao. Bạn chỉ sửa một view, nhưng `v_doanh_thu_thang`, `v_doanh_thu_khach` và mọi báo cáo khác dựa trên `v_don_doanh_thu` đều đã áp dụng quy tắc mới. Đó chính là lời hứa ở đầu bài: một quy tắc, một nơi."
+          }
+        ]
+      }
+    ]
+  }
+}

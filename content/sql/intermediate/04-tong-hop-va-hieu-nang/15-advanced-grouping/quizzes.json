@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-15-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "ROLLUP(channel,status) thêm các cấp nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chi tiết, tổng theo channel, tổng toàn bộ"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ chi tiết"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ tổng theo status"
+        },
+        {
+          "id": "d",
+          "text": "Không có tổng toàn bộ"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CUBE tạo mọi tổ hợp chiều nhóm"
+        },
+        {
+          "id": "b",
+          "text": "GROUPING SETS cho phép chọn cấp nhóm"
+        },
+        {
+          "id": "c",
+          "text": "GROUPING giúp phân biệt NULL tổng hợp"
+        },
+        {
+          "id": "d",
+          "text": "ROLLUP và CUBE luôn giống nhau"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ROLLUP"
+        },
+        {
+          "id": "l2",
+          "text": "CUBE"
+        },
+        {
+          "id": "l3",
+          "text": "GROUPING SETS"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Các cấp do tác giả chọn"
+        },
+        {
+          "id": "r2",
+          "text": "Tổng phụ theo thứ bậc"
+        },
+        {
+          "id": "r3",
+          "text": "Mọi tổ hợp chiều"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-15-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Cú pháp ROLLUP đã có trong allowlist runner Chalkline hiện tại?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Chưa"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "unit": "basic-32",
+  "legacy": true,
+  "minutes": 2,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Cửa hàng có bao nhiêu khách hàng?\" \"Tháng này có bao nhiêu đơn bị hủy?\" Ở các chương trước, để trả lời những câu hỏi như vậy, bạn phải chạy câu lệnh rồi tự đếm số dòng trong kết quả. Với 15 khách hàng thì còn đếm được. Với 15 triệu khách hàng thì hoàn toàn không thể."
+      },
+      {
+        "text": "Đã đến lúc để database làm việc đếm thay bạn. Bài này giới thiệu `COUNT`, hàm đầu tiên trong một nhóm hàm mới và rất quan trọng: **hàm tổng hợp**."
+      },
+      {
+        "heading": "Hàm tổng hợp khác gì hàm thường?"
+      },
+      {
+        "text": "Các hàm ở chương trước, như `UPPER` hay `ROUND`, tính **trên từng dòng**: 15 dòng đi vào thì 15 dòng đi ra. **Hàm tổng hợp** (aggregate function) thì tính **trên nhiều dòng cùng lúc**: 15 dòng đi vào, nhưng chỉ **một** giá trị đi ra."
+      },
+      {
+        "text": "Chương này giới thiệu năm hàm tổng hợp phổ biến nhất: `COUNT` (đếm), `SUM` (tổng), `AVG` (trung bình), `MIN` (nhỏ nhất) và `MAX` (lớn nhất)."
+      },
+      {
+        "heading": "COUNT(*): đếm số dòng"
+      },
+      {
+        "text": "`COUNT(*)` đếm số dòng:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_khach\nFROM customers;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_khach"], ["15"]],
+        "result": true
+      },
+      {
+        "text": "Kết hợp với `WHERE`, bạn đếm được những dòng thỏa một điều kiện. `WHERE` lọc trước, rồi `COUNT` mới đếm những gì còn lại:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_khach_ha_noi\nFROM customers\nWHERE city = 'Hà Nội';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_khach_ha_noi"], ["5"]],
+        "result": true
+      },
+      {
+        "text": "Nếu không có dòng nào thỏa điều kiện, `COUNT(*)` trả về **0**, chứ không phải `NULL` hay một bảng rỗng."
+      },
+      {
+        "note": "**Lưu ý.** Hãy luôn đặt alias cho hàm tổng hợp. Nếu không, hệ thống sẽ tự đặt tên cột, chẳng hạn `count_star()`, vừa khó đọc vừa khác nhau giữa các hệ."
+      },
+      {
+        "heading": "Nhiều hàm tổng hợp trong một câu lệnh"
+      },
+      {
+        "text": "Bạn có thể đặt nhiều hàm tổng hợp, thậm chí kết hợp chúng với phép tính, trong cùng một `SELECT`:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don_da_giao, COUNT(*) * 1.0 / 38 AS ti_le\nFROM orders\nWHERE status = 'delivered';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don_da_giao", "ti_le"], ["29", "0.7631578947368421"]],
+        "result": true
+      },
+      {
+        "heading": "Không trộn cột thường với hàm tổng hợp"
+      },
+      {
+        "text": "Thử đặt cột `city` cạnh `COUNT(*)`:"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: column \"city\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"city\") if the exact value of \"city\" is not important."
+      },
+      {
+        "text": "Hệ thống báo lỗi, và lý do rất dễ hiểu: kết quả của `COUNT(*)` chỉ có **một dòng**, trong khi cột `city` có 15 giá trị. Hệ thống không biết nên hiển thị thành phố nào cạnh con số 15. Nếu điều bạn thật sự muốn là \"đếm số khách **theo từng thành phố**\", bạn cần mệnh đề `GROUP BY`, sẽ học ở bài B41."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem câu lệnh đếm số đơn bị hủy:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don_huy\nFROM orders\nWHERE status = 'cancelled';"
+      },
+      {
+        "text": "**Bước 1 – FROM orders.** Hệ thống lấy toàn bộ 38 đơn hàng."
+      },
+      {
+        "text": "**Bước 2 – WHERE status = 'cancelled'.** Còn lại 4 dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "status"],
+          ["6", "cancelled"],
+          ["12", "cancelled"],
+          ["22", "cancelled"],
+          ["30", "cancelled"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – Tổng hợp với COUNT(\\*).** 4 dòng được gom lại thành **một dòng duy nhất**, chứa con số 4."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don_huy"], ["4"]]
+      },
+      {
+        "heading": "Đếm trên đúng bảng"
+      },
+      {
+        "text": "Câu hỏi \"cửa hàng có bao nhiêu đơn hàng?\" phải được đếm trên bảng `orders`, nơi mỗi đơn là một dòng: kết quả là 38. Nếu bạn đếm trên `order_items`, bạn nhận về số **dòng hàng**, vì một đơn có thể gồm nhiều sản phẩm:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_dong_hang\nFROM order_items;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dong_hang"], ["65"]],
+        "result": true
+      },
+      {
+        "text": "Khi một con số trông \"lạ\", hãy thay `COUNT(*)` bằng `SELECT *` và chạy lại, để tận mắt xem những dòng nào đang được đếm."
+      },
+      {
+        "note": "**Trên các hệ khác.** Trên MySQL với chế độ cũ (khi tắt tùy chọn `ONLY_FULL_GROUP_BY`), câu `SELECT city, COUNT(*) FROM customers` không báo lỗi, mà trả về một thành phố **bất kỳ** cạnh con số 15, rất dễ gây hiểu nhầm. MySQL 8 ở chế độ mặc định, PostgreSQL, SQL Server và môi trường học đều báo lỗi câu này."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`COUNT` là bước đầu tiên để database \"trả lời bằng con số\". Hãy nhớ:"
+      },
+      {
+        "text": "- hàm tổng hợp gom nhiều dòng thành một giá trị;\n- `COUNT(*)` đếm số dòng; kết hợp `WHERE` để đếm các dòng thỏa điều kiện;\n- không có dòng nào để đếm thì `COUNT(*)` trả về 0;\n- luôn đặt alias cho hàm tổng hợp;\n- không đặt cột thường cạnh hàm tổng hợp khi chưa có `GROUP BY`;\n- đếm trên đúng bảng: số đơn ở `orders`, số dòng hàng ở `order_items`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Có 2 khách ở Nha Trang. Kết quả của câu lệnh sau có bao nhiêu **dòng**, và giá trị là gì?",
+        "sql": "SELECT COUNT(*) AS so_khach\nFROM customers\nWHERE city = 'Nha Trang';",
+        "options": [
+          {
+            "text": "2 dòng, mỗi dòng một khách",
+            "why": "Hàm tổng hợp gom các dòng đã lọc thành một dòng duy nhất."
+          },
+          {
+            "text": "1 dòng, giá trị 2",
+            "correct": true,
+            "why": "Hàm tổng hợp gom các dòng đã lọc thành một dòng duy nhất."
+          },
+          {
+            "text": "1 dòng, giá trị 15",
+            "why": "Hàm tổng hợp gom các dòng đã lọc thành một dòng duy nhất."
+          },
+          {
+            "text": "2 dòng, mỗi dòng giá trị 1",
+            "why": "Hàm tổng hợp gom các dòng đã lọc thành một dòng duy nhất."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_khach"], ["2"]]
+          }
+        ]
+      },
+      {
+        "question": "Không có đơn hàng nào có trạng thái `returned`. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_don\nFROM orders\nWHERE status = 'returned';",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "`COUNT(*)` luôn trả về đúng một dòng; không có gì để đếm thì kết quả là 0."
+          },
+          {
+            "text": "0",
+            "correct": true,
+            "why": "`COUNT(*)` luôn trả về đúng một dòng; không có gì để đếm thì kết quả là 0."
+          },
+          {
+            "text": "Không có dòng nào",
+            "why": "`COUNT(*)` luôn trả về đúng một dòng; không có gì để đếm thì kết quả là 0."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "`COUNT(*)` luôn trả về đúng một dòng; không có gì để đếm thì kết quả là 0."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_don"], ["0"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT status, COUNT(*) AS so_don\nFROM orders;",
+        "options": [
+          {
+            "text": "4 dòng, mỗi trạng thái một dòng",
+            "why": "Cột `status` không nằm trong hàm tổng hợp và câu lệnh chưa có `GROUP BY`, nên hệ thống không biết hiển thị trạng thái nào cạnh con số 38."
+          },
+          {
+            "text": "1 dòng với một trạng thái bất kỳ và số 38",
+            "why": "Cột `status` không nằm trong hàm tổng hợp và câu lệnh chưa có `GROUP BY`, nên hệ thống không biết hiển thị trạng thái nào cạnh con số 38."
+          },
+          {
+            "text": "Thông báo lỗi",
+            "correct": true,
+            "why": "Cột `status` không nằm trong hàm tổng hợp và câu lệnh chưa có `GROUP BY`, nên hệ thống không biết hiển thị trạng thái nào cạnh con số 38."
+          },
+          {
+            "text": "38 dòng",
+            "why": "Cột `status` không nằm trong hàm tổng hợp và câu lệnh chưa có `GROUP BY`, nên hệ thống không biết hiển thị trạng thái nào cạnh con số 38."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: column \"status\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"status\") if the exact value of \"status\" is not important."
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn biết cửa hàng có bao nhiêu **đơn hàng**. Câu lệnh nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT COUNT(*) FROM order_items;`",
+            "why": "Mỗi đơn là một dòng của `orders`. Bảng `order_items` có nhiều dòng cho một đơn, nên A cho 65 thay vì 38."
+          },
+          {
+            "text": "`SELECT COUNT(*) FROM orders;`",
+            "correct": true,
+            "why": "Mỗi đơn là một dòng của `orders`. Bảng `order_items` có nhiều dòng cho một đơn, nên A cho 65 thay vì 38."
+          },
+          {
+            "text": "`SELECT COUNT(*) FROM customers;`",
+            "why": "Mỗi đơn là một dòng của `orders`. Bảng `order_items` có nhiều dòng cho một đơn, nên A cho 65 thay vì 38."
+          },
+          {
+            "text": "`SELECT COUNT(order_id) FROM products;`",
+            "why": "Mỗi đơn là một dòng của `orders`. Bảng `order_items` có nhiều dòng cho một đơn, nên A cho 65 thay vì 38."
+          }
+        ]
+      },
+      {
+        "question": "Hàm tổng hợp khác hàm thường (như `UPPER`, `ROUND`) ở điểm nào?",
+        "options": [
+          {
+            "text": "Hàm tổng hợp chỉ dùng được với số",
+            "why": "Đó là lý do hàm tổng hợp không đứng chung được với cột thường khi chưa có `GROUP BY`."
+          },
+          {
+            "text": "Hàm tổng hợp tính trên nhiều dòng và trả về một giá trị, còn hàm thường tính trên từng dòng",
+            "correct": true,
+            "why": "Đó là lý do hàm tổng hợp không đứng chung được với cột thường khi chưa có `GROUP BY`."
+          },
+          {
+            "text": "Hàm tổng hợp phải đặt trong `WHERE`",
+            "why": "Đó là lý do hàm tổng hợp không đứng chung được với cột thường khi chưa có `GROUP BY`."
+          },
+          {
+            "text": "Không có khác biệt",
+            "why": "Đó là lý do hàm tổng hợp không đứng chung được với cột thường khi chưa có `GROUP BY`."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Số đơn đã giao",
+        "task": [
+          {
+            "text": "Cửa hàng đã giao thành công bao nhiêu đơn hàng? Đặt tên cột kết quả là `so_don_da_giao`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT COUNT(*) AS so_don_da_giao\nFROM orders\nWHERE status = 'delivered'",
+        "names": ["so_don_da_giao"],
+        "hint": "đếm trên bảng `orders`, sau khi lọc `status = 'delivered'`.",
+        "result": {
+          "table": [["so_don_da_giao"], ["29"]]
+        },
+        "preview": {
+          "columns": ["so_don_da_giao"],
+          "rows": [["7"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 29 đơn đã giao. Nếu quên `WHERE`, bạn sẽ nhận con số 38, là tổng số đơn, gồm cả đơn đã hủy và đơn chưa giao."
+          }
+        ]
+      },
+      {
+        "title": "Nhân viên kinh doanh lương từ 15 triệu",
+        "task": [
+          {
+            "text": "Phòng Kinh doanh (2) có bao nhiêu nhân viên lương từ 15000 trở lên? Đặt tên cột kết quả là `so_nhan_vien`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT COUNT(*) AS so_nhan_vien\nFROM employees\nWHERE department_id = 2 AND salary >= 15000",
+        "names": ["so_nhan_vien"],
+        "hint": "hai điều kiện ghép bằng `AND`; đếm sau khi lọc.",
+        "result": {
+          "table": [["so_nhan_vien"], ["4"]]
+        },
+        "preview": {
+          "columns": ["so_nhan_vien"],
+          "rows": [["0"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 4 người. Nếu viết `salary > 15000`, bạn chỉ nhận được 2, vì hai nhân viên lương đúng 15000 bị loại."
+          }
+        ]
+      },
+      {
+        "title": "Số dòng hàng của đơn lớn nhất",
+        "task": [
+          {
+            "text": "Đơn hàng số 5 gồm bao nhiêu **dòng hàng**, tức là bao nhiêu sản phẩm khác nhau? Đặt tên cột kết quả là `so_dong_hang`."
+          }
+        ],
+        "tables": ["order_items"],
+        "reference": "SELECT COUNT(*) AS so_dong_hang\nFROM order_items\nWHERE order_id = 5",
+        "names": ["so_dong_hang"],
+        "hint": "thông tin từng sản phẩm trong đơn nằm ở bảng `order_items`.",
+        "result": {
+          "table": [["so_dong_hang"], ["5"]]
+        },
+        "preview": {
+          "columns": ["so_dong_hang"],
+          "rows": [["2"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Đơn 5 có 5 dòng hàng. Đừng nhầm số dòng hàng với **tổng số lượng** sản phẩm: đơn 5 có 5 loại sản phẩm, nhưng tổng cộng 9 chiếc. Tính tổng số lượng cần đến `SUM`, bạn sẽ học ở bài B34."
+          }
+        ]
+      }
+    ]
+  }
+}

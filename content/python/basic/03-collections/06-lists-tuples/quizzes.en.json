@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-lists-tuples-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does `scores[0]` read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The first item"
+        },
+        {
+          "id": "b",
+          "text": "The second item"
+        },
+        {
+          "id": "c",
+          "text": "The last item"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

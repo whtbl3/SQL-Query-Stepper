@@ -7,6 +7,8 @@ from typing import Any
 
 import duckdb
 
+from .errors import NotSelect
+
 RID = "__rid"
 MAX_ROWS = 1000
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -27,8 +29,9 @@ class ParsedTable:
     types: list[str] | None = None
 
 
-_INTEGER = re.compile(r"^-?\d+$")
-_DECIMAL = re.compile(r"^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$")
+# A leading zero before another digit makes a code, such as a phone number: text, not a number.
+_INTEGER = re.compile(r"^-?(0|[1-9]\d*)$")
+_DECIMAL = re.compile(r"^-?((0|[1-9]\d*)(\.\d*)?|\.\d+)([eE][-+]?\d+)?$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A date and a time of day ("2026-10-01 08:30:00", "2026-10-01T08:30", seconds and
 # fractions optional), maybe with a zone ("Z", "+07:00"); a plain date may be mixed in
@@ -241,6 +244,17 @@ class Engine:
     def _table_names(self) -> list[str]:
         names = [r[0] for r in self.con.execute("SHOW TABLES").fetchall()]
         return [n for n in names if not n.startswith("__cte_")]
+
+    def validate(self, sql: str) -> None:
+        """DuckDB's own verdict on a query as written (spec 047): it must read as exactly one
+        SELECT statement and bind on the loaded tables, or DuckDB's error is raised. Called
+        only after the SELECT-only check on the parsed tree; this checks DuckDB agrees."""
+        statements = self.con.extract_statements(sql)
+        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+            raise NotSelect("Only SELECT queries can be stepped through.")
+        # Bound, not run: errors found only while running (a subquery giving many rows) are
+        # left to the steps, which say which row caused them.
+        self.con.sql(statements[0].query)
 
     def run(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
         result = self.con.execute(sql)

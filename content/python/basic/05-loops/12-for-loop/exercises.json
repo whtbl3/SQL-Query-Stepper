@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-for-loop-ex-01",
+      "type": "python_code",
+      "title": "Duyệt danh sách với for",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc một dòng số phút đọc sách, cách nhau bằng khoảng trắng. Dùng for để cộng và in tổng đúng một lần. Dòng rỗng cho 0.",
+      "difficulty": "easy",
+      "starter_code": "minutes = list(map(int, input().split()))\npass  # TODO\n",
+      "hints": [
+        "Khởi tạo tổng trước vòng lặp.",
+        "Đặt print sau vòng lặp."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "12 8 15\n",
+      "public_examples": [
+        {
+          "stdin": "12 8 15\n",
+          "stdout": "35\n"
+        }
+      ]
+    }
+  ]
+}

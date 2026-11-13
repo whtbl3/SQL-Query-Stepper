@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-04-ex-01",
+      "type": "sql_read_only",
+      "title": "Customer list",
+      "instructions": "Context: Chalkline Store's customer care team needs a list of customers.\nTask: Take the two columns `customer_id` and `name` from the `customers` table, in that order. Row order does not matter.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id\nFROM customers;",
+      "hints": [
+        "After SELECT, columns are separated by commas.",
+        "The starter query only has customer_id. Add one more column: SELECT customer_id, ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-04-ex-02",
+      "type": "sql_read_only",
+      "title": "Product prices",
+      "instructions": "Context: The sales team wants to see the list prices.\nTask: From the `products` table, take `product_id` and the list price `unit_price`. Row order does not matter.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id\nFROM products;",
+      "hints": [
+        "The price column of products is called unit_price (not price).",
+        "Add unit_price after product_id, separated by a comma."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-04-ex-03",
+      "type": "sql_read_only",
+      "title": "Give it an alias",
+      "instructions": "Context: A report for managers needs easier column names.\nTask: From `products`, take `product_id` and `unit_price`, but show the price column under the name `listed_price`. Row order does not matter.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "AS changes how a column is named in the result; the original column stays the same.",
+        "Write AS and the new name right after the column: unit_price AS ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-04-ex-04",
+      "type": "sql_read_only",
+      "title": "Explore the stores",
+      "instructions": "Context: You are new to the `stores` table and want to see which columns it has.\nTask: Take every column of the `stores` table without listing them one by one. Row order does not matter.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "stores"
+      ],
+      "starter_code": "SELECT name\nFROM stores;",
+      "hints": [
+        "There is a symbol after SELECT that stands for “every column”.",
+        "Replace the column list with *."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

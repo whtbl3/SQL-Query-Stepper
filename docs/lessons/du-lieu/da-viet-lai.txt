@@ -1,0 +1,17 @@
+# Bài đã viết lại theo dữ liệu tiếng Anh (spec 048), mỗi dòng một mã bài.
+# Bài chưa có ở đây hiện "đang viết lại" cho tới lượt của nó.
+basic-01
+basic-02
+basic-03
+basic-04
+basic-05
+basic-06
+basic-07
+basic-08
+basic-09
+basic-10
+basic-11
+basic-12
+basic-13
+basic-14
+basic-15

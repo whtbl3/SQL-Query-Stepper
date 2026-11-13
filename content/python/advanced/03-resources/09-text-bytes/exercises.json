@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-text-bytes-ex-01",
+      "type": "python_code",
+      "title": "Văn bản, bytes và UTF-8",
+      "instructions": "Đọc một dòng hex hợp lệ biểu diễn byte. Giải mã UTF-8 và in chữ, hoặc in invalid khi không giải mã được.",
+      "difficulty": "hard",
+      "starter_code": "payload = bytes.fromhex(input())\npass  # TODO\n",
+      "hints": [
+        "Starter đã chuyển hex thành bytes.",
+        "Bắt UnicodeDecodeError."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "c3a9\n",
+      "public_examples": [
+        {
+          "stdin": "c3a9\n",
+          "stdout": "é\n"
+        }
+      ]
+    }
+  ]
+}

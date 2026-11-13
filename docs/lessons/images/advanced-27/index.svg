@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
+<text x="24" y="24" font-size="13" fill="var(--color-text)" font-weight="700">Không index: đọc cả 20 dòng</text>
+<rect x="24" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="54" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="84" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="114" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="144" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="174" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="204" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="234" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="264" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="294" y="40" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="24" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="54" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="84" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="114" y="70" width="26" height="26" rx="4" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<rect x="144" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="174" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="204" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="234" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="264" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="294" y="70" width="26" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="24" y="120" font-size="12" fill="var(--color-text-2)">WHERE price = 650: kiểm tra từng dòng</text>
+<line x1="340" y1="20" x2="340" y2="280" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="360" y="24" font-size="13" fill="var(--color-text)" font-weight="700">Có index trên price</text>
+<rect x="360" y="40" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="58" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">90</text>
+<rect x="360" y="70" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="88" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">120</text>
+<rect x="360" y="100" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="118" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">150</text>
+<rect x="360" y="130" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="148" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">250</text>
+<rect x="360" y="160" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="178" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">320</text>
+<rect x="360" y="190" width="70" height="26" rx="4" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="395" y="208" font-size="12" fill="var(--color-accent)" text-anchor="middle" font-weight="700" class="code">650</text>
+<rect x="360" y="220" width="70" height="26" rx="4" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="395" y="238" font-size="12" fill="var(--color-text-2)" text-anchor="middle" class="code">…</text>
+<text x="360" y="268" font-size="12" fill="var(--color-text-2)">giá đã sắp xếp: tìm thẳng tới 650</text>
+<line x1="436" y1="203" x2="530" y2="203" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="530.0,203.0 522.8,206.5 522.8,199.5" fill="var(--color-accent)"/>
+<rect x="536" y="190" width="80" height="26" rx="4" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="576" y="208" font-size="11" fill="var(--color-accent)" text-anchor="middle">dòng đó</text>
+<text x="24" y="170" font-size="12" fill="var(--color-muted)">Cái giá: mỗi INSERT, UPDATE,</text>
+<text x="24" y="188" font-size="12" fill="var(--color-muted)">DELETE phải sửa cả index.</text>
+</svg>

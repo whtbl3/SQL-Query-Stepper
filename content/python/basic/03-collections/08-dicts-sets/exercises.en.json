@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-dicts-sets-ex-01",
+      "type": "python_code",
+      "title": "Lookup with dict and Deduplication with set",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read space-separated names and print the number of unique names.",
+      "difficulty": "easy",
+      "starter_code": "names = input().split()\npass  # TODO\n",
+      "hints": [
+        "Build a set from the names.",
+        "Count with len."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "An Mai An\n",
+      "public_examples": [
+        {
+          "stdin": "An Mai An\n",
+          "stdout": "2\n"
+        }
+      ]
+    }
+  ]
+}

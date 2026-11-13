@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-14-ex-01",
+      "type": "sql_read_only",
+      "title": "Xem tháng đặt hàng",
+      "instructions": "Bối cảnh: Người quản lý muốn xem tháng tạo đơn.\nNhiệm vụ: Lấy order_id, ordered_at và cột order_month bằng số tháng của ordered_at. Chỉ xét order_id <= 5, sắp tăng theo order_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
+      "hints": [
+        "Bạn có thể dùng EXTRACT để lấy một thành phần của thời điểm.",
+        "Đặt tên cột kết quả là order_month."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-03",
+      "type": "sql_read_only",
+      "title": "Thời điểm đầu tháng",
+      "instructions": "Bối cảnh: Cửa hàng muốn nhóm các đơn hàng theo tháng.\nNhiệm vụ: Lấy order_id, ordered_at và tạo cột month_start bằng cách đưa ordered_at về đầu tháng. Chỉ xét order_id <= 5, sắp theo order_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
+      "hints": [
+        "Hàm nào đưa thời điểm về đầu một khoảng?",
+        "Truyền chuỗi month vào DATE_TRUNC, đặt tên month_start."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-05",
+      "type": "sql_read_only",
+      "title": "Thời gian từ đặt đến gửi hàng",
+      "instructions": "Bối cảnh: Cửa hàng muốn đo thời gian chờ gửi hàng.\nNhiệm vụ: Lấy order_id, ordered_at, shipped_at và tạo cột time_to_ship bằng khoảng thời gian từ lúc đặt đến lúc gửi. Chỉ lấy đơn có shipped_at không NULL, sắp theo order_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at, shipped_at\nFROM orders\nWHERE shipped_at IS NOT NULL\nORDER BY order_id;",
+      "hints": [
+        "Bạn có thể lấy thời điểm muộn hơn trừ thời điểm sớm hơn.",
+        "Đặt tên cột kết quả là time_to_ship."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

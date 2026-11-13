@@ -17,14 +17,16 @@ def test_having_follows_group_by_and_lists_every_group(engine):
     assert having.columns == group.columns
     assert having.rows == group.rows
     assert having.row_status == ["kept", "removed", "removed", "removed"]
-    assert having.reasons[0] == "2 > 1 is TRUE"
-    assert having.reasons[1] == "1 > 1 is FALSE"
+    assert having.reasons[0] == "2 > 1 là TRUE"
+    assert having.reasons[1] == "1 > 1 là FALSE"
     assert steps[3].rows == [[1, 2]]
 
 
 def test_null_aggregate_in_having(engine):
     having = having_step(build_steps(engine, f"{BY_CUSTOMER} HAVING MAX(customer_id) > 1"))
-    assert having.reasons[3] == ("MAX(customer_id) is NULL, so the comparison is NULL, not TRUE")
+    assert having.reasons[3] == (
+        "MAX(customer_id) là NULL, nên phép so sánh là NULL, không phải TRUE"
+    )
 
 
 def test_alias_and_aggregate_only_in_having(engine):
@@ -35,7 +37,7 @@ def test_alias_and_aggregate_only_in_having(engine):
     )
     group, having = steps[1], steps[2]
     assert "SUM(order_id)" in group.columns
-    assert having.detail["notes"] == ["n is COUNT(*) from SELECT"]
+    assert having.detail["notes"] == ["n là COUNT(*) lấy từ SELECT"]
     assert having.detail["parts"] == ["n >= 1", "SUM(order_id) > 3"]
     # SUM(order_id): customer 1 → 1 + 2 = 3, customer 2 → 3, customer 3 → 4, NULL → 5.
     assert having.row_status == ["removed", "removed", "kept", "kept"]

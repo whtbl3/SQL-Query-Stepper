@@ -13,6 +13,8 @@ from sqlglot import exp
 
 from sqlstepper.errors import UnsupportedFeature
 
+from .i18n import t
+
 ColumnsOf = Callable[[str], list[str]]
 
 
@@ -185,18 +187,23 @@ class JoinExplainer:
     def _right_name(self, k: KeyPair) -> str:
         return f"{k.right_alias}.{k.right_column}"
 
-    def _left_tables_text(self) -> str:
+    def _left_table(self) -> str | None:
+        """The one table the left rows come from, or None for the rows joined so far."""
         owners = {k.left_alias for k in self.spec.keys or []}
         if self.spec.keys and len(owners) == 1:
-            return f"{self.tables[owners.pop()]} row"
-        return f"{self.left[0].table} row" if len(self.left) == 1 else "row so far"
+            return self.tables[owners.pop()]
+        return self.left[0].table if len(self.left) == 1 else None
+
+    def _left_tables_text(self) -> str:
+        table = self._left_table()
+        return t(f"dòng của {table}", f"{table} row") if table else t("dòng đến giờ", "row so far")
 
     def matched(self, row: dict[str, Any]) -> str:
         keys = self.spec.keys
         if keys == []:
-            return "every pair of rows"
+            return t("mọi cặp dòng", "every pair of rows")
         if keys is None:
-            return "the ON condition was true"
+            return t("điều kiện ON là TRUE", "the ON condition was true")
         return " AND ".join(
             f"{self._left_name(k)} = {self._right_name(k)} "
             f"({sql_literal(row[self._left_name(k)])} = {sql_literal(row[self._right_name(k)])})"
@@ -206,10 +213,13 @@ class JoinExplainer:
     def left_without_match(self, row: dict[str, Any]) -> str:
         keys, table = self.spec.keys, self.spec.source.table
         if not keys:
-            return f"the ON condition was false or NULL for every {table} row"
+            return t(
+                f"điều kiện ON là FALSE hoặc NULL với mọi dòng của {table}",
+                f"the ON condition was false or NULL for every {table} row",
+            )
         nulls = [self._left_name(k) for k in keys if row[self._left_name(k)] is None]
         if nulls:
-            return f"cannot match: {nulls[0]} is NULL"
+            return t(f"không thể khớp: {nulls[0]} là NULL", f"cannot match: {nulls[0]} is NULL")
         return self._no_row(
             table, [k.right_column for k in keys], [row[self._left_name(k)] for k in keys]
         )
@@ -217,12 +227,15 @@ class JoinExplainer:
     def right_without_match(self, row: dict[str, Any]) -> str:
         keys = self.spec.keys
         if not keys:
-            return f"the ON condition was false or NULL for every {self._left_tables_text()}"
+            return t(
+                f"điều kiện ON là FALSE hoặc NULL với mọi {self._left_tables_text()}",
+                f"the ON condition was false or NULL for every {self._left_tables_text()}",
+            )
         nulls = [self._right_name(k) for k in keys if row[self._right_name(k)] is None]
         if nulls:
-            return f"cannot match: {nulls[0]} is NULL"
+            return t(f"không thể khớp: {nulls[0]} là NULL", f"cannot match: {nulls[0]} is NULL")
         return self._no_row(
-            self._left_tables_text().removesuffix(" row"),
+            self._left_table() or t("các dòng đến giờ", "the rows so far"),
             [k.left_column for k in keys],
             [row[self._right_name(k)] for k in keys],
         )
@@ -230,10 +243,16 @@ class JoinExplainer:
     @staticmethod
     def _no_row(table: str, columns: list[str], values: list[Any]) -> str:
         if len(columns) == 1:
-            return f"no {table} row has {columns[0]} = {sql_literal(values[0])}"
+            return t(
+                f"không có dòng nào của {table} có {columns[0]} = {sql_literal(values[0])}",
+                f"no {table} row has {columns[0]} = {sql_literal(values[0])}",
+            )
         cols = ", ".join(columns)
         vals = ", ".join(sql_literal(v) for v in values)
-        return f"no {table} row has ({cols}) = ({vals})"
+        return t(
+            f"không có dòng nào của {table} có ({cols}) = ({vals})",
+            f"no {table} row has ({cols}) = ({vals})",
+        )
 
 
 def explain_join(
@@ -272,13 +291,19 @@ def explain_join(
             right_seen[right_key] += 1
             if left_counts[left_key] > 1:
                 text += (
-                    f"; {left_seen[left_key]} of {left_counts[left_key]} matches for "
-                    f"{row_label(left_names, list(left_key))}"
+                    t(
+                        f"; khớp thứ {left_seen[left_key]}/{left_counts[left_key]} của ",
+                        f"; {left_seen[left_key]} of {left_counts[left_key]} matches for ",
+                    )
+                    + f"{row_label(left_names, list(left_key))}"
                 )
             if right_counts[right_key] > 1:
                 text += (
-                    f"; {right_seen[right_key]} of {right_counts[right_key]} matches for "
-                    f"{right_name} #{right_key}"
+                    t(
+                        f"; khớp thứ {right_seen[right_key]}/{right_counts[right_key]} của ",
+                        f"; {right_seen[right_key]} of {right_counts[right_key]} matches for ",
+                    )
+                    + f"{right_name} #{right_key}"
                 )
         reasons.append(text)
 

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-text-files-ex-01",
+      "type": "python_code",
+      "title": "Tệp văn bản, pathlib và with",
+      "instructions": "Tệp tạm đã được tạo từ dòng nhập. Mở tệp UTF-8 và in nội dung.",
+      "difficulty": "medium",
+      "starter_code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"players.txt\"\n    path.write_text(input(), encoding=\"utf-8\")\n    pass  # TODO\n",
+      "hints": [
+        "Mở path trong with.",
+        "Dùng read trên tệp."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "Bình\n",
+      "public_examples": [
+        {
+          "stdin": "Bình\n",
+          "stdout": "Bình\n"
+        }
+      ]
+    }
+  ]
+}

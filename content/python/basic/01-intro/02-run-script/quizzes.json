@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-run-script-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "`NameError: name 'scores' is not defined` cho biết điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Python cần một số thực"
+        },
+        {
+          "id": "b",
+          "text": "Tệp Python không có cú pháp hợp lệ"
+        },
+        {
+          "id": "c",
+          "text": "Tên scores chưa được tìm thấy"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

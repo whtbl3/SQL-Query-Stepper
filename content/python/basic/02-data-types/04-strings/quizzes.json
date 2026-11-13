@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-strings-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Trong `f\"{name}\"`, cặp ngoặc nhọn làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa khoảng trắng"
+        },
+        {
+          "id": "b",
+          "text": "Chèn giá trị hiện tại của name"
+        },
+        {
+          "id": "c",
+          "text": "In nguyên chữ name"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

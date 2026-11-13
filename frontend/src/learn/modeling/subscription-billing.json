@@ -1,0 +1,489 @@
+{
+  "slug": "subscription-billing",
+  "title": "Thanh toán subscription (SCD Type 2)",
+  "level": "Hard",
+  "topic": "Temporal",
+  "domain": "saas",
+  "summary": "Thiết kế warehouse cho SaaS với lịch sử khách hàng SCD Type 2 và chuỗi subscription → hóa đơn → thanh toán.",
+  "points": [],
+  "scenario": "## Thanh toán subscription với SCD Type 2\n\nBạn đang thiết kế data warehouse cho một công ty SaaS. Subscription thay đổi theo thời gian — khách hàng nâng gói, hạ gói, tạm dừng và hủy. Đội tài chính cần **độ chính xác lịch sử** cho báo cáo doanh thu.\n\n### Yêu cầu\n\n- Theo dõi **khách hàng** và các **gói** của họ\n- Ghi **subscription** nối khách hàng với gói, kèm theo dõi trạng thái\n- Áp dụng **SCD Type 2** cho thay đổi hồ sơ khách hàng — khi địa chỉ khách hàng đổi, giữ bản ghi cũ với ngày `effective_from` / `effective_to` và cờ `is_current`\n- Theo dõi **hóa đơn** phát sinh từ subscription\n- Theo dõi **thanh toán** áp vào hóa đơn\n\n### Giải thích SCD Type 2\n\nSlowly Changing Dimension Type 2 giữ lịch sử bằng cách tạo một dòng mới cho mỗi thay đổi. Dòng cũ được đặt ngày `effective_to` và `is_current = false`. Dòng hiện tại có `is_current = true` và `effective_to = NULL`.\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu định kỳ hằng tháng (MRR) tại bất kỳ thời điểm nào trong quá khứ\n2. Tỷ lệ churn: số subscription chuyển sang 'cancelled' mỗi tháng\n3. Doanh thu mỗi khách hàng trong suốt vòng đời (kể cả khi họ đổi địa chỉ)\n4. Hóa đơn còn nợ (đã phát hành nhưng chưa thanh toán đủ)\n5. Địa chỉ khách hàng tại thời điểm phát hành một hóa đơn cụ thể\n\nThiết kế schema với các trường thời gian phù hợp.",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Doanh thu định kỳ hằng tháng (MRR) tại bất kỳ thời điểm nào trong quá khứ",
+      "concepts": ["subscriptions.effective_from", "subscriptions.effective_to", "plans.price"]
+    },
+    {
+      "id": "bq2",
+      "text": "Tỷ lệ churn — số subscription bị hủy mỗi tháng",
+      "concepts": ["subscriptions.status", "subscriptions.ended_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Doanh thu mỗi khách hàng trong suốt vòng đời qua các lần đổi địa chỉ",
+      "concepts": ["customers.customer_id", "invoices.amount", "payments.amount"]
+    },
+    {
+      "id": "bq4",
+      "text": "Hóa đơn còn nợ — đã phát hành nhưng chưa thanh toán đủ",
+      "concepts": ["invoices.status", "invoices.amount", "payments.amount"]
+    },
+    {
+      "id": "bq5",
+      "text": "Địa chỉ khách hàng tại thời điểm phát hành một hóa đơn cụ thể",
+      "concepts": [
+        "customer_history.effective_from",
+        "customer_history.effective_to",
+        "invoices.issued_at"
+      ]
+    }
+  ],
+  "constraints": [
+    "SCD Type 2 cần effective_from, effective_to và is_current trên bảng lịch sử",
+    "Tại mọi thời điểm, mỗi khách hàng chỉ có một dòng is_current = true",
+    "Hóa đơn liên kết với subscription, không liên kết thẳng với khách hàng",
+    "Thanh toán liên kết với hóa đơn, không liên kết thẳng với subscription"
+  ],
+  "hints": [
+    "SCD Type 2 nghĩa là bảng customer_history có nhiều dòng cho mỗi khách hàng — mỗi dòng là một phiên bản hồ sơ.",
+    "Cờ 'is_current' và khoảng ngày 'effective_from'/'effective_to' cùng nhau cho phép truy vấn trạng thái khách hàng tại bất kỳ thời điểm nào.",
+    "Subscription cũng dùng ngày hiệu lực vì khách hàng có thể nâng từ Basic lên Pro — đó là một dòng subscription mới, không phải cập nhật.",
+    "Hóa đơn liên kết với subscription (không liên kết thẳng với khách hàng) để bạn truy được gói nào đã sinh ra khoản phí.",
+    "Thanh toán liên kết với hóa đơn (không phải subscription) vì thanh toán một phần và thanh toán thất bại cần được theo dõi ở cấp hóa đơn."
+  ],
+  "alternatives": [
+    {
+      "name": "SCD Type 1 (ghi đè)",
+      "description": "Ghi đè thuộc tính khách hàng khi chúng thay đổi, mất lịch sử",
+      "tradeoff": "Schema đơn giản hơn nhưng không trả lời được câu hỏi tại một thời điểm như 'địa chỉ là gì khi hóa đơn X được phát hành'",
+      "valid": false
+    },
+    {
+      "name": "SCD Type 3 (cột giá trị trước)",
+      "description": "Thêm các cột previous_address và address_changed_at vào bảng customers",
+      "tradeoff": "Chỉ theo dõi được một mức lịch sử — dùng được nếu hiếm khi cần nhiều hơn giá trị hiện tại và giá trị trước đó",
+      "valid": true
+    },
+    {
+      "name": "Thanh toán event-sourced",
+      "description": "Lưu mọi sự kiện thanh toán (subscription_created, plan_changed, invoice_issued, payment_received) thành sự kiện bất biến",
+      "tradeoff": "Audit trail đầy đủ và phát lại được nhưng cần logic phát lại sự kiện cho truy vấn trạng thái hiện tại",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\n### Mẫu SCD Type 2\n\nBảng `customer_history` hiện thực SCD Type 2:\n\n- Khi khách hàng đổi địa chỉ, một dòng mới được insert với `effective_from = today`, `is_current = true`\n- Dòng trước đó được đặt `effective_to = today`, `is_current = false`\n- Để tìm địa chỉ khách hàng tại bất kỳ ngày nào: `WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31')`\n\n### Vì sao có cả `customers` lẫn `customer_history`?\n\nBảng `customers` giữ định danh bất biến (customer_id và ngày tạo). Bảng `customer_history` giữ các thuộc tính có thể thay đổi theo thời gian. Sự tách bạch này tránh mơ hồ — `customer_id` luôn là định danh ổn định.\n\n### Chuỗi thanh toán\n\nLuồng thanh toán đi theo một chuỗi rõ ràng:\n`customers` → `subscriptions` → `invoices` → `payments`\n\nMỗi mắt xích là N:1 (nhiều hóa đơn mỗi subscription, nhiều thanh toán mỗi hóa đơn). Điều này hỗ trợ thanh toán một phần, hoàn tiền và các tình huống nhiều gói.\n\n### Truy vấn theo thời gian\n\nĐể tính MRR tại một ngày cụ thể:\n```sql\nSELECT SUM(p.price)\nFROM subscriptions s\nJOIN plans p ON s.plan_id = p.plan_id\nWHERE s.status = 'active'\n  AND target_date BETWEEN s.effective_from AND COALESCE(s.effective_to, '9999-12-31')\n```",
+  "rules": {
+    "entities": [
+      {
+        "role": "customers",
+        "description": "Định danh khách hàng bất biến với ID ổn định",
+        "nameHints": ["customers", "customer", "accounts", "subscribers", "users"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "customer_history",
+        "description": "Bảng SCD Type 2 theo dõi thay đổi hồ sơ khách hàng theo thời gian",
+        "nameHints": [
+          "customer_history",
+          "customer_versions",
+          "customer_scd",
+          "customer_changes",
+          "customer_dim"
+        ],
+        "columns": ["effective_from", "effective_to", "is_current"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "plans",
+        "description": "Các gói subscription hiện có kèm giá",
+        "nameHints": ["plans", "plan", "subscription_plans", "pricing_plans", "tiers"],
+        "columns": ["name", "price"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "subscriptions",
+        "description": "Liên kết khách hàng–gói có theo dõi thời gian",
+        "nameHints": ["subscriptions", "subscription", "customer_subscriptions", "subs"],
+        "columns": ["status"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "invoices",
+        "description": "Bản ghi hóa đơn phát sinh từ subscription",
+        "nameHints": ["invoices", "invoice", "bills", "billing_records"],
+        "columns": ["amount", "status"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "payments",
+        "description": "Giao dịch thanh toán áp vào hóa đơn",
+        "nameHints": ["payments", "payment", "transactions", "payment_records"],
+        "columns": ["amount"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "customer_history",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Nhiều bản ghi lịch sử cho mỗi khách hàng"
+      },
+      {
+        "from": "subscriptions",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Mỗi subscription thuộc về một khách hàng"
+      },
+      {
+        "from": "subscriptions",
+        "to": "plans",
+        "cardinality": "N:1",
+        "description": "Mỗi subscription tham chiếu một gói"
+      },
+      {
+        "from": "invoices",
+        "to": "subscriptions",
+        "cardinality": "N:1",
+        "description": "Mỗi hóa đơn phát sinh từ một subscription"
+      },
+      {
+        "from": "payments",
+        "to": "invoices",
+        "cardinality": "N:1",
+        "description": "Mỗi thanh toán áp vào một hóa đơn"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "no_temporal_fields",
+        "text": "Bảng lịch sử phải có effective_from/effective_to cho truy vấn tại một thời điểm",
+        "severity": "error"
+      },
+      {
+        "id": "mutable_customer",
+        "text": "Lưu thuộc tính có thể thay đổi thẳng trên bảng customers thay vì một bảng lịch sử riêng",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "scd_on_subscriptions",
+        "text": "Áp dụng mẫu SCD Type 2 cho cả subscription để lưu lịch sử đổi gói",
+        "points": 10
+      },
+      {
+        "id": "tax_on_invoice",
+        "text": "Có trường thuế trên hóa đơn để tính tiền chính xác",
+        "points": 5
+      },
+      {
+        "id": "payment_method",
+        "text": "Theo dõi phương thức thanh toán (thẻ tín dụng, chuyển khoản, v.v.)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "customer_history",
+        "columns": [
+          {
+            "name": "history_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "state",
+            "type": "STRING"
+          },
+          {
+            "name": "effective_from",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_to",
+            "type": "DATE"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "plans",
+        "columns": [
+          {
+            "name": "plan_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "billing_interval",
+            "type": "STRING"
+          },
+          {
+            "name": "features",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "subscriptions",
+        "columns": [
+          {
+            "name": "subscription_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "plan_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "plans.plan_id"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "started_at",
+            "type": "DATE"
+          },
+          {
+            "name": "ended_at",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_from",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_to",
+            "type": "DATE"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "invoices",
+        "columns": [
+          {
+            "name": "invoice_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subscription_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "subscriptions.subscription_id"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "tax",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "issued_at",
+            "type": "DATE"
+          },
+          {
+            "name": "due_at",
+            "type": "DATE"
+          },
+          {
+            "name": "paid_at",
+            "type": "DATE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "invoice_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "invoices.invoice_id"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "method",
+            "type": "STRING"
+          },
+          {
+            "name": "transaction_id",
+            "type": "STRING"
+          },
+          {
+            "name": "paid_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "customer_history.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "subscriptions.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "subscriptions.plan_id",
+        "to": "plans.plan_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "invoices.subscription_id",
+        "to": "subscriptions.subscription_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "payments.invoice_id",
+        "to": "invoices.invoice_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Subscription Billing (SCD Type 2)",
+    "scenario": "## Subscription Billing with SCD Type 2\n\nYou are designing the data warehouse for a SaaS company. Subscriptions change over time — customers upgrade, downgrade, pause, and cancel. The finance team needs **historical accuracy** for revenue reporting.\n\n### Requirements\n\n- Track **customers** and their **plans**\n- Record **subscriptions** linking customers to plans, with status tracking\n- Implement **SCD Type 2** for customer profile changes — when a customer's address changes, preserve the old record with `effective_from` / `effective_to` dates and an `is_current` flag\n- Track **invoices** generated from subscriptions\n- Track **payments** applied to invoices\n\n### SCD Type 2 Explained\n\nSlowly Changing Dimension Type 2 preserves history by creating a new row for each change. Old rows get an `effective_to` date and `is_current = false`. The current row has `is_current = true` and `effective_to = NULL`.\n\n### Business Questions This Schema Must Support\n\n1. Monthly recurring revenue (MRR) at any historical point\n2. Churn rate: subscriptions that moved to 'cancelled' per month\n3. Revenue per customer over their lifetime (even if they changed addresses)\n4. Outstanding invoices (issued but not fully paid)\n5. Customer address at the time of a specific invoice\n\nDesign the schema with appropriate temporal fields.",
+    "questions": [
+      "Monthly recurring revenue (MRR) at any historical point in time",
+      "Churn rate — subscriptions cancelled per month",
+      "Revenue per customer over their lifetime across address changes",
+      "Outstanding invoices — issued but not fully paid",
+      "Customer address at the time a specific invoice was issued"
+    ],
+    "constraints": [
+      "SCD Type 2 requires effective_from, effective_to, and is_current on the history table",
+      "Only one row per customer should have is_current = true at any time",
+      "Invoices link to subscriptions, not directly to customers",
+      "Payments link to invoices, not directly to subscriptions"
+    ],
+    "hints": [
+      "SCD Type 2 means the customer_history table has multiple rows per customer — one for each version of their profile.",
+      "The 'is_current' flag and 'effective_from'/'effective_to' date range together let you query customer state at any point in time.",
+      "Subscriptions also use effective dates because a customer might upgrade from Basic to Pro — that's a new subscription row, not an update.",
+      "Invoices link to subscriptions (not directly to customers) so you can trace which plan generated the charge.",
+      "Payments link to invoices (not subscriptions) because partial payments and payment failures need tracking at the invoice level."
+    ],
+    "editorial": "## Solution\n\n### SCD Type 2 Pattern\n\nThe `customer_history` table implements SCD Type 2:\n\n- When a customer changes their address, a new row is inserted with `effective_from = today`, `is_current = true`\n- The previous row gets `effective_to = today`, `is_current = false`\n- To find the customer's address at any date: `WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31')`\n\n### Why Both `customers` and `customer_history`?\n\nThe `customers` table holds immutable identity (the customer_id and creation date). The `customer_history` table holds mutable attributes that change over time. This separation avoids ambiguity — `customer_id` is always a stable identifier.\n\n### Billing Chain\n\nThe billing flow follows a clear chain:\n`customers` → `subscriptions` → `invoices` → `payments`\n\nEach link is N:1 (many invoices per subscription, many payments per invoice). This supports partial payments, refunds, and multi-plan scenarios.\n\n### Temporal Queries\n\nTo calculate MRR at a specific date:\n```sql\nSELECT SUM(p.price)\nFROM subscriptions s\nJOIN plans p ON s.plan_id = p.plan_id\nWHERE s.status = 'active'\n  AND target_date BETWEEN s.effective_from AND COALESCE(s.effective_to, '9999-12-31')\n```",
+    "alternatives": [
+      {
+        "name": "SCD Type 1 (Overwrite)",
+        "description": "Simply overwrite customer attributes when they change, losing history",
+        "tradeoff": "Simpler schema but cannot answer point-in-time questions like 'what was the address when invoice X was issued'"
+      },
+      {
+        "name": "SCD Type 3 (Previous Value Column)",
+        "description": "Add previous_address and address_changed_at columns to the customers table",
+        "tradeoff": "Only tracks one level of history — works if you rarely need more than the current and prior value"
+      },
+      {
+        "name": "Event-Sourced Billing",
+        "description": "Store every billing event (subscription_created, plan_changed, invoice_issued, payment_received) as immutable events",
+        "tradeoff": "Full audit trail and replayability but requires event replay logic for current-state queries"
+      }
+    ]
+  }
+}

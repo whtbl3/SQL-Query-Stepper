@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-17-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does cost mean in EXPLAIN?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A unit of relative estimated cost"
+        },
+        {
+          "id": "b",
+          "text": "An exact number of milliseconds"
+        },
+        {
+          "id": "c",
+          "text": "The price of the query"
+        },
+        {
+          "id": "d",
+          "text": "The actual number of rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXPLAIN ANALYZE executes the statement"
+        },
+        {
+          "id": "b",
+          "text": "A Seq Scan can be sensible on a small table"
+        },
+        {
+          "id": "c",
+          "text": "Actual rows and estimated rows are worth comparing"
+        },
+        {
+          "id": "d",
+          "text": "Nested Loop Join and LEFT JOIN are the same kind of concept"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-03",
+      "type": "matching",
+      "prompt": "Match each plan node with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Seq Scan"
+        },
+        {
+          "id": "l2",
+          "text": "Hash Join"
+        },
+        {
+          "id": "l3",
+          "text": "WindowAgg"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Handles OVER functions"
+        },
+        {
+          "id": "r2",
+          "text": "Reads the table in order"
+        },
+        {
+          "id": "r3",
+          "text": "A join algorithm using a hash table"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-17-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Can you be sure that EXPLAIN ANALYZE on a DELETE leaves the data unchanged?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

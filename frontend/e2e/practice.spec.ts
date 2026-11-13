@@ -1,0 +1,146 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
+test("Practice is an app page: open it from the nav, filter, search and open an exercise on its own page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".practice-nav summary").click();
+  await page
+    .getByRole("link", { name: /Data modeling/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#\/practice\/modeling$/);
+  await expect(page).toHaveTitle("Data modeling, Chalkline");
+  await expect(page.locator(".practice-nav")).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  const cards = page.locator(".practice-card");
+  await expect(cards).toHaveCount(43);
+  await expect(page.locator(".practice-count")).toHaveText("43 exercises");
+  await page.getByRole("button", { name: /All levels/ }).click();
+  await page.getByRole("radio", { name: "Hard" }).click({ force: true });
+  await expect(cards).toHaveCount(15);
+  await page.locator(".filter-trigger", { hasText: "Hard" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.keyboard.press("Escape");
+  await expect(cards).toHaveCount(43);
+  // Cards read in English by default (2026-11-13); the search still finds the Vietnamese.
+  await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
+  await expect(cards.first()).toContainText("E-Commerce Star Schema");
+
+  // Spec 052: an exercise has a page of its own, its brief beside its schema draft.
+  await cards.first().click();
+  await expect(page).toHaveURL(/#\/practice\/modeling\/ecommerce-star$/);
+  // The brief and its title are in English unless VI is picked.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E-Commerce Star Schema");
+  await expect(page).toHaveTitle(/E-Commerce Star Schema/);
+  await expect(page.getByRole("heading", { name: "Requirements" })).toBeVisible();
+  const hint = page.locator(".mw-brief .exercise-hints details", { hasText: "Hint 1" });
+  await hint.locator("summary").click();
+  await expect(hint).toHaveAttribute("open", "");
+
+  // The draft is a diagram: add tables, name and type columns on the card, set the key,
+  // name a column for another table's key and it links itself.
+  const work = page.locator(".mw");
+  const table = (name: string) => work.locator(".mw-canvas .er-table", { hasText: name });
+  const addTable = async (name: string) => {
+    await work.getByRole("button", { name: "Add table" }).first().click();
+    const field = work.getByLabel("Table name");
+    await field.fill(name);
+    await field.press("Enter");
+  };
+  await addTable("1bad");
+  await expect(work.locator(".er-error")).toContainText("Use letters, digits and underscores only");
+  await work.getByLabel("Table name").fill("dim_customers");
+  await work.getByLabel("Table name").press("Enter");
+  // "Add column" adds one at once, its name selected: type over it, with its type.
+  await table("dim_customers").getByRole("button", { name: "+ Add column" }).click();
+  await work.getByLabel("Column name").fill("customer_id int");
+  await work.getByLabel("Column name").press("Enter");
+  await work
+    .getByRole("button", { name: "Primary key dim_customers.customer_id", exact: true })
+    .click();
+  await expect(
+    work.getByRole("button", { name: "Primary key dim_customers.customer_id", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    work.getByRole("button", { name: /Type of dim_customers.customer_id: int/ }),
+  ).toBeVisible();
+  await addTable("fact_orders");
+  await table("fact_orders").getByRole("button", { name: "+ Add column" }).click();
+  await work.getByLabel("Column name").fill("customer_id int");
+  await work.getByLabel("Column name").press("Enter");
+  await expect(work.locator(".mw-canvas .react-flow__edge")).toHaveCount(1);
+  // Named for dim_customers' key, the column linked itself.
+  await expect(work.locator(".mw-message")).toContainText(
+    "Linked fact_orders.customer_id → dim_customers.customer_id",
+  );
+
+  await work.getByRole("button", { name: "Check" }).click();
+  await expect(work.locator(".mw-results-head")).toContainText(/\d+\/\d+ passed/);
+  const facts = work.locator(".modeling-report li", { hasText: "fact_orders" }).first();
+  await expect(facts).toContainText("Missing");
+  await expect(facts).toContainText("quantity");
+
+  // The draft is kept in this browser.
+  await page.reload();
+  await expect(page.locator(".mw-canvas .er-table")).toHaveCount(2);
+  await expect(page.locator(".mw-canvas .react-flow__edge")).toHaveCount(1);
+  await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Data modeling" })
+    .click();
+  await expect(page).toHaveURL(/#\/practice\/modeling$/);
+});
+
+test("a modeling exercise that does not exist says it was not found", async ({ page }) => {
+  await page.goto("/#/practice/modeling/khong-co-bai-nay");
+  await expect(page.getByRole("heading", { name: "Exercise not found." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to the exercise library" })).toBeVisible();
+});
+
+test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mark", async ({
+  page,
+}) => {
+  // A pass is progress, kept only for someone signed in (2026-11-13).
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await page.goto("/#/practice/interviews");
+  const rows = page.locator(".iv-rows li");
+  await expect(rows).toHaveCount(16);
+  await page.getByRole("searchbox").fill("salary");
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("searchbox").fill("");
+  await page.goto("/#/practice/interviews/second-salary");
+  await expect(page.locator(".iv-unit")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("button", { name: "Run SQL", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Show answer", exact: true }).click();
+  await page.getByRole("button", { name: "Use in editor", exact: true }).click();
+  const editor = page.locator(".iv-unit .cm-content");
+  const sql = await editor.innerText();
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await expect(page.locator(".iv-verdict")).toHaveAttribute("data-grading-status", "correct");
+  await expect(page.locator(".iv-verdict")).toContainText(/(\d+)\/\1 test cases passed/);
+  // English only: no VI / EN switch (2026-11-12).
+  await expect(page.locator(".iv-language")).toHaveCount(0);
+  await page.reload();
+  await expect(editor).toHaveText(sql);
+  await page.getByRole("button", { name: "Run SQL", exact: true }).click();
+  await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
+  await page
+    .getByRole("link", { name: /Library/ })
+    .first()
+    .click();
+  await expect(page.locator(".iv-rows [aria-label='Sample checks passed']")).toHaveCount(1);
+});
+
+test("Interview: a missing problem and the small-screen layout", async ({ page }) => {
+  await page.goto("/#/practice/interviews/missing");
+  await expect(page.getByRole("heading", { name: "Problem not found." })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/practice/interviews/second-salary");
+  await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});

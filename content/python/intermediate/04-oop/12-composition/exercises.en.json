@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-composition-ex-01",
+      "type": "python_code",
+      "title": "Composing Objects",
+      "instructions": "Complete Report.render to use the supplied formatter. Input is plain or label, followed by an amount.",
+      "difficulty": "medium",
+      "starter_code": "class Plain:\n    def render(self, amount):\n        return str(amount)\nclass Labeled:\n    def render(self, amount):\n        return f\"Total: {amount}\"\nclass Report:\n    def __init__(self, formatter):\n        self.formatter = formatter\n    def render(self, amount):\n        pass  # TODO\nkind = input()\nprint(Report(Plain() if kind == \"plain\" else Labeled()).render(int(input())))\n",
+      "hints": [
+        "Use self.formatter.",
+        "Call the formatter's render with amount."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "label\n60\n",
+      "public_examples": [
+        {
+          "stdin": "label\n60\n",
+          "stdout": "Total: 60\n"
+        }
+      ]
+    }
+  ]
+}

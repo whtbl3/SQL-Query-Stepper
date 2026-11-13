@@ -1,0 +1,182 @@
+{
+  "unit": "intermediate-11",
+  "legacy": true,
+  "practice": {
+    "intro": [
+      {
+        "text": "Đội chăm sóc khách hàng đang chuẩn bị chương trình khách hàng thân thiết. Trước khi gửi quà và ưu đãi, họ cần biết: ai mua nhiều nhất, khách hàng tập trung ở những thành phố nào, những đơn nào cần gọi điện xác nhận, và ai đã lâu không quay lại."
+      },
+      {
+        "text": "Mỗi câu hỏi dưới đây cần ghép `orders` với `customers`. Trước khi viết, hãy tự hỏi: câu hỏi cần \"chỉ những khách **có** đơn\" hay \"**mọi** khách, kể cả người chưa mua\"? Câu trả lời quyết định bạn dùng `JOIN` hay `LEFT JOIN`."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Năm khách chi tiêu nhiều nhất",
+        "task": [
+          {
+            "text": "Tìm 5 khách có tổng tiền các đơn **đã giao** lớn nhất. Hiển thị `customer_id`, `full_name`, `city`, số đơn đã giao (`so_don`) và tổng tiền (`tong_tien`)."
+          }
+        ],
+        "tables": ["orders", "customers"],
+        "reference": "SELECT c.customer_id, c.full_name, c.city,\n       COUNT(*) AS so_don,\n       SUM(o.total_amount) AS tong_tien\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.customer_id, c.full_name, c.city\nORDER BY tong_tien DESC\nLIMIT 5",
+        "ordered": true,
+        "names": ["customer_id", "full_name", "city", "so_don", "tong_tien"],
+        "hint": "chỉ cần những khách có đơn, nên `JOIN` là đủ. Mọi cột của khách xuất hiện trong `SELECT` đều phải có trong `GROUP BY`.",
+        "result": {
+          "table": [
+            ["customer_id", "full_name", "city", "so_don", "tong_tien"],
+            ["6", "Vũ Thị Em", "TP. Hồ Chí Minh", "3", "13540"],
+            ["9", "Ngô Quốc Khánh", "Đà Nẵng", "2", "10580"],
+            ["8", "Bùi Thị Hạnh", "Hà Nội", "3", "10290"],
+            ["4", "PHẠM THỊ DUNG", "Hà Nội", "3", "9910"],
+            ["2", "trần thị bình", "TP. Hồ Chí Minh", "4", "7870"]
+          ]
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "city", "so_don", "tong_tien"],
+          "rows": [
+            ["2", "bob martin", "Chicago", "2", "683"],
+            ["4", "DANA LEE ", "New York", "2", "164"],
+            ["1", "Alice Carter", "New York", "2", "84"],
+            ["3", "  Carol White", "Boston", "1", "32"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Khách 6 dẫn đầu với hơn 13,5 triệu đồng. Ở đây `COUNT(*)` đếm đúng số đơn, vì mỗi dòng ghép là một đơn. Nhưng nếu bạn nối thêm `order_items` \"cho đầy đủ thông tin\", `COUNT(*)` sẽ đếm dòng hàng và `SUM(o.total_amount)` sẽ bị thổi phồng, đúng như cái bẫy ở bài I09."
+          }
+        ]
+      },
+      {
+        "title": "Bức tranh theo thành phố",
+        "task": [
+          {
+            "text": "Với mỗi thành phố có khách hàng, hiển thị số khách (`so_khach`), số đơn không bị hủy (`so_don`) và doanh thu từ những đơn đó (`doanh_thu`). Những khách chưa mua vẫn phải được tính vào số khách của thành phố mình. Sắp `doanh_thu` giảm dần."
+          }
+        ],
+        "tables": ["customers", "orders"],
+        "reference": "SELECT c.city,\n       COUNT(DISTINCT c.customer_id) AS so_khach,\n       COUNT(o.order_id) AS so_don,\n       SUM(o.total_amount) AS doanh_thu\nFROM customers c\nLEFT JOIN orders o\n       ON o.customer_id = c.customer_id\n      AND o.status <> 'cancelled'\nGROUP BY c.city\nORDER BY doanh_thu DESC",
+        "ordered": true,
+        "names": ["so_khach", "so_don", "doanh_thu"],
+        "hint": "bắt đầu từ `customers`. Sau khi nối, một khách có nhiều đơn sẽ xuất hiện trên nhiều dòng, vậy đếm số khách thế nào cho đúng?",
+        "result": {
+          "table": [
+            ["city", "so_khach", "so_don", "doanh_thu"],
+            ["Hà Nội", "5", "12", "26750"],
+            ["TP. Hồ Chí Minh", "3", "8", "22180"],
+            ["Đà Nẵng", "2", "6", "14800"],
+            ["Nha Trang", "2", "5", "12980"],
+            ["Cần Thơ", "2", "1", "990"],
+            ["Hải Phòng", "1", "2", "890"]
+          ]
+        },
+        "preview": {
+          "columns": ["city", "so_khach", "so_don", "doanh_thu"],
+          "rows": [
+            ["Chicago", "1", "2", "683"],
+            ["New York", "2", "5", "272"],
+            ["Boston", "1", "2", "68"],
+            ["Austin", "2", "0", "NULL"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Bài này cần ba kỹ năng của chương cùng lúc. `LEFT JOIN` giữ lại những khách chưa mua. Điều kiện trạng thái nằm ở `ON`, nên không làm mất ai. Và `COUNT(DISTINCT c.customer_id)` đếm mỗi khách một lần: Hà Nội có 5 khách, nhưng nếu dùng `COUNT(*)`, bạn sẽ nhận được 14, là số dòng ghép của thành phố này."
+          }
+        ]
+      },
+      {
+        "title": "Đơn online cần gọi xác nhận",
+        "task": [
+          {
+            "text": "Đơn đặt online là đơn không có nhân viên phụ trách. Liệt kê các đơn này kèm tên và số điện thoại của khách để gọi xác nhận: `order_id`, `order_date`, `status`, `full_name`, `phone`. Sắp theo ngày đặt."
+          }
+        ],
+        "tables": ["orders", "customers"],
+        "reference": "SELECT o.order_id, o.order_date, o.status, c.full_name, c.phone\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.employee_id IS NULL\nORDER BY o.order_date",
+        "ordered": true,
+        "names": ["order_id", "order_date", "status", "full_name", "phone"],
+        "hint": "đơn online có `employee_id` là `NULL`. Bạn có cần đến bảng `employees` không?",
+        "result": {
+          "table": [
+            ["order_id", "order_date", "status", "full_name", "phone"],
+            ["3", "2024-02-02", "delivered", "Lê Văn Cường", "NULL"],
+            ["8", "2024-05-15", "delivered", "trần thị bình", "0912345678"],
+            ["12", "2024-07-19", "cancelled", "Ngô Quốc Khánh", "0923456781"],
+            ["16", "2024-11-11", "delivered", "Vũ Thị Em", "0965432187"],
+            ["21", "2025-02-10", "delivered", "Lê Văn Cường", "NULL"],
+            ["25", "2025-05-30", "delivered", "PHẠM THỊ DUNG", "0987654321"],
+            ["30", "2025-09-27", "cancelled", "Hoàng  Minh Đức", "0978123456"],
+            ["33", "2025-11-11", "delivered", "Kiều Thị Quyên", "0978901234"],
+            ["37", "2025-12-22", "pending", "Đỗ Văn Giang", "NULL"]
+          ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "full_name", "phone"],
+          "rows": [
+            ["3", "2024-03-02", "delivered", "  Carol White", "NULL"],
+            ["6", "2024-06-07", "cancelled", "Evan  Brooks", "555-1005"],
+            ["7", "2024-08-03", "delivered", "bob martin", "555-1002"],
+            ["10", "2024-12-18", "pending", "  Carol White", "NULL"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Có 9 đơn online. Bài này không cần bảng `employees`. Nếu bạn nối thêm `JOIN employees e ON o.employee_id = e.employee_id` rồi lọc `e.employee_id IS NULL`, bạn sẽ nhận được 0 dòng, vì `JOIN` đã loại sẵn mọi đơn không có nhân viên. Để ý thêm: một vài khách trong danh sách không có số điện thoại, và đội chăm sóc sẽ cần liên hệ họ qua email."
+          }
+        ]
+      },
+      {
+        "title": "Lần mua gần nhất của từng khách",
+        "task": [
+          {
+            "text": "Với **mọi** khách hàng, hiển thị `customer_id`, `full_name`, ngày đặt đơn gần nhất (`don_gan_nhat`, tính mọi trạng thái) và số đơn (`so_don`). Khách chưa mua có `don_gan_nhat` là `NULL`. Sắp `don_gan_nhat` tăng dần, để những khách lâu chưa quay lại lên đầu, và đưa khách chưa mua xuống cuối."
+          }
+        ],
+        "tables": ["customers", "orders"],
+        "reference": "SELECT c.customer_id, c.full_name,\n       MAX(o.order_date) AS don_gan_nhat,\n       COUNT(o.order_id) AS so_don\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.full_name\nORDER BY don_gan_nhat NULLS LAST, c.customer_id",
+        "ordered": true,
+        "names": ["customer_id", "full_name", "don_gan_nhat", "so_don"],
+        "hint": "ngày gần nhất là ngày lớn nhất. Để chắc chắn `NULL` nằm cuối, hãy nói rõ điều đó trong `ORDER BY`, như bạn đã học ở bài B17.",
+        "result": {
+          "table": [
+            ["customer_id", "full_name", "don_gan_nhat", "so_don"],
+            ["8", "Bùi Thị Hạnh", "2025-08-19", "3"],
+            ["2", "trần thị bình", "2025-09-02", "4"],
+            ["5", "Hoàng  Minh Đức", "2025-09-27", "3"],
+            ["9", "Ngô Quốc Khánh", "2025-10-10", "3"],
+            ["1", "Nguyễn Văn An", "2025-11-11", "5"],
+            ["14", "Kiều Thị Quyên", "2025-11-11", "2"],
+            ["3", "Lê Văn Cường", "2025-11-28", "4"],
+            ["10", "Dương Thị Lan", "2025-12-05", "3"]
+          ],
+          "more": 7
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "don_gan_nhat", "so_don"],
+          "rows": [
+            ["5", "Evan  Brooks", "2024-06-07", "1"],
+            ["2", "bob martin", "2024-08-03", "2"],
+            ["4", "DANA LEE ", "2024-10-21", "2"],
+            ["1", "Alice Carter", "2024-11-28", "3"],
+            ["3", "  Carol White", "2024-12-18", "2"],
+            ["6", "Julia Adams", "NULL", "0"]
+          ],
+          "total": 6
+        },
+        "after": [
+          {
+            "text": "Khách 8 đứng đầu, với lần mua gần nhất từ tháng 8/2025. Hãy để ý khách 5: đơn gần nhất của khách này là một đơn **bị hủy**. Nếu đội chăm sóc chỉ muốn tính những lần mua thành công, hãy thêm điều kiện trạng thái vào `ON`, chứ không phải vào `WHERE`, để vẫn giữ đủ mọi khách."
+          },
+          {
+            "text": "Bốn bài, bốn câu hỏi kinh doanh, và lần nào bạn cũng phải chọn giữa `JOIN` và `LEFT JOIN`. Thói quen tự hỏi \"có cần giữ những dòng không khớp không?\" sẽ theo bạn trong mọi báo cáo sau này."
+          }
+        ]
+      }
+    ]
+  }
+}

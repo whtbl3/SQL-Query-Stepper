@@ -1,0 +1,376 @@
+{
+  "unit": "intermediate-25",
+  "legacy": true,
+  "minutes": 3,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Đội marketing quay lại với một yêu cầu mới: \"Cho chị danh sách những khách hàng chi tiêu **nhiều hơn mức trung bình**.\" Bạn đã biết cách tính tổng tiền của từng khách (một bảng dẫn xuất), và cách tính mức trung bình của những con số tổng đó (một bảng dẫn xuất nữa). Ghép lại, bạn được câu lệnh sau:"
+      },
+      {
+        "sql": "SELECT ct.customer_id, ct.tong_tien\nFROM (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n) ct\nWHERE ct.tong_tien > (\n    SELECT AVG(tong_tien)\n    FROM (\n        SELECT customer_id, SUM(total_amount) AS tong_tien\n        FROM orders\n        WHERE status = 'delivered'\n        GROUP BY customer_id\n    ) ct2\n)\nORDER BY ct.tong_tien DESC;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "tong_tien"],
+          ["6", "13540"],
+          ["9", "10580"],
+          ["8", "10290"],
+          ["4", "9910"],
+          ["2", "7870"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Kết quả đúng, nhưng câu lệnh có hai vấn đề. Đoạn tính tổng tiền theo khách bị **viết lặp lại hai lần**: nếu sau này cần sửa điều kiện, bạn phải nhớ sửa ở cả hai chỗ. Và để hiểu câu lệnh, người đọc phải đọc **từ trong ra ngoài**, nhảy qua lại giữa các tầng ngoặc. SQL có một cách viết giải quyết cả hai vấn đề: **CTE** (Common Table Expression), bắt đầu bằng từ khóa `WITH`."
+      },
+      {
+        "heading": "Đặt tên cho một truy vấn con"
+      },
+      {
+        "text": "CTE cho phép bạn đặt tên cho một truy vấn con **trước**, rồi dùng tên đó trong câu lệnh chính, như dùng một bảng:"
+      },
+      {
+        "sql": "WITH tên_cte AS (\n    SELECT ...\n)\nSELECT ...\nFROM tên_cte;",
+        "run": false
+      },
+      {
+        "text": "Đây là câu lệnh tính chi tiêu trung bình của bài I22, viết lại bằng CTE:"
+      },
+      {
+        "sql": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n)\nSELECT ROUND(AVG(tong_tien), 1) AS chi_tieu_tb, COUNT(*) AS so_khach\nFROM chi_tieu;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["chi_tieu_tb", "so_khach"], ["6401.8", "11"]],
+        "result": true
+      },
+      {
+        "text": "Kết quả giống hệt bài I22, nhưng câu lệnh giờ được đọc **từ trên xuống dưới**, theo đúng thứ tự suy nghĩ: \"trước hết, tính chi tiêu của từng khách và gọi nó là `chi_tieu`; sau đó, lấy trung bình của `chi_tieu`\"."
+      },
+      {
+        "heading": "Dùng một CTE nhiều lần"
+      },
+      {
+        "text": "Ưu điểm lớn nhất của CTE là một khi đã đặt tên, bạn có thể dùng nó **nhiều lần** trong câu lệnh chính. Đây là câu lệnh của đội marketing, viết lại bằng CTE, và có thêm tên khách:"
+      },
+      {
+        "sql": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.full_name, ct.tong_tien\nFROM chi_tieu ct\nJOIN customers c ON c.customer_id = ct.customer_id\nWHERE ct.tong_tien > (SELECT AVG(tong_tien) FROM chi_tieu)\nORDER BY ct.tong_tien DESC;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "full_name", "tong_tien"],
+          ["6", "Vũ Thị Em", "13540"],
+          ["9", "Ngô Quốc Khánh", "10580"],
+          ["8", "Bùi Thị Hạnh", "10290"],
+          ["4", "PHẠM THỊ DUNG", "9910"],
+          ["2", "trần thị bình", "7870"]
+        ],
+        "result": true
+      },
+      {
+        "text": "`chi_tieu` được dùng hai lần: một lần trong `FROM` để lấy từng khách, một lần trong truy vấn con để tính mức trung bình. Đoạn tính tổng tiền chỉ viết **một lần**, và muốn sửa thì chỉ cần sửa một chỗ. Trong `FROM`, bạn cũng có thể đặt alias cho CTE (`ct`) và nối nó với bảng khác, như với mọi bảng bình thường."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    WHERE status = 'delivered'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.full_name, ct.tong_tien\nFROM chi_tieu ct\nJOIN customers c ON c.customer_id = ct.customer_id\nWHERE ct.tong_tien > (SELECT AVG(tong_tien) FROM chi_tieu)\nORDER BY ct.tong_tien DESC;"
+      },
+      {
+        "text": "**Bước 1 – WITH chi_tieu AS (…).** Hệ thống định nghĩa bảng tạm `chi_tieu`: mỗi khách có đơn đã giao một dòng, tổng cộng 11 dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "tong_tien"],
+          ["1", "5890"],
+          ["2", "7870"],
+          ["3", "3620"],
+          ["4", "9910"]
+        ],
+        "more": 7
+      },
+      {
+        "text": "**Bước 2 – Truy vấn con trên chi_tieu.** `SELECT AVG(tong_tien) FROM chi_tieu` cho ra khoảng 6401.8."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["chi_tieu_tb"], ["6401.8"]]
+      },
+      {
+        "text": "**Bước 3 – FROM chi_tieu ct JOIN customers c.** Mỗi dòng của `chi_tieu` được ghép với thông tin của khách tương ứng."
+      },
+      {
+        "text": "**Bước 4 – WHERE ct.tong_tien > 6401.8.** Còn lại 5 khách."
+      },
+      {
+        "text": "**Bước 5 – SELECT, ORDER BY.**"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "full_name", "tong_tien"],
+          ["6", "Vũ Thị Em", "13540"],
+          ["9", "Ngô Quốc Khánh", "10580"],
+          ["8", "Bùi Thị Hạnh", "10290"],
+          ["4", "PHẠM THỊ DUNG", "9910"],
+          ["2", "trần thị bình", "7870"]
+        ]
+      },
+      {
+        "heading": "CTE sống được bao lâu?"
+      },
+      {
+        "text": "CTE chỉ tồn tại **trong câu lệnh chứa nó**. Khi câu lệnh chạy xong, `chi_tieu` biến mất: nó không được lưu vào database, và câu lệnh tiếp theo không thể dùng lại nó. Nếu bạn chạy riêng `SELECT * FROM chi_tieu;` ở một câu lệnh mới, hệ thống sẽ báo lỗi không tìm thấy bảng có tên này. Muốn lưu một truy vấn để dùng lại nhiều lần, bạn sẽ cần đến **view**, ở khóa Advanced."
+      },
+      {
+        "text": "Vài điều nữa nên biết:"
+      },
+      {
+        "text": "- **Chọn tên không trùng với bảng thật.** Nếu bạn đặt tên CTE là `orders`, câu lệnh chính sẽ dùng CTE thay vì bảng `orders` thật, và người đọc rất dễ nhầm.\n- **Có thể đặt tên cột ngay sau tên CTE**, như `WITH chi_tieu (ma_khach, tong) AS (…)`. Cách này ít dùng hơn đặt alias bên trong, nhưng bạn có thể gặp khi đọc câu lệnh của người khác.\n- **CTE và bảng dẫn xuất làm được cùng một việc.** Mọi bảng dẫn xuất đều có thể viết lại thành CTE. Hãy chọn CTE khi câu lệnh có nhiều bước, hoặc khi một kết quả trung gian được dùng nhiều lần; với một truy vấn con ngắn dùng một lần, bảng dẫn xuất vẫn hoàn toàn ổn."
+      },
+      {
+        "note": "**Trên các hệ khác.** CTE có trên PostgreSQL, SQL Server, Oracle, SQLite và môi trường học. MySQL hỗ trợ CTE từ phiên bản 8.0; các phiên bản cũ hơn, như 5.7, vẫn còn chạy ở nhiều nơi, thì không. Nếu phải làm việc với một hệ cũ như vậy, bạn có thể viết lại CTE thành bảng dẫn xuất."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "CTE giúp những câu lệnh nhiều bước trở nên dễ đọc và dễ sửa:"
+      },
+      {
+        "text": "- `WITH tên AS (truy vấn)` đặt tên cho một truy vấn con, rồi câu lệnh chính dùng tên đó như một bảng;\n- câu lệnh có CTE được đọc từ trên xuống, theo đúng thứ tự các bước xử lý;\n- một CTE có thể được dùng nhiều lần trong câu lệnh chính, nên không phải viết lặp lại một truy vấn con;\n- CTE chỉ tồn tại trong câu lệnh chứa nó, không được lưu vào database;\n- mọi bảng dẫn xuất đều có thể viết lại thành CTE; hãy chọn cách viết dễ đọc hơn."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Ưu điểm chính của CTE so với bảng dẫn xuất là gì?",
+        "options": [
+          {
+            "text": "CTE luôn chạy nhanh hơn",
+            "why": "CTE không lưu vào database (C sai), và không phải lúc nào cũng nhanh hơn (A sai). Lợi ích chính là sự rõ ràng và tránh lặp lại."
+          },
+          {
+            "text": "CTE được đặt tên trước và có thể dùng nhiều lần, giúp câu lệnh dễ đọc và không phải viết lặp lại",
+            "correct": true,
+            "why": "CTE không lưu vào database (C sai), và không phải lúc nào cũng nhanh hơn (A sai). Lợi ích chính là sự rõ ràng và tránh lặp lại."
+          },
+          {
+            "text": "CTE được lưu vào database để dùng lại sau",
+            "why": "CTE không lưu vào database (C sai), và không phải lúc nào cũng nhanh hơn (A sai). Lợi ích chính là sự rõ ràng và tránh lặp lại."
+          },
+          {
+            "text": "CTE cho phép lồng hàm tổng hợp",
+            "why": "CTE không lưu vào database (C sai), và không phải lúc nào cũng nhanh hơn (A sai). Lợi ích chính là sự rõ ràng và tránh lặp lại."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "WITH so_don_khach AS (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT MAX(so_don) AS nhieu_nhat\nFROM so_don_khach;",
+        "options": [
+          {
+            "text": "38",
+            "why": "CTE đếm số đơn của từng khách; câu lệnh chính lấy giá trị lớn nhất, là 5 đơn của khách 1."
+          },
+          {
+            "text": "11",
+            "why": "CTE đếm số đơn của từng khách; câu lệnh chính lấy giá trị lớn nhất, là 5 đơn của khách 1."
+          },
+          {
+            "text": "5",
+            "correct": true,
+            "why": "CTE đếm số đơn của từng khách; câu lệnh chính lấy giá trị lớn nhất, là 5 đơn của khách 1."
+          },
+          {
+            "text": "1",
+            "why": "CTE đếm số đơn của từng khách; câu lệnh chính lấy giá trị lớn nhất, là 5 đơn của khách 1."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["nhieu_nhat"], ["5"]]
+          }
+        ]
+      },
+      {
+        "question": "Ngay sau câu lệnh ở Câu 2, bạn chạy một câu lệnh mới: `SELECT * FROM so_don_khach;`. Điều gì xảy ra?",
+        "options": [
+          {
+            "text": "Trả về 11 dòng",
+            "why": "CTE không được lưu lại sau khi câu lệnh kết thúc."
+          },
+          {
+            "text": "Trả về 1 dòng",
+            "why": "CTE không được lưu lại sau khi câu lệnh kết thúc."
+          },
+          {
+            "text": "Báo lỗi, vì CTE chỉ tồn tại trong câu lệnh chứa nó",
+            "correct": true,
+            "why": "CTE không được lưu lại sau khi câu lệnh kết thúc."
+          },
+          {
+            "text": "Trả về 0 dòng",
+            "why": "CTE không được lưu lại sau khi câu lệnh kết thúc."
+          }
+        ]
+      },
+      {
+        "question": "Trong câu lệnh sau, CTE `chi_tieu` được dùng mấy lần?",
+        "sql": "WITH chi_tieu AS (\n    SELECT customer_id, SUM(total_amount) AS tong_tien\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT customer_id\nFROM chi_tieu\nWHERE tong_tien > (SELECT AVG(tong_tien) FROM chi_tieu);",
+        "options": [
+          {
+            "text": "0",
+            "why": "Một lần trong `FROM` của câu lệnh chính, một lần trong truy vấn con tính mức trung bình. Phần định nghĩa sau `WITH` không phải là một lần dùng."
+          },
+          {
+            "text": "1",
+            "why": "Một lần trong `FROM` của câu lệnh chính, một lần trong truy vấn con tính mức trung bình. Phần định nghĩa sau `WITH` không phải là một lần dùng."
+          },
+          {
+            "text": "2",
+            "correct": true,
+            "why": "Một lần trong `FROM` của câu lệnh chính, một lần trong truy vấn con tính mức trung bình. Phần định nghĩa sau `WITH` không phải là một lần dùng."
+          },
+          {
+            "text": "3",
+            "why": "Một lần trong `FROM` của câu lệnh chính, một lần trong truy vấn con tính mức trung bình. Phần định nghĩa sau `WITH` không phải là một lần dùng."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào viết đúng cú pháp CTE?",
+        "options": [
+          {
+            "text": "`SELECT * FROM t WITH t AS (SELECT 1 AS x);`",
+            "why": "`WITH` đứng đầu câu lệnh, tiếp theo là tên CTE, từ khóa `AS`, truy vấn trong ngoặc, rồi mới đến câu lệnh chính."
+          },
+          {
+            "text": "`WITH t AS (SELECT 1 AS x) SELECT * FROM t;`",
+            "correct": true,
+            "why": "`WITH` đứng đầu câu lệnh, tiếp theo là tên CTE, từ khóa `AS`, truy vấn trong ngoặc, rồi mới đến câu lệnh chính."
+          },
+          {
+            "text": "`WITH (SELECT 1 AS x) AS t SELECT * FROM t;`",
+            "why": "`WITH` đứng đầu câu lệnh, tiếp theo là tên CTE, từ khóa `AS`, truy vấn trong ngoặc, rồi mới đến câu lệnh chính."
+          },
+          {
+            "text": "`CTE t = (SELECT 1 AS x); SELECT * FROM t;`",
+            "why": "`WITH` đứng đầu câu lệnh, tiếp theo là tên CTE, từ khóa `AS`, truy vấn trong ngoặc, rồi mới đến câu lệnh chính."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Phân bố khách hàng theo số đơn, viết bằng CTE",
+        "task": [
+          {
+            "text": "Viết lại bài thực hành \"Phân bố khách hàng theo số đơn\" của bài I22 bằng CTE: hiển thị `so_don` và số khách tương ứng (`so_khach`), sắp theo `so_don`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "WITH so_don_khach AS (\n    SELECT customer_id, COUNT(*) AS so_don\n    FROM orders\n    GROUP BY customer_id\n)\nSELECT so_don, COUNT(*) AS so_khach\nFROM so_don_khach\nGROUP BY so_don\nORDER BY so_don",
+        "ordered": true,
+        "names": ["so_don", "so_khach"],
+        "hint": "phần đếm số đơn theo khách trở thành CTE; câu lệnh chính nhóm theo `so_don`.",
+        "result": {
+          "table": [["so_don", "so_khach"], ["2", "1"], ["3", "5"], ["4", "4"], ["5", "1"]]
+        },
+        "preview": {
+          "columns": ["so_don", "so_khach"],
+          "rows": [["1", "1"], ["2", "3"], ["3", "1"]],
+          "total": 3
+        },
+        "after": [
+          {
+            "text": "Cùng kết quả với bài I22. Hãy đặt hai cách viết cạnh nhau và tự hỏi: cách nào bạn đọc hiểu nhanh hơn? Với hai bước như thế này, khác biệt chưa lớn; khi có ba, bốn bước, như ở bài sau, CTE sẽ cho thấy ưu thế rõ rệt."
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm bán chạy hơn mức trung bình",
+        "task": [
+          {
+            "text": "Với mỗi sản phẩm đã bán (chỉ tính đơn không bị hủy), tính tổng số lượng bán. Liệt kê những sản phẩm có số lượng bán **cao hơn mức trung bình** của các sản phẩm đã bán: `product_name`, `so_luong`. Sắp `so_luong` giảm dần, rồi theo `product_name`."
+          }
+        ],
+        "tables": ["products", "order_items", "orders"],
+        "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n)\nSELECT p.product_name, bh.so_luong\nFROM ban_hang bh\nJOIN products p ON p.product_id = bh.product_id\nWHERE bh.so_luong > (SELECT AVG(so_luong) FROM ban_hang)\nORDER BY bh.so_luong DESC, p.product_name",
+        "ordered": true,
+        "names": ["product_name", "so_luong"],
+        "hint": "CTE `ban_hang` tính số lượng bán theo `product_id`; câu lệnh chính nối nó với `products` để lấy tên, và so sánh với `AVG` trên chính CTE đó.",
+        "result": {
+          "table": [
+            ["product_name", "so_luong"],
+            ["Áo thun nam basic", "9"],
+            ["Bình giữ nhiệt 500ml", "7"],
+            ["Cáp sạc USB-C", "6"],
+            ["Tai nghe Bluetooth Q2", "6"],
+            ["Quần jean nam", "5"],
+            ["Áo sơ mi nữ", "5"],
+            ["Điện thoại Nova 5", "5"],
+            ["Ốp lưng điện thoại", "5"]
+          ]
+        },
+        "preview": {
+          "columns": ["product_name", "so_luong"],
+          "rows": [["USB-C Cable", "7"], ["Basic T-Shirt", "6"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Trung bình mỗi sản phẩm đã bán được khoảng 4,4 chiếc, và 8 sản phẩm vượt mức đó. Cũng như trong bài, CTE được dùng hai lần: lấy từng sản phẩm, và tính mức trung bình."
+          }
+        ]
+      },
+      {
+        "title": "Tháng có doanh thu cao nhất",
+        "task": [
+          {
+            "text": "Tính doanh thu (đơn không bị hủy) theo từng tháng, rồi tìm (các) tháng có doanh thu cao nhất: `nam`, `thang`, `doanh_thu`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "WITH doanh_thu_thang AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\n)\nSELECT nam, thang, doanh_thu\nFROM doanh_thu_thang\nWHERE doanh_thu = (SELECT MAX(doanh_thu) FROM doanh_thu_thang)",
+        "names": ["nam", "thang", "doanh_thu"],
+        "hint": "CTE `doanh_thu_thang` nhóm theo năm và tháng, bằng `EXTRACT` như ở bài B42. Câu lệnh chính giữ những tháng có doanh thu bằng `MAX` của chính CTE đó.",
+        "result": {
+          "table": [["nam", "thang", "doanh_thu"], ["2025", "10", "9110"]]
+        },
+        "preview": {
+          "columns": ["nam", "thang", "doanh_thu"],
+          "rows": [["2024", "2", "599"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Tháng 10/2025 có doanh thu cao nhất, hơn 9,1 triệu đồng. So với `ORDER BY doanh_thu DESC LIMIT 1`, cách viết này trả về đủ mọi tháng nếu có đồng hạng. Để ý rằng trong CTE, `GROUP BY` lặp lại nguyên biểu thức `EXTRACT`, chứ không dùng alias `nam`, `thang`, để câu lệnh chạy được trên mọi hệ quản trị."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-09-ex-01",
+      "type": "sql_read_only",
+      "title": "Tổng đơn theo trạng thái qua CTE",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Dùng CTE để tính order_count từng status; chỉ lấy nhóm có count>=30, sắp count giảm và status tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status\nORDER BY status;",
+      "hints": [
+        "CTE đặt tên kết quả tổng hợp để WHERE bên ngoài lọc."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-ex-03",
+      "type": "sql_read_only",
+      "title": "Giá trị tồn kho qua CTE",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với product_id 1–5, trả về product_id, inventory_value >=4000, sắp inventory_value giảm và product_id tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "CTE tính inventory_value, SELECT ngoài lọc theo bí danh."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-04-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does SELECT name, email FROM customers; return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only customers with a valid email"
+        },
+        {
+          "id": "b",
+          "text": "The two columns name and email from customers"
+        },
+        {
+          "id": "c",
+          "text": "Every column of customers"
+        },
+        {
+          "id": "d",
+          "text": "A new table saved permanently"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "What does FROM products do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Names the source table"
+        },
+        {
+          "id": "b",
+          "text": "Deletes the products table"
+        },
+        {
+          "id": "c",
+          "text": "Renames every column"
+        },
+        {
+          "id": "d",
+          "text": "Sorts the products"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "What does unit_price AS listed_price mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It renames the real column in the database"
+        },
+        {
+          "id": "b",
+          "text": "It creates a new table"
+        },
+        {
+          "id": "c",
+          "text": "It gives the output column an alias"
+        },
+        {
+          "id": "d",
+          "text": "It turns the price into TEXT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does SELECT * FROM customers; mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Take only the primary key"
+        },
+        {
+          "id": "b",
+          "text": "Take every column of the customers table"
+        },
+        {
+          "id": "c",
+          "text": "Always sort ascending by the primary key"
+        },
+        {
+          "id": "d",
+          "text": "Take only rows with no NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

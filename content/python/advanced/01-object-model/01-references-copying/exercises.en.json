@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-references-copying-ex-01",
+      "type": "python_code",
+      "title": "References and Copying Nested Data",
+      "instructions": "The first two lines contain each team's scores and the third is a new score for team one. Print the original and trial tables.",
+      "difficulty": "hard",
+      "starter_code": "teams = [list(map(int, input().split())), list(map(int, input().split()))]\nnew_score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Copy each inner list.",
+        "Append only to the trial."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n15\n20\n",
+      "public_examples": [
+        {
+          "stdin": "10\n15\n20\n",
+          "stdout": "[[10], [15]]\n[[10, 20], [15]]\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-itertools-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "With five items, which sizes does batched(..., 2) produce?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "2, 2, 1"
+        },
+        {
+          "id": "c",
+          "text": "2, 2"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

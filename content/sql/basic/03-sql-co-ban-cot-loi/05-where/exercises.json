@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-05-ex-01",
+      "type": "sql_read_only",
+      "title": "Khách hàng theo tên",
+      "instructions": "Bối cảnh: Một khách hàng gọi điện và cho biết tên là Alex Rivers; bạn cần tìm hồ sơ của họ.\nNhiệm vụ: Từ customers, chỉ giữ những khách hàng có name đúng bằng 'Alex Rivers'. Giữ nguyên ba cột customer_id, name, email. Thứ tự dòng không quan trọng.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "WHERE đứng sau FROM và đặt trước dấu chấm phẩy.",
+        "Văn bản phải nằm trong dấu nháy đơn: WHERE name = '...'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-02",
+      "type": "sql_read_only",
+      "title": "Giá lớn hơn 40",
+      "instructions": "Bối cảnh: Nhóm kinh doanh muốn xem những sản phẩm cao giá.\nNhiệm vụ: Từ products, chỉ giữ sản phẩm có unit_price lớn hơn 40. Giữ nguyên hai cột product_id, unit_price. Thứ tự dòng không quan trọng.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Toán tử so sánh “lớn hơn” là >.",
+        "Số không cần dấu nháy: WHERE unit_price > ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-03",
+      "type": "sql_read_only",
+      "title": "Khoảng giá",
+      "instructions": "Bối cảnh: Chương trình khuyến mãi áp dụng cho sản phẩm tầm trung.\nNhiệm vụ: Từ products, chỉ giữ sản phẩm có giá từ 20 trở lên và dưới 50 (20 được tính, 50 không). Dùng AND để ghép hai điều kiện. Giữ hai cột product_id, unit_price. Thứ tự dòng không quan trọng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Cần hai điều kiện cùng đúng: một cận dưới và một cận trên.",
+        "Cận dưới có bao gồm 20 nên dùng >=; cận trên không bao gồm 50 nên dùng <."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-04",
+      "type": "sql_read_only",
+      "title": "Đơn vãng lai",
+      "instructions": "Bối cảnh: Một số đơn hàng được ghi nhận mà không gắn với tài khoản khách hàng.\nNhiệm vụ: Từ orders, chỉ giữ những đơn có customer_id là NULL (chưa có khách hàng). Giữ hai cột order_id, customer_id. Thứ tự dòng không quan trọng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "NULL nghĩa là “không có giá trị”, nên không so sánh bằng dấu =.",
+        "Dùng IS NULL: WHERE customer_id IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-05",
+      "type": "sql_read_only",
+      "title": "Kết hợp AND và OR",
+      "instructions": "Bối cảnh: Bạn cần rà lại các đơn gần đây của hai khách hàng thân thiết, số 1 và số 2.\nNhiệm vụ: Từ orders, chỉ giữ những đơn có order_id lớn hơn 10 và thuộc khách hàng số 1 hoặc số 2. Dùng dấu ngoặc để gom hai điều kiện OR. Giữ hai cột order_id, customer_id. Thứ tự dòng không quan trọng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "Hai điều kiện về khách hàng nối bằng OR; điều kiện về order_id nối bằng AND.",
+        "Đặt phần OR trong dấu ngoặc: WHERE (customer_id = 1 OR ...) AND ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

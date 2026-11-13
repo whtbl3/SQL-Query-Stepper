@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-11-ex-01",
+      "type": "sql_read_only",
+      "title": "Orders per customer",
+      "instructions": "Context: You want to know how many orders each customer has placed.\nTask: From `orders`, count the orders for each `customer_id`. Return `customer_id` and `order_count`; sort by `customer_id` ascending, with the NULL group (orders with no customer) last.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "GROUP BY gathers the rows with the same customer_id into one group; COUNT(*) counts each group.",
+        "GROUP BY customer_id, then ORDER BY customer_id NULLS LAST."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-02",
+      "type": "sql_read_only",
+      "title": "Registered customers",
+      "instructions": "Context: This time you only care about customers who have an account.\nTask: From `orders`, count the orders for each `customer_id`, but leave out the NULL group. Return `customer_id` and `order_count`, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "WHERE filters rows before GROUP BY gathers them.",
+        "Put WHERE customer_id IS NOT NULL before GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-03",
+      "type": "sql_read_only",
+      "title": "Customers with two or more orders",
+      "instructions": "Context: You are looking for customers who came back to buy again.\nTask: From `orders`, find the customers with at least two orders (leave out the NULL group). Return `customer_id` and `order_count`; sort by `order_count` descending, then `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "A condition on the COUNT result cannot go in WHERE; it goes in HAVING.",
+        "GROUP BY customer_id HAVING COUNT(*) >= 2."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-04",
+      "type": "sql_read_only",
+      "title": "Name–email groups",
+      "instructions": "Context: You are checking whether any customer profile was entered twice with the same name and email.\nTask: From `customers`, count the customers sharing each `name` and `email` pair. Return `name`, `email`, `customer_count`; sort by `name` ascending, then `email` ascending, with NULL last.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name, email\nFROM customers;",
+      "hints": [
+        "GROUP BY can group by several columns.",
+        "GROUP BY name, email; COUNT(*) AS customer_count."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-05",
+      "type": "sql_read_only",
+      "title": "Repeated price points",
+      "instructions": "Context: You want to know the price points shared by several products.\nTask: From `products`, find the `unit_price` values that have at least two products. Return `unit_price` and `product_count`, sorted by `unit_price` descending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT unit_price\nFROM products;",
+      "hints": [
+        "Group by unit_price and count the products in each group.",
+        "GROUP BY unit_price HAVING COUNT(*) >= 2."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -22,8 +22,8 @@ export function feedbackFor(result: CheckResult): Feedback {
       title: "Correct",
       lines: [
         result.got_rows === 0
-          ? "Your query returns no rows, and none are expected."
-          : `Your query returns the expected ${rows(result.got_rows)}.`,
+          ? "The query returns no rows, as asked."
+          : `The query returns the ${rows(result.got_rows)} expected.`,
       ],
       samples: [],
     };
@@ -33,9 +33,9 @@ export function feedbackFor(result: CheckResult): Feedback {
   const samples: Feedback["samples"] = [];
   if (!missing || !extra) {
     lines.push(
-      `Your query returns ${columns.got.length} ${columns.got.length === 1 ? "column" : "columns"} (${list(columns.got)}); the answer has ${columns.expected.length} (${list(columns.expected)}).`,
+      `Your query returns ${columns.got.length} columns (${list(columns.got)}); the expected result has ${columns.expected.length} (${list(columns.expected)}).`,
     );
-    return { correct: false, title: "Other columns", lines, samples };
+    return { correct: false, title: "Different column count", lines, samples };
   }
 
   const sameNames =
@@ -45,27 +45,27 @@ export function feedbackFor(result: CheckResult): Feedback {
     lines.push(`Column names: yours are ${list(columns.got)}; expected ${list(columns.expected)}.`);
   }
   if (result.got_rows === 0 && result.expected_rows > 0) {
-    lines.push(`Your query returns no rows; ${rows(result.expected_rows)} are expected.`);
+    lines.push(`The query returns no rows; expected ${rows(result.expected_rows)}.`);
   } else {
     if (missing.count > 0) {
-      lines.push(
-        `${rows(missing.count)} of the answer ${missing.count === 1 ? "is" : "are"} missing from yours.`,
-      );
+      lines.push(`${rows(missing.count)} missing from the expected result.`);
       samples.push({
-        label: "Missing, for example",
+        label: "Missing rows, for example",
         columns: columns.expected,
         rows: missing.rows,
       });
     }
     if (extra.count > 0) {
-      lines.push(
-        `${rows(extra.count)} in yours ${extra.count === 1 ? "is" : "are"} not in the answer.`,
-      );
-      samples.push({ label: "Not expected, for example", columns: columns.got, rows: extra.rows });
+      lines.push(`${rows(extra.count)} not in the expected result.`);
+      samples.push({
+        label: "Extra rows, for example",
+        columns: columns.got,
+        rows: extra.rows,
+      });
     }
   }
   if (missing.count === 0 && extra.count === 0 && result.order_ok === false) {
-    lines.push("The rows are right, but not in the order the task asks for.");
+    lines.push("The rows are right, but not in the order asked for.");
   }
   if (
     missing.count === 0 &&
@@ -73,14 +73,14 @@ export function feedbackFor(result: CheckResult): Feedback {
     sameNames === false &&
     result.order_ok !== false
   ) {
-    lines.push("The rows themselves match.");
+    lines.push("The rows match.");
   }
   const title =
     missing.count === 0 && extra.count === 0
       ? result.order_ok === false
         ? "Wrong order"
-        : "Other column names"
-      : "Other rows";
+        : "Different column names"
+      : "Different rows";
   return { correct: false, title, lines, samples };
 }
 

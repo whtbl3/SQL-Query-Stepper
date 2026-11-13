@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-05-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What is a SELF JOIN?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Joining a table to itself"
+        },
+        {
+          "id": "b",
+          "text": "A ranking function"
+        },
+        {
+          "id": "c",
+          "text": "A kind of index"
+        },
+        {
+          "id": "d",
+          "text": "Pairing every combination"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "You can use aliases e and m on the same employees table"
+        },
+        {
+          "id": "b",
+          "text": "A LEFT self join keeps people with no manager"
+        },
+        {
+          "id": "c",
+          "text": "manager_id is a self-referencing key"
+        },
+        {
+          "id": "d",
+          "text": "SELF JOIN only works on employees"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-03",
+      "type": "matching",
+      "prompt": "Match each alias with its role.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "e"
+        },
+        {
+          "id": "l2",
+          "text": "m"
+        },
+        {
+          "id": "l3",
+          "text": "gm"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The manager's manager"
+        },
+        {
+          "id": "r2",
+          "text": "The employee in question"
+        },
+        {
+          "id": "r3",
+          "text": "The direct manager"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Does joining employees three times fetch every level of management, however deep?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

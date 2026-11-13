@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-boolean-operators-ex-01",
+      "type": "python_code",
+      "title": "Combining Conditions with and, or, and not",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read a score and then `yes` or `no` for attendance. Print `True` when the score is at least 15 and the player is present.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\npresent = input() == \"yes\"\npass  # TODO\n",
+      "hints": [
+        "Compare the input with yes.",
+        "Combine both checks with and."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "15\nyes\n",
+      "public_examples": [
+        {
+          "stdin": "15\nyes\n",
+          "stdout": "True\n"
+        }
+      ]
+    }
+  ]
+}

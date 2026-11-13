@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-itertools-ex-01",
+      "type": "python_code",
+      "title": "Nối, lấy một phần và chia lô với itertools",
+      "instructions": "Đọc hai dòng mã cách nhau bằng khoảng trắng. Nối hai nguồn và in mỗi lô hai mã trên một dòng, kể cả lô cuối thiếu.",
+      "difficulty": "hard",
+      "starter_code": "from itertools import batched, chain\nfirst = input().split()\nsecond = input().split()\npass  # TODO\n",
+      "hints": [
+        "Dùng chain nối trước.",
+        "Dùng batched và join."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "A B\nC D E\n",
+      "public_examples": [
+        {
+          "stdin": "A B\nC D E\n",
+          "stdout": "A B\nC D\nE\n"
+        }
+      ]
+    }
+  ]
+}

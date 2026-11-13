@@ -1,0 +1,254 @@
+{
+  "slug": "denorm-search-index",
+  "title": "Search index sản phẩm denormalize",
+  "level": "Medium",
+  "topic": "Denormalization",
+  "domain": "e-commerce",
+  "summary": "Thiết kế read model hỗ trợ tìm kiếm sản phẩm hiệu quả.",
+  "points": [
+    "Chọn trường cần flatten",
+    "Giữ đồng bộ với source of truth",
+    "Thiết kế xử lý update và delete"
+  ],
+  "scenario": "## Search index sản phẩm denormalize\n\nBạn đang thiết kế search index phía sau chức năng tìm kiếm sản phẩm của một sàn thương mại điện tử. Schema OLTP chuẩn hóa có sản phẩm, danh mục, thương hiệu, đánh giá, giá và tồn kho nằm rải trên 8 bảng. Truy vấn tìm kiếm cần phản hồi dưới 100ms và phải lọc/sắp xếp theo danh mục, khoảng giá, điểm đánh giá, tình trạng còn hàng và thương hiệu — tất cả trong một truy vấn.\n\nDịch vụ tìm kiếm không thể join nhiều bảng lúc truy vấn. Giải pháp là một bảng tài liệu sản phẩm denormalize hoàn toàn, làm phẳng mọi thuộc tính dùng để tìm kiếm và hiển thị thành một dòng rộng cho mỗi sản phẩm. Một pipeline làm mới bảng này từ nguồn chuẩn hóa.\n\n### Yêu cầu\n\n- Tạo bảng **search_products** làm phẳng dữ liệu sản phẩm, danh mục, thương hiệu, giá, tồn kho và đánh giá\n- Mọi trường cần để lọc, sắp xếp hoặc hiển thị phải có trên bảng này\n- Có các trường tính sẵn: điểm đánh giá trung bình, số lượt đánh giá, trạng thái còn hàng\n- Hỗ trợ tìm kiếm văn bản trên tên và mô tả sản phẩm\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tìm sản phẩm theo từ khóa, lọc theo danh mục, thương hiệu, khoảng giá và điểm đánh giá\n2. Sắp xếp kết quả theo giá, điểm đánh giá hoặc độ liên quan\n3. Hiển thị thẻ sản phẩm với tên, giá, điểm đánh giá, số lượt đánh giá và tình trạng còn hàng\n4. Đếm theo facet: có bao nhiêu sản phẩm mỗi danh mục, mỗi thương hiệu\n5. Tìm sản phẩm còn hàng và đang giảm giá",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Tìm kiếm với bộ lọc danh mục, thương hiệu, giá, điểm đánh giá",
+      "concepts": [
+        "search_products.category_name",
+        "search_products.brand_name",
+        "search_products.current_price",
+        "search_products.avg_rating"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Sắp xếp theo giá, điểm đánh giá hoặc độ liên quan",
+      "concepts": ["search_products.current_price", "search_products.avg_rating"]
+    },
+    {
+      "id": "bq3",
+      "text": "Hiển thị thẻ sản phẩm không cần truy vấn thêm",
+      "concepts": [
+        "search_products.product_name",
+        "search_products.current_price",
+        "search_products.review_count",
+        "search_products.is_in_stock"
+      ]
+    },
+    {
+      "id": "bq4",
+      "text": "Đếm theo facet cho danh mục và thương hiệu",
+      "concepts": ["search_products.category_name", "search_products.brand_name"]
+    },
+    {
+      "id": "bq5",
+      "text": "Sản phẩm còn hàng đang giảm giá",
+      "concepts": ["search_products.is_in_stock", "search_products.is_on_sale"]
+    }
+  ],
+  "constraints": [
+    "Một bảng duy nhất — không được join lúc truy vấn",
+    "Phải chứa mọi trường cần cho cả lọc lẫn hiển thị",
+    "Các trường tính toán (avg_rating, review_count, is_in_stock) được tính sẵn",
+    "Bảng được pipeline dựng lại/làm mới từ các bảng nguồn chuẩn hóa"
+  ],
+  "hints": [
+    "Đây là một bảng rộng duy nhất. Mọi thuộc tính cần để lọc, sắp xếp hoặc hiển thị đều được làm phẳng thành một dòng mỗi sản phẩm.",
+    "avg_rating và review_count được tính sẵn từ bảng reviews. Trong schema chuẩn hóa, tính chúng phải tổng hợp lúc truy vấn.",
+    "is_in_stock là boolean suy ra từ stock_quantity > 0. Tính sẵn giúp tránh join sang bảng inventory.",
+    "search_text nối product_name, description, brand_name và category_name thành một trường để tìm kiếm full-text.",
+    "category_name và brand_name được denormalize từ các bảng dimension tương ứng. Cách này lặp dữ liệu nhưng loại bỏ join."
+  ],
+  "alternatives": [
+    {
+      "name": "Document Elasticsearch",
+      "description": "Dùng document store như Elasticsearch thay vì bảng quan hệ",
+      "tradeoff": "Tìm kiếm full-text và faceting tốt hơn nhưng thêm hạ tầng và độ phức tạp khi đồng bộ",
+      "valid": true
+    },
+    {
+      "name": "Tách bảng lọc và bảng hiển thị",
+      "description": "Một bảng cho các trường lọc/sắp xếp (gọn) và một bảng cho trường hiển thị (rộng hơn)",
+      "tradeoff": "Index nhỏ hơn khi lọc nhưng phải tra thêm lần nữa để lấy dữ liệu hiển thị",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nĐây là dạng denormalization mạnh tay nhất — một bảng duy nhất đóng vai trò search index, loại bỏ mọi join lúc truy vấn.\n\n### Vì sao chỉ một bảng?\n\nTruy vấn tìm kiếm cần lọc đồng thời theo danh mục, thương hiệu, giá, điểm đánh giá và tình trạng còn hàng, rồi trả về kết quả hiển thị được. Trong schema chuẩn hóa, việc này cần join products + categories + brands + reviews + inventory — quá chậm cho tìm kiếm dưới 100ms.\n\n### Trường tính sẵn\n\nTính sẵn avg_rating, review_count, is_in_stock và is_on_sale chuyển công việc tổng hợp từ lúc truy vấn sang lúc chạy pipeline. Pipeline chạy định kỳ (ví dụ mỗi 15 phút), và search index luôn sẵn sàng cho truy vấn tức thì.\n\n### Đánh đổi\n\nBảng search_products chứa dữ liệu dư thừa (category_name lặp lại trên mọi sản phẩm của danh mục đó). Điều này tốn dung lượng nhưng bảng tương đối nhỏ (hàng nghìn sản phẩm, không phải hàng triệu giao dịch). Lợi ích về độ trễ xứng đáng với sự dư thừa.",
+  "rules": {
+    "entities": [
+      {
+        "role": "search_products",
+        "description": "Search index sản phẩm denormalize hoàn toàn",
+        "nameHints": [
+          "search_products",
+          "product_index",
+          "product_search",
+          "search_index",
+          "product_catalog_flat"
+        ],
+        "columns": [
+          "product_name",
+          "category_name",
+          "brand_name",
+          "current_price",
+          "avg_rating",
+          "is_in_stock"
+        ],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Bảng denormalize đứng riêng là điều được mong đợi",
+        "severity": "warning"
+      },
+      {
+        "id": "missing_computed_fields",
+        "text": "Search index nên có avg_rating và review_count tính sẵn",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "sale_flag",
+        "text": "Có các trường is_on_sale và sale_price",
+        "points": 5
+      },
+      {
+        "id": "image_url",
+        "text": "Có URL ảnh chính để hiển thị thẻ",
+        "points": 5
+      },
+      {
+        "id": "search_keywords",
+        "text": "Có trường search_text ghép sẵn để tìm kiếm full-text",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "search_products",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_name",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "category_id",
+            "type": "INT"
+          },
+          {
+            "name": "category_name",
+            "type": "STRING"
+          },
+          {
+            "name": "brand_id",
+            "type": "INT"
+          },
+          {
+            "name": "brand_name",
+            "type": "STRING"
+          },
+          {
+            "name": "current_price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "original_price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "is_on_sale",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "avg_rating",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "review_count",
+            "type": "INT"
+          },
+          {
+            "name": "stock_quantity",
+            "type": "INT"
+          },
+          {
+            "name": "is_in_stock",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "image_url",
+            "type": "STRING"
+          },
+          {
+            "name": "search_text",
+            "type": "STRING"
+          },
+          {
+            "name": "last_refreshed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": []
+  },
+  "en": {
+    "title": "Denormalized Search Index for Products",
+    "scenario": "## Denormalized Search Index for Products\n\nYou are designing the search index backing an e-commerce product search. The normalized OLTP schema has products, categories, brands, reviews, pricing, and inventory spread across 8 tables. Search queries need sub-100ms response times and must filter/sort by category, price range, rating, availability, and brand — all in one query.\n\nThe search service cannot perform multi-table joins at query time. The solution is a fully denormalized product document table that flattens all searchable and displayable attributes into a single wide row per product. A pipeline refreshes this table from the normalized source.\n\n### Requirements\n\n- Create a **search_products** table flattening product, category, brand, pricing, inventory, and review data\n- Every field needed for filtering, sorting, or display must be on this table\n- Include computed fields: average rating, review count, in-stock status\n- Support text search on product name and description\n\n### Business Questions This Schema Must Support\n\n1. Search products by keyword with filters for category, brand, price range, and rating\n2. Sort results by price, rating, or relevance\n3. Show product cards with name, price, rating, review count, and availability\n4. Faceted counts: how many products per category, per brand\n5. Find products that are in stock and on sale",
+    "questions": [
+      "Search with category, brand, price, rating filters",
+      "Sort by price, rating, or relevance",
+      "Display product cards without additional queries",
+      "Faceted counts per category and brand",
+      "In-stock products on sale"
+    ],
+    "constraints": [
+      "Single table — no joins allowed at query time",
+      "Must contain all fields needed for both filtering and display",
+      "Computed fields (avg_rating, review_count, is_in_stock) are pre-calculated",
+      "Table is rebuilt/refreshed from normalized source tables by a pipeline"
+    ],
+    "hints": [
+      "This is a single wide table. Every attribute needed for search filtering, sorting, or display is flattened onto one row per product.",
+      "avg_rating and review_count are pre-computed from the reviews table. In the normalized schema, computing these requires aggregating at query time.",
+      "is_in_stock is a boolean derived from stock_quantity > 0. Pre-computing avoids a join to the inventory table.",
+      "search_text concatenates product_name, description, brand_name, and category_name into one field for full-text search.",
+      "category_name and brand_name are denormalized from their respective dimension tables. This duplicates data but eliminates joins."
+    ],
+    "editorial": "## Solution\n\nThis is the most aggressive form of denormalization — a single table that serves as the search index, eliminating all joins at query time.\n\n### Why One Table?\n\nSearch queries need to filter by category, brand, price, rating, and availability simultaneously, then return displayable results. In a normalized schema, this requires joining products + categories + brands + reviews + inventory — too slow for sub-100ms search.\n\n### Computed Fields\n\nPre-computing avg_rating, review_count, is_in_stock, and is_on_sale moves aggregation work from query time to pipeline time. The pipeline runs periodically (e.g., every 15 minutes), and the search index is always ready for instant queries.\n\n### Trade-offs\n\nThe search_products table contains redundant data (category_name appears on every product in that category). This wastes storage but the table is relatively small (thousands of products, not millions of transactions). The latency savings justify the redundancy.",
+    "alternatives": [
+      {
+        "name": "Elasticsearch Documents",
+        "description": "Use a document store like Elasticsearch instead of a relational table",
+        "tradeoff": "Better full-text search and faceting but adds infrastructure and sync complexity"
+      },
+      {
+        "name": "Separate Filter and Display Tables",
+        "description": "One table for filter/sort fields (compact) and another for display fields (wider)",
+        "tradeoff": "Smaller index size for filtering but requires a second lookup for display data"
+      }
+    ]
+  }
+}

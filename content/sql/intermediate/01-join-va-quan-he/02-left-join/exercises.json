@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-02-ex-01",
+      "type": "sql_read_only",
+      "title": "Giữ đơn khách vãng lai",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Lấy order_id và customer_name của đơn 1 và 7, giữ cả đơn chưa có khách. Sắp mã đơn.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1, 7)\nORDER BY order_id;",
+      "hints": [
+        "Đặt orders bên trái LEFT JOIN."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-02-ex-03",
+      "type": "sql_read_only",
+      "title": "Đếm đơn của khách",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Cho 5 khách đầu: trả về customer_id và order_count, bao gồm khách không có đơn (0). Sắp mã khách.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
+      "hints": [
+        "COUNT khóa đơn không NULL, không dùng COUNT(*)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

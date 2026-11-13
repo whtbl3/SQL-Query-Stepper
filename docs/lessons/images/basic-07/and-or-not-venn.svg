@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280">
+<defs>
+<clipPath id="a0"><circle cx="90" cy="128" r="54"/></clipPath>
+<mask id="na0"><rect x="16" y="52" width="200" height="152" fill="white"/><circle cx="90" cy="128" r="54" fill="black"/></mask>
+<clipPath id="a1"><circle cx="298" cy="128" r="54"/></clipPath>
+<mask id="na1"><rect x="224" y="52" width="200" height="152" fill="white"/><circle cx="298" cy="128" r="54" fill="black"/></mask>
+<clipPath id="a2"><circle cx="506" cy="128" r="54"/></clipPath>
+<mask id="na2"><rect x="432" y="52" width="200" height="152" fill="white"/><circle cx="506" cy="128" r="54" fill="black"/></mask>
+</defs>
+<text x="116" y="26" font-size="14" font-weight="700" fill="var(--color-text)" text-anchor="middle" class="code">AND</text>
+<text x="116" y="44" font-size="11" fill="var(--color-muted)" text-anchor="middle">giữ chỉ phần chung</text>
+<circle cx="142" cy="128" r="54" fill="var(--color-accent-soft)" clip-path="url(#a0)"/>
+<rect x="16" y="52" width="200" height="152" rx="8" fill="none" stroke="var(--color-line-2)" stroke-dasharray="4 4"/>
+<circle cx="90" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<circle cx="142" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="60" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">A</text>
+<text x="172" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">B</text>
+<text x="64" y="125" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Lucy</text>
+<text x="64" y="139" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Ben</text>
+<text x="116" y="132" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Henry</text>
+<text x="168" y="111" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Grace</text>
+<text x="168" y="125" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Ada</text>
+<text x="168" y="139" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Sam</text>
+<text x="168" y="153" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Nora</text>
+<text x="26" y="196" font-size="10.5" fill="var(--color-faint)">Leo</text>
+<text x="324" y="26" font-size="14" font-weight="700" fill="var(--color-text)" text-anchor="middle" class="code">OR</text>
+<text x="324" y="44" font-size="11" fill="var(--color-muted)" text-anchor="middle">giữ cả hai vòng</text>
+<circle cx="298" cy="128" r="54" fill="var(--color-accent-soft)"/>
+<circle cx="350" cy="128" r="54" fill="var(--color-accent-soft)"/>
+<rect x="224" y="52" width="200" height="152" rx="8" fill="none" stroke="var(--color-line-2)" stroke-dasharray="4 4"/>
+<circle cx="298" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<circle cx="350" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="268" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">A</text>
+<text x="380" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">B</text>
+<text x="272" y="125" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Lucy</text>
+<text x="272" y="139" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Ben</text>
+<text x="324" y="132" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Henry</text>
+<text x="376" y="111" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Grace</text>
+<text x="376" y="125" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Ada</text>
+<text x="376" y="139" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Sam</text>
+<text x="376" y="153" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Nora</text>
+<text x="234" y="196" font-size="10.5" fill="var(--color-faint)">Leo</text>
+<text x="532" y="26" font-size="14" font-weight="700" fill="var(--color-text)" text-anchor="middle" class="code">NOT A</text>
+<text x="532" y="44" font-size="11" fill="var(--color-muted)" text-anchor="middle">giữ ngoài vòng A</text>
+<rect x="432" y="52" width="200" height="152" rx="8" fill="var(--color-accent-soft)" mask="url(#na2)"/>
+<rect x="432" y="52" width="200" height="152" rx="8" fill="none" stroke="var(--color-line-2)" stroke-dasharray="4 4"/>
+<circle cx="506" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<circle cx="558" cy="128" r="54" fill="none" stroke="var(--color-accent)" stroke-width="1.5"/>
+<text x="476" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">A</text>
+<text x="588" y="88" font-size="12" font-weight="700" fill="var(--color-accent)" text-anchor="middle" class="code">B</text>
+<text x="480" y="125" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Lucy</text>
+<text x="480" y="139" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Ben</text>
+<text x="532" y="132" font-size="10.5" fill="var(--color-faint)" text-anchor="middle">Henry</text>
+<text x="584" y="111" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Grace</text>
+<text x="584" y="125" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Ada</text>
+<text x="584" y="139" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Sam</text>
+<text x="584" y="153" font-size="10.5" fill="var(--color-text)" text-anchor="middle">Nora</text>
+<text x="442" y="196" font-size="10.5" fill="var(--color-faint)">Leo: NULL, bị loại</text>
+<text x="320" y="232" font-size="12" fill="var(--color-text-2)" text-anchor="middle"><tspan class="code" font-weight="700">A</tspan>: department_id = 2 (phòng Sales)    <tspan class="code" font-weight="700">B</tspan>: salary &gt; 3000</text>
+<text x="320" y="254" font-size="11" fill="var(--color-muted)" text-anchor="middle">Khung là cả 8 nhân viên. Leo chưa có phòng: department_id = 2 là NULL, nên NOT cũng là NULL và Leo không được giữ.</text>
+</svg>

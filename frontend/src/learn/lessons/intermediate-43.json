@@ -1,0 +1,195 @@
+{
+  "unit": "intermediate-43",
+  "legacy": true,
+  "practice": {
+    "intro": [
+      {
+        "text": "Trang chủ của website sắp có một khu vực mới: với mỗi danh mục, hiển thị vài sản phẩm nổi bật nhất. Đội website cần bạn chuẩn bị dữ liệu: sản phẩm đắt nhất, sản phẩm bán chạy nhất, và sản phẩm mang lại nhiều doanh thu nhất của từng nhóm hàng."
+      },
+      {
+        "text": "Tất cả đều là bài toán **top N mỗi nhóm**, một trong những bài toán phổ biến nhất khi làm việc với dữ liệu. Công thức chung bạn đã gặp ở bài I39:"
+      },
+      {
+        "text": "1. Trong một CTE, xếp hạng các dòng bằng một hàm xếp hạng, với `PARTITION BY` là nhóm và `ORDER BY` là tiêu chí.\n2. Ở câu lệnh chính, lọc những dòng có hạng nhỏ hơn hoặc bằng N."
+      },
+      {
+        "text": "Điều cần suy nghĩ kỹ ở mỗi bài là **chọn hàm xếp hạng nào**, vì đồng hạng sẽ xuất hiện."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Ba sản phẩm đắt nhất mỗi danh mục",
+        "task": [
+          {
+            "text": "Với mỗi danh mục con, liệt kê **đúng ba** sản phẩm đắt nhất (ít hơn nếu danh mục không đủ ba sản phẩm). Sản phẩm chưa có giá không được xếp trên sản phẩm có giá; đồng giá thì ưu tiên `product_id` nhỏ hơn. Hiển thị `category_id`, `hang`, `product_name`, `price`; sắp theo `category_id`, rồi `hang`."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "WITH xep_hang AS (\n    SELECT category_id, product_name, price,\n           ROW_NUMBER() OVER (PARTITION BY category_id\n                              ORDER BY price DESC NULLS LAST, product_id) AS hang\n    FROM products\n)\nSELECT category_id, hang, product_name, price\nFROM xep_hang\nWHERE hang <= 3\nORDER BY category_id, hang",
+        "ordered": true,
+        "names": ["category_id", "hang", "product_name", "price"],
+        "hint": "\"đúng ba\" nghĩa là cần `ROW_NUMBER`. Đừng quên `NULLS LAST` và khóa sắp xếp phụ trong `OVER`.",
+        "result": {
+          "table": [
+            ["category_id", "hang", "product_name", "price"],
+            ["4", "1", "Áo khoác gió", "450"],
+            ["4", "2", "Áo sơ mi nữ", "320"],
+            ["4", "3", "Áo thun nam basic", "150"],
+            ["5", "1", "Quần jean nam", "420"],
+            ["5", "2", "Quần short thể thao", "180"],
+            ["6", "1", "Điện thoại Nova 5 Pro", "8990"],
+            ["6", "2", "Điện thoại Nova 5", "5990"],
+            ["7", "1", "Đồng hồ thông minh Fit", "2490"]
+          ],
+          "more": 5
+        },
+        "preview": {
+          "columns": ["category_id", "hang", "product_name", "price"],
+          "rows": [
+            ["1", "1", "Rain Jacket", "45"],
+            ["1", "2", "Denim Jeans", "42"],
+            ["1", "3", "Wool Sweater", "NULL"],
+            ["2", "1", "Phone Case", "12"],
+            ["2", "2", "USB-C Cable", "9"],
+            ["4", "1", "Linen Shirt", "32"],
+            ["4", "2", "Basic T-Shirt", "15"],
+            ["5", "1", "Nova Phone", "599"]
+          ],
+          "total": 8
+        },
+        "after": [
+          {
+            "text": "13 dòng: danh mục Quần và Điện thoại chỉ có hai sản phẩm, nên mỗi danh mục chỉ có hai dòng. \"Áo len cổ lọ\" chưa có giá đứng cuối danh mục Áo, ở vị trí thứ tư, nên không xuất hiện. Nếu thiếu `NULLS LAST`, trên PostgreSQL nó sẽ được xếp hạng 1, và trang chủ sẽ giới thiệu một sản phẩm chưa có giá là \"đắt nhất\"."
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm bán chạy nhất mỗi danh mục",
+        "task": [
+          {
+            "text": "Với mỗi danh mục con, tìm sản phẩm bán được nhiều chiếc nhất (đơn không bị hủy). Viết hai phiên bản: một bằng `ROW_NUMBER` (đồng hạng thì ưu tiên `product_id` nhỏ hơn), một bằng `RANK`. Hai phiên bản khác nhau ở đâu? Hiển thị `category_id`, `product_name`, `so_luong`; sắp theo `category_id`, rồi `product_name`."
+          }
+        ],
+        "tables": ["order_items", "orders", "products"],
+        "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n),\nxep_hang AS (\n    SELECT p.category_id, p.product_name, bh.so_luong,\n           RANK() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS hang\n    FROM ban_hang bh\n    JOIN products p ON p.product_id = bh.product_id\n)\nSELECT category_id, product_name, so_luong\nFROM xep_hang\nWHERE hang = 1\nORDER BY category_id, product_name",
+        "ordered": true,
+        "names": ["category_id", "product_name", "so_luong"],
+        "hint": "cần hai CTE: một CTE tính số lượng bán theo sản phẩm, một CTE xếp hạng trong từng danh mục.",
+        "result": {
+          "table": [
+            ["category_id", "product_name", "so_luong"],
+            ["4", "Áo thun nam basic", "9"],
+            ["5", "Quần jean nam", "5"],
+            ["6", "Điện thoại Nova 5", "5"],
+            ["7", "Cáp sạc USB-C", "6"],
+            ["7", "Tai nghe Bluetooth Q2", "6"],
+            ["8", "Bình giữ nhiệt 500ml", "7"]
+          ]
+        },
+        "preview": {
+          "columns": ["category_id", "product_name", "so_luong"],
+          "rows": [
+            ["1", "Denim Jeans", "3"],
+            ["2", "USB-C Cable", "7"],
+            ["4", "Basic T-Shirt", "6"],
+            ["5", "Nova Phone", "1"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Phiên bản dùng `RANK`:"
+          },
+          {
+            "text": "Năm danh mục nhưng có 6 dòng: ở danh mục Phụ kiện điện tử, \"Tai nghe Bluetooth Q2\" và \"Cáp sạc USB-C\" cùng bán được 6 chiếc, nên cùng hạng 1. Phiên bản dùng `ROW_NUMBER() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC, p.product_id)` cho đúng 5 dòng, và chọn \"Tai nghe Bluetooth Q2\" vì có `product_id` nhỏ hơn."
+          },
+          {
+            "text": "Cách nào đúng? Đó là câu hỏi về nghiệp vụ, không phải về SQL. Nếu ô hiển thị trên trang chủ chỉ có chỗ cho đúng một sản phẩm, bạn cần `ROW_NUMBER`, và nên báo cho đội website biết quy tắc chọn khi đồng hạng. Nếu đó là một danh sách \"bán chạy nhất\", việc bỏ đi một sản phẩm bán chạy ngang bằng là không công bằng, và `RANK` phù hợp hơn."
+          }
+        ]
+      },
+      {
+        "title": "Top 2 bán chạy: ba hàm, ba câu trả lời",
+        "task": [
+          {
+            "text": "Vẫn với số lượng bán của Bài 2, giờ đội website muốn **top 2** mỗi danh mục. Hãy tính cả ba cột hạng `ROW_NUMBER` (`rn`), `RANK` (`rk`) và `DENSE_RANK` (`dr`) cho các sản phẩm của hai danh mục 7 và 8, rồi trả lời: lọc `<= 2` theo từng cột thì mỗi danh mục còn bao nhiêu sản phẩm? Hiển thị `category_id`, `product_name`, `so_luong`, `rn`, `rk`, `dr`; sắp theo `category_id`, rồi `rn`."
+          }
+        ],
+        "tables": ["products", "order_items", "orders"],
+        "reference": "WITH ban_hang AS (\n    SELECT oi.product_id, SUM(oi.quantity) AS so_luong\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n)\nSELECT p.category_id, p.product_name, bh.so_luong,\n       ROW_NUMBER() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC, p.product_id) AS rn,\n       RANK()       OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS rk,\n       DENSE_RANK() OVER (PARTITION BY p.category_id ORDER BY bh.so_luong DESC) AS dr\nFROM ban_hang bh\nJOIN products p ON p.product_id = bh.product_id\nWHERE p.category_id IN (7, 8)\nORDER BY p.category_id, rn",
+        "ordered": true,
+        "names": ["category_id", "product_name", "so_luong", "rn", "rk", "dr"],
+        "hint": "dùng lại hai CTE của Bài 2, thêm ba hàm xếp hạng với cùng `PARTITION BY` và `ORDER BY`.",
+        "result": {
+          "table": [
+            ["category_id", "product_name", "so_luong", "rn", "rk", "dr"],
+            ["7", "Tai nghe Bluetooth Q2", "6", "1", "1", "1"],
+            ["7", "Cáp sạc USB-C", "6", "2", "1", "1"],
+            ["7", "Ốp lưng điện thoại", "5", "3", "3", "2"],
+            ["7", "Sạc nhanh 20W", "4", "4", "4", "3"],
+            ["7", "Hộp đựng tai nghe", "3", "5", "5", "4"],
+            ["7", "Tai nghe chụp tai Studio", "2", "6", "6", "5"],
+            ["8", "Bình giữ nhiệt 500ml", "7", "1", "1", "1"],
+            ["8", "Nồi chiên không dầu", "4", "2", "2", "2"],
+            ["8", "Chảo chống dính 26cm", "4", "3", "2", "2"],
+            ["8", "Máy xay sinh tố", "3", "4", "4", "3"],
+            ["8", "Bộ dao nhà bếp", "2", "5", "5", "4"]
+          ]
+        },
+        "preview": {
+          "columns": ["category_id", "product_name", "so_luong", "rn", "rk", "dr"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Đọc bảng kết quả, bạn thấy:"
+          },
+          {
+            "text": "- Danh mục 7: hai sản phẩm đồng hạng 1. Lọc `rn <= 2` và `rk <= 2` đều được 2 sản phẩm; nhưng `dr <= 2` được **3**, vì \"Ốp lưng điện thoại\" có `DENSE_RANK` là 2.\n- Danh mục 8: hai sản phẩm đồng hạng 2. Lọc `rn <= 2` được 2 sản phẩm; `rk <= 2` và `dr <= 2` đều được **3**."
+          },
+          {
+            "text": "Trên cả năm danh mục, top 2 theo `ROW_NUMBER`, `RANK` và `DENSE_RANK` lần lượt có 10, 11 và 12 sản phẩm. Ba con số khác nhau cho cùng một yêu cầu \"top 2\", chỉ vì cách xử lý đồng hạng. Khi nhận một yêu cầu \"top N\", hãy luôn hỏi lại: \"nếu có đồng hạng ở vị trí thứ N thì sao?\""
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm dẫn đầu doanh thu mỗi nhóm hàng",
+        "task": [
+          {
+            "text": "Với mỗi nhóm hàng **cha** (Thời trang, Điện tử, Gia dụng), tìm một sản phẩm có doanh thu cao nhất (đơn không bị hủy, tính từ dòng hàng). Hiển thị `nhom`, `product_name`, `doanh_thu`; sắp theo `nhom`."
+          }
+        ],
+        "tables": ["order_items", "orders", "products", "categories"],
+        "reference": "WITH doanh_thu_sp AS (\n    SELECT oi.product_id, SUM(oi.quantity * oi.unit_price) AS doanh_thu\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status <> 'cancelled'\n    GROUP BY oi.product_id\n),\nxep_hang AS (\n    SELECT cha.category_name AS nhom, p.product_name, d.doanh_thu,\n           ROW_NUMBER() OVER (PARTITION BY cha.category_id\n                              ORDER BY d.doanh_thu DESC, p.product_id) AS hang\n    FROM doanh_thu_sp d\n    JOIN products p     ON p.product_id = d.product_id\n    JOIN categories con ON con.category_id = p.category_id\n    JOIN categories cha ON cha.category_id = con.parent_id\n)\nSELECT nhom, product_name, doanh_thu\nFROM xep_hang\nWHERE hang = 1\nORDER BY nhom",
+        "ordered": true,
+        "names": ["nhom", "product_name", "doanh_thu"],
+        "hint": "phân vùng lần này là danh mục **cha**, nên cần nối `products` với `categories` hai lần, như ở bài I12.",
+        "result": {
+          "table": [
+            ["nhom", "product_name", "doanh_thu"],
+            ["Gia dụng", "Nồi chiên không dầu", "7560"],
+            ["Thời trang", "Quần jean nam", "2100"],
+            ["Điện tử", "Điện thoại Nova 5", "29950"]
+          ]
+        },
+        "preview": {
+          "columns": ["nhom", "product_name", "doanh_thu"],
+          "rows": [["Clothing", "Basic T-Shirt", "90"], ["Electronics", "Nova Phone", "599"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "\"Điện thoại Nova 5\" dẫn đầu nhóm Điện tử với gần 30 triệu đồng, gấp hơn mười lần sản phẩm dẫn đầu nhóm Thời trang. Hãy để ý rằng `PARTITION BY` không nhất thiết phải là một cột của bảng gốc: ở đây, nó là cột của bảng `categories` được nối vào. Bất kỳ cột nào có mặt sau các phép `JOIN` đều có thể dùng để chia phân vùng."
+          },
+          {
+            "note": "**Trên các hệ khác.** Một số hệ quản trị, trong đó có môi trường học, có mệnh đề `QUALIFY` để lọc trực tiếp theo window function mà không cần CTE, chẳng hạn `… QUALIFY ROW_NUMBER() OVER (…) = 1`. Cách viết này gọn, nhưng PostgreSQL, MySQL và SQL Server không có `QUALIFY`. Mẫu \"CTE rồi `WHERE`\" chạy được ở mọi nơi, nên khóa học dùng mẫu đó."
+          },
+          {
+            "text": "Top N mỗi nhóm luôn có cùng một khung: tính chỉ số trong CTE đầu, xếp hạng trong CTE thứ hai, lọc ở câu lệnh chính. Phần còn lại là quyết định cách xử lý đồng hạng, và quyết định đó nên được nói rõ cùng với kết quả."
+          }
+        ]
+      }
+    ]
+  }
+}

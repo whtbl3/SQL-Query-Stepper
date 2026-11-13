@@ -1,0 +1,1639 @@
+{
+  "schema_version": 1,
+  "authorship": "Original Chalkline variants; links identify related patterns, not verbatim questions or verified interview frequency.",
+  "tables": {
+    "employees": {
+      "columns": [
+        [
+          "employee_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "VARCHAR"
+        ],
+        [
+          "department",
+          "VARCHAR"
+        ],
+        [
+          "salary",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "An",
+          "Engineering",
+          120
+        ],
+        [
+          2,
+          "Binh",
+          "Engineering",
+          100
+        ],
+        [
+          3,
+          "Chi",
+          "Engineering",
+          100
+        ],
+        [
+          4,
+          "Dung",
+          "Engineering",
+          80
+        ],
+        [
+          5,
+          "Eva",
+          "Analytics",
+          110
+        ],
+        [
+          6,
+          "Farah",
+          "Analytics",
+          90
+        ],
+        [
+          7,
+          "Gia",
+          "Analytics",
+          90
+        ],
+        [
+          8,
+          "Huy",
+          "Support",
+          70
+        ]
+      ]
+    },
+    "customers": {
+      "columns": [
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "name",
+          "VARCHAR"
+        ],
+        [
+          "joined_on",
+          "DATE"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "An",
+          "2025-01-01"
+        ],
+        [
+          2,
+          "Binh",
+          "2025-01-01"
+        ],
+        [
+          3,
+          "Chi",
+          "2025-01-02"
+        ],
+        [
+          4,
+          "Dung",
+          "2025-01-02"
+        ],
+        [
+          5,
+          "Eva",
+          "2025-01-03"
+        ],
+        [
+          6,
+          "Farah",
+          "2025-01-03"
+        ]
+      ]
+    },
+    "orders": {
+      "columns": [
+        [
+          "order_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "ordered_at",
+          "DATE"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ],
+        [
+          "status",
+          "VARCHAR"
+        ]
+      ],
+      "rows": [
+        [
+          11,
+          1,
+          "2025-01-01",
+          80,
+          "paid"
+        ],
+        [
+          12,
+          1,
+          "2025-01-02",
+          40,
+          "paid"
+        ],
+        [
+          13,
+          2,
+          "2025-01-02",
+          50,
+          "cancelled"
+        ],
+        [
+          14,
+          3,
+          "2025-01-03",
+          60,
+          "paid"
+        ],
+        [
+          15,
+          1,
+          "2025-01-04",
+          100,
+          "paid"
+        ],
+        [
+          16,
+          2,
+          "2025-01-04",
+          90,
+          "paid"
+        ],
+        [
+          17,
+          4,
+          "2025-01-05",
+          30,
+          "paid"
+        ],
+        [
+          18,
+          3,
+          "2025-01-06",
+          120,
+          "paid"
+        ],
+        [
+          19,
+          1,
+          "2025-02-01",
+          70,
+          "paid"
+        ],
+        [
+          20,
+          3,
+          "2025-02-02",
+          180,
+          "paid"
+        ],
+        [
+          21,
+          2,
+          "2025-02-02",
+          60,
+          "paid"
+        ],
+        [
+          22,
+          5,
+          "2025-02-03",
+          50,
+          "cancelled"
+        ]
+      ]
+    },
+    "daily_metrics": {
+      "columns": [
+        [
+          "day",
+          "DATE"
+        ],
+        [
+          "visitors",
+          "INTEGER"
+        ],
+        [
+          "revenue",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          "2025-01-01",
+          100,
+          10
+        ],
+        [
+          "2025-01-02",
+          140,
+          20
+        ],
+        [
+          "2025-01-04",
+          180,
+          40
+        ],
+        [
+          "2025-01-05",
+          220,
+          50
+        ],
+        [
+          "2025-01-06",
+          260,
+          60
+        ]
+      ]
+    },
+    "payments": {
+      "columns": [
+        [
+          "payment_id",
+          "INTEGER"
+        ],
+        [
+          "customer_id",
+          "INTEGER"
+        ],
+        [
+          "paid_at",
+          "TIMESTAMP"
+        ],
+        [
+          "amount",
+          "INTEGER"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "2025-01-01 09:00:00",
+          80
+        ],
+        [
+          2,
+          1,
+          "2025-01-01 09:05:00",
+          80
+        ],
+        [
+          3,
+          1,
+          "2025-01-01 09:20:00",
+          80
+        ],
+        [
+          4,
+          2,
+          "2025-01-01 10:00:00",
+          90
+        ],
+        [
+          5,
+          2,
+          "2025-01-01 10:10:00",
+          90
+        ],
+        [
+          6,
+          2,
+          "2025-01-01 10:11:00",
+          60
+        ]
+      ]
+    },
+    "events": {
+      "columns": [
+        [
+          "event_id",
+          "INTEGER"
+        ],
+        [
+          "user_id",
+          "INTEGER"
+        ],
+        [
+          "event_at",
+          "TIMESTAMP"
+        ],
+        [
+          "event_type",
+          "VARCHAR"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "2025-01-01 09:00:00",
+          "view"
+        ],
+        [
+          2,
+          1,
+          "2025-01-01 09:10:00",
+          "cart"
+        ],
+        [
+          3,
+          1,
+          "2025-01-01 09:20:00",
+          "purchase"
+        ],
+        [
+          4,
+          1,
+          "2025-01-01 09:20:00",
+          "purchase"
+        ],
+        [
+          5,
+          1,
+          "2025-01-01 10:00:00",
+          "view"
+        ],
+        [
+          6,
+          2,
+          "2025-01-01 11:00:00",
+          "view"
+        ],
+        [
+          7,
+          2,
+          "2025-01-01 11:30:00",
+          "cart"
+        ],
+        [
+          8,
+          3,
+          "2025-01-03 08:00:00",
+          "view"
+        ],
+        [
+          9,
+          3,
+          "2025-01-03 08:10:00",
+          "purchase"
+        ]
+      ]
+    },
+    "logins": {
+      "columns": [
+        [
+          "user_id",
+          "INTEGER"
+        ],
+        [
+          "login_day",
+          "DATE"
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "2025-01-01"
+        ],
+        [
+          1,
+          "2025-01-02"
+        ],
+        [
+          1,
+          "2025-01-02"
+        ],
+        [
+          1,
+          "2025-01-03"
+        ],
+        [
+          2,
+          "2025-01-02"
+        ],
+        [
+          3,
+          "2025-01-04"
+        ],
+        [
+          4,
+          "2025-01-03"
+        ]
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "paid-revenue",
+      "difficulty": "Easy",
+      "topic": "Aggregation",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Amazon",
+        "title": "Highest-Grossing Items",
+        "url": "https://datalemur.com/questions/sql-highest-grossing"
+      },
+      "title": {
+        "vi": "Doanh thu đơn đã thanh toán",
+        "en": "Revenue from paid orders"
+      },
+      "prompt": {
+        "vi": "Với khách có đơn paid, trả customer_id, paid_orders và revenue. Bỏ đơn cancelled; sắp revenue giảm dần rồi customer_id tăng dần.",
+        "en": "For customers with paid orders, return customer_id, paid_orders and revenue. Exclude cancelled orders; sort by revenue descending, then customer_id ascending."
+      },
+      "solution": "SELECT customer_id, COUNT(*) AS paid_orders, SUM(amount) AS revenue FROM orders WHERE status='paid' GROUP BY customer_id ORDER BY revenue DESC, customer_id;",
+      "hints": {
+        "vi": [
+          "Lọc trạng thái trước khi nhóm để đơn hủy không vào số đơn hoặc doanh thu."
+        ],
+        "en": [
+          "Filter status before grouping so cancellations affect neither count nor revenue."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Lọc trạng thái trước khi nhóm để đơn hủy không vào số đơn hoặc doanh thu.",
+          "Một nhóm là một khách. COUNT và SUM phải cùng grain."
+        ],
+        "en": [
+          "Filter status before grouping so cancellations affect neither count nor revenue.",
+          "One group represents one customer. COUNT and SUM must use that same grain."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;",
+      "expected": {
+        "columns": [
+          "customer_id",
+          "paid_orders",
+          "revenue"
+        ],
+        "rows": [
+          [
+            3,
+            3,
+            360
+          ],
+          [
+            1,
+            4,
+            290
+          ],
+          [
+            2,
+            2,
+            150
+          ],
+          [
+            4,
+            1,
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "never-paid",
+      "difficulty": "Easy",
+      "topic": "Joins",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "TikTok",
+        "title": "Signup Activation Rate",
+        "url": "https://datalemur.com/questions/signup-confirmation-rate"
+      },
+      "title": {
+        "vi": "Khách chưa có đơn thanh toán",
+        "en": "Customers with no paid orders"
+      },
+      "prompt": {
+        "vi": "Trả customer_id, name của khách chưa từng có đơn paid, kể cả người chỉ có đơn cancelled. Sắp customer_id.",
+        "en": "Return customer_id and name for customers who have never had a paid order, including those with only cancelled orders. Sort by customer_id."
+      },
+      "solution": "SELECT c.customer_id,c.name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='paid') ORDER BY c.customer_id;",
+      "hints": {
+        "vi": [
+          "Bắt đầu từ customers để giữ cả người không có đơn nào."
+        ],
+        "en": [
+          "Start from customers to retain people with no orders at all."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Bắt đầu từ customers để giữ cả người không có đơn nào.",
+          "NOT EXISTS kiểm tra không có đơn thỏa điều kiện; không nhầm đơn hủy với đơn đã trả tiền."
+        ],
+        "en": [
+          "Start from customers to retain people with no orders at all.",
+          "NOT EXISTS tests the absence of a qualifying order; a cancellation does not count as payment."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM customers;",
+      "expected": {
+        "columns": [
+          "customer_id",
+          "name"
+        ],
+        "rows": [
+          [
+            5,
+            "Eva"
+          ],
+          [
+            6,
+            "Farah"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "repeat-buyers",
+      "difficulty": "Easy",
+      "topic": "Aggregation",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Uber",
+        "title": "User's Third Transaction",
+        "url": "https://datalemur.com/questions/sql-third-transaction"
+      },
+      "title": {
+        "vi": "Khách mua lặp lại",
+        "en": "Repeat buyers"
+      },
+      "prompt": {
+        "vi": "Tìm khách có ít nhất hai đơn paid. Trả customer_id, paid_orders; sắp customer_id.",
+        "en": "Find customers with at least two paid orders. Return customer_id and paid_orders, ordered by customer_id."
+      },
+      "solution": "SELECT customer_id,COUNT(*) AS paid_orders FROM orders WHERE status='paid' GROUP BY customer_id HAVING COUNT(*)>=2 ORDER BY customer_id;",
+      "hints": {
+        "vi": [
+          "WHERE loại đơn không hợp lệ trước khi đếm."
+        ],
+        "en": [
+          "WHERE removes nonqualifying orders before counting."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "WHERE loại đơn không hợp lệ trước khi đếm.",
+          "HAVING lọc số đơn của cả nhóm, không phải một dòng đầu vào."
+        ],
+        "en": [
+          "WHERE removes nonqualifying orders before counting.",
+          "HAVING filters a group count rather than an individual input row."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;",
+      "expected": {
+        "columns": [
+          "customer_id",
+          "paid_orders"
+        ],
+        "rows": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "second-salary",
+      "difficulty": "Medium",
+      "topic": "Subqueries",
+      "tables": [
+        "employees"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "FAANG",
+        "title": "Second Highest Salary",
+        "url": "https://datalemur.com/questions/sql-second-highest-salary"
+      },
+      "title": {
+        "vi": "Mức lương phân biệt thứ hai",
+        "en": "Second distinct pay level"
+      },
+      "prompt": {
+        "vi": "Trả một dòng second_salary là mức lương phân biệt cao thứ hai. Nếu không có mức thứ hai, trả NULL. Đồng lương không tạo thêm mức.",
+        "en": "Return one second_salary row containing the second-highest distinct salary. Return NULL when no second level exists. Equal salaries belong to the same level."
+      },
+      "solution": "SELECT MAX(salary) AS second_salary FROM employees WHERE salary<(SELECT MAX(salary) FROM employees);",
+      "hints": {
+        "vi": [
+          "Loại toàn bộ mức cao nhất, không chỉ một người có mức lương đó."
+        ],
+        "en": [
+          "Exclude the highest pay level, not just one person receiving it."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Loại toàn bộ mức cao nhất, không chỉ một người có mức lương đó.",
+          "MAX phần còn lại trả mức kế tiếp; tập rỗng cho một dòng NULL."
+        ],
+        "en": [
+          "Exclude the highest pay level, not just one person receiving it.",
+          "MAX over what remains gives the next level; an empty input produces one NULL row."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM employees;",
+      "expected": {
+        "columns": [
+          "second_salary"
+        ],
+        "rows": [
+          [
+            110
+          ]
+        ]
+      }
+    },
+    {
+      "id": "department-top-two",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "employees"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "FAANG",
+        "title": "Second Highest Salary",
+        "url": "https://datalemur.com/questions/sql-second-highest-salary"
+      },
+      "title": {
+        "vi": "Hai bậc lương cao nhất mỗi phòng",
+        "en": "Top two pay bands per department"
+      },
+      "prompt": {
+        "vi": "Trả department, name, salary thuộc hai mức lương cao nhất trong phòng. Giữ đồng hạng; sắp department, salary giảm dần, name.",
+        "en": "Return department, name and salary for employees in each department's top two distinct pay bands. Include ties; sort by department, salary descending, then name."
+      },
+      "solution": "WITH r AS (SELECT *,DENSE_RANK() OVER(PARTITION BY department ORDER BY salary DESC) AS band FROM employees) SELECT department,name,salary FROM r WHERE band<=2 ORDER BY department,salary DESC,name;",
+      "hints": {
+        "vi": [
+          "DENSE_RANK gán đồng lương cùng bậc và không để trống bậc tiếp."
+        ],
+        "en": [
+          "DENSE_RANK assigns ties the same band without leaving gaps."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "DENSE_RANK gán đồng lương cùng bậc và không để trống bậc tiếp.",
+          "Lọc sau xếp hạng để giữ hai mức, thay vì chỉ hai người."
+        ],
+        "en": [
+          "DENSE_RANK assigns ties the same band without leaving gaps.",
+          "Filter after ranking to retain two pay levels rather than two people."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM employees;",
+      "expected": {
+        "columns": [
+          "department",
+          "name",
+          "salary"
+        ],
+        "rows": [
+          [
+            "Analytics",
+            "Eva",
+            110
+          ],
+          [
+            "Analytics",
+            "Farah",
+            90
+          ],
+          [
+            "Analytics",
+            "Gia",
+            90
+          ],
+          [
+            "Engineering",
+            "An",
+            120
+          ],
+          [
+            "Engineering",
+            "Binh",
+            100
+          ],
+          [
+            "Engineering",
+            "Chi",
+            100
+          ],
+          [
+            "Support",
+            "Huy",
+            70
+          ]
+        ]
+      }
+    },
+    {
+      "id": "salary-share",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "employees"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "FAANG",
+        "title": "Second Highest Salary",
+        "url": "https://datalemur.com/questions/sql-second-highest-salary"
+      },
+      "title": {
+        "vi": "Tỷ trọng lương trong phòng",
+        "en": "Department payroll share"
+      },
+      "prompt": {
+        "vi": "Trả employee_id, department, salary_pct là phần trăm quỹ lương phòng của mỗi người, làm tròn hai chữ số. Sắp employee_id.",
+        "en": "Return employee_id, department and salary_pct, each employee's percentage of departmental payroll rounded to two decimals. Sort by employee_id."
+      },
+      "solution": "SELECT employee_id,department,ROUND(100.0*salary/SUM(salary) OVER(PARTITION BY department),2) AS salary_pct FROM employees ORDER BY employee_id;",
+      "hints": {
+        "vi": [
+          "Window SUM giữ nguyên một dòng cho mỗi nhân viên."
+        ],
+        "en": [
+          "A window SUM preserves one row per employee."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Window SUM giữ nguyên một dòng cho mỗi nhân viên.",
+          "Chia cho tổng cùng phòng, nhân 100.0 rồi mới làm tròn."
+        ],
+        "en": [
+          "A window SUM preserves one row per employee.",
+          "Divide by that department's total, multiply by 100.0, then round."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM employees;",
+      "expected": {
+        "columns": [
+          "employee_id",
+          "department",
+          "salary_pct"
+        ],
+        "rows": [
+          [
+            1,
+            "Engineering",
+            30.0
+          ],
+          [
+            2,
+            "Engineering",
+            25.0
+          ],
+          [
+            3,
+            "Engineering",
+            25.0
+          ],
+          [
+            4,
+            "Engineering",
+            20.0
+          ],
+          [
+            5,
+            "Analytics",
+            37.93
+          ],
+          [
+            6,
+            "Analytics",
+            31.03
+          ],
+          [
+            7,
+            "Analytics",
+            31.03
+          ],
+          [
+            8,
+            "Support",
+            100.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "third-paid-order",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Uber",
+        "title": "User's Third Transaction",
+        "url": "https://datalemur.com/questions/sql-third-transaction"
+      },
+      "title": {
+        "vi": "Đơn thanh toán thứ ba",
+        "en": "Third paid order"
+      },
+      "prompt": {
+        "vi": "Trả customer_id, order_id, ordered_at của đơn paid thứ ba mỗi khách. Cùng ngày thì order_id nhỏ trước; sắp customer_id.",
+        "en": "Return customer_id, order_id and ordered_at for each customer's third paid order. Break same-day ties by order_id ascending; sort by customer_id."
+      },
+      "solution": "WITH x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_at,order_id) AS rn FROM orders WHERE status='paid') SELECT customer_id,order_id,ordered_at FROM x WHERE rn=3 ORDER BY customer_id;",
+      "hints": {
+        "vi": [
+          "Lọc paid trước ROW_NUMBER để đơn hủy không chiếm vị trí."
+        ],
+        "en": [
+          "Filter paid orders before ROW_NUMBER so a cancellation cannot consume a position."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Lọc paid trước ROW_NUMBER để đơn hủy không chiếm vị trí.",
+          "Thêm order_id để thứ tự ổn định khi ngày trùng nhau."
+        ],
+        "en": [
+          "Filter paid orders before ROW_NUMBER so a cancellation cannot consume a position.",
+          "Include order_id for deterministic ordering when dates tie."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;",
+      "expected": {
+        "columns": [
+          "customer_id",
+          "order_id",
+          "ordered_at"
+        ],
+        "rows": [
+          [
+            1,
+            15,
+            "2025-01-04"
+          ],
+          [
+            3,
+            20,
+            "2025-02-02"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "latest-order",
+      "difficulty": "Easy",
+      "topic": "Window functions",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Uber",
+        "title": "User's Third Transaction",
+        "url": "https://datalemur.com/questions/sql-third-transaction"
+      },
+      "title": {
+        "vi": "Đơn gần nhất của từng khách",
+        "en": "Latest order per customer"
+      },
+      "prompt": {
+        "vi": "Lấy đơn mới nhất mỗi khách bất kể trạng thái. Trả customer_id, order_id, status; cùng ngày lấy order_id lớn nhất. Sắp customer_id.",
+        "en": "Find each customer's latest order regardless of status. Return customer_id, order_id and status; same-day ties use the greatest order_id. Sort by customer_id."
+      },
+      "solution": "WITH x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY ordered_at DESC,order_id DESC) AS rn FROM orders) SELECT customer_id,order_id,status FROM x WHERE rn=1 ORDER BY customer_id;",
+      "hints": {
+        "vi": [
+          "Xếp ngày và order_id cùng giảm dần."
+        ],
+        "en": [
+          "Order by descending date and descending order_id."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Xếp ngày và order_id cùng giảm dần.",
+          "Lấy rn=1; MAX(date) và MAX(id) riêng có thể chỉ hai dòng khác nhau."
+        ],
+        "en": [
+          "Order by descending date and descending order_id.",
+          "Select rn=1; independent MAX(date) and MAX(id) could identify different rows."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;",
+      "expected": {
+        "columns": [
+          "customer_id",
+          "order_id",
+          "status"
+        ],
+        "rows": [
+          [
+            1,
+            19,
+            "paid"
+          ],
+          [
+            2,
+            21,
+            "paid"
+          ],
+          [
+            3,
+            20,
+            "paid"
+          ],
+          [
+            4,
+            17,
+            "paid"
+          ],
+          [
+            5,
+            22,
+            "cancelled"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "running-revenue",
+      "difficulty": "Easy",
+      "topic": "Window functions",
+      "tables": [
+        "orders"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Twitter",
+        "title": "Tweets' Rolling Averages",
+        "url": "https://datalemur.com/questions/rolling-average-tweets"
+      },
+      "title": {
+        "vi": "Doanh thu tích lũy từng ngày",
+        "en": "Daily cumulative revenue"
+      },
+      "prompt": {
+        "vi": "Trả ordered_at, daily_revenue, running_revenue từ đơn paid. Chỉ hiện ngày có doanh thu; sắp ordered_at.",
+        "en": "Return ordered_at, daily_revenue and running_revenue from paid orders. Include only days with revenue; sort by ordered_at."
+      },
+      "solution": "WITH d AS (SELECT ordered_at,SUM(amount) AS daily_revenue FROM orders WHERE status='paid' GROUP BY ordered_at) SELECT *,SUM(daily_revenue) OVER(ORDER BY ordered_at ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_revenue FROM d ORDER BY ordered_at;",
+      "hints": {
+        "vi": [
+          "Nhóm theo ngày trước để cửa sổ chạy trên grain ngày."
+        ],
+        "en": [
+          "Aggregate to days first so the window operates at daily grain."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Nhóm theo ngày trước để cửa sổ chạy trên grain ngày.",
+          "Khung từ đầu đến hiện tại tạo tổng tích lũy."
+        ],
+        "en": [
+          "Aggregate to days first so the window operates at daily grain.",
+          "A frame from the beginning through the current row produces a cumulative total."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM orders;",
+      "expected": {
+        "columns": [
+          "ordered_at",
+          "daily_revenue",
+          "running_revenue"
+        ],
+        "rows": [
+          [
+            "2025-01-01",
+            80,
+            80
+          ],
+          [
+            "2025-01-02",
+            40,
+            120
+          ],
+          [
+            "2025-01-03",
+            60,
+            180
+          ],
+          [
+            "2025-01-04",
+            190,
+            370
+          ],
+          [
+            "2025-01-05",
+            30,
+            400
+          ],
+          [
+            "2025-01-06",
+            120,
+            520
+          ],
+          [
+            "2025-02-01",
+            70,
+            590
+          ],
+          [
+            "2025-02-02",
+            240,
+            830
+          ]
+        ]
+      }
+    },
+    {
+      "id": "three-observations",
+      "difficulty": "Medium",
+      "topic": "Window functions",
+      "tables": [
+        "daily_metrics"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Twitter",
+        "title": "Tweets' Rolling Averages",
+        "url": "https://datalemur.com/questions/rolling-average-tweets"
+      },
+      "title": {
+        "vi": "Trung bình ba lần ghi nhận",
+        "en": "Three-observation moving average"
+      },
+      "prompt": {
+        "vi": "Trả day, visitors, moving_avg của tối đa ba lần ghi nhận gần nhất, làm tròn hai chữ số. Không thêm ngày bị thiếu; sắp day.",
+        "en": "Return day, visitors and moving_avg over up to three latest observations, rounded to two decimals. Do not invent missing dates; sort by day."
+      },
+      "solution": "SELECT day,visitors,ROUND(AVG(visitors) OVER(ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW),2) AS moving_avg FROM daily_metrics ORDER BY day;",
+      "hints": {
+        "vi": [
+          "Đề yêu cầu ba dòng ghi nhận, không phải ba ngày lịch."
+        ],
+        "en": [
+          "The frame contains three recorded observations, not three calendar days."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Đề yêu cầu ba dòng ghi nhận, không phải ba ngày lịch.",
+          "AVG ở hai dòng đầu dùng cửa sổ ngắn hơn thay vì giả có đủ ba dòng."
+        ],
+        "en": [
+          "The frame contains three recorded observations, not three calendar days.",
+          "AVG uses shorter windows for the first two rows rather than inventing observations."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM daily_metrics;",
+      "expected": {
+        "columns": [
+          "day",
+          "visitors",
+          "moving_avg"
+        ],
+        "rows": [
+          [
+            "2025-01-01",
+            100,
+            100.0
+          ],
+          [
+            "2025-01-02",
+            140,
+            120.0
+          ],
+          [
+            "2025-01-04",
+            180,
+            140.0
+          ],
+          [
+            "2025-01-05",
+            220,
+            180.0
+          ],
+          [
+            "2025-01-06",
+            260,
+            220.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "calendar-window",
+      "difficulty": "Hard",
+      "topic": "Date & time",
+      "tables": [
+        "daily_metrics"
+      ],
+      "minutes": 30,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Twitter",
+        "title": "Tweets' Rolling Averages",
+        "url": "https://datalemur.com/questions/rolling-average-tweets"
+      },
+      "title": {
+        "vi": "Tổng trong ba ngày lịch",
+        "en": "Three-calendar-day revenue window"
+      },
+      "prompt": {
+        "vi": "Trả day, revenue_3d trong khoảng đóng [day-2 ngày, day], kể cả khi thiếu ngày ở giữa. Không sinh ngày mới; sắp day.",
+        "en": "Return day and revenue_3d over the inclusive interval [day minus 2 days, day], even when dates are missing. Do not create extra output dates; sort by day."
+      },
+      "solution": "SELECT day,SUM(revenue) OVER(ORDER BY day RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW) AS revenue_3d FROM daily_metrics ORDER BY day;",
+      "hints": {
+        "vi": [
+          "RANGE dùng giá trị ngày; ROWS có thể kéo một quan sát quá cũ vào cửa sổ."
+        ],
+        "en": [
+          "RANGE follows date values; ROWS could include an observation that is too old."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "RANGE dùng giá trị ngày; ROWS có thể kéo một quan sát quá cũ vào cửa sổ.",
+          "Khoảng đóng gồm hôm nay và hai ngày lịch trước đó."
+        ],
+        "en": [
+          "RANGE follows date values; ROWS could include an observation that is too old.",
+          "The inclusive range covers today and its two preceding calendar dates."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM daily_metrics;",
+      "expected": {
+        "columns": [
+          "day",
+          "revenue_3d"
+        ],
+        "rows": [
+          [
+            "2025-01-01",
+            10
+          ],
+          [
+            "2025-01-02",
+            30
+          ],
+          [
+            "2025-01-04",
+            60
+          ],
+          [
+            "2025-01-05",
+            90
+          ],
+          [
+            "2025-01-06",
+            150
+          ]
+        ]
+      }
+    },
+    {
+      "id": "payment-retries",
+      "difficulty": "Medium",
+      "topic": "Data quality",
+      "tables": [
+        "payments"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Stripe",
+        "title": "Repeated Payments",
+        "url": "https://datalemur.com/questions/repeated-payments"
+      },
+      "title": {
+        "vi": "Thanh toán có thể bị lặp",
+        "en": "Potential payment retries"
+      },
+      "prompt": {
+        "vi": "Trả payment_id nếu lần trước trong cùng (customer_id, amount) cách từ 0 đến 10 phút, tính cả hai đầu. Thứ tự là paid_at rồi payment_id; kết quả sắp payment_id.",
+        "en": "Return payment_id when the previous payment with the same customer_id and amount was 0 to 10 minutes earlier, inclusive. Order by paid_at then payment_id; sort output by payment_id."
+      },
+      "solution": "WITH x AS (SELECT *,LAG(paid_at) OVER(PARTITION BY customer_id,amount ORDER BY paid_at,payment_id) AS previous_at FROM payments) SELECT payment_id FROM x WHERE DATE_DIFF('second',previous_at,paid_at) BETWEEN 0 AND 600 ORDER BY payment_id;",
+      "hints": {
+        "vi": [
+          "Chia theo cả khách và số tiền trước khi lấy LAG."
+        ],
+        "en": [
+          "Partition by both customer and amount before applying LAG."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Chia theo cả khách và số tiền trước khi lấy LAG.",
+          "So giây để tránh làm tròn sai ranh giới mười phút. Đây là cờ kiểm tra, chưa phải kết luận gian lận."
+        ],
+        "en": [
+          "Partition by both customer and amount before applying LAG.",
+          "Compare seconds to preserve the ten-minute boundary. This is a review flag, not a fraud verdict."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM payments;",
+      "expected": {
+        "columns": [
+          "payment_id"
+        ],
+        "rows": [
+          [
+            2
+          ],
+          [
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "deduplicate-events",
+      "difficulty": "Easy",
+      "topic": "Data quality",
+      "tables": [
+        "events"
+      ],
+      "minutes": 10,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "LinkedIn",
+        "title": "Duplicate Job Listings",
+        "url": "https://datalemur.com/questions/duplicate-job-listings"
+      },
+      "title": {
+        "vi": "Khử trùng theo khóa nghiệp vụ",
+        "en": "Deduplicate business events"
+      },
+      "prompt": {
+        "vi": "Event trùng khi user_id, event_at, event_type bằng nhau. Giữ event_id nhỏ nhất; trả đủ bốn cột, sắp event_id.",
+        "en": "Events are duplicates when user_id, event_at and event_type match. Keep the smallest event_id; return all four columns, sorted by event_id."
+      },
+      "solution": "WITH x AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY user_id,event_at,event_type ORDER BY event_id) AS rn FROM events) SELECT event_id,user_id,event_at,event_type FROM x WHERE rn=1 ORDER BY event_id;",
+      "hints": {
+        "vi": [
+          "Khóa nghiệp vụ không gồm ID nạp riêng của từng dòng."
+        ],
+        "en": [
+          "The business key excludes each row's unique ingestion ID."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Khóa nghiệp vụ không gồm ID nạp riêng của từng dòng.",
+          "ROW_NUMBER chọn bản đại diện ổn định; DISTINCT toàn bảng không loại các ID khác nhau."
+        ],
+        "en": [
+          "The business key excludes each row's unique ingestion ID.",
+          "ROW_NUMBER selects a deterministic representative; DISTINCT across every column would retain different IDs."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM events;",
+      "expected": {
+        "columns": [
+          "event_id",
+          "user_id",
+          "event_at",
+          "event_type"
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            "2025-01-01 09:00:00",
+            "view"
+          ],
+          [
+            2,
+            1,
+            "2025-01-01 09:10:00",
+            "cart"
+          ],
+          [
+            3,
+            1,
+            "2025-01-01 09:20:00",
+            "purchase"
+          ],
+          [
+            5,
+            1,
+            "2025-01-01 10:00:00",
+            "view"
+          ],
+          [
+            6,
+            2,
+            "2025-01-01 11:00:00",
+            "view"
+          ],
+          [
+            7,
+            2,
+            "2025-01-01 11:30:00",
+            "cart"
+          ],
+          [
+            8,
+            3,
+            "2025-01-03 08:00:00",
+            "view"
+          ],
+          [
+            9,
+            3,
+            "2025-01-03 08:10:00",
+            "purchase"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "activity-sessions",
+      "difficulty": "Hard",
+      "topic": "Date & time",
+      "tables": [
+        "events"
+      ],
+      "minutes": 30,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Facebook",
+        "title": "Active User Retention",
+        "url": "https://datalemur.com/questions/user-retention"
+      },
+      "title": {
+        "vi": "Chia phiên theo khoảng nghỉ",
+        "en": "Sessionize activity gaps"
+      },
+      "prompt": {
+        "vi": "Phiên mới bắt đầu ở event đầu hoặc khi khoảng nghỉ hơn 30 phút. Trả event_id, user_id, session_id từ 1 cho mỗi user. Sắp user_id, event_at, event_id; giữ event trùng.",
+        "en": "A session starts at the first event or after a gap strictly greater than 30 minutes. Return event_id, user_id and session_id starting at 1 per user. Sort by user_id, event_at and event_id; retain duplicate events."
+      },
+      "solution": "WITH gaps AS (SELECT *,LAG(event_at) OVER(PARTITION BY user_id ORDER BY event_at,event_id) AS previous_at FROM events), flags AS (SELECT *,CASE WHEN previous_at IS NULL OR DATE_DIFF('second',previous_at,event_at)>1800 THEN 1 ELSE 0 END AS new_session FROM gaps) SELECT event_id,user_id,SUM(new_session) OVER(PARTITION BY user_id ORDER BY event_at,event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id FROM flags ORDER BY user_id,event_at,event_id;",
+      "hints": {
+        "vi": [
+          "LAG tìm khoảng nghỉ của từng user, event_id phá hòa timestamp."
+        ],
+        "en": [
+          "LAG finds each user's previous event; event_id breaks timestamp ties."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "LAG tìm khoảng nghỉ của từng user, event_id phá hòa timestamp.",
+          "Cộng tích lũy cờ bắt đầu phiên. Đúng 30 phút vẫn trong phiên cũ."
+        ],
+        "en": [
+          "LAG finds each user's previous event; event_id breaks timestamp ties.",
+          "Cumulatively sum session-start flags. Exactly 30 minutes stays in the old session."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM events;",
+      "expected": {
+        "columns": [
+          "event_id",
+          "user_id",
+          "session_id"
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            4,
+            1,
+            1
+          ],
+          [
+            5,
+            1,
+            2
+          ],
+          [
+            6,
+            2,
+            1
+          ],
+          [
+            7,
+            2,
+            1
+          ],
+          [
+            8,
+            3,
+            1
+          ],
+          [
+            9,
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "day-one-retention",
+      "difficulty": "Medium",
+      "topic": "Product analytics",
+      "tables": [
+        "customers",
+        "logins"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "Facebook",
+        "title": "Active User Retention",
+        "url": "https://datalemur.com/questions/user-retention"
+      },
+      "title": {
+        "vi": "Retention đúng ngày kế tiếp",
+        "en": "Exact next-day retention"
+      },
+      "prompt": {
+        "vi": "Trả retention_pct: phần trăm customers có login đúng joined_on+1 ngày. Mỗi người chỉ tính một lần; làm tròn hai chữ số.",
+        "en": "Return retention_pct: the percentage of customers with a login exactly one day after joined_on. Count each person once and round to two decimals."
+      },
+      "solution": "SELECT ROUND(100.0*COUNT(DISTINCT l.user_id)/NULLIF(COUNT(DISTINCT c.customer_id),0),2) AS retention_pct FROM customers c LEFT JOIN logins l ON l.user_id=c.customer_id AND l.login_day=c.joined_on+INTERVAL '1 day';",
+      "hints": {
+        "vi": [
+          "So đúng D+1 thay vì bất kỳ ngày nào sau đăng ký."
+        ],
+        "en": [
+          "Match exactly D+1 rather than any day after signup."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "So đúng D+1 thay vì bất kỳ ngày nào sau đăng ký.",
+          "LEFT JOIN giữ tất cả khách trong mẫu số; DISTINCT loại login trùng."
+        ],
+        "en": [
+          "Match exactly D+1 rather than any day after signup.",
+          "LEFT JOIN keeps all customers in the denominator; DISTINCT removes duplicate logins."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM customers;",
+      "expected": {
+        "columns": [
+          "retention_pct"
+        ],
+        "rows": [
+          [
+            50.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "seven-day-activation",
+      "difficulty": "Medium",
+      "topic": "Product analytics",
+      "tables": [
+        "customers",
+        "events"
+      ],
+      "minutes": 20,
+      "reference": {
+        "provider": "DataLemur",
+        "company": "TikTok",
+        "title": "Signup Activation Rate",
+        "url": "https://datalemur.com/questions/signup-confirmation-rate"
+      },
+      "title": {
+        "vi": "Kích hoạt trong bảy ngày đầu",
+        "en": "First-seven-days purchase activation"
+      },
+      "prompt": {
+        "vi": "Một khách kích hoạt nếu có purchase trong [joined_on, joined_on+7 ngày). Trả activation_pct của toàn bộ customers, làm tròn hai chữ số; không đếm lặp người.",
+        "en": "A customer activates after a purchase in [joined_on, joined_on plus 7 days). Return activation_pct across all customers, rounded to two decimals; count each person once."
+      },
+      "solution": "SELECT ROUND(100.0*COUNT(DISTINCT e.user_id)/NULLIF(COUNT(DISTINCT c.customer_id),0),2) AS activation_pct FROM customers c LEFT JOIN events e ON e.user_id=c.customer_id AND e.event_type='purchase' AND e.event_at>=c.joined_on AND e.event_at<c.joined_on+INTERVAL '7 days';",
+      "hints": {
+        "vi": [
+          "Điều kiện event ở ON giữ cả khách chưa kích hoạt trong mẫu số."
+        ],
+        "en": [
+          "Event predicates belong in ON to retain nonactivated customers in the denominator."
+        ]
+      },
+      "explanation": {
+        "vi": [
+          "Điều kiện event ở ON giữ cả khách chưa kích hoạt trong mẫu số.",
+          "COUNT DISTINCT tránh đếm nhiều purchase của cùng một khách."
+        ],
+        "en": [
+          "Event predicates belong in ON to retain nonactivated customers in the denominator.",
+          "COUNT DISTINCT prevents multiple purchases by one customer from inflating the numerator."
+        ]
+      },
+      "ordered": true,
+      "starter": "SELECT *\nFROM customers;",
+      "expected": {
+        "columns": [
+          "activation_pct"
+        ],
+        "rows": [
+          [
+            33.33
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-functions-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What receives the result from return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The caller"
+        },
+        {
+          "id": "b",
+          "text": "The display"
+        },
+        {
+          "id": "c",
+          "text": "The def statement"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

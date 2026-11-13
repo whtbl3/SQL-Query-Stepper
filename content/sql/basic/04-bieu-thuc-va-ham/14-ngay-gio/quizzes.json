@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-14-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Muốn lấy số tháng từ cột ordered_at, dùng biểu thức nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXTRACT(MONTH FROM ordered_at)"
+        },
+        {
+          "id": "b",
+          "text": "COUNT(ordered_at)"
+        },
+        {
+          "id": "c",
+          "text": "ABS(ordered_at)"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY MONTH"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-02",
+      "type": "predict_sql_output",
+      "prompt": "Giả sử phiên PostgreSQL dùng múi giờ UTC, câu SQL sau trả về giá trị nào?",
+      "sql": "SELECT DATE_TRUNC('month', TIMESTAMPTZ '2024-03-31 10:00:00+00');",
+      "options": [
+        {
+          "id": "a",
+          "text": "2024-03-31 00:00:00+00"
+        },
+        {
+          "id": "b",
+          "text": "2024-03-01 00:00:00+00"
+        },
+        {
+          "id": "c",
+          "text": "2024-04-01 00:00:00+00"
+        },
+        {
+          "id": "d",
+          "text": "2024-03-31 10:00:00+00"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-03",
+      "type": "multiple_select",
+      "prompt": "Chọn tất cả phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "EXTRACT(YEAR FROM ordered_at) lấy năm"
+        },
+        {
+          "id": "b",
+          "text": "DATE_TRUNC('month', ordered_at) đưa thời điểm về đầu tháng"
+        },
+        {
+          "id": "c",
+          "text": "INTERVAL '1 day' biểu diễn một ngày"
+        },
+        {
+          "id": "d",
+          "text": "EXTRACT(MONTH FROM ordered_at) trả về cả năm và tháng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-04",
+      "type": "matching",
+      "prompt": "Ghép công cụ với tác dụng.",
+      "left": [
+        {
+          "id": "extract",
+          "text": "EXTRACT"
+        },
+        {
+          "id": "trunc",
+          "text": "DATE_TRUNC"
+        },
+        {
+          "id": "interval",
+          "text": "INTERVAL"
+        }
+      ],
+      "right": [
+        {
+          "id": "duration",
+          "text": "Biểu diễn khoảng thời gian"
+        },
+        {
+          "id": "part",
+          "text": "Lấy thành phần của thời điểm"
+        },
+        {
+          "id": "start",
+          "text": "Đưa thời điểm về đầu khoảng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Điều kiện nào chọn toàn bộ đơn hàng được tạo trong tháng 3/2024 theo UTC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ordered_at = '2024-03-01'"
+        },
+        {
+          "id": "b",
+          "text": "ordered_at >= '2024-03-01 00:00:00+00' AND ordered_at < '2024-04-01 00:00:00+00'"
+        },
+        {
+          "id": "c",
+          "text": "EXTRACT(MONTH FROM ordered_at) = 3"
+        },
+        {
+          "id": "d",
+          "text": "ordered_at > '2024-04-01'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-02",
+      "type": "matching",
+      "prompt": "Ghép yêu cầu với công cụ xử lý tương ứng.",
+      "left": [
+        {
+          "id": "year",
+          "text": "Lấy năm của đơn hàng"
+        },
+        {
+          "id": "month",
+          "text": "Đưa thời điểm về đầu tháng"
+        },
+        {
+          "id": "week",
+          "text": "Cộng thêm bảy ngày"
+        }
+      ],
+      "right": [
+        {
+          "id": "interval",
+          "text": "INTERVAL"
+        },
+        {
+          "id": "extract",
+          "text": "EXTRACT"
+        },
+        {
+          "id": "trunc",
+          "text": "DATE_TRUNC"
+        }
+      ],
+      "hints": [
+        "EXTRACT lấy một phần; DATE_TRUNC đưa về đầu khoảng."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-04",
+      "type": "multiple_select",
+      "prompt": "Chọn tất cả phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DATE_TRUNC('month', ordered_at) có thể hỗ trợ nhóm đơn theo tháng"
+        },
+        {
+          "id": "b",
+          "text": "EXTRACT(MONTH FROM ordered_at) tự phân biệt tháng 1 ở các năm khác nhau"
+        },
+        {
+          "id": "c",
+          "text": "ordered_at + INTERVAL '1 day' tính thời điểm sau một ngày"
+        },
+        {
+          "id": "d",
+          "text": "shipped_at - ordered_at có thể là NULL nếu shipped_at NULL"
+        }
+      ],
+      "hints": [
+        "EXTRACT(MONTH ...) chỉ trả về số từ 1 đến 12."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

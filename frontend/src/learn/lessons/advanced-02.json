@@ -1,0 +1,489 @@
+{
+  "unit": "advanced-02",
+  "legacy": true,
+  "minutes": 5,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Cửa hàng chuẩn bị chạy các chương trình khuyến mãi: giảm giá dịp năm mới, giảm giá cuối mùa, mỗi chương trình có tên, ngày bắt đầu, ngày kết thúc và mức giảm. Thông tin này chưa có ở bảng nào trong database, nên bạn cần tạo một bảng mới."
+      },
+      {
+        "text": "Tạo bảng nghe có vẻ chỉ là đặt tên cho vài cột. Nhưng mỗi cột cần một **kiểu dữ liệu**, và lựa chọn kiểu ảnh hưởng đến mọi thứ về sau: dữ liệu sai có bị chặn lại không, phép tính tiền có chính xác không, so sánh ngày có đúng không. Bài này giới thiệu câu lệnh `CREATE TABLE` và cách chọn kiểu cho từng cột."
+      },
+      {
+        "heading": "Cú pháp CREATE TABLE"
+      },
+      {
+        "sql": "CREATE TABLE tên_bảng (\n    tên_cột_1  kiểu_dữ_liệu,\n    tên_cột_2  kiểu_dữ_liệu,\n    ...\n);",
+        "run": false
+      },
+      {
+        "text": "Đây là bảng khuyến mãi đầu tiên:"
+      },
+      {
+        "sql": "CREATE TABLE khuyen_mai (\n    ma_km           INTEGER,\n    ten_km          VARCHAR,\n    ngay_bat_dau    DATE,\n    ngay_ket_thuc   DATE,\n    phan_tram_giam  DECIMAL(5, 2),\n    dang_ap_dung    BOOLEAN\n);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Câu lệnh không trả về dòng nào; nó chỉ tạo ra một bảng mới, còn trống. Bạn có thể xem cấu trúc của bảng bằng `DESCRIBE`, câu lệnh bạn đã gặp ở bài B03:"
+      },
+      {
+        "sql": "DESCRIBE khuyen_mai;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["column_name", "column_type", "null", "key", "default", "extra"],
+          ["ma_km", "INTEGER", "YES", "NULL", "NULL", "NULL"],
+          ["ten_km", "VARCHAR", "YES", "NULL", "NULL", "NULL"],
+          ["ngay_bat_dau", "DATE", "YES", "NULL", "NULL", "NULL"],
+          ["ngay_ket_thuc", "DATE", "YES", "NULL", "NULL", "NULL"],
+          ["phan_tram_giam", "DECIMAL(5,2)", "YES", "NULL", "NULL", "NULL"],
+          ["dang_ap_dung", "BOOLEAN", "YES", "NULL", "NULL", "NULL"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Mỗi dòng của kết quả là một cột của bảng, kèm kiểu dữ liệu. Các cột còn lại của kết quả, như `null` hay `key`, nói về những **ràng buộc** của cột; bạn sẽ học về chúng ở bài A03 và A17."
+      },
+      {
+        "text": "Để có dữ liệu thử, hãy thêm một chương trình khuyến mãi bằng `INSERT`. Bạn sẽ học kỹ câu lệnh này ở bài A07; lúc này, chỉ cần biết rằng các giá trị được liệt kê theo đúng thứ tự các cột:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai\nVALUES (1, 'Mừng năm mới', DATE '2026-01-01', DATE '2026-01-15', 10, TRUE);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT * FROM khuyen_mai;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ma_km", "ten_km", "ngay_bat_dau", "ngay_ket_thuc", "phan_tram_giam", "dang_ap_dung"],
+          ["1", "Mừng năm mới", "2026-01-01", "2026-01-15", "10.00", "true"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Hãy để ý cột `phan_tram_giam`: bạn nhập `10`, nhưng bảng lưu `10.00`, vì kiểu `DECIMAL(5, 2)` luôn giữ đúng hai chữ số thập phân."
+      },
+      {
+        "heading": "Chọn kiểu cho từng cột"
+      },
+      {
+        "text": "Ở bài B03, bạn đã làm quen với các kiểu dữ liệu khi **đọc** bảng. Khi **tạo** bảng, đây là những lựa chọn phổ biến nhất:"
+      },
+      {
+        "table": [
+          ["Loại thông tin", "Kiểu nên dùng", "Ví dụ"],
+          [
+            "Mã, số lượng, số đếm",
+            "`INTEGER` (hoặc `BIGINT` nếu có thể vượt khoảng 2 tỷ)",
+            "mã khuyến mãi, số lượng tồn"
+          ],
+          [
+            "Tiền, tỷ lệ cần chính xác",
+            "`DECIMAL(p, s)`: p chữ số, trong đó s chữ số sau dấu phẩy",
+            "giá, phần trăm giảm"
+          ],
+          ["Chữ", "`VARCHAR`, hoặc `VARCHAR(n)` để giới hạn độ dài", "tên chương trình, ghi chú"],
+          ["Ngày", "`DATE`", "ngày bắt đầu, ngày kết thúc"],
+          ["Thời điểm (ngày và giờ)", "`TIMESTAMP`", "thời điểm khách đặt hàng"],
+          ["Đúng hoặc sai", "`BOOLEAN`", "chương trình có đang áp dụng không"]
+        ]
+      },
+      {
+        "text": "Một nguyên tắc chung: chọn kiểu **hẹp nhất mà vẫn đủ dùng**, và chọn theo **ý nghĩa** của dữ liệu, không theo cách nó trông. Số điện thoại trông giống một con số, nhưng không ai cộng hai số điện thoại với nhau, và số 0 ở đầu sẽ bị mất nếu lưu bằng `INTEGER`; vì vậy số điện thoại nên là `VARCHAR`. Ngày tháng nên là `DATE` chứ không phải chuỗi, để so sánh `<`, `>` và các hàm ngày tháng ở bài B27 hoạt động đúng."
+      },
+      {
+        "heading": "Kiểu dữ liệu bảo vệ dữ liệu"
+      },
+      {
+        "text": "Kiểu dữ liệu không chỉ mô tả cột; nó còn **chặn** những giá trị không hợp lệ. Thử thêm một chương trình với ngày tháng 13:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai\nVALUES (2, 'Ngày không tồn tại', DATE '2026-13-01', DATE '2026-13-05', 5, TRUE);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Conversion Error: date field value out of range: \"2026-13-01\""
+      },
+      {
+        "text": "Hay một mức giảm quá lớn so với `DECIMAL(5, 2)`, vốn chỉ chứa được tối đa ba chữ số trước dấu phẩy:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai\nVALUES (2, 'Giảm quá tay', DATE '2026-02-01', DATE '2026-02-05', 1234.5, TRUE);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Conversion Error: Casting value \"1234.5\" to type DECIMAL(5,2) failed: value is out of range!"
+      },
+      {
+        "text": "Cả hai câu lệnh đều báo lỗi, và không dòng nào được thêm vào. Nếu hai cột ngày được khai báo là `VARCHAR`, chuỗi `'2026-13-01'` sẽ được lưu vào bình thường, và lỗi chỉ lộ ra rất lâu sau, khi một báo cáo nào đó tính toán sai. Chọn đúng kiểu là tuyến phòng thủ đầu tiên cho chất lượng dữ liệu."
+      },
+      {
+        "heading": "DECIMAL hay DOUBLE cho tiền?"
+      },
+      {
+        "text": "Ngoài `DECIMAL`, còn có các kiểu số thực như `DOUBLE`, lưu số theo cách gần đúng để tính toán nhanh. Với tiền, sự \"gần đúng\" đó có thể gây rắc rối:"
+      },
+      {
+        "sql": "SELECT CAST(0.1 AS DOUBLE) + CAST(0.2 AS DOUBLE) AS so_thuc,\n       CAST(0.1 AS DECIMAL(10, 2)) + CAST(0.2 AS DECIMAL(10, 2)) AS so_thap_phan;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_thuc", "so_thap_phan"], ["0.30000000000000004", "0.30"]],
+        "result": true
+      },
+      {
+        "text": "`0.1 + 0.2` theo kiểu số thực cho ra `0.30000000000000004`. Sai số này rất nhỏ, nhưng cộng dồn qua hàng triệu giao dịch, hay khi so sánh `= 0.3`, nó sẽ gây ra những lỗi rất khó tìm. Quy tắc: **tiền dùng `DECIMAL`**; số thực chỉ dùng cho những đại lượng đo lường vốn đã gần đúng, như nhiệt độ hay tọa độ."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Khi bạn chạy một câu `INSERT`, hệ thống kiểm tra từng giá trị theo kiểu của cột tương ứng:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai\nVALUES (3, 'Xả hàng cuối mùa', DATE '2026-03-01', DATE '2026-03-31', 25.5, FALSE);",
+        "run": false
+      },
+      {
+        "text": "**Bước 1 – Đối chiếu số giá trị với số cột.** Sáu giá trị cho sáu cột, theo đúng thứ tự."
+      },
+      {
+        "text": "**Bước 2 – Kiểm tra và chuyển kiểu từng giá trị.** `3` hợp lệ với `INTEGER`; hai ngày hợp lệ với `DATE`; `25.5` được chuyển thành `25.50` cho `DECIMAL(5, 2)`; `FALSE` hợp lệ với `BOOLEAN`. Nếu chỉ một giá trị không hợp lệ, cả câu lệnh bị từ chối."
+      },
+      {
+        "text": "**Bước 3 – Ghi dòng mới vào bảng.**"
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ma_km", "ten_km", "ngay_bat_dau", "ngay_ket_thuc", "phan_tram_giam", "dang_ap_dung"],
+          ["1", "Mừng năm mới", "2026-01-01", "2026-01-15", "10.00", "true"],
+          ["3", "Xả hàng cuối mùa", "2026-03-01", "2026-03-31", "25.50", "false"]
+        ]
+      },
+      {
+        "note": "**Trên các hệ khác.** Với `VARCHAR(n)`, PostgreSQL, MySQL (ở chế độ chuẩn) và SQL Server đều từ chối chuỗi dài hơn n ký tự. Môi trường học thì chấp nhận `VARCHAR(n)` nhưng **không** kiểm tra độ dài: một cột `VARCHAR(3)` vẫn lưu được `'ABCDEF'`. Đừng dựa vào giới hạn độ dài trong môi trường học; nếu độ dài quan trọng, bạn sẽ học cách tự kiểm tra bằng `CHECK` ở bài A17. Ngoài ra, tên một số kiểu khác nhau giữa các hệ, chẳng hạn SQL Server dùng `BIT` thay cho `BOOLEAN`, và MySQL dùng `DATETIME` song song với `TIMESTAMP`."
+      },
+      {
+        "heading": "Tạo bảng từ kết quả truy vấn"
+      },
+      {
+        "text": "Đôi khi bạn muốn lưu lại kết quả của một câu lệnh thành một bảng, chẳng hạn để giữ một bản \"chụp\" dữ liệu trước khi thay đổi. `CREATE TABLE … AS SELECT …` tạo bảng mới, với cột và kiểu lấy từ kết quả của câu `SELECT`:"
+      },
+      {
+        "sql": "CREATE TABLE khach_ha_noi AS\nSELECT customer_id, full_name, phone\nFROM customers\nWHERE city = 'Hà Nội';",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["Count"], ["5"]],
+        "result": true
+      },
+      {
+        "sql": "DESCRIBE khach_ha_noi;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["column_name", "column_type", "null", "key", "default", "extra"],
+          ["customer_id", "INTEGER", "YES", "NULL", "NULL", "NULL"],
+          ["full_name", "VARCHAR", "YES", "NULL", "NULL", "NULL"],
+          ["phone", "VARCHAR", "YES", "NULL", "NULL", "NULL"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Bảng mới có 5 khách và ba cột với đúng kiểu của bảng gốc. Nhưng hãy so sánh với `DESCRIBE customers`: ở bảng gốc, `customer_id` là khóa chính và không được `NULL`; ở bảng mới, những ràng buộc đó **không** được chép theo. `CREATE TABLE … AS` chỉ chép dữ liệu và kiểu, không chép ràng buộc."
+      },
+      {
+        "text": "Cuối cùng, nếu tạo một bảng đã tồn tại, câu lệnh sẽ báo lỗi. Viết `CREATE TABLE IF NOT EXISTS …` để chỉ tạo khi bảng chưa có, một cách viết tiện cho những đoạn lệnh có thể chạy lại nhiều lần."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`CREATE TABLE` tạo ra cấu trúc mà mọi dữ liệu sau này phải tuân theo:"
+      },
+      {
+        "text": "- `CREATE TABLE tên (cột kiểu, …)` tạo một bảng mới, rỗng; xem cấu trúc bằng `DESCRIBE`;\n- chọn kiểu theo ý nghĩa của dữ liệu: `INTEGER` cho mã và số đếm, `DECIMAL` cho tiền, `VARCHAR` cho chữ (kể cả số điện thoại), `DATE` và `TIMESTAMP` cho thời gian, `BOOLEAN` cho đúng/sai;\n- kiểu dữ liệu chặn các giá trị không hợp lệ, như ngày không tồn tại hay số vượt giới hạn;\n- tiền dùng `DECIMAL`, không dùng số thực, để tránh sai số;\n- `CREATE TABLE … AS SELECT` tạo bảng từ kết quả truy vấn, nhưng không chép ràng buộc;\n- trong môi trường học, `VARCHAR(n)` không kiểm tra độ dài; nhiều hệ khác thì có."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Nên dùng kiểu nào cho cột số điện thoại?",
+        "options": [
+          {
+            "text": "`INTEGER`",
+            "why": "Số điện thoại không dùng để tính toán, và số 0 ở đầu sẽ bị mất nếu lưu bằng kiểu số."
+          },
+          {
+            "text": "`DECIMAL(10, 0)`",
+            "why": "Số điện thoại không dùng để tính toán, và số 0 ở đầu sẽ bị mất nếu lưu bằng kiểu số."
+          },
+          {
+            "text": "`VARCHAR`",
+            "correct": true,
+            "why": "Số điện thoại không dùng để tính toán, và số 0 ở đầu sẽ bị mất nếu lưu bằng kiểu số."
+          },
+          {
+            "text": "`DATE`",
+            "why": "Số điện thoại không dùng để tính toán, và số 0 ở đầu sẽ bị mất nếu lưu bằng kiểu số."
+          }
+        ]
+      },
+      {
+        "question": "Cột `gia` có kiểu `DECIMAL(5, 2)`. Giá trị nào **không** lưu được vào cột này?",
+        "options": [
+          {
+            "text": "`12.5`",
+            "why": "`DECIMAL(5, 2)` có 5 chữ số, trong đó 2 chữ số sau dấu phẩy, nên phần nguyên tối đa 3 chữ số: giá trị lớn nhất là 999.99."
+          },
+          {
+            "text": "`999.99`",
+            "why": "`DECIMAL(5, 2)` có 5 chữ số, trong đó 2 chữ số sau dấu phẩy, nên phần nguyên tối đa 3 chữ số: giá trị lớn nhất là 999.99."
+          },
+          {
+            "text": "`1500`",
+            "correct": true,
+            "why": "`DECIMAL(5, 2)` có 5 chữ số, trong đó 2 chữ số sau dấu phẩy, nên phần nguyên tối đa 3 chữ số: giá trị lớn nhất là 999.99."
+          },
+          {
+            "text": "`0.01`",
+            "why": "`DECIMAL(5, 2)` có 5 chữ số, trong đó 2 chữ số sau dấu phẩy, nên phần nguyên tối đa 3 chữ số: giá trị lớn nhất là 999.99."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao nên dùng `DECIMAL` thay cho `DOUBLE` cho số tiền?",
+        "options": [
+          {
+            "text": "Vì `DECIMAL` lưu chính xác, còn `DOUBLE` lưu gần đúng và có thể gây sai số như `0.1 + 0.2 = 0.30000000000000004`",
+            "correct": true,
+            "why": "Với tiền, sai số dù rất nhỏ cũng không được chấp nhận."
+          },
+          {
+            "text": "Vì `DOUBLE` không lưu được số thập phân",
+            "why": "Với tiền, sai số dù rất nhỏ cũng không được chấp nhận."
+          },
+          {
+            "text": "Vì `DECIMAL` luôn chiếm ít chỗ hơn",
+            "why": "Với tiền, sai số dù rất nhỏ cũng không được chấp nhận."
+          },
+          {
+            "text": "Không có khác biệt",
+            "why": "Với tiền, sai số dù rất nhỏ cũng không được chấp nhận."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh `CREATE TABLE ban_sao AS SELECT * FROM customers;` tạo ra bảng thế nào?",
+        "options": [
+          {
+            "text": "Một bảng rỗng có cùng cấu trúc với `customers`",
+            "why": "`CREATE TABLE … AS` chép dữ liệu và kiểu, không chép ràng buộc."
+          },
+          {
+            "text": "Một bảng có cùng dữ liệu và kiểu cột, nhưng không có khóa chính và các ràng buộc của bảng gốc",
+            "correct": true,
+            "why": "`CREATE TABLE … AS` chép dữ liệu và kiểu, không chép ràng buộc."
+          },
+          {
+            "text": "Một bảng giống hệt `customers`, kể cả ràng buộc",
+            "why": "`CREATE TABLE … AS` chép dữ liệu và kiểu, không chép ràng buộc."
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "`CREATE TABLE … AS` chép dữ liệu và kiểu, không chép ràng buộc."
+          }
+        ]
+      },
+      {
+        "question": "Bạn chạy một câu `INSERT` có ba giá trị hợp lệ và một ngày không tồn tại, `DATE '2026-02-30'`. Điều gì xảy ra?",
+        "options": [
+          {
+            "text": "Ba giá trị hợp lệ được lưu, ô ngày là `NULL`",
+            "why": "Chỉ cần một giá trị không hợp lệ là cả dòng bị từ chối."
+          },
+          {
+            "text": "Cả câu lệnh bị từ chối, không có dòng nào được thêm",
+            "correct": true,
+            "why": "Chỉ cần một giá trị không hợp lệ là cả dòng bị từ chối."
+          },
+          {
+            "text": "Ngày được tự sửa thành ngày 28/02/2026",
+            "why": "Chỉ cần một giá trị không hợp lệ là cả dòng bị từ chối."
+          },
+          {
+            "text": "Dòng được thêm, và lỗi chỉ hiện khi đọc dữ liệu",
+            "why": "Chỉ cần một giá trị không hợp lệ là cả dòng bị từ chối."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Phiếu nhập kho",
+        "task": [
+          {
+            "text": "Bộ phận kho cần một bảng ghi các lần nhập hàng, tên là `phieu_nhap`, với các cột: số phiếu (`so_phieu`), ngày nhập (`ngay_nhap`), mã sản phẩm (`product_id`), số lượng nhập (`so_luong`), đơn giá nhập (`don_gia_nhap`, tính bằng nghìn đồng, có thể có lẻ đến hai chữ số thập phân, tối đa 99999999.99) và ghi chú (`ghi_chu`). Hãy tạo bảng, thêm hai phiếu, rồi xem lại dữ liệu."
+          }
+        ],
+        "tables": [],
+        "hint": "chọn kiểu theo ý nghĩa của từng cột. Đơn giá có tối đa 8 chữ số trước dấu phẩy và 2 chữ số sau dấu phẩy.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE phieu_nhap (\n    so_phieu      INTEGER,\n    ngay_nhap     DATE,\n    product_id    INTEGER,\n    so_luong      INTEGER,\n    don_gia_nhap  DECIMAL(10, 2),\n    ghi_chu       VARCHAR\n);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "INSERT INTO phieu_nhap VALUES\n    (1, DATE '2026-01-05', 6, 10, 4200.5, 'Lô điện thoại đầu năm'),\n    (2, DATE '2026-01-06', 1, 100, 85, NULL);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT * FROM phieu_nhap ORDER BY so_phieu;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["so_phieu", "ngay_nhap", "product_id", "so_luong", "don_gia_nhap", "ghi_chu"],
+              ["1", "2026-01-05", "6", "10", "4200.50", "Lô điện thoại đầu năm"],
+              ["2", "2026-01-06", "1", "100", "85.00", "NULL"]
+            ],
+            "result": true
+          },
+          {
+            "text": "`DECIMAL(10, 2)` có 10 chữ số, trong đó 2 chữ số sau dấu phẩy, nên phần nguyên tối đa 8 chữ số, đúng như yêu cầu. Phiếu thứ hai không có ghi chú, nên ô đó là `NULL`. Một câu `INSERT` có thể thêm nhiều dòng cùng lúc, mỗi dòng một cặp ngoặc, cách nhau bằng dấu phẩy."
+          }
+        ]
+      },
+      {
+        "title": "Tìm lỗi trong lệnh thêm dữ liệu",
+        "task": [
+          {
+            "text": "Một đồng nghiệp chạy câu lệnh sau và nhận được lỗi. Hãy chạy thử, đọc thông báo lỗi, và sửa lại."
+          },
+          {
+            "sql": "INSERT INTO phieu_nhap VALUES (3, '15/01/2026', 8, 20, 400, 'Tai nghe');",
+            "run": false,
+            "fails": true
+          },
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Conversion Error: invalid date field format: \"15/01/2026\", expected format is (YYYY-MM-DD)"
+          }
+        ],
+        "tables": [],
+        "hint": "thông báo lỗi cho biết định dạng ngày mà hệ thống mong đợi.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "INSERT INTO phieu_nhap VALUES (3, DATE '2026-01-15', 8, 20, 400, 'Tai nghe');",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "text": "Ngày phải được viết theo định dạng chuẩn `YYYY-MM-DD`, tức năm, tháng, ngày, như bạn đã học ở bài B03. Chuỗi `'15/01/2026'` theo kiểu viết thông thường của người Việt không chuyển được sang `DATE`, và nhờ cột có kiểu `DATE`, lỗi được phát hiện ngay lúc nhập, chứ không phải lúc làm báo cáo."
+          }
+        ]
+      },
+      {
+        "title": "Lưu một bảng báo cáo",
+        "task": [
+          {
+            "text": "Tạo bảng `dt_thang_2025` chứa doanh thu (đơn không bị hủy) của từng tháng năm 2025, đủ 12 tháng, với hai cột `thang` và `doanh_thu`. Sau đó, dùng bảng vừa tạo để tìm những tháng có doanh thu trên 5000, sắp theo tháng."
+          }
+        ],
+        "tables": [],
+        "hint": "phần `SELECT` chính là câu lệnh doanh thu theo tháng mà bạn đã viết nhiều lần ở khóa Intermediate.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE dt_thang_2025 AS\nSELECT m.month AS thang,\n       COALESCE(SUM(o.total_amount), 0) AS doanh_thu\nFROM months m\nLEFT JOIN orders o\n       ON o.order_date >= m.month_start\n      AND o.order_date < m.month_start + INTERVAL '1' MONTH\n      AND o.status <> 'cancelled'\nWHERE m.year = 2025\nGROUP BY m.month;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["Count"], ["12"]],
+            "result": true
+          },
+          {
+            "sql": "SELECT thang, doanh_thu\nFROM dt_thang_2025\nWHERE doanh_thu > 5000\nORDER BY thang;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["thang", "doanh_thu"],
+              ["7", "5990"],
+              ["10", "9110"],
+              ["11", "5420"],
+              ["12", "7570"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Bốn tháng có doanh thu trên 5 triệu đồng. Bảng `dt_thang_2025` là một bản chụp tại thời điểm tạo: nếu sau này có thêm đơn hàng của năm 2025, bảng sẽ **không** tự cập nhật. Đó là ưu điểm khi bạn cần lưu lại số liệu đã chốt, và là nhược điểm khi bạn cần số liệu luôn mới; ở khóa này, bạn sẽ học **view** để giải quyết trường hợp thứ hai."
+          }
+        ]
+      }
+    ]
+  }
+}

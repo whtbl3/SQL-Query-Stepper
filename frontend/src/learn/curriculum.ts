@@ -1,3 +1,5 @@
+import { isPythonExercise, isSqlExercise } from "../content/contract";
+import { contentIndex, pythonIndex, resolveContent } from "../content/index";
 import type { Progress } from "./progress";
 
 /** The ten clauses of a SELECT in logical order: the line a course's knowledge map is drawn
@@ -17,32 +19,38 @@ export const STATIONS = [
 
 export type Station = (typeof STATIONS)[number];
 export type Clause = Station | "beyond";
-export type CourseId = "basic" | "intermediate" | "advanced";
+export type SqlCourseId = "basic" | "intermediate" | "advanced";
+/** The Python course's levels (spec 061), each a course of its own on the shelf. */
+export type PythonCourseId = "python-basic" | "python-intermediate" | "python-advanced";
+export type CourseId = SqlCourseId | PythonCourseId;
 export type StepId = "learn" | "quiz" | "practice";
 
-/** A teaching lesson (Learn, Quiz, Practice) or a chapter's review (Quiz, Practice). */
+/** One of a course's fifty numbered units (spec 045): a teaching lesson (Learn, Quiz,
+ *  Practice), a chapter quiz (Quiz only) or a chapter practice (Practice only). */
+export type UnitKind = "lesson" | "quiz" | "practice";
+
 export interface Unit {
   id: string;
-  kind: "lesson" | "review";
+  kind: UnitKind;
   course: CourseId;
   section: string;
-  /** Lessons: 1..n within the course. Reviews take no number (0). */
+  /** 1..50 within the course, the outline's number (B17 is basic-17). */
   number: number;
   title: string;
   /** Lessons only: the clause the lesson is about, for the knowledge map. */
   clause?: Clause;
   steps: StepId[];
-  /** Only SELECT runs here: false for lessons beyond SELECT (no Stepper, no practice). */
+  /** Only SELECT runs here: false for units beyond SELECT (no Stepper, no practice). */
   runnable: boolean;
-  /** Reviews: the outline's chapter quiz and practice items, in order. */
-  items?: { kind: "quiz" | "practice"; title: string }[];
 }
 
 export interface Section {
   id: string;
   title: string;
+  /** The chapter's units in order: its lessons, then its quiz and practices. */
+  units: Unit[];
+  /** The chapter's teaching lessons, for the knowledge map. */
   lessons: Unit[];
-  review: Unit | null;
 }
 
 export interface Course {
@@ -51,36 +59,65 @@ export interface Course {
   sections: Section[];
 }
 
-/** One outline row: a title, and for a teaching lesson its clause ("theory" marks a lesson
- *  with no SQL to write, so no practice). A title starting with "Quiz:" is the chapter's
- *  quiz, one starting with "Thực hành:" (or marked "practice") a chapter practice item:
- *  both belong to the chapter's review (spec 040, revision 3). */
-type Row = string | [string, Clause | "theory" | "practice"];
+/** null means at least one lesson has no published learning-time estimate. */
+export function sectionMinutes(section: Section): number | null {
+  if (!section.lessons.length) return null;
+  let total = 0;
+  for (const unit of section.lessons) {
+    const lesson = resolveContent(unit.id);
+    if (
+      !lesson ||
+      lesson.status !== "published" ||
+      !Number.isInteger(lesson.estimated_minutes) ||
+      lesson.estimated_minutes <= 0
+    )
+      return null;
+    total += lesson.estimated_minutes;
+  }
+  return total;
+}
 
-/** The author's outline (2026-11-03), titles as written; book references and
- *  author notes are left out. */
-const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> = {
+export function courseMinutes(course: Course): number | null {
+  if (!course.sections.length) return null;
+  let total = 0;
+  for (const section of course.sections) {
+    const minutes = sectionMinutes(section);
+    if (minutes === null) return null;
+    total += minutes;
+  }
+  return total;
+}
+
+/** One outline row: a title, and a mark: for a lesson its clause ("theory" marks a lesson
+ *  with no SQL to write, so no practice; "beyond" one beyond SELECT); "runs" marks an
+ *  Advanced chapter practice whose SQL is a SELECT. A title starting with "Quiz" is a
+ *  chapter quiz; "Thực hành:", "Bài tổng hợp" or "Dự án cuối" a chapter practice. */
+type Row = string | [string, Clause | "theory" | "runs"];
+
+/** The author's outline (2026-11-04, docs/syllabus.md), titles as written without the
+ *  outline's marks; a test keeps the two the same. */
+const OUTLINE: Record<SqlCourseId, { title: string; sections: [string, Row[]][] }> = {
   basic: {
     title: "Basic",
     sections: [
       [
-        "Giới thiệu – Dữ liệu & Database",
+        "Dữ liệu & database",
         [
-          ["Database là gì?", "theory"],
+          "Database là gì?",
           ["Các bảng dữ liệu trong khóa học", "from"],
           "Kiểu dữ liệu: chuỗi, số, ngày giờ",
         ],
       ],
       [
-        "SELECT & WHERE – Truy vấn cơ bản",
+        "SELECT & WHERE",
         [
-          ["Lấy dữ liệu với SELECT", "select"],
-          ["Lọc dữ liệu với WHERE", "where"],
-          ["Kết hợp điều kiện với AND, OR, NOT", "where"],
+          ["SELECT lấy cột và dòng", "select"],
+          ["Biểu thức và alias trong SELECT", "select"],
+          ["WHERE lọc dữ liệu", "where"],
+          ["AND, OR, NOT", "where"],
           ["Thứ tự ưu tiên và dấu ngoặc", "where"],
-          ["Toán tử nâng cao: IN, BETWEEN, LIKE, IS NULL", "where"],
-          ["NULL: vì sao `= NULL` không chạy", "where"],
-          ["Biểu thức và Alias trong SELECT", "select"],
+          ["IN, BETWEEN, LIKE, IS NULL", "where"],
+          ["NULL và logic ba giá trị: vì sao `= NULL` không đúng", "where"],
           "Quiz: SELECT & WHERE",
           "Thực hành: Truy vấn đầu tiên",
           "Thực hành: Lọc nhân viên",
@@ -89,14 +126,14 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         ],
       ],
       [
-        "Sắp xếp & Tìm kiếm",
+        "Sắp xếp & giới hạn",
         [
-          ["Sắp xếp với ORDER BY", "order"],
-          ["Sắp xếp theo nhiều cột và theo biểu thức", "order"],
-          ["Giới hạn số dòng với LIMIT", "limit"],
-          ["Phân trang với OFFSET", "limit"],
-          ["Loại bỏ trùng lặp với DISTINCT", "distinct"],
-          "Quiz: Sắp xếp & Tìm kiếm",
+          ["ORDER BY", "order"],
+          ["Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL", "order"],
+          ["LIMIT", "limit"],
+          ["OFFSET và phân trang ổn định bằng ORDER BY", "limit"],
+          ["DISTINCT", "distinct"],
+          "Quiz: Sắp xếp & giới hạn",
           "Thực hành: Top sản phẩm đắt nhất",
           "Thực hành: Danh sách thành phố",
           "Thực hành: Tìm kiếm sản phẩm",
@@ -105,23 +142,23 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
       [
         "Hàm xử lý dữ liệu",
         [
-          ["Hàm chuỗi: CONCAT, UPPER, SUBSTRING, TRIM, REPLACE", "select"],
+          ["Hàm chuỗi: CONCAT, `||`, UPPER, LOWER, SUBSTRING, TRIM, REPLACE", "select"],
           ["Hàm số: phép chia, ROUND, ABS", "select"],
-          ["Hàm ngày tháng: YEAR, MONTH, DATE_FORMAT, DATEDIFF, DATE_ADD", "select"],
-          ["Chuyển kiểu với CAST", "select"],
+          ["Hàm ngày tháng: EXTRACT, DATE_TRUNC, INTERVAL, DATE_DIFF", "select"],
+          ["CAST và lỗi chuyển kiểu", "select"],
           "Quiz: Hàm xử lý dữ liệu",
           "Thực hành: Chuẩn hóa tên khách hàng",
           "Thực hành: Tính số ngày giao hàng",
         ],
       ],
       [
-        "Hàm tổng hợp (Aggregate)",
+        "Hàm tổng hợp",
         [
-          ["Đếm dữ liệu với COUNT", "group"],
-          ["COUNT(*), COUNT(cột) và COUNT(DISTINCT cột)", "group"],
-          ["Tính tổng và trung bình với SUM, AVG", "group"],
-          ["Tìm giá trị nhỏ nhất, lớn nhất với MIN, MAX", "group"],
-          ["Hàm tổng hợp xử lý NULL thế nào", "group"],
+          ["COUNT", "group"],
+          ["COUNT(*), COUNT(cột), COUNT(DISTINCT cột)", "group"],
+          ["SUM, AVG", "group"],
+          ["MIN, MAX", "group"],
+          ["Hàm tổng hợp và NULL", "group"],
           "Quiz: Hàm tổng hợp",
           "Thực hành: Thống kê nhân viên",
           "Thực hành: Đếm sản phẩm",
@@ -129,15 +166,15 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         ],
       ],
       [
-        "GROUP BY & HAVING – Tổng hợp dữ liệu",
+        "GROUP BY & HAVING",
         [
-          ["Nhóm dữ liệu với GROUP BY", "group"],
-          ["Nhóm theo nhiều cột và theo biểu thức", "group"],
-          ["Lọc sau khi nhóm với HAVING", "having"],
-          ["WHERE và HAVING, thứ tự thực thi của câu SELECT", "having"],
+          ["GROUP BY", "group"],
+          ["Nhóm theo nhiều cột và biểu thức", "group"],
+          ["HAVING", "having"],
+          ["WHERE so với HAVING; thứ tự xử lý logic của SELECT", "having"],
           "Câu SELECT hoàn chỉnh",
           "Quiz: GROUP BY & HAVING",
-          "Thực hành: Thống kê theo phòng ban",
+          "Thực hành: Thống kê phòng ban",
           "Thực hành: Đơn hàng theo trạng thái",
           "Thực hành: Phòng ban lương cao",
           "Thực hành: Doanh thu theo tháng",
@@ -149,30 +186,30 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
     title: "Intermediate",
     sections: [
       [
-        "JOIN – Kết hợp nhiều bảng",
+        "JOIN",
         [
-          ["Quan hệ giữa các bảng: một-nhiều, nhiều-nhiều", "join"],
-          ["Ghép các dòng khớp bằng INNER JOIN", "join"],
-          ["Giữ trọn bảng trái với LEFT JOIN", "join"],
-          ["RIGHT JOIN", "join"],
-          ["Bẫy LEFT JOIN: điều kiện ở ON hay ở WHERE", "join"],
+          ["Quan hệ một–nhiều, nhiều–nhiều; khóa nối", "join"],
+          ["INNER JOIN", "join"],
+          ["LEFT JOIN", "join"],
+          ["RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN", "join"],
+          ["Bẫy LEFT JOIN: ON so với WHERE", "join"],
           ["JOIN nhiều bảng", "join"],
-          ["SELF JOIN: nhân viên và quản lý", "join"],
-          ["CROSS JOIN: tạo đủ tổ hợp tháng × sản phẩm", "join"],
-          ["Bẫy nhân dòng: JOIN một-nhiều rồi SUM", "join"],
+          ["SELF JOIN: nhân viên–quản lý", "join"],
+          ["CROSS JOIN: tháng × sản phẩm", "join"],
+          ["Bẫy nhân dòng khi JOIN một–nhiều rồi SUM", "join"],
           "Quiz: JOIN",
-          "Thực hành: Ghép đơn hàng với khách hàng",
+          "Thực hành: Đơn hàng và khách hàng",
           "Thực hành: Sản phẩm theo danh mục",
-          "Thực hành: Khách hàng chưa mua hàng",
+          "Thực hành: Khách hàng chưa mua",
           "Thực hành: Ai quản lý ai",
         ],
       ],
       [
         "Toán tử tập hợp",
         [
-          ["UNION và UNION ALL", "distinct"],
+          ["UNION so với UNION ALL", "distinct"],
           ["INTERSECT và EXCEPT", "distinct"],
-          ["Giả lập FULL OUTER JOIN bằng UNION", "distinct"],
+          ["FULL OUTER JOIN: hàng không khớp hai phía, phân biệt với UNION", "join"],
           "Quiz: Toán tử tập hợp",
           "Thực hành: Gộp danh sách khách hàng và nhà cung cấp",
         ],
@@ -181,51 +218,51 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
         "Subquery & CTE",
         [
           ["Subquery trả về một giá trị", "where"],
-          ["Subquery nhiều dòng: IN, ANY, ALL và bẫy NOT IN khi có NULL", "where"],
-          ["Subquery trong FROM (bảng dẫn xuất)", "from"],
+          ["Subquery nhiều dòng: IN, ANY, ALL; bẫy NOT IN gặp NULL", "where"],
+          ["Subquery trong FROM", "from"],
           ["Correlated subquery", "where"],
-          ["Kiểm tra tồn tại với EXISTS và NOT EXISTS", "where"],
+          ["EXISTS và NOT EXISTS", "where"],
           ["CTE với WITH", "from"],
-          ["Nhiều CTE nối tiếp nhau", "from"],
+          ["Nhiều CTE nối tiếp", "from"],
           "Quiz: Subquery & CTE",
-          "Thực hành: Nhân viên lương trên trung bình",
+          "Thực hành: Lương trên trung bình",
           "Thực hành: Sản phẩm chưa có đánh giá",
-          "Thực hành: Viết lại subquery lồng nhau bằng CTE",
+          "Thực hành: Viết lại subquery bằng CTE và sửa bẫy nhân dòng",
         ],
       ],
       [
-        "CASE WHEN & Xử lý NULL",
+        "CASE & NULL",
         [
-          ["Phân nhánh điều kiện với CASE WHEN", "select"],
-          ["CASE bên trong hàm tổng hợp: đếm có điều kiện, pivot", "group"],
-          ["COALESCE, IFNULL và NULLIF để tránh chia cho 0", "select"],
-          "Quiz: CASE WHEN",
+          ["CASE WHEN", "select"],
+          ["CASE trong hàm tổng hợp: đếm có điều kiện và pivot", "group"],
+          ["COALESCE, NULLIF; tránh chia cho 0", "select"],
+          "Quiz: CASE & NULL",
           "Thực hành: Phân loại đơn hàng",
           "Thực hành: Phân tích theo tháng",
-          "Thực hành: Bảng pivot doanh thu theo quý",
+          "Thực hành: Pivot doanh thu theo quý",
         ],
       ],
       [
-        "Window Functions",
+        "Window functions",
         [
-          ["OVER và PARTITION BY", "window"],
-          ["Xếp hạng: ROW_NUMBER, RANK, DENSE_RANK", "window"],
-          ["Tổng lũy kế và window frame", "window"],
-          ["So sánh với kỳ trước bằng LAG, LEAD", "window"],
-          "Quiz: Window Functions",
+          ["OVER, PARTITION BY, ORDER BY", "window"],
+          ["ROW_NUMBER, RANK, DENSE_RANK", "window"],
+          ["Tổng lũy kế và window frame: ROWS so với RANGE", "window"],
+          ["LAG, LEAD", "window"],
+          "Quiz: Window functions",
           "Thực hành: Top 3 sản phẩm mỗi danh mục",
           "Thực hành: Tăng trưởng doanh thu theo tháng",
         ],
       ],
       [
-        "Tổng hợp & Ứng dụng thực tế",
+        "Ứng dụng thực tế",
         [
-          "Kết hợp tất cả kỹ năng",
-          "Quiz: Tổng hợp",
+          "Kết hợp các kỹ năng",
+          "Quiz tổng hợp",
           "Thực hành: Top sản phẩm bán chạy",
           "Thực hành: Phân loại khách hàng",
           "Thực hành: Dashboard doanh thu",
-          "Thực hành: Bài tổng hợp cuối khóa",
+          "Bài tổng hợp cuối khóa",
         ],
       ],
     ],
@@ -234,103 +271,112 @@ const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> 
     title: "Advanced",
     sections: [
       [
-        "Thiết kế & Tạo bảng",
+        "Thiết kế & tạo bảng",
         [
-          ["Thiết kế bảng: từ yêu cầu đến schema", "beyond"],
-          ["CREATE TABLE và chọn kiểu dữ liệu", "beyond"],
-          ["PRIMARY KEY và FOREIGN KEY", "beyond"],
-          ["Sửa và xóa bảng: ALTER TABLE, DROP TABLE", "beyond"],
+          ["Từ yêu cầu đến schema: tách bảng, tránh lặp dữ liệu", "beyond"],
+          ["CREATE TABLE và kiểu dữ liệu", "beyond"],
+          ["PRIMARY KEY, FOREIGN KEY và quan hệ", "beyond"],
+          ["ALTER TABLE, DROP TABLE an toàn", "beyond"],
           "Quiz: Thiết kế bảng",
-          "Thực hành: Thiết kế database cửa hàng",
+          "Thực hành: Thiết kế dữ liệu cửa hàng",
         ],
       ],
       [
-        "Thêm, sửa, xóa dữ liệu",
+        "Ghi và thay đổi dữ liệu",
         [
-          ["INSERT: một dòng, nhiều dòng, INSERT … SELECT", "beyond"],
-          ["UPDATE", "beyond"],
+          ["INSERT một/nhiều dòng, INSERT … SELECT", "beyond"],
+          ["UPDATE với WHERE", "beyond"],
           ["DELETE và TRUNCATE", "beyond"],
-          ["UPDATE và DELETE dùng subquery hoặc JOIN", "beyond"],
-          ["Cập nhật có điều kiện với CASE", "beyond"],
-          [
-            "Khi câu lệnh lỗi: trùng khóa, khóa ngoại không tồn tại, sai kiểu, sai định dạng ngày",
-            "beyond",
-          ],
-          "Quiz: INSERT, UPDATE, DELETE",
-          "Thực hành: Nhập đơn hàng mới",
+          ["UPDATE/DELETE dựa trên bảng khác", "beyond"],
+          ["UPDATE có điều kiện với CASE", "beyond"],
+          ["UPSERT: INSERT … ON CONFLICT", "beyond"],
+          ["Đọc lỗi dữ liệu: trùng khóa, sai kiểu, vi phạm CHECK và khóa ngoại", "beyond"],
+          "Quiz: DML",
+          "Thực hành: Nhập đơn hàng",
           "Thực hành: Cập nhật giá hàng loạt",
         ],
       ],
       [
-        "Ràng buộc dữ liệu (Constraints)",
+        "Chất lượng dữ liệu & ràng buộc",
         [
           ["NOT NULL, UNIQUE, DEFAULT, CHECK", "beyond"],
-          ["Khóa ngoại với ON DELETE CASCADE và SET NULL", "beyond"],
-          "Quiz: Constraints",
-          "Thực hành: Bảo vệ dữ liệu bằng ràng buộc",
+          ["Xóa dữ liệu liên quan: hành vi chặn mặc định, CASCADE, SET NULL", "beyond"],
+          ["Tìm và khử trùng lặp bằng ROW_NUMBER", "window"],
+          "Quiz: Ràng buộc & chất lượng dữ liệu",
+          "Thực hành: Bảo vệ và làm sạch dữ liệu khách hàng",
         ],
       ],
       [
         "Transactions",
         [
-          ["Transaction là gì? Tính chất ACID", "beyond"],
-          ["START TRANSACTION, COMMIT, ROLLBACK", "beyond"],
-          ["Điểm lưu với SAVEPOINT", "beyond"],
-          ["Khóa (locking) khi nhiều người dùng cùng lúc", "beyond"],
+          ["Transaction và ACID", "beyond"],
+          ["BEGIN TRANSACTION, COMMIT, ROLLBACK; chuyện gì xảy ra khi một lệnh lỗi", "beyond"],
+          ["SAVEPOINT, locking và giao dịch đồng thời", "beyond"],
           "Quiz: Transactions",
-          "Thực hành: Chuyển tiền giữa hai tài khoản",
+          "Thực hành: Chuyển tiền nguyên tử, kiểm tra cả trường hợp lỗi",
         ],
       ],
       [
-        "Index & Hiệu năng",
+        "Hiệu năng & index",
         [
-          ["Index là gì? CREATE INDEX", "beyond"],
-          ["Các loại index: unique, nhiều cột", "beyond"],
-          ["Đọc kế hoạch truy vấn với EXPLAIN", "beyond"],
-          ["Cái giá của index: khi nào không nên tạo", "beyond"],
-          "Quiz: Index",
-          "Thực hành: Tăng tốc một truy vấn chậm",
+          ["Index là gì; hệ cho ứng dụng và hệ cho phân tích; chi phí của index", "beyond"],
+          ["Đọc EXPLAIN và EXPLAIN ANALYZE", "beyond"],
+          ["Viết truy vấn hiệu quả: chỉ lấy cột cần, lọc sớm, tránh nhân dòng", "where"],
+          "Quiz: Hiệu năng",
+          "Thực hành: So sánh hai cách viết bằng EXPLAIN ANALYZE",
         ],
       ],
       [
         "Views",
         [
-          ["Tạo view với CREATE VIEW", "beyond"],
-          ["Dùng view để bảo mật, gom số liệu, che độ phức tạp", "beyond"],
-          ["View cập nhật được (updatable views)", "beyond"],
+          ["CREATE VIEW", "beyond"],
+          ["View để tái sử dụng truy vấn; phân quyền và updatable view", "beyond"],
           "Quiz: Views",
-          "Thực hành: Bộ view báo cáo cho phòng kinh doanh",
+          "Thực hành: View báo cáo kinh doanh",
         ],
       ],
       [
-        "Metadata",
+        "Metadata & SQL an toàn",
         [
-          ["information_schema", "beyond"],
-          ["Kiểm tra cấu trúc database bằng truy vấn", "beyond"],
-          ["Dynamic SQL với PREPARE và EXECUTE", "beyond"],
-          "Quiz: Metadata",
-          "Thực hành: Kiểm kê bảng, cột và index",
+          ["information_schema và các bảng hệ thống", "from"],
+          ["Truy vấn cấu trúc bảng/cột", "from"],
+          ["Truy vấn tham số hóa và SQL injection", "beyond"],
+          "Quiz: Metadata & SQL an toàn",
+          "Thực hành: Kiểm kê bảng, cột và ràng buộc",
         ],
       ],
       [
         "Chuyên đề mở rộng",
         [
           ["Dòng tổng cộng với ROLLUP", "group"],
-          ["CUBE và GROUPING SETS", "group"],
-          ["CTE đệ quy: cơ bản và cách tránh lặp vô hạn", "from"],
-          ["Duyệt cây phân cấp bằng CTE đệ quy", "from"],
-          ["CTE kết hợp INSERT, UPDATE, DELETE", "beyond"],
+          ["GROUPING SETS, CUBE và phân biệt dòng tổng với NULL dữ liệu", "group"],
+          ["CTE đệ quy và điểm dừng", "from"],
+          ["Duyệt cây phân cấp", "from"],
+          ["Chuỗi liên tiếp và khoảng trống (gaps & islands)", "window"],
+          ["Chọn kỹ thuật cho bài toán: CTE, subquery, window, bảng tạm", "from"],
           "Quiz: Chuyên đề mở rộng",
-          "Thực hành: Sơ đồ tổ chức công ty",
-          "Thực hành: Báo cáo tổng nhiều cấp",
-          ["Dự án cuối: Xây database từ thiết kế đến dashboard", "practice"],
+          ["Thực hành: Sơ đồ tổ chức", "runs"],
+          ["Thực hành: Báo cáo tổng nhiều cấp", "runs"],
+          "Dự án cuối: phía ứng dụng và phía báo cáo",
         ],
       ],
     ],
   },
 };
 
-function build(id: CourseId): Course {
+export function kindOf(title: string): UnitKind {
+  if (title.startsWith("Quiz")) return "quiz";
+  if (/^(Thực hành:|Bài tổng hợp|Dự án cuối)/.test(title)) return "practice";
+  return "lesson";
+}
+
+const STEPS_OF: Record<UnitKind, StepId[]> = {
+  lesson: ["learn", "quiz", "practice"],
+  quiz: ["quiz"],
+  practice: ["practice"],
+};
+
+function build(id: SqlCourseId): Course {
   const outline = OUTLINE[id];
   let number = 0;
   return {
@@ -338,70 +384,248 @@ function build(id: CourseId): Course {
     title: outline.title,
     sections: outline.sections.map(([title, rows], s) => {
       const section = `${id}-s${s + 1}`;
-      const lessons: Unit[] = [];
-      const items: NonNullable<Unit["items"]> = [];
-      for (const row of rows) {
+      const units = rows.map((row): Unit => {
         const [rowTitle, mark] = typeof row === "string" ? [row, undefined] : row;
-        if (rowTitle.startsWith("Quiz:")) {
-          items.push({ kind: "quiz", title: rowTitle });
-          continue;
-        }
-        if (mark === "practice" || rowTitle.startsWith("Thực hành:")) {
-          items.push({ kind: "practice", title: rowTitle });
-          continue;
-        }
         number += 1;
-        const clause = mark && mark !== "theory" ? (mark as Clause) : undefined;
-        const runnable = id !== "advanced" || (clause !== undefined && clause !== "beyond");
-        lessons.push({
+        const kind = kindOf(rowTitle);
+        const clause =
+          kind === "lesson" && mark && mark !== "theory" && mark !== "runs" ? mark : undefined;
+        // Basic and Intermediate are SELECT throughout; in Advanced only a lesson on a
+        // clause, or a practice marked "runs", is a SELECT.
+        const runnable =
+          id !== "advanced" ||
+          (kind === "lesson" && clause !== undefined && clause !== "beyond") ||
+          (kind === "practice" && mark === "runs");
+        return {
           id: `${id}-${String(number).padStart(2, "0")}`,
-          kind: "lesson",
+          kind,
           course: id,
           section,
           number,
           title: rowTitle,
           ...(clause ? { clause } : {}),
-          steps: mark === "theory" ? ["learn", "quiz"] : ["learn", "quiz", "practice"],
+          steps: mark === "theory" ? ["learn", "quiz"] : STEPS_OF[kind],
           runnable,
-        });
-      }
-      const steps: StepId[] = [];
-      if (items.some((i) => i.kind === "quiz")) steps.push("quiz");
-      if (items.some((i) => i.kind === "practice")) steps.push("practice");
-      const review: Unit | null =
-        items.length === 0
-          ? null
-          : {
-              id: `${id}-r${s + 1}`,
-              kind: "review",
-              course: id,
-              section,
-              number: 0,
-              title: "Chapter review",
-              steps,
-              runnable: id !== "advanced",
-              items,
-            };
-      return { id: section, title, lessons, review };
+        };
+      });
+      return {
+        id: section,
+        title,
+        units,
+        lessons: units.filter((u) => u.kind === "lesson"),
+      };
     }),
   };
 }
 
-export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map(build);
+/** Replacements keep their legacy ID (and progress) but follow the file chapters' order,
+ *  not the legacy outline's scattered positions, so the path reads Bài 01 → 11. The legacy
+ *  lessons a replacement overlaps (basic-05, 07, 08, 10, …) are written lessons with their
+ *  own progress: they stay where they were, after the new path. Units are numbered by
+ *  position; IDs and progress keys never change. */
+/** The knowledge-map clause of file lessons that replace no legacy unit (a replacement keeps
+ *  its unit's). Taken from the legacy unit on the same topic; index and plans are "beyond";
+ *  a closing practice has none, as legacy practices do. */
+const FILE_CLAUSE: Record<string, Clause> = {
+  "sql-basic-case-when": "select",
+  "sql-intermediate-inner-join": "join",
+  "sql-intermediate-left-join": "join",
+  "sql-intermediate-join-nhieu-bang": "join",
+  "sql-intermediate-right-full-join": "join",
+  "sql-intermediate-self-join": "join",
+  "sql-intermediate-cross-join": "join",
+  "sql-intermediate-set-operations": "distinct",
+  "sql-intermediate-subquery": "where",
+  "sql-intermediate-cte": "from",
+  "sql-intermediate-conditional-aggregation": "group",
+  "sql-intermediate-ranking-window": "window",
+  "sql-intermediate-aggregate-window": "window",
+  "sql-intermediate-value-offset-window": "window",
+  "sql-intermediate-distribution-window": "window",
+  "sql-intermediate-advanced-grouping": "group",
+  "sql-intermediate-index-sargable": "beyond",
+  "sql-intermediate-explain-plan": "beyond",
+};
 
-/** Every lesson and review, in course order (a chapter's lessons, then its review). */
-export const UNITS: Unit[] = COURSES.flatMap((c) =>
-  c.sections.flatMap((s) => (s.review ? [...s.lessons, s.review] : s.lessons)),
-);
+function newUnit(course: CourseId, lesson: (typeof contentIndex.lessons)[number]): Unit {
+  const clause = FILE_CLAUSE[lesson.id];
+  return {
+    id: lesson.id,
+    kind: "lesson",
+    course,
+    section: lesson.chapter_id,
+    number: 0,
+    title: lesson.title,
+    ...(clause ? { clause } : {}),
+    // A reading-only lesson (Python's orientation) has no quiz to finish; a practice with no
+    // exercises is already left out of its progress (stepState: "unavailable").
+    steps: lesson.quizzes.length ? ["learn", "quiz", "practice"] : ["learn", "practice"],
+    runnable: false,
+  };
+}
+
+function orderByChapters(
+  course: Course,
+  published: typeof contentIndex.lessons,
+  superseded: Set<string>,
+): Section[] {
+  const chapterSections: Section[] = [];
+  for (const chapter of contentIndex.chapters.filter((c) => c.level_id === course.id)) {
+    const lessons = published
+      .filter((l) => l.chapter_id === chapter.id && !superseded.has(l.id))
+      .sort((a, b) => a.order - b.order);
+    // A chapter joins the path when it replaces a legacy unit; its new lessons (no legacy
+    // ID) then sit at their own order inside it, under their stable ID.
+    if (!lessons.some((l) => l.replaces_legacy_id)) continue;
+    const byId = new Map(course.sections.flatMap((s) => s.units).map((u) => [u.id, u] as const));
+    const units = lessons.map((l) =>
+      l.replaces_legacy_id ? (byId.get(l.replaces_legacy_id) as Unit) : newUnit(course.id, l),
+    );
+    const home = course.sections.find((s) => s.units.some((u) => u.id === units[0].id));
+    const reuse =
+      home && home.units.length === units.length && home.units.every((u, i) => u === units[i]);
+    chapterSections.push(
+      reuse ? home : { id: chapter.id, title: chapter.title, units, lessons: units },
+    );
+  }
+  const taken = new Set(chapterSections.flatMap((s) => s.units.map((u) => u.id)));
+  const rest = course.sections
+    .filter((s) => !chapterSections.includes(s))
+    .map((s) => {
+      const units = s.units.filter((u) => !taken.has(u.id));
+      return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+    })
+    .filter((s) => s.units.length > 0);
+  let number = 0;
+  return [...chapterSections, ...rest].map((s) => {
+    const units = s.units.map((u) => ({
+      ...u,
+      section: s.id,
+      number: ++number,
+    }));
+    return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+  });
+}
+
+/** Courses whose path is their file lessons alone (Bài 01–18); Advanced keeps its legacy units. */
+const FILE_ONLY = new Set<SqlCourseId>(["basic", "intermediate"]);
+
+/** Legacy replacements keep the outline ID/position and thus the existing progress key.
+ * Other file chapters append after the syllabus; superseded pilots leave the outline. */
+export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const).map((id) => {
+  const course = build(id);
+  const published = contentIndex.lessons.filter((lesson) => lesson.level_id === id);
+  const superseded = new Set(published.flatMap((lesson) => lesson.supersedes_pilot_ids ?? []));
+  for (const lesson of published.filter((item) => item.replaces_legacy_id)) {
+    const section = course.sections.find((candidate) =>
+      candidate.units.some((unit) => unit.id === lesson.replaces_legacy_id),
+    );
+    const old = section?.units.find((unit) => unit.id === lesson.replaces_legacy_id);
+    // A full lesson may also take a legacy practice's place (basic-50): the unit becomes a
+    // lesson, and the practice progress saved under that ID is kept.
+    if (!section || !old || (old.kind !== "lesson" && old.kind !== "practice"))
+      throw new Error(`Invalid legacy lesson replacement: ${lesson.replaces_legacy_id}`);
+    const replacement: Unit = {
+      ...old,
+      kind: "lesson",
+      title: lesson.title,
+      steps: ["learn", "quiz", "practice"],
+      runnable: false,
+    };
+    section.units = section.units.map((unit) => (unit.id === old.id ? replacement : unit));
+    section.lessons = section.lessons.map((unit) => (unit.id === old.id ? replacement : unit));
+  }
+  course.sections = orderByChapters(course, published, superseded);
+  if (FILE_ONLY.has(id)) {
+    // Only the file lessons are on the path; the rest of the legacy outline is gone from it
+    // (its JSON and saved progress stay). Replacements still keep their legacy ID.
+    const kept = new Set(published.map((l) => l.replaces_legacy_id ?? l.id));
+    course.sections = course.sections
+      .map((s) => {
+        const units = s.units.filter((u) => kept.has(u.id));
+        return { ...s, units, lessons: units.filter((u) => u.kind === "lesson") };
+      })
+      .filter((s) => s.units.length > 0);
+  }
+  let number = course.sections.flatMap((s) => s.units).length;
+  for (const chapter of contentIndex.chapters.filter((c) => c.level_id === id)) {
+    const lessons = published
+      .filter((l) => l.chapter_id === chapter.id && !superseded.has(l.id))
+      .sort((a, b) => a.order - b.order);
+    // Chapters with a legacy replacement are already on the path (orderByChapters).
+    if (!lessons.length || lessons.some((l) => l.replaces_legacy_id)) continue;
+    const units: Unit[] = lessons.map((lesson) => ({
+      ...newUnit(id, lesson),
+      section: chapter.id,
+      number: ++number,
+    }));
+    course.sections.push({
+      id: chapter.id,
+      title: chapter.title,
+      units,
+      lessons: units,
+    });
+  }
+  const ids = course.sections.flatMap((s) => s.units.map((u) => u.id));
+  if (new Set(ids).size !== ids.length)
+    throw new Error(`File content conflicts with legacy unit ID in ${id}`);
+  return course;
+});
+
+/** The Python courses (spec 061): Basic, Intermediate, Advanced, each its chapters (the
+ *  course's topics) in order and their lessons in learning order. Every lesson is a unit
+ *  with Learn, Quiz and Practice, under its stable ID. */
+export const PYTHON_COURSES: Course[] = (pythonIndex?.levels ?? []).map((level) => {
+  const id = `python-${level.id}` as PythonCourseId;
+  let number = 0;
+  const sections = (pythonIndex?.chapters ?? [])
+    .filter((chapter) => chapter.level_id === level.id)
+    .sort((a, b) => a.order - b.order)
+    .map((chapter): Section => {
+      const units = (pythonIndex?.lessons ?? [])
+        .filter((lesson) => lesson.chapter_id === chapter.id)
+        .sort((a, b) => a.order - b.order)
+        .map((lesson): Unit => ({ ...newUnit(id, lesson), number: ++number }));
+      return { id: chapter.id, title: chapter.title, units, lessons: units };
+    })
+    .filter((section) => section.units.length > 0);
+  return { id, title: level.title_en, sections };
+});
+
+/** Every SQL unit, in course order. */
+export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
+/** Every course, SQL's then Python's, and every unit in them: what an address resolves. */
+export const ALL_COURSES: Course[] = [...COURSES, ...PYTHON_COURSES];
+const ALL_UNITS: Unit[] = ALL_COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
+if (new Set(ALL_UNITS.map((u) => u.id)).size !== ALL_UNITS.length)
+  throw new Error("A Python unit ID collides with another unit");
+
+/** Intermediate and Advanced open after signing in; Basic is open to everyone (spec 043,
+ *  changed 2026-11-04). A learning-flow gate: the lessons ship with the page. */
+/** A course's level: python-basic is Basic, as basic is. */
+export const levelOf = (course: CourseId): SqlCourseId =>
+  course.replace(/^python-/, "") as SqlCourseId;
+/** The subject a course is in. */
+export const subjectOf = (course: CourseId): "sql" | "python" =>
+  course.startsWith("python-") ? "python" : "sql";
+/** "SQL Basic", "Python Advanced". */
+export const courseName = (course: Course): string =>
+  `${subjectOf(course.id) === "python" ? "Python" : "SQL"} ${course.title}`;
+
+export function needsSignIn(course: string): boolean {
+  // Python's levels follow SQL's: Basic is open, the others open after signing in.
+  return /^(?:python-)?(?:intermediate|advanced)$/.test(course);
+}
+
 export function courseById(id: string): Course | undefined {
-  return COURSES.find((c) => c.id === id);
+  return ALL_COURSES.find((c) => c.id === id);
 }
 
 export function unitById(id: string): Unit | undefined {
-  return UNITS.find((u) => u.id === id);
+  return ALL_UNITS.find((u) => u.id === id);
 }
 
 export function sectionOf(unit: Unit): Section | undefined {
@@ -409,11 +633,11 @@ export function sectionOf(unit: Unit): Section | undefined {
 }
 
 export function courseUnits(course: CourseId): Unit[] {
-  return UNITS.filter((u) => u.course === course);
+  return ALL_UNITS.filter((u) => u.course === course);
 }
 
 export function courseLessons(course: CourseId): Unit[] {
-  return LESSONS.filter((u) => u.course === course);
+  return ALL_UNITS.filter((u) => u.course === course && u.kind === "lesson");
 }
 
 export const stepKey = (unit: string, step: StepId) => `${unit}/${step}`;
@@ -429,7 +653,7 @@ export function stepState(
   hasContent: HasContent,
   progress: Progress,
 ): StepState {
-  if (step === "practice" && !unit.runnable) return "unavailable";
+  if (step === "practice" && !practiceOpen(unit, hasContent)) return "unavailable";
   const key = stepKey(unit.id, step);
   if (progress.done.includes(key)) return "done";
   if (progress.skipped.includes(key)) return "skipped";
@@ -451,6 +675,18 @@ export function unitState(unit: Unit, hasContent: HasContent, progress: Progress
 }
 
 const finished = (state: UnitState) => state === "done" || state === "skipped";
+
+/** Whether a unit's Practice can be done here: it runs, or it is written as worked
+ *  examples to read (an Advanced practice beyond SELECT, spec 047). */
+export function practiceOpen(unit: Unit, hasContent: HasContent): boolean {
+  return hasContent(unit, "practice") || (unit.runnable && !hasContent(unit, "learn"));
+}
+
+/** Whether a unit has a step that can be done here: an Advanced practice beyond SELECT with
+ *  nothing written has none, so it is passed over and left out of the counts (spec 045). */
+export function canBeDone(unit: Unit, hasContent: HasContent = () => false): boolean {
+  return unit.steps.some((s) => s !== "practice" || practiceOpen(unit, hasContent));
+}
 
 /** The first step not done or skipped (the first step when all are). */
 export function firstOpenStep(unit: Unit, hasContent: HasContent, progress: Progress): StepId {
@@ -474,7 +710,10 @@ export function nextUnit(
   const from = after ? units.findIndex((u) => u.id === after) + 1 : 0;
   const ordered = [...units.slice(from), ...units.slice(0, from)];
   return (
-    ordered.find((u) => u.id !== after && !finished(unitState(u, hasContent, progress))) ?? null
+    ordered.find(
+      (u) =>
+        u.id !== after && canBeDone(u, hasContent) && !finished(unitState(u, hasContent, progress)),
+    ) ?? null
   );
 }
 
@@ -508,20 +747,61 @@ export function continueTarget(
 }
 
 export interface Counts {
-  lessons: number;
+  /** Units that can be done here (all but Advanced practices beyond SELECT). */
+  units: number;
   done: number;
   withContent: number;
-  reviews: number;
+  lessons: number;
+  quizzes: number;
+  practices: number;
 }
 
-function counts(units: Unit[], hasContent: HasContent, progress: Progress): Counts {
-  const lessons = units.filter((u) => u.kind === "lesson");
+function counts(all: Unit[], hasContent: HasContent, progress: Progress): Counts {
+  const units = all.filter((u) => canBeDone(u, hasContent));
+  const of = (kind: Unit["kind"]) => all.filter((u) => u.kind === kind).length;
   return {
-    lessons: lessons.length,
-    done: lessons.filter((u) => finished(unitState(u, hasContent, progress))).length,
-    withContent: lessons.filter((u) => u.steps.some((s) => hasContent(u, s))).length,
-    reviews: units.length - lessons.length,
+    units: units.length,
+    done: units.filter((u) => finished(unitState(u, hasContent, progress))).length,
+    withContent: units.filter((u) => u.steps.some((s) => hasContent(u, s))).length,
+    lessons: of("lesson"),
+    quizzes: of("quiz"),
+    practices: of("practice"),
   };
+}
+
+/** "29 lessons, 5 chapter quizzes and 16 practices". */
+export function unitsLine(n: Counts): string {
+  // A kind the course does not have is left out, never shown as "0 quizzes" (2026-11-13).
+  return [
+    `${n.lessons} lessons`,
+    n.quizzes ? `${n.quizzes} quizzes` : "",
+    n.practices ? `${n.practices} practices` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** What a course holds beyond its units: its quiz questions and SQL exercises, counted from
+ *  the published lessons (2026-11-13). */
+export function courseFacts(course: Course): { questions: number; exercises: number } {
+  let questions = 0;
+  let exercises = 0;
+  for (const unit of courseUnits(course.id)) {
+    const lesson = resolveContent(unit.id);
+    if (!lesson) continue;
+    questions += lesson.quizzes.length;
+    exercises += lesson.exercises.filter((e) => isSqlExercise(e) || isPythonExercise(e)).length;
+  }
+  return { questions, exercises };
+}
+
+/** "35 min", "1 h", "12 h 45 min"; short, for a figure in a tight row: "12h 45m". */
+export function durationLabel(minutes: number, short = false): string {
+  if (minutes < 60) return short ? `${minutes}m` : `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (short) return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
 export function courseCounts(course: Course, hasContent: HasContent, progress: Progress): Counts {
@@ -533,9 +813,5 @@ export function sectionCounts(
   hasContent: HasContent,
   progress: Progress,
 ): Counts {
-  return counts(
-    section.review ? [...section.lessons, section.review] : section.lessons,
-    hasContent,
-    progress,
-  );
+  return counts(section.units, hasContent, progress);
 }

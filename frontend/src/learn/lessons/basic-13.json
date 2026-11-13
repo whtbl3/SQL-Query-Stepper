@@ -1,0 +1,124 @@
+{
+  "unit": "basic-13",
+  "practice": {
+    "intro": [
+      {
+        "text": "Phòng nhân sự đang chuẩn bị kỳ xét tăng lương và cần một loạt danh sách từ bảng `employees`. Mỗi danh sách đòi hỏi một kiểu điều kiện lọc khác nhau: danh sách giá trị, khoảng giá trị, tìm theo mẫu chuỗi, và cả những dòng có `NULL`."
+      },
+      {
+        "text": "Nhắc lại mã phòng ban: 1 là Management, 2 là Sales, 3 là Engineering, 4 là Legal (chưa có ai). Thực tập sinh hiện chưa được phân vào phòng ban nào."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Nhân viên phòng Sales và Engineering",
+        "task": [
+          {
+            "text": "Liệt kê nhân viên thuộc phòng Sales hoặc Engineering: `full_name`, `department_id`, `job_title`. Dùng `IN`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, department_id, job_title\nFROM employees\nWHERE department_id IN (2, 3)",
+        "names": ["full_name", "department_id", "job_title"],
+        "hint": "hai phòng có mã 2 và 3.",
+        "preview": {
+          "columns": ["full_name", "department_id", "job_title"],
+          "rows": [
+            ["Henry Ford", "2", "Head of Sales"],
+            ["Ada Lovelace", "3", "Head of Engineering"],
+            ["Lucy Grant", "2", "Sales Rep"],
+            ["Ben Ortiz", "2", "Sales Rep"],
+            ["Sam Patel", "3", "Software Engineer"],
+            ["Nora Kim", "3", "QA Engineer"]
+          ],
+          "total": 6
+        },
+        "after": [
+          {
+            "text": "Có 6 nhân viên. Một nhầm lẫn hay gặp là viết `IN ('Sales', 'Engineering')`: bảng `employees` chỉ lưu **mã** phòng ban (một con số), còn tên phòng nằm ở bảng `departments`, nên câu lệnh đó báo lỗi chuyển kiểu."
+          }
+        ]
+      },
+      {
+        "title": "Diện xét tăng lương",
+        "task": [
+          {
+            "text": "Diện xét tăng lương năm nay gồm những người có lương từ 3000 đến 5000 (tính cả hai mức) **và** vào làm từ ngày 01/01/2019 trở đi. Hiển thị `full_name`, `salary`, `hire_date`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, salary, hire_date\nFROM employees\nWHERE salary BETWEEN 3000 AND 5000\n  AND hire_date >= DATE '2019-01-01'",
+        "names": ["full_name", "salary", "hire_date"],
+        "hint": "điều kiện lương là một khoảng tính cả hai đầu, rất hợp với `BETWEEN`.",
+        "preview": {
+          "columns": ["full_name", "salary", "hire_date"],
+          "rows": [
+            ["Lucy Grant", "3000", "2019-04-01"],
+            ["Ben Ortiz", "3000", "2020-07-15"],
+            ["Nora Kim", "5000", "2022-01-17"]
+          ],
+          "total": 3
+        },
+        "after": [
+          {
+            "text": "Có 3 người. Câu lệnh có hai từ `AND`, nhưng hệ thống hiểu đúng: `BETWEEN 3000 AND 5000` là một khối, còn `AND` thứ hai nối hai điều kiện. Xuống dòng trước `AND` thứ hai giúp người đọc thấy rõ điều đó. Nếu bạn dùng `salary > 3000 AND salary < 5000`, cả ba người sẽ bị loại: hai người lương đúng 3000 và một người lương đúng 5000."
+          }
+        ]
+      },
+      {
+        "title": "Nhân sự bán hàng theo chức danh",
+        "task": [
+          {
+            "text": "Tìm mọi nhân viên có chức danh chứa chữ \"sales\", **không phân biệt hoa thường** (có người là \"Sales Rep\", có người là \"Head of Sales\"). Hiển thị `full_name`, `job_title`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, job_title\nFROM employees\nWHERE LOWER(job_title) LIKE '%sales%'",
+        "names": ["full_name", "job_title"],
+        "hint": "đưa `job_title` về chữ thường bằng `LOWER`, rồi so với một mẫu có `%` ở hai bên.",
+        "preview": {
+          "columns": ["full_name", "job_title"],
+          "rows": [
+            ["Henry Ford", "Head of Sales"],
+            ["Lucy Grant", "Sales Rep"],
+            ["Ben Ortiz", "Sales Rep"]
+          ],
+          "total": 3
+        },
+        "after": [
+          {
+            "text": "Có 3 người. Nếu bỏ `LOWER`, bạn sẽ không tìm thấy ai, vì trong mọi chức danh chữ \"S\" của \"Sales\" đều viết hoa."
+          }
+        ]
+      },
+      {
+        "title": "Nhân viên ngoài phòng Sales",
+        "task": [
+          {
+            "text": "Liệt kê mọi nhân viên **không** thuộc phòng Sales, **bao gồm cả** người chưa được phân phòng ban. Hiển thị `full_name`, `department_id`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, department_id\nFROM employees\nWHERE department_id <> 2 OR department_id IS NULL",
+        "names": ["full_name", "department_id"],
+        "hint": "`department_id <> 2` có giữ được người có `department_id` là `NULL` không? Nhớ lại bài B10.",
+        "preview": {
+          "columns": ["full_name", "department_id"],
+          "rows": [
+            ["Grace Hopper", "1"],
+            ["Ada Lovelace", "3"],
+            ["Sam Patel", "3"],
+            ["Nora Kim", "3"],
+            ["Leo Russo", "NULL"]
+          ],
+          "total": 5
+        },
+        "after": [
+          {
+            "text": "Có 5 người: 8 nhân viên trừ đi 3 người phòng Sales. Nếu chỉ viết `department_id <> 2`, bạn sẽ nhận 4 dòng, thiếu thực tập sinh, vì `NULL <> 2` là \"không biết\" và dòng đó bị `WHERE` loại. Đây là tình huống `NULL` quan trọng nhất của chương, và bạn sẽ còn gặp lại nó nhiều lần."
+          }
+        ]
+      }
+    ]
+  }
+}

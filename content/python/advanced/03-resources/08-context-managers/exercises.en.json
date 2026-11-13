@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-context-managers-ex-01",
+      "type": "python_code",
+      "title": "Writing a Context Manager with contextlib",
+      "instructions": "Complete session to print open and close around processing. Input is ok or fail.",
+      "difficulty": "hard",
+      "starter_code": "from contextlib import contextmanager\n@contextmanager\ndef session():\n    pass  # TODO\nmode = input()\ntry:\n    with session():\n        if mode == \"fail\":\n            raise ValueError(\"bad record\")\n        print(\"work\")\nexcept ValueError:\n    print(\"handled\")\n",
+      "hints": [
+        "Print open before yield.",
+        "Print close in finally."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "ok\n",
+      "public_examples": [
+        {
+          "stdin": "ok\n",
+          "stdout": "open\nwork\nclose\n"
+        }
+      ]
+    }
+  ]
+}

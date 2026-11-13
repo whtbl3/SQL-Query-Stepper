@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-list-copy-ex-01",
+      "type": "python_code",
+      "title": "Assignment and List Copies",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read a possibly empty line of integer scores and then a new score. Copy the list, append to the copy, and print the original and the copy on separate lines.",
+      "difficulty": "easy",
+      "starter_code": "scores = list(map(int, input().split()))\nnew_score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Call copy before append.",
+        "Print both names to check the result."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10 15\n20\n",
+      "public_examples": [
+        {
+          "stdin": "10 15\n20\n",
+          "stdout": "[10, 15]\n[10, 15, 20]\n"
+        }
+      ]
+    }
+  ]
+}

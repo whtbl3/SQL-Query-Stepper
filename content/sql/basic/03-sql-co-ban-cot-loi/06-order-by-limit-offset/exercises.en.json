@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-06-ex-01",
+      "type": "sql_read_only",
+      "title": "Sorting customers",
+      "instructions": "Context: The customer directory must be printed in order of ID.\nTask: From `customers`, take `customer_id` and `name`, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers\nORDER BY name DESC;",
+      "hints": [
+        "The ORDER BY clause decides the row order; the starter query sorts by name descending.",
+        "Change the sort column to customer_id and use ASC (ascending)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-02",
+      "type": "sql_read_only",
+      "title": "Top 5 products",
+      "instructions": "Context: The home page wants to feature the most expensive products.\nTask: From `products`, take the five products with the highest `unit_price` (`product_id`, `unit_price`). Sort by price descending; when prices tie, by `product_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Sort first, then cap the number of rows with LIMIT.",
+        "ORDER BY unit_price DESC, product_id ASC, then LIMIT 5."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-03",
+      "type": "sql_read_only",
+      "title": "Filter and sort",
+      "instructions": "Context: You need a list of products priced 40 or more, cheapest first.\nTask: From `products`, keep the products with `unit_price` of 40 or more (`product_id`, `unit_price`). Sort by price ascending, then by `product_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "WHERE filters rows; ORDER BY sorts them. WHERE always comes before ORDER BY.",
+        "WHERE unit_price >= 40 ORDER BY unit_price ASC, product_id ASC."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-04",
+      "type": "sql_read_only",
+      "title": "The second page",
+      "instructions": "Context: The admin screen shows five customers per page, in ascending order of ID.\nTask: From `customers`, take `customer_id` and `name` for the second page (customers 6 to 10), sorted by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "Page 2 means skip the first 5 rows, then take the next 5.",
+        "After ORDER BY, add LIMIT 5 and OFFSET 5."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-06-ex-05",
+      "type": "sql_read_only",
+      "title": "NULL first",
+      "instructions": "Context: The data team wants to see the customers with no email right away.\nTask: From `customers`, take `customer_id`, `name`, `email`. Sort by `email` ascending with NULL first; when emails are equal, by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "By default, PostgreSQL puts NULL last when sorting ascending.",
+        "ORDER BY email ASC NULLS FIRST, customer_id ASC."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

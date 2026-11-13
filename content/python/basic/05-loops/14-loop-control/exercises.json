@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-loop-control-ex-01",
+      "type": "python_code",
+      "title": "Dừng hoặc bỏ qua một lượt",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc một dòng số nguyên. Bỏ số âm, dừng ở số 0 đầu tiên và in tổng các số dương đã gặp.",
+      "difficulty": "easy",
+      "starter_code": "scores = list(map(int, input().split()))\npass  # TODO\n",
+      "hints": [
+        "Dùng break cho 0.",
+        "Dùng continue cho số âm."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "2 -1 4 0 9\n",
+      "public_examples": [
+        {
+          "stdin": "2 -1 4 0 9\n",
+          "stdout": "6\n"
+        }
+      ]
+    }
+  ]
+}

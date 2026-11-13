@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-04-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "SELECT name, email FROM customers; trả về gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ khách hàng email hợp lệ"
+        },
+        {
+          "id": "b",
+          "text": "Hai cột name và email từ customers"
+        },
+        {
+          "id": "c",
+          "text": "Mọi cột của customers"
+        },
+        {
+          "id": "d",
+          "text": "Một bảng mới được lưu vĩnh viễn"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "FROM products có nhiệm vụ gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ định bảng nguồn"
+        },
+        {
+          "id": "b",
+          "text": "Xóa bảng products"
+        },
+        {
+          "id": "c",
+          "text": "Đổi tên mọi cột"
+        },
+        {
+          "id": "d",
+          "text": "Sắp xếp sản phẩm"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "unit_price AS listed_price có nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đổi tên cột thật trong database"
+        },
+        {
+          "id": "b",
+          "text": "Tạo bảng mới"
+        },
+        {
+          "id": "c",
+          "text": "Đặt bí danh cho cột đầu ra"
+        },
+        {
+          "id": "d",
+          "text": "Chuyển giá thành TEXT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-04-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "SELECT * FROM customers; có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ lấy khóa chính"
+        },
+        {
+          "id": "b",
+          "text": "Lấy tất cả cột của bảng customers"
+        },
+        {
+          "id": "c",
+          "text": "Luôn sắp tăng theo khóa chính"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ lấy dòng không NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

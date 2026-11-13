@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-11-ex-01",
+      "type": "sql_read_only",
+      "title": "Đơn theo khách",
+      "instructions": "Bối cảnh: Bạn muốn biết mỗi khách hàng đã đặt bao nhiêu đơn.\nNhiệm vụ: Từ orders, đếm số đơn theo từng customer_id. Trả về customer_id và order_count; sắp customer_id tăng dần, nhóm NULL (đơn không có khách) đứng cuối.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "GROUP BY gom các dòng có cùng customer_id thành một nhóm; COUNT(*) đếm mỗi nhóm.",
+        "GROUP BY customer_id, rồi ORDER BY customer_id NULLS LAST."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-02",
+      "type": "sql_read_only",
+      "title": "Khách đăng ký",
+      "instructions": "Bối cảnh: Lần này chỉ quan tâm khách hàng có tài khoản.\nNhiệm vụ: Từ orders, đếm số đơn theo từng customer_id nhưng bỏ nhóm NULL. Trả về customer_id và order_count, sắp customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "WHERE lọc dòng trước khi GROUP BY gom nhóm.",
+        "WHERE customer_id IS NOT NULL đặt trước GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-03",
+      "type": "sql_read_only",
+      "title": "Khách có từ hai đơn",
+      "instructions": "Bối cảnh: Bạn tìm các khách hàng đã quay lại mua nhiều lần.\nNhiệm vụ: Từ orders, tìm khách hàng có ít nhất hai đơn (bỏ nhóm NULL). Trả về customer_id và order_count; sắp order_count giảm dần, rồi customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT customer_id\nFROM orders;",
+      "hints": [
+        "Điều kiện trên kết quả COUNT không viết được trong WHERE mà viết trong HAVING.",
+        "GROUP BY customer_id HAVING COUNT(*) >= 2."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-04",
+      "type": "sql_read_only",
+      "title": "Nhóm tên-email",
+      "instructions": "Bối cảnh: Bạn kiểm tra xem có hồ sơ khách hàng bị nhập trùng cả tên lẫn email không.\nNhiệm vụ: Từ customers, đếm số khách hàng có cùng cặp name và email. Trả về name, email, customer_count; sắp theo name tăng dần, rồi email tăng dần, NULL xếp cuối.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name, email\nFROM customers;",
+      "hints": [
+        "GROUP BY có thể nhóm theo nhiều cột.",
+        "GROUP BY name, email; COUNT(*) AS customer_count."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-11-ex-05",
+      "type": "sql_read_only",
+      "title": "Những mức giá lặp",
+      "instructions": "Bối cảnh: Bạn muốn biết những mức giá mà có nhiều sản phẩm cùng bán.\nNhiệm vụ: Từ products, tìm những mức unit_price có ít nhất hai sản phẩm. Trả về unit_price và product_count, sắp unit_price giảm dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT unit_price\nFROM products;",
+      "hints": [
+        "Nhóm theo unit_price, đếm số sản phẩm mỗi nhóm.",
+        "GROUP BY unit_price HAVING COUNT(*) >= 2."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

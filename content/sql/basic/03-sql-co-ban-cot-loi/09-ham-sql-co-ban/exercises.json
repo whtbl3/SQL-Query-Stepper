@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-09-ex-01",
+      "type": "sql_read_only",
+      "title": "Chuẩn hóa tên",
+      "instructions": "Bối cảnh: Bạn muốn so sánh tên khách hàng mà không bị lệch vì chữ hoa, chữ thường.\nNhiệm vụ: Từ customers, lấy customer_id, name và thêm cột normalized_name là name viết thường (LOWER). Sắp theo customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "Hàm LOWER(cột) trả về văn bản chữ thường.",
+        "Đặt tên cho cột mới bằng AS: LOWER(name) AS ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-02",
+      "type": "sql_read_only",
+      "title": "Độ dài tên",
+      "instructions": "Bối cảnh: Bạn kiểm tra những tên khách hàng dài bất thường.\nNhiệm vụ: Từ customers, lấy customer_id, name và cột name_length là số ký tự của name. Chỉ giữ khách hàng có tên dài hơn 10 ký tự, sắp theo customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "LENGTH(name) cho số ký tự.",
+        "Dùng LENGTH(name) trong cả SELECT (kèm AS) và WHERE (kèm > 10)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-03",
+      "type": "sql_read_only",
+      "title": "Làm tròn giá",
+      "instructions": "Bối cảnh: Trang bán hàng chỉ hiển thị giá làm tròn đến đơn vị.\nNhiệm vụ: Từ products, lấy product_id, unit_price và thêm cột rounded_price là unit_price làm tròn đến số nguyên. Sắp theo product_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "ROUND(giá_trị, số_chữ_số_thập_phân) làm tròn một số.",
+        "Làm tròn đến số nguyên nghĩa là 0 chữ số thập phân."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-04",
+      "type": "sql_read_only",
+      "title": "Hiển thị email",
+      "instructions": "Bối cảnh: Báo cáo cần hiện chữ thay cho ô email trống.\nNhiệm vụ: Từ customers, lấy customer_id, name và cột display_email: nếu email là NULL thì hiển thị chữ Not provided, ngược lại giữ nguyên email. Sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "COALESCE(a, b) trả về a nếu a không NULL, ngược lại trả về b.",
+        "COALESCE(email, 'Not provided') AS display_email."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-09-ex-05",
+      "type": "sql_read_only",
+      "title": "Kết hợp hai hàm",
+      "instructions": "Bối cảnh: Một số tên có khoảng trắng thừa ở hai đầu và lẫn chữ hoa, chữ thường.\nNhiệm vụ: Từ customers, lấy customer_id và cột normalized_name: name đã bỏ khoảng trắng hai đầu rồi chuyển sang chữ thường. Sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "Có thể đặt một hàm bên trong một hàm khác.",
+        "LOWER(TRIM(name)): TRIM chạy trước, LOWER chạy sau."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

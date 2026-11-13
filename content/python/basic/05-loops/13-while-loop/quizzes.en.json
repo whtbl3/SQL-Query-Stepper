@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-while-loop-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Starting at 0, how many passes does the example make?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It runs forever"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

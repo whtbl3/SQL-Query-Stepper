@@ -1,0 +1,438 @@
+{
+  "slug": "norm-library-catalog",
+  "title": "Thư viện số có cho mượn",
+  "level": "Medium",
+  "topic": "Normalization",
+  "domain": "education",
+  "summary": "Phân biệt đầu sách với bản sao vật lý, dùng bảng nối sách–tác giả và theo dõi lượt mượn của bạn đọc.",
+  "points": [],
+  "scenario": "## Thư viện số có cho mượn\n\nBạn đang thiết kế database cho hệ thống thư viện thành phố với năm chi nhánh. Thư viện quản lý danh mục sách, theo dõi bản sao vật lý ở các chi nhánh và xử lý việc mượn sách của bạn đọc. Một cuốn sách có thể có nhiều tác giả, và mỗi chi nhánh giữ số bản sao khác nhau cho từng đầu sách.\n\nBạn đọc mượn bản sao vật lý từ chi nhánh và trả lại. Thư viện theo dõi lịch sử mượn để phân tích và áp đặt giới hạn (tối đa 5 lượt mượn đang hoạt động mỗi bạn đọc). Đội bổ sung tài liệu cần biết đầu sách nào được ưa chuộng nhất và chi nhánh nào cần thêm bản sao.\n\n### Yêu cầu\n\n- Theo dõi **sách** (đầu sách) với thông tin tác giả và thể loại\n- Theo dõi **tác giả** riêng vì sách có thể có nhiều tác giả\n- Theo dõi **chi nhánh** (địa điểm thư viện)\n- Theo dõi **bản sao** như từng vật phẩm vật lý ở chi nhánh cụ thể\n- Theo dõi **lượt mượn** ghi lại ai mượn bản sao nào và khi nào\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Đầu sách được mượn nhiều nhất trên mọi chi nhánh\n2. Thời gian mượn trung bình theo thể loại\n3. Mức sử dụng chi nhánh — số lượt mượn mỗi bản sao mỗi tháng\n4. Lượt mượn quá hạn theo chi nhánh\n5. Tác giả có nhiều đầu sách nhất trong danh mục",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Đầu sách được mượn nhiều nhất trên mọi chi nhánh",
+      "concepts": ["books.title", "loans.loan_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Thời gian mượn trung bình theo thể loại",
+      "concepts": ["loans.borrowed_at", "loans.returned_at", "books.genre"]
+    },
+    {
+      "id": "bq3",
+      "text": "Mức sử dụng chi nhánh — số lượt mượn mỗi bản sao mỗi tháng",
+      "concepts": ["copies.branch_id", "loans.loan_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Lượt mượn quá hạn theo chi nhánh",
+      "concepts": ["loans.due_date", "loans.returned_at", "branches.branch_name"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tác giả có nhiều đầu sách nhất trong danh mục",
+      "concepts": ["authors.name", "book_authors.book_id"]
+    }
+  ],
+  "constraints": [
+    "Một cuốn sách có thể có nhiều tác giả (nhiều–nhiều)",
+    "Một bản sao thuộc về một chi nhánh và đại diện cho một đầu sách",
+    "Một lượt mượn là cho một bản sao cụ thể và một bạn đọc",
+    "Một bản sao chỉ được cho một bạn đọc mượn tại một thời điểm"
+  ],
+  "hints": [
+    "Sách và tác giả là nhiều–nhiều — một cuốn sách có thể có nhiều tác giả, và một tác giả có thể viết nhiều sách.",
+    "Bản sao là vật phẩm vật lý. Bạn cho mượn bản sao, không cho mượn đầu sách. Nhiều bản sao của cùng đầu sách có thể nằm ở các chi nhánh khác nhau.",
+    "Lượt mượn ghi ai đang giữ bản sao nào và từ khi nào. returned_at là NULL nghĩa là lượt mượn vẫn đang hoạt động.",
+    "Quá hạn = due_date < hôm nay AND returned_at IS NULL.",
+    "Bảng nối book_authors giải quyết quan hệ nhiều–nhiều giữa sách và tác giả."
+  ],
+  "alternatives": [
+    {
+      "name": "Chuỗi tác giả denormalize",
+      "description": "Lưu tác giả thành chuỗi phân cách bằng dấu phẩy trên bảng books",
+      "tradeoff": "Vi phạm 1NF và khiến truy vấn theo tác giả cực kỳ khó",
+      "valid": false
+    },
+    {
+      "name": "Hệ thống đặt trước",
+      "description": "Thêm bảng reservations/holds để bạn đọc đặt giữ đầu sách khi mọi bản sao đã được mượn",
+      "tradeoff": "Trải nghiệm bạn đọc tốt hơn nhưng thêm độ phức tạp quản lý hàng chờ",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này minh họa hai mẫu thiết yếu: quan hệ nhiều–nhiều (sách ↔ tác giả) và sự phân biệt giữa thực thể trừu tượng (sách) với thể hiện vật lý (bản sao).\n\n### Sách và bản sao\n\n'Sách' là một bản ghi thư mục — tiêu đề, thể loại, ISBN. 'Bản sao' là một vật thể nằm trên kệ ở một chi nhánh cụ thể. Sự phân biệt này thiết yếu cho quản lý tồn kho và tương tự sản phẩm với SKU trong bán lẻ.\n\n### Tác giả nhiều–nhiều\n\nBảng nối `book_authors` xử lý các tác phẩm đồng tác giả. Lưu tác giả thành chuỗi phân cách bằng dấu phẩy sẽ vi phạm dạng chuẩn thứ nhất và khiến truy vấn như 'tìm mọi sách của tác giả X' phải phân tích chuỗi.\n\n### Vòng đời lượt mượn\n\nMột dòng lượt mượn được tạo lúc mượn với `returned_at = NULL`. Khi sách được trả, `returned_at` được điền. Lượt mượn đang hoạt động là những dòng có returned_at NULL. Lượt mượn quá hạn là lượt mượn đang hoạt động có `due_date < CURRENT_DATE`.",
+  "rules": {
+    "entities": [
+      {
+        "role": "books",
+        "description": "Danh mục sách với tiêu đề, thể loại và thông tin xuất bản",
+        "nameHints": ["books", "book", "titles", "catalog", "publications"],
+        "columns": ["title", "genre"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "authors",
+        "description": "Bản ghi tác giả",
+        "nameHints": ["authors", "author", "writers", "creators"],
+        "columns": ["name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "book_authors",
+        "description": "Bảng nối liên kết sách với tác giả",
+        "nameHints": ["book_authors", "book_author", "author_books", "written_by"],
+        "columns": [],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "copies",
+        "description": "Bản sao sách vật lý ở chi nhánh cụ thể",
+        "nameHints": ["copies", "copy", "book_copies", "inventory", "holdings"],
+        "columns": [],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "members",
+        "description": "Bạn đọc thư viện mượn sách",
+        "nameHints": ["members", "member", "patrons", "borrowers", "library_members"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "loans",
+        "description": "Bản ghi mượn nối bạn đọc với bản sao",
+        "nameHints": ["loans", "loan", "borrowings", "checkouts", "lending_records"],
+        "columns": ["borrowed_at"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "book_authors",
+        "to": "books",
+        "cardinality": "N:1",
+        "description": "Mỗi liên kết sách–tác giả tham chiếu một sách"
+      },
+      {
+        "from": "book_authors",
+        "to": "authors",
+        "cardinality": "N:1",
+        "description": "Mỗi liên kết sách–tác giả tham chiếu một tác giả"
+      },
+      {
+        "from": "copies",
+        "to": "books",
+        "cardinality": "N:1",
+        "description": "Mỗi bản sao là của một đầu sách"
+      },
+      {
+        "from": "copies",
+        "to": "branches",
+        "cardinality": "N:1",
+        "description": "Mỗi bản sao thuộc về một chi nhánh"
+      },
+      {
+        "from": "loans",
+        "to": "copies",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt mượn là cho một bản sao"
+      },
+      {
+        "from": "loans",
+        "to": "members",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt mượn là của một bạn đọc"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "authors_as_string",
+        "text": "Lưu tác giả thành chuỗi phân cách bằng dấu phẩy trên books thay vì bảng riêng",
+        "severity": "error"
+      },
+      {
+        "id": "no_copy_distinction",
+        "text": "Cho mượn thẳng đầu sách mà không theo dõi từng bản sao",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "due_date",
+        "text": "Lượt mượn có due_date để theo dõi quá hạn",
+        "points": 5
+      },
+      {
+        "id": "isbn",
+        "text": "Sách có ISBN để định danh chuẩn",
+        "points": 5
+      },
+      {
+        "id": "copy_condition",
+        "text": "Bản sao có trạng thái tình trạng (new, good, fair, worn)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "books",
+        "columns": [
+          {
+            "name": "book_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "title",
+            "type": "STRING"
+          },
+          {
+            "name": "isbn",
+            "type": "STRING"
+          },
+          {
+            "name": "genre",
+            "type": "STRING"
+          },
+          {
+            "name": "publication_year",
+            "type": "INT"
+          },
+          {
+            "name": "publisher",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "authors",
+        "columns": [
+          {
+            "name": "author_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "nationality",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "book_authors",
+        "columns": [
+          {
+            "name": "book_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "books.book_id"
+          },
+          {
+            "name": "author_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "authors.author_id"
+          }
+        ]
+      },
+      {
+        "name": "branches",
+        "columns": [
+          {
+            "name": "branch_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "branch_name",
+            "type": "STRING"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "copies",
+        "columns": [
+          {
+            "name": "copy_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "book_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "books.book_id"
+          },
+          {
+            "name": "branch_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "branches.branch_id"
+          },
+          {
+            "name": "condition",
+            "type": "STRING"
+          },
+          {
+            "name": "acquired_date",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "members",
+        "columns": [
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "membership_type",
+            "type": "STRING"
+          },
+          {
+            "name": "joined_at",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "loans",
+        "columns": [
+          {
+            "name": "loan_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "copy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "copies.copy_id"
+          },
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "members.member_id"
+          },
+          {
+            "name": "borrowed_at",
+            "type": "DATE"
+          },
+          {
+            "name": "due_date",
+            "type": "DATE"
+          },
+          {
+            "name": "returned_at",
+            "type": "DATE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "book_authors.book_id",
+        "to": "books.book_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "book_authors.author_id",
+        "to": "authors.author_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "copies.book_id",
+        "to": "books.book_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "copies.branch_id",
+        "to": "branches.branch_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "loans.copy_id",
+        "to": "copies.copy_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "loans.member_id",
+        "to": "members.member_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Digital Library with Lending",
+    "scenario": "## Digital Library with Lending\n\nYou are designing the database for a city library system with five branches. The library manages a catalog of books, tracks physical copies across branches, and handles member borrowing. A book can have multiple authors, and each branch holds different numbers of copies of each title.\n\nMembers borrow physical copies from branches and return them. The library tracks borrowing history for analytics and enforces limits (max 5 active loans per member). The acquisition team needs to know which titles are most popular and which branches need more copies.\n\n### Requirements\n\n- Track **books** (titles) with author and genre information\n- Track **authors** separately since books can have multiple authors\n- Track **branches** (library locations)\n- Track **copies** as individual physical items at specific branches\n- Track **loans** recording who borrowed which copy and when\n\n### Business Questions This Schema Must Support\n\n1. Most borrowed titles across all branches\n2. Average loan duration by genre\n3. Branch utilization — loans per copy per month\n4. Overdue loans per branch\n5. Authors with the most titles in the catalog",
+    "questions": [
+      "Most borrowed titles across all branches",
+      "Average loan duration by genre",
+      "Branch utilization — loans per copy per month",
+      "Overdue loans per branch",
+      "Authors with the most titles in the catalog"
+    ],
+    "constraints": [
+      "A book can have multiple authors (many-to-many)",
+      "A copy belongs to one branch and represents one book",
+      "A loan is for one specific copy and one member",
+      "A copy can only be loaned to one member at a time"
+    ],
+    "hints": [
+      "Books and authors are many-to-many — a book can have multiple authors, and an author can write multiple books.",
+      "Copies are the physical items. You lend copies, not books. Multiple copies of the same book can exist at different branches.",
+      "Loans track who has which copy and when. A NULL returned_at means the loan is active.",
+      "Overdue = due_date < today AND returned_at IS NULL.",
+      "The book_authors junction table resolves the many-to-many between books and authors."
+    ],
+    "editorial": "## Solution\n\nThis schema demonstrates two essential patterns: many-to-many relationships (books ↔ authors) and the distinction between abstract entities (books) and physical instances (copies).\n\n### Book vs. Copy\n\nA 'book' is a bibliographic record — the title, genre, ISBN. A 'copy' is a physical object sitting on a shelf at a specific branch. This distinction is essential for inventory management and is analogous to product vs. SKU in retail.\n\n### Many-to-Many Authors\n\nThe `book_authors` junction table handles co-authored works. Storing authors as a comma-separated string would violate first normal form and make queries like 'find all books by Author X' require string parsing.\n\n### Loan Lifecycle\n\nA loan row is created at checkout with `returned_at = NULL`. When the book is returned, `returned_at` is populated. Active loans are those with NULL returned_at. Overdue loans are active loans where `due_date < CURRENT_DATE`.",
+    "alternatives": [
+      {
+        "name": "Denormalized Author String",
+        "description": "Store authors as a comma-separated string on the books table",
+        "tradeoff": "Violates 1NF and makes author-based queries extremely difficult"
+      },
+      {
+        "name": "Reservation System",
+        "description": "Add a reservations/holds table for members to place holds on titles when all copies are checked out",
+        "tradeoff": "Better member experience but adds queue management complexity"
+      }
+    ]
+  }
+}

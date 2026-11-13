@@ -1,25 +1,188 @@
+import { useEffect, useRef, useState } from "react";
+import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
 import { type Route, hrefOf } from "./router";
 
+/** Sáng / tối: the choice is remembered; with none, the system's setting decides. */
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(currentTheme);
+  const next: Theme = theme === "dark" ? "light" : "dark";
+  const label = next === "dark" ? "Switch to dark theme" : "Switch to light theme";
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        applyTheme(next, true);
+        setTheme(next);
+      }}
+    >
+      {theme === "dark" ? (
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        >
+          <circle cx="10" cy="10" r="3.6" />
+          <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" />
+        </svg>
+      ) : (
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M16.5 11.6A6.6 6.6 0 0 1 8.4 3.5a6.6 6.6 0 1 0 8.1 8.1Z" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
+/** Practice's two destinations, under one nav item. It closes on a click outside it and on
+ *  Escape, which hands the focus back to the item. */
+function PracticeMenu({ current }: { current: boolean }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function outside(event: PointerEvent) {
+      const menu = ref.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    }
+    function onKey(event: KeyboardEvent) {
+      const menu = ref.current;
+      if (event.key !== "Escape" || !menu?.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+  return (
+    <details className="practice-nav" ref={ref}>
+      <summary aria-current={current ? "page" : undefined}>
+        Practice
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+          <path
+            d="M2.5 4.5 6 8l3.5-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </summary>
+      {/* A link here goes to a screen of the same page, so the menu closes itself. */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the links inside take the keys */}
+      <div
+        className="practice-menu"
+        onClick={() => {
+          if (ref.current) ref.current.open = false;
+        }}
+      >
+        <a href={hrefOf({ name: "practice", area: "modeling" })}>
+          <strong>Data modeling</strong>
+          <small>Schemas and relationships</small>
+        </a>
+        <a href={hrefOf({ name: "practice", area: "interviews" })}>
+          <strong>Interviews</strong>
+          <small>SQL interview problems</small>
+        </a>
+      </div>
+    </details>
+  );
+}
+
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
  *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
-export function LearnBar({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
+export function LearnBar({
+  route,
+  signedIn,
+  homeLanding = false,
+  onSignIn,
+  onSignOut,
+}: {
+  route: Route;
+  signedIn: boolean;
+  homeLanding?: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
+}) {
+  const compact =
+    (route.name === "unit" || route.name === "draft-preview") && route.step === "practice";
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: navigating closes the menu while the bar stays mounted.
+  useEffect(() => {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }, [route]);
   return (
-    <header className="learn-bar ui">
+    <header
+      className={`learn-bar ui${homeLanding ? " home-landing" : ""}${compact ? " compact-workspace" : ""}`}
+    >
       <nav className="pill-nav" aria-label="Main">
-        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Stepwise, home">
-          <BrandLockup height={22} />
+        <a className="wordmark" href={hrefOf({ name: "home" })} aria-label="Chalkline, home">
+          <BrandLockup height={28} />
         </a>
         <a
-          href={hrefOf({ name: "home" })}
+          href={homeLanding ? "#courses-title" : hrefOf({ name: "home" })}
           aria-current={route.name === "home" || route.name === "course" ? "page" : undefined}
         >
-          Courses
+          {signedIn ? "My learning" : "Courses"}
         </a>
+        <PracticeMenu current={route.name === "practice"} />
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-        <button type="button" className="sign-out" onClick={onSignOut}>
-          Sign out
-        </button>
+        <ThemeToggle />
+        {compact && (
+          <details
+            className="workspace-menu"
+            ref={mobileMenu}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && mobileMenu.current) {
+                mobileMenu.current.open = false;
+                mobileMenu.current.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary>Menu</summary>
+            <div>
+              {(route.name === "unit" || route.name === "draft-preview") && (
+                <>
+                  <a href={hrefOf({ ...route, step: "learn" })}>View lesson</a>
+                  <a href={hrefOf({ ...route, step: "quiz" })}>Xem quiz</a>
+                </>
+              )}
+              <a href={hrefOf({ name: "home" })}>My learning</a>
+              <a href={hrefOf({ name: "practice", area: "modeling" })}>Data modeling</a>
+              <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
+              <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+              <button type="button" onClick={signedIn ? onSignOut : onSignIn}>
+                {signedIn ? "Sign out" : "Sign in"}
+              </button>
+            </div>
+          </details>
+        )}
+        {signedIn ? (
+          <button type="button" className="sign-out" onClick={onSignOut}>
+            Sign out
+          </button>
+        ) : (
+          <button type="button" className="sign-out sign-in-link" onClick={onSignIn}>
+            Sign in
+          </button>
+        )}
       </nav>
     </header>
   );

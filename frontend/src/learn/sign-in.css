@@ -1,0 +1,232 @@
+/* ---------- Sign in (spec 043, spec 059; redesigned 2026-11-13) ----------
+   One small box: the brand, name and password, then "or continue with" Google. From the
+   bar it opens over the dimmed page; in front of a locked lesson it stands on a ruled
+   ground. */
+
+.sign-in-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 24px 16px;
+}
+.sign-in-scrim {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: #071a1873;
+  backdrop-filter: blur(3px);
+  cursor: default;
+  animation: sign-in-fade 160ms ease-out;
+}
+.sign-in-page {
+  --sign-in-rule: color-mix(in srgb, var(--color-line) 55%, transparent);
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--bar-h));
+  padding: 48px 16px;
+  background-color: var(--color-bg);
+  background-image: linear-gradient(90deg, var(--sign-in-rule) 1px, transparent 1px),
+    linear-gradient(var(--sign-in-rule) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.sign-in-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(400px, 100%);
+  padding: 36px 32px 28px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-paper-white, var(--color-surface));
+  box-shadow: 0 30px 70px -30px #0b2e2a66, 0 2px 6px #0b2e2a14;
+}
+.sign-in-backdrop .sign-in-box {
+  animation: sign-in-rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sign-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sign-in-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign-in-scrim,
+  .sign-in-backdrop .sign-in-box {
+    animation: none;
+  }
+}
+
+.ui .sign-in-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.ui .sign-in-close:hover {
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  color: var(--color-text);
+}
+
+.sign-in-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.sign-in-brand .brand-mark {
+  width: 48px;
+  height: 48px;
+}
+.ui .sign-in-brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ui .sign-in-reason {
+  margin: -4px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ui .sign-in-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
+  color: var(--color-error);
+  font-size: 13.5px;
+}
+
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sign-in-form .field {
+  display: block;
+}
+.sign-in-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-2, var(--color-line));
+  border-radius: 8px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 15px;
+}
+.sign-in-form input::placeholder {
+  color: var(--color-muted);
+}
+.sign-in-form input:hover {
+  border-color: var(--color-muted);
+}
+.sign-in-form input:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 1px;
+}
+.ui .sign-in-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 13px;
+}
+.sign-in-error:empty {
+  display: none;
+}
+.ui .sign-in-form .sign-in-submit {
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.ui .sign-in-fine {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.sign-in-other {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ui .sign-in-other > p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.ui .sign-in-other > p::before,
+.ui .sign-in-other > p::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-line);
+}
+/* Continue with Google: a light button in either theme, as Google's guidelines ask. */
+.ui .sign-in-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.ui .sign-in-google:hover {
+  border-color: #c4c7c5;
+  background: #f6f8f7;
+}
+.ui .sign-in-google:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .sign-in-box {
+  background: var(--color-surface);
+}
+:root[data-theme="dark"] .sign-in-form input {
+  background-color: var(--color-surface-2);
+}
+
+@media (max-width: 480px) {
+  .sign-in-box {
+    padding: 32px 20px 24px;
+  }
+}

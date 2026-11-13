@@ -1,7 +1,14 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "files": {
-    "ignore": ["dist", "node_modules", "test-results", "playwright-report", "e2e/.auth.json"]
+    "ignore": [
+      "dist",
+      "dist-e2e",
+      "node_modules",
+      "test-results",
+      "playwright-report",
+      "e2e/.auth.json"
+    ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "linter": { "enabled": true, "rules": { "recommended": true } },

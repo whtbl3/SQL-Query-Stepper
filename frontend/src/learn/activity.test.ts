@@ -3,21 +3,26 @@ import { dayOf, recordDays, streakOf, xpOf } from "./activity";
 import { emptyProgress } from "./progress";
 
 describe("activity (spec 043)", () => {
-  it("earns 10 XP a lesson step and 30 a chapter-review step; exercises and skips earn none", () => {
+  it("earns 10 XP a lesson step, 30 a chapter quiz or practice; exercises and skips none", () => {
     const progress = {
       ...emptyProgress(),
-      done: ["basic-09/learn", "basic-09/quiz", "basic-09/practice", "basic-r2/quiz"],
+      done: ["basic-09/learn", "basic-09/quiz", "basic-09/practice", "advanced-05/quiz"],
       skipped: ["basic-05/quiz"],
     };
     expect(xpOf(progress)).toBe(10 + 10 + 10 + 30);
     // A solved exercise is part of its practice step, not more XP.
     expect(xpOf({ ...progress, done: [...progress.done, "basic-09/practice-1"] })).toBe(60);
+    expect(xpOf({ ...emptyProgress(), done: ["advanced-48/practice"] })).toBe(30);
     expect(xpOf(emptyProgress())).toBe(0);
   });
 
   it("counts the days in a row with a finished step, ending today or yesterday", () => {
     const today = "2026-11-04";
-    const three = { "a/learn": "2026-11-02", "a/quiz": "2026-11-03", "b/learn": "2026-11-04" };
+    const three = {
+      "a/learn": "2026-11-02",
+      "a/quiz": "2026-11-03",
+      "b/learn": "2026-11-04",
+    };
     expect(streakOf(three, today)).toBe(3);
     // Nothing yet today: the run that ended yesterday still holds.
     expect(streakOf({ "a/learn": "2026-11-02", "a/quiz": "2026-11-03" }, today)).toBe(2);
@@ -34,7 +39,10 @@ describe("activity (spec 043)", () => {
 
   it("dates only the steps newly done; earlier progress keeps its XP and starts no streak", () => {
     const before = { ...emptyProgress(), done: ["basic-04/learn"] };
-    const after = { ...before, done: ["basic-04/learn", "basic-09/learn", "basic-09/practice-1"] };
+    const after = {
+      ...before,
+      done: ["basic-04/learn", "basic-09/learn", "basic-09/practice-1"],
+    };
     const days = recordDays({}, before, after, "2026-11-04");
     expect(days).toEqual({ "basic-09/learn": "2026-11-04" });
     expect(streakOf({}, "2026-11-04")).toBe(0);

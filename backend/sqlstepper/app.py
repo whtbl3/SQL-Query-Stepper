@@ -1,46 +1,75 @@
 """HTTP API. Run with `make dev`; serves the built frontend from ../frontend/dist."""
 
+import json
+import math
+import os
 import threading
 from collections.abc import Callable
 from dataclasses import asdict
+from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import duckdb
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, llm
+from sqlstepper import auth, google_auth, interview_api, sandboxes
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
+from sqlstepper.exercise_api import router as exercise_router
+from sqlstepper.i18n import speaking
+from sqlstepper.interview_api import router as interview_router
 from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
-from sqlstepper.meaning import query_meaning, schema_of
-from sqlstepper.narrative import narrate
+from sqlstepper.pg_api import router as pg_router
+from sqlstepper.pg_dataset import dataset_engine
+from sqlstepper.pg_runner import RunnerError
+from sqlstepper.python_api import router as python_router
+from sqlstepper.quiz_api import router as quiz_router
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
 
-FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+# The built frontend this server serves; the browser tests point it at their own build.
+FRONTEND_DIST = Path(
+    os.environ.get("CHALKLINE_FRONTEND_DIST")
+    or Path(__file__).resolve().parents[2] / "frontend" / "dist"
+).resolve()
 MAX_BYTES = 1_000_000
-_GROUP_BY_HINT = (
-    "Hint: every selected column must be in GROUP BY or inside an aggregate such as COUNT or MAX."
-)
 
-app = FastAPI(title="SQL Query Stepper")
-engine = Engine()
+app = FastAPI(title="Chalkline Sandbox")
+app.include_router(pg_router)
+app.include_router(quiz_router)
+app.include_router(python_router)
+app.include_router(exercise_router)
+app.include_router(interview_router)
+app.include_router(google_auth.router)
+# A fixed engine for every Sandbox request (tests set one); None in the app, where each
+# browser has its own Sandbox (sandboxes.py).
+engine: Engine | None = None
 
 
 @app.middleware("http")
-async def _signed_in_only(request: Request, call_next):
-    """The API answers a signed-in browser only (spec 043); signing in itself is open, and
-    the page is public so that it can show the sign-in screen."""
-    path = request.url.path
-    gated = path.startswith("/api/") and path != "/api/session"
-    if gated and auth.name_of(request.cookies.get(auth.COOKIE)) is None:
-        return JSONResponse({"error": "Sign in first", "kind": "auth"}, status_code=401)
-    return await call_next(request)
+async def _sandbox_cookie(request: Request, call_next):
+    """Gives a browser without one the cookie that names its own Sandbox. The page itself
+    sets it, so the API calls it then makes side by side all find the same Sandbox."""
+    current = request.cookies.get(sandboxes.COOKIE)
+    fresh = None if sandboxes.valid_id(current) else sandboxes.new_id()
+    request.state.sandbox_id = fresh or current
+    response = await call_next(request)
+    if fresh:
+        response.set_cookie(sandboxes.COOKIE, fresh, httponly=True, samesite="lax", path="/")
+    return response
+
+
+@app.middleware("http")
+async def _english(request: Request, call_next):
+    """The app speaks English (spec 056): every answer's own words, step reasons, grading
+    feedback and errors, take their English half unless a request asks for Vietnamese."""
+    with speaking("en"):
+        return await call_next(request)
 
 
 @app.middleware("http")
@@ -76,14 +105,15 @@ class GridIn(BaseModel):
     rows: list[list[str | None]]
 
 
-class NaturalIn(BaseModel):
-    sql: str
-    # The language the local model writes in (spec 035); the rules stay in English.
-    language: Literal["en", "vi"] = "en"
-
-
 class StepsIn(BaseModel):
     sql: str
+    demo: bool = False
+    # An exercise's own dataset (the PostgreSQL rows it is graded on), copied into DuckDB.
+    dataset: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*$", max_length=64)
+    # An interview problem: the steps run on that case's own sample tables.
+    interview: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9-]*$", max_length=80)
+    # The language of the steps' words: English, the app's language (spec 056).
+    language: Literal["vi", "en"] = "en"
     # Correlated subqueries (spec 010): per subquery number, the outer row to step through.
     outer_rows: dict[int, int] = Field(default_factory=dict)
     # Per recursive CTE (by name), the round whose steps are shown (spec 021).
@@ -97,11 +127,18 @@ class CheckIn(BaseModel):
     reference: str
     # Whether the exercise asks for an order; otherwise rows compare as a multiset.
     ordered: bool = False
+    # The column names the exercise asks for (2026-11-05); None: every name, as written.
+    names: list[str] | None = None
 
 
 class SessionIn(BaseModel):
     name: str
     password: str
+
+
+class ProgressIn(BaseModel):
+    # The browser's progress keys (spec 059); others are dropped, the whole kept small.
+    data: dict[str, str]
 
 
 class _TooLarge(ValueError):
@@ -123,10 +160,19 @@ def _check_size(text: str) -> None:
 _engine_lock = threading.RLock()
 
 
-def _load(parse: Callable[[], list[ParsedTable]]):
+def _sandbox(request: Request) -> tuple[Engine, threading.RLock]:
+    """This browser's Sandbox engine and the lock its requests take."""
+    if engine is not None:
+        return engine, _engine_lock
+    box = sandboxes.get(request.state.sandbox_id)
+    return box.engine, box.lock
+
+
+def _load(request: Request, parse: Callable[[], list[ParsedTable]]):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            results = engine.load_tables(parse())
+        with lock:
+            results = own.load_tables(parse())
     except _TooLarge as e:
         return _error("too_large", str(e))
     except (MarkdownTableError, CsvError, TableError) as e:
@@ -135,25 +181,25 @@ def _load(parse: Callable[[], list[ParsedTable]]):
 
 
 @app.post("/api/tables")
-def load_markdown(body: MarkdownIn):
+def load_markdown(body: MarkdownIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.markdown)
         return parse_markdown_tables(body.markdown, body.default_name)
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.post("/api/tables/csv")
-def load_csv(body: CsvIn):
+def load_csv(body: CsvIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.csv)
         return [parse_csv(body.csv, body.name.strip())]
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.post("/api/tables/grid")
-def load_grid(body: GridIn):
+def load_grid(body: GridIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.model_dump_json())
         width = len(body.columns)
@@ -171,89 +217,112 @@ def load_grid(body: GridIn):
             )
         ]
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.get("/api/tables")
-def list_tables():
-    with _engine_lock:
-        return {"tables": engine.list_tables()}
+def list_tables(request: Request):
+    own, lock = _sandbox(request)
+    with lock:
+        return {"tables": own.list_tables()}
 
 
 @app.delete("/api/tables/{name}")
-def delete_table(name: str):
+def delete_table(name: str, request: Request):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            engine.drop_table(name)
+        with lock:
+            own.drop_table(name)
     except TableError as e:
         return _error("table", str(e))
     return {"deleted": name}
 
 
-def _meaning(sql: str) -> dict | None:
-    """The summary and CTE texts (spec 028) and the purpose (spec 030)."""
-    with _engine_lock:
-        schema = schema_of(engine)
-    meaning = query_meaning(sql, schema=schema)
-    if meaning is None:
-        return None
-    return {**meaning, **(narrate(sql, schema) or {"purpose": None})}
-
-
-@app.get("/api/llm")
-def llm_status():
-    """Whether a model can write the purpose in natural words (specs 034, 038)."""
-    return llm.status()
-
-
-@app.post("/api/meaning/natural")
-def natural_meaning(body: NaturalIn):
-    """The query's purpose in one natural sentence by the model (specs 034-038)."""
-    return llm.natural(body.sql, body.language)
-
-
 @app.post("/api/steps")
-def steps(body: StepsIn):
-    with _engine_lock:
-        return _steps(body)
+def steps(body: StepsIn, request: Request):
+    if body.interview:
+        try:
+            source, sql = interview_api.steps_source(body.interview, body.sql)
+        except HTTPException as e:
+            return _error("dataset", str(e.detail))
+        with _engine_lock, speaking(body.language):
+            return _steps(body.model_copy(update={"sql": sql}), source)
+    if body.dataset:
+        try:
+            source = dataset_engine(body.dataset)
+        except RunnerError as e:
+            return _error("dataset", e.message)
+        with _engine_lock, speaking(body.language):
+            return _steps(body, source)
+    if body.demo:
+        with _engine_lock, speaking(body.language):
+            return _steps(body, _demo_engine())
+    own, lock = _sandbox(request)
+    with lock, speaking(body.language):
+        return _steps(body, own)
 
 
-def _steps(body: StepsIn):
+@cache
+def _demo_engine() -> Engine:
+    """Load the same fixtures as the full Sandbox into a separate database."""
+    sample_path = Path(__file__).resolve().parents[2] / "frontend" / "src" / "samples.json"
+    samples = json.loads(sample_path.read_text(encoding="utf-8"))
+    source = Engine()
+    source.load_tables(
+        [
+            table
+            for entry in samples["tables"]
+            for table in parse_markdown_tables(entry["markdown"], entry["name"])
+        ]
+    )
+    return source
+
+
+def _finite(value: Any) -> Any:
+    """Values JSON can carry: DuckDB's inf, -inf and nan (a division by zero) as the text
+    DuckDB writes for them; everything else as it is."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return "nan" if math.isnan(value) else ("inf" if value > 0 else "-inf")
+    if isinstance(value, dict):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_finite(v) for v in value]
+    return value
+
+
+def _steps(body: StepsIn, source: Engine):
     try:
-        result = build_steps(engine, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
+        result = build_steps(source, body.sql, outer_rows=body.outer_rows, rounds=body.rounds)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:
-        message = str(e)
-        if "must appear in the GROUP BY clause" in message:
-            message += f"\n\n{_GROUP_BY_HINT}"
-        return _error("duckdb", message)
+        # DuckDB's own words; the screen explains the common ones in Vietnamese (spec 049).
+        return _error("duckdb", str(e))
     # The tables the query reads and the columns it uses (spec 019): metadata only.
     return {
-        "steps": [asdict(step) for step in result],
-        "tables": tables_used(body.sql, engine),
-        # What the query returns, in plain words (spec 028).
-        "meaning": _meaning(body.sql),
+        "steps": _finite([asdict(step) for step in result]),
+        "tables": tables_used(body.sql, source),
     }
 
 
 @app.post("/api/check")
-def check(body: CheckIn):
+def check(body: CheckIn, request: Request):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            result = check_answer(engine, body.sql, body.reference, body.ordered)
+        with lock:
+            result = check_answer(own, body.sql, body.reference, body.ordered, body.names)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:
         return _error("duckdb", str(e))
-    return asdict(result)
+    return _finite(asdict(result))
 
 
 @app.post("/api/session")
 def sign_in(body: SessionIn):
     if not auth.check(body.name, body.password):
         return JSONResponse({"error": "Wrong name or password", "kind": "auth"}, status_code=401)
-    response = JSONResponse({"name": body.name})
+    response = JSONResponse({"name": body.name, "personal": False})
     # No max-age: the cookie lasts as long as the browser session.
     response.set_cookie(
         auth.COOKIE, auth.open_session(body.name), httponly=True, samesite="lax", path="/"
@@ -264,12 +333,46 @@ def sign_in(body: SessionIn):
 
 @app.get("/api/session")
 def session(request: Request):
-    name = auth.name_of(request.cookies.get(auth.COOKIE))
-    if name is None:
+    account = auth.account_of(request.cookies.get(auth.COOKIE))
+    if account is None:
         response = JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
         response.delete_cookie(auth.HINT, path="/")
         return response
-    return {"name": name}
+    return {"name": account.name, "personal": account.personal}
+
+
+def _personal(request: Request) -> auth.Account | JSONResponse:
+    account = auth.account_of(request.cookies.get(auth.COOKIE))
+    if account is None:
+        return JSONResponse({"error": "Not signed in", "kind": "auth"}, status_code=401)
+    if not account.personal:
+        return JSONResponse(
+            {"error": "The shared account keeps no progress", "kind": "auth"}, status_code=403
+        )
+    return account
+
+
+@app.get("/api/progress")
+def get_progress(request: Request):
+    """A Google account's progress (spec 059), as the browser's progress keys."""
+    account = _personal(request)
+    if isinstance(account, JSONResponse):
+        return account
+    assert account.user_id is not None
+    return {"data": auth.progress_of(account.user_id)}
+
+
+@app.put("/api/progress")
+def put_progress(body: ProgressIn, request: Request):
+    account = _personal(request)
+    if isinstance(account, JSONResponse):
+        return account
+    assert account.user_id is not None
+    try:
+        auth.save_progress(account.user_id, body.data)
+    except ValueError:
+        return JSONResponse({"error": "Progress is too large", "kind": "limit"}, status_code=413)
+    return {"saved": True}
 
 
 @app.delete("/api/session")

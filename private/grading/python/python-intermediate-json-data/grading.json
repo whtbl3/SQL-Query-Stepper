@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-json-data",
+  "exercises": {
+    "python-intermediate-json-data-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "{\"scores\":[10,5]}\n",
+          "expected_stdout": "{\"count\": 2, \"total\": 15}\n"
+        },
+        {
+          "stdin": "{\"scores\":[]}\n",
+          "expected_stdout": "{\"count\": 0, \"total\": 0}\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Đọc chuỗi với loads. Ghi dict với dumps và sort_keys."
+      },
+      "explanation_en": {
+        "summary": "Read the string with loads. Serialize the dict with dumps and sort_keys."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-json-data-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Đối tượng JSON trở thành dict.",
+      "explanation_en": "A JSON object becomes a dict.",
+      "wrong_option_reasons": {
+        "b": "dumps mới trả văn bản JSON.",
+        "c": "loads đọc văn bản đã có."
+      },
+      "wrong_option_reasons_en": {
+        "b": "dumps returns JSON text.",
+        "c": "loads reads existing text."
+      }
+    }
+  }
+}

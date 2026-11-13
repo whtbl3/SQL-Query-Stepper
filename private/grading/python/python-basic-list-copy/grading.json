@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-list-copy",
+  "exercises": {
+    "python-basic-list-copy-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10 15\n20\n",
+          "expected_stdout": "[10, 15]\n[10, 15, 20]\n"
+        },
+        {
+          "stdin": "\n0\n",
+          "expected_stdout": "[]\n[0]\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Gọi copy trước append. In hai tên để kiểm tra chúng."
+      },
+      "explanation_en": {
+        "summary": "Call copy before append. Print both names to check the result."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-list-copy-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Phép gán tạo liên kết tên.",
+      "explanation_en": "The assignment binds a name.",
+      "wrong_option_reasons": {
+        "c": "copy mới tạo một danh sách.",
+        "a": "Hai tên có thể chỉ cùng một danh sách."
+      },
+      "wrong_option_reasons_en": {
+        "c": "copy makes one new list.",
+        "a": "Two names can refer to the same list."
+      }
+    }
+  }
+}

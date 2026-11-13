@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-16-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What is the main difference between WHERE and CASE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE filters rows; CASE creates an output value"
+        },
+        {
+          "id": "b",
+          "text": "CASE is only for ORDER BY"
+        },
+        {
+          "id": "c",
+          "text": "WHERE creates a new column"
+        },
+        {
+          "id": "d",
+          "text": "CASE always deletes rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements about CASE WHEN.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The WHEN branches are checked from top to bottom"
+        },
+        {
+          "id": "b",
+          "text": "ELSE is always required"
+        },
+        {
+          "id": "c",
+          "text": "The first WHEN branch that is TRUE decides the result"
+        },
+        {
+          "id": "d",
+          "text": "With no ELSE and no matching branch, the result is NULL"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-03",
+      "type": "matching",
+      "prompt": "Match each condition with its label.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "unit_price >= 50"
+        },
+        {
+          "id": "l2",
+          "text": "unit_price >= 20 (once prices >= 50 are taken out)"
+        },
+        {
+          "id": "l3",
+          "text": "ELSE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Low"
+        },
+        {
+          "id": "r2",
+          "text": "High"
+        },
+        {
+          "id": "r3",
+          "text": "Medium"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "To check for a missing email inside CASE, what should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "email = NULL"
+        },
+        {
+          "id": "b",
+          "text": "email IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "email <> NULL"
+        },
+        {
+          "id": "d",
+          "text": "email LIKE NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-02",
+      "type": "matching",
+      "prompt": "Match each unit_price with its label, by the thresholds High >= 50, Medium >= 20, otherwise Low.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "75 USD"
+        },
+        {
+          "id": "l2",
+          "text": "30 USD"
+        },
+        {
+          "id": "l3",
+          "text": "10 USD"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Medium"
+        },
+        {
+          "id": "r2",
+          "text": "Low"
+        },
+        {
+          "id": "r3",
+          "text": "High"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-04",
+      "type": "multiple_select",
+      "prompt": "When does a CASE expression return NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When there is no ELSE and no WHEN condition is TRUE"
+        },
+        {
+          "id": "b",
+          "text": "Every CASE expression always returns NULL"
+        },
+        {
+          "id": "c",
+          "text": "Possibly when the THEN branch taken returns NULL"
+        },
+        {
+          "id": "d",
+          "text": "Every FALSE value turns into NULL whatever the ELSE"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

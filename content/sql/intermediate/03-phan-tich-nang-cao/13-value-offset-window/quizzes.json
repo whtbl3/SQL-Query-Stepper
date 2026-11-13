@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-13-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "LAG lấy dữ liệu từ đâu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dòng trước theo thứ tự window"
+        },
+        {
+          "id": "b",
+          "text": "Cột bên trái"
+        },
+        {
+          "id": "c",
+          "text": "Bảng khác"
+        },
+        {
+          "id": "d",
+          "text": "Dòng cuối của database"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "LEAD lấy dòng sau"
+        },
+        {
+          "id": "b",
+          "text": "LAST_VALUE phụ thuộc Window Frame"
+        },
+        {
+          "id": "c",
+          "text": "NTH_VALUE đánh vị trí từ 1"
+        },
+        {
+          "id": "d",
+          "text": "LAG tự bỏ qua NULL trong PostgreSQL 16"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "LAG"
+        },
+        {
+          "id": "l2",
+          "text": "LEAD"
+        },
+        {
+          "id": "l3",
+          "text": "LAST_VALUE"
+        },
+        {
+          "id": "l4",
+          "text": "NTH_VALUE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Cuối frame"
+        },
+        {
+          "id": "r2",
+          "text": "Dòng trước"
+        },
+        {
+          "id": "r3",
+          "text": "Vị trí thứ N trong frame"
+        },
+        {
+          "id": "r4",
+          "text": "Dòng sau"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-13-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "LAST_VALUE có chắc luôn là dòng cuối partition khi không viết frame?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

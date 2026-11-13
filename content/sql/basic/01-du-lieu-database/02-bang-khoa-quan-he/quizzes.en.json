@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-rel-quiz-pk",
+      "type": "multiple_choice",
+      "prompt": "Why is the name column in customers unsuitable as a primary key when two customers are both called Alex Rivers?",
+      "options": [
+        {
+          "id": "notunique",
+          "text": "Names can repeat and can change, so they do not identify a record uniquely"
+        },
+        {
+          "id": "string",
+          "text": "A primary key must always be an integer"
+        },
+        {
+          "id": "order",
+          "text": "The customers table has no fixed row order"
+        },
+        {
+          "id": "foreign",
+          "text": "Every name column must be a foreign key"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-fk",
+      "type": "multiple_choice",
+      "prompt": "In Chalkline Store, two orders have the same orders.customer_id = 1. Which conclusion is right?",
+      "options": [
+        {
+          "id": "valid",
+          "text": "It is valid: many orders can refer to the same customer"
+        },
+        {
+          "id": "bad",
+          "text": "It is wrong, because a foreign key must be unique like a primary key"
+        },
+        {
+          "id": "duplicate",
+          "text": "It shows the two records in orders are one record duplicated"
+        },
+        {
+          "id": "null",
+          "text": "It is valid only if customer_id is also NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-composite",
+      "type": "multiple_choice",
+      "prompt": "The order_items table has the primary key (order_id, line_number). Do the rows (1, 1) and (1, 2) violate the primary key?",
+      "options": [
+        {
+          "id": "distinct",
+          "text": "No. The two key pairs differ because line_number differs"
+        },
+        {
+          "id": "same_order",
+          "text": "Yes. order_id is the same, so the two rows must violate it"
+        },
+        {
+          "id": "line_only",
+          "text": "Yes. line_number must be unique across the whole table"
+        },
+        {
+          "id": "products",
+          "text": "They are valid only if both rows have the same product_id"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-many",
+      "type": "multiple_choice",
+      "prompt": "Why is the order_items table needed when an order has many products and a product appears in many orders?",
+      "options": [
+        {
+          "id": "link",
+          "text": "To record each product line of an order, and the many-to-many relationship"
+        },
+        {
+          "id": "users",
+          "text": "To replace the customers table entirely"
+        },
+        {
+          "id": "copy",
+          "text": "To copy all product information into every table"
+        },
+        {
+          "id": "sort",
+          "text": "To make sure orders are always sorted by time"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-rel-quiz-normalization",
+      "type": "multiple_choice",
+      "prompt": "A customer changes their email. Why does a system usually keep the email in customers instead of copying it onto every order line?",
+      "options": [
+        {
+          "id": "consistent",
+          "text": "So customer information is updated in one place, limiting inconsistent data"
+        },
+        {
+          "id": "unique_email",
+          "text": "Because email is always a better primary key than customer_id"
+        },
+        {
+          "id": "order_pk",
+          "text": "Because orders cannot have a primary key without copying the email"
+        },
+        {
+          "id": "no_join",
+          "text": "Because relational tables cannot combine data with one another"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

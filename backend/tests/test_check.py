@@ -129,3 +129,33 @@ def test_a_duckdb_error_is_reported(client):
     result = check(client, "SELECT nope FROM orders")
     assert result.status_code == 400
     assert result.json()["kind"] == "duckdb"
+
+
+def check_named(client, sql, reference=REFERENCE, names=None, ordered=False):
+    body = {"sql": sql, "reference": reference, "ordered": ordered, "names": names}
+    return client.post("/api/check", json=body).json()
+
+
+def test_columns_in_another_order_are_correct(client):
+    """The right columns, listed in another order, are the right answer (2026-11-05)."""
+    result = check_named(
+        client, "SELECT status, order_id FROM orders WHERE customer_id = 1", names=[]
+    )
+    assert result["correct"] is True
+
+
+def test_a_name_counts_only_when_the_exercise_asks_for_it(client):
+    reference = "SELECT order_id, COUNT(*) AS so_dong FROM orders GROUP BY order_id"
+    unnamed = "SELECT order_id, COUNT(*) AS n FROM orders GROUP BY order_id"
+    assert check_named(client, unnamed, reference, names=[])["correct"] is True
+    assert check_named(client, unnamed, reference, names=["so_dong"])["correct"] is False
+    named = "SELECT COUNT(*) AS so_dong, order_id FROM orders GROUP BY order_id"
+    assert check_named(client, named, reference, names=["so_dong"])["correct"] is True
+
+
+def test_other_values_are_still_wrong_whatever_the_column_order(client):
+    result = check_named(
+        client, "SELECT status, order_id FROM orders WHERE customer_id = 2", names=[]
+    )
+    assert result["correct"] is False
+    assert result["missing"]["count"] > 0

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-project-sales-report-ex-01",
+      "type": "python_code",
+      "title": "CSV Sales Report Project",
+      "instructions": "Complete summarize for CSV with a price column. Print JSON with invalid and total keys sorted. After the stdout exercise, connect it to a command-line tool and add the tests described in the lesson.",
+      "difficulty": "medium",
+      "starter_code": "import csv\nimport json\nimport sys\ndef summarize(source):\n    pass  # TODO\nprint(json.dumps(summarize(sys.stdin), sort_keys=True))\n",
+      "hints": [
+        "Catch integer conversion failures per row.",
+        "Separate row processing from output."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "price\n30\nwrong\n20\n",
+      "public_examples": [
+        {
+          "stdin": "price\n30\nwrong\n20\n",
+          "stdout": "{\"invalid\": 1, \"total\": 50}\n"
+        }
+      ]
+    }
+  ]
+}

@@ -7,8 +7,8 @@ import { unitHref } from "./router";
 const STATE_WORDS = {
   done: "Done",
   skipped: "Skipped",
-  "no-content": "No content yet",
-  unavailable: "Not available yet",
+  "no-content": "Not yet",
+  unavailable: "Not yet",
   open: "",
 } as const;
 
@@ -18,26 +18,38 @@ export function StepBar({
   current,
   hasContent,
   progress,
-}: { unit: Unit; current: StepId; hasContent: HasContent; progress: Progress }) {
+  hrefForStep,
+}: {
+  unit: Unit;
+  current: StepId;
+  hasContent: HasContent;
+  progress: Progress;
+  hrefForStep?: (step: StepId) => string;
+}) {
   return (
     <ol className="step-bar" aria-label="Steps">
-      {unit.steps.map((step, i) => {
-        const state = stepState(unit, step, hasContent, progress);
-        return (
-          <li
-            key={step}
-            className={`step-item is-${state}${step === current ? " is-current" : ""}`}
-          >
-            <a href={unitHref(unit, step)} aria-current={step === current ? "step" : undefined}>
-              <span className="step-no">{state === "done" ? <Check /> : i + 1}</span>
-              <span className="step-text">
-                <span className="step-name">{STEP_NAMES[step]}</span>
-                {STATE_WORDS[state] && <span className="step-state">{STATE_WORDS[state]}</span>}
-              </span>
-            </a>
-          </li>
-        );
-      })}
+      {unit.steps
+        .filter((step) => step !== "practice" || hasContent(unit, "practice"))
+        .map((step, i) => {
+          const state = stepState(unit, step, hasContent, progress);
+          return (
+            <li
+              key={step}
+              className={`step-item is-${state}${step === current ? " is-current" : ""}`}
+            >
+              <a
+                href={hrefForStep?.(step) ?? unitHref(unit, step)}
+                aria-current={step === current ? "step" : undefined}
+              >
+                <span className="step-no">{state === "done" ? <Check /> : i + 1}</span>
+                <span className="step-text">
+                  <span className="step-name">{STEP_NAMES[step]}</span>
+                  {STATE_WORDS[state] && <span className="step-state">{STATE_WORDS[state]}</span>}
+                </span>
+              </a>
+            </li>
+          );
+        })}
     </ol>
   );
 }

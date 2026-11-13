@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-text-files",
+  "exercises": {
+    "python-intermediate-text-files-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "Bình\n",
+          "expected_stdout": "Bình\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Mở path trong with. Dùng read trên tệp."
+      },
+      "explanation_en": {
+        "summary": "Open path with with. Read from the file handle."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-text-files-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "with quản lý việc đóng handle.",
+      "explanation_en": "with manages closing the handle.",
+      "wrong_option_reasons": {
+        "c": "Việc đóng không xóa tệp.",
+        "a": "Định dạng nội dung không đổi."
+      },
+      "wrong_option_reasons_en": {
+        "c": "Closing does not delete the file.",
+        "a": "The format stays the same."
+      }
+    }
+  }
+}

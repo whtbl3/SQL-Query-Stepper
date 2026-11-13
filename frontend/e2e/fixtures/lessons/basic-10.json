@@ -1,0 +1,95 @@
+{
+  "unit": "basic-10",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "WHERE runs right after FROM. It tests its condition on every row and keeps a row only when the condition is TRUE."
+      },
+      {
+        "text": "SQL has a third answer besides TRUE and FALSE: NULL, meaning unknown. Any comparison with NULL, such as NULL = 'alice.carter@mail.com' or NULL <> 'alice.carter@mail.com', is NULL too. A NULL condition is not TRUE, so WHERE drops the row."
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York'",
+        "caption": "Customers in New York. Step to WHERE and read why each row is kept or dropped."
+      },
+      {
+        "sql": "SELECT full_name, email\nFROM customers\nWHERE email <> 'alice.carter@mail.com'",
+        "caption": "Every email but Alice's. Look for the customers whose email is NULL: are their rows here?"
+      },
+      {
+        "text": "To ask for unknown values, use IS NULL or IS NOT NULL. They always answer TRUE or FALSE, never NULL."
+      },
+      {
+        "sql": "SELECT full_name, email\nFROM customers\nWHERE email IS NULL",
+        "caption": "Customers whose email is unknown."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Which customers does this query keep?",
+        "sql": "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com'",
+        "options": [
+          {
+            "text": "Every customer but Alice, including those with no email",
+            "why": "For a customer with no email, NULL <> 'alice.carter@mail.com' is NULL, not TRUE, so WHERE drops the row."
+          },
+          {
+            "text": "Every customer whose email is known and is not Alice's",
+            "correct": true,
+            "why": "A known email other than Alice's makes the condition TRUE; a NULL email makes it NULL, and NULL is dropped."
+          },
+          {
+            "text": "No one: <> cannot compare text",
+            "why": "<> compares text like any other value; only NULL makes the answer unknown."
+          }
+        ],
+        "hint": "Work out NULL <> 'alice.carter@mail.com' for a customer with no email, then remember what WHERE does with a condition that is not TRUE."
+      },
+      {
+        "question": "Which condition finds the customers whose email is unknown?",
+        "hint": "An unknown value is never equal to anything, not even to another unknown value.",
+        "options": [
+          {
+            "text": "WHERE email = NULL",
+            "why": "email = NULL compares with an unknown value, so it is NULL for every row and WHERE keeps none."
+          },
+          {
+            "text": "WHERE email IS NULL",
+            "correct": true,
+            "why": "IS NULL asks whether the value is missing and answers TRUE or FALSE, never NULL."
+          },
+          {
+            "text": "WHERE email <> NULL",
+            "why": "Like = NULL, any comparison with NULL is NULL, so no row is kept."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Not Alice's email, unknown emails included",
+        "task": "List the name of every customer whose email is not Alice's (alice.carter@mail.com), including the customers whose email is unknown.",
+        "tables": ["customers"],
+        "starter": "SELECT full_name\nFROM customers\nWHERE email <> 'alice.carter@mail.com'",
+        "reference": "SELECT full_name FROM customers WHERE email <> 'alice.carter@mail.com' OR email IS NULL",
+        "hint": "A NULL email makes email <> 'alice.carter@mail.com' NULL, so WHERE drops that row. Add a second condition that asks for NULL with IS NULL.",
+        "preview": {
+          "columns": ["full_name"],
+          "rows": [
+            ["bob martin"],
+            ["  Carol White"],
+            ["DANA LEE "],
+            ["Evan  Brooks"],
+            ["Julia Adams"]
+          ],
+          "total": 5
+        }
+      }
+    ]
+  }
+}

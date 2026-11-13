@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-unit-tests-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which prefix lets unittest find methods?",
+      "options": [
+        {
+          "id": "a",
+          "text": "run_"
+        },
+        {
+          "id": "b",
+          "text": "total_"
+        },
+        {
+          "id": "c",
+          "text": "test_"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

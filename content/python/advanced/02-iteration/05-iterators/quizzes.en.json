@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-iterators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does the second next on an iterator over [4, 7] give?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "The whole list"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

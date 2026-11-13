@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Private quiz and choice/matching keys. Do not ship in frontend.",
+  "lessons": {
+    "sql-intermediate-inner-join": {
+      "sql-intermediate-01-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "INNER JOIN keeps only the pairs of rows that meet the ON condition; unmatched rows on either side are dropped."
+      },
+      "sql-intermediate-01-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "c",
+          "d"
+        ],
+        "explanation_en": "ON sets the join rule, customers to orders is one-to-many, and the grain tells you what each row stands for. A name is not a unique key."
+      },
+      "sql-intermediate-01-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r1",
+          "l3": "r2"
+        },
+        "explanation_en": "ON is the matching rule, WHERE filters the rows, and a Foreign Key is the column that refers to another table's key."
+      },
+      "sql-intermediate-01-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "PostgreSQL does not guess: an unqualified customer_id that exists in both tables is an ambiguous reference error."
+      }
+    },
+    "sql-intermediate-left-join": {
+      "sql-intermediate-02-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "LEFT JOIN keeps every row of the left table; it can still return several rows per left row when there are several matches."
+      },
+      "sql-intermediate-02-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "A WHERE condition on the right table rejects the NULL rows, COUNT(*) counts every row and COUNT(column) skips NULL. LEFT JOIN removes no duplicates."
+      },
+      "sql-intermediate-02-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        },
+        "explanation_en": "LEFT JOIN keeps the left side, ON says how rows match, and WHERE filters the combined result."
+      },
+      "sql-intermediate-02-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "A NULL right-side key means no match was found, and NULL is tested with IS NULL, never = NULL."
+      }
+    },
+    "sql-intermediate-join-nhieu-bang": {
+      "sql-intermediate-03-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "Each order_items row becomes one result row, so the grain is one order line."
+      },
+      "sql-intermediate-03-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ],
+        "explanation_en": "One-to-many JOINs multiply rows, so order-level totals can be counted twice, and product_vendors links products and vendors N–N. Names are not keys."
+      },
+      "sql-intermediate-03-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        },
+        "explanation_en": "orders holds orders, order_items the lines of each order, and product_vendors the product–vendor pairs."
+      },
+      "sql-intermediate-03-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "No: an order with two lines counts twice in COUNT(*) but once in COUNT(DISTINCT order_id)."
+      }
+    },
+    "sql-intermediate-right-full-join": {
+      "sql-intermediate-04-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b",
+        "explanation_en": "RIGHT JOIN keeps every row of the table on its right."
+      },
+      "sql-intermediate-04-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "FULL OUTER JOIN keeps matching pairs plus the unmatched rows from both sides."
+      },
+      "sql-intermediate-04-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r1",
+          "l3": "r2"
+        },
+        "explanation_en": "INNER keeps matching pairs, LEFT the whole left side, FULL OUTER both sides."
+      },
+      "sql-intermediate-04-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "If no right row is left unmatched, FULL JOIN returns exactly the same rows as LEFT JOIN."
+      }
+    },
+    "sql-intermediate-self-join": {
+      "sql-intermediate-05-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "A SELF JOIN joins a table to itself, using two aliases for two roles."
+      },
+      "sql-intermediate-05-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "Aliases give the two roles, LEFT JOIN keeps rows with no manager, and manager_id refers back to the same table. Categories use the same pattern."
+      },
+      "sql-intermediate-05-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "e is the employee, m their direct manager and gm the manager's manager."
+      },
+      "sql-intermediate-05-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "No: each JOIN goes up exactly one level, so a fixed number of JOINs covers a fixed number of levels."
+      }
+    },
+    "sql-intermediate-cross-join": {
+      "sql-intermediate-06-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b",
+        "explanation_en": "CROSS JOIN pairs every row with every row: 4 × 30 = 120."
+      },
+      "sql-intermediate-06-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ],
+        "explanation_en": "CROSS JOIN has no ON and lists every pair, which can be huge and says nothing about real stock or orders."
+      },
+      "sql-intermediate-06-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "INNER JOIN pairs matching rows, CROSS JOIN makes every combination, and LEFT JOIN keeps the left side."
+      },
+      "sql-intermediate-06-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "Yes: without a condition, the tables form a Cartesian product."
+      }
+    },
+    "sql-intermediate-set-operations": {
+      "sql-intermediate-07-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b",
+        "explanation_en": "UNION removes duplicate rows; UNION ALL is the form that keeps them."
+      },
+      "sql-intermediate-07-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "UNION ALL keeps duplicates, INTERSECT keeps shared rows and A EXCEPT B differs from B EXCEPT A. The column counts must match."
+      },
+      "sql-intermediate-07-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "UNION stacks without duplicates, INTERSECT keeps what both share, EXCEPT keeps what only the first has."
+      },
+      "sql-intermediate-07-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "Set operations match columns by position; the names come from the first SELECT."
+      }
+    },
+    "sql-intermediate-subquery": {
+      "sql-intermediate-08-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "A scalar subquery returns at most one row; more than one is an error, and none gives NULL."
+      },
+      "sql-intermediate-08-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "Row subqueries return one row of several columns, derived tables sit in FROM and correlated subqueries use outer columns. A NULL makes NOT IN differ from NOT EXISTS."
+      },
+      "sql-intermediate-08-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        },
+        "explanation_en": "Scalar is one value, row is one row of several columns, and a table subquery is a full result set."
+      },
+      "sql-intermediate-08-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "EXISTS is true as soon as the subquery returns at least one row; what it selects does not matter."
+      }
+    },
+    "sql-intermediate-cte": {
+      "sql-intermediate-09-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b",
+        "explanation_en": "A CTE is declared with WITH name AS (...)."
+      },
+      "sql-intermediate-09-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ],
+        "explanation_en": "CTEs are named, can build on earlier CTEs, and organise logic without promising speed. They vanish when the statement ends."
+      },
+      "sql-intermediate-09-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r2",
+          "l3": "r1"
+        },
+        "explanation_en": "A CTE is named by WITH, a derived table is a subquery in FROM, and a view is stored in the database."
+      },
+      "sql-intermediate-09-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "Not yet: PostgreSQL supports WITH RECURSIVE, but the practice editor here runs only non-recursive CTEs."
+      }
+    },
+    "sql-intermediate-conditional-aggregation": {
+      "sql-intermediate-10-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "FILTER limits the input of the one aggregate it follows; other aggregates in the query still see every row."
+      },
+      "sql-intermediate-10-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "d"
+        ],
+        "explanation_en": "SUM(CASE) counts by condition, FILTER belongs to one aggregate and NULLIF guards the denominator. On an empty set SUM returns NULL, not 0."
+      },
+      "sql-intermediate-10-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "WHERE filters the whole query, FILTER one aggregate, and COUNT(o.order_id) counts only real orders."
+      },
+      "sql-intermediate-10-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "36 × 100 / 120 = 30%."
+      }
+    },
+    "sql-intermediate-ranking-window": {
+      "sql-intermediate-11-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "c",
+        "explanation_en": "ROW_NUMBER numbers every row uniquely, even when values tie."
+      },
+      "sql-intermediate-11-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "RANK leaves gaps, DENSE_RANK does not, and PARTITION BY ranks each group on its own. Window functions cannot go in WHERE at the same level."
+      },
+      "sql-intermediate-11-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r1",
+          "l3": "r3"
+        },
+        "explanation_en": "ROW_NUMBER is unique, RANK leaves gaps after ties and DENSE_RANK does not."
+      },
+      "sql-intermediate-11-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "With ties, RANK can give several rows rank 1 or 2; ROW_NUMBER guarantees at most two rows."
+      }
+    },
+    "sql-intermediate-aggregate-window": {
+      "sql-intermediate-12-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "With OVER, every detail row stays and carries the total; without it, the rows collapse into one."
+      },
+      "sql-intermediate-12-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "PARTITION BY groups, ORDER BY orders and the frame takes the current row plus up to two before. PRECEDING counts rows, not days."
+      },
+      "sql-intermediate-12-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "PARTITION BY splits, ORDER BY orders, and the frame picks the rows the function sees."
+      },
+      "sql-intermediate-12-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "Adding everything from the first row up to the current row is a running total."
+      }
+    },
+    "sql-intermediate-value-offset-window": {
+      "sql-intermediate-13-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "LAG reads the previous row in the order set inside OVER."
+      },
+      "sql-intermediate-13-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "LEAD looks forward, LAST_VALUE reads the end of the frame and NTH_VALUE counts from 1. PostgreSQL 16 has no IGNORE NULLS for LAG."
+      },
+      "sql-intermediate-13-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r4",
+          "l3": "r1",
+          "l4": "r3"
+        },
+        "explanation_en": "LAG looks back, LEAD forward, LAST_VALUE at the end of the frame and NTH_VALUE at position N."
+      },
+      "sql-intermediate-13-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "No: with ORDER BY, the default frame ends at the current row and its peers, so LAST_VALUE can return the current row's value."
+      }
+    },
+    "sql-intermediate-distribution-window": {
+      "sql-intermediate-14-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "NTILE(4) deals rows into four groups whose sizes differ by at most one."
+      },
+      "sql-intermediate-14-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "PERCENT_RANK is (RANK − 1)/(N − 1), CUME_DIST is cumulative, and NTILE balances group sizes even across ties. The ORDER BY direction changes every result."
+      },
+      "sql-intermediate-14-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "NTILE makes even groups, PERCENT_RANK places a rank between 0 and 1, and CUME_DIST gives the cumulative share."
+      },
+      "sql-intermediate-14-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "PostgreSQL returns 0 for a single-row partition."
+      }
+    },
+    "sql-intermediate-advanced-grouping": {
+      "sql-intermediate-15-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "ROLLUP walks down its column list: (channel,status), then (channel), then ()."
+      },
+      "sql-intermediate-15-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "CUBE makes every combination, GROUPING SETS takes the levels you list and GROUPING marks summary rows. CUBE also adds per-status totals that ROLLUP does not."
+      },
+      "sql-intermediate-15-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "ROLLUP is hierarchical, CUBE takes every combination and GROUPING SETS takes the levels you name."
+      },
+      "sql-intermediate-15-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "Not yet: ROLLUP is standard PostgreSQL, but the practice editor here does not run it."
+      }
+    },
+    "sql-intermediate-index-sargable": {
+      "sql-intermediate-16-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "b",
+        "explanation_en": "No: the planner picks by estimated cost, and a Seq Scan can be cheaper for small tables or large shares of rows."
+      },
+      "sql-intermediate-16-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "B-trees serve equality and ranges, calculations on the column hurt SARGability, and composite column order matters. A Seq Scan is often the right choice."
+      },
+      "sql-intermediate-16-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "A Seq Scan reads in order, an Index Scan goes through an index, and an expression index indexes a computed value."
+      },
+      "sql-intermediate-16-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "a",
+        "explanation_en": "A half-open range from the start of March to the start of April covers the whole month and suits an index."
+      }
+    },
+    "sql-intermediate-explain-plan": {
+      "sql-intermediate-17-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "Cost is a relative estimate the planner uses to compare plans, not a time."
+      },
+      "sql-intermediate-17-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "EXPLAIN ANALYZE runs the query, Seq Scans suit small tables and row-estimate gaps point to problems. Nested Loop is an algorithm; LEFT JOIN is a result meaning."
+      },
+      "sql-intermediate-17-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r2",
+          "l2": "r3",
+          "l3": "r1"
+        },
+        "explanation_en": "Seq Scan reads in order, Hash Join matches keys through a hash table, and WindowAgg computes window functions."
+      },
+      "sql-intermediate-17-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "No: EXPLAIN ANALYZE really executes the DELETE, so rows are removed."
+      }
+    },
+    "sql-intermediate-thuc-hanh-tong-hop": {
+      "sql-intermediate-18-quiz-01": {
+        "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
+        "correct_option_id": "a",
+        "explanation_en": "A fast query with the wrong result is still wrong, so correctness and grain come first."
+      },
+      "sql-intermediate-18-quiz-02": {
+        "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
+        "correct_option_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "explanation_en": "JOINs change the grain, LEFT JOIN keeps unmatched orders and CTEs organise steps. Window functions must be filtered in an outer query."
+      },
+      "sql-intermediate-18-quiz-03": {
+        "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
+        "correct_matches": {
+          "l1": "r3",
+          "l2": "r4",
+          "l3": "r2",
+          "l4": "r1"
+        },
+        "explanation_en": "JOIN combines related data, a CTE names a step, ROW_NUMBER numbers rows, and EXPLAIN shows the plan."
+      },
+      "sql-intermediate-18-quiz-04": {
+        "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
+        "correct_option_id": "b",
+        "explanation_en": "Each order line becomes one row, so order 1 appears twice."
+      }
+    }
+  }
+}

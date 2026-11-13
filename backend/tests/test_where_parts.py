@@ -32,7 +32,7 @@ def test_select_alias_is_expanded_with_a_note():
     select, where = where_of("SELECT x * 2 AS d, y FROM t WHERE d > 2 AND y = 1")
     expanded, notes = expand_aliases(where, select, {"x", "y"})
     assert expanded.sql("duckdb") == "(x * 2) > 2 AND y = 1"
-    assert notes == ["d is x * 2 from SELECT"]
+    assert notes == ["d là x * 2 lấy từ SELECT"]
 
 
 def test_real_column_wins_over_alias():

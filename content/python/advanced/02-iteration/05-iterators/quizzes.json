@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-iterators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Lần next thứ hai trên iterator của [4, 7] trả gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "Toàn list"
+        },
+        {
+          "id": "c",
+          "text": "7"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+  "unit": "basic-43",
+  "legacy": true,
+  "minutes": 2,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Những thành phố nào có từ 2 khách hàng trở lên?\" \"Khách nào đã đặt từ 4 đơn hàng?\" Những câu hỏi này có một điểm chung: điều kiện lọc không nằm trên **từng dòng**, mà nằm trên **kết quả của cả nhóm**. Số khách của một thành phố, số đơn của một khách hàng, đều chỉ có được **sau khi** đã chia nhóm và đếm."
+      },
+      {
+        "text": "`WHERE` không làm được việc này, vì lúc `WHERE` chạy, các nhóm còn chưa được tạo ra. Bạn cần một mệnh đề mới: `HAVING`."
+      },
+      {
+        "heading": "Cú pháp"
+      },
+      {
+        "text": "`HAVING` đứng ngay sau `GROUP BY`:"
+      },
+      {
+        "sql": "SELECT cột_nhóm, HÀM_TỔNG_HỢP(...)\nFROM bảng\nGROUP BY cột_nhóm\nHAVING điều_kiện_trên_hàm_tổng_hợp;",
+        "run": false
+      },
+      {
+        "text": "`HAVING` kiểm tra điều kiện **trên từng nhóm**, sau khi các hàm tổng hợp đã được tính. Nhóm nào thỏa điều kiện thì được giữ lại."
+      },
+      {
+        "text": "Những thành phố có từ 2 khách hàng trở lên:"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nHAVING COUNT(*) >= 2\nORDER BY so_khach DESC, city;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "so_khach"],
+          ["Hà Nội", "5"],
+          ["TP. Hồ Chí Minh", "3"],
+          ["Cần Thơ", "2"],
+          ["Nha Trang", "2"],
+          ["Đà Nẵng", "2"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Hải Phòng chỉ có một khách hàng nên bị loại khỏi kết quả."
+      },
+      {
+        "heading": "HAVING dùng được hàm tổng hợp không có trong SELECT"
+      },
+      {
+        "text": "Điều kiện trong `HAVING` có thể dùng bất kỳ hàm tổng hợp nào của nhóm, kể cả khi hàm đó không xuất hiện trong `SELECT`. Ví dụ, những khách đã đặt từ 4 đơn trở lên, nhưng chỉ hiển thị mã khách và tổng tiền:"
+      },
+      {
+        "sql": "SELECT customer_id, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 4\nORDER BY customer_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "tong_tien"],
+          ["1", "5890"],
+          ["2", "7870"],
+          ["3", "4220"],
+          ["4", "10570"],
+          ["6", "14310"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Không đặt hàm tổng hợp trong WHERE"
+      },
+      {
+        "text": "Nếu bạn thử đặt điều kiện trên `COUNT(*)` vào `WHERE`, hệ thống sẽ báo lỗi ngay:"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nWHERE COUNT(*) >= 2\nGROUP BY city;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: WHERE clause cannot contain aggregates!"
+      },
+      {
+        "text": "Lý do là `WHERE` chạy **trước** khi chia nhóm, nên lúc đó chưa có gì để đếm."
+      },
+      {
+        "note": "**Lưu ý.** Trong `HAVING`, hãy viết lại hàm tổng hợp, chẳng hạn `HAVING COUNT(*) >= 2`, thay vì dùng alias như `HAVING so_khach >= 2`. Môi trường học và MySQL chấp nhận alias ở đây, nhưng PostgreSQL và SQL Server thì không."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nHAVING COUNT(*) >= 2\nORDER BY so_khach DESC, city;"
+      },
+      {
+        "text": "**Bước 1 – FROM customers.** Hệ thống lấy 15 khách hàng."
+      },
+      {
+        "text": "**Bước 2 – GROUP BY city.** 15 dòng được chia thành 6 nhóm thành phố. Bảng dưới cho thấy giá trị `COUNT(*)` của từng nhóm:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nhom", "dem"],
+          ["Cần Thơ", "2"],
+          ["Hà Nội", "5"],
+          ["Hải Phòng", "1"],
+          ["Nha Trang", "2"],
+          ["TP. Hồ Chí Minh", "3"],
+          ["Đà Nẵng", "2"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – HAVING COUNT(\\*) >= 2.** Điều kiện được kiểm tra trên từng nhóm: nhóm Hải Phòng chỉ có 1 khách nên bị loại, còn lại 5 nhóm."
+      },
+      {
+        "text": "**Bước 4 – SELECT, rồi ORDER BY.** Mỗi nhóm còn lại cho ra một dòng, được sắp theo số khách giảm dần:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "so_khach"],
+          ["Hà Nội", "5"],
+          ["TP. Hồ Chí Minh", "3"],
+          ["Cần Thơ", "2"],
+          ["Nha Trang", "2"],
+          ["Đà Nẵng", "2"]
+        ]
+      },
+      {
+        "heading": "Hai điều cần cẩn thận"
+      },
+      {
+        "text": "**Thứ tự viết các mệnh đề.** Thứ tự **viết** luôn là `WHERE`, rồi `GROUP BY`, rồi `HAVING`, rồi `ORDER BY`. Đặt `HAVING` trước `GROUP BY` sẽ gây lỗi cú pháp:"
+      },
+      {
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nHAVING COUNT(*) >= 2\nGROUP BY city;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Parser Error: syntax error at or near \"GROUP\""
+      },
+      {
+        "text": "**Nhóm NULL có thể lọt vào kết quả.** Thử tìm những nhân viên phụ trách từ 8 đơn hàng trở lên:"
+      },
+      {
+        "sql": "SELECT employee_id, COUNT(*) AS so_don\nFROM orders\nGROUP BY employee_id\nHAVING COUNT(*) >= 8\nORDER BY employee_id NULLS FIRST;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["employee_id", "so_don"], ["NULL", "9"], ["6", "8"]],
+        "result": true
+      },
+      {
+        "text": "Nhóm `NULL` (9 đơn đặt online) lại là nhóm \"đông\" nhất, nhưng nó không phải một nhân viên nào cả. Bài tiếp theo sẽ chỉ bạn cách loại nhóm này ngay từ đầu."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`HAVING` hoàn thiện khả năng lọc của SQL:"
+      },
+      {
+        "text": "- `HAVING` lọc **nhóm**, sau khi các hàm tổng hợp đã được tính;\n- điều kiện trong `HAVING` có thể dùng bất kỳ hàm tổng hợp nào, kể cả hàm không có trong `SELECT`;\n- `WHERE` không được chứa hàm tổng hợp, vì nó chạy trước khi chia nhóm;\n- trong `HAVING`, viết lại hàm tổng hợp thay vì dùng alias;\n- thứ tự viết: `WHERE` → `GROUP BY` → `HAVING` → `ORDER BY`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Số khách theo thành phố là: Hà Nội 5, TP. Hồ Chí Minh 3, Đà Nẵng 2, Cần Thơ 2, Nha Trang 2, Hải Phòng 1. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT city, COUNT(*) AS so_khach\nFROM customers\nGROUP BY city\nHAVING COUNT(*) >= 3;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Chỉ Hà Nội (5) và TP. Hồ Chí Minh (3) thỏa điều kiện."
+          },
+          {
+            "text": "2",
+            "correct": true,
+            "why": "Chỉ Hà Nội (5) và TP. Hồ Chí Minh (3) thỏa điều kiện."
+          },
+          {
+            "text": "5",
+            "why": "Chỉ Hà Nội (5) và TP. Hồ Chí Minh (3) thỏa điều kiện."
+          },
+          {
+            "text": "6",
+            "why": "Chỉ Hà Nội (5) và TP. Hồ Chí Minh (3) thỏa điều kiện."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["city", "so_khach"], ["Hà Nội", "5"], ["TP. Hồ Chí Minh", "3"]]
+          }
+        ]
+      },
+      {
+        "question": "Vì sao câu lệnh `... WHERE COUNT(*) >= 2 GROUP BY city` báo lỗi?",
+        "options": [
+          {
+            "text": "Vì `COUNT(*)` phải có alias",
+            "why": "Điều kiện trên hàm tổng hợp phải đặt ở `HAVING`. D sai vì `COUNT(*)` dùng được cả trong `HAVING` và `ORDER BY`."
+          },
+          {
+            "text": "Vì `WHERE` chạy trước khi chia nhóm, lúc đó chưa có kết quả tổng hợp",
+            "correct": true,
+            "why": "Điều kiện trên hàm tổng hợp phải đặt ở `HAVING`. D sai vì `COUNT(*)` dùng được cả trong `HAVING` và `ORDER BY`."
+          },
+          {
+            "text": "Vì `WHERE` phải đứng sau `GROUP BY`",
+            "why": "Điều kiện trên hàm tổng hợp phải đặt ở `HAVING`. D sai vì `COUNT(*)` dùng được cả trong `HAVING` và `ORDER BY`."
+          },
+          {
+            "text": "Vì `COUNT(*)` chỉ dùng được trong `SELECT`",
+            "why": "Điều kiện trên hàm tổng hợp phải đặt ở `HAVING`. D sai vì `COUNT(*)` dùng được cả trong `HAVING` và `ORDER BY`."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau có báo lỗi không?",
+        "sql": "SELECT customer_id, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 4;",
+        "options": [
+          {
+            "text": "Có, vì `COUNT(*)` không có trong `SELECT`",
+            "why": "`HAVING` dùng được hàm tổng hợp bất kỳ của nhóm, không cần hàm đó xuất hiện trong `SELECT`."
+          },
+          {
+            "text": "Có, vì thiếu `ORDER BY`",
+            "why": "`HAVING` dùng được hàm tổng hợp bất kỳ của nhóm, không cần hàm đó xuất hiện trong `SELECT`."
+          },
+          {
+            "text": "Không; câu lệnh trả về những khách có từ 4 đơn trở lên",
+            "correct": true,
+            "why": "`HAVING` dùng được hàm tổng hợp bất kỳ của nhóm, không cần hàm đó xuất hiện trong `SELECT`."
+          },
+          {
+            "text": "Không, nhưng câu lệnh trả về mọi khách hàng",
+            "why": "`HAVING` dùng được hàm tổng hợp bất kỳ của nhóm, không cần hàm đó xuất hiện trong `SELECT`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["customer_id", "tong_tien"],
+              ["1", "5890"],
+              ["2", "7870"],
+              ["3", "4220"],
+              ["4", "10570"],
+              ["6", "14310"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Cách viết nào chạy được **trên mọi hệ** phổ biến?",
+        "options": [
+          {
+            "text": "`... GROUP BY city HAVING so_khach >= 2`",
+            "why": "A dùng alias, nên PostgreSQL và SQL Server báo lỗi; C sai thứ tự các mệnh đề; D đặt `WHERE` sau `GROUP BY` và chứa hàm tổng hợp."
+          },
+          {
+            "text": "`... GROUP BY city HAVING COUNT(*) >= 2`",
+            "correct": true,
+            "why": "A dùng alias, nên PostgreSQL và SQL Server báo lỗi; C sai thứ tự các mệnh đề; D đặt `WHERE` sau `GROUP BY` và chứa hàm tổng hợp."
+          },
+          {
+            "text": "`... HAVING COUNT(*) >= 2 GROUP BY city`",
+            "why": "A dùng alias, nên PostgreSQL và SQL Server báo lỗi; C sai thứ tự các mệnh đề; D đặt `WHERE` sau `GROUP BY` và chứa hàm tổng hợp."
+          },
+          {
+            "text": "`... GROUP BY city WHERE COUNT(*) >= 2`",
+            "why": "A dùng alias, nên PostgreSQL và SQL Server báo lỗi; C sai thứ tự các mệnh đề; D đặt `WHERE` sau `GROUP BY` và chứa hàm tổng hợp."
+          }
+        ]
+      },
+      {
+        "question": "Điều kiện \"danh mục có từ 4 sản phẩm trở lên\" nên đặt ở đâu?",
+        "options": [
+          {
+            "text": "`WHERE COUNT(*) >= 4`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm danh mục."
+          },
+          {
+            "text": "`HAVING COUNT(*) >= 4`",
+            "correct": true,
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm danh mục."
+          },
+          {
+            "text": "`GROUP BY COUNT(*) >= 4`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm danh mục."
+          },
+          {
+            "text": "`ORDER BY COUNT(*) >= 4`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm danh mục."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Danh mục nhiều sản phẩm",
+        "task": [
+          {
+            "text": "Liệt kê các danh mục có từ 4 sản phẩm trở lên: `category_id`, `so_sp`, sắp `so_sp` giảm dần."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT category_id, COUNT(*) AS so_sp\nFROM products\nGROUP BY category_id\nHAVING COUNT(*) >= 4\nORDER BY so_sp DESC",
+        "ordered": true,
+        "names": ["category_id", "so_sp"],
+        "hint": "nhóm theo `category_id`, đếm sản phẩm, và đặt điều kiện trên số đếm ở `HAVING`.",
+        "result": {
+          "table": [["category_id", "so_sp"], ["7", "7"], ["8", "5"], ["4", "4"]]
+        },
+        "preview": {
+          "columns": ["category_id", "so_sp"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Ba danh mục thỏa điều kiện: 7, 8 và 4."
+          }
+        ]
+      },
+      {
+        "title": "Năm tuyển dụng nhiều người",
+        "task": [
+          {
+            "text": "Những năm nào công ty tuyển từ 2 nhân viên trở lên? Hiển thị `nam` và `so_nguoi`, sắp theo năm."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT EXTRACT(YEAR FROM hire_date) AS nam, COUNT(*) AS so_nguoi\nFROM employees\nGROUP BY EXTRACT(YEAR FROM hire_date)\nHAVING COUNT(*) >= 2\nORDER BY nam",
+        "ordered": true,
+        "names": ["nam", "so_nguoi"],
+        "hint": "nhóm theo năm của `hire_date`, viết lại biểu thức năm trong `GROUP BY`, và lọc nhóm bằng `HAVING COUNT(*) >= 2`.",
+        "result": {
+          "table": [
+            ["nam", "so_nguoi"],
+            ["2016", "2"],
+            ["2018", "2"],
+            ["2019", "2"],
+            ["2020", "2"],
+            ["2021", "2"],
+            ["2022", "2"],
+            ["2023", "2"]
+          ]
+        },
+        "preview": {
+          "columns": ["nam", "so_nguoi"],
+          "rows": [["2016", "2"], ["2019", "2"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Có 7 năm như vậy. Viết `HAVING so_nguoi >= 2` vẫn chạy trong môi trường học, nhưng PostgreSQL sẽ báo lỗi."
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm bán chạy theo số lượng",
+        "task": [
+          {
+            "text": "Trên bảng `order_items`, tìm các sản phẩm có tổng số lượng bán ra từ 6 chiếc trở lên: `product_id` và `tong_so_luong`, sắp giảm dần. Số liệu ở đây tính trên mọi dòng hàng, kể cả của đơn bị hủy; cách loại đơn hủy cần đến JOIN, bạn sẽ học ở khóa Intermediate."
+          }
+        ],
+        "tables": ["order_items"],
+        "reference": "SELECT product_id, SUM(quantity) AS tong_so_luong\nFROM order_items\nGROUP BY product_id\nHAVING SUM(quantity) >= 6\nORDER BY tong_so_luong DESC, product_id",
+        "ordered": true,
+        "names": ["product_id", "tong_so_luong"],
+        "hint": "nhóm theo `product_id`; tổng số lượng là `SUM(quantity)`, không phải `COUNT(*)`.",
+        "result": {
+          "table": [
+            ["product_id", "tong_so_luong"],
+            ["1", "9"],
+            ["19", "7"],
+            ["8", "6"],
+            ["11", "6"]
+          ]
+        },
+        "preview": {
+          "columns": ["product_id", "tong_so_luong"],
+          "rows": [["7", "7"], ["1", "6"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Bốn sản phẩm bán được từ 6 chiếc trở lên. Nếu bạn viết `HAVING COUNT(*) >= 6`, bạn sẽ không nhận được dòng nào: `COUNT(*)` là số dòng hàng, tức số đơn chứa sản phẩm, chứ không phải số chiếc bán ra."
+          }
+        ]
+      }
+    ]
+  }
+}

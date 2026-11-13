@@ -1,0 +1,470 @@
+{
+  "unit": "intermediate-41",
+  "legacy": true,
+  "minutes": 5,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Doanh thu tháng này tăng hay giảm so với tháng trước, và bao nhiêu?\" \"Khách này quay lại mua hàng sau bao nhiêu ngày?\" Hai câu hỏi rất khác nhau, nhưng có chung một đặc điểm: để trả lời, bạn cần so sánh **một dòng với dòng ngay trước nó**."
+      },
+      {
+        "text": "Cho đến giờ, mọi phép tính của bạn đều nằm gọn trên một dòng, hoặc gộp nhiều dòng thành một con số. Muốn đặt giá trị của dòng trước lên dòng hiện tại, bạn có thể thử self join với điều kiện \"tháng trước\", nhưng câu lệnh sẽ dài và dễ sai. Window function có hai hàm được tạo ra đúng cho việc này: `LAG` nhìn về **phía trước** (dòng trước), còn `LEAD` nhìn về **phía sau** (dòng tiếp theo)."
+      },
+      {
+        "heading": "LAG: lấy giá trị của dòng trước"
+      },
+      {
+        "text": "`LAG(cột) OVER (ORDER BY …)` trả về giá trị của `cột` ở dòng **ngay trước** dòng hiện tại, theo thứ tự trong `OVER`. Đây là doanh thu từng tháng năm 2025, đặt cạnh doanh thu tháng trước đó:"
+      },
+      {
+        "sql": "WITH dt_thang AS (\n    SELECT m.month_start, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.month\n)\nSELECT month, doanh_thu,\n       LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc,\n       doanh_thu - LAG(doanh_thu) OVER (ORDER BY month_start) AS chenh_lech\nFROM dt_thang\nORDER BY month_start;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["month", "doanh_thu", "thang_truoc", "chenh_lech"],
+          ["1", "2190", "NULL", "NULL"],
+          ["2", "640", "2190", "-1550"],
+          ["3", "0", "640", "-640"],
+          ["4", "1890", "0", "1890"],
+          ["5", "1580", "1890", "-310"],
+          ["6", "1190", "1580", "-390"],
+          ["7", "5990", "1190", "4800"],
+          ["8", "470", "5990", "-5520"],
+          ["9", "590", "470", "120"],
+          ["10", "9110", "590", "8520"],
+          ["11", "5420", "9110", "-3690"],
+          ["12", "7570", "5420", "2150"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Mỗi dòng giờ có cả doanh thu của tháng trước, nên phép trừ chỉ còn là một biểu thức bình thường. Tháng 1 không có dòng nào đứng trước nó, nên `thang_truoc` là `NULL`, và `chenh_lech` cũng là `NULL`."
+      },
+      {
+        "text": "`LAG` khác với các hàm tổng hợp ở chỗ nó không cần frame: nó luôn nhìn vào một dòng cụ thể, tính theo **vị trí**, nên `ORDER BY` trong `OVER` là bắt buộc. Không có thứ tự thì không có khái niệm \"dòng trước\"."
+      },
+      {
+        "heading": "LEAD: lấy giá trị của dòng tiếp theo"
+      },
+      {
+        "text": "`LEAD` làm điều ngược lại. Với mỗi đơn hàng của khách 1 và khách 6, ngày đặt đơn tiếp theo của cùng khách là ngày nào?"
+      },
+      {
+        "sql": "SELECT customer_id, order_id, order_date,\n       LEAD(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS lan_mua_sau\nFROM orders\nWHERE customer_id IN (1, 6)\nORDER BY customer_id, order_date, order_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "order_id", "order_date", "lan_mua_sau"],
+          ["1", "1", "2024-01-05", "2024-02-14"],
+          ["1", "4", "2024-02-14", "2024-09-06"],
+          ["1", "13", "2024-09-06", "2025-04-18"],
+          ["1", "23", "2025-04-18", "2025-11-11"],
+          ["1", "32", "2025-11-11", "NULL"],
+          ["6", "7", "2024-04-09", "2024-11-11"],
+          ["6", "16", "2024-11-11", "2025-07-07"],
+          ["6", "27", "2025-07-07", "2025-12-28"],
+          ["6", "38", "2025-12-28", "NULL"]
+        ],
+        "result": true
+      },
+      {
+        "text": "`PARTITION BY customer_id` đảm bảo `LEAD` chỉ nhìn trong các đơn của **cùng khách**: đơn cuối cùng của khách 1 có `lan_mua_sau` là `NULL`, chứ không phải ngày của đơn đầu tiên của khách 6. Hãy nhớ: mọi dòng \"trước\" và \"sau\" đều được tính bên trong phân vùng."
+      },
+      {
+        "heading": "Hai tham số tùy chọn"
+      },
+      {
+        "text": "`LAG` và `LEAD` còn nhận thêm hai tham số:"
+      },
+      {
+        "sql": "LAG(cột, khoảng_cách, giá_trị_mặc_định) OVER (...)",
+        "run": false
+      },
+      {
+        "text": "- **Khoảng cách** (mặc định là 1): nhìn lùi bao nhiêu dòng. `LAG(doanh_thu, 12)` trên bảng 24 tháng cho ra doanh thu của **cùng tháng năm trước**.\n- **Giá trị mặc định** (mặc định là `NULL`): giá trị trả về khi không có dòng nào ở khoảng cách đó, như với tháng đầu tiên."
+      },
+      {
+        "text": "So sánh từng tháng của năm 2025 với cùng kỳ năm 2024:"
+      },
+      {
+        "sql": "WITH dt_thang AS (\n    SELECT m.month_start, m.year, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    GROUP BY m.month_start, m.year, m.month\n),\nso_sanh AS (\n    SELECT year, month, doanh_thu,\n           LAG(doanh_thu, 12) OVER (ORDER BY month_start) AS cung_ky\n    FROM dt_thang\n)\nSELECT month, doanh_thu, cung_ky, doanh_thu - cung_ky AS chenh_lech\nFROM so_sanh\nWHERE year = 2025\nORDER BY month;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["month", "doanh_thu", "cung_ky", "chenh_lech"],
+          ["1", "2190", "6590", "-4400"],
+          ["2", "640", "2630", "-1990"],
+          ["3", "0", "8050", "-8050"],
+          ["4", "1890", "1310", "580"],
+          ["5", "1580", "1190", "390"],
+          ["6", "1190", "8990", "-7800"],
+          ["7", "5990", "1090", "4900"],
+          ["8", "470", "0", "470"],
+          ["9", "590", "2950", "-2360"],
+          ["10", "9110", "1090", "8020"],
+          ["11", "5420", "7070", "-1650"],
+          ["12", "7570", "990", "6580"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Đây là bảng mà bài thực hành I36 đã làm bằng pivot. Để ý vì sao điều kiện `year = 2025` phải đặt ở câu lệnh chính, **sau** khi `LAG` đã được tính: nếu lọc năm 2025 ngay trong CTE đầu, cửa sổ sẽ không còn dòng nào của năm 2024 để nhìn lùi tới, và mọi giá trị `cung_ky` sẽ là `NULL`."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem khoảng cách giữa các lần mua của khách 1 và khách 6:"
+      },
+      {
+        "sql": "SELECT customer_id, order_id, order_date,\n       DATE_DIFF('day',\n                 LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id),\n                 order_date) AS so_ngay\nFROM orders\nWHERE customer_id IN (1, 6)\nORDER BY customer_id, order_date, order_id;"
+      },
+      {
+        "text": "**Bước 1 – FROM, WHERE.** Giữ 9 đơn của hai khách."
+      },
+      {
+        "text": "**Bước 2 – Chia phân vùng và sắp xếp.** Mỗi khách là một phân vùng; các đơn trong phân vùng được sắp theo ngày đặt."
+      },
+      {
+        "text": "**Bước 3 – LAG.** Mỗi đơn nhận ngày của đơn đứng ngay trước nó **trong cùng phân vùng**. Đơn đầu tiên của mỗi khách nhận `NULL`."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "order_id", "order_date", "lan_mua_truoc"],
+          ["1", "1", "2024-01-05", "NULL"],
+          ["1", "4", "2024-02-14", "2024-01-05"],
+          ["1", "13", "2024-09-06", "2024-02-14"],
+          ["1", "23", "2025-04-18", "2024-09-06"],
+          ["1", "32", "2025-11-11", "2025-04-18"],
+          ["6", "7", "2024-04-09", "NULL"],
+          ["6", "16", "2024-11-11", "2024-04-09"],
+          ["6", "27", "2025-07-07", "2024-11-11"],
+          ["6", "38", "2025-12-28", "2025-07-07"]
+        ]
+      },
+      {
+        "text": "**Bước 4 – SELECT.** `DATE_DIFF` tính số ngày giữa hai lần mua."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "order_id", "order_date", "so_ngay"],
+          ["1", "1", "2024-01-05", "NULL"],
+          ["1", "4", "2024-02-14", "40"],
+          ["1", "13", "2024-09-06", "205"],
+          ["1", "23", "2025-04-18", "224"],
+          ["1", "32", "2025-11-11", "207"],
+          ["6", "7", "2024-04-09", "NULL"],
+          ["6", "16", "2024-11-11", "216"],
+          ["6", "27", "2025-07-07", "238"],
+          ["6", "38", "2025-12-28", "174"]
+        ]
+      },
+      {
+        "text": "Khách 1 quay lại chỉ sau 40 ngày ở lần thứ hai, rồi những lần sau cách nhau khoảng bảy tháng."
+      },
+      {
+        "heading": "Bẫy: \"dòng trước\" không phải lúc nào cũng là \"tháng trước\""
+      },
+      {
+        "text": "`LAG` lấy dòng **đứng trước** trong thứ tự sắp xếp, chứ không hiểu gì về lịch. Nếu bảng doanh thu theo tháng của bạn thiếu một tháng, `LAG` sẽ âm thầm lấy tháng trước đó nữa. Hãy xem điều gì xảy ra khi bảng doanh thu được nhóm thẳng từ `orders`, như ở bài B50, thay vì đi từ bảng `months`:"
+      },
+      {
+        "sql": "WITH dt AS (\n    SELECT EXTRACT(YEAR FROM order_date) AS nam,\n           EXTRACT(MONTH FROM order_date) AS thang,\n           SUM(total_amount) AS doanh_thu\n    FROM orders\n    WHERE status <> 'cancelled'\n    GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\n)\nSELECT nam, thang, doanh_thu,\n       LAG(thang) OVER (ORDER BY nam, thang) AS thang_cua_dong_truoc,\n       LAG(doanh_thu) OVER (ORDER BY nam, thang) AS dt_dong_truoc\nFROM dt\nWHERE nam = 2024\nORDER BY nam, thang;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nam", "thang", "doanh_thu", "thang_cua_dong_truoc", "dt_dong_truoc"],
+          ["2024", "1", "6590", "NULL", "NULL"],
+          ["2024", "2", "2630", "1", "6590"],
+          ["2024", "3", "8050", "2", "2630"],
+          ["2024", "4", "1310", "3", "8050"],
+          ["2024", "5", "1190", "4", "1310"],
+          ["2024", "6", "8990", "5", "1190"],
+          ["2024", "7", "1090", "6", "8990"],
+          ["2024", "9", "2950", "7", "1090"],
+          ["2024", "10", "1090", "9", "2950"],
+          ["2024", "11", "7070", "10", "1090"],
+          ["2024", "12", "990", "11", "7070"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Tháng 8/2024 không có đơn nào, nên không có dòng. Kết quả là dòng của tháng 9 nhận doanh thu của **tháng 7** làm \"tháng trước\", và một báo cáo tăng trưởng sẽ so sánh hai tháng không liền kề mà không hề báo lỗi. Đây là lý do mọi báo cáo theo thời gian nên bắt đầu từ bảng lịch: khi mọi tháng đều có mặt, \"dòng trước\" mới đúng là \"tháng trước\". Bạn sẽ gặp lại cái bẫy này ở bài thực hành I44."
+      },
+      {
+        "note": "**Trên các hệ khác.** `LAG` và `LEAD` là chuẩn SQL và có trên mọi hệ hỗ trợ window function: PostgreSQL, SQL Server, Oracle, MySQL 8.0 trở lên, SQLite 3.25 trở lên và môi trường học."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`LAG` và `LEAD` cho phép mỗi dòng \"nhìn sang\" những dòng lân cận:"
+      },
+      {
+        "text": "- `LAG(cột)` lấy giá trị của dòng trước, `LEAD(cột)` lấy giá trị của dòng sau, theo thứ tự của `ORDER BY` trong `OVER`;\n- `ORDER BY` trong `OVER` là bắt buộc; thêm `PARTITION BY` để chỉ nhìn trong cùng một nhóm;\n- dòng không có dòng trước (hoặc sau) nhận `NULL`, trừ khi bạn cho một giá trị mặc định ở tham số thứ ba;\n- tham số thứ hai là khoảng cách: `LAG(cột, 12)` trên dữ liệu theo tháng cho ra cùng kỳ năm trước;\n- lọc dữ liệu sau khi đã tính `LAG`, nếu không cửa sổ sẽ mất những dòng cần nhìn tới;\n- `LAG` tính theo vị trí, không theo lịch: hãy bắt đầu từ bảng lịch để không có tháng nào bị thiếu."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Ba dòng có giá trị 10, 30, 60, sắp theo thứ tự đó. `LAG(x) OVER (ORDER BY x)` cho ra gì?",
+        "options": [
+          {
+            "text": "10, 30, 60",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "`NULL`, 10, 30",
+            "correct": true,
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "30, 60, `NULL`",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          },
+          {
+            "text": "`NULL`, 20, 30",
+            "why": "Mỗi dòng nhận giá trị của dòng ngay trước nó; dòng đầu tiên không có dòng trước nên nhận `NULL`. C là kết quả của `LEAD`."
+          }
+        ]
+      },
+      {
+        "question": "Với cùng dữ liệu, `LAG(x, 1, 0) OVER (ORDER BY x)` cho ra gì ở dòng đầu tiên?",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "0",
+            "correct": true,
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "10",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          },
+          {
+            "text": "1",
+            "why": "Tham số thứ ba là giá trị mặc định khi không có dòng ở khoảng cách đó."
+          }
+        ]
+      },
+      {
+        "question": "Bạn tính khoảng cách giữa các lần mua của mỗi khách bằng `LAG(order_date) OVER (ORDER BY order_date)`, nhưng quên `PARTITION BY customer_id`. Điều gì xảy ra?",
+        "options": [
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Mỗi đơn được so với đơn đặt ngay trước nó **của bất kỳ khách nào**, nên khoảng cách không còn ý nghĩa",
+            "correct": true,
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Kết quả vẫn đúng",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          },
+          {
+            "text": "Mọi giá trị đều là `NULL`",
+            "why": "Không có phân vùng, mọi đơn nằm trong cùng một cửa sổ, và \"dòng trước\" là đơn liền trước trong toàn bộ cửa hàng."
+          }
+        ]
+      },
+      {
+        "question": "Bảng doanh thu theo tháng của bạn thiếu tháng 8 vì tháng đó không có đơn. Với dòng tháng 9, `LAG(doanh_thu) OVER (ORDER BY thang)` trả về gì?",
+        "options": [
+          {
+            "text": "0",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "`NULL`",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "Doanh thu của tháng 7",
+            "correct": true,
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          },
+          {
+            "text": "Doanh thu của tháng 10",
+            "why": "`LAG` lấy dòng đứng trước theo thứ tự, và trong bảng này, dòng đứng trước tháng 9 là tháng 7. Bắt đầu từ bảng lịch sẽ tránh được điều này."
+          }
+        ]
+      },
+      {
+        "question": "Bảng doanh thu có đủ 24 tháng, từ 01/2024 đến 12/2025, sắp theo thời gian. Bạn muốn so sánh mỗi tháng của năm 2025 với cùng tháng năm 2024. Biểu thức nào đúng?",
+        "options": [
+          {
+            "text": "`LAG(doanh_thu) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LAG(doanh_thu, 12) OVER (ORDER BY month_start)`",
+            "correct": true,
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LEAD(doanh_thu, 12) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          },
+          {
+            "text": "`LAG(doanh_thu, 2024) OVER (ORDER BY month_start)`",
+            "why": "Cùng kỳ năm trước nằm lùi 12 dòng. A là tháng liền trước; C nhìn tới 12 tháng sau."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Kém người đứng trên bao nhiêu?",
+        "task": [
+          {
+            "text": "Trong bảng xếp hạng lương toàn công ty (cao xuống thấp, đồng lương thì theo `employee_id`), mỗi người kém người đứng ngay trên mình bao nhiêu? Hiển thị `full_name`, `salary`, lương của người đứng trên (`luong_nguoi_tren`) và khoảng cách (`kem`). Sắp theo lương giảm dần, rồi `employee_id`."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, salary,\n       LAG(salary) OVER (ORDER BY salary DESC, employee_id) AS luong_nguoi_tren,\n       LAG(salary) OVER (ORDER BY salary DESC, employee_id) - salary AS kem\nFROM employees\nORDER BY salary DESC, employee_id",
+        "ordered": true,
+        "names": ["full_name", "salary", "luong_nguoi_tren", "kem"],
+        "hint": "`LAG(salary)` với cùng thứ tự sắp xếp như bảng xếp hạng.",
+        "result": {
+          "table": [
+            ["full_name", "salary", "luong_nguoi_tren", "kem"],
+            ["Nguyễn Minh Quân", "60000", "NULL", "NULL"],
+            ["Lê Hoàng Nam", "38000", "60000", "22000"],
+            ["Trần Thu Hà", "35000", "38000", "3000"],
+            ["Phạm Ngọc Lan", "32000", "35000", "3000"],
+            ["Đỗ Quang Huy", "28000", "32000", "4000"],
+            ["Lý Thanh Tâm", "28000", "28000", "0"],
+            ["Võ Đức Thịnh", "25000", "28000", "3000"],
+            ["Hoàng Anh Tuấn", "22000", "25000", "3000"]
+          ],
+          "more": 9
+        },
+        "preview": {
+          "columns": ["full_name", "salary", "luong_nguoi_tren", "kem"],
+          "rows": [
+            ["Grace Hopper", "12000", "NULL", "NULL"],
+            ["Ada Lovelace", "7600", "12000", "4400"],
+            ["Henry Ford", "7000", "7600", "600"],
+            ["Sam Patel", "5600", "7000", "1400"],
+            ["Nora Kim", "5000", "5600", "600"],
+            ["Lucy Grant", "3000", "5000", "2000"],
+            ["Ben Ortiz", "3000", "3000", "0"],
+            ["Leo Russo", "1200", "3000", "1800"]
+          ],
+          "total": 8
+        },
+        "after": [
+          {
+            "text": "Khoảng cách lớn nhất nằm ngay ở đỉnh: giám đốc cao hơn người thứ hai tới 22000. Những người đồng lương có `kem` bằng 0. Khóa phụ `employee_id` trong `OVER` rất quan trọng ở đây: thiếu nó, với hai người đồng lương, ai đứng trên ai là không xác định."
+          }
+        ]
+      },
+      {
+        "title": "Khách quay lại sau bao lâu?",
+        "task": [
+          {
+            "text": "Với mỗi khách có ít nhất hai đơn không bị hủy, tính số khoảng cách giữa các lần mua (`so_khoang`) và khoảng cách trung bình tính bằng ngày (`tb_ngay`, làm tròn đến hàng đơn vị). Hiển thị `customer_id`, `full_name`, `so_khoang`, `tb_ngay`; sắp `tb_ngay` tăng dần, rồi `customer_id`."
+          }
+        ],
+        "tables": ["customers", "orders"],
+        "reference": "WITH khoang_cach AS (\n    SELECT customer_id,\n           DATE_DIFF('day',\n                     LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id),\n                     order_date) AS so_ngay\n    FROM orders\n    WHERE status <> 'cancelled'\n)\nSELECT c.customer_id, c.full_name,\n       COUNT(kc.so_ngay) AS so_khoang,\n       ROUND(AVG(kc.so_ngay), 0) AS tb_ngay\nFROM khoang_cach kc\nJOIN customers c ON c.customer_id = kc.customer_id\nGROUP BY c.customer_id, c.full_name\nHAVING COUNT(kc.so_ngay) > 0\nORDER BY tb_ngay, c.customer_id",
+        "ordered": true,
+        "names": ["customer_id", "full_name", "so_khoang", "tb_ngay"],
+        "hint": "một CTE tính `DATE_DIFF` giữa mỗi đơn và đơn trước đó của cùng khách, bằng `LAG`. Đơn đầu tiên của mỗi khách có khoảng cách là `NULL`; `COUNT` và `AVG` sẽ tự bỏ qua nó.",
+        "result": {
+          "table": [
+            ["customer_id", "full_name", "so_khoang", "tb_ngay"],
+            ["14", "Kiều Thị Quyên", "1", "149.0"],
+            ["1", "Nguyễn Văn An", "4", "169.0"],
+            ["2", "trần thị bình", "3", "198.0"],
+            ["6", "Vũ Thị Em", "3", "209.0"],
+            ["8", "Bùi Thị Hạnh", "2", "217.0"],
+            ["4", "PHẠM THỊ DUNG", "3", "218.0"]
+          ],
+          "more": 4
+        },
+        "preview": {
+          "columns": ["customer_id", "full_name", "so_khoang", "tb_ngay"],
+          "rows": [
+            ["1", "Alice Carter", "2", "164"],
+            ["2", "bob martin", "1", "167"],
+            ["4", "DANA LEE ", "1", "193"],
+            ["3", "  Carol White", "1", "291"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Có 10 khách. Khách 5 không có mặt, vì chỉ còn một đơn không bị hủy, nên không có khoảng cách nào. Khách 7 có khoảng cách dài nhất, hơn 570 ngày, một dấu hiệu cho thấy khách này gần như đã rời bỏ cửa hàng. Bài này kết hợp hai tầng: window function trong CTE, rồi `GROUP BY` ở câu lệnh chính, vì không thể lồng `LAG` vào trong `AVG`."
+          }
+        ]
+      },
+      {
+        "title": "Tháng tăng, tháng giảm",
+        "task": [
+          {
+            "text": "Với mỗi tháng của năm 2025, gắn nhãn `'Tăng'`, `'Giảm'` hoặc `'Đi ngang'` khi so với tháng trước, và `'Chưa có dữ liệu'` cho tháng đầu tiên. Hiển thị `month`, `doanh_thu`, `xu_huong`. Sắp theo tháng."
+          }
+        ],
+        "tables": ["months", "orders"],
+        "reference": "WITH dt_thang AS (\n    SELECT m.month_start, m.month,\n           COALESCE(SUM(o.total_amount), 0) AS doanh_thu\n    FROM months m\n    LEFT JOIN orders o\n           ON o.order_date >= m.month_start\n          AND o.order_date < m.month_start + INTERVAL '1' MONTH\n          AND o.status <> 'cancelled'\n    WHERE m.year = 2025\n    GROUP BY m.month_start, m.month\n),\nco_thang_truoc AS (\n    SELECT month_start, month, doanh_thu,\n           LAG(doanh_thu) OVER (ORDER BY month_start) AS thang_truoc\n    FROM dt_thang\n)\nSELECT month, doanh_thu,\n       CASE\n           WHEN thang_truoc IS NULL THEN 'Chưa có dữ liệu'\n           WHEN doanh_thu > thang_truoc THEN 'Tăng'\n           WHEN doanh_thu < thang_truoc THEN 'Giảm'\n           ELSE 'Đi ngang'\n       END AS xu_huong\nFROM co_thang_truoc\nORDER BY month_start",
+        "ordered": true,
+        "names": ["month", "doanh_thu", "xu_huong"],
+        "hint": "tính doanh thu tháng trước bằng `LAG` trong một CTE, rồi dùng `CASE` ở câu lệnh chính. Nhánh nào nên đứng đầu trong `CASE`?",
+        "result": {
+          "table": [
+            ["month", "doanh_thu", "xu_huong"],
+            ["1", "2190", "Chưa có dữ liệu"],
+            ["2", "640", "Giảm"],
+            ["3", "0", "Giảm"],
+            ["4", "1890", "Tăng"],
+            ["5", "1580", "Giảm"],
+            ["6", "1190", "Giảm"],
+            ["7", "5990", "Tăng"],
+            ["8", "470", "Giảm"],
+            ["9", "590", "Tăng"],
+            ["10", "9110", "Tăng"],
+            ["11", "5420", "Giảm"],
+            ["12", "7570", "Tăng"]
+          ]
+        },
+        "preview": {
+          "columns": ["month", "doanh_thu", "xu_huong"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Doanh thu năm 2025 lên xuống liên tục: 5 tháng tăng và 6 tháng giảm. Nhánh `IS NULL` phải đứng đầu: nếu không, tháng 1 sẽ không thỏa `>` cũng không thỏa `<`, và rơi xuống `ELSE` với nhãn \"Đi ngang\", một nhãn sai."
+          }
+        ]
+      }
+    ]
+  }
+}

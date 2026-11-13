@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-08-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does customer_id IN (1,2,4) mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every ID in the range 1–4"
+        },
+        {
+          "id": "b",
+          "text": "Only ID 1"
+        },
+        {
+          "id": "c",
+          "text": "The ID equals 1, 2 or 4"
+        },
+        {
+          "id": "d",
+          "text": "Every ID except 1, 2, 4"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Does unit_price BETWEEN 20 AND 50 include a price of exactly 50?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No"
+        },
+        {
+          "id": "b",
+          "text": "Yes"
+        },
+        {
+          "id": "c",
+          "text": "Only if you add OR"
+        },
+        {
+          "id": "d",
+          "text": "Only for TEXT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "What does name LIKE 'Alex%' find?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the name Alex"
+        },
+        {
+          "id": "b",
+          "text": "Names exactly four characters long"
+        },
+        {
+          "id": "c",
+          "text": "Names ending in Alex"
+        },
+        {
+          "id": "d",
+          "text": "Names starting with Alex"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does _ mean in LIKE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exactly one character"
+        },
+        {
+          "id": "b",
+          "text": "Zero or more characters"
+        },
+        {
+          "id": "c",
+          "text": "Remove spaces"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "In PostgreSQL, how do you find names containing 'rivers' regardless of case?",
+      "options": [
+        {
+          "id": "a",
+          "text": "name = '%rivers%'"
+        },
+        {
+          "id": "b",
+          "text": "name IN ('rivers%')"
+        },
+        {
+          "id": "c",
+          "text": "name ILIKE '%rivers%'"
+        },
+        {
+          "id": "d",
+          "text": "name BETWEEN 'rivers' AND '%'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

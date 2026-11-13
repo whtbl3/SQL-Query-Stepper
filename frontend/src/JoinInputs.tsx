@@ -1,6 +1,7 @@
 import { DataTable } from "./DataTable";
 import type { Step } from "./api";
 import { stepDetail } from "./clause";
+import { t } from "./lang";
 import { type Hover, emphasis } from "./matchColors";
 
 interface Props {
@@ -26,13 +27,16 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
     <div className="join-inputs">
       {colorable && (
         <p className="join-hint">
-          Point at a row to light up the rows it was paired with, in all three tables; click a row
-          of the result to keep them lit.
+          {t(
+            "Rê chuột vào một dòng để làm sáng các dòng được ghép với nó ở cả ba bảng; bấm vào một dòng của kết quả để giữ chúng sáng.",
+            "Point at a row to light up the rows it was paired with, in all three tables; click a row of the result to keep them lit.",
+          )}
         </p>
       )}
-      <section aria-label="Rows so far">
+      <section aria-label={t("Các dòng đến giờ", "Rows so far")}>
         <h3>
-          Rows so far <span className="count">{previous.rows.length}</span>
+          {t("Các dòng đến giờ", "Rows so far")}{" "}
+          <span className="count">{previous.rows.length}</span>
         </h3>
         <div className="join-input-scroll">
           <DataTable
@@ -52,7 +56,7 @@ export function JoinInputs({ step, previous, hover, onHover }: Props) {
           />
         </div>
       </section>
-      <section aria-label={`Joined table ${joined}`}>
+      <section aria-label={t(`Bảng được nối ${joined}`, `Joined table ${joined}`)}>
         <h3>
           {joined} <span className="count">{right.rows.length}</span>
         </h3>

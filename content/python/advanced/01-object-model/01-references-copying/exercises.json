@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-references-copying-ex-01",
+      "type": "python_code",
+      "title": "Tham chiếu và sao chép dữ liệu lồng nhau",
+      "instructions": "Dòng đầu có điểm đội một, dòng hai có điểm đội hai, dòng ba là điểm mới cho đội một. In bảng gốc và bảng thử.",
+      "difficulty": "hard",
+      "starter_code": "teams = [list(map(int, input().split())), list(map(int, input().split()))]\nnew_score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Sao chép mỗi list con.",
+        "Chỉ thêm vào bản thử."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n15\n20\n",
+      "public_examples": [
+        {
+          "stdin": "10\n15\n20\n",
+          "stdout": "[[10], [15]]\n[[10, 20], [15]]\n"
+        }
+      ]
+    }
+  ]
+}

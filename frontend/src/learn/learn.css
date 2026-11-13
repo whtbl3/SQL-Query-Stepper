@@ -357,87 +357,6 @@
   outline-offset: 2px;
 }
 
-/* ---------- Sign in (spec 043): one small well on the page's ground ---------- */
-
-.sign-in {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding-block: var(--space-2xl);
-}
-
-.sign-in-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  width: min(22.5rem, 100%);
-  padding: var(--space-xl);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
-}
-
-.sign-in-card .wordmark {
-  display: flex;
-}
-
-/* The brand (Brand.tsx): three treads and the wordmark, coloured from the tokens, so the
-   one drawing serves every theme; only the top tread takes the accent. */
-.brand-ink,
-.brand-word {
-  fill: var(--color-text);
-}
-
-.brand-step {
-  fill: var(--color-accent);
-}
-
-.sign-in-card h1 {
-  font-size: var(--text-2xl);
-}
-
-.sign-in-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.sign-in-form .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  color: var(--color-text-2);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-.sign-in-form input {
-  min-height: 44px;
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-line-2);
-  border-radius: var(--radius-control);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--text-md);
-  font-weight: 400;
-}
-
-.sign-in-form input:hover {
-  border-color: var(--color-muted);
-}
-
-.sign-in-form input:focus-visible {
-  border-color: var(--color-accent);
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
-}
-
-.sign-in-error {
-  min-height: 1lh;
-  color: var(--color-error);
-  font-size: var(--text-sm);
-}
-
 /* ---------- Pages ---------- */
 
 .page {
@@ -1358,11 +1277,14 @@
   text-decoration-color: var(--color-accent);
 }
 
+/* A quiz question reads as prose in the body face, a step above the options: a display
+   head this long was hard on the eye (review of spec 048). */
 .ui .question {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  line-height: 1.15;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--color-text);
 }
 
 /* A practice task is prose: it reads in the body face, not as a head. */
@@ -1442,34 +1364,45 @@
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
-/* Answers and checks are status: green for right, coral for wrong. */
+/* Answers and checks are status: a quiet panel edged and dotted in the state's colour
+   (green right, coral wrong); the explanation in ink, the hint a ruled line inside it. */
 .result-note {
+  --state: var(--color-error);
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
   align-self: stretch;
   padding: var(--space-md) var(--space-lg);
+  border: 1px solid color-mix(in oklab, var(--state) 32%, var(--color-line));
   border-radius: var(--radius-card);
-  background: var(--color-error-soft);
+  background-color: color-mix(in oklab, var(--state) 5%, var(--color-surface));
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 
 .result-note.good {
-  background: var(--color-success-soft);
+  --state: var(--color-success);
 }
 
 .result-note h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text);
   font-family: var(--font-body);
   font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: 0;
 }
 
-.result-note.good h3 {
-  color: var(--color-success);
-}
-
-.result-note.bad h3 {
-  color: var(--color-error);
+.result-note h3::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--state);
 }
 
 .result-note .sample ul {
@@ -1479,12 +1412,27 @@
   font-size: var(--text-sm);
 }
 
+.result-note .meta {
+  font-size: var(--text-sm);
+}
+
 .hint-line {
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   font-size: var(--text-sm);
+}
+
+/* Inside a result, the hint is a ruled line, not a box in a box. */
+.result-note .hint-line {
+  margin-top: var(--space-2xs);
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-text-2);
 }
 
 .empty-note {
@@ -1742,15 +1690,133 @@
   line-height: 1.7;
 }
 
+/* The lesson's text reads a step larger than the app's controls. */
+.learn-body {
+  font-size: var(--text-lg);
+}
+
 .learn-body > p,
+.learn-body > .lesson-list,
 .practice > p {
-  max-width: 62ch;
+  max-width: 72ch;
   color: var(--color-text-2);
+}
+
+/* Lesson text (spec 044): a list of short points, and the words the author stresses. */
+.lesson-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: var(--space-lg);
+}
+
+.learn-body strong,
+.quiz-card strong {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 .learn-body > p + p {
   padding-top: var(--space-md);
   border-top: 1px solid var(--color-line);
+}
+
+/* File lessons read as a continuous chapter; rules belong to authored section breaks. */
+.learn-body[data-content-system="v1"] {
+  gap: 0;
+  max-width: 76ch;
+  font-size: clamp(1.04rem, 0.99rem + 0.22vw, 1.16rem);
+  line-height: 1.78;
+}
+
+.learn-body[data-content-system="v1"] > p {
+  max-width: 68ch;
+  margin: 0 0 1.15em;
+  padding: 0;
+  border: 0;
+}
+
+.learn-body[data-content-system="v1"] > .learn-heading {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 1.75em 0 0.55em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+  .unit.file-lesson.with-rail .unit-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .unit.file-lesson.with-rail .learn-contents.rail {
+    position: static;
+    margin: 0;
+    padding: var(--space-md) var(--space-lg) 0;
+  }
+
+  .unit.file-lesson .unit-column {
+    min-width: 0;
+  }
+}
+
+.learn-body[data-content-system="v1"] > h1.learn-heading {
+  font-size: clamp(1.8rem, 1.5rem + 1.2vw, 2.45rem);
+}
+.learn-body[data-content-system="v1"] > h2.learn-heading {
+  font-size: clamp(1.45rem, 1.25rem + 0.65vw, 1.9rem);
+}
+.learn-body[data-content-system="v1"] > h3.learn-heading {
+  font-size: clamp(1.2rem, 1.1rem + 0.35vw, 1.45rem);
+}
+.learn-body[data-content-system="v1"] > .learn-heading:first-child {
+  margin-top: 0;
+}
+.learn-body[data-content-system="v1"] > hr {
+  width: min(100%, 68ch);
+  margin: 2.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.learn-body[data-content-system="v1"] > .lesson-result,
+.learn-body[data-content-system="v1"] > .lesson-note,
+.learn-body[data-content-system="v1"] > figure,
+.learn-body[data-content-system="v1"] > ul,
+.learn-body[data-content-system="v1"] > ol {
+  margin: 0 0 1.6rem;
+}
+
+.learn-body[data-content-system="v1"] .lesson-result {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+.learn-body[data-content-system="v1"] .lesson-result table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+.learn-body[data-content-system="v1"] .lesson-result th,
+.learn-body[data-content-system="v1"] .lesson-result td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.learn-body[data-content-system="v1"] .lesson-result th {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  font-weight: 600;
+}
+.learn-body[data-content-system="v1"] .lesson-result tr:last-child td {
+  border-bottom: 0;
 }
 
 .practice h2 {
@@ -1857,13 +1923,6 @@
   color: var(--color-text);
 }
 
-.outline-items {
-  margin: 0;
-  padding-left: var(--space-lg);
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
 /* The outline's per-lesson progress: one bar and its percentage. */
 .unit-bar {
   display: grid;
@@ -1895,65 +1954,23 @@
   font-size: var(--text-xs);
 }
 
-.review-row .lesson-title {
-  font-weight: 500;
+/* A chapter quiz or practice in the outline (spec 045): its kind after the title. */
+.lesson-row .unit-kind {
+  margin-left: var(--space-sm);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
 }
 
-/* ---------- The cursor spotlight (cards and buttons) ---------- */
-
-/* A soft glacier glow under the cursor, drawn as a background so it never covers text,
-   clipped by the element's own box, fading in and out; spotlight.ts moves it. */
-@property --spot {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
+/* ---------- Focus and the quiet transitions of cards and buttons ---------- */
 
 :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-  /* Off the element until the pointer gives a place: never a fixed spot. */
-  --mx: -999px;
-  --my: -999px;
-  --spot-tint: var(--color-accent);
-  --spot-size: 90px;
-  background-image: radial-gradient(
-    circle var(--spot-size) at var(--mx) var(--my),
-    color-mix(in oklab, var(--spot-tint) calc(var(--spot) * 14%), transparent),
-    transparent 72%
-  );
-  transition:
-    --spot var(--dur-short) var(--ease-out), background-color var(--dur-micro)
-    var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro)
-    var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro)
+    var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 
-.course-card {
-  --spot-size: 150px;
-}
-
-/* On a filled glacier button the glow is a lighter sheen. */
-:is(.ui .btn-primary, .app .primary) {
-  --spot-tint: var(--color-on-strong);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):hover {
-    --spot: 1;
-  }
-}
-
-/* Keyboard focus: a clear ring, and the glow resting in the middle. */
-:is(.ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):focus-visible {
-  --spot: 0.7;
-  --mx: 50%;
-  --my: 50%;
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
+/* Keyboard focus: a clear ring, there at once. */
+:is(.ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary):focus-visible,
 .course-card:has(h3 a:focus-visible) {
-  --spot: 0.7;
-  --mx: 50%;
-  --my: 50%;
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -1962,61 +1979,686 @@
   outline: none;
 }
 
-/* The page-wide spotlight: a fixed layer above the page that only lightens, faint enough
-   that text and borders read through it; it never takes the pointer. */
-.page-spot {
-  /* A lens, as in Cobalt: only a small round of the page lights up under the pointer. On
-     Home it brightens the ground's own grid there (aligned to it, scroll included); on
-     every page a small glacier core sits at the pointer. */
-  --lens: 150px;
-  --lens-line: color-mix(in oklab, var(--color-accent) 30%, transparent);
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  pointer-events: none;
-  opacity: 0;
-  background-image: radial-gradient(
-    70px circle at var(--px, -999px) var(--py, -999px),
-    color-mix(in oklab, var(--color-accent) 12%, transparent),
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    var(--lens) circle at var(--px, -999px) var(--py, -999px),
-    var(--color-text) 0,
-    transparent 100%
-  );
-  mix-blend-mode: screen;
-  transition: opacity 320ms var(--ease-out);
+/* ---------- Locked lessons (spec 043, changed 2026-11-04) ----------
+   Intermediate and Advanced open after signing in; their syllabus stays readable, each
+   row and chip carrying a small padlock in the faint ink. */
+.lock-icon {
+  flex: none;
 }
 
-body:has(.home) .page-spot {
-  background-image: radial-gradient(
-      70px circle at var(--px, -999px) var(--py, -999px),
-      color-mix(in oklab, var(--color-accent) 12%, transparent),
-      transparent 100%
-    ), linear-gradient(var(--lens-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--lens-line) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
-  background-position: 0 0, 0 calc(-1 * var(--sy, 0px)), 0 calc(-1 * var(--sy, 0px));
+.ui .state.locked {
+  color: var(--color-muted);
 }
 
-.page-spot.is-on {
-  opacity: 1;
+.map-chip .chip-lock,
+.course-card .card-lock {
+  display: inline-flex;
+  color: var(--color-muted);
 }
 
-@media (hover: none), (pointer: coarse) {
-  .page-spot {
-    display: none;
+.course-card .card-lock {
+  margin-right: auto;
+  margin-left: var(--space-2xs);
+}
+
+.course-head .locked-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* Signed in, nothing started yet (spec 043): a dashed invitation where the course card will
+   be, beside My Activity; the dash says the place is still empty. */
+.start-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 1px dashed var(--color-line-2);
+  border-radius: var(--radius-card);
+}
+
+.start-card h1 {
+  max-width: none;
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+
+.start-card .meta {
+  margin-top: var(--space-xs);
+}
+
+/* ---------- Figures in lessons (spec 044) ----------
+   A drawing set inline in the text column, coloured by the page's tokens; it scales with
+   the column and never scrolls. Its text is the body face; code labels the code face. */
+.lesson-figure {
+  margin: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: color-mix(in oklab, var(--color-surface) 70%, transparent);
+  overflow: clip;
+}
+
+.figure-drawing {
+  padding: var(--space-md);
+  color: var(--color-text-2);
+}
+
+.figure-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure-drawing svg text {
+  font-family: var(--font-body);
+}
+
+.figure-drawing svg .code {
+  font-family: var(--font-code);
+}
+
+.lesson-figure figcaption {
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.figure-missing {
+  padding: var(--space-lg) var(--space-md);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Sections and contents (spec 044) ----------
+   A section title in the display face; the contents rail beside the text while no Stepper
+   is open, sticky as the lesson scrolls, the section being read lit in glacier. */
+.learn-body > .learn-heading {
+  margin-top: var(--space-lg);
+  scroll-margin-top: var(--space-lg);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.learn-body > .learn-heading:first-of-type {
+  margin-top: 0;
+}
+
+.learn-body > .learn-heading + p {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.unit.with-rail .unit-body {
+  grid-template-columns: 15rem minmax(0, 54rem);
+  justify-content: center;
+  column-gap: var(--space-xl);
+  overflow-y: auto;
+}
+
+.unit.with-rail .unit-column {
+  padding-inline: var(--space-lg);
+  overflow: visible;
+}
+
+/* Where the whole body scrolls (no Stepper open), the text column grows with its content,
+   so its bottom padding comes after the last button rather than at the screen's edge. */
+.unit.with-rail .unit-column,
+.unit.stepper-hidden .unit-column,
+.unit.step-quiz .unit-column,
+.unit:not(.with-stepper) .unit-column {
+  align-self: start;
+  padding-bottom: var(--space-3xl);
+}
+
+.learn-contents.rail {
+  position: sticky;
+  /* It sticks inside the lesson's own scroll box, a little below its top edge. */
+  top: var(--space-lg);
+  align-self: start;
+  margin-top: var(--space-lg);
+  padding: 0 0 var(--space-xl) var(--space-md);
+}
+
+.contents-title {
+  margin-bottom: var(--space-md);
+  color: var(--color-muted);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.contents-list {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--color-line);
+}
+
+.contents-list button {
+  display: block;
+  width: 100%;
+  margin-left: -1px;
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.contents-list button:hover {
+  color: var(--color-text);
+}
+
+.contents-list button[aria-current="location"] {
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.contents-list button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.learn-tools {
+  justify-content: space-between;
+}
+
+.learn-tools > .btn {
+  margin-left: auto;
+}
+
+.learn-contents.folded {
+  position: relative;
+}
+
+.learn-contents.folded .contents-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  width: 16rem;
+  padding: var(--space-xs) 0;
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-2);
+}
+
+.learn-contents.folded .contents-list button {
+  margin-left: 0;
+}
+
+/* ---------- The author's own blocks (2026-11-04) ----------
+   An aside set apart with a rule; a table in the text, ruled like the Stepper's; lines
+   shown as written; and what an exercise's result shows, once solved. */
+.lesson-note {
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 72ch;
+  padding: var(--space-md) var(--space-lg);
+  border-left: 2px solid var(--color-accent);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background-color: var(--color-accent-soft);
+  color: var(--color-text-2);
+}
+
+.lesson-note p {
+  margin: 0;
+}
+
+.lesson-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.lesson-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.lesson-table th,
+.lesson-table td {
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lesson-table th {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.lesson-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lesson-table td {
+  color: var(--color-text-2);
+}
+
+.lesson-table td.is-null {
+  color: var(--color-faint);
+  font-style: italic;
+}
+
+.lesson-plain {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  overflow-x: auto;
+  border: 1px dashed var(--color-line-2);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg);
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.question.task {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.question.task p {
+  margin: 0;
+}
+
+.exercise-explain {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.exercise-explain h3 {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.exercise-explain p {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+/* SQL in a lesson's text (2026-11-04), coloured as in the editor. */
+.lesson-sql {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.sx-keyword {
+  color: var(--syntax-keyword);
+  font-weight: 600;
+}
+
+.sx-string {
+  color: var(--syntax-string);
+}
+
+.sx-number {
+  color: var(--syntax-number);
+}
+
+.sx-punct {
+  color: var(--syntax-punct);
+}
+
+.sx-fn {
+  color: var(--syntax-fn);
+}
+
+.sx-comment {
+  color: var(--color-muted);
+}
+
+/* ---------- The courses' content (spec 047) ----------
+   Reading time under a unit's title; a stated result under its query; where a chapter
+   quiz's question comes from; a worked example's solution. */
+.reading-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-left: var(--space-sm);
+  color: var(--color-muted);
+}
+
+.clock-icon {
+  flex: none;
+}
+
+.lesson-result {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: calc(var(--space-xs) * -1);
+}
+
+.table-more {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.question-from {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.question-more {
+  color: var(--color-text-2);
+}
+
+.question-after,
+.unit-intro {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.unit-intro {
+  margin-bottom: var(--space-lg);
+  color: var(--color-text-2);
+}
+
+.exercise-explain.worked {
+  gap: var(--space-sm);
+}
+
+/* Questions about an exercise's result (2026-11-05), once its query is right. */
+.result-questions {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.result-questions h3 {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.result-question {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.result-question legend {
+  padding: 0;
+  color: var(--color-text);
+}
+
+.result-question input[type="text"] {
+  max-width: 16rem;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-line-2);
+  border-radius: var(--radius-control);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.result-question input[type="text"]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.result-question.is-right input[type="text"],
+.result-question.is-right .chosen {
+  border-color: var(--color-success);
+}
+
+.result-question.is-wrong input[type="text"] {
+  border-color: var(--color-error);
+}
+
+/* An exercise's wanted result and its tables' schema (spec 048). */
+.expected,
+.schemas,
+.schema {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.schemas {
+  gap: var(--space-md);
+}
+
+.expected h3 {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.schema-name {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.schema .lesson-table table {
+  font-size: var(--text-sm);
+}
+
+.schema .lesson-table td:nth-child(2) {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+
+/* ---------- A unit finished (review of spec 048) ----------
+   The mark draws itself once when the last step is done; opened again, it is simply there. */
+.unit-complete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-card);
+  background: var(--color-success-soft);
+}
+
+.unit-complete h2 {
+  font-size: var(--text-xl);
+  font-weight: 400;
+}
+
+.unit-complete p {
+  display: grid;
+  color: var(--color-text);
+}
+
+.complete-steps {
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+}
+
+.complete-mark {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.complete-ring,
+.complete-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+:root[data-motion="on"] .unit-complete.fresh {
+  animation: complete-in var(--dur-short) var(--ease-out) both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-ring {
+  animation: complete-draw 600ms var(--ease-out) 120ms both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-tick {
+  animation: complete-draw 360ms var(--ease-out) 620ms both;
+}
+
+:root[data-motion="on"] .unit-complete.fresh .complete-mark {
+  animation: complete-pop 420ms var(--ease-out) 900ms both;
+}
+
+@keyframes complete-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
   }
 }
 
-/* Reduced motion: no page-wide layer, no fades; a local glow still sits under the pointer. */
+@keyframes complete-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes complete-pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .page-spot {
-    display: none;
+  .unit-complete.fresh,
+  .unit-complete.fresh :is(.complete-ring, .complete-tick, .complete-mark) {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .unit-complete {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  :is(.course-card, .ui .btn, .pills button, .pill-nav a, .tabs a, .app .primary) {
-    transition: none;
+  .unit-complete .btn {
+    grid-column: 1 / -1;
   }
+}
+
+/* ---------- Schema viewer: one ruled table per table of the database ---------- */
+.schema-viewer {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 100%;
+  margin: 0 0 1.6rem;
+}
+
+.schema-table {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.schema-table header h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.schema-table header p,
+.schema-viewer .meta,
+.schema-relations ul {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.schema-table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.schema-key {
+  display: inline-block;
+  margin-right: var(--space-xs);
+  padding: 0 0.4em;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.8em;
+}
+
+.schema-relations ul {
+  padding-left: 1.2rem;
+}
+
+/* Lesson language (spec 060): VI | EN on the head's right side, the same pill pair as a
+   modeling exercise's (practice.css .modeling-head .iv-language). */
+.lang-switch {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+.ui .lang-switch button {
+  min-width: 40px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-muted);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .lang-switch button:hover {
+  color: var(--color-text);
+}
+.ui .lang-switch button[aria-pressed="true"] {
+  background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 14%, transparent));
+  color: var(--color-accent);
+}
+.ui .lang-switch button:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-accent));
+  outline-offset: 1px;
+}
+.unit-back:has(.lang-switch) {
+  align-items: center;
 }

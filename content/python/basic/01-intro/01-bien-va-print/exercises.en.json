@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-variables-ex-01",
+      "type": "python_code",
+      "title": "Names, Values, and Objects",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read two integers on separate lines, the starting score and the bonus. Print the old and new scores on separate lines.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\nbonus = int(input())\npass  # TODO\n",
+      "hints": [
+        "Bind a second name before reassigning.",
+        "Add the bonus to the current score."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n5\n",
+      "public_examples": [
+        {
+          "stdin": "10\n5\n",
+          "stdout": "10\n15\n"
+        }
+      ]
+    }
+  ]
+}

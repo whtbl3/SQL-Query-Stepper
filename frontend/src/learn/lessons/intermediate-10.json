@@ -1,0 +1,1466 @@
+{
+  "unit": "intermediate-10",
+  "legacy": true,
+  "quiz": {
+    "intro": [
+      {
+        "text": "Bạn vừa đi qua chín bài học về `JOIN`: các kiểu quan hệ giữa bảng và khóa nối, `INNER JOIN`, `LEFT JOIN` và `RIGHT JOIN`, cái bẫy `ON` so với `WHERE`, nối nhiều bảng, self join, `CROSS JOIN`, và cuối cùng là bẫy nhân dòng. Bài quiz này gom lại câu hỏi của từng bài để bạn ôn tập, rồi kết thúc bằng vài câu hỏi tổng hợp, mỗi câu cần đến kiến thức của nhiều bài cùng lúc."
+      }
+    ],
+    "questions": [
+      {
+        "from": "I01 · Quan hệ một–nhiều, nhiều–nhiều; khóa nối",
+        "question": "Quan hệ giữa `customers` và `orders` là gì?",
+        "options": [
+          {
+            "text": "Một–một",
+            "why": "Mỗi đơn thuộc về đúng một khách, qua cột `orders.customer_id`; một khách có thể có nhiều đơn."
+          },
+          {
+            "text": "Một–nhiều: một khách có nhiều đơn hàng",
+            "correct": true,
+            "why": "Mỗi đơn thuộc về đúng một khách, qua cột `orders.customer_id`; một khách có thể có nhiều đơn."
+          },
+          {
+            "text": "Nhiều–nhiều",
+            "why": "Mỗi đơn thuộc về đúng một khách, qua cột `orders.customer_id`; một khách có thể có nhiều đơn."
+          },
+          {
+            "text": "Không có quan hệ",
+            "why": "Mỗi đơn thuộc về đúng một khách, qua cột `orders.customer_id`; một khách có thể có nhiều đơn."
+          }
+        ]
+      },
+      {
+        "from": "I01 · Quan hệ một–nhiều, nhiều–nhiều; khóa nối",
+        "question": "Khóa ngoại của quan hệ \"phòng ban – nhân viên\" nằm ở bảng nào?",
+        "options": [
+          {
+            "text": "`departments`",
+            "why": "Khóa ngoại nằm ở phía \"nhiều\": mỗi nhân viên ghi `department_id` của phòng mình."
+          },
+          {
+            "text": "`employees`",
+            "correct": true,
+            "why": "Khóa ngoại nằm ở phía \"nhiều\": mỗi nhân viên ghi `department_id` của phòng mình."
+          },
+          {
+            "text": "Cả hai bảng",
+            "why": "Khóa ngoại nằm ở phía \"nhiều\": mỗi nhân viên ghi `department_id` của phòng mình."
+          },
+          {
+            "text": "Một bảng trung gian",
+            "why": "Khóa ngoại nằm ở phía \"nhiều\": mỗi nhân viên ghi `department_id` của phòng mình."
+          }
+        ]
+      },
+      {
+        "from": "I01 · Quan hệ một–nhiều, nhiều–nhiều; khóa nối",
+        "question": "Quan hệ nhiều–nhiều giữa `orders` và `products` được lưu như thế nào?",
+        "options": [
+          {
+            "text": "Bằng cột `product_id` trong bảng `orders`",
+            "why": "Cách A chỉ lưu được một sản phẩm cho mỗi đơn; cách B chỉ lưu được một đơn cho mỗi sản phẩm. Bảng trung gian lưu được mọi cặp."
+          },
+          {
+            "text": "Bằng cột `order_id` trong bảng `products`",
+            "why": "Cách A chỉ lưu được một sản phẩm cho mỗi đơn; cách B chỉ lưu được một đơn cho mỗi sản phẩm. Bảng trung gian lưu được mọi cặp."
+          },
+          {
+            "text": "Bằng bảng trung gian `order_items`, có cả `order_id` và `product_id`",
+            "correct": true,
+            "why": "Cách A chỉ lưu được một sản phẩm cho mỗi đơn; cách B chỉ lưu được một đơn cho mỗi sản phẩm. Bảng trung gian lưu được mọi cặp."
+          },
+          {
+            "text": "Không lưu được trong database",
+            "why": "Cách A chỉ lưu được một sản phẩm cho mỗi đơn; cách B chỉ lưu được một đơn cho mỗi sản phẩm. Bảng trung gian lưu được mọi cặp."
+          }
+        ]
+      },
+      {
+        "from": "I01 · Quan hệ một–nhiều, nhiều–nhiều; khóa nối",
+        "question": "Sản phẩm 8 xuất hiện trong 5 dòng hàng, mỗi dòng thuộc một đơn khác nhau. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(DISTINCT order_id) AS so_don\nFROM order_items\nWHERE product_id = 8;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Có 5 đơn khác nhau chứa sản phẩm 8. Số 6 là tổng số chiếc bán ra, vì có một đơn mua 2 chiếc."
+          },
+          {
+            "text": "5",
+            "correct": true,
+            "why": "Có 5 đơn khác nhau chứa sản phẩm 8. Số 6 là tổng số chiếc bán ra, vì có một đơn mua 2 chiếc."
+          },
+          {
+            "text": "6",
+            "why": "Có 5 đơn khác nhau chứa sản phẩm 8. Số 6 là tổng số chiếc bán ra, vì có một đơn mua 2 chiếc."
+          },
+          {
+            "text": "38",
+            "why": "Có 5 đơn khác nhau chứa sản phẩm 8. Số 6 là tổng số chiếc bán ra, vì có một đơn mua 2 chiếc."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_don"], ["5"]]
+          }
+        ]
+      },
+      {
+        "from": "I01 · Quan hệ một–nhiều, nhiều–nhiều; khóa nối",
+        "question": "Vì sao không nên lưu tên và email của khách hàng trực tiếp trong mỗi dòng của bảng `orders`?",
+        "options": [
+          {
+            "text": "Vì bảng `orders` không có chỗ cho cột chuỗi",
+            "why": "Tách thông tin khách hàng ra bảng riêng giúp mỗi sự thật chỉ được lưu một lần."
+          },
+          {
+            "text": "Vì thông tin sẽ bị lặp lại ở nhiều đơn, và khi cần sửa, rất dễ sửa sót gây mâu thuẫn",
+            "correct": true,
+            "why": "Tách thông tin khách hàng ra bảng riêng giúp mỗi sự thật chỉ được lưu một lần."
+          },
+          {
+            "text": "Vì làm vậy thì không đếm được số đơn",
+            "why": "Tách thông tin khách hàng ra bảng riêng giúp mỗi sự thật chỉ được lưu một lần."
+          },
+          {
+            "text": "Vì SQL không cho phép",
+            "why": "Tách thông tin khách hàng ra bảng riêng giúp mỗi sự thật chỉ được lưu một lần."
+          }
+        ]
+      },
+      {
+        "from": "I02 · INNER JOIN",
+        "question": "Mỗi đơn hàng thuộc về đúng một khách, và có tất cả 38 đơn. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT o.order_id, c.full_name\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id;",
+        "options": [
+          {
+            "text": "15",
+            "why": "Mỗi đơn được ghép với đúng một khách, nên số dòng bằng số đơn. Con số 570 = 38 × 15 là kết quả khi ghép mọi đơn với mọi khách, như bạn sẽ thấy ở bài I08."
+          },
+          {
+            "text": "38",
+            "correct": true,
+            "why": "Mỗi đơn được ghép với đúng một khách, nên số dòng bằng số đơn. Con số 570 = 38 × 15 là kết quả khi ghép mọi đơn với mọi khách, như bạn sẽ thấy ở bài I08."
+          },
+          {
+            "text": "570",
+            "why": "Mỗi đơn được ghép với đúng một khách, nên số dòng bằng số đơn. Con số 570 = 38 × 15 là kết quả khi ghép mọi đơn với mọi khách, như bạn sẽ thấy ở bài I08."
+          },
+          {
+            "text": "11",
+            "why": "Mỗi đơn được ghép với đúng một khách, nên số dòng bằng số đơn. Con số 570 = 38 × 15 là kết quả khi ghép mọi đơn với mọi khách, như bạn sẽ thấy ở bài I08."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["order_id", "full_name"],
+              ["1", "Nguyễn Văn An"],
+              ["2", "trần thị bình"],
+              ["3", "Lê Văn Cường"]
+            ],
+            "more": 35
+          }
+        ]
+      },
+      {
+        "from": "I02 · INNER JOIN",
+        "question": "Câu lệnh nối `orders` và `customers` báo lỗi \"Ambiguous reference to column name customer_id\". Cách sửa nào đúng?",
+        "options": [
+          {
+            "text": "Đổi tên cột trong bảng",
+            "why": "Hai bảng cùng có cột `customer_id`, nên hệ thống cần biết bạn muốn cột nào."
+          },
+          {
+            "text": "Ghi rõ `o.customer_id` hoặc `c.customer_id`",
+            "correct": true,
+            "why": "Hai bảng cùng có cột `customer_id`, nên hệ thống cần biết bạn muốn cột nào."
+          },
+          {
+            "text": "Bỏ điều kiện `ON`",
+            "why": "Hai bảng cùng có cột `customer_id`, nên hệ thống cần biết bạn muốn cột nào."
+          },
+          {
+            "text": "Dùng `SELECT *`",
+            "why": "Hai bảng cùng có cột `customer_id`, nên hệ thống cần biết bạn muốn cột nào."
+          }
+        ]
+      },
+      {
+        "from": "I02 · INNER JOIN",
+        "question": "Khách hàng số 11 chưa có đơn nào. Trong kết quả của `orders o JOIN customers c ON o.customer_id = c.customer_id`, khách 11 xuất hiện bao nhiêu lần?",
+        "options": [
+          {
+            "text": "0",
+            "correct": true,
+            "why": "`INNER JOIN` chỉ giữ những cặp dòng khớp nhau. Khách 11 không khớp với đơn nào nên không xuất hiện. Cách B là hành vi của `LEFT JOIN`, bài tiếp theo."
+          },
+          {
+            "text": "1, với các cột đơn hàng là `NULL`",
+            "why": "`INNER JOIN` chỉ giữ những cặp dòng khớp nhau. Khách 11 không khớp với đơn nào nên không xuất hiện. Cách B là hành vi của `LEFT JOIN`, bài tiếp theo."
+          },
+          {
+            "text": "38",
+            "why": "`INNER JOIN` chỉ giữ những cặp dòng khớp nhau. Khách 11 không khớp với đơn nào nên không xuất hiện. Cách B là hành vi của `LEFT JOIN`, bài tiếp theo."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "`INNER JOIN` chỉ giữ những cặp dòng khớp nhau. Khách 11 không khớp với đơn nào nên không xuất hiện. Cách B là hành vi của `LEFT JOIN`, bài tiếp theo."
+          }
+        ]
+      },
+      {
+        "from": "I02 · INNER JOIN",
+        "question": "Danh mục 6 (Điện thoại) có 2 sản phẩm. Câu lệnh sau trả về gì?",
+        "sql": "SELECT p.product_name, c.category_name\nFROM products p\nJOIN categories c ON p.category_id = c.category_id\nWHERE c.category_name = 'Điện thoại';",
+        "options": [
+          {
+            "text": "1 dòng \"Điện thoại\"",
+            "why": "Sau khi nối, `WHERE` lọc được theo cột của bất kỳ bảng nào trong bảng ghép."
+          },
+          {
+            "text": "2 dòng, mỗi dòng một điện thoại kèm tên danh mục",
+            "correct": true,
+            "why": "Sau khi nối, `WHERE` lọc được theo cột của bất kỳ bảng nào trong bảng ghép."
+          },
+          {
+            "text": "20 dòng",
+            "why": "Sau khi nối, `WHERE` lọc được theo cột của bất kỳ bảng nào trong bảng ghép."
+          },
+          {
+            "text": "Báo lỗi vì lọc theo cột của bảng thứ hai",
+            "why": "Sau khi nối, `WHERE` lọc được theo cột của bất kỳ bảng nào trong bảng ghép."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "category_name"],
+              ["Điện thoại Nova 5", "Điện thoại"],
+              ["Điện thoại Nova 5 Pro", "Điện thoại"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "I02 · INNER JOIN",
+        "question": "Câu lệnh `... JOIN customers c ON o.order_id = c.customer_id` chạy được và trả về 15 dòng. Nhận định nào đúng?",
+        "options": [
+          {
+            "text": "Câu lệnh đúng, vì không báo lỗi",
+            "why": "Khóa nối phải là cặp cột có cùng ý nghĩa. Hệ thống không phát hiện được lỗi logic này."
+          },
+          {
+            "text": "Câu lệnh sai: nó ghép đơn với khách theo mã đơn, không theo người mua",
+            "correct": true,
+            "why": "Khóa nối phải là cặp cột có cùng ý nghĩa. Hệ thống không phát hiện được lỗi logic này."
+          },
+          {
+            "text": "Câu lệnh đúng nhưng chậm",
+            "why": "Khóa nối phải là cặp cột có cùng ý nghĩa. Hệ thống không phát hiện được lỗi logic này."
+          },
+          {
+            "text": "Câu lệnh tương đương với nối theo `customer_id`",
+            "why": "Khóa nối phải là cặp cột có cùng ý nghĩa. Hệ thống không phát hiện được lỗi logic này."
+          }
+        ]
+      },
+      {
+        "from": "I03 · LEFT JOIN",
+        "question": "Có 15 khách hàng; 11 khách có tổng cộng 38 đơn, 4 khách chưa có đơn nào. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT c.customer_id, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id;",
+        "options": [
+          {
+            "text": "15",
+            "why": "38 dòng ghép cho các đơn hàng, cộng 4 dòng cho 4 khách chưa mua, với `order_id` là `NULL`."
+          },
+          {
+            "text": "38",
+            "why": "38 dòng ghép cho các đơn hàng, cộng 4 dòng cho 4 khách chưa mua, với `order_id` là `NULL`."
+          },
+          {
+            "text": "42",
+            "correct": true,
+            "why": "38 dòng ghép cho các đơn hàng, cộng 4 dòng cho 4 khách chưa mua, với `order_id` là `NULL`."
+          },
+          {
+            "text": "570",
+            "why": "38 dòng ghép cho các đơn hàng, cộng 4 dòng cho 4 khách chưa mua, với `order_id` là `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id", "order_id"], ["1", "1"], ["2", "2"], ["3", "3"]],
+            "more": 39
+          }
+        ]
+      },
+      {
+        "from": "I03 · LEFT JOIN",
+        "question": "Khách 11 chưa có đơn nào. Trong kết quả dưới đây, `a` và `b` bằng bao nhiêu?",
+        "sql": "SELECT c.customer_id, COUNT(*) AS a, COUNT(o.order_id) AS b\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id = 11\nGROUP BY c.customer_id;",
+        "options": [
+          {
+            "text": "a = 0, b = 0",
+            "why": "Khách 11 có một dòng ghép, toàn `NULL` ở phía đơn hàng: `COUNT(*)` đếm dòng đó, còn `COUNT(o.order_id)` thì bỏ qua `NULL`."
+          },
+          {
+            "text": "a = 1, b = 0",
+            "correct": true,
+            "why": "Khách 11 có một dòng ghép, toàn `NULL` ở phía đơn hàng: `COUNT(*)` đếm dòng đó, còn `COUNT(o.order_id)` thì bỏ qua `NULL`."
+          },
+          {
+            "text": "a = 1, b = 1",
+            "why": "Khách 11 có một dòng ghép, toàn `NULL` ở phía đơn hàng: `COUNT(*)` đếm dòng đó, còn `COUNT(o.order_id)` thì bỏ qua `NULL`."
+          },
+          {
+            "text": "a = 0, b = 1",
+            "why": "Khách 11 có một dòng ghép, toàn `NULL` ở phía đơn hàng: `COUNT(*)` đếm dòng đó, còn `COUNT(o.order_id)` thì bỏ qua `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id", "a", "b"], ["11", "1", "0"]]
+          }
+        ]
+      },
+      {
+        "from": "I03 · LEFT JOIN",
+        "question": "Bạn muốn danh sách **mọi sản phẩm** kèm tên nhà cung cấp, kể cả sản phẩm chưa rõ nhà cung cấp. Câu lệnh nào đúng?",
+        "options": [
+          {
+            "text": "`FROM suppliers s LEFT JOIN products p ON p.supplier_id = s.supplier_id`",
+            "why": "Bảng cần giữ đủ (`products`) phải đứng trước. A giữ đủ nhà cung cấp; C làm mất sản phẩm chưa rõ nhà cung cấp; D sai khóa nối."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN suppliers s ON p.supplier_id = s.supplier_id`",
+            "correct": true,
+            "why": "Bảng cần giữ đủ (`products`) phải đứng trước. A giữ đủ nhà cung cấp; C làm mất sản phẩm chưa rõ nhà cung cấp; D sai khóa nối."
+          },
+          {
+            "text": "`FROM products p JOIN suppliers s ON p.supplier_id = s.supplier_id`",
+            "why": "Bảng cần giữ đủ (`products`) phải đứng trước. A giữ đủ nhà cung cấp; C làm mất sản phẩm chưa rõ nhà cung cấp; D sai khóa nối."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN suppliers s ON p.product_id = s.supplier_id`",
+            "why": "Bảng cần giữ đủ (`products`) phải đứng trước. A giữ đủ nhà cung cấp; C làm mất sản phẩm chưa rõ nhà cung cấp; D sai khóa nối."
+          }
+        ]
+      },
+      {
+        "from": "I03 · LEFT JOIN",
+        "question": "Với `departments LEFT JOIN employees`, thực tập sinh chưa được phân phòng có xuất hiện trong kết quả không?",
+        "options": [
+          {
+            "text": "Có, với tên phòng là `NULL`",
+            "why": "`LEFT JOIN` giữ đủ dòng của bảng trái. Một nhân viên không khớp với phòng nào thì không có chỗ trong kết quả."
+          },
+          {
+            "text": "Không, vì bảng được giữ đủ là `departments`",
+            "correct": true,
+            "why": "`LEFT JOIN` giữ đủ dòng của bảng trái. Một nhân viên không khớp với phòng nào thì không có chỗ trong kết quả."
+          },
+          {
+            "text": "Có, và được ghép với mọi phòng",
+            "why": "`LEFT JOIN` giữ đủ dòng của bảng trái. Một nhân viên không khớp với phòng nào thì không có chỗ trong kết quả."
+          },
+          {
+            "text": "Tùy hệ quản trị",
+            "why": "`LEFT JOIN` giữ đủ dòng của bảng trái. Một nhân viên không khớp với phòng nào thì không có chỗ trong kết quả."
+          }
+        ]
+      },
+      {
+        "from": "I03 · LEFT JOIN",
+        "question": "Sau `customers c LEFT JOIN orders o`, biểu thức nào đếm đúng số đơn của mỗi khách, kể cả những khách có 0 đơn?",
+        "options": [
+          {
+            "text": "`COUNT(*)`",
+            "why": "Chỉ cột của bảng phải mới là `NULL` ở những khách chưa mua. A và B đều cho ra 1 với những khách này."
+          },
+          {
+            "text": "`COUNT(c.customer_id)`",
+            "why": "Chỉ cột của bảng phải mới là `NULL` ở những khách chưa mua. A và B đều cho ra 1 với những khách này."
+          },
+          {
+            "text": "`COUNT(o.order_id)`",
+            "correct": true,
+            "why": "Chỉ cột của bảng phải mới là `NULL` ở những khách chưa mua. A và B đều cho ra 1 với những khách này."
+          },
+          {
+            "text": "`SUM(o.order_id)`",
+            "why": "Chỉ cột của bảng phải mới là `NULL` ở những khách chưa mua. A và B đều cho ra 1 với những khách này."
+          }
+        ]
+      },
+      {
+        "from": "I04 · RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN",
+        "question": "`orders o RIGHT JOIN customers c ON o.customer_id = c.customer_id` tương đương với câu nào?",
+        "options": [
+          {
+            "text": "`orders o LEFT JOIN customers c ON o.customer_id = c.customer_id`",
+            "why": "Đổi chỗ hai bảng và đổi `RIGHT` thành `LEFT`; điều kiện `ON` giữ nguyên."
+          },
+          {
+            "text": "`customers c LEFT JOIN orders o ON o.customer_id = c.customer_id`",
+            "correct": true,
+            "why": "Đổi chỗ hai bảng và đổi `RIGHT` thành `LEFT`; điều kiện `ON` giữ nguyên."
+          },
+          {
+            "text": "`customers c JOIN orders o ON o.customer_id = c.customer_id`",
+            "why": "Đổi chỗ hai bảng và đổi `RIGHT` thành `LEFT`; điều kiện `ON` giữ nguyên."
+          },
+          {
+            "text": "`orders o JOIN customers c ON o.customer_id = c.customer_id`",
+            "why": "Đổi chỗ hai bảng và đổi `RIGHT` thành `LEFT`; điều kiện `ON` giữ nguyên."
+          }
+        ]
+      },
+      {
+        "from": "I04 · RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN",
+        "question": "16 nhân viên có phòng ban, 1 thực tập sinh chưa có phòng, và phòng Pháp chế chưa có ai. Câu lệnh sau trả về gì?",
+        "sql": "SELECT e.full_name, d.department_name\nFROM employees e\nRIGHT JOIN departments d ON e.department_id = d.department_id;",
+        "options": [
+          {
+            "text": "16 dòng",
+            "why": "Giữ đủ phòng ban: 16 dòng ghép, cộng 1 dòng cho phòng Pháp chế. Thực tập sinh bị bỏ, vì không khớp với phòng nào."
+          },
+          {
+            "text": "17 dòng, có dòng Pháp chế với `full_name` là `NULL`",
+            "correct": true,
+            "why": "Giữ đủ phòng ban: 16 dòng ghép, cộng 1 dòng cho phòng Pháp chế. Thực tập sinh bị bỏ, vì không khớp với phòng nào."
+          },
+          {
+            "text": "17 dòng, có thực tập sinh với `department_name` là `NULL`",
+            "why": "Giữ đủ phòng ban: 16 dòng ghép, cộng 1 dòng cho phòng Pháp chế. Thực tập sinh bị bỏ, vì không khớp với phòng nào."
+          },
+          {
+            "text": "18 dòng",
+            "why": "Giữ đủ phòng ban: 16 dòng ghép, cộng 1 dòng cho phòng Pháp chế. Thực tập sinh bị bỏ, vì không khớp với phòng nào."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "department_name"],
+              ["Nguyễn Minh Quân", "Ban Giám đốc"],
+              ["Trần Thu Hà", "Kinh doanh"],
+              ["Lê Hoàng Nam", "Kỹ thuật"]
+            ],
+            "more": 14
+          }
+        ]
+      },
+      {
+        "from": "I04 · RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN",
+        "question": "Vì sao khóa học khuyên dùng `LEFT JOIN` thay vì `RIGHT JOIN`?",
+        "options": [
+          {
+            "text": "Vì `RIGHT JOIN` chạy chậm hơn",
+            "why": "Khi viết đúng, hai cách cho cùng một kết quả; lý do là để dễ đọc và dễ bảo trì. `RIGHT JOIN` có trong chuẩn SQL."
+          },
+          {
+            "text": "Vì `RIGHT JOIN` cho kết quả sai",
+            "why": "Khi viết đúng, hai cách cho cùng một kết quả; lý do là để dễ đọc và dễ bảo trì. `RIGHT JOIN` có trong chuẩn SQL."
+          },
+          {
+            "text": "Vì đặt bảng cần giữ đủ lên đầu giúp câu lệnh dễ đọc, nhất là khi có nhiều bảng",
+            "correct": true,
+            "why": "Khi viết đúng, hai cách cho cùng một kết quả; lý do là để dễ đọc và dễ bảo trì. `RIGHT JOIN` có trong chuẩn SQL."
+          },
+          {
+            "text": "Vì `RIGHT JOIN` không có trong chuẩn SQL",
+            "why": "Khi viết đúng, hai cách cho cùng một kết quả; lý do là để dễ đọc và dễ bảo trì. `RIGHT JOIN` có trong chuẩn SQL."
+          }
+        ]
+      },
+      {
+        "from": "I04 · RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN",
+        "question": "Đổi `FROM reviews r RIGHT JOIN products p ON r.product_id = p.product_id` sang `LEFT JOIN`:",
+        "options": [
+          {
+            "text": "`FROM reviews r LEFT JOIN products p ON r.product_id = p.product_id`",
+            "why": "Bảng được giữ đủ là `products`, nên nó được đưa lên đầu; khóa nối giữ nguyên."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id`",
+            "correct": true,
+            "why": "Bảng được giữ đủ là `products`, nên nó được đưa lên đầu; khóa nối giữ nguyên."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN reviews r ON r.review_id = p.product_id`",
+            "why": "Bảng được giữ đủ là `products`, nên nó được đưa lên đầu; khóa nối giữ nguyên."
+          },
+          {
+            "text": "`FROM reviews r LEFT JOIN products p ON p.product_id = r.review_id`",
+            "why": "Bảng được giữ đủ là `products`, nên nó được đưa lên đầu; khóa nối giữ nguyên."
+          }
+        ]
+      },
+      {
+        "from": "I04 · RIGHT JOIN và khi nào đổi chiều thành LEFT JOIN",
+        "question": "Câu lệnh `A LEFT JOIN B ON ... RIGHT JOIN C ON ...` cuối cùng giữ đủ dòng của bảng nào?",
+        "options": [
+          {
+            "text": "A",
+            "why": "Các phép nối được xử lý từ trái sang phải; phép `RIGHT JOIN` sau cùng giữ đủ C, và có thể làm mất dòng của A."
+          },
+          {
+            "text": "B",
+            "why": "Các phép nối được xử lý từ trái sang phải; phép `RIGHT JOIN` sau cùng giữ đủ C, và có thể làm mất dòng của A."
+          },
+          {
+            "text": "C",
+            "correct": true,
+            "why": "Các phép nối được xử lý từ trái sang phải; phép `RIGHT JOIN` sau cùng giữ đủ C, và có thể làm mất dòng của A."
+          },
+          {
+            "text": "Cả ba bảng",
+            "why": "Các phép nối được xử lý từ trái sang phải; phép `RIGHT JOIN` sau cùng giữ đủ C, và có thể làm mất dòng của A."
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Vì sao câu lệnh `customers c LEFT JOIN orders o ON … WHERE o.status = 'delivered'` làm mất những khách chưa mua?",
+        "options": [
+          {
+            "text": "Vì `LEFT JOIN` không giữ được những khách chưa mua",
+            "why": "`JOIN` chạy trước và có giữ những khách chưa mua, với các cột đơn hàng là `NULL`; sau đó `WHERE` loại họ. C sai vì `WHERE` chạy **sau** `JOIN`."
+          },
+          {
+            "text": "Vì với những khách đó, `o.status` là `NULL`, điều kiện `WHERE` không đúng nên dòng bị loại",
+            "correct": true,
+            "why": "`JOIN` chạy trước và có giữ những khách chưa mua, với các cột đơn hàng là `NULL`; sau đó `WHERE` loại họ. C sai vì `WHERE` chạy **sau** `JOIN`."
+          },
+          {
+            "text": "Vì `WHERE` chạy trước `JOIN`",
+            "why": "`JOIN` chạy trước và có giữ những khách chưa mua, với các cột đơn hàng là `NULL`; sau đó `WHERE` loại họ. C sai vì `WHERE` chạy **sau** `JOIN`."
+          },
+          {
+            "text": "Vì phải dùng `HAVING` thay cho `WHERE`",
+            "why": "`JOIN` chạy trước và có giữ những khách chưa mua, với các cột đơn hàng là `NULL`; sau đó `WHERE` loại họ. C sai vì `WHERE` chạy **sau** `JOIN`."
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Có 20 sản phẩm; 7 sản phẩm có ít nhất một đánh giá 5 sao. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT p.product_id, COUNT(r.review_id) AS so_5_sao\nFROM products p\nLEFT JOIN reviews r ON r.product_id = p.product_id\nWHERE r.rating = 5\nGROUP BY p.product_id;",
+        "options": [
+          {
+            "text": "20",
+            "why": "`WHERE r.rating = 5` loại mọi sản phẩm không có đánh giá 5 sao, kể cả những sản phẩm chưa có đánh giá nào. `LEFT JOIN` lúc này hoạt động như `INNER JOIN`."
+          },
+          {
+            "text": "7",
+            "correct": true,
+            "why": "`WHERE r.rating = 5` loại mọi sản phẩm không có đánh giá 5 sao, kể cả những sản phẩm chưa có đánh giá nào. `LEFT JOIN` lúc này hoạt động như `INNER JOIN`."
+          },
+          {
+            "text": "13",
+            "why": "`WHERE r.rating = 5` loại mọi sản phẩm không có đánh giá 5 sao, kể cả những sản phẩm chưa có đánh giá nào. `LEFT JOIN` lúc này hoạt động như `INNER JOIN`."
+          },
+          {
+            "text": "0",
+            "why": "`WHERE r.rating = 5` loại mọi sản phẩm không có đánh giá 5 sao, kể cả những sản phẩm chưa có đánh giá nào. `LEFT JOIN` lúc này hoạt động như `INNER JOIN`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_id", "so_5_sao"], ["1", "1"], ["6", "1"], ["7", "1"]],
+            "more": 4
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Vẫn dữ liệu như Câu 2, nhưng điều kiện chuyển lên `ON`. Kết quả là gì?",
+        "sql": "SELECT p.product_id, COUNT(r.review_id) AS so_5_sao\nFROM products p\nLEFT JOIN reviews r ON r.product_id = p.product_id AND r.rating = 5\nGROUP BY p.product_id;",
+        "options": [
+          {
+            "text": "20 dòng, trong đó 13 sản phẩm có `so_5_sao` bằng 0",
+            "correct": true,
+            "why": "Mọi sản phẩm được giữ, nhưng chỉ đánh giá 5 sao mới được ghép. 13 sản phẩm không có đánh giá 5 sao nào có số đếm bằng 0."
+          },
+          {
+            "text": "7 dòng",
+            "why": "Mọi sản phẩm được giữ, nhưng chỉ đánh giá 5 sao mới được ghép. 13 sản phẩm không có đánh giá 5 sao nào có số đếm bằng 0."
+          },
+          {
+            "text": "20 dòng, mọi sản phẩm có `so_5_sao` ít nhất là 1",
+            "why": "Mọi sản phẩm được giữ, nhưng chỉ đánh giá 5 sao mới được ghép. 13 sản phẩm không có đánh giá 5 sao nào có số đếm bằng 0."
+          },
+          {
+            "text": "27 dòng",
+            "why": "Mọi sản phẩm được giữ, nhưng chỉ đánh giá 5 sao mới được ghép. 13 sản phẩm không có đánh giá 5 sao nào có số đếm bằng 0."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_id", "so_5_sao"], ["1", "1"], ["2", "0"], ["3", "0"]],
+            "more": 17
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Bạn chỉ muốn lấy những khách ở **Hà Nội** cùng số đơn của họ, kể cả khách có 0 đơn. Điều kiện `c.city = 'Hà Nội'` nên đặt ở đâu?",
+        "options": [
+          {
+            "text": "Trong `ON`",
+            "why": "Đây là điều kiện trên bảng **trái**. Đặt ở `ON` thì mọi khách vẫn xuất hiện, và khách ngoài Hà Nội bị tính sai thành 0 đơn."
+          },
+          {
+            "text": "Trong `WHERE`",
+            "correct": true,
+            "why": "Đây là điều kiện trên bảng **trái**. Đặt ở `ON` thì mọi khách vẫn xuất hiện, và khách ngoài Hà Nội bị tính sai thành 0 đơn."
+          },
+          {
+            "text": "Đặt ở `ON` hay `WHERE` đều cho cùng kết quả",
+            "why": "Đây là điều kiện trên bảng **trái**. Đặt ở `ON` thì mọi khách vẫn xuất hiện, và khách ngoài Hà Nội bị tính sai thành 0 đơn."
+          },
+          {
+            "text": "Không cần điều kiện, vì `LEFT JOIN` tự lọc",
+            "why": "Đây là điều kiện trên bảng **trái**. Đặt ở `ON` thì mọi khách vẫn xuất hiện, và khách ngoài Hà Nội bị tính sai thành 0 đơn."
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Với `INNER JOIN`, chuyển một điều kiện trên bảng phải từ `WHERE` lên `ON` thì sao?",
+        "options": [
+          {
+            "text": "Kết quả không đổi",
+            "correct": true,
+            "why": "`INNER JOIN` bỏ mọi dòng không ghép được, nên điều kiện ở `ON` hay ở `WHERE` đều loại cùng những dòng ấy."
+          },
+          {
+            "text": "Kết quả có thêm các dòng `NULL`",
+            "why": "`INNER JOIN` bỏ mọi dòng không ghép được, nên điều kiện ở `ON` hay ở `WHERE` đều loại cùng những dòng ấy."
+          },
+          {
+            "text": "Kết quả ít dòng hơn",
+            "why": "`INNER JOIN` bỏ mọi dòng không ghép được, nên điều kiện ở `ON` hay ở `WHERE` đều loại cùng những dòng ấy."
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "`INNER JOIN` bỏ mọi dòng không ghép được, nên điều kiện ở `ON` hay ở `WHERE` đều loại cùng những dòng ấy."
+          }
+        ]
+      },
+      {
+        "from": "I05 · Bẫy LEFT JOIN: ON hay WHERE?",
+        "question": "Câu lệnh nào liệt kê đúng những sản phẩm **chưa có đánh giá nào**?",
+        "options": [
+          {
+            "text": "`FROM products p JOIN reviews r ON r.product_id = p.product_id WHERE r.review_id IS NULL`",
+            "why": "Ta muốn giữ đúng những dòng không khớp, nên `IS NULL` đặt ở `WHERE`. A trả về 0 dòng vì `INNER JOIN` không có dòng `NULL`; C giữ mọi sản phẩm; D so sánh với `NULL` bằng `=`, luôn là \"không biết\"."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id WHERE r.review_id IS NULL`",
+            "correct": true,
+            "why": "Ta muốn giữ đúng những dòng không khớp, nên `IS NULL` đặt ở `WHERE`. A trả về 0 dòng vì `INNER JOIN` không có dòng `NULL`; C giữ mọi sản phẩm; D so sánh với `NULL` bằng `=`, luôn là \"không biết\"."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id AND r.review_id IS NULL`",
+            "why": "Ta muốn giữ đúng những dòng không khớp, nên `IS NULL` đặt ở `WHERE`. A trả về 0 dòng vì `INNER JOIN` không có dòng `NULL`; C giữ mọi sản phẩm; D so sánh với `NULL` bằng `=`, luôn là \"không biết\"."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN reviews r ON r.product_id = p.product_id WHERE r.review_id = NULL`",
+            "why": "Ta muốn giữ đúng những dòng không khớp, nên `IS NULL` đặt ở `WHERE`. A trả về 0 dòng vì `INNER JOIN` không có dòng `NULL`; C giữ mọi sản phẩm; D so sánh với `NULL` bằng `=`, luôn là \"không biết\"."
+          }
+        ]
+      },
+      {
+        "from": "I06 · JOIN nhiều bảng",
+        "question": "Để tính doanh thu theo **nhà cung cấp**, chỉ tính các đơn đã giao, bạn cần những bảng nào?",
+        "options": [
+          {
+            "text": "`orders`, `suppliers`",
+            "why": "Tiền nằm ở `order_items`, trạng thái ở `orders`, nhà cung cấp của sản phẩm ở `products`, tên nhà cung cấp ở `suppliers`. Phương án B thiếu bảng để lọc trạng thái."
+          },
+          {
+            "text": "`order_items`, `products`, `suppliers`",
+            "why": "Tiền nằm ở `order_items`, trạng thái ở `orders`, nhà cung cấp của sản phẩm ở `products`, tên nhà cung cấp ở `suppliers`. Phương án B thiếu bảng để lọc trạng thái."
+          },
+          {
+            "text": "`order_items`, `orders`, `products`, `suppliers`",
+            "correct": true,
+            "why": "Tiền nằm ở `order_items`, trạng thái ở `orders`, nhà cung cấp của sản phẩm ở `products`, tên nhà cung cấp ở `suppliers`. Phương án B thiếu bảng để lọc trạng thái."
+          },
+          {
+            "text": "`orders`, `customers`, `suppliers`",
+            "why": "Tiền nằm ở `order_items`, trạng thái ở `orders`, nhà cung cấp của sản phẩm ở `products`, tên nhà cung cấp ở `suppliers`. Phương án B thiếu bảng để lọc trạng thái."
+          }
+        ]
+      },
+      {
+        "from": "I06 · JOIN nhiều bảng",
+        "question": "Đơn 5 có 5 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT o.order_id, c.full_name, oi.product_id\nFROM orders o\nJOIN customers c    ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 5;",
+        "options": [
+          {
+            "text": "1 dòng",
+            "why": "Nối sang `order_items`, phía \"nhiều\", tạo một dòng cho mỗi dòng hàng; dữ liệu của phía \"một\" được lặp lại."
+          },
+          {
+            "text": "5 dòng, tên khách lặp lại trên mỗi dòng",
+            "correct": true,
+            "why": "Nối sang `order_items`, phía \"nhiều\", tạo một dòng cho mỗi dòng hàng; dữ liệu của phía \"một\" được lặp lại."
+          },
+          {
+            "text": "5 dòng, tên khách chỉ có ở dòng đầu",
+            "why": "Nối sang `order_items`, phía \"nhiều\", tạo một dòng cho mỗi dòng hàng; dữ liệu của phía \"một\" được lặp lại."
+          },
+          {
+            "text": "25 dòng",
+            "why": "Nối sang `order_items`, phía \"nhiều\", tạo một dòng cho mỗi dòng hàng; dữ liệu của phía \"một\" được lặp lại."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["order_id", "full_name", "product_id"],
+              ["5", "PHẠM THỊ DUNG", "17"],
+              ["5", "PHẠM THỊ DUNG", "11"],
+              ["5", "PHẠM THỊ DUNG", "10"]
+            ],
+            "more": 2
+          }
+        ]
+      },
+      {
+        "from": "I06 · JOIN nhiều bảng",
+        "question": "Trong câu lệnh `customers c LEFT JOIN orders o … JOIN order_items oi ON oi.order_id = o.order_id`, những khách chưa mua có xuất hiện trong kết quả không?",
+        "options": [
+          {
+            "text": "Có, với các cột đơn hàng là `NULL`",
+            "why": "`JOIN` cần một dòng khớp, mà `NULL` không khớp với giá trị nào. Muốn giữ những khách này, `order_items` cũng phải được nối bằng `LEFT JOIN`."
+          },
+          {
+            "text": "Không, vì `JOIN order_items` loại những dòng có `o.order_id` là `NULL`",
+            "correct": true,
+            "why": "`JOIN` cần một dòng khớp, mà `NULL` không khớp với giá trị nào. Muốn giữ những khách này, `order_items` cũng phải được nối bằng `LEFT JOIN`."
+          },
+          {
+            "text": "Có, và được ghép với mọi dòng hàng",
+            "why": "`JOIN` cần một dòng khớp, mà `NULL` không khớp với giá trị nào. Muốn giữ những khách này, `order_items` cũng phải được nối bằng `LEFT JOIN`."
+          },
+          {
+            "text": "Tùy vào thứ tự các cột trong `SELECT`",
+            "why": "`JOIN` cần một dòng khớp, mà `NULL` không khớp với giá trị nào. Muốn giữ những khách này, `order_items` cũng phải được nối bằng `LEFT JOIN`."
+          }
+        ]
+      },
+      {
+        "from": "I06 · JOIN nhiều bảng",
+        "question": "Vì sao doanh thu theo danh mục nên tính bằng `SUM(oi.quantity * oi.unit_price)` thay vì `SUM(o.total_amount)`?",
+        "options": [
+          {
+            "text": "Vì `total_amount` có thể là `NULL`",
+            "why": "Đơn 5 có cả điện thoại, tai nghe lẫn đồ sạc. Nếu cộng `total_amount` của nó vào từng danh mục, mỗi danh mục sẽ nhận trọn 8050, và tổng các danh mục sẽ vượt xa doanh thu thật. Bài I09 sẽ phân tích kỹ hiện tượng này."
+          },
+          {
+            "text": "Vì một đơn có thể có sản phẩm của nhiều danh mục, mà `total_amount` là tiền của **cả đơn**",
+            "correct": true,
+            "why": "Đơn 5 có cả điện thoại, tai nghe lẫn đồ sạc. Nếu cộng `total_amount` của nó vào từng danh mục, mỗi danh mục sẽ nhận trọn 8050, và tổng các danh mục sẽ vượt xa doanh thu thật. Bài I09 sẽ phân tích kỹ hiện tượng này."
+          },
+          {
+            "text": "Vì `SUM` không dùng được với `total_amount`",
+            "why": "Đơn 5 có cả điện thoại, tai nghe lẫn đồ sạc. Nếu cộng `total_amount` của nó vào từng danh mục, mỗi danh mục sẽ nhận trọn 8050, và tổng các danh mục sẽ vượt xa doanh thu thật. Bài I09 sẽ phân tích kỹ hiện tượng này."
+          },
+          {
+            "text": "Hai cách cho cùng kết quả",
+            "why": "Đơn 5 có cả điện thoại, tai nghe lẫn đồ sạc. Nếu cộng `total_amount` của nó vào từng danh mục, mỗi danh mục sẽ nhận trọn 8050, và tổng các danh mục sẽ vượt xa doanh thu thật. Bài I09 sẽ phân tích kỹ hiện tượng này."
+          }
+        ]
+      },
+      {
+        "from": "I06 · JOIN nhiều bảng",
+        "question": "Câu lệnh sau báo lỗi. Vì sao?",
+        "sql": "SELECT oi.order_id, p.product_name, cat.category_name\nFROM order_items oi\nJOIN categories cat ON cat.category_id = p.category_id\nJOIN products p     ON p.product_id = oi.product_id;",
+        "options": [
+          {
+            "text": "Vì không được nối quá ba bảng",
+            "why": "Các `JOIN` được thêm vào lần lượt, nên điều kiện `ON` chỉ được dùng những bảng đã xuất hiện phía trước. Đổi chỗ hai dòng `JOIN`, đúng theo đường đi `order_items → products → categories`, là câu lệnh chạy được."
+          },
+          {
+            "text": "Vì điều kiện `ON` của `categories` dùng bảng `p`, mà lúc đó `p` chưa được nối vào",
+            "correct": true,
+            "why": "Các `JOIN` được thêm vào lần lượt, nên điều kiện `ON` chỉ được dùng những bảng đã xuất hiện phía trước. Đổi chỗ hai dòng `JOIN`, đúng theo đường đi `order_items → products → categories`, là câu lệnh chạy được."
+          },
+          {
+            "text": "Vì alias `cat` dài hơn ba ký tự",
+            "why": "Các `JOIN` được thêm vào lần lượt, nên điều kiện `ON` chỉ được dùng những bảng đã xuất hiện phía trước. Đổi chỗ hai dòng `JOIN`, đúng theo đường đi `order_items → products → categories`, là câu lệnh chạy được."
+          },
+          {
+            "text": "Vì thiếu `WHERE`",
+            "why": "Các `JOIN` được thêm vào lần lượt, nên điều kiện `ON` chỉ được dùng những bảng đã xuất hiện phía trước. Đổi chỗ hai dòng `JOIN`, đúng theo đường đi `order_items → products → categories`, là câu lệnh chạy được."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: Referenced table \"p\" not found!\nCandidate tables: \"cat\""
+          }
+        ]
+      },
+      {
+        "from": "I07 · SELF JOIN: nhân viên và quản lý",
+        "question": "Khóa nối nào cho ra các cặp (nhân viên, quản lý của nhân viên đó)?",
+        "options": [
+          {
+            "text": "`e.employee_id = m.employee_id`",
+            "why": "Quản lý của `e` là người có mã bằng `e.manager_id`. C cho ra cặp (quản lý, cấp dưới); D ghép những đồng nghiệp có cùng quản lý; A ghép mỗi người với chính mình."
+          },
+          {
+            "text": "`e.manager_id = m.employee_id`",
+            "correct": true,
+            "why": "Quản lý của `e` là người có mã bằng `e.manager_id`. C cho ra cặp (quản lý, cấp dưới); D ghép những đồng nghiệp có cùng quản lý; A ghép mỗi người với chính mình."
+          },
+          {
+            "text": "`e.employee_id = m.manager_id`",
+            "why": "Quản lý của `e` là người có mã bằng `e.manager_id`. C cho ra cặp (quản lý, cấp dưới); D ghép những đồng nghiệp có cùng quản lý; A ghép mỗi người với chính mình."
+          },
+          {
+            "text": "`e.manager_id = m.manager_id`",
+            "why": "Quản lý của `e` là người có mã bằng `e.manager_id`. C cho ra cặp (quản lý, cấp dưới); D ghép những đồng nghiệp có cùng quản lý; A ghép mỗi người với chính mình."
+          }
+        ]
+      },
+      {
+        "from": "I07 · SELF JOIN: nhân viên và quản lý",
+        "question": "Có 17 nhân viên, và chỉ giám đốc không có quản lý. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT e.full_name, m.full_name AS quan_ly\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id;",
+        "options": [
+          {
+            "text": "17",
+            "why": "`JOIN` loại giám đốc, vì giám đốc không ghép được với quản lý nào. Dùng `LEFT JOIN` thì có đủ 17 dòng."
+          },
+          {
+            "text": "16",
+            "correct": true,
+            "why": "`JOIN` loại giám đốc, vì giám đốc không ghép được với quản lý nào. Dùng `LEFT JOIN` thì có đủ 17 dòng."
+          },
+          {
+            "text": "7",
+            "why": "`JOIN` loại giám đốc, vì giám đốc không ghép được với quản lý nào. Dùng `LEFT JOIN` thì có đủ 17 dòng."
+          },
+          {
+            "text": "289",
+            "why": "`JOIN` loại giám đốc, vì giám đốc không ghép được với quản lý nào. Dùng `LEFT JOIN` thì có đủ 17 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "quan_ly"],
+              ["Trần Thu Hà", "Nguyễn Minh Quân"],
+              ["Lê Hoàng Nam", "Nguyễn Minh Quân"],
+              ["Phạm Ngọc Lan", "Nguyễn Minh Quân"]
+            ],
+            "more": 13
+          }
+        ]
+      },
+      {
+        "from": "I07 · SELF JOIN: nhân viên và quản lý",
+        "question": "Câu lệnh sau báo lỗi. Vì sao?",
+        "sql": "SELECT full_name\nFROM employees\nJOIN employees ON manager_id = employee_id;",
+        "options": [
+          {
+            "text": "Vì không được nối một bảng với chính nó",
+            "why": "Self join hoàn toàn hợp lệ, nhưng mỗi bản sao cần một alias riêng, và mỗi cột cần ghi rõ thuộc alias nào."
+          },
+          {
+            "text": "Vì hai bản sao của bảng không có tên riêng, nên hệ thống không biết mỗi cột thuộc bản nào",
+            "correct": true,
+            "why": "Self join hoàn toàn hợp lệ, nhưng mỗi bản sao cần một alias riêng, và mỗi cột cần ghi rõ thuộc alias nào."
+          },
+          {
+            "text": "Vì thiếu `WHERE`",
+            "why": "Self join hoàn toàn hợp lệ, nhưng mỗi bản sao cần một alias riêng, và mỗi cột cần ghi rõ thuộc alias nào."
+          },
+          {
+            "text": "Vì `manager_id` có giá trị `NULL`",
+            "why": "Self join hoàn toàn hợp lệ, nhưng mỗi bản sao cần một alias riêng, và mỗi cột cần ghi rõ thuộc alias nào."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Binder Error: Ambiguous reference to column name \"manager_id\" (use: 'memory.main.employees.manager_id' or 'memory.main.employees.manager_id')"
+          }
+        ]
+      },
+      {
+        "from": "I07 · SELF JOIN: nhân viên và quản lý",
+        "question": "Bốn trưởng phòng có quản lý là giám đốc, thuộc phòng khác; thực tập sinh chưa có phòng ban; những người còn lại cùng phòng với quản lý của mình. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT e.full_name\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id\nWHERE e.department_id <> m.department_id;",
+        "options": [
+          {
+            "text": "4",
+            "correct": true,
+            "why": "Thực tập sinh có `department_id` là `NULL`, nên điều kiện là \"không biết\" và dòng bị loại. Muốn tính cả người đó, cần thêm `OR e.department_id IS NULL`."
+          },
+          {
+            "text": "5",
+            "why": "Thực tập sinh có `department_id` là `NULL`, nên điều kiện là \"không biết\" và dòng bị loại. Muốn tính cả người đó, cần thêm `OR e.department_id IS NULL`."
+          },
+          {
+            "text": "16",
+            "why": "Thực tập sinh có `department_id` là `NULL`, nên điều kiện là \"không biết\" và dòng bị loại. Muốn tính cả người đó, cần thêm `OR e.department_id IS NULL`."
+          },
+          {
+            "text": "0",
+            "why": "Thực tập sinh có `department_id` là `NULL`, nên điều kiện là \"không biết\" và dòng bị loại. Muốn tính cả người đó, cần thêm `OR e.department_id IS NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name"],
+              ["Trần Thu Hà"],
+              ["Lê Hoàng Nam"],
+              ["Phạm Ngọc Lan"],
+              ["Võ Đức Thịnh"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "I07 · SELF JOIN: nhân viên và quản lý",
+        "question": "Bạn muốn đếm số người dưới quyền trực tiếp của mỗi quản lý. Nên nhóm theo gì?",
+        "options": [
+          {
+            "text": "`e.employee_id`",
+            "why": "Mỗi dòng ghép là một cặp (nhân viên, quản lý). Nhóm theo vai quản lý thì mỗi nhóm gồm đúng những cấp dưới của người đó. Nhóm theo `e.employee_id` thì mỗi nhóm chỉ có một dòng."
+          },
+          {
+            "text": "`m.employee_id` (và `m.full_name` nếu hiển thị tên)",
+            "correct": true,
+            "why": "Mỗi dòng ghép là một cặp (nhân viên, quản lý). Nhóm theo vai quản lý thì mỗi nhóm gồm đúng những cấp dưới của người đó. Nhóm theo `e.employee_id` thì mỗi nhóm chỉ có một dòng."
+          },
+          {
+            "text": "`e.manager_id, e.employee_id`",
+            "why": "Mỗi dòng ghép là một cặp (nhân viên, quản lý). Nhóm theo vai quản lý thì mỗi nhóm gồm đúng những cấp dưới của người đó. Nhóm theo `e.employee_id` thì mỗi nhóm chỉ có một dòng."
+          },
+          {
+            "text": "Không cần `GROUP BY`",
+            "why": "Mỗi dòng ghép là một cặp (nhân viên, quản lý). Nhóm theo vai quản lý thì mỗi nhóm gồm đúng những cấp dưới của người đó. Nhóm theo `e.employee_id` thì mỗi nhóm chỉ có một dòng."
+          }
+        ]
+      },
+      {
+        "from": "I08 · CROSS JOIN: tạo mọi tổ hợp",
+        "question": "Có 6 phòng ban và 9 danh mục. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM departments\nCROSS JOIN categories;",
+        "options": [
+          {
+            "text": "6",
+            "why": "Tích chéo cho 6 × 9 = 54 dòng."
+          },
+          {
+            "text": "9",
+            "why": "Tích chéo cho 6 × 9 = 54 dòng."
+          },
+          {
+            "text": "15",
+            "why": "Tích chéo cho 6 × 9 = 54 dòng."
+          },
+          {
+            "text": "54",
+            "correct": true,
+            "why": "Tích chéo cho 6 × 9 = 54 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["54"]]
+          }
+        ]
+      },
+      {
+        "from": "I08 · CROSS JOIN: tạo mọi tổ hợp",
+        "question": "Vì sao cần `CROSS JOIN` để làm báo cáo \"số đơn mỗi nhân viên mỗi tháng\" có cả những ô bằng 0?",
+        "options": [
+          {
+            "text": "Vì `GROUP BY` không đếm được",
+            "why": "Một ô (tháng, nhân viên) không có đơn nào sẽ không tự xuất hiện. Lưới tạo sẵn các ô, rồi `LEFT JOIN` điền số liệu vào."
+          },
+          {
+            "text": "Vì `GROUP BY` chỉ tạo nhóm cho những tổ hợp có trong dữ liệu, còn `CROSS JOIN` tạo sẵn đủ mọi tổ hợp",
+            "correct": true,
+            "why": "Một ô (tháng, nhân viên) không có đơn nào sẽ không tự xuất hiện. Lưới tạo sẵn các ô, rồi `LEFT JOIN` điền số liệu vào."
+          },
+          {
+            "text": "Vì `LEFT JOIN` không dùng được với bảng `months`",
+            "why": "Một ô (tháng, nhân viên) không có đơn nào sẽ không tự xuất hiện. Lưới tạo sẵn các ô, rồi `LEFT JOIN` điền số liệu vào."
+          },
+          {
+            "text": "Vì `CROSS JOIN` chạy nhanh hơn",
+            "why": "Một ô (tháng, nhân viên) không có đơn nào sẽ không tự xuất hiện. Lưới tạo sẵn các ô, rồi `LEFT JOIN` điền số liệu vào."
+          }
+        ]
+      },
+      {
+        "from": "I08 · CROSS JOIN: tạo mọi tổ hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM orders, customers;",
+        "options": [
+          {
+            "text": "38",
+            "why": "Với cách viết dùng dấu phẩy, thiếu điều kiện nối sẽ tạo ra tích chéo 38 × 15, không báo lỗi."
+          },
+          {
+            "text": "15",
+            "why": "Với cách viết dùng dấu phẩy, thiếu điều kiện nối sẽ tạo ra tích chéo 38 × 15, không báo lỗi."
+          },
+          {
+            "text": "570",
+            "correct": true,
+            "why": "Với cách viết dùng dấu phẩy, thiếu điều kiện nối sẽ tạo ra tích chéo 38 × 15, không báo lỗi."
+          },
+          {
+            "text": "Báo lỗi vì thiếu điều kiện nối",
+            "why": "Với cách viết dùng dấu phẩy, thiếu điều kiện nối sẽ tạo ra tích chéo 38 × 15, không báo lỗi."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["570"]]
+          }
+        ]
+      },
+      {
+        "from": "I08 · CROSS JOIN: tạo mọi tổ hợp",
+        "question": "Trong lưới tháng × nhân viên, điều kiện `o.status <> 'cancelled'` nên đặt ở đâu?",
+        "options": [
+          {
+            "text": "`WHERE`",
+            "why": "Đây là điều kiện trên bảng phải của `LEFT JOIN`. Đặt ở `WHERE` sẽ xóa mất những ô không có đơn nào, như bạn đã thấy ở bài I05."
+          },
+          {
+            "text": "`ON` của `LEFT JOIN orders`",
+            "correct": true,
+            "why": "Đây là điều kiện trên bảng phải của `LEFT JOIN`. Đặt ở `WHERE` sẽ xóa mất những ô không có đơn nào, như bạn đã thấy ở bài I05."
+          },
+          {
+            "text": "`GROUP BY`",
+            "why": "Đây là điều kiện trên bảng phải của `LEFT JOIN`. Đặt ở `WHERE` sẽ xóa mất những ô không có đơn nào, như bạn đã thấy ở bài I05."
+          },
+          {
+            "text": "Đặt ở đâu cũng được",
+            "why": "Đây là điều kiện trên bảng phải của `LEFT JOIN`. Đặt ở `WHERE` sẽ xóa mất những ô không có đơn nào, như bạn đã thấy ở bài I05."
+          }
+        ]
+      },
+      {
+        "from": "I08 · CROSS JOIN: tạo mọi tổ hợp",
+        "question": "Trong lưới tháng × nhân viên ở trên, nếu thay `COUNT(o.order_id)` bằng `COUNT(*)`, những ô không có đơn nào sẽ có giá trị bao nhiêu?",
+        "options": [
+          {
+            "text": "0",
+            "why": "Mỗi ô của lưới là một dòng ghép, kể cả khi phía `orders` toàn `NULL`. `COUNT(*)` đếm dòng đó, nên ra 1."
+          },
+          {
+            "text": "1",
+            "correct": true,
+            "why": "Mỗi ô của lưới là một dòng ghép, kể cả khi phía `orders` toàn `NULL`. `COUNT(*)` đếm dòng đó, nên ra 1."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Mỗi ô của lưới là một dòng ghép, kể cả khi phía `orders` toàn `NULL`. `COUNT(*)` đếm dòng đó, nên ra 1."
+          },
+          {
+            "text": "15",
+            "why": "Mỗi ô của lưới là một dòng ghép, kể cả khi phía `orders` toàn `NULL`. `COUNT(*)` đếm dòng đó, nên ra 1."
+          }
+        ]
+      },
+      {
+        "from": "I09 · Bẫy nhân dòng khi JOIN rồi SUM",
+        "question": "Vì sao `SUM(o.total_amount)` sau khi nối `orders` với `order_items` lại cho kết quả sai?",
+        "options": [
+          {
+            "text": "Vì `total_amount` có giá trị `NULL`",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì mỗi đơn xuất hiện một lần cho mỗi dòng hàng, nên `total_amount` bị cộng lặp",
+            "correct": true,
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì `JOIN` làm mất một số đơn",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì `SUM` không dùng được sau `JOIN`",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          }
+        ]
+      },
+      {
+        "from": "I09 · Bẫy nhân dòng khi JOIN rồi SUM",
+        "question": "Đơn 5 có `total_amount` là 8050 và có 5 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUM(o.total_amount) AS ket_qua\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 5;",
+        "options": [
+          {
+            "text": "8050",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "40250",
+            "correct": true,
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "1610",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "5",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["40250"]]
+          }
+        ]
+      },
+      {
+        "from": "I09 · Bẫy nhân dòng khi JOIN rồi SUM",
+        "question": "Sau khi nối `orders` với `order_items`, biểu thức nào đếm đúng **số đơn**?",
+        "options": [
+          {
+            "text": "`COUNT(*)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`COUNT(oi.product_id)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`COUNT(DISTINCT o.order_id)`",
+            "correct": true,
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`SUM(1)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          }
+        ]
+      },
+      {
+        "from": "I09 · Bẫy nhân dòng khi JOIN rồi SUM",
+        "question": "Sản phẩm 12 có 3 đánh giá và nằm trong 4 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM products p\nJOIN reviews r      ON r.product_id = p.product_id\nJOIN order_items oi ON oi.product_id = p.product_id\nWHERE p.product_id = 12;",
+        "options": [
+          {
+            "text": "3",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "4",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "7",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "12",
+            "correct": true,
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["12"]]
+          }
+        ]
+      },
+      {
+        "from": "I09 · Bẫy nhân dòng khi JOIN rồi SUM",
+        "question": "Một đồng nghiệp sửa báo cáo tổng tiền theo khách bằng cách thay `SUM(o.total_amount)` thành `SUM(DISTINCT o.total_amount)`. Nhận xét nào đúng?",
+        "options": [
+          {
+            "text": "Cách sửa đúng trong mọi trường hợp",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Cách sửa sai khi một khách có hai đơn trùng tổng tiền, vì chúng chỉ được cộng một lần",
+            "correct": true,
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Câu lệnh sẽ báo lỗi",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Kết quả không thay đổi",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Có 15 khách hàng. Trong 4 đơn bị hủy, khách 5 có 2 đơn, khách 7 và khách 9 mỗi người 1 đơn. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT c.customer_id, o.order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status = 'cancelled';",
+        "options": [
+          {
+            "text": "4",
+            "why": "Điều kiện trạng thái nằm ở `ON`, nên mọi khách đều được giữ. Khách 5 có 2 dòng, khách 7 và 9 mỗi người 1 dòng, 12 khách còn lại mỗi người 1 dòng `NULL`: 2 + 1 + 1 + 12 = 16."
+          },
+          {
+            "text": "15",
+            "why": "Điều kiện trạng thái nằm ở `ON`, nên mọi khách đều được giữ. Khách 5 có 2 dòng, khách 7 và 9 mỗi người 1 dòng, 12 khách còn lại mỗi người 1 dòng `NULL`: 2 + 1 + 1 + 12 = 16."
+          },
+          {
+            "text": "16",
+            "correct": true,
+            "why": "Điều kiện trạng thái nằm ở `ON`, nên mọi khách đều được giữ. Khách 5 có 2 dòng, khách 7 và 9 mỗi người 1 dòng, 12 khách còn lại mỗi người 1 dòng `NULL`: 2 + 1 + 1 + 12 = 16."
+          },
+          {
+            "text": "38",
+            "why": "Điều kiện trạng thái nằm ở `ON`, nên mọi khách đều được giữ. Khách 5 có 2 dòng, khách 7 và 9 mỗi người 1 dòng, 12 khách còn lại mỗi người 1 dòng `NULL`: 2 + 1 + 1 + 12 = 16."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id", "order_id"], ["5", "30"], ["7", "22"], ["9", "12"]],
+            "more": 13
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn cần danh sách **mọi sản phẩm, kể cả sản phẩm chưa từng bán**, kèm tổng số chiếc đã bán. Cách nối nào đúng?",
+        "options": [
+          {
+            "text": "`FROM order_items oi JOIN products p ON p.product_id = oi.product_id`",
+            "why": "Bảng cần giữ đủ là `products`, nên nó đứng trước `LEFT JOIN`. A và C làm mất những sản phẩm chưa bán; D ghép mọi sản phẩm với mọi dòng hàng."
+          },
+          {
+            "text": "`FROM products p LEFT JOIN order_items oi ON oi.product_id = p.product_id`",
+            "correct": true,
+            "why": "Bảng cần giữ đủ là `products`, nên nó đứng trước `LEFT JOIN`. A và C làm mất những sản phẩm chưa bán; D ghép mọi sản phẩm với mọi dòng hàng."
+          },
+          {
+            "text": "`FROM products p JOIN order_items oi ON oi.product_id = p.product_id`",
+            "why": "Bảng cần giữ đủ là `products`, nên nó đứng trước `LEFT JOIN`. A và C làm mất những sản phẩm chưa bán; D ghép mọi sản phẩm với mọi dòng hàng."
+          },
+          {
+            "text": "`FROM products p CROSS JOIN order_items oi`",
+            "why": "Bảng cần giữ đủ là `products`, nên nó đứng trước `LEFT JOIN`. A và C làm mất những sản phẩm chưa bán; D ghép mọi sản phẩm với mọi dòng hàng."
+          }
+        ],
+        "after": [
+          {
+            "sql": "SELECT p.product_id, p.product_name, SUM(oi.quantity) AS so_chiec\nFROM products p\nLEFT JOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.product_id, p.product_name\nORDER BY p.product_id;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "product_name", "so_chiec"],
+              ["1", "Áo thun nam basic", "9"],
+              ["2", "Áo sơ mi nữ", "5"],
+              ["3", "Áo khoác gió", "4"]
+            ],
+            "result": true,
+            "more": 17
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Giám đốc là người duy nhất không có quản lý, và có 4 trưởng phòng báo cáo trực tiếp cho giám đốc. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_nguoi\nFROM employees e\nJOIN employees m ON e.manager_id = m.employee_id\nWHERE m.manager_id IS NULL;",
+        "options": [
+          {
+            "text": "1",
+            "why": "`m` là quản lý của `e`. Điều kiện `m.manager_id IS NULL` nghĩa là quản lý đó không có quản lý nào, tức là giám đốc. Vậy câu lệnh đếm những người báo cáo trực tiếp cho giám đốc."
+          },
+          {
+            "text": "4",
+            "correct": true,
+            "why": "`m` là quản lý của `e`. Điều kiện `m.manager_id IS NULL` nghĩa là quản lý đó không có quản lý nào, tức là giám đốc. Vậy câu lệnh đếm những người báo cáo trực tiếp cho giám đốc."
+          },
+          {
+            "text": "16",
+            "why": "`m` là quản lý của `e`. Điều kiện `m.manager_id IS NULL` nghĩa là quản lý đó không có quản lý nào, tức là giám đốc. Vậy câu lệnh đếm những người báo cáo trực tiếp cho giám đốc."
+          },
+          {
+            "text": "17",
+            "why": "`m` là quản lý của `e`. Điều kiện `m.manager_id IS NULL` nghĩa là quản lý đó không có quản lý nào, tức là giám đốc. Vậy câu lệnh đếm những người báo cáo trực tiếp cho giám đốc."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_nguoi"], ["4"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Có ba đơn `pending`: đơn 36 (660, một dòng hàng), đơn 37 (150, một dòng hàng) và đơn 38 (770, hai dòng hàng). Tổng tiền đúng là 1580. Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUM(o.total_amount) AS ket_qua\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'pending';",
+        "options": [
+          {
+            "text": "1580",
+            "why": "Đơn 38 xuất hiện hai lần trong bảng ghép, nên bị cộng hai lần: 660 + 150 + 770 × 2 = 2350."
+          },
+          {
+            "text": "2350",
+            "correct": true,
+            "why": "Đơn 38 xuất hiện hai lần trong bảng ghép, nên bị cộng hai lần: 660 + 150 + 770 × 2 = 2350."
+          },
+          {
+            "text": "3160",
+            "why": "Đơn 38 xuất hiện hai lần trong bảng ghép, nên bị cộng hai lần: 660 + 150 + 770 × 2 = 2350."
+          },
+          {
+            "text": "770",
+            "why": "Đơn 38 xuất hiện hai lần trong bảng ghép, nên bị cộng hai lần: 660 + 150 + 770 × 2 = 2350."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["2350"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM months m\nCROSS JOIN departments d\nWHERE m.year = 2025;",
+        "options": [
+          {
+            "text": "6",
+            "why": "12 tháng của năm 2025 × 6 phòng ban = 72 dòng. `WHERE` chỉ lọc trên `months`, nên mọi phòng ban vẫn được giữ."
+          },
+          {
+            "text": "12",
+            "why": "12 tháng của năm 2025 × 6 phòng ban = 72 dòng. `WHERE` chỉ lọc trên `months`, nên mọi phòng ban vẫn được giữ."
+          },
+          {
+            "text": "72",
+            "correct": true,
+            "why": "12 tháng của năm 2025 × 6 phòng ban = 72 dòng. `WHERE` chỉ lọc trên `months`, nên mọi phòng ban vẫn được giữ."
+          },
+          {
+            "text": "144",
+            "why": "12 tháng của năm 2025 × 6 phòng ban = 72 dòng. `WHERE` chỉ lọc trên `months`, nên mọi phòng ban vẫn được giữ."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["72"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn muốn liệt kê **mọi** phòng ban cùng tên các nhân viên và tên quản lý của từng nhân viên. Phòng Pháp chế chưa có ai. Câu lệnh nào giữ được phòng Pháp chế?",
+        "options": [
+          {
+            "text": "`FROM departments d LEFT JOIN employees e ON … JOIN employees m ON e.manager_id = m.employee_id`",
+            "why": "Phòng Pháp chế chỉ có một dòng với `e.manager_id` là `NULL`. Ở A, phép `JOIN` thứ hai loại dòng đó; ở C, phép nối đầu tiên đã loại nó. Sau một `LEFT JOIN`, các bảng nối tiếp từ đó cũng phải là `LEFT JOIN`."
+          },
+          {
+            "text": "`FROM departments d LEFT JOIN employees e ON … LEFT JOIN employees m ON e.manager_id = m.employee_id`",
+            "correct": true,
+            "why": "Phòng Pháp chế chỉ có một dòng với `e.manager_id` là `NULL`. Ở A, phép `JOIN` thứ hai loại dòng đó; ở C, phép nối đầu tiên đã loại nó. Sau một `LEFT JOIN`, các bảng nối tiếp từ đó cũng phải là `LEFT JOIN`."
+          },
+          {
+            "text": "`FROM departments d JOIN employees e ON … LEFT JOIN employees m ON e.manager_id = m.employee_id`",
+            "why": "Phòng Pháp chế chỉ có một dòng với `e.manager_id` là `NULL`. Ở A, phép `JOIN` thứ hai loại dòng đó; ở C, phép nối đầu tiên đã loại nó. Sau một `LEFT JOIN`, các bảng nối tiếp từ đó cũng phải là `LEFT JOIN`."
+          },
+          {
+            "text": "Cả A và B",
+            "why": "Phòng Pháp chế chỉ có một dòng với `e.manager_id` là `NULL`. Ở A, phép `JOIN` thứ hai loại dòng đó; ở C, phép nối đầu tiên đã loại nó. Sau một `LEFT JOIN`, các bảng nối tiếp từ đó cũng phải là `LEFT JOIN`."
+          }
+        ],
+        "after": [
+          {
+            "sql": "SELECT d.department_name, e.full_name AS nhan_vien, m.full_name AS quan_ly\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nLEFT JOIN employees m ON e.manager_id = m.employee_id\nWHERE d.department_id = 6;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["department_name", "nhan_vien", "quan_ly"], ["Pháp chế", "NULL", "NULL"]],
+            "result": true
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "_about": "English for sql-practice explanations written in Vietnamese (2026-11-13). build_practice_interview_sources.py puts these in explanation.en; explanation.vi keeps the original notes. Keyed by case id.",
+  "sp-subquery-01": [
+    "Idea: (SELECT AVG(salary) FROM employees) returns exactly ONE value (a scalar subquery), so it can be used like a constant in WHERE. This subquery does NOT depend on the outer row (non-correlated): the database computes it once and reuses it.",
+    "Common mistake: writing WHERE salary > AVG(salary). That fails, because aggregate functions cannot be used in WHERE (WHERE runs BEFORE grouping).",
+    "Remember: AVG ignores NULL. An employee with a NULL salary never passes salary > ... either, because NULL > x is UNKNOWN."
+  ],
+  "sp-subquery-02": [
+    "A CORRELATED subquery: WHERE i.product_id = p.product_id refers to the outer query's row p. Logically, it runs again for EACH product.",
+    "When no row matches, SUM returns NULL (not 0), so you need COALESCE(..., 0).",
+    "The subquery (SELECT SUM(qty) FROM order_items) is not correlated: it is the total of the whole table. NULLIF(..., 0) avoids a division-by-zero error when nothing has been sold yet.",
+    "Wrap it in the derived table t to reuse the name units_sold (a SELECT alias cannot be used inside that same SELECT).",
+    "Another way (usually faster on large tables): products LEFT JOIN (SELECT product_id, SUM(qty) ... GROUP BY product_id) s USING (product_id)"
+  ],
+  "sp-subquery-03": [
+    "An \"at least one ...\" problem is a SEMI-JOIN: each row of the left table appears at most once, however many rows match on the right.",
+    "Common mistake 1: customers JOIN orders JOIN products. Ann (id 1) has 3 electronics orders, so she appears 3 times.",
+    "Common mistake 2: \"fixing\" it with SELECT DISTINCT name. Two different customers named Ann are merged into one, which is wrong. DISTINCT on the displayed columns does not replace keeping exactly the rows of the original table.",
+    "IN (subquery) and EXISTS are both semi-joins and neither creates duplicate rows. With EXISTS: WHERE EXISTS (SELECT 1 FROM orders o JOIN products p ON ... WHERE o.customer_id = c.customer_id AND p.category = 'Electronics')",
+    "Note: IN is safe with NULL, but NOT IN is NOT (see antijoin/01)."
+  ],
+  "sp-subquery-04": [
+    "Two levels of aggregation: first count the orders of EACH customer, then average THOSE numbers. SQL does not allow nesting them directly: AVG(COUNT(*)) fails with aggregate function calls cannot be nested. Put level 1 in a subquery in FROM (a derived table, which needs an alias) and level 2 outside.",
+    "Common mistake 1: counting on the orders table alone (GROUP BY customer_id). Customers with 0 orders disappear, so the average comes out as 6/3 = 2.00 instead of 6/5 = 1.20. Start from customers and LEFT JOIN.",
+    "Common mistake 2: COUNT(*) after a LEFT JOIN also counts the NULL row (a customer with 0 orders becomes 1). Use COUNT(o.order_id).",
+    "Empty table: COUNT(*) still returns 0, while AVG and MAX return NULL. An aggregate query without GROUP BY always returns exactly 1 row.",
+    "Another way to write it: WITH per_customer AS (...) SELECT ... FROM per_customer. A CTE is just a named subquery in FROM, easier to read when there are several levels."
+  ],
+  "sp-subquery-05": [
+    "x > ALL (set) is true when x is greater than EVERY element. x > ANY (set) is true when it is greater than AT LEAST ONE. (= ANY is equivalent to IN, <> ALL is equivalent to NOT IN.)",
+    "Three things to remember about ALL: 1) An EMPTY set: x > ALL (empty) is TRUE (there is no element to lose to). Even when x is NULL, so you have to add price IS NOT NULL outside yourself. 2) A set with NULL: 30 > ALL (10, NULL) is UNKNOWN, so no row passes. Filter price IS NOT NULL INSIDE the subquery. 3) Compared with using MAX: price > (SELECT MAX(price) ...) gives the same result when there is data, but on an empty set MAX is NULL, so price > NULL removes everything. The two approaches DIFFER in this edge case. Read carefully which behaviour the task wants."
+  ],
+  "sp-subquery-06": [
+    "Idea: salary L is the 3rd highest (distinct) when EXACTLY 2 different salaries greater than L exist in the same department. A correlated subquery counts the greater levels for each row. In general, the Nth highest has N - 1 above it.",
+    "Why COUNT(DISTINCT): IT has two people at 200. With COUNT(*), the salary 100 would get 4 instead of 3, and the ranking would be off.",
+    "Why SELECT DISTINCT outside: two employees with the same salary 200 both satisfy the condition, so they must be merged into one row.",
+    "Complexity: the subquery runs for each row, about O(n^2) within each department. Worth knowing because interviews ask about it, but in practice DENSE_RANK() (see topn/01) is shorter and faster."
+  ],
+  "sp-subquery-07": [
+    "Idea: the 2nd highest salary = the largest salary among the salaries SMALLER than the largest one.",
+    "Why there is always 1 row: a query with an aggregate function and no GROUP BY always returns exactly 1 row, and the MAX of an empty set is NULL.",
+    "Common mistake: SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1. When there is only 1 salary level, this query returns 0 ROWS, not one NULL row. Fix it by wrapping it as a scalar subquery: SELECT (SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1) AS second_highest A scalar subquery with no rows returns NULL.",
+    "Note: a scalar subquery that returns MORE than 1 row is an error (more than one row returned by a subquery used as an expression)."
+  ],
+  "sp-subquery-08": [
+    "A subquery in FROM normally CANNOT see the tables before it. With LATERAL, the subquery can refer to c.customer_id and runs again \"for each customer\". So LIMIT 2 applies to EACH customer SEPARATELY, which is exactly \"top 2 per group\".",
+    "LEFT JOIN LATERAL ... ON true keeps customers with no orders (like an ordinary LEFT JOIN). CROSS JOIN LATERAL would drop them.",
+    "Compared with ROW_NUMBER() OVER (PARTITION BY ...) <= 2: the result is the same. LATERAL shines when there is an index on (customer_id, amount) and each customer has very many orders: the database reads only the first 2 rows.",
+    "Common mistake: a subquery with ORDER BY ... LIMIT 2 that is NOT correlated. It then returns only the 2 largest orders of the WHOLE table."
+  ],
+  "sp-subquery-09": [
+    "Each group's total must be compared with the AVERAGE OF THE TOTALS. The totals per group are 300, 50, 400, 250, with an average of 250. Only C and A are above it.",
+    "Common mistake: HAVING SUM(amount) > (SELECT AVG(amount) FROM sales). AVG(amount) is the average per ROW = 1000 / 5 = 200, not the average per GROUP. D (250) is then wrongly counted as \"above average\".",
+    "HAVING filters AFTER grouping, so it can use SUM(amount); WHERE cannot.",
+    "Another way: a window over the grouped result: SELECT ... , AVG(SUM(amount)) OVER () AS avg_total ... GROUP BY category, then filter in an outer query."
+  ],
+  "sp-subquery-10": [
+    "A correlation does not have to be \"=\". Here x.txn_id <= t.txn_id means \"every transaction from the start up to the current one\".",
+    "Another way without a window: a self join, then group: FROM transactions t JOIN transactions x ON x.txn_id <= t.txn_id GROUP BY t.txn_id, t.amount",
+    "Why it is still worth learning: some older systems (MySQL < 8) have no window functions, and the idea of \"the set of rows that meet a condition relative to the current row\" comes back in many problems.",
+    "Cost: each row scans the rows before it again, about O(n^2). SUM(...) OVER (ORDER BY txn_id) scans only once."
+  ],
+  "sp-subquery-11": [
+    "A common reasoning mistake: WHERE month = 1 AND month = 2. A single ROW cannot be in both January and February, so the result is always empty. The conditions are about SEVERAL different rows of the same customer, so each condition is its own EXISTS.",
+    "Use the range [start of month, start of next month) instead of EXTRACT(MONTH ...): - it gets the year right on its own (Eli's 2023-02 order is not counted), - you do not have to remember whether February has 28 or 29 days, - it can use an index on order_date.",
+    "Another way 1 (grouping): GROUP BY customer HAVING BOOL_OR(January) AND BOOL_OR(February) AND NOT BOOL_OR(March)",
+    "Another way 2 (set operations): (January customers) INTERSECT (February customers) EXCEPT (March customers)"
+  ],
+  "sp-subquery-12": [
+    "A correlated subquery with TWO conditions: the same customer (=) and BEFORE the current order (<).",
+    "Row comparison: (a, b) < (c, d) means a < c, OR a = c and b < d. It is a short way to write: x.order_date < o.order_date OR (x.order_date = o.order_date AND x.order_id < o.order_id)",
+    "The first order: the subquery has no rows, so AVG is NULL, and amount > 2 * NULL is UNKNOWN, so it drops out on its own without a separate condition.",
+    "The boundary: Bob's order 6 has 100 = 2 x 50, which is not \"greater than\", so it does not count.",
+    "Wrap the subquery in a derived table to use prev_avg in WHERE (a SELECT alias cannot be used in the WHERE of the same level).",
+    "Another way with a window: AVG(amount) OVER (PARTITION BY customer ORDER BY order_date, order_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)"
+  ],
+  "sp-window-01": [
+    "Idea: the three functions differ only when rows are TIED (the same ORDER BY value). ROW_NUMBER: always 1,2,3,... never repeats (ties are ordered arbitrarily, so add a tie-breaking column). RANK:       ties share a rank, and the next rank SKIPS (1,1,3). DENSE_RANK: ties share a rank, and the next rank does NOT skip (1,1,2).",
+    "When to use which: \"exactly 1 row per group\" uses ROW_NUMBER, \"top N including ties\" uses RANK, \"the Nth largest value\" uses DENSE_RANK.",
+    "Common mistake: PostgreSQL treats NULL as the LARGEST value, so ORDER BY ... DESC puts NULL FIRST. To put NULL last, write NULLS LAST, both in OVER(...) and in the final ORDER BY."
+  ],
+  "sp-window-02": [
+    "Idea: GROUP BY COLLAPSES each department into 1 row. A window function computes the same aggregate but KEEPS every row, and attaches the result to each row. AVG(salary) OVER (PARTITION BY department) = the average of the department this row belongs to.",
+    "There is no ORDER BY in OVER, so the \"window\" is the WHOLE department (not a running total).",
+    "Common mistake: COUNT(salary) ignores NULL, COUNT(*) counts every row. The task wants people with a NULL salary counted too.",
+    "Another way: GROUP BY department in a CTE, then JOIN it back to employees. The result is the same, but it is longer and reads the table twice."
+  ],
+  "sp-window-03": [
+    "Idea: adding ORDER BY to OVER turns the aggregate into a RUNNING TOTAL.",
+    "The trap: with ORDER BY but no frame, the default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW RANGE treats every row with the SAME ORDER BY value as a peer and adds them all at once. If you only write OVER (ORDER BY txn_date), transactions 2 and 3 (same day) both come out as 120, which is wrong.",
+    "Two fixes (either one is correct): 1) Add a tie-breaking column so the ORDER BY is unique: ORDER BY txn_date, txn_id 2) Use ROWS instead of RANGE: ROWS works one physical ROW at a time and does not group peers.",
+    "A good habit: for running totals, always write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW."
+  ],
+  "sp-window-04": [
+    "Idea: LAG(x) takes the value of x from the PREVIOUS row, LEAD(x) from the NEXT row, following the ORDER BY in OVER. PARTITION BY customer keeps each customer's first row from looking at another customer (it gets NULL).",
+    "WINDOW w AS (...) names the window so you do not repeat the same OVER(...) three times.",
+    "In PostgreSQL, date - date gives the number of DAYS (an integer). Adding or subtracting NULL gives NULL, so the first order gets days_since_prev = NULL on its own.",
+    "Going further: LAG(x, 2) takes the row 2 back, LAG(x, 1, 0) gives a default of 0 instead of NULL.",
+    "Common mistake: forgetting PARTITION BY, so Bob's first order is compared with Ann's last order."
+  ],
+  "sp-window-05": [
+    "Idea: FIRST_VALUE(name) takes the name of the FIRST row of the sorted window. Sorted DESC, the first row is the highest-paid person; sorted ASC, it is the lowest-paid.",
+    "The LAST_VALUE trap: if you write LAST_VALUE(name) OVER (PARTITION BY department ORDER BY salary DESC, name), the default frame only runs UP TO THE CURRENT ROW, so the \"last row\" is the row being looked at (everyone sees themselves as the lowest-paid). To get it right, open the frame to the whole group: ... ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING",
+    "Tip: reverse the sort order and use FIRST_VALUE, and you do not have to remember the frame.",
+    "Breaking ties: add name to the ORDER BY to pick the name that comes first alphabetically."
+  ],
+  "sp-window-06": [
+    "NTILE(4) splits the (sorted) rows into 4 groups of nearly equal size. Leftover rows go to the FIRST groups: 6 rows make groups of 2,2,1,1. NTILE ignores ties, so B and C (both 400) can still land in 2 different groups. That is why a tie-breaking column is needed for a stable result.",
+    "PERCENT_RANK = (RANK - 1) / (number of rows - 1), from 0 to 1. Tied rows get the same value. (CUME_DIST is a relative: the share of rows <= the current row.)",
+    "Common mistake: PERCENT_RANK returns double precision, and ROUND(double, 2) does NOT exist in PostgreSQL (error: function round(double precision, integer) does not exist). Cast to ::numeric before ROUND."
+  ],
+  "sp-window-07": [
+    "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW = \"the 6 ROWS before\", not \"the 6 DAYS before\". When days are missing, the 6 rows before can span more than 7 days: 2024-01-08 would also add 01-01, giving 100 instead of 90.",
+    "RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW filters by the VALUE of the ORDER BY column: it takes every row whose sale_date is in [sale_date - 6 days, sale_date]. The condition: ORDER BY must have exactly ONE column, of a numeric, date or timestamp type.",
+    "Another way: build a full calendar of days with generate_series, LEFT JOIN to fill in 0, then use ROWS 6 PRECEDING (this also works on a DBMS that does not support RANGE with INTERVAL)."
+  ],
+  "sp-window-08": [
+    "Logical order of execution: FROM, WHERE, GROUP BY, HAVING, then WINDOW, SELECT, ORDER BY. So window functions run AFTER GROUP BY and can use aggregates inside: ORDER BY SUM(qty) DESC means ranking by the group's total.",
+    "Common mistake 1: writing WHERE rank_in_month <= 2 in the same SELECT. That fails, because WHERE runs BEFORE the window is computed. Wrap it in a CTE or subquery and filter outside. (Filtering on a GROUP BY result uses HAVING, but HAVING cannot see window functions either.)",
+    "Common mistake 2: with ROW_NUMBER, A and C (both 10) leave only one product at rank 1."
+  ],
+  "sp-window-09": [
+    "Idea: LAG(price) brings the previous day's price onto the same row, then keep the rows whose price differs from the day before.",
+    "Common mistake: writing WHERE price <> old_price. - The first row: old_price is NULL, so 10 <> NULL is UNKNOWN and the row is dropped. - A price changing to or from NULL is dropped for the same reason. IS DISTINCT FROM is a NULL-safe comparison: NULL IS DISTINCT FROM 10 is TRUE, NULL IS DISTINCT FROM NULL is FALSE.",
+    "Why rn = 1 is needed: if the first snapshot has a NULL price, then NULL IS DISTINCT FROM NULL(LAG) is FALSE and the first row is lost. Numbering the rows makes sure it is kept.",
+    "A reminder: filter in the OUTER query, because WHERE cannot see window functions."
+  ],
+  "sp-window-10": [
+    "The natural attempt: COUNT(DISTINCT customer) OVER (ORDER BY order_date). PostgreSQL rejects it: DISTINCT is not implemented for window functions.",
+    "The standard trick: \"the number of distinct customers up to day D\" = \"the number of customers whose FIRST purchase date <= D\". Step 1: find each customer's first date (MIN ... GROUP BY). Step 2: count the new customers per day, then add them up with SUM(...) OVER (ORDER BY ...).",
+    "A separate days table (LEFT JOIN) is needed so that days with no new customer still show, with 0.",
+    "SUM(COUNT(...)) OVER (...): the inner aggregate runs in the GROUP BY step, and the outer window SUM runs afterwards, on the grouped rows.",
+    "Another way for step 1: ROW_NUMBER() OVER (PARTITION BY customer ORDER BY order_date) = 1."
+  ],
+  "sp-window-11": [
+    "Two windows in the same query: SUM(revenue) OVER (ORDER BY ...) is the RUNNING total up to the current row. SUM(revenue) OVER ()             is the total of the WHOLE table (an empty OVER means every row).",
+    "\"The percentage before adding this product\" = (running_sum - revenue) / total. The condition < 80 keeps the product that CROSSES the 80% mark too (here B reaches exactly 80.0, so it stops at B).",
+    "The tie trap: with only ORDER BY revenue DESC and the default frame (RANGE), two products with 50 each get the same running_sum = 100. Add product to break ties and use ROWS.",
+    "The number type trap: revenue is an integer; 100 * 300 / 1000 with integer division is still right here, but 300 / 1000 gives 0. Always multiply by 100.0 (numeric) BEFORE dividing."
+  ],
+  "sp-window-12": [
+    "A frame can end BEFORE the current row: ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING = every earlier row, NOT including this one. So MAX(...) gives \"the record up to last month\", and the first month gets NULL (an empty frame).",
+    "Common mistake: using the default frame (up to CURRENT ROW) and comparing revenue >= running_max. That counts a month that TIES the record (month 4: 120 = 120) as a new record, which the task does not want.",
+    "Other frames worth knowing: ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING   (a sliding window of 5 rows around the current row) ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING  (from here to the end)"
+  ]
+}

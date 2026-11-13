@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-modules-ex-01",
+      "type": "python_code",
+      "title": "Mô-đun, import và __main__",
+      "instructions": "Thêm khối main guard, đọc điểm và in điểm cộng 5.",
+      "difficulty": "medium",
+      "starter_code": "def award(score):\n    return score + 5\n\npass  # TODO\n",
+      "hints": [
+        "So sánh __name__ với \"__main__\".",
+        "Đặt việc đọc và in bên trong khối."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n",
+      "public_examples": [
+        {
+          "stdin": "10\n",
+          "stdout": "15\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { RowStatus, Step } from "./api";
 import { diagramFor, inVenn } from "./diagrams";
+import { speak } from "./lang";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const base = (kind: string, extra: Partial<Step>): Step => ({
   kind,
@@ -63,7 +67,7 @@ describe("sieve", () => {
       ["FALSE", [1]],
       ["NULL", [2]],
     ]);
-    expect(d?.caption).toBe("3 rows: 1 TRUE, 1 FALSE, 1 NULL. Only TRUE goes on.");
+    expect(d?.caption).toBe("3 dòng: 1 TRUE, 1 FALSE, 1 NULL. Chỉ TRUE được đi tiếp.");
   });
 });
 
@@ -156,6 +160,51 @@ describe("set operation and IN Venns", () => {
     expect(d.regions[1].rows).toEqual([0]);
     expect(d.regions[0].rows).toEqual([1]);
     expect(d.regions[2].chips.map((c) => c.label)).toEqual(["2", "NULL"]);
-    expect(d.caption).toContain("contains NULL");
+    expect(d.caption).toContain("có NULL");
+  });
+});
+
+describe("condition Venn (spec 049)", () => {
+  // WHERE department_id = 2 AND salary > 3000, four rows: each vế's TRUE/FALSE/NULL from DuckDB.
+  const where = (combinator: "AND" | "OR") =>
+    base("where", {
+      rows: [[1], [2], [3], [4]],
+      row_status: ["removed", "kept", "removed", "removed"] as RowStatus[],
+      reasons: ["", "", "", ""],
+      detail: {
+        parts: ["department_id = 2", "salary > 3000"],
+        combinator,
+        part_values: [
+          [false, true],
+          [true, true],
+          [true, false],
+          [null, false],
+        ],
+        results: [false, true, false, null],
+        exact: true,
+      },
+    });
+
+  it("draws the rows of each vế as a circle; AND keeps the middle", () => {
+    const d = diagramFor(where("AND"));
+    if (d?.kind !== "venn") throw new Error("not a venn");
+    expect([d.left, d.right]).toEqual(["department_id = 2", "salary > 3000"]);
+    expect(d.regions.map((r) => r.rows)).toEqual([[2], [1], [0]]);
+    expect(d.regions.map((r) => r.kept)).toEqual([false, true, false]);
+    expect(d.outside?.rows).toEqual([3]);
+    expect(d.caption).toContain("AND chỉ giữ phần chung");
+  });
+
+  it("OR keeps both circles, and never the rows outside", () => {
+    const d = diagramFor(where("OR"));
+    if (d?.kind !== "venn") throw new Error("not a venn");
+    expect(d.regions.map((r) => r.kept)).toEqual([true, true, true]);
+    expect(d.outside?.kept).toBe(false);
+  });
+
+  it("keeps the sieve for one condition or more than two", () => {
+    const one = where("AND");
+    one.detail = { ...one.detail, combinator: null, parts: ["a > 1"], part_values: null };
+    expect(diagramFor(one)?.kind).toBe("sieve");
   });
 });

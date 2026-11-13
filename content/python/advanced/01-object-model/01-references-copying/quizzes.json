@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-references-copying-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Bản sao nông của list lồng tạo mới phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả số nguyên"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ list ngoài"
+        },
+        {
+          "id": "c",
+          "text": "Mọi list con"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

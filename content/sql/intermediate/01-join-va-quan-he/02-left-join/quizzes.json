@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-02-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "LEFT JOIN đảm bảo điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Giữ mọi dòng bên trái"
+        },
+        {
+          "id": "b",
+          "text": "Giữ mọi dòng bên phải"
+        },
+        {
+          "id": "c",
+          "text": "Loại mọi NULL"
+        },
+        {
+          "id": "d",
+          "text": "Luôn trả đúng một dòng/khách"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn các phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Điều kiện trên bảng phải trong WHERE có thể loại dòng NULL"
+        },
+        {
+          "id": "b",
+          "text": "COUNT(*) đếm cả dòng giữ lại"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(o.order_id) bỏ qua NULL"
+        },
+        {
+          "id": "d",
+          "text": "LEFT JOIN tự khử trùng lặp"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "LEFT JOIN"
+        },
+        {
+          "id": "l2",
+          "text": "ON"
+        },
+        {
+          "id": "l3",
+          "text": "WHERE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Điều kiện ghép"
+        },
+        {
+          "id": "r2",
+          "text": "Giữ tất cả dòng bên trái"
+        },
+        {
+          "id": "r3",
+          "text": "Lọc kết quả"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Muốn tìm khách không có đơn, sau LEFT JOIN nên dùng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE o.order_id IS NULL"
+        },
+        {
+          "id": "b",
+          "text": "WHERE o.order_id = NULL"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) = 0 trong WHERE"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

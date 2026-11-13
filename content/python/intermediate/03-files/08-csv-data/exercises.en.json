@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-csv-data-ex-01",
+      "type": "python_code",
+      "title": "Reading and Validating CSV",
+      "instructions": "Read CSV from stdin with item and price columns. Print each nonempty item on its own line.",
+      "difficulty": "medium",
+      "starter_code": "import csv\nimport sys\npass  # TODO\n",
+      "hints": [
+        "Use csv.DictReader.",
+        "Use row.get(\"item\") to read the field."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "item,price\n\"pen, blue\",10\n,20\n",
+      "public_examples": [
+        {
+          "stdin": "item,price\n\"pen, blue\",10\n,20\n",
+          "stdout": "pen, blue\n"
+        }
+      ]
+    }
+  ]
+}

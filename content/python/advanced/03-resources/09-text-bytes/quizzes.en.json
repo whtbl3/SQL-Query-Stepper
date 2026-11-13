@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-text-bytes-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which operation turns bytes into str?",
+      "options": [
+        {
+          "id": "a",
+          "text": "decode"
+        },
+        {
+          "id": "b",
+          "text": "encode"
+        },
+        {
+          "id": "c",
+          "text": "len"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

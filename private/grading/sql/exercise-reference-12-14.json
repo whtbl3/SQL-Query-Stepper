@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Reference SQL executed server-side on pinned PostgreSQL seeded dataset for expected output.",
+  "exercises": {
+    "sql-basic-12-ex-01": {
+      "lesson_id": "sql-basic-bieu-thuc-so-hoc",
+      "reference_sql": "SELECT product_id, stock_quantity, stock_quantity - 5 AS remaining_stock FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "stock_quantity",
+        "remaining_stock"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "stock_quantity",
+          "remaining_stock"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-12-ex-03": {
+      "lesson_id": "sql-basic-bieu-thuc-so-hoc",
+      "reference_sql": "SELECT product_id, unit_price, stock_quantity, unit_price * stock_quantity AS inventory_value FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "stock_quantity",
+        "inventory_value"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "stock_quantity",
+          "inventory_value"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-12-ex-05": {
+      "lesson_id": "sql-basic-bieu-thuc-so-hoc",
+      "reference_sql": "SELECT product_id, stock_quantity, stock_quantity % 2 AS remaining_items FROM products WHERE product_id BETWEEN 1 AND 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "stock_quantity",
+        "remaining_items"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "stock_quantity",
+          "remaining_items"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-13-ex-01": {
+      "lesson_id": "sql-basic-ham-so",
+      "reference_sql": "SELECT product_id, unit_price, ABS(unit_price - 50) AS price_difference FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "price_difference"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "price_difference"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-13-ex-03": {
+      "lesson_id": "sql-basic-ham-so",
+      "reference_sql": "SELECT product_id, unit_price, ROUND(unit_price / 12, 2) AS price_per_part FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "unit_price",
+        "price_per_part"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "unit_price",
+          "price_per_part"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-13-ex-05": {
+      "lesson_id": "sql-basic-ham-so",
+      "reference_sql": "SELECT product_id, stock_quantity, CEIL(stock_quantity / 12.0) AS boxes_needed FROM products WHERE product_id <= 5 ORDER BY product_id;",
+      "expected_columns": [
+        "product_id",
+        "stock_quantity",
+        "boxes_needed"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "product_id",
+          "stock_quantity",
+          "boxes_needed"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-14-ex-01": {
+      "lesson_id": "sql-basic-ngay-gio",
+      "reference_sql": "SELECT order_id, ordered_at, EXTRACT(MONTH FROM ordered_at) AS order_month FROM orders WHERE order_id <= 5 ORDER BY order_id;",
+      "expected_columns": [
+        "order_id",
+        "ordered_at",
+        "order_month"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "ordered_at",
+          "order_month"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-14-ex-03": {
+      "lesson_id": "sql-basic-ngay-gio",
+      "reference_sql": "SELECT order_id, ordered_at, DATE_TRUNC('month', ordered_at) AS month_start FROM orders WHERE order_id <= 5 ORDER BY order_id;",
+      "expected_columns": [
+        "order_id",
+        "ordered_at",
+        "month_start"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "ordered_at",
+          "month_start"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    },
+    "sql-basic-14-ex-05": {
+      "lesson_id": "sql-basic-ngay-gio",
+      "reference_sql": "SELECT order_id, ordered_at, shipped_at, shipped_at - ordered_at AS time_to_ship FROM orders WHERE shipped_at IS NOT NULL ORDER BY order_id;",
+      "expected_columns": [
+        "order_id",
+        "ordered_at",
+        "shipped_at",
+        "time_to_ship"
+      ],
+      "order_sensitive": true,
+      "expected_output": {
+        "mode": "execute_reference_sql",
+        "dataset_id": "sales_orders_v1",
+        "dataset_revision": 1,
+        "verify_seed_checksum_before_grading": true,
+        "columns": [
+          "order_id",
+          "ordered_at",
+          "shipped_at",
+          "time_to_ship"
+        ],
+        "compare_rows": "ordered"
+      },
+      "note": "Expected output được tạo bởi backend trên PostgreSQL 16 / sales_orders_v1 revision 1; chưa xác minh chạy trực tiếp trong môi trường này."
+    }
+  }
+}

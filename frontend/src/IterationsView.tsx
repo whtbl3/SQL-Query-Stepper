@@ -1,6 +1,7 @@
 import type { Step } from "./api";
 import { formatCell, isNumericColumn } from "./format";
 import { roundGroups, roundStrip } from "./iterations";
+import { t } from "./lang";
 
 interface Props {
   step: Step;
@@ -20,14 +21,18 @@ export function IterationsView({ step, onChooseRound }: Props) {
 
   return (
     <div className="iterations">
-      <ol className="round-strip" aria-label="Rounds">
+      <ol className="round-strip" aria-label={t("Các vòng", "Rounds")}>
         {strip.map((r) => (
           <li key={r.round} className={r.state}>
             <button
               type="button"
               disabled={r.round === 0 || !onChooseRound}
               aria-current={r.state === "current" ? "step" : undefined}
-              title={r.round === 0 ? "Round 0 is the starting part" : `Go to round ${r.round}`}
+              title={
+                r.round === 0
+                  ? t("Vòng 0 là phần khởi đầu", "Round 0 is the starting part")
+                  : t(`Đến vòng ${r.round}`, `Go to round ${r.round}`)
+              }
               onClick={() => onChooseRound?.(cte, r.round)}
             >
               <span className="round-dot">{r.round}</span>
@@ -57,8 +62,12 @@ export function IterationsView({ step, onChooseRound }: Props) {
           <tbody key={g.round} className={g.input ? "round-group input" : "round-group"}>
             <tr className="round-head">
               <th scope="rowgroup" colSpan={columns.length + 2}>
-                round {g.round} <span className="round-source">· {g.source}</span>
-                {g.input && <span className="input-tag">input of round {chosen}</span>}
+                {t("vòng", "round")} {g.round} <span className="round-source">· {g.source}</span>
+                {g.input && (
+                  <span className="input-tag">
+                    {t(`đầu vào của vòng ${chosen}`, `input of round ${chosen}`)}
+                  </span>
+                )}
               </th>
             </tr>
             {g.rows.map((r) => (
@@ -79,9 +88,12 @@ export function IterationsView({ step, onChooseRound }: Props) {
           <tbody className="round-group round-later">
             <tr className="round-head">
               <th scope="rowgroup" colSpan={columns.length + 2}>
-                round {chosen}{" "}
+                {t("vòng", "round")} {chosen}{" "}
                 <span className="round-source">
-                  · running now on the rows above; its steps follow
+                  {t(
+                    "· đang chạy trên các dòng ở trên; các bước của nó ở sau",
+                    "\u00b7 running now on the rows above; its steps follow",
+                  )}
                 </span>
               </th>
             </tr>
@@ -89,9 +101,12 @@ export function IterationsView({ step, onChooseRound }: Props) {
               <tr className="round-head">
                 <th scope="rowgroup" colSpan={columns.length + 2}>
                   {later.length === 1
-                    ? `round ${later[0].round}`
-                    : `rounds ${later[0].round}–${later.at(-1)?.round}`}{" "}
-                  <span className="round-source">· not run yet</span>
+                    ? t(`vòng ${later[0].round}`, `round ${later[0].round}`)
+                    : t(
+                        `các vòng ${later[0].round}–${later.at(-1)?.round}`,
+                        `rounds ${later[0].round}–${later.at(-1)?.round}`,
+                      )}{" "}
+                  <span className="round-source">· {t("chưa chạy", "not run yet")}</span>
                 </th>
               </tr>
             )}

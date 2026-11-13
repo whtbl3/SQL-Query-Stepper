@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-intermediate-cli-testing",
+  "title": "Công cụ dòng lệnh và kiểm thử",
+  "title_en": "Command-Line Tools and Testing",
+  "description": "Kiểm tra chức năng và đưa công cụ vào sử dụng.",
+  "description_en": "Check behavior and make a tool usable.",
+  "order": 5,
+  "prerequisites": [
+    "python-intermediate-inheritance"
+  ],
+  "lessons": [
+    "14-unit-tests",
+    "15-command-line",
+    "16-project-sales-report"
+  ]
+}

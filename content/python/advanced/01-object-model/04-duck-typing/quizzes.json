@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-duck-typing-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Hàm send cần target có gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Thuộc tính price"
+        },
+        {
+          "id": "b",
+          "text": "Phương thức write nhận chuỗi"
+        },
+        {
+          "id": "c",
+          "text": "Cùng lớp với StringIO"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-07-ex-01",
+      "type": "sql_read_only",
+      "title": "Tên khách hàng khác nhau",
+      "instructions": "Bối cảnh: Bạn muốn biết cửa hàng có những tên khách hàng nào, bỏ qua tên lặp lại.\nNhiệm vụ: Từ customers, lấy các giá trị name khác nhau. Chỉ một cột name, sắp tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name\nFROM customers;",
+      "hints": [
+        "DISTINCT đặt ngay sau SELECT và loại các dòng trùng nhau.",
+        "SELECT DISTINCT name ... rồi ORDER BY name."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-02",
+      "type": "sql_read_only",
+      "title": "Email đã ghi nhận",
+      "instructions": "Bối cảnh: Nhóm marketing cần danh sách email để gửi thư, mỗi địa chỉ một lần.\nNhiệm vụ: Từ customers, lấy các email khác nhau, bỏ những khách hàng chưa có email (NULL). Một cột email, sắp tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT email\nFROM customers;",
+      "hints": [
+        "Lọc NULL bằng WHERE, loại trùng bằng DISTINCT.",
+        "WHERE email IS NOT NULL; nhớ ORDER BY email."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-03",
+      "type": "sql_read_only",
+      "title": "Giá niêm yết khác nhau",
+      "instructions": "Bối cảnh: Bạn muốn biết cửa hàng đang bán ở những mức giá nào.\nNhiệm vụ: Từ products, lấy các mức unit_price khác nhau, sắp từ cao xuống thấp. Chỉ một cột unit_price.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT unit_price\nFROM products;",
+      "hints": [
+        "DISTINCT loại các mức giá bị lặp.",
+        "ORDER BY unit_price DESC sắp từ cao xuống thấp."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-07-ex-04",
+      "type": "sql_read_only",
+      "title": "DISTINCT hai cột",
+      "instructions": "Bối cảnh: Hai khách hàng có thể trùng tên nhưng khác email; bạn muốn xem từng cặp (tên, email) khác nhau.\nNhiệm vụ: Từ customers, lấy các cặp name, email khác nhau. Sắp theo name tăng dần, rồi email tăng dần, NULL xếp cuối.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT name, email\nFROM customers;",
+      "hints": [
+        "DISTINCT áp dụng cho cả cặp cột sau SELECT, không riêng một cột.",
+        "ORDER BY name ASC, email ASC NULLS LAST."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

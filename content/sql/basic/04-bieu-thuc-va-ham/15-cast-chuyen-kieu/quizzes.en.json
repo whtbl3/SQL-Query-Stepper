@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-15-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What is CAST for?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changing the type a valid value is represented in"
+        },
+        {
+          "id": "b",
+          "text": "Fixing bad data automatically"
+        },
+        {
+          "id": "c",
+          "text": "Deleting a column"
+        },
+        {
+          "id": "d",
+          "text": "Renaming a table"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the expressions that are valid in PostgreSQL.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CAST('25' AS INT)"
+        },
+        {
+          "id": "b",
+          "text": "'101'::INT"
+        },
+        {
+          "id": "c",
+          "text": "CAST('hello' AS INT)"
+        },
+        {
+          "id": "d",
+          "text": "CAST('2024-02-29' AS DATE)"
+        }
+      ],
+      "hints": [
+        "The string hello is not an integer."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-03",
+      "type": "matching",
+      "prompt": "Match each data type with the value it suits.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INT"
+        },
+        {
+          "id": "l2",
+          "text": "DECIMAL"
+        },
+        {
+          "id": "l3",
+          "text": "DATE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "A date"
+        },
+        {
+          "id": "r2",
+          "text": "A whole number"
+        },
+        {
+          "id": "r3",
+          "text": "A decimal number"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-15-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does CAST(NULL AS INT) return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "NULL"
+        },
+        {
+          "id": "c",
+          "text": "An error"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-15-ex-02",
+      "type": "matching",
+      "prompt": "Match each expression with the data type it produces.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "CAST('25' AS INT)"
+        },
+        {
+          "id": "l2",
+          "text": "CAST('2.50' AS DECIMAL)"
+        },
+        {
+          "id": "l3",
+          "text": "CAST('2024-02-29' AS DATE)"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "DATE"
+        },
+        {
+          "id": "r2",
+          "text": "DECIMAL"
+        },
+        {
+          "id": "r3",
+          "text": "INT"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-15-ex-04",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements about CAST.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CAST can change the result of an integer division"
+        },
+        {
+          "id": "b",
+          "text": "CAST fixes any invalid date string"
+        },
+        {
+          "id": "c",
+          "text": ":: is PostgreSQL's conversion syntax"
+        },
+        {
+          "id": "d",
+          "text": "CAST(NULL AS INT) always becomes 0"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

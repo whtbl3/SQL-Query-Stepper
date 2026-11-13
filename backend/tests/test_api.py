@@ -139,7 +139,7 @@ def test_where_step_over_http(client):
     assert where["row_status"].count("kept") == len(steps[3]["rows"]) == 2
     assert where["detail"]["parts"] == ["o.status = 'Completed'"]
     assert where["detail"]["exact"] is True
-    assert any("padded" in (r or "") for r in where["reasons"])
+    assert any("padded this row with NULL" in (r or "") for r in where["reasons"])
 
 
 def test_choosing_an_outer_row_over_http(client):
@@ -184,10 +184,8 @@ def test_ungrouped_column_error_has_a_hint(client):
     assert response.status_code == 400
     body = response.json()
     assert body["kind"] == "duckdb"
-    assert body["error"].endswith(
-        "Hint: every selected column must be in GROUP BY or inside an aggregate "
-        "such as COUNT or MAX."
-    )
+    # DuckDB's own words; the Vietnamese help is the screen's (spec 049).
+    assert 'column "status" must appear in the GROUP BY clause' in body["error"]
 
 
 def test_select_distinct_order_limit_steps_over_http(client):
@@ -292,20 +290,17 @@ def test_choosing_a_round_over_http(client):
     assert it["highlight"]["main"]
 
 
-def test_requests_at_the_same_time_do_not_share_the_connection(client, monkeypatch):
-    """Steps and the meaning asked at once (spec 034) must not run on DuckDB together."""
+def test_requests_at_the_same_time_do_not_share_the_connection(client):
+    """Steps and table lists asked at once must not run on DuckDB together."""
     from concurrent.futures import ThreadPoolExecutor
-
-    from sqlstepper import llm
-
-    monkeypatch.setattr(llm, "_generate", lambda prompt: "Names, one row each.")
 
     client.post("/api/tables", json={"default_name": "customers", "markdown": CUSTOMERS})
     sql = "SELECT name FROM customers WHERE customer_id > 1"
 
     def run(i: int) -> int:
-        path = "/api/steps" if i % 2 else "/api/meaning/natural"
-        return client.post(path, json={"sql": sql}).status_code
+        if i % 2:
+            return client.get("/api/tables").status_code
+        return client.post("/api/steps", json={"sql": sql}).status_code
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         assert set(pool.map(run, range(40))) == {200}
@@ -319,3 +314,15 @@ def test_the_sandbox_path_serves_the_page(client):
     assert page.headers["cache-control"] == "no-cache"
     assert client.get("/").headers["cache-control"] == "no-cache"
     assert '<div id="root">' in page.text
+
+
+def test_a_division_by_zero_shows_infinity_as_duckdb_writes_it(client):
+    """DuckDB gives inf for 1.0 / 0; JSON has no infinity, so it is sent as text (spec 047)."""
+    client.post("/api/tables", json={"default_name": "t", "markdown": "| a |\n|---|\n| 0 |\n"})
+    steps = client.post("/api/steps", json={"sql": "SELECT 1.0 / a AS x, -1.0 / a AS y FROM t"})
+    assert steps.status_code == 200
+    assert steps.json()["steps"][-1]["rows"] == [["inf", "-inf"]]
+    check = client.post(
+        "/api/check", json={"sql": "SELECT 1.0 / a FROM t", "reference": "SELECT 2"}
+    )
+    assert check.status_code == 200

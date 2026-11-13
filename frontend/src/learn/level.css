@@ -1,0 +1,141 @@
+/* Level identity (2026-11-13): each course has its own colour, and its pages wear it, so
+   Basic, Intermediate and Advanced are told apart at a glance and the pages are less flat.
+   Green, violet and copper; the brand green stays for actions (the primary button), so a
+   colour on a level never reads as something to press. Set on :root so every theme layer
+   before this file is overridden; pages pass the colour on as --level. */
+:root {
+  --level-basic: #2f7d5b;
+  --level-intermediate: #6a4fb0;
+  --level-advanced: #ad5a24;
+}
+:root[data-theme="dark"] {
+  --level-basic: #7fd1a8;
+  --level-intermediate: #b9a4f0;
+  --level-advanced: #f0a874;
+}
+
+/* A tint of the level over the surface: for washes, chips and the current row. */
+.ui,
+.unit {
+  --level-wash: color-mix(in srgb, var(--level, var(--color-accent)) 9%, var(--color-surface));
+  --level-soft: color-mix(in srgb, var(--level, var(--color-accent)) 16%, transparent);
+  --level-rule: color-mix(in srgb, var(--level, var(--color-accent)) 30%, transparent);
+}
+
+/* ---------- The level's name: a filled chip with its dot ---------- */
+.ui :is(.course .tagline .level, .course-card .card-top .level, .member-continue .level) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--level-soft);
+  color: var(--level);
+  font-weight: 600;
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+}
+
+/* ---------- Course page: the head sits on a wash of its level ---------- */
+.ui.page.course .course-head {
+  position: relative;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 20px;
+  background: radial-gradient(120% 140% at 0% 0%, var(--level-soft), transparent 60%),
+    var(--level-wash);
+  box-shadow: inset 0 0 0 1px var(--level-rule);
+  overflow: hidden;
+}
+.ui.page.course .course-head h1 {
+  color: var(--color-text);
+}
+/* The row to go on with, and the chapter rules, take the level instead of the brand. */
+.ui.page.course .lesson-row.is-current,
+.ui.page.course :is(.lesson-row, .map-node, .map-chip).is-current {
+  background: linear-gradient(90deg, var(--level-soft), transparent 75%);
+  box-shadow: inset 3px 0 0 var(--level);
+}
+.ui.page.course .lesson-row.is-current .lesson-no,
+.ui.page.course .map-chip.is-current .lesson-no {
+  color: var(--level);
+  font-weight: 600;
+}
+
+/* ---------- Home: the course card and the continue card ---------- */
+.ui .course-card {
+  border-top: 4px solid var(--level);
+}
+.ui .member-continue .continue-card {
+  border-left: 4px solid var(--level);
+  background: linear-gradient(100deg, var(--level-wash), var(--color-surface) 55%);
+}
+
+/* ---------- Progress in a course fills in its level ---------- */
+.ui .progress.tone-course {
+  --fill: var(--level, var(--color-accent));
+}
+.ui .progress.tone-course::-webkit-progress-value {
+  background: var(--level, var(--color-accent));
+}
+.ui .progress.tone-course::-moz-progress-bar {
+  background: var(--level, var(--color-accent));
+}
+
+/* ---------- A lesson: the course in its crumb, and where you are in the contents ---------- */
+.unit .unit-back a:first-child,
+.unit .crumbs a:first-child {
+  color: var(--level);
+  font-weight: 600;
+  text-decoration-color: var(--level-rule);
+}
+.unit .learn-contents .contents-list a[aria-current="location"] {
+  color: var(--level);
+  box-shadow: inset 2px 0 0 var(--level);
+}
+
+/* ---------- A course card's size at a glance: figures over small labels ---------- */
+.ui .course-card .course-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 4px 0 2px;
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--color-line);
+}
+.ui .course-card .course-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.ui .course-card .course-facts dd {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ui .course-card .course-facts dt {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .ui .course-card .course-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The course head's second line: time, questions and exercises, spaced by a dot. */
+.ui .course-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+}
+.ui .course-meta-line > * + *::before {
+  content: "·";
+  margin: 0 10px;
+  color: var(--color-faint);
+}

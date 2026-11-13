@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-iteration",
+  "title": "Iterator, generator và itertools",
+  "title_en": "Iterators, Generators, and itertools",
+  "description": "Lấy dữ liệu theo nhu cầu và xử lý theo lô.",
+  "description_en": "Pull data as needed and process it in batches.",
+  "order": 2,
+  "prerequisites": [
+    "python-advanced-duck-typing"
+  ],
+  "lessons": [
+    "05-iterators",
+    "06-generators",
+    "07-itertools"
+  ]
+}

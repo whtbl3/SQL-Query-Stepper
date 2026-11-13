@@ -1,0 +1,889 @@
+{
+  "unit": "basic-21",
+  "legacy": true,
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này đã trang bị cho bạn mọi công cụ để định hình kết quả: sắp xếp theo một hay nhiều cột, quyết định vị trí của `NULL`, lấy \"Top N\", phân trang ổn định, và loại bỏ dòng trùng lặp. Bài quiz này gom lại câu hỏi của các bài B16 đến B20, rồi kết thúc bằng những câu hỏi tổng hợp kết hợp nhiều kiến thức cùng lúc."
+      }
+    ],
+    "questions": [
+      {
+        "from": "B16 · ORDER BY",
+        "question": "Nếu không ghi `ASC` hay `DESC`, câu `ORDER BY price` sắp xếp thế nào?",
+        "options": [
+          {
+            "text": "Giảm dần",
+            "why": "`ASC` (tăng dần) là mặc định."
+          },
+          {
+            "text": "Tăng dần",
+            "correct": true,
+            "why": "`ASC` (tăng dần) là mặc định."
+          },
+          {
+            "text": "Theo thứ tự lưu trong bảng",
+            "why": "`ASC` (tăng dần) là mặc định."
+          },
+          {
+            "text": "Ngẫu nhiên",
+            "why": "`ASC` (tăng dần) là mặc định."
+          }
+        ]
+      },
+      {
+        "from": "B16 · ORDER BY",
+        "question": "Danh mục 6 có hai sản phẩm: \"Điện thoại Nova 5\" (5990) và \"Điện thoại Nova 5 Pro\" (8990). Dòng đầu tiên của kết quả là gì?",
+        "sql": "SELECT product_name, price\nFROM products\nWHERE category_id = 6\nORDER BY price;",
+        "options": [
+          {
+            "text": "Điện thoại Nova 5",
+            "correct": true,
+            "why": "Sắp tăng dần theo giá, sản phẩm rẻ hơn đứng trước."
+          },
+          {
+            "text": "Điện thoại Nova 5 Pro",
+            "why": "Sắp tăng dần theo giá, sản phẩm rẻ hơn đứng trước."
+          },
+          {
+            "text": "Không xác định được",
+            "why": "Sắp tăng dần theo giá, sản phẩm rẻ hơn đứng trước."
+          },
+          {
+            "text": "Báo lỗi vì `price` đứng sau `product_name`",
+            "why": "Sắp tăng dần theo giá, sản phẩm rẻ hơn đứng trước."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Điện thoại Nova 5", "5990"],
+              ["Điện thoại Nova 5 Pro", "8990"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "B16 · ORDER BY",
+        "question": "Thứ tự xử lý logic nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT` → `FROM` → `WHERE` → `ORDER BY`",
+            "why": "Lấy nguồn dữ liệu, lọc dòng, tính các cột, rồi mới sắp xếp. Vì `ORDER BY` đứng sau `SELECT` nên nó dùng được alias."
+          },
+          {
+            "text": "`FROM` → `SELECT` → `WHERE` → `ORDER BY`",
+            "why": "Lấy nguồn dữ liệu, lọc dòng, tính các cột, rồi mới sắp xếp. Vì `ORDER BY` đứng sau `SELECT` nên nó dùng được alias."
+          },
+          {
+            "text": "`FROM` → `WHERE` → `SELECT` → `ORDER BY`",
+            "correct": true,
+            "why": "Lấy nguồn dữ liệu, lọc dòng, tính các cột, rồi mới sắp xếp. Vì `ORDER BY` đứng sau `SELECT` nên nó dùng được alias."
+          },
+          {
+            "text": "`ORDER BY` → `FROM` → `WHERE` → `SELECT`",
+            "why": "Lấy nguồn dữ liệu, lọc dòng, tính các cột, rồi mới sắp xếp. Vì `ORDER BY` đứng sau `SELECT` nên nó dùng được alias."
+          }
+        ]
+      },
+      {
+        "from": "B16 · ORDER BY",
+        "question": "Tên khách hàng số 3 được lưu là `'  Lê Văn Cường'`, có hai khoảng trắng ở đầu. Dòng đầu tiên của kết quả là gì?",
+        "sql": "SELECT full_name\nFROM customers\nORDER BY full_name;",
+        "options": [
+          {
+            "text": "Bùi Thị Hạnh",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng đứng đầu. \"Đỗ Văn Giang\" lại đứng cuối vì \"Đ\" có mã lớn hơn các chữ cái không dấu."
+          },
+          {
+            "text": "Lê Văn Cường (có khoảng trắng ở đầu)",
+            "correct": true,
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng đứng đầu. \"Đỗ Văn Giang\" lại đứng cuối vì \"Đ\" có mã lớn hơn các chữ cái không dấu."
+          },
+          {
+            "text": "Nguyễn Văn An",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng đứng đầu. \"Đỗ Văn Giang\" lại đứng cuối vì \"Đ\" có mã lớn hơn các chữ cái không dấu."
+          },
+          {
+            "text": "Đỗ Văn Giang",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng đứng đầu. \"Đỗ Văn Giang\" lại đứng cuối vì \"Đ\" có mã lớn hơn các chữ cái không dấu."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["full_name"], ["'··Lê·Văn·Cường'"], ["'Bùi·Thị·Hạnh'"], ["'Dương·Thị·Lan'"]],
+            "more": 12
+          },
+          {
+            "text": "*Dấu · biểu thị một khoảng trắng.*"
+          }
+        ]
+      },
+      {
+        "from": "B16 · ORDER BY",
+        "question": "Phát biểu nào đúng?",
+        "options": [
+          {
+            "text": "Kết quả không có `ORDER BY` luôn theo thứ tự khóa chính",
+            "why": "Thứ tự chỉ được đảm bảo khi có `ORDER BY`. Alias dùng được trong `ORDER BY` (C sai), và `ORDER BY` đứng sau `WHERE` (D sai)."
+          },
+          {
+            "text": "Kết quả không có `ORDER BY` có thể theo thứ tự bất kỳ",
+            "correct": true,
+            "why": "Thứ tự chỉ được đảm bảo khi có `ORDER BY`. Alias dùng được trong `ORDER BY` (C sai), và `ORDER BY` đứng sau `WHERE` (D sai)."
+          },
+          {
+            "text": "`ORDER BY` không dùng được alias",
+            "why": "Thứ tự chỉ được đảm bảo khi có `ORDER BY`. Alias dùng được trong `ORDER BY` (C sai), và `ORDER BY` đứng sau `WHERE` (D sai)."
+          },
+          {
+            "text": "`ORDER BY` phải đứng trước `WHERE`",
+            "why": "Thứ tự chỉ được đảm bảo khi có `ORDER BY`. Alias dùng được trong `ORDER BY` (C sai), và `ORDER BY` đứng sau `WHERE` (D sai)."
+          }
+        ]
+      },
+      {
+        "from": "B17 · Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL",
+        "question": "Trong `ORDER BY department_id, salary DESC`, cột nào được sắp **giảm dần**?",
+        "options": [
+          {
+            "text": "Cả hai cột",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Chỉ `department_id`",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Chỉ `salary`",
+            "correct": true,
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Không cột nào, vì `DESC` phải đứng đầu",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          }
+        ]
+      },
+      {
+        "from": "B17 · Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL",
+        "question": "Phòng 2 có 5 nhân viên với lương 35000, 22000, 15000, 15000 và 13000. Trong kết quả dưới đây, nhân viên phòng 2 nào đứng **đầu tiên** trong nhóm phòng 2?",
+        "sql": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id, salary DESC;",
+        "options": [
+          {
+            "text": "Người lương 13000",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Người lương 35000 (Trần Thu Hà)",
+            "correct": true,
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Người có tên đứng đầu bảng chữ cái",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Không xác định được",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "department_id", "salary"],
+              ["Nguyễn Minh Quân", "1", "60000"],
+              ["Trần Thu Hà", "2", "35000"],
+              ["Hoàng Anh Tuấn", "2", "22000"],
+              ["Đặng Thị Mai", "2", "15000"],
+              ["Bùi Văn Long", "2", "15000"],
+              ["Ngô Thị Hương", "2", "13000"],
+              ["Lê Hoàng Nam", "3", "38000"]
+            ],
+            "more": 10
+          }
+        ]
+      },
+      {
+        "from": "B17 · Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL",
+        "question": "Dòng đầu tiên của kết quả là sản phẩm nào?",
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price NULLS FIRST;",
+        "options": [
+          {
+            "text": "Sản phẩm rẻ nhất (giá 90)",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "Sản phẩm đắt nhất",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "\"Áo len cổ lọ\", sản phẩm chưa có giá",
+            "correct": true,
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "Báo lỗi vì không thể sắp `NULL`",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Áo len cổ lọ", "NULL"],
+              ["Hộp đựng tai nghe", "90"],
+              ["Cáp sạc USB-C", "90"]
+            ],
+            "more": 17
+          }
+        ]
+      },
+      {
+        "from": "B17 · Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL",
+        "question": "Bạn muốn danh sách \"giá giảm dần, sản phẩm chưa có giá ở cuối\" cho kết quả **giống nhau trên PostgreSQL và môi trường học**. Viết thế nào?",
+        "options": [
+          {
+            "text": "`ORDER BY price DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY price DESC NULLS LAST`",
+            "correct": true,
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY price NULLS LAST DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY NULLS LAST price DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          }
+        ]
+      },
+      {
+        "from": "B17 · Sắp xếp nhiều cột, theo biểu thức; vị trí của NULL",
+        "question": "Hai nhân viên cùng phòng, cùng lương. Với `ORDER BY department_id, salary DESC`, ai đứng trước?",
+        "options": [
+          {
+            "text": "Người có mã nhân viên nhỏ hơn",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Người có tên đứng trước theo bảng chữ cái",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Không được đảm bảo; cần thêm một khóa sắp xếp nữa",
+            "correct": true,
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Người vào làm sớm hơn",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          }
+        ]
+      },
+      {
+        "from": "B18 · LIMIT",
+        "question": "Hai sản phẩm rẻ nhất cùng có giá 90: \"Hộp đựng tai nghe\" và \"Cáp sạc USB-C\". Kết quả gồm những sản phẩm nào?",
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price\nLIMIT 2;",
+        "options": [
+          {
+            "text": "Chỉ \"Hộp đựng tai nghe\"",
+            "why": "Hai sản phẩm giá 90 chiếm đúng hai chỗ. Trong môi trường học, sản phẩm chưa có giá nằm ở cuối khi sắp tăng dần nên C sai ở đây; nhưng trên MySQL, nơi `NULL` đứng đầu khi `ASC`, kết quả lại gồm \"Áo len cổ lọ\" và một trong hai sản phẩm giá 90."
+          },
+          {
+            "text": "\"Hộp đựng tai nghe\" và \"Cáp sạc USB-C\" (thứ tự giữa hai sản phẩm không được đảm bảo)",
+            "correct": true,
+            "why": "Hai sản phẩm giá 90 chiếm đúng hai chỗ. Trong môi trường học, sản phẩm chưa có giá nằm ở cuối khi sắp tăng dần nên C sai ở đây; nhưng trên MySQL, nơi `NULL` đứng đầu khi `ASC`, kết quả lại gồm \"Áo len cổ lọ\" và một trong hai sản phẩm giá 90."
+          },
+          {
+            "text": "\"Áo len cổ lọ\" và \"Hộp đựng tai nghe\"",
+            "why": "Hai sản phẩm giá 90 chiếm đúng hai chỗ. Trong môi trường học, sản phẩm chưa có giá nằm ở cuối khi sắp tăng dần nên C sai ở đây; nhưng trên MySQL, nơi `NULL` đứng đầu khi `ASC`, kết quả lại gồm \"Áo len cổ lọ\" và một trong hai sản phẩm giá 90."
+          },
+          {
+            "text": "Hai sản phẩm bất kỳ",
+            "why": "Hai sản phẩm giá 90 chiếm đúng hai chỗ. Trong môi trường học, sản phẩm chưa có giá nằm ở cuối khi sắp tăng dần nên C sai ở đây; nhưng trên MySQL, nơi `NULL` đứng đầu khi `ASC`, kết quả lại gồm \"Áo len cổ lọ\" và một trong hai sản phẩm giá 90."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Hộp đựng tai nghe", "90"],
+              ["Cáp sạc USB-C", "90"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "B18 · LIMIT",
+        "question": "Phát biểu nào đúng về câu lệnh `SELECT * FROM orders LIMIT 3;`?",
+        "options": [
+          {
+            "text": "Trả về 3 đơn hàng mới nhất",
+            "why": "Không có `ORDER BY` thì không có thứ tự, nên \"3 dòng đầu\" là 3 dòng bất kỳ. Câu lệnh vẫn hợp lệ."
+          },
+          {
+            "text": "Trả về 3 đơn hàng có mã nhỏ nhất",
+            "why": "Không có `ORDER BY` thì không có thứ tự, nên \"3 dòng đầu\" là 3 dòng bất kỳ. Câu lệnh vẫn hợp lệ."
+          },
+          {
+            "text": "Trả về 3 dòng bất kỳ, không đảm bảo là dòng nào",
+            "correct": true,
+            "why": "Không có `ORDER BY` thì không có thứ tự, nên \"3 dòng đầu\" là 3 dòng bất kỳ. Câu lệnh vẫn hợp lệ."
+          },
+          {
+            "text": "Báo lỗi vì thiếu `ORDER BY`",
+            "why": "Không có `ORDER BY` thì không có thứ tự, nên \"3 dòng đầu\" là 3 dòng bất kỳ. Câu lệnh vẫn hợp lệ."
+          }
+        ]
+      },
+      {
+        "from": "B18 · LIMIT",
+        "question": "Trên một hệ đặt `NULL` lên đầu khi sắp `DESC` (như PostgreSQL), câu lệnh tìm sản phẩm đắt nhất trả về gì? Câu lệnh dưới đây dùng `NULLS FIRST` để mô phỏng hành vi đó trong môi trường học.",
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price DESC NULLS FIRST\nLIMIT 1;",
+        "options": [
+          {
+            "text": "Điện thoại Nova 5 Pro (8990)",
+            "why": "`NULL` được đặt lên đầu nên chiếm luôn vị trí \"đắt nhất\". Đó là lý do nên thêm `WHERE price IS NOT NULL` hoặc `NULLS LAST` khi lấy top theo một cột có `NULL`."
+          },
+          {
+            "text": "Áo len cổ lọ (chưa có giá)",
+            "correct": true,
+            "why": "`NULL` được đặt lên đầu nên chiếm luôn vị trí \"đắt nhất\". Đó là lý do nên thêm `WHERE price IS NOT NULL` hoặc `NULLS LAST` khi lấy top theo một cột có `NULL`."
+          },
+          {
+            "text": "Hộp đựng tai nghe (90)",
+            "why": "`NULL` được đặt lên đầu nên chiếm luôn vị trí \"đắt nhất\". Đó là lý do nên thêm `WHERE price IS NOT NULL` hoặc `NULLS LAST` khi lấy top theo một cột có `NULL`."
+          },
+          {
+            "text": "Không có dòng nào",
+            "why": "`NULL` được đặt lên đầu nên chiếm luôn vị trí \"đắt nhất\". Đó là lý do nên thêm `WHERE price IS NOT NULL` hoặc `NULLS LAST` khi lấy top theo một cột có `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_name", "price"], ["Áo len cổ lọ", "NULL"]]
+          }
+        ]
+      },
+      {
+        "from": "B18 · LIMIT",
+        "question": "Năm đơn mới nhất là đơn 38, 37, 36, 35 (đặt trong tháng 12/2025) và đơn 34 (đặt ngày 28/11/2025). Dòng **cuối cùng** của kết quả là đơn nào?",
+        "sql": "SELECT order_id, order_date\nFROM orders\nORDER BY order_date DESC\nLIMIT 5;",
+        "options": [
+          {
+            "text": "38",
+            "why": "Sắp ngày giảm dần, 5 dòng đầu là các đơn 38, 37, 36, 35, 34."
+          },
+          {
+            "text": "35",
+            "why": "Sắp ngày giảm dần, 5 dòng đầu là các đơn 38, 37, 36, 35, 34."
+          },
+          {
+            "text": "34",
+            "correct": true,
+            "why": "Sắp ngày giảm dần, 5 dòng đầu là các đơn 38, 37, 36, 35, 34."
+          },
+          {
+            "text": "33",
+            "why": "Sắp ngày giảm dần, 5 dòng đầu là các đơn 38, 37, 36, 35, 34."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["order_id", "order_date"],
+              ["38", "2025-12-28"],
+              ["37", "2025-12-22"],
+              ["36", "2025-12-18"],
+              ["35", "2025-12-05"],
+              ["34", "2025-11-28"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "B18 · LIMIT",
+        "question": "Thứ tự xử lý nào đúng với một câu lệnh có `ORDER BY` và `LIMIT`?",
+        "options": [
+          {
+            "text": "`LIMIT` trước, rồi `ORDER BY`",
+            "why": "Kết quả được sắp xếp xong rồi mới bị cắt; nhờ vậy `ORDER BY` + `LIMIT` cho ra đúng \"Top N\"."
+          },
+          {
+            "text": "`ORDER BY` trước, rồi `LIMIT`",
+            "correct": true,
+            "why": "Kết quả được sắp xếp xong rồi mới bị cắt; nhờ vậy `ORDER BY` + `LIMIT` cho ra đúng \"Top N\"."
+          },
+          {
+            "text": "Hai mệnh đề được xử lý cùng lúc",
+            "why": "Kết quả được sắp xếp xong rồi mới bị cắt; nhờ vậy `ORDER BY` + `LIMIT` cho ra đúng \"Top N\"."
+          },
+          {
+            "text": "Tùy hệ quản trị",
+            "why": "Kết quả được sắp xếp xong rồi mới bị cắt; nhờ vậy `ORDER BY` + `LIMIT` cho ra đúng \"Top N\"."
+          }
+        ]
+      },
+      {
+        "from": "B19 · OFFSET và phân trang ổn định bằng ORDER BY",
+        "question": "Mỗi trang có 10 dòng. Trang 3 cần `OFFSET` bao nhiêu?",
+        "options": [
+          {
+            "text": "3",
+            "why": "(3 − 1) × 10 = 20: bỏ qua 20 dòng của trang 1 và trang 2."
+          },
+          {
+            "text": "10",
+            "why": "(3 − 1) × 10 = 20: bỏ qua 20 dòng của trang 1 và trang 2."
+          },
+          {
+            "text": "20",
+            "correct": true,
+            "why": "(3 − 1) × 10 = 20: bỏ qua 20 dòng của trang 1 và trang 2."
+          },
+          {
+            "text": "30",
+            "why": "(3 − 1) × 10 = 20: bỏ qua 20 dòng của trang 1 và trang 2."
+          }
+        ]
+      },
+      {
+        "from": "B19 · OFFSET và phân trang ổn định bằng ORDER BY",
+        "question": "Sắp theo giá tăng dần (khóa phụ `product_id`), 5 sản phẩm đầu tiên có mã là 9, 11, 17, 1, 5. Dòng **đầu tiên** của kết quả là sản phẩm nào?",
+        "sql": "SELECT product_id, price\nFROM products\nORDER BY price NULLS LAST, product_id\nLIMIT 3 OFFSET 2;",
+        "options": [
+          {
+            "text": "9",
+            "why": "Bỏ qua 2 dòng đầu (9 và 11), rồi lấy 3 dòng tiếp theo: 17, 1, 5."
+          },
+          {
+            "text": "11",
+            "why": "Bỏ qua 2 dòng đầu (9 và 11), rồi lấy 3 dòng tiếp theo: 17, 1, 5."
+          },
+          {
+            "text": "17",
+            "correct": true,
+            "why": "Bỏ qua 2 dòng đầu (9 và 11), rồi lấy 3 dòng tiếp theo: 17, 1, 5."
+          },
+          {
+            "text": "1",
+            "why": "Bỏ qua 2 dòng đầu (9 và 11), rồi lấy 3 dòng tiếp theo: 17, 1, 5."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_id", "price"], ["17", "120"], ["1", "150"], ["5", "180"]]
+          }
+        ]
+      },
+      {
+        "from": "B19 · OFFSET và phân trang ổn định bằng ORDER BY",
+        "question": "Vì sao nên thêm `product_id` vào cuối `ORDER BY price, product_id` khi phân trang?",
+        "options": [
+          {
+            "text": "Để câu lệnh chạy nhanh hơn",
+            "why": "Khi giá trùng nhau, thứ tự giữa các dòng đó không được đảm bảo giữa các lần chạy; một cột duy nhất phá thế \"hòa\"."
+          },
+          {
+            "text": "Để mỗi dòng có một vị trí duy nhất, các trang không trùng lặp hay bỏ sót khi có giá bằng nhau",
+            "correct": true,
+            "why": "Khi giá trùng nhau, thứ tự giữa các dòng đó không được đảm bảo giữa các lần chạy; một cột duy nhất phá thế \"hòa\"."
+          },
+          {
+            "text": "Vì `OFFSET` bắt buộc phải có khóa chính",
+            "why": "Khi giá trùng nhau, thứ tự giữa các dòng đó không được đảm bảo giữa các lần chạy; một cột duy nhất phá thế \"hòa\"."
+          },
+          {
+            "text": "Để sắp xếp giảm dần",
+            "why": "Khi giá trùng nhau, thứ tự giữa các dòng đó không được đảm bảo giữa các lần chạy; một cột duy nhất phá thế \"hòa\"."
+          }
+        ]
+      },
+      {
+        "from": "B19 · OFFSET và phân trang ổn định bằng ORDER BY",
+        "question": "Bảng `products` có 20 dòng. Câu lệnh sau cho kết quả gì?",
+        "sql": "SELECT product_id\nFROM products\nORDER BY product_id\nLIMIT 5 OFFSET 20;",
+        "options": [
+          {
+            "text": "5 dòng cuối cùng",
+            "why": "Bỏ qua 20 dòng thì không còn dòng nào. Đây không phải lỗi."
+          },
+          {
+            "text": "0 dòng",
+            "correct": true,
+            "why": "Bỏ qua 20 dòng thì không còn dòng nào. Đây không phải lỗi."
+          },
+          {
+            "text": "Thông báo lỗi vì vượt quá số dòng",
+            "why": "Bỏ qua 20 dòng thì không còn dòng nào. Đây không phải lỗi."
+          },
+          {
+            "text": "1 dòng",
+            "why": "Bỏ qua 20 dòng thì không còn dòng nào. Đây không phải lỗi."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "text": "*(Không có dòng nào)*"
+          },
+          {
+            "table": [["product_id"]]
+          }
+        ]
+      },
+      {
+        "from": "B19 · OFFSET và phân trang ổn định bằng ORDER BY",
+        "question": "Câu lệnh nào lấy đúng **trang 1** với 5 dòng mỗi trang?",
+        "options": [
+          {
+            "text": "`LIMIT 5 OFFSET 1`",
+            "why": "Trang 1 không bỏ qua dòng nào. A bỏ mất dòng đầu tiên; D là trang 2."
+          },
+          {
+            "text": "`LIMIT 5 OFFSET 0`",
+            "correct": true,
+            "why": "Trang 1 không bỏ qua dòng nào. A bỏ mất dòng đầu tiên; D là trang 2."
+          },
+          {
+            "text": "`LIMIT 1 OFFSET 5`",
+            "why": "Trang 1 không bỏ qua dòng nào. A bỏ mất dòng đầu tiên; D là trang 2."
+          },
+          {
+            "text": "`LIMIT 5 OFFSET 5`",
+            "why": "Trang 1 không bỏ qua dòng nào. A bỏ mất dòng đầu tiên; D là trang 2."
+          }
+        ]
+      },
+      {
+        "from": "B20 · DISTINCT",
+        "question": "Đơn hàng có 4 trạng thái: `delivered`, `shipping`, `pending`, `cancelled`. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT DISTINCT status\nFROM orders;",
+        "options": [
+          {
+            "text": "1",
+            "why": "Mỗi trạng thái xuất hiện một lần."
+          },
+          {
+            "text": "4",
+            "correct": true,
+            "why": "Mỗi trạng thái xuất hiện một lần."
+          },
+          {
+            "text": "38",
+            "why": "Mỗi trạng thái xuất hiện một lần."
+          },
+          {
+            "text": "34",
+            "why": "Mỗi trạng thái xuất hiện một lần."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["status"], ["delivered"], ["cancelled"], ["shipping"], ["pending"]]
+          }
+        ]
+      },
+      {
+        "from": "B20 · DISTINCT",
+        "question": "Nhân viên thuộc 5 phòng ban (1 đến 5), và một thực tập sinh chưa có phòng ban. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT DISTINCT department_id\nFROM employees;",
+        "options": [
+          {
+            "text": "5",
+            "why": "5 mã phòng ban, cộng một dòng `NULL`."
+          },
+          {
+            "text": "6",
+            "correct": true,
+            "why": "5 mã phòng ban, cộng một dòng `NULL`."
+          },
+          {
+            "text": "7",
+            "why": "5 mã phòng ban, cộng một dòng `NULL`."
+          },
+          {
+            "text": "17",
+            "why": "5 mã phòng ban, cộng một dòng `NULL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["department_id"], ["1"], ["2"], ["3"], ["4"], ["5"], ["NULL"]]
+          }
+        ]
+      },
+      {
+        "from": "B20 · DISTINCT",
+        "question": "Mỗi đơn hàng có một trạng thái (4 loại) và một phương thức thanh toán (3 loại). Câu lệnh sau trả về **tối đa** bao nhiêu dòng, và thực tế là bao nhiêu?",
+        "sql": "SELECT DISTINCT status, payment_method\nFROM orders;",
+        "options": [
+          {
+            "text": "Tối đa 7, thực tế 7",
+            "why": "Có tối đa 4 × 3 = 12 tổ hợp, nhưng dữ liệu chỉ có 10 tổ hợp thực sự xuất hiện; ví dụ, chưa có đơn hủy nào thanh toán bằng chuyển khoản."
+          },
+          {
+            "text": "Tối đa 12, thực tế 10",
+            "correct": true,
+            "why": "Có tối đa 4 × 3 = 12 tổ hợp, nhưng dữ liệu chỉ có 10 tổ hợp thực sự xuất hiện; ví dụ, chưa có đơn hủy nào thanh toán bằng chuyển khoản."
+          },
+          {
+            "text": "Tối đa 12, thực tế 12",
+            "why": "Có tối đa 4 × 3 = 12 tổ hợp, nhưng dữ liệu chỉ có 10 tổ hợp thực sự xuất hiện; ví dụ, chưa có đơn hủy nào thanh toán bằng chuyển khoản."
+          },
+          {
+            "text": "Tối đa 38, thực tế 38",
+            "why": "Có tối đa 4 × 3 = 12 tổ hợp, nhưng dữ liệu chỉ có 10 tổ hợp thực sự xuất hiện; ví dụ, chưa có đơn hủy nào thanh toán bằng chuyển khoản."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["status", "payment_method"],
+              ["delivered", "cod"],
+              ["delivered", "card"],
+              ["delivered", "bank"],
+              ["cancelled", "cod"],
+              ["cancelled", "card"],
+              ["shipping", "cod"],
+              ["shipping", "card"],
+              ["pending", "bank"],
+              ["pending", "cod"],
+              ["pending", "card"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "B20 · DISTINCT",
+        "question": "Trong thứ tự xử lý logic, `DISTINCT` nằm ở đâu?",
+        "options": [
+          {
+            "text": "Trước `WHERE`",
+            "why": "`DISTINCT` cần các cột đã được tính ở `SELECT`; sau đó kết quả mới được sắp xếp và giới hạn."
+          },
+          {
+            "text": "Sau `SELECT`, trước `ORDER BY`",
+            "correct": true,
+            "why": "`DISTINCT` cần các cột đã được tính ở `SELECT`; sau đó kết quả mới được sắp xếp và giới hạn."
+          },
+          {
+            "text": "Sau `ORDER BY`, trước `LIMIT`",
+            "why": "`DISTINCT` cần các cột đã được tính ở `SELECT`; sau đó kết quả mới được sắp xếp và giới hạn."
+          },
+          {
+            "text": "Sau `LIMIT`",
+            "why": "`DISTINCT` cần các cột đã được tính ở `SELECT`; sau đó kết quả mới được sắp xếp và giới hạn."
+          }
+        ]
+      },
+      {
+        "from": "B20 · DISTINCT",
+        "question": "Câu `SELECT DISTINCT city, full_name FROM customers;` trả về bao nhiêu dòng?",
+        "options": [
+          {
+            "text": "6, vì có 6 thành phố",
+            "why": "`DISTINCT` loại trùng trên toàn bộ dòng; mỗi khách có tên khác nhau nên không có dòng nào trùng."
+          },
+          {
+            "text": "15, vì mỗi tổ hợp (thành phố, tên) đều khác nhau",
+            "correct": true,
+            "why": "`DISTINCT` loại trùng trên toàn bộ dòng; mỗi khách có tên khác nhau nên không có dòng nào trùng."
+          },
+          {
+            "text": "1",
+            "why": "`DISTINCT` loại trùng trên toàn bộ dòng; mỗi khách có tên khác nhau nên không có dòng nào trùng."
+          },
+          {
+            "text": "Báo lỗi vì `DISTINCT` chỉ dùng với một cột",
+            "why": "`DISTINCT` loại trùng trên toàn bộ dòng; mỗi khách có tên khác nhau nên không có dòng nào trùng."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Khách hàng ở 6 thành phố: Cần Thơ, Hà Nội, Hải Phòng, Nha Trang, TP. Hồ Chí Minh, Đà Nẵng. Môi trường học sắp chuỗi theo mã ký tự. Kết quả của câu lệnh sau gồm những thành phố nào?",
+        "sql": "SELECT DISTINCT city\nFROM customers\nORDER BY city\nLIMIT 2;",
+        "options": [
+          {
+            "text": "Cần Thơ, Đà Nẵng",
+            "why": "`DISTINCT` chạy trước `ORDER BY` và `LIMIT`, nên không có thành phố nào lặp lại. Theo mã ký tự, \"Đ\" đứng sau mọi chữ cái không dấu, nên \"Đà Nẵng\" xếp cuối chứ không phải thứ hai."
+          },
+          {
+            "text": "Cần Thơ, Hà Nội",
+            "correct": true,
+            "why": "`DISTINCT` chạy trước `ORDER BY` và `LIMIT`, nên không có thành phố nào lặp lại. Theo mã ký tự, \"Đ\" đứng sau mọi chữ cái không dấu, nên \"Đà Nẵng\" xếp cuối chứ không phải thứ hai."
+          },
+          {
+            "text": "Hà Nội, Hà Nội",
+            "why": "`DISTINCT` chạy trước `ORDER BY` và `LIMIT`, nên không có thành phố nào lặp lại. Theo mã ký tự, \"Đ\" đứng sau mọi chữ cái không dấu, nên \"Đà Nẵng\" xếp cuối chứ không phải thứ hai."
+          },
+          {
+            "text": "Hai thành phố bất kỳ",
+            "why": "`DISTINCT` chạy trước `ORDER BY` và `LIMIT`, nên không có thành phố nào lặp lại. Theo mã ký tự, \"Đ\" đứng sau mọi chữ cái không dấu, nên \"Đà Nẵng\" xếp cuối chứ không phải thứ hai."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["city"], ["Cần Thơ"], ["Hà Nội"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Thứ tự xử lý logic đầy đủ của một câu `SELECT` trong chương này là gì?",
+        "options": [
+          {
+            "text": "`SELECT` → `FROM` → `WHERE` → `DISTINCT` → `ORDER BY` → `LIMIT`",
+            "why": "Lọc dòng, tính cột, loại trùng, sắp xếp, rồi mới cắt. Nếu `LIMIT` chạy trước `DISTINCT`, bạn có thể nhận được ít dòng hơn mong muốn."
+          },
+          {
+            "text": "`FROM` → `WHERE` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`/`OFFSET`",
+            "correct": true,
+            "why": "Lọc dòng, tính cột, loại trùng, sắp xếp, rồi mới cắt. Nếu `LIMIT` chạy trước `DISTINCT`, bạn có thể nhận được ít dòng hơn mong muốn."
+          },
+          {
+            "text": "`FROM` → `WHERE` → `ORDER BY` → `SELECT` → `LIMIT` → `DISTINCT`",
+            "why": "Lọc dòng, tính cột, loại trùng, sắp xếp, rồi mới cắt. Nếu `LIMIT` chạy trước `DISTINCT`, bạn có thể nhận được ít dòng hơn mong muốn."
+          },
+          {
+            "text": "`FROM` → `SELECT` → `WHERE` → `ORDER BY` → `DISTINCT` → `LIMIT`",
+            "why": "Lọc dòng, tính cột, loại trùng, sắp xếp, rồi mới cắt. Nếu `LIMIT` chạy trước `DISTINCT`, bạn có thể nhận được ít dòng hơn mong muốn."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Ba sản phẩm đắt nhất là Nova 5 Pro (8990), Nova 5 (5990) và Đồng hồ thông minh Fit (2490). Câu lệnh sau trả về sản phẩm nào?",
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price DESC NULLS LAST\nLIMIT 1 OFFSET 2;",
+        "options": [
+          {
+            "text": "Điện thoại Nova 5 Pro",
+            "why": "Bỏ qua 2 dòng đầu rồi lấy 1 dòng: đó là sản phẩm đắt thứ ba. `NULLS LAST` đảm bảo sản phẩm chưa có giá không chen vào đầu danh sách trên bất kỳ hệ nào."
+          },
+          {
+            "text": "Điện thoại Nova 5",
+            "why": "Bỏ qua 2 dòng đầu rồi lấy 1 dòng: đó là sản phẩm đắt thứ ba. `NULLS LAST` đảm bảo sản phẩm chưa có giá không chen vào đầu danh sách trên bất kỳ hệ nào."
+          },
+          {
+            "text": "Đồng hồ thông minh Fit",
+            "correct": true,
+            "why": "Bỏ qua 2 dòng đầu rồi lấy 1 dòng: đó là sản phẩm đắt thứ ba. `NULLS LAST` đảm bảo sản phẩm chưa có giá không chen vào đầu danh sách trên bất kỳ hệ nào."
+          },
+          {
+            "text": "Áo len cổ lọ",
+            "why": "Bỏ qua 2 dòng đầu rồi lấy 1 dòng: đó là sản phẩm đắt thứ ba. `NULLS LAST` đảm bảo sản phẩm chưa có giá không chen vào đầu danh sách trên bất kỳ hệ nào."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["product_name", "price"], ["Đồng hồ thông minh Fit", "2490"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Website phân trang sản phẩm bằng hai câu lệnh sau, cho trang 2 và trang 3. Hai sản phẩm giá 320 nằm ở vị trí 8 và 9 khi sắp theo giá. Rủi ro là gì?",
+        "sql": "SELECT product_id, price FROM products ORDER BY price LIMIT 4 OFFSET 4;\nSELECT product_id, price FROM products ORDER BY price LIMIT 4 OFFSET 8;",
+        "options": [
+          {
+            "text": "Không có rủi ro, vì đã có `ORDER BY price`",
+            "why": "Hai sản phẩm bằng nhau ở khóa sắp xếp duy nhất, nên thứ tự giữa chúng có thể khác nhau giữa hai lần chạy. Cách sửa là `ORDER BY price, product_id`."
+          },
+          {
+            "text": "Một sản phẩm giá 320 có thể xuất hiện ở cả hai trang, sản phẩm còn lại bị mất",
+            "correct": true,
+            "why": "Hai sản phẩm bằng nhau ở khóa sắp xếp duy nhất, nên thứ tự giữa chúng có thể khác nhau giữa hai lần chạy. Cách sửa là `ORDER BY price, product_id`."
+          },
+          {
+            "text": "Câu lệnh thứ hai báo lỗi vì `OFFSET` lớn hơn `LIMIT`",
+            "why": "Hai sản phẩm bằng nhau ở khóa sắp xếp duy nhất, nên thứ tự giữa chúng có thể khác nhau giữa hai lần chạy. Cách sửa là `ORDER BY price, product_id`."
+          },
+          {
+            "text": "Trang 3 luôn rỗng",
+            "why": "Hai sản phẩm bằng nhau ở khóa sắp xếp duy nhất, nên thứ tự giữa chúng có thể khác nhau giữa hai lần chạy. Cách sửa là `ORDER BY price, product_id`."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT DISTINCT department_id\nFROM employees\nORDER BY department_id DESC NULLS FIRST\nLIMIT 2;",
+        "options": [
+          {
+            "text": "5 và 4",
+            "why": "`DISTINCT` giữ một dòng `NULL`, và `NULLS FIRST` đưa nó lên đầu; sau đó là mã phòng lớn nhất đang có nhân viên (5). Phòng 6 chưa có nhân viên nên không có trong bảng `employees`."
+          },
+          {
+            "text": "`NULL` và 5",
+            "correct": true,
+            "why": "`DISTINCT` giữ một dòng `NULL`, và `NULLS FIRST` đưa nó lên đầu; sau đó là mã phòng lớn nhất đang có nhân viên (5). Phòng 6 chưa có nhân viên nên không có trong bảng `employees`."
+          },
+          {
+            "text": "6 và 5",
+            "why": "`DISTINCT` giữ một dòng `NULL`, và `NULLS FIRST` đưa nó lên đầu; sau đó là mã phòng lớn nhất đang có nhân viên (5). Phòng 6 chưa có nhân viên nên không có trong bảng `employees`."
+          },
+          {
+            "text": "`NULL` và `NULL`",
+            "why": "`DISTINCT` giữ một dòng `NULL`, và `NULLS FIRST` đưa nó lên đầu; sau đó là mã phòng lớn nhất đang có nhân viên (5). Phòng 6 chưa có nhân viên nên không có trong bảng `employees`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["department_id"], ["NULL"], ["5"]]
+          }
+        ]
+      }
+    ]
+  }
+}

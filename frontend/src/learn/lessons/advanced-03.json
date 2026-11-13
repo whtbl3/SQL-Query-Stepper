@@ -1,0 +1,443 @@
+{
+  "unit": "advanced-03",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Bảng `khuyen_mai` ở bài trước có một lỗ hổng lớn: không gì ngăn hai chương trình khuyến mãi có cùng mã. Một nhân viên nhập chương trình mới với mã 1, quên rằng mã 1 đã được dùng, và từ đó mọi báo cáo theo mã khuyến mãi đều cộng lẫn hai chương trình. Tệ hơn, khi gắn khuyến mãi cho sản phẩm, không gì ngăn bạn gắn cho sản phẩm số 99, một sản phẩm không hề tồn tại."
+      },
+      {
+        "text": "Kiểu dữ liệu chặn được giá trị sai **kiểu**, nhưng không chặn được giá trị sai **nghĩa**. Để database tự bảo vệ những quy tắc như \"mã không được trùng\" hay \"sản phẩm phải có thật\", bạn cần **ràng buộc** (constraint). Bài này giới thiệu hai ràng buộc quan trọng nhất, những ràng buộc tạo nên chính các \"quan hệ\" trong một database quan hệ: khóa chính và khóa ngoại."
+      },
+      {
+        "heading": "PRIMARY KEY: mỗi dòng một danh tính"
+      },
+      {
+        "text": "**Khóa chính** (primary key) là cột, hoặc nhóm cột, xác định **duy nhất** mỗi dòng của bảng. Khai báo `PRIMARY KEY` bảo đảm hai điều: giá trị khóa không bao giờ trùng nhau, và không bao giờ là `NULL`."
+      },
+      {
+        "sql": "CREATE TABLE khuyen_mai (\n    ma_km           INTEGER PRIMARY KEY,\n    ten_km          VARCHAR,\n    ngay_bat_dau    DATE,\n    ngay_ket_thuc   DATE,\n    phan_tram_giam  DECIMAL(5, 2)\n);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai VALUES\n    (1, 'Mừng năm mới', DATE '2026-01-01', DATE '2026-01-15', 10),\n    (2, 'Xả hàng cuối mùa', DATE '2026-03-01', DATE '2026-03-31', 25);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Giờ thử thêm một chương trình trùng mã:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai VALUES (1, 'Trùng mã', DATE '2026-04-01', DATE '2026-04-05', 5);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: Duplicate key \"ma_km: 1\" violates primary key constraint."
+      },
+      {
+        "text": "Hay một chương trình không có mã:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai VALUES (NULL, 'Không có mã', DATE '2026-04-01', DATE '2026-04-05', 5);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: NOT NULL constraint failed: khuyen_mai.ma_km"
+      },
+      {
+        "text": "Cả hai đều bị từ chối. Quy tắc \"mỗi chương trình một mã riêng\" giờ được database tự kiểm tra, ở mọi lần thêm dữ liệu, bất kể ai nhập và nhập từ đâu."
+      },
+      {
+        "heading": "Khóa chính gồm nhiều cột"
+      },
+      {
+        "text": "Một chương trình khuyến mãi áp dụng cho nhiều sản phẩm, và một sản phẩm có thể nằm trong nhiều chương trình: đây là quan hệ nhiều–nhiều, nên cần một bảng ở giữa, như bạn đã thấy ở bài A01. Mỗi dòng của bảng đó là một cặp (chương trình, sản phẩm), và chính **cặp** đó phải là duy nhất. Khi khóa chính gồm nhiều cột, bạn khai báo nó ở cuối, như một dòng riêng:"
+      },
+      {
+        "sql": "PRIMARY KEY (ma_km, product_id)",
+        "run": false
+      },
+      {
+        "text": "Mỗi cột riêng lẻ vẫn có thể lặp lại: chương trình 1 có thể có nhiều sản phẩm, sản phẩm 6 có thể nằm trong nhiều chương trình. Chỉ có **cùng một cặp** là không được xuất hiện hai lần. Bảng `order_items` của cửa hàng cũng dùng đúng kiểu khóa này, với cặp (`order_id`, `product_id`)."
+      },
+      {
+        "heading": "FOREIGN KEY: tham chiếu phải có thật"
+      },
+      {
+        "text": "**Khóa ngoại** (foreign key) là cột mà giá trị của nó phải **tồn tại** ở khóa chính của một bảng khác. Bảng chứa khóa ngoại gọi là bảng **con**; bảng được tham chiếu gọi là bảng **cha**. Bạn khai báo khóa ngoại bằng `REFERENCES bảng_cha (cột)`:"
+      },
+      {
+        "sql": "CREATE TABLE khuyen_mai_san_pham (\n    ma_km       INTEGER REFERENCES khuyen_mai (ma_km),\n    product_id  INTEGER REFERENCES products (product_id),\n    PRIMARY KEY (ma_km, product_id)\n);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Bảng này có hai khóa ngoại: `ma_km` tham chiếu tới `khuyen_mai`, còn `product_id` tham chiếu tới bảng `products` có sẵn của cửa hàng. Thêm hai điện thoại vào chương trình năm mới:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai_san_pham VALUES (1, 6), (1, 7);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Giờ thử gắn khuyến mãi cho một sản phẩm không tồn tại:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai_san_pham VALUES (1, 99);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: Violates foreign key constraint because key \"product_id: 99\" does not exist in the referenced table"
+      },
+      {
+        "text": "Hay gắn sản phẩm vào một chương trình không tồn tại:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai_san_pham VALUES (9, 6);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: Violates foreign key constraint because key \"ma_km: 9\" does not exist in the referenced table"
+      },
+      {
+        "text": "Cả hai đều bị chặn. Nhờ khóa ngoại, mỗi dòng của `khuyen_mai_san_pham` chắc chắn trỏ tới một chương trình và một sản phẩm có thật, nên mọi phép `JOIN` theo các cột này đều tìm được dòng tương ứng. Tính chất \"mọi tham chiếu đều có thật\" được gọi là **toàn vẹn tham chiếu**."
+      },
+      {
+        "text": "Với dữ liệu đã được bảo vệ như vậy, bạn có thể tính giá sau khuyến mãi một cách an toàn:"
+      },
+      {
+        "sql": "SELECT km.ten_km, p.product_name, p.price,\n       ROUND(p.price * (1 - km.phan_tram_giam / 100), 0) AS gia_sau_giam\nFROM khuyen_mai_san_pham kmsp\nJOIN khuyen_mai km ON km.ma_km = kmsp.ma_km\nJOIN products p    ON p.product_id = kmsp.product_id\nORDER BY p.product_id;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ten_km", "product_name", "price", "gia_sau_giam"],
+          ["Mừng năm mới", "Điện thoại Nova 5", "5990", "5391.0"],
+          ["Mừng năm mới", "Điện thoại Nova 5 Pro", "8990", "8091.0"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem hệ thống làm gì khi bạn thêm một dòng vào bảng có cả khóa chính lẫn khóa ngoại:"
+      },
+      {
+        "sql": "INSERT INTO khuyen_mai_san_pham VALUES (2, 1);",
+        "run": false
+      },
+      {
+        "text": "**Bước 1 – Kiểm tra kiểu.** `2` và `1` đều hợp lệ với `INTEGER`."
+      },
+      {
+        "text": "**Bước 2 – Kiểm tra khóa chính.** Cặp (2, 1) chưa có trong bảng, nên không vi phạm."
+      },
+      {
+        "text": "**Bước 3 – Kiểm tra khóa ngoại.** Chương trình 2 có trong `khuyen_mai`; sản phẩm 1 có trong `products`."
+      },
+      {
+        "text": "**Bước 4 – Ghi dòng mới.** Mọi kiểm tra đều qua, dòng được thêm vào."
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Nếu bất kỳ bước nào thất bại, câu lệnh dừng lại và báo lỗi, và không có gì được ghi."
+      },
+      {
+        "heading": "Thứ tự tạo bảng và thứ tự xóa"
+      },
+      {
+        "text": "Khóa ngoại tạo ra một thứ tự bắt buộc giữa các bảng. Khi **tạo**, bảng cha phải có trước: bạn không thể tham chiếu tới một bảng chưa tồn tại. Khi **xóa**, thứ tự ngược lại: bảng con phải bị xóa trước. Thử xóa bảng `khuyen_mai` khi bảng con vẫn còn:"
+      },
+      {
+        "sql": "DROP TABLE khuyen_mai;",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Catalog Error: Could not drop the table because this table is main key table of the table \"khuyen_mai_san_pham\""
+      },
+      {
+        "text": "Hệ thống từ chối, vì nếu bảng cha biến mất, mọi tham chiếu của bảng con sẽ trỏ vào hư không. Bạn sẽ học thêm về việc xóa bảng an toàn ở bài A04, và về việc xóa những **dòng** đang được tham chiếu ở bài A18."
+      },
+      {
+        "note": "**Trên các hệ khác.** Khóa chính và khóa ngoại là chuẩn SQL và có ở mọi hệ quản trị, nhưng có vài điểm cần biết. Trên SQLite, khóa ngoại **mặc định không được kiểm tra** cho tới khi bật bằng lệnh `PRAGMA foreign_keys = ON`. Trên MySQL, khóa ngoại chỉ có hiệu lực với kiểu lưu trữ InnoDB, vốn là mặc định ở các phiên bản hiện nay. Ngoài ra, mỗi hệ có một cách riêng để tạo **khóa tự tăng**, tức mã tự động tăng dần mỗi khi thêm dòng: `SERIAL` hoặc `GENERATED … AS IDENTITY` trên PostgreSQL, `AUTO_INCREMENT` trên MySQL, `IDENTITY` trên SQL Server."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Khóa chính và khóa ngoại biến những quy tắc của doanh nghiệp thành những quy tắc mà database tự kiểm tra:"
+      },
+      {
+        "text": "- `PRIMARY KEY` bảo đảm mỗi dòng có một giá trị khóa duy nhất và không `NULL`;\n- khóa chính có thể gồm nhiều cột, khai báo bằng `PRIMARY KEY (cột_1, cột_2)`; khi đó, chính **cặp** giá trị phải duy nhất;\n- `REFERENCES bảng (cột)` khai báo khóa ngoại: giá trị phải tồn tại ở bảng cha;\n- khóa ngoại bảo đảm toàn vẹn tham chiếu, nên `JOIN` theo khóa luôn tìm được dòng tương ứng;\n- tạo bảng cha trước, xóa bảng con trước;\n- vi phạm bất kỳ ràng buộc nào, cả câu lệnh bị từ chối."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Khai báo `PRIMARY KEY` cho một cột bảo đảm điều gì?",
+        "options": [
+          {
+            "text": "Giá trị của cột luôn tăng dần",
+            "why": "Khóa chính không quy định kiểu dữ liệu hay cách sinh giá trị; nó chỉ bảo đảm mỗi dòng có một giá trị khóa duy nhất, khác `NULL`."
+          },
+          {
+            "text": "Giá trị của cột không trùng nhau và không `NULL`",
+            "correct": true,
+            "why": "Khóa chính không quy định kiểu dữ liệu hay cách sinh giá trị; nó chỉ bảo đảm mỗi dòng có một giá trị khóa duy nhất, khác `NULL`."
+          },
+          {
+            "text": "Cột phải là số nguyên",
+            "why": "Khóa chính không quy định kiểu dữ liệu hay cách sinh giá trị; nó chỉ bảo đảm mỗi dòng có một giá trị khóa duy nhất, khác `NULL`."
+          },
+          {
+            "text": "Cột được tự động điền giá trị",
+            "why": "Khóa chính không quy định kiểu dữ liệu hay cách sinh giá trị; nó chỉ bảo đảm mỗi dòng có một giá trị khóa duy nhất, khác `NULL`."
+          }
+        ]
+      },
+      {
+        "question": "Bảng `khuyen_mai_san_pham` có khóa chính `(ma_km, product_id)` và đang có các dòng (1, 6) và (1, 7). Câu lệnh nào bị từ chối?",
+        "options": [
+          {
+            "text": "`INSERT INTO khuyen_mai_san_pham VALUES (2, 6);`",
+            "why": "Cặp (1, 6) đã tồn tại. A và C dùng lại từng giá trị riêng lẻ, nhưng là những cặp mới."
+          },
+          {
+            "text": "`INSERT INTO khuyen_mai_san_pham VALUES (1, 6);`",
+            "correct": true,
+            "why": "Cặp (1, 6) đã tồn tại. A và C dùng lại từng giá trị riêng lẻ, nhưng là những cặp mới."
+          },
+          {
+            "text": "`INSERT INTO khuyen_mai_san_pham VALUES (2, 7);`",
+            "why": "Cặp (1, 6) đã tồn tại. A và C dùng lại từng giá trị riêng lẻ, nhưng là những cặp mới."
+          },
+          {
+            "text": "Không câu nào bị từ chối",
+            "why": "Cặp (1, 6) đã tồn tại. A và C dùng lại từng giá trị riêng lẻ, nhưng là những cặp mới."
+          }
+        ]
+      },
+      {
+        "question": "Bảng `order_items` có khóa ngoại `product_id` tham chiếu tới `products`. Câu lệnh thêm một dòng hàng với `product_id = 99`, trong khi không có sản phẩm nào mã 99, sẽ thế nào?",
+        "options": [
+          {
+            "text": "Được thêm, với tên sản phẩm là `NULL`",
+            "why": "Khóa ngoại yêu cầu giá trị phải tồn tại ở bảng cha."
+          },
+          {
+            "text": "Bị từ chối vì vi phạm khóa ngoại",
+            "correct": true,
+            "why": "Khóa ngoại yêu cầu giá trị phải tồn tại ở bảng cha."
+          },
+          {
+            "text": "Được thêm, và sản phẩm 99 được tự động tạo ra",
+            "why": "Khóa ngoại yêu cầu giá trị phải tồn tại ở bảng cha."
+          },
+          {
+            "text": "Được thêm, nhưng không hiện khi `JOIN`",
+            "why": "Khóa ngoại yêu cầu giá trị phải tồn tại ở bảng cha."
+          }
+        ]
+      },
+      {
+        "question": "Bạn cần tạo hai bảng: `khach_hang` và `don_hang`, trong đó `don_hang` có khóa ngoại tham chiếu tới `khach_hang`. Thứ tự nào đúng?",
+        "options": [
+          {
+            "text": "Tạo `don_hang` trước, rồi `khach_hang`",
+            "why": "Bảng cha phải tồn tại trước khi bảng con tham chiếu tới nó. Khi xóa thì làm theo thứ tự ngược lại."
+          },
+          {
+            "text": "Tạo `khach_hang` trước, rồi `don_hang`",
+            "correct": true,
+            "why": "Bảng cha phải tồn tại trước khi bảng con tham chiếu tới nó. Khi xóa thì làm theo thứ tự ngược lại."
+          },
+          {
+            "text": "Thứ tự nào cũng được",
+            "why": "Bảng cha phải tồn tại trước khi bảng con tham chiếu tới nó. Khi xóa thì làm theo thứ tự ngược lại."
+          },
+          {
+            "text": "Phải tạo cả hai trong cùng một câu lệnh",
+            "why": "Bảng cha phải tồn tại trước khi bảng con tham chiếu tới nó. Khi xóa thì làm theo thứ tự ngược lại."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao `DROP TABLE khuyen_mai;` bị từ chối trong bài?",
+        "options": [
+          {
+            "text": "Vì bảng còn dữ liệu",
+            "why": "Xóa bảng cha sẽ để lại những tham chiếu trỏ vào hư không, nên hệ thống chặn lại."
+          },
+          {
+            "text": "Vì bảng `khuyen_mai_san_pham` có khóa ngoại tham chiếu tới nó",
+            "correct": true,
+            "why": "Xóa bảng cha sẽ để lại những tham chiếu trỏ vào hư không, nên hệ thống chặn lại."
+          },
+          {
+            "text": "Vì không được xóa bảng có khóa chính",
+            "why": "Xóa bảng cha sẽ để lại những tham chiếu trỏ vào hư không, nên hệ thống chặn lại."
+          },
+          {
+            "text": "Vì thiếu từ khóa `CASCADE`",
+            "why": "Xóa bảng cha sẽ để lại những tham chiếu trỏ vào hư không, nên hệ thống chặn lại."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Đánh giá nhà cung cấp",
+        "task": [
+          {
+            "text": "Bộ phận mua hàng muốn chấm điểm nhà cung cấp sau mỗi lần nhận hàng. Tạo bảng `danh_gia_ncc` với các cột: mã đánh giá (`ma_dg`, khóa chính), mã nhà cung cấp (`supplier_id`, tham chiếu tới bảng `suppliers`), ngày đánh giá (`ngay_dg`) và điểm (`diem`, số nguyên). Thêm hai đánh giá cho nhà cung cấp 2 và 3, rồi thử thêm một đánh giá cho nhà cung cấp 10."
+          }
+        ],
+        "tables": [],
+        "hint": "khóa ngoại khai báo bằng `REFERENCES suppliers (supplier_id)`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE danh_gia_ncc (\n    ma_dg        INTEGER PRIMARY KEY,\n    supplier_id  INTEGER REFERENCES suppliers (supplier_id),\n    ngay_dg      DATE,\n    diem         INTEGER\n);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "INSERT INTO danh_gia_ncc VALUES\n    (1, 2, DATE '2026-01-10', 4),\n    (2, 3, DATE '2026-01-12', 5);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "INSERT INTO danh_gia_ncc VALUES (3, 10, DATE '2026-01-15', 3);",
+            "run": false,
+            "fails": true
+          },
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Constraint Error: Violates foreign key constraint because key \"supplier_id: 10\" does not exist in the referenced table"
+          },
+          {
+            "text": "Hai đánh giá đầu được thêm vào, còn đánh giá cho nhà cung cấp 10 bị từ chối, vì không có nhà cung cấp nào mang mã đó. Bảng mới được nối vào bảng `suppliers` có sẵn, nên mọi báo cáo về điểm nhà cung cấp đều có thể lấy tên nhà cung cấp một cách an toàn."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng được áp dụng khuyến mãi",
+        "task": [
+          {
+            "text": "Mỗi đơn hàng có thể được áp dụng nhiều chương trình khuyến mãi, và một chương trình được áp dụng cho nhiều đơn. Tạo bảng `don_hang_khuyen_mai` ghi lại điều đó, với khóa chính và các khóa ngoại phù hợp. Áp dụng chương trình 1 cho đơn 35, rồi thử áp dụng lại lần nữa."
+          }
+        ],
+        "tables": [],
+        "hint": "đây là quan hệ nhiều–nhiều giữa `orders` và `khuyen_mai`. Cặp nào phải là duy nhất?",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE don_hang_khuyen_mai (\n    order_id  INTEGER REFERENCES orders (order_id),\n    ma_km     INTEGER REFERENCES khuyen_mai (ma_km),\n    PRIMARY KEY (order_id, ma_km)\n);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "INSERT INTO don_hang_khuyen_mai VALUES (35, 1);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "INSERT INTO don_hang_khuyen_mai VALUES (35, 1);",
+            "run": false,
+            "fails": true
+          },
+          {
+            "text": "**Lỗi**"
+          },
+          {
+            "plain": "Constraint Error: Duplicate key \"order_id: 35, ma_km: 1\" violates primary key constraint."
+          },
+          {
+            "text": "Lần áp dụng thứ hai bị chặn bởi khóa chính, vì cặp (35, 1) đã tồn tại: một chương trình không thể được áp dụng hai lần cho cùng một đơn. Nếu không có khóa chính này, một lỗi nhập liệu nhỏ có thể khiến đơn hàng được giảm giá hai lần."
+          }
+        ]
+      },
+      {
+        "title": "Bảng khuyến mãi nào đang tham chiếu tới đâu?",
+        "task": [
+          {
+            "text": "Liệt kê mọi dòng của `khuyen_mai_san_pham`, kèm tên chương trình, tên sản phẩm và tên nhà cung cấp của sản phẩm: `ten_km`, `product_name`, `supplier_name`. Sắp theo `ten_km`, rồi `product_name`."
+          }
+        ],
+        "tables": [],
+        "hint": "nhờ khóa ngoại, mỗi dòng chắc chắn khớp với một chương trình và một sản phẩm; còn nhà cung cấp của sản phẩm thì sao?",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT km.ten_km, p.product_name, s.supplier_name\nFROM khuyen_mai_san_pham kmsp\nJOIN khuyen_mai km     ON km.ma_km = kmsp.ma_km\nJOIN products p        ON p.product_id = kmsp.product_id\nLEFT JOIN suppliers s  ON s.supplier_id = p.supplier_id\nORDER BY km.ten_km, p.product_name;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["ten_km", "product_name", "supplier_name"],
+              ["Mừng năm mới", "Điện thoại Nova 5", "Điện máy Sao Mai"],
+              ["Mừng năm mới", "Điện thoại Nova 5 Pro", "Điện máy Sao Mai"],
+              ["Xả hàng cuối mùa", "Áo thun nam basic", "Công ty May Việt"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Ba dòng, gồm cả dòng (2, 1) được thêm ở phần \"Câu lệnh được xử lý như thế nào?\". Hai phép `JOIN` đầu không thể làm mất dòng nào, vì khóa ngoại bảo đảm mọi tham chiếu đều có thật. Nhưng cột `supplier_id` của `products` được phép `NULL` (nhớ \"Bình giữ nhiệt 500ml\"), nên phép nối cuối dùng `LEFT JOIN` cho an toàn. Khóa ngoại cho bạn biết khi nào có thể yên tâm dùng `JOIN`, và khi nào nên cẩn thận."
+          }
+        ]
+      }
+    ]
+  }
+}

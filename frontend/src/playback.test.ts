@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Step } from "./api";
+import { speak } from "./lang";
 import { SPEEDS, announcement, play, readSpeed, stepAt, tick, writeSpeed } from "./playback";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (kind: string, label: string, scope: string | null = null): Step => ({
   kind,
@@ -44,9 +48,9 @@ describe("stepAt", () => {
 
 describe("announcement", () => {
   it("names the step, its position and its group", () => {
-    expect(announcement(step("where", "WHERE x > 1"), 4, 17)).toBe("Step 5 of 17: WHERE x > 1");
+    expect(announcement(step("where", "WHERE x > 1"), 4, 17)).toBe("Bước 5/17: WHERE x > 1");
     expect(announcement(step("from", "FROM orders", "big"), 0, 3)).toBe(
-      "Step 1 of 3: FROM orders, in big",
+      "Bước 1/3: FROM orders, trong big",
     );
   });
 });
@@ -62,7 +66,7 @@ describe("speed", () => {
   });
 
   it("starts fast and is remembered", () => {
-    expect(SPEEDS.fast).toBe(1500);
+    expect(SPEEDS.fast).toBe(1200);
     expect(readSpeed()).toBe("fast");
     writeSpeed("slow");
     expect(readSpeed()).toBe("slow");

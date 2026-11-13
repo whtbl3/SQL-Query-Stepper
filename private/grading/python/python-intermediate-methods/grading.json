@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-methods",
+  "exercises": {
+    "python-intermediate-methods-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "30\n2\n",
+          "expected_stdout": "60\n"
+        },
+        {
+          "stdin": "30\n0\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Lưu giá ở self.price. Trả tích với quantity."
+      },
+      "explanation_en": {
+        "summary": "Store the price in self.price. Return the product with quantity."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-methods-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Phương thức nhận instance đứng trước dấu chấm.",
+      "explanation_en": "The method receives the instance before the dot.",
+      "wrong_option_reasons": {
+        "a": "2 được truyền cho quantity.",
+        "b": "Lời gọi qua một instance."
+      },
+      "wrong_option_reasons_en": {
+        "a": "2 is passed as quantity.",
+        "b": "The call is through an instance."
+      }
+    }
+  }
+}

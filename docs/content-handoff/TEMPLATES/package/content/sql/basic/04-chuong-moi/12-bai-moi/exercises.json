@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-12-ex-01",
+      "type": "sql_read_only",
+      "title": "Giá gấp đôi",
+      "instructions": "Bối cảnh: Bộ phận bán hàng muốn thử một bảng giá gấp đôi.\nNhiệm vụ: Từ products, lấy product_id và unit_price * 2 đặt tên double_price. Thứ tự dòng không quan trọng.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Một biểu thức có thể đứng trong SELECT như một cột.",
+        "Đặt tên cột kết quả bằng AS: unit_price * 2 AS double_price."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

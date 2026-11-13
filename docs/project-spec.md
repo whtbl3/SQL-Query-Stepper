@@ -186,6 +186,8 @@ reaches. Escape or a new run clears it.
 Spec 026: after a run each step's part of the query carries a badge with the step's
 number in the pipeline (current one filled); clicking a badge goes to the step; an edit
 clears them; an "Order" switch in the editor bar hides them (remembered).
+Removed by spec 058 (2026-11-12): the Meaning panel, step sentences, purpose and model of
+specs 028–038 below; only the summary stays, for an answer's explanation.
 Spec 028: a "Meaning" panel under the editor: what the query returns in plain words,
 one text per CTE, and one sentence per step (from fixed rules over the parsed query, no
 model; unknown parts quoted as SQL); pointing at a sentence lights its SQL, a click goes
@@ -218,12 +220,59 @@ continue, the three courses), `#/course/<id>` the course outline (sections and n
 lessons from the author's outline, a type filter) and `#/course/<id>/map` its knowledge map
 (teaching lessons on the clause they teach), `#/lesson/<id>/<learn|quiz|practice>` a
 lesson's three steps on one page (the Stepper kept across them) and
-`#/review/<id>/<quiz|practice>` a chapter review, `/sandbox` the Stepper on its own. `POST /api/check`
+`/sandbox` the Stepper on its own. `POST /api/check`
 `{sql, reference, ordered}` → `{correct, columns, missing, extra, order_ok}`: both queries
 pass the SELECT check and DuckDB compares them (EXCEPT ALL both ways; by position when
 ordered). Progress in localStorage (`sqlstepper.progress`: steps done and skipped as
-`<unit>/<step>`, the last step opened); lesson and review files
-`frontend/src/learn/{lessons,reviews}/<id>.json`, checked by a test that runs every query.
+`<unit>/<step>`, the last step opened); unit files
+`frontend/src/learn/lessons/<id>.json`, checked by a test that runs every query.
+Spec 047: every unit of the three courses is written, from the author's drafts in
+`docs/lessons/{1-basic,2-intermediate,3-advanced}/<chapter>/<B|I|A>NN-*.md` (the file name
+is the unit). Lessons run on the course's own tables (`docs/lessons/du-lieu/seed.sql`, built
+by `make course-data` into `learn/course-data.json` and loaded beside every lesson; the
+Sandbox keeps its samples and offers the course data too). A draft's stated result
+("Kết quả", whole or cut short with "… và N dòng nữa") is checked against DuckDB; a query
+shown failing ("**Lỗi**") must fail; a query that is not a SELECT on the course data, or that
+follows a statement changing it, is shown without Run. An exercise whose solution is not
+such a SELECT is a worked example, read and marked as read. Chapter quizzes say which lesson
+each question comes from; a unit shows its reading time beside a clock. DuckDB binds each
+query before the Stepper builds its steps, so its errors are DuckDB's own about the query as
+written; inf and nan are sent as text.
+
+Spec 045: each course is the author's outline (`docs/syllabus.md`, with its notes for
+writers; a test keeps the titles the same): 50 units numbered 01–50, `<course>-NN` (B17 is
+`basic-17`), each a lesson (Learn, Quiz, Practice; Learn and Quiz without SQL), a chapter
+quiz (Quiz only) or a chapter practice (Practice only), all at `#/lesson/<id>`; the chapter
+reviews and `#/review/` are gone (old addresses open Home). Advanced runs only its SELECT
+units; a practice beyond SELECT says it is not available and is left out of the counts.
+Progress stored before (no `v: 2`) is moved once to the new numbers. The browser tests use
+lessons of their own (`frontend/e2e/fixtures/lessons`), built in only by `vite build --mode
+e2e` (`make e2e`).
+Spec 044: Learn blocks are paragraphs, SQL examples and figures. A figure names
+`frontend/src/learn/figures/<name>.svg`, drawn by Claude in the page's tokens (only
+`var(--color-*)`, `var(--clause-*)`, `currentColor`; a `viewBox`, no fixed size, no font,
+script, handler or outside link), set inline as one image read by its `alt`, with an
+optional caption; it is drawn for the text column, not shrunk into it. A figure of sample
+data names its `query` and the rows it `shows`: the checks compare them with DuckDB's
+result and find each value in the drawing. A missing drawing leaves its place saying so. Lesson
+text sets **bold** and `code` inline, and a paragraph whose lines all start with "- " is a
+list. Drafts: `docs/lessons/<unit>.md` from `docs/lesson-template.md`, turned into the lesson
+file by `python -m sqlstepper.lesson_md <unit>` (labels in English or Vietnamese); a check
+keeps each draft and its lesson file the same. Learn may be split into sections (`heading` blocks); with two or more, a
+sticky contents rail beside the text lists them and lights the one being read, folding to a
+Contents button while the Stepper is open. Beside Learn the Stepper opens only when asked
+(Show Stepper, or running an example) and starts closed on every lesson; nothing is
+remembered (changed 2026-11-04, was shown unless hidden).
+Drafts may also be plain Markdown, the author's own format (2026-11-04): the unit is the
+file name; `##` titles are sections until `## Quiz` / `## Thực hành`; `![alt](images/<unit>/
+<name>.svg)` with an italic caption is a figure drawn beside the drafts; `>` lines are an
+aside (`note` block); a Markdown table is a `table` block; short lines after a colon are kept
+as written (`plain`); `*italic*` is set inline. A quiz may write "- A." options and one
+"**Đáp án: X.**" explanation; an exercise may write its task, "**Lời giải**" with the query
+(tables read from it), a "**Kết quả:**" table that the tests check against DuckDB and do not
+keep, and what the result shows (`explain`, shown once solved). The section being read is
+the last at the end of the scroll. A number written with a leading zero (`0241000001`) is
+read as text.
 Spec 042: the platform is called Stepwise (the tool stays SQL Query Stepper) and has one
 dark look, Quarry (`learn/tokens.css`, no theme switch): ink-navy lifts, glacier for actions
 and "you are here", lime for done, one colour per level (`--level-<course>`), coral and green
@@ -231,15 +280,15 @@ for SQL and status; Newsreader, Geist and Geist Mono, self-hosted. Home is a wel
 lesson opens, then a card for the course being learnt (name, step-weighted progress,
 Continue learning to the course page), then a catalog (`learn/catalog.ts`): subject and level pills, a card per
 SQL course, Python and Spark planned and dimmed (no lessons). Lessons keep the text left and the Stepper right; beside Learn the Stepper can be
-hidden (remembered in `sqlstepper.lesson-stepper`), and running an example shows it again.
+opened on request (spec 044), and running an example opens it.
 
 Spec 043: `POST /api/session {name, password}` → `{name}` and the session cookie (401
 "Wrong name or password" otherwise); `GET /api/session` → `{name}` or 401; `DELETE
 /api/session` signs out. A readable `stepwise_user` cookie names the learner so the page opens
-at once; it opens nothing. Every screen, the sandbox too, shows the sign-in screen without a
-session. Home's My Activity: the initial, the name, the daily streak (days in a row with a
+at once; it opens nothing. Without a session only Intermediate and Advanced units show the sign-in screen; their outlines show a lock on each lesson (changed
+2026-11-04). Home's glow and its switch (`sqlstepper.glow`) live on Home only. Home's My Activity: the initial, the name, the daily streak (days in a row with a
 finished step, ending today or yesterday; the day of each finished step in
-`sqlstepper.days`) and XP (10 a lesson step, 30 a chapter-review step; skips earn none).
+`sqlstepper.days`) and XP (10 a lesson step, 30 a chapter quiz or practice; skips earn none).
 
 Run: one command (`make dev`) starts the backend, which also serves the built frontend.
 
@@ -247,8 +296,7 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 - **Correctness:** for every query in the test corpus, the last step's rows equal
   DuckDB's result for the original query (as a multiset; ordered when ORDER BY is used).
 - **Performance:** a query on tables of ≤ 500 rows returns its StepTree in < 1 s.
-- **Security:** bind to 127.0.0.1 only. Every `/api/*` call but `/api/session` needs a
-  signed-in session (spec 043): an HTTP-only, same-site cookie for the browser session,
+- **Security:** bind to 127.0.0.1 only. The Stepper's API is open; sign-in (spec 043) is an HTTP-only, same-site cookie for the browser session,
   opened by the one local account (`STEPWISE_USER` / `STEPWISE_PASSWORD`, admin / admin when
   unset) and kept in the server's memory, so a restart signs out. Only a single query is accepted whose parts are all
   SELECTs (one SELECT, or UNION / INTERSECT / EXCEPT of SELECTs; checked on the sqlglot AST). User SQL runs on a DuckDB connection with `enable_external_access = false`,
@@ -269,3 +317,19 @@ Run: one command (`make dev`) starts the backend, which also serves the built fr
 <!-- One line per decision, link to docs/decisions/NNNN-*.md. Status: Proposed | Final | Superseded -->
 - [0001](decisions/0001-steps-computed-by-duckdb.md) Steps are computed by DuckDB via query decomposition (sqlglot) — Final
 - [0002](decisions/0002-python-backend-react-frontend.md) Python (FastAPI) backend + React/Vite/TS frontend — Final
+
+
+## Spec 050: Không gian học SQL (2026-11-09)
+Mô tả giao diện trong yêu cầu của tác giả thay mockup HTML không tìm thấy. Trên bài học
+có nội dung và chạy SELECT, schema khóa học ở trái (bảng/cột/kiểu từ course-data.json,
+thu gọn bằng details); bài học/đề bài/gợi ý thật ở trên editor, pipeline chip và bảng
+ở dưới. Giữ output-first của 049, bài legacy vẫn báo đang viết lại. Gợi ý hiện có mở
+ngay sau đề bài; không tự tạo thêm tầng gợi ý.
+Huy hiệu thứ tự bật mặc định trong bài học, đánh số theo steps thực tế; highlight chỉ
+định vị SQL, xóa khi sửa câu lệnh. Màu dòng từ row_status, nhóm từ detail.members:
+giữ xanh, loại đỏ gạch nhẹ, nhóm tím có nhãn/dải chung; không giả lập trạng thái nhóm.
+Trước/Phát hoặc Tạm dừng/Sau, bộ đếm Bước k/n, phím mũi tên và Space dùng playback
+hiện có. Tốc độ Nhanh là 1,2 giây (cả Sandbox); Vừa/Chậm và lựa chọn đã lưu được giữ.
+Màn hình học dùng nền trung tính, một màu nhấn và ba màu trạng thái; focus bàn phím rõ,
+pipeline giữ nhãn ở mobile, chuyển động tối đa 200ms, không chuyển động khi hệ thống
+yêu cầu giảm chuyển động. Không đổi backend, contract Step, dependency hay dịch vụ mạng.

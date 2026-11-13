@@ -1,0 +1,457 @@
+{
+  "unit": "advanced-08",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Dữ liệu không đứng yên. Khách hàng đổi số điện thoại, đơn hàng chuyển từ \"đang giao\" sang \"đã giao\", nhà cung cấp tăng giá nhập nên cửa hàng phải tăng giá bán. Mỗi thay đổi như vậy là một lần **sửa** những dòng đã có, và câu lệnh để làm việc đó là `UPDATE`."
+      },
+      {
+        "text": "`UPDATE` có lẽ là câu lệnh nguy hiểm nhất mà bạn học cho tới giờ. Một câu `SELECT` viết sai chỉ cho ra kết quả sai; một câu `UPDATE` viết sai sẽ **làm hỏng dữ liệu**, có khi trên hàng nghìn dòng cùng lúc. Bài này dạy bạn cách viết `UPDATE`, và quan trọng hơn, những thói quen để không bao giờ phải hối hận vì nó."
+      },
+      {
+        "heading": "Cú pháp"
+      },
+      {
+        "sql": "UPDATE tên_bảng\nSET cột_1 = giá_trị_1,\n    cột_2 = giá_trị_2\nWHERE điều_kiện;",
+        "run": false
+      },
+      {
+        "text": "`SET` cho biết sửa cột nào thành giá trị gì; `WHERE` cho biết sửa **những dòng nào**, theo đúng cách `WHERE` lọc dòng trong `SELECT`. Khách 3 vừa cung cấp số điện thoại:"
+      },
+      {
+        "sql": "UPDATE customers\nSET phone = '0905123456'\nWHERE customer_id = 3;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "\"1 dòng bị ảnh hưởng\": đúng một khách được sửa. Con số này là thông tin đầu tiên bạn nên nhìn sau mỗi câu `UPDATE`. Nếu bạn định sửa một khách mà con số là 15, có điều gì đó đã sai."
+      },
+      {
+        "text": "Một câu `UPDATE` có thể sửa nhiều cột cùng lúc. Đơn 34 vừa được giao ngày 30/12/2025:"
+      },
+      {
+        "sql": "UPDATE orders\nSET status = 'delivered',\n    delivered_date = DATE '2025-12-30'\nWHERE order_id = 34;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+      },
+      {
+        "sql": "SELECT order_id, status, delivered_date FROM orders WHERE order_id = 34;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["order_id", "status", "delivered_date"], ["34", "delivered", "2025-12-30"]],
+        "result": true
+      },
+      {
+        "heading": "Giá trị mới tính từ giá trị cũ"
+      },
+      {
+        "text": "Vế phải của `SET` có thể là một biểu thức dùng chính các cột của dòng đang được sửa. Nhà cung cấp tăng giá điện thoại, và cửa hàng tăng giá bán 10%:"
+      },
+      {
+        "sql": "SELECT product_id, product_name, price, ROUND(price * 1.1) AS gia_moi\nFROM products\nWHERE category_id = 6;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "price", "gia_moi"],
+          ["6", "Điện thoại Nova 5", "5990", "6589"],
+          ["7", "Điện thoại Nova 5 Pro", "8990", "9889"]
+        ],
+        "result": true
+      },
+      {
+        "sql": "UPDATE products\nSET price = ROUND(price * 1.1)\nWHERE category_id = 6;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Hãy để ý thứ tự làm việc ở đây: **chạy `SELECT` với đúng điều kiện `WHERE` trước**, xem những dòng nào sẽ bị sửa và giá trị mới sẽ là bao nhiêu, rồi mới chạy `UPDATE`. Đây là thói quen quan trọng nhất của bài: một câu `SELECT` không làm hỏng được gì, nên hãy dùng nó để \"tập dượt\" trước mỗi lần sửa dữ liệu."
+      },
+      {
+        "sql": "SELECT product_id, product_name, price\nFROM products\nWHERE category_id = 6;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_id", "product_name", "price"],
+          ["6", "Điện thoại Nova 5", "6589"],
+          ["7", "Điện thoại Nova 5 Pro", "9889"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem kỹ câu lệnh tăng giá ở trên."
+      },
+      {
+        "text": "**Bước 1 – Tìm các dòng thỏa WHERE.** Trong 20 sản phẩm, có 2 sản phẩm thuộc danh mục 6."
+      },
+      {
+        "text": "**Bước 2 – Tính giá trị mới cho từng dòng.** Biểu thức `ROUND(price * 1.1)` được tính với giá **cũ** của chính dòng đó: 5990 thành 6589, 8990 thành 9889."
+      },
+      {
+        "text": "**Bước 3 – Kiểm tra ràng buộc.** Giá mới phải hợp lệ với kiểu `INTEGER` của cột và mọi ràng buộc khác. Nếu một dòng vi phạm, cả câu lệnh bị từ chối và không dòng nào bị sửa."
+      },
+      {
+        "text": "**Bước 4 – Ghi giá trị mới.** Hai dòng được sửa; những dòng không thỏa `WHERE` giữ nguyên."
+      },
+      {
+        "text": "Một chi tiết của bước 2: mọi biểu thức trong `SET` đều dùng giá trị **trước khi sửa**. Vì vậy `SET a = b, b = a` hoán đổi giá trị của hai cột, chứ không làm hai cột bằng nhau."
+      },
+      {
+        "heading": "Khi quên WHERE"
+      },
+      {
+        "text": "`WHERE` không bắt buộc, và đó chính là điều đáng sợ. Một câu `UPDATE` không có `WHERE` sửa **mọi dòng** của bảng. Để thấy rõ mà không làm hỏng bảng thật, hãy thử trên một bản sao:"
+      },
+      {
+        "sql": "CREATE TABLE products_thu AS SELECT * FROM products;\n\nUPDATE products_thu SET stock = 0;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công · 20 dòng bị ảnh hưởng."
+      },
+      {
+        "text": "Người viết định đặt tồn kho của **một** sản phẩm về 0, nhưng quên dòng `WHERE product_id = …`, và cả 20 sản phẩm đều \"hết hàng\". Trên một website thật, mọi sản phẩm sẽ lập tức hiện chữ \"Tạm hết hàng\", và không có lệnh nào khôi phục được dữ liệu cũ, trừ khi có bản sao lưu."
+      },
+      {
+        "text": "Vài thói quen giúp bạn tránh tai nạn này:"
+      },
+      {
+        "text": "- **Viết `WHERE` trước, rồi mới viết `SET`.** Khi soạn câu lệnh, hãy gõ `UPDATE bảng WHERE …` trước, rồi chèn `SET` vào giữa.\n- **Tập dượt bằng `SELECT`** với đúng điều kiện `WHERE`, như ở phần trên.\n- **Xem số dòng bị ảnh hưởng** ngay sau khi chạy.\n- **Dùng transaction** để có thể hoàn tác nếu con số không đúng. Bạn sẽ học cách làm điều này ở chương Transactions."
+      },
+      {
+        "heading": "Ràng buộc vẫn được kiểm tra"
+      },
+      {
+        "text": "Mọi ràng buộc đã học ở chương trước vẫn có hiệu lực khi sửa dữ liệu. Không thể đặt tồn kho về `NULL`, vì cột `stock` là `NOT NULL`:"
+      },
+      {
+        "sql": "UPDATE products SET stock = NULL WHERE product_id = 1;",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: NOT NULL constraint failed: products.stock"
+      },
+      {
+        "text": "Cũng không thể đổi mã của một sản phẩm đã có trong đơn hàng, vì các dòng hàng đang tham chiếu tới mã cũ:"
+      },
+      {
+        "sql": "UPDATE products SET product_id = 101 WHERE product_id = 1;",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: Violates foreign key constraint because key \"product_id: 1\" is still referenced by a foreign key in a different table. If this is an unexpected constraint violation, please refer to our foreign key limitations in the documentation"
+      },
+      {
+        "text": "Nói chung, **đừng sửa khóa chính**. Khóa chính là danh tính của một dòng; nếu nó có thể thay đổi, nó không phải là một lựa chọn khóa tốt."
+      },
+      {
+        "note": "**Trên các hệ khác.** Phép hoán đổi `SET a = b, b = a` cho kết quả khác nhau giữa các hệ. PostgreSQL, SQL Server và môi trường học tính mọi biểu thức với giá trị cũ, nên hai cột được hoán đổi. MySQL tính lần lượt từ trái sang phải: sau `a = b`, giá trị mới của `a` được dùng cho `b = a`, nên cả hai cột đều bằng giá trị cũ của `b`. Nếu cần viết câu lệnh chạy giống nhau ở mọi nơi, đừng để một biểu thức trong `SET` phụ thuộc vào một cột vừa được sửa trong cùng câu lệnh."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`UPDATE` sửa dữ liệu đã có, và cần được dùng cẩn trọng:"
+      },
+      {
+        "text": "- `UPDATE bảng SET cột = giá_trị, … WHERE điều_kiện` sửa những dòng thỏa điều kiện;\n- giá trị mới có thể tính từ giá trị cũ của chính dòng đó, như `price = ROUND(price * 1.1)`;\n- thiếu `WHERE`, mọi dòng của bảng đều bị sửa;\n- hãy tập dượt bằng một câu `SELECT` với cùng `WHERE`, và luôn kiểm tra số dòng bị ảnh hưởng;\n- ràng buộc vẫn được kiểm tra; vi phạm ở một dòng thì cả câu lệnh bị từ chối;\n- tránh sửa khóa chính, đặc biệt là khóa đang được bảng khác tham chiếu."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `customers` có 15 dòng. Câu lệnh `UPDATE customers SET city = 'Hà Nội';` sửa bao nhiêu dòng?",
+        "options": [
+          {
+            "text": "0",
+            "why": "Không có `WHERE`, mọi dòng đều bị sửa: cả 15 khách đều thành người Hà Nội."
+          },
+          {
+            "text": "1",
+            "why": "Không có `WHERE`, mọi dòng đều bị sửa: cả 15 khách đều thành người Hà Nội."
+          },
+          {
+            "text": "5",
+            "why": "Không có `WHERE`, mọi dòng đều bị sửa: cả 15 khách đều thành người Hà Nội."
+          },
+          {
+            "text": "15",
+            "correct": true,
+            "why": "Không có `WHERE`, mọi dòng đều bị sửa: cả 15 khách đều thành người Hà Nội."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao nên chạy một câu `SELECT` với cùng điều kiện `WHERE` trước khi chạy `UPDATE`?",
+        "options": [
+          {
+            "text": "Vì `UPDATE` cần `SELECT` để chạy được",
+            "why": "`SELECT` không làm hỏng được gì, nên là cách tập dượt an toàn."
+          },
+          {
+            "text": "Để xem trước những dòng sẽ bị sửa và giá trị mới, mà không làm thay đổi dữ liệu",
+            "correct": true,
+            "why": "`SELECT` không làm hỏng được gì, nên là cách tập dượt an toàn."
+          },
+          {
+            "text": "Để `UPDATE` chạy nhanh hơn",
+            "why": "`SELECT` không làm hỏng được gì, nên là cách tập dượt an toàn."
+          },
+          {
+            "text": "Không cần thiết",
+            "why": "`SELECT` không làm hỏng được gì, nên là cách tập dượt an toàn."
+          }
+        ]
+      },
+      {
+        "question": "Sản phẩm có `price` là 200. Sau câu lệnh `UPDATE products SET price = price * 2, stock = stock + 1 WHERE product_id = 5;`, giá của sản phẩm 5 là bao nhiêu?",
+        "options": [
+          {
+            "text": "200",
+            "why": "`price * 2` dùng giá cũ 200; phần `stock = stock + 1` chỉ sửa cột `stock`."
+          },
+          {
+            "text": "400",
+            "correct": true,
+            "why": "`price * 2` dùng giá cũ 200; phần `stock = stock + 1` chỉ sửa cột `stock`."
+          },
+          {
+            "text": "401",
+            "why": "`price * 2` dùng giá cũ 200; phần `stock = stock + 1` chỉ sửa cột `stock`."
+          },
+          {
+            "text": "Câu lệnh báo lỗi",
+            "why": "`price * 2` dùng giá cũ 200; phần `stock = stock + 1` chỉ sửa cột `stock`."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau báo \"0 dòng bị ảnh hưởng\". Lý do nhiều khả năng nhất là gì?",
+        "sql": "UPDATE products SET stock = stock - 2 WHERE product_name = 'Tai nghe';",
+        "options": [
+          {
+            "text": "Cột `stock` là `NOT NULL`",
+            "why": "Các sản phẩm tên là \"Tai nghe Bluetooth Q2\" hay \"Tai nghe chụp tai Studio\". \"0 dòng bị ảnh hưởng\" không phải là lỗi, nên rất dễ bị bỏ qua; đây là lý do phải luôn nhìn vào con số đó."
+          },
+          {
+            "text": "Không có sản phẩm nào có tên **chính xác** là `'Tai nghe'`",
+            "correct": true,
+            "why": "Các sản phẩm tên là \"Tai nghe Bluetooth Q2\" hay \"Tai nghe chụp tai Studio\". \"0 dòng bị ảnh hưởng\" không phải là lỗi, nên rất dễ bị bỏ qua; đây là lý do phải luôn nhìn vào con số đó."
+          },
+          {
+            "text": "`UPDATE` không dùng được với `WHERE` trên cột chuỗi",
+            "why": "Các sản phẩm tên là \"Tai nghe Bluetooth Q2\" hay \"Tai nghe chụp tai Studio\". \"0 dòng bị ảnh hưởng\" không phải là lỗi, nên rất dễ bị bỏ qua; đây là lý do phải luôn nhìn vào con số đó."
+          },
+          {
+            "text": "Bảng `products` bị khóa",
+            "why": "Các sản phẩm tên là \"Tai nghe Bluetooth Q2\" hay \"Tai nghe chụp tai Studio\". \"0 dòng bị ảnh hưởng\" không phải là lỗi, nên rất dễ bị bỏ qua; đây là lý do phải luôn nhìn vào con số đó."
+          }
+        ],
+        "after": [
+          {
+            "text": "✓ Lệnh chạy thành công · 0 dòng bị ảnh hưởng."
+          }
+        ]
+      },
+      {
+        "question": "Vì sao câu lệnh `UPDATE products SET product_id = 101 WHERE product_id = 1;` bị từ chối?",
+        "options": [
+          {
+            "text": "Vì không được sửa cột số nguyên",
+            "why": "Đổi mã sẽ khiến các dòng hàng trỏ tới một sản phẩm không còn tồn tại."
+          },
+          {
+            "text": "Vì sản phẩm 1 đang được các dòng hàng tham chiếu qua khóa ngoại",
+            "correct": true,
+            "why": "Đổi mã sẽ khiến các dòng hàng trỏ tới một sản phẩm không còn tồn tại."
+          },
+          {
+            "text": "Vì mã 101 quá lớn",
+            "why": "Đổi mã sẽ khiến các dòng hàng trỏ tới một sản phẩm không còn tồn tại."
+          },
+          {
+            "text": "Vì thiếu `SET` cho các cột khác",
+            "why": "Đổi mã sẽ khiến các dòng hàng trỏ tới một sản phẩm không còn tồn tại."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Cập nhật thông tin liên hệ",
+        "task": [
+          {
+            "text": "Khách 7 vừa cung cấp email `giang.do@mail.vn` và số điện thoại `0911222333`. Hãy cập nhật, rồi xem lại `customer_id`, `full_name`, `email`, `phone` của khách này."
+          }
+        ],
+        "tables": [],
+        "hint": "một câu `UPDATE`, hai cột trong `SET`, và một điều kiện `WHERE` trên khóa chính.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "UPDATE customers\nSET email = 'giang.do@mail.vn',\n    phone = '0911222333'\nWHERE customer_id = 7;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT customer_id, full_name, email, phone FROM customers WHERE customer_id = 7;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["customer_id", "full_name", "email", "phone"],
+              ["7", "Đỗ Văn Giang", "giang.do@mail.vn", "0911222333"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Điều kiện trên khóa chính là cách an toàn nhất để sửa đúng **một** dòng: khóa chính không bao giờ trùng, nên câu lệnh không thể vô tình sửa nhầm khách khác. Khách 7 giờ không còn là \"khách không có cách liên lạc\" trong bảng kiểm tra chất lượng dữ liệu của bài I50."
+          }
+        ]
+      },
+      {
+        "title": "Tăng lương cho phòng Kho vận",
+        "task": [
+          {
+            "text": "Công ty tăng lương 5% cho mọi nhân viên phòng Kho vận (mã phòng 5), làm tròn đến hàng đơn vị. Hãy tập dượt bằng một câu `SELECT` hiển thị `full_name`, lương hiện tại và lương mới, rồi chạy `UPDATE`, rồi kiểm tra lại."
+          }
+        ],
+        "tables": [],
+        "hint": "biểu thức lương mới giống nhau trong cả `SELECT` lẫn `UPDATE`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT full_name, salary, ROUND(salary * 1.05) AS luong_moi\nFROM employees\nWHERE department_id = 5\nORDER BY salary DESC, full_name;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "salary", "luong_moi"],
+              ["Võ Đức Thịnh", "25000", "26250"],
+              ["Châu Ngọc Ánh", "11000", "11550"],
+              ["Huỳnh Văn Phúc", "11000", "11550"]
+            ],
+            "result": true
+          },
+          {
+            "sql": "UPDATE employees\nSET salary = ROUND(salary * 1.05)\nWHERE department_id = 5;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 3 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT full_name, salary\nFROM employees\nWHERE department_id = 5\nORDER BY salary DESC, full_name;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "salary"],
+              ["Võ Đức Thịnh", "26250"],
+              ["Châu Ngọc Ánh", "11550"],
+              ["Huỳnh Văn Phúc", "11550"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Ba người được tăng lương, khớp với ba dòng của câu `SELECT` tập dượt, và \"3 dòng bị ảnh hưởng\" khớp với con số đó. Lương mới trong bảng đúng bằng cột `luong_moi` đã xem trước. Ba con số khớp nhau là dấu hiệu bạn đã sửa đúng những gì định sửa."
+          }
+        ]
+      },
+      {
+        "title": "Tìm và sửa câu lệnh không có tác dụng",
+        "task": [
+          {
+            "text": "Kho vừa xuất 2 tai nghe Bluetooth để thay thế hàng lỗi cho khách, và một đồng nghiệp chạy câu lệnh trừ tồn kho ở Câu 4 của Quiz, nhận được \"0 dòng bị ảnh hưởng\". Hãy tìm đúng tên sản phẩm, rồi viết lại câu lệnh cho đúng. Tồn kho của tai nghe Bluetooth đang là bao nhiêu sau khi sửa?"
+          }
+        ],
+        "tables": [],
+        "hint": "tìm sản phẩm bằng `LIKE` trước; rồi sửa theo khóa chính, không theo tên.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "SELECT product_id, product_name, stock\nFROM products\nWHERE LOWER(product_name) LIKE '%tai nghe%'\nORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "product_name", "stock"],
+              ["8", "Tai nghe Bluetooth Q2", "80"],
+              ["9", "Hộp đựng tai nghe", "200"],
+              ["16", "Tai nghe chụp tai Studio", "12"]
+            ],
+            "result": true
+          },
+          {
+            "sql": "UPDATE products\nSET stock = stock - 2\nWHERE product_id = 8;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 1 dòng bị ảnh hưởng."
+          },
+          {
+            "sql": "SELECT stock FROM products WHERE product_id = 8;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["stock"], ["78"]],
+            "result": true
+          },
+          {
+            "text": "Có ba sản phẩm có chữ \"tai nghe\" trong tên, và sản phẩm cần sửa là \"Tai nghe Bluetooth Q2\", mã 8. Tồn kho giảm từ 80 xuống 78. Sửa theo khóa chính thay vì theo tên giúp tránh cả hai loại lỗi: không tìm thấy dòng nào vì tên không khớp chính xác, và sửa nhầm nhiều dòng vì nhiều sản phẩm có tên gần giống nhau."
+          }
+        ]
+      }
+    ]
+  }
+}

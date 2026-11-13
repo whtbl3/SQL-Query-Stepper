@@ -1,0 +1,468 @@
+{
+  "unit": "basic-17",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Phòng nhân sự cần danh sách nhân viên \"theo phòng ban, trong mỗi phòng thì người lương cao đứng trước\". Một tiêu chí sắp xếp là không đủ: bạn cần hai. Và còn một chuyện tưởng nhỏ mà không nhỏ: nếu bạn sắp sản phẩm theo giá giảm dần trên một hệ quản trị khác, sản phẩm **chưa có giá** có thể nhảy lên đầu bảng \"sản phẩm đắt nhất\"."
+      },
+      {
+        "text": "Bài này giúp bạn kiểm soát cả hai điều đó: sắp xếp theo nhiều tiêu chí, và quyết định `NULL` đứng ở đâu."
+      },
+      {
+        "heading": "Sắp xếp theo nhiều cột"
+      },
+      {
+        "text": "Bạn có thể liệt kê nhiều cột sau `ORDER BY`, cách nhau bằng dấu phẩy:"
+      },
+      {
+        "sql": "ORDER BY cột_1 [ASC|DESC], cột_2 [ASC|DESC], ...",
+        "run": false
+      },
+      {
+        "text": "Hệ thống sắp theo `cột_1` trước. Chỉ những dòng **bằng nhau ở `cột_1`** mới được sắp tiếp theo `cột_2`, và cứ thế. Giống như cách xếp sách trong thư viện: xếp theo kệ trước, trong mỗi kệ mới xếp theo tên."
+      },
+      {
+        "sql": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id, salary DESC;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "department_id", "salary"],
+          ["Nguyễn Minh Quân", "1", "60000"],
+          ["Trần Thu Hà", "2", "35000"],
+          ["Hoàng Anh Tuấn", "2", "22000"],
+          ["Đặng Thị Mai", "2", "15000"],
+          ["Bùi Văn Long", "2", "15000"],
+          ["Ngô Thị Hương", "2", "13000"],
+          ["Lê Hoàng Nam", "3", "38000"],
+          ["Đỗ Quang Huy", "3", "28000"],
+          ["Lý Thanh Tâm", "3", "28000"],
+          ["Trịnh Bảo Ngọc", "3", "20000"],
+          ["Phạm Ngọc Lan", "4", "32000"],
+          ["Phan Gia Bảo", "4", "18000"],
+          ["Mai Thùy Linh", "4", "17000"],
+          ["Võ Đức Thịnh", "5", "25000"],
+          ["Huỳnh Văn Phúc", "5", "11000"],
+          ["Châu Ngọc Ánh", "5", "11000"],
+          ["Tạ Minh Khoa", "NULL", "6000"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Phòng ban tăng dần (1, 2, 3…), và trong mỗi phòng, lương giảm dần."
+      },
+      {
+        "note": "**Lưu ý.** Mỗi cột có chiều sắp xếp riêng. `DESC` chỉ áp dụng cho **cột đứng ngay trước nó**. Trong ví dụ trên, `department_id` vẫn sắp tăng dần theo mặc định."
+      },
+      {
+        "heading": "Sắp xếp theo biểu thức"
+      },
+      {
+        "text": "`ORDER BY` nhận cả biểu thức, và biểu thức đó không cần xuất hiện trong `SELECT`:"
+      },
+      {
+        "sql": "SELECT product_name, price, stock\nFROM products\nORDER BY price * stock DESC;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_name", "price", "stock"],
+          ["Điện thoại Nova 5", "5990", "25"],
+          ["Điện thoại Nova 5 Pro", "8990", "10"],
+          ["Ốp lưng điện thoại", "120", "500"],
+          ["Tai nghe Bluetooth Q2", "650", "80"]
+        ],
+        "result": true,
+        "more": 16
+      },
+      {
+        "heading": "NULL đứng ở đâu?"
+      },
+      {
+        "text": "Khi sắp xếp, `NULL` phải được đặt ở đâu đó, hoặc đầu hoặc cuối. Đáng tiếc là các hệ quản trị không thống nhất với nhau:"
+      },
+      {
+        "table": [
+          ["Hệ quản trị", "Khi `ASC`", "Khi `DESC`"],
+          ["Môi trường học", "`NULL` ở cuối", "`NULL` ở cuối"],
+          ["PostgreSQL, Oracle", "`NULL` ở cuối", "`NULL` ở **đầu**"],
+          ["MySQL, SQL Server, SQLite", "`NULL` ở **đầu**", "`NULL` ở cuối"]
+        ]
+      },
+      {
+        "text": "Vì vậy, khi vị trí của `NULL` quan trọng, đừng dựa vào mặc định. Hãy **nói rõ** bằng `NULLS FIRST` (đặt `NULL` lên đầu) hoặc `NULLS LAST` (đặt xuống cuối):"
+      },
+      {
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price NULLS FIRST;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_name", "price"],
+          ["Áo len cổ lọ", "NULL"],
+          ["Hộp đựng tai nghe", "90"],
+          ["Cáp sạc USB-C", "90"]
+        ],
+        "result": true,
+        "more": 17
+      },
+      {
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price DESC NULLS LAST;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["product_name", "price"],
+          ["Điện thoại Nova 5 Pro", "8990"],
+          ["Điện thoại Nova 5", "5990"],
+          ["Đồng hồ thông minh Fit", "2490"]
+        ],
+        "result": true,
+        "more": 17
+      },
+      {
+        "text": "Câu thứ hai cho cùng một kết quả trên mọi hệ hỗ trợ cú pháp này: sản phẩm chưa có giá luôn nằm ở cuối."
+      },
+      {
+        "heading": "Sắp xếp cho tới khi thứ tự là duy nhất"
+      },
+      {
+        "text": "Nếu hai dòng bằng nhau ở **mọi** cột sắp xếp, thứ tự giữa chúng vẫn không được đảm bảo. Khi cần một thứ tự cố định, chẳng hạn để in báo cáo hay để phân trang (bài B19), hãy thêm một cột phân biệt ở cuối, ví dụ tên hoặc mã: `ORDER BY department_id, salary DESC, full_name`."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id NULLS FIRST, salary DESC, full_name;"
+      },
+      {
+        "text": "**Bước 1 – FROM employees.** Hệ thống lấy 17 nhân viên."
+      },
+      {
+        "text": "**Bước 2 – SELECT full_name, department_id, salary.** Không có biểu thức nào cần tính; hệ thống giữ 3 cột."
+      },
+      {
+        "text": "**Bước 3 – ORDER BY.** Ba khóa sắp xếp được áp dụng lần lượt. Khóa thứ nhất `department_id NULLS FIRST` đưa thực tập sinh chưa có phòng lên đầu, rồi đến phòng 1, 2, 3… Khóa thứ hai `salary DESC` xếp người lương cao lên trước trong cùng một phòng. Khóa thứ ba `full_name` xếp hai người cùng phòng, cùng lương (như hai nhân viên kinh doanh lương 15000) theo tên."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "department_id", "salary"],
+          ["Tạ Minh Khoa", "NULL", "6000"],
+          ["Nguyễn Minh Quân", "1", "60000"],
+          ["Trần Thu Hà", "2", "35000"],
+          ["Hoàng Anh Tuấn", "2", "22000"],
+          ["Bùi Văn Long", "2", "15000"],
+          ["Đặng Thị Mai", "2", "15000"],
+          ["Ngô Thị Hương", "2", "13000"],
+          ["Lê Hoàng Nam", "3", "38000"],
+          ["Lý Thanh Tâm", "3", "28000"],
+          ["Đỗ Quang Huy", "3", "28000"],
+          ["Trịnh Bảo Ngọc", "3", "20000"],
+          ["Phạm Ngọc Lan", "4", "32000"],
+          ["Phan Gia Bảo", "4", "18000"],
+          ["Mai Thùy Linh", "4", "17000"],
+          ["Võ Đức Thịnh", "5", "25000"],
+          ["Châu Ngọc Ánh", "5", "11000"],
+          ["Huỳnh Văn Phúc", "5", "11000"]
+        ]
+      },
+      {
+        "heading": "Hai lỗi hay gặp"
+      },
+      {
+        "text": "**Tưởng DESC áp dụng cho mọi cột.** `ORDER BY department_id, salary DESC` khác hẳn `ORDER BY department_id DESC, salary DESC`: ở câu đầu, chỉ có `salary` được sắp giảm dần."
+      },
+      {
+        "text": "**Dựa vào vị trí NULL mặc định.** Câu `ORDER BY price DESC` trong môi trường học đặt sản phẩm chưa có giá xuống cuối. Nhưng cùng câu đó trên PostgreSQL lại đặt nó **lên đầu**, và \"sản phẩm đắt nhất\" bỗng trở thành sản phẩm chưa có giá. Hãy ghi rõ `NULLS LAST`, hoặc loại `NULL` bằng `WHERE price IS NOT NULL`."
+      },
+      {
+        "note": "**Trên các hệ khác.** MySQL **không** hỗ trợ `NULLS FIRST` và `NULLS LAST`. Một cách thay thế là sắp theo một biểu thức đúng/sai trước, ví dụ `ORDER BY price IS NULL, price DESC`: với các dòng có giá, `price IS NULL` là `false` và đứng trước các dòng `true`. Cách này chạy được trên MySQL, PostgreSQL và môi trường học. Bạn cũng có thể gặp cách viết `ORDER BY 2` (sắp theo cột thứ hai của `SELECT`), nhưng không nên dùng: chỉ cần thêm hay đổi thứ tự một cột là kết quả sắp xếp thay đổi theo."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Bạn đã có thể kiểm soát thứ tự kết quả một cách chính xác:"
+      },
+      {
+        "text": "- nhiều khóa sắp xếp được áp dụng lần lượt; khóa sau chỉ có tác dụng với các dòng bằng nhau ở khóa trước;\n- mỗi cột có chiều sắp xếp riêng, `DESC` chỉ áp dụng cho cột đứng ngay trước nó;\n- `ORDER BY` nhận cả biểu thức;\n- vị trí mặc định của `NULL` khác nhau giữa các hệ; dùng `NULLS FIRST` / `NULLS LAST` để nói rõ;\n- muốn thứ tự cố định, thêm một cột phân biệt vào cuối danh sách sắp xếp."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Trong `ORDER BY department_id, salary DESC`, cột nào được sắp **giảm dần**?",
+        "options": [
+          {
+            "text": "Cả hai cột",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Chỉ `department_id`",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Chỉ `salary`",
+            "correct": true,
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          },
+          {
+            "text": "Không cột nào, vì `DESC` phải đứng đầu",
+            "why": "`DESC` chỉ áp dụng cho cột đứng ngay trước nó; `department_id` dùng mặc định `ASC`."
+          }
+        ]
+      },
+      {
+        "question": "Phòng 2 có 5 nhân viên với lương 35000, 22000, 15000, 15000 và 13000. Trong kết quả dưới đây, nhân viên phòng 2 nào đứng **đầu tiên** trong nhóm phòng 2?",
+        "sql": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id, salary DESC;",
+        "options": [
+          {
+            "text": "Người lương 13000",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Người lương 35000 (Trần Thu Hà)",
+            "correct": true,
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Người có tên đứng đầu bảng chữ cái",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          },
+          {
+            "text": "Không xác định được",
+            "why": "Trong cùng `department_id = 2`, khóa thứ hai `salary DESC` đưa người lương cao nhất lên trước."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["full_name", "department_id", "salary"],
+              ["Nguyễn Minh Quân", "1", "60000"],
+              ["Trần Thu Hà", "2", "35000"],
+              ["Hoàng Anh Tuấn", "2", "22000"],
+              ["Đặng Thị Mai", "2", "15000"],
+              ["Bùi Văn Long", "2", "15000"],
+              ["Ngô Thị Hương", "2", "13000"],
+              ["Lê Hoàng Nam", "3", "38000"]
+            ],
+            "more": 10
+          }
+        ]
+      },
+      {
+        "question": "Dòng đầu tiên của kết quả là sản phẩm nào?",
+        "sql": "SELECT product_name, price\nFROM products\nORDER BY price NULLS FIRST;",
+        "options": [
+          {
+            "text": "Sản phẩm rẻ nhất (giá 90)",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "Sản phẩm đắt nhất",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "\"Áo len cổ lọ\", sản phẩm chưa có giá",
+            "correct": true,
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          },
+          {
+            "text": "Báo lỗi vì không thể sắp `NULL`",
+            "why": "`NULLS FIRST` đưa các dòng có `price` là `NULL` lên đầu, trước cả sản phẩm rẻ nhất."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "price"],
+              ["Áo len cổ lọ", "NULL"],
+              ["Hộp đựng tai nghe", "90"],
+              ["Cáp sạc USB-C", "90"]
+            ],
+            "more": 17
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn danh sách \"giá giảm dần, sản phẩm chưa có giá ở cuối\" cho kết quả **giống nhau trên PostgreSQL và môi trường học**. Viết thế nào?",
+        "options": [
+          {
+            "text": "`ORDER BY price DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY price DESC NULLS LAST`",
+            "correct": true,
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY price NULLS LAST DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          },
+          {
+            "text": "`ORDER BY NULLS LAST price DESC`",
+            "why": "A cho kết quả khác nhau giữa hai hệ; C và D sai cú pháp, vì `NULLS LAST` phải đứng sau chiều sắp xếp."
+          }
+        ]
+      },
+      {
+        "question": "Hai nhân viên cùng phòng, cùng lương. Với `ORDER BY department_id, salary DESC`, ai đứng trước?",
+        "options": [
+          {
+            "text": "Người có mã nhân viên nhỏ hơn",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Người có tên đứng trước theo bảng chữ cái",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Không được đảm bảo; cần thêm một khóa sắp xếp nữa",
+            "correct": true,
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          },
+          {
+            "text": "Người vào làm sớm hơn",
+            "why": "Hai dòng bằng nhau ở mọi khóa sắp xếp có thể đứng theo thứ tự bất kỳ."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Danh sách nhân sự theo phòng",
+        "task": [
+          {
+            "text": "Hiển thị `full_name`, `department_id`, `salary` của mọi nhân viên. Sắp theo phòng ban tăng dần, **người chưa có phòng ban đứng đầu**; trong mỗi phòng, lương cao trước; cùng lương thì theo họ tên."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT full_name, department_id, salary\nFROM employees\nORDER BY department_id NULLS FIRST, salary DESC, full_name",
+        "ordered": true,
+        "names": ["full_name", "department_id", "salary"],
+        "hint": "có ba khóa sắp xếp; khóa đầu tiên cần `NULLS FIRST`, khóa thứ hai giảm dần.",
+        "result": {
+          "table": [
+            ["full_name", "department_id", "salary"],
+            ["Tạ Minh Khoa", "NULL", "6000"],
+            ["Nguyễn Minh Quân", "1", "60000"],
+            ["Trần Thu Hà", "2", "35000"],
+            ["Hoàng Anh Tuấn", "2", "22000"],
+            ["Bùi Văn Long", "2", "15000"],
+            ["Đặng Thị Mai", "2", "15000"],
+            ["Ngô Thị Hương", "2", "13000"],
+            ["Lê Hoàng Nam", "3", "38000"],
+            ["Lý Thanh Tâm", "3", "28000"],
+            ["Đỗ Quang Huy", "3", "28000"],
+            ["Trịnh Bảo Ngọc", "3", "20000"],
+            ["Phạm Ngọc Lan", "4", "32000"],
+            ["Phan Gia Bảo", "4", "18000"],
+            ["Mai Thùy Linh", "4", "17000"],
+            ["Võ Đức Thịnh", "5", "25000"],
+            ["Châu Ngọc Ánh", "5", "11000"],
+            ["Huỳnh Văn Phúc", "5", "11000"]
+          ]
+        },
+        "preview": {
+          "columns": ["full_name", "department_id", "salary"],
+          "rows": [
+            ["Leo Russo", "NULL", "1200"],
+            ["Grace Hopper", "1", "12000"],
+            ["Henry Ford", "2", "7000"],
+            ["Ben Ortiz", "2", "3000"],
+            ["Lucy Grant", "2", "3000"],
+            ["Ada Lovelace", "3", "7600"],
+            ["Sam Patel", "3", "5600"],
+            ["Nora Kim", "3", "5000"]
+          ],
+          "total": 8
+        },
+        "after": [
+          {
+            "text": "Nếu thiếu `NULLS FIRST`, thực tập sinh sẽ xuống cuối danh sách, vì môi trường học mặc định đặt `NULL` ở cuối."
+          }
+        ]
+      },
+      {
+        "title": "Sản phẩm theo giá trị hàng tồn",
+        "task": [
+          {
+            "text": "Hiển thị `product_name`, `price`, `stock` và `gia_tri_ton` (giá × tồn kho). Sắp theo giá trị tồn giảm dần, sản phẩm **chưa có giá** ở cuối; nếu bằng nhau thì theo tên sản phẩm."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT product_name, price, stock, price * stock AS gia_tri_ton\nFROM products\nORDER BY gia_tri_ton DESC NULLS LAST, product_name",
+        "ordered": true,
+        "names": ["product_name", "price", "stock", "gia_tri_ton"],
+        "hint": "sắp theo alias `gia_tri_ton` được, vì `ORDER BY` chạy sau `SELECT`; ghi rõ vị trí của `NULL`.",
+        "result": {
+          "table": [
+            ["product_name", "price", "stock", "gia_tri_ton"],
+            ["Điện thoại Nova 5", "5990", "25", "149750"],
+            ["Điện thoại Nova 5 Pro", "8990", "10", "89900"],
+            ["Ốp lưng điện thoại", "120", "500", "60000"],
+            ["Tai nghe Bluetooth Q2", "650", "80", "52000"],
+            ["Đồng hồ thông minh Fit", "2490", "18", "44820"],
+            ["Sạc nhanh 20W", "250", "150", "37500"],
+            ["Nồi chiên không dầu", "1890", "15", "28350"],
+            ["Cáp sạc USB-C", "90", "300", "27000"],
+            ["Bộ dao nhà bếp", "650", "40", "26000"],
+            ["Quần jean nam", "420", "60", "25200"],
+            ["Máy xay sinh tố", "990", "22", "21780"],
+            ["Hộp đựng tai nghe", "90", "200", "18000"],
+            ["Áo thun nam basic", "150", "120", "18000"],
+            ["Bình giữ nhiệt 500ml", "220", "75", "16500"],
+            ["Tai nghe chụp tai Studio", "1290", "12", "15480"],
+            ["Áo sơ mi nữ", "320", "45", "14400"],
+            ["Áo khoác gió", "450", "30", "13500"],
+            ["Chảo chống dính 26cm", "320", "0", "0"],
+            ["Quần short thể thao", "180", "0", "0"],
+            ["Áo len cổ lọ", "NULL", "50", "NULL"]
+          ]
+        },
+        "preview": {
+          "columns": ["product_name", "price", "stock", "gia_tri_ton"],
+          "rows": [
+            ["Nova Phone", "599", "25", "14975"],
+            ["USB-C Cable", "9", "300", "2700"],
+            ["Denim Jeans", "42", "60", "2520"],
+            ["Phone Case", "12", "200", "2400"],
+            ["Basic T-Shirt", "15", "120", "1800"],
+            ["Linen Shirt", "32", "45", "1440"],
+            ["Rain Jacket", "45", "0", "0"],
+            ["Wool Sweater", "NULL", "50", "NULL"]
+          ],
+          "total": 8
+        },
+        "after": [
+          {
+            "text": "Có hai cặp sản phẩm bằng nhau về giá trị tồn (cùng 18000, và cùng 0 do hết hàng); khóa phụ `product_name` giúp thứ tự của chúng luôn cố định. \"Áo len cổ lọ\" nằm ở dòng cuối cùng."
+          }
+        ]
+      }
+    ]
+  }
+}

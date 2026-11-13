@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-01-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which rows does INNER JOIN keep?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the pairs of rows that meet the ON condition"
+        },
+        {
+          "id": "b",
+          "text": "Every row of the left table"
+        },
+        {
+          "id": "c",
+          "text": "Every combination of the two tables"
+        },
+        {
+          "id": "d",
+          "text": "Only the rows that do not match"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements about JOIN.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ON defines the join condition"
+        },
+        {
+          "id": "b",
+          "text": "Two customers with the same name always share a customer_id"
+        },
+        {
+          "id": "c",
+          "text": "One customer can have many orders"
+        },
+        {
+          "id": "d",
+          "text": "You should work out the grain after a JOIN"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-03",
+      "type": "matching",
+      "prompt": "Match each concept with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ON"
+        },
+        {
+          "id": "l2",
+          "text": "WHERE"
+        },
+        {
+          "id": "l3",
+          "text": "Foreign Key"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Filters rows"
+        },
+        {
+          "id": "r2",
+          "text": "A linking column that refers to a key"
+        },
+        {
+          "id": "r3",
+          "text": "The rule for matching rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-01-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "When customer_id appears in both tables, should you name the alias explicitly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, to avoid an ambiguous reference"
+        },
+        {
+          "id": "b",
+          "text": "No, PostgreSQL guesses from the name"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

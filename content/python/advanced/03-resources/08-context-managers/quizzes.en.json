@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-context-managers-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "If the with body raises, does finally run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only if the error is suppressed"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        },
+        {
+          "id": "c",
+          "text": "Yes"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

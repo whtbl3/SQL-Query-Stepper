@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-05-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "SELF JOIN là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JOIN một bảng với chính nó"
+        },
+        {
+          "id": "b",
+          "text": "Một hàm xếp hạng"
+        },
+        {
+          "id": "c",
+          "text": "Một loại index"
+        },
+        {
+          "id": "d",
+          "text": "Ghép mọi tổ hợp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có thể dùng alias e và m trên cùng employees"
+        },
+        {
+          "id": "b",
+          "text": "LEFT SELF JOIN giữ người không có quản lý"
+        },
+        {
+          "id": "c",
+          "text": "manager_id là khóa tự tham chiếu"
+        },
+        {
+          "id": "d",
+          "text": "SELF JOIN chỉ dùng cho employees"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "e"
+        },
+        {
+          "id": "l2",
+          "text": "m"
+        },
+        {
+          "id": "l3",
+          "text": "gm"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Người quản lý của quản lý"
+        },
+        {
+          "id": "r2",
+          "text": "Nhân viên hiện tại"
+        },
+        {
+          "id": "r3",
+          "text": "Quản lý trực tiếp"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-05-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "JOIN employees ba lần có tự truy xuất vô hạn mọi cấp quản lý?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Có"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

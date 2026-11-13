@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-11-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "GROUP BY customer_id có tác dụng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tạo khóa chính"
+        },
+        {
+          "id": "b",
+          "text": "Xóa đơn trùng"
+        },
+        {
+          "id": "c",
+          "text": "Gom các dòng theo customer_id để tổng hợp"
+        },
+        {
+          "id": "d",
+          "text": "Sắp theo thời gian"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Giữ nhóm có ít nhất hai đơn hàng dùng mệnh đề nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE COUNT(*) >= 2"
+        },
+        {
+          "id": "b",
+          "text": "HAVING COUNT(*) >= 2"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY COUNT(*) >= 2"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT COUNT(*) >= 2"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "WHERE và HAVING khác nhau thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE lọc dòng trước nhóm, HAVING lọc nhóm sau tổng hợp"
+        },
+        {
+          "id": "b",
+          "text": "WHERE chỉ cho TEXT"
+        },
+        {
+          "id": "c",
+          "text": "WHERE xóa dữ liệu"
+        },
+        {
+          "id": "d",
+          "text": "Hai mệnh đề giống nhau"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Nhiều đơn có customer_id NULL khi GROUP BY customer_id được xử lý sao?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tự tạo mã mới"
+        },
+        {
+          "id": "b",
+          "text": "Mỗi NULL là một khách hàng riêng"
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi"
+        },
+        {
+          "id": "d",
+          "text": "Đưa vào cùng một nhóm NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-11-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Vì sao nhóm theo name có thể đếm sai số khách hàng riêng biệt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GROUP BY không hỗ trợ TEXT"
+        },
+        {
+          "id": "b",
+          "text": "Hai khách hàng có thể trùng tên"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL chuyển tên thành NULL"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ có thể nhóm theo khóa ngoại"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

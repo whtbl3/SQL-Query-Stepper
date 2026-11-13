@@ -1,22 +1,108 @@
-"""Sign-in for one local account (spec 043).
+"""Sign-in (spec 043, spec 059): the shared account, or a learner's Google account.
 
-The account's name and password come from the environment (`STEPWISE_USER`,
-`STEPWISE_PASSWORD`), admin / admin when unset. A correct sign-in opens a session: a random
-token kept in this process's memory, sent to the browser as an HTTP-only cookie. A server
-restart closes every session, which is fine for one learner on one machine.
+The shared account's name and password come from the environment (`STEPWISE_USER`,
+`STEPWISE_PASSWORD`), admin / admin when unset. A Google account is found by its stable
+Google ID (`sub`). Either way a sign-in opens a session: a random token sent to the browser
+as an HTTP-only cookie, kept on the server only as its SHA-256, in a small SQLite file
+(`CHALKLINE_ACCOUNTS_DB`, default `.local/accounts.sqlite3`), so a restart keeps it.
+
+A Google account also keeps its learning progress here (spec 059), as a JSON object of the
+browser's progress keys; the shared account keeps none, since many people use it.
 """
 
+import hashlib
+import json
 import os
 import secrets
+import sqlite3
 import threading
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
 
 COOKIE = "stepwise_session"
 # A readable hint of who signed in, so the page can open at once; it proves nothing: the
 # API trusts only the HTTP-only session cookie.
 HINT = "stepwise_user"
 
-_sessions: dict[str, str] = {}
+# A Google account's session lasts 30 days; the shared account's lasts until the browser
+# closes (its cookie has no max-age), and the server forgets it after the same 30 days.
+SESSION_SECONDS = 30 * 24 * 3600
+
+# The browser keys an account's progress is made of (spec 059), and the most kept.
+PROGRESS_KEYS = ("sqlstepper.progress", "sqlstepper.days", "chalkline.interviews.passed")
+PROGRESS_BYTES = 256 * 1024
+
+_APP_DIR = Path(__file__).resolve().parents[2]
 _lock = threading.Lock()
+_ready: set[str] = set()
+
+
+@dataclass(frozen=True)
+class Account:
+    name: str
+    # A Google account's row; None for the shared account.
+    user_id: int | None
+
+    @property
+    def personal(self) -> bool:
+        return self.user_id is not None
+
+
+def _path() -> str:
+    return os.environ.get("CHALKLINE_ACCOUNTS_DB") or str(_APP_DIR / ".local" / "accounts.sqlite3")
+
+
+@contextmanager
+def _db() -> Iterator[sqlite3.Connection]:
+    """One short connection, in autocommit, closed after use."""
+    connection = _connect()
+    try:
+        yield connection
+    finally:
+        connection.close()
+
+
+def _connect() -> sqlite3.Connection:
+    path = _path()
+    if path != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, timeout=5, isolation_level=None)
+    connection.execute("PRAGMA foreign_keys=ON")
+    if path not in _ready:
+        with _lock:
+            connection.executescript(
+                """
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS users (
+                  id INTEGER PRIMARY KEY,
+                  google_sub TEXT UNIQUE NOT NULL,
+                  email TEXT,
+                  name TEXT NOT NULL,
+                  created_at INTEGER NOT NULL,
+                  seen_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS sessions (
+                  token_hash TEXT PRIMARY KEY,
+                  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                  name TEXT NOT NULL,
+                  expires_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS progress (
+                  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                  data TEXT NOT NULL,
+                  updated_at INTEGER NOT NULL
+                );
+                """
+            )
+            _ready.add(path)
+    return connection
+
+
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def _account() -> tuple[str, str]:
@@ -26,34 +112,91 @@ def _account() -> tuple[str, str]:
 
 
 def check(name: str, password: str) -> bool:
-    """Whether the name and password are the account's; both are compared in full."""
+    """Whether the name and password are the shared account's; both are compared in full."""
     user, word = _account()
     same_name = secrets.compare_digest(name.encode(), user.encode())
     same_word = secrets.compare_digest(password.encode(), word.encode())
     return same_name and same_word
 
 
-def open_session(name: str) -> str:
+def open_session(name: str, user_id: int | None = None) -> str:
     token = secrets.token_urlsafe(32)
-    with _lock:
-        _sessions[token] = name
+    now = int(time.time())
+    with _db() as db:
+        # Forgotten sessions are swept as new ones open.
+        db.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
+        db.execute(
+            "INSERT INTO sessions (token_hash, user_id, name, expires_at) VALUES (?, ?, ?, ?)",
+            (_hash(token), user_id, name, now + SESSION_SECONDS),
+        )
     return token
 
 
-def name_of(token: str | None) -> str | None:
+def account_of(token: str | None) -> Account | None:
     if not token:
         return None
-    with _lock:
-        return _sessions.get(token)
+    with _db() as db:
+        row = db.execute(
+            "SELECT name, user_id FROM sessions WHERE token_hash = ? AND expires_at >= ?",
+            (_hash(token), int(time.time())),
+        ).fetchone()
+    return Account(name=row[0], user_id=row[1]) if row else None
+
+
+def name_of(token: str | None) -> str | None:
+    account = account_of(token)
+    return account.name if account else None
 
 
 def close(token: str | None) -> None:
     if token:
-        with _lock:
-            _sessions.pop(token, None)
+        with _db() as db:
+            db.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
+
+
+def google_user(sub: str, email: str | None, name: str) -> int:
+    """The row of a Google account, made on its first sign-in; its name and email kept fresh."""
+    now = int(time.time())
+    with _db() as db:
+        db.execute(
+            """INSERT INTO users (google_sub, email, name, created_at, seen_at)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT (google_sub) DO UPDATE
+               SET email = excluded.email, name = excluded.name, seen_at = excluded.seen_at""",
+            (sub, email, name, now, now),
+        )
+        return db.execute("SELECT id FROM users WHERE google_sub = ?", (sub,)).fetchone()[0]
+
+
+def progress_of(user_id: int) -> dict[str, str]:
+    with _db() as db:
+        row = db.execute("SELECT data FROM progress WHERE user_id = ?", (user_id,)).fetchone()
+    if not row:
+        return {}
+    try:
+        data = json.loads(row[0])
+    except ValueError:
+        return {}
+    return {k: v for k, v in data.items() if k in PROGRESS_KEYS and isinstance(v, str)}
+
+
+def save_progress(user_id: int, data: dict[str, str]) -> None:
+    kept = {k: v for k, v in data.items() if k in PROGRESS_KEYS}
+    text = json.dumps(kept, separators=(",", ":"))
+    if len(text.encode()) > PROGRESS_BYTES:
+        raise ValueError("progress too large")
+    with _db() as db:
+        db.execute(
+            """INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, ?)
+               ON CONFLICT (user_id) DO UPDATE
+               SET data = excluded.data, updated_at = excluded.updated_at""",
+            (user_id, text, int(time.time())),
+        )
 
 
 def reset() -> None:
-    """Closes every session (tests)."""
-    with _lock:
-        _sessions.clear()
+    """Forgets every session, account and progress (tests)."""
+    with _db() as db:
+        db.execute("DELETE FROM sessions")
+        db.execute("DELETE FROM progress")
+        db.execute("DELETE FROM users")

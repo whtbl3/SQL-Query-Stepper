@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-comprehensions",
+  "exercises": {
+    "python-intermediate-comprehensions-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "14 15 21\n",
+          "expected_stdout": "[15, 21]\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "[]\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Giữ nguyên giá trị ở đầu biểu thức. Đặt điều kiện sau for."
+      },
+      "explanation_en": {
+        "summary": "Put the unchanged score first. Put the filter after for."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-comprehensions-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Dấu ngoặc vuông tạo list mới.",
+      "explanation_en": "Brackets build a list.",
+      "wrong_option_reasons": {
+        "b": "Không có phép gán lại hay append vào scores.",
+        "c": "Kết quả chứa nhiều phần tử."
+      },
+      "wrong_option_reasons_en": {
+        "b": "There is no reassignment or append to scores.",
+        "c": "The result can contain several items."
+      }
+    }
+  }
+}

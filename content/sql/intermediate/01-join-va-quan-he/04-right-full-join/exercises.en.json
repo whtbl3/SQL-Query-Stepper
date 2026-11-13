@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-04-ex-01",
+      "type": "sql_read_only",
+      "title": "Keeping orders with RIGHT JOIN",
+      "instructions": "Context: The manager needs every order listed, guest orders included.\nTask: Return `order_id` and `customer_name` for orders 1 and 7, using a RIGHT JOIN with orders on the right; sort by ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers",
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1,7)\nORDER BY order_id;",
+      "hints": [
+        "RIGHT JOIN keeps the table on the right."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-04-ex-03",
+      "type": "sql_read_only",
+      "title": "Categories with no direct products",
+      "instructions": "Context: The catalogue team is checking which categories hold no products themselves.\nTask: Return `category_id` and `name` for the categories with no `product_id` linked directly; sort by `category_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "categories",
+        "products"
+      ],
+      "starter_code": "SELECT category_id, name\nFROM categories\nORDER BY category_id;",
+      "hints": [
+        "LEFT JOIN, then filter the right-side key IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

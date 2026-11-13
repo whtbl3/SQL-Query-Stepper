@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-timeouts-ex-01",
+      "type": "python_code",
+      "title": "Timeout và hủy tác vụ",
+      "instructions": "Điền main để in kết quả nếu ready và in timeout nếu wait. Hàm work tự dọn khi thoát.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nasync def work(mode):\n    try:\n        if mode == \"wait\":\n            await asyncio.Event().wait()\n        return \"done\"\n    finally:\n        print(\"closed\")\n\nasync def main(mode):\n    pass  # TODO\n\nasyncio.run(main(input()))\n",
+      "hints": [
+        "Đặt await trong asyncio.timeout.",
+        "Bắt TimeoutError ngoài async with."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "wait\n",
+      "public_examples": [
+        {
+          "stdin": "wait\n",
+          "stdout": "closed\ntimeout\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 560">
+<rect x="24" y="24" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="36" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">employees</text>
+<text x="180" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">8 dòng</text>
+<line x1="24" y1="56" x2="192" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="34" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="46" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="66" y="74" font-size="12" fill="var(--color-accent)" class="code">employee_id</text>
+<rect x="34" y="83" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="46" y="94" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="66" y="94" font-size="12" fill="var(--color-text-2)" class="code">department_id</text>
+<rect x="34" y="103" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="46" y="114" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="66" y="114" font-size="12" fill="var(--color-text-2)" class="code">manager_id</text>
+<rect x="236" y="24" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="248" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">orders</text>
+<text x="392" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">10 dòng</text>
+<line x1="236" y1="56" x2="404" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="246" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="258" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="278" y="74" font-size="12" fill="var(--color-accent)" class="code">order_id</text>
+<rect x="246" y="83" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="94" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="94" font-size="12" fill="var(--color-text-2)" class="code">customer_id</text>
+<rect x="246" y="103" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="114" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="114" font-size="12" fill="var(--color-text-2)" class="code">employee_id</text>
+<rect x="448" y="24" width="168" height="56" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="460" y="46" font-size="14" fill="var(--color-text)" font-weight="600" class="code">customers</text>
+<text x="604" y="46" font-size="11" fill="var(--color-muted)" text-anchor="end">6 dòng</text>
+<line x1="448" y1="56" x2="616" y2="56" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="458" y="63" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="470" y="74" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="490" y="74" font-size="12" fill="var(--color-accent)" class="code">customer_id</text>
+<rect x="24" y="216" width="168" height="56" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="36" y="238" font-size="14" fill="var(--color-text)" font-weight="600" class="code">departments</text>
+<text x="180" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">4 dòng</text>
+<line x1="24" y1="248" x2="192" y2="248" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="34" y="255" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="46" y="266" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="66" y="266" font-size="12" fill="var(--color-accent)" class="code">department_id</text>
+<rect x="236" y="216" width="168" height="76" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="248" y="238" font-size="14" fill="var(--color-text)" font-weight="600" class="code">order_items</text>
+<text x="392" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">14 dòng</text>
+<line x1="236" y1="248" x2="404" y2="248" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="246" y="255" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="266" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="266" font-size="12" fill="var(--color-text-2)" class="code">order_id</text>
+<rect x="246" y="275" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="286" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="286" font-size="12" fill="var(--color-text-2)" class="code">product_id</text>
+<rect x="448" y="216" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="460" y="238" font-size="14" fill="var(--color-text)" font-weight="600" class="code">reviews</text>
+<text x="604" y="238" font-size="11" fill="var(--color-muted)" text-anchor="end">5 dòng</text>
+<line x1="448" y1="248" x2="616" y2="248" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="458" y="255" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="470" y="266" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="490" y="266" font-size="12" fill="var(--color-accent)" class="code">review_id</text>
+<rect x="458" y="275" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="470" y="286" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="490" y="286" font-size="12" fill="var(--color-text-2)" class="code">product_id</text>
+<rect x="458" y="295" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="470" y="306" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="490" y="306" font-size="12" fill="var(--color-text-2)" class="code">customer_id</text>
+<rect x="24" y="392" width="168" height="56" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="36" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">suppliers</text>
+<text x="180" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">4 dòng</text>
+<line x1="24" y1="424" x2="192" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="34" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="46" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="66" y="442" font-size="12" fill="var(--color-accent)" class="code">supplier_id</text>
+<rect x="236" y="392" width="168" height="96" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="248" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">products</text>
+<text x="392" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">8 dòng</text>
+<line x1="236" y1="424" x2="404" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="246" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="258" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="278" y="442" font-size="12" fill="var(--color-accent)" class="code">product_id</text>
+<rect x="246" y="451" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="462" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="462" font-size="12" fill="var(--color-text-2)" class="code">category_id</text>
+<rect x="246" y="471" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="258" y="482" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="278" y="482" font-size="12" fill="var(--color-text-2)" class="code">supplier_id</text>
+<rect x="448" y="392" width="168" height="76" rx="8" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<text x="460" y="414" font-size="14" fill="var(--color-text)" font-weight="600" class="code">categories</text>
+<text x="604" y="414" font-size="11" fill="var(--color-muted)" text-anchor="end">5 dòng</text>
+<line x1="448" y1="424" x2="616" y2="424" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<rect x="458" y="431" width="24" height="15" rx="3" fill="var(--color-accent-soft)"/>
+<text x="470" y="442" font-size="9" fill="var(--color-accent)" text-anchor="middle" font-weight="600">PK</text>
+<text x="490" y="442" font-size="12" fill="var(--color-accent)" class="code">category_id</text>
+<rect x="458" y="451" width="24" height="15" rx="3" fill="var(--color-surface-3)"/>
+<text x="470" y="462" font-size="9" fill="var(--color-text-2)" text-anchor="middle" font-weight="600">FK</text>
+<text x="490" y="462" font-size="12" fill="var(--color-text-2)" class="code">parent_id</text>
+<line x1="404" y1="90" x2="446" y2="70" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="446.0,70.0 441.0,76.2 438.0,70.0" fill="var(--color-accent)"/>
+<line x1="236" y1="110" x2="194" y2="70" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="194.0,70.0 201.6,72.4 196.8,77.5" fill="var(--color-accent)"/>
+<line x1="64" y1="120" x2="64" y2="214" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="64.0,214.0 60.5,206.8 67.5,206.8" fill="var(--color-accent)"/>
+<path d="M24 110 h-16 V70 h12" fill="none" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="23.0,70.0 15.8,73.5 15.8,66.5" fill="var(--color-accent)"/>
+<text x="74" y="140" font-size="11" fill="var(--color-accent)">manager_id trỏ về chính bảng này</text>
+<line x1="296" y1="216" x2="296" y2="122" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="296.0,122.0 299.5,129.2 292.5,129.2" fill="var(--color-accent)"/>
+<line x1="296" y1="292" x2="296" y2="390" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="296.0,390.0 292.5,382.8 299.5,382.8" fill="var(--color-accent)"/>
+<line x1="508" y1="216" x2="508" y2="82" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="508.0,82.0 511.5,89.2 504.5,89.2" fill="var(--color-accent)"/>
+<line x1="478" y1="312" x2="384" y2="390" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="384.0,390.0 387.3,382.7 391.8,388.1" fill="var(--color-accent)"/>
+<line x1="236" y1="478" x2="194" y2="438" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="194.0,438.0 201.6,440.4 196.8,445.5" fill="var(--color-accent)"/>
+<line x1="404" y1="458" x2="446" y2="438" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="446.0,438.0 441.0,444.2 438.0,438.0" fill="var(--color-accent)"/>
+<path d="M616 458 h20 V438 h-16" fill="none" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="617.0,438.0 624.2,434.5 624.2,441.5" fill="var(--color-accent)"/>
+<text x="448" y="488" font-size="11" fill="var(--color-accent)">parent_id trỏ về chính bảng này</text>
+<rect x="24" y="508" width="592" height="36" rx="8" fill="none" stroke="var(--color-line-2)" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="36" y="531" font-size="13" fill="var(--color-text)" font-weight="600" class="code">months</text>
+<text x="104" y="531" font-size="12" fill="var(--color-muted)">12 dòng, mỗi tháng một dòng: nối với các bảng khác theo ngày, không theo khóa</text>
+</svg>

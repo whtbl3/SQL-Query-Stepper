@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-venv-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Lệnh nào tạo môi trường?",
+      "options": [
+        {
+          "id": "a",
+          "text": "python --version"
+        },
+        {
+          "id": "b",
+          "text": "python report.py"
+        },
+        {
+          "id": "c",
+          "text": "python -m venv .venv"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

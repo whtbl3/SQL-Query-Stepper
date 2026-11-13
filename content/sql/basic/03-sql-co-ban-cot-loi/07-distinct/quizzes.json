@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-07-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "SELECT DISTINCT name FROM customers; làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Xóa khách hàng trùng tên"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ chọn khóa chính"
+        },
+        {
+          "id": "c",
+          "text": "Trả những giá trị name khác nhau"
+        },
+        {
+          "id": "d",
+          "text": "Chọn khách hàng đầu tiên"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Với (1, Alex Rivers), (2, Alex Rivers), SELECT DISTINCT customer_id, name có bao nhiêu dòng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "Không thể xác định"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "DISTINCT email xử lý nhiều dòng NULL thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi NULL luôn một dòng"
+        },
+        {
+          "id": "b",
+          "text": "Một NULL trong tập kết quả phân biệt"
+        },
+        {
+          "id": "c",
+          "text": "Báo lỗi"
+        },
+        {
+          "id": "d",
+          "text": "Tự đổi NULL thành chuỗi rỗng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-07-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "WHERE khác DISTINCT thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE lọc dòng, DISTINCT loại trùng kết quả"
+        },
+        {
+          "id": "b",
+          "text": "Chúng giống nhau"
+        },
+        {
+          "id": "c",
+          "text": "DISTINCT lấy dòng mới nhất"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT chỉ dùng cho số"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

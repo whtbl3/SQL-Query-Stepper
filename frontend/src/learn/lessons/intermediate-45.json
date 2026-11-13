@@ -1,0 +1,349 @@
+{
+  "unit": "intermediate-45",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Trong các bài học, mỗi câu hỏi đều đến kèm một gợi ý ngầm: bài về `LEFT JOIN` thì cần `LEFT JOIN`, bài về window function thì cần window function. Ngoài đời thì không như vậy. Một buổi sáng, trưởng phòng kinh doanh nhắn bạn: \"Ở mỗi thành phố, năm 2025 khách nào chi nhiều nhất, và một mình khách đó chiếm bao nhiêu phần trăm doanh thu của thành phố?\" Không ai nói với bạn nên dùng `JOIN`, CTE hay `RANK`."
+      },
+      {
+        "text": "Đây là lúc mọi kỹ năng của khóa học được dùng cùng lúc. Bài này không giới thiệu cú pháp mới nào. Thay vào đó, nó đưa ra một quy trình bốn bước để đi từ một câu hỏi bằng lời đến một câu lệnh đúng, và áp dụng quy trình đó vào chính câu hỏi của trưởng phòng."
+      },
+      {
+        "heading": "Bước 1: Hiểu câu hỏi"
+      },
+      {
+        "text": "Trước khi viết bất kỳ dòng SQL nào, hãy trả lời hai câu hỏi."
+      },
+      {
+        "text": "**Mỗi dòng của kết quả là gì?** Đây là câu hỏi quan trọng nhất, và nó có một cái tên: **độ chi tiết** (grain) của kết quả. Ở đây, câu trả lời là \"mỗi thành phố một dòng\", với các cột: tên thành phố, tên khách chi nhiều nhất, số tiền khách đó chi, doanh thu của thành phố, và tỷ trọng."
+      },
+      {
+        "text": "**Những chữ nào còn mơ hồ?** \"Năm 2025\" tính theo ngày đặt hay ngày giao? \"Chi\" có tính đơn bị hủy không? Đơn đang giao có tính không? Nếu hai khách bằng tiền nhau thì sao? Trong ví dụ này, ta chọn: tính theo ngày đặt, chỉ loại đơn bị hủy, và nếu đồng hạng thì hiện cả hai. Trong công việc thật, những lựa chọn như vậy nên được hỏi lại người yêu cầu, hoặc ít nhất là ghi rõ cùng với kết quả."
+      },
+      {
+        "heading": "Bước 2: Tìm dữ liệu"
+      },
+      {
+        "text": "Tiếp theo, xác định những bảng cần dùng và đường đi giữa chúng. Tiền nằm ở `orders`, cùng với trạng thái và ngày đặt; thành phố và tên nằm ở `customers`; hai bảng nối với nhau qua `customer_id`. Không cần `order_items`, vì tổng tiền của đơn đã có sẵn ở `orders`, và như bạn đã thấy ở bài I09, nối thêm một bảng không cần thiết chỉ tạo ra nguy cơ nhân dòng."
+      },
+      {
+        "heading": "Bước 3: Xây từng bước bằng CTE"
+      },
+      {
+        "text": "Đừng cố viết cả câu lệnh một lần. Hãy đi từ độ chi tiết **nhỏ nhất** mà bạn cần, rồi tổng hợp dần lên, mỗi bước một CTE:"
+      },
+      {
+        "text": "1. `chi_tieu`: mỗi khách một dòng, với thành phố và tổng tiền năm 2025;\n2. `xep_hang`: vẫn mỗi khách một dòng, thêm hạng của khách trong thành phố và doanh thu của cả thành phố, bằng hai window function;\n3. câu lệnh chính: giữ khách hạng 1 và tính tỷ trọng."
+      },
+      {
+        "sql": "WITH chi_tieu AS (\n    SELECT c.customer_id, c.full_name, c.city,\n           SUM(o.total_amount) AS tong_tien\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\n    GROUP BY c.customer_id, c.full_name, c.city\n),\nxep_hang AS (\n    SELECT customer_id, full_name, city, tong_tien,\n           RANK() OVER (PARTITION BY city ORDER BY tong_tien DESC) AS hang,\n           SUM(tong_tien) OVER (PARTITION BY city) AS dt_thanh_pho\n    FROM chi_tieu\n)\nSELECT city, full_name, tong_tien, dt_thanh_pho,\n       ROUND(100.0 * tong_tien / NULLIF(dt_thanh_pho, 0), 1) AS ty_trong\nFROM xep_hang\nWHERE hang = 1\nORDER BY dt_thanh_pho DESC;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "full_name", "tong_tien", "dt_thanh_pho", "ty_trong"],
+          ["Đà Nẵng", "Ngô Quốc Khánh", "10580", "11820", "89.5"],
+          ["Nha Trang", "Dương Thị Lan", "6800", "10870", "62.6"],
+          ["TP. Hồ Chí Minh", "Vũ Thị Em", "6760", "8070", "83.8"],
+          ["Hà Nội", "Nguyễn Văn An", "3830", "5730", "66.8"],
+          ["Hải Phòng", "Đỗ Văn Giang", "150", "150", "100.0"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Ở Đà Nẵng, một khách chiếm gần 90% doanh thu năm 2025 của cả thành phố: một rủi ro kinh doanh đáng để trưởng phòng biết. Hãy để ý rằng mỗi CTE chỉ làm **một** việc, và có thể được kiểm tra riêng, như bạn đã học ở bài I26."
+      },
+      {
+        "heading": "Bước 4: Kiểm tra"
+      },
+      {
+        "text": "Một câu lệnh chạy được chưa chắc đã đúng. Trước khi gửi kết quả đi, hãy kiểm tra ít nhất ba điều."
+      },
+      {
+        "text": "**Số dòng có hợp lý không?** Có 6 thành phố có khách hàng, nhưng kết quả chỉ có 5. Thành phố nào bị thiếu, và vì sao? Đó là Cần Thơ: hai khách ở đây không có đơn không bị hủy nào trong năm 2025. Kết quả này đúng với định nghĩa đã chọn, nhưng đáng được nêu rõ trong báo cáo, thay vì để người đọc tự thắc mắc."
+      },
+      {
+        "text": "**Các con số tổng có khớp không?** Doanh thu của 5 thành phố cộng lại phải bằng doanh thu năm 2025 của cả cửa hàng, tức 36640. Hãy kiểm tra bằng cách thay câu lệnh chính bằng một phép cộng trên CTE `chi_tieu`:"
+      },
+      {
+        "sql": "WITH chi_tieu AS (\n    SELECT c.customer_id, c.city, SUM(o.total_amount) AS tong_tien\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\n    GROUP BY c.customer_id, c.city\n)\nSELECT COUNT(*) AS so_khach, SUM(tong_tien) AS tong_doanh_thu\nFROM chi_tieu;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_khach", "tong_doanh_thu"], ["10", "36640"]],
+        "result": true
+      },
+      {
+        "text": "10 khách, 36640: khớp với doanh thu năm 2025 mà bạn đã tính ở nhiều bài trước. Không có nhân dòng, và không có đơn nào bị bỏ sót."
+      },
+      {
+        "text": "**Các trường hợp đặc biệt đã được xử lý chưa?** Hải Phòng chỉ có một khách mua hàng, nên khách đó chiếm 100%: đúng, nhưng con số 100% từ một khách với 150 nghìn đồng không có nhiều ý nghĩa. Nếu có hai khách đồng hạng, `RANK` sẽ giữ cả hai, đúng như lựa chọn ở Bước 1. Và `NULLIF` đảm bảo câu lệnh không hỏng nếu một thành phố có doanh thu bằng 0."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy theo dõi Đà Nẵng qua từng CTE."
+      },
+      {
+        "text": "**Bước 1 – CTE chi_tieu.** Đà Nẵng có hai khách có đơn không bị hủy trong năm 2025: khách 9 với 10580, và khách 3 với 1240."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "full_name", "city", "tong_tien"],
+          ["9", "Ngô Quốc Khánh", "Đà Nẵng", "10580"],
+          ["3", "Lê Văn Cường", "Đà Nẵng", "1240"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – CTE xep_hang.** Hai window function cùng dùng phân vùng `city`: `RANK` xếp khách 9 hạng 1 và khách 3 hạng 2; `SUM` đặt doanh thu của cả thành phố, 11820, lên cả hai dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "full_name", "city", "tong_tien", "hang", "dt_thanh_pho"],
+          ["9", "Ngô Quốc Khánh", "Đà Nẵng", "10580", "1", "11820"],
+          ["3", "Lê Văn Cường", "Đà Nẵng", "1240", "2", "11820"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – Câu lệnh chính.** Giữ khách hạng 1, và tính tỷ trọng 10580 / 11820, khoảng 89,5%."
+      },
+      {
+        "heading": "Danh sách tự kiểm tra"
+      },
+      {
+        "text": "Mỗi khi viết một câu lệnh báo cáo, hãy lướt qua những câu hỏi sau. Mỗi câu ứng với một cái bẫy bạn đã gặp trong khóa học:"
+      },
+      {
+        "table": [
+          ["Câu hỏi", "Bẫy liên quan"],
+          [
+            "Mỗi dòng của kết quả, và của từng bước trung gian, là gì?",
+            "Nhân dòng khi nối sang phía \"nhiều\" (I09)"
+          ],
+          [
+            "Có cần giữ những dòng không khớp không?",
+            "`JOIN` làm mất dòng; điều kiện ở `WHERE` thay vì `ON` (I05)"
+          ],
+          ["Cột nào có thể là `NULL`?", "`NOT IN` gặp `NULL` (I21); `ELSE` hứng cả `NULL` (I31)"],
+          [
+            "Có nhóm nào rỗng, có mẫu số nào bằng 0 không?",
+            "`SUM` rỗng là `NULL` (I33); chia cho 0 (I33)"
+          ],
+          ["Có thiếu tháng, thiếu ngày nào không?", "`LAG` so với tháng không liền kề (I41)"],
+          ["Nếu có đồng hạng thì sao?", "Chọn `ROW_NUMBER`, `RANK` hay `DENSE_RANK` (I39)"],
+          ["Các con số tổng có khớp với nguồn không?", "Kiểm tra chéo bằng một câu lệnh độc lập"]
+        ]
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Một câu lệnh tốt bắt đầu từ trước khi bạn gõ chữ `SELECT` đầu tiên:"
+      },
+      {
+        "text": "- hiểu câu hỏi: xác định mỗi dòng của kết quả là gì, và làm rõ những chữ còn mơ hồ;\n- tìm dữ liệu: chọn đúng những bảng cần thiết và đường đi giữa chúng, không nối thừa;\n- xây từng bước bằng CTE, đi từ độ chi tiết nhỏ nhất lên dần, mỗi CTE một việc;\n- kiểm tra số dòng, đối chiếu các con số tổng với nguồn, và xem lại các trường hợp đặc biệt;\n- ghi rõ những lựa chọn bạn đã đưa ra, như cách xử lý đơn hủy hay đồng hạng, cùng với kết quả."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Câu hỏi \"Mỗi tháng của năm 2025, doanh thu theo từng phương thức thanh toán là bao nhiêu?\" có độ chi tiết (mỗi dòng của kết quả) là gì, nếu kết quả được trình bày dạng dài, không pivot?",
+        "options": [
+          {
+            "text": "Mỗi đơn hàng một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi tháng một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi cặp (tháng, phương thức thanh toán) một dòng",
+            "correct": true,
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          },
+          {
+            "text": "Mỗi phương thức thanh toán một dòng",
+            "why": "Mỗi con số doanh thu ứng với một tháng **và** một phương thức. Nếu trình bày dạng pivot, mỗi tháng sẽ là một dòng, với mỗi phương thức là một cột."
+          }
+        ]
+      },
+      {
+        "question": "Bạn cần tổng tiền theo khách hàng. Vì sao **không** nên nối thêm `order_items` \"cho đủ thông tin\"?",
+        "options": [
+          {
+            "text": "Vì `order_items` không có cột `customer_id`",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì mỗi đơn sẽ bị lặp lại theo số dòng hàng, làm `SUM(o.total_amount)` bị thổi phồng",
+            "correct": true,
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì câu lệnh sẽ báo lỗi",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          },
+          {
+            "text": "Vì `JOIN` chỉ dùng được với hai bảng",
+            "why": "Đây là bẫy nhân dòng của bài I09: chỉ nối những bảng thật sự cần cho câu hỏi."
+          }
+        ]
+      },
+      {
+        "question": "Báo cáo \"khách chi nhiều nhất mỗi thành phố\" chỉ có 5 dòng, trong khi có 6 thành phố có khách hàng. Bạn nên làm gì?",
+        "options": [
+          {
+            "text": "Thêm `DISTINCT` cho đủ 6 dòng",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Tìm xem thành phố nào bị thiếu và vì sao, rồi nêu rõ điều đó trong báo cáo hoặc điều chỉnh câu lệnh nếu định nghĩa chưa đúng ý",
+            "correct": true,
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Đổi `RANK` thành `ROW_NUMBER`",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          },
+          {
+            "text": "Bỏ qua, vì câu lệnh không báo lỗi",
+            "why": "Số dòng bất thường là một tín hiệu cần kiểm tra. Ở đây, Cần Thơ không có đơn hợp lệ nào trong năm 2025: kết quả đúng với định nghĩa, nhưng người đọc cần được biết."
+          }
+        ]
+      },
+      {
+        "question": "Cách nào là kiểm tra chéo tốt cho báo cáo doanh thu theo thành phố của năm 2025?",
+        "options": [
+          {
+            "text": "Chạy lại câu lệnh thêm một lần nữa",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "So sánh tổng doanh thu các thành phố với tổng tiền các đơn không bị hủy của năm 2025, tính bằng một câu lệnh độc lập",
+            "correct": true,
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "Đếm số cột của kết quả",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          },
+          {
+            "text": "Sắp xếp kết quả theo tên thành phố",
+            "why": "Hai cách tính độc lập cho cùng một con số là cách đơn giản nhất để phát hiện nhân dòng hay dữ liệu bị bỏ sót."
+          }
+        ]
+      },
+      {
+        "question": "Trong ví dụ của bài, vì sao CTE `xep_hang` có thể tính cả hạng lẫn doanh thu thành phố mà không cần `GROUP BY`?",
+        "options": [
+          {
+            "text": "Vì window function tính trên một nhóm dòng mà không gộp các dòng lại",
+            "correct": true,
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì `RANK` tự nhóm dữ liệu",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì CTE không cho phép `GROUP BY`",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          },
+          {
+            "text": "Vì dữ liệu đã được sắp xếp",
+            "why": "Mỗi khách vẫn là một dòng, và hai window function với `PARTITION BY city` đặt thêm thông tin của thành phố lên từng dòng đó."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Nhân viên dẫn đầu mỗi quý",
+        "task": [
+          {
+            "text": "Với mỗi quý của năm 2025, ai là nhân viên có doanh số (tổng tiền các đơn không bị hủy mà họ phụ trách) cao nhất? Nếu đồng hạng, hiện cả hai. Hiển thị `quy`, `full_name`, `doanh_so`; sắp theo quý."
+          }
+        ],
+        "tables": ["orders", "employees"],
+        "reference": "WITH doanh_so AS (\n    SELECT EXTRACT(QUARTER FROM o.order_date) AS quy,\n           e.employee_id, e.full_name,\n           SUM(o.total_amount) AS doanh_so\n    FROM orders o\n    JOIN employees e ON e.employee_id = o.employee_id\n    WHERE o.status <> 'cancelled'\n      AND o.order_date >= DATE '2025-01-01'\n      AND o.order_date < DATE '2026-01-01'\n    GROUP BY EXTRACT(QUARTER FROM o.order_date), e.employee_id, e.full_name\n),\nxep_hang AS (\n    SELECT quy, full_name, doanh_so,\n           RANK() OVER (PARTITION BY quy ORDER BY doanh_so DESC) AS hang\n    FROM doanh_so\n)\nSELECT quy, full_name, doanh_so\nFROM xep_hang\nWHERE hang = 1\nORDER BY quy",
+        "ordered": true,
+        "names": ["quy", "full_name", "doanh_so"],
+        "hint": "hãy đi qua bốn bước. Mỗi dòng của kết quả là một quý (có thể nhiều hơn nếu đồng hạng). CTE thứ nhất có độ chi tiết là (quý, nhân viên); CTE thứ hai xếp hạng trong mỗi quý. Đơn online có cần không?",
+        "result": {
+          "table": [
+            ["quy", "full_name", "doanh_so"],
+            ["1", "Hoàng Anh Tuấn", "1470"],
+            ["2", "Đặng Thị Mai", "1890"],
+            ["3", "Ngô Thị Hương", "5990"],
+            ["4", "Hoàng Anh Tuấn", "9770"]
+          ]
+        },
+        "preview": {
+          "columns": ["quy", "full_name", "doanh_so"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Hoàng Anh Tuấn dẫn đầu hai quý, quý 1 và quý 4. `JOIN employees` tự loại các đơn online, đúng ý câu hỏi vì những đơn đó không thuộc về nhân viên nào. `employee_id` được đưa vào `GROUP BY` để hai nhân viên trùng tên, nếu có, không bị gộp làm một."
+          }
+        ]
+      },
+      {
+        "title": "Danh mục có tỷ lệ hủy đơn cao nhất",
+        "task": [
+          {
+            "text": "Với mỗi danh mục con, trong số các **đơn hàng** có chứa ít nhất một sản phẩm của danh mục đó, bao nhiêu phần trăm đã bị hủy? Hiển thị `category_name`, số đơn (`so_don`), số đơn bị hủy (`so_huy`) và tỷ lệ (`ty_le_huy`, phần trăm, một chữ số thập phân). Sắp `ty_le_huy` giảm dần, rồi theo `category_name`."
+          }
+        ],
+        "tables": ["categories", "order_items", "orders", "products"],
+        "reference": "WITH don_theo_danh_muc AS (\n    SELECT p.category_id, o.order_id, o.status\n    FROM order_items oi\n    JOIN orders o   ON o.order_id = oi.order_id\n    JOIN products p ON p.product_id = oi.product_id\n    GROUP BY p.category_id, o.order_id, o.status\n)\nSELECT cat.category_name,\n       COUNT(*) AS so_don,\n       SUM(CASE WHEN d.status = 'cancelled' THEN 1 ELSE 0 END) AS so_huy,\n       ROUND(100.0 * SUM(CASE WHEN d.status = 'cancelled' THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 1) AS ty_le_huy\nFROM don_theo_danh_muc d\nJOIN categories cat ON cat.category_id = d.category_id\nGROUP BY cat.category_name\nORDER BY ty_le_huy DESC, cat.category_name",
+        "ordered": true,
+        "names": ["category_name", "so_don", "so_huy", "ty_le_huy"],
+        "hint": "cẩn thận với độ chi tiết. Một đơn có thể có **hai** sản phẩm cùng một danh mục, và nếu đếm theo dòng hàng, đơn đó sẽ bị đếm hai lần. Hãy tạo một CTE có độ chi tiết là (danh mục, đơn hàng), mỗi cặp đúng một dòng, rồi mới đếm.",
+        "result": {
+          "table": [
+            ["category_name", "so_don", "so_huy", "ty_le_huy"],
+            ["Điện thoại", "8", "1", "12.5"],
+            ["Áo", "10", "1", "10.0"],
+            ["Nhà bếp", "11", "1", "9.1"],
+            ["Phụ kiện điện tử", "11", "1", "9.1"],
+            ["Quần", "6", "0", "0.0"]
+          ]
+        },
+        "preview": {
+          "columns": ["category_name", "so_don", "so_huy", "ty_le_huy"],
+          "rows": [
+            ["Phones", "2", "1", "50"],
+            ["Clothing", "2", "0", "0"],
+            ["Electronics", "4", "0", "0"],
+            ["Tops", "4", "0", "0"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Điện thoại có tỷ lệ hủy cao nhất, 1 trên 8 đơn. `GROUP BY` trong CTE đóng vai trò khử trùng lặp: mỗi cặp (danh mục, đơn) chỉ còn một dòng, dù đơn đó có bao nhiêu sản phẩm thuộc danh mục ấy. Nếu đếm thẳng trên các dòng hàng, danh mục Phụ kiện điện tử sẽ được đếm 20 \"đơn\" thay vì 11, vì có những đơn mua nhiều phụ kiện cùng lúc."
+          }
+        ]
+      }
+    ]
+  }
+}

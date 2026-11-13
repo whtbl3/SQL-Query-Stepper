@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-unit-tests-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Tiền tố nào giúp unittest tìm phương thức?",
+      "options": [
+        {
+          "id": "a",
+          "text": "run_"
+        },
+        {
+          "id": "b",
+          "text": "total_"
+        },
+        {
+          "id": "c",
+          "text": "test_"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

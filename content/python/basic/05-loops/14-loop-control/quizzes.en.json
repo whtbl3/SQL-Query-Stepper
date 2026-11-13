@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-loop-control-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What happens after continue in a for loop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exit the loop"
+        },
+        {
+          "id": "b",
+          "text": "Restart the list"
+        },
+        {
+          "id": "c",
+          "text": "Move to the next pass if another item exists"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

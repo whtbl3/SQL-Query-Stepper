@@ -86,3 +86,23 @@ export function writeMemory(mem: Memory): void {
     // Storage full or blocked: tables still work, they just won't survive a restart.
   }
 }
+
+const SAMPLES_KEY = "sqlstepper.samples-offered";
+
+/** Whether this browser's Sandbox was already given the sample tables once (2026-11-13: each
+ *  browser has its own Sandbox on the server, and a first visit starts empty). */
+export function samplesOffered(): boolean {
+  try {
+    return localStorage.getItem(SAMPLES_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+export function markSamplesOffered(): void {
+  try {
+    localStorage.setItem(SAMPLES_KEY, "yes");
+  } catch {
+    // Not remembered: the samples may be offered again on the next visit.
+  }
+}

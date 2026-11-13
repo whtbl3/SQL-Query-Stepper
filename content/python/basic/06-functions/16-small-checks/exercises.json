@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-small-checks-ex-01",
+      "type": "python_code",
+      "title": "Kiểm tra hàm bằng ví dụ nhỏ",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Hoàn thiện hàm `total_price` để trả tổng từ danh sách giá, gồm cả danh sách rỗng.",
+      "difficulty": "easy",
+      "starter_code": "def total_price(prices):\n    pass  # TODO\n\nprint(total_price(list(map(int, input().split()))))\n",
+      "hints": [
+        "Chọn giá trị khởi đầu hợp lý.",
+        "Trả tổng sau khi duyệt xong."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\n",
+      "public_examples": [
+        {
+          "stdin": "\n",
+          "stdout": "0\n"
+        }
+      ]
+    }
+  ]
+}

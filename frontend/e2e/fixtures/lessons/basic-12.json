@@ -1,0 +1,31 @@
+{
+  "unit": "basic-12",
+  "draft": true,
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thực hành: Truy vấn đầu tiên",
+        "task": "List the name and city of every customer.",
+        "tables": ["customers"],
+        "reference": "SELECT full_name, city FROM customers",
+        "after": [
+          {
+            "text": "Mỗi khách hàng là **một dòng**, kể cả khách chưa có `email`."
+          }
+        ],
+        "preview": {
+          "columns": ["full_name", "city"],
+          "rows": [
+            ["Alice Carter", "New York"],
+            ["bob martin", "Chicago"],
+            ["  Carol White", "Boston"],
+            ["DANA LEE ", "New York"],
+            ["Evan  Brooks", "Austin"],
+            ["Julia Adams", "Austin"]
+          ],
+          "total": 6
+        }
+      }
+    ]
+  }
+}

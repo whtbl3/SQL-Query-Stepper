@@ -1,0 +1,21 @@
+{
+  "unit": "basic-15",
+  "draft": true,
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thực hành: Tìm dữ liệu NULL",
+        "task": "List the name of the products whose price is unknown.",
+        "tables": ["products"],
+        "reference": "SELECT product_name FROM products WHERE price IS NULL",
+        "starter": "SELECT product_name\nFROM products\nWHERE price = NULL",
+        "hint": "= NULL is never TRUE. Ask with IS NULL.",
+        "preview": {
+          "columns": ["product_name"],
+          "rows": [["Wool Sweater"]],
+          "total": 1
+        }
+      }
+    ]
+  }
+}

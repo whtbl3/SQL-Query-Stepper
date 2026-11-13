@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-05-ex-01",
+      "type": "sql_read_only",
+      "title": "Customers by name",
+      "instructions": "Context: A customer calls and says their name is Alex Rivers; you need to find their record.\nTask: From `customers`, keep only the customers whose `name` is exactly 'Alex Rivers'. Keep the three columns `customer_id`, `name`, `email`. Row order does not matter.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "WHERE comes after FROM and before the semicolon.",
+        "Text goes in single quotes: WHERE name = '...'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-02",
+      "type": "sql_read_only",
+      "title": "Prices above 40",
+      "instructions": "Context: The sales team wants to see the higher-priced products.\nTask: From `products`, keep only the products with `unit_price` greater than 40. Keep the two columns `product_id`, `unit_price`. Row order does not matter.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "The “greater than” operator is >.",
+        "Numbers need no quotes: WHERE unit_price > ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-03",
+      "type": "sql_read_only",
+      "title": "A price range",
+      "instructions": "Context: A promotion applies to mid-range products.\nTask: From `products`, keep only the products priced 20 or more and below 50 (20 counts, 50 does not). Combine the two conditions with AND. Keep the two columns `product_id`, `unit_price`. Row order does not matter.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "You need two conditions that both hold: a lower bound and an upper bound.",
+        "The lower bound includes 20, so use >=; the upper bound excludes 50, so use <."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-04",
+      "type": "sql_read_only",
+      "title": "Walk-in orders",
+      "instructions": "Context: Some orders are recorded without being tied to a customer account.\nTask: From `orders`, keep only the orders whose `customer_id` is NULL (no customer). Keep the two columns `order_id`, `customer_id`. Row order does not matter.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "NULL means “no value”, so it is not compared with =.",
+        "Use IS NULL: WHERE customer_id IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-05-ex-05",
+      "type": "sql_read_only",
+      "title": "Combining AND and OR",
+      "instructions": "Context: You need to review recent orders from two loyal customers, numbers 1 and 2.\nTask: From `orders`, keep only the orders with `order_id` greater than 10 that belong to customer 1 or customer 2. Use parentheses to group the two OR conditions. Keep the two columns `order_id`, `customer_id`. Row order does not matter.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "The two customer conditions are joined with OR; the order_id condition is joined with AND.",
+        "Put the OR part in parentheses: WHERE (customer_id = 1 OR ...) AND ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-15-ex-01",
+      "type": "sql_read_only",
+      "title": "Báo cáo nhóm trạng thái",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về status, order_count của toàn bộ orders, sắp theo status tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nORDER BY status;",
+      "hints": [
+        "GROUP BY status và COUNT(*)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-15-ex-03",
+      "type": "sql_read_only",
+      "title": "Các nhóm ít nhất 27 đơn",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Trả về status, order_count của nhóm có từ 27 đơn, sắp count giảm và status tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Dùng HAVING trên COUNT(*) sau GROUP BY."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

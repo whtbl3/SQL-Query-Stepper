@@ -1,0 +1,514 @@
+{
+  "unit": "intermediate-34",
+  "legacy": true,
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này cho bạn những công cụ để tự tạo ra giá trị mới từ dữ liệu: `CASE` để gắn nhãn theo điều kiện, `CASE` bên trong hàm tổng hợp để đếm, cộng có điều kiện và xoay bảng, cùng `COALESCE` và `NULLIF` để kiểm soát `NULL` và tránh phép chia cho 0. Bài quiz này gom lại câu hỏi của từng bài, rồi kết thúc bằng vài câu hỏi tổng hợp, mỗi câu cần đến kiến thức của nhiều bài cùng lúc."
+      }
+    ],
+    "questions": [
+      {
+        "from": "I31 · CASE WHEN",
+        "question": "Một sản phẩm có giá 650. Biểu thức sau trả về gì?",
+        "sql": "CASE\n    WHEN price < 300 THEN 'Bình dân'\n    WHEN price < 1000 THEN 'Trung cấp'\n    WHEN price < 5000 THEN 'Cao cấp'\n    ELSE 'Siêu cao cấp'\nEND",
+        "options": [
+          {
+            "text": "`'Bình dân'`",
+            "why": "650 thỏa cả `price < 1000` lẫn `price < 5000`, nhưng `CASE` dừng ở điều kiện đúng đầu tiên. Một biểu thức `CASE` luôn chỉ trả về một giá trị."
+          },
+          {
+            "text": "`'Trung cấp'`",
+            "correct": true,
+            "why": "650 thỏa cả `price < 1000` lẫn `price < 5000`, nhưng `CASE` dừng ở điều kiện đúng đầu tiên. Một biểu thức `CASE` luôn chỉ trả về một giá trị."
+          },
+          {
+            "text": "`'Cao cấp'`",
+            "why": "650 thỏa cả `price < 1000` lẫn `price < 5000`, nhưng `CASE` dừng ở điều kiện đúng đầu tiên. Một biểu thức `CASE` luôn chỉ trả về một giá trị."
+          },
+          {
+            "text": "`'Trung cấp'` và `'Cao cấp'`",
+            "why": "650 thỏa cả `price < 1000` lẫn `price < 5000`, nhưng `CASE` dừng ở điều kiện đúng đầu tiên. Một biểu thức `CASE` luôn chỉ trả về một giá trị."
+          }
+        ]
+      },
+      {
+        "from": "I31 · CASE WHEN",
+        "question": "Biểu thức `CASE WHEN price > 1000 THEN 'Đắt' END` trả về gì với sản phẩm giá 500?",
+        "options": [
+          {
+            "text": "`'Đắt'`",
+            "why": "`ELSE` không bắt buộc. Khi không có `ELSE` và không điều kiện nào đúng, `CASE` trả về `NULL`."
+          },
+          {
+            "text": "`'Rẻ'`",
+            "why": "`ELSE` không bắt buộc. Khi không có `ELSE` và không điều kiện nào đúng, `CASE` trả về `NULL`."
+          },
+          {
+            "text": "`NULL`",
+            "correct": true,
+            "why": "`ELSE` không bắt buộc. Khi không có `ELSE` và không điều kiện nào đúng, `CASE` trả về `NULL`."
+          },
+          {
+            "text": "Báo lỗi vì thiếu `ELSE`",
+            "why": "`ELSE` không bắt buộc. Khi không có `ELSE` và không điều kiện nào đúng, `CASE` trả về `NULL`."
+          }
+        ]
+      },
+      {
+        "from": "I31 · CASE WHEN",
+        "question": "Sản phẩm \"Áo len cổ lọ\" có `price` là `NULL`. Biểu thức sau trả về gì với sản phẩm này?",
+        "sql": "CASE\n    WHEN price < 300 THEN 'Bình dân'\n    WHEN price <= 1000 THEN 'Trung cấp'\n    ELSE 'Cao cấp'\nEND",
+        "options": [
+          {
+            "text": "`'Bình dân'`",
+            "why": "Hai điều kiện so sánh với `NULL` đều là \"không biết\", không phải \"đúng\", nên `CASE` đi tới `ELSE`. Đây là lý do nên có một nhánh `WHEN price IS NULL` riêng."
+          },
+          {
+            "text": "`'Trung cấp'`",
+            "why": "Hai điều kiện so sánh với `NULL` đều là \"không biết\", không phải \"đúng\", nên `CASE` đi tới `ELSE`. Đây là lý do nên có một nhánh `WHEN price IS NULL` riêng."
+          },
+          {
+            "text": "`'Cao cấp'`",
+            "correct": true,
+            "why": "Hai điều kiện so sánh với `NULL` đều là \"không biết\", không phải \"đúng\", nên `CASE` đi tới `ELSE`. Đây là lý do nên có một nhánh `WHEN price IS NULL` riêng."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Hai điều kiện so sánh với `NULL` đều là \"không biết\", không phải \"đúng\", nên `CASE` đi tới `ELSE`. Đây là lý do nên có một nhánh `WHEN price IS NULL` riêng."
+          }
+        ]
+      },
+      {
+        "from": "I31 · CASE WHEN",
+        "question": "Biểu thức nào **không bao giờ** trả về `'Chưa rõ'`, kể cả khi `phone` là `NULL`?",
+        "options": [
+          {
+            "text": "`CASE WHEN phone IS NULL THEN 'Chưa rõ' ELSE phone END`",
+            "why": "Dạng đơn giản so sánh `phone = NULL`, và phép so sánh đó luôn là \"không biết\". A và C đều đúng."
+          },
+          {
+            "text": "`CASE phone WHEN NULL THEN 'Chưa rõ' ELSE phone END`",
+            "correct": true,
+            "why": "Dạng đơn giản so sánh `phone = NULL`, và phép so sánh đó luôn là \"không biết\". A và C đều đúng."
+          },
+          {
+            "text": "`CASE WHEN phone IS NOT NULL THEN phone ELSE 'Chưa rõ' END`",
+            "why": "Dạng đơn giản so sánh `phone = NULL`, và phép so sánh đó luôn là \"không biết\". A và C đều đúng."
+          },
+          {
+            "text": "Cả ba đều có thể trả về `'Chưa rõ'`",
+            "why": "Dạng đơn giản so sánh `phone = NULL`, và phép so sánh đó luôn là \"không biết\". A và C đều đúng."
+          }
+        ]
+      },
+      {
+        "from": "I31 · CASE WHEN",
+        "question": "Bạn muốn đơn `pending` lên đầu danh sách, rồi đến `shipping`, rồi các trạng thái khác. Cách viết nào đúng?",
+        "options": [
+          {
+            "text": "`ORDER BY status`",
+            "why": "A và B sắp theo thứ tự chữ cái, không theo mức ưu tiên; D sắp theo hai giá trị hằng, không có tác dụng gì."
+          },
+          {
+            "text": "`ORDER BY status DESC`",
+            "why": "A và B sắp theo thứ tự chữ cái, không theo mức ưu tiên; D sắp theo hai giá trị hằng, không có tác dụng gì."
+          },
+          {
+            "text": "`ORDER BY CASE status WHEN 'pending' THEN 1 WHEN 'shipping' THEN 2 ELSE 3 END`",
+            "correct": true,
+            "why": "A và B sắp theo thứ tự chữ cái, không theo mức ưu tiên; D sắp theo hai giá trị hằng, không có tác dụng gì."
+          },
+          {
+            "text": "`ORDER BY 'pending', 'shipping'`",
+            "why": "A và B sắp theo thứ tự chữ cái, không theo mức ưu tiên; D sắp theo hai giá trị hằng, không có tác dụng gì."
+          }
+        ]
+      },
+      {
+        "from": "I32 · CASE trong hàm tổng hợp: đếm có điều kiện và pivot",
+        "question": "Biểu thức `SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END)` tính gì trong mỗi nhóm?",
+        "options": [
+          {
+            "text": "Tổng tiền các đơn đã giao",
+            "why": "Mỗi đơn đã giao đóng góp 1, các đơn khác đóng góp 0, nên tổng là số đơn đã giao."
+          },
+          {
+            "text": "Số đơn đã giao",
+            "correct": true,
+            "why": "Mỗi đơn đã giao đóng góp 1, các đơn khác đóng góp 0, nên tổng là số đơn đã giao."
+          },
+          {
+            "text": "Tỷ lệ đơn đã giao",
+            "why": "Mỗi đơn đã giao đóng góp 1, các đơn khác đóng góp 0, nên tổng là số đơn đã giao."
+          },
+          {
+            "text": "Số đơn chưa giao",
+            "why": "Mỗi đơn đã giao đóng góp 1, các đơn khác đóng góp 0, nên tổng là số đơn đã giao."
+          }
+        ]
+      },
+      {
+        "from": "I32 · CASE trong hàm tổng hợp: đếm có điều kiện và pivot",
+        "question": "Khách 1 không có đơn bị hủy nào. Trong nhóm của khách 1, `SUM(CASE WHEN status = 'cancelled' THEN 1 END)` có giá trị bao nhiêu?",
+        "options": [
+          {
+            "text": "0",
+            "why": "Thiếu `ELSE 0`, mọi giá trị `CASE` của khách 1 đều là `NULL`, và `SUM` của toàn `NULL` là `NULL`. `COUNT(CASE … END)` thì cho ra 0."
+          },
+          {
+            "text": "1",
+            "why": "Thiếu `ELSE 0`, mọi giá trị `CASE` của khách 1 đều là `NULL`, và `SUM` của toàn `NULL` là `NULL`. `COUNT(CASE … END)` thì cho ra 0."
+          },
+          {
+            "text": "`NULL`",
+            "correct": true,
+            "why": "Thiếu `ELSE 0`, mọi giá trị `CASE` của khách 1 đều là `NULL`, và `SUM` của toàn `NULL` là `NULL`. `COUNT(CASE … END)` thì cho ra 0."
+          },
+          {
+            "text": "5",
+            "why": "Thiếu `ELSE 0`, mọi giá trị `CASE` của khách 1 đều là `NULL`, và `SUM` của toàn `NULL` là `NULL`. `COUNT(CASE … END)` thì cho ra 0."
+          }
+        ]
+      },
+      {
+        "from": "I32 · CASE trong hàm tổng hợp: đếm có điều kiện và pivot",
+        "question": "Câu lệnh nào cho ra **mỗi khách một dòng**, với cột `da_huy` là số đơn bị hủy của khách đó, kể cả khi số đó bằng 0?",
+        "options": [
+          {
+            "text": "`SELECT customer_id, COUNT(*) AS da_huy FROM orders WHERE status = 'cancelled' GROUP BY customer_id`",
+            "why": "A làm mất những khách không có đơn hủy; C cho nhiều dòng mỗi khách; D không nhóm, nên mỗi đơn một dòng."
+          },
+          {
+            "text": "`SELECT customer_id, SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS da_huy FROM orders GROUP BY customer_id`",
+            "correct": true,
+            "why": "A làm mất những khách không có đơn hủy; C cho nhiều dòng mỗi khách; D không nhóm, nên mỗi đơn một dòng."
+          },
+          {
+            "text": "`SELECT customer_id, status, COUNT(*) AS da_huy FROM orders GROUP BY customer_id, status`",
+            "why": "A làm mất những khách không có đơn hủy; C cho nhiều dòng mỗi khách; D không nhóm, nên mỗi đơn một dòng."
+          },
+          {
+            "text": "`SELECT customer_id, CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END AS da_huy FROM orders`",
+            "why": "A làm mất những khách không có đơn hủy; C cho nhiều dòng mỗi khách; D không nhóm, nên mỗi đơn một dòng."
+          }
+        ]
+      },
+      {
+        "from": "I32 · CASE trong hàm tổng hợp: đếm có điều kiện và pivot",
+        "question": "Biểu thức nào tính đúng **tỷ lệ phần trăm** đơn bị hủy trong mỗi nhóm, trên mọi hệ quản trị?",
+        "options": [
+          {
+            "text": "`100 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*)`",
+            "why": "A có thể bị cắt phần lẻ trên những hệ chia số nguyên thành số nguyên; C không chia cho tổng số đơn; D đếm mọi dòng có `status` khác `NULL`, không phải số đơn bị hủy."
+          },
+          {
+            "text": "`100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*)`",
+            "correct": true,
+            "why": "A có thể bị cắt phần lẻ trên những hệ chia số nguyên thành số nguyên; C không chia cho tổng số đơn; D đếm mọi dòng có `status` khác `NULL`, không phải số đơn bị hủy."
+          },
+          {
+            "text": "`SUM(CASE WHEN status = 'cancelled' THEN 100 END)`",
+            "why": "A có thể bị cắt phần lẻ trên những hệ chia số nguyên thành số nguyên; C không chia cho tổng số đơn; D đếm mọi dòng có `status` khác `NULL`, không phải số đơn bị hủy."
+          },
+          {
+            "text": "`COUNT(status = 'cancelled') / COUNT(*)`",
+            "why": "A có thể bị cắt phần lẻ trên những hệ chia số nguyên thành số nguyên; C không chia cho tổng số đơn; D đếm mọi dòng có `status` khác `NULL`, không phải số đơn bị hủy."
+          }
+        ]
+      },
+      {
+        "from": "I32 · CASE trong hàm tổng hợp: đếm có điều kiện và pivot",
+        "question": "\"Pivot\" có nghĩa là gì?",
+        "options": [
+          {
+            "text": "Sắp xếp kết quả theo nhiều cột",
+            "why": "Chẳng hạn, mỗi phương thức thanh toán trở thành một cột doanh thu, thay vì là một dòng riêng."
+          },
+          {
+            "text": "Biến các giá trị khác nhau của một cột thành các cột riêng trong kết quả",
+            "correct": true,
+            "why": "Chẳng hạn, mỗi phương thức thanh toán trở thành một cột doanh thu, thay vì là một dòng riêng."
+          },
+          {
+            "text": "Nối hai bảng theo khóa",
+            "why": "Chẳng hạn, mỗi phương thức thanh toán trở thành một cột doanh thu, thay vì là một dòng riêng."
+          },
+          {
+            "text": "Loại bỏ các dòng trùng lặp",
+            "why": "Chẳng hạn, mỗi phương thức thanh toán trở thành một cột doanh thu, thay vì là một dòng riêng."
+          }
+        ]
+      },
+      {
+        "from": "I33 · COALESCE, NULLIF và phép chia cho 0",
+        "question": "`COALESCE(NULL, NULL, 'b', 'c')` trả về gì?",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "`COALESCE` trả về giá trị đầu tiên không phải `NULL` trong danh sách."
+          },
+          {
+            "text": "`'b'`",
+            "correct": true,
+            "why": "`COALESCE` trả về giá trị đầu tiên không phải `NULL` trong danh sách."
+          },
+          {
+            "text": "`'c'`",
+            "why": "`COALESCE` trả về giá trị đầu tiên không phải `NULL` trong danh sách."
+          },
+          {
+            "text": "`'bc'`",
+            "why": "`COALESCE` trả về giá trị đầu tiên không phải `NULL` trong danh sách."
+          }
+        ]
+      },
+      {
+        "from": "I33 · COALESCE, NULLIF và phép chia cho 0",
+        "question": "`NULLIF(10, 10)` và `NULLIF(10, 0)` lần lượt trả về gì?",
+        "options": [
+          {
+            "text": "`10` và `NULL`",
+            "why": "`NULLIF(a, b)` trả về `NULL` khi hai giá trị bằng nhau, và trả về `a` khi chúng khác nhau."
+          },
+          {
+            "text": "`NULL` và `10`",
+            "correct": true,
+            "why": "`NULLIF(a, b)` trả về `NULL` khi hai giá trị bằng nhau, và trả về `a` khi chúng khác nhau."
+          },
+          {
+            "text": "`0` và `10`",
+            "why": "`NULLIF(a, b)` trả về `NULL` khi hai giá trị bằng nhau, và trả về `a` khi chúng khác nhau."
+          },
+          {
+            "text": "`NULL` và `NULL`",
+            "why": "`NULLIF(a, b)` trả về `NULL` khi hai giá trị bằng nhau, và trả về `a` khi chúng khác nhau."
+          }
+        ]
+      },
+      {
+        "from": "I33 · COALESCE, NULLIF và phép chia cho 0",
+        "question": "Một báo cáo tính `doanh_thu / so_don` cho từng nhóm. Trên PostgreSQL, câu lệnh báo lỗi vì một nhóm có `so_don` bằng 0. Cách sửa nào chạy được trên mọi hệ?",
+        "options": [
+          {
+            "text": "`doanh_thu / COALESCE(so_don, 0)`",
+            "why": "Mẫu số bằng 0 trở thành `NULL`, và phép chia cho `NULL` cho ra `NULL` thay vì lỗi. A vẫn chia cho 0; C và D vẫn thực hiện phép chia cho 0 trước khi kịp xử lý."
+          },
+          {
+            "text": "`doanh_thu / NULLIF(so_don, 0)`",
+            "correct": true,
+            "why": "Mẫu số bằng 0 trở thành `NULL`, và phép chia cho `NULL` cho ra `NULL` thay vì lỗi. A vẫn chia cho 0; C và D vẫn thực hiện phép chia cho 0 trước khi kịp xử lý."
+          },
+          {
+            "text": "`NULLIF(doanh_thu / so_don, 0)`",
+            "why": "Mẫu số bằng 0 trở thành `NULL`, và phép chia cho `NULL` cho ra `NULL` thay vì lỗi. A vẫn chia cho 0; C và D vẫn thực hiện phép chia cho 0 trước khi kịp xử lý."
+          },
+          {
+            "text": "`COALESCE(doanh_thu, 0) / so_don`",
+            "why": "Mẫu số bằng 0 trở thành `NULL`, và phép chia cho `NULL` cho ra `NULL` thay vì lỗi. A vẫn chia cho 0; C và D vẫn thực hiện phép chia cho 0 trước khi kịp xử lý."
+          }
+        ]
+      },
+      {
+        "from": "I33 · COALESCE, NULLIF và phép chia cho 0",
+        "question": "Vì sao câu lệnh sau báo lỗi?",
+        "sql": "SELECT COALESCE(price, 'Chưa có giá') FROM products;",
+        "options": [
+          {
+            "text": "Vì `COALESCE` chỉ nhận đúng một tham số",
+            "why": "Các tham số của `COALESCE` phải có kiểu tương thích. Viết `COALESCE(CAST(price AS VARCHAR), 'Chưa có giá')` để sửa."
+          },
+          {
+            "text": "Vì `price` là số còn `'Chưa có giá'` là chuỗi, hai kiểu không khớp nhau",
+            "correct": true,
+            "why": "Các tham số của `COALESCE` phải có kiểu tương thích. Viết `COALESCE(CAST(price AS VARCHAR), 'Chưa có giá')` để sửa."
+          },
+          {
+            "text": "Vì không được dùng `COALESCE` trong `SELECT`",
+            "why": "Các tham số của `COALESCE` phải có kiểu tương thích. Viết `COALESCE(CAST(price AS VARCHAR), 'Chưa có giá')` để sửa."
+          },
+          {
+            "text": "Vì `price` không có giá trị `NULL` nào",
+            "why": "Các tham số của `COALESCE` phải có kiểu tương thích. Viết `COALESCE(CAST(price AS VARCHAR), 'Chưa có giá')` để sửa."
+          }
+        ]
+      },
+      {
+        "from": "I33 · COALESCE, NULLIF và phép chia cho 0",
+        "question": "Phòng Pháp chế chưa có nhân viên nào. Trong câu lệnh `departments d LEFT JOIN employees e … GROUP BY d.department_name`, biểu thức nào cho ra **0** với phòng này?",
+        "options": [
+          {
+            "text": "`SUM(e.salary)`",
+            "why": "`SUM`, `AVG` và `MAX` của một tập không có giá trị nào đều là `NULL`; `COALESCE` đổi `NULL` đó thành 0."
+          },
+          {
+            "text": "`AVG(e.salary)`",
+            "why": "`SUM`, `AVG` và `MAX` của một tập không có giá trị nào đều là `NULL`; `COALESCE` đổi `NULL` đó thành 0."
+          },
+          {
+            "text": "`COALESCE(SUM(e.salary), 0)`",
+            "correct": true,
+            "why": "`SUM`, `AVG` và `MAX` của một tập không có giá trị nào đều là `NULL`; `COALESCE` đổi `NULL` đó thành 0."
+          },
+          {
+            "text": "`MAX(e.salary)`",
+            "why": "`SUM`, `AVG` và `MAX` của một tập không có giá trị nào đều là `NULL`; `COALESCE` đổi `NULL` đó thành 0."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bốn đơn bị hủy có tổng tiền lần lượt là 450, 1290, 8990 và 990. Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUM(CASE WHEN status = 'cancelled' THEN total_amount ELSE 0 END) AS tien_bi_huy\nFROM orders;",
+        "options": [
+          {
+            "text": "4",
+            "why": "Mỗi đơn bị hủy đóng góp tổng tiền của nó, các đơn khác đóng góp 0: 450 + 1290 + 8990 + 990 = 11720."
+          },
+          {
+            "text": "11720",
+            "correct": true,
+            "why": "Mỗi đơn bị hủy đóng góp tổng tiền của nó, các đơn khác đóng góp 0: 450 + 1290 + 8990 + 990 = 11720."
+          },
+          {
+            "text": "90310",
+            "why": "Mỗi đơn bị hủy đóng góp tổng tiền của nó, các đơn khác đóng góp 0: 450 + 1290 + 8990 + 990 = 11720."
+          },
+          {
+            "text": "`NULL`",
+            "why": "Mỗi đơn bị hủy đóng góp tổng tiền của nó, các đơn khác đóng góp 0: 450 + 1290 + 8990 + 990 = 11720."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["tien_bi_huy"], ["11720"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Có 38 đơn, trong đó 4 đơn bị hủy. Câu lệnh sau trả về khoảng bao nhiêu?",
+        "sql": "SELECT AVG(CASE WHEN status = 'cancelled' THEN 1.0 ELSE 0 END) AS ty_le_huy\nFROM orders;",
+        "options": [
+          {
+            "text": "4",
+            "why": "Trung bình của 4 số 1 và 34 số 0 là 4 / 38, khoảng 0.105, tức tỷ lệ hủy khoảng 10,5%. Lấy trung bình của một biểu thức 1/0 là một cách viết gọn để tính tỷ lệ."
+          },
+          {
+            "text": "0.105",
+            "correct": true,
+            "why": "Trung bình của 4 số 1 và 34 số 0 là 4 / 38, khoảng 0.105, tức tỷ lệ hủy khoảng 10,5%. Lấy trung bình của một biểu thức 1/0 là một cách viết gọn để tính tỷ lệ."
+          },
+          {
+            "text": "10.5",
+            "why": "Trung bình của 4 số 1 và 34 số 0 là 4 / 38, khoảng 0.105, tức tỷ lệ hủy khoảng 10,5%. Lấy trung bình của một biểu thức 1/0 là một cách viết gọn để tính tỷ lệ."
+          },
+          {
+            "text": "0.25",
+            "why": "Trung bình của 4 số 1 và 34 số 0 là 4 / 38, khoảng 0.105, tức tỷ lệ hủy khoảng 10,5%. Lấy trung bình của một biểu thức 1/0 là một cách viết gọn để tính tỷ lệ."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ty_le_huy"], ["0.10526315789473684"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Biểu thức `COALESCE(NULLIF(x, 0), 1)` trả về gì lần lượt với `x` bằng 5, bằng 0, và là `NULL`?",
+        "options": [
+          {
+            "text": "5, 0, `NULL`",
+            "why": "Với 5, `NULLIF` giữ nguyên 5. Với 0, `NULLIF` biến nó thành `NULL`, rồi `COALESCE` thay bằng 1. Với `NULL`, `NULLIF` giữ nguyên `NULL`, rồi `COALESCE` thay bằng 1."
+          },
+          {
+            "text": "5, 1, 1",
+            "correct": true,
+            "why": "Với 5, `NULLIF` giữ nguyên 5. Với 0, `NULLIF` biến nó thành `NULL`, rồi `COALESCE` thay bằng 1. Với `NULL`, `NULLIF` giữ nguyên `NULL`, rồi `COALESCE` thay bằng 1."
+          },
+          {
+            "text": "5, `NULL`, 1",
+            "why": "Với 5, `NULLIF` giữ nguyên 5. Với 0, `NULLIF` biến nó thành `NULL`, rồi `COALESCE` thay bằng 1. Với `NULL`, `NULLIF` giữ nguyên `NULL`, rồi `COALESCE` thay bằng 1."
+          },
+          {
+            "text": "1, 1, 1",
+            "why": "Với 5, `NULLIF` giữ nguyên 5. Với 0, `NULLIF` biến nó thành `NULL`, rồi `COALESCE` thay bằng 1. Với `NULL`, `NULLIF` giữ nguyên `NULL`, rồi `COALESCE` thay bằng 1."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Bạn muốn liệt kê **mọi** phòng ban cùng số nhân viên có lương từ 30000 trở lên, kể cả những phòng có 0 người. Câu lệnh nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT d.department_name, COUNT(*) FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id WHERE e.salary >= 30000 GROUP BY d.department_name`",
+            "why": "A rơi vào bẫy của bài I05: `WHERE` loại những phòng không có ai đạt mức lương, kể cả phòng chưa có nhân viên. C cho `NULL` thay vì 0 ở những phòng không có ai đạt mức. D đếm mọi dòng có lương khác `NULL`, vì một biểu thức so sánh sai vẫn là một giá trị khác `NULL`. Một cách đúng khác là đặt điều kiện lương vào `ON`, như ở bài I05."
+          },
+          {
+            "text": "`SELECT d.department_name, SUM(CASE WHEN e.salary >= 30000 THEN 1 ELSE 0 END) FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name`",
+            "correct": true,
+            "why": "A rơi vào bẫy của bài I05: `WHERE` loại những phòng không có ai đạt mức lương, kể cả phòng chưa có nhân viên. C cho `NULL` thay vì 0 ở những phòng không có ai đạt mức. D đếm mọi dòng có lương khác `NULL`, vì một biểu thức so sánh sai vẫn là một giá trị khác `NULL`. Một cách đúng khác là đặt điều kiện lương vào `ON`, như ở bài I05."
+          },
+          {
+            "text": "`SELECT d.department_name, SUM(CASE WHEN e.salary >= 30000 THEN 1 END) FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name`",
+            "why": "A rơi vào bẫy của bài I05: `WHERE` loại những phòng không có ai đạt mức lương, kể cả phòng chưa có nhân viên. C cho `NULL` thay vì 0 ở những phòng không có ai đạt mức. D đếm mọi dòng có lương khác `NULL`, vì một biểu thức so sánh sai vẫn là một giá trị khác `NULL`. Một cách đúng khác là đặt điều kiện lương vào `ON`, như ở bài I05."
+          },
+          {
+            "text": "`SELECT d.department_name, COUNT(e.salary >= 30000) FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name`",
+            "why": "A rơi vào bẫy của bài I05: `WHERE` loại những phòng không có ai đạt mức lương, kể cả phòng chưa có nhân viên. C cho `NULL` thay vì 0 ở những phòng không có ai đạt mức. D đếm mọi dòng có lương khác `NULL`, vì một biểu thức so sánh sai vẫn là một giá trị khác `NULL`. Một cách đúng khác là đặt điều kiện lương vào `ON`, như ở bài I05."
+          }
+        ],
+        "after": [
+          {
+            "sql": "SELECT d.department_name,\n       SUM(CASE WHEN e.salary >= 30000 THEN 1 ELSE 0 END) AS so_nv_luong_cao\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.department_id\nGROUP BY d.department_name\nORDER BY d.department_name;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["department_name", "so_nv_luong_cao"],
+              ["Ban Giám đốc", "1"],
+              ["Kho vận", "0"],
+              ["Kinh doanh", "1"],
+              ["Kỹ thuật", "1"],
+              ["Marketing", "1"],
+              ["Pháp chế", "0"]
+            ],
+            "result": true
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Sản phẩm \"Áo len cổ lọ\" có `price` là `NULL`. Biểu thức nào gắn đúng nhãn `'Chưa có giá'` cho sản phẩm này, và nhãn phân khúc cho các sản phẩm khác?",
+        "options": [
+          {
+            "text": "`CASE WHEN price < 300 THEN 'Bình dân' WHEN price <= 1000 THEN 'Trung cấp' ELSE 'Cao cấp' END`",
+            "why": "Với `price` là `NULL`, hai điều kiện đầu là \"không biết\", nên `CASE` đi tiếp tới `WHEN price IS NULL`. A gắn nhãn \"Cao cấp\" cho sản phẩm chưa có giá; C dùng dạng đơn giản, không bắt được `NULL`; D báo lỗi vì hai tham số khác kiểu. Đặt `WHEN price IS NULL` lên đầu cũng đúng, và dễ đọc hơn."
+          },
+          {
+            "text": "`CASE WHEN price < 300 THEN 'Bình dân' WHEN price <= 1000 THEN 'Trung cấp' WHEN price IS NULL THEN 'Chưa có giá' ELSE 'Cao cấp' END`",
+            "correct": true,
+            "why": "Với `price` là `NULL`, hai điều kiện đầu là \"không biết\", nên `CASE` đi tiếp tới `WHEN price IS NULL`. A gắn nhãn \"Cao cấp\" cho sản phẩm chưa có giá; C dùng dạng đơn giản, không bắt được `NULL`; D báo lỗi vì hai tham số khác kiểu. Đặt `WHEN price IS NULL` lên đầu cũng đúng, và dễ đọc hơn."
+          },
+          {
+            "text": "`CASE price WHEN NULL THEN 'Chưa có giá' WHEN price < 300 THEN 'Bình dân' ELSE 'Cao cấp' END`",
+            "why": "Với `price` là `NULL`, hai điều kiện đầu là \"không biết\", nên `CASE` đi tiếp tới `WHEN price IS NULL`. A gắn nhãn \"Cao cấp\" cho sản phẩm chưa có giá; C dùng dạng đơn giản, không bắt được `NULL`; D báo lỗi vì hai tham số khác kiểu. Đặt `WHEN price IS NULL` lên đầu cũng đúng, và dễ đọc hơn."
+          },
+          {
+            "text": "`COALESCE(price, 'Chưa có giá')`",
+            "why": "Với `price` là `NULL`, hai điều kiện đầu là \"không biết\", nên `CASE` đi tiếp tới `WHEN price IS NULL`. A gắn nhãn \"Cao cấp\" cho sản phẩm chưa có giá; C dùng dạng đơn giản, không bắt được `NULL`; D báo lỗi vì hai tham số khác kiểu. Đặt `WHEN price IS NULL` lên đầu cũng đúng, và dễ đọc hơn."
+          }
+        ]
+      }
+    ]
+  }
+}

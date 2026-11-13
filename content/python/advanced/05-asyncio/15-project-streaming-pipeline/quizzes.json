@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-project-streaming-pipeline-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Vì sao số task đang chạy không vượt quá hai?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mỗi nhóm xử lý một lô tối đa hai"
+        },
+        {
+          "id": "b",
+          "text": "Vì asyncio chỉ cho hai task"
+        },
+        {
+          "id": "c",
+          "text": "Vì print giới hạn số dòng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

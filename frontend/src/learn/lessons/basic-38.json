@@ -1,0 +1,116 @@
+{
+  "unit": "basic-38",
+  "legacy": true,
+  "practice": {
+    "intro": [
+      {
+        "text": "Ban Giám đốc chuẩn bị họp tổng kết cuối năm và cần một trang \"sức khỏe nhân sự\" gồm các chỉ số quan trọng về đội ngũ. Mỗi bài dưới đây là một ô số liệu trên trang đó. Hãy chọn đúng hàm tổng hợp, và đúng cách đếm, cho từng chỉ số. Lương tính bằng nghìn đồng."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Tổng quan nhân sự",
+        "task": [
+          {
+            "text": "Trong một câu lệnh, tính số nhân viên (`so_nv`), quỹ lương tháng (`quy_luong`), lương trung bình làm tròn đến hàng đơn vị (`luong_tb`), lương cao nhất (`luong_cao_nhat`) và lương thấp nhất (`luong_thap_nhat`)."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT COUNT(*) AS so_nv,\n       SUM(salary) AS quy_luong,\n       ROUND(AVG(salary), 0) AS luong_tb,\n       MAX(salary) AS luong_cao_nhat,\n       MIN(salary) AS luong_thap_nhat\nFROM employees",
+        "names": ["so_nv", "quy_luong", "luong_tb", "luong_cao_nhat", "luong_thap_nhat"],
+        "hint": "năm hàm tổng hợp trong cùng một `SELECT`, không cần `WHERE`.",
+        "result": {
+          "table": [
+            ["so_nv", "quy_luong", "luong_tb", "luong_cao_nhat", "luong_thap_nhat"],
+            ["17", "394000", "23176.0", "60000", "6000"]
+          ]
+        },
+        "preview": {
+          "columns": ["so_nv", "quy_luong", "luong_tb", "luong_cao_nhat", "luong_thap_nhat"],
+          "rows": [["8", "44400", "5550", "12000", "1200"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Công ty có 17 người với quỹ lương 394 triệu đồng mỗi tháng. Nếu bạn dùng `COUNT(phone)` cho số nhân viên, bạn sẽ nhận 13, là số người **có số điện thoại**."
+          }
+        ]
+      },
+      {
+        "title": "Chỉ số phòng Kinh doanh",
+        "task": [
+          {
+            "text": "Với phòng Kinh doanh (2), tính số nhân viên (`so_nv`), lương trung bình làm tròn 1 chữ số (`luong_tb`), và số người đã có số điện thoại (`co_sdt`)."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT COUNT(*) AS so_nv,\n       ROUND(AVG(salary), 1) AS luong_tb,\n       COUNT(phone) AS co_sdt\nFROM employees\nWHERE department_id = 2",
+        "names": ["so_nv", "luong_tb", "co_sdt"],
+        "hint": "lọc `department_id = 2`; số người có số điện thoại là `COUNT(phone)`.",
+        "result": {
+          "table": [["so_nv", "luong_tb", "co_sdt"], ["5", "20000.0", "4"]]
+        },
+        "preview": {
+          "columns": ["so_nv", "luong_tb", "co_sdt"],
+          "rows": [["3", "4333.3", "3"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Phòng có 5 người, lương trung bình 20 triệu, 4 người đã có số điện thoại. Một cách làm sai hay gặp là thêm `phone IS NOT NULL` vào `WHERE` để tính cột `co_sdt`: điều kiện đó loại người không có số điện thoại khỏi **mọi** cột, kể cả `so_nv` và `luong_tb`. `COUNT(phone)` giải quyết gọn trong một câu."
+          }
+        ]
+      },
+      {
+        "title": "Độ phủ phòng ban",
+        "task": [
+          {
+            "text": "Trong một câu lệnh, tính số phòng ban đang có nhân viên (`so_phong_co_nv`) và số nhân viên **chưa** được phân phòng ban (`chua_co_phong`)."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT COUNT(DISTINCT department_id) AS so_phong_co_nv,\n       COUNT(*) - COUNT(department_id) AS chua_co_phong\nFROM employees",
+        "names": ["so_phong_co_nv", "chua_co_phong"],
+        "hint": "số phòng khác nhau là `COUNT(DISTINCT department_id)`; số người chưa có phòng bằng tổng số người trừ đi số người đã có phòng.",
+        "result": {
+          "table": [["so_phong_co_nv", "chua_co_phong"], ["5", "1"]]
+        },
+        "preview": {
+          "columns": ["so_phong_co_nv", "chua_co_phong"],
+          "rows": [["3", "1"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 5 phòng ban đang có người, và 1 nhân viên chưa có phòng. Nếu bạn đếm trên bảng `departments`, bạn sẽ nhận 6, là số phòng ban của công ty, kể cả phòng Pháp chế chưa có ai."
+          }
+        ]
+      },
+      {
+        "title": "Nhân viên mới từ năm 2020",
+        "task": [
+          {
+            "text": "Với những nhân viên vào làm từ ngày 01/01/2020 trở đi, tính số người (`so_nv_moi`), lương trung bình làm tròn 1 chữ số (`luong_tb`), và ngày vào làm gần nhất (`vao_lam_gan_nhat`)."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT COUNT(*) AS so_nv_moi,\n       ROUND(AVG(salary), 1) AS luong_tb,\n       MAX(hire_date) AS vao_lam_gan_nhat\nFROM employees\nWHERE hire_date >= DATE '2020-01-01'",
+        "names": ["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"],
+        "hint": "lọc theo `hire_date`; ngày gần nhất là ngày lớn nhất.",
+        "result": {
+          "table": [["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"], ["9", "15444.4", "2024-07-01"]]
+        },
+        "preview": {
+          "columns": ["so_nv_moi", "luong_tb", "vao_lam_gan_nhat"],
+          "rows": [["3", "3066.7", "2024-06-02"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 9 nhân viên mới, lương trung bình khoảng 15,4 triệu, thấp hơn mức trung bình toàn công ty. Nhưng đừng vội kết luận \"nhân viên mới bị trả lương thấp\": nhóm này chủ yếu là các vị trí cấp dưới. Một so sánh công bằng cần đặt những người cùng chức danh cạnh nhau, và bạn sẽ làm được điều đó với `GROUP BY` ở chương sau."
+          }
+        ]
+      }
+    ]
+  }
+}

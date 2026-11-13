@@ -1,0 +1,469 @@
+{
+  "unit": "advanced-28",
+  "legacy": true,
+  "minutes": 5,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Khi viết SQL, bạn mô tả **kết quả** mình muốn: những cột nào, của những dòng nào, gộp và sắp xếp ra sao. Bạn không hề nói hệ quản trị phải đọc bảng nào trước, nối hai bảng bằng cách nào, hay có dùng index hay không. Những quyết định đó thuộc về một bộ phận gọi là **bộ tối ưu** (*optimizer*): với mỗi câu truy vấn, nó cân nhắc nhiều cách thực hiện, rồi chọn ra cách mà nó cho là rẻ nhất. Cách được chọn gọi là **kế hoạch thực thi** (*execution plan*)."
+      },
+      {
+        "text": "Khi một câu truy vấn chạy chậm, câu hỏi đầu tiên luôn là: hệ quản trị đang thực hiện nó **như thế nào**? `EXPLAIN` cho bạn xem kế hoạch đó. Bài này dạy cách đọc nó."
+      },
+      {
+        "heading": "Một kế hoạch đơn giản"
+      },
+      {
+        "text": "Đặt `EXPLAIN` trước một câu truy vấn, và thay vì kết quả, bạn nhận được kế hoạch:"
+      },
+      {
+        "sql": "EXPLAIN\nSELECT product_name, price\nFROM products\nWHERE price > 1000;",
+        "run": false
+      },
+      {
+        "text": "**Kế hoạch thực thi**"
+      },
+      {
+        "plain": "╭─ Projection ────────────────╮\n│ Projections: product_name,  │\n│              price          │\n│ ~4 rows                     │\n╰──────────────┬──────────────╯\n╭─ Seq Scan ───┴──────────────╮\n│ Table: memory.main.products │\n│ Type: Sequential Scan       │\n│ Projections: price,         │\n│              product_name   │\n│ Filters: price > 1000       │\n│ ~4 rows                     │\n╰─────────────────────────────╯"
+      },
+      {
+        "text": "Mỗi hộp là một **thao tác** (*operator*). Dữ liệu đi từ dưới lên: thao tác ở dưới tạo ra các dòng, rồi chuyển chúng lên cho thao tác ở trên. Vì vậy, hãy đọc kế hoạch **từ dưới lên**:"
+      },
+      {
+        "text": "- **Seq Scan** đọc bảng `products` (tên đầy đủ `memory.main.products`) theo kiểu *Sequential Scan*, tức là quét toàn bảng như bạn đã biết ở bài A27. `Projections` liệt kê những cột thật sự được đọc: chỉ `price` và `product_name`, không phải cả sáu cột. `Filters` là điều kiện được áp dụng **ngay lúc đọc**: dòng nào không thỏa `price > 1000` bị loại trước khi đi lên trên.\n- **Projection** chọn và sắp lại các cột cho kết quả cuối cùng."
+      },
+      {
+        "text": "Con số `~4 rows` ở mỗi hộp là **ước tính** của bộ tối ưu về số dòng mà thao tác đó sẽ tạo ra. Dấu `~` nhắc rằng đó chỉ là ước tính: `EXPLAIN` không chạy câu truy vấn, nên nó không biết chắc."
+      },
+      {
+        "heading": "EXPLAIN ANALYZE: chạy thật, đếm thật"
+      },
+      {
+        "text": "`EXPLAIN ANALYZE` **chạy** câu truy vấn, rồi in kế hoạch kèm những gì thực sự đã xảy ra:"
+      },
+      {
+        "sql": "EXPLAIN ANALYZE\nSELECT product_name, price\nFROM products\nWHERE price > 1000;",
+        "run": false
+      },
+      {
+        "text": "**Kế hoạch thực thi**"
+      },
+      {
+        "plain": "╭─ Projection ────────────────╮\n│ Projections: product_name,  │\n│              price          │\n│ 5 rows                      │\n╰──────────────┒┎─────────────╯\n╭─ Table Scan ─┚┖─────────────╮\n│ Table: memory.main.products │\n│ Type: Sequential Scan       │\n│ Projections: price,         │\n│              product_name   │\n│ Filters: price > 1000       │\n│ Row Groups Scanned: 1 / 1   │\n│ 5 rows                      │\n╰─────────────────────────────╯"
+      },
+      {
+        "text": "Giờ mỗi hộp ghi số dòng **thực tế**, không có dấu `~`: 5 dòng, so với ước tính 4. Hộp đọc bảng có thêm dòng `Row Groups Scanned: 1 / 1`: bảng được chia thành các khối dữ liệu, và ở đây hệ quản trị đã phải đọc 1 trên tổng số 1 khối. Với bảng nhỏ, con số này không có gì thú vị, nhưng bạn sẽ thấy nó rất có ích ở bài A31."
+      },
+      {
+        "note": "**Lưu ý.** Khi tự chạy `EXPLAIN ANALYZE`, bạn sẽ thấy thêm **thời gian** của từng thao tác và của cả câu truy vấn. Trong các bài học, thời gian được lược bỏ, vì nó thay đổi sau mỗi lần chạy; số dòng thì không. Tùy phiên bản, kế hoạch bạn thấy cũng có thể có thêm vài thao tác nội bộ, chẳng hạn các bước `Projection` nén và giải nén dữ liệu. Hãy tập trung vào các thao tác chính."
+      },
+      {
+        "text": "Khi ước tính và thực tế chênh nhau quá xa, chẳng hạn ước tính 10 dòng nhưng thực tế 1 triệu dòng, bộ tối ưu có thể đã chọn một kế hoạch tồi dựa trên một con số sai. Đây là một trong những manh mối đầu tiên cần tìm khi một câu truy vấn chậm bất thường."
+      },
+      {
+        "heading": "Một kế hoạch nhiều tầng"
+      },
+      {
+        "text": "Câu truy vấn tính doanh thu đã giao theo thành phố của khách hàng có nhiều thao tác hơn:"
+      },
+      {
+        "sql": "EXPLAIN ANALYZE\nSELECT c.city, SUM(o.total_amount) AS doanh_thu\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.city\nORDER BY doanh_thu DESC;",
+        "run": false
+      },
+      {
+        "text": "**Kế hoạch thực thi**"
+      },
+      {
+        "plain": "╭─ Order By ────────────────────────────╮\n│ Order By: doanh_thu DESC              │\n│ 6 rows                                │\n╰───────────────────┬───────────────────╯\n╭─ Hash Group By ───┴───────────────────╮\n│ Groups: #0                            │\n│ Aggregates: sum(#1)                   │\n│ 6 rows                                │\n╰───────────────────┒┎──────────────────╯\n╭─ Projection ──────┚┖──────────────────╮\n│ Projections: city, total_amount       │\n│ 29 rows                               │\n╰───────────────────┒┎──────────────────╯\n╭─ Hash Join ───────┚┖──────────────────╮\n│ Join Type: INNER                      │\n│ Conditions: customer_id = customer_id │\n│ 29 rows                               │\n╰───────────────────┬───────────────────╯\n                    ┟──────────────────────────────────────┰┒\n╭─ Table Scan ──────┸───────────────────╮  ╭─ Table Scan ──┚┖──────────────╮\n│ Table: memory.main.customers          │  │ Table: memory.main.orders     │\n│ Type: Index Scan                      │  │ Type: Sequential Scan         │\n│ Projections: customer_id, city        │  │ Projections: customer_id,     │\n│ Filters: customer_id <= 14            │  │              total_amount     │\n│ Row Groups Scanned: 0 / 1             │  │ Filters: status = 'delivered' │\n│ 14 rows                               │  │ Row Groups Scanned: 1 / 1     │\n╰───────────────────────────────────────╯  │ 29 rows                       │\n                                           ╰───────────────────────────────╯"
+      },
+      {
+        "text": "Kế hoạch giờ là một cái cây có hai nhánh ở dưới cùng, mỗi nhánh đọc một bảng. Phép nối có hai đầu vào, nên hộp **Hash Join** nhận dòng từ cả hai hộp bên dưới nó. Tên của nó cho biết cách nối: hệ quản trị dựng một bảng tra cứu (*hash table*) từ các dòng của một bảng, rồi với mỗi dòng của bảng kia, tra xem có dòng nào khớp không. **Hash Group By** gộp nhóm theo cách tương tự, và **Order By** sắp xếp kết quả cuối cùng."
+      },
+      {
+        "text": "Bạn có thể nhận ra vài chi tiết mình không hề viết. Hộp đọc `customers` có điều kiện `customer_id <= 14`: bộ tối ưu biết rằng mã khách lớn nhất trong `orders` là 14, nên khách nào có mã lớn hơn chắc chắn không nối được, và loại họ ngay từ đầu. Khi chạy thật, hộp này còn đổi sang *Index Scan*, dùng index của khóa chính. Đó là những tối ưu tự động, và chúng không bao giờ làm thay đổi kết quả."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Mỗi thao tác trong kế hoạch tương ứng với một phần của câu truy vấn. Hãy đi lại kế hoạch trên từ dưới lên, và xem các dòng đi qua từng thao tác."
+      },
+      {
+        "text": "**Bước 1 – Đọc `orders`, lọc ngay lúc đọc.** Chỉ hai cột cần thiết được đọc, và chỉ những đơn đã giao đi tiếp: 29 dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "total_amount"],
+          ["1", "480"],
+          ["2", "6110"],
+          ["3", "1890"],
+          ["1", "740"],
+          ["4", "8050"]
+        ],
+        "more": 24
+      },
+      {
+        "text": "**Bước 2 – Đọc `customers`.** Hai cột, với điều kiện tự suy ra `customer_id <= 14`: 14 dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "city"],
+          ["1", "Hà Nội"],
+          ["2", "TP. Hồ Chí Minh"],
+          ["3", "Đà Nẵng"],
+          ["4", "Hà Nội"],
+          ["5", "Cần Thơ"]
+        ],
+        "more": 9
+      },
+      {
+        "text": "**Bước 3 – Hash Join.** Mỗi đơn hàng tìm được đúng một khách hàng, nên vẫn là 29 dòng, giờ đã có thành phố. Bước `Projection` ngay sau đó chỉ giữ lại hai cột `city` và `total_amount`."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "total_amount"],
+          ["Hà Nội", "480"],
+          ["TP. Hồ Chí Minh", "6110"],
+          ["Đà Nẵng", "1890"],
+          ["Hà Nội", "740"],
+          ["Hà Nội", "8050"]
+        ],
+        "more": 24
+      },
+      {
+        "text": "**Bước 4 – Hash Group By.** 29 dòng được gộp thành 6 nhóm, mỗi thành phố một dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "doanh_thu"],
+          ["Cần Thơ", "990"],
+          ["Hà Nội", "26090"],
+          ["Hải Phòng", "740"],
+          ["Nha Trang", "6990"],
+          ["TP. Hồ Chí Minh", "21410"],
+          ["Đà Nẵng", "14200"]
+        ]
+      },
+      {
+        "text": "**Bước 5 – Order By.** 6 dòng được sắp theo doanh thu giảm dần."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city", "doanh_thu"],
+          ["Hà Nội", "26090"],
+          ["TP. Hồ Chí Minh", "21410"],
+          ["Đà Nẵng", "14200"],
+          ["Nha Trang", "6990"],
+          ["Cần Thơ", "990"],
+          ["Hải Phòng", "740"]
+        ]
+      },
+      {
+        "text": "Thứ tự này chính là thứ tự xử lý logic mà bạn đã học từ khóa Basic: `FROM` và `JOIN`, rồi `WHERE`, `GROUP BY`, `SELECT`, `ORDER BY`. Kế hoạch thực thi chỉ cho bạn biết thêm **cách** mỗi bước được làm, và bao nhiêu dòng đi qua nó."
+      },
+      {
+        "heading": "EXPLAIN ANALYZE chạy thật câu lệnh"
+      },
+      {
+        "text": "Vì `EXPLAIN ANALYZE` chạy thật, đặt nó trước một câu `UPDATE` hay `DELETE` sẽ **thay đổi dữ liệu thật**. Khi cần xem kế hoạch của những câu lệnh như vậy, hãy đặt chúng trong một transaction và `ROLLBACK` sau đó:"
+      },
+      {
+        "sql": "BEGIN TRANSACTION;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "EXPLAIN ANALYZE\nDELETE FROM reviews WHERE rating = 2;",
+        "run": false
+      },
+      {
+        "text": "**Kế hoạch thực thi**"
+      },
+      {
+        "plain": "╭─ Delete Operator ──────────╮\n│ 1 row                      │\n╰──────────────┒┎────────────╯\n╭─ Table Scan ─┚┖────────────╮\n│ Table: memory.main.reviews │\n│ Type: Sequential Scan      │\n│ Filters: rating = 2        │\n│ Row Groups Scanned: 1 / 1  │\n│ 2 rows                     │\n╰────────────────────────────╯"
+      },
+      {
+        "sql": "ROLLBACK;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_danh_gia_2_sao FROM reviews WHERE rating = 2;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_danh_gia_2_sao"], ["2"]],
+        "result": true
+      },
+      {
+        "text": "Thao tác đọc bảng tìm được 2 đánh giá 2 sao và chuyển chúng lên cho thao tác xóa. Hộp `Delete Operator` ghi `1 row` vì kết quả của nó chỉ là một dòng, chứa số dòng đã bị xóa. Câu lệnh đã xóa thật; nhờ `ROLLBACK`, hai đánh giá đó vẫn còn nguyên. Còn `EXPLAIN` không có `ANALYZE` thì không bao giờ chạy câu lệnh, nên luôn an toàn."
+      },
+      {
+        "note": "**Trên các hệ khác.** Hầu hết các hệ đều có `EXPLAIN`, nhưng hình thức kế hoạch khác nhau rất nhiều. PostgreSQL in một cây văn bản với các dòng bắt đầu bằng `->`, kèm chi phí ước tính (`cost=…`), số dòng ước tính (`rows=…`), và với `EXPLAIN ANALYZE`, cả số dòng và thời gian thực tế. MySQL có `EXPLAIN` dạng bảng, `EXPLAIN FORMAT=TREE`, và `EXPLAIN ANALYZE` từ phiên bản 8.0.18. SQL Server hiển thị kế hoạch dưới dạng sơ đồ trong công cụ quản trị. Tên các thao tác cũng khác nhau, nhưng cách đọc thì giống nhau: thao tác nào, trên bảng nào, với điều kiện gì, ước tính bao nhiêu dòng và thực tế bao nhiêu dòng."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Kế hoạch thực thi cho biết hệ quản trị sẽ làm gì, hoặc đã làm gì, với câu truy vấn của bạn:"
+      },
+      {
+        "text": "- bộ tối ưu chọn kế hoạch; bạn chỉ mô tả kết quả;\n- `EXPLAIN` in kế hoạch **dự kiến** mà không chạy câu truy vấn; số dòng có dấu `~` là ước tính;\n- `EXPLAIN ANALYZE` **chạy** câu truy vấn và in số dòng thực tế, cùng thời gian chạy;\n- đọc kế hoạch từ dưới lên: các thao tác đọc bảng ở dưới cùng, rồi tới nối, gộp nhóm, sắp xếp;\n- trong hộp đọc bảng, `Projections` là các cột được đọc, `Filters` là điều kiện áp dụng ngay lúc đọc;\n- ước tính chênh xa thực tế là một manh mối khi tìm nguyên nhân truy vấn chậm;\n- với `UPDATE`, `DELETE`, hãy đặt `EXPLAIN ANALYZE` trong một transaction rồi `ROLLBACK`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Khác biệt chính giữa `EXPLAIN` và `EXPLAIN ANALYZE` là gì?",
+        "options": [
+          {
+            "text": "`EXPLAIN` chỉ dùng được với `SELECT`",
+            "why": "Vì chạy thật, `EXPLAIN ANALYZE` cho số liệu chính xác, nhưng cũng tốn thời gian như chính câu lệnh, và thay đổi dữ liệu nếu đó là câu `UPDATE`, `DELETE`."
+          },
+          {
+            "text": "`EXPLAIN` chỉ in kế hoạch dự kiến; `EXPLAIN ANALYZE` chạy thật câu lệnh và in thêm số dòng, thời gian thực tế",
+            "correct": true,
+            "why": "Vì chạy thật, `EXPLAIN ANALYZE` cho số liệu chính xác, nhưng cũng tốn thời gian như chính câu lệnh, và thay đổi dữ liệu nếu đó là câu `UPDATE`, `DELETE`."
+          },
+          {
+            "text": "`EXPLAIN ANALYZE` chạy nhanh hơn",
+            "why": "Vì chạy thật, `EXPLAIN ANALYZE` cho số liệu chính xác, nhưng cũng tốn thời gian như chính câu lệnh, và thay đổi dữ liệu nếu đó là câu `UPDATE`, `DELETE`."
+          },
+          {
+            "text": "Không có khác biệt",
+            "why": "Vì chạy thật, `EXPLAIN ANALYZE` cho số liệu chính xác, nhưng cũng tốn thời gian như chính câu lệnh, và thay đổi dữ liệu nếu đó là câu `UPDATE`, `DELETE`."
+          }
+        ]
+      },
+      {
+        "question": "Trong một kế hoạch thực thi, thao tác nào được thực hiện **đầu tiên**?",
+        "options": [
+          {
+            "text": "Thao tác ở trên cùng",
+            "why": "Dữ liệu chảy từ dưới lên: các thao tác đọc bảng tạo ra dòng, các thao tác phía trên xử lý tiếp."
+          },
+          {
+            "text": "Các thao tác đọc bảng ở dưới cùng",
+            "correct": true,
+            "why": "Dữ liệu chảy từ dưới lên: các thao tác đọc bảng tạo ra dòng, các thao tác phía trên xử lý tiếp."
+          },
+          {
+            "text": "Thao tác sắp xếp",
+            "why": "Dữ liệu chảy từ dưới lên: các thao tác đọc bảng tạo ra dòng, các thao tác phía trên xử lý tiếp."
+          },
+          {
+            "text": "Không xác định được",
+            "why": "Dữ liệu chảy từ dưới lên: các thao tác đọc bảng tạo ra dòng, các thao tác phía trên xử lý tiếp."
+          }
+        ]
+      },
+      {
+        "question": "Trong hộp `Seq Scan` của bảng `products`, dòng `Filters: price > 1000` cho biết điều gì?",
+        "options": [
+          {
+            "text": "Kết quả được sắp xếp theo giá",
+            "why": "Lọc càng sớm, các thao tác phía trên càng phải xử lý ít dòng."
+          },
+          {
+            "text": "Điều kiện `price > 1000` được áp dụng ngay lúc đọc bảng, nên các dòng không thỏa bị loại sớm",
+            "correct": true,
+            "why": "Lọc càng sớm, các thao tác phía trên càng phải xử lý ít dòng."
+          },
+          {
+            "text": "Có một index trên cột `price`",
+            "why": "Lọc càng sớm, các thao tác phía trên càng phải xử lý ít dòng."
+          },
+          {
+            "text": "Chỉ 1000 dòng đầu được đọc",
+            "why": "Lọc càng sớm, các thao tác phía trên càng phải xử lý ít dòng."
+          }
+        ]
+      },
+      {
+        "question": "Một hộp trong kế hoạch ghi `~12 rows` khi chạy `EXPLAIN`, nhưng `EXPLAIN ANALYZE` cho thấy thao tác đó tạo ra 2 triệu dòng. Điều này gợi ý gì?",
+        "options": [
+          {
+            "text": "Câu truy vấn bị lỗi",
+            "why": "Bộ tối ưu chọn kế hoạch dựa trên ước tính; ước tính sai thường dẫn tới lựa chọn sai, chẳng hạn một cách nối hợp với ít dòng nhưng rất chậm với nhiều dòng."
+          },
+          {
+            "text": "Ước tính của bộ tối ưu rất sai, nên kế hoạch được chọn có thể không phù hợp",
+            "correct": true,
+            "why": "Bộ tối ưu chọn kế hoạch dựa trên ước tính; ước tính sai thường dẫn tới lựa chọn sai, chẳng hạn một cách nối hợp với ít dòng nhưng rất chậm với nhiều dòng."
+          },
+          {
+            "text": "`EXPLAIN ANALYZE` đếm sai",
+            "why": "Bộ tối ưu chọn kế hoạch dựa trên ước tính; ước tính sai thường dẫn tới lựa chọn sai, chẳng hạn một cách nối hợp với ít dòng nhưng rất chậm với nhiều dòng."
+          },
+          {
+            "text": "Không có ý nghĩa gì",
+            "why": "Bộ tối ưu chọn kế hoạch dựa trên ước tính; ước tính sai thường dẫn tới lựa chọn sai, chẳng hạn một cách nối hợp với ít dòng nhưng rất chậm với nhiều dòng."
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn xem kế hoạch thực tế của `DELETE FROM reviews WHERE rating < 3;` mà không mất dữ liệu. Cách nào đúng?",
+        "options": [
+          {
+            "text": "Chạy `EXPLAIN ANALYZE DELETE …` trực tiếp",
+            "why": "A xóa dữ liệu thật. Nếu chỉ cần kế hoạch dự kiến, `EXPLAIN DELETE …` không có `ANALYZE` cũng an toàn."
+          },
+          {
+            "text": "Chạy `EXPLAIN ANALYZE DELETE …` giữa `BEGIN TRANSACTION` và `ROLLBACK`",
+            "correct": true,
+            "why": "A xóa dữ liệu thật. Nếu chỉ cần kế hoạch dự kiến, `EXPLAIN DELETE …` không có `ANALYZE` cũng an toàn."
+          },
+          {
+            "text": "Không thể xem kế hoạch của `DELETE`",
+            "why": "A xóa dữ liệu thật. Nếu chỉ cần kế hoạch dự kiến, `EXPLAIN DELETE …` không có `ANALYZE` cũng an toàn."
+          },
+          {
+            "text": "Chạy `DELETE` trước, rồi `EXPLAIN ANALYZE`",
+            "why": "A xóa dữ liệu thật. Nếu chỉ cần kế hoạch dự kiến, `EXPLAIN DELETE …` không có `ANALYZE` cũng an toàn."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Đọc một kế hoạch có hai điều kiện",
+        "task": [
+          {
+            "text": "Xem kế hoạch dự kiến của câu truy vấn tìm các phụ kiện điện tử (nhóm 7) có giá dưới 500. Trong kế hoạch, điều kiện lọc được áp dụng ở thao tác nào, và bộ tối ưu ước tính bao nhiêu dòng? Sau đó, dùng `EXPLAIN ANALYZE` để biết số dòng thực tế."
+          }
+        ],
+        "tables": [],
+        "hint": "tìm dòng `Filters` và con số có dấu `~`.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "EXPLAIN\nSELECT product_name, price\nFROM products\nWHERE category_id = 7 AND price < 500;",
+            "run": false
+          },
+          {
+            "text": "**Kế hoạch thực thi**"
+          },
+          {
+            "plain": "╭─ Projection ────────────────╮\n│ Projections: product_name,  │\n│              price          │\n│ ~4 rows                     │\n╰──────────────┬──────────────╯\n╭─ Seq Scan ───┴──────────────╮\n│ Table: memory.main.products │\n│ Type: Sequential Scan       │\n│ Projections: price,         │\n│              product_name   │\n│ Filters: category_id = 7,   │\n│          price < 500        │\n│ ~4 rows                     │\n╰─────────────────────────────╯"
+          },
+          {
+            "sql": "EXPLAIN ANALYZE\nSELECT product_name, price\nFROM products\nWHERE category_id = 7 AND price < 500;",
+            "run": false
+          },
+          {
+            "text": "**Kế hoạch thực thi**"
+          },
+          {
+            "plain": "╭─ Projection ────────────────╮\n│ Projections: product_name,  │\n│              price          │\n│ 4 rows                      │\n╰──────────────┒┎─────────────╯\n╭─ Table Scan ─┚┖─────────────╮\n│ Table: memory.main.products │\n│ Type: Sequential Scan       │\n│ Projections: price,         │\n│              product_name   │\n│ Filters: category_id = 7,   │\n│          price < 500        │\n│ Row Groups Scanned: 1 / 1   │\n│ 4 rows                      │\n╰─────────────────────────────╯"
+          },
+          {
+            "text": "Cả hai điều kiện đều nằm trong `Filters` của thao tác đọc bảng, nghĩa là cả hai được áp dụng ngay lúc đọc. Bộ tối ưu ước tính khoảng 4 dòng, và lần này ước tính đúng: thực tế cũng là 4 dòng."
+          }
+        ]
+      },
+      {
+        "title": "Bao nhiêu dòng đi qua phép nối?",
+        "task": [
+          {
+            "text": "Câu truy vấn sau đếm số đơn của mỗi nhân viên phụ trách. Dùng `EXPLAIN ANALYZE` để trả lời: có bao nhiêu dòng được đọc từ `orders`, bao nhiêu dòng đi ra khỏi phép nối, và vì sao hai con số đó khác nhau?"
+          },
+          {
+            "sql": "SELECT e.full_name, COUNT(*) AS so_don\nFROM orders o\nJOIN employees e ON e.employee_id = o.employee_id\nGROUP BY e.full_name;"
+          }
+        ],
+        "tables": [],
+        "hint": "nhớ lại rằng đơn đặt qua website không có nhân viên phụ trách.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "EXPLAIN ANALYZE\nSELECT e.full_name, COUNT(*) AS so_don\nFROM orders o\nJOIN employees e ON e.employee_id = o.employee_id\nGROUP BY e.full_name;",
+            "run": false
+          },
+          {
+            "text": "**Kế hoạch thực thi**"
+          },
+          {
+            "plain": "╭─ Hash Group By ───────────────────────╮\n│ Groups: #0                            │\n│ Aggregates: count_star()              │\n│ 4 rows                                │\n╰───────────────────┒┎──────────────────╯\n╭─ Projection ──────┚┖──────────────────╮\n│ Projections: full_name                │\n│ 29 rows                               │\n╰───────────────────┒┎──────────────────╯\n╭─ Hash Join ───────┚┖──────────────────╮\n│ Join Type: INNER                      │\n│ Conditions: employee_id = employee_id │\n│ 29 rows                               │\n╰───────────────────┰┰──────────────────╯\n                    ┃┠───────────────────────────────────────────╮\n╭─ Table Scan ──────┚┖──────────────────╮  ╭─ Table Scan ────────┴─────────────────────╮\n│ Table: memory.main.orders             │  │ Table: memory.main.employees              │\n│ Type: Sequential Scan                 │  │ Type: Sequential Scan                     │\n│ Projections: employee_id              │  │ Projections: employee_id, full_name       │\n│ Row Groups Scanned: 1 / 1             │  │ Filters:                                  │\n│ 38 rows                               │  │ (employee_id >= 6) AND (employee_id <= 9) │\n╰───────────────────────────────────────╯  │ Row Groups Scanned: 1 / 1                 │\n                                           │ 4 rows                                    │\n                                           ╰───────────────────────────────────────────╯"
+          },
+          {
+            "text": "Cả 38 đơn hàng được đọc, nhưng chỉ 29 dòng đi ra khỏi phép nối: 9 đơn có `employee_id` là `NULL`, và `NULL` không khớp với nhân viên nào trong một phép nối bên trong. Sau đó, 29 dòng được gộp thành 4 nhóm, ứng với 4 nhân viên kinh doanh có đơn. Để ý cả điều kiện mà bộ tối ưu tự thêm vào khi đọc `employees`: chỉ những nhân viên có mã từ 6 đến 9, khoảng mã nhân viên xuất hiện trong `orders`."
+          }
+        ]
+      },
+      {
+        "title": "Xem kế hoạch của một câu UPDATE mà không sửa dữ liệu",
+        "task": [
+          {
+            "text": "Bạn định tăng giá 10 cho mọi sản phẩm thuộc nhóm Áo (nhóm 4), nhưng trước tiên muốn biết câu lệnh sẽ sửa bao nhiêu dòng và hệ quản trị đọc bảng ra sao. Hãy xem kế hoạch thực tế của câu `UPDATE`, rồi bảo đảm rằng không giá nào bị thay đổi."
+          }
+        ],
+        "tables": [],
+        "hint": "transaction và `ROLLBACK`; kiểm tra lại giá của một sản phẩm nhóm 4 sau đó.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "BEGIN TRANSACTION;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "EXPLAIN ANALYZE\nUPDATE products SET price = price + 10 WHERE category_id = 4;",
+            "run": false
+          },
+          {
+            "text": "**Kế hoạch thực thi**"
+          },
+          {
+            "plain": "╭─ Update ────────────────────╮\n│ 1 row                       │\n╰──────────────┒┎─────────────╯\n╭─ Projection ─┚┖─────────────╮\n│ Projections: price + 10,    │\n│              rowid          │\n│ 4 rows                      │\n╰──────────────┒┎─────────────╯\n╭─ Table Scan ─┚┖─────────────╮\n│ Table: memory.main.products │\n│ Type: Index Scan            │\n│ Projections: price          │\n│ Filters: category_id = 4    │\n│ Row Groups Scanned: 0 / 1   │\n│ 4 rows                      │\n╰─────────────────────────────╯"
+          },
+          {
+            "sql": "ROLLBACK;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT price FROM products WHERE product_id = 1;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["price"], ["150"]],
+            "result": true
+          },
+          {
+            "text": "Kế hoạch cho thấy 4 dòng được đọc rồi chuyển lên cho thao tác `Update` (hộp này ghi `1 row`, là dòng chứa số dòng đã sửa), và lần này hệ quản trị đọc bảng bằng *Index Scan*: trong môi trường học, mỗi khóa ngoại đi kèm một index, và `category_id` là một khóa ngoại. Sau `ROLLBACK`, áo thun nam basic vẫn giá 150 như cũ."
+          }
+        ]
+      }
+    ]
+  }
+}

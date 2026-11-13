@@ -1,0 +1,158 @@
+.sql-editor {
+  --syntax-keyword: #245f9c;
+  --syntax-fn: #7952a8;
+  --syntax-table: #136e75;
+  --syntax-column: #354b60;
+  --syntax-string: #347452;
+  --syntax-number: #a45123;
+}
+:root[data-theme="dark"] .sql-editor {
+  --syntax-keyword: #9dc6fa;
+  --syntax-fn: #d2b2ff;
+  --syntax-table: #79d5ce;
+  --syntax-column: #d9e3ee;
+  --syntax-string: #a6d6ae;
+  --syntax-number: #efb17d;
+}
+.sql-editor .cm-panels {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.sql-format-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+:root .sql-editor .sql-format-toolbar .sql-format-button,
+:root .exercise-editor-tools .sql-format-toolbar .sql-format-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  min-height: 26px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font: 500 11px / 1.4 var(--font-body);
+}
+.sql-format-external {
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+.sql-format-external .sql-format-error:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  width: min(280px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.sql-format-error {
+  flex-basis: 100%;
+  color: var(--muted);
+  font: 12px / 1.5 var(--font-body);
+}
+.sql-editor .cm-content :is(.cm-sql-function, .cm-sql-function span) {
+  color: var(--syntax-fn);
+  font-weight: 600;
+}
+.sql-editor .cm-content :is(.cm-sql-table, .cm-sql-table span) {
+  color: var(--syntax-table);
+}
+.sql-editor .cm-content :is(.cm-sql-column, .cm-sql-column span) {
+  color: var(--syntax-column);
+}
+.sql-editor .cm-gutter.cm-foldGutter {
+  /* CodeMirror gives its gutters display:flex !important. */
+  display: none !important;
+}
+/* Include the editor and tooltip classes so these rules override CodeMirror's
+   injected base theme as well as the shared editor tooltip theme. */
+.sql-editor .cm-editor .cm-tooltip.cm-tooltip-autocomplete {
+  width: min(300px, calc(100vw - 32px));
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+.sql-editor .cm-editor .cm-tooltip-autocomplete > ul {
+  max-height: 240px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  font: 12px / 1.5 var(--font-sql);
+  overscroll-behavior: contain;
+}
+.sql-editor .cm-editor .cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  color: var(--text);
+  cursor: pointer;
+}
+.sql-editor .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--text) 8%, var(--panel));
+  color: var(--text);
+  box-shadow: none;
+}
+.sql-editor .cm-editor .cm-completionLabel {
+  min-width: 0;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sql-editor .cm-editor .cm-completionMatchedText {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sql-editor .cm-editor .cm-completionDetail {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--muted);
+  font: 12px / 1.5 var(--font-body);
+}
+/* No type letters before a suggestion (K, a, #): the detail on the right already says
+   "Table" or the column's type, and a keyword reads as one. */
+.sql-editor .cm-editor .cm-completionIcon {
+  display: none;
+}
+.sql-editor .cm-editor .cm-tooltip.cm-completionInfo {
+  max-width: min(260px, 80vw);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--muted);
+  font: 12px / 1.6 var(--font-body);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
+}
+@media (max-width: 600px) {
+  /* The side description would overlap the list on narrow screens. Types remain
+     visible in each row; full descriptions are also in the exercise's schema. */
+  .sql-editor .cm-editor .cm-tooltip.cm-completionInfo {
+    display: none;
+  }
+}
+
+/* The line a query error points at. */
+.sql-editor .cm-editor .cm-error-line {
+  background: color-mix(in srgb, var(--color-error, #e69d95) 22%, transparent);
+  box-shadow: inset 3px 0 var(--color-error, #e69d95);
+}

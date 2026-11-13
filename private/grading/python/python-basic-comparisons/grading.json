@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-comparisons",
+  "exercises": {
+    "python-basic-comparisons-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "15\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "14\n",
+          "expected_stdout": "False\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Để ý chữ “ít nhất”. Dùng `>= 15`."
+      },
+      "explanation_en": {
+        "summary": "Notice “at least.” Use `>= 15`."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-comparisons-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Lớn hơn là so sánh nghiêm ngặt.",
+      "explanation_en": "Greater-than is strict.",
+      "wrong_option_reasons": {
+        "b": "Dùng >= để chấp nhận bằng.",
+        "c": "Phép so sánh trả Boolean."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Use >= to include equality.",
+        "c": "Comparisons return Booleans."
+      }
+    }
+  }
+}

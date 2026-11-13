@@ -1,0 +1,524 @@
+{
+  "unit": "advanced-04",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Bảng khuyến mãi mới chạy được một tuần thì yêu cầu thay đổi đã đến. Bộ phận marketing muốn biết mỗi chương trình áp dụng cho kênh nào: online, cửa hàng hay cả hai. Cột `phan_tram_giam` nên đổi tên thành `muc_giam` cho ngắn gọn. Một bảng tạm dùng để thử nghiệm cần được xóa đi. Và bảng gắn khuyến mãi cho sản phẩm, vốn được tạo vội từ một câu `SELECT`, đang thiếu cả khóa chính lẫn khóa ngoại."
+      },
+      {
+        "text": "Bạn có thể xóa bảng đi và tạo lại từ đầu, nhưng như thế sẽ mất toàn bộ dữ liệu. `ALTER TABLE` cho phép **sửa cấu trúc** của một bảng đang có dữ liệu. Còn `DROP TABLE` xóa hẳn một bảng, và vì không thể hoàn tác, nó cần được dùng một cách cẩn thận."
+      },
+      {
+        "heading": "Chuẩn bị dữ liệu"
+      },
+      {
+        "sql": "CREATE TABLE khuyen_mai (\n    ma_km           INTEGER PRIMARY KEY,\n    ten_km          VARCHAR,\n    ngay_bat_dau    DATE,\n    ngay_ket_thuc   DATE,\n    phan_tram_giam  DECIMAL(5, 2)\n);\n\nINSERT INTO khuyen_mai VALUES\n    (1, 'Mừng năm mới', DATE '2026-01-01', DATE '2026-01-15', 10),\n    (2, 'Xả hàng cuối mùa', DATE '2026-03-01', DATE '2026-03-31', 25);\n\nCREATE TABLE gan_km AS\nSELECT 1 AS ma_km, 6 AS product_id\nUNION ALL SELECT 1, 7\nUNION ALL SELECT 2, 1;",
+        "run": false
+      },
+      {
+        "heading": "Thêm cột"
+      },
+      {
+        "text": "`ALTER TABLE … ADD COLUMN` thêm một cột mới vào cuối bảng. Những dòng đã có sẽ nhận giá trị `DEFAULT` của cột nếu bạn khai báo, hoặc `NULL` nếu không:"
+      },
+      {
+        "sql": "ALTER TABLE khuyen_mai ADD COLUMN kenh VARCHAR DEFAULT 'tất cả';",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "SELECT ma_km, ten_km, kenh FROM khuyen_mai ORDER BY ma_km;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ma_km", "ten_km", "kenh"],
+          ["1", "Mừng năm mới", "tất cả"],
+          ["2", "Xả hàng cuối mùa", "tất cả"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Hai chương trình đã có tự động nhận giá trị `'tất cả'`. Những chương trình thêm sau cũng nhận giá trị này, trừ khi bạn ghi rõ một kênh khác."
+      },
+      {
+        "text": "Còn nếu cột mới **bắt buộc** phải có giá trị, khai báo `NOT NULL` mà không có `DEFAULT`, thì sao?"
+      },
+      {
+        "sql": "ALTER TABLE khuyen_mai ADD COLUMN nguoi_phu_trach VARCHAR NOT NULL;",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Constraint Error: NOT NULL constraint failed: khuyen_mai.nguoi_phu_trach"
+      },
+      {
+        "text": "Câu lệnh bị từ chối: hai dòng đã có sẽ nhận giá trị `NULL` cho cột mới, và điều đó vi phạm chính ràng buộc vừa khai báo. Muốn thêm một cột bắt buộc vào một bảng đã có dữ liệu, hãy cho nó một giá trị mặc định, hoặc thêm cột cho phép `NULL`, điền dữ liệu cho mọi dòng, rồi mới đặt `NOT NULL`."
+      },
+      {
+        "heading": "Đổi tên và xóa cột"
+      },
+      {
+        "sql": "ALTER TABLE khuyen_mai RENAME COLUMN phan_tram_giam TO muc_giam;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "`RENAME COLUMN` chỉ đổi tên, dữ liệu trong cột giữ nguyên. Nhưng hãy nhớ: mọi câu lệnh, báo cáo hay ứng dụng đang dùng tên cũ `phan_tram_giam` sẽ **hỏng** ngay sau lệnh này. Đổi tên thì dễ; tìm và sửa mọi nơi đang dùng tên cũ mới là phần khó."
+      },
+      {
+        "text": "Xóa một cột cũng chỉ cần một dòng, và cột đó mất cùng toàn bộ dữ liệu của nó:"
+      },
+      {
+        "sql": "ALTER TABLE tên_bảng DROP COLUMN tên_cột;",
+        "run": false
+      },
+      {
+        "sql": "DESCRIBE khuyen_mai;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["column_name", "column_type", "null", "key", "default", "extra"],
+          ["ma_km", "INTEGER", "NO", "PRI", "NULL", "NULL"],
+          ["ten_km", "VARCHAR", "YES", "NULL", "NULL", "NULL"],
+          ["ngay_bat_dau", "DATE", "YES", "NULL", "NULL", "NULL"],
+          ["ngay_ket_thuc", "DATE", "YES", "NULL", "NULL", "NULL"],
+          ["muc_giam", "DECIMAL(5,2)", "YES", "NULL", "NULL", "NULL"],
+          ["kenh", "VARCHAR", "YES", "NULL", "'tất cả'", "NULL"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Bảng giờ có cột `muc_giam` thay cho `phan_tram_giam`, và có thêm cột `kenh` với giá trị mặc định `'tất cả'`."
+      },
+      {
+        "heading": "Thêm khóa chính và khóa ngoại cho bảng đã có"
+      },
+      {
+        "text": "Bảng `gan_km` được tạo bằng `CREATE TABLE … AS SELECT`, nên không có ràng buộc nào, như bạn đã biết từ bài A02. Thêm khóa chính cho nó:"
+      },
+      {
+        "sql": "ALTER TABLE gan_km ADD PRIMARY KEY (ma_km, product_id);",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "Câu lệnh thành công vì dữ liệu hiện có không có cặp nào trùng. Nếu đã có sẵn hai dòng giống nhau, hệ thống sẽ từ chối, và bạn phải xử lý dữ liệu trùng trước, việc bạn sẽ học ở bài A19."
+      },
+      {
+        "text": "Còn khóa ngoại thì sao?"
+      },
+      {
+        "sql": "ALTER TABLE gan_km ADD FOREIGN KEY (ma_km) REFERENCES khuyen_mai (ma_km);",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Not implemented Error: No support for adding FOREIGN_KEY constraints with ALTER TABLE"
+      },
+      {
+        "text": "Môi trường học không hỗ trợ thêm khóa ngoại bằng `ALTER TABLE`. Trên PostgreSQL, MySQL hay SQL Server, câu lệnh này chạy được bình thường. Ở đây, bạn cần làm theo cách vòng, gồm bốn bước: **đổi tên** bảng cũ, **tạo bảng mới** với đúng tên cũ và đầy đủ ràng buộc, **chép dữ liệu** sang, rồi **xóa bảng cũ**."
+      },
+      {
+        "sql": "ALTER TABLE gan_km RENAME TO gan_km_cu;\n\nCREATE TABLE gan_km (\n    ma_km       INTEGER REFERENCES khuyen_mai (ma_km),\n    product_id  INTEGER REFERENCES products (product_id),\n    PRIMARY KEY (ma_km, product_id)\n);\n\nINSERT INTO gan_km\nSELECT ma_km, product_id FROM gan_km_cu;\n\nDROP TABLE gan_km_cu;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "`INSERT INTO … SELECT` chép mọi dòng của bảng cũ sang bảng mới; bạn sẽ học kỹ câu lệnh này ở bài A07. Đổi tên bảng cũ **trước** giúp bảng mới mang đúng cái tên mà mọi câu lệnh khác đang dùng, nên không phải đổi tên một bảng đã có khóa ngoại. Một lợi ích phụ của cách làm này: nếu dữ liệu cũ có dòng nào vi phạm khóa ngoại, bước chép sẽ báo lỗi, và bạn phát hiện ra vấn đề trước khi xóa bảng cũ."
+      },
+      {
+        "sql": "SELECT * FROM gan_km ORDER BY ma_km, product_id;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["ma_km", "product_id"], ["1", "6"], ["1", "7"], ["2", "1"]],
+        "result": true
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem kỹ chuyện gì xảy ra với từng dòng khi bạn thêm một cột có giá trị mặc định:"
+      },
+      {
+        "sql": "ALTER TABLE khuyen_mai ADD COLUMN uu_tien INTEGER DEFAULT 0;",
+        "run": false
+      },
+      {
+        "text": "**Bước 1 – Kiểm tra cấu trúc.** Bảng chưa có cột nào tên `uu_tien`, và kiểu `INTEGER` hợp lệ."
+      },
+      {
+        "text": "**Bước 2 – Thêm cột vào cuối bảng.** Mọi dòng đang có nhận giá trị mặc định 0."
+      },
+      {
+        "text": "**Bước 3 – Ghi nhận giá trị mặc định cho tương lai.** Những dòng thêm sau, nếu không ghi rõ `uu_tien`, cũng nhận 0."
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ma_km", "ten_km", "uu_tien"],
+          ["1", "Mừng năm mới", "0"],
+          ["2", "Xả hàng cuối mùa", "0"]
+        ]
+      },
+      {
+        "heading": "Xóa bảng an toàn"
+      },
+      {
+        "text": "`DROP TABLE` xóa cả cấu trúc lẫn dữ liệu của một bảng, và **không có lệnh nào hoàn tác**. Vài thói quen giúp bạn tránh những sự cố khó cứu vãn:"
+      },
+      {
+        "text": "**Sao lưu trước khi xóa.** Một câu `CREATE TABLE … AS SELECT` là đủ để giữ lại một bản sao dữ liệu:"
+      },
+      {
+        "sql": "CREATE TABLE khuyen_mai_sao_luu AS SELECT * FROM khuyen_mai;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["Count"], ["2"]],
+        "result": true
+      },
+      {
+        "text": "**Xóa bảng con trước bảng cha.** Như bạn đã thấy ở bài A03, một bảng đang được khóa ngoại tham chiếu không thể bị xóa:"
+      },
+      {
+        "sql": "DROP TABLE khuyen_mai;",
+        "run": false,
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Catalog Error: Could not drop the table because this table is main key table of the table \"gan_km\""
+      },
+      {
+        "text": "Trong môi trường học, chính việc **đổi tên** một bảng đang được tham chiếu cũng bị chặn, trong khi PostgreSQL cho phép và tự cập nhật các khóa ngoại. Muốn xóa `khuyen_mai`, bạn phải xóa `gan_km` trước."
+      },
+      {
+        "text": "**Dùng `IF EXISTS` trong các đoạn lệnh chạy lại nhiều lần.** `DROP TABLE IF EXISTS tên_bảng;` không báo lỗi nếu bảng không tồn tại. Nhưng chính vì không báo lỗi, nó cũng không cảnh báo bạn nếu gõ nhầm tên bảng."
+      },
+      {
+        "sql": "DROP TABLE gan_km;\nDROP TABLE khuyen_mai;",
+        "run": false
+      },
+      {
+        "text": "✓ Lệnh chạy thành công."
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_dong_con_lai FROM khuyen_mai_sao_luu;",
+        "run": false
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dong_con_lai"], ["2"]],
+        "result": true
+      },
+      {
+        "text": "Hai bảng đã được xóa theo đúng thứ tự, và nhờ bản sao lưu, hai chương trình khuyến mãi vẫn còn đó nếu cần khôi phục."
+      },
+      {
+        "note": "**Lưu ý.** Trên một database đang phục vụ ứng dụng thật, việc thay đổi cấu trúc thường không được làm bằng tay. Người ta viết các thay đổi thành những đoạn lệnh có đánh số thứ tự (thường gọi là **migration**), kiểm tra trên một bản sao của database trước, rồi mới chạy trên database thật. Mỗi đoạn lệnh nên có cả phần \"làm\" lẫn phần \"hoàn tác\"."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`ALTER TABLE` và `DROP TABLE` thay đổi cấu trúc của database, nên cần được dùng có kế hoạch:"
+      },
+      {
+        "text": "- `ADD COLUMN` thêm cột; dòng đã có nhận giá trị `DEFAULT`, hoặc `NULL` nếu không khai báo;\n- thêm cột `NOT NULL` không có `DEFAULT` vào một bảng đã có dữ liệu sẽ bị từ chối;\n- `RENAME COLUMN`, `DROP COLUMN` và `RENAME TO` đổi tên cột, xóa cột và đổi tên bảng; mọi câu lệnh đang dùng tên cũ sẽ hỏng;\n- `ADD PRIMARY KEY` chạy được khi dữ liệu không trùng; trong môi trường học, muốn thêm khóa ngoại phải tạo lại bảng, chép dữ liệu, xóa bảng cũ và đổi tên;\n- `DROP TABLE` không hoàn tác được: hãy sao lưu trước, xóa bảng con trước bảng cha, và cẩn thận với `IF EXISTS`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `khuyen_mai` có 2 dòng. Sau câu lệnh `ALTER TABLE khuyen_mai ADD COLUMN ghi_chu VARCHAR;`, cột `ghi_chu` của hai dòng đó có giá trị gì?",
+        "options": [
+          {
+            "text": "Chuỗi rỗng `''`",
+            "why": "Không có `DEFAULT`, những dòng đã có nhận `NULL` cho cột mới."
+          },
+          {
+            "text": "`NULL`",
+            "correct": true,
+            "why": "Không có `DEFAULT`, những dòng đã có nhận `NULL` cho cột mới."
+          },
+          {
+            "text": "`'ghi_chu'`",
+            "why": "Không có `DEFAULT`, những dòng đã có nhận `NULL` cho cột mới."
+          },
+          {
+            "text": "Câu lệnh báo lỗi vì bảng đã có dữ liệu",
+            "why": "Không có `DEFAULT`, những dòng đã có nhận `NULL` cho cột mới."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào sẽ bị từ chối khi bảng `khuyen_mai` đã có dữ liệu?",
+        "options": [
+          {
+            "text": "`ALTER TABLE khuyen_mai ADD COLUMN kenh VARCHAR DEFAULT 'online';`",
+            "why": "Những dòng đã có sẽ nhận `NULL` cho cột mới, vi phạm `NOT NULL`."
+          },
+          {
+            "text": "`ALTER TABLE khuyen_mai ADD COLUMN ma_nv INTEGER NOT NULL;`",
+            "correct": true,
+            "why": "Những dòng đã có sẽ nhận `NULL` cho cột mới, vi phạm `NOT NULL`."
+          },
+          {
+            "text": "`ALTER TABLE khuyen_mai ADD COLUMN ghi_chu VARCHAR;`",
+            "why": "Những dòng đã có sẽ nhận `NULL` cho cột mới, vi phạm `NOT NULL`."
+          },
+          {
+            "text": "`ALTER TABLE khuyen_mai ADD COLUMN uu_tien INTEGER DEFAULT 0;`",
+            "why": "Những dòng đã có sẽ nhận `NULL` cho cột mới, vi phạm `NOT NULL`."
+          }
+        ]
+      },
+      {
+        "question": "Sau khi chạy `ALTER TABLE products RENAME COLUMN price TO gia;`, điều gì xảy ra với câu lệnh `SELECT price FROM products;` đã được lưu trong một báo cáo?",
+        "options": [
+          {
+            "text": "Vẫn chạy bình thường",
+            "why": "Đổi tên cột làm hỏng mọi câu lệnh đang dùng tên cũ. Đó là lý do đổi tên cột cần được lên kế hoạch."
+          },
+          {
+            "text": "Báo lỗi, vì cột `price` không còn tồn tại",
+            "correct": true,
+            "why": "Đổi tên cột làm hỏng mọi câu lệnh đang dùng tên cũ. Đó là lý do đổi tên cột cần được lên kế hoạch."
+          },
+          {
+            "text": "Trả về toàn `NULL`",
+            "why": "Đổi tên cột làm hỏng mọi câu lệnh đang dùng tên cũ. Đó là lý do đổi tên cột cần được lên kế hoạch."
+          },
+          {
+            "text": "Tự động được sửa thành `SELECT gia FROM products;`",
+            "why": "Đổi tên cột làm hỏng mọi câu lệnh đang dùng tên cũ. Đó là lý do đổi tên cột cần được lên kế hoạch."
+          }
+        ]
+      },
+      {
+        "question": "Trong môi trường học, cách nào để thêm khóa ngoại cho một bảng đã có dữ liệu?",
+        "options": [
+          {
+            "text": "`ALTER TABLE … ADD FOREIGN KEY …`",
+            "why": "A chạy được trên PostgreSQL, MySQL hay SQL Server, nhưng chưa được hỗ trợ trong môi trường học."
+          },
+          {
+            "text": "Đổi tên bảng cũ, tạo bảng mới có khóa ngoại với tên cũ, chép dữ liệu sang bằng `INSERT … SELECT`, rồi xóa bảng cũ",
+            "correct": true,
+            "why": "A chạy được trên PostgreSQL, MySQL hay SQL Server, nhưng chưa được hỗ trợ trong môi trường học."
+          },
+          {
+            "text": "`ALTER TABLE … ADD PRIMARY KEY …`",
+            "why": "A chạy được trên PostgreSQL, MySQL hay SQL Server, nhưng chưa được hỗ trợ trong môi trường học."
+          },
+          {
+            "text": "Không có cách nào",
+            "why": "A chạy được trên PostgreSQL, MySQL hay SQL Server, nhưng chưa được hỗ trợ trong môi trường học."
+          }
+        ]
+      },
+      {
+        "question": "Bảng `orders` được bảng `order_items` tham chiếu bằng khóa ngoại. Thứ tự nào xóa được cả hai bảng?",
+        "options": [
+          {
+            "text": "`DROP TABLE orders;` rồi `DROP TABLE order_items;`",
+            "why": "Bảng con phải bị xóa trước, để không còn tham chiếu nào tới bảng cha."
+          },
+          {
+            "text": "`DROP TABLE order_items;` rồi `DROP TABLE orders;`",
+            "correct": true,
+            "why": "Bảng con phải bị xóa trước, để không còn tham chiếu nào tới bảng cha."
+          },
+          {
+            "text": "Thứ tự nào cũng được",
+            "why": "Bảng con phải bị xóa trước, để không còn tham chiếu nào tới bảng cha."
+          },
+          {
+            "text": "Không xóa được bảng có khóa ngoại",
+            "why": "Bảng con phải bị xóa trước, để không còn tham chiếu nào tới bảng cha."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Bổ sung thông tin cho nhà cung cấp",
+        "task": [
+          {
+            "text": "Tạo một bản sao của bảng `suppliers` tên là `ncc` (chỉ cần dữ liệu, không cần ràng buộc). Sau đó: thêm cột `trang_thai` với giá trị mặc định `'đang hợp tác'`; đổi tên cột `contact_name` thành `nguoi_lien_he`; và thêm khóa chính trên `supplier_id`. Cuối cùng, xem lại `supplier_id`, `supplier_name`, `nguoi_lien_he` và `trang_thai` của mọi nhà cung cấp, sắp theo `supplier_id`."
+          }
+        ],
+        "tables": [],
+        "hint": "bốn câu lệnh, theo đúng thứ tự đề bài.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE ncc AS SELECT * FROM suppliers;\n\nALTER TABLE ncc ADD COLUMN trang_thai VARCHAR DEFAULT 'đang hợp tác';\n\nALTER TABLE ncc RENAME COLUMN contact_name TO nguoi_lien_he;\n\nALTER TABLE ncc ADD PRIMARY KEY (supplier_id);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT supplier_id, supplier_name, nguoi_lien_he, trang_thai\nFROM ncc\nORDER BY supplier_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["supplier_id", "supplier_name", "nguoi_lien_he", "trang_thai"],
+              ["1", "Công ty May Việt", "Nguyễn Thị Hoa", "đang hợp tác"],
+              ["2", "Điện máy Sao Mai", "Trần Văn Bình", "đang hợp tác"],
+              ["3", "Gia dụng An Phú", "Lê Văn Cường", "đang hợp tác"],
+              ["4", "Phụ kiện Tân Tiến", "Phạm Thị Dung", "đang hợp tác"],
+              ["5", "Thời trang Lụa Xanh", "Hoàng Thị Yến", "đang hợp tác"],
+              ["6", "Linh kiện Bắc Hà", "NULL", "đang hợp tác"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Sáu nhà cung cấp, mỗi nhà cung cấp có trạng thái mặc định. Khóa chính thêm được vì `supplier_id` vốn đã duy nhất trong dữ liệu gốc. Làm thử trên một bản sao như thế này là cách an toàn để tập dượt mọi thay đổi cấu trúc trước khi đụng vào bảng thật."
+          }
+        ]
+      },
+      {
+        "title": "Thêm khóa ngoại cho bảng tạm",
+        "task": [
+          {
+            "text": "Bảng `ton_kho` dưới đây được tạo vội từ một câu `SELECT`, nên không có ràng buộc nào. Hãy biến nó thành một bảng, vẫn tên là `ton_kho`, có khóa chính trên `product_id` **và** khóa ngoại tham chiếu tới `products`, mà không mất dữ liệu."
+          },
+          {
+            "sql": "CREATE TABLE ton_kho AS\nSELECT product_id, stock AS so_luong_ton\nFROM products\nWHERE stock > 100;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["Count"], ["5"]],
+            "result": true
+          }
+        ],
+        "tables": [],
+        "hint": "trong môi trường học, khóa ngoại không thêm được bằng `ALTER TABLE`; hãy làm theo bốn bước của bài: đổi tên, tạo mới, chép, xóa.",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "ALTER TABLE ton_kho RENAME TO ton_kho_cu;\n\nCREATE TABLE ton_kho (\n    product_id    INTEGER PRIMARY KEY REFERENCES products (product_id),\n    so_luong_ton  INTEGER\n);\n\nINSERT INTO ton_kho\nSELECT product_id, so_luong_ton FROM ton_kho_cu;\n\nDROP TABLE ton_kho_cu;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT * FROM ton_kho ORDER BY product_id;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_id", "so_luong_ton"],
+              ["1", "120"],
+              ["9", "200"],
+              ["10", "150"],
+              ["11", "300"],
+              ["17", "500"]
+            ],
+            "result": true
+          },
+          {
+            "text": "Năm sản phẩm có tồn kho trên 100 đã được chép sang bảng mới. Một cột có thể vừa là khóa chính vừa là khóa ngoại, như `product_id` ở đây: mỗi sản phẩm có tối đa một dòng tồn kho, và sản phẩm đó phải có thật. Thử thêm một dòng cho sản phẩm 99, bạn sẽ thấy khóa ngoại mới đã có hiệu lực."
+          }
+        ]
+      },
+      {
+        "title": "Dọn dẹp theo đúng thứ tự",
+        "task": [
+          {
+            "text": "Bảng `kho` dưới đây là bảng cha, còn `vi_tri_ke` tham chiếu tới nó. Hãy sao lưu dữ liệu của cả hai bảng, rồi xóa cả hai bảng gốc. Kiểm tra rằng hai bản sao lưu vẫn còn đủ dữ liệu."
+          },
+          {
+            "sql": "CREATE TABLE kho (ma_kho INTEGER PRIMARY KEY, ten_kho VARCHAR);\nCREATE TABLE vi_tri_ke (\n    ma_ke   INTEGER PRIMARY KEY,\n    ma_kho  INTEGER REFERENCES kho (ma_kho)\n);\nINSERT INTO kho VALUES (1, 'Kho Đà Nẵng');\nINSERT INTO vi_tri_ke VALUES (101, 1), (102, 1);",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công · 2 dòng bị ảnh hưởng."
+          }
+        ],
+        "tables": [],
+        "hint": "bảng nào phải xóa trước?",
+        "worked": true,
+        "solution": [
+          {
+            "sql": "CREATE TABLE kho_sao_luu AS SELECT * FROM kho;\nCREATE TABLE vi_tri_ke_sao_luu AS SELECT * FROM vi_tri_ke;\n\nDROP TABLE vi_tri_ke;\nDROP TABLE kho;",
+            "run": false
+          },
+          {
+            "text": "✓ Lệnh chạy thành công."
+          },
+          {
+            "sql": "SELECT (SELECT COUNT(*) FROM kho_sao_luu) AS so_kho,\n       (SELECT COUNT(*) FROM vi_tri_ke_sao_luu) AS so_ke;",
+            "run": false
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_kho", "so_ke"], ["1", "2"]],
+            "result": true
+          },
+          {
+            "text": "Một kho và hai kệ đã được sao lưu trước khi xóa. Nếu xóa `kho` trước, câu lệnh sẽ bị chặn vì `vi_tri_ke` còn tham chiếu tới nó. Để ý rằng hai bản sao lưu không có khóa chính hay khóa ngoại: nếu cần khôi phục, bạn sẽ phải tạo lại các bảng với đầy đủ ràng buộc, rồi chép dữ liệu từ bản sao lưu về."
+          }
+        ]
+      }
+    ]
+  }
+}

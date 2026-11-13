@@ -3,6 +3,7 @@
  *  keeps. Everything is read from the step data DuckDB produced. */
 import type { Step } from "./api";
 import { stepDetail, stepKeyword } from "./clause";
+import { speaking, t } from "./lang";
 import { keptCount } from "./stepView";
 
 const SYMBOLS: [RegExp, string][] = [
@@ -51,63 +52,103 @@ export function previousInScope(steps: Step[], i: number): Step | undefined {
   return undefined;
 }
 
-function rows(n: number, word = "row"): string {
-  return `${n} ${n === 1 ? word : `${word}s`}`;
+/** "3 dòng" / "3 rows": Vietnamese has no plural; English adds its s. */
+function rows(n: number, word = t("dòng", "row")): string {
+  return speaking() === "en" && n !== 1 ? `${n} ${word}s` : `${n} ${word}`;
 }
 
-/** One plain sentence with the step's own numbers. */
+/** One plain sentence with the step's own numbers (in Vietnamese, spec 049). */
 export function stepSummary(step: Step, previous: Step | undefined): string {
   const { in: before, out } = rowsInOut(step, previous);
   const detail = stepDetail(step);
   const all = before ?? out;
   switch (step.kind) {
     case "from":
-      return `Read ${rows(out)} from ${detail}.`;
+      return t(`Đọc ${rows(out)} từ ${detail}.`, `Read ${rows(out)} from ${detail}.`);
     case "join": {
       const padded = step.row_status.filter((s) => s === "null_extended").length;
-      const made = `${stepKeyword(step)} made ${rows(out)}`;
+      const made = t(
+        `${stepKeyword(step)} tạo ra ${rows(out)}`,
+        `${stepKeyword(step)} made ${rows(out)}`,
+      );
       return padded > 0
-        ? `${made}; ${padded} found no match and ${padded === 1 ? "is" : "are"} padded with NULL.`
+        ? t(
+            `${made}; ${padded} dòng không tìm thấy dòng khớp nên được điền NULL.`,
+            `${made}; ${padded} found no match and ${padded === 1 ? "is" : "are"} padded with NULL.`,
+          )
         : `${made}.`;
     }
     case "where":
     case "qualify":
-      return `Kept ${out} of ${rows(all)}: those where ${detail} is TRUE.`;
+      return t(
+        `Giữ ${out} trong ${rows(all)}: những dòng có ${detail} là TRUE.`,
+        `Kept ${out} of ${rows(all)}: those where ${detail} is TRUE.`,
+      );
     case "having":
-      return `Kept ${out} of ${rows(all, "group")}: those where ${detail} is TRUE.`;
+      return t(
+        `Giữ ${out} trong ${rows(all, "nhóm")}: những nhóm có ${detail} là TRUE.`,
+        `Kept ${out} of ${rows(all, "group")}: those where ${detail} is TRUE.`,
+      );
     case "group":
       return step.label.startsWith("AGGREGATE")
-        ? `All ${rows(all)} form one group.`
-        : `Made ${rows(out, "group")} from ${rows(all)}.`;
+        ? t(`Cả ${rows(all)} gộp thành một nhóm.`, `All ${rows(all)} form one group.`)
+        : t(
+            `Tạo ${rows(out, "nhóm")} từ ${rows(all)}.`,
+            `Made ${rows(out, "group")} from ${rows(all)}.`,
+          );
     case "window": {
       const added = step.detail?.result_columns?.length ?? 1;
-      return `Added ${rows(added, "column")}; all ${rows(out)} stay.`;
+      return t(
+        `Thêm ${rows(added, "cột")}; cả ${rows(out)} vẫn giữ nguyên.`,
+        `Added ${rows(added, "column")}; all ${rows(out)} stay.`,
+      );
     }
     case "select":
-      return `Computed ${rows(step.columns.length, "column")} for each of the ${rows(out)}.`;
+      return t(
+        `Tính ${rows(step.columns.length, "cột")} cho mỗi dòng trong ${rows(out)}.`,
+        `Computed ${rows(step.columns.length, "column")} for each of the ${rows(out)}.`,
+      );
     case "distinct":
-      return `Removed ${rows(all - out, "duplicate row")}; ${out} remain.`;
+      return t(
+        `Bỏ ${rows(all - out, "dòng trùng")}; còn ${out} dòng.`,
+        `Removed ${rows(all - out, "duplicate row")}; ${out} remain.`,
+      );
     case "order":
-      return `Sorted the ${rows(out)} by ${detail}.`;
+      return t(`Sắp xếp ${rows(out)} theo ${detail}.`, `Sorted the ${rows(out)} by ${detail}.`);
     case "limit":
-      return `Kept ${out} of ${rows(all)}.`;
+      return t(`Giữ ${out} trong ${rows(all)}.`, `Kept ${out} of ${rows(all)}.`);
     case "per_row": {
       const inputs = step.detail?.input_count;
-      const runs = `Runs ${step.detail?.subquery ?? "the subquery"} once for each of the ${rows(step.rows.length)}`;
-      return inputs !== undefined ? `${runs} (${inputs} different inputs).` : `${runs}.`;
+      const runs = t(
+        `Chạy ${step.detail?.subquery ?? "truy vấn con"} một lần cho mỗi dòng trong ${rows(step.rows.length)}`,
+        `Runs ${step.detail?.subquery ?? "the subquery"} once for each of the ${rows(step.rows.length)}`,
+      );
+      return inputs !== undefined
+        ? t(`${runs} (${inputs} đầu vào khác nhau).`, `${runs} (${inputs} different inputs).`)
+        : `${runs}.`;
     }
     case "iterations": {
       const k = step.detail?.chosen;
       const rounds = step.detail?.rounds ?? [];
-      if (k == null) return `The starting part found ${rows(out)}; nothing to recurse on.`;
+      if (k == null)
+        return t(
+          `Phần khởi đầu tìm được ${rows(out)}; không còn gì để đệ quy.`,
+          `The starting part found ${rows(out)}; nothing to recurse on.`,
+        );
       const input = rounds[k - 1]?.added ?? 0;
       const found = rounds.filter((r) => r.round < k).reduce((n, r) => n + r.added, 0);
-      return `Round ${k} runs the recursive part on the ${rows(input)} round ${k - 1} added; ${rows(found)} found so far.`;
+      return t(
+        `Vòng ${k} chạy phần đệ quy trên ${rows(input)} mà vòng ${k - 1} thêm vào; đến giờ đã tìm được ${rows(found)}.`,
+        `Round ${k} runs the recursive part on the ${rows(input)} round ${k - 1} added; ${rows(found)} found so far.`,
+      );
     }
     case "setop":
       return out === all
-        ? `Kept all ${rows(all)} of both sides.`
-        : `Kept ${out} of the ${rows(all)} of both sides.`;
+        ? t(`Giữ cả ${rows(all)} của hai vế.`, `Kept all ${rows(all)} of both sides.`)
+        : t(
+            `Giữ ${out} trong ${rows(all)} của hai vế.`,
+            `Kept ${out} of the ${rows(all)} of both sides.`,
+          );
     default:
       return "";
   }

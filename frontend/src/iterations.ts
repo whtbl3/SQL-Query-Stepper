@@ -1,6 +1,7 @@
 /** What the iterations step of a recursive CTE shows on a round (spec 021): it grows
  *  round by round instead of giving every round's rows away at once. */
 import type { Step } from "./api";
+import { t } from "./lang";
 
 export interface RoundGroup {
   round: number;
@@ -24,8 +25,11 @@ export function roundGroups(step: Step): RoundGroup[] {
       round: r.round,
       source:
         r.round === 0
-          ? "starting part"
-          : `from round ${r.round - 1}'s ${r.read} ${r.read === 1 ? "row" : "rows"}`,
+          ? t("phần khởi đầu", "the starting part")
+          : t(
+              `từ ${r.read} dòng của vòng ${r.round - 1}`,
+              `from the ${r.read} ${r.read === 1 ? "row" : "rows"} of round ${r.round - 1}`,
+            ),
       rows: of.flatMap((k, i) => (k === r.round ? [i] : [])),
       input: chosen !== null && r.round === chosen - 1,
     }));
@@ -42,11 +46,11 @@ export function roundStrip(
     const text =
       state !== "done"
         ? state === "current"
-          ? "running"
+          ? t("đang chạy", "running")
           : "···"
         : r.added === 0 && r.round > 0
-          ? "stop"
-          : `${r.added} ${r.added === 1 ? "row" : "rows"}`;
+          ? t("dừng", "stop")
+          : t(`${r.added} dòng`, `${r.added} ${r.added === 1 ? "row" : "rows"}`);
     return { round: r.round, state, text };
   });
 }

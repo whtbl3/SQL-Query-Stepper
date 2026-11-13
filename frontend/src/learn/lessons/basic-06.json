@@ -1,67 +1,353 @@
 {
   "unit": "basic-06",
-  "draft": true,
+  "minutes": 3,
   "learn": {
     "blocks": [
       {
-        "text": "AND keeps a row only when both conditions are TRUE. OR keeps it when at least one is TRUE. NOT turns TRUE into FALSE and FALSE into TRUE."
+        "text": "Cửa hàng có 10 đơn hàng, nhưng sáng nay bộ phận chăm sóc khách hàng chỉ quan tâm đến những đơn **bị hủy**: họ muốn gọi lại cho từng khách để hỏi lý do. Ở bài trước, `SELECT` giúp bạn chọn **cột**. Giờ bạn cần chọn **dòng**: chỉ giữ lại những dòng thỏa một điều kiện. Đó là việc của mệnh đề `WHERE`, công cụ lọc dữ liệu mà bạn sẽ dùng nhiều không kém gì chính `SELECT`."
       },
       {
-        "sql": "SELECT name, department, salary\nFROM employees\nWHERE department = 'sales' AND salary >= 1500",
-        "caption": "Sales people who earn at least 1500."
+        "heading": "Cú pháp của WHERE"
       },
       {
-        "sql": "SELECT name, department\nFROM employees\nWHERE department = 'sales' OR department = 'support'",
-        "caption": "Everyone in sales or support."
+        "text": "`WHERE` đứng sau `FROM`, theo sau là một **điều kiện**:"
       },
       {
-        "sql": "SELECT name, department\nFROM employees\nWHERE NOT department = 'tech'",
-        "caption": "Everyone outside tech."
+        "sql": "SELECT cột, ...\nFROM tên_bảng\nWHERE điều_kiện;",
+        "run": false
+      },
+      {
+        "text": "Hệ thống kiểm tra điều kiện **trên từng dòng**. Dòng nào cho kết quả đúng (`TRUE`) thì được giữ lại, dòng nào sai thì bị loại."
+      },
+      {
+        "text": "Danh sách đơn bị hủy cho bộ phận chăm sóc khách hàng:"
+      },
+      {
+        "sql": "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE status = 'cancelled';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "customer_id", "order_date", "total_amount"],
+          ["6", "5", "2024-06-07", "599"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Chỉ còn 1 trong số 10 đơn."
+      },
+      {
+        "heading": "Các toán tử so sánh"
+      },
+      {
+        "text": "Điều kiện thường là một phép so sánh:"
+      },
+      {
+        "table": [
+          ["Toán tử", "Ý nghĩa", "Ví dụ"],
+          ["`=`", "bằng", "`status = 'cancelled'`"],
+          ["`<>` hoặc `!=`", "khác", "`status <> 'delivered'`"],
+          ["`<`, `>`", "nhỏ hơn, lớn hơn", "`salary > 5000`"],
+          ["`<=`, `>=`", "nhỏ hơn hoặc bằng, lớn hơn hoặc bằng", "`stock <= 10`"]
+        ]
+      },
+      {
+        "text": "**So sánh số** theo giá trị. Nhân viên có lương trên 5000 đô la:"
+      },
+      {
+        "sql": "SELECT full_name, salary\nFROM employees\nWHERE salary > 5000;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "salary"],
+          ["Grace Hopper", "12000"],
+          ["Henry Ford", "7000"],
+          ["Ada Lovelace", "7600"],
+          ["Sam Patel", "5600"]
+        ],
+        "result": true
+      },
+      {
+        "text": "**So sánh chuỗi** đòi hỏi khớp **chính xác từng ký tự**, kể cả chữ hoa và chữ thường:"
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'New York';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["full_name", "city"], ["Alice Carter", "New York"], ["'DANA·LEE·'", "New York"]],
+        "result": true
+      },
+      {
+        "text": "**So sánh ngày** theo thời gian: ngày sau \"lớn hơn\" ngày trước. Các đơn đặt từ ngày 01/10/2024 trở đi:"
+      },
+      {
+        "sql": "SELECT order_id, order_date, status\nFROM orders\nWHERE order_date >= DATE '2024-10-01';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "order_date", "status"],
+          ["8", "2024-10-21", "delivered"],
+          ["9", "2024-11-28", "shipping"],
+          ["10", "2024-12-18", "pending"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Lấy ví dụ câu lệnh tìm nhân viên lương trên 5000."
+      },
+      {
+        "text": "**Bước 1 – FROM employees.** Hệ thống lấy toàn bộ 8 nhân viên."
+      },
+      {
+        "text": "**Bước 2 – WHERE salary > 5000.** Điều kiện được kiểm tra trên từng dòng. Cột `kept` dưới đây cho thấy kết quả kiểm tra của mỗi người; chỉ những dòng `true` được giữ lại."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["employee_id", "full_name", "salary", "kept"],
+          ["1", "Grace Hopper", "12000", "true"],
+          ["2", "Henry Ford", "7000", "true"],
+          ["3", "Ada Lovelace", "7600", "true"],
+          ["4", "Lucy Grant", "3000", "false"],
+          ["5", "Ben Ortiz", "3000", "false"],
+          ["6", "Sam Patel", "5600", "true"],
+          ["7", "Nora Kim", "5000", "false"],
+          ["8", "Leo Russo", "1200", "false"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – SELECT full_name, salary.** Từ 4 dòng còn lại, hệ thống chỉ giữ hai cột cần hiển thị."
+      },
+      {
+        "text": "Thứ tự `FROM` → `WHERE` → `SELECT` mang lại hai hệ quả quan trọng."
+      },
+      {
+        "text": "**Thứ nhất, bạn có thể lọc theo cột không xuất hiện trong kết quả.** `WHERE` chạy trên bảng đầy đủ mọi cột, nên câu lệnh sau hoàn toàn hợp lệ dù `salary` không có trong `SELECT`:"
+      },
+      {
+        "sql": "SELECT full_name\nFROM employees\nWHERE salary > 5000;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["full_name"], ["Grace Hopper"], ["Henry Ford"], ["Ada Lovelace"], ["Sam Patel"]],
+        "result": true
+      },
+      {
+        "text": "**Thứ hai, alias chưa tồn tại lúc WHERE chạy.** Alias được tạo ở bước `SELECT`, tức là **sau** `WHERE`. Muốn lọc theo một biểu thức, hãy viết lại biểu thức đó trong `WHERE`:"
+      },
+      {
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees\nWHERE salary * 12 > 60000;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "annual_salary"],
+          ["Grace Hopper", "144000"],
+          ["Henry Ford", "84000"],
+          ["Ada Lovelace", "91200"],
+          ["Sam Patel", "67200"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Hai lỗi hay gặp"
+      },
+      {
+        "text": "**Sai chữ hoa chữ thường khi so sánh chuỗi.** Dữ liệu ghi `'New York'`, nên điều kiện `'new york'` không khớp dòng nào. Câu lệnh không báo lỗi, chỉ lặng lẽ trả về 0 dòng:"
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers\nWHERE city = 'new york';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["full_name", "city"]],
+        "result": true
+      },
+      {
+        "text": "*(Không có dòng nào)*"
+      },
+      {
+        "text": "Khi kết quả rỗng một cách bất ngờ, hãy kiểm tra lại cách viết giá trị trong dữ liệu. Bài B09 sẽ chỉ bạn cách so sánh không phân biệt hoa thường."
+      },
+      {
+        "text": "**Dùng alias trong WHERE.** Câu lệnh sau **chạy được** trong môi trường học, vì môi trường này \"dễ tính\" và tự hiểu alias:"
+      },
+      {
+        "sql": "SELECT full_name, salary * 12 AS annual_salary\nFROM employees\nWHERE annual_salary > 60000;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "annual_salary"],
+          ["Grace Hopper", "144000"],
+          ["Henry Ford", "84000"],
+          ["Ada Lovelace", "91200"],
+          ["Sam Patel", "67200"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Nhưng trên MySQL, PostgreSQL hay SQL Server, nó báo lỗi vì `annual_salary` chưa tồn tại ở bước `WHERE`. Hãy tập thói quen viết lại biểu thức như ở phần trên; bài B44 sẽ giải thích thêm."
+      },
+      {
+        "note": "**Trên các hệ khác.** Với cấu hình mặc định, MySQL so sánh chuỗi **không** phân biệt hoa thường (và cả dấu), nên `city = 'new york'` trên MySQL vẫn tìm ra 2 khách. PostgreSQL và môi trường học thì phân biệt. Đừng dựa vào hành vi không phân biệt hoa thường; hãy viết đúng giá trị như trong dữ liệu."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`WHERE` là bộ lọc của câu lệnh `SELECT`. Bạn đã biết:"
+      },
+      {
+        "text": "- `WHERE điều_kiện` giữ lại những dòng mà điều kiện cho kết quả đúng;\n- các toán tử so sánh: `=`, `<>` (hoặc `!=`), `<`, `>`, `<=`, `>=`;\n- số so sánh theo giá trị, ngày so sánh theo thời gian, chuỗi phải khớp chính xác từng ký tự;\n- thứ tự xử lý là `FROM` → `WHERE` → `SELECT`, nên có thể lọc theo cột không hiển thị, nhưng không nên dùng alias trong `WHERE`."
       }
     ]
   },
   "quiz": {
     "questions": [
       {
-        "question": "A row has department = 'sales' and salary = 1200. Is it kept by WHERE department = 'sales' AND salary >= 1500?",
-        "hint": "AND needs both sides to be TRUE.",
+        "question": "Điều kiện `WHERE salary > 5000` giữ những nhân viên nào trong bảng dưới đây?",
+        "blocks": [
+          {
+            "table": [
+              ["full_name", "salary"],
+              ["Henry Ford", "7000"],
+              ["Nora Kim", "5000"],
+              ["Lucy Grant", "3000"],
+              ["Sam Patel", "5600"]
+            ]
+          }
+        ],
         "options": [
           {
-            "text": "Yes",
-            "why": "The second condition, 1200 >= 1500, is FALSE, so AND is FALSE."
+            "text": "Chỉ Henry Ford",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Nora Kim lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả người này thì dùng `>=`."
           },
           {
-            "text": "No",
-            "why": "AND is TRUE only when both conditions are TRUE; here the salary test fails.",
-            "correct": true
+            "text": "Henry Ford và Sam Patel",
+            "correct": true,
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Nora Kim lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả người này thì dùng `>=`."
+          },
+          {
+            "text": "Henry Ford, Nora Kim và Sam Patel",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Nora Kim lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả người này thì dùng `>=`."
+          },
+          {
+            "text": "Cả bốn người",
+            "why": "Chỉ 7000 và 5600 lớn hơn 5000. Nora Kim lương đúng 5000 nên không thỏa `> 5000`; muốn giữ cả người này thì dùng `>=`."
           }
         ]
       },
       {
-        "question": "Which condition keeps employees in sales or in tech?",
+        "question": "Cột `city` của bảng `customers` ghi `'New York'`. Câu lệnh sau trả về gì?",
+        "sql": "SELECT full_name\nFROM customers\nWHERE city = 'new york';",
         "options": [
           {
-            "text": "department = 'sales' AND department = 'tech'",
-            "why": "One row cannot be in both departments, so AND keeps none."
+            "text": "Các khách hàng ở New York",
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           },
           {
-            "text": "department = 'sales' OR department = 'tech'",
-            "why": "OR keeps a row when either test is TRUE.",
-            "correct": true
+            "text": "0 dòng",
+            "correct": true,
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
+          },
+          {
+            "text": "Thông báo lỗi",
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
+          },
+          {
+            "text": "Tất cả khách hàng",
+            "why": "So sánh chuỗi phân biệt hoa thường: `'new york'` không khớp `'New York'`. Đây không phải lỗi cú pháp nên hệ thống không báo lỗi, chỉ trả về kết quả rỗng."
           }
         ]
       },
       {
-        "question": "Review from the last lesson: where does WHERE run?",
+        "question": "Vì sao có thể viết `WHERE salary > 5000` trong khi `SELECT` không có cột `salary`?",
         "options": [
           {
-            "text": "Right after FROM",
-            "why": "WHERE filters the rows FROM produced, before SELECT picks columns.",
-            "correct": true
+            "text": "Vì hệ thống tự thêm `salary` vào kết quả",
+            "why": "`WHERE` chạy trên dữ liệu lấy từ `FROM`, nơi có mọi cột. Sau đó `SELECT` mới chọn cột để hiển thị."
           },
           {
-            "text": "After SELECT",
-            "why": "SELECT works on the rows WHERE has already kept."
+            "text": "Vì `WHERE` được xử lý trước `SELECT`, trên bảng có đầy đủ các cột",
+            "correct": true,
+            "why": "`WHERE` chạy trên dữ liệu lấy từ `FROM`, nơi có mọi cột. Sau đó `SELECT` mới chọn cột để hiển thị."
+          },
+          {
+            "text": "Vì `salary` là khóa chính",
+            "why": "`WHERE` chạy trên dữ liệu lấy từ `FROM`, nơi có mọi cột. Sau đó `SELECT` mới chọn cột để hiển thị."
+          },
+          {
+            "text": "Không thể; câu lệnh sẽ báo lỗi",
+            "why": "`WHERE` chạy trên dữ liệu lấy từ `FROM`, nơi có mọi cột. Sau đó `SELECT` mới chọn cột để hiển thị."
+          }
+        ]
+      },
+      {
+        "question": "Theo chuẩn SQL, toán tử nào mang nghĩa \"khác\"?",
+        "options": [
+          {
+            "text": "`<>`",
+            "correct": true,
+            "why": "`<>` là toán tử chuẩn; `!=` cũng được hầu hết các hệ hỗ trợ."
+          },
+          {
+            "text": "`=!`",
+            "why": "`<>` là toán tử chuẩn; `!=` cũng được hầu hết các hệ hỗ trợ."
+          },
+          {
+            "text": "`><`",
+            "why": "`<>` là toán tử chuẩn; `!=` cũng được hầu hết các hệ hỗ trợ."
+          },
+          {
+            "text": "`NOT=`",
+            "why": "`<>` là toán tử chuẩn; `!=` cũng được hầu hết các hệ hỗ trợ."
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn lấy các đơn đặt **từ ngày 01/11/2024 trở đi**. Điều kiện nào đúng?",
+        "options": [
+          {
+            "text": "`order_date > DATE '2024-11-01'`",
+            "why": "\"Từ ngày … trở đi\" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2024-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày."
+          },
+          {
+            "text": "`order_date >= DATE '2024-11-01'`",
+            "correct": true,
+            "why": "\"Từ ngày … trở đi\" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2024-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày."
+          },
+          {
+            "text": "`order_date >= 2024-11-01`",
+            "why": "\"Từ ngày … trở đi\" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2024-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày."
+          },
+          {
+            "text": "`order_date = '2024-11'`",
+            "why": "\"Từ ngày … trở đi\" bao gồm cả ngày đó, nên dùng `>=`. C thiếu nháy nên `2024-11-01` bị hiểu là phép trừ số; D so sánh với một chuỗi không phải ngày."
           }
         ]
       }
@@ -70,12 +356,48 @@
   "practice": {
     "exercises": [
       {
-        "title": "Office products under 2",
-        "task": "List the name of the office products that cost less than 2.",
-        "tables": ["products"],
-        "reference": "SELECT name FROM products WHERE category = 'office' AND price < 2",
-        "starter": "SELECT name\nFROM products",
-        "hint": "Two conditions that must both hold: join them with AND."
+        "title": "Đơn hàng bị hủy",
+        "task": [
+          {
+            "text": "Liệt kê các đơn hàng có trạng thái `cancelled`, gồm các cột `order_id`, `customer_id`, `order_date`, `total_amount`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE status = 'cancelled'",
+        "names": ["order_id", "customer_id", "order_date", "total_amount"],
+        "hint": "giá trị trạng thái là chuỗi, đặt trong nháy đơn và viết đúng chữ thường như trong dữ liệu.",
+        "preview": {
+          "columns": ["order_id", "customer_id", "order_date", "total_amount"],
+          "rows": [["6", "5", "2024-06-07", "599"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Nếu bạn viết `'Cancelled'` (chữ C hoa), kết quả sẽ rỗng. Nếu quên nháy đơn (`status = cancelled`), hệ thống sẽ hiểu `cancelled` là tên một cột và báo lỗi."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng cuối năm 2024",
+        "task": [
+          {
+            "text": "Liệt kê các đơn hàng đặt từ ngày 01/11/2024 trở đi: `order_id`, `order_date`, `status`, `total_amount`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, order_date, status, total_amount\nFROM orders\nWHERE order_date >= DATE '2024-11-01'",
+        "names": ["order_id", "order_date", "status", "total_amount"],
+        "hint": "so sánh cột `order_date` với một giá trị ngày viết dạng `DATE 'năm-tháng-ngày'`.",
+        "preview": {
+          "columns": ["order_id", "order_date", "status", "total_amount"],
+          "rows": [["9", "2024-11-28", "shipping", "24"], ["10", "2024-12-18", "pending", "36"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Có 2 đơn. Trong dữ liệu hiện tại không có đơn nào đặt đúng ngày 01/11/2024, nên dùng `>` cũng ra cùng kết quả; nhưng \"từ ngày … trở đi\" là `>=`, và câu lệnh đúng phải đúng với cả dữ liệu ngày mai."
+          }
+        ]
       }
     ]
   }

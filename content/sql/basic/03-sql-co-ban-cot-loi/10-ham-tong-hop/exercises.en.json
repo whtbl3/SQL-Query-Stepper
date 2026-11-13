@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-10-ex-01",
+      "type": "sql_read_only",
+      "title": "Counting customers",
+      "instructions": "Context: Management asks: how many customers are there now?\nTask: From `customers`, count every customer. The result is one row with one column named `total_customers`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id\nFROM customers;",
+      "hints": [
+        "COUNT(*) counts rows.",
+        "COUNT(*) AS total_customers, and drop the customer_id column from SELECT."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-02",
+      "type": "sql_read_only",
+      "title": "Counting emails",
+      "instructions": "Context: You want to know how many customers have given an email.\nTask: From `customers`, return one row with two columns: `total_customers` (the number of customers) and `customers_with_email` (the number of customers whose `email` is not NULL).",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, email\nFROM customers;",
+      "hints": [
+        "COUNT(*) counts every row; COUNT(column) only counts values that are not NULL.",
+        "COUNT(*) AS total_customers, COUNT(email) AS ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-03",
+      "type": "sql_read_only",
+      "title": "Price overview",
+      "instructions": "Context: You need an overview of selling prices.\nTask: From `products`, return one row with `lowest_price` (the lowest price), `highest_price` (the highest price) and `average_price` (the average price, rounded to 2 decimal places).",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "Use MIN, MAX and AVG on the unit_price column.",
+        "Rounding: ROUND(AVG(unit_price), 2) AS average_price."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-04",
+      "type": "sql_read_only",
+      "title": "Products priced from 40",
+      "instructions": "Context: You want to know how many products are in the price band of 40 and above.\nTask: From `products`, count the products with `unit_price` >= 40. The result is one row with one column named `product_count`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "WHERE filters the rows first, then COUNT counts the rows that remain.",
+        "SELECT COUNT(*) AS product_count FROM products WHERE ..."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-10-ex-05",
+      "type": "sql_read_only",
+      "title": "Walk-in orders",
+      "instructions": "Context: You want to measure walk-in business (orders not tied to a customer).\nTask: From `orders`, count the orders whose `customer_id` is NULL. The result is one row with one column named `guest_order_count`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders;",
+      "hints": [
+        "A condition on NULL uses IS NULL.",
+        "SELECT COUNT(*) AS guest_order_count FROM orders WHERE customer_id IS NULL."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

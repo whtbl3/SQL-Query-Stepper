@@ -1,0 +1,93 @@
+{
+  "unit": "basic-04",
+  "draft": true,
+  "learn": {
+    "blocks": [
+      {
+        "text": "SELECT names the columns a query returns; FROM names the table they come from. FROM runs first: the query starts from every row of the table, then SELECT keeps only the columns you list."
+      },
+      {
+        "sql": "SELECT full_name, city\nFROM customers",
+        "caption": "Two columns of every customer. Step from FROM to SELECT and watch the other columns go."
+      },
+      {
+        "text": "SELECT * keeps every column, in the table's own order. It is handy for a first look at a table, but naming the columns says what you need."
+      },
+      {
+        "sql": "SELECT *\nFROM products",
+        "caption": "Every column of every product."
+      },
+      {
+        "sql": "SELECT * FROM months",
+        "caption": "A long, narrow table: every month the shop has data for."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "In which order does the database work through SELECT full_name FROM customers?",
+        "hint": "The Stepper shows the clauses in the order they run, not the order they are written.",
+        "options": [
+          {
+            "text": "SELECT first, then FROM",
+            "why": "SELECT is written first, but it can only pick columns once FROM has given it rows."
+          },
+          {
+            "text": "FROM first, then SELECT",
+            "why": "FROM produces the rows of the table; SELECT then keeps the columns you named.",
+            "correct": true
+          },
+          {
+            "text": "Both at the same time",
+            "why": "Each clause is its own step; the Stepper shows FROM before SELECT."
+          }
+        ]
+      },
+      {
+        "question": "What does SELECT * return?",
+        "options": [
+          {
+            "text": "Every column of the table",
+            "why": "* stands for all columns, in the table's own order.",
+            "correct": true
+          },
+          {
+            "text": "Only the first column",
+            "why": "* is not a position; it means all of them."
+          },
+          {
+            "text": "Only rows without NULL",
+            "why": "SELECT never removes rows; WHERE does that."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Names and prices",
+        "task": "List the name and price of every product.",
+        "tables": ["products"],
+        "reference": "SELECT product_name, price FROM products",
+        "starter": "SELECT *\nFROM products",
+        "hint": "SELECT * returns every column. Name just the two columns, separated by a comma.",
+        "preview": {
+          "columns": ["product_name", "price"],
+          "rows": [
+            ["Basic T-Shirt", "15"],
+            ["Linen Shirt", "32"],
+            ["Rain Jacket", "45"],
+            ["Denim Jeans", "42"],
+            ["Nova Phone", "599"],
+            ["Phone Case", "12"],
+            ["USB-C Cable", "9"],
+            ["Wool Sweater", "NULL"]
+          ],
+          "total": 8
+        }
+      }
+    ]
+  }
+}

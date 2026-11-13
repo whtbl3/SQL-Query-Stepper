@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-11-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Hàm nào gán số thứ tự duy nhất cho từng dòng?",
+      "options": [
+        {
+          "id": "a",
+          "text": "RANK"
+        },
+        {
+          "id": "b",
+          "text": "DENSE_RANK"
+        },
+        {
+          "id": "c",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "d",
+          "text": "COUNT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn những phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "RANK có thể bỏ số sau đồng hạng"
+        },
+        {
+          "id": "b",
+          "text": "DENSE_RANK không bỏ số sau đồng hạng"
+        },
+        {
+          "id": "c",
+          "text": "PARTITION BY chia nhóm độc lập"
+        },
+        {
+          "id": "d",
+          "text": "Có thể dùng ROW_NUMBER trực tiếp trong WHERE cùng cấp"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "l2",
+          "text": "RANK"
+        },
+        {
+          "id": "l3",
+          "text": "DENSE_RANK"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Đồng hạng có lỗ hổng"
+        },
+        {
+          "id": "r2",
+          "text": "Số thứ tự duy nhất"
+        },
+        {
+          "id": "r3",
+          "text": "Đồng hạng không có lỗ hổng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-11-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Muốn tối đa 2 dòng trong mỗi nhóm, chọn hàm nào để lọc rn<=2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ROW_NUMBER"
+        },
+        {
+          "id": "b",
+          "text": "RANK"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

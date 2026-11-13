@@ -1,0 +1,1643 @@
+/* The Practice pages (PracticePage.tsx): Data Modeling and Interviews, in Home's language:
+   a green board for what the area trains, then its exercises on the paper ground. */
+.practice.page {
+  max-width: none;
+  padding: 0;
+}
+/* The bar lines up with the page's wide measure, as on Home. */
+.learn:has(.practice) .pill-nav {
+  width: var(--home-measure);
+}
+
+/* ---------- The board ---------- */
+.practice-hero {
+  --landing-line: color-mix(in srgb, var(--color-mint-chalk) 27%, transparent);
+  --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
+  --landing-accent: var(--color-yellow-chalk);
+  --color-focus: var(--color-yellow-chalk);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  padding: clamp(56px, 9svh, 104px) var(--home-gutter) clamp(72px, 11svh, 128px);
+  background-color: var(--color-board-green);
+  background-image: linear-gradient(90deg, #cbe5d316 1px, transparent 1px),
+    linear-gradient(#cbe5d316 1px, transparent 1px),
+    linear-gradient(90deg, #cbe5d30e 1px, transparent 1px),
+    linear-gradient(#cbe5d30e 1px, transparent 1px);
+  background-size: 68px 68px, 68px 68px, 272px 272px, 272px 272px;
+  background-position: left bottom;
+  color: var(--color-chalk-white);
+}
+.ui .practice-hero h1 {
+  margin-block: 28px 22px;
+  font-family: var(--font-body);
+  font-size: clamp(44px, 5.4vw, 80px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1.06;
+  color: var(--color-chalk-white);
+}
+.practice-hero h1 span {
+  display: block;
+  color: var(--color-yellow-chalk);
+}
+.ui .practice-hero .lead {
+  max-width: 600px;
+  color: var(--landing-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.practice-process {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--landing-line);
+  list-style: none;
+}
+.practice-process li {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--landing-line);
+  font-size: 15px;
+  font-weight: 600;
+}
+.practice-process span {
+  color: var(--color-yellow-chalk);
+  font: 400 11px / 1 var(--font-code);
+}
+
+/* ---------- The exercises ---------- */
+.practice-catalog {
+  padding: clamp(54px, 7vw, 96px) var(--home-gutter);
+}
+.practice-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ui .practice-head h2 {
+  font-family: var(--font-body);
+  font-size: clamp(32px, 4.2vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+}
+.practice-count {
+  color: var(--color-muted);
+  font: 12px / 1.5 var(--font-code);
+  white-space: nowrap;
+}
+.practice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-block: 32px 28px;
+}
+.practice .pills button {
+  border-radius: 4px;
+}
+.practice .pills button[aria-pressed="true"] {
+  background: var(--color-deep-teal);
+  box-shadow: none;
+  color: var(--color-paper-white);
+}
+.practice-search {
+  flex: 1 1 240px;
+  max-width: 360px;
+  margin-left: auto;
+}
+.practice-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  background: var(--color-paper-white);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.practice-search input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.practice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-grid.interviews {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.practice-grid li {
+  display: flex;
+}
+.ui .practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 24px;
+  border: 1px solid var(--color-grid-line);
+  border-radius: 0;
+  background: var(--color-paper-white);
+  color: var(--color-graphite-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.ui .practice-card:hover {
+  border-color: var(--color-deep-teal);
+}
+.ui .practice-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.practice-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.practice-index {
+  color: var(--color-deep-teal);
+  font: 13px / 1.5 var(--font-body);
+}
+.practice-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-2);
+  font: 11px / 1.5 var(--font-code);
+}
+.practice-level::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-mint-chalk);
+  box-shadow: inset 0 0 0 1px #0b2e2a40;
+}
+.practice-level.medium::before {
+  background: var(--color-yellow-chalk);
+}
+.practice-level.hard::before {
+  background: var(--color-coral-chalk);
+}
+.practice-card strong {
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.practice-summary {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.practice-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.practice-tags span {
+  padding: 2px 8px;
+  border: 1px solid var(--color-grid-line);
+  background: var(--color-notebook-beige);
+  color: var(--color-text-2);
+  font: 11px / 1.6 var(--font-code);
+}
+.practice-open {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-grid-line);
+  color: var(--color-deep-teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+.practice-tags + .practice-open {
+  margin-block-start: 14px;
+}
+.practice-grid li .practice-open {
+  margin-top: auto;
+}
+.practice-empty {
+  padding: 48px 24px;
+  border: 1px dashed var(--color-line-2);
+  color: var(--color-muted);
+  text-align: center;
+}
+.ui .practice-note {
+  margin-top: 28px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* ---------- The exercise, over the page ---------- */
+.practice-dialog {
+  width: min(760px, calc(100% - 32px));
+  max-height: calc(100svh - 48px);
+  padding: 0;
+  border: 1px solid var(--color-grid-line);
+  border-radius: 6px;
+  background: var(--color-paper-white);
+  color: var(--color-graphite-ink);
+  box-shadow: 0 30px 60px -30px #0b2e2a80;
+}
+.practice-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.practice-dialog::backdrop {
+  background: #0b2e2a99;
+}
+.practice-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 28px;
+  border-bottom: 1px solid var(--color-grid-line);
+  color: var(--color-deep-teal);
+  font: 13px / 1.5 var(--font-body);
+}
+.practice-dialog > header button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+.practice-dialog > header button:hover {
+  background: var(--color-notebook-beige);
+}
+.practice-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  overflow: auto;
+}
+.ui .practice-dialog h2 {
+  font-family: var(--font-body);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+.ui .practice-dialog .lead {
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.ui .practice-dialog h3,
+.interview-pad label > span,
+.interview-pad legend {
+  margin-top: 10px;
+  color: var(--color-deep-teal);
+  font: 600 13px / 1.5 var(--font-body);
+}
+.practice-points {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.practice-dialog :is(input, select, textarea) {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 4px;
+  background: var(--color-chalk-white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.practice-dialog :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.ui .practice-dialog .btn {
+  align-self: start;
+  border-radius: 4px;
+}
+
+.schema-pad,
+.interview-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.schema-tables {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.schema-tables table {
+  width: 100%;
+  border: 1px solid var(--color-grid-line);
+  border-collapse: collapse;
+  background: var(--color-chalk-white);
+  font: 13px / 1.5 var(--font-code);
+}
+.schema-tables caption {
+  padding: 8px 12px;
+  background: var(--color-board-green);
+  color: var(--color-chalk-white);
+  font-weight: 600;
+  text-align: left;
+}
+.schema-tables :is(th, td) {
+  padding: 6px 12px;
+  border-top: 1px solid var(--color-grid-line);
+  font-weight: 400;
+  text-align: left;
+}
+.schema-tables td {
+  color: var(--color-muted);
+  text-align: right;
+}
+.schema-tables td[colspan] {
+  text-align: left;
+}
+.schema-pad form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schema-pad form input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.schema-pad form button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-deep-teal);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-deep-teal);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.schema-pad form button:hover {
+  background: var(--color-notebook-beige);
+}
+.schema-message {
+  display: block;
+  padding: 12px 14px;
+  background: var(--color-notebook-beige);
+  color: var(--color-text-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.interview-pad > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.interview-pad textarea {
+  min-height: 168px;
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.interview-pad fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.interview-pad legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.interview-pad fieldset label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.interview-pad input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--color-deep-teal);
+}
+.interview-progress,
+.interview-actions output {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.interview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .practice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .practice-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-search {
+    max-width: none;
+    margin-left: 0;
+  }
+}
+@media (max-width: 640px) {
+  .practice-grid,
+  .practice-grid.interviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-head {
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+  }
+  .ui .practice-card {
+    padding: 20px;
+  }
+  .practice-dialog-body {
+    padding: 20px;
+  }
+  .practice-dialog > header {
+    padding-left: 20px;
+  }
+}
+
+/* ---------- A Data Modeling exercise, on its own page (spec 052) ----------
+   Laid out as the SQL exercises are (one card: a bar, the brief, the work area), in the
+   theme's colour roles so it follows light and dark. The diagram is React Flow. */
+.ui a.practice-card {
+  text-decoration: none;
+}
+.modeling-page.page {
+  --mw-ok: #39724f;
+  --mw-bad: #a3444a;
+  --mw-card: var(--color-surface);
+  --mw-sunk: var(--color-bg);
+  --mw-raised: var(--color-surface-2);
+  --mw-line: var(--color-line);
+  --mw-ink: var(--color-text);
+  --mw-muted: var(--color-muted);
+  --mw-accent: var(--color-accent);
+  --mw-accent-soft: var(
+    --color-accent-soft,
+    color-mix(in srgb, var(--color-accent) 14%, transparent)
+  );
+  --mw-shadow: color-mix(in srgb, #000 16%, transparent);
+  max-width: none;
+  padding: 0 var(--gutter) 32px;
+  color: var(--mw-ink);
+}
+/* Dark: the SQL lesson's lifted ground (theme.css, "Lesson ground"), so the two
+   workspaces read as one product. */
+:root[data-theme="dark"] .modeling-page.page {
+  --color-bg: #1e363e;
+  --color-surface: #264149;
+  --color-surface-2: #2e4c55;
+  --color-surface-3: #375862;
+  --color-line: #3b5f69;
+  background: var(--color-bg);
+  --mw-ok: var(--color-success);
+  --mw-bad: var(--color-error);
+  --mw-shadow: color-mix(in srgb, #000 45%, transparent);
+}
+/* The head of a lesson's practice (practice-editor.css): the same padding, crumbs and title,
+   so the three workspaces start at the same place. */
+.ui.modeling-head {
+  align-items: center;
+  gap: 12px;
+  /* 12px as a lesson's head, then the 16px a lesson's column leaves above the card. */
+  padding: 12px 0 28px;
+}
+.ui.modeling-head .crumbs {
+  font-size: 12px;
+}
+:root .ui.modeling-head .unit-title h1 {
+  margin-block: 4px;
+  font: 500 clamp(20px, 2.2vw, 28px) / 1.25 var(--font-body);
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+}
+.modeling-head .unit-back {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.modeling-missing {
+  display: grid;
+  gap: 16px;
+  padding: 64px 0;
+}
+
+/* The card */
+.mw {
+  --brief: minmax(300px, var(--brief-share, 30%));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: max(640px, calc(100svh - var(--bar-h) - 110px));
+  border: 1px solid var(--mw-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mw-card);
+}
+/* On a wide screen the page fits the window, as a lesson's practice does: the page is the
+   window's height under the top bar, and the card takes what the head leaves, so nothing
+   is guessed and the page never scrolls; the brief and the diagram scroll inside. */
+@media (min-width: 901px) {
+  .modeling-page.page:has(> .mw) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: calc(100svh - var(--bar-h));
+    padding-bottom: 16px;
+  }
+  .modeling-page.page > .mw {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+.mw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px 8px 16px;
+  border-bottom: 1px solid var(--mw-line);
+  background: var(--mw-card);
+}
+.mw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.ui .mw-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.mw-topic {
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.mw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.mw-count {
+  margin-right: 8px;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.ui .mw-tool {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mw-ink);
+  font: 600 13px / 1 var(--font-body);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.ui .mw-tool:hover {
+  background: var(--mw-raised);
+}
+.ui .mw-tool:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: transparent;
+}
+.ui .mw-tool:focus-visible,
+.ui .mw-results-head:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.mw-bar-title {
+  font: 500 15px / 21px var(--font-body);
+  letter-spacing: -0.02em;
+}
+.mw-body {
+  display: grid;
+  grid-template-columns: var(--brief) minmax(0, 1fr);
+  min-height: 0;
+}
+/* The brief's width is dragged on a bar between it and the diagram, as in a lesson. */
+@media (min-width: 901px) {
+  .mw-body:has(> .exercise-width-split) {
+    grid-template-columns: var(--brief) 8px minmax(0, 1fr);
+  }
+  .mw-body > .exercise-width-split {
+    grid-row: 1;
+  }
+  .mw-body:has(> .exercise-width-split) > .mw-brief {
+    border-right: 0;
+  }
+}
+.mw.brief-closed .mw-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The brief */
+.mw-brief {
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--mw-line);
+}
+.mw-brief-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  color: var(--color-text-2);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+.mw-brief-body .exercise-instructions {
+  gap: 6px;
+}
+.mw-brief-body :is(ul, ol) {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+.mw-brief-body p {
+  margin: 0;
+}
+.modeling-prose {
+  display: grid;
+  gap: 8px;
+}
+/* A part inside the scenario ("Yêu cầu", "Câu hỏi nghiệp vụ…") reads as the SQL brief's
+   part labels do. */
+.ui .modeling-prose :is(h3, h4) {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font: 600 var(--text-xs) / 1.5 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* The brief's VI / EN switch, in the head as an interview problem's is (interviews.css). */
+.modeling-head .iv-language {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--mw-line);
+  border-radius: 999px;
+}
+.ui .modeling-head .iv-language button {
+  min-width: 40px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--mw-muted);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .modeling-head .iv-language button[aria-pressed="true"] {
+  background: var(--mw-accent-soft);
+  color: var(--mw-accent);
+}
+.ui .modeling-head .iv-language button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.mw-brief-body .exercise-hints details > :not(summary) {
+  margin: 0;
+  padding: 0 0.8rem 0.7rem;
+}
+.mw-brief-body .exercise-hints summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.mw-solution[open] {
+  display: grid;
+  gap: 8px;
+}
+.modeling-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var(--mw-sunk);
+  color: var(--mw-ink);
+  font: 13px / 1.6 var(--font-sql);
+}
+.modeling-code code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.modeling-alternatives {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.modeling-alternatives dt {
+  font-weight: 700;
+}
+.modeling-alternatives dd {
+  margin: 0;
+}
+.modeling-tradeoff {
+  color: var(--mw-muted);
+}
+
+/* The work area */
+.mw-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mw-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+.mw-canvas .er-canvas {
+  position: absolute;
+  inset: 0;
+}
+.mw-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--mw-line);
+  background: var(--mw-card);
+}
+.mw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--mw-muted);
+  font-size: 12px;
+}
+.mw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mw-message {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mw-muted);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mw-results {
+  display: flex;
+  flex-direction: column;
+  max-height: min(34%, 280px);
+  min-height: 0;
+  border-top: 1px solid var(--mw-line);
+  background: var(--mw-card);
+}
+.ui .mw-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.mw-results-head > span:first-child {
+  font-weight: 700;
+}
+.mw-results-head strong {
+  color: var(--mw-bad);
+}
+.mw-results-head strong.all {
+  color: var(--mw-ok);
+}
+.mw-results-head em {
+  color: var(--mw-muted);
+  font-style: normal;
+}
+.mw-results-toggle {
+  margin-left: auto;
+  color: var(--mw-accent);
+  font-weight: 600;
+}
+.mw-results .modeling-report {
+  overflow: auto;
+  padding: 4px 14px 16px;
+}
+
+/* The diagram (React Flow) */
+.er-canvas {
+  position: relative;
+  height: 100%;
+  background: var(--mw-sunk);
+}
+/* Dark: the diagram sits on the code editor's ground (code-surface.css, --sandbox-shell),
+   so the cards stand out the way the editor's text does. */
+:root[data-theme="dark"] .er-canvas {
+  --mw-sunk: color-mix(in srgb, var(--color-board-green) 74%, black);
+  --mw-shadow: color-mix(in srgb, #000 60%, transparent);
+  background: var(--mw-sunk);
+}
+/* The chalkboard ruling: 68px cells (the Practice board's), a finer 17px one inside. */
+.er-canvas .er-grid-minor {
+  --xy-background-pattern-color: color-mix(in srgb, var(--mw-ink) 4%, transparent);
+}
+.er-canvas .er-grid-major {
+  --xy-background-pattern-color: color-mix(in srgb, var(--mw-ink) 9%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-grid-minor {
+  --xy-background-pattern-color: color-mix(in srgb, var(--color-mint-chalk) 4%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-grid-major {
+  --xy-background-pattern-color: color-mix(in srgb, var(--color-mint-chalk) 12%, transparent);
+}
+:root[data-theme="dark"] .er-canvas .er-table {
+  border-color: color-mix(in srgb, var(--color-mint-chalk) 22%, var(--mw-line));
+}
+.er-reference .er-canvas {
+  height: 360px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.er-canvas .react-flow {
+  /* Its background layers sit at z-index -1: keep them above the canvas's own ground. */
+  isolation: isolate;
+  --xy-background-color-default: transparent;
+  --xy-background-pattern-dots-color-default: color-mix(in srgb, var(--mw-ink) 16%, transparent);
+  --xy-edge-stroke-default: color-mix(in srgb, var(--mw-accent) 75%, transparent);
+  --xy-edge-stroke-selected-default: var(--color-coral-chalk);
+  --xy-edge-stroke-width-default: 1.75;
+  --xy-connectionline-stroke-default: var(--mw-accent);
+  --xy-connectionline-stroke-width-default: 1.75;
+  --xy-controls-button-background-color-default: var(--mw-card);
+  --xy-controls-button-background-color-hover-default: var(--mw-raised);
+  --xy-controls-button-color-default: var(--mw-ink);
+  --xy-controls-button-color-hover-default: var(--mw-ink);
+  --xy-controls-button-border-color-default: var(--mw-line);
+  --xy-controls-box-shadow-default: 0 2px 8px -4px var(--mw-shadow);
+  --xy-node-boxshadow-selected-default: none;
+  --xy-edge-label-background-color-default: var(--mw-card);
+  font-family: var(--font-body);
+}
+.er-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 2.5;
+}
+.ui .er-edge-action {
+  position: absolute;
+  padding: 4px 10px;
+  border: 1px solid var(--color-coral-chalk);
+  border-radius: 999px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 600 12px var(--font-body);
+  pointer-events: all;
+  cursor: pointer;
+}
+.ui .er-edge-action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-empty {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(420px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.er-empty p {
+  margin: 0;
+  color: var(--mw-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Small buttons inside the diagram */
+.ui .er-small {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .er-small.primary {
+  border-color: var(--mw-accent);
+  background: var(--mw-accent);
+  color: var(--mw-card);
+}
+.ui .er-small.danger {
+  color: var(--mw-bad);
+}
+.ui .er-small.big {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.ui .er-small:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A table card */
+.er-canvas .er-table {
+  width: 320px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 1px 2px var(--mw-shadow), 0 10px 28px -18px var(--mw-shadow);
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+}
+.er-canvas .er-table.selected {
+  border-color: var(--mw-accent);
+  box-shadow: 0 0 0 1px var(--mw-accent), 0 10px 28px -18px var(--mw-shadow);
+}
+.er-canvas .er-table.partial {
+  border-color: var(--mw-bad);
+  box-shadow: 0 0 0 1px var(--mw-bad), 0 10px 28px -18px var(--mw-shadow);
+}
+.er-canvas .er-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px 0 16px;
+  border-bottom: 1px solid var(--mw-line);
+  border-radius: 8px 8px 0 0;
+  background: var(--mw-raised);
+  cursor: grab;
+}
+.er-canvas .er-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 8px 0 0 0;
+  background: var(--mw-accent);
+}
+.er-canvas .er-table.ok .er-head::before {
+  background: var(--mw-ok);
+}
+.er-canvas .er-table.partial .er-head::before {
+  background: var(--mw-bad);
+}
+.er-canvas .er-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 700 14px / 1.3 var(--font-body);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.er-canvas button.er-name {
+  cursor: text;
+}
+.er-canvas .er-head input {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--mw-accent);
+  border-radius: 4px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 700 14px var(--font-body);
+}
+.ui .er-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--mw-muted);
+  cursor: pointer;
+}
+.ui .er-remove:hover {
+  background: color-mix(in srgb, var(--mw-bad) 14%, transparent);
+  color: var(--mw-bad);
+}
+.ui .er-remove:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-canvas .er-columns {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.er-canvas .er-columns:empty {
+  display: none;
+}
+.er-canvas .er-columns li {
+  position: relative;
+  display: grid;
+}
+.er-canvas .er-columns li:hover,
+.er-canvas .er-columns li.editing {
+  background: var(--mw-raised);
+}
+.er-canvas .er-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px 0 14px;
+}
+.er-canvas .er-col-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.er-canvas button.er-col-name {
+  cursor: text;
+}
+.er-canvas li.fk .er-col-name {
+  color: var(--syntax-number, var(--mw-accent));
+}
+
+/* PK and FK, as the SQL exercises mark them */
+.ui .er-tag {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font: 600 10.5px / 1.6 var(--font-code);
+}
+.ui .er-pk {
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.ui .er-pk:hover:not(:disabled) {
+  opacity: 1;
+}
+.ui .er-pk.on {
+  border: 1px solid transparent;
+  background: var(--mw-accent-soft);
+  color: var(--mw-accent);
+  opacity: 1;
+}
+.ui .er-pk:disabled {
+  cursor: default;
+}
+.ui .er-pk:disabled:not(.on) {
+  display: none;
+}
+.ui .er-fk-pick {
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+  opacity: 0.55;
+  cursor: pointer;
+}
+.ui .er-fk-pick:hover,
+.ui .er-fk-pick[aria-expanded="true"] {
+  opacity: 1;
+}
+.ui .er-fk-pick.on {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 16%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+  opacity: 1;
+}
+.ui .er-fk-pick.auto {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 45%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+  opacity: 1;
+}
+.er-type.wide {
+  display: block;
+}
+.ui .er-tag.er-fk.off {
+  background: none;
+  border: 1px dashed color-mix(in srgb, var(--mw-muted) 55%, transparent);
+  color: var(--mw-muted);
+}
+.er-type-note {
+  padding: 6px 8px;
+  color: var(--mw-muted);
+  font: 12px / 1.4 var(--font-body);
+}
+.ui .er-fk {
+  background: color-mix(in srgb, var(--syntax-number, var(--mw-accent)) 16%, transparent);
+  color: var(--syntax-number, var(--mw-accent));
+}
+.ui .er-tag:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Types, with the Sandbox's marks */
+.er-kind {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mw-ink) 8%, transparent);
+  color: var(--mw-muted);
+  font: 700 12px / 1 var(--font-code);
+}
+.er-kind.kind-number {
+  color: var(--syntax-number, var(--clause-from));
+}
+.er-kind.kind-date,
+.er-kind.kind-time {
+  color: var(--clause-window);
+}
+.er-kind.kind-bool {
+  color: var(--clause-group);
+  font-size: 10.5px;
+  letter-spacing: -0.5px;
+}
+.er-type {
+  position: relative;
+  flex: none;
+}
+.er-type.compact {
+  margin-left: auto;
+}
+.ui .er-type-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 12px var(--font-code);
+  cursor: pointer;
+}
+.ui .er-type.compact .er-type-button {
+  border-color: transparent;
+  background: none;
+  color: var(--mw-muted);
+}
+.ui .er-type.compact button.er-type-button:hover,
+.ui .er-type button.er-type-button[aria-expanded="true"] {
+  border-color: var(--mw-line);
+  background: var(--mw-card);
+  color: var(--mw-ink);
+}
+.ui .er-type-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.er-type-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 12px 30px -14px var(--mw-shadow);
+}
+.ui .er-type-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-ink);
+  font: 13px var(--font-code);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-type-list button:hover,
+.ui .er-type-list button[aria-pressed="true"] {
+  background: var(--mw-raised);
+}
+.ui .er-type-list button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* A column's name, edited where it stands: the same place and type as the name. */
+.er-canvas .er-col-input {
+  flex: 0 1 auto;
+  width: 14ch;
+  min-width: 6ch;
+  height: 24px;
+  margin-left: -5px;
+  padding: 0 4px;
+  border: 1px solid var(--mw-accent);
+  border-radius: 4px;
+  background: var(--mw-card);
+  color: var(--mw-ink);
+  font: 13px / 1.4 var(--font-code);
+}
+.er-canvas .er-col-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--mw-accent-soft);
+}
+/* Delete a column: at the row's end, quiet until the row is pointed at. */
+.ui .er-canvas .er-col-remove {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-muted);
+  font: 15px / 1 var(--font-body);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.ui .er-canvas .er-columns li:hover .er-col-remove,
+.ui .er-canvas .er-col-remove:focus-visible {
+  opacity: 1;
+}
+.ui .er-canvas .er-col-remove:hover {
+  background: color-mix(in srgb, var(--mw-bad) 18%, transparent);
+  color: var(--mw-bad);
+}
+/* The foreign-key chooser, opened from a row's FK tag: the likeliest key first. */
+.er-fk-box {
+  position: relative;
+  flex: none;
+}
+.er-fk-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -8px;
+  z-index: 20;
+  display: grid;
+  width: 320px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--mw-line);
+  border-radius: 8px;
+  background: var(--mw-card);
+  box-shadow: 0 12px 30px -14px var(--mw-shadow);
+}
+.ui .er-fk-list input {
+  min-width: 0;
+  height: 28px;
+  margin: 0 0 4px;
+  padding: 0 8px;
+  border: 1px solid var(--mw-line);
+  border-radius: 5px;
+  background: var(--mw-sunk);
+  color: var(--mw-ink);
+  font: 12.5px var(--font-code);
+}
+.ui .er-fk-list input:focus {
+  border-color: var(--mw-accent);
+  outline: none;
+}
+.ui .er-fk-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--mw-ink);
+  font: 12.5px var(--font-code);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-fk-list button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui .er-fk-list button b {
+  font-weight: 600;
+}
+.ui .er-fk-list button small {
+  flex: none;
+  color: var(--mw-muted);
+  font: 11px var(--font-body);
+}
+.ui .er-fk-list button:hover,
+.ui .er-fk-list button[aria-pressed="true"] {
+  background: var(--mw-raised);
+}
+.ui .er-fk-list button.best {
+  background: var(--mw-accent-soft);
+}
+.ui .er-fk-list button.best small {
+  color: var(--mw-accent);
+  font-weight: 600;
+}
+.ui .er-fk-list button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.ui .er-fk-list .er-fk-none {
+  margin-top: 4px;
+  border-top: 1px solid var(--mw-line);
+  border-radius: 0 0 4px 4px;
+  color: var(--mw-bad);
+  font-family: var(--font-body);
+}
+/* "Add column", always at the foot of a card: one click adds a column to name. */
+.ui .er-canvas .er-add-column {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-top: 1px solid var(--mw-line);
+  border-radius: 0 0 8px 8px;
+  background: color-mix(in srgb, var(--mw-raised) 55%, transparent);
+  color: var(--mw-accent);
+  font: 500 12.5px / 1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ui .er-canvas .er-add-column:hover {
+  background: var(--mw-raised);
+}
+.ui .er-canvas .er-add-column:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.er-canvas .er-columns li.drop {
+  background: var(--mw-accent-soft);
+}
+.er-canvas .er-table.drop {
+  border-color: var(--mw-accent);
+}
+.er-canvas .er-error {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--mw-bad);
+  font: 12px / 1.45 var(--font-body);
+}
+.er-canvas .er-handle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.er-canvas .er-handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--mw-accent);
+  background: var(--mw-card);
+}
+.er-canvas li.fk .react-flow__handle-right,
+.er-canvas .er-handle.connectingfrom,
+.er-canvas .er-handle.connectingto,
+.er-canvas .er-handle:hover {
+  background: var(--mw-accent);
+}
+.er-canvas .er-table :is(button, input, select):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* The check's report */
+.modeling-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.modeling-report.stale > * {
+  opacity: 0.6;
+}
+.modeling-score {
+  display: none;
+}
+.ui .modeling-report h3 {
+  margin: 0 0 6px;
+  color: var(--mw-muted);
+  font: 700 13px / 1.5 var(--font-body);
+}
+.modeling-report ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.modeling-report li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+}
+.modeling-report small {
+  display: block;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+.modeling-report code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--mw-raised);
+  font-size: 0.88em;
+}
+.modeling-mark {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.modeling-mark .practice-status-icon {
+  display: block;
+  flex: none;
+}
+.modeling-mark.ok {
+  color: var(--mw-ok);
+}
+.modeling-mark.partial {
+  color: var(--mw-muted);
+}
+.modeling-mark.missing {
+  color: var(--mw-bad);
+}
+.modeling-self {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.modeling-self legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--mw-muted);
+  font: 700 13px / 1.5 var(--font-body);
+}
+.modeling-self label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  cursor: pointer;
+}
+.modeling-self input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--mw-accent);
+}
+
+@media (max-width: 1000px) {
+  .mw {
+    height: auto;
+  }
+  .mw-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mw-brief {
+    max-height: 50svh;
+    border-right: 0;
+    border-bottom: 1px solid var(--mw-line);
+  }
+  .mw-canvas {
+    height: 70svh;
+    flex: none;
+  }
+  .mw-results {
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  .mw-bar {
+    padding-left: 14px;
+  }
+  .mw-message {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .modeling-report li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* ---------- The board on the light theme: paper, as Home's landing (theme.css) ----------
+   The dark green board is the dark theme's alone; on light, the Practice pages open on the
+   same ruled paper, ink and accent as Home (chat 2026-11-13). */
+:root:not([data-theme="dark"]) .practice-hero {
+  --landing-line: var(--color-line);
+  --landing-muted: var(--color-muted);
+  --landing-accent: var(--color-accent);
+  --color-focus: var(--color-accent);
+  background-color: var(--color-bg);
+  background-image: linear-gradient(90deg, #29251910 1px, transparent 1px),
+    linear-gradient(#29251910 1px, transparent 1px),
+    linear-gradient(90deg, #2925190a 1px, transparent 1px),
+    linear-gradient(#2925190a 1px, transparent 1px);
+  color: var(--color-text);
+}
+:root:not([data-theme="dark"]) .ui .practice-hero h1 {
+  color: var(--color-text);
+}
+:root:not([data-theme="dark"]) .practice-hero h1 span,
+:root:not([data-theme="dark"]) .practice-process span {
+  color: var(--color-accent);
+}
+:root:not([data-theme="dark"]) .practice-hero .iv-library-stats strong {
+  color: var(--color-text);
+}

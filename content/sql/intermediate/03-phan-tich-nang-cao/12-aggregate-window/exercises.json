@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-12-ex-01",
+      "type": "sql_read_only",
+      "title": "Tổng lũy kế giá",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, lấy product_id, unit_price, running_total cộng từ đầu đến dòng hiện tại theo product_id; sắp mã.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Sử dụng SUM OVER với ROWS frame bắt đầu từ đầu."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-12-ex-03",
+      "type": "sql_read_only",
+      "title": "Trung bình trượt ba dòng",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, lấy product_id và moving_avg của giá hiện tại cùng tối đa 2 dòng trước, ROUND 2 số lẻ, sắp theo product_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "AVG OVER với ROWS BETWEEN 2 PRECEDING AND CURRENT ROW."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-lists-tuples",
+  "exercises": {
+    "python-basic-lists-tuples-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10 15 12\n20\n",
+          "expected_stdout": "10 20\n"
+        },
+        {
+          "stdin": "0 0 0\n-1\n",
+          "expected_stdout": "0 -1\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Thêm vào cuối với append. Dùng chỉ số 0 và -1."
+      },
+      "explanation_en": {
+        "summary": "Add at the end with append. Use indices 0 and -1."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-lists-tuples-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Chỉ số bắt đầu từ 0.",
+      "explanation_en": "Indices begin at zero.",
+      "wrong_option_reasons": {
+        "b": "Mục thứ hai ở vị trí 1.",
+        "c": "Vị trí -1 lấy mục cuối."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Position 1 is second.",
+        "c": "Position -1 gets the last item."
+      }
+    }
+  }
+}

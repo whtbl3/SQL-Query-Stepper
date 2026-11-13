@@ -27,16 +27,6 @@ export interface Step {
   /** CTE queries: the CTE this step builds; null for the main query. */
   scope?: string | null;
   highlight?: Highlight | null;
-  /** What the step does, in one plain sentence (spec 028). */
-  meaning?: string | null;
-}
-
-/** What the query returns, in plain words (spec 028), and each CTE's table. */
-export interface QueryMeaning {
-  summary: string;
-  parts: { name: string; text: string }[];
-  /** Spec 030: what the query is for (null: not a shape the rules know). */
-  purpose?: string | null;
 }
 
 /** The table a CTE gives the rest of the query, and who reads it (null: the main query). */
@@ -219,21 +209,42 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 /** Sent on window when the server says there is no session (spec 043). */
 export const SIGNED_OUT = "stepwise:signed-out";
 
-/** Signs in with the local account; throws ApiError ("Wrong name or password") if wrong. */
-export function signIn(name: string, password: string): Promise<{ name: string }> {
+/** Who is signed in: a name, and whether it is a learner's own (Google) account (spec 059). */
+export interface SessionInfo {
+  name: string;
+  personal: boolean;
+}
+
+/** Signs in with the shared account; throws ApiError ("Wrong name or password") if wrong. */
+export function signIn(name: string, password: string): Promise<SessionInfo> {
   return request("POST", "/api/session", { name, password });
 }
+
+/** Whether "Continue with Google" can be offered (spec 059). */
+export async function googleSignInReady(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/auth/providers");
+    if (!response.ok) return false;
+    return Boolean(((await response.json()) as { google?: boolean }).google);
+  } catch {
+    return false;
+  }
+}
+
+/** Where "Continue with Google" goes; the server returns the browser to `next`. */
+export const googleSignInHref = (next: string) =>
+  `/api/auth/google/start?next=${encodeURIComponent(next)}`;
 
 export function signOut(): Promise<unknown> {
   return request("DELETE", "/api/session");
 }
 
-/** The signed-in name, or null without a session. Never raises the signed-out event. */
-export async function currentSession(): Promise<string | null> {
+/** Who is signed in, or null without a session. Never raises the signed-out event. */
+export async function currentSession(): Promise<SessionInfo | null> {
   const response = await fetch("/api/session");
   if (!response.ok) return null;
-  const data = (await response.json()) as { name: string };
-  return data.name;
+  const data = (await response.json()) as { name: string; personal?: boolean };
+  return { name: data.name, personal: Boolean(data.personal) };
 }
 
 const post = <T>(path: string, body: unknown) => request<T>("POST", path, body);
@@ -263,30 +274,6 @@ export async function loadGrid(table: GridTable): Promise<LoadResult[]> {
   return data.tables;
 }
 
-/** A model on this computer that can word the purpose naturally (spec 034). */
-export interface LlmStatus {
-  available: boolean;
-  model: string;
-  reason?: string;
-}
-
-export interface NaturalMeaning {
-  /** The model's sentence, or null when it was not used. */
-  text: string | null;
-  model: string;
-  reason?: string;
-}
-
-export async function llmStatus(): Promise<LlmStatus> {
-  return request<LlmStatus>("GET", "/api/llm");
-}
-
-export type Language = "en" | "vi";
-
-export async function naturalMeaning(sql: string, language: Language): Promise<NaturalMeaning> {
-  return post<NaturalMeaning>("/api/meaning/natural", { sql, language });
-}
-
 export async function listTables(): Promise<TableInfo[]> {
   const data = await request<{ tables: TableInfo[] }>("GET", "/api/tables");
   return data.tables;
@@ -308,20 +295,32 @@ export async function runQuery(
   sql: string,
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
-): Promise<{ steps: Step[]; tables: QueryTable[]; meaning: QueryMeaning | null }> {
-  const data = await post<{ steps: Step[]; tables?: QueryTable[]; meaning?: QueryMeaning | null }>(
-    "/api/steps",
-    { sql, outer_rows: outerRows, rounds },
-  );
-  return { steps: data.steps, tables: data.tables ?? [], meaning: data.meaning ?? null };
+  demo = false,
+  language: "vi" | "en" = "en",
+  /** An exercise's dataset: the steps run on the rows it is graded on. An interview problem
+   *  names its case instead, whose own sample tables the steps then run on. */
+  dataset?: string | { interview: string },
+): Promise<{ steps: Step[]; tables: QueryTable[] }> {
+  const data = await post<{ steps: Step[]; tables?: QueryTable[] }>("/api/steps", {
+    sql,
+    outer_rows: outerRows,
+    rounds,
+    demo,
+    language,
+    ...(typeof dataset === "string" ? { dataset } : (dataset ?? {})),
+  });
+  return { steps: data.steps, tables: data.tables ?? [] };
 }
 
 export async function runSteps(
   sql: string,
   outerRows: Record<number, number> = {},
   rounds: Record<string, number> = {},
+  demo = false,
+  language: "vi" | "en" = "en",
+  dataset?: string | { interview: string },
 ): Promise<Step[]> {
-  return (await runQuery(sql, outerRows, rounds)).steps;
+  return (await runQuery(sql, outerRows, rounds, demo, language, dataset)).steps;
 }
 
 /** Rows one result has and the other lacks (spec 040): how many, and a few of them. */
@@ -347,6 +346,8 @@ export async function checkAnswer(
   sql: string,
   reference: string,
   ordered: boolean,
+  /** The column names the exercise asks for; leave out to check every name. */
+  names?: string[],
 ): Promise<CheckResult> {
-  return post<CheckResult>("/api/check", { sql, reference, ordered });
+  return post<CheckResult>("/api/check", { sql, reference, ordered, names: names ?? null });
 }

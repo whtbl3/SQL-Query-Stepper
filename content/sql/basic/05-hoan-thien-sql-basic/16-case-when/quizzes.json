@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-16-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Khác biệt chính giữa WHERE và CASE là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE lọc dòng, CASE tạo giá trị đầu ra"
+        },
+        {
+          "id": "b",
+          "text": "CASE chỉ dùng cho ORDER BY"
+        },
+        {
+          "id": "c",
+          "text": "WHERE tạo cột mới"
+        },
+        {
+          "id": "d",
+          "text": "CASE luôn xóa dòng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn những phát biểu đúng về CASE WHEN.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiểm tra WHEN từ trên xuống"
+        },
+        {
+          "id": "b",
+          "text": "ELSE luôn bắt buộc"
+        },
+        {
+          "id": "c",
+          "text": "Nhánh WHEN đầu tiên TRUE xác định kết quả"
+        },
+        {
+          "id": "d",
+          "text": "Không có ELSE và không nhánh đúng thì kết quả NULL"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép điều kiện với nhãn.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "unit_price >= 50"
+        },
+        {
+          "id": "l2",
+          "text": "unit_price >= 20 (sau khi loại giá >= 50)"
+        },
+        {
+          "id": "l3",
+          "text": "ELSE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Low"
+        },
+        {
+          "id": "r2",
+          "text": "High"
+        },
+        {
+          "id": "r3",
+          "text": "Medium"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-16-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Muốn kiểm tra email thiếu trong CASE nên dùng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "email = NULL"
+        },
+        {
+          "id": "b",
+          "text": "email IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "email <> NULL"
+        },
+        {
+          "id": "d",
+          "text": "email LIKE NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-02",
+      "type": "matching",
+      "prompt": "Ghép từng giá trị unit_price với nhãn theo ngưỡng High >= 50, Medium >= 20, ngược lại Low.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "75 USD"
+        },
+        {
+          "id": "l2",
+          "text": "30 USD"
+        },
+        {
+          "id": "l3",
+          "text": "10 USD"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Medium"
+        },
+        {
+          "id": "r2",
+          "text": "Low"
+        },
+        {
+          "id": "r3",
+          "text": "High"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-16-ex-04",
+      "type": "multiple_select",
+      "prompt": "Khi nào một biểu thức CASE trả về NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không có ELSE và không điều kiện WHEN nào TRUE"
+        },
+        {
+          "id": "b",
+          "text": "Mọi biểu thức CASE luôn trả về NULL"
+        },
+        {
+          "id": "c",
+          "text": "Có thể là nhánh THEN trả về NULL"
+        },
+        {
+          "id": "d",
+          "text": "Mọi giá trị FALSE được tự biến thành NULL bất kể ELSE"
+        }
+      ],
+      "hints": [
+        "Đọc kỹ ý nghĩa của từng lựa chọn trước khi trả lời."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

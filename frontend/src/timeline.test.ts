@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
+import { speak } from "./lang";
 import { afterBlock, barSegments, blocks, positionOf, sameInputAs, timeline } from "./timeline";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (kind: string, scope: string | null = null, detail: Step["detail"] = null): Step => ({
   kind,
@@ -116,7 +120,7 @@ describe("barSegments", () => {
       from: 4,
       to: 5,
       groupStart: true,
-      label: "Step 2: PER_ROW (subquery 1 (WHERE)), outer row 2",
+      label: "Bước 2: PER_ROW (subquery 1 (WHERE)), dòng ngoài 2",
       colorVar: "--clause-subquery",
     });
     expect(segs[5].groupStart).toBe(false);
@@ -131,7 +135,7 @@ describe("barSegments", () => {
     expect(entries).toHaveLength(603);
     const segs = barSegments(entries, many);
     expect(segs).toHaveLength(203);
-    expect(segs[2]).toMatchObject({ from: 4, to: 7, label: "subquery 1, outer row 2" });
+    expect(segs[2]).toMatchObject({ from: 4, to: 7, label: "truy vấn con 1, dòng ngoài 2" });
   });
 });
 

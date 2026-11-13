@@ -1,0 +1,521 @@
+.iv-page,
+.iv-unit {
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+.iv-page {
+  width: min(1280px, 100%);
+  margin: auto;
+  padding: 38px var(--gutter) 40px;
+}
+/* The VI / EN switch of a Modeling brief (.mw-lang in practice.css), in the same place:
+   the top right of the brief. */
+.iv-language {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+/* In a problem's head, beside the way back to the library. */
+.iv-unit .unit-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* A wide sample table scrolls inside the brief instead of widening it. */
+.iv-unit .exercise-task-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Sample rows (2026-11-13): inside the brief's width (a wide table scrolls sideways in
+   its card), one frame only (the card's; the table's own head would repeat the summary,
+   which now carries the row count), and about eight rows before it scrolls. */
+.iv-unit .exercise-hints {
+  grid-template-columns: minmax(0, 1fr);
+}
+.iv-unit .exercise-hints .iv-sample {
+  min-width: 0;
+}
+/* The count floats right; the summary stays a list item, so its open / closed marker stays. */
+.iv-unit .iv-sample-count {
+  float: right;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.iv-unit .exercise-hints .iv-sample .exercise-expected {
+  margin: 0;
+  border-top: 1px solid var(--color-line);
+}
+:root .iv-unit .iv-sample .exercise-expected .comparison-pane {
+  border: 0;
+  border-radius: 0;
+}
+.iv-unit .iv-sample .comparison-pane .result-head {
+  display: none;
+}
+.iv-unit .iv-sample .exercise-expected .result-scroll {
+  max-height: 18rem;
+}
+.iv-unit .exercise-expected .result-scroll {
+  max-height: 10rem;
+}
+.iv-query-error {
+  padding: 18px;
+  color: var(--color-muted);
+  font: 12px / 1.8 var(--font-body);
+}
+.iv-query-error > strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.iv-solution .answer-explain p + p {
+  margin-top: 8px;
+}
+.ui .iv-language button {
+  min-width: 40px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-muted);
+  font: 600 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .iv-language button[aria-pressed="true"] {
+  background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 14%, transparent));
+  color: var(--color-accent);
+}
+/* The library's counts, on the board under the lead (PracticeHero, 2026-11-13). */
+.practice-hero .iv-library-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 26px 0 0;
+  color: var(--landing-muted);
+  font-size: 13px;
+}
+.practice-hero .iv-library-stats strong {
+  margin-right: 6px;
+  color: var(--color-chalk-white);
+  font: 500 16px / 1.5 var(--font-code);
+}
+.iv-catalog {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+/* One bar: the search and the filters, all one height, labels inside the triggers. */
+.iv-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px 12px;
+}
+.iv-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+}
+.iv-search > svg {
+  position: absolute;
+  left: 11px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+:root .iv-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 13px / 1 var(--font-body);
+}
+.iv-search input::placeholder {
+  color: var(--color-faint);
+  opacity: 1;
+}
+.iv-filters .filter-select {
+  gap: 0;
+  min-width: 170px;
+}
+.iv-filters .filter-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root .iv-filters .filter-trigger {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+/* The tag chips: jump to one section, or every section again. */
+.iv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.ui .iv-tags button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-2);
+  font: 500 12px / 1 var(--font-body);
+  cursor: pointer;
+}
+.iv-tags button span {
+  color: var(--color-faint);
+  font: 11px / 1 var(--font-code);
+}
+.ui .iv-tags button:hover:not(:disabled) {
+  border-color: var(--color-line-2);
+  color: var(--color-text);
+}
+.ui .iv-tags button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+.ui .iv-tags button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.iv-group + .iv-group {
+  border-top: 1px solid var(--color-line);
+}
+.iv-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 8px;
+}
+:root .iv-group-head h2 {
+  margin: 0;
+  color: var(--color-text);
+  font: 600 12px / 1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.iv-group-head > span {
+  color: var(--color-muted);
+  font: 11px / 1.4 var(--font-code);
+}
+.iv-rows {
+  margin: 0;
+  padding: 0 8px 10px;
+  list-style: none;
+}
+/* One problem per line: state, number, title and pattern, then level and time on the right. */
+.iv-rows li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 26px minmax(0, auto) minmax(0, 1fr) 92px 56px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.iv-rows li:hover,
+.iv-rows li:focus-within {
+  background: var(--color-surface-2);
+}
+.iv-rows li:has(.iv-problem-title:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.iv-state {
+  display: inline-flex;
+  justify-content: center;
+  color: var(--color-success);
+}
+.iv-open {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--color-line-2);
+  border-radius: 50%;
+}
+.iv-rows .iv-number {
+  color: var(--color-faint);
+  font: 11px / 1 var(--font-code);
+}
+.iv-problem-title {
+  overflow: hidden;
+  color: var(--color-text);
+  font: 500 14px / 1.4 var(--font-body);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The title's link is stretched over its row, so the whole row opens the problem. */
+.iv-problem-title::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.iv-problem-title:focus-visible {
+  outline: none;
+}
+.iv-pattern {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iv-rows .exercise-tag {
+  justify-self: end;
+  white-space: nowrap;
+}
+.iv-duration {
+  color: var(--color-muted);
+  font: 11px / 1 var(--font-code);
+  text-align: right;
+  white-space: nowrap;
+}
+.iv-empty,
+.iv-loading {
+  padding: 40px 20px;
+  color: var(--color-muted);
+}
+@media (max-width: 900px) {
+  .iv-page {
+    padding: 24px 18px;
+  }
+}
+@media (max-width: 540px) {
+  .iv-search {
+    flex-basis: 100%;
+  }
+  .iv-filters .filter-select {
+    flex: 1;
+    min-width: 0;
+  }
+  .iv-rows li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding-block: 8px;
+  }
+  .iv-rows .iv-number,
+  .iv-rows .iv-duration {
+    display: none;
+  }
+  .iv-rows .iv-pattern {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .iv-rows .exercise-tag {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .iv-library-stats {
+    gap: 8px 16px;
+    font-size: 11px;
+  }
+}
+
+/* Markdown bodies of local study copies (prompt, hints, explanation). */
+.iv-md {
+  min-width: 0;
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+.iv-md > :last-child {
+  margin-bottom: 0;
+}
+.iv-md > :first-child {
+  margin-top: 0;
+}
+.iv-md h3 {
+  margin: 20px 0 8px;
+  color: var(--color-text);
+  font: 600 14px / 1.5 var(--font-body);
+}
+.iv-md p,
+.iv-md ul,
+.iv-md ol {
+  margin: 0 0 12px;
+}
+.iv-md ul,
+.iv-md ol {
+  padding-left: 20px;
+}
+.iv-md code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.iv-md pre {
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+.iv-md img {
+  max-width: 100%;
+  height: auto;
+}
+.iv-md .iv-input-scroll {
+  margin-bottom: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+}
+.iv-md table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px / 1.6 var(--font-mono);
+}
+.iv-md th,
+.iv-md td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.exercise-hints details .iv-md {
+  padding: 0 0.8rem 0.6rem;
+  font-size: var(--text-sm);
+}
+.iv-solution .iv-md {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+/* The first failed test case of a submission: its input, your output and the expected. */
+.iv-case-head {
+  margin: 0;
+  color: var(--color-error);
+  font: 600 12px / 1.4 var(--font-body);
+}
+.iv-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.iv-case {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+}
+/* Input, your output and expected side by side, as one row of tables. */
+.iv-case-inputs,
+.iv-case-compare {
+  display: contents;
+}
+.iv-case-table {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+.iv-case-table > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text);
+  font: 500 12px / 1.4 var(--font-body);
+}
+.iv-case-table > header span + span {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.iv-case-scroll {
+  max-height: 14rem;
+  overflow: auto;
+}
+.iv-case-table table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+.iv-case-table :is(th, td) {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font: 12px / 1.5 var(--font-sql);
+}
+.iv-case-table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.iv-case-table td.null {
+  color: var(--color-faint);
+}
+/* A row with no partner on the other side: red, nothing more. */
+.iv-case-table tr[data-miss] td {
+  background: color-mix(in srgb, var(--color-error) 32%, transparent);
+  color: var(--color-text);
+}
+.iv-case-table tr[data-miss] td:first-child {
+  box-shadow: inset 3px 0 var(--color-error);
+}
+
+/* The verdict is its colour alone: green all through when it passes, red when it misses. */
+:root .exercise-toolbar .iv-verdict[data-grading-status="correct"],
+:root .exercise-toolbar .iv-verdict[data-grading-status="correct"] :is(strong, span) {
+  color: var(--color-success);
+}
+:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"],
+:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"] :is(strong, span) {
+  color: var(--color-error);
+}
+
+/* A query that did not run: the line it points at, then the course's own explanation. */
+.iv-error {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+.iv-error-line {
+  margin: 0 0 6px;
+  color: var(--color-error);
+  font: 600 13px / 1.4 var(--font-body);
+}
+:root .iv-error .query-error {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root .iv-error .error-title {
+  margin: 0 0 6px;
+  color: var(--color-error);
+  font: 600 14px / 1.4 var(--font-body);
+}
+:root .iv-error .query-error p {
+  margin: 0 0 6px;
+  color: var(--color-text-2);
+  font-size: 13px;
+}
+/* A problem with no hints leaves its hints list empty; no gap for it. */
+.iv-unit .exercise-hints:empty {
+  display: none;
+}

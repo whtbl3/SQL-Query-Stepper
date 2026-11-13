@@ -1,0 +1,36 @@
+/* ---------- Rows that differ from the expected result (2026-11-13) ----------
+   One quiet treatment everywhere a result is compared (a lesson's practice and an interview
+   problem alike): a faint wash of the state's colour, a thin rule at the row's start, and the
+   state named in that colour. Extra is red, missing green, out of order amber. */
+:root :is(.result-comparison, .exercise-expected) tr[data-difference] {
+  --d: var(--color-muted);
+  background: color-mix(in srgb, var(--d) 6%, transparent);
+}
+:root :is(.result-comparison, .exercise-expected) tr[data-difference="extra"] {
+  --d: var(--color-error);
+}
+:root :is(.result-comparison, .exercise-expected) tr[data-difference="missing"] {
+  --d: var(--color-success);
+}
+:root :is(.result-comparison, .exercise-expected) tr[data-difference="position"] {
+  --d: #c98a1b;
+}
+:root[data-theme="dark"] :is(.result-comparison, .exercise-expected) tr[data-difference="extra"] {
+  --d: var(--color-coral-chalk, #f08c7e);
+}
+:root[data-theme="dark"] :is(.result-comparison, .exercise-expected) tr[data-difference="missing"] {
+  --d: var(--color-mint-chalk, #8fd6b0);
+}
+:root[data-theme="dark"]
+  :is(.result-comparison, .exercise-expected)
+  tr[data-difference="position"] {
+  --d: #e8b45c;
+}
+:root :is(.result-comparison, .exercise-expected) tr[data-difference] > :first-child {
+  box-shadow: inset 2px 0 0 var(--d);
+}
+:root :is(.result-comparison, .exercise-expected) tr[data-difference] .comparison-row-state {
+  color: var(--d);
+  font-weight: 500;
+  white-space: nowrap;
+}

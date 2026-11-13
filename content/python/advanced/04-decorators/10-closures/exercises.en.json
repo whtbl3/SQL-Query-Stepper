@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-closures-ex-01",
+      "type": "python_code",
+      "title": "Passing Functions and Building Closures",
+      "instructions": "Complete make_filter. Input is a threshold followed by a line of scores. Print the list meeting the threshold.",
+      "difficulty": "hard",
+      "starter_code": "def make_filter(minimum):\n    pass  # TODO\nminimum = int(input())\nscores = list(map(int, input().split()))\nprint(list(filter(make_filter(minimum), scores)))\n",
+      "hints": [
+        "The inner function takes score.",
+        "Return that function from make_filter."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "15\n10 15 20\n",
+      "public_examples": [
+        {
+          "stdin": "15\n10 15 20\n",
+          "stdout": "[15, 20]\n"
+        }
+      ]
+    }
+  ]
+}

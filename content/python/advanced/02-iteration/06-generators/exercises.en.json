@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-generators-ex-01",
+      "type": "python_code",
+      "title": "Producing Values with yield",
+      "instructions": "Complete a generator that strips surrounding spaces and skips blanks. The program prints the first valid line or end.",
+      "difficulty": "hard",
+      "starter_code": "import sys\ndef clean(lines):\n    pass  # TODO\nprint(next(clean(sys.stdin), \"end\"))\n",
+      "hints": [
+        "Filter after stripping.",
+        "Yield each valid line."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\n An \nMai\n",
+      "public_examples": [
+        {
+          "stdin": "\n An \nMai\n",
+          "stdout": "An\n"
+        }
+      ]
+    }
+  ]
+}

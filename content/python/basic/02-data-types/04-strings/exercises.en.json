@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-strings-ex-01",
+      "type": "python_code",
+      "title": "Strings and F-strings",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read a name and then a score. Strip surrounding spaces from the name and print in the form `An: 15`.",
+      "difficulty": "easy",
+      "starter_code": "name = input()\nscore = input()\npass  # TODO\n",
+      "hints": [
+        "Call `strip()` on the name.",
+        "Use an f-string with a colon and one space."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "  An  \n15\n",
+      "public_examples": [
+        {
+          "stdin": "  An  \n15\n",
+          "stdout": "An: 15\n"
+        }
+      ]
+    }
+  ]
+}

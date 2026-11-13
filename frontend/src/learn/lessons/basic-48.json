@@ -1,0 +1,149 @@
+{
+  "unit": "basic-48",
+  "legacy": true,
+  "practice": {
+    "intro": [
+      {
+        "text": "Mỗi tuần, bộ phận vận hành họp để rà soát tình hình đơn hàng: đơn đang nằm ở trạng thái nào, tiền đang ở đâu, và khách thích trả tiền theo cách nào. Bốn bài dưới đây kết hợp `WHERE` để lọc thời gian, `GROUP BY` theo một hoặc nhiều cột, và `HAVING` để lọc nhóm."
+      }
+    ],
+    "exercises": [
+      {
+        "title": "Tổng quan theo trạng thái",
+        "task": [
+          {
+            "text": "Với mỗi trạng thái, hiển thị `status`, số đơn (`so_don`), tổng tiền (`tong_tien`) và giá trị trung bình mỗi đơn làm tròn đến hàng đơn vị (`tb_moi_don`). Sắp `so_don` giảm dần."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT status,\n       COUNT(*) AS so_don,\n       SUM(total_amount) AS tong_tien,\n       ROUND(AVG(total_amount), 0) AS tb_moi_don\nFROM orders\nGROUP BY status\nORDER BY so_don DESC",
+        "ordered": true,
+        "names": ["status", "so_don", "tong_tien", "tb_moi_don"],
+        "hint": "nhóm theo `status`, với `COUNT(*)`, `SUM(total_amount)` và `ROUND(AVG(total_amount), 0)`.",
+        "result": {
+          "table": [
+            ["status", "so_don", "tong_tien", "tb_moi_don"],
+            ["delivered", "29", "70420", "2428.0"],
+            ["cancelled", "4", "11720", "2930.0"],
+            ["pending", "3", "1580", "527.0"],
+            ["shipping", "2", "6590", "3295.0"]
+          ]
+        },
+        "preview": {
+          "columns": ["status", "so_don", "tong_tien", "tb_moi_don"],
+          "rows": [
+            ["delivered", "7", "963", "138"],
+            ["cancelled", "1", "599", "599"],
+            ["shipping", "1", "24", "24"],
+            ["pending", "1", "36", "36"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Một chi tiết đáng chú ý: giá trị trung bình của đơn bị hủy (2930) cao hơn đơn đã giao (2428). Nguyên nhân là một trong bốn đơn bị hủy là chiếc điện thoại Nova 5 Pro giá 8990. Đơn giá trị cao bị hủy là thông tin mà bộ phận bán hàng nên tìm hiểu."
+          }
+        ]
+      },
+      {
+        "title": "Trạng thái và thanh toán năm 2025",
+        "task": [
+          {
+            "text": "Với các đơn năm 2025, đếm số đơn (`so_don`) theo từng cặp trạng thái và phương thức thanh toán. Sắp theo `status`, rồi theo `payment_method`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT status, payment_method, COUNT(*) AS so_don\nFROM orders\nWHERE order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\nGROUP BY status, payment_method\nORDER BY status, payment_method",
+        "ordered": true,
+        "names": ["status", "payment_method", "so_don"],
+        "hint": "lọc năm 2025 ở `WHERE`, rồi nhóm theo hai cột.",
+        "result": {
+          "table": [
+            ["status", "payment_method", "so_don"],
+            ["cancelled", "card", "1"],
+            ["cancelled", "cod", "1"],
+            ["delivered", "bank", "3"],
+            ["delivered", "card", "7"],
+            ["delivered", "cod", "3"],
+            ["pending", "bank", "1"],
+            ["pending", "card", "1"],
+            ["pending", "cod", "1"],
+            ["shipping", "card", "1"],
+            ["shipping", "cod", "1"]
+          ]
+        },
+        "preview": {
+          "columns": ["status", "payment_method", "so_don"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Năm 2025 có 10 tổ hợp. Điều kiện thời gian là điều kiện trên từng dòng, nên phải đặt ở `WHERE`. Đặt nó ở `HAVING` sẽ báo lỗi, vì `order_date` không phải cột nhóm."
+          }
+        ]
+      },
+      {
+        "title": "Trạng thái \"giữ\" nhiều tiền",
+        "task": [
+          {
+            "text": "Những trạng thái nào có tổng tiền trên 5000? Hiển thị `status` và `tong_tien`, sắp giảm dần."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT status, SUM(total_amount) AS tong_tien\nFROM orders\nGROUP BY status\nHAVING SUM(total_amount) > 5000\nORDER BY tong_tien DESC",
+        "ordered": true,
+        "names": ["status", "tong_tien"],
+        "hint": "nhóm theo `status`; điều kiện trên tổng tiền đặt ở `HAVING`.",
+        "result": {
+          "table": [
+            ["status", "tong_tien"],
+            ["delivered", "70420"],
+            ["cancelled", "11720"],
+            ["shipping", "6590"]
+          ]
+        },
+        "preview": {
+          "columns": ["status", "tong_tien"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Ba trạng thái thỏa điều kiện: delivered, cancelled và shipping. Hãy cẩn thận với cách viết `WHERE total_amount > 5000`: câu đó giữ lại những **đơn** trên 5000 rồi mới nhóm, và trả lời một câu hỏi hoàn toàn khác. Trùng hợp là nó cũng ra 3 dòng, nhưng các con số tổng tiền thì khác hẳn."
+          }
+        ]
+      },
+      {
+        "title": "Đơn tháng 12/2025",
+        "task": [
+          {
+            "text": "Trong tháng 12/2025, mỗi trạng thái có bao nhiêu đơn? Hiển thị `status`, `so_don` và `tong_tien`, sắp `so_don` giảm dần."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT status, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nWHERE order_date BETWEEN DATE '2025-12-01' AND DATE '2025-12-31'\nGROUP BY status\nORDER BY so_don DESC",
+        "ordered": true,
+        "names": ["status", "so_don", "tong_tien"],
+        "hint": "lọc tháng 12/2025 bằng `BETWEEN` trên `order_date`, rồi nhóm theo `status`.",
+        "result": {
+          "table": [
+            ["status", "so_don", "tong_tien"],
+            ["pending", "3", "1580"],
+            ["shipping", "1", "5990"]
+          ]
+        },
+        "preview": {
+          "columns": ["status", "so_don", "tong_tien"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Tháng 12 có 3 đơn đang chờ và 1 đơn đang giao. Bạn có thể mong đợi thêm một dòng `delivered` với số 0, nhưng `GROUP BY` chỉ tạo nhóm cho những giá trị thực sự có trong dữ liệu đã lọc. Muốn hiện cả những trạng thái có 0 đơn, bạn cần kỹ thuật nối bảng ở khóa Intermediate."
+          }
+        ]
+      }
+    ]
+  }
+}

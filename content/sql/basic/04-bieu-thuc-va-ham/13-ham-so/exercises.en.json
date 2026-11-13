@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-13-ex-01",
+      "type": "sql_read_only",
+      "title": "Difference from a 50 USD price",
+      "instructions": "Context: The shop wants to know how far each product is from a price of 50 USD.\nTask: Take `product_id`, `unit_price` and a column `price_difference` = the absolute value of `unit_price` minus 50. Consider only `product_id` <= 5, sorted by `product_id`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "ABS takes the size regardless of a minus or plus sign.",
+        "Name the new column with AS price_difference."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-03",
+      "type": "sql_read_only",
+      "title": "Splitting the price into 12 parts",
+      "instructions": "Context: The shop wants to show the price split evenly into 12 parts.\nTask: Take `product_id`, `unit_price` and `price_per_part` = `unit_price` divided by 12, rounded to two decimal places. Consider only `product_id` <= 5, sorted by `product_id`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Division uses /.",
+        "Use ROUND(expression, 2) and AS price_per_part."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-13-ex-05",
+      "type": "sql_read_only",
+      "title": "The fewest boxes",
+      "instructions": "Context: A box holds at most 12 products.\nTask: Take `product_id`, `stock_quantity` and a column `boxes_needed` with the fewest boxes that hold all the products. Consider only `product_id` <= 5, sorted by `product_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Divide by 12.0 to keep the decimal part.",
+        "Which function rounds up?"
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

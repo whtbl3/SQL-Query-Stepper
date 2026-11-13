@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "python-intermediate-files",
+  "title": "Ngoại lệ và tệp",
+  "title_en": "Exceptions and Files",
+  "description": "Đọc và ghi dữ liệu có cấu trúc.",
+  "description_en": "Read and write structured data.",
+  "order": 3,
+  "prerequisites": [
+    "python-intermediate-venv"
+  ],
+  "lessons": [
+    "06-exceptions",
+    "07-text-files",
+    "08-csv-data",
+    "09-json-data"
+  ]
+}

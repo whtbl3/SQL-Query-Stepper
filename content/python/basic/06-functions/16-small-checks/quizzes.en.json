@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-small-checks-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which basket checks a loop with zero iterations?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[0]"
+        },
+        {
+          "id": "b",
+          "text": "[]"
+        },
+        {
+          "id": "c",
+          "text": "[4]"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

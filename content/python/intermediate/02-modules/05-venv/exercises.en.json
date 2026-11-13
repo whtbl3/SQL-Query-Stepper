@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-venv-ex-01",
+      "type": "python_code",
+      "title": "Virtual Environments with venv",
+      "instructions": "Two input lines model prefix and base_prefix. Print virtual if they differ and base otherwise.",
+      "difficulty": "medium",
+      "starter_code": "prefix = input()\nbase_prefix = input()\npass  # TODO\n",
+      "hints": [
+        "Compare the two lines.",
+        "Pick the matching label."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "project/.venv\npython\n",
+      "public_examples": [
+        {
+          "stdin": "project/.venv\npython\n",
+          "stdout": "virtual\n"
+        }
+      ]
+    }
+  ]
+}

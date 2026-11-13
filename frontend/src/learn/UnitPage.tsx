@@ -1,57 +1,111 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import "./code-surface.css";
 import { Stepper, type StepperRan, type StepperRequest } from "../App";
 import { checkAnswer } from "../api";
 import { clauseOf } from "../clause";
-import { readLessonStepper, writeLessonStepper } from "../theme";
+import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/LessonRenderer";
+import { mockRunner, serverGrading } from "../content/adapters";
+import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
+import { contentIndex, pythonIndex, resolveContent, useLessonBody } from "../content/index";
+import {
+  type ContentLang,
+  chapterTitle as chapterTitleIn,
+  localizeLesson,
+  useContentLang,
+} from "../content/lang";
+import { LearnContents, sectionsOf } from "./LearnContents";
+import { LessonBlocks } from "./LessonBlocks";
 import { type CheckState, Practice } from "./Practice";
+import { PracticeTopicPicker } from "./PracticeTopicPicker";
 import { Quiz } from "./Quiz";
 import { StepBar } from "./StepBar";
-import { ProgressBar, Title } from "./bits";
+import { UnitComplete } from "./UnitComplete";
+import { ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type StepId,
   type Unit,
   courseById,
-  courseCounts,
-  courseLessons,
+  courseName,
   courseUnits,
   firstOpenStep,
+  levelOf,
   sectionOf,
   stepKey,
+  subjectOf,
   unitById,
+  unitState,
 } from "./curriculum";
+import { fileExerciseKey } from "./exerciseKeys";
 import { feedbackFor } from "./feedback";
-import { CONTENT, type Exercise, STEP_NAMES, hasContent, stepProgress } from "./lesson";
+import {
+  type Content,
+  type Exercise,
+  META,
+  STEP_NAMES,
+  hasContent,
+  isLegacy,
+  loadContent,
+  stepProgress,
+} from "./lesson";
 import { type Progress, markDone, markSkipped, visit } from "./progress";
-import { courseHref, hrefOf, navigate, unitHref } from "./router";
+import { courseHref, hrefOf, navigate, previewNextHref, unitHref } from "./router";
 
 type Update = (change: (p: Progress) => Progress) => void;
 
-/** The key under which one exercise of a practice step is remembered as solved. */
+const NEXT_LABEL: Record<Unit["kind"], string> = {
+  lesson: "Next lesson",
+  quiz: "Next: chapter quiz",
+  practice: "Next: chapter practice",
+};
+
+const KIND_NAME: Record<Unit["kind"], string> = {
+  lesson: "Lesson",
+  quiz: "Chapter quiz",
+  practice: "Chapter practice",
+};
+
+/** The key under which one exercise of a legacy practice step is remembered as solved (a
+ *  file lesson's exercise is kept by its ID: `fileExerciseKey`). */
 const exerciseKey = (unit: string, i: number) => `${unit}/practice-${i + 1}`;
+
+/** Draft reading must never mutate the official progress record. */
+export function finishReading(update: Update, unitId: string, preview: boolean): void {
+  if (!preview) update((progress) => markDone(progress, stepKey(unitId, "learn")));
+}
 
 function NoContent({
   unit,
   step,
   next,
-}: { unit: Unit; step: StepId; next: { href: string; label: string } | null }) {
-  const items = unit.items?.filter((i) => i.kind === step) ?? [];
+}: {
+  unit: Unit;
+  step: StepId;
+  next: { href: string; label: string } | null;
+}) {
+  // A unit still on the old data is being rewritten (spec 048).
+  if (isLegacy(unit.id)) {
+    return (
+      <div className="empty-note">
+        <h2>This lesson is being rewritten</h2>
+        <p>The lesson is being rewritten for the course's new data. Come back later.</p>
+        {next && (
+          <div className="quiz-actions">
+            <a className="btn btn-primary" href={next.href}>
+              {next.label}
+            </a>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="empty-note">
       <h2>No content yet</h2>
       <p>
-        This {unit.kind === "review" ? "review's" : "lesson's"} {STEP_NAMES[step].toLowerCase()} has
-        not been written yet.
+        {unit.kind === "lesson"
+          ? `This lesson's ${STEP_NAMES[step].toLowerCase()} is not written yet.`
+          : "This lesson is not written yet."}
       </p>
-      {items.length > 0 && (
-        <>
-          <p className="meta">From the outline, it will hold:</p>
-          <ul className="outline-items">
-            {items.map((i) => (
-              <li key={i.title}>{i.title}</li>
-            ))}
-          </ul>
-        </>
-      )}
       <div className="quiz-actions">
         {next && (
           <a className="btn btn-primary" href={next.href}>
@@ -60,7 +114,7 @@ function NoContent({
         )}
         {unit.runnable && (
           <a className="btn btn-quiet" href={hrefOf({ name: "sandbox" })}>
-            Try queries in the Sandbox
+            Try the query in the Sandbox
           </a>
         )}
       </div>
@@ -68,36 +122,129 @@ function NoContent({
   );
 }
 
-/** A lesson (Learn, Quiz, Practice) or a chapter review (Quiz, Practice), one step at a
+/** A unit (a lesson's Learn, Quiz and Practice, or a chapter quiz or practice), one step at a
  *  time on one page (spec 040, revision 3). The Stepper stays mounted across steps. */
 export function UnitPage({
   unitId,
   routeStep,
   progress,
   update,
-}: { unitId: string; routeStep: StepId | null; progress: Progress; update: Update }) {
-  const unit = unitById(unitId);
-  const content = unit ? CONTENT[unit.id] : undefined;
+  previewLesson,
+  previewNext,
+  previewPrevious,
+  previewChapterTitle,
+}: {
+  unitId: string;
+  routeStep: StepId | null;
+  progress: Progress;
+  update: Update;
+  previewLesson?: FileLesson;
+  previewNext?: {
+    id: string;
+    title: string;
+    status: "draft" | "published";
+    replaces_legacy_id?: string | null;
+  } | null;
+  previewPrevious?: {
+    id: string;
+    title: string;
+    status: "draft" | "published";
+    replaces_legacy_id?: string | null;
+  } | null;
+  previewChapterTitle?: string;
+}) {
+  const baseUnit = unitById(unitId);
+  const unit =
+    previewLesson && baseUnit
+      ? {
+          ...baseUnit,
+          title: previewLesson.title,
+          steps: ["learn", "quiz", "practice"] as StepId[],
+          runnable: false,
+        }
+      : baseUnit;
+  // The lesson's body arrives as its own file; until then the page shows only its frame.
+  const [loaded, setLoaded] = useState<{
+    unit: string;
+    content: Content | undefined;
+  } | null>(null);
+  const content = !previewLesson && loaded?.unit === unitId ? loaded.content : undefined;
+  const loading =
+    !previewLesson &&
+    unit !== undefined &&
+    loaded?.unit !== unitId &&
+    unitId in META &&
+    !META[unitId].legacy &&
+    !resolveContent(unitId);
+  useEffect(() => {
+    if (previewLesson) return;
+    let live = true;
+    loadContent(unitId).then((c) => live && setLoaded({ unit: unitId, content: c }));
+    return () => {
+      live = false;
+    };
+  }, [unitId, previewLesson]);
+  const sourceLesson = previewLesson ?? resolveContent(unitId);
+  // Read in Vietnamese or English (spec 060); an untranslated lesson stays as written.
+  const [lang, setLang] = useContentLang();
+  // The lesson's text arrives on its own when it opens (2026-11-13).
+  const bodyHere = useLessonBody(previewLesson ? undefined : sourceLesson);
+  const fileLesson = sourceLesson ? localizeLesson(sourceLesson, lang) : undefined;
+  const available = (candidate: Unit, candidateStep: StepId) =>
+    previewLesson && candidate.id === unitId
+      ? candidateStep === "learn" ||
+        (candidateStep === "quiz" && previewLesson.quizzes.length > 0) ||
+        (candidateStep === "practice" && previewLesson.exercises.length > 0)
+      : hasContent(candidate, candidateStep);
+  // Opened without a step, a unit opens at its first step not done, and stays there: when
+  // progress changes (the last exercise solved) the page must not move to another step.
+  const opened = useRef<{ unit: string; step: StepId } | null>(null);
+  if (unit && !(routeStep && unit.steps.includes(routeStep)) && opened.current?.unit !== unit.id) {
+    opened.current = {
+      unit: unit.id,
+      step: firstOpenStep(unit, available, progress),
+    };
+  }
   const step: StepId | null = unit
     ? routeStep && unit.steps.includes(routeStep)
       ? routeStep
-      : firstOpenStep(unit, hasContent, progress)
+      : (opened.current?.step ?? firstOpenStep(unit, available, progress))
     : null;
+  // The address says the step too, so a reload or a link keeps it.
+  useEffect(() => {
+    if (unit && step && routeStep !== step) {
+      history.replaceState(
+        history.state,
+        "",
+        previewLesson
+          ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step })
+          : unitHref(unit, step),
+      );
+    }
+  }, [unit, step, routeStep, previewLesson]);
 
   const [request, setRequest] = useState<StepperRequest | null>(null);
-  // The Stepper beside Learn is optional: hidden, the text takes the page; running an
-  // example brings it back. Practice always shows it, since its editor is where you answer.
-  const [stepperShown, setStepperShown] = useState(readLessonStepper);
-  const showStepper = (shown: boolean) => {
-    setStepperShown(shown);
-    writeLessonStepper(shown);
-  };
+  // The Stepper beside Learn opens only when asked (spec 044, changed 2026-11-04): Show
+  // Stepper, or running an example. Every lesson starts with the text alone; Practice always
+  // shows it, since its editor is where you answer.
+  const [stepperShown, setStepperShown] = useState(false);
+  // Beside a lesson a run shows its result; the steps open when asked and stay open for
+  // the rest of the unit (spec 049).
+  const [stepsOpen, setStepsOpen] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new unit closes the steps
+  useEffect(() => {
+    setStepsOpen(false);
+  }, [unitId]);
+  const showStepper = setStepperShown;
   const nonce = useRef(0);
   const sql = useRef("");
   const ranOnce = useRef(false);
   const [exercise, setExercise] = useState(0);
   const [check, setCheck] = useState<CheckState>({ state: "idle" });
   const awaiting = useRef<{ exercise: Exercise; index: number } | null>(null);
+  // Whether each unit was already finished when this page first showed it: finishing it
+  // here plays the completion mark once (review of spec 048).
+  const finishedAtOpen = useRef<Record<string, boolean>>({});
 
   const ask = useCallback((query: string, run: boolean) => {
     nonce.current += 1;
@@ -106,15 +253,17 @@ export function UnitPage({
   }, []);
 
   useEffect(() => {
-    if (unit && step) update((p) => visit(p, stepKey(unit.id, step)));
-  }, [unit, step, update]);
+    if (unit && step && !previewLesson) update((p) => visit(p, stepKey(unit.id, step)));
+  }, [unit, step, update, previewLesson]);
 
-  // Learn opens with the lesson's first example already run, so the Stepper is never blank.
+  // Shown without an example of its own, the Stepper runs the lesson's first one, so it is
+  // never blank.
   useEffect(() => {
-    if (step !== "learn" || ranOnce.current) return;
-    const first = content?.learn?.blocks.find((b) => "sql" in b);
+    if (step !== "learn" || ranOnce.current || !stepperShown) return;
+    // The first example that runs: a syntax pattern (`SELECT cột FROM tên_bảng`) does not.
+    const first = content?.learn?.blocks.find((b) => "sql" in b && b.run !== false);
     if (first && "sql" in first) ask(first.sql, true);
-  }, [step, content, ask]);
+  }, [step, content, ask, stepperShown]);
 
   // Practice puts the exercise's starting query in the editor; nothing runs yet.
   const exercises = content?.practice?.exercises ?? [];
@@ -126,63 +275,146 @@ export function UnitPage({
     if (step === "practice" && current) ask(current.starter ?? "", false);
   }, [step, current, ask]);
 
+  /** An exercise solved (or a worked example read); the step is done once all are. */
+  const markSolved = useCallback(
+    (index: number) => {
+      if (!unit) return;
+      update((p) => {
+        let next = markDone(p, exerciseKey(unit.id, index));
+        if (exercises.every((_, i) => next.done.includes(exerciseKey(unit.id, i)))) {
+          next = markDone(next, stepKey(unit.id, "practice"));
+        }
+        return next;
+      });
+    },
+    [unit, exercises, update],
+  );
+
   const onRan = useCallback(
     (ran: StepperRan) => {
       const waiting = awaiting.current;
       if (!waiting || !unit) return;
       awaiting.current = null;
       if (!ran.ok) {
-        setCheck({ state: "error", message: ran.error?.message ?? "" });
+        setCheck({
+          state: "error",
+          message: ran.error?.message ?? "",
+          kind: ran.error?.kind,
+        });
         return;
       }
-      checkAnswer(ran.sql, waiting.exercise.reference, waiting.exercise.ordered ?? false)
+      checkAnswer(
+        ran.sql,
+        waiting.exercise.reference ?? "",
+        waiting.exercise.ordered ?? false,
+        waiting.exercise.names,
+      )
         .then((result) => {
           setCheck({ state: "done", feedback: feedbackFor(result) });
           if (!result.correct) return;
-          update((p) => {
-            let next = markDone(p, exerciseKey(unit.id, waiting.index));
-            if (exercises.every((_, i) => next.done.includes(exerciseKey(unit.id, i)))) {
-              next = markDone(next, stepKey(unit.id, "practice"));
-            }
-            return next;
-          });
+          markSolved(waiting.index);
         })
         .catch((e: unknown) =>
-          setCheck({ state: "error", message: e instanceof Error ? e.message : String(e) }),
+          setCheck({
+            state: "error",
+            message: e instanceof Error ? e.message : String(e),
+          }),
         );
     },
-    [unit, exercises, update],
+    [unit, markSolved],
   );
 
   if (!unit || !step) {
     return (
       <main className="ui page">
-        <h1>No such lesson</h1>
+        <h1>Lesson not found</h1>
         <p>
           <a href={hrefOf({ name: "home" })}>All courses</a>
         </p>
       </main>
     );
   }
+  if (loading) return <main className="ui page" aria-busy="true" />;
 
   const course = courseById(unit.course);
   const section = sectionOf(unit);
-  const counts = course ? courseCounts(course, hasContent, progress) : null;
+  const chapterTitle =
+    previewChapterTitle ??
+    (fileLesson
+      ? chapterTitleIn(
+          contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id) ??
+            pythonIndex?.chapters.find((item) => item.id === fileLesson.chapter_id),
+          lang,
+        )
+      : undefined) ??
+    section?.title;
   const units = courseUnits(unit.course);
   const at = units.findIndex((u) => u.id === unit.id);
   const nextUnit = units[at + 1] ?? null;
+  // Quiz is a separate step; quizzes.json is its ordered manifest even when Markdown has no markers.
+  const fileQuestions: FileQuiz[] = fileLesson?.quizzes ?? [];
+  const previousUnit = units[at - 1] ?? null;
   const stepAt = unit.steps.indexOf(step);
-  const nextStep = unit.steps[stepAt + 1] as StepId | undefined;
+  const nextStep = fileLesson
+    ? unit.steps.slice(stepAt + 1).find((candidate) => available(unit, candidate))
+    : (unit.steps[stepAt + 1] as StepId | undefined);
   const onward = nextStep
-    ? { href: unitHref(unit, nextStep), label: `Go to ${STEP_NAMES[nextStep].toLowerCase()}` }
-    : nextUnit
+    ? {
+        href: previewLesson
+          ? hrefOf({
+              name: "draft-preview",
+              lesson: previewLesson.id,
+              step: nextStep,
+            })
+          : unitHref(unit, nextStep),
+        label:
+          nextStep === "quiz" ? "Take the quiz" : `Go to ${STEP_NAMES[nextStep].toLowerCase()}`,
+      }
+    : previewLesson && previewNext
       ? {
-          href: unitHref(nextUnit),
-          label: nextUnit.kind === "review" ? "Go to the chapter review" : "Next lesson",
+          href: previewNextHref(previewNext),
+          label: `Next lesson: ${previewNext.title}`,
         }
-      : { href: courseHref(unit.course), label: "Back to the course" };
-  const written = unit.steps.some((s) => hasContent(unit, s));
-  const steps = stepProgress(unit, progress);
+      : nextUnit
+        ? {
+            href: unitHref(nextUnit),
+            label: NEXT_LABEL[nextUnit.kind],
+          }
+        : { href: courseHref(unit.course), label: "Back to the course" };
+  const previousStep = unit.steps
+    .slice(0, stepAt)
+    .reverse()
+    .find((candidate) => available(unit, candidate));
+  const backward = previousStep
+    ? {
+        href: previewLesson
+          ? hrefOf({
+              name: "draft-preview",
+              lesson: previewLesson.id,
+              step: previousStep,
+            })
+          : unitHref(unit, previousStep),
+        label: `Back to the ${STEP_NAMES[previousStep].toLowerCase()}`,
+      }
+    : previewLesson && previewPrevious
+      ? {
+          href: previewNextHref(previewPrevious),
+          label: `Previous lesson: ${previewPrevious.title}`,
+        }
+      : previousUnit
+        ? {
+            href: unitHref(previousUnit),
+            label: `Previous lesson: ${previousUnit.title}`,
+          }
+        : null;
+  const written = unit.steps.some((s) => available(unit, s));
+  const steps = previewLesson
+    ? {
+        finished: 0,
+        total: unit.steps.filter((s) => available(unit, s)).length,
+        percent: 0,
+      }
+    : stepProgress(unit, progress);
   const withStepper = unit.runnable && written;
   const solved = exercises
     .map((_, i) => i)
@@ -194,13 +426,42 @@ export function UnitPage({
       }
     : undefined;
   const stepperHidden = withStepper && step === "learn" && !stepperShown;
+  // The contents rail sits beside the text while no Stepper is open (spec 044).
+  const sections =
+    step !== "learn"
+      ? []
+      : fileLesson
+        ? lessonBlocksForMode(fileLesson, "learn")
+            .filter((block) => block.type === "heading")
+            .map((block, index) => ({
+              id: `sec-${index + 1}`,
+              title: plainText(block.children ?? []),
+            }))
+        : sectionsOf(content?.learn?.blocks ?? []);
+  const withRail = sections.length >= 2 && (!withStepper || !stepperShown);
   const key = (s: StepId) => stepKey(unit.id, s);
+  const state = previewLesson ? "open" : unitState(unit, hasContent, progress);
+  const finished = state === "done" || state === "skipped";
+  if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
+  const complete = finished ? (
+    <UnitComplete
+      unit={unit}
+      fresh={!finishedAtOpen.current[unit.id]}
+      next={onward}
+      course={
+        !previewLesson &&
+        units.every((u) => ["done", "skipped"].includes(unitState(u, hasContent, progress)))
+          ? course && courseName(course)
+          : undefined
+      }
+    />
+  ) : null;
 
   let body: JSX.Element;
-  if (step === "practice" && !unit.runnable) {
+  if (step === "practice" && !unit.runnable && !available(unit, "practice")) {
     body = (
       <div className="empty-note">
-        <h2>Practice is not available yet</h2>
+        <h2>No practice yet</h2>
         <p>Only SELECT queries run here, so this lesson has no practice for now.</p>
         <div className="quiz-actions">
           <a className="btn btn-primary" href={onward.href}>
@@ -209,7 +470,99 @@ export function UnitPage({
         </div>
       </div>
     );
-  } else if (!hasContent(unit, step)) {
+  } else if (fileLesson && !bodyHere && step !== "quiz") {
+    body = (
+      <output className="lesson-skeleton" aria-label="Loading the lesson">
+        <span className="sk sk-title" />
+        <span className="sk" />
+        <span className="sk" />
+        <span className="sk sk-short" />
+        <span className="sk sk-block" />
+        <span className="sk" />
+        <span className="sk sk-short" />
+      </output>
+    );
+  } else if (fileLesson && step === "learn") {
+    body = (
+      <>
+        {previewLesson && <p className="lesson-note">Preview · Progress is not saved.</p>}
+        <LessonRenderer lesson={fileLesson} runner={previewLesson ? mockRunner : undefined} />
+        <div className="step-end">
+          <a
+            className="btn btn-primary btn-large"
+            href={onward.href}
+            onClick={() => finishReading(update, unit.id, Boolean(previewLesson))}
+          >
+            Done reading, {onward.label.toLowerCase()}
+          </a>
+        </div>
+      </>
+    );
+  } else if (fileLesson && step === "quiz" && fileQuestions.length) {
+    body = (
+      <Quiz
+        key={fileLesson.id}
+        questions={[]}
+        fileQuestions={fileQuestions}
+        grade={(question, answer) =>
+          serverGrading.validateSubmission({
+            lessonId: fileLesson.id,
+            activityId: question.id,
+            ...answer,
+            preview: Boolean(previewLesson),
+          })
+        }
+        done={!previewLesson && progress.done.includes(key("quiz"))}
+        onFinish={() => {
+          if (!previewLesson) update((p) => markDone(p, key("quiz")));
+        }}
+        onSkip={() => {
+          if (!previewLesson) update((p) => markSkipped(p, key("quiz")));
+          navigate(onward.href);
+        }}
+        after={onward}
+      />
+    );
+  } else if (fileLesson && step === "practice") {
+    body = (
+      <LessonRenderer
+        lesson={fileLesson}
+        mode="practice"
+        runner={previewLesson ? mockRunner : undefined}
+        grading={previewLesson ? undefined : serverGrading}
+        solved={
+          new Set(
+            fileLesson.exercises
+              .filter((e) => progress.done.includes(fileExerciseKey(unit.id, e.id)))
+              .map((e) => e.id),
+          )
+        }
+        onSolved={(exerciseId) => {
+          if (previewLesson) return;
+          if (!fileLesson.exercises.some((e) => e.id === exerciseId)) return;
+          update((p) => {
+            let next = markDone(p, fileExerciseKey(unit.id, exerciseId));
+            if (
+              fileLesson.exercises.every((e) => next.done.includes(fileExerciseKey(unit.id, e.id)))
+            )
+              next = markDone(next, stepKey(unit.id, "practice"));
+            return next;
+          });
+        }}
+        onward={onward}
+        revisit={
+          previewLesson
+            ? undefined
+            : [
+                { href: unitHref(unit, "learn"), label: "Review the lesson" },
+                ...(fileQuestions.length
+                  ? [{ href: unitHref(unit, "quiz"), label: "Retake the quiz" }]
+                  : []),
+              ]
+        }
+      />
+    );
+  } else if (!available(unit, step)) {
     body = <NoContent unit={unit} step={step} next={onward} />;
   } else if (step === "learn") {
     const blocks = content?.learn?.blocks ?? [];
@@ -217,42 +570,25 @@ export function UnitPage({
       <div className="learn-body">
         {withStepper && (
           <div className="learn-tools">
+            {stepperShown && <LearnContents sections={sectionsOf(blocks)} rail={false} />}
             <button
               type="button"
               className="btn btn-small"
               aria-pressed={stepperShown}
               onClick={() => showStepper(!stepperShown)}
             >
-              {stepperShown ? "Hide Stepper" : "Show Stepper"}
+              {stepperShown ? "Hide Sandbox" : "Open Sandbox"}
             </button>
           </div>
         )}
-        {blocks.map((block) =>
-          "sql" in block ? (
-            <figure key={block.sql} className="sql-block">
-              <pre>
-                <code>{block.sql}</code>
-              </pre>
-              <figcaption>
-                {block.caption && <span>{block.caption}</span>}
-                {run && (
-                  <button type="button" className="btn btn-small" onClick={() => run(block.sql)}>
-                    Run in Stepper
-                  </button>
-                )}
-              </figcaption>
-            </figure>
-          ) : (
-            <p key={block.text}>{block.text}</p>
-          ),
-        )}
+        <LessonBlocks blocks={blocks} run={run} />
         <div className="step-end">
           <a
             className="btn btn-primary btn-large"
             href={onward.href}
             onClick={() => update((p) => markDone(p, key("learn")))}
           >
-            {nextStep === "quiz" ? "Start the quiz" : onward.label}
+            {nextStep === "quiz" ? "Take the quiz" : onward.label}
           </a>
         </div>
       </div>
@@ -262,6 +598,7 @@ export function UnitPage({
       <Quiz
         key={unit.id}
         questions={content?.quiz?.questions ?? []}
+        intro={content?.quiz?.intro}
         done={progress.done.includes(key("quiz"))}
         onFinish={() => update((p) => markDone(p, key("quiz")))}
         onSkip={() => {
@@ -269,6 +606,7 @@ export function UnitPage({
           navigate(onward.href);
         }}
         after={onward}
+        complete={nextStep ? null : complete}
       />
     );
   } else {
@@ -276,6 +614,8 @@ export function UnitPage({
       <>
         <Practice
           exercises={exercises}
+          intro={content?.practice?.intro}
+          outro={content?.practice?.outro}
           index={exercise}
           solved={solved}
           check={check}
@@ -286,38 +626,52 @@ export function UnitPage({
             setCheck({ state: "running" });
             ask(sql.current, true);
           }}
+          onRead={() => markSolved(exercise)}
         />
-        {progress.done.includes(key("practice")) && (
-          <div className="step-end">
-            <a className="btn btn-primary btn-large" href={onward.href}>
-              {onward.label}
-            </a>
-          </div>
-        )}
+        {/* On to the next unit from the last exercise; the others lead to the next one. */}
+        {progress.done.includes(key("practice")) &&
+          exercise === exercises.length - 1 &&
+          (complete ?? (
+            <div className="step-end">
+              <a className="btn btn-primary btn-large" href={onward.href}>
+                {onward.label}
+              </a>
+            </div>
+          ))}
       </>
     );
   }
 
   return (
     <main
-      className={`unit step-${step}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}`}
-      style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
+      className={`unit step-${step}${fileLesson ? " file-lesson" : ""}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}${withRail ? " with-rail" : ""}`}
+      style={{ "--level": `var(--level-${levelOf(unit.course)})` } as CSSProperties}
     >
       <header className="unit-head ui">
         <div className="unit-title">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href={courseHref(unit.course)}>{course?.title}</a>
+            <a href={courseHref(unit.course)}>
+              {course && subjectOf(course.id) === "python" ? courseName(course) : course?.title}
+            </a>
             <span aria-hidden="true">/</span>
-            <span>{section?.title}</span>
+            <span>{chapterTitle}</span>
           </nav>
-          <h1 id="unit-title">
-            {unit.kind === "review" ? "Chapter review" : <Title text={unit.title} />}
-          </h1>
+          {fileLesson && step === "practice" && !previewLesson && course ? (
+            <PracticeTopicPicker unit={unit} course={course} />
+          ) : (
+            <h1 id="unit-title">
+              <Title text={fileLesson?.title ?? unit.title} />
+            </h1>
+          )}
           <p className="meta">
-            {content?.draft && <span className="draft-tag">Draft content</span>}
-            {unit.kind === "review"
-              ? `${section?.title}, after its ${section?.lessons.length} lessons`
-              : `Lesson ${unit.number} of ${courseLessons(unit.course).length}`}
+            {(content?.draft || previewLesson) && <span className="draft-tag">Draft</span>}
+            {`${KIND_NAME[unit.kind]} ${unit.number}/${units.length}`}
+            {(fileLesson?.estimated_minutes ?? content?.minutes) ? (
+              <ReadingTime
+                minutes={fileLesson?.estimated_minutes ?? content?.minutes ?? 0}
+                label={fileLesson ? "study" : "read"}
+              />
+            ) : null}
             {unit.clause && unit.clause !== "beyond" && (
               <>
                 {", on "}
@@ -327,46 +681,81 @@ export function UnitPage({
               </>
             )}
           </p>
-        </div>
-        {counts && course && (
-          <div className="unit-course-progress">
-            <span className="level">{course.title}</span>
-            <ProgressBar
-              done={counts.done}
-              total={counts.lessons}
-              label={`${course.title} progress`}
-              tone="course"
+          <div className="unit-steps">
+            <StepBar
+              unit={unit}
+              current={step}
+              hasContent={available}
+              progress={progress}
+              hrefForStep={
+                previewLesson
+                  ? (candidate) =>
+                      hrefOf({
+                        name: "draft-preview",
+                        lesson: previewLesson.id,
+                        step: candidate,
+                      })
+                  : undefined
+              }
             />
-            <span className="meta">
-              {counts.done} of {counts.lessons} lessons,{" "}
-              {counts.lessons ? Math.round((counts.done / counts.lessons) * 100) : 0}%
-            </span>
+            <div className="unit-course">
+              <ProgressBar
+                done={steps.finished}
+                total={steps.total}
+                label={`${steps.finished}/${steps.total} steps done`}
+              />
+              <span className="meta">
+                {steps.finished}/{steps.total} steps done, {steps.percent}%
+              </span>
+            </div>
           </div>
+        </div>
+        {/* The head's right side, as a modeling exercise's: the lesson's language (spec 060),
+            then, instead of the course's progress, the way back to the steps before this one. */}
+        {(sourceLesson?.en || (fileLesson && step !== "learn")) && (
+          <nav className="unit-back" aria-label="Back">
+            {sourceLesson?.en && <LangSwitch lang={lang} onChange={setLang} />}
+            {(fileLesson && step !== "learn" ? unit.steps : [])
+              .slice(0, unit.steps.indexOf(step))
+              .filter((s) => s !== "practice")
+              .map((s) => (
+                <a
+                  key={s}
+                  className="btn btn-quiet btn-small"
+                  href={
+                    previewLesson
+                      ? hrefOf({ name: "draft-preview", lesson: previewLesson.id, step: s })
+                      : unitHref(unit, s)
+                  }
+                >
+                  ← {s === "learn" ? "Lesson" : "Quiz"}
+                </a>
+              ))}
+          </nav>
         )}
-        <div className="unit-steps">
-          <StepBar unit={unit} current={step} hasContent={hasContent} progress={progress} />
-          <div className="unit-course">
-            <ProgressBar
-              done={steps.finished}
-              total={steps.total}
-              label={`${steps.finished} of ${steps.total} steps done`}
-            />
-            <span className="meta">
-              {steps.finished} of {steps.total} steps done, {steps.percent}%
-            </span>
-          </div>
-        </div>
       </header>
 
       <div className="unit-body">
+        {withRail && <LearnContents sections={sections} rail />}
         <section className="unit-column ui" aria-labelledby="unit-title">
           {body}
+          {/* A file lesson leads back from the head's own links. */}
+          {backward && !fileLesson && (
+            <nav className="quiz-actions" aria-label="Previous">
+              <a className="btn btn-quiet" href={backward.href}>
+                {backward.label}
+              </a>
+            </nav>
+          )}
         </section>
         {/* The Stepper sits on the right of the text (spec 042). */}
         {withStepper && (
           <div className="unit-stepper">
             <Stepper
               embedded
+              stepsOpen={stepsOpen}
+              showErrors={step !== "practice"}
+              onOpenSteps={() => setStepsOpen(true)}
               request={request}
               onSqlChange={(value) => {
                 sql.current = value;
@@ -377,5 +766,32 @@ export function UnitPage({
         )}
       </div>
     </main>
+  );
+}
+
+/** Vietnamese or English for a lesson that has both (spec 060). */
+function LangSwitch({
+  lang,
+  onChange,
+}: {
+  lang: ContentLang;
+  onChange: (lang: ContentLang) => void;
+}) {
+  return (
+    <fieldset className="lang-switch">
+      <legend className="visually-hidden">Lesson language</legend>
+      {(["vi", "en"] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={lang === code}
+          lang={code}
+          title={code === "vi" ? "Tiếng Việt" : "English"}
+          onClick={() => onChange(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </fieldset>
   );
 }

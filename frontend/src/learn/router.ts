@@ -7,7 +7,9 @@ const STEPS: StepId[] = ["learn", "quiz", "practice"];
 export type Route =
   | { name: "home" }
   | { name: "course"; course: string; tab: "outline" | "map" }
-  | { name: "unit"; kind: "lesson" | "review"; unit: string; step: StepId | null }
+  | { name: "unit"; unit: string; step: StepId | null }
+  | { name: "draft-preview"; lesson: string; step?: StepId | null }
+  | { name: "practice"; area: "modeling" | "interviews"; item?: string }
   | { name: "sandbox" };
 
 /** The sandbox has a path of its own (`/sandbox`), so opening it always loads the page;
@@ -20,12 +22,31 @@ export function parseRoute(hash: string, pathname = "/"): Route {
     .filter((p) => p !== "")
     .map(decodeURIComponent);
   if (parts[0] === "sandbox") return { name: "sandbox" };
-  if (parts[0] === "course" && parts[1]) {
-    return { name: "course", course: parts[1], tab: parts[2] === "map" ? "map" : "outline" };
+  if (parts[0] === "practice" && (parts[1] === "modeling" || parts[1] === "interviews")) {
+    // Modeling and interview exercises each have a stable address of their own.
+    if (parts[2]) return { name: "practice", area: parts[1], item: parts[2] };
+    return { name: "practice", area: parts[1] };
   }
-  if ((parts[0] === "lesson" || parts[0] === "review") && parts[1]) {
+  if (parts[0] === "course" && parts[1]) {
+    return {
+      name: "course",
+      course: parts[1],
+      tab: parts[2] === "map" ? "map" : "outline",
+    };
+  }
+  if (import.meta.env.DEV && parts[0] === "preview" && parts[1] === "lesson" && parts[2]) {
+    const step = STEPS.find((item) => item === parts[3]) ?? null;
+    return {
+      name: "draft-preview",
+      lesson: parts[2],
+      ...(step ? { step } : {}),
+    };
+  }
+  // Every unit, lesson or chapter quiz or practice, is at #/lesson/<id> (spec 045); the
+  // chapter reviews' #/review/ addresses are gone and open Home.
+  if (parts[0] === "lesson" && parts[1]) {
     const step = STEPS.find((s) => s === parts[2]) ?? null;
-    return { name: "unit", kind: parts[0], unit: parts[1], step };
+    return { name: "unit", unit: parts[1], step };
   }
   return { name: "home" };
 }
@@ -36,16 +57,28 @@ export function hrefOf(route: Route): string {
       return "/sandbox";
     case "home":
       return "/#/";
+    case "practice":
+      return `/#/practice/${route.area}${route.item ? `/${encodeURIComponent(route.item)}` : ""}`;
     case "course":
       return `/#/course/${encodeURIComponent(route.course)}${route.tab === "map" ? "/map" : ""}`;
     case "unit":
-      return `/#/${route.kind}/${encodeURIComponent(route.unit)}${route.step ? `/${route.step}` : ""}`;
+      return `/#/lesson/${encodeURIComponent(route.unit)}${route.step ? `/${route.step}` : ""}`;
+    case "draft-preview":
+      return `/#/preview/lesson/${encodeURIComponent(route.lesson)}${route.step ? `/${route.step}` : ""}`;
   }
 }
 
-/** The address of a lesson or review, at one step or at its first open step. */
-export const unitHref = (unit: { id: string; kind: "lesson" | "review" }, step?: StepId) =>
-  hrefOf({ name: "unit", kind: unit.kind, unit: unit.id, step: step ?? null });
+/** The address of a unit, at one step or at its first open step. */
+export const unitHref = (unit: { id: string }, step?: StepId) =>
+  hrefOf({ name: "unit", unit: unit.id, step: step ?? null });
+export const previewNextHref = (next: {
+  id: string;
+  status: "draft" | "published";
+  replaces_legacy_id?: string | null;
+}) =>
+  next.status === "draft"
+    ? hrefOf({ name: "draft-preview", lesson: next.id })
+    : unitHref({ id: next.replaces_legacy_id ?? next.id }, "learn");
 export const courseHref = (course: string, tab: "outline" | "map" = "outline") =>
   hrefOf({ name: "course", course, tab });
 

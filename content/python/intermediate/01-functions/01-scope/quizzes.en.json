@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-scope-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Does the outer label change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is deleted"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        },
+        {
+          "id": "c",
+          "text": "It becomes daily"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

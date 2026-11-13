@@ -1,6 +1,9 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { unitTitleIn, useContentLang } from "../content/lang";
+import { ChalkPlot } from "./Brand";
+import { AreaIcon, SubjectIcon } from "./SubjectIcon";
 import { dayOf, readDays, streakOf, xpOf } from "./activity";
-import { ProgressBar } from "./bits";
+import { Lock, ProgressBar } from "./bits";
 import {
   LEVELS,
   type Level,
@@ -10,41 +13,134 @@ import {
   type SubjectFilter,
   filterShelf,
 } from "./catalog";
-import { continueTarget, courseById, courseCounts, courseLessons } from "./curriculum";
-import { hasContent, stepProgress } from "./lesson";
+import {
+  type Counts,
+  type Course,
+  canBeDone,
+  continueTarget,
+  courseById,
+  courseCounts,
+  courseFacts,
+  courseMinutes,
+  courseName,
+  courseUnits,
+  durationLabel,
+  levelOf,
+  needsSignIn,
+  subjectOf,
+  unitsLine,
+} from "./curriculum";
+import { STEP_NAMES, hasContent, stepProgress } from "./lesson";
+import practiceData from "./practice-data.json";
 import type { Progress } from "./progress";
-import { courseHref } from "./router";
+import { installReveal } from "./reveal";
+import { courseHref, hrefOf, unitHref } from "./router";
+
+// The hero's Sandbox preview carries the code editor; it arrives after the page's text.
+const HomeSandbox = lazy(() => import("./HomeSandbox").then((m) => ({ default: m.HomeSandbox })));
+
+// What the learning area holds, counted from the catalog itself.
+const COURSE_STAT = (() => {
+  const courses = SUBJECTS.flatMap((s) => s.courses).filter((c) => c.course);
+  const units = courses.reduce((n, c) => n + (c.course ? courseUnits(c.course.id).length : 0), 0);
+  return `${courses.length} courses, ${units} items`;
+})();
 
 const levelStyle = (level: Level) => ({ "--level": `var(--level-${level})` }) as CSSProperties;
-const percent = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
 const levelName = (level: Level) => LEVELS.find((l) => l.id === level)?.name ?? level;
 
-/** The hero (spec 042) has two states in one place. Before any lesson has been opened it
- *  welcomes the learner to SQL; once one has (progress.last, set when a lesson opens), it is
- *  a small card for that lesson's course: its name, its progress and "Continue learning",
- *  which opens the course page. Opening a lesson completes nothing: progress only moves
- *  when a step is done or skipped. */
-function Hero({ progress, name }: { progress: Progress; name: string }) {
+/** The chalk line behind the public hero, in cells of its 68px ruling from the lower left. */
+const HERO_LINE = [
+  [-1, 1],
+  [4, 1],
+  [7, 0],
+  [11, 2],
+  [15, 1],
+  [20, 3],
+  [25, 2],
+  [31, 4],
+  [40, 4],
+] as const;
+
+/** Public catalog, a first-course invitation, or the learner's actual next step. */
+/** Where progress is kept (spec 059): a Google account keeps it too; the shared one does not. */
+const savedWhere = (personal: boolean) =>
+  personal
+    ? "Your progress is saved to your Google account."
+    : "Your progress is saved in this browser.";
+
+function Hero({
+  progress,
+  name,
+  personal,
+}: { progress: Progress; name: string | null; personal: boolean }) {
+  const [lang] = useContentLang();
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
+  if (!name)
+    return (
+      <div className="home-landing-content">
+        <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
+        <section className="home-introduction" aria-labelledby="home-title">
+          <h1 id="home-title">
+            Learn data.
+            <br />
+            See how it <span>works.</span>
+          </h1>
+          <p className="lead">
+            Learn SQL, Python, Spark and other data tools step by step. Practice data modeling and
+            work through real-world problems.
+          </p>
+          <div className="actions">
+            <a className="btn btn-primary" href="#courses-title">
+              Explore the courses
+            </a>
+            <a className="btn btn-quiet" href="/sandbox">
+              Try the Sandbox
+            </a>
+          </div>
+          {target && unit && (
+            <a className="guest-resume" href={unitHref(unit, target.step)}>
+              Continue where you left off: {unitTitleIn(unit, lang)}
+            </a>
+          )}
+        </section>
+        <Suspense
+          fallback={
+            <section className="home-sandbox" aria-label="Sandbox" aria-busy="true">
+              <output className="home-sandbox-message">Loading…</output>
+            </section>
+          }
+        >
+          <HomeSandbox />
+        </Suspense>
+      </div>
+    );
   if (!target || !unit || !course) {
     return (
-      <section key="welcome" className="hero" aria-labelledby="continue-title">
-        <h1 id="continue-title">Learn SQL one clause at a time</h1>
-        <p className="lead">
-          Each lesson is Learn, Quiz and Practice, and every query runs in the Stepper.
-        </p>
-        <div className="actions">
+      <section className="hero member-start" aria-labelledby="continue-title">
+        <div className="welcome-copy">
+          <p className="home-intro">Hi, {name}</p>
+          <h1 id="continue-title">Pick a course to start</h1>
+          <p className="lead">
+            You have not started a course yet. Basic is where you meet SQL, from your first SELECT.
+          </p>
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
-            Start learning
+            Start with Basic
           </a>
+          <p className="meta welcome-note">{savedWhere(personal)}</p>
+        </div>
+        <div className="first-course-note">
+          <span className="subject-tag">SQL Basic</span>
+          <h2>From reading data to grouping it</h2>
+          <p>SELECT, WHERE, sorting, functions and GROUP BY.</p>
+          <p className="meta">{courseUnits("basic").length} items: lessons, quizzes and practice</p>
         </div>
       </section>
     );
   }
-  // The course's progress, step by step: a lesson two thirds through counts two thirds.
-  const lessons = courseLessons(course.id);
+  const lessons = courseUnits(course.id).filter((u) => canBeDone(u, hasContent));
   const finished = lessons.reduce((sum, lesson) => {
     const p = stepProgress(lesson, progress);
     return sum + (p.total ? p.finished / p.total : 0);
@@ -52,28 +148,37 @@ function Hero({ progress, name }: { progress: Progress; name: string }) {
   const share = lessons.length ? Math.round((finished / lessons.length) * 100) : 0;
   return (
     <section
-      key="continue"
-      className="hero continue"
+      className="hero continue member-continue"
       aria-labelledby="continue-title"
-      style={levelStyle(course.id)}
+      style={levelStyle(levelOf(course.id))}
     >
+      <div className="member-heading">
+        <p className="home-intro">Hi, {name}</p>
+        <h1 id="continue-title">Continue learning</h1>
+        <p className="meta">{savedWhere(personal)}</p>
+      </div>
       <div className="continue-row">
         <div className="continue-card">
-          <h1 id="continue-title" className="level">
-            SQL {course.title}
-          </h1>
+          <p className="level">{courseName(course)}</p>
+          <h2>{unitTitleIn(unit, lang)}</h2>
+          <p className="resume-step">
+            Lesson {unit.number}, {STEP_NAMES[target.step]}
+          </p>
           <div className="continue-progress">
             <ProgressBar
               done={Math.round(finished * 100)}
               total={lessons.length * 100}
-              label={`${course.title} progress`}
+              label={`Progress in ${course.title}`}
               tone="course"
             />
             <span className="meta">{share}%</span>
           </div>
           <div className="actions">
-            <a className="btn btn-primary btn-large" href={courseHref(course.id)}>
+            <a className="btn btn-primary btn-large" href={unitHref(unit, target.step)}>
               Continue learning
+            </a>
+            <a className="btn" href={courseHref(course.id)}>
+              View the path
             </a>
           </div>
         </div>
@@ -102,14 +207,14 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
         </div>
         <dl className="activity-figures">
           <div>
-            <dt>Daily streak</dt>
+            <dt>Day streak</dt>
             <dd>
               {streak} {streak === 1 ? "day" : "days"}
             </dd>
           </div>
           <div>
             <dt>Total XP</dt>
-            <dd>{xp.toLocaleString("en")} XP</dd>
+            <dd>{xp.toLocaleString("vi")} XP</dd>
           </div>
         </dl>
       </div>
@@ -117,8 +222,36 @@ function ActivityCard({ progress, name }: { progress: Progress; name: string }) 
   );
 }
 
+/** A course's size at a glance (2026-11-13): its lessons, the time they take, and what there
+ *  is to practise. A count the course does not have is left out. */
+function CourseFactsList({ course, n }: { course: Course; n: Counts }) {
+  const minutes = courseMinutes(course);
+  const { questions, exercises } = courseFacts(course);
+  const facts: [string, string | number][] = [["Lessons", n.lessons]];
+  if (n.quizzes) facts.push(["Chapter quizzes", n.quizzes]);
+  if (n.practices) facts.push(["Practices", n.practices]);
+  if (minutes) facts.push(["Study time", durationLabel(minutes, true)]);
+  if (questions) facts.push(["Quiz questions", questions]);
+  if (exercises)
+    facts.push([`${subjectOf(course.id) === "python" ? "Python" : "SQL"} exercises`, exercises]);
+  return (
+    <dl className="course-facts" aria-label={unitsLine(n)}>
+      {facts.slice(0, 4).map(([term, value]) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** One real course: its level, name, what it covers, its size and where the learner is. */
-function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progress }) {
+function CourseCard({
+  entry,
+  progress,
+  signedIn,
+}: { entry: ShelfCourse; progress: Progress; signedIn: boolean }) {
   const course = entry.course;
   if (!course) return null;
   const n = courseCounts(course, hasContent, progress);
@@ -127,36 +260,83 @@ function CourseCard({ entry, progress }: { entry: ShelfCourse; progress: Progres
     <li className="course-card" style={levelStyle(entry.level)}>
       <div className="card-top">
         <span className="level">{levelName(entry.level)}</span>
-        <span className="subject-tag">sql</span>
+        {!signedIn && needsSignIn(course.id) && (
+          <span className="card-lock" title="Sign in to open the lessons">
+            <Lock />
+            <span>Sign-in needed</span>
+          </span>
+        )}
       </div>
-      <h3>
-        <a href={courseHref(course.id)}>{entry.title}</a>
-      </h3>
+      <div className="card-title">
+        <SubjectIcon subject={subjectOf(course.id)} />
+        <h3>
+          <a href={courseHref(course.id)}>{entry.title}</a>
+        </h3>
+      </div>
       <p className="desc">{entry.description}</p>
-      <p className="meta counts">
-        {n.lessons} lessons and {n.reviews} chapter reviews,{" "}
-        {n.withContent === 0 ? "none written yet" : `${n.withContent} written so far`}
-      </p>
+      <CourseFactsList course={course} n={n} />
       {started && (
         <ProgressBar
           done={n.done}
-          total={n.lessons}
-          label={`${course.title} progress`}
+          total={n.units}
+          label={`Progress in ${course.title}`}
           tone="course"
         />
       )}
       <div className="card-foot">
-        <span className={started ? "status in-progress" : "status"}>
-          {started ? "In progress" : "Not started"}
-        </span>
-        {started && <span className="meta">{percent(n.done, n.lessons)}%</span>}
+        {started ? (
+          <>
+            <span className="status in-progress">In progress</span>
+            <span className="meta">
+              {n.done}/{n.units} done
+            </span>
+          </>
+        ) : (
+          <span className="status">{n.withContent ? "Not started" : "Coming soon"}</span>
+        )}
+        <a className="course-action" href={courseHref(course.id)}>
+          {!signedIn && needsSignIn(course.id)
+            ? "View contents"
+            : started
+              ? "View the path"
+              : n.withContent
+                ? "Start the course"
+                : "View course"}
+        </a>
       </div>
     </li>
   );
 }
 
 /** Home (spec 042): the hero to continue, then the catalog to browse. */
-export function Home({ progress, name }: { progress: Progress; name: string }) {
+/** The number of interview problems the server serves (/api/interviews/count); null until known. */
+function useInterviewCount() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/interviews/count", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value: { count?: unknown } | null) => {
+        if (live && typeof value?.count === "number") setCount(value.count);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return count;
+}
+
+export function Home({
+  progress,
+  name,
+  personal = false,
+}: { progress: Progress; name: string | null; personal?: boolean; onSignIn: () => void }) {
+  const page = useRef<HTMLElement>(null);
+  const interviewCount = useInterviewCount();
+  // The sections below the hero rise into place as they scroll into view (reveal.ts).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the page differs once signed in
+  useEffect(() => (page.current ? installReveal(page.current) : undefined), [name]);
   const [subject, setSubject] = useState<SubjectFilter>("all");
   const [level, setLevel] = useState<LevelFilter>("all");
   const shelf = filterShelf(SUBJECTS, subject, level);
@@ -166,9 +346,57 @@ export function Home({ progress, name }: { progress: Progress; name: string }) {
     .flatMap((s) => s.courses.map((c) => ({ ...c, subject: s.id })));
 
   return (
-    <main className="ui page home">
-      <Hero progress={progress} name={name} />
-      <section className="catalog" aria-labelledby="courses-title">
+    <main className={`ui page home ${name ? "home-member" : "home-public"}`} ref={page}>
+      <Hero progress={progress} name={name} personal={personal} />
+      <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
+        <div className="area-heading">
+          <h2 id="areas-title">
+            Learn with a path. <span className="accent">Practice with a goal.</span>
+          </h2>
+          <p>
+            The SQL, Python and Spark courses share one library. Data modeling and Interviews are
+            where you apply what you learn.
+          </p>
+        </div>
+        <div className="area-grid">
+          <a href="#courses-title">
+            <div className="area-title">
+              <AreaIcon name="courses" />
+              <h3>Follow a learning path</h3>
+            </div>
+            <p>Learn SQL, Python and Spark through lessons, quizzes and practice.</p>
+            <span className="area-foot">
+              <span className="area-stat">{COURSE_STAT}</span>
+              <span className="area-action">Explore the courses</span>
+            </span>
+          </a>
+          <a href={hrefOf({ name: "practice", area: "modeling" })}>
+            <div className="area-title">
+              <AreaIcon name="modeling" />
+              <h3>Data modeling</h3>
+            </div>
+            <p>Practice designing schemas, relationships and models for real data.</p>
+            <span className="area-foot">
+              <span className="area-stat">{practiceData.modeling.length} exercises</span>
+              <span className="area-action">Try a modeling exercise</span>
+            </span>
+          </a>
+          <a href={hrefOf({ name: "practice", area: "interviews" })}>
+            <div className="area-title">
+              <AreaIcon name="interviews" />
+              <h3>Interviews</h3>
+            </div>
+            <p>Practice SQL interview problems, run on sample data and checked on edge cases.</p>
+            <span className="area-foot">
+              <span className="area-stat">
+                {interviewCount === null ? "SQL problems" : `${interviewCount} problems`}
+              </span>
+              <span className="area-action">See the interview problems</span>
+            </span>
+          </a>
+        </div>
+      </section>
+      <section className="catalog" aria-labelledby="courses-title" data-reveal>
         <div className="catalog-head">
           <h2 id="courses-title">Courses</h2>
           <div className="filters">
@@ -208,22 +436,28 @@ export function Home({ progress, name }: { progress: Progress; name: string }) {
         {real.length > 0 && (
           <ul className="cards">
             {real.map((entry) => (
-              <CourseCard key={entry.key} entry={entry} progress={progress} />
+              <CourseCard
+                key={entry.key}
+                entry={entry}
+                progress={progress}
+                signedIn={name !== null}
+              />
             ))}
           </ul>
         )}
         {planned.length > 0 && (
           <div className="planned">
-            <h3 className="planned-head">Planned</h3>
+            <h3 className="planned-head">Coming soon</h3>
             <ul className="cards">
               {planned.map((entry) => (
                 <li key={entry.key} className="planned-card" style={levelStyle(entry.level)}>
                   <div className="card-top">
                     <span className="level">{levelName(entry.level)}</span>
-                    <span className="subject-tag">{entry.subject}</span>
                   </div>
-                  <h3>{entry.title}</h3>
-                  <p>{entry.description}</p>
+                  <div className="card-title">
+                    <SubjectIcon subject={entry.subject} />
+                    <h3>{entry.title}</h3>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -231,7 +465,7 @@ export function Home({ progress, name }: { progress: Progress; name: string }) {
         )}
         {shelf.length === 0 && (
           <p className="catalog-empty">
-            No courses match these filters.{" "}
+            No courses match the filters.{" "}
             <button
               type="button"
               className="btn btn-small"
@@ -240,11 +474,16 @@ export function Home({ progress, name }: { progress: Progress; name: string }) {
                 setLevel("all");
               }}
             >
-              Show all courses
+              See all courses
             </button>
           </p>
         )}
       </section>
+      <footer className="datacravio-footer">
+        <span>Chalkline.</span>
+        <p>Stay curious. Build with data.</p>
+        <a href="/sandbox">Open the Sandbox</a>
+      </footer>
     </main>
   );
 }

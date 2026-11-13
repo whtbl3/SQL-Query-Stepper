@@ -108,6 +108,9 @@ does not help learning; no invented numbers or features.
   UPDATE / DELETE / DDL *execution*"; teaching them as theory and quiz becomes in scope.
 - **project-spec**: the single screen becomes several screens (home, course with outline
   and map, lesson, sandbox); the existing screen becomes the sandbox.
+- **Changed 2026-11-04 (spec 045):** the author's new outline numbers every unit 01–50; a
+  chapter's quiz and practices are numbered units of their own instead of one chapter
+  review. Each lesson keeps its own Quiz and Practice.
 - **Revision 3 (2026-11-03):** a quiz and practice per lesson instead of only per chapter;
   the chapter's own quiz and practice items become its review. Supersedes the type filter.
 - **Revision 2 (2026-11-03):** the first build's home screen (a map of abstract topics) and

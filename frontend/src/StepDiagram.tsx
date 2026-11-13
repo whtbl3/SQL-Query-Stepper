@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { type Chip, type Diagram, MAX_CHIPS, type Region } from "./diagrams";
+import { t } from "./lang";
 
 interface Props {
   diagram: Diagram;
@@ -61,7 +62,14 @@ function Part({
       type="button"
       className={`${className}${region.kept ? " kept" : " dropped"}${on ? " selected" : ""}`}
       aria-pressed={on}
-      title={on ? "Show all rows" : `Show only these rows (${region.chips.length})`}
+      title={
+        on
+          ? t("Hiện mọi dòng", "Show all rows")
+          : t(
+              `Chỉ hiện các dòng này (${region.chips.length})`,
+              `Show only these rows (${region.chips.length})`,
+            )
+      }
       onClick={() => onSelect(on ? null : region)}
     >
       <span className="part-head">
@@ -116,6 +124,11 @@ function Venn({
             <circle cx="115" cy="80" r="62" fill="black" />
           </mask>
         </defs>
+        {/* A condition Venn (spec 049): the frame is every row; outside both circles,
+            the rows no vế keeps. */}
+        {diagram.outside && (
+          <rect className="venn-universe" x="4" y="4" width="292" height="142" rx="10" />
+        )}
         {shape(left, { cx: 115, cy: 80, r: 62, mask: `url(#${id}-not-r)` })}
         {shape(right, { cx: 185, cy: 80, r: 62, mask: `url(#${id}-not-l)` })}
         {shape(both, { cx: 115, cy: 80, r: 62, clipPath: `url(#${id}-r)` })}
@@ -142,9 +155,14 @@ function Venn({
             {(region as Region).chips.length}
           </text>
         ))}
+        {diagram.outside && (
+          <text className="venn-count outside" x="22" y="136" textAnchor="middle">
+            {diagram.outside.chips.length}
+          </text>
+        )}
       </svg>
-      <div className="venn-columns">
-        {regions.map((region) => (
+      <div className={diagram.outside ? "venn-columns with-outside" : "venn-columns"}>
+        {[...regions, ...(diagram.outside ? [diagram.outside] : [])].map((region) => (
           <Part
             key={region.id}
             region={region}

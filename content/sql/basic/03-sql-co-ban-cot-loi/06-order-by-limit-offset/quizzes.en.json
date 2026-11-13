@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-06-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Without ORDER BY, what is the order of the result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always by the primary key"
+        },
+        {
+          "id": "b",
+          "text": "The order the data was entered in"
+        },
+        {
+          "id": "c",
+          "text": "Not guaranteed"
+        },
+        {
+          "id": "d",
+          "text": "Always by the first column"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "To get the three most expensive products, with a smaller product_id first when prices tie, what do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ORDER BY unit_price ASC LIMIT 3"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY unit_price DESC, product_id ASC LIMIT 3"
+        },
+        {
+          "id": "c",
+          "text": "LIMIT 3 ORDER BY unit_price DESC"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY product_id DESC LIMIT 3"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "What does LIMIT 5 OFFSET 10 mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Skip 5, take 10"
+        },
+        {
+          "id": "b",
+          "text": "Always return 15 rows"
+        },
+        {
+          "id": "c",
+          "text": "Take rows 5 to 10"
+        },
+        {
+          "id": "d",
+          "text": "Skip 10, take at most 5 rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-06-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does ORDER BY email ASC NULLS FIRST do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Brings the rows whose email is NULL to the top"
+        },
+        {
+          "id": "b",
+          "text": "Replaces NULL with an empty string"
+        },
+        {
+          "id": "c",
+          "text": "Deletes the NULL rows"
+        },
+        {
+          "id": "d",
+          "text": "Takes only emails that are not NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

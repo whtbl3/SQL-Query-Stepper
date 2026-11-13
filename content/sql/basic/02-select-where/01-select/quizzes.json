@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-quiz-select",
+      "type": "multiple_choice",
+      "prompt": "SELECT dùng để làm gì?",
+      "options": [
+        {
+          "id": "columns",
+          "text": "Chọn cột"
+        },
+        {
+          "id": "delete",
+          "text": "Xóa bảng"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đã ghi nhận lựa chọn trong phiên này. Chưa có grading backend; chưa xác định đúng/sai."
+      }
+    }
+  ]
+}

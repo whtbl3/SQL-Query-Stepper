@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<text x="84" y="24" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">Cuốn sổ ghi tay</text>
+<text x="240" y="24" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">Một file bảng tính</text>
+<text x="396" y="24" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">Nhiều file,</text>
+<text x="396" y="40" font-size="12" fill="var(--color-text)" text-anchor="middle" font-weight="600">mỗi người một kiểu</text>
+<rect x="30" y="56" width="108" height="136" rx="6" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<circle cx="38" cy="70" r="3" fill="none" stroke="var(--color-line-2)"/>
+<circle cx="38" cy="92" r="3" fill="none" stroke="var(--color-line-2)"/>
+<circle cx="38" cy="114" r="3" fill="none" stroke="var(--color-line-2)"/>
+<circle cx="38" cy="136" r="3" fill="none" stroke="var(--color-line-2)"/>
+<circle cx="38" cy="158" r="3" fill="none" stroke="var(--color-line-2)"/>
+<circle cx="38" cy="180" r="3" fill="none" stroke="var(--color-line-2)"/>
+<line x1="50" y1="84" x2="128" y2="84" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="52" y="80" font-size="10" fill="var(--color-muted)" font-style="italic">12/3 An áo 150k</text>
+<line x1="50" y1="108" x2="128" y2="108" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="52" y="104" font-size="10" fill="var(--color-muted)" font-style="italic">12/3 Bình quần</text>
+<line x1="50" y1="132" x2="128" y2="132" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="52" y="128" font-size="10" fill="var(--color-muted)" font-style="italic">13/3 Chi váy…</text>
+<line x1="50" y1="156" x2="128" y2="156" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<text x="52" y="152" font-size="10" fill="var(--color-muted)" font-style="italic">13/3 …</text>
+<line x1="146" y1="124" x2="166" y2="124" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="166.0,124.0 158.8,127.5 158.8,120.5" fill="var(--color-line-2)"/>
+<rect x="178" y="56" width="124" height="136" rx="6" fill="var(--color-surface-2)" stroke="var(--color-line-2)" stroke-width="1"/>
+<rect x="178" y="56" width="124" height="22" rx="6" fill="var(--color-surface-3)"/>
+<text x="186" y="71" font-size="10" fill="var(--color-text-2)" class="code">ngày</text>
+<text x="226" y="71" font-size="10" fill="var(--color-text-2)" class="code">khách</text>
+<text x="266" y="71" font-size="10" fill="var(--color-text-2)" class="code">tiền</text>
+<line x1="178" y1="78" x2="302" y2="78" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="178" y1="100" x2="302" y2="100" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="178" y1="122" x2="302" y2="122" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="178" y1="144" x2="302" y2="144" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="178" y1="166" x2="302" y2="166" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="218" y1="56" x2="218" y2="192" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="258" y1="56" x2="258" y2="192" stroke="var(--color-line)" stroke-width="1" stroke-linecap="round"/>
+<line x1="306" y1="124" x2="326" y2="124" stroke="var(--color-line-2)" stroke-width="1.6" stroke-linecap="round"/>
+<polygon points="326.0,124.0 318.8,127.5 318.8,120.5" fill="var(--color-line-2)"/>
+<path d="M332 60 h114 l10 10 v30 h-124 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M446 60 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="340" y="78" font-size="11" fill="var(--color-text-2)" class="code">don_hang.xlsx</text>
+<text x="340" y="96" font-size="11" fill="var(--color-faint)">ngay | khach</text>
+<path d="M348 102 h114 l10 10 v30 h-124 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M462 102 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="356" y="120" font-size="11" fill="var(--color-text-2)" class="code">DH_T3 (2).xlsx</text>
+<text x="356" y="138" font-size="11" fill="var(--color-faint)">Ngày | Tên KH</text>
+<path d="M336 144 h114 l10 10 v30 h-124 z" fill="var(--color-surface-2)" stroke="var(--color-line-2)"/>
+<path d="M450 144 v10 h10" fill="none" stroke="var(--color-line-2)"/>
+<text x="344" y="162" font-size="11" fill="var(--color-text-2)" class="code">online-final.csv</text>
+<text x="344" y="180" font-size="11" fill="var(--color-faint)">date, customer</text>
+<rect x="16" y="220" width="448" height="60" rx="10" fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1"/>
+<text x="240" y="245" font-size="14" fill="var(--color-text)" text-anchor="middle" font-weight="600">“Tháng trước, khách nào mua nhiều nhất?”</text>
+<text x="240" y="266" font-size="11" fill="var(--color-muted)" text-anchor="middle">Phải lục lại từng file, mỗi file một cách ghi.</text>
+</svg>

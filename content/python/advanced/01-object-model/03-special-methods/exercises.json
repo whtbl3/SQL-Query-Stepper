@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-special-methods-ex-01",
+      "type": "python_code",
+      "title": "Phương thức đặc biệt cho repr và ==",
+      "instructions": "Hoàn thiện repr và eq cho Item. Đọc hai mã, in repr của Item đầu và kết quả so sánh hai Item.",
+      "difficulty": "hard",
+      "starter_code": "class Item:\n    def __init__(self, code):\n        self.code = code\n\n    pass  # TODO\n\nfirst = Item(input())\nsecond = Item(input())\nprint(repr(first))\nprint(first == second)\n",
+      "hints": [
+        "Dùng !r để biểu diễn chuỗi mã.",
+        "Kiểm tra kiểu trước khi lấy other.code."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "A\nA\n",
+      "public_examples": [
+        {
+          "stdin": "A\nA\n",
+          "stdout": "Item('A')\nTrue\n"
+        }
+      ]
+    }
+  ]
+}

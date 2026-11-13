@@ -1,11 +1,12 @@
 /** Playing the steps like a recording (spec 014): which step comes next, how fast, and
  *  how the progress bar is drawn. The timer itself lives in App. */
 import type { Step } from "./api";
+import { t } from "./lang";
 
 export type Speed = "fast" | "normal" | "slow";
 
 /** Milliseconds each step stays before the next one. */
-export const SPEEDS: Record<Speed, number> = { fast: 1500, normal: 3000, slow: 5000 };
+export const SPEEDS: Record<Speed, number> = { fast: 1200, normal: 3000, slow: 5000 };
 
 const SPEED_KEY = "sqlstepper.speed";
 
@@ -44,5 +45,8 @@ export function stepAt(fraction: number, count: number): number {
 
 /** What a screen reader hears when the current step changes. */
 export function announcement(step: Step, index: number, count: number): string {
-  return `Step ${index + 1} of ${count}: ${step.label}${step.scope ? `, in ${step.scope}` : ""}`;
+  return t(
+    `Bước ${index + 1}/${count}: ${step.label}${step.scope ? `, trong ${step.scope}` : ""}`,
+    `Step ${index + 1} of ${count}: ${step.label}${step.scope ? `, in ${step.scope}` : ""}`,
+  );
 }

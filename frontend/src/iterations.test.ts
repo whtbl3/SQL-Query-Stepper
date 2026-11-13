@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Step } from "./api";
 import { roundGroups, roundStrip } from "./iterations";
+import { speak } from "./lang";
+
+// These tests read the Vietnamese half of t(vi, en); the app speaks English (spec 056).
+speak("vi");
 
 const step = (chosen: number | null): Step => ({
   kind: "iterations",
@@ -33,8 +37,8 @@ const step = (chosen: number | null): Step => ({
 describe("roundGroups", () => {
   it("shows the rounds before the one being run, its input stressed", () => {
     expect(roundGroups(step(2))).toEqual([
-      { round: 0, source: "starting part", rows: [0], input: false },
-      { round: 1, source: "from round 0's 1 row", rows: [1, 2], input: true },
+      { round: 0, source: "phần khởi đầu", rows: [0], input: false },
+      { round: 1, source: "từ 1 dòng của vòng 0", rows: [1, 2], input: true },
     ]);
   });
 
@@ -46,11 +50,11 @@ describe("roundGroups", () => {
 describe("roundStrip", () => {
   it("counts rounds already run and hides the later ones", () => {
     expect(roundStrip(step(2))).toEqual([
-      { round: 0, state: "done", text: "1 row" },
-      { round: 1, state: "done", text: "2 rows" },
-      { round: 2, state: "current", text: "running" },
+      { round: 0, state: "done", text: "1 dòng" },
+      { round: 1, state: "done", text: "2 dòng" },
+      { round: 2, state: "current", text: "đang chạy" },
       { round: 3, state: "later", text: "···" },
     ]);
-    expect(roundStrip(step(null)).at(-1)).toEqual({ round: 3, state: "done", text: "stop" });
+    expect(roundStrip(step(null)).at(-1)).toEqual({ round: 3, state: "done", text: "dừng" });
   });
 });

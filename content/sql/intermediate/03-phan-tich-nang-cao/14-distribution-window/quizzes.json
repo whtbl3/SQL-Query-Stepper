@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-14-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "NTILE(4) làm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chia dòng thành 4 nhóm có kích thước gần bằng"
+        },
+        {
+          "id": "b",
+          "text": "Tính chính xác ngưỡng tứ phân vị"
+        },
+        {
+          "id": "c",
+          "text": "Tự xóa dòng trùng"
+        },
+        {
+          "id": "d",
+          "text": "Tính tổng lũy kế"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Chọn phát biểu đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PERCENT_RANK dựa trên RANK"
+        },
+        {
+          "id": "b",
+          "text": "CUME_DIST đo tỷ lệ tích lũy"
+        },
+        {
+          "id": "c",
+          "text": "NTILE có thể chia hai giá bằng nhau vào hai nhóm"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY không ảnh hưởng phân phối"
+        }
+      ],
+      "hints": [
+        "Xem lại khác biệt giữa các phép toán và phạm vi dữ liệu."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-03",
+      "type": "matching",
+      "prompt": "Ghép khái niệm và chức năng của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "NTILE"
+        },
+        {
+          "id": "l2",
+          "text": "PERCENT_RANK"
+        },
+        {
+          "id": "l3",
+          "text": "CUME_DIST"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Tỷ lệ tích lũy"
+        },
+        {
+          "id": "r2",
+          "text": "Nhóm gần bằng số dòng"
+        },
+        {
+          "id": "r3",
+          "text": "Vị trí hạng tương đối"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-intermediate-14-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "PERCENT_RANK của partition chỉ có một dòng là bao nhiêu?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "NULL"
+        },
+        {
+          "id": "d",
+          "text": "100"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

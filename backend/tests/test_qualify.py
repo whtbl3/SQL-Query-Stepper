@@ -26,7 +26,7 @@ def test_qualify_after_window_steps(engine_s):
     qualify = steps[2]
     assert qualify.label == "QUALIFY r = 1"
     assert qualify.detail["notes"] == [
-        "r is RANK() OVER (PARTITION BY g ORDER BY x DESC) from SELECT"
+        "r là RANK() OVER (PARTITION BY g ORDER BY x DESC) lấy từ SELECT"
     ]
     kept = sorted(
         r[0] for r, st in zip(qualify.rows, qualify.row_status, strict=True) if st == "kept"
@@ -39,7 +39,7 @@ def test_qualify_reasons_show_values(engine_s):
     steps = build_steps(engine_s, "SELECT id FROM s QUALIFY ROW_NUMBER() OVER (ORDER BY id) <= 2")
     qualify = next(s for s in steps if s.kind == "qualify")
     assert qualify.row_status == ["kept", "kept", "removed", "removed", "removed", "removed"]
-    assert qualify.reasons[2] == "3 <= 2 is FALSE"
+    assert qualify.reasons[2] == "3 <= 2 là FALSE"
 
 
 def test_qualify_with_group_by_is_unsupported_for_now(engine):

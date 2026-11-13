@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-decorators",
+  "exercises": {
+    "python-advanced-decorators-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n",
+          "expected_stdout": "running\n15\naward\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": "running\n5\naward\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Đặt wraps trên wrapper. Dùng return khi gọi func."
+      },
+      "explanation_en": {
+        "summary": "Apply wraps to the wrapper. Return the call to func."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-decorators-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Hàm hết thân mà không return trả None.",
+      "explanation_en": "Falling through returns None.",
+      "wrong_option_reasons": {
+        "a": "Kết quả phải được chuyển tiếp.",
+        "b": "Tên là metadata."
+      },
+      "wrong_option_reasons_en": {
+        "a": "The result needs to be forwarded.",
+        "b": "The name is metadata."
+      }
+    }
+  }
+}

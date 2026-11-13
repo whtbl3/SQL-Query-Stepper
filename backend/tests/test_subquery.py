@@ -52,7 +52,7 @@ def test_scalar_subquery_in_where(engine):
     assert result_of(steps, "subquery 1 (WHERE)")["returns"] == {"kind": "value", "value": 10.125}
     where = step(steps, "where")
     assert where.label == "WHERE amount > (subquery 1)"
-    assert where.reasons[0] == "20.5 > 10.125 is TRUE"
+    assert where.reasons[0] == "20.5 > 10.125 là TRUE"
     assert "__cte" not in json.dumps([asdict(s) for s in steps], default=str)
 
 
@@ -83,9 +83,10 @@ def test_in_subquery_reasons(engine):
         "has_null": True,
     }
     reasons = step(steps, "where").reasons
-    assert reasons[0] == "customer_id 1 is in subquery 1 (1, 3, NULL), so IN is TRUE"
+    assert reasons[0] == "customer_id 1 có trong subquery 1 (1, 3, NULL), nên IN là TRUE"
     assert reasons[1] == (
-        "customer_id 2 is not in subquery 1 (1, 3, NULL), but the list contains NULL, so IN is NULL"
+        "customer_id 2 không có trong subquery 1 (1, 3, NULL), nhưng danh sách có NULL, "
+        "nên IN là NULL"
     )
 
 
@@ -97,10 +98,12 @@ def test_not_in_with_null_keeps_nothing(engine):
     where = step(steps, "where")
     assert "removed" in where.row_status and "kept" not in where.row_status
     assert where.reasons[3] == (
-        "customer_id 4 is not in subquery 1 (1, 2, 3, NULL), but the list contains NULL, "
-        "so NOT IN is NULL"
+        "customer_id 4 không có trong subquery 1 (1, 2, 3, NULL), nhưng danh sách có NULL, "
+        "nên NOT IN là NULL"
     )
-    assert where.reasons[0] == "customer_id 1 is in subquery 1 (1, 2, 3, NULL), so NOT IN is FALSE"
+    assert (
+        where.reasons[0] == "customer_id 1 có trong subquery 1 (1, 2, 3, NULL), nên NOT IN là FALSE"
+    )
 
 
 def test_exists_is_the_same_for_every_row(engine):
@@ -110,7 +113,7 @@ def test_exists_is_the_same_for_every_row(engine):
     )
     assert result_of(steps, "subquery 1 (WHERE)")["returns"] == {"kind": "rows", "count": 0}
     assert set(step(steps, "where").reasons) == {
-        "subquery 1 returns no rows, so EXISTS is FALSE, whatever the row"
+        "subquery 1 không trả về dòng nào, nên EXISTS là FALSE với mọi dòng"
     }
 
 
@@ -121,15 +124,15 @@ def test_all_and_any(engine):
         "WHERE order_id = 1)",
     )
     reasons = step(steps, "where").reasons
-    assert reasons[0] == "20.5 >= ALL subquery 1 (20.5, 5) is TRUE"
-    assert reasons[2] == "12 >= ALL subquery 1 (20.5, 5) is FALSE"
+    assert reasons[0] == "20.5 >= ALL subquery 1 (20.5, 5) là TRUE"
+    assert reasons[2] == "12 >= ALL subquery 1 (20.5, 5) là FALSE"
     empty = build_steps(
         engine,
         "SELECT * FROM payments WHERE amount > ALL (SELECT amount FROM payments "
         "WHERE order_id = 99)",
     )
     assert step(empty, "where").reasons[0] == (
-        "subquery 1 returns no rows, and ALL over no values is TRUE"
+        "subquery 1 không trả về dòng nào, và ALL trên tập rỗng là TRUE"
     )
 
 
@@ -158,7 +161,7 @@ def test_temp_tables_are_dropped(engine):
 
 
 def test_scalar_subquery_with_many_rows(engine):
-    with pytest.raises(StepError, match="subquery 1 returns 4 rows, but"):
+    with pytest.raises(StepError, match="subquery 1 trả về 4 dòng, nhưng"):
         build_steps(engine, "SELECT * FROM payments WHERE amount > (SELECT amount FROM payments)")
 
 

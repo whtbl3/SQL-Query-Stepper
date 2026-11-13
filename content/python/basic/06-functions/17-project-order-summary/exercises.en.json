@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-project-order-summary-ex-01",
+      "type": "python_code",
+      "title": "Order Summary Project",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read nonnegative integer prices on one line. Print three lines: item count, subtotal, and total after subtracting 10 if the subtotal is at least 100.",
+      "difficulty": "easy",
+      "starter_code": "def summarize(prices):\n    pass  # TODO\n\nfor number in summarize(list(map(int, input().split()))):\n    print(number)\n",
+      "hints": [
+        "Calculate the subtotal before checking the threshold.",
+        "Check exactly 100 and an empty order."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30 20 50\n",
+      "public_examples": [
+        {
+          "stdin": "30 20 50\n",
+          "stdout": "3\n100\n90\n"
+        }
+      ]
+    }
+  ]
+}

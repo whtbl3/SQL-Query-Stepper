@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-methods-ex-01",
+      "type": "python_code",
+      "title": "Attributes, self, and Methods",
+      "instructions": "Complete Order to accept a price at creation and compute a quantity total.",
+      "difficulty": "medium",
+      "starter_code": "class Order:\n    def __init__(self, price):\n        self.price = price\n\n    def total(self, quantity):\n        pass  # TODO\nprint(Order(int(input())).total(int(input())))\n",
+      "hints": [
+        "Store the price in self.price.",
+        "Return the product with quantity."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30\n2\n",
+      "public_examples": [
+        {
+          "stdin": "30\n2\n",
+          "stdout": "60\n"
+        }
+      ]
+    }
+  ]
+}

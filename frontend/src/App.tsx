@@ -2,8 +2,8 @@ import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState }
 import { AddTablesForm, type PendingCsv } from "./AddTablesForm";
 import { DataTable } from "./DataTable";
 import { Dialog } from "./Dialog";
+import { ErrorNote } from "./ErrorNote";
 import { ExampleList, ExamplesMenu } from "./Examples";
-import { Meaning } from "./Meaning";
 import { Pipeline } from "./Pipeline";
 import { PlayerBar } from "./PlayerBar";
 import { SqlEditor } from "./SqlEditor";
@@ -12,38 +12,42 @@ import { TablesPanel } from "./TablesPanel";
 import {
   ApiError,
   type GridTable,
-  type Language,
-  type LlmStatus,
   type LoadResult,
-  type NaturalMeaning,
-  type QueryMeaning,
   type QueryTable,
   type Step,
   type TableInfo,
   deleteTable,
   listTables,
-  llmStatus,
   loadCsv,
   loadGrid,
   loadMarkdown,
-  naturalMeaning,
   runQuery,
   runSteps,
 } from "./api";
 import { clauseOf } from "./clause";
 import { orderBadges } from "./highlight";
+import { BrandLockup } from "./learn/Brand";
+import course from "./learn/course-data.json";
 import { SPEEDS, type Speed, play, readSpeed, tick, writeSpeed } from "./playback";
 import { usedAliases } from "./queryTables";
 import { sampleShape } from "./sampleTables";
 import samples from "./samples.json";
+
+// The course's own tables (spec 047): what every lesson runs on, typed as the seed says.
+const COURSE_TABLES = course.tables as GridTable[];
+import { speak } from "./lang";
 import { stepAtOffset } from "./sqlTarget";
+import { visibleRows } from "./stepView";
 import {
   type LoadEntry,
+  currentTables,
+  markSamplesOffered,
   needsRestore,
   readMemory,
   recordDelete,
   recordLoad,
   restore,
+  samplesOffered,
   writeMemory,
 } from "./storage";
 import {
@@ -53,15 +57,11 @@ import {
   readEditorHeight,
   readEditorShare,
   readMotion,
-  readNatural,
-  readNaturalLanguage,
   readOrderBadges,
   readSidebarOpen,
   useMedia,
   writeEditorHeight,
   writeEditorShare,
-  writeNatural,
-  writeNaturalLanguage,
   writeOrderBadges,
   writeSidebarOpen,
 } from "./theme";
@@ -109,16 +109,48 @@ export interface StepperProps {
   onSqlChange?: (sql: string) => void;
   onRunningChange?: (running: boolean) => void;
   onRan?: (ran: StepperRan) => void;
+  /** Beside a lesson (spec 049): false shows a run's result only, with a way to open the
+   *  steps; true or left out shows the steps, as the Sandbox always does. */
+  stepsOpen?: boolean;
+  onOpenSteps?: () => void;
+  /** False beside an exercise, whose own note shows the error (spec 049). */
+  showErrors?: boolean;
 }
 
-/** The SQL Query Stepper: the whole tool, on its own (the sandbox) or beside a lesson. */
+/** A run's result alone (spec 049): the last step's rows, and the way into the steps. */
+function RunOutput({ step, onOpen }: { step: Step; onOpen?: () => void }) {
+  const shown = visibleRows(step, true);
+  return (
+    <section className="run-output" aria-label="Result">
+      <div className="run-output-head">
+        <h3>Result</h3>
+        <span className="hint">
+          {shown.length} {shown.length === 1 ? "row" : "rows"}
+        </span>
+        <button type="button" className="primary" onClick={onOpen}>
+          Show steps
+        </button>
+      </div>
+      <DataTable columns={step.columns} rows={step.rows} rowIndexes={shown} />
+    </section>
+  );
+}
+
+/** The Sandbox, on its own or beside a lesson. */
 export function Stepper({
   embedded = false,
   request = null,
   onSqlChange,
   onRunningChange,
   onRan,
+  stepsOpen = true,
+  onOpenSteps,
+  showErrors = true,
 }: StepperProps = {}) {
+  // The Stepper speaks English, in the Sandbox and beside a lesson alike.
+  speak("en");
+  const Workspace = embedded ? "div" : "main";
+  const outputOnly = embedded && !stepsOpen;
   const memory = useRef(readMemory());
   const restoring = useRef<Promise<void> | null>(null);
   const [tables, setTables] = useState<TableInfo[]>([]);
@@ -189,7 +221,10 @@ export function Stepper({
   // The editor's share of the right pane's height, the meaning below it (spec 037).
   const [editorHeight, setEditorHeight] = useState(readEditorHeight);
   const editorPane = useRef<HTMLDivElement>(null);
-  const workspace = useRef<HTMLElement>(null);
+  const workspace = useRef<HTMLElement | null>(null);
+  const workspaceRef = useCallback((element: HTMLElement | null) => {
+    workspace.current = element;
+  }, []);
   const [outerRows, setOuterRows] = useState<Record<number, number>>({});
   // Per recursive CTE, the round whose steps are shown (spec 021).
   const [rounds, setRounds] = useState<Record<string, number>>({});
@@ -201,46 +236,27 @@ export function Stepper({
   // The tables the last run read (spec 019); a table opened from them stresses the
   // columns the query uses.
   const [queryTables, setQueryTables] = useState<QueryTable[]>([]);
-  // What the query means (spec 028), and the step whose sentence is pointed at.
-  const [meaning, setMeaning] = useState<QueryMeaning | null>(null);
-  const [pointedStep, setPointedStep] = useState<number | null>(null);
-  // The purpose worded by a local model (spec 034): asked once per query that ran.
-  const [llm, setLlm] = useState<LlmStatus | null>(null);
-  const [naturalOn, setNaturalOn] = useState(readNatural);
-  const [naturalLanguage, setNaturalLanguage] = useState(readNaturalLanguage);
-  const [natural, setNatural] = useState<{
-    key: string;
-    result: NaturalMeaning | "pending";
-  } | null>(null);
-  // One answer per query that ran and language (spec 035).
-  const naturalKey = `${naturalLanguage}\n${ranSql}`;
-  useEffect(() => {
-    llmStatus()
-      .then(setLlm)
-      .catch(() => setLlm(null));
-  }, []);
-  useEffect(() => {
-    if (!llm?.available || !naturalOn || !meaning || !ranSql) return;
-    if (natural?.key === naturalKey) return;
-    const asked = naturalKey;
-    setNatural({ key: asked, result: "pending" });
-    naturalMeaning(ranSql, naturalLanguage)
-      .then((result) => setNatural((was) => (was?.key === asked ? { key: asked, result } : was)))
-      .catch(() =>
-        setNatural((was) =>
-          was?.key === asked
-            ? { key: asked, result: { text: null, model: llm.model, reason: "not reachable" } }
-            : was,
-        ),
-      );
-  }, [llm, naturalOn, meaning, ranSql, naturalLanguage, naturalKey, natural?.key]);
-
-  /** Bring back remembered tables if the server lost them (e.g. it restarted). */
+  /** Bring back remembered tables if the server lost them (a restart, or this browser's
+   *  Sandbox closed after 30 idle minutes: backend/sqlstepper/sandboxes.py). */
   const ensureTables = useCallback(async () => {
     restoring.current ??= (async () => {
       try {
         const onServer = await listTables();
+        // A first visit (spec 039's sample shop, 2026-11-13): this browser's own Sandbox
+        // starts empty, so give it the sample tables once, as remembered tables.
         if (
+          !embedded &&
+          onServer.length === 0 &&
+          currentTables(memory.current).length === 0 &&
+          !samplesOffered()
+        ) {
+          markSamplesOffered();
+          for (const t of samples.tables) {
+            const entry = { kind: "markdown" as const, text: t.markdown, name: t.name };
+            const results = await sendLoad({ ...entry, tables: [] });
+            remember(recordLoad(memory.current, { ...entry, tables: results.map((r) => r.name) }));
+          }
+        } else if (
           needsRestore(
             memory.current,
             onServer.map((t) => t.name),
@@ -250,7 +266,7 @@ export function Stepper({
             load: async (entry) => (await sendLoad(entry)).map((r) => r.name),
             remove: deleteTable,
           });
-          setNotice("Restored remembered tables after a server restart.");
+          setNotice("Restored your tables (the server had let them go).");
         }
         setTables(await listTables());
       } catch (e) {
@@ -260,7 +276,7 @@ export function Stepper({
       }
     })();
     return restoring.current;
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
     ensureTables();
@@ -416,7 +432,11 @@ export function Stepper({
     }
   }
 
+  // Each run, and each reset, gets a number: a run that ends after a newer one began (or
+  // after the next exercise cleared the Stepper) is dropped, so an old result never comes back.
+  const runId = useRef(0);
   async function onRun(query: string = sql) {
+    const id = ++runId.current;
     setPlaying(false);
     setTraceOrigin(null);
     // A table waiting to be deleted is gone for the query too.
@@ -425,9 +445,8 @@ export function Stepper({
     setRunning(true);
     await ensureTables();
     try {
-      const { steps: fresh, tables: read, meaning: said } = await runQuery(query);
-      setMeaning(said);
-      setPointedStep(null);
+      const { steps: fresh, tables: read } = await runQuery(query, {}, {}, false, "en");
+      if (id !== runId.current) return;
       setQueryTables(read);
       fetched.current = new Map([
         [JSON.stringify({ outerRows: {}, rounds: {} }), Promise.resolve(fresh)],
@@ -439,14 +458,14 @@ export function Stepper({
       setCurrent(0);
       onRan?.({ sql: query, ok: true, rows: fresh.at(-1)?.rows.length ?? 0, error: null });
     } catch (e) {
+      if (id !== runId.current) return;
       const error = { kind: e instanceof ApiError ? e.kind : "error", message: errorText(e) };
       setSteps([]);
       setQueryTables([]);
-      setMeaning(null);
       setQueryError(error);
       onRan?.({ sql: query, ok: false, rows: null, error });
     } finally {
-      setRunning(false);
+      if (id === runId.current) setRunning(false);
     }
   }
 
@@ -478,15 +497,50 @@ export function Stepper({
     await onRun(query);
   }
 
-  // A lesson's request: show its query on the sample tables, and run it when asked.
+  // The course's tables, missing or changed (a sample of the same name replaced them).
+  const missingCourse = COURSE_TABLES.filter((t) => {
+    const have = tables.find((loaded) => loaded.name === t.name);
+    if (!have) return true;
+    return (
+      have.rows.length !== t.rows.length ||
+      have.columns.join("\n") !== t.columns.map((c) => c.name).join("\n")
+    );
+  });
+
+  /** Load the course's tables that are missing or changed, typed as the seed declares. */
+  async function loadCourse(): Promise<boolean> {
+    if (missingCourse.length === 0) return true;
+    const ok = await load(
+      missingCourse.map((t) => ({ kind: "grid" as const, text: JSON.stringify(t), name: t.name })),
+    );
+    setTables(await listTables());
+    return ok;
+  }
+
+  // A lesson's request: show its query on the course's tables, and run it when asked.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new request counts
   useEffect(() => {
     if (!request) return;
-    if (request.run) tryExample(request.sql);
-    else {
+    const loadSet = embedded ? loadCourse : loadSamples;
+    if (request.run) {
+      loadSet().then((ok) => {
+        if (!ok) return;
+        setSql(request.sql);
+        onRun(request.sql);
+      });
+    } else {
+      // A new query to write (the next exercise): what the last one showed goes away, and a
+      // run still on its way is dropped.
+      runId.current += 1;
+      setRunning(false);
       setSql(request.sql);
       setPlaying(false);
-      loadSamples();
+      setSteps([]);
+      setQueryTables([]);
+      setQueryError(null);
+      setRanSql("");
+      setCurrent(0);
+      loadSet();
     }
   }, [request?.nonce]);
 
@@ -515,7 +569,7 @@ export function Stepper({
     const key = JSON.stringify(choice);
     let found = fetched.current.get(key);
     if (!found) {
-      found = runSteps(ranSql, choice.outerRows, choice.rounds);
+      found = runSteps(ranSql, choice.outerRows, choice.rounds, false, "en");
       // A failed fetch is not kept: the next try asks again.
       found.catch(() => fetched.current.delete(key));
       fetched.current.set(key, found);
@@ -615,6 +669,9 @@ export function Stepper({
         setTraceOrigin(null);
         setDrawerOpen(false);
       }
+      if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key) && last >= 0) {
+        e.preventDefault();
+      }
       if (e.key === "ArrowRight") goTo(Math.min(position + 1, last));
       if (e.key === "ArrowLeft") goTo(Math.max(position - 1, 0));
       if (e.key === "Home") goTo(0);
@@ -645,7 +702,6 @@ export function Stepper({
   );
 
   // The editor lights the step whose sentence is pointed at, else the current one.
-  const shownStep = (pointedStep !== null ? steps[pointedStep] : undefined) ?? step;
 
   function pickStep(offset: number) {
     const found = stepAtOffset(steps, offset);
@@ -658,6 +714,8 @@ export function Stepper({
     if (found) setCurrent(found.index);
   }
   const viewed = tables.find((t) => t.name === viewing);
+  // Under the editor: the error of a query that did not run (the Sandbox page).
+  const showEditorLower = queryError !== null && !embedded;
 
   return (
     <div
@@ -701,22 +759,15 @@ export function Stepper({
             </svg>
           </button>
           <div className="brand">
-            <svg className="mark" viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2" y="3" width="16" height="3" rx="1.5" fill="var(--clause-from)" />
-              <rect x="2" y="8.5" width="11" height="3" rx="1.5" fill="var(--clause-where)" />
-              <rect x="2" y="14" width="6" height="3" rx="1.5" fill="var(--clause-select)" />
-            </svg>
-            {embedded ? (
-              <span className="brand-title">Stepper</span>
-            ) : (
-              <>
-                <h1>SQL Query Stepper</h1>
-                <span className="brand-sub">steps through SELECT queries</span>
-              </>
-            )}
+            {/* The Chalkline brand, as on every other page (2026-11-13), then the page. */}
+            <a className="brand-home" href="/" target="_top" aria-label="Chalkline, home">
+              <BrandLockup height={24} />
+            </a>
+            <span className="brand-sep" aria-hidden="true" />
+            <h1>Sandbox</h1>
           </div>
           {!embedded && (
-            <a className="topbar-link" href="/" title="Stepwise courses">
+            <a className="topbar-link" href="/" target="_top" title="Chalkline's courses">
               Courses
             </a>
           )}
@@ -774,8 +825,8 @@ export function Stepper({
         {viewed && <DataTable columns={viewed.columns} types={viewed.types} rows={viewed.rows} />}
       </Dialog>
 
-      <main
-        ref={workspace}
+      <Workspace
+        ref={workspaceRef}
         className="workspace"
         style={
           {
@@ -786,7 +837,8 @@ export function Stepper({
       >
         {/* First in the page, so it stacks on top on narrow screens; on the right when wide. */}
         <div
-          className={steps.length > 0 || queryError ? "editor-pane" : "editor-pane solo"}
+          // With the result alone (spec 049) nothing sits beside the editor: it takes the row.
+          className={showEditorLower ? "editor-pane" : "editor-pane solo"}
           ref={editorPane}
           style={{ "--editor-height": editorHeight } as CSSProperties}
         >
@@ -797,8 +849,8 @@ export function Stepper({
               onChange={onEdit}
               onRun={onRun}
               // Spans point into the text that ran; after an edit they would point astray.
-              highlight={shownStep && sql === ranSql ? shownStep.highlight : null}
-              colorVar={shownStep ? clauseOf(shownStep.kind).colorVar : undefined}
+              highlight={step && sql === ranSql ? step.highlight : null}
+              colorVar={step ? clauseOf(step.kind).colorVar : undefined}
               // Clicking a part of the query goes to its step (spec 013), while the text ran.
               pick={sql === ranSql ? pickStep : undefined}
               onPick={sql === ranSql ? pickClick : undefined}
@@ -809,7 +861,7 @@ export function Stepper({
             />
             <div className="editor-bar">
               <span className="hint">
-                <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the query
+                <kbd>Ctrl</kbd> <kbd>Enter</kbd> to run
               </span>
               <button
                 type="button"
@@ -825,7 +877,7 @@ export function Stepper({
               >
                 Order
               </button>
-              {!embedded && <ExamplesMenu onPick={tryExample} />}
+              {!embedded && <ExamplesMenu onPick={tryExample} current={sql} />}
               <button
                 type="button"
                 className="primary run"
@@ -837,13 +889,13 @@ export function Stepper({
             </div>
           </section>
 
-          {(steps.length > 0 || queryError) && (
-            // Drag up or down to share the pane between the editor and the meaning.
+          {showEditorLower && (
+            // Drag up or down to share the pane between the editor and the error.
             <div
               className="pane-split"
               role="separator"
               aria-orientation="horizontal"
-              aria-label="Resize the editor and the meaning"
+              aria-label="Resize the editor and the error"
               aria-valuemin={20}
               aria-valuemax={85}
               aria-valuenow={Math.round(editorHeight * 100)}
@@ -860,42 +912,13 @@ export function Stepper({
               }}
             />
           )}
-          <div className="editor-lower">
-            {steps.length > 0 && !queryError && (
-              <Meaning
-                meaning={meaning}
-                steps={steps}
-                current={current}
-                stale={sql !== ranSql}
-                onSelect={setCurrent}
-                onPoint={setPointedStep}
-                natural={
-                  llm?.available
-                    ? {
-                        model: llm.model,
-                        on: naturalOn,
-                        onToggle: () => {
-                          writeNatural(!naturalOn);
-                          setNaturalOn(!naturalOn);
-                        },
-                        result: natural?.key === naturalKey ? natural.result : null,
-                        language: naturalLanguage,
-                        onLanguage: (language: Language) => {
-                          writeNaturalLanguage(language);
-                          setNaturalLanguage(language);
-                        },
-                      }
-                    : null
-                }
-              />
-            )}
-            {queryError && (
-              <div className="query-error" role="alert">
-                <span className="kind">{queryError.kind.replace("_", " ")}</span>
-                <p>{queryError.message}</p>
-              </div>
-            )}
-          </div>
+          {showEditorLower && (
+            <div className="editor-lower">
+              {queryError && !embedded && (
+                <ErrorNote kind={queryError.kind} message={queryError.message} />
+              )}
+            </div>
+          )}
         </div>
         <div
           className="pane-divider"
@@ -919,7 +942,14 @@ export function Stepper({
         />
         <div className="steps-pane">
           {/* The run order and the player stay in view while the step's table scrolls. */}
-          {steps.length > 0 && (
+          {/* Beside a lesson the error sits right under the query, across the pane. */}
+          {queryError && embedded && showErrors && (
+            <ErrorNote kind={queryError.kind} message={queryError.message} />
+          )}
+          {outputOnly && steps.length > 0 && !queryError && (
+            <RunOutput step={steps[steps.length - 1]} onOpen={onOpenSteps} />
+          )}
+          {steps.length > 0 && !outputOnly && (
             <div className="steps-track" ref={trackRef}>
               <Pipeline
                 steps={steps}
@@ -937,6 +967,7 @@ export function Stepper({
                 onGo={goTo}
                 onPlayPause={playPause}
                 onSpeed={chooseSpeed}
+                learning={embedded}
                 trailing={embedded ? motionButton : undefined}
                 onSkipRows={
                   afterBlock(entries, position) !== null
@@ -947,7 +978,7 @@ export function Stepper({
             </div>
           )}
 
-          {step ? (
+          {outputOnly && steps.length > 0 ? null : step ? (
             <StepBody
               steps={steps}
               current={current}
@@ -966,8 +997,8 @@ export function Stepper({
             (embedded ? (
               <div className="empty embedded-empty">
                 <p className="hint">
-                  Run a query to step through it here, one clause at a time. The lesson’s examples
-                  load the sample tables for you.
+                  Run a query to see its result here; press "Show steps" to walk through each
+                  clause. The lesson's examples load the course tables themselves.
                 </p>
               </div>
             ) : (
@@ -993,7 +1024,7 @@ export function Stepper({
             ))
           )}
         </div>
-      </main>
+      </Workspace>
 
       {pendingDeletes.length > 0 && (
         // The newest three deletes have their own notice; older ones share a line.

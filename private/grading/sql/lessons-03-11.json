@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "dataset_id": "sales_orders_v1",
+  "dataset_revision": 1,
+  "purpose": "Server-side quiz grading keys; do not ship in frontend",
+  "lessons": {
+    "sql-basic-kieu-du-lieu-null": {
+      "sql-basic-03-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "NUMERIC hỗ trợ tính toán thập phân chính xác. Muốn ngăn giá âm cần thêm ràng buộc như CHECK.",
+        "explanation_en": "NUMERIC supports exact decimal calculation. To forbid negative prices, you need an extra constraint such as CHECK."
+      },
+      "sql-basic-03-quiz-02": {
+        "correct_option_id": "c",
+        "explanation": "NULL cho biết không có giá trị mã khách hàng ở cột này, không phải 0 hay bằng chứng xóa khách hàng.",
+        "explanation_en": "NULL means there is no customer ID value in this column; it is not 0, and it is no evidence that a customer was deleted."
+      },
+      "sql-basic-03-quiz-03": {
+        "correct_option_id": "a",
+        "explanation": "DATE biểu diễn ngày theo lịch; TIMESTAMP biểu diễn ngày và giờ, không kèm múi giờ.",
+        "explanation_en": "DATE represents a calendar day; TIMESTAMP represents a day and a time, without a time zone."
+      },
+      "sql-basic-03-quiz-04": {
+        "correct_option_id": "d",
+        "explanation": "IS NULL là cú pháp kiểm tra NULL. So sánh với = NULL cho UNKNOWN.",
+        "explanation_en": "IS NULL is the syntax for checking NULL. Comparing with = NULL gives UNKNOWN."
+      }
+    },
+    "sql-basic-select-from": {
+      "sql-basic-04-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "SELECT liệt kê cột đầu ra; FROM xác định bảng. Không có WHERE nên truy vấn không lọc bản ghi.",
+        "explanation_en": "SELECT lists the output columns; FROM names the table. There is no WHERE, so the query filters no records."
+      },
+      "sql-basic-04-quiz-02": {
+        "correct_option_id": "a",
+        "explanation": "FROM xác định bảng hoặc nguồn dữ liệu để SELECT truy xuất.",
+        "explanation_en": "FROM names the table, or data source, that SELECT reads from."
+      },
+      "sql-basic-04-quiz-03": {
+        "correct_option_id": "c",
+        "explanation": "AS chỉ đặt tên hiển thị của biểu thức đầu ra, không sửa bảng.",
+        "explanation_en": "AS only sets the display name of an output expression; it does not change the table."
+      },
+      "sql-basic-04-quiz-04": {
+        "correct_option_id": "b",
+        "explanation": "Dấu * yêu cầu mọi cột của bảng nguồn; thứ tự dòng không được bảo đảm khi thiếu ORDER BY.",
+        "explanation_en": "* asks for every column of the source table; the row order is not guaranteed without ORDER BY."
+      }
+    },
+    "sql-basic-where": {
+      "sql-basic-05-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "WHERE lọc từng bản ghi theo biểu thức điều kiện; chỉ các dòng có điều kiện TRUE được giữ lại.",
+        "explanation_en": "WHERE filters each record by a condition; only rows where the condition is TRUE are kept."
+      },
+      "sql-basic-05-quiz-02": {
+        "correct_option_id": "c",
+        "explanation": "Cận dưới được bao gồm, cận trên không được bao gồm, phải kết hợp bằng AND.",
+        "explanation_en": "The lower bound is included and the upper bound is not, and the two must be combined with AND."
+      },
+      "sql-basic-05-quiz-03": {
+        "correct_option_id": "d",
+        "explanation": "AND được ưu tiên trước OR nếu không có dấu ngoặc.",
+        "explanation_en": "Without parentheses, AND is applied before OR."
+      },
+      "sql-basic-05-quiz-04": {
+        "correct_option_id": "b",
+        "explanation": "NULL cần kiểm tra bằng IS NULL.",
+        "explanation_en": "NULL has to be checked with IS NULL."
+      },
+      "sql-basic-05-quiz-05": {
+        "correct_option_id": "c",
+        "explanation": "Một tập kết quả rỗng có thể là kết quả hợp lệ khi không có dòng thỏa điều kiện.",
+        "explanation_en": "An empty result can be a valid result when no row meets the condition."
+      }
+    },
+    "sql-basic-order-limit-offset": {
+      "sql-basic-06-quiz-01": {
+        "correct_option_id": "c",
+        "explanation": "SQL không bảo đảm thứ tự dòng trả về nếu không dùng ORDER BY.",
+        "explanation_en": "SQL does not guarantee the order of returned rows unless you use ORDER BY."
+      },
+      "sql-basic-06-quiz-02": {
+        "correct_option_id": "b",
+        "explanation": "Sắp theo giá giảm, dùng product_id tăng làm tiêu chí phụ, rồi lấy tối đa ba dòng.",
+        "explanation_en": "Sort by price descending, use product_id ascending as the tie-breaker, then take at most three rows."
+      },
+      "sql-basic-06-quiz-03": {
+        "correct_option_id": "d",
+        "explanation": "OFFSET bỏ dòng đầu, LIMIT giới hạn tối đa số dòng tiếp theo.",
+        "explanation_en": "OFFSET skips the first rows; LIMIT caps how many of the following rows are taken."
+      },
+      "sql-basic-06-quiz-04": {
+        "correct_option_id": "a",
+        "explanation": "NULLS FIRST chỉ điều khiển vị trí bản ghi NULL khi sắp xếp.",
+        "explanation_en": "NULLS FIRST only controls where NULL records go when sorting."
+      }
+    },
+    "sql-basic-distinct": {
+      "sql-basic-07-quiz-01": {
+        "correct_option_id": "c",
+        "explanation": "DISTINCT loại các dòng tên trùng trong kết quả, không xóa bản ghi nguồn.",
+        "explanation_en": "DISTINCT removes repeated name rows from the result; it does not delete the source records."
+      },
+      "sql-basic-07-quiz-02": {
+        "correct_option_id": "c",
+        "explanation": "Tổ hợp (customer_id, name) khác nhau vì customer_id khác.",
+        "explanation_en": "The (customer_id, name) combinations differ because customer_id differs."
+      },
+      "sql-basic-07-quiz-03": {
+        "correct_option_id": "b",
+        "explanation": "DISTINCT coi NULL ở cùng vị trí là trùng khi loại bản sao.",
+        "explanation_en": "When removing duplicates, DISTINCT treats NULLs in the same position as repeats."
+      },
+      "sql-basic-07-quiz-04": {
+        "correct_option_id": "a",
+        "explanation": "WHERE lọc theo điều kiện, DISTINCT loại dòng trùng theo toàn bộ tổ hợp đầu ra.",
+        "explanation_en": "WHERE filters by a condition; DISTINCT removes rows that repeat across the whole output combination."
+      }
+    },
+    "sql-basic-in-between-like": {
+      "sql-basic-08-quiz-01": {
+        "correct_option_id": "c",
+        "explanation": "IN kiểm tra một giá trị có thuộc danh sách được liệt kê không.",
+        "explanation_en": "IN checks whether a value is in the listed values."
+      },
+      "sql-basic-08-quiz-02": {
+        "correct_option_id": "b",
+        "explanation": "BETWEEN bao gồm cả hai đầu mút.",
+        "explanation_en": "BETWEEN includes both ends."
+      },
+      "sql-basic-08-quiz-03": {
+        "correct_option_id": "d",
+        "explanation": "% đại diện cho không hoặc nhiều ký tự sau chuỗi Alex.",
+        "explanation_en": "% stands for zero or more characters after Alex."
+      },
+      "sql-basic-08-quiz-04": {
+        "correct_option_id": "a",
+        "explanation": "Dấu gạch dưới đại diện cho đúng một ký tự.",
+        "explanation_en": "The underscore stands for exactly one character."
+      },
+      "sql-basic-08-quiz-05": {
+        "correct_option_id": "c",
+        "explanation": "ILIKE là toán tử tìm mẫu không phân biệt hoa/thường của PostgreSQL.",
+        "explanation_en": "ILIKE is PostgreSQL's case-insensitive pattern operator."
+      }
+    },
+    "sql-basic-ham-sql-co-ban": {
+      "sql-basic-09-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "UPPER thay đổi biểu thức đầu ra, không sửa giá trị trong bảng.",
+        "explanation_en": "UPPER changes the output expression; it does not change the value in the table."
+      },
+      "sql-basic-09-quiz-02": {
+        "correct_option_id": "c",
+        "explanation": "TRIM mặc định bỏ khoảng trắng đầu cuối, không bỏ khoảng trắng giữa hai từ.",
+        "explanation_en": "By default TRIM removes spaces at the start and end, not the space between two words."
+      },
+      "sql-basic-09-quiz-03": {
+        "correct_option_id": "d",
+        "explanation": "COALESCE trả về đối số không NULL đầu tiên.",
+        "explanation_en": "COALESCE returns its first argument that is not NULL."
+      },
+      "sql-basic-09-quiz-04": {
+        "correct_option_id": "a",
+        "explanation": "ROUND làm tròn số thập phân đến 0 chữ số sau dấu phẩy.",
+        "explanation_en": "ROUND rounds a decimal number to 0 digits after the decimal point."
+      },
+      "sql-basic-09-quiz-05": {
+        "correct_option_id": "c",
+        "explanation": "Các hàm có thể lồng nhau và tính trong SELECT mà không cần sửa bảng nguồn.",
+        "explanation_en": "Functions can be nested and computed in SELECT without changing the source table."
+      }
+    },
+    "sql-basic-ham-tong-hop": {
+      "sql-basic-10-quiz-01": {
+        "correct_option_id": "b",
+        "explanation": "COUNT(column) bỏ qua NULL, nên chỉ có một giá trị email không NULL.",
+        "explanation_en": "COUNT(column) ignores NULL, so there is only one email value that is not NULL."
+      },
+      "sql-basic-10-quiz-02": {
+        "correct_option_id": "c",
+        "explanation": "COUNT(*) đếm mọi dòng trong tập được chọn.",
+        "explanation_en": "COUNT(*) counts every row in the selected set."
+      },
+      "sql-basic-10-quiz-03": {
+        "correct_option_id": "a",
+        "explanation": "AVG tính trung bình trên các giá trị không NULL.",
+        "explanation_en": "AVG averages over the values that are not NULL."
+      },
+      "sql-basic-10-quiz-04": {
+        "correct_option_id": "d",
+        "explanation": "Giá niêm yết của danh mục khác giá trị giao dịch; doanh thu cần dữ liệu bán hàng.",
+        "explanation_en": "A catalogue's list prices are not transaction values; revenue needs sales data."
+      },
+      "sql-basic-10-quiz-05": {
+        "correct_option_id": "c",
+        "explanation": "COUNT trả 0 còn SUM trả NULL khi không có giá trị để cộng.",
+        "explanation_en": "COUNT returns 0, while SUM returns NULL when there is no value to add up."
+      }
+    },
+    "sql-basic-group-by-having": {
+      "sql-basic-11-quiz-01": {
+        "correct_option_id": "c",
+        "explanation": "GROUP BY gom dữ liệu theo giá trị khóa nhóm; các hàm tổng hợp được tính riêng từng nhóm.",
+        "explanation_en": "GROUP BY gathers data by the grouping key's value; aggregate functions are calculated separately for each group."
+      },
+      "sql-basic-11-quiz-02": {
+        "correct_option_id": "b",
+        "explanation": "HAVING lọc trên kết quả đã tổng hợp theo nhóm.",
+        "explanation_en": "HAVING filters on results already aggregated by group."
+      },
+      "sql-basic-11-quiz-03": {
+        "correct_option_id": "a",
+        "explanation": "WHERE lọc dòng đầu vào; HAVING lọc nhóm theo điều kiện tổng hợp.",
+        "explanation_en": "WHERE filters the input rows; HAVING filters groups by an aggregate condition."
+      },
+      "sql-basic-11-quiz-04": {
+        "correct_option_id": "d",
+        "explanation": "GROUP BY gộp các khóa NULL vào một nhóm, không có nghĩa cùng người mua.",
+        "explanation_en": "GROUP BY puts NULL keys into one group; that does not mean they are the same buyer."
+      },
+      "sql-basic-11-quiz-05": {
+        "correct_option_id": "b",
+        "explanation": "Tên không duy nhất; muốn phân biệt khách hàng cần dựa vào khóa định danh.",
+        "explanation_en": "Names are not unique; to tell customers apart, rely on an identifying key."
+      }
+    }
+  }
+}

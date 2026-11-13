@@ -63,6 +63,7 @@
 
   --font-ui: var(--font-body, "Geist"), ui-sans-serif, sans-serif;
   --font-mono: var(--font-code, "Geist Mono"), ui-monospace, monospace;
+  --font-sql: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
   /* Chalkline's outlier face: queries, column names, figures. */
   --font-outlier: var(--font-code);
   --radius-card: 10px;
@@ -172,15 +173,28 @@ kbd {
   margin-right: auto;
 }
 
-.mark {
-  width: 20px;
-  height: 20px;
+.brand-home {
+  display: inline-flex;
+  padding: 4px 6px;
+  border-radius: var(--radius-control, 8px);
+  text-decoration: none;
+}
+
+.brand-home:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.brand-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
 }
 
 .brand h1 {
-  font-size: 16.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .brand-title {
@@ -668,26 +682,41 @@ kbd {
   border-top: 1px solid var(--border);
 }
 
+/* A query's error (spec 049): the help in Vietnamese, the lesson to read, DuckDB's words. */
 .query-error {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
+  display: grid;
+  gap: 6px;
   padding: 12px 14px;
   border-radius: var(--radius);
   background: color-mix(in oklch, var(--bad) 13%, var(--panel));
 }
 
-.query-error .kind {
-  flex: none;
-  font-size: 13px;
+.query-error .error-title {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
   color: var(--bad);
 }
 
 .query-error p {
-  font: 14.5px / 1.5 var(--font-mono);
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.query-error .error-original-text,
+.query-error .error-original pre {
+  margin: 0;
+  font: 13.5px / 1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--text-2, inherit);
+}
+
+.query-error .error-original summary {
+  cursor: pointer;
+  font-size: 13px;
 }
 
 /* ---------- Pipeline: the signature element (a stepper, spec 018) ---------- */
@@ -863,6 +892,30 @@ kbd {
   border-radius: var(--radius);
   background: var(--panel);
   min-width: 0;
+}
+
+/* A run's result alone beside a lesson (spec 049); the steps open from its head. */
+.run-output {
+  border-radius: var(--radius);
+  background: var(--panel);
+  min-width: 0;
+}
+
+.run-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+}
+
+.run-output-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.run-output-head .primary {
+  margin-left: auto;
 }
 
 .result-head {
@@ -1215,13 +1268,52 @@ kbd {
   opacity: 1;
 }
 
+/* The switch's track (pill styles shared with .diagram-toggle, below). */
 .switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14.5px;
-  color: var(--muted);
+  padding-left: 6px;
+}
+
+.switch:has(input:checked) {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
   cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 120ms ease;
+}
+
+.switch input:checked {
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  background: var(--accent-text, var(--bg));
+  transform: translateX(10px);
+}
+
+.switch input:focus-visible {
+  outline: none;
 }
 
 .result-note {
@@ -1338,10 +1430,17 @@ kbd {
   font-family: var(--font-mono);
 }
 
+/* Each input table in its own frame (2026-11-13), as a practice result pane is: its cells
+   carry only inner hairlines now, so the frame draws the outer edge. */
 .join-input-scroll {
   max-height: 360px;
   overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   border-radius: var(--radius);
+}
+
+.join-input-scroll tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* Join steps start plain. Pointing at a row lights up every row with the same key in all
@@ -2698,6 +2797,16 @@ kbd {
   display: none;
 }
 
+/* Chrome: a scrollbar-color inherited from .ui (base.css) turns the thin, rounded
+   scrollbars above off and brings back the system's arrows; result tables keep them
+   (2026-11-13). Firefox keeps its own thin scrollbars (below). */
+@supports not (-moz-appearance: none) {
+  .ui .result-scroll {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+}
+
 @supports (-moz-appearance: none) {
   * {
     scrollbar-width: thin;
@@ -3033,6 +3142,17 @@ kbd {
   gap: 8px;
 }
 
+.venn-columns.with-outside {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* The frame of a condition Venn: every row of the step (spec 049). */
+.venn-universe {
+  fill: none;
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
 .venn-part {
   display: flex;
   flex-direction: column;
@@ -3153,20 +3273,56 @@ kbd {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.diagram-toggle {
-  padding: 2px 10px;
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--color-surface-3);
-  border-radius: var(--radius-control);
+/* Step and editor toggles (Diagram, Order) and the step switches (Show dropped columns,
+   Hide removed rows) are one family since 2026-11-13: pills of one height, a dot or a small
+   track that lights in the accent when on. */
+.diagram-toggle,
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: var(--radius-pill, 999px);
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font: 500 12.5px / 1 var(--font-ui);
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.diagram-toggle:hover,
+.switch:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
+}
+
+.diagram-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
 }
 
 .diagram-toggle.on {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--clause) 60%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.diagram-toggle.on::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.diagram-toggle:focus-visible,
+.switch:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .filter-bar {
@@ -3343,122 +3499,6 @@ kbd {
   background: var(--clause);
 }
 
-/* ---------- What the query means (spec 028) ---------- */
-
-.meaning {
-  flex: 0 1 auto;
-  max-height: 48%;
-  overflow-y: auto;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.meaning h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 6px;
-  font-size: 14.5px;
-  color: var(--muted);
-}
-
-.meaning-stale {
-  font-weight: 400;
-  font-size: 13px;
-  color: var(--faint);
-}
-
-.meaning.stale .meaning-summary,
-.meaning.stale .meaning-part,
-.meaning.stale .meaning-steps {
-  opacity: 0.55;
-}
-
-.meaning code {
-  padding: 0 3px;
-  border-radius: var(--radius-inline);
-  background: var(--active-line);
-  font: 14px var(--font-mono);
-}
-
-.meaning-summary {
-  margin: 0 0 8px;
-  font-size: 16px;
-  color: var(--text);
-}
-
-.meaning-part {
-  margin: 0 0 8px;
-  color: var(--text);
-}
-
-.meaning code.meaning-name {
-  font-weight: 700;
-  color: var(--clause-other);
-}
-
-.meaning-steps {
-  display: grid;
-  gap: 1px;
-  margin: 10px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--border);
-  list-style: none;
-}
-
-.meaning-steps button {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  gap: 8px;
-  align-items: start;
-  width: 100%;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.meaning-steps button:hover,
-.meaning-steps button:focus-visible {
-  outline: none;
-  background: var(--active-line);
-}
-
-.meaning-steps li.current button {
-  background: color-mix(in srgb, var(--clause) 14%, transparent);
-}
-
-/* The step's number as in the pipeline and the editor badges. */
-.meaning-number {
-  display: grid;
-  place-items: center;
-  height: 18px;
-  margin-top: 1px;
-  border: 1.5px solid var(--clause);
-  border-radius: var(--radius-pill);
-  color: var(--clause);
-  font: 700 11px / 1 var(--font-mono);
-}
-
-.meaning-steps li.current .meaning-number {
-  background: var(--clause);
-  color: var(--bg);
-}
-
-.meaning-keyword {
-  margin-right: 2px;
-  font: 700 12.5px var(--font-mono);
-  color: var(--clause);
-}
-
 /* ---------- Responsive layout (spec 032) ---------- */
 
 /* Below 1280 px the tables panel is a drawer over the page, opened from the top bar. */
@@ -3484,13 +3524,8 @@ kbd {
 /* One column (below 1000 px): the editor and the meaning keep their height instead of
    being squeezed by the steps below them. */
 @media (max-width: 999px) {
-  .editor-pane > .editor,
-  .editor-pane > .meaning {
+  .editor-pane > .editor {
     flex-shrink: 0;
-  }
-
-  .meaning {
-    max-height: none;
   }
 
   /* The examples open as a sheet at the bottom of the screen. */
@@ -3505,11 +3540,6 @@ kbd {
   }
 }
 
-.meaning-fold {
-  margin-top: 4px;
-  font-size: 14.5px;
-}
-
 /* The player wraps by its own width: the progress bar takes a line of its own. */
 .player {
   container-type: inline-size;
@@ -3520,10 +3550,6 @@ kbd {
     order: 10;
     flex-basis: 100%;
   }
-}
-
-.meaning-steps[hidden] {
-  display: none;
 }
 
 @media (max-width: 520px) {
@@ -3686,55 +3712,6 @@ select option {
   font-size: 14px;
 }
 
-/* ---------- The purpose worded by a local model (spec 034) ---------- */
-
-.natural-toggle {
-  margin-left: auto;
-  font-weight: 400;
-}
-
-.natural-toggle.on {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
-}
-
-.meaning-summary.natural {
-  font-size: 16px;
-}
-
-.natural-note {
-  margin: -2px 0 8px;
-  font-size: 12.5px;
-  color: var(--faint);
-}
-
-.natural-note .link {
-  font-size: inherit;
-}
-
-/* The language of the model's wording (spec 035): two small segments. */
-.natural-language {
-  display: inline-flex;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.natural-language button {
-  padding: 1px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font: 600 11px var(--font-mono);
-  cursor: pointer;
-}
-
-.natural-language button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--text);
-}
-
 /* ---------- The right pane split up and down (spec 037) ---------- */
 
 /* Narrow screens (one column): the lower block adds no box of its own. */
@@ -3772,12 +3749,6 @@ select option {
     overflow-y: auto;
   }
 
-  .editor-lower > .meaning {
-    flex: none;
-    max-height: none;
-    overflow: visible;
-  }
-
   .pane-split {
     display: block;
     cursor: row-resize;
@@ -3805,19 +3776,6 @@ select option {
 
 /* ---------- Waiting for the model's purpose (spec 037) ---------- */
 
-/* While the model writes, a light sweeps across the rules' sentence. */
-.meaning-summary.is-writing {
-  background: linear-gradient(
-      100deg,
-      transparent 30%,
-      color-mix(in srgb, var(--accent) 22%, transparent) 50%,
-      transparent 70%
-    )
-    0 0 / 250% 100% no-repeat;
-  border-radius: var(--radius-inline);
-  animation: purpose-sweep 1.4s linear infinite;
-}
-
 @keyframes purpose-sweep {
   from {
     background-position: 150% 0;
@@ -3825,11 +3783,6 @@ select option {
   to {
     background-position: -50% 0;
   }
-}
-
-.natural-note.is-writing::after {
-  content: "";
-  animation: purpose-dots 1.2s steps(4, end) infinite;
 }
 
 @keyframes purpose-dots {
@@ -3847,11 +3800,6 @@ select option {
   }
 }
 
-/* The model's sentence arrives. */
-.meaning-summary.natural {
-  animation: purpose-in 360ms ease-out;
-}
-
 @keyframes purpose-in {
   from {
     opacity: 0;
@@ -3861,16 +3809,6 @@ select option {
     opacity: 1;
     transform: none;
   }
-}
-
-/* Waiting says the model is still at work: it runs with motion on or off (like the undo
-   time bar). */
-:root .meaning-summary.is-writing {
-  animation: purpose-sweep 1.4s linear infinite !important;
-}
-
-:root .natural-note.is-writing::after {
-  animation: purpose-dots 1.2s steps(4, end) infinite !important;
 }
 
 /* Beside a lesson (spec 040): one column. The query and its purpose share a strip on top;
@@ -3920,174 +3858,12 @@ select option {
   }
 }
 
-/* The purpose panel's head (spec 040 restyle): the title and its two controls on one
-   line, the "for the query that ran" note on its own line below; the natural wording is
-   a switch that never wraps. */
-.meaning {
-  border: 0;
-  padding: 14px 16px;
-}
-
-.meaning h2 {
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 4px;
-  column-gap: 10px;
-  margin: 0 0 8px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.meaning-stale {
-  margin: -4px 0 8px;
-  font-size: 12.5px;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-.meaning .natural-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  margin-left: auto;
-  padding: 0 0 0 38px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font: 500 13px var(--font-ui);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.meaning .natural-toggle:hover {
-  color: var(--text);
-}
-
-.meaning .natural-toggle::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 30px;
-  height: 18px;
-  border-radius: var(--radius-pill);
-  background: var(--raised);
-  box-shadow: inset 0 0 0 1px var(--border);
-  transform: translateY(-50%);
-  transition: background-color 150ms ease;
-}
-
-.meaning .natural-toggle::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-pill);
-  background: var(--muted);
-  transform: translateY(-50%);
-  transition: transform 150ms ease, background-color 150ms ease;
-}
-
-.meaning .natural-toggle.on {
-  color: var(--text);
-}
-
-.meaning .natural-toggle.on::before {
-  background: var(--accent);
-  box-shadow: none;
-}
-
-.meaning .natural-toggle.on::after {
-  background: var(--accent-text);
-  transform: translate(12px, -50%);
-}
-
-.meaning .natural-language {
-  gap: 2px;
-  padding: 2px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--raised);
-}
-
-.meaning .natural-language button {
-  min-height: 24px;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  font: 600 11.5px var(--font-ui);
-}
-
-.meaning .natural-language button[aria-pressed="true"] {
-  background: var(--bg);
-  color: var(--text);
-}
-
-.meaning .natural-language button:focus-visible,
-.meaning .natural-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meaning .natural-toggle::before,
-  .meaning .natural-toggle::after {
-    transition: none;
-  }
-}
-
-/* The purpose stays put while the block below it (the parts and the steps) scrolls in its
-   own box: the panel itself never scrolls, so nothing needs to stick. */
-.meaning {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.meaning-top {
-  flex: none;
-}
-
-.meaning-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.meaning-top .natural-note,
-.meaning-top .meaning-summary:last-child {
-  margin-bottom: 10px;
-}
-
-.meaning-steps {
-  border-top: 0;
-}
-
 /* Beside a lesson the purpose box scrolls itself, so the head sticks inside it. */
 @media (min-width: 1000px) {
   .app.embedded .editor-lower {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-  }
-
-  .app.embedded .editor-lower > .meaning {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-  }
-}
-
-/* One column: the purpose panel keeps its height too (it sits in .editor-lower, which adds
-   no box there), so its fold button is never clipped. */
-@media (max-width: 999px) {
-  .editor-lower > .meaning {
-    flex-shrink: 0;
   }
 }
 
@@ -4273,68 +4049,1393 @@ code.col-chip-note {
   .app.embedded .editor-lower {
     max-height: 232px;
   }
+}
 
-  .app.embedded .editor-lower > .meaning {
-    padding-bottom: 10px;
+/* Fit editor actions to the pane width, including the Sandbox embedded on Home. */
+.editor-pane > .editor {
+  container-type: inline-size;
+}
+.editor-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.editor-bar .hint {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.editor-bar > button,
+.editor-bar .examples-menu summary {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor-bar .run {
+  min-width: 0;
+}
+@container (max-width: 480px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 10px;
   }
-
-  .meaning-scroll {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      var(--bg) 10px,
-      var(--bg) calc(100% - 16px),
-      transparent
-    );
+  .editor-bar .hint {
+    grid-column: 1 / -1;
   }
-
-  .app.embedded .meaning h2 {
-    margin-bottom: 6px;
+  .editor-bar .order-toggle {
+    justify-self: start;
   }
-
-  .app.embedded .meaning-summary {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-    margin-bottom: 6px;
-    font-size: 14.5px;
-    line-height: 1.45;
+  .editor-bar .run {
+    grid-column: 3;
   }
-
-  .app.embedded .meaning code {
-    font-size: 13px;
+}
+@container (max-width: 320px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-
-  .app.embedded .natural-note {
-    margin-bottom: 6px;
-    font-size: 12px;
+  .editor-bar .examples-menu {
+    justify-self: end;
   }
-
-  .app.embedded .meaning-steps {
-    margin-top: 4px;
-    padding-top: 4px;
-  }
-
-  .app.embedded .meaning-steps button {
-    padding: 3px 6px;
-    font-size: 13.5px;
-    line-height: 1.4;
+  .editor-bar .run {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 }
 
-/* Wide windows: the purpose panel shrinks to the room it has, so only its lower block
-   scrolls and its head stays in view (in the sandbox as beside a lesson). */
+/* Step tables read like a practice / interview result table (2026-11-12; every step table
+   since 2026-11-13: the plain grid and the WINDOW, GROUP BY and recursive-CTE tables nested
+   in their own views). The SQL font at 12px in head and body alike, a quiet 11px header,
+   soft hairlines (never the light theme's fixed cream lines), no zebra stripes, every value
+   left-aligned with numbers in the number colour, small faint row numbers. Meaningful
+   colours keep their own rules: partition bands and rules, added columns, row status,
+   highlights, traces and the chosen row. */
+.steps-pane > .result > .grid-bar {
+  padding: 8px 14px;
+  font: 11px / 1.5 var(--font-ui);
+}
+.steps-pane > .result .data,
+.steps-pane > .result .data tbody {
+  font: 12px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result .data :is(th, td) {
+  font-size: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  text-align: left;
+}
+.steps-pane > .result .data :is(th, td):not(.band) {
+  padding: 7px 12px;
+}
+.steps-pane > .result .data :is(th, td):last-child {
+  border-right: 0;
+}
+/* Extra columns (from, why, a WHERE part's truth) on the same hairline, no heavier rule. */
+.steps-pane > .result .data :is(.extra, .from, .check) {
+  border-left: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+.steps-pane > .result .data .check {
+  text-align: center;
+}
+.steps-pane > .result .data .why {
+  font-family: var(--font-ui);
+}
+.steps-pane > .result .data thead th {
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font: 500 11px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result .data .col-kind {
+  font-size: 11px;
+}
+.steps-pane > .result .data .rownum {
+  width: 34px;
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--faint);
+  font-size: 10px;
+  text-align: right;
+}
+:where(.steps-pane > .result) .data tbody tr:nth-child(even) td {
+  background: transparent;
+}
+:where(.steps-pane > .result) .data tbody tr:hover td {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.steps-pane > .result > .result-scroll.fill-grid {
+  flex: 1 0 auto;
+  --stripe: color-mix(in srgb, var(--text) 2.5%, transparent);
+  --line: color-mix(in srgb, var(--border) 55%, transparent);
+  background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--row-h, 29px) - 1px),
+      var(--line) calc(var(--row-h, 29px) - 1px),
+      var(--line) var(--row-h, 29px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--row-h, 29px),
+      var(--stripe) var(--row-h, 29px),
+      var(--stripe) calc(var(--row-h, 29px) * 2)
+    );
+  background-position: 0 var(--grid-top, 0);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* The progress bar with many steps: the segment under the pointer grows and brightens,
+   so it is clear which one a click goes to; a hint says the wheel moves one step. */
+.player-segment.pointed {
+  transform: scaleY(2.6);
+  background: var(--clause);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.player-tip-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* The last column's grip stays inside the table (half of it stuck out by 4 px, which
+   made every table "wider than its box" and brought a useless scrollbar). */
+.data th:last-child .col-resize {
+  right: 0;
+}
+
+/* A folded group's single node sits in the middle of its box (its title may be wider). */
+.pipeline-group.folded .pipeline {
+  justify-content: center;
+}
+
+/* Undo for a delete: a small notice at the bottom with a bar running out its time. */
+/* Undo notices stack at the bottom centre, the newest at the bottom. */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: min(360px, calc(100% - 32px));
+  padding: 10px 16px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 15px;
+  box-shadow: 0 10px 30px var(--overlay-shadow);
+}
+
+.toast strong {
+  font-family: var(--font-mono);
+  color: var(--clause-from);
+}
+
+.toast .link {
+  font-weight: 600;
+}
+
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+/* The time bar always runs out, motion on or off: it says how long Undo is left, it is not
+   decoration. (Higher specificity than the motion-off rule, which sets every animation to
+   none, duration included.) */
+:root .toast .toast-timer {
+  animation: toast-timer var(--undo-ms, 6s) linear forwards !important;
+}
+
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Step diagrams (spec 024): a small picture above the table, drawn from the step's data;
+   each part is a button that filters the table to its rows. */
+.diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.diagram {
+  flex: 1 1 380px;
+  margin: 0;
+  min-width: 0;
+}
+
+.diagram figcaption {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.diagram button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.part-label {
+  font: 600 13px var(--font-mono);
+}
+
+.part-count {
+  font: 12px var(--font-mono);
+  color: var(--muted);
+}
+
+.part-note {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.chip {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font: 12px / 1.5 var(--font-mono);
+  background: color-mix(in srgb, var(--clause) 22%, transparent);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.chip-kept {
+  background: color-mix(in srgb, var(--status-kept) 24%, transparent);
+}
+
+.chip-removed {
+  background: color-mix(in srgb, var(--status-removed) 22%, transparent);
+}
+
+.chip-null {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-null) 70%, transparent);
+  color: var(--muted);
+}
+
+.chip-more {
+  background: transparent;
+  color: var(--muted);
+}
+
+.chip.in-frame {
+  outline: 2px solid var(--accent);
+}
+
+/* Venn: two true circles with one big count per part, the kept parts filled; the rows
+   of each part listed as chips in three columns underneath. Parts are picked from either. */
+.venn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.venn-shapes {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: 140px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.venn-area {
+  fill: transparent;
+  cursor: pointer;
+  transition: fill 150ms ease;
+}
+
+.venn-area.kept {
+  fill: color-mix(in srgb, var(--clause) 30%, transparent);
+}
+
+.venn-area.hover {
+  fill: color-mix(in srgb, var(--clause) 18%, transparent);
+}
+
+.venn-area.kept.hover {
+  fill: color-mix(in srgb, var(--clause) 42%, transparent);
+}
+
+.venn-area.selected {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.venn-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--clause) 75%, var(--border));
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.venn-name {
+  font: 600 12px var(--font-mono);
+  fill: var(--muted);
+}
+
+.venn-count {
+  font: 700 24px var(--font-ui);
+  fill: var(--muted);
+  pointer-events: none;
+}
+
+.venn-count.kept {
+  fill: var(--text);
+}
+
+.venn-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.venn-columns.with-outside {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* The frame of a condition Venn: every row of the step (spec 049). */
+.venn-universe {
+  fill: none;
+  stroke: var(--border);
+  stroke-dasharray: 4 4;
+}
+
+.venn-part {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.venn-part.kept {
+  border-color: color-mix(in srgb, var(--clause) 45%, var(--border));
+  background: color-mix(in srgb, var(--clause) 6%, transparent);
+}
+
+.venn-part.dropped {
+  border-style: dashed;
+}
+
+.venn-part.dropped .chip {
+  opacity: 0.65;
+}
+
+.venn-part:hover,
+.venn-part.hover {
+  border-color: color-mix(in srgb, var(--clause) 70%, var(--border));
+}
+
+.venn-part.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Sieve: TRUE passes, FALSE and NULL are removed, NULL kept apart. */
+.sieve {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.sieve-part,
+.basket,
+.lane {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.sieve-true {
+  border-color: color-mix(in srgb, var(--status-kept) 60%, var(--border));
+}
+
+.sieve-false,
+.sieve-not-true {
+  border-color: color-mix(in srgb, var(--status-removed) 55%, var(--border));
+}
+
+.sieve-null {
+  border-style: dashed;
+}
+
+.sieve-part.dropped .chip,
+.basket.dropped .chip {
+  opacity: 0.8;
+}
+
+/* Baskets: one per group, open at the top. */
+.baskets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.basket {
+  flex: 0 1 180px;
+  border-top-style: dashed;
+  border-radius: 2px 2px 14px 14px;
+}
+
+/* Lanes: one per partition, rows in window order. */
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: 4px 10px;
+}
+
+.lane .part-head {
+  grid-row: span 2;
+}
+
+.lane .chips {
+  margin-top: 0;
+}
+
+.sieve-part:hover,
+.basket:hover,
+.lane:hover {
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
+}
+
+.sieve-part.selected,
+.basket.selected,
+.lane.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Step and editor toggles (Diagram, Order) and the step switches (Show dropped columns,
+   Hide removed rows) are one family since 2026-11-13: pills of one height, a dot or a small
+   track that lights in the accent when on. */
+.diagram-toggle,
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px / 1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.diagram-toggle:hover,
+.switch:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
+}
+
+.diagram-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.diagram-toggle.on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.diagram-toggle.on::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.diagram-toggle:focus-visible,
+.switch:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filter-bar {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-motion="on"] .chip {
+  animation: chip-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Following one row (spec 025): its rows carry a bar and a tint in every step; the
+   trail above the table lists its stops. */
+/* A traced row (spec 025): its number becomes a filled chip, like the step numbers in
+   the editor and the meaning panel, over the faintest wash; no frame, no second bar. */
+.data tbody tr.traced td {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--trace, var(--trace-mark)) 5%, transparent),
+    color-mix(in srgb, var(--trace, var(--trace-mark)) 5%, transparent)
+  );
+}
+
+.trace-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--trace, var(--trace-mark));
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.data tbody tr.traceable {
+  cursor: pointer;
+}
+
+/* Steps the traced row passes: a ring in the text colour, apart from every clause colour. */
+.pipeline li.traced .step-node {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
+.pipeline li.trace-removed .step-node {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--status-removed);
+}
+
+.step-tick.trace-cross {
+  color: var(--on-strong);
+  background: var(--status-removed);
+}
+
+.trace-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--trace, var(--trace-mark)) 8%, transparent);
+  font-size: 14px;
+}
+
+.trace-title {
+  font-weight: 600;
+  color: var(--trace, var(--trace-mark));
+}
+
+.trace-trail ol {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Stops are buttons and the ending is text: centre both on one line. */
+.trace-trail li {
+  display: inline-flex;
+  align-items: center;
+  line-height: 20px;
+}
+
+.trace-trail li .link {
+  line-height: 20px;
+}
+
+.trace-trail li + li::before {
+  content: "→";
+  margin-right: 4px;
+  color: var(--muted);
+}
+
+.trace-trail li.here .link {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.trace-keyword {
+  font: 600 12.5px var(--font-mono);
+}
+
+.trace-end {
+  color: var(--status-removed);
+}
+
+.trace-clear {
+  margin-left: auto;
+}
+
+/* A traced group: its label in a pill outlined in the trace colour, no lines. */
+.outline-table tr.group-head.traced .expand {
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1.5px var(--trace);
+}
+
+.window-table tbody tr.traced td:not(.band) {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--trace) 5%, transparent),
+    color-mix(in srgb, var(--trace) 5%, transparent)
+  );
+}
+
+/* ---------- Execution order badges (spec 026) ---------- */
+
+.order-toggle.on {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.cm-order-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  padding: 0 4px;
+  border: 1.5px solid var(--clause);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--clause);
+  font: 700 11.5px / 1 var(--font-mono);
+  vertical-align: 2px;
+  cursor: pointer;
+}
+
+.cm-order-badge.current {
+  background: var(--clause);
+  color: var(--bg);
+}
+
+.cm-order-badge:hover {
+  background: color-mix(in srgb, var(--clause) 22%, transparent);
+}
+
+.cm-order-badge.current:hover {
+  background: var(--clause);
+}
+
+/* ---------- Responsive layout (spec 032) ---------- */
+
+/* Below 1280 px the tables panel is a drawer over the page, opened from the top bar. */
+@media (max-width: 1279px) {
+  .app.drawer-open .sidebar {
+    position: fixed;
+    top: var(--topbar-h, 45px);
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: min(320px, 86vw);
+    box-shadow: 8px 0 24px var(--overlay-shadow);
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: var(--topbar-h, 45px) 0 0 0;
+    z-index: 39;
+    background: var(--overlay-scrim);
+  }
+}
+
+/* One column (below 1000 px): the editor and the meaning keep their height instead of
+   being squeezed by the steps below them. */
+@media (max-width: 999px) {
+  .editor-pane > .editor {
+    flex-shrink: 0;
+  }
+
+  /* The examples open as a sheet at the bottom of the screen. */
+  .examples-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 60vh;
+    box-shadow: 0 -8px 32px var(--overlay-shadow);
+  }
+}
+
+/* The player wraps by its own width: the progress bar takes a line of its own. */
+.player {
+  container-type: inline-size;
+}
+
+@container (max-width: 720px) {
+  .player-bar {
+    order: 10;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .engine {
+    display: none;
+  }
+}
+
+/* ---------- Building a table in a grid (spec 033) ---------- */
+
+.builder {
+  display: grid;
+  gap: 12px;
+}
+
+.builder .field {
+  max-width: 320px;
+}
+
+.field-problem {
+  margin: 0;
+  font-size: 13px;
+  color: var(--status-removed);
+}
+
+.builder-scroll {
+  max-height: 50vh;
+  overflow: auto;
+  border-radius: var(--radius);
+}
+
+.builder-grid {
+  width: max-content;
+  min-width: 100%;
+}
+
+.builder-grid th,
+.builder-grid td {
+  padding: 0;
+  border-right: 1px solid var(--border);
+}
+
+.builder-grid th {
+  padding: 4px;
+  vertical-align: top;
+}
+
+.builder-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.builder-grid input,
+.builder-grid select {
+  width: 100%;
+  min-width: 120px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-inline);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.builder-grid .builder-name {
+  font-weight: 600;
+}
+
+.builder-grid .builder-type {
+  margin-top: 2px;
+  padding: 3px 6px;
+  font: 12.5px var(--font-ui);
+  color: var(--muted);
+  border-color: var(--border);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.builder-grid input:focus,
+.builder-grid select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.builder-grid input::placeholder {
+  color: var(--faint);
+  font-style: italic;
+}
+
+.builder-grid [aria-invalid="true"],
+.builder-grid td.bad input {
+  border-color: var(--status-removed);
+  background: color-mix(in srgb, var(--status-removed) 10%, transparent);
+}
+
+.builder-grid .rownum,
+.builder-grid .builder-add {
+  width: 52px;
+  min-width: 52px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.builder-x {
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 16px;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.builder-grid th:hover .builder-x,
+.builder-grid tr:hover .builder-x,
+.builder-x:focus-visible {
+  visibility: visible;
+}
+
+.builder-x:hover {
+  color: var(--status-removed);
+}
+
+.builder-add button {
+  width: 32px;
+  height: 28px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-inline);
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.builder-add button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.builder .form-row {
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* The menu's list fills its box (the empty page's list has a reading width). */
+.examples-popover .examples {
+  max-width: none;
+}
+
+/* Native drop-down lists follow the theme instead of the system's white popup. */
+select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.toast-more {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- The right pane split up and down (spec 037) ---------- */
+
+/* Narrow screens (one column): the lower block adds no box of its own. */
+.editor-lower {
+  display: contents;
+}
+
+.pane-split {
+  display: none;
+}
+
 @media (min-width: 1000px) {
-  .editor-pane .editor-lower > .meaning {
-    flex: 0 1 auto;
-    min-height: 0;
+  /* The editor on top, the meaning below, a divider between; each scrolls on its own,
+     so the pane itself never scrolls (no scrollbar inside a scrollbar). */
+  .editor-pane {
+    display: grid;
+    grid-template-rows: minmax(180px, calc(var(--editor-height, 0.55) * 100%)) 14px minmax(0, 1fr);
+    gap: 0;
     overflow: hidden;
   }
 
-  .app.embedded .natural-note {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .editor-pane.solo {
+    grid-template-rows: minmax(0, 1fr);
   }
+
+  .editor-pane > .editor {
+    min-height: 0;
+  }
+
+  .editor-lower {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .pane-split {
+    display: block;
+    cursor: row-resize;
+    touch-action: none;
+    background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+  }
+
+  .pane-split:hover,
+  .pane-split:focus-visible {
+    outline: none;
+    background: linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat;
+  }
+
+  /* The examples open below the editor's bar when there is room, else above it; always
+     inside the window. */
+  .examples-menu .examples-popover {
+    max-height: var(--room, 60vh);
+  }
+
+  .examples-menu.below .examples-popover {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+}
+
+/* ---------- Waiting for the model's purpose (spec 037) ---------- */
+
+@keyframes purpose-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes purpose-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
+  }
+}
+
+@keyframes purpose-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Beside a lesson (spec 040): one column. The query and its purpose share a strip on top;
+   the pipeline and the step's table take the whole width below, so the data is large
+   and nothing sits empty beside it. The sandbox keeps its two panes. */
+@media (min-width: 1000px) {
+  .app.embedded .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 20px 24px;
+    overflow-y: auto;
+  }
+
+  .app.embedded .pane-divider,
+  .app.embedded .editor-pane > .pane-split {
+    display: none;
+  }
+
+  .app.embedded .editor-pane,
+  .app.embedded .editor-pane.solo {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto;
+    gap: 16px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .app.embedded .editor-pane.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app.embedded .editor-pane > .editor {
+    min-height: 0;
+    height: 196px;
+  }
+
+  .app.embedded .editor-lower {
+    max-height: 196px;
+    overflow-y: auto;
+  }
+
+  .app.embedded .steps-pane {
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* Beside a lesson the purpose box scrolls itself, so the head sticks inside it. */
+@media (min-width: 1000px) {
+  .app.embedded .editor-lower {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+/* ---------- The SELECT step as a picture (spec 041) ---------- */
+
+.column-diagram {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.column-diagram-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  min-width: 520px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.column-diagram-head > :first-child {
+  text-align: right;
+}
+
+/* Past 12 rows the picture scrolls in its own box, lines and all. */
+.column-diagram-scroll {
+  max-height: calc(12 * 34px + 4px);
+  overflow: auto;
+}
+
+.column-diagram-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  min-width: 520px;
+}
+
+.column-side {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column-side li {
+  display: flex;
+  align-items: center;
+}
+
+.column-side.inputs li {
+  justify-content: flex-end;
+}
+
+.col-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-surface-3);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+  font: 600 13.5px var(--font-mono);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.col-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-chip.kept,
+.col-chip.out {
+  border-color: color-mix(in oklch, var(--clause-select) 55%, var(--border));
+}
+
+.col-chip.dropped {
+  color: var(--faint);
+  border-style: dashed;
+  background: transparent;
+}
+
+.col-chip.dropped .col-chip-name {
+  text-decoration: line-through;
+}
+
+.col-chip-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font: 400 12px var(--font-ui);
+}
+
+code.col-chip-note {
+  font: 400 12px var(--font-mono);
+}
+
+.col-chip.out.kind-computed,
+.col-chip.out.kind-constant {
+  border-color: color-mix(in oklch, var(--clause-select) 80%, var(--border));
+  background: color-mix(in oklch, var(--clause-select) 12%, var(--raised));
+}
+
+.col-chip.lit {
+  border-color: var(--clause-select);
+  background: color-mix(in oklch, var(--clause-select) 22%, var(--raised));
+}
+
+.col-chip.dim {
+  opacity: 0.45;
+}
+
+.col-chip.pinned {
+  box-shadow: 0 0 0 2px var(--clause-select);
+}
+
+.col-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.column-lines {
+  display: block;
+  overflow: visible;
+}
+
+.column-line {
+  fill: none;
+  stroke: color-mix(in oklch, var(--clause-select) 70%, transparent);
+  stroke-width: 2;
+  transition: opacity 120ms ease;
+}
+
+.column-line.computed {
+  stroke-dasharray: 5 4;
+}
+
+.column-line.lit {
+  stroke: var(--clause-select);
+  stroke-width: 3;
+}
+
+.column-line.dim {
+  opacity: 0.2;
+}
+
+/* The table below: a lit column, and the dropped columns shown after the kept ones. */
+.data th.col-lit,
+.data td.col-lit {
+  background-color: color-mix(in oklch, var(--clause-select) 16%, transparent);
+}
+
+.data th.extra.dropped,
+.data td.extra.dropped {
+  color: var(--faint);
+}
+
+.data td.extra.dropped {
+  text-decoration: line-through;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .col-chip,
+  .column-line {
+    transition: none;
+  }
+}
+
+/* Beside a lesson the purpose shares a short strip with the editor: a taller strip, a
+   smaller purpose (three lines at most), compact steps, and a fade at the bottom that says
+   more steps are below. */
+@media (min-width: 1000px) {
+  .app.embedded .editor-pane > .editor {
+    height: 232px;
+  }
+
+  .app.embedded .editor-lower {
+    max-height: 232px;
+  }
+}
+
+/* Fit editor actions to the pane width, including the Sandbox embedded on Home. */
+.editor-pane > .editor {
+  container-type: inline-size;
+}
+.editor-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.editor-bar .hint {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.editor-bar > button,
+.editor-bar .examples-menu summary {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.editor-bar .run {
+  min-width: 0;
+}
+@container (max-width: 480px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 10px;
+  }
+  .editor-bar .hint {
+    grid-column: 1 / -1;
+  }
+  .editor-bar .order-toggle {
+    justify-self: start;
+  }
+  .editor-bar .run {
+    grid-column: 3;
+  }
+}
+@container (max-width: 320px) {
+  .editor-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .editor-bar .examples-menu {
+    justify-self: end;
+  }
+  .editor-bar .run {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+/* Step tables read like a practice / interview result table (2026-11-12): the SQL font at
+   12px, a quiet 11px header on the raised surface, soft hairlines between cells, no zebra
+   stripes, values left-aligned with numbers in the number colour, small faint row numbers.
+   Row status, highlights and traces keep their own colours (higher specificity). */
+.steps-pane > .result > .grid-bar {
+  padding: 8px 14px;
+  font: 11px / 1.5 var(--font-ui);
+}
+.steps-pane > .result > .result-scroll > .data {
+  font: 12px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result > .result-scroll > .data th,
+.steps-pane > .result > .result-scroll > .data td {
+  padding: 7px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  text-align: left;
+}
+.steps-pane > .result > .result-scroll > .data th:last-child,
+.steps-pane > .result > .result-scroll > .data td:last-child {
+  border-right: 0;
+}
+.steps-pane > .result > .result-scroll > .data thead th {
+  background: var(--raised);
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font: 500 11px / 1.5 var(--font-sql, var(--font-mono));
+}
+.steps-pane > .result > .result-scroll > .data .col-kind {
+  font-size: 11px;
+}
+.steps-pane > .result > .result-scroll > .data .rownum {
+  width: 34px;
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--faint);
+  font-size: 10px;
+  text-align: right;
+}
+:where(.steps-pane > .result > .result-scroll) > .data tbody tr:nth-child(even) td {
+  background: transparent;
+}
+:where(.steps-pane > .result > .result-scroll) > .data tbody tr:hover td {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.steps-pane > .result > .result-scroll.fill-grid {
+  --stripe: transparent;
+  --line: color-mix(in srgb, var(--border) 40%, transparent);
 }

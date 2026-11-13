@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-itertools-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Với năm mục, batched(..., 2) tạo kích thước nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5"
+        },
+        {
+          "id": "b",
+          "text": "2, 2, 1"
+        },
+        {
+          "id": "c",
+          "text": "2, 2"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

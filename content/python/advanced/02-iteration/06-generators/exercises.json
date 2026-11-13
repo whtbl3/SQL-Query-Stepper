@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-generators-ex-01",
+      "type": "python_code",
+      "title": "Sinh giá trị với yield",
+      "instructions": "Hoàn thiện generator bỏ các dòng trống và khoảng trắng ở hai đầu. Chương trình chỉ in dòng hợp lệ đầu tiên hoặc end.",
+      "difficulty": "hard",
+      "starter_code": "import sys\ndef clean(lines):\n    pass  # TODO\nprint(next(clean(sys.stdin), \"end\"))\n",
+      "hints": [
+        "Lọc sau khi strip.",
+        "Dùng yield cho từng dòng hợp lệ."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\n An \nMai\n",
+      "public_examples": [
+        {
+          "stdin": "\n An \nMai\n",
+          "stdout": "An\n"
+        }
+      ]
+    }
+  ]
+}

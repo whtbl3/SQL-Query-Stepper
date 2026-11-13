@@ -1,0 +1,144 @@
+/* The dark surface code runs on, in the dark theme: Home's Sandbox panel, the Stepper of a
+   lesson, an exercise's editor, an interview problem's editor and the Sandbox's editor pane.
+   In the light theme they take the page's own light roles, so a light page is light all
+   through. */
+:root[data-theme="dark"] .home-sandbox,
+:root[data-theme="dark"] .unit-stepper,
+:root[data-theme="dark"] .exercise-work,
+:root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .editor-pane {
+  --landing-muted: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--color-chalk-white));
+  --sandbox-shell: color-mix(in srgb, var(--color-board-green) 74%, black);
+  --sandbox-line: color-mix(in srgb, var(--color-mint-chalk) 28%, var(--sandbox-shell));
+  --sandbox-control-line: color-mix(in srgb, var(--color-mint-chalk) 53%, var(--sandbox-shell));
+  --bg: var(--sandbox-shell);
+  --panel: var(--color-board-green);
+  --raised: var(--color-deep-teal);
+  --border: var(--sandbox-line);
+  --text: var(--color-chalk-white);
+  --muted: var(--landing-muted);
+  --faint: var(--landing-muted);
+  --accent: var(--color-yellow-chalk);
+  --accent-text: var(--color-board-green);
+  --active-line: color-mix(in srgb, var(--raised) 60%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 18%, transparent);
+  /* The Sandbox's roles in chalk: bold blue keywords, purple functions, green strings, warm
+     numbers, punctuation stepped back; names stay chalk white. */
+  --syntax-keyword: var(--color-sky-chalk);
+  --syntax-string: var(--color-mint-chalk);
+  --syntax-number: var(--color-orange-chalk);
+  --syntax-punct: color-mix(in srgb, var(--color-mint-chalk) 62%, var(--sandbox-shell));
+  --syntax-fn: var(--color-lavender-chalk);
+  --status-added: var(--color-mint-chalk);
+  --status-kept: var(--color-mint-chalk);
+  --status-removed: var(--color-coral-chalk);
+  --status-null: var(--color-orange-chalk);
+  --clause-from: var(--color-mint-chalk);
+  --clause-join: var(--color-pink-chalk);
+  --clause-where: var(--color-sky-chalk);
+  --clause-group: var(--color-lavender-chalk);
+  --clause-having: var(--color-lavender-chalk);
+  --clause-window: var(--color-sky-chalk);
+  --clause-select: var(--color-yellow-chalk);
+  --clause-order: var(--color-orange-chalk);
+  --clause-limit: var(--color-orange-chalk);
+  --clause-other: var(--color-mint-chalk);
+  --clause-subquery: var(--color-sky-chalk);
+  --clause-setop: var(--color-pink-chalk);
+}
+
+/* In a lesson the rest of the page is light (or dark in its own way): the colour roles the
+   workspace rules read are pointed at the code surface inside the Stepper, and inside an
+   exercise's editor and result, so practice runs on the Sandbox's own surface. */
+:root[data-theme="dark"] .unit-stepper,
+:root[data-theme="dark"] .exercise-work,
+:root[data-theme="dark"] .iv-work,
+:root[data-theme="dark"] .editor-pane {
+  --color-bg: var(--bg);
+  --color-surface: var(--panel);
+  --color-surface-2: var(--raised);
+  --color-surface-3: color-mix(in srgb, var(--raised) 78%, var(--text) 8%);
+  --color-line: var(--border);
+  --color-line-2: var(--sandbox-control-line);
+  --color-text: var(--text);
+  --color-text-2: color-mix(in srgb, var(--text) 86%, var(--bg));
+  --color-muted: var(--muted);
+  --color-faint: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: color-mix(in srgb, var(--accent) 80%, #fff);
+  --color-accent-ink: var(--accent-text);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --color-focus: var(--accent);
+  --color-success: var(--color-mint-chalk);
+  --color-error: var(--color-coral-chalk);
+  color-scheme: dark;
+}
+.unit-stepper,
+.exercise-work,
+.iv-work {
+  background: var(--bg);
+  color: var(--text);
+}
+/* The Sandbox's editor pane: the same surface, and the editor sits on it without a panel of
+   its own, as an exercise's editor does. Dark theme only; the light Sandbox is unchanged. */
+:root[data-theme="dark"] .editor-pane {
+  background: var(--bg);
+  color: var(--text);
+}
+:root[data-theme="dark"] .editor-pane .editor {
+  background: transparent;
+}
+/* One editor size wherever a query is written at full width. */
+.editor-pane .sql-editor .cm-editor {
+  font-size: 15px;
+}
+
+/* One syntax palette for every block of code on the dark code surface; on the light theme the
+   page's own (darker) syntax roles read against light paper. */
+:root[data-theme="dark"]
+  :is(
+    .home-sandbox,
+    .unit-stepper,
+    .exercise-work,
+    .iv-work,
+    .editor-pane,
+    .lesson-sql,
+    .sql-block pre,
+    .sql-code
+  ) {
+  --syntax-keyword: var(--color-sky-chalk);
+  --syntax-fn: var(--color-lavender-chalk);
+  --syntax-string: var(--color-mint-chalk);
+  --syntax-number: var(--color-orange-chalk);
+  --syntax-punct: #9aa6a1;
+}
+.lesson-sql .sx-keyword,
+.sql-block .sx-keyword,
+.sql-code .sx-keyword {
+  font-weight: 700;
+}
+.lesson-sql .sx-comment,
+.sql-block .sx-comment,
+.sql-code .sx-comment {
+  color: #8c9a94;
+  font-style: italic;
+}
+/* Code in a lesson's text: a dark block on the dark theme, a light one on the light theme. */
+.lesson-sql,
+.sql-code {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+.lesson-sql,
+.sql-block pre,
+.sql-code {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-code) {
+  border-color: #1f3a35;
+}
+:root[data-theme="dark"] :is(.lesson-sql, .sql-block pre, .sql-code) {
+  background: var(--color-board-green);
+  color: var(--color-chalk-white);
+}

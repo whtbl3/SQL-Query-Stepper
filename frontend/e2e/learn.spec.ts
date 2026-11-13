@@ -1,168 +1,170 @@
+import fs from "node:fs";
+import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 
-/** The learning screens of spec 040 (revision 3), from a fresh browser. */
+/** The learning screens of spec 040, numbered as in spec 045, from a fresh browser. The
+ *  lessons used here are the browser tests' own (e2e/fixtures), built in by `make e2e`. */
 async function fresh(page: Page, hash = "#/") {
   await page.goto("/");
   await page.evaluate(() => localStorage.removeItem("sqlstepper.progress"));
   await page.goto(`/${hash}`);
   await page.reload();
+  // The screen is drawn (and a lesson recorded as opened) before the test moves on.
+  await page.locator("h1").first().waitFor();
 }
 
-async function typeQuery(page: Page, sql: string) {
-  await page.locator(".cm-content").click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.type(sql);
-}
-
-const step = (page: Page, name: string) => page.locator(".step-item", { hasText: name });
-
-test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
+/** The Stepper's run button, in either language while the UI moves to Vietnamese. */
+test("Home lists the SQL and Python courses and offers Basic on a fresh start", async ({
+  page,
+}) => {
   await fresh(page);
-  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toBeVisible();
-  const cards = page.locator(".course-card");
-  await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("29 lessons and 5 chapter reviews");
-  await expect(cards.nth(2)).toContainText("31 lessons and 8 chapter reviews");
-  // A fresh start is a welcome, not an empty Continue card.
-  await expect(page.getByText("Continue learning")).toHaveCount(0);
-  await expect(page.locator(".hero .progress")).toHaveCount(0);
+  // Signed in with nothing started: a course invitation without empty activity statistics.
+  await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
+  await expect(page.locator(".member-start .home-intro")).toContainText("admin");
   await expect(page.locator(".activity-card")).toHaveCount(0);
-  await page.getByRole("link", { name: "Start learning" }).click();
+  const cards = page.locator(".course-card");
+  // SQL's three courses, then Python's (spec 061).
+  await expect(cards).toHaveCount(6);
+  // Each card gives its size as figures; a kind a course does not have is left out.
+  await expect(cards.nth(0).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
+  await expect(cards.nth(0).locator(".course-facts")).toContainText("Study time");
+  await expect(cards.nth(2).locator(".course-facts")).toHaveAttribute(
+    "aria-label",
+    "31 lessons, 8 quizzes, 11 practices",
+  );
+  // A fresh start is a welcome, not an empty Continue card.
+  await expect(page.getByText("Continue", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".hero .progress")).toHaveCount(0);
+  await page.getByRole("link", { name: "Start with Basic" }).click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
 });
 
-test("the outline lists each chapter's lessons with step marks, then its review", async ({
-  page,
-}) => {
+test("the outline lists Lessons 01-18 in order and nothing else", async ({ page }) => {
   await fresh(page, "#/course/basic");
-  await expect(page.locator(".section-card")).toHaveCount(6);
-  await expect(page.locator(".lesson-row:not(.review-row)")).toHaveCount(29);
-  await expect(page.locator(".review-row")).toHaveCount(5);
-  const where = page.locator(".section-card").nth(1);
-  await expect(where.locator(".review-row")).toContainText("1 quiz and 4 practice tasks");
+  // Only the file lessons are on the path: no legacy unit, chapter quiz or practice.
+  await expect(page.locator(".section-card")).toHaveCount(4);
+  await expect(page.locator(".lesson-row")).toHaveCount(18);
+  await expect(page.locator(".quiz-row")).toHaveCount(0);
+  await expect(page.locator(".practice-row")).toHaveCount(0);
+  // Bài 01-03, then Bài 04-11 in order (replacements keep their legacy IDs); the pilot
+  // chapter is superseded and not listed. What is left of the legacy outline follows.
+  const core = page.locator(".section-card").nth(1);
+  await expect(core.locator(".lesson-no")).toHaveText([
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+  ]);
+  await expect(core.locator(".lesson-row")).toHaveText([
+    /SELECT và FROM/,
+    /WHERE/,
+    /ORDER BY, LIMIT/,
+    /DISTINCT/,
+    /IN, BETWEEN/,
+    /Các hàm SQL cơ bản/,
+    /Hàm tổng hợp/,
+    /GROUP BY và HAVING/,
+  ]);
+  // Bài 12-15, then Bài 16-18: CASE WHEN (new, its stable ID) before the two replacements.
+  const expressions = page.locator(".section-card").nth(2);
+  await expect(expressions.locator(".lesson-no")).toHaveText(["12", "13", "14", "15"]);
+  await expect(expressions.locator(".lesson-row").last()).toContainText("CAST");
+  const finish = page.locator(".section-card").nth(3);
+  await expect(finish.locator(".lesson-no")).toHaveText(["16", "17", "18"]);
+  await expect(finish.locator(".lesson-row")).toHaveText([
+    /CASE WHEN/,
+    /SELECT hoàn chỉnh/,
+    /tổng hợp/,
+  ]);
+  await expect(page.getByText("sql-pilot")).toHaveCount(0);
   await expect(page.locator(".lesson-row").first()).toContainText("Start here");
-  const nullLesson = page.locator(".lesson-row", { hasText: "không chạy" });
-  await expect(nullLesson.locator(".unit-percent")).toHaveText("0%");
-});
-
-test("a lesson's three steps switch in the page and keep the Stepper's query", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09");
-  await expect(page).toHaveURL(/#\/lesson\/basic-09$/);
-  await expect(step(page, "Learn")).toHaveClass(/is-current/);
-  // Learn opens with the first example already run.
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  await page.evaluate(() => {
-    (window as unknown as { stayed: boolean }).stayed = true;
-  });
-  await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
-
-  await page.getByRole("link", { name: "Start the quiz" }).click();
-  await expect(page).toHaveURL(/basic-09\/quiz$/);
-  await expect(step(page, "Learn")).toContainText("Done");
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-
-  await step(page, "Practice").click();
-  await expect(page.locator(".unit-stepper")).toBeVisible();
-  await expect(page.locator(".unit-stepper .pipeline")).toBeVisible();
-  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
-});
-
-test("the quiz has hints, explains a wrong answer, and can be skipped", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/quiz");
-  await expect(page.locator(".quiz-card")).toContainText("Question 1 of 2");
-  await page.getByRole("button", { name: "See hint" }).click();
-  await expect(page.locator(".hint-line")).toContainText("Hint:");
-  await page.getByText("Every customer not in Hanoi, including those with no city").click();
-  await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.locator(".result-note")).toContainText("Not quite");
-  await expect(page.locator(".options label.is-right")).toContainText("city is known");
-  await page.getByRole("button", { name: "Next question" }).click();
-  await page.getByText("WHERE city IS NULL").click();
-  await page.getByRole("button", { name: "Submit" }).click();
-  await page.getByRole("button", { name: "See the result" }).click();
-  await expect(page.locator(".quiz-card")).toContainText("1 of 2 right");
-  await expect(step(page, "Quiz")).toContainText("Done");
-
-  await fresh(page, "#/lesson/basic-09/quiz");
-  await page.getByRole("button", { name: "Skip quiz" }).click();
-  await expect(page).toHaveURL(/basic-09\/practice$/);
-  await expect(step(page, "Quiz")).toContainText("Skipped");
-});
-
-test("practice: a wrong answer says what differs; solving it finishes the lesson", async ({
-  page,
-}) => {
-  await fresh(page, "#/lesson/basic-09/practice");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  const note = page.locator(".result-note");
-  await expect(note).toContainText("Other rows");
-  await expect(note).toContainText("1 row of the answer is missing from yours.");
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
-
-  await typeQuery(page, "SELECT name FROM customers WHERE city <> 'Hanoi' OR city IS NULL");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(note).toContainText("Correct");
-  await expect(step(page, "Practice")).toContainText("Done");
-  await expect(page.locator(".unit-course")).toContainText("1 of 3 steps done, 33%");
-
-  await page.goto("/#/lesson/basic-09/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
-  await page.getByRole("button", { name: "Skip quiz" }).click();
-  await page.goto("/#/course/basic");
-  await expect(page.locator(".lesson-row", { hasText: "không chạy" })).toContainText(
-    "Done, quiz skipped",
-  );
-  await expect(page.locator(".course-progress")).toContainText("1 of 29 lessons done");
-  await expect(
-    page.locator(".lesson-row", { hasText: "không chạy" }).locator(".unit-percent"),
-  ).toHaveText("100%");
-});
-
-test("a query error is the Stepper's own and counts for nothing", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/practice");
-  await typeQuery(page, "DELETE FROM customers");
-  await page.getByRole("button", { name: "Check my query" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Your query did not run" })).toContainText(
-    "Only SELECT",
-  );
-  await expect(step(page, "Practice")).not.toContainText("Done");
+  const nullLesson = page.locator(".lesson-row", { hasText: "không đúng" });
+  // Nothing done yet: no bar and no "0%", only the state word.
+  await expect(nullLesson.locator(".unit-percent")).toHaveCount(0);
 });
 
 test("Continue returns to the step opened last", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09/quiz");
+  await fresh(page, "#/lesson/basic-04/quiz");
   await page.goto("/#/");
-  // Home's card opens the course; the course page's Continue opens the step.
-  await page.getByRole("link", { name: "Continue learning" }).click();
-  await expect(page).toHaveURL(/#\/course\/basic$/);
-  await page.locator(".course-progress").getByRole("link", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/basic-09\/quiz$/);
+  // The personal Home opens the exact last lesson step directly.
+  await page.locator(".continue-card").getByRole("link", { name: "Continue learning" }).click();
+  await expect(page).toHaveURL(/basic-04\/quiz$/);
 });
 
-test("a lesson or review without content says so, without an empty Stepper", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-01");
-  await expect(page.getByRole("heading", { name: "No content yet" })).toBeVisible();
+test("a unit not yet rewritten on the English data says so (spec 048)", async ({ page }) => {
+  await fresh(page, "#/lesson/advanced-01");
+  await expect(page.getByRole("heading", { name: "This lesson is being rewritten" })).toBeVisible();
   await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await page.goto("/#/review/basic-r3");
-  await expect(page.getByRole("heading", { name: "Chapter review", level: 1 })).toBeVisible();
-  await expect(page.locator(".outline-items")).toContainText("Quiz: Sắp xếp & Tìm kiếm");
 });
 
-test("an Advanced lesson beyond SELECT says practice is not available yet", async ({ page }) => {
-  await fresh(page, "#/lesson/advanced-14/practice");
-  await expect(page.locator(".unit-stepper")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Practice is not available yet" })).toBeVisible();
-  await expect(step(page, "Practice")).toContainText("Not available yet");
+test("no Vietnamese is left in the interface on Home, a lesson, an exercise or the Stepper (spec 056)", async ({
+  page,
+}) => {
+  // The interface speaks English (spec 056); the course content stays Vietnamese, so only
+  // the interface's old words are looked for.
+  const OLD = [
+    "Chạy câu lệnh",
+    "Bước tiếp",
+    "Tiếp tục học",
+    "Bắt đầu học",
+    "Chưa bắt đầu",
+    "Đang học",
+    "Mục lục",
+    "Đăng nhập",
+    "Đăng xuất",
+    "Hiện tất cả",
+    "Ẩn dòng bị loại",
+    "Sang quiz",
+    "Làm quiz",
+    "Bỏ qua quiz",
+    "Xem lời giải",
+  ];
+  const check = async () => {
+    const text = await page.locator("body").innerText();
+    for (const old of OLD) expect(text, old).not.toContain(old);
+  };
+  await fresh(page, "#/");
+  await check();
+  await page.goto("/#/course/basic");
+  await check();
+  await page.goto("/#/lesson/basic-06/learn");
+  await check();
+  // (The Stepper beside a legacy exercise is no longer on the Basic path.)
+});
+
+test("old addresses and progress follow the new numbering", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({ done: ["basic-05/learn"], skipped: [], last: "basic-05/learn" }),
+    ),
+  );
+  // The app reads its progress when it loads, so it loads again with the old one stored.
+  await page.goto("/#/review/basic-r2");
+  await page.reload();
+  await expect(page.locator(".course-card")).toHaveCount(6);
+  await page.goto("/#/course/basic");
+  await expect(page.locator(".lesson-row", { hasText: "WHERE — Lọc dữ liệu" })).toContainText(
+    "In progress",
+  );
+  const stored = await page.evaluate(() => localStorage.getItem("sqlstepper.progress"));
+  expect(JSON.parse(stored ?? "{}")).toMatchObject({ v: 2, done: ["basic-06/learn"] });
 });
 
 test("the knowledge map puts lessons on their clause and marks the next one", async ({ page }) => {
-  await fresh(page, "#/lesson/basic-09");
+  await fresh(page, "#/lesson/basic-06");
   await page.goto("/#/course/basic/map");
   const where = page.locator(".station", {
     has: page.locator(".station-name", { hasText: "WHERE" }),
   });
   await expect(where.locator(".map-chip.is-current")).toContainText("Continue here");
-  await expect(page.locator(".map-chip.is-next")).toContainText("Biểu thức và Alias");
+  // The next lesson stands out; the chapter's quiz and practices are not on the map.
+  await expect(page.locator(".map-chip.is-next")).toContainText("ORDER BY");
 });
 
 test("screens keep switching when scrollTo returns a Promise, as in newer Chrome", async ({
@@ -177,13 +179,13 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
       return Promise.resolve();
     }) as typeof window.scrollTo;
   });
-  await fresh(page, "#/lesson/basic-09/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
-  await step(page, "Practice").click();
+  await fresh(page, "#/lesson/basic-04/learn");
+  await page.getByRole("link", { name: /^Done reading/ }).click();
+  // A file lesson's quiz hides the step bar: Learn → Quiz, then up to the course.
   await page.locator(".crumbs a").click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Courses", exact: true }).click();
-  await expect(page.locator(".course-card")).toHaveCount(3);
+  await page.getByRole("link", { name: "My learning", exact: true }).click();
+  await expect(page.locator(".course-card")).toHaveCount(6);
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
   expect(errors).toEqual([]);
@@ -191,126 +193,60 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
 
 test("the sandbox links back to the courses", async ({ page }) => {
   await page.goto("/sandbox");
-  await expect(page.getByRole("heading", { name: "SQL Query Stepper" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
   await page.getByRole("link", { name: "Courses" }).click();
-  await expect(page.locator(".course-card")).toHaveCount(3);
+  await expect(page.locator(".course-card")).toHaveCount(6);
 });
 
 test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {
   await fresh(page, "#/lesson/intermediate-05/learn");
   await page.goto("/#/course/basic");
-  await expect(page.locator(".learn-bar")).not.toContainText("Continue");
-  // The wordmark, two links and Sign out; a lesson title in the bar would add 200 px or more.
-  const bar = await page.locator(".pill-nav").boundingBox();
-  expect(bar?.width ?? Number.POSITIVE_INFINITY).toBeLessThan(480);
+  await expect(page.locator(".learn-bar")).not.toContainText("Continue here");
 });
 
-test("a page-wide glow follows the mouse anywhere and fades when it leaves", async ({ page }) => {
+test("no cursor glow: a course card, a page and the focus ring", async ({ page }) => {
   await fresh(page);
-  const layer = page.locator(".page-spot");
-  const at = () =>
-    page.evaluate(() => [
-      document.documentElement.style.getPropertyValue("--px"),
-      document.documentElement.style.getPropertyValue("--py"),
-    ]);
-  // The listener is installed with the page; move only once it is there.
-  await expect(layer).toBeAttached();
-  // Empty ground first, then over a card: the layer's spot is wherever the mouse is.
-  await page.mouse.move(1300, 120);
-  await expect.poll(at).toEqual(["1300px", "120px"]);
-  await expect(layer).toHaveClass(/is-on/);
-  await page.mouse.move(400, 760, { steps: 6 });
-  await expect.poll(at).toEqual(["400px", "760px"]);
-  await page.mouse.move(900, 300, { steps: 6 });
-  await expect.poll(at).toEqual(["900px", "300px"]);
-  // Leaving the window (an out with nowhere to go) fades it out.
-  await page.evaluate(() =>
-    document.body.dispatchEvent(
-      new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: null }),
-    ),
-  );
-  await expect(layer).not.toHaveClass(/is-on/);
-});
-
-test("a course card's glow follows the mouse inside it, even with step motion off", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.evaluate(() => localStorage.setItem("sqlstepper.motion", "off"));
-  await fresh(page);
+  // Nothing follows the mouse: no page lens, and a card's background does not change
+  // under it.
+  await expect(page.locator(".page-spot")).toHaveCount(0);
   const card = page.locator(".course-card").first();
   const before = await card.boundingBox();
   if (!before) throw new Error("no card");
-  const local = () =>
-    card.evaluate((el) => [el.style.getPropertyValue("--mx"), el.style.getPropertyValue("--my")]);
   await page.mouse.move(before.x + 40, before.y + 30);
-  await expect.poll(local).toEqual(["40px", "30px"]);
   await page.mouse.move(before.x + 220, before.y + 90, { steps: 5 });
-  await expect.poll(local).toEqual(["220px", "90px"]);
-  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("radial");
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).not.toContain("radial");
   expect(await card.boundingBox()).toEqual(before);
 
-  // Keyboard focus shows a ring around the card.
+  // Keyboard focus still shows a ring around the card.
   await card.locator("h3 a").focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   expect(await card.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
 });
 
-test("with reduced motion the page-wide glow is off; a card's glow still sits under the mouse", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await fresh(page);
-  await expect(page.locator(".page-spot")).toBeHidden();
-  const card = page.locator(".course-card").first();
-  const b = await card.boundingBox();
-  if (!b) throw new Error("no card");
-  await page.mouse.move(b.x + 100, b.y + 50, { steps: 4 });
-  await expect.poll(() => card.evaluate((el) => el.style.getPropertyValue("--mx"))).toBe("100px");
-});
-
 test("Home turns from the welcome into a course card, and counts only finished steps", async ({
   page,
 }) => {
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-04/learn");
   // Opening a lesson makes its course the one to continue, but completes nothing.
   await page.goto("/#/");
-  await expect(page.getByRole("heading", { name: "Learn SQL one clause at a time" })).toHaveCount(
-    0,
-  );
+  await expect(page.getByRole("heading", { name: "Pick a course to start" })).toHaveCount(0);
   const card = page.locator(".continue-card");
-  await expect(card.getByRole("heading", { level: 1 })).toHaveText("SQL Basic");
-  await expect(card).not.toContainText("không chạy");
+  await expect(page.getByRole("heading", { name: "Continue learning", level: 1 })).toBeVisible();
+  await expect(card).toContainText("SQL Basic");
+  await expect(card).not.toContainText("do not run");
   await expect(card.locator(".continue-progress")).toContainText("0%");
   await expect(card.getByRole("link", { name: "Continue learning" })).toHaveAttribute(
     "href",
-    /#\/course\/basic$/,
+    /basic-04\/learn$/,
   );
 
   // Finishing Learn (one of the lesson's three steps) moves the course on a little.
-  await page.goto("/#/lesson/basic-09/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.goto("/#/lesson/basic-04/learn");
+  await page.getByRole("link", { name: /^Done reading/ }).click();
   await page.goto("/#/");
-  await expect(card.locator(".continue-progress")).toContainText("1%");
-});
-
-test("the Stepper beside Learn can be hidden, and running an example brings it back", async ({
-  page,
-}) => {
-  await fresh(page, "#/lesson/basic-09/learn");
-  await expect(page.locator(".unit-stepper .result")).toBeVisible();
-  const wide = (await page.locator(".unit-column").boundingBox())?.width ?? 0;
-  await page.getByRole("button", { name: "Hide Stepper" }).click();
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-  expect((await page.locator(".unit-column").boundingBox())?.width ?? 0).toBeGreaterThan(wide);
-  // The choice is remembered.
-  await page.reload();
-  await expect(page.locator(".unit-stepper")).toBeHidden();
-  await page.getByRole("button", { name: "Run in Stepper" }).nth(1).click();
-  await expect(page.locator(".unit-stepper")).toBeVisible();
-  await expect(page.locator(".unit-stepper .pipeline")).toContainText("'Hanoi'");
-  await expect(page.getByRole("button", { name: "Hide Stepper" })).toBeVisible();
+  // One step of Basic's 54 (18 lessons × 3).
+  await expect(card.locator(".continue-progress")).toContainText("2%");
 });
 
 test("My activity shows the learner, a streak and XP earned only by finished steps", async ({
@@ -318,7 +254,7 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
 }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.removeItem("sqlstepper.days"));
-  await fresh(page, "#/lesson/basic-09/learn");
+  await fresh(page, "#/lesson/basic-04/learn");
   await page.goto("/#/");
   const card = page.locator(".activity-card");
   await expect(card.locator(".who-name")).toHaveText("admin");
@@ -327,9 +263,59 @@ test("My activity shows the learner, a streak and XP earned only by finished ste
   await expect(card).toContainText("0 days");
   await expect(card).toContainText("0 XP");
   // Finishing Learn: a day in the streak and 10 XP.
-  await page.goto("/#/lesson/basic-09/learn");
-  await page.getByRole("link", { name: "Start the quiz" }).click();
+  await page.goto("/#/lesson/basic-04/learn");
+  await page.getByRole("link", { name: /^Done reading/ }).click();
   await page.goto("/#/");
   await expect(card).toContainText("1 day");
   await expect(card).toContainText("10 XP");
+});
+
+/** Every figure the lessons hold (spec 044), read from the lesson files. */
+function lessonFigures(): { unit: string; index: number; figure: string; caption?: string }[] {
+  const dir = path.resolve("src/learn/lessons");
+  // In the browser tests' build a test lesson of the same id replaces the real one.
+  const replaced = new Set(fs.readdirSync(path.resolve("e2e/fixtures/lessons")));
+  // Units a published file lesson replaces (Bài 01-11) no longer draw their legacy figures.
+  for (const id of ["01", "02", "03", "04", "06", "09", "16", "20", "25", "32", "41"])
+    replaced.add(`basic-${id}.json`);
+  return fs.readdirSync(dir).flatMap((file) => {
+    if (replaced.has(file)) return [];
+    // A unit being rewritten on the English data shows no content yet (spec 048).
+    if (JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")).legacy) return [];
+    const unit = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+    const blocks: Record<string, string>[] = unit.learn?.blocks ?? [];
+    return blocks.flatMap((b, index) =>
+      "figure" in b ? [{ unit: unit.unit, index, figure: b.figure, caption: b.caption }] : [],
+    );
+  });
+}
+
+test("every lesson figure sits in its place, named and captioned, drawn for the column", async ({
+  page,
+}) => {
+  const figures = lessonFigures();
+  test.skip(figures.length === 0, "No lesson has a figure yet.");
+  for (const f of figures) {
+    await fresh(page, `#/lesson/${f.unit}/learn`);
+    // Its place among the blocks: the n-th block of the Learn step (after the tools row).
+    const block = page.locator(".learn-body > :not(.learn-tools, .step-end)").nth(f.index);
+    await expect(block).toHaveClass(/lesson-figure/);
+    const drawn = block.locator(".figure-drawing");
+    await expect(drawn).toHaveAttribute("role", "img");
+    await expect(drawn).toHaveAttribute("aria-label", /\S/);
+    if (f.caption) await expect(block.locator("figcaption")).toHaveText(f.caption);
+    const fig = await block.boundingBox();
+    const column = await page.locator(".learn-body").boundingBox();
+    const drawing = await block.locator("svg").boundingBox();
+    if (!fig || !column || !drawing) throw new Error(`no figure ${f.figure}`);
+    expect(fig.x + fig.width).toBeLessThanOrEqual(column.x + column.width + 1);
+    // Drawn for the column, not shrunk into it: its text stays at the size it was drawn.
+    const viewWidth = await block
+      .locator("svg")
+      .evaluate((el) => (el as SVGSVGElement).viewBox.baseVal.width);
+    expect(drawing.width / viewWidth, f.figure).toBeGreaterThan(0.9);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      await page.evaluate(() => window.innerWidth),
+    );
+  }
 });

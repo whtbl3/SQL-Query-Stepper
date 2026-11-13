@@ -1,0 +1,12 @@
+schema_version: 1
+id: sql-du-lieu-database
+title: Dữ liệu & Database
+description: Giới thiệu cơ sở dữ liệu, mô hình quan hệ, khóa và kiểu dữ liệu.
+title_en: Data & Databases
+description_en: An introduction to databases, the relational model, keys and data types.
+order: 1
+lessons:
+  - 01-database-la-gi
+  - 02-bang-khoa-quan-he
+  - 03-kieu-du-lieu-null
+prerequisites: []

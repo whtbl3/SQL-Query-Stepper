@@ -1,0 +1,355 @@
+{
+  "unit": "basic-34",
+  "legacy": true,
+  "minutes": 2,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Doanh thu năm nay là bao nhiêu?\" \"Trung bình mỗi đơn hàng khách chi bao nhiêu tiền?\" \"Quỹ lương mỗi tháng của công ty là bao nhiêu?\" Đây là những con số đầu tiên mà bất kỳ ai làm việc với dữ liệu kinh doanh cũng phải trả lời được, và hai hàm `SUM` và `AVG` giúp bạn làm điều đó chỉ trong một dòng lệnh."
+      },
+      {
+        "text": "Nhưng trước khi tính tổng hay trung bình, luôn có một câu hỏi quan trọng hơn cả công thức: **những dòng nào được tính?**"
+      },
+      {
+        "heading": "SUM: tính tổng"
+      },
+      {
+        "text": "`SUM(cột)` cộng các giá trị của một cột số:"
+      },
+      {
+        "sql": "SELECT SUM(total_amount) AS doanh_thu_da_giao\nFROM orders\nWHERE status = 'delivered';"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["doanh_thu_da_giao"], ["70420"]],
+        "result": true
+      },
+      {
+        "text": "Doanh thu từ các đơn đã giao là 70.420 nghìn đồng, tức là hơn 70 triệu đồng. `SUM` chỉ dùng được với cột số."
+      },
+      {
+        "heading": "AVG: tính trung bình"
+      },
+      {
+        "text": "`AVG(cột)` tính giá trị trung bình:"
+      },
+      {
+        "sql": "SELECT AVG(salary) AS luong_tb, ROUND(AVG(salary), 0) AS luong_tb_lam_tron\nFROM employees;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["luong_tb", "luong_tb_lam_tron"], ["23176.470588235294", "23176.0"]],
+        "result": true
+      },
+      {
+        "text": "Trung bình của các số nguyên thường không phải là số nguyên, nên kết quả có rất nhiều chữ số thập phân. Hãy dùng `ROUND` (bài B26) để làm tròn khi trình bày."
+      },
+      {
+        "heading": "Tổng hợp trên một biểu thức"
+      },
+      {
+        "text": "Hàm tổng hợp nhận cả biểu thức. Tổng tiền của đơn số 5, tính từ các dòng hàng:"
+      },
+      {
+        "sql": "SELECT SUM(quantity * unit_price) AS tong_tien, SUM(quantity) AS tong_so_luong\nFROM order_items\nWHERE order_id = 5;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["tong_tien", "tong_so_luong"], ["8050", "9"]],
+        "result": true
+      },
+      {
+        "text": "Với từng dòng hàng, hệ thống tính `quantity * unit_price`, rồi cộng tất cả các kết quả lại. Con số 8050 khớp với `total_amount` của đơn 5 trong bảng `orders`."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem câu lệnh tính số đơn, doanh thu và giá trị trung bình mỗi đơn của các đơn đã giao trong năm 2025:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu,\n       ROUND(AVG(total_amount), 1) AS tb_moi_don\nFROM orders\nWHERE status = 'delivered' AND order_date >= DATE '2025-01-01';"
+      },
+      {
+        "text": "**Bước 1 – FROM orders, WHERE.** Còn lại 13 đơn đã giao trong năm 2025:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "order_date", "status", "total_amount"],
+          ["19", "2025-01-08", "delivered", "720"],
+          ["20", "2025-01-22", "delivered", "1470"],
+          ["21", "2025-02-10", "delivered", "640"],
+          ["23", "2025-04-18", "delivered", "1890"],
+          ["24", "2025-05-06", "delivered", "810"],
+          ["25", "2025-05-30", "delivered", "770"],
+          ["26", "2025-06-15", "delivered", "1190"],
+          ["27", "2025-07-07", "delivered", "5990"],
+          ["28", "2025-08-19", "delivered", "470"],
+          ["29", "2025-09-02", "delivered", "590"],
+          ["31", "2025-10-10", "delivered", "9110"],
+          ["32", "2025-11-11", "delivered", "1940"],
+          ["33", "2025-11-11", "delivered", "2880"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – Tổng hợp.** 13 dòng được gom lại thành một: hệ thống đếm số đơn, cộng `total_amount`, rồi chia tổng cho số đơn để có trung bình, và cuối cùng làm tròn."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_don", "doanh_thu", "tb_moi_don"], ["13", "28470", "2190.0"]]
+      },
+      {
+        "heading": "Những bẫy cần tránh"
+      },
+      {
+        "text": "**Tính nhầm phạm vi.** `SELECT SUM(total_amount) FROM orders` cộng cả đơn bị hủy lẫn đơn chưa giao. Con số đó không phải doanh thu. Trước khi tính, luôn hỏi: \"những đơn nào được tính?\""
+      },
+      {
+        "text": "**Tổng số lượng bán ra bao gồm cả đơn hủy.** `SUM(quantity)` trên bảng `order_items` cộng mọi dòng hàng, kể cả của những đơn đã bị hủy, vì trạng thái đơn hàng nằm ở một bảng khác là `orders`. Cách loại đơn hủy ra khỏi phép tính này cần nối hai bảng lại với nhau (JOIN), bạn sẽ học ở khóa Intermediate."
+      },
+      {
+        "note": "**Trên các hệ khác.** Môi trường học, PostgreSQL và MySQL cho kết quả `AVG` là số thập phân. Riêng **SQL Server**, `AVG` của một cột số nguyên lại trả về **số nguyên** (phần lẻ bị bỏ đi). Viết `AVG(salary * 1.0)` để kết quả đúng ở mọi nơi. Ngoài ra, số chữ số thập phân được hiển thị cũng khác nhau giữa các hệ, nên hãy luôn `ROUND` khi trình bày."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`SUM` và `AVG` biến hàng chục, hàng nghìn dòng dữ liệu thành những con số có ý nghĩa:"
+      },
+      {
+        "text": "- `SUM(cột)` tính tổng, `AVG(cột)` tính trung bình, cả hai dùng cho cột số;\n- hàm tổng hợp nhận cả biểu thức, như `SUM(quantity * unit_price)`;\n- làm tròn kết quả trung bình bằng `ROUND` khi trình bày;\n- luôn xác định rõ phạm vi dữ liệu bằng `WHERE` trước khi tổng hợp."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Bảng `products` có 20 sản phẩm, cột `stock` không có `NULL`. Phát biểu nào đúng về kết quả của câu lệnh sau?",
+        "sql": "SELECT SUM(stock) AS tong_ton_kho\nFROM products;",
+        "options": [
+          {
+            "text": "Trả về 20 dòng, mỗi dòng là tồn kho của một sản phẩm",
+            "why": "`SUM` cộng giá trị `stock` của 20 dòng thành một con số: 1752 chiếc."
+          },
+          {
+            "text": "Trả về 1 dòng, là tổng số chiếc hàng đang tồn của mọi sản phẩm",
+            "correct": true,
+            "why": "`SUM` cộng giá trị `stock` của 20 dòng thành một con số: 1752 chiếc."
+          },
+          {
+            "text": "Trả về 1 dòng, là số sản phẩm còn hàng",
+            "why": "`SUM` cộng giá trị `stock` của 20 dòng thành một con số: 1752 chiếc."
+          },
+          {
+            "text": "Báo lỗi vì thiếu `GROUP BY`",
+            "why": "`SUM` cộng giá trị `stock` của 20 dòng thành một con số: 1752 chiếc."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["tong_ton_kho"], ["1752"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh sau tạo một bảng tạm 4 dòng có cột `x`, rồi tính trung bình. Kết quả là gì?",
+        "sql": "SELECT AVG(x) AS tb\nFROM (VALUES (10), (20), (30), (40)) AS t(x);",
+        "options": [
+          {
+            "text": "10.0",
+            "why": "(10 + 20 + 30 + 40) / 4 = 25. C là tổng, D là số dòng."
+          },
+          {
+            "text": "25.0",
+            "correct": true,
+            "why": "(10 + 20 + 30 + 40) / 4 = 25. C là tổng, D là số dòng."
+          },
+          {
+            "text": "100",
+            "why": "(10 + 20 + 30 + 40) / 4 = 25. C là tổng, D là số dòng."
+          },
+          {
+            "text": "4",
+            "why": "(10 + 20 + 30 + 40) / 4 = 25. C là tổng, D là số dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["tb"], ["25.0"]]
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn tính **doanh thu thực tế**, tức là chỉ các đơn đã giao. Câu lệnh nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT SUM(total_amount) FROM orders;`",
+            "why": "A tính cả đơn hủy và đơn chưa giao; C vẫn tính đơn hủy và đơn đang giao; D đếm số đơn chứ không cộng tiền."
+          },
+          {
+            "text": "`SELECT SUM(total_amount) FROM orders WHERE status = 'delivered';`",
+            "correct": true,
+            "why": "A tính cả đơn hủy và đơn chưa giao; C vẫn tính đơn hủy và đơn đang giao; D đếm số đơn chứ không cộng tiền."
+          },
+          {
+            "text": "`SELECT SUM(total_amount) FROM orders WHERE status <> 'pending';`",
+            "why": "A tính cả đơn hủy và đơn chưa giao; C vẫn tính đơn hủy và đơn đang giao; D đếm số đơn chứ không cộng tiền."
+          },
+          {
+            "text": "`SELECT COUNT(total_amount) FROM orders WHERE status = 'delivered';`",
+            "why": "A tính cả đơn hủy và đơn chưa giao; C vẫn tính đơn hủy và đơn đang giao; D đếm số đơn chứ không cộng tiền."
+          }
+        ]
+      },
+      {
+        "question": "Đơn số 1 gồm 2 chiếc giá 150 và 1 chiếc giá 180. Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUM(quantity * unit_price) AS tong\nFROM order_items\nWHERE order_id = 1;",
+        "options": [
+          {
+            "text": "330",
+            "why": "2 × 150 + 1 × 180 = 480. Đáp án A quên nhân với số lượng."
+          },
+          {
+            "text": "480",
+            "correct": true,
+            "why": "2 × 150 + 1 × 180 = 480. Đáp án A quên nhân với số lượng."
+          },
+          {
+            "text": "3",
+            "why": "2 × 150 + 1 × 180 = 480. Đáp án A quên nhân với số lượng."
+          },
+          {
+            "text": "990",
+            "why": "2 × 150 + 1 × 180 = 480. Đáp án A quên nhân với số lượng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["tong"], ["480"]]
+          }
+        ]
+      },
+      {
+        "question": "Vì sao `SUM(quantity)` trên bảng `order_items` chưa phải là \"số sản phẩm đã bán thành công\"?",
+        "options": [
+          {
+            "text": "Vì `SUM` không dùng được với `quantity`",
+            "why": "Trạng thái đơn nằm ở bảng `orders`; muốn loại đơn hủy, bạn cần nối hai bảng với nhau."
+          },
+          {
+            "text": "Vì nó cộng cả các dòng hàng thuộc đơn đã bị hủy",
+            "correct": true,
+            "why": "Trạng thái đơn nằm ở bảng `orders`; muốn loại đơn hủy, bạn cần nối hai bảng với nhau."
+          },
+          {
+            "text": "Vì `quantity` có thể âm",
+            "why": "Trạng thái đơn nằm ở bảng `orders`; muốn loại đơn hủy, bạn cần nối hai bảng với nhau."
+          },
+          {
+            "text": "Vì cần dùng `COUNT` thay cho `SUM`",
+            "why": "Trạng thái đơn nằm ở bảng `orders`; muốn loại đơn hủy, bạn cần nối hai bảng với nhau."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Quỹ lương tháng",
+        "task": [
+          {
+            "text": "Tính tổng quỹ lương tháng (`quy_luong`) và lương trung bình làm tròn đến hàng đơn vị (`luong_tb`) của toàn công ty."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT SUM(salary) AS quy_luong, ROUND(AVG(salary), 0) AS luong_tb\nFROM employees",
+        "names": ["quy_luong", "luong_tb"],
+        "hint": "hai hàm tổng hợp trên cột `salary`, và `ROUND(AVG(...), 0)`.",
+        "result": {
+          "table": [["quy_luong", "luong_tb"], ["394000", "23176.0"]]
+        },
+        "preview": {
+          "columns": ["quy_luong", "luong_tb"],
+          "rows": [["44400", "5550"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Quỹ lương là 394 triệu đồng một tháng, lương trung bình khoảng 23,2 triệu. Viết `ROUND(SUM(salary) / 17)` cũng ra đúng hôm nay, nhưng con số 17 viết cứng sẽ sai ngay khi công ty tuyển thêm người. Hãy để `AVG` làm việc đó."
+          }
+        ]
+      },
+      {
+        "title": "Doanh thu năm 2024",
+        "task": [
+          {
+            "text": "Với các đơn **đã giao** và **đặt trong năm 2024**, tính số đơn (`so_don`), doanh thu (`doanh_thu`) và giá trị trung bình mỗi đơn làm tròn một chữ số thập phân (`tb_moi_don`)."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT COUNT(*) AS so_don,\n       SUM(total_amount) AS doanh_thu,\n       ROUND(AVG(total_amount), 1) AS tb_moi_don\nFROM orders\nWHERE status = 'delivered'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'",
+        "names": ["so_don", "doanh_thu", "tb_moi_don"],
+        "hint": "lọc trạng thái và năm trước khi tổng hợp; năm 2024 viết bằng `BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'`.",
+        "result": {
+          "table": [["so_don", "doanh_thu", "tb_moi_don"], ["16", "41950", "2621.9"]]
+        },
+        "preview": {
+          "columns": ["so_don", "doanh_thu", "tb_moi_don"],
+          "rows": [["7", "963", "137.6"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Năm 2024 có 16 đơn đã giao. Lọc năm bằng `EXTRACT(YEAR FROM order_date) = 2024` cũng cho cùng kết quả."
+          }
+        ]
+      },
+      {
+        "title": "Số tai nghe Bluetooth đã bán",
+        "task": [
+          {
+            "text": "Sản phẩm 8 (Tai nghe Bluetooth Q2) đã được bán bao nhiêu chiếc (`tong_so_luong`), qua bao nhiêu đơn (`so_don`), và thu về bao nhiêu tiền (`doanh_thu`)? Tính trên bảng `order_items`; các đơn chứa sản phẩm này đều đã được giao."
+          }
+        ],
+        "tables": ["order_items"],
+        "reference": "SELECT SUM(quantity) AS tong_so_luong,\n       COUNT(*) AS so_don,\n       SUM(quantity * unit_price) AS doanh_thu\nFROM order_items\nWHERE product_id = 8",
+        "names": ["tong_so_luong", "so_don", "doanh_thu"],
+        "hint": "lọc `product_id = 8`; số chiếc là tổng `quantity`, số đơn là số dòng, doanh thu là tổng `quantity * unit_price`.",
+        "result": {
+          "table": [["tong_so_luong", "so_don", "doanh_thu"], ["6", "5", "3900"]]
+        },
+        "preview": {
+          "columns": ["tong_so_luong", "so_don", "doanh_thu"],
+          "rows": [["NULL", "0", "NULL"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Sản phẩm bán được 6 chiếc qua 5 đơn, thu về 3900 nghìn đồng. Hai lỗi hay gặp: dùng `COUNT(quantity)` cho số chiếc (ra 5, vì `COUNT` đếm số dòng, trong khi có một đơn mua 2 chiếc), và dùng `SUM(unit_price)` cho doanh thu (ra 3250, vì chưa nhân với số lượng)."
+          }
+        ]
+      }
+    ]
+  }
+}

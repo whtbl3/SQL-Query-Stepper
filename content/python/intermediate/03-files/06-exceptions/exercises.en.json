@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-exceptions-ex-01",
+      "type": "python_code",
+      "title": "Tracebacks, try/except, and raise",
+      "instructions": "Read one line. Print the ticket count if it is a nonnegative integer, or invalid otherwise.",
+      "difficulty": "medium",
+      "starter_code": "text = input()\npass  # TODO\n",
+      "hints": [
+        "Place int in try.",
+        "Raise an error for negative values."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "2\n",
+      "public_examples": [
+        {
+          "stdin": "2\n",
+          "stdout": "2\n"
+        }
+      ]
+    }
+  ]
+}

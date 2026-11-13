@@ -13,6 +13,7 @@ __pycache__/
 .venv/
 node_modules/
 dist/
+dist-e2e/
 build/
 .pytest_cache/
 .ruff_cache/
@@ -24,3 +25,19 @@ frontend/playwright-report/
 docs/media/video/
 # A signed-in browser state for the browser tests (spec 043)
 frontend/e2e/.auth.json
+
+# Native Chalkline PostgreSQL cluster and server log
+/.local/sales-orders-postgres/
+/.local/interview-sources/
+
+# Review bundles, imports and local tool folders: kept on this machine, not in the repo.
+/*.zip
+/.local/imports/
+/.local/accounts.sqlite3*
+/.agents/
+/.codex/
+/.hallmark/
+
+# Vercel staging of the built frontend (deploy/push-vercel.sh)
+/deploy/.vercel-site/
+/frontend/tsconfig.tsbuildinfo

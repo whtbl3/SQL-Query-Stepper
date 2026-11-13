@@ -1,0 +1,507 @@
+{
+  "slug": "rel-permission-system",
+  "title": "Phân quyền theo vai trò có kế thừa",
+  "level": "Hard",
+  "topic": "Relationships",
+  "domain": "saas",
+  "summary": "Thiết kế RBAC đa tenant: hai bảng nối user–role và role–permission, cùng vai trò kế thừa qua parent_role_id.",
+  "points": [],
+  "scenario": "## Phân quyền theo vai trò có kế thừa\n\nMột ứng dụng SaaS đa tenant cần hệ thống phân quyền linh hoạt. Người dùng thuộc các tổ chức và được gán vai trò. Vai trò chứa các quyền, và vai trò có thể kế thừa từ vai trò khác (ví dụ 'admin' kế thừa mọi quyền của 'editor', và 'editor' kế thừa từ 'viewer'). Hệ thống phải trả lời hiệu quả câu hỏi 'người dùng X có được thực hiện hành động Y trên tài nguyên Z không?'\n\nThách thức là mô hình hóa việc kế thừa vai trò (phân cấp vai trò trong đó vai trò con kế thừa quyền của vai trò cha), các quan hệ nhiều–nhiều giữa người dùng và vai trò, giữa vai trò và quyền, tất cả đều gói trong phạm vi từng tổ chức.\n\n### Yêu cầu\n\n- **Người dùng** thuộc một hoặc nhiều **tổ chức** thông qua membership\n- **Vai trò** được định nghĩa theo từng tổ chức và có thể kế thừa từ vai trò cha\n- **Quyền** là các hành động chi tiết (ví dụ 'read:projects', 'write:invoices')\n- Vai trò có nhiều quyền (bảng nối nhiều–nhiều)\n- Người dùng được gán vai trò trong ngữ cảnh một tổ chức\n- Kế thừa vai trò: 'admin' gồm mọi quyền của 'editor', 'editor' gồm mọi quyền của 'viewer'\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Người dùng X có những quyền gì trong tổ chức Y (kể cả quyền kế thừa)?\n2. Những người dùng nào có vai trò 'admin' trong một tổ chức cho trước?\n3. Toàn bộ tập quyền của một vai trò, kể cả mọi quyền kế thừa, là gì?\n4. Những vai trò nào cấp một quyền cụ thể?\n5. Người dùng có quyền truy cập một tài nguyên cụ thể trên mọi tổ chức",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Quyền thực tế của người dùng trong một tổ chức",
+      "concepts": [
+        "user_roles.user_id",
+        "user_roles.role_id",
+        "role_permissions.permission_id",
+        "roles.parent_role_id"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Người dùng có vai trò admin trong một tổ chức",
+      "concepts": ["user_roles.role_id", "user_roles.org_id", "roles.name"]
+    },
+    {
+      "id": "bq3",
+      "text": "Toàn bộ tập quyền của vai trò kèm kế thừa",
+      "concepts": ["roles.parent_role_id", "role_permissions.permission_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Vai trò cấp một quyền cụ thể",
+      "concepts": ["role_permissions.permission_id", "role_permissions.role_id"]
+    },
+    {
+      "id": "bq5",
+      "text": "Người dùng có quyền truy cập một tài nguyên trên các tổ chức",
+      "concepts": ["permissions.resource", "permissions.action", "user_roles.user_id"]
+    }
+  ],
+  "constraints": [
+    "Vai trò thuộc phạm vi tổ chức — cùng tên vai trò có thể tồn tại ở nhiều tổ chức với quyền khác nhau",
+    "Kế thừa vai trò không được tạo tham chiếu vòng",
+    "Một người dùng có thể có nhiều vai trò trong cùng một tổ chức",
+    "Quyền là định nghĩa toàn cục — vai trò tham chiếu chúng qua bảng nối"
+  ],
+  "hints": [
+    "Schema có hai quan hệ nhiều–nhiều độc lập: users ↔ roles (qua user_roles) và roles ↔ permissions (qua role_permissions).",
+    "Kế thừa vai trò là FK tự tham chiếu: roles.parent_role_id → roles.role_id. Vai trò gốc có parent_role_id = NULL.",
+    "Để tính quyền thực tế: tìm vai trò của người dùng, rồi đi ngược chuỗi cha, gom quyền ở từng cấp.",
+    "Mọi thứ đều theo phạm vi tổ chức: vai trò thuộc một tổ chức, user_roles cũng theo tổ chức. Cùng một người dùng có thể có vai trò khác nhau ở các tổ chức khác nhau.",
+    "Dùng recursive CTE để duyệt kế thừa vai trò: bắt đầu từ vai trò được gán, đi theo parent_role_id lên trên, UNION các quyền ở mỗi cấp."
+  ],
+  "alternatives": [
+    {
+      "name": "Danh sách quyền phẳng",
+      "description": "Bỏ kế thừa vai trò và liệt kê tường minh mọi quyền trên từng vai trò",
+      "tradeoff": "Truy vấn đơn giản hơn nhưng gây trùng lặp quyền — thêm một quyền cho 'viewer' thì cũng phải thêm cho 'editor' và 'admin'",
+      "valid": true
+    },
+    {
+      "name": "Phân quyền theo thuộc tính (ABAC)",
+      "description": "Thay vai trò bằng các quy tắc chính sách dựa trên thuộc tính của người dùng và tài nguyên",
+      "tradeoff": "Linh hoạt hơn nhưng khó suy luận, kiểm toán và debug hơn nhiều",
+      "valid": true
+    },
+    {
+      "name": "Closure table cho phân cấp vai trò",
+      "description": "Dùng closure table role_hierarchy lưu mọi cặp tổ tiên–hậu duệ thay vì parent_role_id",
+      "tradeoff": "Truy vấn tổ tiên O(1) nhưng phải duy trì closure table mỗi khi phân cấp thay đổi",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSchema này hiện thực RBAC với kế thừa vai trò, phục vụ phân quyền cho SaaS đa tenant.\n\n### Hai bảng nối\n\nThiết kế xoay quanh hai bảng nối nhiều–nhiều: user_roles (người dùng nào có vai trò nào ở tổ chức nào) và role_permissions (mỗi vai trò cấp những quyền nào). Tính quyền thực tế của một người dùng là phép duyệt hai bước: user → user_roles → roles → role_permissions → permissions.\n\n### Kế thừa vai trò\n\nparent_role_id tự tham chiếu trên roles tạo ra phân cấp. Vai trò 'viewer' có các quyền cơ bản. Vai trò 'editor' với parent_role_id trỏ tới 'viewer' kế thừa mọi quyền của viewer cộng thêm quyền riêng. Vai trò 'admin' có cha là 'editor' kế thừa mọi thứ từ cả hai.\n\n### Đa tenant\n\nVai trò và việc gán vai trò đều thuộc phạm vi tổ chức. Cùng một người dùng có thể là admin ở tổ chức A và viewer ở tổ chức B. Phạm vi này được đảm bảo bằng org_id trên cả roles lẫn user_roles.\n\n### Truy vấn tính quyền\n\nĐể kiểm tra 'người dùng X có được làm hành động Y trên tài nguyên Z trong tổ chức O không?': 1) Tìm các vai trò của người dùng trong tổ chức O từ user_roles, 2) Với mỗi vai trò, duyệt chuỗi cha bằng recursive CTE, 3) Gom mọi permission ID từ role_permissions trên cả chuỗi, 4) Kiểm tra có quyền nào khớp (resource=Z, action=Y) không.",
+  "rules": {
+    "entities": [
+      {
+        "role": "users",
+        "description": "Người dùng ứng dụng",
+        "nameHints": ["users", "user", "accounts", "principals", "identities"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "organizations",
+        "description": "Tổ chức (tenant)",
+        "nameHints": ["organizations", "organization", "orgs", "tenants", "companies"],
+        "columns": ["name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "roles",
+        "description": "Vai trò có thể có vai trò cha để kế thừa",
+        "nameHints": ["roles", "role", "user_roles_def", "role_definitions", "access_roles"],
+        "columns": ["name", "parent_role_id"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "permissions",
+        "description": "Định nghĩa quyền chi tiết",
+        "nameHints": ["permissions", "permission", "access_rights", "privileges", "capabilities"],
+        "columns": ["resource", "action"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "role_permissions",
+        "description": "Bảng nối liên kết vai trò với quyền",
+        "nameHints": [
+          "role_permissions",
+          "role_permission",
+          "role_grants",
+          "permission_grants",
+          "role_access"
+        ],
+        "columns": [],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "user_roles",
+        "description": "Bảng nối gán người dùng vào vai trò trong một tổ chức",
+        "nameHints": [
+          "user_roles",
+          "user_role",
+          "role_assignments",
+          "user_role_assignments",
+          "memberships"
+        ],
+        "columns": [],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "user_roles",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Việc gán vai trò tham chiếu người dùng"
+      },
+      {
+        "from": "user_roles",
+        "to": "roles",
+        "cardinality": "N:1",
+        "description": "Việc gán vai trò tham chiếu vai trò"
+      },
+      {
+        "from": "user_roles",
+        "to": "organizations",
+        "cardinality": "N:1",
+        "description": "Việc gán thuộc phạm vi tổ chức"
+      },
+      {
+        "from": "role_permissions",
+        "to": "roles",
+        "cardinality": "N:1",
+        "description": "Việc cấp quyền tham chiếu vai trò"
+      },
+      {
+        "from": "role_permissions",
+        "to": "permissions",
+        "cardinality": "N:1",
+        "description": "Việc cấp quyền tham chiếu quyền"
+      },
+      {
+        "from": "roles",
+        "to": "roles",
+        "cardinality": "N:1",
+        "description": "Vai trò kế thừa từ vai trò cha"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "permissions_as_strings",
+        "text": "Quyền phải là một bảng riêng, không phải các cột chuỗi trên roles",
+        "severity": "error"
+      },
+      {
+        "id": "flat_roles",
+        "text": "Vai trò phải hỗ trợ kế thừa qua parent_role_id, không lặp quyền giữa các vai trò",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "org_memberships",
+        "text": "Có bảng org_memberships riêng cho quan hệ người dùng–tổ chức",
+        "points": 5
+      },
+      {
+        "id": "permission_scope",
+        "text": "Quyền có trường scope để chi tiết tới cấp tài nguyên",
+        "points": 5
+      },
+      {
+        "id": "role_hierarchy_depth",
+        "text": "Thiết kế hỗ trợ kế thừa vai trò nhiều cấp (viewer → editor → admin → super_admin)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "organizations",
+        "columns": [
+          {
+            "name": "org_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "slug",
+            "type": "STRING"
+          },
+          {
+            "name": "plan_tier",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "org_memberships",
+        "columns": [
+          {
+            "name": "membership_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "org_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "organizations.org_id"
+          },
+          {
+            "name": "joined_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "roles",
+        "columns": [
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "org_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "organizations.org_id"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "parent_role_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "roles.role_id"
+          },
+          {
+            "name": "is_system_role",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "permissions",
+        "columns": [
+          {
+            "name": "permission_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "resource",
+            "type": "STRING"
+          },
+          {
+            "name": "action",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "role_permissions",
+        "columns": [
+          {
+            "name": "role_permission_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "roles.role_id"
+          },
+          {
+            "name": "permission_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "permissions.permission_id"
+          },
+          {
+            "name": "granted_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "user_roles",
+        "columns": [
+          {
+            "name": "user_role_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "roles.role_id"
+          },
+          {
+            "name": "org_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "organizations.org_id"
+          },
+          {
+            "name": "assigned_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "assigned_by",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "org_memberships.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "org_memberships.org_id",
+        "to": "organizations.org_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "roles.org_id",
+        "to": "organizations.org_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "roles.parent_role_id",
+        "to": "roles.role_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "role_permissions.role_id",
+        "to": "roles.role_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "role_permissions.permission_id",
+        "to": "permissions.permission_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "user_roles.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "user_roles.role_id",
+        "to": "roles.role_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "user_roles.org_id",
+        "to": "organizations.org_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "user_roles.assigned_by",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Role-Based Access Control with Inheritance",
+    "scenario": "## Role-Based Access Control with Inheritance\n\nA multi-tenant SaaS application needs a flexible permission system. Users belong to organizations and are assigned roles. Roles contain permissions, and roles can inherit from other roles (e.g., 'admin' inherits all permissions from 'editor', which inherits from 'viewer'). The system must answer 'can user X perform action Y on resource Z?' efficiently.\n\nThe challenge is modeling role inheritance (a role hierarchy where child roles inherit parent permissions), the many-to-many relationships between users and roles, and between roles and permissions, all scoped to specific organizations.\n\n### Requirements\n\n- **Users** belong to one or more **organizations** via memberships\n- **Roles** are defined per organization and can inherit from parent roles\n- **Permissions** are granular actions (e.g., 'read:projects', 'write:invoices')\n- Roles have many permissions (many-to-many junction)\n- Users are assigned roles within an organization context\n- Role inheritance: 'admin' includes all 'editor' permissions, 'editor' includes all 'viewer' permissions\n\n### Business Questions This Schema Must Support\n\n1. What permissions does user X have in organization Y (including inherited)?\n2. Which users have the 'admin' role in a given organization?\n3. What is the full permission set for a role including all inherited permissions?\n4. Which roles grant a specific permission?\n5. Users with access to a specific resource across all organizations",
+    "questions": [
+      "Effective permissions for a user in an organization",
+      "Users with admin role in an organization",
+      "Full permission set for a role with inheritance",
+      "Roles that grant a specific permission",
+      "Users with access to a resource across organizations"
+    ],
+    "constraints": [
+      "Roles are scoped to organizations — the same role name can exist in different orgs with different permissions",
+      "Role inheritance must not create circular references",
+      "A user can have multiple roles in the same organization",
+      "Permissions are global definitions — roles reference them via junction table"
+    ],
+    "hints": [
+      "The schema has two independent many-to-many relationships: users ↔ roles (via user_roles) and roles ↔ permissions (via role_permissions).",
+      "Role inheritance is a self-referencing FK: roles.parent_role_id → roles.role_id. The root role has parent_role_id = NULL.",
+      "To resolve effective permissions: find the user's role, then walk up the parent chain collecting permissions from each level.",
+      "Everything is org-scoped: roles belong to an org, user_roles are scoped to an org. The same user can have different roles in different orgs.",
+      "Use a recursive CTE to traverse role inheritance: start with the assigned role, follow parent_role_id upward, UNION the permissions at each level."
+    ],
+    "editorial": "## Solution\n\nThis schema implements RBAC with role inheritance, supporting multi-tenant SaaS authorization.\n\n### Two Junction Tables\n\nThe design centers on two many-to-many junctions: user_roles (which users have which roles in which orgs) and role_permissions (which permissions each role grants). Resolving a user's effective permissions is a two-hop traversal: user → user_roles → roles → role_permissions → permissions.\n\n### Role Inheritance\n\nThe self-referencing parent_role_id on roles creates a hierarchy. A 'viewer' role has basic permissions. An 'editor' role with parent_role_id pointing to 'viewer' inherits all viewer permissions plus its own. An 'admin' with parent pointing to 'editor' inherits everything from both.\n\n### Multi-Tenancy\n\nRoles and role assignments are scoped to organizations. The same user can be an admin in Org A and a viewer in Org B. This scoping is enforced by org_id on both roles and user_roles.\n\n### Permission Resolution Query\n\nTo check 'can user X do action Y on resource Z in org O?': 1) Find user's roles in org O from user_roles, 2) For each role, traverse the parent chain using a recursive CTE, 3) Collect all permission IDs from role_permissions across the chain, 4) Check if any collected permission matches (resource=Z, action=Y).",
+    "alternatives": [
+      {
+        "name": "Flat Permission Lists",
+        "description": "Skip role inheritance and list all permissions explicitly on every role",
+        "tradeoff": "Simpler to query but causes permission duplication — adding a permission to 'viewer' requires also adding it to 'editor' and 'admin'"
+      },
+      {
+        "name": "Attribute-Based Access Control (ABAC)",
+        "description": "Replace roles with policy rules based on user and resource attributes",
+        "tradeoff": "More flexible but significantly harder to reason about, audit, and debug"
+      },
+      {
+        "name": "Closure Table for Role Hierarchy",
+        "description": "Use a role_hierarchy closure table storing all ancestor-descendant pairs instead of parent_role_id",
+        "tradeoff": "Makes ancestor queries O(1) but requires maintaining the closure table on every hierarchy change"
+      }
+    ]
+  }
+}

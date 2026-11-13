@@ -1,0 +1,432 @@
+{
+  "unit": "intermediate-09",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Bạn nối `orders` với `order_items` để biết mỗi khách đã mua bao nhiêu chiếc hàng, và tiện thể cộng luôn `total_amount` để có tổng tiền. Báo cáo cho thấy khách số 4 đã chi hơn **44 triệu đồng**. Bạn gửi báo cáo đi, đội marketing lập tức lên kế hoạch tặng quà cho \"khách VIP\"."
+      },
+      {
+        "text": "Thực tế, khách số 4 chỉ chi khoảng **10,6 triệu**. Câu lệnh không báo lỗi gì, con số trông vẫn hợp lý, nhưng nó lớn gấp hơn bốn lần sự thật. Hiện tượng này gọi là **nhân dòng**, và nó là một trong những lỗi tốn kém nhất khi làm báo cáo bằng SQL, chính vì nó rất khó nhận ra."
+      },
+      {
+        "heading": "Nối sang phía \"nhiều\" lặp lại dữ liệu phía \"một\""
+      },
+      {
+        "text": "Nhớ lại bài I06: khi nối `orders` với `order_items`, mỗi đơn xuất hiện **một lần cho mỗi dòng hàng** của nó. Đơn 5 có 5 dòng hàng, nên `total_amount` của nó xuất hiện 5 lần:"
+      },
+      {
+        "sql": "SELECT o.order_id, o.total_amount, oi.product_id, oi.quantity\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 5\nORDER BY oi.product_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "total_amount", "product_id", "quantity"],
+          ["5", "8050", "6", "1"],
+          ["5", "8050", "8", "2"],
+          ["5", "8050", "10", "1"],
+          ["5", "8050", "11", "3"],
+          ["5", "8050", "17", "2"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Khi chỉ xem chi tiết, điều này hoàn toàn bình thường. Con số 8050 lặp lại trên mỗi dòng nhưng vẫn đúng: đó là tổng tiền của **đơn** mà dòng hàng này thuộc về. Vấn đề chỉ bắt đầu khi bạn **cộng** nó lại."
+      },
+      {
+        "heading": "Cộng tiền sau khi nối: con số bị thổi phồng"
+      },
+      {
+        "figure": "intermediate-09/nhan-dong",
+        "alt": "Đơn 26 có total_amount 1190 và ba dòng trong order_items; sau khi nối có ba dòng, mỗi dòng đều mang 1190, nên SUM(total_amount) ra 3570, gấp ba tiền thật của đơn",
+        "query": "SELECT o.order_id, oi.product_id, o.total_amount FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.order_id = 26",
+        "shows": [["26", "13", "1190"], ["26", "14", "1190"], ["26", "19", "1190"]]
+      },
+      {
+        "text": "Đây là câu lệnh đã tạo ra con số 44 triệu:"
+      },
+      {
+        "sql": "SELECT o.customer_id,\n       SUM(o.total_amount) AS tong_tien_sai,\n       COUNT(*) AS so_dong\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 4\nGROUP BY o.customer_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["customer_id", "tong_tien_sai", "so_dong"], ["4", "44630", "10"]],
+        "result": true
+      },
+      {
+        "text": "Còn đây là câu lệnh đúng. Tổng tiền là thông tin của đơn hàng, nên chỉ cần bảng `orders`:"
+      },
+      {
+        "sql": "SELECT customer_id, SUM(total_amount) AS tong_tien, COUNT(*) AS so_don\nFROM orders\nWHERE customer_id = 4\nGROUP BY customer_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["customer_id", "tong_tien", "so_don"], ["4", "10570", "4"]],
+        "result": true
+      },
+      {
+        "text": "44630 so với 10570. Cột `so_dong` của câu lệnh sai đã gợi ý nguyên nhân: khách 4 chỉ có 4 đơn, nhưng bảng ghép có tới 10 dòng."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy theo dõi câu lệnh sai từng bước:"
+      },
+      {
+        "sql": "SELECT o.customer_id, SUM(o.total_amount) AS tong_tien_sai\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 4\nGROUP BY o.customer_id;"
+      },
+      {
+        "text": "**Bước 1 – Trước khi nối.** Khách 4 có 4 đơn, tổng cộng 10570. Đây là con số đúng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "customer_id", "total_amount"],
+          ["5", "4", "8050"],
+          ["15", "4", "1090"],
+          ["25", "4", "770"],
+          ["36", "4", "660"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – JOIN order_items oi.** Mỗi đơn được nhân lên theo số dòng hàng của nó: 5 + 2 + 2 + 1 = 10 dòng. Cột `total_amount` lặp lại trên mỗi dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "total_amount", "product_id"],
+          ["5", "8050", "6"],
+          ["5", "8050", "8"],
+          ["5", "8050", "10"],
+          ["5", "8050", "11"],
+          ["5", "8050", "17"],
+          ["15", "1090", "2"],
+          ["15", "1090", "3"],
+          ["25", "770", "8"],
+          ["25", "770", "17"],
+          ["36", "660", "19"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – GROUP BY, SUM(o.total_amount).** `SUM` cộng cả 10 dòng: 8050 × 5 + 1090 × 2 + 770 × 2 + 660 = 44630. Đơn 5 bị cộng 5 lần, đơn 15 và 25 mỗi đơn 2 lần; chỉ đơn 36, với một dòng hàng duy nhất, được cộng đúng một lần."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["customer_id", "tong_tien_sai"], ["4", "44630"]]
+      },
+      {
+        "text": "`SUM` không làm gì sai cả: nó cộng đúng những gì nó nhận được. Lỗi nằm ở chỗ bảng ghép không còn mỗi đơn một dòng nữa."
+      },
+      {
+        "heading": "Cách phát hiện"
+      },
+      {
+        "text": "Vì nhân dòng không gây ra lỗi nào, bạn phải tự kiểm tra. Ba câu hỏi sau giúp bạn phát hiện nó:"
+      },
+      {
+        "text": "1. **Mỗi dòng của bảng ghép là gì?** Sau khi nối `orders` với `order_items`, mỗi dòng là một **dòng hàng**, không phải một đơn. Mọi cột thuộc về đơn, như `total_amount`, đều bị lặp lại.\n2. **Số dòng có tăng lên không?** Đếm số dòng trước và sau khi nối. Nếu bảng ghép có nhiều dòng hơn số \"thứ\" bạn đang tính (số đơn, số khách…), dữ liệu đã bị nhân lên.\n3. **Tổng có khớp không?** Kiểm tra chéo một con số bằng cách tính riêng trên bảng gốc. Chẳng hạn, tổng `total_amount` của mọi đơn là 90310, nhưng sau khi nối với `order_items` thì thành:"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_dong, SUM(o.total_amount) AS tong_sau_khi_noi\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dong", "tong_sau_khi_noi"], ["65", "165760"]],
+        "result": true
+      },
+      {
+        "text": "38 đơn đã trở thành 65 dòng, và tổng tiền gần như gấp đôi. Chỉ cần một phép kiểm tra như vậy là đủ để bạn không gửi đi một báo cáo sai."
+      },
+      {
+        "heading": "Cách tránh trong những trường hợp đơn giản"
+      },
+      {
+        "text": "Trong nhiều trường hợp, bạn có thể tránh nhân dòng bằng những thói quen đơn giản:"
+      },
+      {
+        "text": "- **Đừng nối bảng không cần thiết.** Muốn tổng tiền đơn hàng thì không cần `order_items`, như câu lệnh đúng ở trên.\n- **Tính tiền ở đúng cấp.** Nếu đã nối tới `order_items`, hãy tính tiền từ dòng hàng: `SUM(oi.quantity * oi.unit_price)`, chứ không cộng `o.total_amount`.\n- **Đếm bằng `COUNT(DISTINCT …)`.** Sau khi nối, số đơn là `COUNT(DISTINCT o.order_id)`, không phải `COUNT(*)`."
+      },
+      {
+        "text": "Áp dụng cả ba, bạn có được hồ sơ mua hàng đúng của khách 4 trong một câu lệnh:"
+      },
+      {
+        "sql": "SELECT o.customer_id,\n       COUNT(DISTINCT o.order_id) AS so_don,\n       SUM(oi.quantity) AS so_chiec,\n       SUM(oi.quantity * oi.unit_price) AS tong_tien\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 4\nGROUP BY o.customer_id;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["customer_id", "so_don", "so_chiec", "tong_tien"], ["4", "4", "17", "10570"]],
+        "result": true
+      },
+      {
+        "text": "`tong_tien` là 10570, khớp với con số tính trên bảng `orders`."
+      },
+      {
+        "note": "**Lưu ý.** Đừng \"chữa cháy\" bằng `SUM(DISTINCT o.total_amount)`. Cách này chỉ cộng các **giá trị khác nhau**, nên sẽ sai ngay khi hai đơn khác nhau có cùng tổng tiền: đơn 4 và đơn 9 đều có tổng tiền 740, và chỉ được cộng một lần. Trên toàn bộ bảng `orders`, `SUM(DISTINCT total_amount)` cho ra 69400 thay vì 90310, và không có cảnh báo nào cả."
+      },
+      {
+        "heading": "Hai phía \"nhiều\" cùng lúc"
+      },
+      {
+        "text": "Trường hợp nguy hiểm nhất là khi bạn nối một bảng với **hai** bảng \"nhiều\" độc lập với nhau. Một sản phẩm có nhiều đánh giá, và cũng nằm trong nhiều dòng hàng. Nối `products` với cả `reviews` lẫn `order_items` sẽ tạo ra **mọi cặp** (đánh giá, dòng hàng):"
+      },
+      {
+        "sql": "SELECT COUNT(*) AS so_dong,\n       COUNT(r.review_id) AS so_danh_gia,\n       SUM(oi.quantity) AS so_chiec\nFROM products p\nJOIN reviews r      ON r.product_id = p.product_id\nJOIN order_items oi ON oi.product_id = p.product_id\nWHERE p.product_id = 8;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["so_dong", "so_danh_gia", "so_chiec"], ["15", "15", "18"]],
+        "result": true
+      },
+      {
+        "text": "Sản phẩm 8 thực tế có 3 đánh giá và bán được 6 chiếc trong 5 dòng hàng. Nhưng 3 đánh giá × 5 dòng hàng = 15 dòng ghép, nên kết quả ghi 15 đánh giá và 18 chiếc: mỗi đánh giá bị đếm 5 lần, mỗi dòng hàng bị cộng 3 lần."
+      },
+      {
+        "text": "`COUNT(DISTINCT r.review_id)` sửa được số đánh giá, nhưng không có cách \"distinct\" nào sửa được tổng số chiếc. Cách sửa đúng là **tổng hợp riêng từng phía trước, rồi mới nối**. Bạn sẽ học cách làm điều đó ở bài I30, sau khi đã biết subquery và CTE."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Nhân dòng không gây lỗi, nên bạn phải chủ động phòng tránh nó:"
+      },
+      {
+        "text": "- nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\" trên mỗi dòng;\n- cộng một cột của phía \"một\" sau khi nối, như `SUM(o.total_amount)`, sẽ cho con số bị thổi phồng;\n- hãy luôn tự hỏi mỗi dòng của bảng ghép là gì, đếm số dòng trước và sau khi nối, và kiểm tra chéo các con số tổng;\n- tính tiền ở đúng cấp, đếm bằng `COUNT(DISTINCT …)`, và đừng nối những bảng không cần thiết;\n- `SUM(DISTINCT …)` không phải là cách sửa, vì nó bỏ mất những giá trị trùng nhau;\n- nối với hai bảng \"nhiều\" độc lập sẽ nhân chéo; cách sửa đúng là tổng hợp trước rồi mới nối (bài I30)."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Vì sao `SUM(o.total_amount)` sau khi nối `orders` với `order_items` lại cho kết quả sai?",
+        "options": [
+          {
+            "text": "Vì `total_amount` có giá trị `NULL`",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì mỗi đơn xuất hiện một lần cho mỗi dòng hàng, nên `total_amount` bị cộng lặp",
+            "correct": true,
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì `JOIN` làm mất một số đơn",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          },
+          {
+            "text": "Vì `SUM` không dùng được sau `JOIN`",
+            "why": "Nối sang phía \"nhiều\" lặp lại dữ liệu của phía \"một\", và `SUM` cộng tất cả các bản lặp đó."
+          }
+        ]
+      },
+      {
+        "question": "Đơn 5 có `total_amount` là 8050 và có 5 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT SUM(o.total_amount) AS ket_qua\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 5;",
+        "options": [
+          {
+            "text": "8050",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "40250",
+            "correct": true,
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "1610",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          },
+          {
+            "text": "5",
+            "why": "8050 bị cộng 5 lần, mỗi lần cho một dòng hàng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["40250"]]
+          }
+        ]
+      },
+      {
+        "question": "Sau khi nối `orders` với `order_items`, biểu thức nào đếm đúng **số đơn**?",
+        "options": [
+          {
+            "text": "`COUNT(*)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`COUNT(oi.product_id)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`COUNT(DISTINCT o.order_id)`",
+            "correct": true,
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          },
+          {
+            "text": "`SUM(1)`",
+            "why": "Mỗi dòng sau khi nối là một dòng hàng, nên A, B và D đều đếm số dòng hàng."
+          }
+        ]
+      },
+      {
+        "question": "Sản phẩm 12 có 3 đánh giá và nằm trong 4 dòng hàng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT COUNT(*) AS so_dong\nFROM products p\nJOIN reviews r      ON r.product_id = p.product_id\nJOIN order_items oi ON oi.product_id = p.product_id\nWHERE p.product_id = 12;",
+        "options": [
+          {
+            "text": "3",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "4",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "7",
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          },
+          {
+            "text": "12",
+            "correct": true,
+            "why": "Hai phía \"nhiều\" độc lập nhân chéo với nhau: 3 × 4 = 12 dòng."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_dong"], ["12"]]
+          }
+        ]
+      },
+      {
+        "question": "Một đồng nghiệp sửa báo cáo tổng tiền theo khách bằng cách thay `SUM(o.total_amount)` thành `SUM(DISTINCT o.total_amount)`. Nhận xét nào đúng?",
+        "options": [
+          {
+            "text": "Cách sửa đúng trong mọi trường hợp",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Cách sửa sai khi một khách có hai đơn trùng tổng tiền, vì chúng chỉ được cộng một lần",
+            "correct": true,
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Câu lệnh sẽ báo lỗi",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          },
+          {
+            "text": "Kết quả không thay đổi",
+            "why": "`DISTINCT` bỏ các giá trị trùng nhau, dù chúng thuộc về những đơn khác nhau. Cách đúng là không nối `order_items` khi không cần, hoặc tính tiền từ dòng hàng."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Hồ sơ mua hàng của khách 1",
+        "task": [
+          {
+            "text": "Với khách 1, viết **một** câu lệnh có nối `orders` và `order_items` để tính: số đơn (`so_don`), tổng số chiếc đã mua (`so_chiec`) và tổng tiền (`tong_tien`). Sau đó viết một câu lệnh kiểm tra `tong_tien`, chỉ dùng bảng `orders`."
+          }
+        ],
+        "tables": ["orders", "order_items"],
+        "reference": "SELECT COUNT(DISTINCT o.order_id) AS so_don,\n       SUM(oi.quantity) AS so_chiec,\n       SUM(oi.quantity * oi.unit_price) AS tong_tien\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.customer_id = 1",
+        "names": ["so_don", "so_chiec", "tong_tien"],
+        "hint": "đếm đơn bằng `COUNT(DISTINCT …)`; tính tiền từ dòng hàng.",
+        "result": {
+          "table": [["so_don", "so_chiec", "tong_tien"], ["5", "10", "5890"]]
+        },
+        "preview": {
+          "columns": ["so_don", "so_chiec", "tong_tien"],
+          "rows": [["3", "9", "108"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Câu lệnh kiểm tra:"
+          },
+          {
+            "sql": "SELECT SUM(total_amount) AS tong_tien_kiem_tra\nFROM orders\nWHERE customer_id = 1;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["tong_tien_kiem_tra"], ["5890"]],
+            "result": true
+          },
+          {
+            "text": "Hai con số khớp nhau: 5890. Nếu dùng `COUNT(*)` cho số đơn, bạn sẽ nhận được 8, chính là số dòng hàng; còn nếu dùng `SUM(o.total_amount)`, bạn sẽ nhận được 9050, vì các đơn có hai dòng hàng bị cộng hai lần."
+          }
+        ]
+      },
+      {
+        "title": "Phát hiện nhân dòng",
+        "task": [
+          {
+            "text": "Một đồng nghiệp viết báo cáo \"số đánh giá và số chiếc đã bán của mỗi sản phẩm\" như dưới đây:"
+          },
+          {
+            "sql": "SELECT p.product_id,\n       COUNT(r.review_id) AS so_danh_gia,\n       SUM(oi.quantity) AS so_chiec\nFROM products p\nJOIN reviews r      ON r.product_id = p.product_id\nJOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY p.product_id;"
+          },
+          {
+            "text": "Theo báo cáo, sản phẩm 8 có 15 đánh giá và bán được 18 chiếc. Hãy viết hai câu lệnh kiểm tra: số đánh giá thật của sản phẩm 8 (chỉ dùng `reviews`) và số chiếc đã bán thật (chỉ dùng `order_items`). Vì sao báo cáo sai?"
+          }
+        ],
+        "tables": ["reviews"],
+        "reference": "SELECT COUNT(*) AS so_danh_gia\nFROM reviews\nWHERE product_id = 8",
+        "names": ["so_danh_gia"],
+        "hint": "đếm riêng từng phía, rồi so với báo cáo.",
+        "result": {
+          "table": [["so_danh_gia"], ["3"]]
+        },
+        "preview": {
+          "columns": ["so_danh_gia"],
+          "rows": [["0"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "sql": "SELECT SUM(quantity) AS so_chiec\nFROM order_items\nWHERE product_id = 8;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["so_chiec"], ["6"]],
+            "result": true
+          },
+          {
+            "text": "Sản phẩm 8 thật ra có 3 đánh giá và bán được 6 chiếc. Báo cáo nối sản phẩm với hai bảng \"nhiều\" cùng lúc, nên tạo ra 3 × 5 = 15 dòng ghép: mỗi đánh giá bị đếm 5 lần, mỗi dòng hàng bị cộng 3 lần. Thêm `DISTINCT` cũng không cứu được: `COUNT(DISTINCT r.review_id)` cho đúng 3, nhưng `SUM(DISTINCT oi.quantity)` chỉ cộng các giá trị số lượng khác nhau (1 và 2) thành 3, chứ không phải 6. Bạn sẽ sửa báo cáo này một cách triệt để ở bài I30."
+          }
+        ]
+      }
+    ]
+  }
+}

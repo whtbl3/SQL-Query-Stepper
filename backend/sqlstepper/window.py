@@ -14,6 +14,8 @@ from sqlstepper.errors import UnsupportedFeature
 from sqlstepper.grouping import calculation
 from sqlstepper.joins import sql_literal
 
+from .i18n import t
+
 
 @dataclass
 class WindowFn:
@@ -185,40 +187,55 @@ def _offset(func: exp.Expression) -> int:
     return int(offset.this) if isinstance(offset, exp.Literal) else 1
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+def _plural(n: int, vi: str, en: str) -> str:
+    """3 dòng / 3 rows: Vietnamese has no plural; English adds its s."""
+    return t(f"{n} {vi}", f"{n} {en}{'' if n == 1 else 's'}")
 
 
 def _bound(value: object, side: str | None, kind: str) -> str:
     text = value.sql("duckdb") if isinstance(value, exp.Expression) else str(value or "")
     if text.upper() == "UNBOUNDED":
-        return "the start of the partition" if side == "PRECEDING" else "the end of the partition"
+        return (
+            t("đầu phân vùng", "the start of the partition")
+            if side == "PRECEDING"
+            else t("cuối phân vùng", "the end of the partition")
+        )
     if text.upper() == "CURRENT ROW":
-        return "this row and its ties" if kind == "RANGE" else "this row"
-    n = int(text) if text.isdigit() else text
-    word = "row" if kind == "ROWS" else "value step"
-    direction = "before" if side == "PRECEDING" else "after"
-    return f"{_plural(n, word) if isinstance(n, int) else f'{n} {word}s'} {direction}"
+        return (
+            t("dòng này và các dòng bằng nó", "this row and its peers")
+            if kind == "RANGE"
+            else t("dòng này", "this row")
+        )
+    word = t("dòng", "rows") if kind == "ROWS" else t("bước giá trị", "value steps")
+    direction = t("trước", "before") if side == "PRECEDING" else t("sau", "after")
+    return f"{text} {word} {direction}"
 
 
 def frame_text(fn: WindowFn) -> str:
     """The frame in words, the same for every row of the step."""
     if not uses_frame(fn):
-        return f"frames do not apply to {function_name(fn.func)}"
+        return t(
+            f"frame không áp dụng cho {function_name(fn.func)}",
+            f"frames do not apply to {function_name(fn.func)}",
+        )
     if fn.frame is None:
         if not fn.order:
-            return "the whole partition"
-        return (
-            "from the start of the partition to this row, plus the rows tied with it "
-            "(the default RANGE frame)"
+            return t("cả phân vùng", "the whole partition")
+        return t(
+            "từ đầu phân vùng đến dòng này, cộng các dòng bằng nó (frame RANGE mặc định)",
+            "from the start of the partition to this row, plus its peers (the default RANGE frame)",
         )
     kind = (fn.frame.args.get("kind") or "ROWS").upper()
     start = _bound(fn.frame.args.get("start"), fn.frame.args.get("start_side"), kind)
     end_value = fn.frame.args.get("end") or "CURRENT ROW"
     end = _bound(end_value, fn.frame.args.get("end_side"), kind)
-    # "1 row after" reads as "1 row after this row" at the end of the sentence.
-    relative = " this row" if end.endswith(("before", "after")) else ""
-    return f"{kind} from {start} to {end}{relative}"
+    # "1 dòng sau" reads as "1 dòng sau dòng này" at the end of the sentence.
+    relative = (
+        t(" dòng này", " this row")
+        if end.endswith((t("trước", "before"), t("sau", "after")))
+        else ""
+    )
+    return t(f"{kind} từ {start} đến {end}{relative}", f"{kind} from {start} to {end}{relative}")
 
 
 def explain_window(
@@ -235,48 +252,91 @@ def explain_window(
         value, size = r["__val"], r["__size"]
         rank, peers = r.get("__rank"), r["__peers"]
         if name == "ROW_NUMBER":
-            text = f"row {value} of {size} in its partition"
+            text = t(
+                f"dòng {value}/{size} trong phân vùng của nó",
+                f"row {value} of {size} in its partition",
+            )
         elif name == "RANK":
-            verb = "comes" if value - 1 == 1 else "come"
-            text = f"RANK {value}: {_plural(value - 1, 'row')} {verb} before"
+            text = t(
+                f"RANK {value}: có {value - 1} dòng đứng trước",
+                f"RANK {value}: {_plural(value - 1, 'dòng', 'row')} come before it",
+            )
             if peers > 1:
-                text += "; tied rows share a rank"
+                text += t("; các dòng bằng nhau chung một hạng", "; tied rows share a rank")
         elif name == "DENSE_RANK":
-            verb = "comes" if value - 1 == 1 else "come"
-            text = f"DENSE_RANK {value}: {_plural(value - 1, 'distinct value')} {verb} before"
+            text = t(
+                f"DENSE_RANK {value}: có {value - 1} giá trị khác nhau đứng trước",
+                f"DENSE_RANK {value}: {_plural(value - 1, 'giá trị', 'distinct value')} "
+                "come before it",
+            )
         elif name == "NTILE":
-            text = f"bucket {value}: the {size} rows of the partition are split into "
-            text += f"{fn.func.this.sql('duckdb')} buckets as evenly as possible"
+            text = t(
+                f"nhóm {value}: {size} dòng của phân vùng được chia thành ",
+                f"bucket {value}: the {size} rows of the partition are split into ",
+            )
+            text += t(
+                f"{fn.func.this.sql('duckdb')} nhóm đều nhất có thể",
+                f"{fn.func.this.sql('duckdb')} buckets as evenly as possible",
+            )
         elif name == "PERCENT_RANK":
             text = (
-                "only one row in the partition → 0"
+                t("phân vùng chỉ có một dòng → 0", "only one row in the partition → 0")
                 if size == 1
-                else f"(RANK {rank} − 1) / ({size} rows − 1) = {sql_literal(value)}"
+                else t(
+                    f"(RANK {rank} − 1) / ({size} dòng − 1) = {sql_literal(value)}",
+                    f"(RANK {rank} − 1) / ({size} rows − 1) = {sql_literal(value)}",
+                )
             )
         elif name == "CUME_DIST":
             upto = (rank or 1) + peers - 1
-            text = f"{upto} of {size} rows come up to this row and its ties = {sql_literal(value)}"
+            text = t(
+                f"{upto}/{size} dòng tính đến dòng này và các dòng bằng nó = {sql_literal(value)}",
+                f"{upto} of {size} rows up to this row and its peers = {sql_literal(value)}",
+            )
         elif name in NAVIGATION:
             n = _offset(fn.func)
-            direction = "before" if name == "LAG" else "after"
+            direction = t("trước", "before") if name == "LAG" else t("sau", "after")
             source = r.get("__src")
             if source is not None:
-                text = f"value of row #{row_of(source) + 1} ({_plural(n, 'row')} {direction})"
+                text = t(
+                    f"giá trị của dòng #{row_of(source) + 1} ({n} dòng {direction})",
+                    f"value of row #{row_of(source) + 1} ({_plural(n, 'dòng', 'row')} {direction})",
+                )
             else:
                 default = fn.func.args.get("default")
-                fallback = f"default {default.sql('duckdb')}" if default is not None else "NULL"
-                text = f"no row {n} {direction} in this partition → {fallback}"
+                fallback = (
+                    t(f"mặc định {default.sql('duckdb')}", f"default {default.sql('duckdb')}")
+                    if default is not None
+                    else "NULL"
+                )
+                text = t(
+                    f"không có dòng {n} {direction} trong phân vùng này → {fallback}",
+                    f"no row {n} {direction} in this partition → {fallback}",
+                )
         elif name in VALUE_PICKERS:
             source = r.get("__src")
             where = {
-                "FIRST_VALUE": "the first row of this row's frame",
-                "LAST_VALUE": "the last row of this row's frame",
-                "NTH_VALUE": f"row {_offset(fn.func)} of this row's frame",
+                "FIRST_VALUE": t(
+                    "dòng đầu của frame của dòng này", "the first row of this row's frame"
+                ),
+                "LAST_VALUE": t(
+                    "dòng cuối của frame của dòng này", "the last row of this row's frame"
+                ),
+                "NTH_VALUE": t(
+                    f"dòng {_offset(fn.func)} của frame của dòng này",
+                    f"row {_offset(fn.func)} of this row's frame",
+                ),
             }[name]
             text = (
-                f"value of row #{row_of(source) + 1}, {where}"
+                t(
+                    f"giá trị của dòng #{row_of(source) + 1}, {where}",
+                    f"value of row #{row_of(source) + 1}, {where}",
+                )
                 if source is not None
-                else f"this row's frame has fewer than {_offset(fn.func)} rows → NULL"
+                else t(
+                    f"frame của dòng này có ít hơn {_offset(fn.func)} dòng → NULL",
+                    f"this row's frame has fewer than {_offset(fn.func)} rows → NULL",
+                )
             )
         elif isinstance(fn.func, exp.AggFunc) and frames is not None:
             inputs = [named[k].get("__arg") for k in frames[i]] if "__arg" in r else []
@@ -289,15 +349,33 @@ def explain_window(
     default_range = fn.frame is None and bool(fn.order) and uses_frame(fn)
     if default_range and any(r["__peers"] > 1 for r in named):
         notes.append(
-            "with ORDER BY and no frame, the frame is RANGE BETWEEN UNBOUNDED PRECEDING AND "
-            "CURRENT ROW: rows tied with the current one are all included, so tied rows get "
-            "the same value (write ROWS BETWEEN … to count row by row)"
+            t(
+                "có ORDER BY mà không có frame thì frame là RANGE BETWEEN UNBOUNDED PRECEDING AND ",
+                "with ORDER BY and no frame, the frame is RANGE BETWEEN UNBOUNDED PRECEDING AND ",
+            )
+            + t(
+                "CURRENT ROW: mọi dòng bằng dòng hiện tại đều được tính, nên các dòng bằng nhau ",
+                "CURRENT ROW: rows tied with the current one are all included, so tied rows get ",
+            )
+            + t(
+                "nhận cùng một giá trị (viết ROWS BETWEEN … để tính từng dòng)",
+                "the same value (write ROWS BETWEEN … to count row by row)",
+            )
         )
     if name == "LAST_VALUE" and default_range:
         notes.append(
-            "LAST_VALUE with the default frame sees only up to this row and its ties, not the "
-            "end of the partition; use ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED "
-            "FOLLOWING for the partition's last value"
+            t(
+                "LAST_VALUE với frame mặc định chỉ thấy đến dòng này và các dòng bằng nó, không ",
+                "LAST_VALUE with the default frame sees only up to this row and its ties, not the ",
+            )
+            + t(
+                "đến cuối phân vùng; dùng ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED ",
+                "end of the partition; use ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED ",
+            )
+            + t(
+                "FOLLOWING để lấy giá trị cuối của phân vùng",
+                "FOLLOWING for the partition's last value",
+            )
         )
     return reasons, notes
 

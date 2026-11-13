@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-text-bytes",
+  "exercises": {
+    "python-advanced-text-bytes-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "c3a9\n",
+          "expected_stdout": "é\n"
+        },
+        {
+          "stdin": "ff\n",
+          "expected_stdout": "invalid\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Starter đã chuyển hex thành bytes. Bắt UnicodeDecodeError."
+      },
+      "explanation_en": {
+        "summary": "The starter converts hex into bytes. Catch UnicodeDecodeError."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-text-bytes-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Decode đọc bytes theo bảng mã.",
+      "explanation_en": "Decode reads bytes using an encoding.",
+      "wrong_option_reasons": {
+        "b": "Encode đi từ chữ tới bytes.",
+        "c": "len chỉ đếm."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Encode goes from text to bytes.",
+        "c": "len only counts."
+      }
+    }
+  }
+}

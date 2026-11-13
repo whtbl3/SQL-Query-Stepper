@@ -14,6 +14,7 @@ import { columnDiagram, droppedColumns } from "./columnDiagram";
 import { type Region, diagramFor, inVenn } from "./diagrams";
 import { formatCell } from "./format";
 import { ClauseIcon } from "./icons";
+import { t } from "./lang";
 import { type Hover, emphasis, traceHover } from "./matchColors";
 import { previousInScope, rowsInOut, stepSummary } from "./stepSummary";
 import {
@@ -35,6 +36,7 @@ import type { Trace, Node as TraceNode } from "./trace";
 interface Props {
   steps: Step[];
   current: number;
+  readOnly?: boolean;
   footer?: ReactNode;
   /** Move to another step (links from a CTE to the steps that build or read it). */
   onSelect?: (index: number) => void;
@@ -45,6 +47,9 @@ interface Props {
   /** Following one row (spec 025): the trace, and how to start or clear one. */
   trace?: Trace | null;
   onTrace?: (node: TraceNode | null) => void;
+  /** "closed": the step diagrams start hidden whatever was remembered (Home's preview);
+   *  the reader can still open them, and that choice is not remembered either. */
+  diagramsAt?: "remembered" | "closed";
 }
 
 /** One step of the pipeline: its header, its table (or outline / window view), notes and
@@ -52,18 +57,23 @@ interface Props {
 export function StepBody({
   steps,
   current,
+  readOnly = false,
   footer,
   onSelect,
   onChooseOuterRow,
   onChooseRound,
   trace = null,
   onTrace,
+  diagramsAt = "remembered",
 }: Props) {
   const step = steps[current];
   const [hideRemoved, setHideRemoved] = useState(false);
   const [hover, setHover] = useState<Hover>(null);
   // Step diagrams (spec 024): shown unless hidden; a picked part filters the table.
-  const [diagramsOn, setDiagramsOn] = useState(readDiagrams);
+  const [showDiagrams, setDiagramsOn] = useState(
+    () => diagramsAt === "remembered" && readDiagrams(),
+  );
+  const diagramsOn = !readOnly && showDiagrams;
   const [picked, setPicked] = useState<{ key: string; region: Region } | null>(null);
   // SELECT (spec 041): output columns lit from the column diagram, and dropped columns shown.
   const [litCols, setLitCols] = useState<number[]>([]);
@@ -129,19 +139,22 @@ export function StepBody({
   const madeBy = sourceKind === "from" ? "its subquery" : `WITH ${source}`;
   const statusText = (s: RowStatus) =>
     s === "added" && source
-      ? `Rows of ${source}, the result of ${madeBy}`
+      ? t(
+          `Các dòng của ${source}, kết quả của ${madeBy}`,
+          `Rows of ${source}, the result of ${madeBy}`,
+        )
       : step.kind === "setop"
-        ? SET_OP_STATUS_TEXT[s]
+        ? SET_OP_STATUS_TEXT()[s]
         : step.kind === "iterations"
-          ? ITERATION_STATUS_TEXT[s]
-          : STATUS_TEXT[s];
+          ? ITERATION_STATUS_TEXT()[s]
+          : STATUS_TEXT()[s];
 
   return (
     <section
       key={current}
       className={`result enter-${direction.current}`}
       style={{ "--clause": `var(${clause.colorVar})` } as CSSProperties}
-      aria-label={`Step ${current + 1}: ${step.label}`}
+      aria-label={t(`Bước ${current + 1}: ${step.label}`, `Step ${current + 1}: ${step.label}`)}
     >
       <header className="result-head">
         <h2>
@@ -157,17 +170,17 @@ export function StepBody({
           {summary}
         </p>
         {step.sql && <code>{step.sql}</code>}
-        {filtersRows(step) && (
+        {!readOnly && filtersRows(step) && (
           <label className="switch">
             <input
               type="checkbox"
               checked={hideRemoved}
               onChange={(e) => setHideRemoved(e.target.checked)}
             />
-            Hide removed rows
+            {t("Ẩn các dòng bị loại", "Hide removed rows")}
           </label>
         )}
-        {columns?.inputs.some((c) => !c.kept) && (
+        {!readOnly && columns?.inputs.some((c) => !c.kept) && (
           <label className="switch">
             <input
               type="checkbox"
@@ -177,23 +190,28 @@ export function StepBody({
                 setShowDropped(e.target.checked);
               }}
             />
-            Show dropped columns
+            {t("Hiện các cột bị bỏ", "Show dropped columns")}
           </label>
         )}
-        {hasDiagram && (
+        {!readOnly && hasDiagram && (
           <button
             type="button"
             className={diagramsOn ? "diagram-toggle on" : "diagram-toggle"}
             aria-pressed={diagramsOn}
             onClick={() => {
-              writeDiagrams(!diagramsOn);
+              if (diagramsAt === "remembered") writeDiagrams(!diagramsOn);
               setDiagramsOn(!diagramsOn);
               setPicked(null);
             }}
           >
-            Diagram
+            {t("Sơ đồ", "Diagram")}
           </button>
         )}
+        {step.kind === "group" && step.detail?.members?.length ? (
+          <ul className="legend group-legend">
+            <li>{t("Cùng nhóm: nhãn và dải tím", "Same group: the tag and the purple band")}</li>
+          </ul>
+        ) : null}
         {!["window", "group", "per_row"].includes(step.kind) && (
           <ul className="legend">
             {statuses.map((s) => (
@@ -204,15 +222,19 @@ export function StepBody({
           </ul>
         )}
       </header>
-      {step.kind === "join" && steps[current - 1] && (
+      {!readOnly && step.kind === "join" && steps[current - 1] && (
         <JoinInputs step={step} previous={steps[current - 1]} hover={shown} onHover={setHover} />
       )}
       {source && sourceStep !== null && (
         <p className="cte-banner">
-          <code>{source}</code> is not a loaded table: its rows were made by the steps of {madeBy}.{" "}
+          <code>{source}</code>{" "}
+          {t(
+            `lấy dữ liệu từ các bước của ${madeBy}.`,
+            `gets its rows from the steps of ${madeBy}.`,
+          )}{" "}
           {onSelect && (
             <button type="button" className="link" onClick={() => onSelect(sourceStep)}>
-              Go to step {sourceStep + 1}
+              {t(`Đến bước ${sourceStep + 1}`, `Go to step ${sourceStep + 1}`)}
             </button>
           )}
         </p>
@@ -221,10 +243,16 @@ export function StepBody({
       {step.detail?.set_op && <SetOpBanner steps={steps} current={current} onSelect={onSelect} />}
       {step.kind === "per_row" && (
         <p className="cte-banner">
-          The next steps run {step.detail?.subquery} for row{" "}
-          <strong>{(step.detail?.chosen ?? 0) + 1}</strong> ({chosenValues(step)}).
-          {sameInput !== null && ` Same input as row ${sameInput + 1}, so the same answer.`}
-          {onChooseOuterRow && " Click another row to follow it instead."}
+          {t("Các bước tiếp theo chạy", "The next steps run")} {step.detail?.subquery}{" "}
+          {t("cho dòng", "for row")} <strong>{(step.detail?.chosen ?? 0) + 1}</strong> (
+          {chosenValues(step)}).
+          {sameInput !== null &&
+            t(
+              ` Cùng đầu vào với dòng ${sameInput + 1}, nên cùng kết quả.`,
+              ` Same input as row ${sameInput + 1}, so the same answer.`,
+            )}
+          {onChooseOuterRow &&
+            t(" Bấm dòng khác để theo dõi dòng đó.", " Click another row to follow it instead.")}
         </p>
       )}
       {diagramsOn && columns && (
@@ -248,10 +276,16 @@ export function StepBody({
       {picked && (
         <p className="filter-bar">
           {picked.region.rows.length === 0
-            ? `“${picked.region.label}”: these rows are not in this step's result${step.kind === "join" ? " (see Rows without a match below)" : ""}.`
-            : `Showing the ${picked.region.rows.length} ${step.kind === "group" ? "group" : picked.region.rows.length === 1 ? "row" : "rows"} of “${picked.region.label}”.`}{" "}
+            ? t(
+                `“${picked.region.label}”: các dòng này không có trong kết quả của bước này${step.kind === "join" ? " (xem phần Các dòng không có dòng khớp bên dưới)" : ""}.`,
+                `“${picked.region.label}”: these rows are not in this step's result${step.kind === "join" ? " (see Rows without a match below)" : ""}.`,
+              )
+            : t(
+                `Đang hiện ${picked.region.rows.length} ${step.kind === "group" ? "nhóm" : "dòng"} của “${picked.region.label}”.`,
+                `Showing the ${picked.region.rows.length} ${step.kind === "group" ? "group" : picked.region.rows.length === 1 ? "row" : "rows"} of “${picked.region.label}”.`,
+              )}{" "}
           <button type="button" className="link" onClick={() => setPicked(null)}>
-            Show all
+            {t("Hiện tất cả", "Show all")}
           </button>
         </p>
       )}
@@ -280,16 +314,16 @@ export function StepBody({
           .filter(Boolean)
           .join(" ")}
       >
-        {step.kind === "iterations" ? (
+        {step.kind === "iterations" && !readOnly ? (
           <IterationsView step={step} onChooseRound={onChooseRound} />
-        ) : step.kind === "group" ? (
+        ) : step.kind === "group" && !readOnly ? (
           <GroupOutline
             key={current}
             step={step}
             onlyGroup={only ? (only[0] ?? null) : null}
             traced={trace?.rows.get(current)}
           />
-        ) : step.kind === "window" ? (
+        ) : step.kind === "window" && !readOnly ? (
           <WindowView key={current} step={step} onlyRows={only} traced={trace?.rows.get(current)} />
         ) : (
           <DataTable
@@ -303,10 +337,10 @@ export function StepBody({
             rowIndexes={visibleRows(step, hideRemoved && filtersRows(step)).filter(
               (r) => only === null || only.includes(r),
             )}
-            {...joinColoring(step, shown, setHover)}
+            {...(!readOnly ? joinColoring(step, shown, setHover) : {})}
             extraColumns={[
               ...tailColumns(step),
-              ...(showDropped ? droppedColumns(step, previous ?? undefined) : []),
+              ...(!readOnly && showDropped ? droppedColumns(step, previous ?? undefined) : []),
             ]}
             litColumns={columns && diagramsOn ? litCols : []}
             headerNotes={headerNotes(step)}
@@ -320,7 +354,7 @@ export function StepBody({
             traced={trace?.rows.get(current)}
             traceOrigin={trace?.origin.step === current ? trace.origin.row : null}
             onTrace={onTrace ? (r) => onTrace({ step: current, row: r }) : undefined}
-            fill
+            fill={!readOnly}
             onRowClick={
               step.kind === "per_row" && onChooseOuterRow
                 ? (r) => onChooseOuterRow(step.detail?.subquery ?? "", r)
@@ -340,7 +374,9 @@ export function StepBody({
           Note: {note}
         </p>
       ))}
-      <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
+      {!readOnly && (
+        <UnmatchedList rows={step.detail?.unmatched ?? []} sourceNames={step.source_names} />
+      )}
       {footer}
     </section>
   );
@@ -353,7 +389,7 @@ function RowsChip({ step, previous }: { step: Step; previous: Step | undefined }
   return (
     <span className="result-rows">
       {before !== null && <>{before} → </>}
-      {out} {out === 1 ? "row" : "rows"}
+      {out} {t("dòng", out === 1 ? "row" : "rows")}
       {change !== 0 && (
         <span className={change < 0 ? "fewer" : "more"}>
           {" "}
@@ -375,9 +411,9 @@ function gridText(step: Step): string {
   const rows = step.rows.length;
   const columns = step.columns.length;
   return [
-    `${rows} ${rows === 1 ? "row" : "rows"}`,
-    `${columns} ${columns === 1 ? "column" : "columns"}`,
-    removed > 0 ? `${removed} removed` : "",
+    t(`${rows} dòng`, `${rows} ${rows === 1 ? "row" : "rows"}`),
+    t(`${columns} cột`, `${columns} ${columns === 1 ? "column" : "columns"}`),
+    removed > 0 ? t(`${removed} bị loại`, `${removed} removed`) : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -437,27 +473,30 @@ function chosenValues(step: Step): string {
 }
 
 // The rows every round produced: kept ones are the CTE's table.
-const ITERATION_STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows the recursion found",
-  kept: "Rows the recursion found",
-  removed: "Rows dropped as already found",
-  matched: "Rows the recursion found",
-  null_extended: "Rows the recursion found",
-};
+const ITERATION_STATUS_TEXT = (): Record<RowStatus, string> => ({
+  added: t("Các dòng phép đệ quy tìm được", "Rows the recursion found"),
+  kept: t("Các dòng phép đệ quy tìm được", "Rows the recursion found"),
+  removed: t("Các dòng bị bỏ vì đã tìm thấy trước đó", "Rows dropped as already found"),
+  matched: t("Các dòng phép đệ quy tìm được", "Rows the recursion found"),
+  null_extended: t("Các dòng phép đệ quy tìm được", "Rows the recursion found"),
+});
 
 // A combine step reads two sides: its rows are not "from the previous step".
-const SET_OP_STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows of both sides",
-  kept: "Rows in the result",
-  removed: "Rows left out of the result",
-  matched: "Rows in the result",
-  null_extended: "Rows in the result",
-};
+const SET_OP_STATUS_TEXT = (): Record<RowStatus, string> => ({
+  added: t("Các dòng của hai vế", "Rows of both sides"),
+  kept: t("Các dòng trong kết quả", "Rows in the result"),
+  removed: t("Các dòng bị bỏ khỏi kết quả", "Rows left out of the result"),
+  matched: t("Các dòng trong kết quả", "Rows in the result"),
+  null_extended: t("Các dòng trong kết quả", "Rows in the result"),
+});
 
-const STATUS_TEXT: Record<RowStatus, string> = {
-  added: "Rows read from the table",
-  kept: "Rows kept from the previous step",
-  removed: "Rows removed at this step",
-  matched: "Rows that found a match",
-  null_extended: "Rows with no match, padded with NULL",
-};
+const STATUS_TEXT = (): Record<RowStatus, string> => ({
+  added: t("Các dòng đọc từ bảng", "Rows read from the table"),
+  kept: t("Các dòng giữ lại từ bước trước", "Rows kept from the previous step"),
+  removed: t("Các dòng bị loại ở bước này", "Rows removed at this step"),
+  matched: t("Các dòng tìm thấy dòng khớp", "Rows that found a match"),
+  null_extended: t(
+    "Các dòng không có dòng khớp, được điền NULL",
+    "Rows with no match, padded with NULL",
+  ),
+});

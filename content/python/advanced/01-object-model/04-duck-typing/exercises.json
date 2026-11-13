@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-duck-typing-ex-01",
+      "type": "python_code",
+      "title": "Duck typing và thay thế thành phần",
+      "instructions": "Điền send để ghi một dòng kèm ký tự xuống dòng vào target.",
+      "difficulty": "hard",
+      "starter_code": "from io import StringIO\ndef send(target, message):\n    pass  # TODO\nmemory = StringIO()\nsend(memory, input())\nprint(memory.getvalue(), end=\"\")\n",
+      "hints": [
+        "Gọi write trên tham số.",
+        "Ghép ký tự xuống dòng vào cuối."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "ready\n",
+      "public_examples": [
+        {
+          "stdin": "ready\n",
+          "stdout": "ready\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-08-ex-01",
+      "type": "sql_read_only",
+      "title": "A list of IDs",
+      "instructions": "Context: You need a quick look at three specific customers: IDs 1, 2 and 4.\nTask: From `customers`, use IN to keep the customers whose `customer_id` is 1, 2 or 4. Take `customer_id`, `name`, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "IN takes a list of values in parentheses.",
+        "WHERE customer_id IN (1, 2, ...)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-02",
+      "type": "sql_read_only",
+      "title": "Leaving out two IDs",
+      "instructions": "Context: You want to see every customer except two test accounts, IDs 1 and 2.\nTask: From `customers`, use NOT IN to leave out `customer_id` 1 and 2. Take `customer_id`, `name`, sorted by `customer_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "NOT IN is the negation of IN.",
+        "WHERE customer_id NOT IN (1, 2)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-03",
+      "type": "sql_read_only",
+      "title": "A range with both ends",
+      "instructions": "Context: A promotion applies to prices from 20 to 50, both included.\nTask: From `products`, use BETWEEN to keep the products with `unit_price` from 20 to 50 (including 20 and 50). Take `product_id`, `unit_price`, sorted by `product_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "BETWEEN includes both ends.",
+        "WHERE unit_price BETWEEN 20 AND 50."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-04",
+      "type": "sql_read_only",
+      "title": "Names starting with Alex",
+      "instructions": "Context: You are looking for customers whose name starts with “Alex”.\nTask: From `customers`, use LIKE to keep the customers whose `name` starts with 'Alex'. Take `customer_id`, `name`, sorted by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "% stands for any run of characters.",
+        "WHERE name LIKE 'Alex%' (upper and lower case are told apart)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-05",
+      "type": "sql_read_only",
+      "title": "Names containing rivers",
+      "instructions": "Context: Some names were typed with mixed upper and lower case (for example ALEX RIVERS).\nTask: From `customers`, find the customers whose `name` contains 'rivers' anywhere, regardless of case. Take `customer_id`, `name`, sorted by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "ILIKE is like LIKE but ignores case.",
+        "Put % at both ends: ILIKE '%rivers%'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-06",
+      "type": "sql_read_only",
+      "title": "Combining IN and LIKE",
+      "instructions": "Context: You want to narrow the list: only customers 1, 2 and 4, with a name starting with “Alex”.\nTask: From `customers`, combine IN and LIKE with AND. Take `customer_id`, `name`, `email`, sorted by `customer_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "Both conditions must hold, so join them with AND.",
+        "WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

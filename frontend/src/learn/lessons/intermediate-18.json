@@ -1,0 +1,576 @@
+{
+  "unit": "intermediate-18",
+  "legacy": true,
+  "quiz": {
+    "intro": [
+      {
+        "text": "Chương này giới thiệu những cách kết hợp kết quả của nhiều câu lệnh: `UNION` và `UNION ALL` để xếp chồng hai danh sách, `INTERSECT` và `EXCEPT` để tìm phần chung và phần riêng, và `FULL OUTER JOIN` để đối soát hai bảng ở cả hai phía. Bài quiz này gom lại câu hỏi của từng bài, rồi kết thúc bằng vài câu hỏi tổng hợp, nơi bạn phải chọn đúng công cụ cho từng tình huống."
+      }
+    ],
+    "questions": [
+      {
+        "from": "I15 · UNION và UNION ALL",
+        "question": "Có 15 khách hàng và 6 nhà cung cấp. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT city FROM customers\nUNION ALL\nSELECT city FROM suppliers;",
+        "options": [
+          {
+            "text": "6",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "7",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "15",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "21",
+            "correct": true,
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["city"], ["Hà Nội"], ["TP. Hồ Chí Minh"], ["Đà Nẵng"]],
+            "more": 18
+          }
+        ]
+      },
+      {
+        "from": "I15 · UNION và UNION ALL",
+        "question": "Khách hàng ở 6 thành phố, nhà cung cấp ở 6 thành phố, trong đó có 5 thành phố chung. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers;",
+        "options": [
+          {
+            "text": "5",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "7",
+            "correct": true,
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "12",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "21",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["city"],
+              ["Hà Nội"],
+              ["TP. Hồ Chí Minh"],
+              ["Đà Nẵng"],
+              ["Cần Thơ"],
+              ["Hải Phòng"],
+              ["Nha Trang"],
+              ["Huế"]
+            ]
+          }
+        ]
+      },
+      {
+        "from": "I15 · UNION và UNION ALL",
+        "question": "Trong kết quả của câu lệnh sau, cột duy nhất có tên là gì?",
+        "sql": "SELECT full_name AS ten FROM customers\nUNION ALL\nSELECT supplier_name AS nha_cung_cap FROM suppliers;",
+        "options": [
+          {
+            "text": "`ten`",
+            "correct": true,
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "`nha_cung_cap`",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "`full_name`",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "Câu lệnh báo lỗi vì hai alias khác nhau",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          }
+        ]
+      },
+      {
+        "from": "I15 · UNION và UNION ALL",
+        "question": "Bạn muốn **cộng** tổng tiền các đơn năm 2024 và năm 2025 bằng cách xếp chồng hai danh sách `total_amount`. Nên dùng toán tử nào?",
+        "options": [
+          {
+            "text": "`UNION`, vì nó loại được dữ liệu trùng",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "`UNION ALL`, vì hai đơn khác nhau có thể có cùng số tiền",
+            "correct": true,
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "`JOIN`",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "Dùng toán tử nào cũng cho cùng tổng",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          }
+        ]
+      },
+      {
+        "from": "I15 · UNION và UNION ALL",
+        "question": "Câu lệnh nào viết đúng?",
+        "options": [
+          {
+            "text": "`SELECT city FROM customers ORDER BY city UNION SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`SELECT city FROM customers UNION SELECT city FROM suppliers ORDER BY city;`",
+            "correct": true,
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`SELECT city FROM customers UNION ORDER BY city SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`ORDER BY city SELECT city FROM customers UNION SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          }
+        ]
+      },
+      {
+        "from": "I16 · INTERSECT và EXCEPT",
+        "question": "Khách hàng ở Cần Thơ, Hà Nội, Hải Phòng, Nha Trang, TP. Hồ Chí Minh, Đà Nẵng. Nhà cung cấp ở Hà Nội, TP. Hồ Chí Minh, Đà Nẵng, Cần Thơ, Huế, Hải Phòng. Câu lệnh sau trả về gì?",
+        "sql": "SELECT city FROM suppliers\nEXCEPT\nSELECT city FROM customers;",
+        "options": [
+          {
+            "text": "Nha Trang",
+            "why": "Đây là thành phố có nhà cung cấp mà không có khách hàng. A là kết quả khi đảo hai vế."
+          },
+          {
+            "text": "Huế",
+            "correct": true,
+            "why": "Đây là thành phố có nhà cung cấp mà không có khách hàng. A là kết quả khi đảo hai vế."
+          },
+          {
+            "text": "Nha Trang và Huế",
+            "why": "Đây là thành phố có nhà cung cấp mà không có khách hàng. A là kết quả khi đảo hai vế."
+          },
+          {
+            "text": "5 thành phố chung",
+            "why": "Đây là thành phố có nhà cung cấp mà không có khách hàng. A là kết quả khi đảo hai vế."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["city"], ["Huế"]]
+          }
+        ]
+      },
+      {
+        "from": "I16 · INTERSECT và EXCEPT",
+        "question": "Câu hỏi \"khách nào mua năm 2024 nhưng **không** mua năm 2025?\" (khách rời bỏ) được viết thế nào?",
+        "options": [
+          {
+            "text": "`khách_2024 INTERSECT khách_2025`",
+            "why": "Lấy tập khách năm 2024, trừ đi những ai có trong tập năm 2025. C là khách mới năm 2025."
+          },
+          {
+            "text": "`khách_2024 EXCEPT khách_2025`",
+            "correct": true,
+            "why": "Lấy tập khách năm 2024, trừ đi những ai có trong tập năm 2025. C là khách mới năm 2025."
+          },
+          {
+            "text": "`khách_2025 EXCEPT khách_2024`",
+            "why": "Lấy tập khách năm 2024, trừ đi những ai có trong tập năm 2025. C là khách mới năm 2025."
+          },
+          {
+            "text": "`khách_2024 UNION khách_2025`",
+            "why": "Lấy tập khách năm 2024, trừ đi những ai có trong tập năm 2025. C là khách mới năm 2025."
+          }
+        ]
+      },
+      {
+        "from": "I16 · INTERSECT và EXCEPT",
+        "question": "Câu lệnh sau trả về gì?",
+        "sql": "SELECT NULL AS x\nINTERSECT\nSELECT NULL;",
+        "options": [
+          {
+            "text": "0 dòng, vì `NULL = NULL` không đúng",
+            "why": "Các toán tử tập hợp coi hai `NULL` là giống nhau, giống như `DISTINCT`, khác với phép so sánh `=`."
+          },
+          {
+            "text": "1 dòng `NULL`",
+            "correct": true,
+            "why": "Các toán tử tập hợp coi hai `NULL` là giống nhau, giống như `DISTINCT`, khác với phép so sánh `=`."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "Các toán tử tập hợp coi hai `NULL` là giống nhau, giống như `DISTINCT`, khác với phép so sánh `=`."
+          },
+          {
+            "text": "2 dòng `NULL`",
+            "why": "Các toán tử tập hợp coi hai `NULL` là giống nhau, giống như `DISTINCT`, khác với phép so sánh `=`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["x"], ["NULL"]]
+          }
+        ]
+      },
+      {
+        "from": "I16 · INTERSECT và EXCEPT",
+        "question": "Với `INTERSECT`, khi nào hai dòng được coi là giống nhau?",
+        "options": [
+          {
+            "text": "Khi cột đầu tiên giống nhau",
+            "why": "Đơn vị so sánh là cả dòng. Vì vậy, thêm một cột không cần thiết vào `SELECT` có thể làm kết quả rỗng."
+          },
+          {
+            "text": "Khi mọi cột trong `SELECT` đều giống nhau",
+            "correct": true,
+            "why": "Đơn vị so sánh là cả dòng. Vì vậy, thêm một cột không cần thiết vào `SELECT` có thể làm kết quả rỗng."
+          },
+          {
+            "text": "Khi khóa chính của bảng giống nhau",
+            "why": "Đơn vị so sánh là cả dòng. Vì vậy, thêm một cột không cần thiết vào `SELECT` có thể làm kết quả rỗng."
+          },
+          {
+            "text": "Khi có ít nhất một cột giống nhau",
+            "why": "Đơn vị so sánh là cả dòng. Vì vậy, thêm một cột không cần thiết vào `SELECT` có thể làm kết quả rỗng."
+          }
+        ]
+      },
+      {
+        "from": "I16 · INTERSECT và EXCEPT",
+        "question": "Một khách có 3 đơn không hủy trong năm 2024 và 2 đơn không hủy trong năm 2025. Trong kết quả của câu lệnh tìm khách quay lại bằng `INTERSECT`, mã của khách này xuất hiện mấy lần?",
+        "options": [
+          {
+            "text": "1",
+            "correct": true,
+            "why": "`INTERSECT` tự loại các dòng trùng, nên mỗi khách chỉ xuất hiện một lần."
+          },
+          {
+            "text": "2",
+            "why": "`INTERSECT` tự loại các dòng trùng, nên mỗi khách chỉ xuất hiện một lần."
+          },
+          {
+            "text": "3",
+            "why": "`INTERSECT` tự loại các dòng trùng, nên mỗi khách chỉ xuất hiện một lần."
+          },
+          {
+            "text": "5",
+            "why": "`INTERSECT` tự loại các dòng trùng, nên mỗi khách chỉ xuất hiện một lần."
+          }
+        ]
+      },
+      {
+        "from": "I17 · FULL OUTER JOIN",
+        "question": "Có 19 sản phẩm khớp với nhà cung cấp, 1 sản phẩm chưa rõ nhà cung cấp, và 1 nhà cung cấp chưa có sản phẩm nào. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT p.product_name, s.supplier_name\nFROM products p\nFULL JOIN suppliers s ON p.supplier_id = s.supplier_id;",
+        "options": [
+          {
+            "text": "19",
+            "why": "19 dòng khớp, cộng 1 sản phẩm không khớp và 1 nhà cung cấp không khớp."
+          },
+          {
+            "text": "20",
+            "why": "19 dòng khớp, cộng 1 sản phẩm không khớp và 1 nhà cung cấp không khớp."
+          },
+          {
+            "text": "21",
+            "correct": true,
+            "why": "19 dòng khớp, cộng 1 sản phẩm không khớp và 1 nhà cung cấp không khớp."
+          },
+          {
+            "text": "26",
+            "why": "19 dòng khớp, cộng 1 sản phẩm không khớp và 1 nhà cung cấp không khớp."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["product_name", "supplier_name"],
+              ["Áo thun nam basic", "Công ty May Việt"],
+              ["Áo sơ mi nữ", "Thời trang Lụa Xanh"],
+              ["Áo khoác gió", "Công ty May Việt"]
+            ],
+            "more": 18
+          }
+        ]
+      },
+      {
+        "from": "I17 · FULL OUTER JOIN",
+        "question": "Khác biệt chính giữa `FULL JOIN` và `UNION` là gì?",
+        "options": [
+          {
+            "text": "`FULL JOIN` loại trùng, còn `UNION` thì không",
+            "why": "Kết quả `FULL JOIN` có cột của cả hai bảng; kết quả `UNION` có cùng số cột với mỗi vế."
+          },
+          {
+            "text": "`FULL JOIN` ghép cột theo khóa (chiều ngang); `UNION` xếp chồng dòng (chiều dọc)",
+            "correct": true,
+            "why": "Kết quả `FULL JOIN` có cột của cả hai bảng; kết quả `UNION` có cùng số cột với mỗi vế."
+          },
+          {
+            "text": "`UNION` cần điều kiện `ON`",
+            "why": "Kết quả `FULL JOIN` có cột của cả hai bảng; kết quả `UNION` có cùng số cột với mỗi vế."
+          },
+          {
+            "text": "Không có khác biệt",
+            "why": "Kết quả `FULL JOIN` có cột của cả hai bảng; kết quả `UNION` có cùng số cột với mỗi vế."
+          }
+        ]
+      },
+      {
+        "from": "I17 · FULL OUTER JOIN",
+        "question": "Trong kết quả `employees e FULL JOIN departments d`, điều kiện nào chọn ra đúng những **phòng ban chưa có nhân viên**?",
+        "options": [
+          {
+            "text": "`e.department_id IS NULL`",
+            "why": "Ở dòng của một phòng không có nhân viên, mọi cột nhân viên đều là `NULL`, kể cả khóa chính. A còn chọn cả thực tập sinh, người có `department_id` là `NULL`; C chọn nhân viên chưa có phòng."
+          },
+          {
+            "text": "`e.employee_id IS NULL`",
+            "correct": true,
+            "why": "Ở dòng của một phòng không có nhân viên, mọi cột nhân viên đều là `NULL`, kể cả khóa chính. A còn chọn cả thực tập sinh, người có `department_id` là `NULL`; C chọn nhân viên chưa có phòng."
+          },
+          {
+            "text": "`d.department_id IS NULL`",
+            "why": "Ở dòng của một phòng không có nhân viên, mọi cột nhân viên đều là `NULL`, kể cả khóa chính. A còn chọn cả thực tập sinh, người có `department_id` là `NULL`; C chọn nhân viên chưa có phòng."
+          },
+          {
+            "text": "`d.department_name IS NULL`",
+            "why": "Ở dòng của một phòng không có nhân viên, mọi cột nhân viên đều là `NULL`, kể cả khóa chính. A còn chọn cả thực tập sinh, người có `department_id` là `NULL`; C chọn nhân viên chưa có phòng."
+          }
+        ]
+      },
+      {
+        "from": "I17 · FULL OUTER JOIN",
+        "question": "Bảng A và bảng B có 10 cặp dòng khớp nhau (mỗi dòng khớp đúng một dòng), 3 dòng của A và 2 dòng của B không khớp. `A FULL JOIN B` có bao nhiêu dòng?",
+        "options": [
+          {
+            "text": "10",
+            "why": "10 dòng khớp, cộng 3 dòng riêng của A, cộng 2 dòng riêng của B."
+          },
+          {
+            "text": "13",
+            "why": "10 dòng khớp, cộng 3 dòng riêng của A, cộng 2 dòng riêng của B."
+          },
+          {
+            "text": "15",
+            "correct": true,
+            "why": "10 dòng khớp, cộng 3 dòng riêng của A, cộng 2 dòng riêng của B."
+          },
+          {
+            "text": "50",
+            "why": "10 dòng khớp, cộng 3 dòng riêng của A, cộng 2 dòng riêng của B."
+          }
+        ]
+      },
+      {
+        "from": "I17 · FULL OUTER JOIN",
+        "question": "Trên MySQL, hệ không có `FULL OUTER JOIN`, bạn có thể thay nó bằng gì?",
+        "options": [
+          {
+            "text": "`INNER JOIN`",
+            "why": "`LEFT JOIN` cho dòng khớp và dòng riêng của bảng trái; phần còn thiếu là những dòng riêng của bảng phải, lấy bằng một anti-join."
+          },
+          {
+            "text": "`CROSS JOIN`",
+            "why": "`LEFT JOIN` cho dòng khớp và dòng riêng của bảng trái; phần còn thiếu là những dòng riêng của bảng phải, lấy bằng một anti-join."
+          },
+          {
+            "text": "Kết quả `LEFT JOIN`, xếp chồng thêm những dòng riêng của bảng phải bằng `UNION ALL`",
+            "correct": true,
+            "why": "`LEFT JOIN` cho dòng khớp và dòng riêng của bảng trái; phần còn thiếu là những dòng riêng của bảng phải, lấy bằng một anti-join."
+          },
+          {
+            "text": "Hai câu `LEFT JOIN` nối với nhau bằng `INTERSECT`",
+            "why": "`LEFT JOIN` cho dòng khớp và dòng riêng của bảng trái; phần còn thiếu là những dòng riêng của bảng phải, lấy bằng một anti-join."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Ghép mỗi yêu cầu với công cụ phù hợp nhất:",
+        "blocks": [
+          {
+            "plain": "1. \"Gộp email của khách hàng và nhân viên thành một danh sách, không trùng lặp.\"\n2. \"Những thành phố có cả khách hàng lẫn nhà cung cấp.\"\n3. \"Đối chiếu nhân viên với phòng ban, thấy được dòng không khớp ở cả hai phía.\""
+          }
+        ],
+        "options": [
+          {
+            "text": "1 → `UNION ALL`; 2 → `EXCEPT`; 3 → `LEFT JOIN`",
+            "why": "Danh sách không trùng là `UNION`; phần chung là `INTERSECT`; đối chiếu hai bảng theo khóa ở cả hai phía là `FULL JOIN`."
+          },
+          {
+            "text": "1 → `UNION`; 2 → `INTERSECT`; 3 → `FULL JOIN`",
+            "correct": true,
+            "why": "Danh sách không trùng là `UNION`; phần chung là `INTERSECT`; đối chiếu hai bảng theo khóa ở cả hai phía là `FULL JOIN`."
+          },
+          {
+            "text": "1 → `JOIN`; 2 → `UNION`; 3 → `INTERSECT`",
+            "why": "Danh sách không trùng là `UNION`; phần chung là `INTERSECT`; đối chiếu hai bảng theo khóa ở cả hai phía là `FULL JOIN`."
+          },
+          {
+            "text": "1 → `UNION`; 2 → `FULL JOIN`; 3 → `EXCEPT`",
+            "why": "Danh sách không trùng là `UNION`; phần chung là `INTERSECT`; đối chiếu hai bảng theo khóa ở cả hai phía là `FULL JOIN`."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Có 12 khách hàng và 16 nhân viên có email, và không email nào trùng nhau sau khi đưa về chữ thường. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT LOWER(email) FROM customers WHERE email IS NOT NULL\nUNION\nSELECT LOWER(email) FROM employees WHERE email IS NOT NULL;",
+        "options": [
+          {
+            "text": "12",
+            "why": "Không có giá trị nào trùng, nên `UNION` giữ đủ 12 + 16 = 28 dòng. `UNION` chỉ loại dòng trùng; khi không có dòng trùng, nó cho cùng kết quả với `UNION ALL`."
+          },
+          {
+            "text": "16",
+            "why": "Không có giá trị nào trùng, nên `UNION` giữ đủ 12 + 16 = 28 dòng. `UNION` chỉ loại dòng trùng; khi không có dòng trùng, nó cho cùng kết quả với `UNION ALL`."
+          },
+          {
+            "text": "28",
+            "correct": true,
+            "why": "Không có giá trị nào trùng, nên `UNION` giữ đủ 12 + 16 = 28 dòng. `UNION` chỉ loại dòng trùng; khi không có dòng trùng, nó cho cùng kết quả với `UNION ALL`."
+          },
+          {
+            "text": "33",
+            "why": "Không có giá trị nào trùng, nên `UNION` giữ đủ 12 + 16 = 28 dòng. `UNION` chỉ loại dòng trùng; khi không có dòng trùng, nó cho cùng kết quả với `UNION ALL`."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["lower(email)"],
+              ["an.nguyen@mail.vn"],
+              ["cuong.le@mail.vn"],
+              ["dung.pham@mail.vn"]
+            ],
+            "more": 25
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Các đơn bị hủy thuộc về khách 5, 5, 7 và 9; các đơn `pending` thuộc về khách 4, 6 và 7. Câu lệnh sau trả về gì?",
+        "sql": "SELECT customer_id FROM orders WHERE status = 'cancelled'\nINTERSECT\nSELECT customer_id FROM orders WHERE status = 'pending';",
+        "options": [
+          {
+            "text": "0 dòng",
+            "why": "Chỉ khách 7 có mặt ở cả hai danh sách. Khách 5 có hai đơn hủy nhưng không có đơn `pending` nào."
+          },
+          {
+            "text": "1 dòng: khách 7",
+            "correct": true,
+            "why": "Chỉ khách 7 có mặt ở cả hai danh sách. Khách 5 có hai đơn hủy nhưng không có đơn `pending` nào."
+          },
+          {
+            "text": "2 dòng: khách 5 và 7",
+            "why": "Chỉ khách 7 có mặt ở cả hai danh sách. Khách 5 có hai đơn hủy nhưng không có đơn `pending` nào."
+          },
+          {
+            "text": "7 dòng",
+            "why": "Chỉ khách 7 có mặt ở cả hai danh sách. Khách 5 có hai đơn hủy nhưng không có đơn `pending` nào."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id"], ["7"]]
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Vì sao không nên dùng `UNION` khi xếp chồng hai danh sách số tiền để cộng lại?",
+        "options": [
+          {
+            "text": "Vì `UNION` không chạy được với số",
+            "why": "D cũng đúng, nhưng không phải lý do chính: vấn đề là kết quả bị **sai**, chứ không chỉ chậm."
+          },
+          {
+            "text": "Vì `UNION` loại các dòng có cùng giá trị, làm mất những khoản tiền bằng nhau",
+            "correct": true,
+            "why": "D cũng đúng, nhưng không phải lý do chính: vấn đề là kết quả bị **sai**, chứ không chỉ chậm."
+          },
+          {
+            "text": "Vì `UNION` đảo thứ tự các dòng",
+            "why": "D cũng đúng, nhưng không phải lý do chính: vấn đề là kết quả bị **sai**, chứ không chỉ chậm."
+          },
+          {
+            "text": "Vì `UNION` chậm hơn `UNION ALL`",
+            "why": "D cũng đúng, nhưng không phải lý do chính: vấn đề là kết quả bị **sai**, chứ không chỉ chậm."
+          }
+        ]
+      },
+      {
+        "from": "Câu hỏi tổng hợp",
+        "question": "Câu lệnh nào liệt kê đúng những khách hàng **chưa từng** đặt đơn nào?",
+        "options": [
+          {
+            "text": "`SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders`",
+            "correct": true,
+            "why": "Lấy mọi khách hàng, trừ đi những khách có trong bảng đơn hàng. B trả về 0 dòng, vì đơn nào cũng thuộc về một khách có thật; C cho những khách **đã** mua; D cho mọi khách hàng."
+          },
+          {
+            "text": "`SELECT customer_id FROM orders EXCEPT SELECT customer_id FROM customers`",
+            "why": "Lấy mọi khách hàng, trừ đi những khách có trong bảng đơn hàng. B trả về 0 dòng, vì đơn nào cũng thuộc về một khách có thật; C cho những khách **đã** mua; D cho mọi khách hàng."
+          },
+          {
+            "text": "`SELECT customer_id FROM customers INTERSECT SELECT customer_id FROM orders`",
+            "why": "Lấy mọi khách hàng, trừ đi những khách có trong bảng đơn hàng. B trả về 0 dòng, vì đơn nào cũng thuộc về một khách có thật; C cho những khách **đã** mua; D cho mọi khách hàng."
+          },
+          {
+            "text": "`SELECT customer_id FROM customers UNION SELECT customer_id FROM orders`",
+            "why": "Lấy mọi khách hàng, trừ đi những khách có trong bảng đơn hàng. B trả về 0 dòng, vì đơn nào cũng thuộc về một khách có thật; C cho những khách **đã** mua; D cho mọi khách hàng."
+          }
+        ],
+        "after": [
+          {
+            "sql": "SELECT customer_id FROM customers\nEXCEPT\nSELECT customer_id FROM orders\nORDER BY customer_id;"
+          },
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id"], ["11"], ["12"], ["13"], ["15"]],
+            "result": true
+          }
+        ]
+      }
+    ]
+  }
+}

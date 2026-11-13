@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-09-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does UPPER(name) do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Updates the name permanently"
+        },
+        {
+          "id": "b",
+          "text": "Returns an upper-case version"
+        },
+        {
+          "id": "c",
+          "text": "Takes only names already in capitals"
+        },
+        {
+          "id": "d",
+          "text": "Removes spaces"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "What does TRIM('  Alex Rivers  ') return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AlexRivers"
+        },
+        {
+          "id": "b",
+          "text": "alex rivers"
+        },
+        {
+          "id": "c",
+          "text": "Alex Rivers"
+        },
+        {
+          "id": "d",
+          "text": "An empty string"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "What does COALESCE(email, 'Not provided') return when email is NULL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL"
+        },
+        {
+          "id": "b",
+          "text": "FALSE"
+        },
+        {
+          "id": "c",
+          "text": "A made-up email"
+        },
+        {
+          "id": "d",
+          "text": "Not provided"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What is ROUND(149.99::numeric, 0)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "150"
+        },
+        {
+          "id": "b",
+          "text": "149"
+        },
+        {
+          "id": "c",
+          "text": "149.99"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-09-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Which statement about functions in SELECT is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They always update the table"
+        },
+        {
+          "id": "b",
+          "text": "Only one function may be used"
+        },
+        {
+          "id": "c",
+          "text": "Functions can be nested to shape the output"
+        },
+        {
+          "id": "d",
+          "text": "They only work with the primary key"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

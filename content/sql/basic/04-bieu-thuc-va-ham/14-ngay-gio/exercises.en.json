@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-14-ex-01",
+      "type": "sql_read_only",
+      "title": "The month of each order",
+      "instructions": "Context: A manager wants to see the month each order was created.\nTask: Take `order_id`, `ordered_at` and a column `order_month` with the month number of `ordered_at`. Consider only `order_id` <= 5, sorted by `order_id` ascending.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
+      "hints": [
+        "You can use EXTRACT to take one part of a moment.",
+        "Name the result column order_month."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-03",
+      "type": "sql_read_only",
+      "title": "The start of the month",
+      "instructions": "Context: The shop wants to group orders by month.\nTask: Take `order_id`, `ordered_at` and make a column `month_start` by bringing `ordered_at` back to the start of its month. Consider only `order_id` <= 5, sorted by `order_id`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at\nFROM orders\nWHERE order_id <= 5\nORDER BY order_id;",
+      "hints": [
+        "Which function brings a moment back to the start of a period?",
+        "Pass the string month to DATE_TRUNC, and name it month_start."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-14-ex-05",
+      "type": "sql_read_only",
+      "title": "Time from order to shipping",
+      "instructions": "Context: The shop wants to measure the wait before shipping.\nTask: Take `order_id`, `ordered_at`, `shipped_at` and make a column `time_to_ship` with the time from ordering to shipping. Take only orders whose `shipped_at` is not NULL, sorted by `order_id`.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, ordered_at, shipped_at\nFROM orders\nWHERE shipped_at IS NOT NULL\nORDER BY order_id;",
+      "hints": [
+        "You can subtract the earlier moment from the later one.",
+        "Name the result column time_to_ship."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

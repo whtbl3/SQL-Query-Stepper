@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-csv-data-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What handles the comma in \"pen, blue\"?",
+      "options": [
+        {
+          "id": "a",
+          "text": "split(\",\")"
+        },
+        {
+          "id": "b",
+          "text": "int()"
+        },
+        {
+          "id": "c",
+          "text": "The CSV reader"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

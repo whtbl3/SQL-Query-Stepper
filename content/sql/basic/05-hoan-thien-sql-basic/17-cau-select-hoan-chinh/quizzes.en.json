@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-17-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which clause is processed, logically, before GROUP BY?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SELECT"
+        },
+        {
+          "id": "b",
+          "text": "WHERE"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE filters rows before aggregating"
+        },
+        {
+          "id": "b",
+          "text": "HAVING filters groups after aggregating"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY is always processed before WHERE"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT caps the final result"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-03",
+      "type": "matching",
+      "prompt": "Match each SQL clause with its job.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "FROM"
+        },
+        {
+          "id": "l2",
+          "text": "WHERE"
+        },
+        {
+          "id": "l3",
+          "text": "GROUP BY"
+        },
+        {
+          "id": "l4",
+          "text": "HAVING"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Filters groups"
+        },
+        {
+          "id": "r2",
+          "text": "The source table"
+        },
+        {
+          "id": "r3",
+          "text": "Groups rows"
+        },
+        {
+          "id": "r4",
+          "text": "Filters rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-17-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "To keep the status groups with COUNT(*) >= 27, which clause do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE COUNT(*) >= 27"
+        },
+        {
+          "id": "b",
+          "text": "HAVING COUNT(*) >= 27"
+        },
+        {
+          "id": "c",
+          "text": "ORDER BY COUNT(*) >= 27"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT 27"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-02",
+      "type": "matching",
+      "prompt": "Match each clause with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "FROM"
+        },
+        {
+          "id": "l2",
+          "text": "GROUP BY"
+        },
+        {
+          "id": "l3",
+          "text": "HAVING"
+        },
+        {
+          "id": "l4",
+          "text": "ORDER BY"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Sorts the output"
+        },
+        {
+          "id": "r2",
+          "text": "Chooses the source table"
+        },
+        {
+          "id": "r3",
+          "text": "Filters groups"
+        },
+        {
+          "id": "r4",
+          "text": "Groups the data"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-04",
+      "type": "multiple_select",
+      "prompt": "Which clauses, after aggregating, decide which result rows are shown?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "b",
+          "text": "LIMIT"
+        },
+        {
+          "id": "c",
+          "text": "FROM"
+        },
+        {
+          "id": "d",
+          "text": "OFFSET"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

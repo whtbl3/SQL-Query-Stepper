@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-functions",
+  "title": "Hàm",
+  "title_en": "Functions",
+  "description": "Tách phép tính và kiểm tra kết quả.",
+  "description_en": "Isolate calculations and check results.",
+  "order": 6,
+  "prerequisites": [
+    "python-basic-loop-control"
+  ],
+  "lessons": [
+    "15-functions",
+    "16-small-checks",
+    "17-project-order-summary"
+  ]
+}

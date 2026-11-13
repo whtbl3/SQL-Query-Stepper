@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "purpose": "Authoring/grader implementation reference only; NOT part of public Content System v1",
+  "grading_required": "The existing contract has no correct-answer field; agent must implement grading rather than pretending this is active.",
+  "lessons": {
+    "sql-basic-database-la-gi": {
+      "sql-basic-db-quiz-dbms": {
+        "correct_option_id": "manager",
+        "explanation": "PostgreSQL là hệ quản trị cơ sở dữ liệu (DBMS). Chalkline Store là bộ dữ liệu được quản lý; SQL là ngôn ngữ dùng để đưa yêu cầu cho DBMS.",
+        "wrong_option_reasons": {
+          "data": "Tập hợp bản ghi không phải hệ quản trị.",
+          "language": "Ngôn ngữ truy vấn là SQL, không phải PostgreSQL.",
+          "spreadsheet": "PostgreSQL không phải bảng tính."
+        },
+        "explanation_en": "PostgreSQL is the database management system (DBMS). Chalkline Store is the data it manages; SQL is the language used to send requests to the DBMS.",
+        "wrong_option_reasons_en": {
+          "data": "A collection of records is not a management system.",
+          "language": "The query language is SQL, not PostgreSQL.",
+          "spreadsheet": "PostgreSQL is not a spreadsheet."
+        }
+      },
+      "sql-basic-db-quiz-sql": {
+        "correct_option_id": "request",
+        "explanation": "Câu SQL mô tả dữ liệu muốn truy xuất; DBMS xử lý việc đọc dữ liệu. Người học chưa cần biết vị trí vật lý của bản ghi.",
+        "wrong_option_reasons": {
+          "disk": "SQL không yêu cầu chỉ địa chỉ vật lý của từng hàng trên ổ đĩa.",
+          "copy": "SELECT không tự động lưu một bản sao vĩnh viễn.",
+          "replace": "SQL là ngôn ngữ làm việc với DBMS, không thay thế DBMS."
+        },
+        "explanation_en": "An SQL query describes the data you want to retrieve; the DBMS takes care of reading it. You do not need to know where the records physically sit.",
+        "wrong_option_reasons_en": {
+          "disk": "SQL does not ask for the physical address of each row on disk.",
+          "copy": "SELECT does not automatically save a permanent copy.",
+          "replace": "SQL is the language for working with a DBMS; it does not replace it."
+        }
+      }
+    },
+    "sql-basic-bang-khoa-quan-he": {
+      "sql-basic-rel-quiz-pk": {
+        "correct_option_id": "notunique",
+        "explanation": "Khóa chính phải xác định duy nhất bản ghi và không chứa NULL. Tên khách hàng có thể trùng nên không phù hợp để làm khóa chính ở đây.",
+        "wrong_option_reasons": {
+          "string": "Khóa chính không bắt buộc là số nguyên; điều quan trọng là duy nhất và không NULL.",
+          "order": "Thứ tự hàng không phải lý do chính khiến name không thích hợp làm khóa chính.",
+          "foreign": "Cột name không mặc nhiên là khóa ngoại."
+        },
+        "explanation_en": "A primary key must identify a record uniquely and contain no NULL. Customer names can repeat, so a name is not a suitable primary key here.",
+        "wrong_option_reasons_en": {
+          "string": "A primary key does not have to be an integer; what matters is that it is unique and not NULL.",
+          "order": "Row order is not the main reason name makes a poor primary key.",
+          "foreign": "A name column is not a foreign key by default."
+        }
+      },
+      "sql-basic-rel-quiz-fk": {
+        "correct_option_id": "valid",
+        "explanation": "orders.customer_id là khóa ngoại và có thể lặp lại để nhiều đơn hàng tham chiếu cùng khách hàng; mỗi đơn hàng vẫn có order_id riêng.",
+        "wrong_option_reasons": {
+          "bad": "Khóa ngoại không bắt buộc duy nhất.",
+          "duplicate": "Trùng customer_id không đồng nghĩa trùng order_id.",
+          "null": "Nếu tham chiếu tới khách hàng tồn tại, customer_id không cần phải NULL."
+        },
+        "explanation_en": "orders.customer_id is a foreign key and can repeat, so many orders can refer to the same customer; each order still has its own order_id.",
+        "wrong_option_reasons_en": {
+          "bad": "A foreign key does not have to be unique.",
+          "duplicate": "A repeated customer_id does not mean a repeated order_id.",
+          "null": "When it refers to an existing customer, customer_id does not need to be NULL."
+        }
+      },
+      "sql-basic-rel-quiz-composite": {
+        "correct_option_id": "distinct",
+        "explanation": "Khóa chính của order_items là cặp (order_id, line_number), nên (1,1) và (1,2) là hai giá trị khóa khác nhau.",
+        "wrong_option_reasons": {
+          "same_order": "Chỉ một cột trùng không đủ kết luận vi phạm khóa chính ghép.",
+          "line_only": "line_number được xét cùng order_id, không cần duy nhất riêng lẻ trong toàn bảng.",
+          "products": "product_id không quyết định tính duy nhất của khóa chính (order_id, line_number)."
+        },
+        "explanation_en": "The primary key of order_items is the pair (order_id, line_number), so (1,1) and (1,2) are two different key values.",
+        "wrong_option_reasons_en": {
+          "same_order": "One matching column is not enough to say a composite primary key is violated.",
+          "line_only": "line_number is taken together with order_id; it need not be unique on its own across the table.",
+          "products": "product_id has no bearing on the uniqueness of the key (order_id, line_number)."
+        }
+      },
+      "sql-basic-rel-quiz-many": {
+        "correct_option_id": "link",
+        "explanation": "order_items lưu từng dòng sản phẩm của đơn hàng, cho phép biểu diễn quan hệ nhiều-nhiều cùng các thuộc tính phát sinh ở từng lần mua.",
+        "wrong_option_reasons": {
+          "users": "order_items không thay thế bảng khách hàng.",
+          "copy": "Mục đích không phải sao chép dữ liệu vô điều kiện; đó là ghi nhận liên kết và thuộc tính của dòng đơn hàng.",
+          "sort": "Bảng trung gian không tự bảo đảm thứ tự truy vấn."
+        },
+        "explanation_en": "order_items stores each product line of an order, which expresses the many-to-many relationship along with the details of each purchase.",
+        "wrong_option_reasons_en": {
+          "users": "order_items does not replace the customers table.",
+          "copy": "The aim is not to copy data wholesale; it is to record the link and the details of each order line.",
+          "sort": "A linking table does not guarantee any query order."
+        }
+      },
+      "sql-basic-rel-quiz-normalization": {
+        "correct_option_id": "consistent",
+        "explanation": "Thông tin khách hàng được quản lý tập trung trong customers để giảm lặp lại và tránh bất thường khi cập nhật; orders giữ customer_id để tham chiếu.",
+        "wrong_option_reasons": {
+          "unique_email": "Email có thể thay đổi, không phải lúc nào cũng phù hợp làm khóa chính.",
+          "order_pk": "Bảng orders có thể dùng order_id làm khóa chính, không liên quan việc sao chép email.",
+          "no_join": "SQL hỗ trợ kết hợp dữ liệu từ các bảng quan hệ."
+        },
+        "explanation_en": "Customer information is managed in one place, customers, to reduce repetition and avoid update anomalies; orders keep customer_id to refer to it.",
+        "wrong_option_reasons_en": {
+          "unique_email": "Email can change, so it is not always a suitable primary key.",
+          "order_pk": "orders can use order_id as its primary key; that has nothing to do with copying the email.",
+          "no_join": "SQL can combine data from relational tables."
+        }
+      }
+    }
+  }
+}

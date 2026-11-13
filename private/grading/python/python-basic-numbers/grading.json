@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-numbers",
+  "exercises": {
+    "python-basic-numbers-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "17\n5\n",
+          "expected_stdout": "3\n2\n"
+        },
+        {
+          "stdin": "0\n5\n",
+          "expected_stdout": "0\n0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng phép chia lấy phần nguyên cho số phong bì. Dùng phần dư cho số vé lẻ."
+      },
+      "explanation_en": {
+        "summary": "Use floor division for complete envelopes. Use remainder for loose tickets."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-numbers-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Ba nhóm dùng hết vé.",
+      "explanation_en": "Three groups use every ticket.",
+      "wrong_option_reasons": {
+        "b": "3 là số nhóm đầy.",
+        "c": "4 là sức chứa."
+      },
+      "wrong_option_reasons_en": {
+        "b": "3 counts the groups.",
+        "c": "4 is the capacity."
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-10-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Three emails are NULL, NULL and customer4@example.test. What is COUNT(email)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "1"
+        },
+        {
+          "id": "c",
+          "text": "2"
+        },
+        {
+          "id": "d",
+          "text": "3"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "What does COUNT(*) mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only rows with no NULL"
+        },
+        {
+          "id": "b",
+          "text": "Only different values"
+        },
+        {
+          "id": "c",
+          "text": "Count every input row"
+        },
+        {
+          "id": "d",
+          "text": "Only usable with products"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "How does AVG(unit_price) handle NULL values?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It ignores NULL"
+        },
+        {
+          "id": "b",
+          "text": "It turns them into 0"
+        },
+        {
+          "id": "c",
+          "text": "It always raises an error"
+        },
+        {
+          "id": "d",
+          "text": "It replaces them with the maximum"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Why is SUM(products.unit_price) not revenue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SUM only works with INTEGER"
+        },
+        {
+          "id": "b",
+          "text": "Prices cannot be added"
+        },
+        {
+          "id": "c",
+          "text": "PostgreSQL does not support revenue"
+        },
+        {
+          "id": "d",
+          "text": "The total of list prices does not reflect the quantities and values actually sold"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-10-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "With no input rows, what do COUNT(*) and SUM(unit_price) give?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL and NULL"
+        },
+        {
+          "id": "b",
+          "text": "0 and 0"
+        },
+        {
+          "id": "c",
+          "text": "0 and NULL"
+        },
+        {
+          "id": "d",
+          "text": "An error"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-12-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "AS trong SELECT dùng để làm gì?",
+      "options": [
+        { "id": "a", "text": "Lọc dòng" },
+        { "id": "b", "text": "Đặt tên cho cột kết quả" },
+        { "id": "c", "text": "Sắp xếp dòng" },
+        { "id": "d", "text": "Tạo bảng mới" }
+      ],
+      "hints": ["Nghĩ tới tiêu đề cột trong bảng kết quả."],
+      "feedback": { "mode": "server", "pending_message": "Đang chấm câu trả lời…" }
+    },
+    {
+      "id": "sql-basic-12-quiz-02",
+      "type": "true_false",
+      "prompt": "Đặt alias bằng AS làm đổi tên cột trong bảng products.",
+      "options": [
+        { "id": "true", "text": "Đúng" },
+        { "id": "false", "text": "Sai" }
+      ],
+      "feedback": { "mode": "server", "pending_message": "Đang chấm câu trả lời…" }
+    },
+    {
+      "id": "sql-basic-12-quiz-03",
+      "type": "multiple_select",
+      "prompt": "Những câu nào đúng về biểu thức trong SELECT?",
+      "options": [
+        { "id": "a", "text": "Có thể tính toán trên cột số" },
+        { "id": "b", "text": "Làm thay đổi dữ liệu trong bảng" },
+        { "id": "c", "text": "Có thể đặt tên bằng AS" },
+        { "id": "d", "text": "Chỉ dùng được với một cột" }
+      ],
+      "hints": ["Biểu thức chỉ ảnh hưởng tới kết quả trả về."],
+      "feedback": { "mode": "server", "pending_message": "Đang chấm câu trả lời…" }
+    },
+    {
+      "id": "sql-basic-12-quiz-04",
+      "type": "predict_sql_output",
+      "prompt": "Câu lệnh sau trả về bao nhiêu cột?",
+      "sql": "SELECT product_id, unit_price * 2 AS double_price\nFROM products;",
+      "options": [
+        { "id": "a", "text": "1 cột" },
+        { "id": "b", "text": "2 cột" },
+        { "id": "c", "text": "3 cột" }
+      ],
+      "feedback": { "mode": "server", "pending_message": "Đang chấm câu trả lời…" }
+    },
+    {
+      "id": "sql-basic-12-quiz-05",
+      "type": "matching",
+      "prompt": "Ghép mỗi cách viết với cột kết quả của nó.",
+      "left": [
+        { "id": "plain", "text": "unit_price" },
+        { "id": "alias", "text": "unit_price AS gia" }
+      ],
+      "right": [
+        { "id": "col-gia", "text": "Cột tên gia" },
+        { "id": "col-unit", "text": "Cột tên unit_price" }
+      ],
+      "feedback": { "mode": "server", "pending_message": "Đang chấm câu trả lời…" }
+    }
+  ]
+}

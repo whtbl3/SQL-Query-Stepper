@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-17-ex-01",
+      "type": "sql_read_only",
+      "title": "Statuses with many orders",
+      "instructions": "Context: You need the status groups with at least 27 orders.\nTask: Return `status`, `order_count`. Leave out draft, keep the groups with COUNT(*) >= 27, and sort by `order_count` descending, then `status` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;",
+      "hints": [
+        "Filter out the draft rows with WHERE, and the groups by count with HAVING."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-17-ex-03",
+      "type": "sql_read_only",
+      "title": "Top 3 stock values",
+      "instructions": "Context: You want the 3 products with the highest stock value among IDs 1–5.\nTask: Return `product_id` and `inventory_value`, sorted by `inventory_value` descending, ties by `product_id` ascending, LIMIT 3.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Put the multiplication in SELECT, and ORDER BY the alias inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

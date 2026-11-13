@@ -1,0 +1,344 @@
+{
+  "unit": "basic-35",
+  "legacy": true,
+  "minutes": 2,
+  "learn": {
+    "blocks": [
+      {
+        "text": "\"Đơn hàng đầu tiên của cửa hàng được đặt vào ngày nào?\" \"Lương cao nhất và thấp nhất chênh nhau bao nhiêu?\" \"Sản phẩm rẻ nhất có giá bao nhiêu?\" Hai hàm `MIN` và `MAX` trả lời nhanh những câu hỏi về **khoảng giá trị** của dữ liệu. Chúng cũng là công cụ kiểm tra đầu tiên mà người làm dữ liệu hay dùng khi nhận một bảng mới: chỉ cần nhìn giá trị nhỏ nhất và lớn nhất, nhiều điều bất thường lộ ra ngay."
+      },
+      {
+        "heading": "MIN và MAX với số và ngày"
+      },
+      {
+        "text": "`MIN(cột)` trả về giá trị nhỏ nhất, `MAX(cột)` trả về giá trị lớn nhất:"
+      },
+      {
+        "sql": "SELECT MIN(price) AS gia_thap_nhat,\n       MAX(price) AS gia_cao_nhat,\n       MAX(price) - MIN(price) AS chenh_lech\nFROM products;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["gia_thap_nhat", "gia_cao_nhat", "chenh_lech"], ["90", "8990", "8900"]],
+        "result": true
+      },
+      {
+        "text": "Với ngày, `MIN` là ngày sớm nhất và `MAX` là ngày muộn nhất:"
+      },
+      {
+        "sql": "SELECT MIN(order_date) AS don_dau_tien, MAX(order_date) AS don_gan_nhat\nFROM orders;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["don_dau_tien", "don_gan_nhat"], ["2024-01-05", "2025-12-28"]],
+        "result": true
+      },
+      {
+        "heading": "MIN và MAX với chuỗi"
+      },
+      {
+        "text": "Với chuỗi, \"nhỏ nhất\" và \"lớn nhất\" được hiểu theo thứ tự sắp xếp chuỗi. Trong môi trường học, đó là thứ tự theo mã ký tự, như bạn đã thấy ở bài B16. Trong kết quả dưới đây, dấu · biểu thị một khoảng trắng:"
+      },
+      {
+        "sql": "SELECT MIN(full_name) AS ten_nho_nhat, MAX(full_name) AS ten_lon_nhat\nFROM customers;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["ten_nho_nhat", "ten_lon_nhat"], ["'··Lê·Văn·Cường'", "'Đỗ·Văn·Giang'"]],
+        "result": true
+      },
+      {
+        "text": "*Dấu · biểu thị một khoảng trắng.*"
+      },
+      {
+        "text": "Tên có khoảng trắng ở đầu là \"nhỏ nhất\", còn tên bắt đầu bằng chữ \"Đ\" là \"lớn nhất\". Đây cũng là một cách nhanh để phát hiện dữ liệu bẩn: nếu `MIN` của một cột tên trông lạ, nhiều khả năng có khoảng trắng hoặc ký tự thừa ở đâu đó."
+      },
+      {
+        "heading": "MIN, MAX cho giá trị, không cho dòng"
+      },
+      {
+        "text": "`MAX(price)` cho biết giá cao nhất là 8990, nhưng **không** cho biết đó là sản phẩm nào. Nếu bạn viết `SELECT product_name, MAX(price) FROM products`, hệ thống sẽ báo lỗi, vì như đã học ở bài B32, cột thường không đứng chung được với hàm tổng hợp khi chưa có `GROUP BY`."
+      },
+      {
+        "text": "Muốn biết **sản phẩm nào** đắt nhất, hãy dùng cách bạn đã biết từ bài B18, là `ORDER BY ... LIMIT 1`. Ở khóa Intermediate, bạn sẽ học thêm một cách khác bằng subquery."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "sql": "SELECT MIN(hire_date) AS vao_lam_som_nhat,\n       MAX(hire_date) AS vao_lam_muon_nhat,\n       MAX(salary) AS luong_cao_nhat\nFROM employees\nWHERE department_id = 3;"
+      },
+      {
+        "text": "**Bước 1 – FROM employees, WHERE department_id = 3.** Còn lại 4 nhân viên phòng Kỹ thuật:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["full_name", "hire_date", "salary"],
+          ["Lê Hoàng Nam", "2016-09-01", "38000"],
+          ["Đỗ Quang Huy", "2019-10-10", "28000"],
+          ["Lý Thanh Tâm", "2021-05-17", "28000"],
+          ["Trịnh Bảo Ngọc", "2022-09-05", "20000"]
+        ]
+      },
+      {
+        "text": "**Bước 2 – Tổng hợp.** Mỗi hàm duyệt **cột của riêng nó** trên 4 dòng đó, và tìm ngày vào làm sớm nhất, ngày vào làm muộn nhất, mức lương cao nhất:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["vao_lam_som_nhat", "vao_lam_muon_nhat", "luong_cao_nhat"],
+          ["2016-09-01", "2022-09-05", "38000"]
+        ]
+      },
+      {
+        "note": "**Lưu ý.** Ba giá trị trong kết quả có thể đến từ **ba người khác nhau**. Ở đây, người vào làm sớm nhất cũng chính là người lương cao nhất, nhưng đó chỉ là trùng hợp. Câu lệnh này không cho bạn biết \"người vào làm sớm nhất có lương bao nhiêu\"."
+      },
+      {
+        "text": "Giống các hàm tổng hợp khác (trừ `COUNT(*)`), `MIN` và `MAX` **bỏ qua `NULL`**: `MIN(price)` là 90, không phải `NULL`, dù có một sản phẩm chưa có giá. Bài tiếp theo sẽ tổng kết quy tắc này."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`MIN` và `MAX` cho bạn cái nhìn nhanh về khoảng giá trị của dữ liệu:"
+      },
+      {
+        "text": "- `MIN(cột)` cho giá trị nhỏ nhất, `MAX(cột)` cho giá trị lớn nhất;\n- với ngày, đó là ngày sớm nhất và muộn nhất; với chuỗi, theo thứ tự sắp xếp chuỗi;\n- `MIN`, `MAX` cho **giá trị**, không cho biết **dòng** nào chứa giá trị đó;\n- các giá trị `MIN`, `MAX` trong cùng một câu lệnh có thể đến từ những dòng khác nhau;\n- `MIN` và `MAX` bỏ qua `NULL`."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Các phụ kiện điện tử có giá 650, 90, 250, 90, 1290, 120 và 2490. Câu lệnh sau trả về gì?",
+        "sql": "SELECT MAX(price) AS ket_qua\nFROM products\nWHERE category_id = 7;",
+        "options": [
+          {
+            "text": "90",
+            "why": "Đó là giá lớn nhất trong danh mục 7. D là tổng của các giá."
+          },
+          {
+            "text": "1290",
+            "why": "Đó là giá lớn nhất trong danh mục 7. D là tổng của các giá."
+          },
+          {
+            "text": "2490",
+            "correct": true,
+            "why": "Đó là giá lớn nhất trong danh mục 7. D là tổng của các giá."
+          },
+          {
+            "text": "4980",
+            "why": "Đó là giá lớn nhất trong danh mục 7. D là tổng của các giá."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["2490"]]
+          }
+        ]
+      },
+      {
+        "question": "Bảng `products` có một sản phẩm giá `NULL`; giá thấp nhất trong các sản phẩm còn lại là 90. Câu lệnh sau trả về gì?",
+        "sql": "SELECT MIN(price) AS ket_qua\nFROM products;",
+        "options": [
+          {
+            "text": "`NULL`",
+            "why": "`MIN` bỏ qua `NULL` và tìm giá trị nhỏ nhất trong các giá trị có mặt."
+          },
+          {
+            "text": "0",
+            "why": "`MIN` bỏ qua `NULL` và tìm giá trị nhỏ nhất trong các giá trị có mặt."
+          },
+          {
+            "text": "90",
+            "correct": true,
+            "why": "`MIN` bỏ qua `NULL` và tìm giá trị nhỏ nhất trong các giá trị có mặt."
+          },
+          {
+            "text": "Báo lỗi",
+            "why": "`MIN` bỏ qua `NULL` và tìm giá trị nhỏ nhất trong các giá trị có mặt."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["90"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào cho biết **tên** của sản phẩm đắt nhất?",
+        "options": [
+          {
+            "text": "`SELECT MAX(product_name) FROM products;`",
+            "why": "A cho tên \"lớn nhất\" theo thứ tự chữ, không liên quan đến giá; B báo lỗi; D chỉ cho biết giá."
+          },
+          {
+            "text": "`SELECT product_name, MAX(price) FROM products;`",
+            "why": "A cho tên \"lớn nhất\" theo thứ tự chữ, không liên quan đến giá; B báo lỗi; D chỉ cho biết giá."
+          },
+          {
+            "text": "`SELECT product_name FROM products WHERE price IS NOT NULL ORDER BY price DESC LIMIT 1;`",
+            "correct": true,
+            "why": "A cho tên \"lớn nhất\" theo thứ tự chữ, không liên quan đến giá; B báo lỗi; D chỉ cho biết giá."
+          },
+          {
+            "text": "`SELECT MAX(price) FROM products;`",
+            "why": "A cho tên \"lớn nhất\" theo thứ tự chữ, không liên quan đến giá; B báo lỗi; D chỉ cho biết giá."
+          }
+        ]
+      },
+      {
+        "question": "Tên khách số 3 được lưu là `'  Lê Văn Cường'`, có hai khoảng trắng ở đầu. Câu lệnh sau trả về gì?",
+        "sql": "SELECT MIN(full_name) AS ket_qua\nFROM customers;",
+        "options": [
+          {
+            "text": "Bùi Thị Hạnh",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng là \"nhỏ nhất\"."
+          },
+          {
+            "text": "Lê Văn Cường (có khoảng trắng ở đầu)",
+            "correct": true,
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng là \"nhỏ nhất\"."
+          },
+          {
+            "text": "Nguyễn Văn An",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng là \"nhỏ nhất\"."
+          },
+          {
+            "text": "trần thị bình",
+            "why": "Khoảng trắng có mã nhỏ hơn mọi chữ cái, nên chuỗi bắt đầu bằng khoảng trắng là \"nhỏ nhất\"."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["ket_qua"], ["'··Lê·Văn·Cường'"]]
+          },
+          {
+            "text": "*Dấu · biểu thị một khoảng trắng.*"
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh `SELECT MIN(hire_date), MAX(salary) FROM employees;` cho biết điều gì?",
+        "options": [
+          {
+            "text": "Lương của người vào làm sớm nhất",
+            "why": "Mỗi hàm tổng hợp làm việc độc lập trên cột của nó."
+          },
+          {
+            "text": "Ngày vào làm sớm nhất và mức lương cao nhất, có thể của hai người khác nhau",
+            "correct": true,
+            "why": "Mỗi hàm tổng hợp làm việc độc lập trên cột của nó."
+          },
+          {
+            "text": "Người vào làm sớm nhất và lương cao nhất là cùng một người",
+            "why": "Mỗi hàm tổng hợp làm việc độc lập trên cột của nó."
+          },
+          {
+            "text": "Báo lỗi vì không được dùng hai hàm khác nhau",
+            "why": "Mỗi hàm tổng hợp làm việc độc lập trên cột của nó."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Khoảng lương của công ty",
+        "task": [
+          {
+            "text": "Tính lương thấp nhất (`luong_min`), lương cao nhất (`luong_max`) và chênh lệch giữa hai mức (`chenh_lech`)."
+          }
+        ],
+        "tables": ["employees"],
+        "reference": "SELECT MIN(salary) AS luong_min,\n       MAX(salary) AS luong_max,\n       MAX(salary) - MIN(salary) AS chenh_lech\nFROM employees",
+        "names": ["luong_min", "luong_max", "chenh_lech"],
+        "hint": "chênh lệch là phép trừ giữa hai hàm tổng hợp.",
+        "result": {
+          "table": [["luong_min", "luong_max", "chenh_lech"], ["6000", "60000", "54000"]]
+        },
+        "preview": {
+          "columns": ["luong_min", "luong_max", "chenh_lech"],
+          "rows": [["1200", "12000", "10800"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Lương cao nhất gấp 10 lần lương thấp nhất. Cẩn thận với cách viết `MAX(salary - salary)`: biểu thức bên trong luôn bằng 0, nên kết quả cũng bằng 0. Phép trừ phải diễn ra **sau** khi tổng hợp xong."
+          }
+        ]
+      },
+      {
+        "title": "Khách hàng mới của năm 2025",
+        "task": [
+          {
+            "text": "Trong các khách tham gia năm 2025, ngày tham gia sớm nhất và muộn nhất là ngày nào? Đặt tên cột là `som_nhat`, `muon_nhat`."
+          }
+        ],
+        "tables": ["customers"],
+        "reference": "SELECT MIN(joined_date) AS som_nhat, MAX(joined_date) AS muon_nhat\nFROM customers\nWHERE joined_date >= DATE '2025-01-01'",
+        "names": ["som_nhat", "muon_nhat"],
+        "hint": "lọc khách có `joined_date` từ 01/01/2025, rồi dùng `MIN`, `MAX`.",
+        "result": {
+          "table": [["som_nhat", "muon_nhat"], ["2025-02-14", "2025-09-09"]]
+        },
+        "preview": {
+          "columns": ["som_nhat", "muon_nhat"],
+          "rows": [["NULL", "NULL"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Nếu quên điều kiện năm, `MIN` sẽ cho ngày 15/01/2023, ngày tham gia của khách hàng đầu tiên của cửa hàng."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng lớn nhất năm 2025",
+        "task": [
+          {
+            "text": "Đơn hàng không bị hủy có giá trị lớn nhất năm 2025 là đơn nào, giá trị bao nhiêu? Hiển thị `order_id`, `total_amount`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, total_amount\nFROM orders\nWHERE order_date >= DATE '2025-01-01' AND status <> 'cancelled'\nORDER BY total_amount DESC\nLIMIT 1",
+        "ordered": true,
+        "names": ["order_id", "total_amount"],
+        "hint": "`MAX(total_amount)` chỉ cho giá trị, không cho mã đơn; hãy sắp xếp rồi lấy dòng đầu tiên.",
+        "result": {
+          "table": [["order_id", "total_amount"], ["31", "9110"]]
+        },
+        "preview": {
+          "columns": ["order_id", "total_amount"],
+          "rows": [],
+          "total": 0
+        },
+        "after": [
+          {
+            "text": "Đơn 31 với giá trị 9110 là đơn lớn nhất. Viết `SELECT order_id, MAX(total_amount) ...` sẽ báo lỗi, vì `MAX` gom mọi dòng thành một và không giữ được `order_id`."
+          }
+        ]
+      }
+    ]
+  }
+}

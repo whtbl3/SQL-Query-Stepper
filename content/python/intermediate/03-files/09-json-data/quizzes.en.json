@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-json-data-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does loads return for a JSON object?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dict"
+        },
+        {
+          "id": "b",
+          "text": "str"
+        },
+        {
+          "id": "c",
+          "text": "A .json file"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

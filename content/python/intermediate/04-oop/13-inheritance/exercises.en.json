@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-inheritance-ex-01",
+      "type": "python_code",
+      "title": "Inheritance, Overrides, and super",
+      "instructions": "Complete FeeOrder so it adds 3 to the Order total.",
+      "difficulty": "medium",
+      "starter_code": "class Order:\n    def total(self, price, quantity):\n        return price * quantity\nclass FeeOrder(Order):\n    def total(self, price, quantity):\n        pass  # TODO\nprint(FeeOrder().total(int(input()), int(input())))\n",
+      "hints": [
+        "Use super for the base result.",
+        "Add 3 to that result."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30\n2\n",
+      "public_examples": [
+        {
+          "stdin": "30\n2\n",
+          "stdout": "63\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-18-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "To filter groups by their number of orders, which clause do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HAVING"
+        },
+        {
+          "id": "b",
+          "text": "WHERE"
+        },
+        {
+          "id": "c",
+          "text": "LIMIT"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the techniques learned in SQL Basic.",
+      "options": [
+        {
+          "id": "a",
+          "text": "GROUP BY and HAVING"
+        },
+        {
+          "id": "b",
+          "text": "CASE WHEN"
+        },
+        {
+          "id": "c",
+          "text": "INNER JOIN"
+        },
+        {
+          "id": "d",
+          "text": "CAST and arithmetic"
+        }
+      ],
+      "hints": [],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-03",
+      "type": "matching",
+      "prompt": "Choose the tool for each request.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Find NULL emails"
+        },
+        {
+          "id": "l2",
+          "text": "Count orders per status"
+        },
+        {
+          "id": "l3",
+          "text": "Find the stock value"
+        },
+        {
+          "id": "l4",
+          "text": "Find the top 3"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "ORDER BY + LIMIT"
+        },
+        {
+          "id": "r2",
+          "text": "IS NULL"
+        },
+        {
+          "id": "r3",
+          "text": "Multiplying two columns"
+        },
+        {
+          "id": "r4",
+          "text": "GROUP BY + COUNT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-18-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Is a query that returns no rows always an SQL error?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-02",
+      "type": "multiple_select",
+      "prompt": "Which statements are true when working on SQL Basic exercises?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL must be checked with IS NULL"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY gives a clear order"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) skips rows with a NULL column"
+        },
+        {
+          "id": "d",
+          "text": "SELECT does not change the source data by itself"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-basic-18-ex-04",
+      "type": "matching",
+      "prompt": "Choose the main technique for each question.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Filter customers by name"
+        },
+        {
+          "id": "l2",
+          "text": "Count status groups"
+        },
+        {
+          "id": "l3",
+          "text": "Add a High / Low label"
+        },
+        {
+          "id": "l4",
+          "text": "Get the top N prices"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "CASE"
+        },
+        {
+          "id": "r2",
+          "text": "ORDER BY + LIMIT"
+        },
+        {
+          "id": "r3",
+          "text": "WHERE"
+        },
+        {
+          "id": "r4",
+          "text": "GROUP BY + COUNT"
+        }
+      ],
+      "hints": [
+        "Read each choice carefully before answering."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

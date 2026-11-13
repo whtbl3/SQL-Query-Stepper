@@ -1,0 +1,403 @@
+{
+  "unit": "basic-45",
+  "legacy": true,
+  "minutes": 3,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Yêu cầu ngoài đời thường gom nhiều ý trong một câu: *\"Cho tôi 3 khách hàng mang lại nhiều doanh thu nhất trong năm 2025, chỉ tính các đơn đã giao, và chỉ xét những khách đã đặt từ 2 đơn trở lên.\"* Nếu cố viết cả câu lệnh trong một lần, bạn rất dễ rối. Nhưng nếu đi theo từng bước, gần như không thể sai."
+      },
+      {
+        "text": "Bài này ghép mọi mảnh ghép của khóa Basic thành một câu `SELECT` hoàn chỉnh, và giới thiệu một quy trình 7 bước giúp bạn chuyển bất kỳ yêu cầu nào thành câu lệnh."
+      },
+      {
+        "heading": "Khung đầy đủ của câu SELECT"
+      },
+      {
+        "sql": "SELECT    cột_nhóm, HÀM_TỔNG_HỢP(...) AS ten\nFROM      bảng\nWHERE     điều_kiện_trên_dòng\nGROUP BY  cột_nhóm\nHAVING    điều_kiện_trên_nhóm\nORDER BY  ...\nLIMIT     n;",
+        "run": false
+      },
+      {
+        "text": "Thứ tự **viết** các mệnh đề là cố định như trên. Viết sai thứ tự, chẳng hạn đặt `ORDER BY` trước `HAVING`, sẽ gây lỗi cú pháp. Không phải câu lệnh nào cũng cần đủ mọi mệnh đề, nhưng những mệnh đề có mặt luôn phải theo đúng thứ tự này."
+      },
+      {
+        "heading": "Quy trình 7 bước"
+      },
+      {
+        "text": "Đọc yêu cầu, rồi lần lượt trả lời 7 câu hỏi:"
+      },
+      {
+        "text": "1. **Dữ liệu nằm ở bảng nào?** Đó là `FROM`.\n2. **Những dòng nào được tính?** Đó là `WHERE`.\n3. **Kết quả \"theo từng\" cái gì?** Đó là `GROUP BY`.\n4. **Những nhóm nào được giữ lại?** Đó là `HAVING`.\n5. **Cần hiển thị những cột nào?** Đó là `SELECT`.\n6. **Sắp xếp thế nào?** Đó là `ORDER BY`.\n7. **Lấy bao nhiêu dòng?** Đó là `LIMIT`."
+      },
+      {
+        "text": "Hãy để ý rằng thứ tự của các câu hỏi gần với thứ tự **xử lý** của câu lệnh, không phải thứ tự viết. Nghĩ theo thứ tự xử lý giúp bạn hiểu dữ liệu biến đổi qua từng bước."
+      },
+      {
+        "heading": "Áp dụng vào yêu cầu ở đầu bài"
+      },
+      {
+        "text": "1. Dữ liệu đơn hàng nằm ở bảng `orders`: `FROM orders`.\n2. Chỉ tính các đơn đã giao trong năm 2025: `WHERE status = 'delivered' AND order_date >= DATE '2025-01-01'`.\n3. Kết quả theo từng khách hàng: `GROUP BY customer_id`.\n4. Chỉ xét những khách có từ 2 đơn: `HAVING COUNT(*) >= 2`.\n5. Hiển thị mã khách, số đơn, doanh thu: `SELECT customer_id, COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu`.\n6. Doanh thu cao nhất trước: `ORDER BY doanh_thu DESC`.\n7. Lấy 3 khách: `LIMIT 3`."
+      },
+      {
+        "text": "Ghép lại theo đúng thứ tự viết:"
+      },
+      {
+        "sql": "SELECT customer_id, COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status = 'delivered'\n  AND order_date >= DATE '2025-01-01'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2\nORDER BY doanh_thu DESC\nLIMIT 3;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "so_don", "doanh_thu"],
+          ["9", "2", "10580"],
+          ["14", "2", "4070"],
+          ["1", "2", "3830"]
+        ],
+        "result": true
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "**Bước 1 – FROM orders.** Hệ thống lấy 38 đơn hàng."
+      },
+      {
+        "text": "**Bước 2 – WHERE.** Còn lại 13 đơn đã giao trong năm 2025:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["order_id", "customer_id", "total_amount"],
+          ["23", "1", "1890"],
+          ["32", "1", "1940"],
+          ["19", "2", "720"],
+          ["29", "2", "590"],
+          ["21", "3", "640"],
+          ["25", "4", "770"],
+          ["27", "6", "5990"],
+          ["28", "8", "470"],
+          ["20", "9", "1470"],
+          ["31", "9", "9110"],
+          ["24", "10", "810"],
+          ["26", "14", "1190"],
+          ["33", "14", "2880"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – GROUP BY customer_id.** 13 đơn được chia thành 9 nhóm khách hàng:"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nhom", "so_don", "doanh_thu"],
+          ["1", "2", "3830"],
+          ["2", "2", "1310"],
+          ["3", "1", "640"],
+          ["4", "1", "770"],
+          ["6", "1", "5990"],
+          ["8", "1", "470"],
+          ["9", "2", "10580"],
+          ["10", "1", "810"],
+          ["14", "2", "4070"]
+        ]
+      },
+      {
+        "text": "**Bước 4 – HAVING COUNT(\\*) >= 2.** Chỉ 4 nhóm có từ 2 đơn trở lên: khách 1, 2, 9 và 14."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["nhom", "so_don", "doanh_thu"],
+          ["1", "2", "3830"],
+          ["2", "2", "1310"],
+          ["9", "2", "10580"],
+          ["14", "2", "4070"]
+        ]
+      },
+      {
+        "text": "**Bước 5 và 6 – SELECT, ORDER BY doanh_thu DESC.** Bốn nhóm được sắp theo doanh thu giảm dần."
+      },
+      {
+        "text": "**Bước 7 – LIMIT 3.** Ba dòng đầu được giữ lại: khách 9, 14 và 1."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["customer_id", "so_don", "doanh_thu"],
+          ["9", "2", "10580"],
+          ["14", "2", "4070"],
+          ["1", "2", "3830"]
+        ]
+      },
+      {
+        "heading": "Mẹo kiểm tra từng phần"
+      },
+      {
+        "text": "Khi kết quả \"trông lạ\", đừng sửa mò. Hãy chạy lại từng phần của câu lệnh, đúng như các bước ở trên: trước hết chỉ `FROM` và `WHERE` với `SELECT *`, để xem những dòng nào được tính; rồi thêm `GROUP BY` và các hàm tổng hợp; cuối cùng mới thêm `HAVING`, `ORDER BY`, `LIMIT`. Lỗi gần như luôn lộ ra ở một bước cụ thể."
+      },
+      {
+        "heading": "Những lỗi hay gặp"
+      },
+      {
+        "text": "**Viết sai thứ tự mệnh đề.** `ORDER BY` trước `HAVING`, hay `LIMIT` trước `ORDER BY`, đều gây lỗi cú pháp."
+      },
+      {
+        "text": "**Sắp xếp theo cột không có trong nhóm.** Sau `GROUP BY customer_id`, sắp theo `order_date` sẽ báo lỗi, vì mỗi nhóm có nhiều ngày đặt khác nhau. Chỉ sắp theo cột nhóm, hàm tổng hợp, hoặc alias của chúng:"
+      },
+      {
+        "sql": "SELECT customer_id, SUM(total_amount) AS doanh_thu\nFROM orders\nGROUP BY customer_id\nORDER BY order_date;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: column \"order_date\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"order_date\") if the exact value of \"order_date\" is not important."
+      },
+      {
+        "text": "**Thêm DISTINCT vào câu đã có GROUP BY.** `SELECT DISTINCT customer_id, ... GROUP BY customer_id` là thừa: mỗi nhóm vốn đã là một dòng duy nhất."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Bạn đã có trong tay một câu `SELECT` đầy đủ, và một cách tư duy để viết nó:"
+      },
+      {
+        "text": "- thứ tự viết: `SELECT` → `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `ORDER BY` → `LIMIT`;\n- quy trình 7 bước: bảng nào, dòng nào, theo từng cái gì, nhóm nào, cột nào, sắp thế nào, lấy bao nhiêu;\n- khi kết quả lạ, chạy lại từng phần của câu lệnh theo thứ tự xử lý;\n- sau `GROUP BY`, chỉ sắp xếp theo cột nhóm và hàm tổng hợp."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Thứ tự **viết** nào đúng?",
+        "options": [
+          {
+            "text": "`SELECT … FROM … GROUP BY … WHERE … HAVING … ORDER BY … LIMIT …`",
+            "why": "D gần với thứ tự **xử lý**, không phải thứ tự viết."
+          },
+          {
+            "text": "`SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+            "correct": true,
+            "why": "D gần với thứ tự **xử lý**, không phải thứ tự viết."
+          },
+          {
+            "text": "`SELECT … FROM … WHERE … HAVING … GROUP BY … LIMIT … ORDER BY …`",
+            "why": "D gần với thứ tự **xử lý**, không phải thứ tự viết."
+          },
+          {
+            "text": "`FROM … WHERE … GROUP BY … HAVING … SELECT … ORDER BY … LIMIT …`",
+            "why": "D gần với thứ tự **xử lý**, không phải thứ tự viết."
+          }
+        ]
+      },
+      {
+        "question": "Yêu cầu: \"Mỗi phương thức thanh toán có bao nhiêu đơn **đã giao** trong năm 2024? Chỉ hiển thị phương thức có trên 3 đơn.\" Điều kiện \"trên 3 đơn\" đặt ở đâu?",
+        "options": [
+          {
+            "text": "`WHERE COUNT(*) > 3`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm."
+          },
+          {
+            "text": "`HAVING COUNT(*) > 3`",
+            "correct": true,
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm."
+          },
+          {
+            "text": "`GROUP BY COUNT(*) > 3`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm."
+          },
+          {
+            "text": "`LIMIT 3`",
+            "why": "Đây là điều kiện trên kết quả đếm của từng nhóm."
+          }
+        ]
+      },
+      {
+        "question": "Trong năm 2025, có 4 khách đặt từ 2 đơn đã giao trở lên, với doanh thu lần lượt là 10580 (khách 9), 4070 (khách 14), 3830 (khách 1) và 1310 (khách 2). Dòng **cuối cùng** của kết quả là khách nào?",
+        "sql": "SELECT customer_id, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status = 'delivered' AND order_date >= DATE '2025-01-01'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2\nORDER BY doanh_thu DESC\nLIMIT 2;",
+        "options": [
+          {
+            "text": "Khách 9",
+            "why": "Sắp giảm dần rồi lấy 2 dòng đầu: khách 9, rồi khách 14."
+          },
+          {
+            "text": "Khách 14",
+            "correct": true,
+            "why": "Sắp giảm dần rồi lấy 2 dòng đầu: khách 9, rồi khách 14."
+          },
+          {
+            "text": "Khách 1",
+            "why": "Sắp giảm dần rồi lấy 2 dòng đầu: khách 9, rồi khách 14."
+          },
+          {
+            "text": "Khách 2",
+            "why": "Sắp giảm dần rồi lấy 2 dòng đầu: khách 9, rồi khách 14."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["customer_id", "doanh_thu"], ["9", "10580"], ["14", "4070"]]
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào **báo lỗi**?",
+        "options": [
+          {
+            "text": "`SELECT customer_id, SUM(total_amount) AS dt FROM orders GROUP BY customer_id ORDER BY dt DESC;`",
+            "why": "`order_date` không phải cột nhóm, cũng không nằm trong hàm tổng hợp."
+          },
+          {
+            "text": "`SELECT customer_id, SUM(total_amount) AS dt FROM orders GROUP BY customer_id ORDER BY SUM(total_amount) DESC;`",
+            "why": "`order_date` không phải cột nhóm, cũng không nằm trong hàm tổng hợp."
+          },
+          {
+            "text": "`SELECT customer_id, SUM(total_amount) AS dt FROM orders GROUP BY customer_id ORDER BY order_date;`",
+            "correct": true,
+            "why": "`order_date` không phải cột nhóm, cũng không nằm trong hàm tổng hợp."
+          },
+          {
+            "text": "`SELECT customer_id, SUM(total_amount) AS dt FROM orders GROUP BY customer_id ORDER BY customer_id;`",
+            "why": "`order_date` không phải cột nhóm, cũng không nằm trong hàm tổng hợp."
+          }
+        ]
+      },
+      {
+        "question": "Trong quy trình 7 bước, câu hỏi \"Kết quả theo từng cái gì?\" tương ứng với mệnh đề nào?",
+        "options": [
+          {
+            "text": "`WHERE`",
+            "why": "Cụm từ \"theo từng…\" trong yêu cầu chính là dấu hiệu của `GROUP BY`."
+          },
+          {
+            "text": "`GROUP BY`",
+            "correct": true,
+            "why": "Cụm từ \"theo từng…\" trong yêu cầu chính là dấu hiệu của `GROUP BY`."
+          },
+          {
+            "text": "`ORDER BY`",
+            "why": "Cụm từ \"theo từng…\" trong yêu cầu chính là dấu hiệu của `GROUP BY`."
+          },
+          {
+            "text": "`SELECT`",
+            "why": "Cụm từ \"theo từng…\" trong yêu cầu chính là dấu hiệu của `GROUP BY`."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Phương thức thanh toán phổ biến năm 2024",
+        "task": [
+          {
+            "text": "Với các đơn **đã giao** đặt trong năm 2024, hiển thị 2 phương thức thanh toán có **nhiều đơn nhất**: `payment_method`, `so_don`, `doanh_thu`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT payment_method, COUNT(*) AS so_don, SUM(total_amount) AS doanh_thu\nFROM orders\nWHERE status = 'delivered'\n  AND order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\nGROUP BY payment_method\nORDER BY so_don DESC, payment_method\nLIMIT 2",
+        "ordered": true,
+        "names": ["payment_method", "so_don", "doanh_thu"],
+        "hint": "đi theo quy trình 7 bước; bài này không cần `HAVING`, và nên thêm khóa phụ khi sắp xếp.",
+        "result": {
+          "table": [
+            ["payment_method", "so_don", "doanh_thu"],
+            ["card", "6", "24480"],
+            ["cod", "6", "13300"]
+          ]
+        },
+        "preview": {
+          "columns": ["payment_method", "so_don", "doanh_thu"],
+          "rows": [["card", "4", "805"], ["bank", "2", "116"]],
+          "total": 2
+        },
+        "after": [
+          {
+            "text": "Đề bài hỏi \"nhiều đơn nhất\", nên sắp theo số đơn chứ không phải theo doanh thu."
+          }
+        ]
+      },
+      {
+        "title": "Danh mục có giá trung bình cao",
+        "task": [
+          {
+            "text": "Chỉ xét những sản phẩm **còn hàng**. Liệt kê các danh mục có giá trung bình trên 500: `category_id`, `so_sp`, `gia_tb` (làm tròn 1 chữ số), sắp `gia_tb` giảm dần."
+          }
+        ],
+        "tables": ["products"],
+        "reference": "SELECT category_id, COUNT(*) AS so_sp, ROUND(AVG(price), 1) AS gia_tb\nFROM products\nWHERE stock > 0\nGROUP BY category_id\nHAVING AVG(price) > 500\nORDER BY gia_tb DESC",
+        "ordered": true,
+        "names": ["category_id", "so_sp", "gia_tb"],
+        "hint": "\"còn hàng\" là điều kiện trên dòng; \"giá trung bình trên 500\" là điều kiện trên nhóm.",
+        "result": {
+          "table": [
+            ["category_id", "so_sp", "gia_tb"],
+            ["6", "2", "7490.0"],
+            ["8", "4", "937.5"],
+            ["7", "7", "711.4"]
+          ]
+        },
+        "preview": {
+          "columns": ["category_id", "so_sp", "gia_tb"],
+          "rows": [["5", "1", "599"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Ba danh mục thỏa điều kiện: 6, 8 và 7. Viết `HAVING stock > 0` sẽ báo lỗi, vì `stock` không phải cột nhóm. Còn nếu quên `WHERE stock > 0`, giá trung bình của danh mục 8 sẽ tính cả \"Chảo chống dính\" đã hết hàng."
+          }
+        ]
+      },
+      {
+        "title": "Khách hàng trung thành",
+        "task": [
+          {
+            "text": "Liệt kê những khách có **ít nhất 3 đơn không bị hủy** trong cả hai năm, kèm tổng tiền các đơn đó: `customer_id`, `so_don`, `tong_tien`. Sắp `so_don` giảm dần, rồi `tong_tien` giảm dần."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT customer_id, COUNT(*) AS so_don, SUM(total_amount) AS tong_tien\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY customer_id\nHAVING COUNT(*) >= 3\nORDER BY so_don DESC, tong_tien DESC",
+        "ordered": true,
+        "names": ["customer_id", "so_don", "tong_tien"],
+        "hint": "loại đơn hủy ở `WHERE`, rồi lọc nhóm bằng `HAVING COUNT(*) >= 3`.",
+        "result": {
+          "table": [
+            ["customer_id", "so_don", "tong_tien"],
+            ["1", "5", "5890"],
+            ["6", "4", "14310"],
+            ["4", "4", "10570"],
+            ["2", "4", "7870"],
+            ["3", "4", "4220"],
+            ["8", "3", "10290"],
+            ["10", "3", "8910"]
+          ]
+        },
+        "preview": {
+          "columns": ["customer_id", "so_don", "tong_tien"],
+          "rows": [["1", "3", "108"]],
+          "total": 1
+        },
+        "after": [
+          {
+            "text": "Có 7 khách hàng trung thành. Nếu quên loại đơn hủy, kết quả sẽ có 10 khách, thêm các khách 5, 7 và 9: họ đủ 3 đơn chỉ khi tính cả những đơn đã bị hủy."
+          }
+        ]
+      }
+    ]
+  }
+}

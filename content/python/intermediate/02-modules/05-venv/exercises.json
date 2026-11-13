@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-venv-ex-01",
+      "type": "python_code",
+      "title": "Môi trường ảo với venv",
+      "instructions": "Hai dòng nhập mô phỏng prefix và base_prefix. In virtual nếu khác nhau, base nếu giống nhau.",
+      "difficulty": "medium",
+      "starter_code": "prefix = input()\nbase_prefix = input()\npass  # TODO\n",
+      "hints": [
+        "So sánh hai dòng.",
+        "Chọn đúng nhãn."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "project/.venv\npython\n",
+      "public_examples": [
+        {
+          "stdin": "project/.venv\npython\n",
+          "stdout": "virtual\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "unit": "intermediate-15",
+  "legacy": true,
+  "minutes": 4,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Sắp đến Tết, đội marketing muốn gửi thiệp chúc mừng tới mọi đối tác của cửa hàng: cả khách hàng lẫn nhà cung cấp. Họ cần **một** danh sách duy nhất, gồm tên và thành phố của từng người nhận."
+      },
+      {
+        "text": "Vấn đề là hai nhóm này nằm ở hai bảng khác nhau, và không có khóa nào để `JOIN`: một khách hàng không \"thuộc về\" nhà cung cấp nào cả. Nhưng nghĩ kỹ thì bạn cũng không cần ghép cột theo chiều ngang như `JOIN`. Thứ bạn cần là **xếp chồng** các dòng theo chiều dọc: danh sách nhà cung cấp nối tiếp ngay bên dưới danh sách khách hàng. Đó là việc của các toán tử tập hợp, bắt đầu với `UNION`."
+      },
+      {
+        "heading": "JOIN ghép ngang, UNION xếp dọc"
+      },
+      {
+        "figure": "intermediate-15/join-va-union",
+        "alt": "JOIN đặt các cột của bảng B cạnh các cột của bảng A; UNION chồng các dòng của B dưới các dòng của A, hai bên cùng số cột và cột tương ứng cùng kiểu"
+      },
+      {
+        "text": "Hãy hình dung hai bảng kết quả như hai tờ giấy."
+      },
+      {
+        "text": "- `JOIN` đặt hai tờ **cạnh nhau**: mỗi dòng của kết quả có cột của cả hai bảng, và bạn cần một điều kiện để biết dòng nào ghép với dòng nào.\n- `UNION` đặt hai tờ **chồng lên nhau**: kết quả có các dòng của cả hai, nhưng số cột thì không đổi. Không cần điều kiện ghép nào, chỉ cần hai tờ có cùng \"khuôn\" cột."
+      },
+      {
+        "heading": "Cú pháp và quy tắc"
+      },
+      {
+        "sql": "SELECT cột_1, cột_2 FROM bảng_A\nUNION [ALL]\nSELECT cột_1, cột_2 FROM bảng_B\nORDER BY ...;",
+        "run": false
+      },
+      {
+        "text": "Mỗi vế là một câu `SELECT` hoàn chỉnh, có thể có `WHERE` riêng. Để xếp chồng được, chúng phải tuân theo vài quy tắc:"
+      },
+      {
+        "text": "- Hai câu `SELECT` phải có **cùng số cột**, và các cột tương ứng phải có kiểu dữ liệu **tương thích**.\n- Các cột được ghép **theo vị trí**, không theo tên: cột thứ nhất với cột thứ nhất, cột thứ hai với cột thứ hai.\n- Tên cột của kết quả lấy từ câu `SELECT` **đầu tiên**.\n- `ORDER BY`, nếu có, chỉ đặt **một lần ở cuối**, và áp dụng cho toàn bộ kết quả."
+      },
+      {
+        "heading": "UNION ALL: giữ mọi dòng"
+      },
+      {
+        "text": "Đây là danh sách gửi thiệp:"
+      },
+      {
+        "sql": "SELECT full_name AS ten, city, 'Khách hàng' AS loai FROM customers\nUNION ALL\nSELECT supplier_name, city, 'Nhà cung cấp' FROM suppliers\nORDER BY loai, ten;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ten", "city", "loai"],
+          ["Lê Văn Cường", "Đà Nẵng", "Khách hàng"],
+          ["Bùi Thị Hạnh", "Hà Nội", "Khách hàng"],
+          ["Dương Thị Lan", "Nha Trang", "Khách hàng"],
+          ["Hoàng  Minh Đức", "Cần Thơ", "Khách hàng"],
+          ["Hồ Văn Phát", "Cần Thơ", "Khách hàng"],
+          ["Kiều Thị Quyên", "Nha Trang", "Khách hàng"]
+        ],
+        "result": true,
+        "more": 15
+      },
+      {
+        "text": "15 khách hàng cộng 6 nhà cung cấp, đúng 21 dòng. Để ý cột thứ ba: mỗi vế gắn một **giá trị hằng** (`'Khách hàng'` hoặc `'Nhà cung cấp'`) để bạn biết mỗi dòng đến từ đâu. Đây là một mẹo rất hay dùng khi xếp chồng dữ liệu từ nhiều nguồn. Cũng để ý rằng vế thứ hai không cần alias: tên cột `ten`, `city`, `loai` đã được quyết định ở vế đầu."
+      },
+      {
+        "heading": "UNION: loại dòng trùng"
+      },
+      {
+        "text": "Giờ đội marketing muốn biết cửa hàng có đối tác ở **những thành phố nào**:"
+      },
+      {
+        "sql": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers\nORDER BY city;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city"],
+          ["Cần Thơ"],
+          ["Huế"],
+          ["Hà Nội"],
+          ["Hải Phòng"],
+          ["Nha Trang"],
+          ["TP. Hồ Chí Minh"],
+          ["Đà Nẵng"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Không có `ALL`, `UNION` sẽ **loại các dòng trùng** trên toàn bộ kết quả, giống như `DISTINCT`. 21 dòng thành phố được thu gọn còn 7: khách hàng ở 6 thành phố, nhà cung cấp ở 6 thành phố, trong đó có 5 thành phố chung."
+      },
+      {
+        "note": "**Lưu ý.** \"Trùng\" ở đây nghĩa là trùng **cả dòng**, tức là giống nhau ở mọi cột. Trong danh sách gửi thiệp, cột `loai` khác nhau giữa khách hàng và nhà cung cấp, nên dù dùng `UNION`, một khách hàng và một nhà cung cấp cùng tên, cùng thành phố vẫn là hai dòng khác nhau."
+      },
+      {
+        "heading": "Câu lệnh được xử lý như thế nào?"
+      },
+      {
+        "text": "Hãy xem lại câu lệnh tìm thành phố:"
+      },
+      {
+        "sql": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers\nORDER BY city;"
+      },
+      {
+        "text": "**Bước 1 – Vế thứ nhất: SELECT city FROM customers.** 15 dòng, có nhiều thành phố lặp lại."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city"],
+          ["Hà Nội"],
+          ["TP. Hồ Chí Minh"],
+          ["Đà Nẵng"],
+          ["Hà Nội"],
+          ["Cần Thơ"],
+          ["TP. Hồ Chí Minh"]
+        ],
+        "more": 9
+      },
+      {
+        "text": "**Bước 2 – Vế thứ hai: SELECT city FROM suppliers.** 6 dòng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city"],
+          ["Hà Nội"],
+          ["TP. Hồ Chí Minh"],
+          ["Đà Nẵng"],
+          ["Cần Thơ"],
+          ["Huế"],
+          ["Hải Phòng"]
+        ]
+      },
+      {
+        "text": "**Bước 3 – UNION.** Hai kết quả được xếp chồng thành 21 dòng, rồi các dòng giống nhau được gộp làm một. Còn lại 7 thành phố."
+      },
+      {
+        "text": "**Bước 4 – ORDER BY city.** Sắp xếp được áp dụng cho kết quả cuối cùng, sau khi đã xếp chồng."
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["city"],
+          ["Cần Thơ"],
+          ["Huế"],
+          ["Hà Nội"],
+          ["Hải Phòng"],
+          ["Nha Trang"],
+          ["TP. Hồ Chí Minh"],
+          ["Đà Nẵng"]
+        ]
+      },
+      {
+        "heading": "Chọn UNION hay UNION ALL?"
+      },
+      {
+        "text": "Nguyên tắc rất đơn giản:"
+      },
+      {
+        "text": "- Cần một danh sách **không trùng lặp**: dùng `UNION`.\n- Các vế chắc chắn không trùng nhau, hoặc bạn **cần** giữ mọi dòng để đếm hay cộng: dùng `UNION ALL`. Nó cũng nhanh hơn, vì hệ thống không phải tìm và loại dòng trùng."
+      },
+      {
+        "text": "Trường hợp thứ hai quan trọng hơn bạn tưởng. Giả sử bạn xếp chồng tổng tiền các đơn năm 2024 với tổng tiền các đơn năm 2025, rồi định cộng chúng lại:"
+      },
+      {
+        "sql": "SELECT total_amount FROM orders WHERE order_date < DATE '2025-01-01'\nUNION\nSELECT total_amount FROM orders WHERE order_date >= DATE '2025-01-01'\nORDER BY total_amount;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [["total_amount"], ["150"], ["450"], ["470"]],
+        "result": true,
+        "more": 27
+      },
+      {
+        "text": "Có 38 đơn, nhưng kết quả chỉ có 30 dòng. Nhiều đơn khác nhau có **cùng** số tiền, chẳng hạn đơn 4 và đơn 9 đều là 740, và `UNION` coi chúng là trùng, nên chỉ giữ một. Nếu cộng danh sách này, bạn sẽ được 69400, trong khi tổng thật là 90310. Khi số liệu sẽ được đếm hoặc cộng, hãy luôn dùng `UNION ALL`."
+      },
+      {
+        "heading": "Những lỗi hay gặp"
+      },
+      {
+        "text": "**Khác số cột.** Hai vế phải có cùng số cột, nếu không câu lệnh báo lỗi:"
+      },
+      {
+        "sql": "SELECT city, full_name FROM customers\nUNION\nSELECT city FROM suppliers;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Binder Error: Set operations can only apply to expressions with the same number of result columns"
+      },
+      {
+        "text": "**Đảo thứ tự cột.** Lỗi này nguy hiểm hơn, vì nó **không** báo lỗi. Các cột được ghép theo vị trí, nên nếu vế thứ hai viết thành phố trước tên, thì cột `ten` của kết quả sẽ chứa tên thành phố:"
+      },
+      {
+        "sql": "SELECT full_name AS ten, city FROM customers WHERE city = 'Đà Nẵng'\nUNION ALL\nSELECT city, supplier_name FROM suppliers WHERE city = 'Đà Nẵng'\nORDER BY ten;"
+      },
+      {
+        "text": "**Kết quả:**"
+      },
+      {
+        "table": [
+          ["ten", "city"],
+          ["Lê Văn Cường", "Đà Nẵng"],
+          ["Ngô Quốc Khánh", "Đà Nẵng"],
+          ["Đà Nẵng", "Gia dụng An Phú"]
+        ],
+        "result": true
+      },
+      {
+        "text": "Dòng cuối có `ten` là \"Đà Nẵng\" và `city` là \"Gia dụng An Phú\". Hệ thống không thể biết bạn viết nhầm, vì cả hai cột đều là chuỗi."
+      },
+      {
+        "text": "**Đặt ORDER BY ở vế đầu.** `ORDER BY` chỉ được đặt một lần, ở cuối toàn bộ câu lệnh. Đặt nó trước `UNION` sẽ gây lỗi cú pháp:"
+      },
+      {
+        "sql": "SELECT city FROM customers ORDER BY city\nUNION\nSELECT city FROM suppliers;",
+        "fails": true
+      },
+      {
+        "text": "**Lỗi**"
+      },
+      {
+        "plain": "Parser Error: syntax error at or near \"UNION\""
+      },
+      {
+        "note": "**Trên các hệ khác.** Khi hai cột tương ứng khác kiểu, chẳng hạn một vế là số và vế kia là chuỗi, môi trường học tự chuyển cả hai sang chuỗi, còn PostgreSQL báo lỗi vì không ghép được hai kiểu. Hãy giữ các cột tương ứng cùng kiểu, hoặc dùng `CAST` tường minh như bạn đã học ở bài B28."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "`UNION` và `UNION ALL` giúp bạn gom dữ liệu từ nhiều nguồn vào một danh sách:"
+      },
+      {
+        "text": "- `JOIN` ghép cột theo chiều ngang; `UNION` xếp chồng dòng theo chiều dọc;\n- hai vế phải có cùng số cột, kiểu tương thích; cột được ghép theo vị trí, tên cột lấy từ vế đầu;\n- `ORDER BY` chỉ đặt một lần ở cuối, áp dụng cho toàn bộ kết quả;\n- `UNION` loại các dòng trùng nhau ở mọi cột; `UNION ALL` giữ nguyên mọi dòng và chạy nhanh hơn;\n- khi cần đếm hoặc cộng, hãy dùng `UNION ALL` để không mất những dòng có giá trị giống nhau;\n- thêm một cột hằng vào mỗi vế để biết mỗi dòng đến từ đâu."
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Có 15 khách hàng và 6 nhà cung cấp. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT city FROM customers\nUNION ALL\nSELECT city FROM suppliers;",
+        "options": [
+          {
+            "text": "6",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "7",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "15",
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          },
+          {
+            "text": "21",
+            "correct": true,
+            "why": "`UNION ALL` giữ mọi dòng: 15 + 6 = 21."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [["city"], ["Hà Nội"], ["TP. Hồ Chí Minh"], ["Đà Nẵng"]],
+            "more": 18
+          }
+        ]
+      },
+      {
+        "question": "Khách hàng ở 6 thành phố, nhà cung cấp ở 6 thành phố, trong đó có 5 thành phố chung. Câu lệnh sau trả về bao nhiêu dòng?",
+        "sql": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers;",
+        "options": [
+          {
+            "text": "5",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "7",
+            "correct": true,
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "12",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          },
+          {
+            "text": "21",
+            "why": "`UNION` loại trùng, nên mỗi thành phố chỉ xuất hiện một lần: 6 + 6 − 5 = 7."
+          }
+        ],
+        "after": [
+          {
+            "text": "**Kết quả:**"
+          },
+          {
+            "table": [
+              ["city"],
+              ["Hà Nội"],
+              ["TP. Hồ Chí Minh"],
+              ["Đà Nẵng"],
+              ["Cần Thơ"],
+              ["Hải Phòng"],
+              ["Nha Trang"],
+              ["Huế"]
+            ]
+          }
+        ]
+      },
+      {
+        "question": "Trong kết quả của câu lệnh sau, cột duy nhất có tên là gì?",
+        "sql": "SELECT full_name AS ten FROM customers\nUNION ALL\nSELECT supplier_name AS nha_cung_cap FROM suppliers;",
+        "options": [
+          {
+            "text": "`ten`",
+            "correct": true,
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "`nha_cung_cap`",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "`full_name`",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          },
+          {
+            "text": "Câu lệnh báo lỗi vì hai alias khác nhau",
+            "why": "Tên cột của kết quả lấy từ câu `SELECT` đầu tiên; alias ở vế sau bị bỏ qua."
+          }
+        ]
+      },
+      {
+        "question": "Bạn muốn **cộng** tổng tiền các đơn năm 2024 và năm 2025 bằng cách xếp chồng hai danh sách `total_amount`. Nên dùng toán tử nào?",
+        "options": [
+          {
+            "text": "`UNION`, vì nó loại được dữ liệu trùng",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "`UNION ALL`, vì hai đơn khác nhau có thể có cùng số tiền",
+            "correct": true,
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "`JOIN`",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          },
+          {
+            "text": "Dùng toán tử nào cũng cho cùng tổng",
+            "why": "`UNION` coi hai đơn cùng 740 là \"trùng\" và chỉ giữ một, làm tổng bị hụt."
+          }
+        ]
+      },
+      {
+        "question": "Câu lệnh nào viết đúng?",
+        "options": [
+          {
+            "text": "`SELECT city FROM customers ORDER BY city UNION SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`SELECT city FROM customers UNION SELECT city FROM suppliers ORDER BY city;`",
+            "correct": true,
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`SELECT city FROM customers UNION ORDER BY city SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          },
+          {
+            "text": "`ORDER BY city SELECT city FROM customers UNION SELECT city FROM suppliers;`",
+            "why": "`ORDER BY` đặt một lần ở cuối, sau vế cuối cùng, và sắp xếp toàn bộ kết quả."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Thành phố có đối tác",
+        "task": [
+          {
+            "text": "Liệt kê các thành phố có khách hàng **hoặc** nhà cung cấp, mỗi thành phố một lần, sắp tăng dần."
+          }
+        ],
+        "tables": ["customers", "suppliers"],
+        "reference": "SELECT city FROM customers\nUNION\nSELECT city FROM suppliers\nORDER BY city",
+        "ordered": true,
+        "names": [],
+        "hint": "hai câu `SELECT city`, và kết quả cần loại trùng.",
+        "result": {
+          "table": [
+            ["city"],
+            ["Cần Thơ"],
+            ["Huế"],
+            ["Hà Nội"],
+            ["Hải Phòng"],
+            ["Nha Trang"],
+            ["TP. Hồ Chí Minh"],
+            ["Đà Nẵng"]
+          ]
+        },
+        "preview": {
+          "columns": ["city"],
+          "rows": [["Austin"], ["Boston"], ["Chicago"], ["New York"], ["San Francisco"]],
+          "total": 5
+        },
+        "after": [
+          {
+            "text": "Có 7 thành phố. Nếu dùng `UNION ALL`, bạn sẽ nhận được 21 dòng với nhiều thành phố lặp lại."
+          }
+        ]
+      },
+      {
+        "title": "Danh bạ điện thoại chung",
+        "task": [
+          {
+            "text": "Lập một danh bạ gồm khách hàng, nhà cung cấp và nhân viên **có số điện thoại**: `ten`, `phone`, `loai` (`'Khách hàng'`, `'Nhà cung cấp'` hoặc `'Nhân viên'`). Sắp theo `loai`, rồi theo `ten`."
+          }
+        ],
+        "tables": ["employees", "customers", "suppliers"],
+        "reference": "SELECT full_name AS ten, phone, 'Khách hàng' AS loai\nFROM customers\nWHERE phone IS NOT NULL\nUNION ALL\nSELECT supplier_name, phone, 'Nhà cung cấp'\nFROM suppliers\nWHERE phone IS NOT NULL\nUNION ALL\nSELECT full_name, phone, 'Nhân viên'\nFROM employees\nWHERE phone IS NOT NULL\nORDER BY loai, ten",
+        "ordered": true,
+        "names": ["ten", "phone", "loai"],
+        "hint": "ba câu `SELECT`, mỗi câu có `WHERE` riêng. Ba nhóm khác nhau thì có cần loại trùng không?",
+        "result": {
+          "table": [
+            ["ten", "phone", "loai"],
+            ["Bùi Thị Hạnh", "0934567812", "Khách hàng"],
+            ["Dương Thị Lan", "0945678123", "Khách hàng"],
+            ["Hoàng  Minh Đức", "0978123456", "Khách hàng"],
+            ["Hồ Văn Phát", "0967812345", "Khách hàng"],
+            ["Kiều Thị Quyên", "0978901234", "Khách hàng"],
+            ["Lâm Văn Sơn", "0989012345", "Khách hàng"],
+            ["Nguyễn Văn An", "0901234567", "Khách hàng"],
+            ["Ngô Quốc Khánh", "0923456781", "Khách hàng"]
+          ],
+          "more": 22
+        },
+        "preview": {
+          "columns": ["ten", "phone", "loai"],
+          "rows": [
+            ["Alice Carter", "555-1001", "Khách hàng"],
+            ["DANA LEE ", "555-1004", "Khách hàng"],
+            ["Evan  Brooks", "555-1005", "Khách hàng"],
+            ["bob martin", "555-1002", "Khách hàng"],
+            ["Bolt Electronics", "555-0202", "Nhà cung cấp"],
+            ["Linen & Co.", "555-0204", "Nhà cung cấp"],
+            ["Northwind Apparel", "555-0201", "Nhà cung cấp"],
+            ["Ada Lovelace", "555-0103", "Nhân viên"],
+            ["Ben Ortiz", "555-0105", "Nhân viên"],
+            ["Grace Hopper", "555-0101", "Nhân viên"],
+            ["Henry Ford", "555-0102", "Nhân viên"],
+            ["Lucy Grant", "555-0104", "Nhân viên"],
+            ["Sam Patel", "555-0106", "Nhân viên"]
+          ],
+          "total": 13
+        },
+        "after": [
+          {
+            "text": "Danh bạ có 30 dòng: 12 khách hàng, 5 nhà cung cấp và 13 nhân viên. `UNION` có thể nối nhiều hơn hai vế; mỗi vế lọc riêng những người có số điện thoại, còn `ORDER BY` vẫn chỉ đặt một lần ở cuối."
+          }
+        ]
+      },
+      {
+        "title": "Đơn hàng cần chú ý",
+        "task": [
+          {
+            "text": "Bộ phận chăm sóc khách hàng cần danh sách những đơn cần chú ý, gồm hai loại: đơn **đã hủy** (lý do `'đã hủy'`), và đơn **chưa giao** (`pending` hoặc `shipping`) đặt **trước ngày 21/12/2025** (lý do `'chờ lâu'`). Hiển thị `order_id`, `order_date`, `ly_do`, sắp theo `order_id`."
+          }
+        ],
+        "tables": ["orders"],
+        "reference": "SELECT order_id, order_date, 'đã hủy' AS ly_do\nFROM orders\nWHERE status = 'cancelled'\nUNION ALL\nSELECT order_id, order_date, 'chờ lâu'\nFROM orders\nWHERE status IN ('pending', 'shipping')\n  AND order_date < DATE '2025-12-21'\nORDER BY order_id",
+        "ordered": true,
+        "names": ["order_id", "order_date", "ly_do"],
+        "hint": "mỗi loại là một câu `SELECT` với một cột hằng cho lý do.",
+        "result": {
+          "table": [
+            ["order_id", "order_date", "ly_do"],
+            ["6", "2024-03-21", "đã hủy"],
+            ["12", "2024-07-19", "đã hủy"],
+            ["22", "2025-04-04", "đã hủy"],
+            ["30", "2025-09-27", "đã hủy"],
+            ["34", "2025-11-28", "chờ lâu"],
+            ["35", "2025-12-05", "chờ lâu"],
+            ["36", "2025-12-18", "chờ lâu"]
+          ]
+        },
+        "preview": {
+          "columns": ["order_id", "order_date", "ly_do"],
+          "rows": [
+            ["6", "2024-06-07", "đã hủy"],
+            ["9", "2024-11-28", "chờ lâu"],
+            ["10", "2024-12-18", "chờ lâu"]
+          ],
+          "total": 3
+        },
+        "after": [
+          {
+            "text": "Có 7 đơn: 4 đơn đã hủy và 3 đơn chờ lâu. Bạn cũng có thể lọc đúng 7 đơn này bằng một câu lệnh với `OR`, nhưng khi đó kết quả không cho biết **vì sao** mỗi đơn được chọn. Cột hằng trong `UNION ALL` giải quyết điều đó; ở bài I31, bạn sẽ học thêm `CASE`, một cách khác để gắn nhãn cho từng dòng."
+          }
+        ]
+      }
+    ]
+  }
+}

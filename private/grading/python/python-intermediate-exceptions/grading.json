@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-exceptions",
+  "exercises": {
+    "python-intermediate-exceptions-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "2\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "two\n",
+          "expected_stdout": "invalid\n"
+        },
+        {
+          "stdin": "-2\n",
+          "expected_stdout": "invalid\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Đặt int trong try. Dùng raise khi giá trị âm."
+      },
+      "explanation_en": {
+        "summary": "Place int in try. Raise an error for negative values."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-exceptions-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "-2 là văn bản số hợp lệ.",
+      "explanation_en": "-2 is valid integer text.",
+      "wrong_option_reasons": {
+        "b": "Quy tắc không âm cần kiểm tra riêng.",
+        "c": "Chuỗi đã được đọc trước phép chuyển."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Nonnegativity is a separate check.",
+        "c": "Conversion operates on already-read text."
+      }
+    }
+  }
+}

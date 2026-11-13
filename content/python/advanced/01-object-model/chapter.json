@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-object-model",
+  "title": "Mô hình đối tượng Python",
+  "title_en": "Python’s Object Model",
+  "description": "Theo dõi tham chiếu và thiết kế hành vi của đối tượng.",
+  "description_en": "Trace references and design object behavior.",
+  "order": 1,
+  "prerequisites": [
+    "python-intermediate-project-sales-report"
+  ],
+  "lessons": [
+    "01-references-copying",
+    "02-properties",
+    "03-special-methods",
+    "04-duck-typing"
+  ]
+}

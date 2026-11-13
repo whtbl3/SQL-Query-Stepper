@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-composition-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What can change the output while keeping Report?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The supplied formatter"
+        },
+        {
+          "id": "b",
+          "text": "All price calculations"
+        },
+        {
+          "id": "c",
+          "text": "The int type name"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

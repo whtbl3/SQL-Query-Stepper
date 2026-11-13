@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-decorators",
+  "title": "Closure và decorator",
+  "title_en": "Closures and Decorators",
+  "description": "Dùng hàm như dữ liệu và bọc hành vi.",
+  "description_en": "Use functions as values and wrap behavior.",
+  "order": 4,
+  "prerequisites": [
+    "python-advanced-text-bytes"
+  ],
+  "lessons": [
+    "10-closures",
+    "11-decorators"
+  ]
+}

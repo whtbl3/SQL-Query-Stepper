@@ -58,3 +58,23 @@ def test_list_tables_shows_types_and_rows_in_order():
             "rows": [[2, True], [1, None]],
         }
     ]
+
+
+def test_duckdb_decides_whether_a_query_is_valid_and_its_error_is_duckdbs():
+    """A query the Stepper's parser would accept but DuckDB rejects (HAVING before GROUP
+    BY) fails with DuckDB's own message, about the query as written (spec 047)."""
+    import duckdb
+    import pytest
+
+    from sqlstepper.steps import build_steps
+
+    engine = Engine()
+    engine.load_table("customers", ["city"], [["Hue"], ["Hue"], ["Hanoi"]])
+    with pytest.raises(duckdb.Error, match="syntax error"):
+        build_steps(
+            engine, "SELECT city, COUNT(*) FROM customers HAVING COUNT(*) >= 2 GROUP BY city"
+        )
+    with pytest.raises(duckdb.Error) as found:
+        build_steps(engine, "SELECT fullname FROM customers")
+    assert "__rid" not in str(found.value)
+    assert build_steps(engine, "SELECT city FROM customers;")[-1].rows

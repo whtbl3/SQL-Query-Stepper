@@ -50,6 +50,8 @@
   --font-display: "Newsreader", ui-serif, Georgia, serif;
   --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-code: "Geist Mono", ui-monospace, monospace;
+  /* SQL itself (the editor and every block of code) sets in JetBrains Mono. */
+  --font-sql: "JetBrains Mono", "Geist Mono", ui-monospace, monospace;
   --font-sans: var(--font-body);
   --font-outlier: var(--font-code);
 

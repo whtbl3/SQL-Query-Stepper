@@ -1,0 +1,337 @@
+{
+  "unit": "basic-01",
+  "minutes": 5,
+  "learn": {
+    "blocks": [
+      {
+        "text": "Hãy hình dung một cửa hàng quần áo nhỏ vừa khai trương. Những ngày đầu, chủ cửa hàng ghi mọi đơn hàng vào một cuốn sổ: ngày bán, tên khách, món hàng, số tiền. Vài tháng sau, cuốn sổ kín trang, chị chuyển sang ghi bằng file bảng tính trên máy. Rồi cửa hàng mở bán online, thuê thêm ba nhân viên, mỗi ngày có hàng trăm đơn. Một hôm, chị muốn biết: *\"Tháng trước, khách nào mua nhiều nhất?\"* Và chị nhận ra rằng để trả lời câu hỏi tưởng chừng đơn giản ấy, mình phải lục lại hàng chục file, mỗi file lại do một người ghi theo một kiểu khác nhau."
+      },
+      {
+        "text": "Câu chuyện này không hề hiếm. Mỗi ngày có thêm rất nhiều dữ liệu mới, và điều quan trọng không chỉ là *giữ* được dữ liệu, mà là giữ cho nó **ngăn nắp, an toàn, và tìm lại được ngay khi cần**. Đó chính là việc mà database được sinh ra để làm."
+      },
+      {
+        "heading": "Database"
+      },
+      {
+        "text": "**Database** (cơ sở dữ liệu) là một tập hợp dữ liệu được tổ chức theo một cấu trúc xác định, để máy tính có thể lưu trữ, tìm kiếm và cập nhật một cách nhanh chóng."
+      },
+      {
+        "text": "Điểm mấu chốt nằm ở chữ *cấu trúc*. Một file thông thường có thể có cấu trúc, cũng có thể không. Chẳng hạn, đây là một file ghi chú công việc:"
+      },
+      {
+        "plain": "Mon: call supplier Northwind Apparel\nTue - check T-shirt stock (urgent!)\nsend the quote to Alice before Thu"
+      },
+      {
+        "text": "Với chúng ta, file này khá dễ hiểu: mỗi dòng là một việc cần làm. Nhưng với máy tính, nó chỉ là một chuỗi ký tự. Máy không biết đâu là ngày, đâu là nội dung, việc nào gấp. Muốn tìm \"những việc có hạn trong tuần này\", bạn phải viết riêng một chương trình đọc từng dòng và đoán xem người viết đã ghi theo kiểu gì."
+      },
+      {
+        "text": "Database thì khác. Dữ liệu được sắp xếp theo một khuôn mẫu đã khai báo trước, ví dụ một bảng với các cột rõ ràng:"
+      },
+      {
+        "table": [
+          ["due_date", "task", "priority"],
+          ["2025-12-01", "Call supplier Northwind Apparel", "normal"],
+          ["2025-12-02", "Check T-shirt stock", "urgent"],
+          ["2025-12-04", "Send the quote to Alice", "normal"]
+        ]
+      },
+      {
+        "text": "Mỗi cột chứa một loại thông tin, mỗi dòng là một việc. Nhờ vậy, câu hỏi \"việc gấp nào có hạn trước ngày 03/12?\" được trả lời gần như ngay lập tức, kể cả khi danh sách có cả triệu dòng."
+      },
+      {
+        "note": "**Bạn có biết?** Bên trong, database thường không lưu dữ liệu dưới dạng văn bản để con người đọc, mà dưới dạng nhị phân, được nén và sắp xếp sao cho máy tính đọc ghi nhanh nhất. Bạn không mở một file database bằng trình soạn thảo văn bản như cách mở một file ghi chú."
+      },
+      {
+        "heading": "Hệ quản trị cơ sở dữ liệu"
+      },
+      {
+        "figure": "basic-01/fig-02-dbms-trung-gian",
+        "alt": "Ba người dùng ở cửa hàng, kho và nơi khác gửi câu lệnh SQL tới DBMS; DBMS kiểm tra quyền và tính hợp lệ, đọc ghi kho dữ liệu nhị phân đã khóa, rồi trả bảng kết quả về cho người dùng"
+      },
+      {
+        "text": "Nếu dữ liệu được lưu ở dạng chỉ máy tính hiểu, vậy ai đọc và ghi nó cho đúng? Đó là việc của một phần mềm gọi là **hệ quản trị cơ sở dữ liệu** (Database Management System, viết tắt là **DBMS**)."
+      },
+      {
+        "text": "DBMS là người trung gian giữa bạn và dữ liệu. Bạn không trực tiếp mở và sửa các file dữ liệu; bạn gửi yêu cầu cho DBMS, chẳng hạn *\"cho tôi danh sách đơn hàng tháng 11\"*, và DBMS lo phần còn lại: dữ liệu nằm ở đâu, đọc theo cách nào cho nhanh, rồi trả kết quả về cho bạn. DBMS cũng là người gác cổng: nó kiểm tra bạn có được phép xem dữ liệu đó không, và dữ liệu bạn ghi vào có hợp lệ không."
+      },
+      {
+        "text": "Một số DBMS phổ biến mà bạn sẽ hay nghe tên: MySQL, PostgreSQL, Microsoft SQL Server, Oracle, SQLite. Môi trường học trong app này cũng là một DBMS."
+      },
+      {
+        "text": "Để \"nói chuyện\" với DBMS, bạn dùng một ngôn ngữ gọi là **SQL** (Structured Query Language). Điều thú vị của SQL là bạn chỉ cần **mô tả kết quả mình muốn có**, chứ không cần chỉ ra từng bước để lấy nó. DBMS sẽ tự tìm cách thực hiện hiệu quả nhất."
+      },
+      {
+        "note": "**Một ngôn ngữ, nhiều hệ quản trị.** Mỗi DBMS có vài điểm riêng, nhưng hầu hết các hệ quản trị cơ sở dữ liệu quan hệ đều tuân theo chuẩn SQL. Vì vậy, những gì bạn học trong khóa này dùng được trên hầu hết các hệ. Ở chỗ nào các hệ làm khác nhau, bài học sẽ ghi chú rõ."
+      },
+      {
+        "text": "Nếu đã biết một ngôn ngữ lập trình như Python hay Java, bạn cũng có thể làm việc với database thông qua thư viện của ngôn ngữ đó. Nhưng bên dưới, các thư viện ấy vẫn gửi câu lệnh SQL tới DBMS, nên hiểu SQL giúp bạn biết chính xác chuyện gì đang diễn ra."
+      },
+      {
+        "heading": "Bảng, dòng và cột"
+      },
+      {
+        "text": "Phần lớn database ngày nay là **database quan hệ** (relational database): dữ liệu được lưu trong các **bảng**, giống như bảng công việc ở trên."
+      },
+      {
+        "text": "- Mỗi **bảng** chứa một loại đối tượng: khách hàng, sản phẩm, đơn hàng…\n- Mỗi **dòng** (row) là một đối tượng cụ thể: một khách hàng, một sản phẩm.\n- Mỗi **cột** (column) là một thuộc tính của đối tượng: tên, giá, ngày đặt hàng… Mỗi cột có một kiểu dữ liệu xác định; ví dụ, cột ngày chỉ nhận giá trị là ngày."
+      },
+      {
+        "text": "Một database thường gồm nhiều bảng có liên quan với nhau. Database của khóa học này mô phỏng một cửa hàng với 10 bảng, và bạn sẽ làm quen với chúng ở bài tiếp theo."
+      },
+      {
+        "heading": "Vì sao không dùng file thông thường?"
+      },
+      {
+        "text": "Đến đây, có thể bạn đang nghĩ: học thêm một ngôn ngữ mới khá tốn công, sao không cứ dùng file như trước?"
+      },
+      {
+        "text": "Với vài chục dòng dữ liệu, file vẫn ổn. Nhưng khi dữ liệu lớn dần, database mang lại những thứ mà file không làm được."
+      },
+      {
+        "text": "**Tìm kiếm nhanh.** Database biết rõ dữ liệu của mình được tổ chức thế nào và giữ thêm các thông tin hỗ trợ việc tìm kiếm. Nhờ đó, nó không phải đọc lần lượt từng dòng để tìm thứ bạn cần."
+      },
+      {
+        "note": "**Lược đồ** (schema) mô tả cách dữ liệu được tổ chức: có những bảng nào, mỗi bảng có những cột nào, kiểu dữ liệu gì, các bảng liên quan với nhau ra sao.\n\n**Siêu dữ liệu** (metadata) là \"dữ liệu về dữ liệu\": cấu trúc, số lượng dòng, thống kê về các giá trị… DBMS dùng chúng để chọn cách tìm nhanh nhất."
+      },
+      {
+        "text": "**Truy cập từ nhiều nơi.** Database thường chạy trên một máy chủ. Nhân viên ở cửa hàng, ở kho, hay đang đi công tác đều làm việc trên **cùng một** nguồn dữ liệu, thay vì mỗi người giữ một bản sao file riêng."
+      },
+      {
+        "text": "**Phân quyền.** Bạn có thể cho nhân viên kho xem số lượng tồn kho nhưng không xem được bảng lương, cho kế toán xem doanh thu nhưng không được sửa đơn hàng."
+      },
+      {
+        "heading": "Dữ liệu luôn đúng và an toàn"
+      },
+      {
+        "figure": "basic-01/fig-04-hai-nguoi-cung-sua",
+        "alt": "Hai làn thời gian so sánh. Với file: tồn kho 100, nhân viên A bán 2 còn 98, nhân viên B nhập 50 thành 150, B lưu sau đè lên A, kết quả 150 là sai. Với DBMS: 100 thành 98 rồi thành 148, kết quả đúng"
+      },
+      {
+        "text": "Một trong những điểm mạnh nhất của DBMS là giữ cho dữ liệu **nhất quán**, tức là luôn tuân theo các quy tắc đã đặt ra."
+      },
+      {
+        "text": "**Quy tắc được kiểm tra tự động.** DBMS không tự biết thế nào là đúng, nhưng khi bạn khai báo quy tắc (giá sản phẩm không được âm, mỗi khách hàng có một mã riêng không trùng, ngày đặt hàng phải là một ngày có thật…), nó sẽ từ chối mọi dữ liệu vi phạm, bất kể ai là người nhập."
+      },
+      {
+        "text": "**Nhiều người cùng sửa một lúc.** Giả sử hai nhân viên cùng mở file tồn kho. Người thứ nhất ghi \"đã bán 2 áo thun\", người thứ hai ghi \"nhập thêm 50 áo thun\", rồi cả hai cùng lưu. Với file thông thường, **ai lưu sau thì người đó thắng**: một trong hai thay đổi biến mất, số tồn kho bị sai mà không ai hay biết. DBMS thì tách biệt thao tác của từng người và xử lý xung đột theo quy tắc, nên không thay đổi nào bị mất."
+      },
+      {
+        "text": "**Sao lưu và khôi phục.** Nếu một file bị hỏng hoặc lỡ tay xóa nhầm, dữ liệu có thể mất vĩnh viễn. Với DBMS, bạn có thể sao lưu định kỳ và khôi phục dữ liệu về thời điểm trước khi sự cố xảy ra."
+      },
+      {
+        "note": "Về lý thuyết, bạn hoàn toàn có thể tự viết chương trình làm tất cả những việc trên. Nhưng các DBMS đã được hàng triệu người kiểm nghiệm qua hàng chục năm, nên trước hết, hãy học cách dùng chúng thật tốt."
+      },
+      {
+        "heading": "Kết luận"
+      },
+      {
+        "text": "Làm quen với database đòi hỏi một chút công sức lúc đầu, nhưng đổi lại, bạn có trong tay những công cụ mà file thông thường không thể mang lại. Với database và DBMS, bạn có thể:"
+      },
+      {
+        "text": "- lưu trữ, tìm kiếm và cập nhật dữ liệu theo một cấu trúc rõ ràng;\n- tìm thấy thông tin cần thiết gần như ngay lập tức, kể cả với dữ liệu rất lớn;\n- làm việc trên cùng một nguồn dữ liệu từ nhiều nơi;\n- giới hạn mỗi người chỉ được xem và sửa phần dữ liệu của mình;\n- để nhiều người cùng cập nhật mà không mất dữ liệu;\n- tự động kiểm tra các quy tắc để dữ liệu luôn đúng;\n- sao lưu và khôi phục khi có sự cố."
+      },
+      {
+        "text": "Trong một thế giới vận hành bằng dữ liệu, đây là những khả năng vô cùng quý giá. Chào mừng bạn đến với SQL!"
+      }
+    ]
+  },
+  "quiz": {
+    "questions": [
+      {
+        "question": "Điểm khác biệt quan trọng nhất giữa một database và một file thông thường là gì?",
+        "options": [
+          {
+            "text": "Database luôn lớn hơn file thông thường",
+            "why": "Cấu trúc là điều tạo nên database. Một file có thể \"có cấu trúc\" với người đọc, nhưng với máy tính nó chỉ là chuỗi ký tự cho tới khi có chương trình quản lý nó."
+          },
+          {
+            "text": "Database có cấu trúc xác định, giúp máy tính lưu trữ, tìm kiếm và cập nhật dữ liệu nhanh chóng",
+            "correct": true,
+            "why": "Cấu trúc là điều tạo nên database. Một file có thể \"có cấu trúc\" với người đọc, nhưng với máy tính nó chỉ là chuỗi ký tự cho tới khi có chương trình quản lý nó."
+          },
+          {
+            "text": "Database chỉ lưu được số, còn file lưu được cả chữ",
+            "why": "Cấu trúc là điều tạo nên database. Một file có thể \"có cấu trúc\" với người đọc, nhưng với máy tính nó chỉ là chuỗi ký tự cho tới khi có chương trình quản lý nó."
+          },
+          {
+            "text": "Database chỉ dùng được trên máy chủ",
+            "why": "Cấu trúc là điều tạo nên database. Một file có thể \"có cấu trúc\" với người đọc, nhưng với máy tính nó chỉ là chuỗi ký tự cho tới khi có chương trình quản lý nó."
+          }
+        ]
+      },
+      {
+        "question": "Hệ quản trị cơ sở dữ liệu (DBMS) là gì?",
+        "options": [
+          {
+            "text": "Một file chứa toàn bộ dữ liệu của công ty",
+            "why": "Bạn gửi yêu cầu cho DBMS, DBMS đọc ghi dữ liệu cho bạn. Ngôn ngữ để gửi yêu cầu là SQL (B)."
+          },
+          {
+            "text": "Ngôn ngữ dùng để viết câu truy vấn",
+            "why": "Bạn gửi yêu cầu cho DBMS, DBMS đọc ghi dữ liệu cho bạn. Ngôn ngữ để gửi yêu cầu là SQL (B)."
+          },
+          {
+            "text": "Phần mềm đứng giữa người dùng và dữ liệu, giúp định nghĩa, lưu trữ, truy xuất và bảo vệ dữ liệu",
+            "correct": true,
+            "why": "Bạn gửi yêu cầu cho DBMS, DBMS đọc ghi dữ liệu cho bạn. Ngôn ngữ để gửi yêu cầu là SQL (B)."
+          },
+          {
+            "text": "Một loại bảng tính có nhiều trang",
+            "why": "Bạn gửi yêu cầu cho DBMS, DBMS đọc ghi dữ liệu cho bạn. Ngôn ngữ để gửi yêu cầu là SQL (B)."
+          }
+        ]
+      },
+      {
+        "question": "Phát biểu nào đúng về SQL?",
+        "options": [
+          {
+            "text": "Với SQL, bạn mô tả kết quả muốn có, còn DBMS tự tìm cách thực hiện",
+            "correct": true,
+            "why": "Hầu hết các DBMS quan hệ đều tuân theo chuẩn SQL (B sai). Bạn dùng SQL trực tiếp, không cần biết lập trình (C sai). SQL là ngôn ngữ, không phải một DBMS (D sai)."
+          },
+          {
+            "text": "Mỗi DBMS dùng một ngôn ngữ hoàn toàn khác nhau, không liên quan gì tới SQL",
+            "why": "Hầu hết các DBMS quan hệ đều tuân theo chuẩn SQL (B sai). Bạn dùng SQL trực tiếp, không cần biết lập trình (C sai). SQL là ngôn ngữ, không phải một DBMS (D sai)."
+          },
+          {
+            "text": "SQL chỉ dùng được khi biết lập trình Python hoặc Java",
+            "why": "Hầu hết các DBMS quan hệ đều tuân theo chuẩn SQL (B sai). Bạn dùng SQL trực tiếp, không cần biết lập trình (C sai). SQL là ngôn ngữ, không phải một DBMS (D sai)."
+          },
+          {
+            "text": "SQL là tên một hệ quản trị cơ sở dữ liệu",
+            "why": "Hầu hết các DBMS quan hệ đều tuân theo chuẩn SQL (B sai). Bạn dùng SQL trực tiếp, không cần biết lập trình (C sai). SQL là ngôn ngữ, không phải một DBMS (D sai)."
+          }
+        ]
+      },
+      {
+        "question": "\"Lược đồ\" (schema) của database mô tả điều gì?",
+        "options": [
+          {
+            "text": "Danh sách người dùng được phép truy cập",
+            "why": "Lược đồ là \"bản thiết kế\" của dữ liệu. Thông tin thống kê để tìm kiếm nhanh thuộc về siêu dữ liệu (metadata)."
+          },
+          {
+            "text": "Cách dữ liệu được tổ chức: có những bảng nào, cột nào, kiểu dữ liệu gì, các bảng liên quan ra sao",
+            "correct": true,
+            "why": "Lược đồ là \"bản thiết kế\" của dữ liệu. Thông tin thống kê để tìm kiếm nhanh thuộc về siêu dữ liệu (metadata)."
+          },
+          {
+            "text": "Lịch sao lưu dữ liệu",
+            "why": "Lược đồ là \"bản thiết kế\" của dữ liệu. Thông tin thống kê để tìm kiếm nhanh thuộc về siêu dữ liệu (metadata)."
+          },
+          {
+            "text": "Tốc độ của máy chủ",
+            "why": "Lược đồ là \"bản thiết kế\" của dữ liệu. Thông tin thống kê để tìm kiếm nhanh thuộc về siêu dữ liệu (metadata)."
+          }
+        ]
+      },
+      {
+        "question": "Hai nhân viên cùng mở một file tồn kho, mỗi người sửa một chỗ rồi cùng lưu lại. Chuyện gì thường xảy ra?",
+        "options": [
+          {
+            "text": "File tự gộp cả hai thay đổi",
+            "why": "Với file thông thường, \"ai lưu sau người đó thắng\". DBMS tách biệt thao tác của từng người để không thay đổi nào bị mất."
+          },
+          {
+            "text": "File báo lỗi và không cho lưu",
+            "why": "Với file thông thường, \"ai lưu sau người đó thắng\". DBMS tách biệt thao tác của từng người để không thay đổi nào bị mất."
+          },
+          {
+            "text": "Ai lưu sau thì thay đổi của người đó được giữ, thay đổi của người kia bị mất",
+            "correct": true,
+            "why": "Với file thông thường, \"ai lưu sau người đó thắng\". DBMS tách biệt thao tác của từng người để không thay đổi nào bị mất."
+          },
+          {
+            "text": "Cả hai thay đổi đều bị mất",
+            "why": "Với file thông thường, \"ai lưu sau người đó thắng\". DBMS tách biệt thao tác của từng người để không thay đổi nào bị mất."
+          }
+        ]
+      },
+      {
+        "question": "Trong bảng `customers`, mỗi **dòng** đại diện cho điều gì?",
+        "options": [
+          {
+            "text": "Một khách hàng cụ thể",
+            "correct": true,
+            "why": "Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B)."
+          },
+          {
+            "text": "Một thuộc tính như tên hay số điện thoại",
+            "why": "Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B)."
+          },
+          {
+            "text": "Toàn bộ database",
+            "why": "Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B)."
+          },
+          {
+            "text": "Một kiểu dữ liệu",
+            "why": "Mỗi dòng là một đối tượng cụ thể; thuộc tính là **cột** (B)."
+          }
+        ]
+      }
+    ]
+  },
+  "practice": {
+    "exercises": [
+      {
+        "title": "Câu lệnh SQL đầu tiên",
+        "task": [
+          {
+            "text": "Database của khóa học có bảng `departments` chứa danh sách phòng ban của cửa hàng. Hãy chạy câu lệnh sau để xem toàn bộ bảng:"
+          },
+          {
+            "sql": "SELECT * FROM departments;"
+          },
+          {
+            "text": "Câu lệnh đọc là: \"lấy (`SELECT`) tất cả các cột (`*`) từ (`FROM`) bảng `departments`\". Dấu chấm phẩy đánh dấu kết thúc câu lệnh. Bạn sẽ học kỹ về `SELECT` ở bài B04; lúc này, chỉ cần quan sát kết quả."
+          }
+        ],
+        "tables": ["departments"],
+        "reference": "SELECT * FROM departments",
+        "names": [],
+        "preview": {
+          "columns": ["department_id", "department_name", "location"],
+          "rows": [
+            ["1", "Management", "New York"],
+            ["2", "Sales", "New York"],
+            ["3", "Engineering", "San Francisco"],
+            ["4", "Legal", "New York"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Bảng có **3 cột** (`department_id`, `department_name`, `location`) và **4 dòng**, mỗi dòng là một phòng ban."
+          }
+        ]
+      },
+      {
+        "title": "Tự viết câu lệnh",
+        "task": [
+          {
+            "text": "Bảng `suppliers` chứa danh sách nhà cung cấp. Dựa vào câu lệnh ở Bài 1, hãy tự viết câu lệnh xem toàn bộ bảng này."
+          }
+        ],
+        "tables": ["suppliers"],
+        "reference": "SELECT * FROM suppliers",
+        "names": [],
+        "hint": "chỉ cần đổi tên bảng trong câu lệnh của Bài 1.",
+        "preview": {
+          "columns": ["supplier_id", "supplier_name", "contact_name", "phone", "city"],
+          "rows": [
+            ["1", "Northwind Apparel", "Emma Stone", "555-0201", "New York"],
+            ["2", "Bolt Electronics", "Jack Miller", "555-0202", "San Francisco"],
+            ["3", "Pixel Parts", "Liam Davis", "NULL", "Austin"],
+            ["4", "Linen & Co.", "NULL", "555-0204", "Boston"]
+          ],
+          "total": 4
+        },
+        "after": [
+          {
+            "text": "Nhà cung cấp **Pixel Parts** có cột `phone` là `NULL`, tức là chưa có số điện thoại. `NULL` nghĩa là \"không có giá trị\", khác với số 0 hay một chuỗi rỗng; bạn sẽ tìm hiểu kỹ về `NULL` ở bài B10."
+          }
+        ]
+      }
+    ]
+  }
+}

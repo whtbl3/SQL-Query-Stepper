@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-project-streaming-pipeline-ex-01",
+      "type": "python_code",
+      "title": "Dự án xử lý bản ghi theo lô",
+      "instructions": "Hoàn thiện process. Đọc mã, mỗi dòng một mã, bỏ dòng trống, tạo tối đa hai task trong một lô và in mã chữ thường theo thứ tự đầu vào.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nimport sys\nfrom itertools import batched\n\nasync def transform(code):\n    await asyncio.sleep(0)\n    return code.lower()\n\nasync def process(lines):\n    pass  # TODO\n\nasyncio.run(process(sys.stdin))\n",
+      "hints": [
+        "Dùng generator expression để đọc dần.",
+        "Mở một TaskGroup trong mỗi lượt batched."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": " B \n\nA\nC\n",
+      "public_examples": [
+        {
+          "stdin": " B \n\nA\nC\n",
+          "stdout": "b\na\nc\n"
+        }
+      ]
+    }
+  ]
+}

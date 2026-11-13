@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "course_id": "python",
+  "title": "Lập trình Python",
+  "title_en": "Python Programming",
+  "description": "Từ chương trình đầu tiên đến xử lý dữ liệu theo luồng.",
+  "description_en": "From your first program to streaming data processing.",
+  "levels": [
+    {
+      "id": "basic",
+      "title": "Cơ bản",
+      "title_en": "Basic",
+      "order": 1,
+      "chapters": [
+        {
+          "path": "basic/01-intro",
+          "order": 1
+        },
+        {
+          "path": "basic/02-data-types",
+          "order": 2
+        },
+        {
+          "path": "basic/03-collections",
+          "order": 3
+        },
+        {
+          "path": "basic/04-conditionals",
+          "order": 4
+        },
+        {
+          "path": "basic/05-loops",
+          "order": 5
+        },
+        {
+          "path": "basic/06-functions",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "title": "Trung cấp",
+      "title_en": "Intermediate",
+      "order": 2,
+      "chapters": [
+        {
+          "path": "intermediate/01-functions",
+          "order": 1
+        },
+        {
+          "path": "intermediate/02-modules",
+          "order": 2
+        },
+        {
+          "path": "intermediate/03-files",
+          "order": 3
+        },
+        {
+          "path": "intermediate/04-oop",
+          "order": 4
+        },
+        {
+          "path": "intermediate/05-cli-testing",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Nâng cao",
+      "title_en": "Advanced",
+      "order": 3,
+      "chapters": [
+        {
+          "path": "advanced/01-object-model",
+          "order": 1
+        },
+        {
+          "path": "advanced/02-iteration",
+          "order": 2
+        },
+        {
+          "path": "advanced/03-resources",
+          "order": 3
+        },
+        {
+          "path": "advanced/04-decorators",
+          "order": 4
+        },
+        {
+          "path": "advanced/05-asyncio",
+          "order": 5
+        }
+      ]
+    }
+  ]
+}

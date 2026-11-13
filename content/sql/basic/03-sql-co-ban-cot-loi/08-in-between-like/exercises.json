@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-08-ex-01",
+      "type": "sql_read_only",
+      "title": "Danh sách mã",
+      "instructions": "Bối cảnh: Bạn cần xem nhanh ba khách hàng cụ thể: mã 1, 2 và 4.\nNhiệm vụ: Từ customers, dùng IN để giữ khách hàng có customer_id là 1, 2 hoặc 4. Lấy customer_id, name, sắp theo customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "IN nhận một danh sách giá trị trong dấu ngoặc.",
+        "WHERE customer_id IN (1, 2, ...)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-02",
+      "type": "sql_read_only",
+      "title": "Loại hai mã",
+      "instructions": "Bối cảnh: Bạn muốn xem mọi khách hàng ngoại trừ hai tài khoản kiểm thử, mã 1 và 2.\nNhiệm vụ: Từ customers, dùng NOT IN để loại customer_id 1 và 2. Lấy customer_id, name, sắp theo customer_id tăng dần.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "NOT IN là phủ định của IN.",
+        "WHERE customer_id NOT IN (1, 2)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-03",
+      "type": "sql_read_only",
+      "title": "Khoảng giá có hai đầu",
+      "instructions": "Bối cảnh: Khuyến mãi áp dụng cho giá từ 20 đến 50, tính cả hai mức này.\nNhiệm vụ: Từ products, dùng BETWEEN để giữ sản phẩm có unit_price từ 20 đến 50 (bao gồm 20 và 50). Lấy product_id, unit_price, sắp theo product_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products;",
+      "hints": [
+        "BETWEEN bao gồm cả hai đầu mút.",
+        "WHERE unit_price BETWEEN 20 AND 50."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-04",
+      "type": "sql_read_only",
+      "title": "Tên bắt đầu Alex",
+      "instructions": "Bối cảnh: Bạn tìm những khách hàng có tên bắt đầu bằng “Alex”.\nNhiệm vụ: Từ customers, dùng LIKE để giữ khách hàng có name bắt đầu bằng 'Alex'. Lấy customer_id, name, sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "Dấu % đại diện cho một chuỗi ký tự bất kỳ.",
+        "WHERE name LIKE 'Alex%' (chữ hoa/thường được phân biệt)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-05",
+      "type": "sql_read_only",
+      "title": "Tên chứa rivers",
+      "instructions": "Bối cảnh: Một số tên bị gõ lệch chữ hoa, chữ thường (ví dụ ALEX RIVERS).\nNhiệm vụ: Từ customers, tìm khách hàng có name chứa 'rivers' ở vị trí bất kỳ, không phân biệt hoa/thường. Lấy customer_id, name, sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name\nFROM customers;",
+      "hints": [
+        "ILIKE giống LIKE nhưng không phân biệt hoa/thường.",
+        "Đặt % ở cả hai đầu: ILIKE '%rivers%'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-08-ex-06",
+      "type": "sql_read_only",
+      "title": "Kết hợp IN và LIKE",
+      "instructions": "Bối cảnh: Bạn muốn thu hẹp danh sách: chỉ trong ba khách hàng 1, 2, 4 và tên bắt đầu bằng “Alex”.\nNhiệm vụ: Từ customers, kết hợp IN và LIKE bằng AND. Lấy customer_id, name, email, sắp theo customer_id tăng dần.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id, name, email\nFROM customers;",
+      "hints": [
+        "Hai điều kiện cùng phải đúng, nối bằng AND.",
+        "WHERE customer_id IN (1, 2, 4) AND name LIKE 'Alex%'."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

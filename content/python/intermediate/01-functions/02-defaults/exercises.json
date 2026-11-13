@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-defaults-ex-01",
+      "type": "python_code",
+      "title": "Đối số có tên và giá trị mặc định",
+      "instructions": "Hoàn thiện add_row để hai lời gọi mặc định tạo hai danh sách riêng.",
+      "difficulty": "medium",
+      "starter_code": "def add_row(row, rows=None):\n    pass  # TODO\nprint(add_row(input()))\nprint(add_row(input()))\n",
+      "hints": [
+        "Giữ mặc định None.",
+        "Tạo list bên trong hàm khi rows is None."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "An\nMai\n",
+      "public_examples": [
+        {
+          "stdin": "An\nMai\n",
+          "stdout": "['An']\n['Mai']\n"
+        }
+      ]
+    }
+  ]
+}

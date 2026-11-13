@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-basic-08-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "customer_id IN (1,2,4) nghĩa là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tất cả mã trong khoảng 1–4"
+        },
+        {
+          "id": "b",
+          "text": "Chỉ mã 1"
+        },
+        {
+          "id": "c",
+          "text": "Mã bằng 1 hoặc 2 hoặc 4"
+        },
+        {
+          "id": "d",
+          "text": "Mọi mã trừ 1,2,4"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "unit_price BETWEEN 20 AND 50 có lấy đúng giá 50 không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Không"
+        },
+        {
+          "id": "b",
+          "text": "Có"
+        },
+        {
+          "id": "c",
+          "text": "Chỉ khi thêm OR"
+        },
+        {
+          "id": "d",
+          "text": "Chỉ với TEXT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-03",
+      "type": "multiple_choice",
+      "prompt": "name LIKE 'Alex%' tìm gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ tên Alex"
+        },
+        {
+          "id": "b",
+          "text": "Tên đúng bốn ký tự"
+        },
+        {
+          "id": "c",
+          "text": "Tên kết thúc Alex"
+        },
+        {
+          "id": "d",
+          "text": "Tên bắt đầu Alex"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Ký tự _ trong LIKE có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Đúng một ký tự"
+        },
+        {
+          "id": "b",
+          "text": "Không hoặc nhiều ký tự"
+        },
+        {
+          "id": "c",
+          "text": "Xóa dấu cách"
+        },
+        {
+          "id": "d",
+          "text": "NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    },
+    {
+      "id": "sql-basic-08-quiz-05",
+      "type": "multiple_choice",
+      "prompt": "Trong PostgreSQL, tìm tên chứa 'rivers' không phân biệt hoa thường dùng gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "name = '%rivers%'"
+        },
+        {
+          "id": "b",
+          "text": "name IN ('rivers%')"
+        },
+        {
+          "id": "c",
+          "text": "name ILIKE '%rivers%'"
+        },
+        {
+          "id": "d",
+          "text": "name BETWEEN 'rivers' AND '%'"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Đang chấm câu trả lời…"
+      }
+    }
+  ]
+}

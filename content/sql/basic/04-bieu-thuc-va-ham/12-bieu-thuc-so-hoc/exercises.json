@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-basic-12-ex-01",
+      "type": "sql_read_only",
+      "title": "Tồn kho sau khi bán",
+      "instructions": "Bối cảnh: Mỗi sản phẩm vừa bán 5 đơn vị.\nNhiệm vụ: Lấy product_id, stock_quantity và cột remaining_stock bằng stock_quantity trừ 5. Chỉ xét product_id <= 5, sắp tăng dần theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Bạn có thể đặt phép trừ trong danh sách SELECT.",
+        "Sử dụng AS để đặt tên cho cột tính toán."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-03",
+      "type": "sql_read_only",
+      "title": "Giá trị hàng tồn kho",
+      "instructions": "Bối cảnh: Người quản lý muốn ước tính giá trị tồn kho theo giá niêm yết.\nNhiệm vụ: Lấy product_id, unit_price, stock_quantity và tạo inventory_value bằng giá nhân số lượng. Chỉ xét product_id <= 5, sắp tăng theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id <= 5\nORDER BY product_id;",
+      "hints": [
+        "Bạn có thể nhân hai cột trong cùng một dòng.",
+        "Đặt bí danh cột kết quả là inventory_value."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-basic-12-ex-05",
+      "type": "sql_read_only",
+      "title": "Sản phẩm dư khi ghép cặp",
+      "instructions": "Bối cảnh: Cửa hàng ghép từng cặp hai sản phẩm để đóng gói.\nNhiệm vụ: Lấy product_id, stock_quantity và cột remaining_items là phần dư khi chia số lượng cho 2. Chỉ xét product_id từ 1 đến 5, sắp tăng theo product_id.",
+      "difficulty": "easy",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "Dùng toán tử chia lấy phần dư %.",
+        "Số chia là 2, và cột mới tên remaining_items."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

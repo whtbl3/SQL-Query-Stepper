@@ -1,0 +1,491 @@
+{
+  "slug": "vault-product-catalog",
+  "title": "Dữ liệu sản phẩm từ nhiều nhà cung cấp",
+  "level": "Medium",
+  "topic": "Data Vault",
+  "domain": "e-commerce",
+  "summary": "Gộp danh mục sản phẩm từ các vendor khác nhau.",
+  "points": [
+    "Xác định product identity",
+    "Theo dõi thuộc tính từ nhiều nguồn",
+    "Giải quyết conflicting records"
+  ],
+  "scenario": "## Dữ liệu sản phẩm từ nhiều nhà cung cấp\n\nBạn đang xây dựng một Data Vault cho một marketplace lấy thông tin sản phẩm từ feed của nhiều nhà cung cấp (vendor). Mỗi vendor gửi dữ liệu sản phẩm theo định dạng và mã định danh riêng. Đội catalog cần một góc nhìn sản phẩm hợp nhất, nhưng cũng cần truy vết từng thuộc tính về đúng vendor nguồn để kiểm tra chất lượng dữ liệu.\n\nCác vendor cập nhật feed với tần suất khác nhau — có nơi hằng ngày, có nơi hằng tuần. Thuộc tính sản phẩm có thể mâu thuẫn giữa các vendor (mô tả khác, khối lượng khác). Hệ thống phải xử lý được dữ liệu đến trễ và các bản sửa hồi tố mà không mất lịch sử.\n\n### Yêu cầu\n\n- Tạo **hub** cho sản phẩm, vendor và danh mục\n- Tạo **satellite** cho thuộc tính sản phẩm theo từng nguồn vendor\n- Tạo **link** cho quan hệ sản phẩm–vendor và sản phẩm–danh mục\n- Mọi bảng phải có load_date và record_source\n- Hỗ trợ theo dõi lịch sử thuộc tính (vendor nào nói gì, vào lúc nào)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Catalog sản phẩm hợp nhất với thuộc tính tốt nhất hiện có từ mọi vendor\n2. Điểm chất lượng dữ liệu của vendor — độ đầy đủ và độ mới theo từng vendor\n3. Sản phẩm được nhiều vendor cung cấp, kèm so sánh giá\n4. Phân bố sản phẩm theo danh mục\n5. Tần suất thay đổi thuộc tính theo vendor",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Catalog sản phẩm hợp nhất với thuộc tính tốt nhất",
+      "concepts": [
+        "hub_product.product_hash_key",
+        "sat_product_vendor_a.name",
+        "sat_product_vendor_b.name"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Chất lượng dữ liệu vendor — độ đầy đủ và độ mới",
+      "concepts": ["sat_product_vendor_a.load_date", "sat_product_vendor_b.load_date"]
+    },
+    {
+      "id": "bq3",
+      "text": "Sản phẩm từ nhiều vendor kèm so sánh giá",
+      "concepts": ["link_product_vendor.product_hash_key", "sat_product_vendor_a.price"]
+    },
+    {
+      "id": "bq4",
+      "text": "Phân bố sản phẩm theo danh mục",
+      "concepts": ["link_product_category.product_hash_key", "hub_category.category_hash_key"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tần suất thay đổi thuộc tính theo vendor",
+      "concepts": ["sat_product_vendor_a.load_date", "sat_product_vendor_a.hash_diff"]
+    }
+  ],
+  "constraints": [
+    "Hub chỉ chứa hash key và business key",
+    "Satellite tách theo nguồn và có load_date, record_source",
+    "Link biểu diễn quan hệ giữa các thực thể nghiệp vụ",
+    "Không bao giờ xóa hay cập nhật dữ liệu — lịch sử được giữ bằng các dòng satellite mới"
+  ],
+  "hints": [
+    "Mỗi vendor có satellite riêng trên hub sản phẩm. Cách này giữ phiên bản dữ liệu sản phẩm của từng vendor.",
+    "Bảng link_product_vendor ghi lại vendor nào cung cấp sản phẩm nào — một quan hệ nhiều–nhiều.",
+    "hash_diff được tính từ toàn bộ cột của satellite. Nếu trùng với lần nạp trước thì dữ liệu không đổi — bỏ qua insert.",
+    "Link cũng chỉ được insert. Một quan hệ sản phẩm–vendor mới tạo ra một dòng link mới.",
+    "Tầng trình bày (phía sau) chọn thuộc tính 'tốt nhất' trong các satellite cạnh tranh theo quy tắc nghiệp vụ."
+  ],
+  "alternatives": [
+    {
+      "name": "Một satellite gộp",
+      "description": "Gộp thuộc tính của mọi vendor vào một satellite kèm cột nguồn",
+      "tradeoff": "Ít bảng hơn nhưng phải chọn giá trị 'thắng' ngay lúc nạp, mất phiên bản riêng của từng nguồn",
+      "valid": true
+    },
+    {
+      "name": "Mô hình 3NF truyền thống",
+      "description": "Dùng bảng products có FK vendor_id và cập nhật thuộc tính khi thay đổi",
+      "tradeoff": "Đơn giản hơn nhưng mất lịch sử thuộc tính và khả năng truy vết nguồn",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nData Vault này tách định danh sản phẩm (hub) khỏi thuộc tính sản phẩm riêng của từng vendor (satellite) và quan hệ với vendor (link).\n\n### Satellite theo từng vendor\n\nMỗi vendor có satellite riêng trên hub sản phẩm. Vendor A có thể nói sản phẩm nặng 2.5kg trong khi Vendor B nói 2.4kg — cả hai phiên bản đều được giữ. Tầng trình bày phía sau áp dụng quy tắc nghiệp vụ để chọn giá trị 'golden record'.\n\n### Link cho quan hệ vendor\n\n`link_product_vendor` ghi lại quan hệ nhiều–nhiều giữa sản phẩm và vendor. Một sản phẩm có thể lấy từ nhiều vendor, và một vendor có thể cung cấp nhiều sản phẩm. Link chỉ được insert — khi một quan hệ sản phẩm–vendor đã được ghi nhận, nó được giữ lại.\n\n### Phát hiện thay đổi bằng hash_diff\n\nCột `hash_diff` trên satellite giúp nạp tăng dần hiệu quả. Hash toàn bộ cột thuộc tính thành một giá trị. Nếu hash trùng với dòng mới nhất của hub key này thì dữ liệu không đổi — bỏ qua insert. Cách này tránh lưu các dòng giống hệt nhau sau mỗi lần nạp.",
+  "rules": {
+    "entities": [
+      {
+        "role": "hub_product",
+        "description": "Hub sản phẩm với hash key và business key",
+        "nameHints": ["hub_product", "h_product", "hub_products", "product_hub"],
+        "columns": ["product_hash_key", "load_date"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "hub_vendor",
+        "description": "Hub vendor",
+        "nameHints": ["hub_vendor", "h_vendor", "hub_vendors", "vendor_hub", "hub_supplier"],
+        "columns": ["vendor_hash_key", "load_date"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "sat_product_vendor_a",
+        "description": "Thuộc tính sản phẩm từ vendor A",
+        "nameHints": [
+          "sat_product_vendor_a",
+          "s_product_va",
+          "sat_prod_vendor_a",
+          "sat_product_source_a"
+        ],
+        "columns": ["name", "price", "load_date", "record_source"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "link_product_vendor",
+        "description": "Link giữa sản phẩm và vendor",
+        "nameHints": [
+          "link_product_vendor",
+          "l_product_vendor",
+          "link_prod_vendor",
+          "product_vendor_link"
+        ],
+        "columns": ["load_date"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sat_product_vendor_a",
+        "to": "hub_product",
+        "cardinality": "N:1",
+        "description": "Satellite gắn vào hub sản phẩm"
+      },
+      {
+        "from": "link_product_vendor",
+        "to": "hub_product",
+        "cardinality": "N:1",
+        "description": "Link tham chiếu hub sản phẩm"
+      },
+      {
+        "from": "link_product_vendor",
+        "to": "hub_vendor",
+        "cardinality": "N:1",
+        "description": "Link tham chiếu hub vendor"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "attributes_on_hub",
+        "text": "Hub không được chứa thuộc tính mô tả",
+        "severity": "error"
+      },
+      {
+        "id": "missing_load_date",
+        "text": "Mọi bảng Data Vault phải có load_date",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "category_hub",
+        "text": "Có hub_category kèm link sản phẩm–danh mục",
+        "points": 5
+      },
+      {
+        "id": "multiple_vendor_sats",
+        "text": "Có satellite riêng cho từng nguồn vendor",
+        "points": 10
+      },
+      {
+        "id": "vendor_satellite",
+        "text": "Có satellite trên hub_vendor cho thuộc tính vendor",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "hub_product",
+        "columns": [
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_sku",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_vendor",
+        "columns": [
+          {
+            "name": "vendor_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "vendor_code",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_category",
+        "columns": [
+          {
+            "name": "category_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "category_code",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_product_vendor_a",
+        "columns": [
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_product.product_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "weight",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_product_vendor_b",
+        "columns": [
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_product.product_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "weight",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_vendor",
+        "columns": [
+          {
+            "name": "vendor_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_vendor.vendor_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "vendor_name",
+            "type": "STRING"
+          },
+          {
+            "name": "contact_email",
+            "type": "STRING"
+          },
+          {
+            "name": "country",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "link_product_vendor",
+        "columns": [
+          {
+            "name": "product_vendor_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_product.product_hash_key"
+          },
+          {
+            "name": "vendor_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_vendor.vendor_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "link_product_category",
+        "columns": [
+          {
+            "name": "product_category_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_product.product_hash_key"
+          },
+          {
+            "name": "category_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_category.category_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sat_product_vendor_a.product_hash_key",
+        "to": "hub_product.product_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_product_vendor_b.product_hash_key",
+        "to": "hub_product.product_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_vendor.vendor_hash_key",
+        "to": "hub_vendor.vendor_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_product_vendor.product_hash_key",
+        "to": "hub_product.product_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_product_vendor.vendor_hash_key",
+        "to": "hub_vendor.vendor_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_product_category.product_hash_key",
+        "to": "hub_product.product_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_product_category.category_hash_key",
+        "to": "hub_category.category_hash_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Product Data from Multiple Vendors",
+    "scenario": "## Product Data from Multiple Vendors\n\nYou are building a Data Vault for a marketplace that sources product information from multiple vendor feeds. Each vendor provides product data in their own format with their own identifiers. The catalog team needs a unified product view, but they also need to trace every attribute back to its source vendor for data quality auditing.\n\nVendors update their feeds at different frequencies — some daily, some weekly. Product attributes can conflict across vendors (different descriptions, different weights). The system must handle late-arriving data and retroactive corrections without losing history.\n\n### Requirements\n\n- Create **hubs** for products, vendors, and categories\n- Create **satellites** for product attributes per vendor source\n- Create **links** for product-vendor and product-category relationships\n- All tables must include load_date and record_source\n- Support tracking attribute history (which vendor said what, when)\n\n### Business Questions This Schema Must Support\n\n1. Unified product catalog with best-available attributes from all vendors\n2. Vendor data quality scores — completeness and freshness per vendor\n3. Products available from multiple vendors with price comparison\n4. Category distribution of products\n5. Attribute change frequency by vendor",
+    "questions": [
+      "Unified product catalog with best attributes",
+      "Vendor data quality — completeness and freshness",
+      "Products from multiple vendors with price comparison",
+      "Category distribution of products",
+      "Attribute change frequency by vendor"
+    ],
+    "constraints": [
+      "Hubs contain only hash keys and business keys",
+      "Satellites are per-source and include load_date and record_source",
+      "Links represent relationships between business entities",
+      "No data is ever deleted or updated — history is preserved through new satellite rows"
+    ],
+    "hints": [
+      "Each vendor gets its own satellite on the product hub. This preserves each vendor's version of the product data.",
+      "The link_product_vendor table captures which vendors supply which products — a many-to-many relationship.",
+      "hash_diff is computed from all satellite columns. If it matches the previous load, the data hasn't changed — skip the insert.",
+      "Links are also insert-only. A new product-vendor relationship creates a new link row.",
+      "The presentation layer (downstream) selects the 'best' attribute from competing satellites based on business rules."
+    ],
+    "editorial": "## Solution\n\nThis Data Vault separates product identity (hub) from vendor-specific product attributes (satellites) and vendor relationships (links).\n\n### Per-Vendor Satellites\n\nEach vendor has its own satellite on the product hub. Vendor A might say a product weighs 2.5kg while Vendor B says 2.4kg — both versions are preserved. The downstream presentation layer applies business rules to select the 'golden record' value.\n\n### Link for Vendor Relationships\n\nThe `link_product_vendor` captures the many-to-many relationship between products and vendors. A product can be sourced from multiple vendors, and a vendor can supply multiple products. The link is insert-only — once a product-vendor relationship is recorded, it stays.\n\n### Change Detection with hash_diff\n\nThe `hash_diff` column on satellites enables efficient incremental loading. Hash all attribute columns into a single hash. If the hash matches the latest row for this hub key, the data hasn't changed — skip the insert. This prevents storing identical rows on each load.",
+    "alternatives": [
+      {
+        "name": "Single Merged Satellite",
+        "description": "Merge all vendor attributes into one satellite with a source column",
+        "tradeoff": "Fewer tables but requires choosing 'winning' values at load time, losing source-specific versions"
+      },
+      {
+        "name": "Traditional 3NF Model",
+        "description": "Use a products table with a vendor_id FK and update attributes on change",
+        "tradeoff": "Simpler but loses attribute history and source traceability"
+      }
+    ]
+  }
+}

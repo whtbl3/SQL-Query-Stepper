@@ -3,12 +3,19 @@ import { hrefOf, parseRoute } from "./router";
 
 describe("routes", () => {
   it("opens Home on an empty, unknown or old hash", () => {
-    for (const hash of ["", "#/", "#/nowhere", "#/map/where-null", "#/learn/where-null/1"]) {
+    for (const hash of [
+      "",
+      "#/",
+      "#/nowhere",
+      "#/map/where-null",
+      "#/learn/where-null/1",
+      "#/review/basic-r2/practice",
+    ]) {
       expect(parseRoute(hash)).toEqual({ name: "home" });
     }
   });
 
-  it("reads a course tab, a lesson or review step, and the sandbox", () => {
+  it("reads a course tab, a unit's step, and the sandbox", () => {
     expect(parseRoute("#/course/basic/map")).toEqual({
       name: "course",
       course: "basic",
@@ -16,16 +23,11 @@ describe("routes", () => {
     });
     expect(parseRoute("#/lesson/basic-09/quiz")).toEqual({
       name: "unit",
-      kind: "lesson",
       unit: "basic-09",
       step: "quiz",
     });
     expect(parseRoute("#/lesson/basic-09")).toMatchObject({ step: null });
     expect(parseRoute("#/lesson/basic-09/nope")).toMatchObject({ step: null });
-    expect(parseRoute("#/review/basic-r2/practice")).toMatchObject({
-      kind: "review",
-      unit: "basic-r2",
-    });
     expect(parseRoute("", "/sandbox")).toEqual({ name: "sandbox" });
   });
 
@@ -35,10 +37,30 @@ describe("routes", () => {
       "#/course/basic",
       "#/course/advanced/map",
       "#/lesson/basic-09/learn",
-      "#/review/basic-r2",
+      "#/lesson/basic-11",
     ]) {
       expect(hrefOf(parseRoute(hash))).toBe(`/${hash}`);
     }
     expect(hrefOf(parseRoute("", "/sandbox"))).toBe("/sandbox");
+  });
+
+  it("reads the two Practice pages and gives their addresses back", () => {
+    for (const area of ["modeling", "interviews"] as const) {
+      expect(parseRoute(`#/practice/${area}`)).toEqual({
+        name: "practice",
+        area,
+      });
+      expect(hrefOf({ name: "practice", area })).toBe(`/#/practice/${area}`);
+    }
+    expect(parseRoute("#/practice/unknown")).toEqual({ name: "home" });
+  });
+
+  it("gives each Data Modeling exercise an address of its own (spec 052)", () => {
+    const route = { name: "practice", area: "modeling", item: "ecommerce-star" } as const;
+    expect(parseRoute("#/practice/modeling/ecommerce-star")).toEqual(route);
+    expect(hrefOf(route)).toBe("/#/practice/modeling/ecommerce-star");
+    const interview = { name: "practice", area: "interviews", item: "second-salary" } as const;
+    expect(parseRoute("#/practice/interviews/second-salary")).toEqual(interview);
+    expect(hrefOf(interview)).toBe("/#/practice/interviews/second-salary");
   });
 });

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-project-streaming-pipeline",
+  "exercises": {
+    "python-advanced-project-streaming-pipeline-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": " B \n\nA\nC\n",
+          "expected_stdout": "b\na\nc\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": "Z\n",
+          "expected_stdout": "z\n"
+        },
+        {
+          "stdin": "",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": "  \n\t\n",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": " D \nC\nB\nA\nE\n",
+          "expected_stdout": "d\nc\nb\na\ne\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng generator expression để đọc dần. Mở một TaskGroup trong mỗi lượt batched."
+      },
+      "explanation_en": {
+        "summary": "Use a generator expression to read incrementally. Open a TaskGroup inside each batched pass."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-project-streaming-pipeline-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Vòng for chờ nhóm xong mới lấy lô kế tiếp.",
+      "explanation_en": "The loop waits for the group before pulling the next batch.",
+      "wrong_option_reasons": {
+        "b": "Giới hạn do cấu trúc chương trình.",
+        "c": "Việc in không quyết định số task."
+      },
+      "wrong_option_reasons_en": {
+        "b": "The program's structure sets the bound.",
+        "c": "Printing does not determine task count."
+      }
+    }
+  }
+}

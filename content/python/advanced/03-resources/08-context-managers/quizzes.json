@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-context-managers-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Nếu thân with phát sinh lỗi, finally có chạy không?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chỉ khi lỗi bị chặn"
+        },
+        {
+          "id": "b",
+          "text": "Không"
+        },
+        {
+          "id": "c",
+          "text": "Có"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

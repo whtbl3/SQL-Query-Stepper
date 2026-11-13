@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-dicts-sets-ex-01",
+      "type": "python_code",
+      "title": "Tra cứu với dict và loại trùng với set",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc tên cách nhau bằng khoảng trắng và in số tên duy nhất.",
+      "difficulty": "easy",
+      "starter_code": "names = input().split()\npass  # TODO\n",
+      "hints": [
+        "Tạo set từ các tên.",
+        "Dùng len để đếm."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "An Mai An\n",
+      "public_examples": [
+        {
+          "stdin": "An Mai An\n",
+          "stdout": "2\n"
+        }
+      ]
+    }
+  ]
+}

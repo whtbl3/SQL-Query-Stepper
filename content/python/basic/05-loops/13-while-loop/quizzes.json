@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-while-loop-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Bắt đầu ở 0, vòng while trong ví dụ chạy mấy lượt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chạy mãi"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

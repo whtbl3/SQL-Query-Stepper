@@ -4,6 +4,7 @@ import type { Cell, Step } from "./api";
 import { splitQualified } from "./clause";
 import { formatCell, isNumericColumn } from "./format";
 import { groupOutline } from "./groupOutline";
+import { t } from "./lang";
 import { aggregateColor, columnRoles } from "./matchColors";
 import { aggregateSymbol } from "./stepSummary";
 
@@ -77,16 +78,16 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
           aria-pressed={allClosed}
           onClick={() => setClosed(new Set(step.rows.map((_, g) => g)))}
         >
-          Groups only
+          {t("Chỉ các nhóm", "Groups only")}
         </button>
         <button type="button" aria-pressed={closed.size === 0} onClick={() => setClosed(new Set())}>
-          Groups and rows
+          {t("Nhóm và dòng", "Groups and rows")}
         </button>
       </div>
       <table className="data outline-table">
         <thead>
           <tr>
-            <th scope="col">group</th>
+            <th scope="col">{t("nhóm", "group")}</th>
             <th scope="col" className="rownum">
               #
             </th>
@@ -118,6 +119,7 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
             r.kind === "group" ? (
               <tr
                 key={`g${r.group}`}
+                data-group={r.group}
                 className={traced?.has(r.group) ? "group-head traced" : "group-head"}
               >
                 <th scope="row" className="group-label">
@@ -127,10 +129,10 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
                     aria-expanded={!closed.has(r.group)}
                     onClick={() => toggle(r.group)}
                   >
-                    {r.label}
+                    {r.label === "all rows" ? t("Toàn bộ dòng", "All rows") : r.label}
                   </button>
                   <span className="group-size">
-                    {r.size} {r.size === 1 ? "row" : "rows"}
+                    {r.size} {t("dòng", r.size === 1 ? "row" : "rows")}
                   </span>
                 </th>
                 <td className="rownum" />
@@ -145,8 +147,10 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
                 ))}
               </tr>
             ) : (
-              <tr key={`m${r.group}-${r.row}`} className="group-member">
-                <td />
+              <tr key={`m${r.group}-${r.row}`} className="group-member" data-group={r.group}>
+                <td className="group-identity">
+                  {t("Nhóm", "Group")} {r.group + 1}
+                </td>
                 <td className="rownum">{r.row}</td>
                 {r.values.map((v, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells follow column order
@@ -157,7 +161,7 @@ export function GroupOutline({ step, onlyGroup = null, traced }: Props) {
                 {r.contributions.map((c, j) => (
                   <td key={aggregates[j]} className="num aggregate contribution">
                     {c.filteredOut ? (
-                      <span className="filtered-out">filtered out</span>
+                      <span className="filtered-out">{t("bị lọc bỏ", "filtered out")}</span>
                     ) : (
                       <Value value={c.value} />
                     )}

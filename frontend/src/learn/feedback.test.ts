@@ -15,10 +15,15 @@ const base: CheckResult = {
 describe("feedback on a checked answer", () => {
   it("says correct with the row count, or that no rows were expected", () => {
     expect(feedbackFor({ ...base, correct: true }).lines).toEqual([
-      "Your query returns the expected 2 rows.",
+      "The query returns the 2 rows expected.",
     ]);
-    const empty = feedbackFor({ ...base, correct: true, expected_rows: 0, got_rows: 0 });
-    expect(empty.lines[0]).toMatch(/no rows, and none are expected/);
+    const empty = feedbackFor({
+      ...base,
+      correct: true,
+      expected_rows: 0,
+      got_rows: 0,
+    });
+    expect(empty.lines[0]).toMatch(/returns no rows, as asked/);
   });
 
   it("names the columns when their number differs", () => {
@@ -28,9 +33,9 @@ describe("feedback on a checked answer", () => {
       missing: null,
       extra: null,
     });
-    expect(f.title).toBe("Other columns");
+    expect(f.title).toBe("Different column count");
     expect(f.lines[0]).toBe(
-      "Your query returns 1 column (order_id); the answer has 2 (order_id, status).",
+      "Your query returns 1 columns (order_id); the expected result has 2 (order_id, status).",
     );
   });
 
@@ -47,23 +52,27 @@ describe("feedback on a checked answer", () => {
       extra: { count: 1, rows: [[3, "Cancelled"]] },
       got_rows: 1,
     });
-    expect(f.title).toBe("Other rows");
+    expect(f.title).toBe("Different rows");
     expect(f.lines).toEqual([
-      "2 rows of the answer are missing from yours.",
-      "1 row in yours is not in the answer.",
+      "2 rows missing from the expected result.",
+      "1 row not in the expected result.",
     ]);
     expect(f.samples.map((s) => s.rows.length)).toEqual([2, 1]);
   });
 
   it("says plainly when the answer has no rows", () => {
-    const f = feedbackFor({ ...base, missing: { count: 2, rows: [] }, got_rows: 0 });
-    expect(f.lines).toEqual(["Your query returns no rows; 2 rows are expected."]);
+    const f = feedbackFor({
+      ...base,
+      missing: { count: 2, rows: [] },
+      got_rows: 0,
+    });
+    expect(f.lines).toEqual(["The query returns no rows; expected 2 rows."]);
   });
 
   it("tells a wrong order from wrong rows", () => {
     const f = feedbackFor({ ...base, order_ok: false });
     expect(f.title).toBe("Wrong order");
-    expect(f.lines).toEqual(["The rows are right, but not in the order the task asks for."]);
+    expect(f.lines).toEqual(["The rows are right, but not in the order asked for."]);
   });
 
   it("tells other column names over the same rows", () => {
@@ -71,10 +80,10 @@ describe("feedback on a checked answer", () => {
       ...base,
       columns: { expected: ["order_id", "status"], got: ["id", "status"] },
     });
-    expect(f.title).toBe("Other column names");
+    expect(f.title).toBe("Different column names");
     expect(f.lines).toEqual([
       "Column names: yours are id, status; expected order_id, status.",
-      "The rows themselves match.",
+      "The rows match.",
     ]);
   });
 });

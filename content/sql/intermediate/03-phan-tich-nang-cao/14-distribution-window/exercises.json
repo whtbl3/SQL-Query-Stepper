@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-14-ex-01",
+      "type": "sql_read_only",
+      "title": "Ôn tập RANK và DENSE_RANK",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Với sản phẩm 1–5, lấy product_id, unit_price, price_rank và dense_rank theo unit_price DESC (đồng giá cùng hạng); hiển thị theo giá giảm và product_id tăng.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY unit_price DESC, product_id;",
+      "hints": [
+        "RANK và DENSE_RANK đã được runner hỗ trợ."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-14-ex-03",
+      "type": "sql_read_only",
+      "title": "Đếm đơn theo trạng thái có giữ chi tiết",
+      "instructions": "Bối cảnh: Chalkline Store đang cần truy vấn dữ liệu.\nNhiệm vụ: Cho đơn 1–5, lấy order_id, status, status_count là số dòng cùng status trong tập này; sắp order_id.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
+      "hints": [
+        "Dùng COUNT(*) OVER(PARTITION BY status)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

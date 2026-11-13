@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-12-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "How does SUM(unit_price) OVER() differ from SUM(unit_price) without OVER?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It keeps the detail rows"
+        },
+        {
+          "id": "b",
+          "text": "It updates the table"
+        },
+        {
+          "id": "c",
+          "text": "It creates an index"
+        },
+        {
+          "id": "d",
+          "text": "It drops every NULL"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "PARTITION BY splits rows into groups calculated separately"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY inside OVER can set the order of calculation"
+        },
+        {
+          "id": "c",
+          "text": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW takes at most three rows"
+        },
+        {
+          "id": "d",
+          "text": "2 PRECEDING means two days earlier"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-03",
+      "type": "matching",
+      "prompt": "Match each part of OVER with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "PARTITION BY"
+        },
+        {
+          "id": "l2",
+          "text": "ORDER BY inside OVER"
+        },
+        {
+          "id": "l3",
+          "text": "ROWS frame"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The range of rows calculated over"
+        },
+        {
+          "id": "r2",
+          "text": "Splits rows into independent partitions"
+        },
+        {
+          "id": "r3",
+          "text": "Sets the order of calculation"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-12-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does SUM(...) OVER(ORDER BY ... ROWS UNBOUNDED PRECEDING...) usually work out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A running total"
+        },
+        {
+          "id": "b",
+          "text": "A distinct count"
+        },
+        {
+          "id": "c",
+          "text": "A JOIN"
+        },
+        {
+          "id": "d",
+          "text": "An index"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

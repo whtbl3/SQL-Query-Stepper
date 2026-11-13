@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-conditionals-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Nếu `if score >= 15` đứng trước `elif score >= 20`, điểm 22 vào nhánh nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cả hai"
+        },
+        {
+          "id": "b",
+          "text": "Nhánh if"
+        },
+        {
+          "id": "c",
+          "text": "Nhánh elif"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

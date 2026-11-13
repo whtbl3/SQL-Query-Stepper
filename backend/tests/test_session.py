@@ -1,4 +1,4 @@
-"""Sign-in (spec 043): one local account gates the API; the page itself stays public."""
+"""Sign-in (spec 043): one local account; the Stepper's API is open without it."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,8 +22,8 @@ def client(monkeypatch) -> TestClient:
 def test_the_default_account_signs_in(client):
     r = client.post("/api/session", json={"name": "admin", "password": "admin"})
     assert r.status_code == 200
-    assert r.json() == {"name": "admin"}
-    assert client.get("/api/session").json() == {"name": "admin"}
+    assert r.json() == {"name": "admin", "personal": False}
+    assert client.get("/api/session").json() == {"name": "admin", "personal": False}
 
 
 def test_a_wrong_name_or_password_says_the_same_and_signs_nothing_in(client):
@@ -43,30 +43,25 @@ def test_the_account_comes_from_the_environment(client, monkeypatch):
         client.post("/api/session", json={"name": "admin", "password": "admin"}).status_code == 401
     )
     r = client.post("/api/session", json={"name": "phuc", "password": "s3cret"})
-    assert r.json() == {"name": "phuc"}
+    assert r.json() == {"name": "phuc", "personal": False}
 
 
-def test_the_api_refuses_without_a_session(client):
+def test_the_steppers_api_is_open_without_a_session(client):
     for method, path, body in [
         ("get", "/api/tables", None),
         ("post", "/api/tables", {"default_name": "customers", "markdown": CUSTOMERS}),
         ("post", "/api/steps", {"sql": "SELECT 1"}),
         ("post", "/api/check", {"sql": "SELECT 1", "reference": "SELECT 1"}),
-        ("get", "/api/llm", None),
     ]:
         r = getattr(client, method)(path, json=body) if body else getattr(client, method)(path)
-        assert r.status_code == 401, path
-        assert r.json()["kind"] == "auth"
-    # The page and the sandbox are public: they show the sign-in screen themselves.
-    assert client.get("/sandbox").status_code in (200, 404)
+        assert r.status_code == 200, path
 
 
 def test_signing_out_closes_the_session(client):
     signed_in(client)
-    assert client.get("/api/tables").status_code == 200
+    assert client.get("/api/session").status_code == 200
     assert client.delete("/api/session").status_code == 200
     assert client.get("/api/session").status_code == 401
-    assert client.get("/api/tables").status_code == 401
 
 
 def test_the_session_cookie_is_http_only_same_site_and_for_the_browser_session(client):
@@ -85,6 +80,7 @@ def test_a_readable_hint_names_the_learner_but_opens_nothing(client):
     assert r.cookies.get("stepwise_user") == "admin"
     fake = TestClient(app_module.app)
     fake.cookies.set("stepwise_user", "admin")
-    assert fake.get("/api/tables").status_code == 401
+    asked = fake.get("/api/session")
+    assert asked.status_code == 401
     # Asking without a session clears a stale hint.
-    assert "stepwise_user=" in fake.get("/api/session").headers.get("set-cookie", "")
+    assert "stepwise_user=" in asked.headers.get("set-cookie", "")

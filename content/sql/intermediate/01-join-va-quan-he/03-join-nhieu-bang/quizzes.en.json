@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-03-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "After joining orders to order_items, what does one row usually stand for?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One order line"
+        },
+        {
+          "id": "b",
+          "text": "One customer"
+        },
+        {
+          "id": "c",
+          "text": "One store"
+        },
+        {
+          "id": "d",
+          "text": "One category"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A one-to-many JOIN can increase the number of rows"
+        },
+        {
+          "id": "b",
+          "text": "SUM(orders.total) after joining order lines can double-count"
+        },
+        {
+          "id": "c",
+          "text": "The customer name is the most reliable join key"
+        },
+        {
+          "id": "d",
+          "text": "product_vendors represents a many-to-many relationship"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-03",
+      "type": "matching",
+      "prompt": "Match each table with what it holds.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "orders"
+        },
+        {
+          "id": "l2",
+          "text": "order_items"
+        },
+        {
+          "id": "l3",
+          "text": "product_vendors"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The lines of an order"
+        },
+        {
+          "id": "r2",
+          "text": "Orders"
+        },
+        {
+          "id": "r3",
+          "text": "Product–vendor links"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-03-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Is COUNT(*) on order lines always equal to the number of distinct orders?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}
