@@ -35,6 +35,7 @@ rsync -az --delete \
   --exclude '/frontend/test-results/' --exclude '/frontend/playwright-report/' \
   --exclude '/frontend/e2e/.auth.json' \
   --exclude '/docs/media/video/' \
+  --exclude '/deploy/.vercel-site/' \
   "$app_dir/" "$target:$remote_dir/"
 # .env.example is left out by the .env.* pattern; it carries no secret.
 rsync -az "$app_dir/.env.example" "$target:$remote_dir/.env.example"

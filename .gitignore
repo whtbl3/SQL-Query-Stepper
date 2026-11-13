@@ -36,3 +36,6 @@ frontend/e2e/.auth.json
 /.agents/
 /.codex/
 /.hallmark/
+
+# Vercel staging of the built frontend (deploy/push-vercel.sh)
+/deploy/.vercel-site/
