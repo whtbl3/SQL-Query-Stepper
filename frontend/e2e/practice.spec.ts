@@ -151,5 +151,5 @@ test("A modeling exercise opened directly shows its brief beside the diagram", a
   await page.goto("/#/practice/modeling/ecommerce-star");
   const brief = page.locator(".mw-brief");
   await expect(brief).toContainText("star schema");
-  expect((await brief.boundingBox())!.width).toBeGreaterThan(250);
+  expect((await brief.boundingBox())?.width ?? 0).toBeGreaterThan(250);
 });
