@@ -17,6 +17,7 @@ import { speak, speaking } from "../../lang";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { FilterSelect } from "../FilterSelect";
+import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
 import { hrefOf } from "../router";
 import { Md } from "./Md";
@@ -275,7 +276,12 @@ function savedPasses(): string[] {
  *  VI / EN switch was removed (2026-11-12). */
 const ENGLISH = {
   title: "SQL interviews.",
-  lead: "Find the grain. Explain your query.",
+  lead: "Explain your query.",
+  process: [
+    "Read the problem and its tables",
+    "Write the query and run it",
+    "Submit it to the hidden tests",
+  ],
   intro:
     "Practice the SQL patterns used in data interviews. Run queries against sample data, then work through an original explanation.",
   library: "Problem library",
@@ -399,118 +405,112 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     .filter((group) => group.cases.length > 0 && (!topic || group.tag === topic));
   const solved = (item: Case) => passed.includes(item.id);
   return (
-    <main className="ui page iv-page" lang={lang}>
-      <header className="iv-library-head">
-        <div>
-          <p className="iv-eyebrow">Practice / Interviews</p>
-          <h1>
-            {copy.title}
-            <span>{copy.lead}</span>
-          </h1>
-          <p className="iv-intro">{copy.intro}</p>
-        </div>
-      </header>
-      <div className="iv-library-stats">
-        <span>
-          <strong>{catalog.cases.length}</strong> {copy.problems}
-        </span>
-        <span>
-          <strong>{tags.length}</strong> tag
-        </span>
-        <span>
-          <strong>{catalog.cases.filter(solved).length}</strong> {copy.passed.toLowerCase()}
-        </span>
-      </div>
-      <section className="iv-catalog" aria-label={copy.library}>
-        <div className="iv-filters">
-          <label className="iv-search">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
-              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-              <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-            <span className="visually-hidden">{copy.search}</span>
-            <input
-              type="search"
-              value={query}
-              placeholder={copy.search}
-              onChange={(event) => setQuery(event.target.value)}
+    <main className="ui page practice iv-library" lang={lang}>
+      <PracticeHero title={copy.title} accent={copy.lead} lead={copy.intro} process={copy.process}>
+        <p className="iv-library-stats">
+          <span>
+            <strong>{catalog.cases.length}</strong> {copy.problems}
+          </span>
+          <span>
+            <strong>{tags.length}</strong> {tags.length === 1 ? "tag" : "tags"}
+          </span>
+          <span>
+            <strong>{catalog.cases.filter(solved).length}</strong> {copy.passed.toLowerCase()}
+          </span>
+        </p>
+      </PracticeHero>
+      <div className="practice-catalog iv-library-body">
+        <section className="iv-catalog" aria-label={copy.library}>
+          <div className="iv-filters">
+            <label className="iv-search">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+                <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+              <span className="visually-hidden">{copy.search}</span>
+              <input
+                type="search"
+                value={query}
+                placeholder={copy.search}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <FilterSelect
+              locale={lang}
+              label={copy.difficulty}
+              allLabel={copy.allLevels}
+              countWord={copy.difficulty}
+              options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
+                id,
+                label: copy.levels[id],
+              }))}
+              value={difficulty}
+              onChange={setDifficulty}
             />
-          </label>
-          <FilterSelect
-            locale={lang}
-            label={copy.difficulty}
-            allLabel={copy.allLevels}
-            countWord={copy.difficulty}
-            options={(["Easy", "Medium", "Hard"] as const).map((id) => ({
-              id,
-              label: copy.levels[id],
-            }))}
-            value={difficulty}
-            onChange={setDifficulty}
-          />
-        </div>
-        <nav className="iv-tags" aria-label="Tags">
-          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
-            {copy.allTags} <span>{shown.length}</span>
-          </button>
-          {tags.map((tag) => {
-            const count = shown.filter((item) => item.topic === tag).length;
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={topic === tag}
-                disabled={count === 0}
-                onClick={() => setTopic(topic === tag ? null : tag)}
-              >
-                {tag} <span>{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-        {groups.map((group) => (
-          <section
-            key={group.tag}
-            className="iv-group"
-            aria-labelledby={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}
-          >
-            <header className="iv-group-head">
-              <h2 id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}>{group.tag}</h2>
-              <span>
-                {group.cases.length} {copy.problemsShort} · {group.cases.filter(solved).length}/
-                {group.cases.length} {copy.doneShort}
-              </span>
-            </header>
-            <ol className="iv-rows">
-              {group.cases.map((item, index) => (
-                <li key={item.id} data-passed={solved(item) || undefined}>
-                  <span className="iv-state" aria-label={solved(item) ? copy.passed : undefined}>
-                    {solved(item) ? <PracticeStatusIcon /> : <span className="iv-open" />}
-                  </span>
-                  <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
-                  {/* The link covers the whole row: a click anywhere opens the problem. */}
-                  <a
-                    className="iv-problem-title"
-                    href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
-                  >
-                    {item.title[lang]}
-                  </a>
-                  <span className="iv-pattern">
-                    {[item.pattern, item.gradable === false && copy.ungraded]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                  <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
-                    {copy.levels[item.difficulty]}
-                  </span>
-                  <span className="iv-duration">{item.minutes} min</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-        {groups.length === 0 && <p className="iv-empty">{copy.empty}</p>}
-      </section>
+          </div>
+          <nav className="iv-tags" aria-label="Tags">
+            <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)}>
+              {copy.allTags} <span>{shown.length}</span>
+            </button>
+            {tags.map((tag) => {
+              const count = shown.filter((item) => item.topic === tag).length;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={topic === tag}
+                  disabled={count === 0}
+                  onClick={() => setTopic(topic === tag ? null : tag)}
+                >
+                  {tag} <span>{count}</span>
+                </button>
+              );
+            })}
+          </nav>
+          {groups.map((group) => (
+            <section
+              key={group.tag}
+              className="iv-group"
+              aria-labelledby={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}
+            >
+              <header className="iv-group-head">
+                <h2 id={`iv-tag-${fold(group.tag).replace(/\W+/g, "-")}`}>{group.tag}</h2>
+                <span>
+                  {group.cases.length} {copy.problemsShort} · {group.cases.filter(solved).length}/
+                  {group.cases.length} {copy.doneShort}
+                </span>
+              </header>
+              <ol className="iv-rows">
+                {group.cases.map((item, index) => (
+                  <li key={item.id} data-passed={solved(item) || undefined}>
+                    <span className="iv-state" aria-label={solved(item) ? copy.passed : undefined}>
+                      {solved(item) ? <PracticeStatusIcon /> : <span className="iv-open" />}
+                    </span>
+                    <span className="iv-number">{String(index + 1).padStart(2, "0")}</span>
+                    {/* The link covers the whole row: a click anywhere opens the problem. */}
+                    <a
+                      className="iv-problem-title"
+                      href={hrefOf({ name: "practice", area: "interviews", item: item.id })}
+                    >
+                      {item.title[lang]}
+                    </a>
+                    <span className="iv-pattern">
+                      {[item.pattern, item.gradable === false && copy.ungraded]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                    <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
+                      {copy.levels[item.difficulty]}
+                    </span>
+                    <span className="iv-duration">{item.minutes} min</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+          {groups.length === 0 && <p className="iv-empty">{copy.empty}</p>}
+        </section>
+      </div>
     </main>
   );
 }

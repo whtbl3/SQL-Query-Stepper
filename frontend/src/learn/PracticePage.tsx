@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { ChalkPlot } from "./Brand";
 import { FilterSelect } from "./FilterSelect";
+import { PracticeHero } from "./PracticeHero";
 import data from "./practice-data.json";
 import { installReveal } from "./reveal";
 import { hrefOf } from "./router";
@@ -63,17 +63,6 @@ const AREAS = {
   },
 } as const;
 
-/** The line behind a Practice hero, in cells of its 68px ruling from the lower left. */
-const HERO_LINE = [
-  [-1, 1],
-  [5, 1],
-  [9, 0],
-  [14, 2],
-  [19, 1],
-  [25, 3],
-  [40, 3],
-] as const;
-
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** A card's tags: a modeling exercise leads with its topic, then two of its own that do not
@@ -110,24 +99,12 @@ export function PracticePage({ area }: { area: PracticeArea }) {
 
   return (
     <main className="ui page practice" ref={page}>
-      <section className="practice-hero" aria-labelledby="practice-title">
-        <ChalkPlot points={HERO_LINE} cell={68} lit={3} />
-        <div>
-          <h1 id="practice-title">
-            {about.title}
-            <span>{about.accent}</span>
-          </h1>
-          <p className="lead">{about.lead}</p>
-        </div>
-        <ol className="practice-process">
-          {about.process.map((line, i) => (
-            <li key={line}>
-              <span>{two(i + 1)}</span>
-              {line}
-            </li>
-          ))}
-        </ol>
-      </section>
+      <PracticeHero
+        title={about.title}
+        accent={about.accent}
+        lead={about.lead}
+        process={about.process}
+      />
 
       <section className="practice-catalog" aria-labelledby="practice-list-title" data-reveal>
         <div className="practice-head">

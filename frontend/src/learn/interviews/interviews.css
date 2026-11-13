@@ -8,38 +8,6 @@
   margin: auto;
   padding: 38px var(--gutter) 40px;
 }
-.iv-library-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-.iv-eyebrow {
-  margin: 0 0 12px;
-  color: var(--color-muted);
-  font-size: 12px;
-  text-decoration: none;
-}
-:root .iv-library-head h1 {
-  margin: 0;
-  font: 600 clamp(28px, 3vw, 42px) / 1.15 var(--font-body);
-  letter-spacing: -0.04em;
-}
-.iv-library-head h1 span {
-  display: block;
-  margin-top: 6px;
-  color: var(--color-text-2);
-  font-size: 0.7em;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
-.iv-intro {
-  max-width: 710px;
-  margin: 18px 0 0;
-  color: var(--color-muted);
-  font-size: 14px;
-  line-height: 1.8;
-}
 /* The VI / EN switch of a Modeling brief (.mw-lang in practice.css), in the same place:
    the top right of the brief. */
 .iv-language {
@@ -93,18 +61,19 @@
   background: var(--color-accent-soft, color-mix(in srgb, var(--color-accent) 14%, transparent));
   color: var(--color-accent);
 }
-.iv-library-stats {
+/* The library's counts, on the board under the lead (PracticeHero, 2026-11-13). */
+.practice-hero .iv-library-stats {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 32px;
-  margin: 28px 0 30px;
-  color: var(--color-muted);
-  font-size: 12px;
+  margin: 26px 0 0;
+  color: var(--landing-muted);
+  font-size: 13px;
 }
-.iv-library-stats strong {
-  margin-right: 5px;
-  color: var(--color-text);
-  font: 500 15px / 1.5 var(--font-code);
+.practice-hero .iv-library-stats strong {
+  margin-right: 6px;
+  color: var(--color-chalk-white);
+  font: 500 16px / 1.5 var(--font-code);
 }
 .iv-catalog {
   border: 1px solid var(--color-line);
@@ -306,18 +275,8 @@
   .iv-page {
     padding: 24px 18px;
   }
-  .iv-library-head {
-    gap: 14px;
-  }
-  .iv-intro {
-    font-size: 13px;
-  }
 }
 @media (max-width: 540px) {
-  .iv-library-head h1 span {
-    font-size: 0.66em;
-    line-height: 1.35;
-  }
   .iv-search {
     flex-basis: 100%;
   }
