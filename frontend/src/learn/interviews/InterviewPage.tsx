@@ -19,7 +19,7 @@ import "../code-surface.css";
 import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
-import { PROGRESS_SYNCED, progressChanged } from "../cloud";
+import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
 import { Md } from "./Md";
 import "./interviews.css";
@@ -264,6 +264,8 @@ function fold(text: string) {
     .replaceAll("đ", "d");
 }
 function savedPasses(): string[] {
+  // Passes are progress: kept and shown only for someone signed in.
+  if (!keepsProgress()) return [];
   try {
     const value: unknown = JSON.parse(stored("chalkline.interviews.passed", "[]"));
     return Array.isArray(value)
@@ -386,8 +388,10 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
         onPass={() => {
           setPassed((before) => {
             const next = [...new Set([...before, caseId])];
-            save("chalkline.interviews.passed", JSON.stringify(next));
-            progressChanged();
+            if (keepsProgress()) {
+              save("chalkline.interviews.passed", JSON.stringify(next));
+              progressChanged();
+            }
             return next;
           });
         }}

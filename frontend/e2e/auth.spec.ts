@@ -73,11 +73,19 @@ test("admin / admin opens the Intermediate lesson; signing out locks it again", 
   expect((await page.request.get("/api/session")).status()).toBe(401);
 });
 
-test("the bar's Sign in offers the screen, and Not now goes back", async ({ page }) => {
+test("the bar's Sign in opens the box over the page, and closing it goes back", async ({
+  page,
+}) => {
   await page.goto("/#/course/basic");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", SIGN_IN)).toBeVisible();
-  await page.getByRole("button", { name: "Later" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
+  // Escape closes it too, and the page stayed underneath all along.
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("dialog", SIGN_IN)).toBeVisible();
+  await expect(page.locator(".lesson-row").first()).toBeAttached();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", SIGN_IN)).toHaveCount(0);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByLabel("Name").fill("admin");
@@ -106,9 +114,7 @@ test("Continue with Google shows only when the server has it set up (spec 059)",
   expect(await google.getAttribute("href")).toBe(
     `/api/auth/google/start?next=${encodeURIComponent("/#/course/intermediate")}`,
   );
-  // The shared account's form is folded below it.
-  await expect(page.getByLabel("Password")).toBeHidden();
-  await page.getByText("Use the shared account").click();
+  // The shared account's form stays above it.
   await expect(page.getByLabel("Password")).toBeVisible();
 });
 
@@ -164,4 +170,34 @@ test("a Google account's progress is merged in and sent back (spec 059)", async 
   expect(await page.evaluate(() => localStorage.getItem("chalkline.interviews.passed"))).toBe(
     JSON.stringify(["second-salary"]),
   );
+});
+
+test("signed out, progress is neither kept nor shown; signed in, it is", async ({ page }) => {
+  await page.goto("/#/lesson/basic-04/quiz");
+  await expect(page.locator(".unit-head h1, main h1").first()).toBeVisible();
+  // Opening a step signed out remembers nothing.
+  expect(await page.evaluate(() => localStorage.getItem("sqlstepper.progress"))).toBeNull();
+
+  // Progress left in this browser from before is not shown to someone signed out.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "sqlstepper.progress",
+      JSON.stringify({
+        v: 2,
+        done: ["basic-01/learn", "basic-01/quiz", "basic-01/practice"],
+        skipped: [],
+        last: null,
+      }),
+    ),
+  );
+  await page.goto("/#/course/basic");
+  await page.reload();
+  await expect(page.locator(".lesson-row").first()).toBeVisible();
+  await expect(page.locator(".lesson-row .state.done")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Name").fill("admin");
+  await page.getByLabel("Password").fill("admin");
+  await page.locator(".sign-in-form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".lesson-row .state.done").first()).toBeVisible();
 });

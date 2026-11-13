@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SIGNED_OUT, currentSession, signIn, signOut } from "../api";
-import { startSync, stopSync } from "./cloud";
+import { setKeepsProgress, startSync, stopSync } from "./cloud";
 
 /** Who is signed in (spec 043): checking while the server is asked, then out or in. */
 export type Session =
@@ -26,6 +26,9 @@ export function useSession() {
     const name = hintedName();
     return name ? { state: "in", name } : { state: "checking" };
   });
+
+  // Progress is kept only while someone is signed in (cloud.ts asks).
+  setKeepsProgress(session.state === "in");
 
   useEffect(() => {
     let live = true;

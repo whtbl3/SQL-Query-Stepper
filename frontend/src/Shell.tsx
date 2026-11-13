@@ -20,7 +20,7 @@ import { PracticePage } from "./learn/PracticePage";
 import { ScreenError } from "./learn/ScreenError";
 import { SignIn } from "./learn/SignIn";
 import { needsSignIn, unitById } from "./learn/curriculum";
-import { useProgress } from "./learn/progress";
+import { emptyProgress, useProgress } from "./learn/progress";
 import { useRoute } from "./learn/router";
 import { useSession } from "./learn/session";
 import { applyMotion, readMotion } from "./theme";
@@ -37,12 +37,18 @@ const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
 
+const NO_PROGRESS = emptyProgress();
+
 /** The screens by route (spec 040): Home, a course, a lesson, or the Stepper alone. Only
  *  Intermediate and Advanced lessons ask to sign in (spec 043, changed 2026-11-04). */
 export function Shell() {
   const route = useRoute();
-  const [progress, update] = useProgress(route.name === "draft-preview");
   const { session, enter, leave } = useSession();
+  const signedIn = session.state === "in";
+  // Progress is kept only for someone signed in (2026-11-13): signed out, lessons still
+  // open and work, but nothing is marked done, saved or shown as done.
+  const [stored, update] = useProgress(route.name === "draft-preview" || !signedIn);
+  const progress = signedIn ? stored : NO_PROGRESS;
   // The bar's "Sign in": the sign-in screen over the page you are on, until you sign in.
   // Google sent the learner back without a sign-in (spec 059): say so on the sign-in screen.
   const [googleFailed] = useState(() => {
@@ -53,7 +59,6 @@ export function Shell() {
     return failed;
   });
   const [asked, setAsked] = useState(googleFailed);
-  const signedIn = session.state === "in";
   useEffect(() => {
     if (signedIn) setAsked(false);
   }, [signedIn]);
@@ -88,7 +93,9 @@ export function Shell() {
   }
   const unit = route.name === "unit" ? unitById(route.unit) : undefined;
   const locked = !signedIn && unit !== undefined && needsSignIn(unit.course);
-  if (asked || locked) {
+  // A locked lesson shows the sign-in box on its own; asked from the bar, it opens over the
+  // page you are on, and closing it goes back to that page (redesigned 2026-11-13).
+  if (locked) {
     // Nothing shows while the server is asked whether a session exists.
     if (session.state === "checking") return null;
     return (
@@ -102,8 +109,7 @@ export function Shell() {
         <SignIn
           onSignIn={enter}
           googleFailed={googleFailed}
-          reason={locked ? "Sign in to open the Intermediate and Advanced lessons." : null}
-          onCancel={asked && !locked ? () => setAsked(false) : null}
+          reason="Sign in to open the Intermediate and Advanced lessons."
         />
       </div>
     );
@@ -162,6 +168,9 @@ export function Shell() {
           </Suspense>
         )}
       </ScreenError>
+      {asked && !signedIn && session.state !== "checking" && (
+        <SignIn onSignIn={enter} googleFailed={googleFailed} onCancel={() => setAsked(false)} />
+      )}
     </div>
   );
 }

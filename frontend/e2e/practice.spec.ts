@@ -104,6 +104,8 @@ test("a modeling exercise that does not exist says it was not found", async ({ p
 test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mark", async ({
   page,
 }) => {
+  // A pass is progress, kept only for someone signed in (2026-11-13).
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await page.goto("/#/practice/interviews");
   const rows = page.locator(".iv-rows li");
   await expect(rows).toHaveCount(16);

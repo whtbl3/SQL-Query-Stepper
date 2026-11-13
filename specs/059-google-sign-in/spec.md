@@ -32,3 +32,10 @@ signs in on. The shared account stays, for the owner and for tests.
 
 ## Decisions that change
 - Spec 043: sessions no longer end on a restart; a Google account is a second way in.
+- 2026-11-13 ("đăng nhập thì mới cho lưu tiến trình học"): progress is kept only for someone
+  signed in. Signed out, lessons that need no sign-in still open and work, but no step is
+  marked done or opened last, no interview pass is kept, and progress already in the browser
+  is not shown until someone signs in.
+- 2026-11-13: the sign-in screen is one box (brand, name and password, then "or continue
+  with" Google). From the bar it opens as a dialog over the page (×, Escape or a click
+  outside close it); in front of a locked lesson it stands on its own.

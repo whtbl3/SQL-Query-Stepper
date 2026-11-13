@@ -1,37 +1,12 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, googleSignInHref, googleSignInReady } from "../api";
-import { BrandLockup, ChalkPlot } from "./Brand";
+import { BrandMark } from "./Brand";
 import "./sign-in.css";
 
-const BOARD_LINE = [
-  [0, 1],
-  [3, 2],
-  [5, 1],
-  [8, 3],
-  [11, 2],
-  [14, 5],
-] as const;
-
-/** How this browser signed in last, so that way is marked "Last used". */
-const LAST_KEY = "chalkline.last-sign-in";
-function lastWay(): string | null {
-  try {
-    return localStorage.getItem(LAST_KEY);
-  } catch {
-    return null;
-  }
-}
-function remember(way: "google" | "shared") {
-  try {
-    localStorage.setItem(LAST_KEY, way);
-  } catch {
-    /* Only the "Last used" mark is lost. */
-  }
-}
-
-/** The sign-in screen (spec 043, spec 059, redesigned 2026-11-13): the green board with what
- *  Chalkline offers on one side; on the other, "Continue with Google" first, and the shared
- *  account's name and password folded below it (open when Google is not set up). */
+/** The sign-in box (spec 043, spec 059; redesigned 2026-11-13): the brand, the shared
+ *  account's name and password, then "or continue with" Google. Asked for from the bar, it
+ *  opens over the page as a dialog (closed by ×, Escape or a click outside); in front of a
+ *  locked lesson it stands on its own. */
 export function SignIn({
   onSignIn,
   reason = null,
@@ -40,6 +15,7 @@ export function SignIn({
 }: {
   onSignIn: (name: string, password: string) => Promise<void>;
   reason?: string | null;
+  /** Given, the box is a dialog over the page, and this closes it. */
   onCancel?: (() => void) | null;
   /** Google sent the learner back without a sign-in. */
   googleFailed?: boolean;
@@ -48,21 +24,34 @@ export function SignIn({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // null while the server is asked whether Google is set up.
-  const [google, setGoogle] = useState<boolean | null>(null);
-  const [sharedOpen, setSharedOpen] = useState(false);
-  const [last] = useState(lastWay);
+  const [google, setGoogle] = useState(false);
+  const first = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     let live = true;
     void googleSignInReady().then((ready) => {
-      if (!live) return;
-      setGoogle(ready);
-      if (!ready) setSharedOpen(true);
+      if (live) setGoogle(ready);
     });
     return () => {
       live = false;
     };
   }, []);
+
+  // A dialog: focus its first field, close on Escape, keep the page behind from scrolling.
+  useEffect(() => {
+    if (!onCancel) return;
+    first.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+    };
+  }, [onCancel]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -70,179 +59,112 @@ export function SignIn({
     setError(null);
     try {
       await onSignIn(name, password);
-      remember("shared");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not reach the server. Try again.");
       setBusy(false);
     }
   }
 
-  return (
-    <main className="ui sign-in-page">
-      <aside className="sign-in-side" aria-label="About Chalkline">
-        <BrandLockup height={30} onDark />
-        <div className="sign-in-pitch">
-          <p className="sign-in-chip">Free to learn</p>
-          <p className="sign-in-tagline">
-            Learn data.
-            <br />
-            See how it <span>works.</span>
-          </p>
-          <ul className="sign-in-offers">
-            <Offer icon={<CoursesIcon />} title="Courses">
-              SQL from your first SELECT to window functions, with the table after every step.
-            </Offer>
-            <Offer icon={<PracticeIcon />} title="Practice">
-              Interview problems and data modeling exercises, checked as you go.
-            </Offer>
-            <Offer icon={<SandboxIcon />} title="Sandbox">
-              Load your own tables and watch a query run, clause by clause.
-            </Offer>
-          </ul>
+  const box = (
+    <section
+      className="sign-in-box"
+      aria-labelledby="sign-in-title"
+      {...(onCancel ? { role: "dialog", "aria-modal": true } : {})}
+    >
+      {onCancel && (
+        <button type="button" className="sign-in-close" aria-label="Close" onClick={onCancel}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      )}
+      <div className="sign-in-brand">
+        <BrandMark size={48} />
+        <h1 id="sign-in-title">Sign in to Chalkline</h1>
+        {reason && <p className="sign-in-reason">{reason}</p>}
+      </div>
+
+      {googleFailed && (
+        <p className="sign-in-notice" role="alert">
+          Google sign-in did not finish. Try again.
+        </p>
+      )}
+
+      <form onSubmit={submit} className="sign-in-form">
+        <label className="field">
+          <span className="visually-hidden">Name</span>
+          <input
+            ref={first}
+            id="sign-in-name"
+            name="name"
+            placeholder="Name"
+            autoComplete="username"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </label>
+        <label className="field">
+          <span className="visually-hidden">Password</span>
+          <input
+            id="sign-in-password"
+            name="password"
+            type="password"
+            placeholder="Password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </label>
+        <p className="sign-in-error" role="alert">
+          {error}
+        </p>
+        <button type="submit" className="btn btn-primary sign-in-submit" disabled={busy}>
+          {busy ? "Signing in" : "Sign in"}
+        </button>
+      </form>
+
+      {google && (
+        <div className="sign-in-other">
+          <p>or continue with</p>
+          <a
+            className="sign-in-google"
+            href={googleSignInHref(window.location.pathname + window.location.hash)}
+          >
+            <GoogleMark />
+            <span>Continue with Google</span>
+          </a>
         </div>
-        <ChalkPlot points={BOARD_LINE} cell={34} lit={3} />
-      </aside>
+      )}
 
-      <section className="sign-in-main" aria-labelledby="sign-in-title">
-        <div className="sign-in-column">
-          <h1 id="sign-in-title">Sign in to Chalkline</h1>
-          <p className="sign-in-reason">
-            {reason ??
-              "Open the Intermediate and Advanced lessons and keep track of your learning."}
-          </p>
-
-          {googleFailed && (
-            <p className="sign-in-notice" role="alert">
-              Google sign-in did not finish. Try again.
-            </p>
-          )}
-
-          {google && (
-            <>
-              <a
-                className="sign-in-google"
-                href={googleSignInHref(window.location.pathname + window.location.hash)}
-                onClick={() => remember("google")}
-              >
-                <GoogleMark />
-                <span>Continue with Google</span>
-                {last === "google" && <span className="sign-in-last">Last used</span>}
-              </a>
-              <p className="sign-in-new">
-                New here? Your account is made the first time you continue, and your progress goes
-                with it to any device.
-              </p>
-            </>
-          )}
-
-          {google !== null && (
-            <details
-              className="sign-in-shared"
-              open={sharedOpen}
-              onToggle={(e) => setSharedOpen(e.currentTarget.open)}
-            >
-              {google && (
-                <summary>
-                  <span>Use the shared account</span>
-                  {last === "shared" && <span className="sign-in-last">Last used</span>}
-                </summary>
-              )}
-              <form onSubmit={submit} className="sign-in-form">
-                <label className="field">
-                  <span>Name</span>
-                  <input
-                    id="sign-in-name"
-                    name="name"
-                    autoComplete="username"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span>Password</span>
-                  <input
-                    id="sign-in-password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </label>
-                <p className="sign-in-error" role="alert">
-                  {error}
-                </p>
-                <button type="submit" className="btn btn-primary btn-large" disabled={busy}>
-                  {busy ? "Signing in" : "Sign in"}
-                </button>
-              </form>
-              {google && (
-                <p className="sign-in-fine">
-                  The shared account keeps progress in this browser only.
-                </p>
-              )}
-            </details>
-          )}
-
-          {onCancel && (
-            <button type="button" className="btn btn-quiet sign-in-later" onClick={onCancel}>
-              Later
-            </button>
-          )}
-        </div>
-      </section>
-    </main>
+      <p className="sign-in-fine">
+        {google
+          ? "With Google, your progress follows you to every device."
+          : "Progress is kept in this browser."}
+      </p>
+    </section>
   );
-}
 
-function Offer({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  if (!onCancel) return <main className="ui sign-in-page">{box}</main>;
   return (
-    <li>
-      <span className="sign-in-offer-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span>
-        <strong>{title}</strong>
-        <span>{children}</span>
-      </span>
-    </li>
-  );
-}
-
-const stroke = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
-
-function CoursesIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...stroke}>
-      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" />
-      <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />
-    </svg>
-  );
-}
-
-function PracticeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...stroke}>
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <path d="m8.5 12.5 2.5 2.5 4.5-5.5" />
-    </svg>
-  );
-}
-
-function SandboxIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...stroke}>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-      <path d="m7.5 10 2.5 2-2.5 2M12.5 15h4" />
-    </svg>
+    <div className="ui sign-in-backdrop">
+      {/* A click on the dim page behind closes the box; the keyboard has × and Escape. */}
+      <button
+        type="button"
+        className="sign-in-scrim"
+        tabIndex={-1}
+        aria-hidden="true"
+        onClick={onCancel}
+      />
+      {box}
+    </div>
   );
 }
 

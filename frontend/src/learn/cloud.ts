@@ -79,6 +79,16 @@ function present(stored: Stored): Record<string, string> {
   );
 }
 
+let signedIn = false;
+
+/** Whether someone is signed in, so progress may be kept (2026-11-13: only then). */
+export function setKeepsProgress(value: boolean): void {
+  signedIn = value;
+}
+export function keepsProgress(): boolean {
+  return signedIn;
+}
+
 let syncing = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
