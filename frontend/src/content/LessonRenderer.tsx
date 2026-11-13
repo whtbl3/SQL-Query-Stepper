@@ -1205,9 +1205,15 @@ export function lessonBlocksForMode(
       .map((exercise): MarkdownNode => ({ type: "exercise", id: exercise.id }));
     return [...marked, ...unmarked];
   }
-  return lesson.blocks
+  const learn = lesson.blocks
     .slice(0, headingAt >= 0 ? headingAt : undefined)
     .filter((block) => block.type !== "quiz" && block.type !== "exercise");
+  // The lesson's own "# Lesson NN. Title" repeats the page title above it (2026-11-13).
+  const at = learn.findIndex((block) => block.type !== "blank_line");
+  const first = learn[at];
+  return first?.type === "heading" && (first.attrs?.level ?? 2) === 1
+    ? learn.filter((_, index) => index !== at)
+    : learn;
 }
 
 export function LessonRenderer({
@@ -1234,8 +1240,6 @@ export function LessonRenderer({
   const nodes = lessonBlocksForMode(lesson, mode);
   return (
     <div className="learn-body" data-content-system="v1" data-mode={mode}>
-      {mode === "learn" && <p>{lesson.description}</p>}
-
       {mode === "learn" && runner.engine === "mock" && (
         <p className="lesson-note">
           Architecture pilot · Planned SQL dialect: PostgreSQL · Mock adapter: SQL is not run or
