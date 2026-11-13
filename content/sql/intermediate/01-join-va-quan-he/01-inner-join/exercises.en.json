@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-01-ex-01",
+      "type": "sql_read_only",
+      "title": "Orders and customers",
+      "instructions": "Context: The Chalkline Store manager wants to see who placed each order.\nTask: Return `order_id`, `customer_id` and `customer_name` for orders 1–3; keep only orders that match a customer. Sort by `order_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id BETWEEN 1 AND 3\nORDER BY order_id;",
+      "hints": [
+        "Use the customer_id key in ON to join the tables."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-01-ex-03",
+      "type": "sql_read_only",
+      "title": "Only completed orders with a customer",
+      "instructions": "Context: The Chalkline Store manager is reviewing completed orders.\nTask: Return `order_id`, `customer_name` for the completed orders among orders 1–5, sorted by `order_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, status\nFROM orders\nWHERE order_id BETWEEN 1 AND 5\nORDER BY order_id;",
+      "hints": [
+        "Put the join condition in ON, and filter completed with WHERE."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

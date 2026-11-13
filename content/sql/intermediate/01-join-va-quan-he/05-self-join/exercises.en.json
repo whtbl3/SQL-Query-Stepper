@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-05-ex-01",
+      "type": "sql_read_only",
+      "title": "Employees and managers",
+      "instructions": "Context: HR wants to see who reports to whom.\nTask: Return `employee_id`, `employee_name`, `manager_name` for employees 1–5, keeping people with no manager; sort by `employee_id`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "employees"
+      ],
+      "starter_code": "SELECT employee_id, name, manager_id\nFROM employees\nWHERE employee_id BETWEEN 1 AND 5\nORDER BY employee_id;",
+      "hints": [
+        "Use two aliases on the same employees table."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-05-ex-03",
+      "type": "sql_read_only",
+      "title": "Parent categories",
+      "instructions": "Context: The catalogue team wants to see the category tree.\nTask: Return `category_id`, `category_name` and `parent_name` for categories 1–5, keeping the root categories; sort by ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "categories"
+      ],
+      "starter_code": "SELECT category_id, name, parent_category_id\nFROM categories\nWHERE category_id BETWEEN 1 AND 5\nORDER BY category_id;",
+      "hints": [
+        "Join categories to itself through parent_category_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

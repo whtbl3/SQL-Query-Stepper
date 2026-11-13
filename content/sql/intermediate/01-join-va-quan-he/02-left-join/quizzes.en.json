@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-02-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does LEFT JOIN guarantee?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every left row is kept"
+        },
+        {
+          "id": "b",
+          "text": "Every right row is kept"
+        },
+        {
+          "id": "c",
+          "text": "Every NULL is removed"
+        },
+        {
+          "id": "d",
+          "text": "Always exactly one row per customer"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A condition on the right table placed in WHERE can drop the NULL rows"
+        },
+        {
+          "id": "b",
+          "text": "COUNT(*) also counts the kept row"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(o.order_id) skips NULL"
+        },
+        {
+          "id": "d",
+          "text": "LEFT JOIN removes duplicates by itself"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-03",
+      "type": "matching",
+      "prompt": "Match each concept with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "LEFT JOIN"
+        },
+        {
+          "id": "l2",
+          "text": "ON"
+        },
+        {
+          "id": "l3",
+          "text": "WHERE"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The join condition"
+        },
+        {
+          "id": "r2",
+          "text": "Keeps every row on the left"
+        },
+        {
+          "id": "r3",
+          "text": "Filters the result"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-02-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "To find customers with no orders, what should you use after the LEFT JOIN?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE o.order_id IS NULL"
+        },
+        {
+          "id": "b",
+          "text": "WHERE o.order_id = NULL"
+        },
+        {
+          "id": "c",
+          "text": "COUNT(*) = 0 in WHERE"
+        },
+        {
+          "id": "d",
+          "text": "ORDER BY"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

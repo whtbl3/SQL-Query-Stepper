@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-04-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which side does RIGHT JOIN keep in full?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The left side"
+        },
+        {
+          "id": "b",
+          "text": "The right side"
+        },
+        {
+          "id": "c",
+          "text": "Only matching rows"
+        },
+        {
+          "id": "d",
+          "text": "Neither side"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Which kinds of rows can FULL OUTER JOIN keep?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Left only"
+        },
+        {
+          "id": "b",
+          "text": "Matching on both sides"
+        },
+        {
+          "id": "c",
+          "text": "Right only"
+        },
+        {
+          "id": "d",
+          "text": "Only the first row of each table"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-03",
+      "type": "matching",
+      "prompt": "Match each JOIN with what it keeps.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INNER"
+        },
+        {
+          "id": "l2",
+          "text": "LEFT"
+        },
+        {
+          "id": "l3",
+          "text": "FULL OUTER"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "The whole left side"
+        },
+        {
+          "id": "r2",
+          "text": "Both sides, unmatched rows included"
+        },
+        {
+          "id": "r3",
+          "text": "Only matching pairs"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-04-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Does a FULL JOIN always return more rows than a LEFT JOIN on the same condition?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always"
+        },
+        {
+          "id": "b",
+          "text": "Not necessarily"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

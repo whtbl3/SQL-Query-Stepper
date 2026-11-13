@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-06-ex-01",
+      "type": "sql_read_only",
+      "title": "Store–product combinations",
+      "instructions": "Context: The manager is planning which products could go to which stores.\nTask: Return `store_id`, `product_id` for every pair of stores 1–2 and products 1–3; sort by both IDs ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "stores",
+        "products"
+      ],
+      "starter_code": "SELECT store_id\nFROM stores\nWHERE store_id IN (1,2)\nORDER BY store_id;",
+      "hints": [
+        "CROSS JOIN makes the Cartesian product; WHERE limits the two sets."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-06-ex-03",
+      "type": "sql_read_only",
+      "title": "Counting combinations",
+      "instructions": "Context: The manager wants to know how big the full plan would be.\nTask: Work out `combination_count` for the 4 stores and 30 products.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "stores",
+        "products"
+      ],
+      "starter_code": "SELECT COUNT(*) AS store_count\nFROM stores;",
+      "hints": [
+        "Use COUNT(*) on a CROSS JOIN."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

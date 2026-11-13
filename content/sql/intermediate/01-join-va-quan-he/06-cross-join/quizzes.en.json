@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-06-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "A CROSS JOIN of two sets with 4 and 30 rows makes how many rows before filtering?",
+      "options": [
+        {
+          "id": "a",
+          "text": "34"
+        },
+        {
+          "id": "b",
+          "text": "120"
+        },
+        {
+          "id": "c",
+          "text": "26"
+        },
+        {
+          "id": "d",
+          "text": "1"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CROSS JOIN needs no ON"
+        },
+        {
+          "id": "b",
+          "text": "A store–product combination does not prove the item is in stock"
+        },
+        {
+          "id": "c",
+          "text": "CROSS JOIN always counts the real orders"
+        },
+        {
+          "id": "d",
+          "text": "A Cartesian product can make the row count very large"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-03",
+      "type": "matching",
+      "prompt": "Match each JOIN with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "INNER JOIN"
+        },
+        {
+          "id": "l2",
+          "text": "CROSS JOIN"
+        },
+        {
+          "id": "l3",
+          "text": "LEFT JOIN"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "Keeps every row on the left"
+        },
+        {
+          "id": "r2",
+          "text": "Pairs rows that meet a condition"
+        },
+        {
+          "id": "r3",
+          "text": "Makes every combination"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-06-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "If you forget the JOIN condition by mistake, can the number of rows be multiplied?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-02-ex-01",
+      "type": "sql_read_only",
+      "title": "Keeping guest orders",
+      "instructions": "Context: The manager needs every order listed, even those placed by guests.\nTask: Return `order_id` and `customer_name` for orders 1 and 7, keeping orders that have no customer. Sort by order ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT order_id, customer_id\nFROM orders\nWHERE order_id IN (1, 7)\nORDER BY order_id;",
+      "hints": [
+        "Put orders on the left of the LEFT JOIN."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-02-ex-03",
+      "type": "sql_read_only",
+      "title": "Counting each customer's orders",
+      "instructions": "Context: Customer care wants to know how many orders each customer has.\nTask: For the first 5 customers, return `customer_id` and `order_count`, including customers with no orders (0). Sort by customer ID.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "customers"
+      ],
+      "starter_code": "SELECT customer_id\nFROM customers\nWHERE customer_id BETWEEN 1 AND 5\nORDER BY customer_id;",
+      "hints": [
+        "COUNT the non-NULL order key, not COUNT(*)."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

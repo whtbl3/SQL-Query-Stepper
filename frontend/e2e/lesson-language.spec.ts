@@ -44,8 +44,8 @@ test("the lesson switches between Vietnamese and English, quiz feedback included
 });
 
 test("a lesson without English shows no switch", async ({ page }) => {
-  // The Intermediate lessons are not translated yet.
-  await page.goto("/#/lesson/sql-intermediate-inner-join/learn");
+  // Intermediate chapter 2 on is not translated yet.
+  await page.goto("/#/lesson/sql-intermediate-set-operations/learn");
   await expect(page.locator("#unit-title")).toBeVisible();
   await expect(page.getByRole("group", { name: "Lesson language" })).toHaveCount(0);
 });

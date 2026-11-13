@@ -7,7 +7,8 @@
     "sql-intermediate-inner-join": {
       "sql-intermediate-01-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "INNER JOIN keeps only the pairs of rows that meet the ON condition; unmatched rows on either side are dropped."
       },
       "sql-intermediate-01-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -15,7 +16,8 @@
           "a",
           "c",
           "d"
-        ]
+        ],
+        "explanation_en": "ON sets the join rule, customers to orders is one-to-many, and the grain tells you what each row stands for. A name is not a unique key."
       },
       "sql-intermediate-01-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -23,17 +25,20 @@
           "l1": "r3",
           "l2": "r1",
           "l3": "r2"
-        }
+        },
+        "explanation_en": "ON is the matching rule, WHERE filters the rows, and a Foreign Key is the column that refers to another table's key."
       },
       "sql-intermediate-01-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "PostgreSQL does not guess: an unqualified customer_id that exists in both tables is an ambiguous reference error."
       }
     },
     "sql-intermediate-left-join": {
       "sql-intermediate-02-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "LEFT JOIN keeps every row of the left table; it can still return several rows per left row when there are several matches."
       },
       "sql-intermediate-02-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -41,7 +46,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "A WHERE condition on the right table rejects the NULL rows, COUNT(*) counts every row and COUNT(column) skips NULL. LEFT JOIN removes no duplicates."
       },
       "sql-intermediate-02-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -49,17 +55,20 @@
           "l1": "r2",
           "l2": "r1",
           "l3": "r3"
-        }
+        },
+        "explanation_en": "LEFT JOIN keeps the left side, ON says how rows match, and WHERE filters the combined result."
       },
       "sql-intermediate-02-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "A NULL right-side key means no match was found, and NULL is tested with IS NULL, never = NULL."
       }
     },
     "sql-intermediate-join-nhieu-bang": {
       "sql-intermediate-03-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "Each order_items row becomes one result row, so the grain is one order line."
       },
       "sql-intermediate-03-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -67,7 +76,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "One-to-many JOINs multiply rows, so order-level totals can be counted twice, and product_vendors links products and vendors N–N. Names are not keys."
       },
       "sql-intermediate-03-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -75,17 +85,20 @@
           "l1": "r2",
           "l2": "r1",
           "l3": "r3"
-        }
+        },
+        "explanation_en": "orders holds orders, order_items the lines of each order, and product_vendors the product–vendor pairs."
       },
       "sql-intermediate-03-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "No: an order with two lines counts twice in COUNT(*) but once in COUNT(DISTINCT order_id)."
       }
     },
     "sql-intermediate-right-full-join": {
       "sql-intermediate-04-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "RIGHT JOIN keeps every row of the table on its right."
       },
       "sql-intermediate-04-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -93,7 +106,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "FULL OUTER JOIN keeps matching pairs plus the unmatched rows from both sides."
       },
       "sql-intermediate-04-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -101,17 +115,20 @@
           "l1": "r3",
           "l2": "r1",
           "l3": "r2"
-        }
+        },
+        "explanation_en": "INNER keeps matching pairs, LEFT the whole left side, FULL OUTER both sides."
       },
       "sql-intermediate-04-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "If no right row is left unmatched, FULL JOIN returns exactly the same rows as LEFT JOIN."
       }
     },
     "sql-intermediate-self-join": {
       "sql-intermediate-05-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "A SELF JOIN joins a table to itself, using two aliases for two roles."
       },
       "sql-intermediate-05-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -119,7 +136,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "Aliases give the two roles, LEFT JOIN keeps rows with no manager, and manager_id refers back to the same table. Categories use the same pattern."
       },
       "sql-intermediate-05-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -127,17 +145,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "e is the employee, m their direct manager and gm the manager's manager."
       },
       "sql-intermediate-05-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "No: each JOIN goes up exactly one level, so a fixed number of JOINs covers a fixed number of levels."
       }
     },
     "sql-intermediate-cross-join": {
       "sql-intermediate-06-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "CROSS JOIN pairs every row with every row: 4 × 30 = 120."
       },
       "sql-intermediate-06-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -145,7 +166,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "CROSS JOIN has no ON and lists every pair, which can be huge and says nothing about real stock or orders."
       },
       "sql-intermediate-06-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -153,11 +175,13 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "INNER JOIN pairs matching rows, CROSS JOIN makes every combination, and LEFT JOIN keeps the left side."
       },
       "sql-intermediate-06-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "Yes: without a condition, the tables form a Cartesian product."
       }
     },
     "sql-intermediate-set-operations": {

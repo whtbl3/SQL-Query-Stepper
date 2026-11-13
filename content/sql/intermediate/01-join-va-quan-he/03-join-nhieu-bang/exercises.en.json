@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-03-ex-01",
+      "type": "sql_read_only",
+      "title": "The product lines of an order",
+      "instructions": "Context: The warehouse wants to see what is in each order.\nTask: For orders 1–2, return `order_id`, `line_number`, `product_name`, `line_total`. Sort by `order_id`, then `line_number`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "order_items",
+        "products"
+      ],
+      "starter_code": "SELECT order_id, line_number, product_id, line_total\nFROM order_items\nWHERE order_id IN (1, 2)\nORDER BY order_id, line_number;",
+      "hints": [
+        "Join order_items to products on product_id."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-03-ex-03",
+      "type": "sql_read_only",
+      "title": "Counting orders after a JOIN",
+      "instructions": "Context: An analyst wants to see how a JOIN changes the row count.\nTask: For orders 1–2, return `item_rows` and `distinct_orders` after joining `orders` to `order_items`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders",
+        "order_items"
+      ],
+      "starter_code": "SELECT order_id\nFROM orders\nWHERE order_id IN (1, 2);",
+      "hints": [
+        "COUNT(*) counts rows after the JOIN; COUNT(DISTINCT order_id) counts orders."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}
