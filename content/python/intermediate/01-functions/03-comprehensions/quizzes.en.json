@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-comprehensions-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does this comprehension create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new list"
+        },
+        {
+          "id": "b",
+          "text": "An in-place change to scores"
+        },
+        {
+          "id": "c",
+          "text": "One number"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

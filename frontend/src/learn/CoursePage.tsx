@@ -1,7 +1,14 @@
 import type { CSSProperties } from "react";
 import { clauseOf } from "../clause";
 import { resolveContent } from "../content/index";
-import { sectionTitleIn, unitTitleIn, useContentLang } from "../content/lang";
+import { pythonIndex } from "../content/index";
+import {
+  sectionIntroIn,
+  sectionTitleIn,
+  unitAimIn,
+  unitTitleIn,
+  useContentLang,
+} from "../content/lang";
 import { Check, Lock, ProgressBar, ReadingTime, Title } from "./bits";
 import {
   type Course,
@@ -12,10 +19,13 @@ import {
   courseCounts,
   courseFacts,
   courseMinutes,
+  courseName,
+  levelOf,
   needsSignIn,
   nextUnit,
   sectionCounts,
   sectionMinutes,
+  subjectOf,
   unitState,
   unitsLine,
 } from "./curriculum";
@@ -134,9 +144,11 @@ function Outline({
   marks,
 }: { course: Course; progress: Progress; marks: Marks }) {
   const [lang] = useContentLang();
+  // The Python course's contents (spec 061) introduce each chapter and give each lesson's aim.
+  const python = subjectOf(course.id) === "python";
   return (
     <div className="outline">
-      {course.sections.map((section) => {
+      {course.sections.map((section, chapterAt) => {
         const n = sectionCounts(section, hasContent, progress);
         const minutes = sectionMinutes(section);
         // Signed out, every row carries its lock, so none are folded away.
@@ -159,6 +171,7 @@ function Outline({
                   <span className="lesson-no">{String(unit.number).padStart(2, "0")}</span>
                   <span className="lesson-title">
                     <Title text={unitTitleIn(unit, lang)} />
+                    {python && <span className="lesson-aim">{unitAimIn(unit, lang)}</span>}
                     {unit.kind !== "lesson" && (
                       <span className="unit-kind">
                         {unit.kind === "quiz" ? "Chapter quiz" : "Chapter practice"}
@@ -180,8 +193,14 @@ function Outline({
         const head = (
           <>
             <h2 key="title" id={`${section.id}-title`}>
+              {python && <span className="chapter-no">Chapter {chapterAt + 1}</span>}
               {sectionTitleIn(section, lang)}
             </h2>
+            {python && (
+              <p key="intro" className="section-intro">
+                {sectionIntroIn(section, lang)}
+              </p>
+            )}
             <span key="count" className="meta section-count">
               {soon ? (
                 <span className="soon-badge">Coming soon: {n.units} lessons</span>
@@ -319,6 +338,39 @@ function CourseMap({
   );
 }
 
+/** The Python course's introduction (spec 061): what the course is, what this level leads
+ *  to, and what to have done first (the first lesson's prerequisite, the level before's
+ *  closing project). */
+function CourseIntro({ course, lang }: { course: Course; lang: "vi" | "en" }) {
+  const first = course.sections[0]?.units[0];
+  const lesson = first ? resolveContent(first.id) : undefined;
+  const needed = lesson?.prerequisites[0] ? resolveContent(lesson.prerequisites[0]) : undefined;
+  const neededCourse = needed?.course ? courseById(needed.course) : undefined;
+  const about = pythonIndex
+    ? (lang === "en" && pythonIndex.description_en) || pythonIndex.description
+    : "";
+  return (
+    <div className="course-intro">
+      <p className="lead">{about}</p>
+      <p className="meta">
+        {needed && neededCourse ? (
+          <>
+            Start after{" "}
+            <a href={unitHref({ id: needed.id })}>
+              {(lang === "en" && needed.en?.title) || needed.title}
+            </a>{" "}
+            ({courseName(neededCourse)}).
+          </>
+        ) : (
+          "No programming experience needed."
+        )}{" "}
+        {course.sections.length} chapters, in learning order; each lesson is read, then a quiz, then
+        a program to write. Examples use CPython 3.12.
+      </p>
+    </div>
+  );
+}
+
 /** A course (spec 040): its progress, Continue, and the outline or the knowledge map. */
 export function CoursePage({
   courseId,
@@ -341,10 +393,13 @@ export function CoursePage({
   const facts = courseFacts(course);
   const marks = marksFor(course, progress, !signedIn && needsSignIn(course.id));
   const target = continueTarget(hasContent, progress, course.id);
+  const python = subjectOf(course.id) === "python";
+  const level = levelOf(course.id);
+  const [lang] = useContentLang();
   return (
     <main
-      className="ui page course"
-      style={{ "--level": `var(--level-${course.id})` } as CSSProperties}
+      className={`ui page course${python ? " course-python" : ""}`}
+      style={{ "--level": `var(--level-${level})` } as CSSProperties}
     >
       <header className="course-head">
         <div className="course-title">
@@ -352,7 +407,7 @@ export function CoursePage({
             All courses
           </a>
           <p className="tagline">
-            <span className="subject-tag">sql</span>
+            <span className="subject-tag">{subjectOf(course.id)}</span>
             <span className="level">{course.title}</span>
             {marks.locked && (
               <span className="locked-note">
@@ -360,14 +415,19 @@ export function CoursePage({
               </span>
             )}
           </p>
-          <h1>{course.title}</h1>
+          <h1>{python ? courseName(course) : course.title}</h1>
+          {python && <CourseIntro course={course} lang={lang} />}
           <p className="meta">
             {unitsLine(n)} in {course.sections.length} chapters
           </p>
           <p className="meta course-meta-line">
             {courseMinutes(course) !== null && <ReadingTime minutes={courseMinutes(course) ?? 0} />}
             {facts.questions > 0 && <span>{facts.questions} quiz questions</span>}
-            {facts.exercises > 0 && <span>{facts.exercises} SQL exercises</span>}
+            {facts.exercises > 0 && (
+              <span>
+                {facts.exercises} {python ? "Python" : "SQL"} exercises
+              </span>
+            )}
           </p>
         </div>
         <div className="course-progress">
@@ -387,15 +447,18 @@ export function CoursePage({
           )}
         </div>
       </header>
-      <nav className="tabs" aria-label="Course views">
-        <a href={courseHref(course.id)} aria-current={tab === "outline" ? "page" : undefined}>
-          Contents
-        </a>
-        <a href={courseHref(course.id, "map")} aria-current={tab === "map" ? "page" : undefined}>
-          Knowledge map
-        </a>
-      </nav>
-      {tab === "outline" ? (
+      {/* The knowledge map places SQL lessons on a SELECT's clauses; Python has contents only. */}
+      {!python && (
+        <nav className="tabs" aria-label="Course views">
+          <a href={courseHref(course.id)} aria-current={tab === "outline" ? "page" : undefined}>
+            Contents
+          </a>
+          <a href={courseHref(course.id, "map")} aria-current={tab === "map" ? "page" : undefined}>
+            Knowledge map
+          </a>
+        </nav>
+      )}
+      {tab === "outline" || python ? (
         <Outline course={course} progress={progress} marks={marks} />
       ) : (
         <CourseMap course={course} progress={progress} marks={marks} />

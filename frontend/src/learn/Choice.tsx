@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ChoiceFields } from "../content/contract";
 import { sqlSpans } from "./SqlCode";
+import { Ticks } from "./bits";
 
 /** What a learner sends for a choice activity: the picked options, or each pair. */
 export type ChoiceAnswer = { optionIds: string[] } | { matches: Record<string, string> };
@@ -71,7 +72,9 @@ export function ChoiceInput({
               })
             }
           />
-          <span>{option.text}</span>
+          <span>
+            <Ticks text={option.text} />
+          </span>
         </label>
       ))}
     </fieldset>
@@ -170,7 +173,9 @@ function MatchingInput({
 export function ChoicePrompt({ activity }: { activity: ChoiceFields }) {
   return (
     <>
-      <p className="question">{activity.prompt}</p>
+      <p className="question">
+        <Ticks text={activity.prompt} />
+      </p>
       {activity.sql && (
         <pre className="quiz-sql">
           <code>{sqlSpans(activity.sql)}</code>

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-timeouts-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where should you catch the TimeoutError from asyncio.timeout?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Before calling main"
+        },
+        {
+          "id": "b",
+          "text": "Inside work's finally"
+        },
+        {
+          "id": "c",
+          "text": "Outside the async with block"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

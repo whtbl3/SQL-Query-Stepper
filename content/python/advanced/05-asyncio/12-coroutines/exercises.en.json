@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-coroutines-ex-01",
+      "type": "python_code",
+      "title": "Coroutines with async and await",
+      "instructions": "Complete main to await fetch and print the result.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nasync def fetch(name):\n    await asyncio.sleep(0)\n    return f\"ready {name}\"\n\nasync def main(name):\n    pass  # TODO\n\nasyncio.run(main(input()))\n",
+      "hints": [
+        "Calling fetch creates a coroutine.",
+        "Await before printing."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "A\n",
+      "public_examples": [
+        {
+          "stdin": "A\n",
+          "stdout": "ready A\n"
+        }
+      ]
+    }
+  ]
+}

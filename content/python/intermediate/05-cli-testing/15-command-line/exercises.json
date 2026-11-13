@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-command-line-ex-01",
+      "type": "python_code",
+      "title": "Đối số dòng lệnh với argparse",
+      "instructions": "Khai báo input_path và --output mặc định report.json. Đối số được đưa vào từ dòng nhập, các mục cách nhau bằng dấu cách.",
+      "difficulty": "medium",
+      "starter_code": "import argparse\ntokens = input().split()\nparser = argparse.ArgumentParser()\npass  # TODO\nargs = parser.parse_args(tokens)\nprint(args.input_path)\nprint(args.output)\n",
+      "hints": [
+        "Dùng hai lần add_argument.",
+        "Gọi parse_args với danh sách có sẵn."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "sales.csv\n",
+      "public_examples": [
+        {
+          "stdin": "sales.csv\n",
+          "stdout": "sales.csv\nreport.json\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-asyncio",
+  "title": "Lập trình bất đồng bộ",
+  "title_en": "Asynchronous Programming",
+  "description": "Chạy coroutine, quản lý nhóm tác vụ và giới hạn thời gian chờ.",
+  "description_en": "Run coroutines, manage task groups, and bound wait time.",
+  "order": 5,
+  "prerequisites": [
+    "python-advanced-decorators"
+  ],
+  "lessons": [
+    "12-coroutines",
+    "13-task-groups",
+    "14-timeouts",
+    "15-project-streaming-pipeline"
+  ]
+}

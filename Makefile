@@ -98,12 +98,13 @@ lesson-dev:
 # File-Based Content System v1 (strict validation is also part of every Vite build).
 content-validate:
 	cd backend && uv run python -m sqlstepper.content_system
+	cd backend && uv run python -m sqlstepper.python_content
 
 content-schemas:
 	cd backend && uv run python -m sqlstepper.content_system --schemas ../content/schemas
 
 content-test:
-	cd backend && uv run pytest -q tests/test_content_system.py
+	cd backend && uv run pytest -q tests/test_content_system.py tests/test_python_course.py
 	cd frontend && npx vitest run src/content
 
 content-audit:

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-project-sales-report-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Vì sao summarize nhận nguồn đã mở?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để bỏ qua mọi lỗi"
+        },
+        {
+          "id": "b",
+          "text": "Có thể kiểm thử với StringIO"
+        },
+        {
+          "id": "c",
+          "text": "Để in ra ngay"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

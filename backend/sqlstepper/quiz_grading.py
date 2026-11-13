@@ -89,7 +89,9 @@ def load_keys(path: Path | None = None) -> PrivateKeys:
 def choice_activities(lesson: dict) -> list[dict]:
     """What a key file grades for a lesson: its quiz questions, then its choice exercises."""
     return lesson["quizzes"] + [
-        exercise for exercise in lesson["exercises"] if not exercise["type"].startswith("sql_")
+        exercise
+        for exercise in lesson["exercises"]
+        if exercise["type"] in {"multiple_choice", "multiple_select", "matching"}
     ]
 
 

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-variables-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Sau `a = 10; b = a; a = 15`, `b` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tên chưa tồn tại"
+        },
+        {
+          "id": "b",
+          "text": "10"
+        },
+        {
+          "id": "c",
+          "text": "15"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

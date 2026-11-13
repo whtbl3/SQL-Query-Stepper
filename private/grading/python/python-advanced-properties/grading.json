@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-properties",
+  "exercises": {
+    "python-advanced-properties-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "-1\n",
+          "expected_stdout": "invalid\n2\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Kiểm tra trước khi gán. Lưu vào _quantity để tránh gọi lại setter."
+      },
+      "explanation_en": {
+        "summary": "Check before assignment. Store in _quantity to avoid reentering the setter."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-properties-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Đây là nơi lưu dữ liệu.",
+      "explanation_en": "This is the backing storage.",
+      "wrong_option_reasons": {
+        "a": "Gán lại property sẽ gọi setter lần nữa.",
+        "b": "Số lượng thuộc instance."
+      },
+      "wrong_option_reasons_en": {
+        "a": "Assigning the property would call the setter again.",
+        "b": "Quantity belongs to the instance."
+      }
+    }
+  }
+}

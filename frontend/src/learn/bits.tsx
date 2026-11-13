@@ -115,6 +115,24 @@ export function Check() {
   );
 }
 
+/** Text with `code` in backticks set as code, nothing else (a quiz's prompt, options and
+ *  feedback: the Python course writes names that way, spec 061; SQL ones have none). */
+export function Ticks({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`)/);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed split of one text
+          <code key={i}>{part.slice(1, -1)}</code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 /** Lesson text (spec 044): **bold** and `code` inside a line. */
 export function Inline({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s](?:[^*]*[^*\s])?\*)/);

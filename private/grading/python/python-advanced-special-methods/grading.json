@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-special-methods",
+  "exercises": {
+    "python-advanced-special-methods-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "A\nA\n",
+          "expected_stdout": "Item('A')\nTrue\n"
+        },
+        {
+          "stdin": "A\nB\n",
+          "expected_stdout": "Item('A')\nFalse\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng !r để biểu diễn chuỗi mã. Kiểm tra kiểu trước khi lấy other.code."
+      },
+      "explanation_en": {
+        "summary": "Use !r for the code's representation. Check the type before reading other.code."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-special-methods-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Quy tắc eq chỉ so mã ở đây.",
+      "explanation_en": "This eq only compares codes.",
+      "wrong_option_reasons": {
+        "b": "Hai lần tạo có thể cho hai instance riêng.",
+        "c": "repr chỉ tạo chuỗi mô tả."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Two constructions can make separate instances.",
+        "c": "repr only creates descriptive text."
+      }
+    }
+  }
+}

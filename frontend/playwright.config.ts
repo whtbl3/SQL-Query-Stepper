@@ -18,8 +18,10 @@ export default defineConfig({
   },
   webServer: {
     // No model in browser tests (specs 034, 038): no API key; they fake its answers.
+    // Python programs (spec 061) run under bubblewrap where it is installed; on a machine
+    // without it, this local test server runs them under resource limits only.
     command:
-      "cd ../backend && CHALKLINE_ACCOUNTS_DB=$(mktemp -d)/accounts.sqlite3 CHALKLINE_FRONTEND_DIST=../frontend/dist-e2e CHALKLINE_LOCAL_INTERVIEWS=0 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
+      "cd ../backend && CHALKLINE_PYTHON_SANDBOX=$(command -v bwrap >/dev/null && echo bwrap || echo rlimit) CHALKLINE_ACCOUNTS_DB=$(mktemp -d)/accounts.sqlite3 CHALKLINE_FRONTEND_DIST=../frontend/dist-e2e CHALKLINE_LOCAL_INTERVIEWS=0 uv run uvicorn sqlstepper.app:app --host 127.0.0.1 --port 8765",
     url: "http://127.0.0.1:8765",
     reuseExistingServer: false,
     timeout: 60_000,

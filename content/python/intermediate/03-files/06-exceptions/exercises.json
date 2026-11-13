@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-exceptions-ex-01",
+      "type": "python_code",
+      "title": "Traceback, try/except và raise",
+      "instructions": "Đọc một dòng. In số vé nếu là số nguyên không âm, nếu không in invalid.",
+      "difficulty": "medium",
+      "starter_code": "text = input()\npass  # TODO\n",
+      "hints": [
+        "Đặt int trong try.",
+        "Dùng raise khi giá trị âm."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "2\n",
+      "public_examples": [
+        {
+          "stdin": "2\n",
+          "stdout": "2\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-generators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "When does the generator body start in this example?",
+      "options": [
+        {
+          "id": "a",
+          "text": "When next asks for the first item"
+        },
+        {
+          "id": "b",
+          "text": "As soon as the function is called"
+        },
+        {
+          "id": "c",
+          "text": "At def"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

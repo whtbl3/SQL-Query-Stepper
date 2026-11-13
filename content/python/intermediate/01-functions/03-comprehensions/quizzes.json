@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-comprehensions-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Comprehension này tạo gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Danh sách mới"
+        },
+        {
+          "id": "b",
+          "text": "Thay đổi scores tại chỗ"
+        },
+        {
+          "id": "c",
+          "text": "Một số"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

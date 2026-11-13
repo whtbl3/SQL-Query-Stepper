@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-intermediate-functions",
+  "title": "Hàm và comprehension",
+  "title_en": "Functions and Comprehensions",
+  "description": "Tổ chức logic và lọc bản ghi.",
+  "description_en": "Organize logic and filter records.",
+  "order": 1,
+  "prerequisites": [
+    "python-basic-project-order-summary"
+  ],
+  "lessons": [
+    "01-scope",
+    "02-defaults",
+    "03-comprehensions"
+  ]
+}

@@ -10,11 +10,14 @@ import {
 import { Dialog } from "../Dialog";
 import { SqlEditor, type SqlSchema } from "../SqlEditor";
 import { Celebrate } from "../learn/Celebrate";
+import { PythonCode } from "../learn/PythonCode";
 import { SqlCode } from "../learn/SqlCode";
 import { ChoiceExerciseRenderer } from "./ChoiceExercise";
+import { ChainDiagram, RefsDiagram } from "./Diagrams";
 import { ExerciseSteps } from "./ExerciseSteps";
 import { Instructions } from "./Instructions";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
+import { PythonExerciseRenderer } from "./PythonExercise";
 import { ExpectedOutputTable, ResultComparison } from "./ResultComparison";
 import {
   type ExecutionStatus,
@@ -32,6 +35,7 @@ import {
   type FileLesson,
   type MarkdownNode,
   type SqlExercise,
+  isPythonExercise,
   isSqlExercise,
 } from "./contract";
 import { datasets } from "./datasets";
@@ -859,6 +863,8 @@ export function ExerciseRenderer({
 /** Practice is one exercise at a time, in order: a wrong answer is fixed and sent again
  *  (no way on), a right one opens the next, and the last one the
  *  summary with the way on to the next lesson. */
+const isChoice = (exercise: Exercise) => !isSqlExercise(exercise) && !isPythonExercise(exercise);
+
 export function ExerciseDeck({
   exercises,
   lesson,
@@ -896,7 +902,7 @@ export function ExerciseDeck({
   const count = (right: boolean) =>
     setTries((t) => ({ right: t.right + (right ? 1 : 0), all: t.all + 1 }));
   const nextOf = (i: number) => ({
-    label: isSqlExercise(exercises[i])
+    label: !isChoice(exercises[i])
       ? i + 1 < exercises.length
         ? "Next"
         : "View summary"
@@ -915,6 +921,19 @@ export function ExerciseDeck({
               lesson={lesson}
               runner={runner}
               grading={grading}
+              onSolved={solve}
+              onGraded={count}
+              solved={isDone(e)}
+              hidden={i !== at}
+              next={nextOf(i)}
+              briefShare={briefShare}
+              onResizeBrief={setBriefShare}
+            />
+          ) : isPythonExercise(e) ? (
+            // A Python program (spec 061): run in the browser, graded on the server.
+            <PythonExerciseRenderer
+              exercise={e}
+              lesson={lesson}
               onSolved={solve}
               onGraded={count}
               solved={isDone(e)}
@@ -1102,6 +1121,9 @@ export function MarkdownRenderer({
           />
         );
       case "block_code":
+        if (attrs?.info === "python") return <PythonCode key={key} code={node.raw ?? ""} />;
+        if (attrs?.info === "refs") return <RefsDiagram key={key} source={node.raw ?? ""} />;
+        if (attrs?.info === "chain") return <ChainDiagram key={key} source={node.raw ?? ""} />;
         return attrs?.info?.split(" ")[0] === "sql" ? (
           <SQLCodeBlock
             key={key}
@@ -1111,8 +1133,9 @@ export function MarkdownRenderer({
             runner={runner}
           />
         ) : (
-          <pre key={key}>
-            <code>{node.raw}</code>
+          // A plain block: in a lesson it is nearly always what the program above printed.
+          <pre key={key} className="text-block">
+            <code>{node.raw?.replace(/\n$/, "")}</code>
           </pre>
         );
       case "table":
@@ -1146,6 +1169,8 @@ export function MarkdownRenderer({
       case "exercise": {
         const exercise = lesson.exercises.find((e) => e.id === node.id);
         if (!exercise) throw new Error(`Missing exercise ${node.id}`);
+        if (isPythonExercise(exercise))
+          return <PythonExerciseRenderer key={key} exercise={exercise} lesson={lesson} />;
         if (!isSqlExercise(exercise))
           return (
             <ChoiceExerciseRenderer

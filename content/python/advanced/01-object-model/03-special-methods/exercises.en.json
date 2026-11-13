@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-special-methods-ex-01",
+      "type": "python_code",
+      "title": "Special Methods for repr and ==",
+      "instructions": "Complete repr and eq for Item. Read two codes, print the first Item's repr, then print whether the Items compare equal.",
+      "difficulty": "hard",
+      "starter_code": "class Item:\n    def __init__(self, code):\n        self.code = code\n\n    pass  # TODO\n\nfirst = Item(input())\nsecond = Item(input())\nprint(repr(first))\nprint(first == second)\n",
+      "hints": [
+        "Use !r for the code's representation.",
+        "Check the type before reading other.code."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "A\nA\n",
+      "public_examples": [
+        {
+          "stdin": "A\nA\n",
+          "stdout": "Item('A')\nTrue\n"
+        }
+      ]
+    }
+  ]
+}

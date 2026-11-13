@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-text-bytes-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Phép nào biến bytes thành str?",
+      "options": [
+        {
+          "id": "a",
+          "text": "decode"
+        },
+        {
+          "id": "b",
+          "text": "encode"
+        },
+        {
+          "id": "c",
+          "text": "len"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

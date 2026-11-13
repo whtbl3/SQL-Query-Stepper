@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-classes-ex-01",
+      "type": "python_code",
+      "title": "Lớp và đối tượng đầu tiên",
+      "instructions": "Tạo hai Order, gán tổng từ hai dòng nhập và in từng tổng.",
+      "difficulty": "medium",
+      "starter_code": "class Order:\n    pass\npass  # TODO\n",
+      "hints": [
+        "Gọi Order hai lần.",
+        "Gán total qua từng đối tượng."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30\n25\n",
+      "public_examples": [
+        {
+          "stdin": "30\n25\n",
+          "stdout": "30\n25\n"
+        }
+      ]
+    }
+  ]
+}

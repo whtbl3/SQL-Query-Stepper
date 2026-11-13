@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FileLesson } from "./contract";
-import { contentIndex, resolveContent } from "./index";
+import { contentIndex, pythonIndex, resolveContent } from "./index";
 
 /** The language lessons and modeling exercises are read in (spec 060): English where a
  *  lesson has its English text, or Vietnamese. The interface itself stays English (spec 056);
@@ -68,10 +68,25 @@ export function unitTitleIn(unit: { id: string; title: string }, lang: ContentLa
   return resolveContent(unit.id)?.en?.title ?? unit.title;
 }
 
+const chapterOf = (id: string) =>
+  contentIndex.chapters.find((c) => c.id === id) ?? pythonIndex?.chapters.find((c) => c.id === id);
+
 /** A course section's title in `lang`: its chapter's English title where it has one. */
 export function sectionTitleIn(section: { id: string; title: string }, lang: ContentLang): string {
   if (lang !== "en") return section.title;
-  return contentIndex.chapters.find((c) => c.id === section.id)?.title_en ?? section.title;
+  return chapterOf(section.id)?.title_en ?? section.title;
+}
+
+/** A chapter's introduction in `lang` (the Python course's contents, spec 061). */
+export function sectionIntroIn(section: { id: string }, lang: ContentLang): string | undefined {
+  const chapter = chapterOf(section.id);
+  return chapter ? (lang === "en" && chapter.description_en) || chapter.description : undefined;
+}
+
+/** A lesson's one-line aim in `lang`. */
+export function unitAimIn(unit: { id: string }, lang: ContentLang): string | undefined {
+  const lesson = resolveContent(unit.id);
+  return lesson ? (lang === "en" && lesson.en?.description) || lesson.description : undefined;
 }
 
 /** A dataset table's or column's description in the language its lesson is read in. */

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-dicts-sets-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which type suits a name-to-score lookup?",
+      "options": [
+        {
+          "id": "a",
+          "text": "set"
+        },
+        {
+          "id": "b",
+          "text": "float"
+        },
+        {
+          "id": "c",
+          "text": "dict"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

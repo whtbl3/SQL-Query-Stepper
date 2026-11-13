@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-run-script-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does `NameError: name 'scores' is not defined` tell you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Python needs a float"
+        },
+        {
+          "id": "b",
+          "text": "The file contains invalid syntax"
+        },
+        {
+          "id": "c",
+          "text": "Python could not find the name scores"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

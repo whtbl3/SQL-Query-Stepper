@@ -229,3 +229,50 @@ export const postgresRunner: SqlRunner = {
     throw new Error("The read-only runner has no workspace to reset.");
   },
 };
+
+/** One of a Python submission's cases (spec 061): the public example in full; a hidden case
+ *  only passed or not, and how it failed, never its input or expected output. */
+export interface PythonCaseReport {
+  public: boolean;
+  passed: boolean;
+  reason?: string;
+  stdin?: string;
+  expected?: string;
+  stdout?: string;
+  stderr?: string;
+}
+export interface PythonGrade extends GradingFeedback {
+  cases: PythonCaseReport[];
+}
+
+/** Grades a Python program on the server, in its sandbox, on the exercise's private cases. */
+export async function gradePython(input: {
+  lessonId: string;
+  exerciseId: string;
+  code: string;
+}): Promise<PythonGrade> {
+  const response = await fetch("/api/python/grade", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({
+      lesson_id: input.lessonId,
+      exercise_id: input.exerciseId,
+      code: input.code,
+      lang: contentLang(),
+    }),
+  });
+  const result: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = result as { error?: { message?: string } } | null;
+    throw new Error(error?.error?.message ?? "Could not grade the program.");
+  }
+  const grade = result as PythonGrade;
+  if (
+    !["correct", "incorrect", "unavailable"].includes(grade?.status) ||
+    typeof grade.message !== "string" ||
+    !Array.isArray(grade.cases)
+  )
+    throw new Error("The grading response is not valid.");
+  return grade;
+}

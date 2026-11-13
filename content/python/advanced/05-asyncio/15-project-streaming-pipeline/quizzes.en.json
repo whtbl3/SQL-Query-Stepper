@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-project-streaming-pipeline-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Why are there at most two active tasks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each group handles one batch of at most two"
+        },
+        {
+          "id": "b",
+          "text": "asyncio only allows two tasks"
+        },
+        {
+          "id": "c",
+          "text": "print limits the line count"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

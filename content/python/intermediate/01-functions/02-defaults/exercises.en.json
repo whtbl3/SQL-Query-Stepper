@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-defaults-ex-01",
+      "type": "python_code",
+      "title": "Keyword Arguments and Defaults",
+      "instructions": "Complete add_row so two calls with defaults produce separate lists.",
+      "difficulty": "medium",
+      "starter_code": "def add_row(row, rows=None):\n    pass  # TODO\nprint(add_row(input()))\nprint(add_row(input()))\n",
+      "hints": [
+        "Keep the default None.",
+        "Build the list inside the function when rows is None."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "An\nMai\n",
+      "public_examples": [
+        {
+          "stdin": "An\nMai\n",
+          "stdout": "['An']\n['Mai']\n"
+        }
+      ]
+    }
+  ]
+}

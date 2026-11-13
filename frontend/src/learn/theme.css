@@ -2451,14 +2451,6 @@
   justify-content: center;
   gap: var(--space-xs);
 }
-.practice-gate {
-  max-width: 34rem;
-  margin: var(--space-2xl) auto 0;
-  text-align: center;
-}
-.practice-gate .quiz-actions {
-  justify-content: center;
-}
 
 /* The head's right side: the way back to the lesson or the quiz, where the course's progress
    used to take a block of its own. */
@@ -2722,4 +2714,210 @@
 }
 .exercise-verdict.choice-verdict[data-grading-status] {
   justify-content: flex-start;
+}
+
+/* The Python course's contents (spec 061): a chapter number over its title, the chapter's
+   introduction under it, and each lesson's aim under its title. */
+.course-python .section-head .chapter-no {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-faint);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.course-python .section-head .section-intro {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.course-python .section-head .section-time {
+  grid-row: 3;
+}
+.course-python .lesson-row .lesson-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.course-python .lesson-row .lesson-aim {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.course-python .course-intro {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 64ch;
+  margin: var(--space-xs) 0;
+}
+.course-python .course-intro .lead {
+  margin: 0;
+}
+.course-python .course-intro .meta {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* A Python practice (spec 061): the example's input and output, the program's input and
+   output, and the tests a submission was graded on. */
+.python-brief {
+  margin: 0;
+  line-height: 1.6;
+}
+.python-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-sm);
+}
+.python-example .meta,
+.python-run .meta,
+.python-case-compare .meta {
+  margin: 0 0 4px;
+  font-size: var(--text-xs);
+}
+.python-output {
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: 400 13px / 1.5 var(--font-code);
+  white-space: pre;
+}
+.python-output em {
+  color: var(--color-faint);
+  font-style: normal;
+}
+.python-stderr {
+  margin-top: var(--space-xs);
+  border-color: var(--color-error);
+  background: var(--color-error-soft);
+}
+.python-console {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) !important;
+}
+.python-input {
+  display: grid;
+  gap: 4px;
+}
+.python-input .meta {
+  font-size: var(--text-xs);
+}
+.python-input textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 400 13px / 1.5 var(--font-code);
+  resize: vertical;
+}
+.python-input textarea:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.python-cases {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.python-case {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: start;
+  font-size: var(--text-sm);
+}
+.python-case-mark {
+  display: inline-flex;
+  padding-top: 2px;
+}
+.python-case.is-passed .python-case-mark {
+  color: var(--color-success);
+}
+.python-case.is-failed .python-case-mark {
+  color: var(--color-error);
+}
+.python-case-compare {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-xs);
+}
+.python-case-error {
+  grid-column: 1 / -1;
+}
+
+/* Home, signed in: "Continue learning" is a band like the two below it, on the same measure
+   (its edges line up with "Learn with a path" and "Courses"), with the same serif heading, and
+   every card title on Home is one size. */
+:root .home-member > .hero {
+  max-width: none;
+  margin: 0;
+  padding: clamp(40px, 5vw, 64px) var(--home-gutter) 0;
+}
+:root .ui .member-heading h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.5vw, 66px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+:root .ui :is(.area-grid h3, .member-continue .continue-card h2) {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Home: the three area cards are built like the course cards below them: the same padding and
+   gap, the icon beside the title, the description at the course cards' size and colour, a
+   hairline above the foot, and the count on the left with the action on the right. */
+:root .area-grid > a {
+  padding: 24px;
+  gap: 12px;
+}
+.area-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:root .area-grid .area-icon {
+  flex: none;
+  margin: 0;
+}
+:root .ui .area-grid h3 {
+  margin: 0;
+  line-height: 1.05;
+}
+:root .area-grid p {
+  max-width: none;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+:root .area-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+}
+:root .area-grid > a .area-action {
+  width: auto;
+  margin-left: auto;
+  font-size: 0.8rem;
 }

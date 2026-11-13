@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-conditionals-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "If `if score >= 15` precedes `elif score >= 20`, where does 22 go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both"
+        },
+        {
+          "id": "b",
+          "text": "The if branch"
+        },
+        {
+          "id": "c",
+          "text": "The elif branch"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

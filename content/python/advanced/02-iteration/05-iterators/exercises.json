@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-iterators-ex-01",
+      "type": "python_code",
+      "title": "Iterator với iter và next",
+      "instructions": "In hai lần lấy từ cùng iterator. Khi hết, in end cho mỗi lần lấy thiếu.",
+      "difficulty": "hard",
+      "starter_code": "scores = input().split()\npass  # TODO\n",
+      "hints": [
+        "Tạo iterator một lần.",
+        "Gọi next hai lần với mặc định."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "4 7 9\n",
+      "public_examples": [
+        {
+          "stdin": "4 7 9\n",
+          "stdout": "4\n7\n"
+        }
+      ]
+    }
+  ]
+}

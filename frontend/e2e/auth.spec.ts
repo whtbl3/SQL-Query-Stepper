@@ -39,9 +39,9 @@ test("the Intermediate syllabus shows a lock on every lesson, Basic none", async
   await page.goto("/#/course/basic");
   await expect(page.locator(".lesson-row").first()).toBeVisible();
   await expect(page.locator(".lock-icon")).toHaveCount(0);
-  // Home marks the two courses that ask for it.
+  // Home marks the courses that ask for it: Intermediate and Advanced, of SQL and Python.
   await page.goto("/#/");
-  await expect(page.locator(".course-card .card-lock")).toHaveCount(2);
+  await expect(page.locator(".course-card .card-lock")).toHaveCount(4);
 });
 
 test("an Advanced lesson asks to sign in; a wrong password says so", async ({ page }) => {

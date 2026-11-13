@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-comprehensions-ex-01",
+      "type": "python_code",
+      "title": "List comprehension",
+      "instructions": "In list các điểm ít nhất 15 theo thứ tự nhập.",
+      "difficulty": "medium",
+      "starter_code": "scores = list(map(int, input().split()))\npass  # TODO\n",
+      "hints": [
+        "Giữ nguyên giá trị ở đầu biểu thức.",
+        "Đặt điều kiện sau for."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "14 15 21\n",
+      "public_examples": [
+        {
+          "stdin": "14 15 21\n",
+          "stdout": "[15, 21]\n"
+        }
+      ]
+    }
+  ]
+}

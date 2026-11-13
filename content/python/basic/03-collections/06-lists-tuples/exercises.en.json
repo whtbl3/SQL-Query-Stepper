@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-lists-tuples-ex-01",
+      "type": "python_code",
+      "title": "Lists and Tuples",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. The first line has three space-separated integer scores. The second has one new score. Append it, then print the first and last scores separated by one space.",
+      "difficulty": "easy",
+      "starter_code": "scores = list(map(int, input().split()))\nnew_score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Add at the end with append.",
+        "Use indices 0 and -1."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10 15 12\n20\n",
+      "public_examples": [
+        {
+          "stdin": "10 15 12\n20\n",
+          "stdout": "10 20\n"
+        }
+      ]
+    }
+  ]
+}

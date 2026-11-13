@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-for-loop",
+  "exercises": {
+    "python-basic-for-loop-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "12 8 15\n",
+          "expected_stdout": "35\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Khởi tạo tổng trước vòng lặp. Đặt print sau vòng lặp."
+      },
+      "explanation_en": {
+        "summary": "Set the total before the loop. Place print after the loop."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-for-loop-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Danh sách không có phần tử để duyệt.",
+      "explanation_en": "There are no items to visit.",
+      "wrong_option_reasons": {
+        "b": "Dòng sau vòng lặp có thể chạy một lần.",
+        "c": "Danh sách rỗng là đầu vào hợp lệ."
+      },
+      "wrong_option_reasons_en": {
+        "b": "The line after the loop can run once.",
+        "c": "An empty list is valid input."
+      }
+    }
+  }
+}

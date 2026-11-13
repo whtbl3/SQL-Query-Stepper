@@ -1,5 +1,5 @@
-import { isSqlExercise } from "../content/contract";
-import { contentIndex, resolveContent } from "../content/index";
+import { isPythonExercise, isSqlExercise } from "../content/contract";
+import { contentIndex, pythonIndex, resolveContent } from "../content/index";
 import type { Progress } from "./progress";
 
 /** The ten clauses of a SELECT in logical order: the line a course's knowledge map is drawn
@@ -19,7 +19,10 @@ export const STATIONS = [
 
 export type Station = (typeof STATIONS)[number];
 export type Clause = Station | "beyond";
-export type CourseId = "basic" | "intermediate" | "advanced";
+export type SqlCourseId = "basic" | "intermediate" | "advanced";
+/** The Python course's levels (spec 061), each a course of its own on the shelf. */
+export type PythonCourseId = "python-basic" | "python-intermediate" | "python-advanced";
+export type CourseId = SqlCourseId | PythonCourseId;
 export type StepId = "learn" | "quiz" | "practice";
 
 /** One of a course's fifty numbered units (spec 045): a teaching lesson (Learn, Quiz,
@@ -93,7 +96,7 @@ type Row = string | [string, Clause | "theory" | "runs"];
 
 /** The author's outline (2026-11-04, docs/syllabus.md), titles as written without the
  *  outline's marks; a test keeps the two the same. */
-const OUTLINE: Record<CourseId, { title: string; sections: [string, Row[]][] }> = {
+const OUTLINE: Record<SqlCourseId, { title: string; sections: [string, Row[]][] }> = {
   basic: {
     title: "Basic",
     sections: [
@@ -373,7 +376,7 @@ const STEPS_OF: Record<UnitKind, StepId[]> = {
   practice: ["practice"],
 };
 
-function build(id: CourseId): Course {
+function build(id: SqlCourseId): Course {
   const outline = OUTLINE[id];
   let number = 0;
   return {
@@ -454,7 +457,9 @@ function newUnit(course: CourseId, lesson: (typeof contentIndex.lessons)[number]
     number: 0,
     title: lesson.title,
     ...(clause ? { clause } : {}),
-    steps: ["learn", "quiz", "practice"],
+    // A reading-only lesson (Python's orientation) has no quiz to finish; a practice with no
+    // exercises is already left out of its progress (stepState: "unavailable").
+    steps: lesson.quizzes.length ? ["learn", "quiz", "practice"] : ["learn", "practice"],
     runnable: false,
   };
 }
@@ -503,7 +508,7 @@ function orderByChapters(
 }
 
 /** Courses whose path is their file lessons alone (Bài 01–18); Advanced keeps its legacy units. */
-const FILE_ONLY = new Set<CourseId>(["basic", "intermediate"]);
+const FILE_ONLY = new Set<SqlCourseId>(["basic", "intermediate"]);
 
 /** Legacy replacements keep the outline ID/position and thus the existing progress key.
  * Other file chapters append after the syllabus; superseded pilots leave the outline. */
@@ -567,23 +572,60 @@ export const COURSES: Course[] = (["basic", "intermediate", "advanced"] as const
   return course;
 });
 
-/** Every unit, in course order. */
+/** The Python courses (spec 061): Basic, Intermediate, Advanced, each its chapters (the
+ *  course's topics) in order and their lessons in learning order. Every lesson is a unit
+ *  with Learn, Quiz and Practice, under its stable ID. */
+export const PYTHON_COURSES: Course[] = (pythonIndex?.levels ?? []).map((level) => {
+  const id = `python-${level.id}` as PythonCourseId;
+  let number = 0;
+  const sections = (pythonIndex?.chapters ?? [])
+    .filter((chapter) => chapter.level_id === level.id)
+    .sort((a, b) => a.order - b.order)
+    .map((chapter): Section => {
+      const units = (pythonIndex?.lessons ?? [])
+        .filter((lesson) => lesson.chapter_id === chapter.id)
+        .sort((a, b) => a.order - b.order)
+        .map((lesson): Unit => ({ ...newUnit(id, lesson), number: ++number }));
+      return { id: chapter.id, title: chapter.title, units, lessons: units };
+    })
+    .filter((section) => section.units.length > 0);
+  return { id, title: level.title_en, sections };
+});
+
+/** Every SQL unit, in course order. */
 export const UNITS: Unit[] = COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
 
 export const LESSONS: Unit[] = UNITS.filter((u) => u.kind === "lesson");
 
+/** Every course, SQL's then Python's, and every unit in them: what an address resolves. */
+export const ALL_COURSES: Course[] = [...COURSES, ...PYTHON_COURSES];
+const ALL_UNITS: Unit[] = ALL_COURSES.flatMap((c) => c.sections.flatMap((s) => s.units));
+if (new Set(ALL_UNITS.map((u) => u.id)).size !== ALL_UNITS.length)
+  throw new Error("A Python unit ID collides with another unit");
+
 /** Intermediate and Advanced open after signing in; Basic is open to everyone (spec 043,
  *  changed 2026-11-04). A learning-flow gate: the lessons ship with the page. */
+/** A course's level: python-basic is Basic, as basic is. */
+export const levelOf = (course: CourseId): SqlCourseId =>
+  course.replace(/^python-/, "") as SqlCourseId;
+/** The subject a course is in. */
+export const subjectOf = (course: CourseId): "sql" | "python" =>
+  course.startsWith("python-") ? "python" : "sql";
+/** "SQL Basic", "Python Advanced". */
+export const courseName = (course: Course): string =>
+  `${subjectOf(course.id) === "python" ? "Python" : "SQL"} ${course.title}`;
+
 export function needsSignIn(course: string): boolean {
-  return course === "intermediate" || course === "advanced";
+  // Python's levels follow SQL's: Basic is open, the others open after signing in.
+  return /^(?:python-)?(?:intermediate|advanced)$/.test(course);
 }
 
 export function courseById(id: string): Course | undefined {
-  return COURSES.find((c) => c.id === id);
+  return ALL_COURSES.find((c) => c.id === id);
 }
 
 export function unitById(id: string): Unit | undefined {
-  return UNITS.find((u) => u.id === id);
+  return ALL_UNITS.find((u) => u.id === id);
 }
 
 export function sectionOf(unit: Unit): Section | undefined {
@@ -591,11 +633,11 @@ export function sectionOf(unit: Unit): Section | undefined {
 }
 
 export function courseUnits(course: CourseId): Unit[] {
-  return UNITS.filter((u) => u.course === course);
+  return ALL_UNITS.filter((u) => u.course === course);
 }
 
 export function courseLessons(course: CourseId): Unit[] {
-  return LESSONS.filter((u) => u.course === course);
+  return ALL_UNITS.filter((u) => u.course === course && u.kind === "lesson");
 }
 
 export const stepKey = (unit: string, step: StepId) => `${unit}/${step}`;
@@ -748,7 +790,7 @@ export function courseFacts(course: Course): { questions: number; exercises: num
     const lesson = resolveContent(unit.id);
     if (!lesson) continue;
     questions += lesson.quizzes.length;
-    exercises += lesson.exercises.filter(isSqlExercise).length;
+    exercises += lesson.exercises.filter((e) => isSqlExercise(e) || isPythonExercise(e)).length;
   }
   return { questions, exercises };
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-functions-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Ai nhận kết quả từ return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nơi gọi hàm"
+        },
+        {
+          "id": "b",
+          "text": "Màn hình"
+        },
+        {
+          "id": "c",
+          "text": "Dòng def"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

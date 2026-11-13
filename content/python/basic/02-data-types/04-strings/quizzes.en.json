@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-strings-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What do braces do in `f\"{name}\"`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove spaces"
+        },
+        {
+          "id": "b",
+          "text": "Insert the current value of name"
+        },
+        {
+          "id": "c",
+          "text": "Print the word name literally"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

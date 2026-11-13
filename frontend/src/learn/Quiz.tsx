@@ -12,7 +12,7 @@ import {
 } from "./Choice";
 import { LessonBlocks } from "./LessonBlocks";
 import { sqlSpans } from "./SqlCode";
-import { Inline } from "./bits";
+import { Inline, Ticks } from "./bits";
 import type { Block, Question } from "./lesson";
 
 export function nextQuizScore(right: number, graded: number, feedback: GradingFeedback) {
@@ -195,7 +195,9 @@ export function Quiz({
                   ? "Not quite"
                   : "Could not grade automatically"}
             </h3>
-            <p>{feedback.message}</p>
+            <p>
+              <Ticks text={feedback.message} />
+            </p>
           </div>
         )}
         <div className="quiz-actions">

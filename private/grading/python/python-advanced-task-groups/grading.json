@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-task-groups",
+  "exercises": {
+    "python-advanced-task-groups-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "B A\n",
+          "expected_stdout": "b\na\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": ""
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Giữ task do create_task trả về. Đọc result sau khối async with."
+      },
+      "explanation_en": {
+        "summary": "Keep the tasks returned by create_task. Read result after the async with block."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-task-groups-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Khối đợi các task hoàn tất.",
+      "explanation_en": "The block waits for the tasks.",
+      "wrong_option_reasons": {
+        "c": "Task vừa tạo có thể chưa chạy.",
+        "a": "Chưa có task để đọc."
+      },
+      "wrong_option_reasons_en": {
+        "c": "A new task may not have run.",
+        "a": "There is no task to read yet."
+      }
+    }
+  }
+}

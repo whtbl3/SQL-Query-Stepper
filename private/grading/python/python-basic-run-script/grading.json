@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-run-script",
+  "exercises": {
+    "python-basic-run-script-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n5\n",
+          "expected_stdout": "15\n"
+        },
+        {
+          "stdin": "12\n0\n",
+          "expected_stdout": "12\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "So sánh tên ở dòng gán và dòng in. Dùng `score` ở cả hai chỗ."
+      },
+      "explanation_en": {
+        "summary": "Compare the assignment and output names. Use `score` in both places."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-run-script-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Python không tìm được tên khi thực thi.",
+      "explanation_en": "Python could not resolve the name at runtime.",
+      "wrong_option_reasons": {
+        "a": "Thông báo đang nói về tên.",
+        "b": "Cú pháp có thể hợp lệ trước khi phát hiện lỗi này."
+      },
+      "wrong_option_reasons_en": {
+        "a": "The message concerns a name.",
+        "b": "The syntax can be valid before this error occurs."
+      }
+    }
+  }
+}

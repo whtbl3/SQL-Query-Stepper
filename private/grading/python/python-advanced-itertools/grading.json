@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-itertools",
+  "exercises": {
+    "python-advanced-itertools-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "A B\nC D E\n",
+          "expected_stdout": "A B\nC D\nE\n"
+        },
+        {
+          "stdin": "\n\n",
+          "expected_stdout": ""
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng chain nối trước. Dùng batched và join."
+      },
+      "explanation_en": {
+        "summary": "Chain first. Use batched and join."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-itertools-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Lô cuối có thể ngắn.",
+      "explanation_en": "The last batch can be short.",
+      "wrong_option_reasons": {
+        "c": "Mục cuối vẫn được giữ.",
+        "a": "Giới hạn mỗi lô là 2."
+      },
+      "wrong_option_reasons_en": {
+        "c": "The last item is kept.",
+        "a": "Each batch holds at most two."
+      }
+    }
+  }
+}

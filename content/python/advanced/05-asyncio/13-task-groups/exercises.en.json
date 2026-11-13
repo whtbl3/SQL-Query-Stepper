@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-task-groups-ex-01",
+      "type": "python_code",
+      "title": "Task Groups with asyncio.TaskGroup",
+      "instructions": "Start a task per code and print results in input order.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nasync def fetch(name):\n    await asyncio.sleep(0)\n    return name.lower()\n\nasync def main(names):\n    pass  # TODO\n\nasyncio.run(main(input().split()))\n",
+      "hints": [
+        "Keep the tasks returned by create_task.",
+        "Read result after the async with block."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "B A\n",
+      "public_examples": [
+        {
+          "stdin": "B A\n",
+          "stdout": "b\na\n"
+        }
+      ]
+    }
+  ]
+}

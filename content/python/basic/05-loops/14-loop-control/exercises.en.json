@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-loop-control-ex-01",
+      "type": "python_code",
+      "title": "Stopping or Skipping a Loop Pass",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read a line of integers. Skip negatives, stop at the first zero, and print the sum of the positives seen.",
+      "difficulty": "easy",
+      "starter_code": "scores = list(map(int, input().split()))\npass  # TODO\n",
+      "hints": [
+        "Use break for zero.",
+        "Use continue for negatives."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "2 -1 4 0 9\n",
+      "public_examples": [
+        {
+          "stdin": "2 -1 4 0 9\n",
+          "stdout": "6\n"
+        }
+      ]
+    }
+  ]
+}

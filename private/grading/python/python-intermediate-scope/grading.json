@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-scope",
+  "exercises": {
+    "python-intermediate-scope-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "May\n",
+          "expected_stdout": "Report May\nMay\n"
+        },
+        {
+          "stdin": "June\n",
+          "expected_stdout": "Report June\nJune\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng tham số làm đầu vào. Trả chuỗi mới."
+      },
+      "explanation_en": {
+        "summary": "Use the parameter as input. Return a new string."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-scope-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Hàm có tên cục bộ.",
+      "explanation_en": "The function uses a local name.",
+      "wrong_option_reasons": {
+        "c": "daily chỉ ở trong hàm.",
+        "a": "Lời gọi không xóa tên ngoài."
+      },
+      "wrong_option_reasons_en": {
+        "c": "daily is local.",
+        "a": "The call does not delete the outer name."
+      }
+    }
+  }
+}

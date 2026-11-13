@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-functions",
+  "exercises": {
+    "python-basic-functions-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n5\n",
+          "expected_stdout": "15\n"
+        },
+        {
+          "stdin": "0\n0\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Cộng hai tham số. Dùng return trong thân hàm."
+      },
+      "explanation_en": {
+        "summary": "Add the two parameters. Use return in the function body."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-functions-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Lời gọi cho ra giá trị đã trả.",
+      "explanation_en": "The call produces the returned value.",
+      "wrong_option_reasons": {
+        "b": "print mới hiển thị ra màn hình.",
+        "c": "def định nghĩa hàm."
+      },
+      "wrong_option_reasons_en": {
+        "b": "print displays a value.",
+        "c": "def defines the function."
+      }
+    }
+  }
+}

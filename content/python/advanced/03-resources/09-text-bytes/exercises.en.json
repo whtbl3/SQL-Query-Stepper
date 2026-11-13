@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-text-bytes-ex-01",
+      "type": "python_code",
+      "title": "Text, Bytes, and UTF-8",
+      "instructions": "Read valid hexadecimal byte text. Decode it as UTF-8 and print the text or invalid on a decoding failure.",
+      "difficulty": "hard",
+      "starter_code": "payload = bytes.fromhex(input())\npass  # TODO\n",
+      "hints": [
+        "The starter converts hex into bytes.",
+        "Catch UnicodeDecodeError."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "c3a9\n",
+      "public_examples": [
+        {
+          "stdin": "c3a9\n",
+          "stdout": "é\n"
+        }
+      ]
+    }
+  ]
+}

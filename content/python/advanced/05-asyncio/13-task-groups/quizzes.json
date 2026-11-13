@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-task-groups-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Khi nào đọc task.result trong ví dụ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trước khi tạo task"
+        },
+        {
+          "id": "b",
+          "text": "Sau khi nhóm thoát bình thường"
+        },
+        {
+          "id": "c",
+          "text": "Ngay sau create_task"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-small-checks-ex-01",
+      "type": "python_code",
+      "title": "Checking a Function with Small Examples",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Complete `total_price` to return the sum of a price list, including an empty list.",
+      "difficulty": "easy",
+      "starter_code": "def total_price(prices):\n    pass  # TODO\n\nprint(total_price(list(map(int, input().split()))))\n",
+      "hints": [
+        "Choose a suitable initial value.",
+        "Return the result after the loop."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\n",
+      "public_examples": [
+        {
+          "stdin": "\n",
+          "stdout": "0\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-task-groups-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "When does this example read task.result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Before creating the task"
+        },
+        {
+          "id": "b",
+          "text": "After the group exits normally"
+        },
+        {
+          "id": "c",
+          "text": "Right after create_task"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

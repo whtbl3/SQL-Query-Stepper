@@ -137,7 +137,8 @@ test("the practice title selects published topics and keeps the existing quiz ga
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/lesson\/basic-26\/practice$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Các hàm số trong SQL");
-  await expect(page.getByText("Finish the quiz first")).toBeVisible();
+  // The practice opens without its quiz being done first.
+  await expect(page.locator('[data-content-block="exercise"]:visible').first()).toBeVisible();
   await picker.click();
   await search.fill("where");
   await menu.locator('a[href="/#/lesson/basic-06/practice"]').click();

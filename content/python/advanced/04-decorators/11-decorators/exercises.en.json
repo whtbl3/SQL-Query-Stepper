@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-decorators-ex-01",
+      "type": "python_code",
+      "title": "Wrapping Functions with Decorators and wraps",
+      "instructions": "Complete trace to print running, call the original function, and return its result. Preserve the original name with wraps.",
+      "difficulty": "hard",
+      "starter_code": "from functools import wraps\ndef trace(func):\n    pass  # TODO\n\n@trace\ndef award(score):\n    return score + 5\n\nprint(award(int(input())))\nprint(award.__name__)\n",
+      "hints": [
+        "Apply wraps to the wrapper.",
+        "Return the call to func."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n",
+      "public_examples": [
+        {
+          "stdin": "10\n",
+          "stdout": "running\n15\naward\n"
+        }
+      ]
+    }
+  ]
+}

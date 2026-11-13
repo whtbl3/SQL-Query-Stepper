@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-conditionals",
+  "exercises": {
+    "python-basic-conditionals-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "20\n",
+          "expected_stdout": "gold\n"
+        },
+        {
+          "stdin": "15\n",
+          "expected_stdout": "silver\n"
+        },
+        {
+          "stdin": "14\n",
+          "expected_stdout": "practice\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Xét ngưỡng 20 trước. Dùng else cho điểm dưới 15."
+      },
+      "explanation_en": {
+        "summary": "Check 20 first. Use else for scores below 15."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-conditionals-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Python chọn nhánh đúng đầu tiên.",
+      "explanation_en": "Python selects the first matching branch.",
+      "wrong_option_reasons": {
+        "c": "elif chỉ được xét khi if sai.",
+        "a": "Một chuỗi if/elif chọn tối đa một nhánh."
+      },
+      "wrong_option_reasons_en": {
+        "c": "elif is tried only when if is false.",
+        "a": "An if/elif chain selects at most one branch."
+      }
+    }
+  }
+}

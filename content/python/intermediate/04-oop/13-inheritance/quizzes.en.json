@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-inheritance-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where does super().total() find the method here?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The running FeeOrder.total itself"
+        },
+        {
+          "id": "b",
+          "text": "Order"
+        },
+        {
+          "id": "c",
+          "text": "The JSON file"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

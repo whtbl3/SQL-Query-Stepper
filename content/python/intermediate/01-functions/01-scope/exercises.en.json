@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-scope-ex-01",
+      "type": "python_code",
+      "title": "Local Variables and Scope",
+      "instructions": "Complete the function to return a label prefixed with Report, while keeping the original label.",
+      "difficulty": "medium",
+      "starter_code": "def report(label):\n    pass  # TODO\nlabel = input()\nprint(report(label))\nprint(label)\n",
+      "hints": [
+        "Use the parameter as input.",
+        "Return a new string."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "May\n",
+      "public_examples": [
+        {
+          "stdin": "May\n",
+          "stdout": "Report May\nMay\n"
+        }
+      ]
+    }
+  ]
+}

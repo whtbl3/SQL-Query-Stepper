@@ -44,6 +44,9 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 (cd "$app/backend" && uv sync --frozen --no-dev)
 
+step "Python grading sandbox (spec 061)"
+bash "$app/deploy/python-sandbox.sh" || echo "Python grading stays unavailable until it works."
+
 step "Secrets (.env)"
 if [[ ! -f "$app/.env" ]]; then
   password="$(python3 -c 'import secrets; print(secrets.token_urlsafe(12))')"

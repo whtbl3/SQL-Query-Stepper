@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-defaults",
+  "exercises": {
+    "python-intermediate-defaults-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "An\nMai\n",
+          "expected_stdout": "['An']\n['Mai']\n"
+        },
+        {
+          "stdin": "\nA\n",
+          "expected_stdout": "['']\n['A']\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Giữ mặc định None. Tạo list bên trong hàm khi rows is None."
+      },
+      "explanation_en": {
+        "summary": "Keep the default None. Build the list inside the function when rows is None."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-defaults-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Giá trị đã có trước lời gọi.",
+      "explanation_en": "The value exists before the call.",
+      "wrong_option_reasons": {
+        "a": "Các lần gọi có thể dùng chung giá trị.",
+        "b": "return ở thân hàm."
+      },
+      "wrong_option_reasons_en": {
+        "a": "Calls can share the value.",
+        "b": "return is in the body."
+      }
+    }
+  }
+}

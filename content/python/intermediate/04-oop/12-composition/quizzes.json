@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-composition-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Đổi cách xuất mà giữ Report thì thay gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Formatter được truyền vào"
+        },
+        {
+          "id": "b",
+          "text": "Mọi phép tính tiền"
+        },
+        {
+          "id": "c",
+          "text": "Tên kiểu int"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

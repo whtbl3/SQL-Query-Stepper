@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "python-intermediate-modules",
+  "title": "Mô-đun và môi trường Python",
+  "title_en": "Modules and Python Environments",
+  "description": "Tái sử dụng mã và chọn môi trường chạy.",
+  "description_en": "Reuse code and choose a runtime environment.",
+  "order": 2,
+  "prerequisites": [
+    "python-intermediate-comprehensions"
+  ],
+  "lessons": [
+    "04-modules",
+    "05-venv"
+  ]
+}

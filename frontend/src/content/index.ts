@@ -3,8 +3,11 @@ import { useEffect, useState } from "react";
 import type { FileLesson } from "./contract";
 
 export const contentIndex = index;
-const byId = new Map(index.lessons.map((l) => [l.id, l]));
-const bySlug = new Map(index.lessons.map((l) => [l.slug, l]));
+/** The Python course (spec 061): its own index, its lessons found like SQL's. */
+export const pythonIndex = index.python ?? null;
+const everyLesson = [...index.lessons, ...(pythonIndex?.lessons ?? [])];
+const byId = new Map(everyLesson.map((l) => [l.id, l]));
+const bySlug = new Map(everyLesson.map((l) => [l.slug, l]));
 const byLegacyId = new Map(
   index.lessons.filter((l) => l.replaces_legacy_id).map((l) => [l.replaces_legacy_id, l]),
 );

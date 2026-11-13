@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-csv-data-ex-01",
+      "type": "python_code",
+      "title": "Đọc và kiểm tra CSV",
+      "instructions": "Đọc CSV từ stdin có cột item và price. In mỗi tên item không rỗng trên một dòng.",
+      "difficulty": "medium",
+      "starter_code": "import csv\nimport sys\npass  # TODO\n",
+      "hints": [
+        "Dùng csv.DictReader.",
+        "Dùng row.get(\"item\") để lấy trường."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "item,price\n\"pen, blue\",10\n,20\n",
+      "public_examples": [
+        {
+          "stdin": "item,price\n\"pen, blue\",10\n,20\n",
+          "stdout": "pen, blue\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-decorators-ex-01",
+      "type": "python_code",
+      "title": "Bọc hàm với decorator và wraps",
+      "instructions": "Điền trace để in running, gọi hàm gốc và trả giá trị. Giữ tên hàm gốc bằng wraps.",
+      "difficulty": "hard",
+      "starter_code": "from functools import wraps\ndef trace(func):\n    pass  # TODO\n\n@trace\ndef award(score):\n    return score + 5\n\nprint(award(int(input())))\nprint(award.__name__)\n",
+      "hints": [
+        "Đặt wraps trên wrapper.",
+        "Dùng return khi gọi func."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n",
+      "public_examples": [
+        {
+          "stdin": "10\n",
+          "stdout": "running\n15\naward\n"
+        }
+      ]
+    }
+  ]
+}

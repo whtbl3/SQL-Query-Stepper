@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-dicts-sets",
+  "exercises": {
+    "python-basic-dicts-sets-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "An Mai An\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Tạo set từ các tên. Dùng len để đếm."
+      },
+      "explanation_en": {
+        "summary": "Build a set from the names. Count with len."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-dicts-sets-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Dict gắn khóa với giá trị.",
+      "explanation_en": "A dict maps keys to values.",
+      "wrong_option_reasons": {
+        "a": "Set lưu thành viên, không có điểm gắn kèm.",
+        "b": "Float biểu diễn số."
+      },
+      "wrong_option_reasons_en": {
+        "a": "A set stores members without associated scores.",
+        "b": "A float represents a number."
+      }
+    }
+  }
+}

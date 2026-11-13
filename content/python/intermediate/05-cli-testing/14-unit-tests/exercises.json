@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-unit-tests-ex-01",
+      "type": "python_code",
+      "title": "Kiểm thử với unittest",
+      "instructions": "Điền kiểm thử cho giỏ rỗng và giỏ [2, 3]. Dòng nhập ok hoặc bug chọn phiên bản hàm, chương trình in kết quả suite.",
+      "difficulty": "medium",
+      "starter_code": "import unittest\nmode = input()\ndef total(values):\n    return 1 if mode == \"bug\" and not values else sum(values)\nclass TestTotal(unittest.TestCase):\n    def test_totals(self):\n        pass  # TODO\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestTotal)\nprint(suite.run(unittest.TestResult()).wasSuccessful())\n",
+      "hints": [
+        "Viết hai assertEqual.",
+        "Kiểm tra tổng rỗng bằng 0."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "ok\n",
+      "public_examples": [
+        {
+          "stdin": "ok\n",
+          "stdout": "True\n"
+        }
+      ]
+    }
+  ]
+}

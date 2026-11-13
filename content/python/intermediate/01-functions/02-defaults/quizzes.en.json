@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-defaults-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "When does Python evaluate a default expression?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At every call"
+        },
+        {
+          "id": "b",
+          "text": "After return"
+        },
+        {
+          "id": "c",
+          "text": "At function definition"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

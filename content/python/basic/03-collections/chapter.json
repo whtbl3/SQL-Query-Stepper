@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-collections",
+  "title": "Kiểu dữ liệu tập hợp",
+  "title_en": "Collections",
+  "description": "Lưu nhiều giá trị và tra cứu theo nhu cầu.",
+  "description_en": "Store several values and look them up when needed.",
+  "order": 3,
+  "prerequisites": [
+    "python-basic-input-conversion"
+  ],
+  "lessons": [
+    "06-lists-tuples",
+    "07-list-copy",
+    "08-dicts-sets"
+  ]
+}

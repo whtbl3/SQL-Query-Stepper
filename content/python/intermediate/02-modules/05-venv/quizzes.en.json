@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-venv-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which command creates the environment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "python --version"
+        },
+        {
+          "id": "b",
+          "text": "python report.py"
+        },
+        {
+          "id": "c",
+          "text": "python -m venv .venv"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

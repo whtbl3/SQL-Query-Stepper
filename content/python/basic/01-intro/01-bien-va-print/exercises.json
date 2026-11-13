@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-variables-ex-01",
+      "type": "python_code",
+      "title": "Biến, giá trị và đối tượng",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc hai số nguyên trên hai dòng, điểm ban đầu và điểm thưởng. In điểm cũ rồi điểm mới, mỗi số một dòng.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\nbonus = int(input())\npass  # TODO\n",
+      "hints": [
+        "Giữ tên thứ hai trước khi gán lại.",
+        "Cộng điểm thưởng vào điểm hiện tại."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n5\n",
+      "public_examples": [
+        {
+          "stdin": "10\n5\n",
+          "stdout": "10\n15\n"
+        }
+      ]
+    }
+  ]
+}

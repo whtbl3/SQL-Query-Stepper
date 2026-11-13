@@ -14,14 +14,17 @@ async function fresh(page: Page, hash = "#/") {
 }
 
 /** The Stepper's run button, in either language while the UI moves to Vietnamese. */
-test("Home lists the three courses and offers Basic on a fresh start", async ({ page }) => {
+test("Home lists the SQL and Python courses and offers Basic on a fresh start", async ({
+  page,
+}) => {
   await fresh(page);
   // Signed in with nothing started: a course invitation without empty activity statistics.
   await expect(page.getByRole("heading", { name: "Pick a course to start" })).toBeVisible();
   await expect(page.locator(".member-start .home-intro")).toContainText("admin");
   await expect(page.locator(".activity-card")).toHaveCount(0);
   const cards = page.locator(".course-card");
-  await expect(cards).toHaveCount(3);
+  // SQL's three courses, then Python's (spec 061).
+  await expect(cards).toHaveCount(6);
   // Each card gives its size as figures; a kind a course does not have is left out.
   await expect(cards.nth(0).locator(".course-facts")).toHaveAttribute("aria-label", "18 lessons");
   await expect(cards.nth(0).locator(".course-facts")).toContainText("Study time");
@@ -144,7 +147,7 @@ test("old addresses and progress follow the new numbering", async ({ page }) => 
   // The app reads its progress when it loads, so it loads again with the old one stored.
   await page.goto("/#/review/basic-r2");
   await page.reload();
-  await expect(page.locator(".course-card")).toHaveCount(3);
+  await expect(page.locator(".course-card")).toHaveCount(6);
   await page.goto("/#/course/basic");
   await expect(page.locator(".lesson-row", { hasText: "WHERE — Lọc dữ liệu" })).toContainText(
     "In progress",
@@ -182,7 +185,7 @@ test("screens keep switching when scrollTo returns a Promise, as in newer Chrome
   await page.locator(".crumbs a").click();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
   await page.getByRole("link", { name: "My learning", exact: true }).click();
-  await expect(page.locator(".course-card")).toHaveCount(3);
+  await expect(page.locator(".course-card")).toHaveCount(6);
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Basic", level: 1 })).toBeVisible();
   expect(errors).toEqual([]);
@@ -192,7 +195,7 @@ test("the sandbox links back to the courses", async ({ page }) => {
   await page.goto("/sandbox");
   await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
   await page.getByRole("link", { name: "Courses" }).click();
-  await expect(page.locator(".course-card")).toHaveCount(3);
+  await expect(page.locator(".course-card")).toHaveCount(6);
 });
 
 test("the bar holds no Continue: continuing is on Home and the course page", async ({ page }) => {

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-project-streaming-pipeline-ex-01",
+      "type": "python_code",
+      "title": "Batched Record Processing Project",
+      "instructions": "Complete process. Read one code per line, skip blank lines, start at most two tasks per batch, and print lowercase codes in input order.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nimport sys\nfrom itertools import batched\n\nasync def transform(code):\n    await asyncio.sleep(0)\n    return code.lower()\n\nasync def process(lines):\n    pass  # TODO\n\nasyncio.run(process(sys.stdin))\n",
+      "hints": [
+        "Use a generator expression to read incrementally.",
+        "Open a TaskGroup inside each batched pass."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": " B \n\nA\nC\n",
+      "public_examples": [
+        {
+          "stdin": " B \n\nA\nC\n",
+          "stdout": "b\na\nc\n"
+        }
+      ]
+    }
+  ]
+}

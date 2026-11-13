@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-numbers-ex-01",
+      "type": "python_code",
+      "title": "Số nguyên, số thực và phép tính",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc số vé không âm và sức chứa dương. In số phong bì đầy, sau đó in số vé dư, mỗi kết quả một dòng.",
+      "difficulty": "easy",
+      "starter_code": "tickets = int(input())\ncapacity = int(input())\npass  # TODO\n",
+      "hints": [
+        "Dùng phép chia lấy phần nguyên cho số phong bì.",
+        "Dùng phần dư cho số vé lẻ."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "17\n5\n",
+      "public_examples": [
+        {
+          "stdin": "17\n5\n",
+          "stdout": "3\n2\n"
+        }
+      ]
+    }
+  ]
+}

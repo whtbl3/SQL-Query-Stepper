@@ -27,6 +27,7 @@ from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.pg_api import router as pg_router
 from sqlstepper.pg_dataset import dataset_engine
 from sqlstepper.pg_runner import RunnerError
+from sqlstepper.python_api import router as python_router
 from sqlstepper.quiz_api import router as quiz_router
 from sqlstepper.sources import tables_used
 from sqlstepper.steps import StepError, build_steps
@@ -41,6 +42,7 @@ MAX_BYTES = 1_000_000
 app = FastAPI(title="Chalkline Sandbox")
 app.include_router(pg_router)
 app.include_router(quiz_router)
+app.include_router(python_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
 app.include_router(google_auth.router)

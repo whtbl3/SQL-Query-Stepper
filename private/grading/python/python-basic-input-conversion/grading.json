@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-input-conversion",
+  "exercises": {
+    "python-basic-input-conversion-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n5\n",
+          "expected_stdout": "15\n"
+        },
+        {
+          "stdin": "-5\n5\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`input()` trả chuỗi. Chuyển mỗi dòng bằng `int()` trước khi cộng."
+      },
+      "explanation_en": {
+        "summary": "`input()` returns text. Convert each line with `int()` before adding."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-input-conversion-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Dòng nhập được trả về dưới dạng chuỗi.",
+      "explanation_en": "The line is returned as a string.",
+      "wrong_option_reasons": {
+        "a": "int chỉ có sau khi chuyển.",
+        "b": "input không tự phân tích số thực."
+      },
+      "wrong_option_reasons_en": {
+        "a": "An int comes after conversion.",
+        "b": "input does not parse floats."
+      }
+    }
+  }
+}

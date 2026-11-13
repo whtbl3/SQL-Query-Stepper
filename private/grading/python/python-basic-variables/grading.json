@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-variables",
+  "exercises": {
+    "python-basic-variables-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n5\n",
+          "expected_stdout": "10\n15\n"
+        },
+        {
+          "stdin": "0\n0\n",
+          "expected_stdout": "0\n0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Giữ tên thứ hai trước khi gán lại. Cộng điểm thưởng vào điểm hiện tại."
+      },
+      "explanation_en": {
+        "summary": "Bind a second name before reassigning. Add the bonus to the current score."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-variables-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "`b` giữ tham chiếu đến 10.",
+      "explanation_en": "`b` still refers to 10.",
+      "wrong_option_reasons": {
+        "c": "Phép gán cuối chỉ đổi `a`.",
+        "a": "Dòng thứ hai đã gán `b`."
+      },
+      "wrong_option_reasons_en": {
+        "c": "The last assignment only rebinds `a`.",
+        "a": "The second statement binds `b`."
+      }
+    }
+  }
+}

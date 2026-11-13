@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-duck-typing-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does send require?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A price attribute"
+        },
+        {
+          "id": "b",
+          "text": "A write method accepting text"
+        },
+        {
+          "id": "c",
+          "text": "The same class as StringIO"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

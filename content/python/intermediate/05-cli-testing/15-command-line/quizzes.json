@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-command-line-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Bỏ --output thì args.output là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "report.json"
+        },
+        {
+          "id": "b",
+          "text": "input_path"
+        },
+        {
+          "id": "c",
+          "text": "Luôn gây lỗi"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

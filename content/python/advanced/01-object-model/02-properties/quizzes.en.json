@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-properties-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where should this setter assign?",
+      "options": [
+        {
+          "id": "a",
+          "text": "self.quantity"
+        },
+        {
+          "id": "b",
+          "text": "The Order class name"
+        },
+        {
+          "id": "c",
+          "text": "self._quantity"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

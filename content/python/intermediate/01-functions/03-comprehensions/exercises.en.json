@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-comprehensions-ex-01",
+      "type": "python_code",
+      "title": "List Comprehensions",
+      "instructions": "Print a list of scores at least 15 in input order.",
+      "difficulty": "medium",
+      "starter_code": "scores = list(map(int, input().split()))\npass  # TODO\n",
+      "hints": [
+        "Put the unchanged score first.",
+        "Put the filter after for."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "14 15 21\n",
+      "public_examples": [
+        {
+          "stdin": "14 15 21\n",
+          "stdout": "[15, 21]\n"
+        }
+      ]
+    }
+  ]
+}

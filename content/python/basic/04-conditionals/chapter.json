@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-conditionals",
+  "title": "Câu lệnh điều kiện",
+  "title_en": "Conditionals",
+  "description": "So sánh, rẽ nhánh và kết hợp điều kiện.",
+  "description_en": "Compare values, branch, and combine conditions.",
+  "order": 4,
+  "prerequisites": [
+    "python-basic-dicts-sets"
+  ],
+  "lessons": [
+    "09-comparisons",
+    "10-conditionals",
+    "11-boolean-operators"
+  ]
+}

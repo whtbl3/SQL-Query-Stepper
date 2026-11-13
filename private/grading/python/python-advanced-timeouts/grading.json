@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-timeouts",
+  "exercises": {
+    "python-advanced-timeouts-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "wait\n",
+          "expected_stdout": "closed\ntimeout\n"
+        },
+        {
+          "stdin": "ready\n",
+          "expected_stdout": "closed\ndone\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Đặt await trong asyncio.timeout. Bắt TimeoutError ngoài async with."
+      },
+      "explanation_en": {
+        "summary": "Put await in asyncio.timeout. Catch TimeoutError outside async with."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-timeouts-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Context manager chuyển lỗi khi thoát khối.",
+      "explanation_en": "The context manager transforms the error on exit.",
+      "wrong_option_reasons": {
+        "a": "Lỗi phát sinh khi chạy coroutine.",
+        "b": "finally chỉ lo dọn dẹp ở đây."
+      },
+      "wrong_option_reasons_en": {
+        "a": "The error arises during execution.",
+        "b": "finally handles cleanup here."
+      }
+    }
+  }
+}

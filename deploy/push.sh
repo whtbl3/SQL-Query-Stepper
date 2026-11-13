@@ -58,6 +58,8 @@ set -e
 export PATH="$HOME/.local/bin:$PATH"
 cd ~/chalkline/backend
 if command -v uv >/dev/null; then uv sync --frozen --no-dev >/dev/null; fi
+# The Python course's grading sandbox (spec 061); installs it the first time.
+bash ~/chalkline/deploy/python-sandbox.sh || true
 if systemctl is-enabled chalkline.service >/dev/null 2>&1; then
   sudo systemctl restart chalkline.service
   sleep 2

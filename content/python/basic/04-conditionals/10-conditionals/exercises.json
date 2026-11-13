@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-conditionals-ex-01",
+      "type": "python_code",
+      "title": "Rẽ nhánh với if, elif, else",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc điểm nguyên. In gold từ 20, silver từ 15 đến 19, practice cho các điểm thấp hơn.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Xét ngưỡng 20 trước.",
+        "Dùng else cho điểm dưới 15."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "20\n",
+      "public_examples": [
+        {
+          "stdin": "20\n",
+          "stdout": "gold\n"
+        }
+      ]
+    }
+  ]
+}

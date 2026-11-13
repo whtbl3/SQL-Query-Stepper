@@ -16,11 +16,14 @@ const bodyPrefix = `${virtualId}/lesson/`;
 const inlineBodies = Boolean(process.env.VITEST);
 
 /** The index module: every lesson without its body, and a loader for each body. */
-export function splitContent(compiled) {
+export function splitContent(compiled, compiledPython = null) {
   const index = JSON.parse(compiled);
+  // The Python course (spec 061) rides in the same module: its index beside SQL's, its
+  // lesson bodies loaded the same way.
+  index.python = compiledPython ? JSON.parse(compiledPython) : null;
   const bodies = {};
   if (!inlineBodies)
-    for (const lesson of index.lessons) {
+    for (const lesson of [...index.lessons, ...(index.python?.lessons ?? [])]) {
       bodies[lesson.id] = { blocks: lesson.blocks, en: lesson.en ? lesson.en.blocks : null };
       lesson.blocks = [];
       if (lesson.en) lesson.en.blocks = [];
@@ -33,11 +36,11 @@ export function splitContent(compiled) {
     bodies,
   };
 }
-export async function compileContent(includeDrafts = false) {
+export async function compileContent(includeDrafts = false, module = "sqlstepper.content_system") {
   const python = process.env.CONTENT_PYTHON || resolve(app, "backend/.venv/bin/python");
   const { stdout, stderr } = await promisify(execFile)(
     python,
-    ["-m", "sqlstepper.content_system", "--json", ...(includeDrafts ? ["--include-drafts"] : [])],
+    ["-m", module, "--json", ...(includeDrafts ? ["--include-drafts"] : [])],
     {
       cwd: resolve(app, "backend"),
       encoding: "utf8",
@@ -76,14 +79,22 @@ export function assertPublicSource(source, path) {
     "wrong_option_reasons",
     "Tập hợp bản ghi không phải hệ quản trị",
     "reference_sql",
+    "expected_stdout",
+    "reference_solution",
   ])
     if (source.includes(token)) throw new Error(`Private answer leakage in ${path}: ${token}`);
 }
+export const compilePython = () => compileContent(false, "sqlstepper.python_content");
 export function contentPlugin() {
   let compiled = "";
+  let compiledPython = "";
   let split = null;
   const current = async () => {
-    if (!split) split = splitContent(compiled || (await compileContent()));
+    if (!split)
+      split = splitContent(
+        compiled || (await compileContent()),
+        compiledPython || (await compilePython()),
+      );
     return split;
   };
   return {
@@ -91,6 +102,7 @@ export function contentPlugin() {
     enforce: "pre",
     async buildStart() {
       compiled = await compileContent();
+      compiledPython = await compilePython();
       split = null;
     },
     resolveId(source, importer) {
@@ -171,6 +183,7 @@ export function contentPlugin() {
         if (path.startsWith(`${contentRoot}/`)) {
           try {
             compiled = await compileContent();
+            compiledPython = await compilePython();
             split = null;
             for (const [id, module] of server.moduleGraph.idToModuleMap)
               if (id.startsWith(`\0${virtualId}`)) server.moduleGraph.invalidateModule(module);

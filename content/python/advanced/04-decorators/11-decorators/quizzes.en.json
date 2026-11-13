@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-decorators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "If the wrapper calls func and omits return, what does the wrapper call produce?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always the func result"
+        },
+        {
+          "id": "b",
+          "text": "The func name"
+        },
+        {
+          "id": "c",
+          "text": "None"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

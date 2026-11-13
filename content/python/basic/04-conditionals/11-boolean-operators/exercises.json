@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-boolean-operators-ex-01",
+      "type": "python_code",
+      "title": "Kết hợp điều kiện với and, or, not",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc điểm rồi đọc `yes` hoặc `no` cho tình trạng có mặt. In `True` khi điểm đạt ít nhất 15 và có mặt.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\npresent = input() == \"yes\"\npass  # TODO\n",
+      "hints": [
+        "So sánh dòng nhập với chuỗi yes.",
+        "Kết hợp hai phép kiểm tra bằng and."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "15\nyes\n",
+      "public_examples": [
+        {
+          "stdin": "15\nyes\n",
+          "stdout": "True\n"
+        }
+      ]
+    }
+  ]
+}

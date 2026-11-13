@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-csv-data",
+  "exercises": {
+    "python-intermediate-csv-data-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "item,price\n\"pen, blue\",10\n,20\n",
+          "expected_stdout": "pen, blue\n"
+        },
+        {
+          "stdin": "item,price\n",
+          "expected_stdout": ""
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng csv.DictReader. Dùng row.get(\"item\") để lấy trường."
+      },
+      "explanation_en": {
+        "summary": "Use csv.DictReader. Use row.get(\"item\") to read the field."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-csv-data-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Bộ đọc hiểu quy tắc ngoặc kép của CSV.",
+      "explanation_en": "The CSV reader understands quoting.",
+      "wrong_option_reasons": {
+        "a": "split tách ở mọi dấu phẩy.",
+        "b": "int chuyển chữ số."
+      },
+      "wrong_option_reasons_en": {
+        "a": "split breaks on every comma.",
+        "b": "int converts digits."
+      }
+    }
+  }
+}

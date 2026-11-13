@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-json-data-ex-01",
+      "type": "python_code",
+      "title": "Reading Configuration and Writing JSON",
+      "instructions": "Read JSON with a scores list. Output JSON with count and total in sorted key order.",
+      "difficulty": "medium",
+      "starter_code": "import json\nconfig = json.loads(input())\npass  # TODO\n",
+      "hints": [
+        "Read the string with loads.",
+        "Serialize the dict with dumps and sort_keys."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "{\"scores\":[10,5]}\n",
+      "public_examples": [
+        {
+          "stdin": "{\"scores\":[10,5]}\n",
+          "stdout": "{\"count\": 2, \"total\": 15}\n"
+        }
+      ]
+    }
+  ]
+}

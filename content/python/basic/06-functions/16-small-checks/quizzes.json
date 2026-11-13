@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-small-checks-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Giỏ nào kiểm tra việc hàm có xử lý được khi vòng lặp chạy 0 lượt?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[0]"
+        },
+        {
+          "id": "b",
+          "text": "[]"
+        },
+        {
+          "id": "c",
+          "text": "[4]"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

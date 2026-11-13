@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-scope-ex-01",
+      "type": "python_code",
+      "title": "Biến cục bộ và phạm vi tên",
+      "instructions": "Hoàn thiện hàm trả nhãn có tiền tố Report, giữ nguyên nhãn gốc.",
+      "difficulty": "medium",
+      "starter_code": "def report(label):\n    pass  # TODO\nlabel = input()\nprint(report(label))\nprint(label)\n",
+      "hints": [
+        "Dùng tham số làm đầu vào.",
+        "Trả chuỗi mới."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "May\n",
+      "public_examples": [
+        {
+          "stdin": "May\n",
+          "stdout": "Report May\nMay\n"
+        }
+      ]
+    }
+  ]
+}

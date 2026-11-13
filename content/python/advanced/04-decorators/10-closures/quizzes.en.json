@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-closures-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where does the returned function get minimum?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The last score"
+        },
+        {
+          "id": "b",
+          "text": "The make_filter call that created it"
+        },
+        {
+          "id": "c",
+          "text": "A choice made by filter"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-basic-data-types",
+  "title": "Kiểu dữ liệu cơ bản",
+  "title_en": "Basic Data Types",
+  "description": "Tính toán, định dạng và nhập dữ liệu.",
+  "description_en": "Calculate, format, and accept data.",
+  "order": 2,
+  "prerequisites": [
+    "python-basic-run-script"
+  ],
+  "lessons": [
+    "03-numbers",
+    "04-strings",
+    "05-input-conversion"
+  ]
+}

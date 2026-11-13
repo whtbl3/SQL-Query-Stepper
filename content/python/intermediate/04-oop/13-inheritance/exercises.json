@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-inheritance-ex-01",
+      "type": "python_code",
+      "title": "Kế thừa, ghi đè và super",
+      "instructions": "Hoàn thiện FeeOrder để cộng 3 vào tổng Order.",
+      "difficulty": "medium",
+      "starter_code": "class Order:\n    def total(self, price, quantity):\n        return price * quantity\nclass FeeOrder(Order):\n    def total(self, price, quantity):\n        pass  # TODO\nprint(FeeOrder().total(int(input()), int(input())))\n",
+      "hints": [
+        "Dùng super để lấy kết quả cơ sở.",
+        "Cộng 3 vào kết quả đó."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30\n2\n",
+      "public_examples": [
+        {
+          "stdin": "30\n2\n",
+          "stdout": "63\n"
+        }
+      ]
+    }
+  ]
+}

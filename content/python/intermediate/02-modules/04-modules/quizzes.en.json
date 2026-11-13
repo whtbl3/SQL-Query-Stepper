@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-modules-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Does the __main__ guard run on import?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only when a function exists"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        },
+        {
+          "id": "c",
+          "text": "Always"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

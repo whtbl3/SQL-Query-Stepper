@@ -51,9 +51,26 @@ export interface ChoiceExercise extends ChoiceFields {
   difficulty: "easy" | "medium" | "hard";
   hints: string[];
 }
-export type Exercise = SqlExercise | ChoiceExercise;
+/** A Python program to write (spec 061): it reads stdin and prints; Run executes it in the
+ *  browser (Pyodide), Submit grades it on the server against private cases. */
+export interface PythonExercise {
+  id: string;
+  type: "python_code";
+  title: string;
+  instructions: string;
+  difficulty: "easy" | "medium" | "hard";
+  starter_code: string;
+  hints: string[];
+  validation: { mode: "stdout" };
+  /** What Run feeds input() by default: the first example's input. */
+  stdin: string;
+  public_examples: { stdin: string; stdout: string }[];
+}
+export type Exercise = SqlExercise | ChoiceExercise | PythonExercise;
 export const isSqlExercise = (exercise: Exercise): exercise is SqlExercise =>
   exercise.type === "sql_read_only" || exercise.type === "sql_workspace";
+export const isPythonExercise = (exercise: Exercise): exercise is PythonExercise =>
+  exercise.type === "python_code";
 export interface Quiz extends ChoiceFields {
   id: string;
   type:
@@ -86,6 +103,8 @@ export interface FileLesson {
   blocks: MarkdownNode[];
   exercises: Exercise[];
   quizzes: Quiz[];
+  /** Python lessons only (spec 061): the course they are on, e.g. "python-basic". */
+  course?: string;
   /** Set by localizeLesson (spec 060): the language this copy is read in. */
   read_in?: "vi" | "en";
   /** The lesson in English (spec 060): the same activities, in other words. */
@@ -118,5 +137,24 @@ export interface ContentIndex {
     prerequisites: string[];
     level_id: FileLesson["level_id"];
   }[];
+  lessons: FileLesson[];
+  /** The Python course (spec 061), loaded by its own loader beside SQL's. */
+  python?: PythonIndex | null;
+}
+export interface PythonIndex {
+  schema_version: 1;
+  course_id: "python";
+  title: string;
+  title_en: string;
+  description: string;
+  description_en: string;
+  levels: {
+    id: FileLesson["level_id"];
+    title: string;
+    title_en: string;
+    order: number;
+    chapters: { path: string; order: number }[];
+  }[];
+  chapters: (ContentIndex["chapters"][number] & { course: string })[];
   lessons: FileLesson[];
 }

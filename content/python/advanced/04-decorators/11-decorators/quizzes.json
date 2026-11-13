@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-decorators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Nếu wrapper gọi func mà quên return, lời gọi wrapper thường trả gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Luôn trả kết quả func"
+        },
+        {
+          "id": "b",
+          "text": "Tên func"
+        },
+        {
+          "id": "c",
+          "text": "None"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-lists-tuples-ex-01",
+      "type": "python_code",
+      "title": "Danh sách và tuple",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Dòng đầu có ba điểm nguyên cách nhau bằng khoảng trắng. Dòng hai có một điểm mới. Thêm điểm mới rồi in điểm đầu và điểm cuối cách nhau một dấu cách.",
+      "difficulty": "easy",
+      "starter_code": "scores = list(map(int, input().split()))\nnew_score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Thêm vào cuối với append.",
+        "Dùng chỉ số 0 và -1."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10 15 12\n20\n",
+      "public_examples": [
+        {
+          "stdin": "10 15 12\n20\n",
+          "stdout": "10 20\n"
+        }
+      ]
+    }
+  ]
+}

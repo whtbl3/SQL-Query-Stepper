@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-properties-ex-01",
+      "type": "python_code",
+      "title": "Managing Attributes with property",
+      "instructions": "Fill in a setter that rejects negatives. The input is the new quantity and the starting value is 2. On rejection, print invalid and then the retained value.",
+      "difficulty": "hard",
+      "starter_code": "class Order:\n    _quantity = 2\n\n    @property\n    def quantity(self):\n        return self._quantity\n\n    @quantity.setter\n    def quantity(self, value):\n        pass  # TODO\n\norder = Order()\ntry:\n    order.quantity = int(input())\nexcept ValueError:\n    print(\"invalid\")\nprint(order.quantity)\n",
+      "hints": [
+        "Check before assignment.",
+        "Store in _quantity to avoid reentering the setter."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "3\n",
+      "public_examples": [
+        {
+          "stdin": "3\n",
+          "stdout": "3\n"
+        }
+      ]
+    }
+  ]
+}

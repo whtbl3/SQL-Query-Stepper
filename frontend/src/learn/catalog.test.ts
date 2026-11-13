@@ -2,16 +2,22 @@ import { describe, expect, it } from "vitest";
 import { SUBJECTS, filterShelf } from "./catalog";
 
 describe("the shelf of subjects", () => {
-  it("has SQL's three real courses, and Python and Spark only as planned", () => {
+  it("has SQL's and Python's three real courses, and Spark only as planned", () => {
     const sql = SUBJECTS.find((s) => s.id === "sql");
     expect(sql?.planned).toBe(false);
     expect(sql?.courses.map((c) => c.course?.id)).toEqual(["basic", "intermediate", "advanced"]);
-    for (const id of ["python", "spark"]) {
-      const planned = SUBJECTS.find((s) => s.id === id);
-      expect(planned?.planned).toBe(true);
-      // A planned subject has no course behind it: nothing to count or to track.
-      expect(planned?.courses.every((c) => c.course === undefined)).toBe(true);
-    }
+    // The Python course (spec 061): Basic, Intermediate and Advanced, at their own levels.
+    const python = SUBJECTS.find((s) => s.id === "python");
+    expect(python?.planned).toBe(false);
+    expect(python?.courses.map((c) => [c.course?.id, c.level, c.title])).toEqual([
+      ["python-basic", "basic", "Python Basic"],
+      ["python-intermediate", "intermediate", "Python Intermediate"],
+      ["python-advanced", "advanced", "Python Advanced"],
+    ]);
+    const spark = SUBJECTS.find((s) => s.id === "spark");
+    expect(spark?.planned).toBe(true);
+    // A planned subject has no course behind it: nothing to count or to track.
+    expect(spark?.courses.every((c) => c.course === undefined)).toBe(true);
   });
 
   it("filters by subject and by level, and drops a subject with nothing left", () => {

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-command-line-ex-01",
+      "type": "python_code",
+      "title": "Command-Line Arguments with argparse",
+      "instructions": "Declare input_path and --output defaulting to report.json. Arguments come from the input line, separated by spaces.",
+      "difficulty": "medium",
+      "starter_code": "import argparse\ntokens = input().split()\nparser = argparse.ArgumentParser()\npass  # TODO\nargs = parser.parse_args(tokens)\nprint(args.input_path)\nprint(args.output)\n",
+      "hints": [
+        "Use add_argument twice.",
+        "Call parse_args with the given list."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "sales.csv\n",
+      "public_examples": [
+        {
+          "stdin": "sales.csv\n",
+          "stdout": "sales.csv\nreport.json\n"
+        }
+      ]
+    }
+  ]
+}

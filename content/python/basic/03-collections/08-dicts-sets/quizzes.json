@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-dicts-sets-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Cấu trúc nào phù hợp để lấy điểm theo tên?",
+      "options": [
+        {
+          "id": "a",
+          "text": "set"
+        },
+        {
+          "id": "b",
+          "text": "float"
+        },
+        {
+          "id": "c",
+          "text": "dict"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-unit-tests",
+  "exercises": {
+    "python-intermediate-unit-tests-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "ok\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "bug\n",
+          "expected_stdout": "False\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Viết hai assertEqual. Kiểm tra tổng rỗng bằng 0."
+      },
+      "explanation_en": {
+        "summary": "Write two assertEqual checks. Expect zero for the empty basket."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-unit-tests-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Trình nạp mặc định tìm test_.",
+      "explanation_en": "The default loader looks for test_.",
+      "wrong_option_reasons": {
+        "a": "run_ không phải tiền tố mặc định.",
+        "b": "Tên nghiệp vụ không tự trở thành test."
+      },
+      "wrong_option_reasons_en": {
+        "a": "run_ is not the default prefix.",
+        "b": "A business name does not automatically become a test."
+      }
+    }
+  }
+}

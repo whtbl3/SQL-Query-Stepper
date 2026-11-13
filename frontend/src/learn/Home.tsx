@@ -22,9 +22,12 @@ import {
   courseCounts,
   courseFacts,
   courseMinutes,
+  courseName,
   courseUnits,
   durationLabel,
+  levelOf,
   needsSignIn,
+  subjectOf,
   unitsLine,
 } from "./curriculum";
 import { STEP_NAMES, hasContent, stepProgress } from "./lesson";
@@ -147,7 +150,7 @@ function Hero({
     <section
       className="hero continue member-continue"
       aria-labelledby="continue-title"
-      style={levelStyle(course.id)}
+      style={levelStyle(levelOf(course.id))}
     >
       <div className="member-heading">
         <p className="home-intro">Hi, {name}</p>
@@ -156,7 +159,7 @@ function Hero({
       </div>
       <div className="continue-row">
         <div className="continue-card">
-          <p className="level">SQL {course.title}</p>
+          <p className="level">{courseName(course)}</p>
           <h2>{unitTitleIn(unit, lang)}</h2>
           <p className="resume-step">
             Lesson {unit.number}, {STEP_NAMES[target.step]}
@@ -229,7 +232,8 @@ function CourseFactsList({ course, n }: { course: Course; n: Counts }) {
   if (n.practices) facts.push(["Practices", n.practices]);
   if (minutes) facts.push(["Study time", durationLabel(minutes, true)]);
   if (questions) facts.push(["Quiz questions", questions]);
-  if (exercises) facts.push(["SQL exercises", exercises]);
+  if (exercises)
+    facts.push([`${subjectOf(course.id) === "python" ? "Python" : "SQL"} exercises`, exercises]);
   return (
     <dl className="course-facts" aria-label={unitsLine(n)}>
       {facts.slice(0, 4).map(([term, value]) => (
@@ -264,7 +268,7 @@ function CourseCard({
         )}
       </div>
       <div className="card-title">
-        <SubjectIcon subject="sql" />
+        <SubjectIcon subject={subjectOf(course.id)} />
         <h3>
           <a href={courseHref(course.id)}>{entry.title}</a>
         </h3>
@@ -356,8 +360,10 @@ export function Home({
         </div>
         <div className="area-grid">
           <a href="#courses-title">
-            <AreaIcon name="courses" />
-            <h3>Follow a learning path</h3>
+            <div className="area-title">
+              <AreaIcon name="courses" />
+              <h3>Follow a learning path</h3>
+            </div>
             <p>Learn SQL, Python and Spark through lessons, quizzes and practice.</p>
             <span className="area-foot">
               <span className="area-stat">{COURSE_STAT}</span>
@@ -365,8 +371,10 @@ export function Home({
             </span>
           </a>
           <a href={hrefOf({ name: "practice", area: "modeling" })}>
-            <AreaIcon name="modeling" />
-            <h3>Data modeling</h3>
+            <div className="area-title">
+              <AreaIcon name="modeling" />
+              <h3>Data modeling</h3>
+            </div>
             <p>Practice designing schemas, relationships and models for real data.</p>
             <span className="area-foot">
               <span className="area-stat">{practiceData.modeling.length} exercises</span>
@@ -374,8 +382,10 @@ export function Home({
             </span>
           </a>
           <a href={hrefOf({ name: "practice", area: "interviews" })}>
-            <AreaIcon name="interviews" />
-            <h3>Interviews</h3>
+            <div className="area-title">
+              <AreaIcon name="interviews" />
+              <h3>Interviews</h3>
+            </div>
             <p>Practice SQL interview problems, run on sample data and checked on edge cases.</p>
             <span className="area-foot">
               <span className="area-stat">

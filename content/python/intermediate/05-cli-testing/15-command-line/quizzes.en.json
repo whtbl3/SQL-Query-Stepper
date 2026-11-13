@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-command-line-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Without --output, what is args.output?",
+      "options": [
+        {
+          "id": "a",
+          "text": "report.json"
+        },
+        {
+          "id": "b",
+          "text": "input_path"
+        },
+        {
+          "id": "c",
+          "text": "Always an error"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

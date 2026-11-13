@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-numbers-ex-01",
+      "type": "python_code",
+      "title": "Integers, Floats, and Arithmetic",
+      "instructions": "Input-reading code is supplied in the starter. Complete only the TODO section; you do not need to rewrite input plumbing that has not yet been taught. Read a nonnegative ticket count and a positive capacity. Print complete envelopes and leftover tickets on separate lines.",
+      "difficulty": "easy",
+      "starter_code": "tickets = int(input())\ncapacity = int(input())\npass  # TODO\n",
+      "hints": [
+        "Use floor division for complete envelopes.",
+        "Use remainder for loose tickets."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "17\n5\n",
+      "public_examples": [
+        {
+          "stdin": "17\n5\n",
+          "stdout": "3\n2\n"
+        }
+      ]
+    }
+  ]
+}

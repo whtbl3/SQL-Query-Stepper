@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-timeouts-ex-01",
+      "type": "python_code",
+      "title": "Timeouts and Cancellation",
+      "instructions": "Complete main to print the result for ready and timeout for wait. The work function handles cleanup.",
+      "difficulty": "hard",
+      "starter_code": "import asyncio\nasync def work(mode):\n    try:\n        if mode == \"wait\":\n            await asyncio.Event().wait()\n        return \"done\"\n    finally:\n        print(\"closed\")\n\nasync def main(mode):\n    pass  # TODO\n\nasyncio.run(main(input()))\n",
+      "hints": [
+        "Put await in asyncio.timeout.",
+        "Catch TimeoutError outside async with."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "wait\n",
+      "public_examples": [
+        {
+          "stdin": "wait\n",
+          "stdout": "closed\ntimeout\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-classes-ex-01",
+      "type": "python_code",
+      "title": "Your First Class and Object",
+      "instructions": "Create two Orders, assign totals from two input lines, and print each total.",
+      "difficulty": "medium",
+      "starter_code": "class Order:\n    pass\npass  # TODO\n",
+      "hints": [
+        "Call Order twice.",
+        "Assign total through each object."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "30\n25\n",
+      "public_examples": [
+        {
+          "stdin": "30\n25\n",
+          "stdout": "30\n25\n"
+        }
+      ]
+    }
+  ]
+}

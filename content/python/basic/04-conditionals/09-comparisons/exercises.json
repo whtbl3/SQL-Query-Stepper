@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-comparisons-ex-01",
+      "type": "python_code",
+      "title": "Phép so sánh và Boolean",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc điểm nguyên và in kết quả kiểm tra điểm có đạt ít nhất 15 không.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input())\npass  # TODO\n",
+      "hints": [
+        "Để ý chữ “ít nhất”.",
+        "Dùng `>= 15`."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "15\n",
+      "public_examples": [
+        {
+          "stdin": "15\n",
+          "stdout": "True\n"
+        }
+      ]
+    }
+  ]
+}

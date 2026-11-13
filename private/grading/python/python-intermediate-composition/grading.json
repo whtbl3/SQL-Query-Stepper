@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-composition",
+  "exercises": {
+    "python-intermediate-composition-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "label\n60\n",
+          "expected_stdout": "Total: 60\n"
+        },
+        {
+          "stdin": "plain\n0\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng self.formatter. Gọi render của formatter với amount."
+      },
+      "explanation_en": {
+        "summary": "Use self.formatter. Call the formatter's render with amount."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-composition-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Report chuyển việc định dạng cho đối tượng khác.",
+      "explanation_en": "Report delegates formatting.",
+      "wrong_option_reasons": {
+        "b": "Tính toán có thể giữ nguyên.",
+        "c": "int không quyết định mẫu báo cáo."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Calculation can stay the same.",
+        "c": "int does not decide the report format."
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-itertools-ex-01",
+      "type": "python_code",
+      "title": "Combining, Slicing, and Batching with itertools",
+      "instructions": "Read two lines of space-separated codes. Chain the sources and print batches of two codes on separate lines, including a short last batch.",
+      "difficulty": "hard",
+      "starter_code": "from itertools import batched, chain\nfirst = input().split()\nsecond = input().split()\npass  # TODO\n",
+      "hints": [
+        "Chain first.",
+        "Use batched and join."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "A B\nC D E\n",
+      "public_examples": [
+        {
+          "stdin": "A B\nC D E\n",
+          "stdout": "A B\nC D\nE\n"
+        }
+      ]
+    }
+  ]
+}

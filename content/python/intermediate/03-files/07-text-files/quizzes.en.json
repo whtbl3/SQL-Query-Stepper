@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-text-files-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What happens to the open file when with exits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It becomes JSON"
+        },
+        {
+          "id": "b",
+          "text": "It closes"
+        },
+        {
+          "id": "c",
+          "text": "It is deleted"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

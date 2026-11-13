@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlstepper.content_system import load_content
 from sqlstepper.pg_api import published_content
 from sqlstepper.pg_runner import RunnerError
+from sqlstepper.python_grading import load_python_keys, published_python, quiz_keys
 from sqlstepper.quiz_grading import GradingError, grade_quiz, load_keys
 
 router = APIRouter()
@@ -39,6 +40,19 @@ async def grade(request: Request):
         raw.extend(chunk)
     try:
         body = GradeIn.model_validate_json(bytes(raw))
+        if body.lesson_id.startswith("python-") and not body.preview:
+            # The Python course (spec 061): its own lessons and keys, the same grading.
+            index = published_python()
+            result = grade_quiz(
+                index,
+                quiz_keys(index, load_python_keys()),
+                body.lesson_id,
+                body.quiz_id,
+                body.option_ids,
+                matches=body.matches,
+                lang=body.lang,
+            )
+            return JSONResponse(result, headers={"Cache-Control": "no-store"})
         if body.preview:
             if os.getenv("CHALKLINE_ENABLE_DRAFT_GRADING") != "1":
                 raise GradingError("LESSON_NOT_FOUND", "Lesson not found.", 404)

@@ -6,7 +6,7 @@ import { clauseOf } from "../clause";
 import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/LessonRenderer";
 import { mockRunner, serverGrading } from "../content/adapters";
 import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
-import { contentIndex, resolveContent, useLessonBody } from "../content/index";
+import { contentIndex, pythonIndex, resolveContent, useLessonBody } from "../content/index";
 import {
   type ContentLang,
   chapterTitle as chapterTitleIn,
@@ -25,10 +25,13 @@ import {
   type StepId,
   type Unit,
   courseById,
+  courseName,
   courseUnits,
   firstOpenStep,
+  levelOf,
   sectionOf,
   stepKey,
+  subjectOf,
   unitById,
   unitState,
 } from "./curriculum";
@@ -339,7 +342,8 @@ export function UnitPage({
     previewChapterTitle ??
     (fileLesson
       ? chapterTitleIn(
-          contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id),
+          contentIndex.chapters.find((item) => item.id === fileLesson.chapter_id) ??
+            pythonIndex?.chapters.find((item) => item.id === fileLesson.chapter_id),
           lang,
         )
       : undefined) ??
@@ -447,7 +451,7 @@ export function UnitPage({
       course={
         !previewLesson &&
         units.every((u) => ["done", "skipped"].includes(unitState(u, hasContent, progress)))
-          ? `SQL ${course?.title}`
+          ? course && courseName(course)
           : undefined
       }
     />
@@ -518,29 +522,6 @@ export function UnitPage({
         }}
         after={onward}
       />
-    );
-  } else if (
-    fileLesson &&
-    step === "practice" &&
-    !previewLesson &&
-    fileQuestions.length > 0 &&
-    !progress.done.includes(key("quiz")) &&
-    !progress.skipped.includes(key("quiz"))
-  ) {
-    // The practice opens once the quiz is answered or skipped; until then, the way to it.
-    body = (
-      <div className="empty-note practice-gate">
-        <h2>Finish the quiz first</h2>
-        <p>The practice opens once you answer every quiz question, or skip the quiz.</p>
-        <div className="quiz-actions">
-          <a className="btn btn-primary" href={unitHref(unit, "quiz")}>
-            Take the quiz
-          </a>
-          <a className="btn btn-quiet" href={unitHref(unit, "learn")}>
-            Back to the lesson
-          </a>
-        </div>
-      </div>
     );
   } else if (fileLesson && step === "practice") {
     body = (
@@ -664,12 +645,14 @@ export function UnitPage({
   return (
     <main
       className={`unit step-${step}${fileLesson ? " file-lesson" : ""}${withStepper ? " with-stepper" : ""}${stepperHidden ? " stepper-hidden" : ""}${withRail ? " with-rail" : ""}`}
-      style={{ "--level": `var(--level-${unit.course})` } as CSSProperties}
+      style={{ "--level": `var(--level-${levelOf(unit.course)})` } as CSSProperties}
     >
       <header className="unit-head ui">
         <div className="unit-title">
           <nav className="crumbs" aria-label="Breadcrumb">
-            <a href={courseHref(unit.course)}>{course?.title}</a>
+            <a href={courseHref(unit.course)}>
+              {course && subjectOf(course.id) === "python" ? courseName(course) : course?.title}
+            </a>
             <span aria-hidden="true">/</span>
             <span>{chapterTitle}</span>
           </nav>

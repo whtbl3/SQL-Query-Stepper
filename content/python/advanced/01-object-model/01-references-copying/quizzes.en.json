@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-references-copying-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does a shallow copy of a nested list recreate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All integers"
+        },
+        {
+          "id": "b",
+          "text": "Only the outer list"
+        },
+        {
+          "id": "c",
+          "text": "Every inner list"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

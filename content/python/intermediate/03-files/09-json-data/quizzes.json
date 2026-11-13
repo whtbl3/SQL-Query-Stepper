@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-json-data-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "loads trả về gì khi đầu vào là một JSON object?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dict"
+        },
+        {
+          "id": "b",
+          "text": "str"
+        },
+        {
+          "id": "c",
+          "text": "Tệp .json"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

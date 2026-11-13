@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-strings",
+  "exercises": {
+    "python-basic-strings-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "  An  \n15\n",
+          "expected_stdout": "An: 15\n"
+        },
+        {
+          "stdin": "Mai Linh\n0\n",
+          "expected_stdout": "Mai Linh: 0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Gọi `strip()` trên tên. Dùng f-string với dấu hai chấm và một khoảng trắng."
+      },
+      "explanation_en": {
+        "summary": "Call `strip()` on the name. Use an f-string with a colon and one space."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-strings-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Python tính biểu thức trong ngoặc.",
+      "explanation_en": "Python evaluates the expression inside the braces.",
+      "wrong_option_reasons": {
+        "c": "F-string thay phần trong ngoặc.",
+        "a": "Việc bỏ khoảng trắng do strip thực hiện."
+      },
+      "wrong_option_reasons_en": {
+        "c": "An f-string substitutes the braced expression.",
+        "a": "Stripping is a separate operation."
+      }
+    }
+  }
+}

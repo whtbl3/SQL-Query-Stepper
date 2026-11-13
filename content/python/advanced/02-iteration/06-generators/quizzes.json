@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-generators-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Thân generator bắt đầu chạy lúc nào trong ví dụ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Khi next cần mục đầu"
+        },
+        {
+          "id": "b",
+          "text": "Ngay lúc gọi hàm"
+        },
+        {
+          "id": "c",
+          "text": "Khi khai báo def"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

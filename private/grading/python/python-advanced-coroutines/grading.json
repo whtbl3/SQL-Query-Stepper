@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-coroutines",
+  "exercises": {
+    "python-advanced-coroutines-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "A\n",
+          "expected_stdout": "ready A\n"
+        },
+        {
+          "stdin": "B\n",
+          "expected_stdout": "ready B\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Lời gọi fetch tạo coroutine. Await trước khi in."
+      },
+      "explanation_en": {
+        "summary": "Calling fetch creates a coroutine. Await before printing."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-coroutines-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Lời gọi sau chờ lời gọi trước hoàn tất.",
+      "explanation_en": "The second call waits for the first to finish.",
+      "wrong_option_reasons": {
+        "b": "Cần lập lịch các tác vụ cùng hoạt động.",
+        "c": "Kiểu đầu ra không quyết định cách lập lịch."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Tasks must be scheduled to run together.",
+        "c": "Output type does not set the schedule."
+      }
+    }
+  }
+}

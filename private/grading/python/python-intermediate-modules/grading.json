@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-modules",
+  "exercises": {
+    "python-intermediate-modules-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "10\n",
+          "expected_stdout": "15\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": "5\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "So sánh __name__ với \"__main__\". Đặt việc đọc và in bên trong khối."
+      },
+      "explanation_en": {
+        "summary": "Compare __name__ with \"__main__\". Put reading and printing inside the guard."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-modules-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "__name__ khi import là tên mô-đun.",
+      "explanation_en": "On import, __name__ is the module name.",
+      "wrong_option_reasons": {
+        "c": "Điều kiện chỉ đúng ở điểm chạy trực tiếp.",
+        "a": "Định nghĩa hàm không đổi __name__."
+      },
+      "wrong_option_reasons_en": {
+        "c": "The guard is true at direct entry.",
+        "a": "Defining a function does not change __name__."
+      }
+    }
+  }
+}

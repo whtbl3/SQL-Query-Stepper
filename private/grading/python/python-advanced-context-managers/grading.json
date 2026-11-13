@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-context-managers",
+  "exercises": {
+    "python-advanced-context-managers-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "ok\n",
+          "expected_stdout": "open\nwork\nclose\n"
+        },
+        {
+          "stdin": "fail\n",
+          "expected_stdout": "open\nclose\nhandled\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "In open trước yield. In close trong finally."
+      },
+      "explanation_en": {
+        "summary": "Print open before yield. Print close in finally."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-context-managers-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "Finally chạy khi rời khối.",
+      "explanation_en": "Finally runs on exit.",
+      "wrong_option_reasons": {
+        "a": "Dọn dẹp và chặn lỗi là hai việc riêng.",
+        "b": "Ngoại lệ vẫn đi qua finally."
+      },
+      "wrong_option_reasons_en": {
+        "a": "Cleanup and suppression are separate.",
+        "b": "An exception still passes through finally."
+      }
+    }
+  }
+}

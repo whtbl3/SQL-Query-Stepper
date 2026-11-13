@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-strings-ex-01",
+      "type": "python_code",
+      "title": "Chuỗi và f-string",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc tên rồi đọc điểm. Bỏ khoảng trắng ở hai đầu tên và in đúng mẫu `An: 15`.",
+      "difficulty": "easy",
+      "starter_code": "name = input()\nscore = input()\npass  # TODO\n",
+      "hints": [
+        "Gọi `strip()` trên tên.",
+        "Dùng f-string với dấu hai chấm và một khoảng trắng."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "  An  \n15\n",
+      "public_examples": [
+        {
+          "stdin": "  An  \n15\n",
+          "stdout": "An: 15\n"
+        }
+      ]
+    }
+  ]
+}

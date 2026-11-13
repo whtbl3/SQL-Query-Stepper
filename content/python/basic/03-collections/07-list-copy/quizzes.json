@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-list-copy-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "`trial = scores` tạo bao nhiêu danh sách mới?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hai"
+        },
+        {
+          "id": "b",
+          "text": "Không có"
+        },
+        {
+          "id": "c",
+          "text": "Một"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

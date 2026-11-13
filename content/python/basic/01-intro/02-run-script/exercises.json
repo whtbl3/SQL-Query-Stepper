@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-run-script-ex-01",
+      "type": "python_code",
+      "title": "Chạy chương trình Python và đọc thông báo lỗi",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp. Chỉ hoàn thiện vị trí TODO; chưa cần tự viết lại phần đọc nếu bài hiện tại chưa học cú pháp đó. Đọc điểm ban đầu và điểm thưởng. Sửa tên sai ở dòng in để in điểm mới.",
+      "difficulty": "easy",
+      "starter_code": "score = int(input()) + int(input())\n# Starter should print the updated score.\nprint(scores)\n",
+      "hints": [
+        "So sánh tên ở dòng gán và dòng in.",
+        "Dùng `score` ở cả hai chỗ."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "10\n5\n",
+      "public_examples": [
+        {
+          "stdin": "10\n5\n",
+          "stdout": "15\n"
+        }
+      ]
+    }
+  ]
+}

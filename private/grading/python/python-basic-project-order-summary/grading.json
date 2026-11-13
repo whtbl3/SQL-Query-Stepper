@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-project-order-summary",
+  "exercises": {
+    "python-basic-project-order-summary-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "30 20 50\n",
+          "expected_stdout": "3\n100\n90\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n0\n0\n"
+        },
+        {
+          "stdin": "99\n",
+          "expected_stdout": "1\n99\n99\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Tính tổng trước rồi xét ngưỡng. Thử đúng 100 và đơn rỗng."
+      },
+      "explanation_en": {
+        "summary": "Calculate the subtotal before checking the threshold. Check exactly 100 and an empty order."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-project-order-summary-quiz-01": {
+      "correct_option_id": "c",
+      "explanation": "100 đạt ngưỡng nên trừ 10.",
+      "explanation_en": "100 meets the threshold, so subtract 10.",
+      "wrong_option_reasons": {
+        "a": "100 là tổng trước giảm.",
+        "b": "10 là tiền giảm."
+      },
+      "wrong_option_reasons_en": {
+        "a": "100 is the subtotal.",
+        "b": "10 is the discount."
+      }
+    }
+  }
+}

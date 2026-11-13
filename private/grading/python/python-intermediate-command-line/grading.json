@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-command-line",
+  "exercises": {
+    "python-intermediate-command-line-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "sales.csv\n",
+          "expected_stdout": "sales.csv\nreport.json\n"
+        },
+        {
+          "stdin": "sales.csv --output may.json\n",
+          "expected_stdout": "sales.csv\nmay.json\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Dùng hai lần add_argument. Gọi parse_args với danh sách có sẵn."
+      },
+      "explanation_en": {
+        "summary": "Use add_argument twice. Call parse_args with the given list."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-command-line-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Giá trị mặc định được dùng.",
+      "explanation_en": "The default is used.",
+      "wrong_option_reasons": {
+        "b": "Đầu vào và đầu ra là hai đối số.",
+        "c": "Tùy chọn đã có mặc định."
+      },
+      "wrong_option_reasons_en": {
+        "b": "The paths are separate arguments.",
+        "c": "The option has a default."
+      }
+    }
+  }
+}

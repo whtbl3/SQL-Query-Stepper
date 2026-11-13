@@ -2,16 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-/** The practice opens once its quiz is answered or skipped: mark the quiz skipped. */
-async function quizSkipped(page: import("@playwright/test").Page, lesson: string) {
-  await page.evaluate((key) => {
-    const raw = localStorage.getItem("sqlstepper.progress");
-    const progress = raw ? JSON.parse(raw) : { v: 2, done: [], skipped: [], last: null };
-    if (!progress.skipped.includes(key)) progress.skipped.push(key);
-    localStorage.setItem("sqlstepper.progress", JSON.stringify(progress));
-  }, `${lesson}/quiz`);
-}
-
 test("Lesson 04: the lesson is in order, runs on PostgreSQL, and quiz and coding practice are graded by the server", async ({
   page,
 }) => {
@@ -35,10 +25,8 @@ test("Lesson 04: the lesson is in order, runs on PostgreSQL, and quiz and coding
   await expect(page.locator(".quiz-card")).not.toContainText("could be graded automatically");
 
   await page.goto("/#/lesson/basic-04/practice");
-  // The practice opens once its quiz is answered or skipped (the gate says so first).
-  await expect(page.getByText("Finish the quiz first")).toBeVisible();
-  await quizSkipped(page, "basic-04");
-  await page.reload();
+  // The practice opens without the quiz being done first.
+  await expect(page.getByText("Finish the quiz first")).toHaveCount(0);
   const exercise = page.locator('[data-content-block="exercise"]').first();
   await exercise.locator(".cm-content").click();
   await page.keyboard.press("ControlOrMeta+a");
