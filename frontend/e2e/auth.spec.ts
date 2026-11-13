@@ -153,6 +153,7 @@ test("a Google account's progress is merged in and sent back (spec 059)", async 
   });
   await page.goto("/");
   await expect.poll(() => sent.length).toBeGreaterThan(0);
+  await expect(page.getByText("Your progress is saved to your Google account.")).toBeVisible();
   const merged = JSON.parse(sent[0]["sqlstepper.progress"]);
   expect(merged.done.sort()).toEqual(["basic-01/learn", "basic-02/learn"]);
   expect(merged.last).toBe("basic-01/learn");

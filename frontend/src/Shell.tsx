@@ -123,6 +123,7 @@ export function Shell() {
           <Home
             progress={progress}
             name={signedIn ? session.name : null}
+            personal={signedIn && Boolean(session.personal)}
             onSignIn={() => setAsked(true)}
           />
         )}

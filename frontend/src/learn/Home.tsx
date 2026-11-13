@@ -54,7 +54,17 @@ const HERO_LINE = [
 ] as const;
 
 /** Public catalog, a first-course invitation, or the learner's actual next step. */
-function Hero({ progress, name }: { progress: Progress; name: string | null }) {
+/** Where progress is kept (spec 059): a Google account keeps it too; the shared one does not. */
+const savedWhere = (personal: boolean) =>
+  personal
+    ? "Your progress is saved to your Google account."
+    : "Your progress is saved in this browser.";
+
+function Hero({
+  progress,
+  name,
+  personal,
+}: { progress: Progress; name: string | null; personal: boolean }) {
   const target = continueTarget(hasContent, progress);
   const unit = target?.unit;
   const course = unit ? courseById(unit.course) : undefined;
@@ -109,7 +119,7 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
           <a className="btn btn-primary btn-large" href={courseHref("basic")}>
             Start with Basic
           </a>
-          <p className="meta welcome-note">Your progress is saved in this browser.</p>
+          <p className="meta welcome-note">{savedWhere(personal)}</p>
         </div>
         <div className="first-course-note">
           <span className="subject-tag">SQL Basic</span>
@@ -135,7 +145,7 @@ function Hero({ progress, name }: { progress: Progress; name: string | null }) {
       <div className="member-heading">
         <p className="home-intro">Hi, {name}</p>
         <h1 id="continue-title">Continue learning</h1>
-        <p className="meta">Your lessons and progress in this browser.</p>
+        <p className="meta">{savedWhere(personal)}</p>
       </div>
       <div className="continue-row">
         <div className="continue-card">
@@ -276,7 +286,8 @@ function useInterviewCount() {
 export function Home({
   progress,
   name,
-}: { progress: Progress; name: string | null; onSignIn: () => void }) {
+  personal = false,
+}: { progress: Progress; name: string | null; personal?: boolean; onSignIn: () => void }) {
   const page = useRef<HTMLElement>(null);
   const interviewCount = useInterviewCount();
   // The sections below the hero rise into place as they scroll into view (reveal.ts).
@@ -292,7 +303,7 @@ export function Home({
 
   return (
     <main className={`ui page home ${name ? "home-member" : "home-public"}`} ref={page}>
-      <Hero progress={progress} name={name} />
+      <Hero progress={progress} name={name} personal={personal} />
       <section className="explore-areas" aria-labelledby="areas-title" data-reveal>
         <div className="area-heading">
           <h2 id="areas-title">
