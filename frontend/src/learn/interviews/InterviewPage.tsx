@@ -907,11 +907,8 @@ function InterviewWorkspace({
                           ))}
                         </div>
                       )}
-                      {expected.columns.length > 0 && (
-                        <ExpectedOutputTable expected={expected} actual={result} />
-                      )}
-                      {/* The sample rows stay folded, as hints do: the brief reads as a course
-                          exercise's, and the data is a click away. */}
+                      {/* The sample rows come first (the input, then what to produce) and stay
+                          folded, as hints do: the data is a click away. */}
                       <div className="exercise-hints">
                         {exercise.tables.map((name) => (
                           <details key={name} className="iv-sample">
@@ -929,6 +926,11 @@ function InterviewWorkspace({
                             />
                           </details>
                         ))}
+                      </div>
+                      {expected.columns.length > 0 && (
+                        <ExpectedOutputTable expected={expected} actual={result} />
+                      )}
+                      <div className="exercise-hints">
                         {exercise.hint_blocks
                           ? exercise.hint_blocks.map((nodes, index) => (
                               <details key={String(index)}>
