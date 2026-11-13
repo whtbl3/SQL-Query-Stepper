@@ -244,7 +244,7 @@ export function SchemaViewer({
                   <th scope="col">Column</th>
                   <th scope="col">Type</th>
                   <th scope="col">Key</th>
-                  <th scope="col">Ý nghĩa</th>
+                  <th scope="col">Description</th>
                 </tr>
               </thead>
               <tbody>
