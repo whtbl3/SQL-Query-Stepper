@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-07-ex-01",
+      "type": "sql_read_only",
+      "title": "Statuses across two groups",
+      "instructions": "Context: The manager is comparing two groups of orders.\nTask: Return the distinct `status` values of orders 1, 4 and of orders 4, 5 using UNION; sort by `status`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
+      "hints": [
+        "Combine the two SELECTs with UNION."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-07-ex-03",
+      "type": "sql_read_only",
+      "title": "Statuses both groups share",
+      "instructions": "Context: The manager is comparing two groups of orders.\nTask: Return the `status` values found in both the group of orders 1, 4 and the group of orders 4, 5, sorted by `status`.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status\nFROM orders\nWHERE order_id IN (1,4)\nORDER BY status;",
+      "hints": [
+        "INTERSECT takes only what both share."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

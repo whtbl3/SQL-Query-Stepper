@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-09-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which keyword declares a CTE?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JOIN"
+        },
+        {
+          "id": "b",
+          "text": "WITH"
+        },
+        {
+          "id": "c",
+          "text": "HAVING"
+        },
+        {
+          "id": "d",
+          "text": "DISTINCT"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CTE has a name the main query can use"
+        },
+        {
+          "id": "b",
+          "text": "A CTE can read a CTE declared before it"
+        },
+        {
+          "id": "c",
+          "text": "A CTE always lives on as a lasting table"
+        },
+        {
+          "id": "d",
+          "text": "A CTE is not faster than a subquery by default"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-03",
+      "type": "matching",
+      "prompt": "Match each concept with what it is.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "CTE"
+        },
+        {
+          "id": "l2",
+          "text": "Derived table"
+        },
+        {
+          "id": "l3",
+          "text": "View"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "An object whose definition is stored in the database"
+        },
+        {
+          "id": "r2",
+          "text": "A subquery placed in FROM"
+        },
+        {
+          "id": "r3",
+          "text": "A result named by WITH"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-09-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Does the Chalkline editor run WITH RECURSIVE yet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "Not yet"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

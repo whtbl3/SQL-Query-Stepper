@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "sql-intermediate-09-ex-01",
+      "type": "sql_read_only",
+      "title": "Orders per status through a CTE",
+      "instructions": "Context: The manager wants the busiest order statuses.\nTask: Use a CTE to work out `order_count` for each `status`; keep only the groups with a count >= 30, sorted by count descending and status ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "orders"
+      ],
+      "starter_code": "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status\nORDER BY status;",
+      "hints": [
+        "The CTE names the aggregated result so the outer WHERE can filter it."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    },
+    {
+      "id": "sql-intermediate-09-ex-03",
+      "type": "sql_read_only",
+      "title": "Stock value through a CTE",
+      "instructions": "Context: The manager wants the products holding the most stock value.\nTask: For `product_id` 1–5, return `product_id`, `inventory_value` where it is >= 4000, sorted by `inventory_value` descending and `product_id` ascending.",
+      "difficulty": "medium",
+      "dataset_id": "sales_orders_v1",
+      "allowed_tables": [
+        "products"
+      ],
+      "starter_code": "SELECT product_id, unit_price, stock_quantity\nFROM products\nWHERE product_id BETWEEN 1 AND 5\nORDER BY product_id;",
+      "hints": [
+        "The CTE works out inventory_value; the outer SELECT filters on the alias."
+      ],
+      "validation": {
+        "mode": "result"
+      }
+    }
+  ]
+}

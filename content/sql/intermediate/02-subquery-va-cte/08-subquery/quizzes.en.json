@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-08-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Where a single value is expected, how many rows can a scalar subquery return at most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 row"
+        },
+        {
+          "id": "b",
+          "text": "10 rows"
+        },
+        {
+          "id": "c",
+          "text": "No limit"
+        },
+        {
+          "id": "d",
+          "text": "Exactly 2 rows"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements about subqueries.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A row subquery can have several columns"
+        },
+        {
+          "id": "b",
+          "text": "A derived table usually sits in FROM"
+        },
+        {
+          "id": "c",
+          "text": "A correlated subquery refers to the outer query"
+        },
+        {
+          "id": "d",
+          "text": "NOT IN with NULL always behaves like NOT EXISTS"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-03",
+      "type": "matching",
+      "prompt": "Match each kind of subquery with its shape.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "Scalar"
+        },
+        {
+          "id": "l2",
+          "text": "Row"
+        },
+        {
+          "id": "l3",
+          "text": "Table / derived table"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "One row, several columns"
+        },
+        {
+          "id": "r2",
+          "text": "At most one row and one column"
+        },
+        {
+          "id": "r3",
+          "text": "A result of many rows and columns"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-08-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "What does EXISTS care about?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At least one matching row"
+        },
+        {
+          "id": "b",
+          "text": "Exactly 2 columns"
+        },
+        {
+          "id": "c",
+          "text": "Values that are never NULL"
+        },
+        {
+          "id": "d",
+          "text": "The names of the SELECT columns"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}

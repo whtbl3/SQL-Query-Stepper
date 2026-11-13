@@ -187,7 +187,8 @@
     "sql-intermediate-set-operations": {
       "sql-intermediate-07-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "UNION removes duplicate rows; UNION ALL is the form that keeps them."
       },
       "sql-intermediate-07-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -195,7 +196,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "UNION ALL keeps duplicates, INTERSECT keeps shared rows and A EXCEPT B differs from B EXCEPT A. The column counts must match."
       },
       "sql-intermediate-07-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -203,17 +205,20 @@
           "l1": "r2",
           "l2": "r3",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "UNION stacks without duplicates, INTERSECT keeps what both share, EXCEPT keeps what only the first has."
       },
       "sql-intermediate-07-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "Set operations match columns by position; the names come from the first SELECT."
       }
     },
     "sql-intermediate-subquery": {
       "sql-intermediate-08-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "A scalar subquery returns at most one row; more than one is an error, and none gives NULL."
       },
       "sql-intermediate-08-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -221,7 +226,8 @@
           "a",
           "b",
           "c"
-        ]
+        ],
+        "explanation_en": "Row subqueries return one row of several columns, derived tables sit in FROM and correlated subqueries use outer columns. A NULL makes NOT IN differ from NOT EXISTS."
       },
       "sql-intermediate-08-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -229,17 +235,20 @@
           "l1": "r2",
           "l2": "r1",
           "l3": "r3"
-        }
+        },
+        "explanation_en": "Scalar is one value, row is one row of several columns, and a table subquery is a full result set."
       },
       "sql-intermediate-08-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "a"
+        "correct_option_id": "a",
+        "explanation_en": "EXISTS is true as soon as the subquery returns at least one row; what it selects does not matter."
       }
     },
     "sql-intermediate-cte": {
       "sql-intermediate-09-quiz-01": {
         "explanation": "Đáp án dựa trên cú pháp và ý nghĩa của chủ đề đang học.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "A CTE is declared with WITH name AS (...)."
       },
       "sql-intermediate-09-quiz-02": {
         "explanation": "Các lựa chọn chính xác phải đồng thời phù hợp với ngữ nghĩa SQL và dữ liệu bài học.",
@@ -247,7 +256,8 @@
           "a",
           "b",
           "d"
-        ]
+        ],
+        "explanation_en": "CTEs are named, can build on earlier CTEs, and organise logic without promising speed. They vanish when the statement ends."
       },
       "sql-intermediate-09-quiz-03": {
         "explanation": "Mỗi khái niệm được ghép theo chức năng thực tế của nó.",
@@ -255,11 +265,13 @@
           "l1": "r3",
           "l2": "r2",
           "l3": "r1"
-        }
+        },
+        "explanation_en": "A CTE is named by WITH, a derived table is a subquery in FROM, and a view is stored in the database."
       },
       "sql-intermediate-09-quiz-04": {
         "explanation": "Hãy đọc điều kiện và ngữ cảnh sử dụng SQL trước khi kết luận.",
-        "correct_option_id": "b"
+        "correct_option_id": "b",
+        "explanation_en": "Not yet: PostgreSQL supports WITH RECURSIVE, but the practice editor here runs only non-recursive CTEs."
       }
     },
     "sql-intermediate-conditional-aggregation": {

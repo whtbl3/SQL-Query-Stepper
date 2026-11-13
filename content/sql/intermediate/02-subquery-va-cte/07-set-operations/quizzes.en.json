@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "sql-intermediate-07-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "By default, what does UNION do with duplicate rows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keeps every row"
+        },
+        {
+          "id": "b",
+          "text": "Removes duplicate rows"
+        },
+        {
+          "id": "c",
+          "text": "Takes only what both share"
+        },
+        {
+          "id": "d",
+          "text": "Takes only what differs"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-02",
+      "type": "multiple_select",
+      "prompt": "Pick the true statements.",
+      "options": [
+        {
+          "id": "a",
+          "text": "UNION ALL keeps duplicate rows"
+        },
+        {
+          "id": "b",
+          "text": "INTERSECT takes the rows found in both"
+        },
+        {
+          "id": "c",
+          "text": "With EXCEPT, the order of the two sets matters"
+        },
+        {
+          "id": "d",
+          "text": "Two SELECTs can be combined even with different numbers of columns"
+        }
+      ],
+      "hints": [
+        "Look again at what each operation does and which rows it covers."
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-03",
+      "type": "matching",
+      "prompt": "Match each operation with what it does.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "UNION"
+        },
+        {
+          "id": "l2",
+          "text": "INTERSECT"
+        },
+        {
+          "id": "l3",
+          "text": "EXCEPT"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "What A has and B does not"
+        },
+        {
+          "id": "r2",
+          "text": "Stacks results without duplicates"
+        },
+        {
+          "id": "r3",
+          "text": "What both share"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    },
+    {
+      "id": "sql-intermediate-07-quiz-04",
+      "type": "multiple_choice",
+      "prompt": "Are the columns in a UNION matched by position or by name?",
+      "options": [
+        {
+          "id": "a",
+          "text": "By position"
+        },
+        {
+          "id": "b",
+          "text": "By name"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now. Try again later."
+      }
+    }
+  ]
+}
