@@ -12,7 +12,6 @@ import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/500.css";
 import "./learn/learn.css";
 import { Suspense, lazy, useEffect, useState } from "react";
-import { DraftPreview } from "./content/DraftPreview";
 import { CoursePage } from "./learn/CoursePage";
 import { Home } from "./learn/Home";
 import { LearnBar } from "./learn/LearnBar";
@@ -31,6 +30,10 @@ const Stepper = lazy(() => import("./App").then((m) => ({ default: m.Stepper }))
 // A Data Modeling exercise brings the diagram editor (React Flow); it loads with its page.
 const ModelingExercise = lazy(() =>
   import("./learn/ModelingExercise").then((m) => ({ default: m.ModelingExercise })),
+);
+// A draft is read only by authors; its renderer (and the editor) stays off the first load.
+const DraftPreview = lazy(() =>
+  import("./content/DraftPreview").then((m) => ({ default: m.DraftPreview })),
 );
 const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m.UnitPage })));
 const InterviewPage = lazy(() =>
@@ -86,7 +89,7 @@ export function Shell() {
 
   if (route.name === "sandbox") {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<main className="ui page" aria-busy="true" />}>
         <Stepper />
       </Suspense>
     );
@@ -139,18 +142,20 @@ export function Shell() {
         )}
         {route.name === "practice" &&
           (route.area === "interviews" ? (
-            <Suspense fallback={null}>
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
               <InterviewPage caseId={route.item} />
             </Suspense>
           ) : route.item ? (
-            <Suspense fallback={null}>
+            <Suspense fallback={<main className="ui page" aria-busy="true" />}>
               <ModelingExercise slug={route.item} />
             </Suspense>
           ) : (
             <PracticePage area={route.area} />
           ))}
         {route.name === "draft-preview" && (
-          <DraftPreview lessonId={route.lesson} routeStep={route.step} />
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <DraftPreview lessonId={route.lesson} routeStep={route.step} />
+          </Suspense>
         )}
         {route.name === "course" && (
           <CoursePage

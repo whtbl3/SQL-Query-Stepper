@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Dialog } from "../Dialog";
 import { SqlEditor, type SqlSchema } from "../SqlEditor";
+import { Celebrate } from "../learn/Celebrate";
 import { SqlCode } from "../learn/SqlCode";
 import { ChoiceExerciseRenderer } from "./ChoiceExercise";
 import { ExerciseSteps } from "./ExerciseSteps";
@@ -970,6 +971,7 @@ function PracticeComplete({
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
+        <Celebrate />
       </div>
       <h2>Practice complete</h2>
       <p>Well done. Keep a steady pace each day and you will improve fast.</p>

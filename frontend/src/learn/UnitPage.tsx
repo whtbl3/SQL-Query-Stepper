@@ -6,7 +6,7 @@ import { clauseOf } from "../clause";
 import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/LessonRenderer";
 import { mockRunner, serverGrading } from "../content/adapters";
 import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
-import { contentIndex, resolveContent } from "../content/index";
+import { contentIndex, resolveContent, useLessonBody } from "../content/index";
 import {
   type ContentLang,
   chapterTitle as chapterTitleIn,
@@ -184,6 +184,8 @@ export function UnitPage({
   const sourceLesson = previewLesson ?? resolveContent(unitId);
   // Read in Vietnamese or English (spec 060); an untranslated lesson stays as written.
   const [lang, setLang] = useContentLang();
+  // The lesson's text arrives on its own when it opens (2026-11-13).
+  const bodyHere = useLessonBody(previewLesson ? undefined : sourceLesson);
   const fileLesson = sourceLesson ? localizeLesson(sourceLesson, lang) : undefined;
   const available = (candidate: Unit, candidateStep: StepId) =>
     previewLesson && candidate.id === unitId
@@ -438,7 +440,17 @@ export function UnitPage({
   const finished = state === "done" || state === "skipped";
   if (!(unit.id in finishedAtOpen.current)) finishedAtOpen.current[unit.id] = finished;
   const complete = finished ? (
-    <UnitComplete unit={unit} fresh={!finishedAtOpen.current[unit.id]} next={onward} />
+    <UnitComplete
+      unit={unit}
+      fresh={!finishedAtOpen.current[unit.id]}
+      next={onward}
+      course={
+        !previewLesson &&
+        units.every((u) => ["done", "skipped"].includes(unitState(u, hasContent, progress)))
+          ? `SQL ${course?.title}`
+          : undefined
+      }
+    />
   ) : null;
 
   let body: JSX.Element;
@@ -453,6 +465,18 @@ export function UnitPage({
           </a>
         </div>
       </div>
+    );
+  } else if (fileLesson && !bodyHere && step !== "quiz") {
+    body = (
+      <output className="lesson-skeleton" aria-label="Loading the lesson">
+        <span className="sk sk-title" />
+        <span className="sk" />
+        <span className="sk" />
+        <span className="sk sk-short" />
+        <span className="sk sk-block" />
+        <span className="sk" />
+        <span className="sk sk-short" />
+      </output>
     );
   } else if (fileLesson && step === "learn") {
     body = (

@@ -17,5 +17,15 @@ declare module "virtual:lesson-meta" {
 
 declare module "virtual:chalkline-content" {
   const index: import("./contract").ContentIndex;
+  /** Each lesson's body, loaded when the lesson opens (empty in unit tests: bodies stay inline). */
+  export const bodies: Record<
+    string,
+    () => Promise<{
+      default: {
+        blocks: import("./contract").FileLesson["blocks"];
+        en: import("./contract").FileLesson["blocks"] | null;
+      };
+    }>
+  >;
   export default index;
 }

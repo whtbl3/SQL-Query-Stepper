@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Celebrate } from "./Celebrate";
 import type { Unit } from "./curriculum";
 
 /** A unit finished (review of spec 048): a mark that draws itself the moment the last step is
@@ -7,8 +8,11 @@ export function UnitComplete({
   unit,
   fresh,
   next,
+  course,
 }: {
   unit: Unit;
+  /** Set when this unit finished the whole course: the moment says so. */
+  course?: string;
   /** Finished just now, on this visit: the mark plays once. */
   fresh: boolean;
   next: { href: string; label: string };
@@ -21,15 +25,20 @@ export function UnitComplete({
   return (
     <section
       ref={ref}
-      className={fresh ? "unit-complete fresh" : "unit-complete"}
+      className={["unit-complete", fresh && "fresh", course && "course-done"]
+        .filter(Boolean)
+        .join(" ")}
       aria-live="polite"
     >
-      <svg className="complete-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <circle className="complete-ring" cx="32" cy="32" r="28" pathLength={1} />
-        <path className="complete-tick" d="M20 33l8 8 16-18" pathLength={1} />
-      </svg>
+      <span className="complete-mark-wrap">
+        <svg className="complete-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <circle className="complete-ring" cx="32" cy="32" r="28" pathLength={1} />
+          <path className="complete-tick" d="M20 33l8 8 16-18" pathLength={1} />
+        </svg>
+        {fresh && <Celebrate size={course ? "large" : "small"} />}
+      </span>
       <div className="complete-text">
-        <h2>Lesson {unit.number} complete</h2>
+        <h2>{course ? `${course} complete` : `Lesson ${unit.number} complete`}</h2>
         <p>
           {unit.title}
           <span className="complete-steps">

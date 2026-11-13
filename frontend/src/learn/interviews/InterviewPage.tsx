@@ -14,6 +14,7 @@ import {
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
 import { speak, speaking } from "../../lang";
+import { Celebrate } from "../Celebrate";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
 import { FilterSelect } from "../FilterSelect";
@@ -700,6 +701,8 @@ function InterviewWorkspace({
   latest.current = sql;
   const [result, setResult] = useState<(RunResult & { sql: string; graded: boolean }) | null>(null);
   const [busy, setBusy] = useState(false);
+  // Each submission lands afresh, even when it gives the same verdict as the last.
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<{ message: string; kind: string; line: number | null } | null>(
     null,
   );
@@ -786,6 +789,7 @@ function InterviewWorkspace({
       });
       if (abort.signal.aborted) return;
       setResult({ ...value, sql: submitted, graded: grade });
+      if (grade) setAttempt((n) => n + 1);
       if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
     } catch (reason) {
       if (!abort.signal.aborted)
@@ -1063,12 +1067,14 @@ function InterviewWorkspace({
                       <div className="exercise-toolbar">
                         {verdict && (
                           <output
+                            key={attempt}
                             className="exercise-verdict iv-verdict"
                             data-grading-status={verdict}
                           >
                             <strong>
                               {testsPassed}/{testsTotal} test cases passed
                             </strong>
+                            {verdict === "correct" && attempt > 0 && <Celebrate />}
                           </output>
                         )}
                         {verdict !== "correct" && (

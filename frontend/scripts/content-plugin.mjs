@@ -9,6 +9,30 @@ const localRoot = resolve(app, ".local");
 const importsRoot = resolve(app, "_imports");
 const contentRoot = resolve(app, "content");
 const virtualId = "virtual:chalkline-content";
+// Each lesson's body (its blocks, in both languages) is a module of its own, loaded when the
+// lesson opens, so the first screen does not carry every lesson's text (2026-11-13). Unit
+// tests keep the bodies inline: they read lessons without a browser to load them.
+const bodyPrefix = `${virtualId}/lesson/`;
+const inlineBodies = Boolean(process.env.VITEST);
+
+/** The index module: every lesson without its body, and a loader for each body. */
+export function splitContent(compiled) {
+  const index = JSON.parse(compiled);
+  const bodies = {};
+  if (!inlineBodies)
+    for (const lesson of index.lessons) {
+      bodies[lesson.id] = { blocks: lesson.blocks, en: lesson.en ? lesson.en.blocks : null };
+      lesson.blocks = [];
+      if (lesson.en) lesson.en.blocks = [];
+    }
+  const loaders = Object.keys(bodies)
+    .map((id) => `${JSON.stringify(id)}: () => import(${JSON.stringify(bodyPrefix + id)})`)
+    .join(",\n");
+  return {
+    index: `export const bodies = {\n${loaders}\n};\nexport default ${JSON.stringify(index)};`,
+    bodies,
+  };
+}
 export async function compileContent(includeDrafts = false) {
   const python = process.env.CONTENT_PYTHON || resolve(app, "backend/.venv/bin/python");
   const { stdout, stderr } = await promisify(execFile)(
@@ -57,14 +81,21 @@ export function assertPublicSource(source, path) {
 }
 export function contentPlugin() {
   let compiled = "";
+  let split = null;
+  const current = async () => {
+    if (!split) split = splitContent(compiled || (await compileContent()));
+    return split;
+  };
   return {
     name: "chalkline-content-v1",
     enforce: "pre",
     async buildStart() {
       compiled = await compileContent();
+      split = null;
     },
     resolveId(source, importer) {
       if (source === virtualId) return `\0${virtualId}`;
+      if (source.startsWith(bodyPrefix)) return `\0${source}`;
       if (source.startsWith(".") || source.startsWith("/")) {
         const path = resolve(
           importer ? dirname(importer.split("?")[0]) : app,
@@ -75,7 +106,12 @@ export function contentPlugin() {
     },
     async load(id) {
       assertPublicModule(id);
-      if (id === `\0${virtualId}`) return `export default ${compiled || (await compileContent())};`;
+      if (id === `\0${virtualId}`) return (await current()).index;
+      if (id.startsWith(`\0${bodyPrefix}`)) {
+        const body = (await current()).bodies[id.slice(bodyPrefix.length + 1)];
+        if (!body) throw new Error(`No lesson body for ${id}`);
+        return `export default ${JSON.stringify(body)};`;
+      }
     },
     configureServer(server) {
       // Served only by Vite's development server. Production builds never contain draft data.
@@ -135,8 +171,9 @@ export function contentPlugin() {
         if (path.startsWith(`${contentRoot}/`)) {
           try {
             compiled = await compileContent();
-            const module = server.moduleGraph.getModuleById(`\0${virtualId}`);
-            if (module) server.moduleGraph.invalidateModule(module);
+            split = null;
+            for (const [id, module] of server.moduleGraph.idToModuleMap)
+              if (id.startsWith(`\0${virtualId}`)) server.moduleGraph.invalidateModule(module);
             server.ws.send({ type: "full-reload" });
           } catch (error) {
             server.ws.send({
