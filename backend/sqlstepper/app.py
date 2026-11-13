@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from sqlstepper import auth, interview_api
+from sqlstepper import auth, interview_api, sandboxes
 from sqlstepper.check import check_answer
 from sqlstepper.csvfile import CsvError, parse_csv
 from sqlstepper.engine import Engine, ParsedTable, TableError
@@ -43,7 +43,22 @@ app.include_router(pg_router)
 app.include_router(quiz_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
-engine = Engine()
+# A fixed engine for every Sandbox request (tests set one); None in the app, where each
+# browser has its own Sandbox (sandboxes.py).
+engine: Engine | None = None
+
+
+@app.middleware("http")
+async def _sandbox_cookie(request: Request, call_next):
+    """Gives a browser without one the cookie that names its own Sandbox. The page itself
+    sets it, so the API calls it then makes side by side all find the same Sandbox."""
+    current = request.cookies.get(sandboxes.COOKIE)
+    fresh = None if sandboxes.valid_id(current) else sandboxes.new_id()
+    request.state.sandbox_id = fresh or current
+    response = await call_next(request)
+    if fresh:
+        response.set_cookie(sandboxes.COOKIE, fresh, httponly=True, samesite="lax", path="/")
+    return response
 
 
 @app.middleware("http")
@@ -137,10 +152,19 @@ def _check_size(text: str) -> None:
 _engine_lock = threading.RLock()
 
 
-def _load(parse: Callable[[], list[ParsedTable]]):
+def _sandbox(request: Request) -> tuple[Engine, threading.RLock]:
+    """This browser's Sandbox engine and the lock its requests take."""
+    if engine is not None:
+        return engine, _engine_lock
+    box = sandboxes.get(request.state.sandbox_id)
+    return box.engine, box.lock
+
+
+def _load(request: Request, parse: Callable[[], list[ParsedTable]]):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            results = engine.load_tables(parse())
+        with lock:
+            results = own.load_tables(parse())
     except _TooLarge as e:
         return _error("too_large", str(e))
     except (MarkdownTableError, CsvError, TableError) as e:
@@ -149,25 +173,25 @@ def _load(parse: Callable[[], list[ParsedTable]]):
 
 
 @app.post("/api/tables")
-def load_markdown(body: MarkdownIn):
+def load_markdown(body: MarkdownIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.markdown)
         return parse_markdown_tables(body.markdown, body.default_name)
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.post("/api/tables/csv")
-def load_csv(body: CsvIn):
+def load_csv(body: CsvIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.csv)
         return [parse_csv(body.csv, body.name.strip())]
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.post("/api/tables/grid")
-def load_grid(body: GridIn):
+def load_grid(body: GridIn, request: Request):
     def parse() -> list[ParsedTable]:
         _check_size(body.model_dump_json())
         width = len(body.columns)
@@ -185,27 +209,29 @@ def load_grid(body: GridIn):
             )
         ]
 
-    return _load(parse)
+    return _load(request, parse)
 
 
 @app.get("/api/tables")
-def list_tables():
-    with _engine_lock:
-        return {"tables": engine.list_tables()}
+def list_tables(request: Request):
+    own, lock = _sandbox(request)
+    with lock:
+        return {"tables": own.list_tables()}
 
 
 @app.delete("/api/tables/{name}")
-def delete_table(name: str):
+def delete_table(name: str, request: Request):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            engine.drop_table(name)
+        with lock:
+            own.drop_table(name)
     except TableError as e:
         return _error("table", str(e))
     return {"deleted": name}
 
 
 @app.post("/api/steps")
-def steps(body: StepsIn):
+def steps(body: StepsIn, request: Request):
     if body.interview:
         try:
             source, sql = interview_api.steps_source(body.interview, body.sql)
@@ -220,8 +246,12 @@ def steps(body: StepsIn):
             return _error("dataset", e.message)
         with _engine_lock, speaking(body.language):
             return _steps(body, source)
-    with _engine_lock, speaking(body.language):
-        return _steps(body, _demo_engine() if body.demo else engine)
+    if body.demo:
+        with _engine_lock, speaking(body.language):
+            return _steps(body, _demo_engine())
+    own, lock = _sandbox(request)
+    with lock, speaking(body.language):
+        return _steps(body, own)
 
 
 @cache
@@ -268,10 +298,11 @@ def _steps(body: StepsIn, source: Engine):
 
 
 @app.post("/api/check")
-def check(body: CheckIn):
+def check(body: CheckIn, request: Request):
+    own, lock = _sandbox(request)
     try:
-        with _engine_lock:
-            result = check_answer(engine, body.sql, body.reference, body.ordered, body.names)
+        with lock:
+            result = check_answer(own, body.sql, body.reference, body.ordered, body.names)
     except StepError as e:
         return _error(e.kind, str(e))
     except duckdb.Error as e:

@@ -25,6 +25,8 @@ MAX_BYTES = 262_144
 STATEMENT_MS = 2000
 WALL_SECONDS = 3
 SLOTS = threading.BoundedSemaphore(4)
+# A run waits this long for a free slot (a class pressing Run together) before "busy".
+QUEUE_SECONDS = 5
 
 
 class RunnerError(Exception):
@@ -216,7 +218,7 @@ def execute_query(sql, allowed_tables, *, max_rows=MAX_ROWS, raw=False):
     except QueryRejected as error:
         raise RunnerError("QUERY_REJECTED", str(error), kind=error.kind, hint=error.hint) from None
     options = connection_options()
-    if not SLOTS.acquire(blocking=False):
+    if not SLOTS.acquire(timeout=QUEUE_SECONDS):
         raise RunnerError("RUNNER_BUSY", "The runner is busy. Try again shortly.", 429)
     connection, timer = None, None
     try:

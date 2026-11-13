@@ -110,7 +110,9 @@ def test_owner_credentials_rejected(monkeypatch):
         pg_runner.connection_options()
 
 
-def test_in_process_concurrency_cap(driver):
+def test_in_process_concurrency_cap(driver, monkeypatch):
+    # A run waits for a free slot for a while (QUEUE_SECONDS), then says the runner is busy.
+    monkeypatch.setattr(pg_runner, "QUEUE_SECONDS", 0.05)
     acquired = 0
     try:
         for _ in range(4):

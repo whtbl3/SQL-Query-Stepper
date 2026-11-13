@@ -29,7 +29,9 @@ LOCAL_CASES = Path(__file__).resolve().parents[2] / ".local/interview-sources/ca
 # The owner's own problem set (scripts/build_practice_interview_sources.py), also git ignored.
 LOCAL_PRACTICE = Path(__file__).resolve().parents[2] / ".local/interview-sources/practice.json"
 PRIVATE = frozenset({"solution", "explanation", "explanation_blocks", "hidden_tests"})
-SLOTS = threading.BoundedSemaphore(2)
+SLOTS = threading.BoundedSemaphore(4)
+# A run waits this long for a free slot before "busy" (2026-11-12: a class at once).
+QUEUE_SECONDS = 5
 MAX_ROWS = 200
 FUNCTIONS = frozenset(
     {
@@ -405,7 +407,7 @@ def execute(case_id, sql, grade=False):
         if re.search(pattern, bare, flags=re.IGNORECASE):
             raise HTTPException(400, f"This problem forbids the pattern /{pattern}/")
     compiled = compile_query(sql, case["tables"], local=bool(case.get("source")))
-    if not SLOTS.acquire(blocking=False):
+    if not SLOTS.acquire(timeout=QUEUE_SECONDS):
         raise HTTPException(429, "Runner is busy. Please try again shortly.")
     started = time.monotonic()
     try:
