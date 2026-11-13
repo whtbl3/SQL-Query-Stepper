@@ -40,3 +40,4 @@ frontend/e2e/.auth.json
 
 # Vercel staging of the built frontend (deploy/push-vercel.sh)
 /deploy/.vercel-site/
+/frontend/tsconfig.tsbuildinfo
