@@ -3,100 +3,172 @@ schema_version: 1
 title: "Kiểm thử với unittest"
 description: "Viết phép kiểm tra cho trường hợp thường và dữ liệu rỗng."
 id: python-intermediate-unit-tests
-order: 14
+order: 19
 status: published
-estimated_minutes: 26
+estimated_minutes: 31
 time_breakdown:
-  reading: 10
+  reading: 15
   practice: 12
   quiz: 4
-prerequisites: ["python-intermediate-inheritance"]
+prerequisites: ["python-intermediate-dataclasses"]
 runtime_target: CPython 3.12
 ---
 
 # Kiểm thử với unittest
 
-## Không muốn kiểm tra bằng mắt sau mỗi lần sửa
+Sau mỗi lần sửa code, tự nhìn output và quyết định đúng sai sẽ mất thời gian. Một **unit test** ghi lại input, kết quả mong đợi và phép so sánh để chương trình kiểm tra thay bạn. Test tốt còn nói rõ behavior nào cần giữ khi code thay đổi.
 
-Ở Basic, bạn chạy hàm với dữ liệu nhỏ rồi tự nhìn kết quả. Khi có nhiều hàm và nhiều trường hợp, thao tác ấy dễ bị bỏ sót. Ta muốn ghi lại điều đã kỳ vọng để máy thực hiện đối chiếu mỗi lần cần.
+## Kiểm tra một function nhỏ
 
-`unittest` là thư viện kiểm thử có sẵn của Python. Một **test case** mô tả tình huống đầu vào và điều phải đúng. `assertEqual` so kết quả thật với kết quả mong đợi và ghi nhận thất bại nếu chúng khác nhau. Đây là phương thức kiểm thử, không phải câu lệnh `assert` dùng làm kiểm tra dữ liệu đầu vào cho ứng dụng.
-
-```text
-Chuẩn bị dữ liệu nhỏ
-        ↓
-Gọi phần chương trình cần kiểm tra
-        ↓
-So kết quả thật với kết quả mong đợi
-        ├─ khớp → test đạt
-        └─ khác → test thất bại, xem chênh lệch
-```
-
-Lớp kiểm thử kế thừa `unittest.TestCase`. Những phương thức có tên bắt đầu bằng `test_` được cơ chế khám phá kiểm thử tìm đến. Mỗi tên nên nói về hành vi, như `test_empty`, để khi có lỗi bạn biết tình huống nào bị phá vỡ.
-
-Ví dụ dùng `sum` chỉ để giữ phần giới thiệu thư viện thật nhỏ. Trong dự án, ta sẽ đưa hàm của mình vào vị trí thao tác cần kiểm tra, thay vì viết bộ test cho các hàm chuẩn đã có chỉ để tăng số lượng test.
-
-## Theo dõi một lần chạy
+Khi một test thất bại, `unittest` phân biệt **failure** do assertion sai và **error** do exception ngoài dự kiến. Failure thường cho biết actual khác expected; error có thể là bug khiến test không tới được assertion. Hai tín hiệu dẫn tới cách điều tra khác nhau. Nếu bạn mới đổi implementation, hãy đọc cả traceback của error và tên test trước khi quyết định sửa code hay sửa quy tắc mong đợi.
 
 ```python
 import unittest
+
+def total(values):
+    return sum(values)
+
 class TestTotal(unittest.TestCase):
     def test_empty(self):
-        self.assertEqual(sum([]), 0)
-    def test_two_items(self):
-        self.assertEqual(sum([2, 3]), 5)
+        self.assertEqual(total([]), 0)
+
+    def test_multiple_values(self):
+        self.assertEqual(total([2, 3]), 5)
+
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestTotal)
-print(suite.run(unittest.TestResult()).wasSuccessful())
+result = suite.run(unittest.TestResult())
+print(result.wasSuccessful())
 ```
 
 ```text
 True
 ```
 
-Suite trong ví dụ gom hai kiểm tra. Một phép kiểm tra xác nhận điểm bắt đầu là 0, phép kia xác nhận tổng hai mục. Nếu chỉ phép thứ nhất sai, lỗi báo cho biết nên xem đường đi với giỏ rỗng.
+`TestTotal` gom các test cases. Mỗi method bắt đầu bằng `test_` mô tả một behavior. `assertEqual(actual, expected)` báo lỗi nếu hai value khác nhau. Ở máy cá nhân, cách thông thường để chạy một file test là `python -m unittest`; phần tạo `suite` ở đây chỉ giúp ví dụ có output xác định khi đọc độc lập.
 
-## Test của một hàm do mình viết
+Hai test không chỉ lặp cùng một ví dụ. `[]` kiểm tra value ban đầu của phép cộng; `[2, 3]` kiểm tra việc cộng nhiều element. Nếu function sai ở một trường hợp, tên test cho biết hợp đồng nào bị phá vỡ. Một test chỉ kiểm tra public example chưa bảo vệ được các ranh giới khác.
 
-Đưa hàm nhỏ của chương trình vào test giúp phần kiểm thử gắn với hành vi cần bảo vệ. Ở đây quy tắc giảm 10 bắt đầu đúng tại 100. Hai test giữ hai phía sát nhau của ranh giới để bắt lỗi chọn nhầm phép so sánh.
+Test nên quan sát **behavior**, không buộc implementation phải dùng một loop hoặc một tên biến cụ thể. Nhờ vậy, ta có thể refactor mà test vẫn có ý nghĩa. Khi một test thất bại, hãy đọc assertion, input và actual output trước khi sửa code; đừng sửa test chỉ để biến màu đỏ thành xanh.
+
+## Assertion diễn đạt một hợp đồng
+
+Mỗi test nên có một lý do tồn tại. `test_empty` chứng minh total của collection rỗng là 0; `test_multiple_values` chứng minh các value được cộng. Nếu chỉ test `[2, 3]`, implementation sai kiểu “luôn trả 5” vẫn qua. Thêm trường hợp rỗng loại được lỗi ấy, nhưng chưa đủ để chứng minh mọi input. Ta chọn trường hợp đại diện cho những quy tắc khác nhau: zero elements, một element, nhiều elements, value âm nếu quy tắc cho phép, và input không hợp lệ nếu function cần từ chối. Test không chứng minh chương trình không còn lỗi; nó làm các lời hứa quan trọng có thể kiểm tra lặp lại.
+
+`assertEqual(actual, expected)` so value mà function trả. Nếu bạn lỡ viết function chỉ `print(sum(values))`, màn hình có thể hiện số đúng nhưng function trả `None`, và assertion sẽ thất bại. Đây là lý do code xử lý thường trả data, còn bước giao diện quyết định in. `assertRaises` dùng khi hành vi mong đợi là exception; test cần kiểm tra đúng type thay vì chấp nhận mọi lỗi. Ví dụ một function từ chối score âm nên raise `ValueError`, không phải `NameError` do viết sai variable. Tên test nên nói trường hợp và behavior, giúp người sửa hiểu lý do khi nó đỏ.
+
+## Test chạy độc lập
+
+Một test không nên phụ thuộc test khác chạy trước hay sau. Nếu test đầu thay một list chung rồi test sau đọc nó, kết quả có thể đổi theo thứ tự chạy và che lỗi thật. `setUp()` có thể tạo data mới trước mỗi test method; với function thuần như `total`, chỉ cần tạo input ngay trong test. Dùng value nhỏ và expected output tính tay được để test chính nó không trở thành một chương trình phức tạp. Khi một test thất bại, đọc input, expected và actual trước khi sửa implementation; đôi khi chính expected đã diễn đạt sai quy tắc.
+
+Bộ test ví dụ dùng `suite.run(unittest.TestResult())` để tạo output `True` gọn trong bài. Trong project, `python -m unittest` tìm và chạy test theo cấu hình của `unittest`. Nếu bạn cố ý đổi `total` thành function trả số lượng element thay vì tổng, `test_empty` vẫn qua vì cả hai cho 0, nhưng `test_multiple_values` thất bại vì actual là 2 còn expected là 5. Kết quả ấy chỉ rõ một test biên không đủ; các test khác nhau cần bảo vệ các phần khác nhau của behavior.
+## Biến thể: kiểm tra exception mong đợi
+
+Khi function phải từ chối input sai, test cần khẳng định đúng loại lỗi, không chỉ “có lỗi nào đó”:
 
 ```python
 import unittest
 
-def due(subtotal):
-    if subtotal >= 100:
-        return subtotal - 10
-    return subtotal
+def score(value):
+    if value < 0:
+        raise ValueError("negative score")
+    return value
 
-class TestDue(unittest.TestCase):
-    def test_below_threshold(self):
-        self.assertEqual(due(99), 99)
+class TestScore(unittest.TestCase):
+    def test_negative(self):
+        with self.assertRaises(ValueError):
+            score(-1)
 
-    def test_at_threshold(self):
-        self.assertEqual(due(100), 90)
-
-suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestDue)
-result = suite.run(unittest.TestResult())
-print(result.testsRun, result.wasSuccessful())
+result = unittest.TestResult()
+TestScore("test_negative").run(result)
+print(result.wasSuccessful())
 ```
 
 ```text
-2 True
+True
 ```
 
-Hai test được chạy và cùng đạt. Nếu vô tình đổi `>=` thành `>`, test đúng ngưỡng sẽ thất bại trong khi test dưới ngưỡng vẫn đạt. Bộ test nhỏ này giúp biết quy tắc nào bị thay đổi, dù chưa bao phủ mọi yêu cầu có thể thêm vào hàm.
+`assertRaises(ValueError)` chỉ qua khi đúng exception được nêu xuất hiện trong block. Nếu function không raise, test failure; nếu nó raise `NameError`, test error. Nhờ vậy test bảo vệ đúng policy từ chối score âm.
 
-## Đọc kết quả kiểm thử để tìm đúng vấn đề
+## Ba cách test có thể đánh lừa bạn
 
-Đoạn minh họa tạo một suite, chạy nó rồi in `wasSuccessful()`. Một suite là nhóm các test được chọn để chạy. Trong dự án trên máy, cách thường dùng là lưu tệp `test_*.py` và chạy `python -m unittest -v` để xem tên từng test cùng thông báo chi tiết.
+**Expected value sai.** Framework báo failure, nhưng cần đọc lại cả requirement lẫn test:
 
-Một assertion không khớp là failure, cho biết kết quả không đúng kỳ vọng. Một ngoại lệ chưa dự kiến trong lúc chạy test là error, cho biết test hoặc phần được kiểm tra không hoàn tất bình thường. Hai tình huống đều cần xem nhưng thường dẫn bạn đến những nguyên nhân khác nhau.
+```python
+import unittest
 
-## Chọn test theo hành vi, không theo từng dòng mã
+class TestMath(unittest.TestCase):
+    def test_double(self):
+        self.assertEqual(4 * 2, 9)
 
-Với báo cáo có giảm giá, các trường hợp hữu ích là đơn rỗng, dưới ngưỡng, đúng ngưỡng và trên ngưỡng. Chúng đại diện cho quy tắc người dùng quan tâm. Một test chép lại nguyên công thức của hàm để tính “kết quả mong đợi” có thể lặp đúng lỗi của hàm.
+result = unittest.TestResult()
+TestMath("test_double").run(result)
+print(len(result.failures), len(result.errors))
+```
 
-Các test nên độc lập, không dựa vào thứ tự chạy hay tệp còn sót từ lần trước. Khi cần tệp, dùng dữ liệu mẫu nhỏ và thư mục tạm. Khi chỉ kiểm tra phép tính, truyền trực tiếp dữ liệu để tránh kéo thêm lỗi môi trường vào phép thử.
+```text
+1 0
+```
 
-Test đạt không chứng minh chương trình đúng mọi tình huống. Nó cho biết những hành vi đã ghi thành test vẫn giữ được. Khi tìm được một lỗi thực tế, bổ sung trường hợp thể hiện lỗi ấy giúp tránh tái diễn.
+Phép tính đúng là 8 nên sửa expected thành 8. Đừng sửa implementation để đáp ứng một expected sai. Failure nghĩa assertion không đúng, không tự chứng minh bên nào sai.
 
-Sau khi tính toán đã có kiểm tra, chúng ta cần cách cho người dùng chọn tệp đầu vào và đầu ra mà không sửa mã nguồn. `argparse` giải quyết giao diện dòng lệnh đó.
+**Exception trước khi tới assertion.** Đây là error, khác failure:
+
+```python
+import unittest
+
+class TestMath(unittest.TestCase):
+    def test_missing(self):
+        value = {}["score"]
+        self.assertEqual(value, 0)
+
+result = unittest.TestResult()
+TestMath("test_missing").run(result)
+print(len(result.failures), len(result.errors))
+```
+
+```text
+0 1
+```
+
+`KeyError` xảy ra trước `assertEqual`. Sửa đường chuẩn bị input hoặc behavior của function, rồi chạy lại để assertion thực sự được tới. Tên test và traceback giúp xác định bước hỏng.
+
+**Chia sẻ mutable state giữa tests.** Nếu test đầu sửa list chung, test sau có thể lệch theo thứ tự chạy. Cách sửa là tạo list mới trong từng test hoặc trong `setUp`, nơi `unittest` gọi trước mỗi test method:
+
+```python
+import unittest
+
+class TestList(unittest.TestCase):
+    def setUp(self):
+        self.items = []
+
+    def test_add(self):
+        self.items.append("A")
+        self.assertEqual(self.items, ["A"])
+
+    def test_empty(self):
+        self.assertEqual(self.items, [])
+
+result = unittest.TestResult()
+unittest.defaultTestLoader.loadTestsFromTestCase(TestList).run(result)
+print(result.wasSuccessful())
+```
+
+```text
+True
+```
+
+Mỗi test nhận `self.items` mới, nên không phải đoán test nào chạy trước. Đây là phiên bản **đã sửa** của lỗi chia sẻ list; nếu đặt list ở class và dùng chung, sự độc lập sẽ mất.
+
+## Trường hợp biên
+
+Một test cho list rỗng có thể qua dù implementation sai với nhiều element, như function trả `len(values)` thay tổng. Thêm case có nhiều value, số âm nếu hợp lệ, và các nhánh lỗi đã nêu. Test nên kiểm tra return value hoặc exception có ý nghĩa, không kiểm tra tên biến nội bộ. `unittest` báo failure khi assertion sai, error khi exception không dự kiến thoát ra; cả hai đều cần xem traceback và input trước khi sửa. Một test chạy đúng hôm nay không chứng minh mọi input đúng, nhưng nó giữ một lời hứa cụ thể qua các lần chỉnh code.
+
+## Tóm tắt
+
+- Unit test ghi input, expected value và assertion cho một behavior.
+- `assertEqual` kiểm tra value; `assertRaises` kiểm tra đúng exception dự kiến.
+- Failure là assertion sai; error là exception ngoài dự kiến.
+- Mỗi test nên có data riêng, không phụ thuộc thứ tự chạy.
+- Chọn ca rỗng, thường và boundary vì chúng bảo vệ các rule khác nhau.
+
+Bài tiếp theo dùng `argparse` để đưa input vào chương trình từ command line mà vẫn giữ logic chính dễ test.

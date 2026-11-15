@@ -18,10 +18,13 @@ test("the contents introduce each chapter and list its lessons in order", async 
   const first = page.locator(".section-card").first();
   await expect(first.getByRole("heading", { level: 2 })).toContainText("Chapter 1");
   await expect(first.locator(".section-intro")).toHaveText(
-    "Tìm hiểu Python trước khi học tên biến và chạy chương trình.",
+    "Nhận diện object, type và built-in functions trước khi đặt tên cho value.",
   );
-  await expect(first.locator(".lesson-row").first()).toContainText("Làm quen với Python");
-  await expect(first.locator(".lesson-row").nth(1)).toContainText("Biến, giá trị và đối tượng");
+  await expect(first.locator(".lesson-row").first()).toContainText("Python và các core data types");
+  await expect(first.locator(".lesson-row").nth(1)).toContainText(
+    "Nhận diện type qua cách viết value",
+  );
+  await expect(first.locator(".lesson-row").nth(2)).toContainText("Names, values và objects");
   await expect(page.locator(".section-card")).toHaveCount(6);
   await expect(page.getByRole("link", { name: "Knowledge map" })).toHaveCount(0);
   await page.goto("/#/course/python-advanced");
@@ -31,11 +34,13 @@ test("the contents introduce each chapter and list its lessons in order", async 
 test("a lesson reads in Vietnamese and English, then its quiz is graded", async ({ page }) => {
   await page.goto("/#/lesson/python-basic-variables/learn");
   await expect(
-    page.getByRole("heading", { name: "Giữ lại một giá trị để dùng tiếp" }),
+    page.getByRole("heading", { name: "Hai name có thể cùng tham chiếu một object" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "EN" }).click();
-  await expect(page.getByRole("heading", { name: "Keeping a value for later use" })).toBeVisible();
-  await expect(page.locator(".lesson-python").first()).toContainText("previous_score = score");
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Two names can refer to one object" }),
+  ).toBeVisible();
+  await expect(page.locator(".lesson-python").first()).toContainText("score = 12");
   await page.goto("/#/lesson/python-basic-variables/quiz");
   await page.getByText("10", { exact: true }).click();
   await page.getByRole("button", { name: "Answer" }).click();
@@ -74,13 +79,32 @@ test("a program runs in the browser and is graded on hidden tests", async ({ pag
   await expect(page.locator(".exercise-verdict")).toContainText("PASS");
   await page.goto("/#/course/python-basic");
   // Reading and the program are done; the quiz is still to do, so the lesson is 2 of 3.
-  await expect(page.locator(".lesson-row").nth(1)).toContainText("2/3");
+  await expect(page.locator(".lesson-row").nth(2)).toContainText("2/3");
+});
+
+test("a Python practice reveals its worked answer only when requested", async ({ page }) => {
+  await page.goto("/#/lesson/python-basic-numbers/practice");
+  await expect(page.getByRole("button", { name: "Show answer" })).toBeVisible();
+  await expect(page.locator(".python-answer-body")).toBeHidden();
+
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await expect(page.locator(".python-answer-body")).toContainText("tickets // capacity");
+  await expect(page.locator(".python-answer-body")).toContainText("tickets % capacity");
+  const explanation = page.locator(".python-answer-explanation");
+  await expect(explanation).toHaveText(/.{20,}/);
+  const vietnamese = await explanation.innerText();
+
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(explanation).not.toHaveText(vietnamese);
+
+  await page.getByRole("button", { name: "Hide answer" }).click();
+  await expect(page.locator(".python-answer-body")).toBeHidden();
 });
 
 test("the orientation is reading only and completes when read", async ({ page }) => {
   await page.goto("/#/lesson/python-basic-orientation/learn");
-  await expect(page.getByRole("heading", { name: "Người tạo ra Python" })).toBeVisible();
-  await page.getByRole("button", { name: "EN" }).click();
+  await expect(page.getByRole("heading", { name: "Object và type" })).toBeVisible();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
   await expect(page.locator(".lesson-body, main").first()).toContainText("Guido van Rossum");
   await page.getByRole("link", { name: /^Done reading/ }).click();
   await page.goto("/#/course/python-basic");

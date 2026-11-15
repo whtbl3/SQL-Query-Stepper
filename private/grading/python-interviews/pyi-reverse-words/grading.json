@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-reverse-words",
+  "exercises": {
+    "pyi-reverse-words": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "the sky is blue\n",
+          "expected_stdout": "blue is sky the\n"
+        },
+        {
+          "stdin": "  hello world  \n",
+          "expected_stdout": "world hello\n"
+        },
+        {
+          "stdin": "a good   example\n",
+          "expected_stdout": "example good a\n"
+        },
+        {
+          "stdin": "one\n",
+          "expected_stdout": "one\n"
+        },
+        {
+          "stdin": "   \n",
+          "expected_stdout": "\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`text.split()` (no argument) splits on any run of whitespace and ignores leading and trailing spaces; join the reversed list with single spaces."
+      },
+      "explanation_en": {
+        "summary": "`text.split()` (no argument) splits on any run of whitespace and ignores leading and trailing spaces; join the reversed list with single spaces."
+      }
+    }
+  },
+  "quizzes": {}
+}

@@ -3,11 +3,11 @@ schema_version: 1
 title: "Tra cứu với dict và loại trùng với set"
 description: "Tra cứu giá trị theo khóa và đếm phần tử duy nhất."
 id: python-basic-dicts-sets
-order: 9
+order: 10
 status: published
-estimated_minutes: 26
+estimated_minutes: 30
 time_breakdown:
-  reading: 10
+  reading: 14
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-list-copy"]
@@ -16,67 +16,111 @@ runtime_target: CPython 3.12
 
 # Tra cứu với dict và loại trùng với set
 
-## Tìm theo ý nghĩa thay vì nhớ vị trí
-
-Danh sách phù hợp khi ta quan tâm lượt đầu, lượt cuối hoặc thứ tự xuất hiện. Nhưng nếu muốn tìm điểm của Mai, một vị trí như 1 chưa nói rõ vì sao đó là Mai. Khi thứ tự thay đổi, vị trí cũng thay đổi.
-
-Ta muốn dùng một thông tin có ý nghĩa để tìm một thông tin khác. **Dictionary**, viết ngắn là `dict`, lưu các cặp khóa và giá trị. Trong `{"An": 15, "Mai": 12}`, khóa là tên người, giá trị là điểm. Dấu hai chấm nối hai phần của một cặp, dấu phẩy phân cách các cặp.
-
-```text
-Khóa                 Giá trị
-"An"  ───────────────▶ 15
-"Mai" ───────────────▶ 12
-```
-
-`scores["Mai"]` tra theo khóa, không theo số thứ tự. Mỗi khóa chỉ xuất hiện một lần trong dictionary. Gán `scores["Mai"] = 20` cập nhật giá trị ở khóa ấy; gán một khóa mới thì thêm cặp mới. Python giữ thứ tự chèn của dictionary, nhưng mục đích tra cứu ở đây vẫn là dùng khóa.
-
-Tên người chỉ là khóa minh họa. Trong ứng dụng thật, hai người có thể trùng tên nên thường cần mã riêng. Lựa chọn khóa là quyết định về ý nghĩa dữ liệu, không phải chỉ chọn cú pháp cho thuận tay.
-
-## Theo dõi một lần chạy
+Dict và set đều có thể bắt đầu bằng dấu `{}`, nhưng chúng tổ chức data cho hai operation khác nhau. **Dict** là một mapping từ key tới value. **Set** chỉ giữ những element khác nhau, không gắn mỗi element với value riêng.
 
 ```python
-scores = {"An": 15, "Mai": 12}
-print(scores["Mai"])
-print(len(set(["An", "Mai", "An"])))
-```
-
-```text
-12
-2
-```
-
-Dòng in đầu tìm khóa Mai và nhận 12. Dòng in sau tạo set từ ba lượt xuất hiện rồi đếm hai tên. Hai mục An trong dữ liệu đầu vào góp đúng một phần tử vào set.
-
-## Mỗi lần xuất hiện và mỗi người là hai cách đếm
-
-Một danh sách tên có thể ghi nhận các lượt đăng ký hoặc lượt xuất hiện. Nếu An xuất hiện hai lần, ta không nên tự kết luận đó là dữ liệu thừa. Chỉ chuyển sang set khi câu hỏi thực sự cần các giá trị duy nhất.
-
-```python
-names = ["An", "Mai", "An"]
-print(len(names))
-print(len(set(names)))
-scores = {"An": 15}
-print(scores.get("Mai", "not recorded"))
+colors = {"red": 3, "blue": 2}
+print(colors["red"])
+print(colors.get("green"))
 ```
 
 ```text
 3
-2
-not recorded
+None
 ```
 
-Ba lượt xuất hiện chỉ có hai tên khác nhau. Ở phần điểm, thông báo `not recorded` phân biệt thiếu bản ghi với điểm bằng 0. Cùng một nguồn dữ liệu có thể phục vụ nhiều câu hỏi, nhưng mỗi phép chuyển cần giữ đúng thông tin mà câu hỏi đó quan tâm.
+Dấu `[]` tra value theo key và gây `KeyError` nếu key không có. `get()` trả về `None` cho key vắng mặt nếu bạn chưa chỉ định value dự phòng. Dùng `in` với dict để kiểm tra **key**, không phải value: `"red" in colors` là `True`.
 
-## Tra cứu khi chưa chắc khóa tồn tại
+## Dict tìm value bằng key
 
-Dùng ngoặc vuông với khóa không có sẽ gây `KeyError`. Khi thiếu khóa là tình huống dự kiến, `scores.get("Bình", 0)` trả 0 nếu không tìm thấy. Giá trị mặc định cần phù hợp ý nghĩa. “Chưa có điểm” và “đã có điểm 0” có thể là hai trạng thái khác nhau; dùng cùng số 0 sẽ làm mất phân biệt đó.
+Với `colors = {"first": "red", "second": "blue"}`, expression `colors["first"]` trả về `"red"`; key `"first"` chỉ là một string, không phải index số. Gán `colors["first"] = "green"` thay value gắn với key đã có. Gán một key chưa có thêm một cặp mới. `len(colors)` đếm số key–value pairs, không đếm số ký tự hay số value khác nhau.
 
-Biểu thức `"Mai" in scores` kiểm tra khóa có tồn tại hay không. Nó không tìm trong các giá trị. Các khóa thường gặp là chuỗi và số; danh sách không dùng trực tiếp làm khóa vì nó có thể bị sửa và không đáp ứng yêu cầu hash của khóa dictionary.
+Các key phải duy nhất trong một dict. Nếu literal ghi cùng key hai lần, value của lần sau sẽ thắng; code vẫn chạy nhưng dữ liệu trước bị thay thế. Nếu một key có thể vắng mặt, `get()` nhận default như `colors.get("third", "unknown")`. Nhưng `get()` mặc định trả `None` cho cả key vắng mặt lẫn key có value `None`; để phân biệt hai trường hợp ấy, hãy kiểm tra `"third" in colors`. Với key *bắt buộc* tồn tại, cách tra bằng `[]` và lỗi `KeyError` có thể làm data sai lộ ra sớm hơn.
 
-## Khi chỉ cần biết ai đã xuất hiện
+Dict giữ thứ tự thêm key trong Python hiện đại, nhưng câu hỏi chính mà dict trả lời vẫn là “value nào gắn với key này?”. Nếu bạn muốn xử lý các cặp, `items()` cho từng key và value khi duyệt. Một dict rỗng là `{}`; khi cần thêm cặp, bạn có thể gán theo key vào nó.
 
-Danh sách `['An', 'Mai', 'An']` ghi ba lượt xuất hiện. Nếu câu hỏi là có bao nhiêu tên khác nhau, ta cần **set**, tức tập hợp các phần tử không trùng. `set(...)` trong ví dụ nhận danh sách và giữ mỗi tên một lần. `len(...)` đếm các phần tử của tập hợp đó.
+## Set loại phần tử trùng
 
-Set không có chỉ số để hỏi phần tử đầu tiên. Bạn không nên dựa vào thứ tự in của nó. Tập rỗng được viết `set()`; `{}` tạo dictionary rỗng. Set cũng hỗ trợ kiểm tra thành viên bằng `in`, thêm bằng `.add()` và các phép kết hợp tập hợp, sẽ hữu ích khi so sánh hai nhóm dữ liệu.
+```python
+names = ["Maya", "Leo", "Maya"]
+unique = set(names)
+print(len(unique))
+print("Maya" in unique)
+```
 
-Như vậy list, dict và set trả lời những câu hỏi khác nhau. Ta dùng vị trí khi thứ tự có ý nghĩa, dùng khóa khi cần tra thông tin gắn với một đối tượng, và dùng tập hợp khi quan tâm sự có mặt hay các giá trị duy nhất.
+```text
+2
+True
+```
+
+`set(names)` tạo set từ các element của list. Hai lần xuất hiện `"Maya"` còn một element. Set không giữ position để đọc bằng index, và thứ tự hiển thị của set không nên được dùng làm kết quả xác định.
+
+## Set giữ tư cách thành viên
+
+Tạo `{"red", "red", "blue"}` cho hai element riêng biệt, nên `len()` là 2. Với hai set `a = {"red", "blue"}` và `b = {"blue", "green"}`, `a & b` là giao gồm `"blue"`; `a | b` là hợp gồm ba màu; `a - b` chỉ còn `"red"`. Các operation này dựa trên membership chứ không dựa vào vị trí. `set()` tạo empty set; `{}` tạo dict.
+
+Các phép hợp, giao và hiệu của set hữu ích khi so sánh hai nhóm value. Nhưng set loại bỏ lần xuất hiện lặp lại. Nếu hai lần xuất hiện của `"red"` là hai element riêng cần đếm, hãy giữ list. Chọn collection dựa trên thông tin cần giữ, không chỉ vì cách viết nào ngắn hơn.
+
+## Chọn theo câu hỏi cần trả lời
+
+Nếu cần biết một key ứng với value nào, dict giữ quan hệ ấy. Nếu chỉ cần biết một element có mặt hay không hoặc đếm các element khác nhau, set biểu diễn trực tiếp hơn. Bài thực hành đếm số name duy nhất; hãy thử input rỗng để kiểm tra `len(set(...))` có trả về `0` như dự đoán không.
+
+## Key và element cần ổn định
+
+Dict key và set element phải dùng được để tra cứu ổn định; string, number và tuple chứa các value phù hợp thường dùng được, còn list mutable thì không. Nếu list thay đổi sau khi đưa vào set, việc xác định nó có còn là cùng element sẽ trở nên không đáng tin. Python chặn trường hợp ấy bằng lỗi `TypeError`. Hãy thử dự đoán trước: `{"a": 1}` thuộc type nào, `{"a", "b"}` thuộc type nào, và `{"a", "a"}` có độ dài bao nhiêu?
+
+Đáp án: `{"a": 1}` là `dict` vì có cặp key–value với dấu `:`. `{"a", "b"}` là `set` vì chỉ có các element. `len({"a", "a"})` là 1: set giữ một bản của value trùng. Cùng là dấu ngoặc nhọn, nhưng dấu hai chấm và quy tắc uniqueness dẫn tới hai kết quả khác nhau.
+## Ba lỗi cho thấy hai cấu trúc khác nhau
+
+**Dùng `[]` với key không có.** Dict không tự trả `None` cho cách đọc này:
+
+```python
+stock = {"pen": 3}
+print(stock["book"])
+```
+
+```text
+KeyError: 'book'
+```
+
+Nếu thiếu key là tình huống bình thường, dùng `stock.get("book", 0)` để lấy default. Nếu key bắt buộc phải có, giữ `[]` để data sai lộ ra thay vì âm thầm dùng `0`. `get` và `[]` không phải hai cách viết hoàn toàn tương đương.
+
+**Dùng list làm key hoặc set element.** List mutable không hashable:
+
+```python
+counts = {}
+counts[["red", "blue"]] = 1
+```
+
+```text
+TypeError: unhashable type: 'list'
+```
+
+Nếu cặp màu là một value ổn định, dùng tuple `("red", "blue")` làm key. Nếu thứ tự không quan trọng, bạn cần quyết định cách biểu diễn khác trước khi dùng làm key; đừng biến list thành string một cách tùy tiện rồi dựa vào định dạng hiển thị.
+
+**Đọc set như list.** Set không có index hay thứ tự vị trí để truy cập:
+
+```python
+names = {"Maya", "Leo"}
+print(names[0])
+```
+
+```text
+TypeError: 'set' object is not subscriptable
+```
+
+Nếu cần giữ vị trí và phần tử trùng, dùng list. Nếu cần một thứ tự hiển thị xác định từ set, `sorted(names)` tạo list đã sắp xếp; không dựa vào thứ tự mà set được in ra.
+
+## Trường hợp biên cần phân biệt
+
+Một dict có key với value `None` khác dict thiếu key, dù `get(key)` đều có thể trả `None`. Kiểm tra `key in mapping` khi cần biết key thật sự tồn tại. `{}` là dict rỗng; empty set phải viết `set()`. Dict key là duy nhất: gán cùng key lần hai **thay** value cũ, không tăng `len`. Set cũng giữ mỗi element một lần; nếu bạn cần đếm số lần xuất hiện, dùng dict đếm thay vì set. Với input rỗng, `len(set([]))` bằng `0` và `len({})` cũng bằng `0`, nhưng hai type vẫn phục vụ hai câu hỏi khác nhau.
+
+## Tóm tắt
+
+- Dict tra value bằng key; set chỉ giữ membership của các element riêng biệt.
+- `mapping[key]` báo `KeyError` khi thiếu; `get` có thể trả default.
+- Dict key và set element cần hashable, nên list mutable không dùng trực tiếp.
+- `{}` là dict rỗng, còn `set()` là set rỗng.
+- Không dùng index hoặc thứ tự in ra để hiểu set; chọn list nếu vị trí quan trọng.
+
+Bài tiếp theo dùng comparison để tạo giá trị `True` hoặc `False` từ data đã lưu.

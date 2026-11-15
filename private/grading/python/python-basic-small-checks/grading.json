@@ -13,6 +13,10 @@
         {
           "stdin": "30\n",
           "expected_stdout": "30\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "1\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Chọn giá trị khởi đầu hợp lý. Trả tổng sau khi duyệt xong."
+        "summary": "Function bắt đầu `total` ở 0, cộng từng `price` trong loop và chỉ `return` sau khi duyệt xong. Vì thế list rỗng trả 0, còn list có nhiều giá trả tổng của tất cả element."
       },
       "explanation_en": {
-        "summary": "Choose a suitable initial value. Return the result after the loop."
+        "summary": "The function starts `total` at 0, adds each `price` in the loop, and returns only after iteration ends. An empty list therefore returns 0, while a longer list returns the sum of all its elements."
       }
     }
   },

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-core-types-ex-01",
+      "type": "python_code",
+      "title": "Print the Type of a Value",
+      "instructions": "Input reading is supplied in the starter: the input line is a value written in Python syntax, such as `\"42\"`, `42.0` or `[]`, and it is already read into `value`. Complete only the TODO: print the result of `type(value)`, in the `<class 'str'>` form shown in the lesson. The quotes are part of the data: when you press Run, type `\"42\"` with its quotes to get a `str`; typing `42` gives an `int`.",
+      "difficulty": "easy",
+      "starter_code": "import ast\n\nvalue = ast.literal_eval(input())  # Supplied: reads one Python value from the input line\npass  # TODO: print the type of value\n",
+      "hints": [
+        "Call `type(value)`.",
+        "Pass the result to `print()`."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\"42\"\n",
+      "public_examples": [
+        {
+          "stdin": "\"42\"\n",
+          "stdout": "<class 'str'>\n"
+        }
+      ]
+    }
+  ]
+}

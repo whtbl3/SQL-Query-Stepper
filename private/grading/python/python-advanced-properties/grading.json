@@ -13,6 +13,10 @@
         {
           "stdin": "-1\n",
           "expected_stdout": "invalid\n2\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": "0\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Kiểm tra trước khi gán. Lưu vào _quantity để tránh gọi lại setter."
+        "summary": "Setter kiểm tra value trước khi gán vào `_quantity`; value âm raise `ValueError` nên quantity cũ vẫn được getter trả về. Value hợp lệ được lưu dưới tên khác `quantity`, tránh setter gọi lại chính nó."
       },
       "explanation_en": {
-        "summary": "Check before assignment. Store in _quantity to avoid reentering the setter."
+        "summary": "The setter validates before assigning `_quantity`, so a negative value raises `ValueError` and the getter still returns the old quantity. A valid value is stored under a name distinct from `quantity`, avoiding recursive setter calls."
       }
     }
   },

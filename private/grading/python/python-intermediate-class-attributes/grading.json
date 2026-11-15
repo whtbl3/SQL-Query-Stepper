@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-class-attributes",
+  "exercises": {
+    "python-intermediate-class-attributes-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "2\nAda\nBen\n",
+          "expected_stdout": "E1:Ada\nE2:Ben\n2\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "3\nRed\nBlue\nGreen\n",
+          "expected_stdout": "E1:Red\nE2:Blue\nE3:Green\n3\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`Entry.issued` tăng trên class mỗi khi tạo một object, nên số cấp tiếp tục qua mọi instance. Mỗi `self.number` giữ lại số tại lần tạo của riêng object ấy; `code()` ghép prefix chung, số riêng và name."
+      },
+      "explanation_en": {
+        "summary": "`Entry.issued` increases on the class for each new object, so numbering continues across instances. Each `self.number` retains that object’s assigned number; `code()` combines the shared prefix, individual number, and name."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-class-attributes-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Python tìm trên instance trước rồi mới đến class. Phép gán tạo attribute riêng trên first.",
+      "explanation_en": "Python searches the instance before the class. The assignment creates an attribute on first.",
+      "wrong_option_reasons": {
+        "b": "Instance chỉ đọc class attribute qua lookup; Python không sao chép tất cả lúc tạo.",
+        "c": "second vẫn đọc được prefix từ class."
+      },
+      "wrong_option_reasons_en": {
+        "b": "An instance reads class attributes through lookup; Python does not copy them all at creation.",
+        "c": "second can still read prefix from the class."
+      }
+    }
+  }
+}

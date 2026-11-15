@@ -1,102 +1,186 @@
 ---
 schema_version: 1
-title: "Kết hợp đối tượng với composition"
-description: "Thay cách trình bày bằng cách truyền một đối tượng khác."
+title: "Composition giữa các objects"
+description: "Thay behavior bằng cách truyền một object cộng tác."
 id: python-intermediate-composition
-order: 12
+order: 15
 status: published
-estimated_minutes: 26
+estimated_minutes: 31
 time_breakdown:
-  reading: 10
+  reading: 15
   practice: 12
   quiz: 4
-prerequisites: ["python-intermediate-methods"]
+prerequisites: ["python-intermediate-properties"]
 runtime_target: CPython 3.12
 ---
 
-# Kết hợp đối tượng với composition
+# Composition giữa các objects
 
-## Một báo cáo có thể cần nhiều cách trình bày
+Một class không cần tự làm mọi công việc. **Composition** nghĩa là một object giữ hoặc dùng một object khác để hoàn thành behavior của mình. Quan hệ này được đọc là “có một”: một `Report` có một formatter, thay vì nói `Report` là một loại formatter.
 
-Phần tính tổng không thay đổi khi bạn muốn hiển thị `Total: 60` thay vì chỉ `60`. Nếu trộn định dạng vào mọi hàm tính, thay cách trình bày sẽ kéo theo sửa nhiều nơi không liên quan đến phép tính.
-
-Ta có thể giao nhiệm vụ định dạng cho một đối tượng riêng. Đối tượng báo cáo giữ tham chiếu đến người thực hiện nhiệm vụ ấy và gọi nó khi cần. Cách tổ chức một đối tượng bằng cách chứa hoặc dùng các đối tượng khác gọi là **composition**.
-
-```text
-Report
-  └── formatter ──▶ Labeled
-                         └── render(amount)
-```
-
-Ở đây `Report` không phải là một loại `Labeled`. Nó **có một** thành phần định dạng. Mối quan hệ này phù hợp với nhu cầu thay thành phần mà không thay bản chất báo cáo.
-
-Trong hàm khởi tạo, tham số `formatter` được lưu vào `self.formatter`. Khi `Report.render` được gọi, nó chuyển công việc sang `self.formatter.render`. Thao tác chuyển tiếp này cho thấy rõ phần nào chịu trách nhiệm cho văn bản cuối cùng.
-
-Cách truyền thành phần từ ngoài vào còn giúp nơi tạo báo cáo lựa chọn cấu hình. `Report` không phải tự đoán đang cần định dạng nào hoặc tự đọc một biến toàn cục để quyết định.
-
-## Theo dõi một lần chạy
+## Giao một việc cho object phù hợp
 
 ```python
-class Labeled:
-    def render(self, amount):
-        return f"Total: {amount}"
+class UpperFormatter:
+    def format(self, text):
+        return text.upper()
+
+class Report:
+    def __init__(self, title, formatter):
+        self.title = title
+        self.formatter = formatter
+
+    def heading(self):
+        return self.formatter.format(self.title)
+
+report = Report("Weekly notes", UpperFormatter())
+print(report.heading())
+```
+
+```text
+WEEKLY NOTES
+```
+
+`Report.heading()` không tự biết quy tắc viết hoa. Nó gọi method của object được đưa vào qua parameter `formatter`. Nếu có formatter khác cũng cung cấp `format(text)`, ta có thể thay behavior trình bày mà không sửa logic còn lại của `Report`.
+
+**Encapsulation** giữ những quyết định nội bộ sau một interface rõ ràng. Caller chỉ cần biết `heading()` trả về gì; nó không cần phụ thuộc vào từng bước format. Dấu `_` ở đầu một attribute là quy ước cho biết phần đó dành cho nội bộ, không phải hàng rào bảo mật.
+
+Đây cũng là lúc nghĩ về trách nhiệm của class. **Single Responsibility** hỏi liệu một class có đang gánh nhiều lý do thay đổi không; `Report` không cần vừa lưu nội dung vừa biết mọi kiểu format. **Interface Segregation** nhắc ta chỉ yêu cầu object cộng tác cung cấp những method thực sự cần — ở đây chỉ là `format()`, không phải một interface khổng lồ.
+
+Composition không tự động tốt hơn mọi cách khác. Nó hữu ích khi hai phần có trách nhiệm riêng và sự thay thế một phần mang ý nghĩa rõ. Ở bài sau, inheritance sẽ mô tả một quan hệ khác: class con là một biến thể của class cha.
+
+## Report cần một hợp đồng nhỏ với formatter
+
+`Report` không cần biết formatter thuộc class nào; nó chỉ gọi `format(text)` và mong nhận string phù hợp. Trong Python, object có method cần thiết có thể tham gia mà không phải kế thừa một base class chung. Cách suy nghĩ ấy thường được gọi là **duck typing**. Một formatter viết hoa, một formatter thêm dấu gạch dưới hoặc một formatter giữ nguyên text đều có thể được đưa vào `Report` nếu cùng đáp ứng lời hứa `format(text)`. Thay formatter ở lúc tạo instance làm behavior thay đổi mà code của `Report.heading()` vẫn đọc như cũ.
+
+Nếu formatter không có `format`, lỗi sẽ xuất hiện khi `heading()` gọi method ấy. Có thể kiểm tra sớm ở constructor, nhưng cũng cần cân nhắc việc kiểm tra có làm code phức tạp hơn hợp đồng nhỏ này không. Test của `Report` có thể đưa vào một formatter đơn giản trả một string biết trước, rồi kiểm tra `heading()` gọi đúng behavior. Như vậy test tập trung vào trách nhiệm của `Report` mà không cần dựa vào mọi chi tiết của `UpperFormatter`. Composition giúp tách phần thay đổi độc lập, đồng thời cho phép đặt các phần lại với nhau ở một chỗ rõ ràng.
+
+## Encapsulation là lời hứa về cách dùng
+
+Khi caller gọi `report.heading()`, nó phụ thuộc vào kết quả của method, không cần biết `Report` đang giữ formatter ở attribute tên gì. Nếu ngày sau class đổi cách lưu formatter nhưng `heading()` vẫn trả cùng kết quả, caller không phải sửa. Đây là giá trị của encapsulation: có một interface ổn định giữa người dùng object và phần thực hiện bên trong. Dấu gạch dưới trong `_formatter` có thể báo attribute là chi tiết nội bộ, nhưng Python vẫn cho truy cập; quy tắc chủ yếu được giữ bằng cách người viết code tôn trọng interface.
+
+**Single Responsibility** không có nghĩa mỗi class chỉ có một method. Nó hỏi những thay đổi nào khiến class phải sửa: thay quy tắc format thuộc formatter, thay nội dung hoặc cách tạo heading thuộc `Report`. **Interface Segregation** nhắc rằng `Report` chỉ cần method `format`, không cần ép formatter cung cấp cả một bộ method không dùng. Nếu `Report` tự làm mọi kiểu format bằng nhiều nhánh `if`, mỗi kiểu mới sẽ kéo nó vào một lần sửa. Nếu hành vi format thực sự cố định và chỉ dùng một nơi, tách class riêng có thể không cần thiết. Hãy dựa vào trách nhiệm và khả năng thay đổi thật của bài toán.
+## Biến thể: thay formatter mà không sửa Report
+
+Định nghĩa thêm một object có cùng method `format(text)`. `Report` không phải thay dòng nào:
+
+```python
+class PlainFormatter:
+    def format(self, text):
+        return text
+
+class BracketFormatter:
+    def format(self, text):
+        return f"[{text}]"
+
+class Report:
+    def __init__(self, title, formatter):
+        self.title = title
+        self.formatter = formatter
+
+    def heading(self):
+        return self.formatter.format(self.title)
+
+print(Report("Weekly notes", PlainFormatter()).heading())
+print(Report("Weekly notes", BracketFormatter()).heading())
+```
+
+```text
+Weekly notes
+[Weekly notes]
+```
+
+`Report` chỉ dựa vào interface nhỏ: method `format` nhận một string và trả một string. Hai class formatter không cần kế thừa cùng base class. Đây là duck typing: dùng object theo behavior nó cung cấp. Nếu `Report` cần thêm method mà formatter không có, hợp đồng phải được cập nhật rõ ràng.
+
+## Biến thể: thay cộng tác viên ở lúc chạy
+
+Composition không bắt buộc object cộng tác phải cố định. Trong ví dụ này, report đang giữ một formatter rồi được gán formatter khác:
+
+```python
+class Formatter:
+    def __init__(self, prefix):
+        self.prefix = prefix
+
+    def format(self, text):
+        return self.prefix + text
+
+class Report:
+    def __init__(self, title, formatter):
+        self.title = title
+        self.formatter = formatter
+
+    def heading(self):
+        return self.formatter.format(self.title)
+
+report = Report("Notes", Formatter("A: "))
+print(report.heading())
+report.formatter = Formatter("B: ")
+print(report.heading())
+```
+
+```text
+A: Notes
+B: Notes
+```
+
+`heading()` đọc `self.formatter` mỗi lần gọi, nên thay reference sẽ thay behavior cho những lần gọi sau. Nếu không muốn caller tự thay formatter, class có thể giữ `_formatter` và cung cấp method thay với quy tắc kiểm tra; dấu `_` vẫn chỉ là quy ước.
+
+## Ba lỗi hay gặp
+
+**Đưa vào object thiếu method.** Constructor chỉ lưu reference, nên lỗi lộ ra khi `heading()` cần gọi `format`:
+
+```python
 class Report:
     def __init__(self, formatter):
         self.formatter = formatter
-    def render(self, amount):
-        return self.formatter.render(amount)
-print(Report(Labeled()).render(60))
+
+    def heading(self):
+        return self.formatter.format("Notes")
+
+print(Report(None).heading())
 ```
 
 ```text
-Total: 60
+AttributeError: 'NoneType' object has no attribute 'format'
 ```
 
-Khi tạo Report(Labeled()), self.formatter giữ đối tượng Labeled. Lời gọi report.render(60) đi qua Report rồi đến Labeled.render. Khi đổi đối tượng được đưa vào, điểm chuyển giao vẫn là render(amount).
+Sửa bằng cách truyền formatter có `format(text)`, hoặc kiểm tra `None` sớm trong constructor nếu đó là input có thể xảy ra. Hợp đồng nhỏ vẫn là hợp đồng: caller phải cung cấp object đáp ứng nó.
 
-## Thay bộ định dạng mà giữ nguyên báo cáo
-
-Ta bổ sung một bộ định dạng chỉ trả số dưới dạng chữ. Cả hai thành phần đều giữ giao diện `render(amount)`, nên phần báo cáo không cần một nhánh kiểm tra lớp cụ thể để chọn cách gọi.
+**Formatter trả sai type.** `heading()` mong một string; nếu formatter trả số, phép ghép string về sau sẽ hỏng:
 
 ```python
-class Plain:
-    def render(self, amount):
-        return str(amount)
-
-class Labeled:
-    def render(self, amount):
-        return f"Total: {amount}"
+class NumberFormatter:
+    def format(self, text):
+        return 7
 
 class Report:
     def __init__(self, formatter):
         self.formatter = formatter
 
-    def render(self, amount):
-        return self.formatter.render(amount)
+    def heading(self):
+        return "Heading: " + self.formatter.format("Notes")
 
-print(Report(Plain()).render(60))
-print(Report(Labeled()).render(60))
+print(Report(NumberFormatter()).heading())
 ```
 
 ```text
-60
-Total: 60
+TypeError: can only concatenate str (not "int") to str
 ```
 
-Sự khác biệt nằm ở thành phần được cung cấp khi tạo, không nằm trong `Report.render`. Nếu thêm cách trình bày thứ ba, ta có thể cung cấp đối tượng tương thích khác. Hãy giữ hợp đồng trả chuỗi để nơi gọi sử dụng kết quả một cách nhất quán.
+Sửa formatter để return string hoặc làm rõ contract nếu số thực sự hợp lệ. Kiểm tra **result** của collaborator quan trọng không kém kiểm tra method có tồn tại.
 
-## Theo dõi lời gọi qua hai đối tượng
+**Tạo formatter mới trong mỗi lời gọi.** Nếu `heading()` tự viết `UpperFormatter().format(...)`, formatter được truyền vào constructor sẽ bị bỏ qua. Code có thể chạy nhưng không thể thay behavior. Sửa bằng `self.formatter.format(self.title)` để dùng đúng object đã được giao. Một test với `BracketFormatter` sẽ phát hiện lỗi này dù `UpperFormatter` vẫn cho output có vẻ hợp lý.
 
-`Labeled()` tạo bộ định dạng. `Report(Labeled())` tạo báo cáo và đưa bộ định dạng vừa tạo vào nó. Lời gọi `.render(60)` trước tiên đến `Report`, rồi chuyển đến `Labeled.render`. Chuỗi trả về đi ngược lại cùng đường và cuối cùng được in.
+## Trường hợp biên và giới hạn
 
-Nếu tạo một bộ định dạng khác cũng cung cấp `render(amount)` và trả chuỗi phù hợp, `Report` có thể dùng nó mà không sửa phần chuyển tiếp. Sự thay thế hoạt động nhờ giao diện được thống nhất, không chỉ vì các lớp tình cờ có cùng một tên phương thức.
+Title rỗng vẫn cho output tùy formatter; nếu report bắt buộc có title, kiểm tra trong `Report.__init__`. Formatter có thể giữ state riêng, nên hai report dùng **cùng một instance formatter** có thể ảnh hưởng nhau nếu formatter thay state. Muốn độc lập, tạo formatter riêng cho mỗi report hoặc dùng formatter không có state thay đổi. Composition thêm một đường gọi nữa, nên với một quy tắc cố định rất nhỏ, một function thường có thể đủ. Chỉ tách object khi trách nhiệm hoặc khả năng thay thế làm thiết kế rõ hơn.
 
-## Giữ trách nhiệm nhỏ nhưng có ý nghĩa
+## Tóm tắt
 
-Không cần tách từng dòng thành một lớp. Ta tách bộ định dạng vì đây là một phần có khả năng thay đổi độc lập. Nếu ứng dụng luôn có đúng một cách in và không có nhu cầu dùng lại, một hàm có thể đơn giản hơn.
+- Composition cho một object giữ hoặc dùng object khác để hoàn thành behavior.
+- Định nghĩa interface nhỏ theo method và result mà collaborator phải cung cấp.
+- Truyền collaborator ở constructor giúp thay behavior mà không sửa class chính.
+- Kiểm tra cả thiếu method, sai type của result và state chia sẻ ngoài ý muốn.
+- Encapsulation giữ caller phụ thuộc vào method công khai, không vào chi tiết lưu formatter.
 
-Một thành phần tốt nói rõ nó nhận gì, trả gì và có thể thay đổi trạng thái nào. Nếu `render` đôi khi trả chuỗi, đôi khi tự in rồi trả `None`, báo cáo sẽ khó dùng thống nhất. Thiết kế giao diện giúp các thành phần phối hợp mà không phải biết mọi chi tiết bên trong nhau.
-
-Khi kiểm thử, có thể đưa vào một bộ định dạng nhỏ có kết quả dễ dự đoán để xem báo cáo có chuyển đúng dữ liệu hay không. Đây là lợi ích trực tiếp của việc không tự tạo cứng thành phần ở sâu trong phương thức.
-
-Composition phù hợp quan hệ “có một”. Bài tiếp theo xem quan hệ “là một loại”, nơi kế thừa có thể dùng lại hành vi và thay một phần quy tắc.
+Bài tiếp theo xét inheritance, nơi quan hệ là “là một loại” thay vì “có một object cộng tác”.

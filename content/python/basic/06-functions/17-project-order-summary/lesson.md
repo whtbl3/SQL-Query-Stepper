@@ -1,9 +1,9 @@
 ---
 schema_version: 1
-title: "Dự án báo cáo đơn hàng"
-description: "Ghép danh sách, hàm và điều kiện để in báo cáo."
+title: "Basic project: Order Summary"
+description: "Kết hợp list, function và condition để tạo báo cáo."
 id: python-basic-project-order-summary
-order: 18
+order: 19
 status: published
 estimated_minutes: 55
 time_breakdown:
@@ -14,89 +14,139 @@ prerequisites: ["python-basic-small-checks"]
 runtime_target: CPython 3.12
 ---
 
-# Dự án báo cáo đơn hàng
+# Basic project: Order Summary
 
-## Ghép những phần đã học thành một quy trình
+Đến đây bạn đã gặp các phần cần thiết để làm một chương trình nhỏ: values, collections, conditions, loops và functions. Bài tổng hợp này nối chúng thành một đường đi rõ ràng từ input tới output. Trước khi viết code, hãy quyết định từng phần cần nhận gì và trả gì.
 
-Một quầy bán cần báo số món, tổng tiền hàng và số phải thanh toán. Nếu chỉ cộng giá, báo cáo thiếu số món. Nếu trừ giảm giá ngay trong lúc duyệt, chương trình có thể áp dụng quy tắc trước khi biết tổng cuối cùng. Ta cần thống nhất quy trình trước khi ghép mã.
+## Quy tắc của báo cáo
 
-Trong bài này, mỗi giá là một số nguyên không âm theo cùng đơn vị. Mỗi phần tử đại diện một món; hai món có cùng giá vẫn là hai món riêng. Đơn đạt tổng từ 100 trở lên được giảm đúng 10 đơn vị một lần. Đơn rỗng có ba kết quả bằng 0.
+Chương trình nhận một list giá nguyên không âm. Nó cần trả ba number: số món, tổng giá, và tổng sau giảm giá. Nếu tổng giá từ 100 trở lên, giảm 10; nếu thấp hơn, giữ nguyên. Ngưỡng **đúng 100** cũng được giảm.
 
-```text
-Danh sách giá
-      ├── đếm mục ─────────────────────▶ số món
-      └── cộng giá ──▶ tổng tiền hàng
-                           ↓
-                     có đạt 100?
-                      ├─ có → trừ 10
-                      └─ không → giữ nguyên
-                           ↓
-                     tiền thanh toán
-```
-
-Hàm `summarize` chịu trách nhiệm tính ba kết quả. Phần ngoài hàm chịu trách nhiệm hiển thị. Cách chia này cho phép sau này đổi báo cáo từ màn hình sang tệp mà không phải viết lại quy tắc giảm giá.
-
-Đây là bài giảng tổng hợp một cách làm. Phần bài tập riêng sẽ giao yêu cầu để bạn tự xây dựng và đối chiếu kết quả; chúng ta chưa trộn yêu cầu luyện tập vào đoạn giải thích này.
-
-## Theo dõi một lần chạy
+Ta đặt phần tính toán trong function:
 
 ```python
 def summarize(prices):
-    subtotal = sum(prices)
-    due = subtotal
-    if subtotal >= 100:
-        due -= 10
-    return len(prices), subtotal, due
+    count = len(prices)
+    total = 0
+    for price in prices:
+        total = total + price
+    payable = total
+    if total >= 100:
+        payable = total - 10
+    return count, total, payable
 
-count, subtotal, due = summarize([30, 20, 50])
-print("Items:", count)
-print("Subtotal:", subtotal)
-print("Due:", due)
-```
-
-```text
-Items: 3
-Subtotal: 100
-Due: 90
-```
-
-Với 30, 20 và 50, tổng là 100. Điều kiện giảm giá đúng nên số phải trả là 90. Hàm trả ba giá trị để nơi gọi gắn nhãn rõ ràng.
-
-## Dữ liệu trùng vẫn có thể là hai món thật
-
-Quy tắc báo cáo đếm mỗi phần tử như một món hàng. Hai món cùng giá 50 phải cho số lượng hai và tổng 100. Ví dụ giữ cả trường hợp rỗng để thấy cùng một hàm có thể xử lý hai hình dạng đầu vào mà không tạo nhánh đặc biệt cho mỗi độ dài.
-
-```python
-def summarize(prices):
-    subtotal = sum(prices)
-    due = subtotal
-    if subtotal >= 100:
-        due -= 10
-    return len(prices), subtotal, due
-
+print(summarize([30, 20, 50]))
 print(summarize([]))
-print(summarize([50, 50]))
 ```
 
 ```text
+(3, 100, 90)
 (0, 0, 0)
+```
+
+`count` đến từ độ dài list; `total` tích lũy từng giá; `payable` chỉ khác `total` khi condition đúng. Function **trả** ba value để code bên ngoài quyết định cách hiển thị. Nó không cần biết dữ liệu được nhập từ đâu.
+
+## Đi qua thuật toán trước khi chạy
+
+Tách yêu cầu thành **input**, **rule** và **output**. Input là list các integer không âm; mỗi element là một món, dù hai giá bằng nhau. Rule là cộng tất cả giá rồi trừ 10 *một lần* nếu tổng từ 100 trở lên. Output của `summarize()` là tuple theo thứ tự `count`, `total`, `payable`. Nói rõ ba phần này giúp bạn tránh đổi thứ tự return hoặc giảm giá ở từng element thay vì trên toàn bộ tổng.
+
+Với `[30, 20, 50]`, `len()` cho 3. `total` bắt đầu bằng 0, rồi thành 30, 50, 100 qua ba lượt. Chỉ sau khi loop kết thúc, condition `total >= 100` mới được kiểm tra; nó đúng nên `payable` là 90. Đặt việc giảm giá trong loop sẽ khiến bạn xử lý một tổng còn đang thay đổi và có thể giảm nhiều lần.
+
+`payable = total` là value mặc định cho trường hợp không giảm. Nhánh `if` chỉ gán lại khi đạt ngưỡng. Vì thế, ở cả hai đường đi, `payable` đã có value trước `return`. Nếu bạn tạo `payable` chỉ trong nhánh `if`, tổng dưới 100 sẽ làm function đọc một name chưa được gán.
+
+Function nhận list đã có, không tự hỏi người dùng bằng `input()`. Phần đọc text, nếu có, thuộc bước gọi function. Nhờ ranh giới này, bạn kiểm tra thuật toán bằng cách đưa thẳng các list nhỏ vào `summarize()` và đối chiếu tuple trả ra. Sau khi return value đúng, mới xem script in từng value thành ba dòng theo yêu cầu của bài code.
+
+## Kiểm tra các ranh giới
+
+List rỗng không chạy thân `for`, nên kết quả là ba số 0. Với tổng 99, `payable` vẫn là 99. Với tổng 100, `payable` thành 90. Nếu có hai giá bằng nhau, list vẫn chứa hai element; đừng biến nó thành set chỉ để bỏ trùng, vì hai element bằng nhau vẫn có thể là hai món riêng.
+
+Trong bài code trên trang, phần đọc input đã được chuẩn bị sẵn. Bạn chỉ cần hoàn thiện `summarize()` và in đúng ba dòng. Hãy viết phép tính trước, thử trường hợp rỗng và đúng ngưỡng, rồi mới dùng các ca khác. Một kết quả đúng cho ví dụ công khai chưa đủ để chứng minh function xử lý đúng toàn bộ quy tắc.
+
+Hãy chuẩn bị bộ ca kiểm tra có lý do. `[]` phải trả `(0, 0, 0)` vì không có lượt cộng và không đạt ngưỡng. `[99]` trả `(1, 99, 99)`; `[100]` trả `(1, 100, 90)` vì đúng boundary được giảm. `[50, 50]` trả `(2, 100, 90)` vì hai element bằng nhau vẫn là hai món. Mỗi ca kiểm tra một điểm khác nhau của contract.
+
+**Tự kiểm tra:** `[40, 60, 10]` cho `(3, 110, 100)`: ba element, tổng 110, trừ 10 đúng một lần. Nếu code trả 90, có thể bạn đã trừ hai lần; hãy xem discount được áp dụng ở đâu. Nếu code trả count 2 cho `[50, 50]`, có thể bạn đã bỏ phần tử trùng; hãy giữ list và dùng `len()` như đề bài. Đừng sửa output mẫu để che lỗi trong phép tính; lần theo nơi contract bị vi phạm.
+## Biến thể: thử ngay hai phía ngưỡng
+
+Giữ nguyên function, đổi input để kiểm tra rule ở `99`, `100` và trường hợp có hai giá trùng. Mỗi ca có lý do riêng:
+
+```python
+def summarize(prices):
+    total = sum(prices)
+    payable = total - 10 if total >= 100 else total
+    return len(prices), total, payable
+
+for prices in [[99], [100], [50, 50]]:
+    print(summarize(prices))
+```
+
+```text
+(1, 99, 99)
+(1, 100, 90)
 (2, 100, 90)
 ```
 
-Tuple đầu có ba số 0. Tuple sau có hai món, tổng 100 và tiền thanh toán 90. Nếu dùng set để loại giá trùng trước khi tính, ta sẽ làm mất một món. Kiểm tra dữ liệu đôi khi nhằm bảo vệ ý nghĩa của cấu trúc, không chỉ phép toán.
+`sum(prices)` là built-in tính tổng; nó trả `0` cho list rỗng. Dạng viết gọn này tương đương loop cộng ở ví dụ chính, nhưng khi mới học hãy giữ loop nếu cần thấy mỗi bước. Hai món giá 50 vẫn là hai element, dù giá bằng nhau.
 
-## Đọc báo cáo theo luồng dữ liệu
+## Ba lỗi làm sai contract
 
-`sum(prices)` tính tổng và `len(prices)` đếm số mục. Ban đầu `due` nhận cùng giá trị với `subtotal`. Nếu tổng đạt ngưỡng, chỉ `due` được gán kết quả sau giảm. Nhờ giữ `subtotal`, báo cáo vẫn có thể cho biết giá trước giảm.
+**Giảm giá ngay trong loop.** Quy tắc nói trừ 10 một lần sau khi có tổng cuối, không phải mỗi khi tổng tạm đạt ngưỡng:
 
-Dòng `return len(prices), subtotal, due` trả một tuple ba phần. Nơi gọi dùng `count, subtotal, due = ...` để tách chúng vào ba tên tương ứng. Đây là cách áp dụng tuple và phép tách đã học, không phải hàm trả qua ba đường độc lập.
+```python
+total = 0
+for price in [60, 40, 20]:
+    total += price
+    if total >= 100:
+        total -= 10
+print(total)
+```
 
-Với `[30, 20, 50]`, có ba món, tổng 100 và tiền thanh toán 90. Nhãn ở phần in giúp người đọc phân biệt ba số. Trong bài chấm tự động, đề có thể yêu cầu chỉ in số trên ba dòng; quy tắc tính không thay đổi, chỉ cách trình bày thay đổi.
+```text
+100
+```
 
-## Những trường hợp định nghĩa chất lượng của báo cáo
+Tổng đúng là 120, payable đúng là 110. Code sai trừ ở lượt thứ hai rồi tiếp tục cộng, đến lượt cuối lại trừ. Sửa bằng cách hoàn tất loop trước, sau đó tính `payable` một lần.
 
-Đơn rỗng không có phần tử nhưng vẫn phải có báo cáo hợp lệ. Đơn tổng 99 không được giảm; tổng 100 được giảm. Đơn có hai giá giống nhau không được loại trùng bằng set, vì việc loại trùng sẽ làm mất món đã mua. Mỗi lựa chọn cấu trúc dữ liệu đều phải bảo toàn ý nghĩa của công việc.
+**Chỉ tạo payable trong nhánh giảm.** Tổng dưới ngưỡng làm name chưa có value:
 
-Bản này giả định đầu vào đã là các giá hợp lệ. Nó chưa đọc tệp, xử lý dòng lỗi hay lưu kết quả lâu dài. Các nhu cầu ấy sẽ được bổ sung trong Intermediate với cùng nguyên tắc tách đầu vào, xử lý và đầu ra.
+```python
+def summarize(prices):
+    total = sum(prices)
+    if total >= 100:
+        payable = total - 10
+    return payable
 
-Điều bạn đã kết hợp không chỉ là vài cú pháp. Bạn đã biến một yêu cầu thành dữ liệu đầu vào rõ ràng, một quy tắc tính có thể kiểm tra và một kết quả có thể sử dụng tiếp. Đó là nền tảng để chương trình lớn lên mà vẫn giải thích được.
+print(summarize([20]))
+```
+
+```text
+UnboundLocalError: cannot access local variable 'payable' where it is not associated with a value
+```
+
+Sửa bằng `payable = total` trước `if`, rồi gán lại khi được giảm. Hoặc dùng một `else` gán value cho đường dưới ngưỡng.
+
+**Biến list thành set để “làm sạch” giá trùng.** Hai món có cùng giá vẫn là hai món riêng:
+
+```python
+prices = [50, 50]
+print(len(set(prices)), sum(set(prices)))
+```
+
+```text
+1 50
+```
+
+Sửa bằng `len(prices)` và `sum(prices)` trên list gốc. Set dùng để đếm value khác nhau, không phù hợp khi mỗi lần xuất hiện là một món hàng.
+
+## Trường hợp biên
+
+Theo contract, giá phải là integer không âm. Ví dụ này chưa tự chặn `-5` hoặc string; nếu input đến từ người dùng, bước đọc cần conversion và validation trước khi gọi `summarize`. List rỗng cho `(0, 0, 0)`. Tổng đúng `100` được giảm vì dùng `>=`, còn `99` không. Output tuple của function khác ba dòng hiển thị trên trang; caller phải giải nén `count, total, payable` rồi in đúng format yêu cầu.
+
+## Tóm tắt
+
+- Xác định input, rule và output trước khi viết project.
+- Cộng toàn bộ giá trước, rồi áp dụng discount đúng một lần.
+- Tạo payable cho cả đường đạt và không đạt ngưỡng.
+- Giữ list khi phần tử trùng vẫn có ý nghĩa riêng.
+- Test input rỗng, ngay dưới và đúng tại ngưỡng.
+
+Bạn đã hoàn thành mạch Basic bằng một function có thể kiểm tra độc lập. Phần Intermediate sẽ đưa chương trình ra nhiều file, đọc dữ liệu từ file và xây dựng các class để tổ chức state cùng behavior.

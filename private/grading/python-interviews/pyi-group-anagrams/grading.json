@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-group-anagrams",
+  "exercises": {
+    "pyi-group-anagrams": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "eat tea tan ate nat bat\n",
+          "expected_stdout": "ate eat tea\nbat\nnat tan\n"
+        },
+        {
+          "stdin": "a\n",
+          "expected_stdout": "a\n"
+        },
+        {
+          "stdin": "abc bca cab xyz zyx\n",
+          "expected_stdout": "abc bca cab\nxyz zyx\n"
+        },
+        {
+          "stdin": "dog god dog\n",
+          "expected_stdout": "dog dog god\n"
+        },
+        {
+          "stdin": "one two three\n",
+          "expected_stdout": "one\nthree\ntwo\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Map each word to the key `''.join(sorted(word))` in a `defaultdict(list)`. Each value is a group; sort inside each group, then sort the groups. O(n\u00b7k log k) for n words of length k."
+      },
+      "explanation_en": {
+        "summary": "Map each word to the key `''.join(sorted(word))` in a `defaultdict(list)`. Each value is a group; sort inside each group, then sort the groups. O(n\u00b7k log k) for n words of length k."
+      }
+    }
+  },
+  "quizzes": {}
+}

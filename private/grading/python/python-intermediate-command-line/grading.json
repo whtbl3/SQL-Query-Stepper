@@ -13,6 +13,10 @@
         {
           "stdin": "sales.csv --output may.json\n",
           "expected_stdout": "sales.csv\nmay.json\n"
+        },
+        {
+          "stdin": "Nova.csv\n",
+          "expected_stdout": "Nova.csv\nreport.json\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng hai lần add_argument. Gọi parse_args với danh sách có sẵn."
+        "summary": "Parser khai báo một positional argument `input_path` và option `--output` có default `report.json`. `parse_args(tokens)` đọc các token đã tách, rồi hai attribute trên `args` chứa đường dẫn nhập và đường dẫn xuất được chọn."
       },
       "explanation_en": {
-        "summary": "Use add_argument twice. Call parse_args with the given list."
+        "summary": "The parser declares required positional `input_path` and optional `--output` with default `report.json`. `parse_args(tokens)` reads the supplied tokens, and the two attributes on `args` hold the selected input and output paths."
       }
     }
   },

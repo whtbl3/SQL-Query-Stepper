@@ -3,8 +3,8 @@
   "course_id": "python",
   "title": "Lập trình Python",
   "title_en": "Python Programming",
-  "description": "Từ chương trình đầu tiên đến xử lý dữ liệu theo luồng.",
-  "description_en": "From your first program to streaming data processing.",
+  "description": "Học Python từ object và built-in types đến OOP, thiết kế interface và concurrency.",
+  "description_en": "Learn Python from objects and built-in types to OOP, interfaces, and concurrency.",
   "levels": [
     {
       "id": "basic",
@@ -77,20 +77,32 @@
           "order": 1
         },
         {
-          "path": "advanced/02-iteration",
+          "path": "advanced/06-interfaces",
           "order": 2
         },
         {
-          "path": "advanced/03-resources",
+          "path": "advanced/02-iteration",
           "order": 3
         },
         {
-          "path": "advanced/04-decorators",
+          "path": "advanced/03-resources",
           "order": 4
         },
         {
-          "path": "advanced/05-asyncio",
+          "path": "advanced/04-decorators",
           "order": 5
+        },
+        {
+          "path": "advanced/07-patterns",
+          "order": 6
+        },
+        {
+          "path": "advanced/08-concurrency-models",
+          "order": 7
+        },
+        {
+          "path": "advanced/05-asyncio",
+          "order": 8
         }
       ]
     }

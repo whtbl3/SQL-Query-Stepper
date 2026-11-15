@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-longest-common-prefix",
+  "exercises": {
+    "pyi-longest-common-prefix": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "flower flow flight\n",
+          "expected_stdout": "fl\n"
+        },
+        {
+          "stdin": "dog racecar car\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "alone\n",
+          "expected_stdout": "alone\n"
+        },
+        {
+          "stdin": "abc abc abc\n",
+          "expected_stdout": "abc\n"
+        },
+        {
+          "stdin": "ab a\n",
+          "expected_stdout": "a\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Walk the columns of `zip(*words)` while all letters in a column are equal (`len(set(column)) == 1`). Alternatively, the common prefix of `min(words)` and `max(words)` is the answer."
+      },
+      "explanation_en": {
+        "summary": "Walk the columns of `zip(*words)` while all letters in a column are equal (`len(set(column)) == 1`). Alternatively, the common prefix of `min(words)` and `max(words)` is the answer."
+      }
+    }
+  },
+  "quizzes": {}
+}

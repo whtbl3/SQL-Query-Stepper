@@ -519,3 +519,32 @@
 .iv-unit .exercise-hints:empty {
   display: none;
 }
+
+/* Interviews → SQL | Python, under the library's lead. */
+.iv-lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  min-width: 0;
+  margin: 4px 0 14px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+.ui .iv-lang-switch button {
+  height: 30px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-2);
+  font: 600 13px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .iv-lang-switch button:hover {
+  color: var(--color-text);
+}
+.ui .iv-lang-switch button[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}

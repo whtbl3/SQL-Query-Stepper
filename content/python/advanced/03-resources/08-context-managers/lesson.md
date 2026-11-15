@@ -3,11 +3,11 @@ schema_version: 1
 title: "Tạo context manager với contextlib"
 description: "Chạy việc dọn dẹp khi thoát khối with kể cả lúc có lỗi."
 id: python-advanced-context-managers
-order: 8
+order: 12
 status: published
-estimated_minutes: 30
+estimated_minutes: 33
 time_breakdown:
-  reading: 12
+  reading: 15
   practice: 13
   quiz: 5
 prerequisites: ["python-advanced-itertools"]
@@ -16,32 +16,23 @@ runtime_target: CPython 3.12
 
 # Tạo context manager với contextlib
 
-## Mở được tài nguyên mới chỉ là một nửa công việc
+## Mở một thứ thì phải biết lúc nào đóng
 
-Khi mở tệp, giữ một khóa hoặc bắt đầu một phiên làm việc, chương trình thường cần một thao tác kết thúc tương ứng. Nếu đặt lệnh dọn ở dòng cuối và phần xử lý phía trước gây lỗi, dòng cuối ấy có thể không được chạy.
+File, kết nối và một số tài nguyên khác có vòng đời: ta lấy chúng để làm việc rồi cần trả lại, kể cả khi code giữa chừng báo lỗi. `with` diễn đạt ranh giới ấy ngay trong cấu trúc chương trình. Khi đi vào khối, context manager chuẩn bị tài nguyên; khi rời khối, nó dọn dẹp.
 
-Ta đã dùng `with` cho tệp để giải quyết việc này. **Context manager** cung cấp quy tắc khi đi vào và rời khỏi một phạm vi sử dụng. Phần gọi tập trung vào công việc bên trong, còn đối tượng quản lý chịu trách nhiệm chuẩn bị và dọn theo giao thức.
+Một class có thể tự định nghĩa `__enter__` và `__exit__`. Nếu chỉ cần quản lý một đoạn ngắn quanh phần thân, `contextlib.contextmanager` cho phép viết cùng ý tưởng bằng generator. Phần trước `yield` chạy lúc vào; phần sau chạy lúc ra.
 
-```text
-Đi vào with
-     ↓
-Chuẩn bị tài nguyên
-     ↓
-Chạy thân with ── có thể thành công hoặc gây lỗi
-     ↓
-Dọn khi rời phạm vi
-     ↓
-Tiếp tục hoặc truyền lỗi ra ngoài
-```
+## Theo dõi ba thời điểm của `with`
 
-`contextlib.contextmanager` giúp viết một context manager bằng generator. Phần trước `yield` chuẩn bị; tại `yield`, quyền thực thi chuyển sang thân `with`; phần sau xử lý khi thân kết thúc. Generator dùng cho cơ chế này phải yield đúng một lần.
+Một khối `with` có đường vào, phần thân và đường ra. Với context manager dạng class, Python gọi `__enter__` trước phần thân và `__exit__` khi rời khối. `__enter__` có thể trả object cho biến sau `as`; chính object ấy được dùng trong thân khối. Với `@contextmanager`, phần trước `yield` đóng vai trò đường vào, value được `yield` là value gắn cho `as`, và phần sau `yield` đóng vai trò đường ra. Cả hai cách đều diễn đạt cùng một ranh giới sở hữu tài nguyên.
 
-Trong ví dụ, phiên chỉ in `open` và `close` để bạn thấy thứ tự. Chưa có kết nối mạng hay cơ sở dữ liệu thật. Cơ chế cần hiểu là việc dọn vẫn xảy ra khi thân `with` phát sinh `ValueError`.
+Nếu phần thân raise exception, Python vẫn chuyển quyền điều khiển về context manager để dọn dẹp. Trong generator có `try/finally`, khối `finally` chạy rồi exception tiếp tục ra ngoài. Điều này không có nghĩa mọi lỗi đều được chữa: tài nguyên được trả lại, còn caller vẫn cần quyết định xử lý lỗi công việc. Với context manager dạng class, `__exit__` nhận thông tin exception và có thể trả truthy để chặn nó; hãy làm điều đó chỉ khi việc chặn lỗi là một phần rõ ràng của contract.
 
-## Theo dõi một lần chạy
+## `finally` giữ lời hứa dọn dẹp
 
 ```python
 from contextlib import contextmanager
+
 @contextmanager
 def session():
     print("open")
@@ -50,60 +41,147 @@ def session():
     finally:
         print("close")
 
-try:
-    with session():
-        raise ValueError("bad record")
-except ValueError:
-    print("handled")
+with session():
+    print("work")
 ```
 
 ```text
 open
+work
 close
-handled
 ```
 
-Ví dụ in open rồi giao quyền chạy cho thân with ở yield. Thân khối báo lỗi, finally in close, sau đó except bên ngoài in handled. Thứ tự này cho thấy dọn dẹp hoàn tất trước lúc nơi gọi xử lý lỗi.
+`yield` chuyển quyền điều khiển cho thân khối `with`. Khi khối kết thúc, code trong `finally` chạy. Nếu thân khối raise exception, `finally` vẫn chạy trước khi exception tiếp tục đi ra ngoài. Đây là lý do không nên đặt việc dọn dẹp chỉ sau một lời gọi có thể thất bại mà không có `finally`.
 
-## Giá trị sau as do context manager cung cấp
+## Context manager không tự nuốt lỗi
 
-Một context manager có thể vừa quản lý vòng đời vừa đưa cho thân `with` đối tượng cần sử dụng. Trong phiên bản generator, giá trị ấy nằm sau `yield`. Đoạn minh họa chỉ dùng tên tài nguyên để tập trung vào luồng điều khiển.
+Trong ví dụ trên, `session` không bắt và bỏ exception. Nó chỉ bảo đảm `close` được in trước khi lỗi tiếp tục. Một context manager có thể chọn xử lý lỗi, nhưng điều đó phải là quyết định rõ ràng; im lặng nuốt lỗi dễ làm người gọi tưởng công việc đã thành công.
+
+`with open(...)` dùng đúng cơ chế này để đóng file. Khi tự viết context manager, hãy hỏi tài nguyên được lấy ở đâu, phần nào cần chạy chắc chắn khi ra khỏi khối, và ai chịu trách nhiệm xử lý lỗi. Ba câu hỏi ấy quan trọng hơn việc thuộc lòng decorator hay special method.
+
+## Sở hữu tài nguyên phải có một nơi rõ ràng
+
+Một file được mở trong `with open(...)` sẽ được đóng khi khối kết thúc. Nếu bạn trả file object ra ngoài và cố đọc sau khối, bạn đang dùng nó sau thời hạn sống. Tương tự, một generator lười đọc file có thể được tạo bên trong khối nhưng chỉ bắt đầu đọc sau khi file đã đóng. Khi thiết kế function trả dữ liệu từ tài nguyên, hãy quyết định function sẽ trả một kết quả đã đọc xong, hay trả một iterator mà caller phải dùng trong ranh giới đang mở. Cả hai đều hợp lý nếu ownership rõ.
+
+Với nhiều tài nguyên, thứ tự dọn dẹp cũng quan trọng. Các context manager lồng nhau đóng theo chiều ngược với lúc mở. Nếu kết nối được mở trước transaction, transaction phải kết thúc trước rồi kết nối mới đóng. Cấu trúc `with` cho thấy thứ tự ấy bằng indentation, giúp người đọc kiểm tra vòng đời dễ hơn nhiều dòng `close()` rải rác.
+
+## Dọn dẹp không chỉ là đóng file
+
+Context manager còn có thể khôi phục trạng thái tạm thời, giải phóng lock, kết thúc transaction hoặc ghi thời gian thực hiện. Điểm chung là có một cặp hành động phải bao quanh phần thân, kể cả khi phần thân không thành công. Tuy nhiên, một `@contextmanager` phải `yield` đúng một lần trên đường chạy bình thường; nếu không, `with` không có điểm để giao quyền điều khiển cho phần thân.
+
+Tự kiểm tra: nếu thay `print("work")` bằng một lệnh raise lỗi, `"close"` vẫn xuất hiện trước khi exception đến caller. Lý do là `finally` chạy trong đường ra của `with`; nó bảo đảm dọn dẹp nhưng không xử lý lỗi thay caller.
+## Biến thể: lỗi trong body vẫn chạy cleanup
+
+Bọc caller bằng `try/except` để quan sát thứ tự rõ mà không làm ví dụ kết thúc bằng traceback:
 
 ```python
 from contextlib import contextmanager
 
 @contextmanager
-def resource():
-    print("enter")
+def session():
+    print("open")
     try:
-        yield "sample"
+        yield "resource"
     finally:
-        print("exit")
+        print("close")
 
-with resource() as name:
-    print("using", name)
+try:
+    with session() as resource:
+        print(resource)
+        raise ValueError("failed")
+except ValueError as error:
+    print(error)
 ```
 
 ```text
-enter
-using sample
-exit
+open
+resource
+close
+failed
 ```
 
-Dòng `using sample` nằm giữa bước vào và bước ra. Tên `name` không phải tên hàm `resource`, mà là giá trị được giao qua `yield`. Với tệp hoặc kết nối thật, giá trị ấy thường là đối tượng có những thao tác mà thân cần gọi trong phạm vi còn hợp lệ.
+Value sau `yield` trở thành `resource` trong thân `with`. Exception đẩy execution ra khỏi thân, `finally` in `close`, rồi caller mới bắt `ValueError` và in `failed`. Cleanup và xử lý lỗi là hai trách nhiệm khác nhau.
 
-## Vì sao yield nằm trong try/finally?
+## Ba lỗi khi tự viết context manager
 
-Khi thân `with` gây lỗi, ngoại lệ được đưa trở lại generator tại điểm `yield`. Nếu chỉ viết lệnh dọn sau `yield` mà không bảo vệ bằng `finally`, luồng lỗi có thể bỏ qua nó. `finally` bảo đảm phần dọn được chạy khi rời khối theo cơ chế ngoại lệ thông thường.
+**Không tới `yield`.** `@contextmanager` cần một điểm giao quyền cho thân `with`:
 
-Vì thế kết quả có thứ tự `open`, `close`, rồi `handled`. Bộ xử lý bên ngoài chỉ nhận lỗi sau khi context manager đã thực hiện phần kết thúc. Nếu bắt lỗi bên trong manager rồi không truyền tiếp, bạn có thể vô tình làm nơi gọi tưởng công việc đã thành công. Chỉ chủ động chặn lỗi khi đó là hành vi đã được thiết kế.
+```python
+from contextlib import contextmanager
 
-## Giao thức bên dưới cú pháp tiện dụng
+@contextmanager
+def session():
+    print("open")
+    if True:
+        return
+    yield
 
-Một lớp context manager có thể định nghĩa `__enter__` và `__exit__`. Giá trị từ `__enter__` được gán cho tên sau `as`; phiên bản generator cung cấp giá trị đó qua `yield value`. `__exit__` còn có thể quyết định chặn ngoại lệ, nên cách viết lớp cần hiểu rõ hợp đồng này.
+with session():
+    print("work")
+```
 
-Dọn tài nguyên không đồng nghĩa với khôi phục mọi tác dụng phụ. Đóng tệp không tự xóa các byte đã ghi; kết thúc một phiên không tự trở thành giao dịch rollback. Nếu cần khả năng phục hồi, công việc phải có thiết kế riêng cho điều ấy.
+```text
+open
+RuntimeError: generator didn't yield
+```
 
-Cơ chế `finally` cũng không phải lời hứa sống sót qua mọi tình huống như tiến trình bị buộc chấm dứt ngay hoặc mất điện. Trong phạm vi thực thi thông thường, nó giúp tránh phụ thuộc vào việc người gọi có nhớ dọn ở từng nhánh hay không.
+Sửa bằng cách bảo đảm đường vào thành công sẽ tới đúng một `yield`. Nếu bước chuẩn bị thất bại, raise exception có ý nghĩa thay vì return lặng lẽ; body không thể chạy khi chưa có resource.
 
-Bài tiếp theo nhìn kỹ dữ liệu đi qua tài nguyên, đặc biệt sự khác nhau giữa văn bản Python và byte trong tệp hoặc trên mạng.
+**`yield` hai lần.** Body của `with` chỉ có một lần vào và một lần ra; generator không được giao thêm resource sau khi body xong:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def session():
+    yield "first"
+    yield "second"
+
+with session() as value:
+    print(value)
+```
+
+```text
+first
+RuntimeError: generator didn't stop
+```
+
+Sửa bằng một `yield`, đặt cleanup phía sau nó trong `finally`. Nếu cần nhiều resources, gom chúng vào một tuple hoặc dùng các context managers lồng nhau.
+
+**Nuốt lỗi của body mà không chủ ý.** Catch rồi `pass` làm caller tưởng work đã thành công:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def session():
+    try:
+        yield
+    except ValueError:
+        print("ignored")
+
+with session():
+    raise ValueError("failed")
+print("after")
+```
+
+```text
+ignored
+after
+```
+
+Nếu context chỉ cần cleanup, dùng `finally` hoặc raise lại sau khi ghi log. Chỉ chặn lỗi khi chính contract của context manager nói nó sẽ xử lý lỗi ấy.
+
+## Trường hợp biên và ownership
+
+Nếu bước lấy resource raise trước `yield`, body `with` không chạy; việc dọn phần đã lấy dở vẫn do context manager chịu trách nhiệm. Nếu body chạy bình thường, `finally` vẫn dọn. Nếu body raise, `finally` dọn rồi lỗi tiếp tục ra ngoài trừ khi bạn chủ ý chặn. Context managers lồng nhau thoát theo thứ tự ngược lúc vào. Với file hoặc lock, không trả object sống ngắn ra ngoài rồi dùng sau `with`; hãy trả data đã xử lý hoặc cho caller dùng iterator trong vòng đời context còn mở.
+
+## Tóm tắt
+
+- `with` cho resource một ranh giới vào, dùng và ra rõ ràng.
+- Với `@contextmanager`, code trước `yield` chuẩn bị; `yield` giao value; `finally` dọn.
+- Cleanup vẫn chạy khi body raise exception.
+- Một context manager dạng generator phải `yield` đúng một lần trên đường thành công.
+- Đừng nuốt lỗi body trừ khi việc xử lý lỗi thuộc contract công khai.
+
+Bài tiếp theo xét một ranh giới dữ liệu khác: encode text thành bytes rồi decode theo UTF-8.

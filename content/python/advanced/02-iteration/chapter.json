@@ -5,9 +5,9 @@
   "title_en": "Iterators, Generators, and itertools",
   "description": "Lấy dữ liệu theo nhu cầu và xử lý theo lô.",
   "description_en": "Pull data as needed and process it in batches.",
-  "order": 2,
+  "order": 3,
   "prerequisites": [
-    "python-advanced-duck-typing"
+    "python-advanced-solid-interfaces"
   ],
   "lessons": [
     "05-iterators",

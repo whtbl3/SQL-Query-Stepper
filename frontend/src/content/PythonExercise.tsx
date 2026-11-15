@@ -1,9 +1,10 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PythonEditor } from "../PythonEditor";
+import { PythonCode } from "../learn/PythonCode";
 import { Inline } from "../learn/bits";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonConsole } from "./PythonConsole";
-import { type PythonGrade, gradePython } from "./adapters";
+import { type PythonGrade, type PythonSolution, getPythonSolution, gradePython } from "./adapters";
 import type { FileLesson, PythonExercise } from "./contract";
 import { type PythonRun, runPythonSession, warmPython } from "./pythonRunner";
 
@@ -104,9 +105,12 @@ export function PythonExerciseRenderer({
   next,
   briefShare = 0.34,
   onResizeBrief,
+  grade: gradeWith,
+  solution: solutionWith,
 }: {
   exercise: PythonExercise;
-  lesson: FileLesson;
+  /** Only its ID and reading language are used: an interview problem passes its own. */
+  lesson: Pick<FileLesson, "id" | "read_in">;
   onSolved?: (exerciseId: string) => void;
   onGraded?: (correct: boolean) => void;
   solved?: boolean;
@@ -114,6 +118,10 @@ export function PythonExerciseRenderer({
   next?: { label: string; go: () => void };
   briefShare?: number;
   onResizeBrief?: (share: number) => void;
+  /** Grades somewhere else than a lesson's exercise (an interview problem). */
+  grade?: (code: string) => Promise<PythonGrade>;
+  /** Fetches the reference program from somewhere else than a lesson's exercise. */
+  solution?: () => Promise<PythonSolution>;
 }) {
   const [code, setCode] = useState(exercise.starter_code);
   const [loading, setLoading] = useState(false);
@@ -122,6 +130,15 @@ export function PythonExerciseRenderer({
   const [checking, setChecking] = useState(false);
   const [grade, setGrade] = useState<PythonGrade | null>(null);
   const [problem, setProblem] = useState("");
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const [answer, setAnswer] = useState<{
+    lessonId: string;
+    exerciseId: string;
+    lang: "vi" | "en";
+    value: PythonSolution;
+  } | null>(null);
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [answerProblem, setAnswerProblem] = useState("");
   // The console: an interactive terminal for Run, and the tests once something is submitted.
   const [tab, setTab] = useState<"console" | "tests">("console");
   // An interactive Run: the lines typed so far, given again each time the program restarts.
@@ -130,6 +147,7 @@ export function PythonExerciseRenderer({
   latest.current = code;
   const exerciseRef = useRef<HTMLElement>(null);
   const example = exercise.public_examples[0];
+  const answerLang = lesson.read_in === "en" ? "en" : "vi";
 
   // Python (about 10 MB the first time, then cached) starts loading as the practice opens.
   useEffect(() => {
@@ -143,6 +161,36 @@ export function PythonExerciseRenderer({
       live = false;
     };
   }, [hidden]);
+
+  useEffect(() => {
+    if (
+      !answerOpen ||
+      (answer?.lessonId === lesson.id &&
+        answer.exerciseId === exercise.id &&
+        answer.lang === answerLang)
+    )
+      return;
+    let live = true;
+    setAnswerLoading(true);
+    setAnswerProblem("");
+    (
+      solutionWith?.() ??
+      getPythonSolution({ lessonId: lesson.id, exerciseId: exercise.id, lang: answerLang })
+    )
+      .then((value) => {
+        if (live)
+          setAnswer({ lessonId: lesson.id, exerciseId: exercise.id, lang: answerLang, value });
+      })
+      .catch((error) => {
+        if (live) setAnswerProblem(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        if (live) setAnswerLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [answerOpen, answerLang, answer, lesson.id, exercise.id, solutionWith]);
 
   const edit = (value: string) => {
     latest.current = value;
@@ -169,7 +217,9 @@ export function PythonExerciseRenderer({
     setProblem("");
     const sent = code;
     try {
-      const result = await gradePython({ lessonId: lesson.id, exerciseId: exercise.id, code });
+      const result = gradeWith
+        ? await gradeWith(code)
+        : await gradePython({ lessonId: lesson.id, exerciseId: exercise.id, code });
       if (latest.current !== sent) return;
       setGrade(result);
       if (result.status !== "unavailable") onGraded?.(result.status === "correct");
@@ -222,9 +272,12 @@ export function PythonExerciseRenderer({
       </header>
       <div className="exercise-brief">
         <div className="exercise-task-panel">
-          <p className="python-brief">
-            <Inline text={exercise.instructions} />
-          </p>
+          {/* A blank line starts a new paragraph (interview problems have several). */}
+          {exercise.instructions.split(/\n\s*\n/).map((paragraph) => (
+            <p key={paragraph} className="python-brief">
+              <Inline text={paragraph} />
+            </p>
+          ))}
           <div className="python-example">
             <div>
               <p className="meta">Example input</p>
@@ -251,6 +304,46 @@ export function PythonExerciseRenderer({
               ))}
             </div>
           )}
+          <div className="python-answer">
+            <button
+              type="button"
+              className="btn btn-quiet btn-small"
+              aria-expanded={answerOpen}
+              aria-controls={`${exercise.id}-answer`}
+              onClick={() => setAnswerOpen((open) => !open)}
+            >
+              {answerOpen ? "Hide answer" : "Show answer"}
+            </button>
+            <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
+              {answerLoading && <p className="meta">Loading answer…</p>}
+              {answerProblem && (
+                <p className="meta" role="alert">
+                  {answerProblem}
+                </p>
+              )}
+              {answer?.lessonId === lesson.id &&
+                answer.exerciseId === exercise.id &&
+                answer.lang === answerLang && (
+                  // As a SQL exercise shows its answer (.exercise-answer): coloured, usable.
+                  <div className="exercise-answer">
+                    <p className="exercise-answer-head">
+                      <span>Answer</span>
+                      <button
+                        type="button"
+                        className="btn btn-quiet btn-small"
+                        onClick={() => edit(answer.value.code)}
+                      >
+                        Use in editor
+                      </button>
+                    </p>
+                    <PythonCode code={answer.value.code} />
+                    <p className="python-answer-explanation">
+                      <Inline text={answer.value.explanation} />
+                    </p>
+                  </div>
+                )}
+            </div>
+          </div>
         </div>
       </div>
       <div
@@ -302,7 +395,7 @@ export function PythonExerciseRenderer({
                       : "Unable to grade"}
                 </strong>
                 <span>
-                  {problem || grade?.message}
+                  {problem || <Inline text={grade?.message ?? ""} />}
                   {status === "incorrect" && " Fix your program and submit again."}
                 </span>
               </output>

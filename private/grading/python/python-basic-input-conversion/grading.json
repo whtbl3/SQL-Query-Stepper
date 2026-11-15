@@ -13,6 +13,10 @@
         {
           "stdin": "-5\n5\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "0\n5\n",
+          "expected_stdout": "5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "`input()` trả chuỗi. Chuyển mỗi dòng bằng `int()` trước khi cộng."
+        "summary": "Hai lời gọi `input()` ban đầu trả string. `int(first)` và `int(second)` đổi chúng thành integer trước phép `+`, nên chương trình cộng số thay vì nối hai chuỗi."
       },
       "explanation_en": {
-        "summary": "`input()` returns text. Convert each line with `int()` before adding."
+        "summary": "The two `input()` calls first return strings. `int(first)` and `int(second)` convert them to integers before `+`, so the program adds numbers instead of joining two strings."
       }
     }
   },

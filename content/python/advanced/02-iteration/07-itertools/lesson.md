@@ -3,11 +3,11 @@ schema_version: 1
 title: "Nối, lấy một phần và chia lô với itertools"
 description: "Kết hợp các nguồn và chia dữ liệu mà chỉ lấy mục khi cần."
 id: python-advanced-itertools
-order: 7
+order: 11
 status: published
-estimated_minutes: 30
+estimated_minutes: 33
 time_breakdown:
-  reading: 12
+  reading: 15
   practice: 13
   quiz: 5
 prerequisites: ["python-advanced-generators"]
@@ -16,75 +16,131 @@ runtime_target: CPython 3.12
 
 # Nối, lấy một phần và chia lô với itertools
 
-## Dùng lại những thao tác duyệt thường gặp
+## Làm việc với iterator mà không gom hết dữ liệu
 
-Khi xử lý nhiều nguồn, bạn thường lặp lại ba việc, nối các mục từ nhiều nơi, xem một phần đầu và gom thành nhóm nhỏ. Có thể tự viết vòng lặp cho từng việc, nhưng nhiều đoạn sẽ chỉ quản lý vị trí và đếm số mục thay vì thể hiện ý nghĩa công việc.
+`itertools` cung cấp những công cụ nhỏ để kết hợp iterables. Chúng thường tạo iterator mới, nên ta có thể ghép các bước xử lý mà chưa dựng một list chứa toàn bộ kết quả. Ba công cụ dễ đọc đầu tiên là `chain`, `islice` và `batched`.
 
-`itertools` cung cấp các công cụ ghép iterator. Trong bài này, `chain` nối nguồn theo thứ tự, `islice` lấy một đoạn theo vị trí và `batched` gom các mục thành tuple theo kích thước lô. `batched` có trong Python 3.12, đúng phiên bản mục tiêu của gói học.
+`chain(a, b)` lần lượt đưa ra element từ `a`, rồi `b`. `islice(source, n)` chỉ lấy tối đa `n` element đầu. `batched(source, n)` gom các element liên tiếp thành tuple, mỗi tuple tối đa `n` element; lô cuối có thể ngắn hơn.
 
-```text
-["A", "B"] + ["C", "D", "E"]
-        ↓ chain, chưa ghép thành list mới
-Luồng A → B → C → D → E
-        ↓ islice(..., 2)
-Xem trước A, B; luồng gốc còn C, D, E
-```
-
-Điểm cần thấy là việc xem trước cũng tiêu thụ nguồn. Không có con mắt đứng ngoài iterator để nhìn mà không làm nó tiến. Nếu cần xử lý lại phần đã xem, bạn phải giữ phần đó rồi ghép trở lại hoặc chọn một thiết kế nguồn khác.
-
-Ví dụ lưu hai mục đầu vào `preview`, sau đó dùng `chain(preview, stream)` để luồng xử lý cuối vẫn có đủ A đến E. Việc giữ bộ nhớ chỉ dành cho phần xem trước có giới hạn.
-
-## Theo dõi một lần chạy
+## Theo dõi một pipeline nhỏ
 
 ```python
 from itertools import batched, chain, islice
-first = ["A", "B"]
-second = ["C", "D", "E"]
-stream = chain(first, second)
-preview = list(islice(stream, 2))
-print("Preview:", preview)
-for batch in batched(chain(preview, stream), 2):
-    print(batch)
+
+codes = chain(["A", "B"], ["C", "D", "E"])
+first_four = islice(codes, 4)
+print(list(batched(first_four, 2)))
 ```
 
 ```text
-Preview: ['A', 'B']
-('A', 'B')
-('C', 'D')
-('E',)
+[('A', 'B'), ('C', 'D')]
 ```
 
-islice lấy A và B từ stream. Lúc này stream tiếp tục ở C. Ví dụ dùng chain lần nữa để đưa hai mục đã xem vào đầu luồng xử lý. Kết quả có các lô A B, C D và E.
+`chain` nhìn hai nguồn như một dãy. `islice` dừng sau bốn element, nên `batched` tạo hai lô. Nếu bỏ `islice`, lô cuối sẽ là `('E',)`.
 
-## Groupby gom các đoạn liền nhau
+## Mỗi bước chỉ kéo dữ liệu khi cần
 
-Tên `groupby` dễ làm người mới nghĩ mọi giá trị giống nhau trong nguồn sẽ được gom chung. Ví dụ đặt A ở hai đoạn cách nhau bởi B để lộ đúng quy tắc. Ta chuyển từng nhóm thành list ngay khi đang đọc nhóm đó.
+Hãy đọc pipeline từ nơi kết quả được tiêu thụ ngược về nguồn. `list(...)` yêu cầu từng tuple từ `batched`; `batched` xin element từ `islice`; `islice` xin element từ `chain`; `chain` lần lượt đọc hai list. Không bước nào cần tạo list trung gian cho toàn bộ dãy. Đây là **pull model**: consumer kéo value qua các bước. Khi `islice` đủ bốn element, nó không hỏi thêm, nên `"E"` còn nằm trong `codes`. Lần `next(codes)` sau đó mới lấy `"E"`.
+
+`islice` trên iterator không giống slicing của list. `values[:4]` tạo một list mới từ một sequence có index; `islice(values, 4)` trả iterator và chỉ tiêu thụ khi được duyệt. Nếu source không hỗ trợ index, `islice` vẫn hoạt động. Nhưng bạn không thể lấy lại những element đã bị bỏ qua hoặc đã tiêu thụ chỉ bằng cách gọi `islice` thêm lần nữa trên cùng cursor. Vị trí của nguồn là phần state phải theo dõi.
+
+## Iterator đã đọc thì không quay lại
+
+Các công cụ này thường tiêu thụ nguồn khi ta duyệt. Trong ví dụ, `codes` đã đi qua bốn element. Nếu tiếp tục gọi `next(codes)`, value còn lại là `"E"`. Điều này khác với việc tạo một list mới và duyệt lại từ đầu.
+
+Khi ghép nhiều bước, hãy lần theo thứ tự: nguồn nào tạo value, bước nào lọc hoặc giới hạn, bước nào nhóm chúng. Việc chia lô không tự làm các tác vụ chạy đồng thời. Nó chỉ giới hạn số element được đưa vào một lượt xử lý; cách điều phối task sẽ được học trong phần concurrency.
+
+## Batch là ranh giới số lượng
+
+`batched(source, 2)` đưa ra tuple có tối đa hai element. Từ “tối đa” quan trọng: lô cuối có thể chỉ có một element. Nếu một API downstream yêu cầu đúng hai item mỗi lô, bạn phải quyết định xử lý phần dư: giữ lại, bỏ đi hay báo lỗi. `batched` trong Python 3.12 không tự kiểm tra tính đầy đủ của mọi lô. Bài này chạy trên CPython 3.12; nếu thử với Python cũ hơn, hãy kiểm tra version vì tool này được thêm gần đây.
+
+Batching có thể giảm số lần gọi một operation nhận nhiều item, nhưng nó không tự tăng tốc công việc tính toán. Chia một triệu record thành các tuple không làm CPU chạy song song. Cũng không làm lỗi của một record biến mất. Nó chỉ tạo ranh giới rõ để bạn đưa một nhóm vào bước xử lý sau. Ở một pipeline thật, kích thước batch nên dựa vào giới hạn memory, giới hạn API, hoặc chi phí xử lý mỗi nhóm.
+
+## Đặt giới hạn trước nguồn vô hạn
+
+`chain` có thể nối một nguồn vô hạn với nguồn sau nó. Nếu nguồn đầu không bao giờ kết thúc, nguồn thứ hai sẽ không bao giờ được đọc. `islice` giúp giới hạn số value nhưng cũng có nghĩa những value sau giới hạn không xuất hiện trong kết quả. Khi viết pipeline, hãy xác định điều kiện dừng ở đâu. Nếu không có điều kiện ấy, `list(...)` trên một iterator vô hạn sẽ tiếp tục gom dữ liệu đến khi cạn tài nguyên.
+
+Tự kiểm tra: sau ví dụ, `list(first_four)` là `[]` vì iterator giới hạn đã hết; `next(codes)` trả `"E"`; thêm một lần `next(codes, "done")` trả `"done"`. Mỗi bước tiêu thụ đúng một phần của nguồn, không tạo lại dãy ban đầu.
+## Biến thể: lấy phần dư của nguồn
+
+`islice` đọc đúng phần mà consumer yêu cầu, nên phần sau giới hạn vẫn nằm trong source iterator:
 
 ```python
-from itertools import groupby
+from itertools import chain, islice
 
-for key, group in groupby(["A", "A", "B", "A"]):
-    print(key, list(group))
+source = chain(["A", "B"], ["C", "D"])
+print(list(islice(source, 3)))
+print(list(source))
 ```
 
 ```text
-A ['A', 'A']
-B ['B']
-A ['A']
+['A', 'B', 'C']
+['D']
 ```
 
-Có hai nhóm A riêng. Nếu muốn gom tất cả A, cần chọn cách tổ chức dữ liệu khác, chẳng hạn sắp xếp theo khóa khi việc đổi thứ tự phù hợp. Các group iterator còn dùng chung nguồn phía sau; hãy tiêu thụ hoặc lưu nhóm cần giữ trước khi chuyển quá xa sang nhóm kế tiếp.
+`list(islice(...))` kéo ba value qua `chain`. `list(source)` tiếp tục từ cursor hiện tại, không tạo lại `chain`. Nếu nguồn là list, việc duyệt list mới có thể bắt đầu lại; iterator đã tiêu thụ thì không.
 
-## Lô cuối không nhất thiết đủ kích thước
+## Ba lỗi khi dựng pipeline
 
-Chia năm mục thành lô hai tạo `('A', 'B')`, `('C', 'D')` và `('E',)`. Lô cuối ngắn hơn là hành vi bình thường của `batched` trong Python 3.12. Nếu công việc bắt buộc mọi lô đủ mục, bạn phải định nghĩa cách xử lý phần dư. Kích thước lô phải là số nguyên dương phù hợp API.
+**Chia batch với kích thước zero.** Không thể lấy một nhóm gồm tối đa zero element mà vẫn tiến qua nguồn:
 
-`islice` hoạt động bằng cách tiến trên iterator chứ không nhảy ngẫu nhiên như truy cập vị trí trong list. Bỏ qua nhiều mục đầu vẫn phải tiêu thụ chúng. Nó cũng không cung cấp cách lấy chỉ số âm từ cuối một luồng chưa biết độ dài.
+```python
+from itertools import batched
 
-## Biết thêm công cụ mà không học thuộc cả danh mục
+print(list(batched(["A", "B"], 0)))
+```
 
-`pairwise` tạo các cặp mục kế tiếp, hữu ích khi so hai lần đo liên tiếp. `accumulate` cung cấp các kết quả tích lũy theo từng bước. `groupby` gom những mục có khóa giống nhau **liền kề**, không tự gom mọi mục cùng khóa đang rải rác trong nguồn. Nếu muốn nhóm toàn cục, cần tổ chức thứ tự hoặc dùng cách tổng hợp khác.
+```text
+ValueError: n must be at least one
+```
 
-`tee` tạo các iterator để tiêu thụ độc lập về mặt giao diện, nhưng có thể phải đệm dữ liệu khi một bên chạy xa hơn bên kia. Nó không phải cách nhân đôi một nguồn không mất bộ nhớ. Các nguồn vô hạn như `count` cần được giới hạn khi dùng trong công việc hữu hạn; chuyển chúng trực tiếp thành list sẽ không hoàn thành.
+Sửa thành size dương, chẳng hạn `batched(values, 2)`. Validate size ở ranh giới nhận input để message gắn được với option hoặc field của chương trình.
 
-Không cần nhớ mọi hàm trước khi dùng. Hãy nhận ra bài toán “nối”, “lấy một phần”, “chia lô” rồi tra đúng công cụ và giới hạn của nó. Bài quản lý ngữ cảnh tiếp theo tập trung vào việc bảo đảm tài nguyên được dọn đúng lúc khi những quy trình này kết thúc hoặc gặp lỗi.
+**Duyệt lại cùng `islice`.** Nó là iterator một lượt:
+
+```python
+from itertools import islice
+
+first_two = islice(["A", "B", "C"], 2)
+print(list(first_two))
+print(list(first_two))
+```
+
+```text
+['A', 'B']
+[]
+```
+
+Nếu cần duyệt lại, tạo `islice(...)` mới từ nguồn có thể duyệt lại hoặc giữ result list khi dữ liệu nhỏ. Gọi `list()` lần hai trên cùng iterator không rewind nó.
+
+**Giả định batch cuối luôn đầy.** `batched` trả một tuple ngắn hơn khi số element không chia hết:
+
+```python
+from itertools import batched
+
+for batch in batched(["A", "B", "C"], 2):
+    print(batch, len(batch))
+```
+
+```text
+('A', 'B') 2
+('C',) 1
+```
+
+Nếu operation downstream đòi đúng hai element, hãy xử lý lô cuối riêng, báo lỗi hoặc có quy tắc bổ sung data. Đừng truy cập `batch[1]` mà không kiểm tra size.
+
+## Trường hợp biên và giới hạn
+
+`chain([], [])` cho nguồn rỗng; `islice(source, 0)` cũng không cho value. `batched([], 2)` không tạo batch. Với nguồn vô hạn, `islice(source, n)` là ranh giới hữu hạn trước khi `list()`; nếu `list()` trực tiếp trên nguồn vô hạn, chương trình không tới điểm dừng và memory tăng. `chain` đọc nguồn đầu cho tới khi hết rồi mới sang nguồn sau; nếu nguồn đầu vô hạn, nguồn sau không được chạm tới. `batched` giới hạn số record trong một nhóm nhưng không tự tạo concurrency hay tự xử lý lỗi record.
+
+Khi một pipeline có nhiều lớp iterator, hãy ghi chú rõ bước nào đang tiêu thụ source. Nếu một đồng nghiệp dùng lại cùng source ở nơi khác, kết quả sẽ phụ thuộc vào phần đã bị lấy trước đó. Truyền một factory tạo iterator mới khi mỗi consumer cần lượt duyệt độc lập sẽ làm contract rõ hơn.
+
+## Tóm tắt
+
+- `chain` đưa value từ các nguồn theo thứ tự nguồn.
+- `islice` giới hạn số value được kéo từ iterator mà không tạo list trước.
+- `batched` tạo tuple tối đa `n` element; lô cuối có thể ngắn.
+- Các iterator đã tiêu thụ không tự quay lại đầu.
+- Đặt ranh giới hữu hạn trước `list()` với nguồn có thể vô hạn.
+
+Bài tiếp theo chuyển từ iterator sang tài nguyên: context manager giúp giới hạn thời gian một resource được giữ.

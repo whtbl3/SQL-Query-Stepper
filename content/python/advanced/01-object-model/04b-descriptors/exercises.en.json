@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-descriptors-ex-01",
+      "type": "python_code",
+      "title": "Write a Non-Negative Score Descriptor",
+      "instructions": "The starter attaches `NonNegative` to `Score.points` and reads four integers from stdin: the initial scores of two Score instances, then a new value for each. Complete only `__get__` and `__set__`: read/write through `instance.__dict__[self.storage_name]`; reject a negative value with `ValueError`. The final code prints `rejected` for each negative assignment, then prints the final score of the first and second instance, one value per line. Initial values are non-negative.",
+      "difficulty": "hard",
+      "starter_code": "class NonNegative:\n    def __set_name__(self, owner, name):\n        self.storage_name = \"_\" + name\n\n    def __get__(self, instance, owner):\n        if instance is None:\n            return self\n        # TODO: Read from this instance's __dict__.\n        return None\n\n    def __set__(self, instance, value):\n        # TODO: Reject negative integers and store valid values on the instance.\n        pass\n\n\nclass Score:\n    points = NonNegative()\n\n    def __init__(self, points):\n        self.points = points\n\n\nfirst = Score(int(input()))\nsecond = Score(int(input()))\nfor score, value in ((first, int(input())), (second, int(input()))):\n    try:\n        score.points = value\n    except ValueError:\n        print(\"rejected\")\nprint(first.points)\nprint(second.points)\n",
+      "hints": [
+        "`__set_name__` already created `self.storage_name`; use this key in the instance dict.",
+        "For a negative value, raise before writing so the previous state remains unchanged."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "3\n8\n5\n-1\n",
+      "public_examples": [
+        {
+          "stdin": "3\n8\n5\n-1\n",
+          "stdout": "rejected\n5\n8\n"
+        }
+      ]
+    }
+  ]
+}

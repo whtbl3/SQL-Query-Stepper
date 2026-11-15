@@ -5,9 +5,9 @@ description: "Xác định tên nào được tìm trong hàm."
 id: python-intermediate-scope
 order: 1
 status: published
-estimated_minutes: 26
+estimated_minutes: 37
 time_breakdown:
-  reading: 10
+  reading: 21
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-project-order-summary"]
@@ -16,75 +16,201 @@ runtime_target: CPython 3.12
 
 # Biến cục bộ và phạm vi tên
 
-## Khi nhiều phần chương trình dùng cùng một tên
+Giả sử phần chính của chương trình giữ trạng thái `"draft"` của một báo cáo. Một function cần in thử nhãn `"ready"`, nhưng sau khi gọi xong, phần chính vẫn phải giữ `"draft"`. Nếu bạn cho rằng hai chỗ viết `status` luôn là cùng một name, kết quả này sẽ có vẻ mâu thuẫn. Ta cần biết Python tìm name ở đâu trước khi hỏi nó đang giữ value nào.
 
-Một báo cáo tổng hợp có nhãn `all`, còn hàm tạo báo cáo ngày cần nhãn `daily`. Nếu mọi tên trong chương trình đều dùng chung một nơi, đặt tên trong hàm có thể vô tình sửa dữ liệu mà phần khác đang cần. Chương trình càng lớn, việc tránh trùng mọi tên càng khó.
+Ở Basic, bạn đã truyền data vào function bằng parameter và nhận kết quả qua `return`. Bài này nhìn kỹ phần ít thấy hơn: mỗi lần gọi function có nơi riêng cho những name tạm. Hiểu nơi ấy giúp bạn đọc traceback và dự đoán tác dụng của phép gán, thay vì chỉ chạy code rồi nhìn output.
 
-Python tổ chức việc tìm tên theo **phạm vi**. Tên được gán trong thân hàm thông thường là tên cục bộ của lần gọi đó. Tên ở ngoài các hàm trong tệp thuộc phạm vi mô-đun. Hai phạm vi có thể chứa cùng chữ `label` nhưng liên kết với hai giá trị khác nhau.
+Một name không có nghĩa là một ô chứa value duy nhất trên toàn chương trình. Function tạo ra **local scope** của nó. Khi Python đọc một name trong function, nó tìm ở local scope trước; nếu không thấy, nó tiếp tục tìm ở phạm vi bên ngoài. Quy tắc này giải thích vì sao hai nơi có thể dùng cùng một cách viết mà không cùng thay đổi một value.
+
+## Mô hình tìm name và cú pháp
+
+**Scope** là phạm vi Python dùng để tìm một name. **Global scope** là nơi của các name ở mức module, ngoài function. **Local scope** là nơi của parameter và các name được gán trong một lời gọi function. Với function lồng nhau còn có **enclosing scope** ở function bao quanh. Thứ tự tìm khi *đọc* một name là:
 
 ```text
-Phạm vi mô-đun
-label ──▶ "all"
-
-Lần gọi daily_label()
-label ──▶ "daily"
+Local → Enclosing → Global → Builtins
 ```
 
-Khi đọc `label` trong hàm, Python tìm tên cục bộ trước. Nếu không có, việc tìm có thể tiếp tục qua các phạm vi bao ngoài, phạm vi mô-đun rồi các tên dựng sẵn. Bạn chưa cần thuộc một sơ đồ cho mọi tình huống; trước hết hãy phân biệt tên do hàm quản lý với tên dùng ở cấp tệp.
+Trong `def show(value):`, `value` là local parameter. Nếu thân có `result = value.upper()`, `result` cũng là local name. `return result` gửi object về caller; nó không đưa local name `result` ra global scope. Caller muốn giữ value phải tự gán, chẳng hạn `label = show("draft")`. `print(result)` chỉ hiển thị value, không chuyển nó về caller.
 
-Tham số cũng là tên cục bộ. Điều này giải thích vì sao nhiều hàm đều có thể dùng tên `value` mà không bắt buộc chia sẻ cùng dữ liệu. Phạm vi giúp mỗi phần chương trình có không gian làm việc riêng.
+Việc *gán* có quy tắc khác với việc đọc. Phép gán thông thường trong function tạo hoặc thay local name. Python nhận ra các phép gán trong thân function trước khi chạy từng dòng, nên một dòng đọc nằm trước phép gán vẫn được xem là đọc local name. Đây là nguyên nhân của `UnboundLocalError` ở phần lỗi bên dưới.
 
-## Theo dõi một lần chạy
+## Cùng một name, hai nơi
 
 ```python
-label = "all"
-def daily_label():
-    label = "daily"
-    return label
-print(daily_label())
+label = "outside"
+
+def show():
+    label = "inside"
+    print(label)
+
+show()
 print(label)
 ```
 
 ```text
-daily
-all
+inside
+outside
 ```
 
-Khi daily_label chạy, phép gán tạo tên label ở trong hàm. return tra tên ở đó và trả daily. Sau khi lời gọi kết thúc, print(label) ở ngoài hàm tra tên ở mô-đun và thấy all.
+Trong `show()`, phép gán tạo local name `label`. Dòng `print(label)` bên trong function đọc name ấy. Sau khi lời gọi kết thúc, name bên ngoài vẫn tham chiếu tới `"outside"`. Phép gán trong function không tự sửa name ở ngoài.
 
-## Phạm vi riêng vẫn có thể trỏ đến đối tượng chung
+| Bước | Scope đang chạy | Name được đọc | Value |
+| --- | --- | --- | --- |
+| Trước `show()` | global | `label` ở module | `"outside"` |
+| Trong `show()` | local | `label` của lời gọi | `"inside"` |
+| Sau `show()` | global | `label` ở module | `"outside"` |
 
-Tên tham số nằm trong hàm, nhưng danh sách mà nó tham chiếu có thể do nơi gọi tạo. Đoạn mã thêm một dòng rồi gán lại tham số để đặt hai cơ chế cạnh nhau. Chỉ một trong hai thao tác có thể được nhìn thấy qua tên ngoài hàm.
+Nếu gọi `show()` lần nữa, Python tạo một local scope mới cho lời gọi mới. Lần gọi thứ hai không sử dụng lại local name của lần đầu. Nhờ vậy, function có thể xử lý nhiều input mà không vô tình mang theo những variable tạm của lượt trước.
+
+Nếu bỏ dòng `label = "inside"` trong function, Python không tìm được local `label` và sẽ đọc `label` bên ngoài. Trường hợp có phép gán trong function cần nhìn kỹ hơn: vị trí của phép gán ảnh hưởng đến lần đọc trước nó. Quy tắc ấy được giải thích ở phần tiếp theo.
+
+## Thử ba biến thể trước khi xem lỗi
+
+Biến thể đầu chỉ đọc global `team`; không có phép gán trong function nên Python tìm ra ngoài. Biến thể thứ hai dùng parameter cùng chữ `team`, vì vậy value do caller truyền che global name. Biến thể cuối truyền một list vào function rồi sửa chính list ấy. Chúng trả lời ba câu hỏi khác nhau về scope và object:
 
 ```python
-def update(rows):
-    rows.append("B")
-    rows = ["C"]
-    return rows
+team = "Blue"
+def read_team():
+    print(team)
+def selected_team(team):
+    print(team)
+read_team()
+selected_team("Red")
+print(team)
 
-original = ["A"]
-result = update(original)
-print(original)
-print(result)
+tags = ["first"]
+def add_tag(items):
+    items.append("second")
+add_tag(tags)
+print(tags)
 ```
 
 ```text
-['A', 'B']
-['C']
+Blue
+Red
+Blue
+['first', 'second']
 ```
 
-Danh sách gốc nhận B vì `append` sửa đối tượng dùng chung. Phép gán sang danh sách C chỉ chuyển tên cục bộ; nơi gọi nhận danh sách đó qua `return`. Phân tích một hàm có tác dụng phụ cần theo cả tên lẫn đối tượng, không chỉ hỏi tên nằm ở phạm vi nào.
+`selected_team("Red")` không đổi global `team`. Ngược lại, `add_tag(tags)` làm list đổi vì `items` và `tags` cùng tham chiếu một object. Nếu function cần giữ list gốc, nó phải tạo bản sao trước khi `append`. Scope không tự sao chép data cho bạn.
 
-## Dòng gán có thể ảnh hưởng cách Python hiểu cả thân hàm
+## Name của bạn có thể che builtin
 
-Nếu hàm vừa đọc `label` vừa gán `label` ở một dòng phía sau, Python thông thường xác định `label` là tên cục bộ trong thân đó. Việc đọc trước lúc gán có thể gây `UnboundLocalError`, dù bên ngoài có tên cùng chữ. Đây không phải lỗi do thứ tự tìm tên ngẫu nhiên; nó đến từ quy tắc xác định tên cục bộ.
+Bước tìm name không chỉ xảy ra giữa local và global scope. Nếu bạn gán `len = 3` trong một function, `len(words)` ở function ấy sẽ thử gọi integer 3 và raise `TypeError`; Python không tiếp tục tìm builtin `len` vì đã tìm thấy local name. Tương tự, một global name cũng có thể che builtin trong module. Đây là lý do đặt name cho variable không chỉ là chuyện dễ đọc: một name trùng builtin có thể đổi ý nghĩa của lời gọi ở những dòng sau. Khi thấy lỗi “object is not callable” ở một lời gọi quen thuộc, hãy kiểm tra name ấy đang tham chiếu gì.
 
-Có thể dùng `global` để yêu cầu gán vào tên ở phạm vi mô-đun, nhưng với hàm tính toán, nhận dữ liệu qua tham số và trả kết quả thường dễ theo dõi hơn. Nơi gọi nhìn thấy rõ dữ liệu nào đi vào và kết quả nào đi ra, thay vì phải tìm các thay đổi ẩn ở cấp tệp.
+## Phép gán quyết định cách đọc name
 
-## Tên cục bộ không đồng nghĩa với dữ liệu được sao chép
+Giả sử `label` đã có value ở ngoài, rồi trong function ta đặt `print(label)` trước dòng `label = "inside"`. Nhìn theo thứ tự chạy, dễ nghĩ dòng in sẽ dùng value bên ngoài vì phép gán chưa xảy ra. Python không quyết định scope bằng cách chờ tới từng dòng. Khi phân tích function, nó nhận ra `label` được gán trong thân, nên mọi lần đọc name này trong function đều là local. Lần đọc đầu truy cập local name chưa có value và raise `UnboundLocalError`. Chuyển phép gán xuống cuối cũng không làm lần đọc trở thành global.
 
-Nếu truyền một danh sách vào hàm, tham số cục bộ vẫn có thể tham chiếu danh sách của nơi gọi. `append()` qua tham số ấy sẽ sửa đối tượng dùng chung. Gán lại tham số sang một danh sách mới lại chỉ đổi liên kết cục bộ. Phạm vi quản lý tên; khả năng thay đổi quản lý đối tượng. Hai vấn đề cần được xem riêng.
+Hãy tách chuyện tìm name khỏi chuyện sửa object. `label = "new"` rebind một name để nó tham chiếu object khác. Ngược lại, `items.append("blue")` sửa list object đang được tham chiếu. Nếu caller truyền list đó vào function, caller nhìn thấy item mới dù function không gán lại `items`. Scope trả lời “Python tìm name ở đâu?”; tính mutable trả lời “ai thấy thay đổi của object?”. Hai câu hỏi này khác nhau. Một function có thể chỉ dùng local names nhưng vẫn thay đổi object do caller sở hữu.
 
-Trong ví dụ, hàm trả `daily` còn lệnh in ngoài hàm vẫn đọc `all`. Kết quả cho thấy cùng cách viết tên không có nghĩa là cùng một liên kết. Khi muốn chia sẻ dữ liệu có chủ ý, hãy làm rõ việc đó bằng tham số, giá trị trả về hoặc một đối tượng có trách nhiệm cụ thể.
+## Scope lồng nhau và cách thiết kế function
 
-Bài tiếp theo xem những giá trị được đưa vào hàm và một trường hợp dễ gây bất ngờ, khi giá trị mặc định được nhiều lần gọi dùng chung.
+Python có thể tìm name theo thứ tự local scope, scope của function bao quanh, global scope của module, rồi builtins. Thứ tự ấy thường gọi là **LEGB**. Function bên trong có thể đọc name ở function bên ngoài. Nếu function bên trong được trả về, nó vẫn có thể giữ liên hệ với scope đã tạo ra nó; đó là ý tưởng của **closure**. Tuy nhiên, đọc name ở ngoài không có nghĩa phép gán trong function bên trong sẽ tự sửa name ấy. Phép gán thông thường lại tạo local name, trừ khi bạn khai báo quy tắc khác.
+
+`global` và `nonlocal` cho phép rebind ở scope bên ngoài, nhưng chỗ thay đổi state sẽ khó nhìn hơn. Đối với function tính toán, đưa value qua parameter và trả kết quả bằng `return` thường tạo lời hứa rõ hơn. Khi đọc code, hãy xác định name được gán ở scope nào, object có mutable không, và function trả kết quả hay chỉ in ra. Ví dụ nếu `show()` chỉ `print`, value bên ngoài vẫn như cũ; muốn caller nhận value mới, caller phải dùng kết quả được `return` hoặc chủ ý chia sẻ một mutable object.
+
+## Ba lỗi dễ gặp và cách sửa
+
+Lỗi thứ nhất: bạn thấy global `state` đã có value nên tưởng function sẽ đọc được nó ở dòng `print`. Nhưng phép gán `state` phía sau khiến Python phân loại `state` là local trong cả function:
+
+```python
+state = "draft"
+def publish():
+    print(state)
+    state = "live"
+publish()
+```
+
+```text
+Traceback (most recent call last):
+UnboundLocalError: cannot access local variable 'state' where it is not associated with a value
+```
+
+Truyền value vào bằng parameter và trả value mới làm nguồn data rõ ràng:
+
+```python
+state = "draft"
+def publish(current):
+    print(current)
+    return "live"
+state = publish(state)
+print(state)
+```
+
+```text
+draft
+live
+```
+
+Lỗi thứ hai: local name `code` không tồn tại ở ngoài function, dù function đã chạy:
+
+```python
+def make_code():
+    code = "A1"
+make_code()
+print(code)
+```
+
+```text
+Traceback (most recent call last):
+NameError: name 'code' is not defined
+```
+
+Hãy `return` value rồi gán kết quả ở caller:
+
+```python
+def make_code():
+    code = "A1"
+    return code
+code = make_code()
+print(code)
+```
+
+```text
+A1
+```
+
+Lỗi thứ ba: bạn gán một integer vào name `len`, che built-in function cùng tên. Python đã tìm thấy integer nên không tìm tiếp built-in:
+
+```python
+len = 3
+print(len(["a", "b"]))
+```
+
+```text
+Traceback (most recent call last):
+TypeError: 'int' object is not callable
+```
+
+Đổi name của biến đếm để `len` vẫn là function:
+
+```python
+label_count = 3
+print(len(["a", "b"]))
+print(label_count)
+```
+
+```text
+2
+3
+```
+
+Khi thấy một lời gọi quen thuộc báo “object is not callable”, hãy tìm xem name của function đã bị gán sang object nào. Khi thấy `NameError`, hỏi name được tạo ở scope nào. Với `UnboundLocalError`, kiểm tra mọi phép gán vào name trong thân function, kể cả phép gán nằm sau dòng lỗi.
+
+## Trường hợp biên và giới hạn
+
+Một name giữ `0`, `None` hoặc list rỗng vẫn là name đã được tìm thấy; Python không bỏ qua nó để tìm ở scope khác chỉ vì value “rỗng”. Ngược lại, name chưa từng được gán ở bất cứ scope nào trên đường tìm sẽ gây `NameError`. Local name trỏ tới một list lớn không nhân bản list đó: scope quyết định nơi tìm tham chiếu, không quyết định kích thước object.
+
+Function lồng nhau có thêm enclosing scope. Function bên trong có thể đọc name bên ngoài; nếu được trả về, nó còn có thể giữ liên hệ với scope ấy. Đó là **closure**, sẽ học kỹ ở Advanced. `global` và `nonlocal` cho phép rebind ở scope xa hơn nhưng không nên dùng chỉ để tránh truyền parameter: càng nhiều nơi sửa chung state, càng khó biết value tại một dòng đến từ đâu.
+
+## Ghi nhớ
+
+- Tìm name theo Local → Enclosing → Global → Builtins; nơi gần nhất tìm thấy name được dùng.
+- Parameter và name được gán trong function thường là local của từng lời gọi.
+- Phép gán trong function khiến name được xem là local ngay cả ở dòng đọc trước phép gán.
+- `return` đưa value ra cho caller; `print` chỉ hiển thị, không truyền value về.
+- Scope của name khác với tính mutable của object mà name đang tham chiếu.
+- Name trùng built-in như `len` có thể khiến lời gọi quen thuộc báo `TypeError`.
+
+Ở bài tiếp theo, ta xem function ghép argument với parameter và giữ default value qua nhiều lời gọi. Mô hình “name thuộc lời gọi nào” sẽ giúp bạn hiểu vì sao một default list có thể sống lâu hơn local scope.

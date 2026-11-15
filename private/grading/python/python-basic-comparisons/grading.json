@@ -13,6 +13,10 @@
         {
           "stdin": "14\n",
           "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "100\n",
+          "expected_stdout": "True\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Để ý chữ “ít nhất”. Dùng `>= 15`."
+        "summary": "`int(input())` đổi dòng nhập thành integer trước khi so sánh. Toán tử `>=` tính cả mốc 15, nên điểm 15 cho `True`, còn điểm nhỏ hơn 15 cho `False`."
       },
       "explanation_en": {
-        "summary": "Notice “at least.” Use `>= 15`."
+        "summary": "`int(input())` converts the input line to an integer before comparison. `>=` includes the boundary 15, so a score of 15 prints `True` and a lower score prints `False`."
       }
     }
   },

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-concurrency-models-chapter",
+  "title": "Concurrency: thread, process và asyncio",
+  "title_en": "Concurrency: Threads, Processes, and asyncio",
+  "description": "So sánh ba cách điều phối công việc và chọn cách phù hợp với loại tác vụ.",
+  "description_en": "Compare three ways to coordinate work and match each to a workload.",
+  "order": 7,
+  "prerequisites": [
+    "python-advanced-observer-state"
+  ],
+  "lessons": [
+    "01-concurrency-models"
+  ]
+}

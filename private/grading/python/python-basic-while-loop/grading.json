@@ -13,6 +13,10 @@
         {
           "stdin": "0\n",
           "expected_stdout": "Go\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "1\nGo\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Kiểm tra remaining trước mỗi lượt. Giảm remaining trong thân vòng lặp."
+        "summary": "Điều kiện `remaining > 0` được kiểm tra trước mỗi lượt. Thân loop in số hiện tại rồi giảm 1, nên dãy đếm dừng trước 0; sau khi loop kết thúc, `Go` được in đúng một lần."
       },
       "explanation_en": {
-        "summary": "Check remaining before each pass. Decrease remaining inside the loop."
+        "summary": "`remaining > 0` is checked before each iteration. The loop body prints the current number and subtracts 1, so the countdown stops before zero; after the loop ends, `Go` prints exactly once."
       }
     }
   },

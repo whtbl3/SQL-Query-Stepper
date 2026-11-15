@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-flatten-nested",
+  "exercises": {
+    "pyi-flatten-nested": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[1, [2, [3, 4]], 5]\n",
+          "expected_stdout": "1 2 3 4 5\n"
+        },
+        {
+          "stdin": "[]\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "[[[]]]\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "[[1], [2], [[3]], -4]\n",
+          "expected_stdout": "1 2 3 -4\n"
+        },
+        {
+          "stdin": "[7]\n",
+          "expected_stdout": "7\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Recurse: an integer is yielded as is, a list is flattened by the same function (`yield from flatten(item)`). The depth of recursion is the depth of nesting."
+      },
+      "explanation_en": {
+        "summary": "Recurse: an integer is yielded as is, a list is flattened by the same function (`yield from flatten(item)`). The depth of recursion is the depth of nesting."
+      }
+    }
+  },
+  "quizzes": {}
+}

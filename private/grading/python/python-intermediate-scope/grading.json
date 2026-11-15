@@ -13,6 +13,10 @@
         {
           "stdin": "June\n",
           "expected_stdout": "Report June\nJune\n"
+        },
+        {
+          "stdin": "Nova\n",
+          "expected_stdout": "Report Nova\nNova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng tham số làm đầu vào. Trả chuỗi mới."
+        "summary": "`report(label)` nhận value qua parameter local và tạo string mới bằng f-string; nó không gán lại name `label` bên ngoài. Vì vậy dòng in sau lời gọi vẫn đọc đúng input ban đầu."
       },
       "explanation_en": {
-        "summary": "Use the parameter as input. Return a new string."
+        "summary": "`report(label)` receives the value through a local parameter and builds a new string with an f-string; it does not rebind the outer `label`. The print after the call therefore still reads the original input."
       }
     }
   },

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-descriptors-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "If a descriptor stores a value as `self.value`, what can happen across multiple instances?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Instances share one value on the descriptor."
+        },
+        {
+          "id": "b",
+          "text": "Every instance gets a separate copy of the descriptor."
+        },
+        {
+          "id": "c",
+          "text": "Python moves the value into `instance.__dict__` automatically."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    },
+    {
+      "id": "python-advanced-descriptors-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "When `Score.points` is read through the class, what is passed as `instance` to `__get__`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`None`"
+        },
+        {
+          "id": "b",
+          "text": "A new `Score` instance"
+        },
+        {
+          "id": "c",
+          "text": "The string `\"points\"`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

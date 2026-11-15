@@ -3,11 +3,11 @@ schema_version: 1
 title: "Kết hợp điều kiện với and, or, not"
 description: "Diễn đạt yêu cầu đồng thời, lựa chọn và phủ định."
 id: python-basic-boolean-operators
-order: 12
+order: 13
 status: published
-estimated_minutes: 26
+estimated_minutes: 30
 time_breakdown:
-  reading: 10
+  reading: 14
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-conditionals"]
@@ -16,73 +16,114 @@ runtime_target: CPython 3.12
 
 # Kết hợp điều kiện với and, or, not
 
-## Một quy định thường có nhiều yêu cầu
-
-Điểm đủ cao chưa chắc đã đủ điều kiện tham gia vòng tiếp theo. Quy định có thể yêu cầu người chơi vừa đủ điểm vừa có mặt. Một quy định khác có thể cho phép tham dự khi đạt điểm tối thiểu hoặc có thư mời. Nếu chỉ so điểm, chương trình sẽ bỏ mất một phần quy định.
-
-`and` kết hợp hai yêu cầu cùng phải đúng. `or` cho phép ít nhất một yêu cầu đúng. `not` đảo cách nhìn về một điều kiện, chẳng hạn từ “có mặt” thành “không có mặt”. Trước khi viết mã, hãy diễn đạt câu đầy đủ bằng lời để tránh chọn nhầm phép nối.
-
-Trong ví dụ, `present` và `invited` đã là Boolean. Không cần viết thêm `present == True` để sử dụng chúng trong điều kiện. Các tên này diễn đạt một trạng thái, còn phép so sánh `score >= 15` tạo trạng thái từ con số.
-
-```text
-Đủ điểm? ── đúng ──▶ Có mặt? ── đúng ──▶ Được tham gia
-    │                   │
-   sai                 sai
-    └────────────┬──────┘
-                 ▼
-          Chưa đủ điều kiện
-```
-
-Sơ đồ mô tả `and`. Với `or`, chỉ cần một con đường đủ điều kiện là quyết định có thể được đưa ra; không phải cả hai đều phải đúng.
-
-## Theo dõi một lần chạy
+Một comparison thường chưa đủ để diễn tả điều kiện. Python có `and`, `or` và `not` để kết hợp các truth values. `and` cần cả hai vế đúng; `or` cần ít nhất một vế đúng; `not` đảo một truth value.
 
 ```python
 score = 15
-present = False
-invited = False
+present = True
 print(score >= 15 and present)
-print(score >= 12 or invited)
+print(score >= 20 or present)
 print(not present)
 ```
 
 ```text
+True
+True
 False
-True
-True
 ```
 
-Trong dòng đầu, kết quả bên trái là True và present là False. Cả câu vì thế sai. Ở dòng dự bị, điều kiện điểm đã đúng nên người chơi đủ điều kiện dù không có lời mời.
+Ở đây hai vế đều là Boolean, nên kết quả dễ đọc. Sau này bạn sẽ thấy `and` và `or` có thể trả về chính một operand thay vì luôn tạo `bool`; hãy giữ sự khác biệt ấy trong đầu khi đọc expression có string hoặc list.
 
-## Vế trái có thể bảo vệ một phép tính
+## Đọc từng operator như một yêu cầu
 
-Chia tổng cho số mục chỉ có ý nghĩa khi số mục khác 0. Thứ tự hai vế của `and` giúp chúng ta diễn tả điều kiện cần ấy ngay trước phép chia. Đoạn mã không cần bắt lỗi vì phép chia không được thực hiện khi thiếu điều kiện.
+`and` diễn đạt việc các điều kiện phải cùng đúng; `or` diễn đạt ít nhất một điều kiện đúng; `not` phủ định một truth value. Với ba biểu thức `passed and present`, `passed or present`, `not present`, hãy thử đủ bốn cặp `True`/`False` cho `passed` và `present`. Một bảng nhỏ sẽ cho thấy `and` chỉ đúng ở cặp cùng đúng, còn `or` chỉ sai ở cặp cùng sai. Đó là nền để đọc condition dài mà không phải đoán theo tiếng tự nhiên.
+
+Python ưu tiên `not` trước `and`, rồi mới tới `or`. Dù vậy, dấu ngoặc làm ý định rõ hơn. `passed and (present or excused)` khác với `(passed and present) or excused`: ở expression thứ hai, `excused` đúng có thể khiến toàn bộ expression đúng ngay cả khi `passed` sai. Khi yêu cầu có nhiều điều khoản, hãy viết dấu ngoặc theo quy tắc bạn muốn diễn đạt, rồi thử một trường hợp có khả năng phân biệt hai cách nhóm.
+
+## Python có thể dừng trước vế phải
+
+`and` không cần đọc vế phải nếu vế trái đã sai. `or` không cần đọc vế phải nếu vế trái đã đúng. Cách đánh giá này gọi là **short-circuit**.
 
 ```python
-count = 0
-total = 30
-print(count != 0 and total / count > 10)
-count = 2
-print(count != 0 and total / count > 10)
+denominator = 0
+safe = denominator != 0 and 10 / denominator > 1
+print(safe)
 ```
 
 ```text
 False
-True
 ```
 
-Lần đầu, vế trái sai nên Python dừng đánh giá và trả `False`. Lần sau, vế trái đúng nên phép chia được tính, cho trung bình 15 và kết quả `True`. Đảo thứ tự hai vế sẽ làm mất sự bảo vệ trước trường hợp bằng 0.
+Vế trái sai nên Python không chạy phép chia cho `0`. Đổi `and` thành `or` sẽ thay đổi cả ý nghĩa lẫn thứ tự đánh giá. Khi kết hợp điều kiện, hãy chỉ rõ mỗi vế hỏi điều gì và dự đoán vế nào thật sự được đánh giá. Bài thực hành yêu cầu score đạt ngưỡng **và** trạng thái có mặt là `yes`.
 
-## Python dừng kiểm tra khi đã biết kết quả
+## Short-circuit là một phần của cách chạy
 
-Với `and`, nếu vế trái sai thì cả điều kiện không thể đúng, nên Python không cần tính vế phải. Với `or`, nếu vế trái đúng thì đã đủ để chọn kết quả. Cách đánh giá này gọi là đánh giá ngắn mạch.
+Python đánh giá từ trái sang phải. Với `and`, vế trái false đủ để biết kết quả, nên vế phải không chạy. Với `or`, vế trái true đủ để biết kết quả, nên vế phải không chạy. Điều này cho phép kiểm tra an toàn như `denominator != 0 and total / denominator > 1`. Đảo thứ tự hai vế sẽ không an toàn, vì phép chia có thể được thực hiện trước khi kiểm tra zero. Thứ tự condition vì vậy ảnh hưởng tới hành vi chương trình, không chỉ tới cách đọc.
 
-Điều ấy hữu ích khi vế phải chỉ an toàn trong một số trường hợp. Chẳng hạn `count != 0 and total / count > 10` chỉ chia khi `count` khác 0. Đây không phải hai kiểm tra chạy song song; vế trái bảo vệ phép tính bên phải nhờ đúng thứ tự đánh giá.
+`and` và `or` còn trả về một trong các operands, chứ không luôn tạo `bool`. `"" or "unknown"` trả về string `"unknown"`; `"Maya" or "unknown"` trả về `"Maya"`. Trong condition, Python xét truthiness của value được trả về nên cách viết này vẫn hoạt động. Nhưng nếu bạn cần kết quả đúng type `bool`, hãy dùng comparison rõ ràng hoặc `bool()`.
 
-## Giá trị nào được xem là sai?
+## Giữ điều kiện kiểm chứng được
 
-Trong một điều kiện, Python xem các giá trị như `0`, `""`, `[]` và `None` là sai; số khác 0 và các tập hợp không rỗng thường được xem là đúng. Vì vậy `if names:` có thể kiểm tra danh sách có mục nào hay không. Tuy nhiên, “rỗng” không luôn đồng nghĩa với “dữ liệu lỗi”; hãy đọc điều kiện theo yêu cầu thực tế.
+Với yêu cầu “score từ 15 trở lên và có mặt”, tách thành hai câu hỏi: `score >= 15` và trạng thái có mặt có đúng không. Thử score 14, 15 và 16 với cả hai trạng thái. Nếu một trường hợp sai, kiểm tra từng vế trước khi kiểm tra operator nối chúng. Điều kiện dài thường dễ sửa hơn khi mỗi vế có name diễn tả rõ ý nghĩa và bảng trường hợp biên nhỏ đi kèm.
 
-`and` và `or` trả về một toán hạng, không bắt buộc trả `True` hoặc `False`. Với các toán hạng Boolean trong bài, kết quả là Boolean. Khi gặp `name or "Guest"`, kết quả lại là chuỗi được chọn. Chi tiết này giúp tránh ngạc nhiên khi đọc mã Python khác.
+Đáp án cho trường hợp score: với trạng thái có mặt là `False`, cả 14, 15 và 16 đều cho `False` vì `and` cần cả hai vế đúng. Khi có mặt là `True`, 14 cho `False`, còn 15 và 16 cho `True`. Dấu `>=` nhận đúng boundary 15. Với `passed = False` và `excused = True`, hai cách nhóm ở trên khác nhau: `passed and (present or excused)` vẫn sai, còn `(passed and present) or excused` đúng.
+## Ba lỗi khi ghép conditions
 
-Nếu kết hợp nhiều phép, `not` ưu tiên hơn `and`, và `and` hơn `or`. Dùng ngoặc để làm rõ nhóm điều kiện. Một quy tắc mà bạn khó diễn đạt bằng lời thường cũng khó kiểm tra bằng mã; chia thành các tên có ý nghĩa sẽ dễ đọc hơn nhồi mọi thứ vào một dòng.
+**Đảo thứ tự của guard.** `and` đánh giá từ trái qua phải; phép chia đặt trước guard sẽ chạy trước:
+
+```python
+denominator = 0
+safe = 10 / denominator > 1 and denominator != 0
+print(safe)
+```
+
+```text
+ZeroDivisionError: division by zero
+```
+
+Sửa thành `denominator != 0 and 10 / denominator > 1`. Khi vế trái sai, Python không cần chạy phép chia. Thứ tự này là một phần của cách chương trình an toàn, không chỉ là lựa chọn trình bày.
+
+**Dùng `or` cho yêu cầu đồng thời.** Nếu phải vừa đạt điểm vừa có mặt, một vế đúng không đủ:
+
+```python
+passed = False
+present = True
+print(passed or present)
+print(passed and present)
+```
+
+```text
+True
+False
+```
+
+Sửa bằng `and`. Đọc yêu cầu thành hai mệnh đề riêng rồi hỏi “cả hai” hay “ít nhất một”. Một ví dụ mà hai vế khác nhau sẽ phân biệt hai operator rõ nhất.
+
+**Tưởng `or` luôn trả Boolean.** Với operands không phải Boolean, Python trả lại một operand:
+
+```python
+name = ""
+print(name or "unknown")
+print(type(name or "unknown").__name__)
+```
+
+```text
+unknown
+str
+```
+
+Đây là cú pháp chọn fallback tiện dụng, nhưng result là string. Nếu cần Boolean thực sự, dùng `bool(name)` hoặc comparison như `name != ""`. `and` cũng có thể trả một operand; đừng suy type của result chỉ từ tên operator.
+
+## Ranh giới và thứ tự ưu tiên
+
+`not` chạy trước `and`, còn `and` trước `or`. Dùng dấu ngoặc khi policy có nhiều vế để người đọc thấy cách nhóm. `0`, `""`, `[]` và `None` đều falsey, nhưng có ý nghĩa khác nhau; `value or fallback` sẽ thay cả số `0` hợp lệ bằng fallback. Nếu chỉ `None` nghĩa là thiếu, viết `fallback if value is None else value`. Với `and`, vế phải có thể không chạy; đừng giấu một operation bắt buộc phải thực hiện ở đó rồi mong nó luôn xảy ra.
+
+## Tóm tắt
+
+- `and` cần cả hai điều kiện đúng; `or` cần ít nhất một; `not` phủ định.
+- Python đánh giá từ trái sang phải và có thể bỏ qua vế phải.
+- Đặt guard trước operation có thể lỗi, như phép chia cho zero.
+- Dùng ngoặc để diễn đạt đúng cách nhóm khi có nhiều operator.
+- `and` và `or` có thể trả operand, không luôn trả Boolean.
+
+Bài tiếp theo lặp qua collection bằng `for`, dùng điều kiện để chọn việc làm với từng element.

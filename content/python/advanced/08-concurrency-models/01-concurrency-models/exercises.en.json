@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-concurrency-models-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "def choose_model(workload: str, api: str) -> str:\n    pass  # TODO\n\nworkload = input().strip()\napi = input().strip()\nprint(choose_model(workload, api))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "io\nblocking\n",
+      "public_examples": [
+        {
+          "stdin": "io\nblocking\n",
+          "stdout": "thread\n"
+        }
+      ],
+      "title": "Threads, Processes, and asyncio",
+      "instructions": "Read two lines: workload is `io` or `cpu`, and api is `blocking` or `async`. Write `choose_model`: return `process` for `cpu`; return `thread` for `io` with a `blocking` API; return `asyncio` for `io` with an `async` API. Print exactly one line. Inputs use only these stated values.",
+      "hints": [
+        "Check CPU-bound work first because its choice does not depend on api.",
+        "For I/O, decide based on the available API."
+      ]
+    }
+  ]
+}

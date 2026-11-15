@@ -13,6 +13,10 @@
         {
           "stdin": "12\n0\n",
           "expected_stdout": "12\n"
+        },
+        {
+          "stdin": "0\n5\n",
+          "expected_stdout": "5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "So sánh tên ở dòng gán và dòng in. Dùng `score` ở cả hai chỗ."
+        "summary": "Hai dòng input được đổi thành integer rồi cộng vào `score`. Lời gọi `print(score)` dùng đúng name đã được gán, nên script in tổng một lần và không gây `NameError`."
       },
       "explanation_en": {
-        "summary": "Compare the assignment and output names. Use `score` in both places."
+        "summary": "The two input lines are converted to integers and added into `score`. `print(score)` uses the name that was assigned, so the script prints the sum once without a `NameError`."
       }
     }
   },

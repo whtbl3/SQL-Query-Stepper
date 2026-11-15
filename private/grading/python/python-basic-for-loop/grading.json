@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "0 8 15\n",
+          "expected_stdout": "23\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Khởi tạo tổng trước vòng lặp. Đặt print sau vòng lặp."
+        "summary": "`total` bắt đầu từ 0. Mỗi lượt `for` cộng một `value` vào tổng; dòng `print` nằm sau loop nên chỉ in tổng cuối cùng, kể cả khi list rỗng và loop không chạy lượt nào."
       },
       "explanation_en": {
-        "summary": "Set the total before the loop. Place print after the loop."
+        "summary": "`total` starts at 0. Each `for` iteration adds one `value`, and `print` is after the loop, so it outputs only the final total, including 0 when the list is empty and the loop never runs."
       }
     }
   },

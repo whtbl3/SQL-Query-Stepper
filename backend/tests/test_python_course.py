@@ -49,8 +49,8 @@ def test_three_levels_in_learning_order(index):
         level: sum(1 for lesson in index["lessons"] if lesson["level_id"] == level)
         for level in ("basic", "intermediate", "advanced")
     }
-    assert counts == {"basic": 18, "intermediate": 16, "advanced": 15}
-    assert len(index["chapters"]) == 16
+    assert counts == {"basic": 19, "intermediate": 21, "advanced": 23}
+    assert len(index["chapters"]) == 19
     # Each lesson after the first needs the one before it: the path is one line.
     ids = [lesson["id"] for lesson in index["lessons"]]
     for before, lesson in zip(ids, index["lessons"][1:], strict=False):

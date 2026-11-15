@@ -3,11 +3,11 @@ schema_version: 1
 title: "Nhập dữ liệu và chuyển kiểu"
 description: "Đọc dữ liệu nhập và chuyển chuỗi chữ số sang số nguyên."
 id: python-basic-input-conversion
-order: 6
+order: 7
 status: published
-estimated_minutes: 26
+estimated_minutes: 34
 time_breakdown:
-  reading: 10
+  reading: 18
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-strings"]
@@ -16,68 +16,148 @@ runtime_target: CPython 3.12
 
 # Nhập dữ liệu và chuyển kiểu
 
-## Nhập dữ liệu không đồng nghĩa với hiểu dữ liệu
+`input()` đợi một dòng từ người dùng rồi trả về **string**. Điều này không phụ thuộc vào việc dòng ấy trông như số hay chữ. Vì vậy, `"12"` nhận từ `input()` vẫn là `str` cho tới khi bạn chuyển nó sang một number type.
 
-Nếu mỗi lần đổi điểm bạn đều phải mở mã nguồn và sửa số, người dùng đang làm cả công việc của lập trình viên. Ta muốn giữ nguyên chương trình và cho người dùng cung cấp dữ liệu lúc chạy. Hàm `input()` đáp ứng phần đọc một dòng nhập vào.
+Bạn có thể hỏi người dùng một số lượng rồi cộng thêm ba. Nếu chỉ nhìn màn hình, dòng `12` họ gõ trông giống number literal `12` trong code. Nhưng bàn phím gửi ký tự; `input()` giao lại text. Phép cộng ngay lúc ấy sẽ nối strings hoặc báo lỗi khi trộn với number. Bài này đặt một ranh giới rõ: **đọc text trước, chuyển type sau, rồi mới tính toán**.
 
-Nhưng người dùng có thể gõ `10`, `An` hoặc không gõ gì. Python giữ nội dung ấy dưới dạng chuỗi. Dấu nháy không được người dùng nhập thêm; nó là cách chúng ta biểu diễn chuỗi khi viết mã. Khi người dùng gõ 10, kết quả của `input()` tương đương chuỗi `"10"` trong chương trình.
+## Đường đi của một dòng input
 
-Chương trình tính điểm cần quyết định rằng nội dung vừa đọc phải là số nguyên. `int()` thực hiện phép chuyển này nếu văn bản hợp lệ. Vì vậy ta tách việc đọc, chuyển kiểu và tính toán thành những bước có thể theo dõi.
+Hãy hình dung mỗi bước tạo một object mới:
 
 ```text
-Người dùng gõ 10
-        ↓ input()
-Chuỗi "10"
-        ↓ int(...)
-Số nguyên 10
-        ↓ cộng 5
-Số nguyên 15
+keyboard "12" → input() → str "12" → int("12") → int 12 → 12 + 3 → 15
 ```
 
-Đoạn minh họa dưới đây viết sẵn `"10"` để bạn thấy kết quả mà không cần thao tác nhập. Khi chạy tương tác, thay dòng đầu bằng `raw_score = input()` là chương trình nhận dữ liệu thật.
-
-## Theo dõi một lần chạy
+`input(prompt)` có thể hiển thị một lời nhắc, nhưng value trả về vẫn là string. `int(text)` thử tạo integer từ text; `float(text)` thử tạo floating-point number. Hai lời gọi ấy là **conversion** hoặc **parsing**. Chúng có thể thất bại nếu text không theo định dạng mà constructor chấp nhận. Việc text được parse thành number cũng chưa chứng minh number ấy hợp lệ cho bài toán của bạn.
 
 ```python
-raw_score = "10"
-score = int(raw_score)
-print(score + 5)
+text = "12"
+print(type(text))
+number = int(text)
+print(type(number))
+print(number + 3)
 ```
 
 ```text
+<class 'str'>
+<class 'int'>
 15
 ```
 
-Trong ví dụ, raw_score là dữ liệu giống như một dòng vừa nhập. Hãy theo nó qua ba bước. Ta đọc chữ, chuyển chữ thành số, rồi dùng số trong phép cộng. Khi nhận dữ liệu thật, dòng đầu có thể là raw_score = input().
+`int()` cố tạo integer từ value được đưa vào. `float()` làm điều tương tự cho floating-point number. Việc chuyển type là một bước riêng; Python không tự làm nó chỉ vì bạn dùng dấu `+`.
 
-## Dữ liệu trông giống nhau nhưng phép toán khác nhau
+Theo dõi năm dòng trong ví dụ: dòng đầu gắn `text` với string object. Dòng hai chỉ kiểm tra type và không đổi object. Dòng ba đưa string vào `int()`, rồi gắn `number` với integer kết quả. Dòng bốn xác nhận type của object mới. Dòng cuối cộng hai integers và in `15`. Nếu thay `number` bằng `text` ở dòng cuối, Python sẽ phải cộng `str` với `int` và dừng bằng `TypeError`.
 
-Ở đây cả hai phép tính đều xuất phát từ chữ số 10 và 5. Ta giữ phiên bản văn bản ở dòng đầu, rồi chuyển từng chuỗi thành số ở dòng sau. Nhờ chỉ đổi kiểu, khác biệt trong kết quả trở nên rõ ràng.
+## `input()` chỉ giao lại text
+
+Lời nhắc truyền cho `input()` được hiển thị để người dùng biết cần gõ gì. Khi người dùng nhấn Enter, function trả về phần text đã nhập, không gồm ký tự newline kết thúc dòng. Python không đọc lời nhắc để tự chọn type, và cũng không kiểm tra text có giống một number hay không. Vì thế, `age_text = input("Age: ")` luôn cho một `str` nếu người dùng hoàn tất việc nhập.
+
+Nếu ghép hai string bằng `+`, Python nối text. Với `"12" + "3"`, kết quả là `"123"`, không phải 15. Muốn cộng số, bạn phải chuyển value: `int("12") + int("3")`. Hãy quyết định type cần dùng *sau* khi đọc input và *trước* khi làm phép toán. Đặt name như `age_text` cho bản gốc và `age` cho integer đã chuyển giúp bạn nhìn thấy ranh giới ấy trong code.
 
 ```python
-first = "10"
-second = "5"
+print("12" + "3")
+print(int("12") + int("3"))
+```
+
+```text
+123
+15
+```
+
+Hai dòng có cùng ký tự số trong source, nhưng dòng đầu làm việc với strings, dòng sau làm việc với integers sau conversion. Hãy nhìn dấu nháy và lời gọi `int()` chứ đừng đoán type từ hình dáng của output.
+
+## Đọc rồi chuyển
+
+Đây là một chương trình ngắn nhận hai dòng input, mỗi dòng chứa một integer hợp lệ:
+
+```python
+first = int(input())
+second = int(input())
 print(first + second)
-print(int(first) + int(second))
+```
+
+Nếu hai dòng input là `12` và `3`, chương trình in `15`. Phần trong cùng, `input()`, lấy string; `int(...)` chuyển string ấy thành integer; phép `+` sau đó cộng hai integers. Hãy đọc lời gọi lồng nhau từ trong ra ngoài.
+
+| Bước | `first` | `second` | Điều xảy ra |
+| --- | ---: | ---: | --- |
+| `int(input())` thứ nhất | 12 | chưa có | đọc dòng `12`, chuyển thành `int` |
+| `int(input())` thứ hai | 12 | 3 | đọc dòng `3`, chuyển thành `int` |
+| `print(first + second)` | 12 | 3 | cộng số và in `15` |
+
+Nếu đảo thứ tự hai dòng nhập, `first` và `second` đổi value nhưng phép cộng vẫn cho cùng tổng. Với phép trừ, thứ tự nhập lại quan trọng. Bảng giúp bạn xác định statement nào tiêu thụ dòng input nào thay vì tưởng `input()` đọc toàn bộ text một lần.
+
+## Conversion có điều kiện riêng
+
+`int()` hiểu dấu cộng hoặc trừ và một số khoảng trắng bao quanh text, nên `int(" -7 ")` cho `-7`. Nhưng `int("7.5")` không tự cắt phần thập phân; nó báo `ValueError` vì string ấy không phải cách viết integer hợp lệ. `float("7.5")` phù hợp hơn nếu bạn cần số có phần thập phân. Khi một conversion thất bại, hãy hỏi: text thực tế là gì và constructor đang chờ định dạng nào?
+
+```python
+print(int(" -7 "))
+print(float("7.5"))
+print(int("0"))
 ```
 
 ```text
-105
-15
+-7
+7.5
+0
 ```
 
-Kết quả 105 không phải phép cộng số bị tính sai. Nó là kết quả đúng của yêu cầu ghép chuỗi. Khi một chương trình cho kết quả có vẻ lạ mà không báo lỗi, kiểm tra kiểu đầu vào thường hữu ích hơn sửa ngay công thức tính.
+Đây là ba biến thể của định dạng text, không phải ba lần `input()` thật. `int()` chấp nhận dấu âm và surrounding whitespace; `float()` phù hợp với dấu chấm thập phân; chữ số zero vẫn là một integer hợp lệ. Hãy thử dự đoán type của từng output trước khi chạy.
 
-## Hai dấu cộng có thể mang hai ý nghĩa
+Empty string `""` và string chỉ có space đều không chứa chữ số để `int()` chuyển. Một câu trả lời như `"twelve"` cũng không thể chuyển theo cách ấy. Ở giai đoạn này, bạn có thể quan sát `ValueError` để hiểu giới hạn của conversion. Sau khi học branching và exception handling, chương trình sẽ có cách phản hồi người dùng rõ ràng hơn thay vì dừng.
 
-`"10" + "5"` ghép hai chuỗi thành `"105"`, còn `10 + 5` cộng hai số thành 15. Kiểu của dữ liệu quyết định phép cộng có ý nghĩa nào. Trộn `"10" + 5` gây `TypeError`; Python không tự đoán bạn muốn ghép chữ hay cộng số.
+## Ba lỗi và cách sửa
 
-Ta cũng cần phân biệt `int("10")` với `int("10.5")`. Chuỗi thứ nhất biểu diễn một số nguyên hợp lệ. Chuỗi thứ hai biểu diễn số có phần thập phân nên không được `int()` chấp nhận theo cách đó. `float("10.5")` có thể đọc nội dung ấy thành số dấu phẩy động, nhưng đổi tiếp sang `int` sẽ bỏ phần lẻ về phía 0. Với số lượng vé, âm thầm bỏ phần lẻ có thể che một dữ liệu sai; quyết định chuyển kiểu phải đi cùng ý nghĩa của dữ liệu.
+Một từ tiếng Anh không phải cách viết integer cho `int()`:
 
-## Điều gì xảy ra khi người dùng nhập sai?
+```python
+print(int("twelve"))
+```
 
-`int("An")` gây `ValueError`. Nghĩa là thao tác nhận đúng loại đầu vào là chuỗi, nhưng nội dung không biểu diễn được giá trị cần chuyển. Chương trình hiện tại sẽ dừng nếu không có phần xử lý lỗi. Ở Intermediate, ta sẽ học cách báo lỗi rõ ràng và cho phép xử lý tiếp khi phù hợp.
+```text
+ValueError: invalid literal for int() with base 10: 'twelve'
+```
 
-Trong hệ thống chấm tự động, lời nhắc cũng là nội dung đầu ra. Vì vậy bài tập dùng `input()` không kèm lời nhắc khi đề yêu cầu chỉ in kết quả. Trên máy cá nhân, `input("Nhập điểm: ")` thuận tiện hơn cho người nhập. Hai cách đều trả về chuỗi.
+Đổi input thành text chữ số như `"12"`, hoặc giữ `"twelve"` là string nếu bài toán thực sự cần chữ. Sau này, khi học exceptions, bạn sẽ bắt lỗi nhập sai thay vì để script dừng.
 
-Đến đây, chương trình đã có thể tiếp nhận một giá trị mới mỗi lần chạy. Khi cần giữ nhiều giá trị cùng lúc, chẳng hạn điểm của nhiều lượt, chúng ta sẽ dùng danh sách.
+Một text có dấu chấm thập phân cũng không phải integer literal:
+
+```python
+print(int("7.5"))
+```
+
+```text
+ValueError: invalid literal for int() with base 10: '7.5'
+```
+
+Nếu cần giữ phần thập phân, sửa thành `print(float("7.5"))`. Đừng mặc định `int()` sẽ cắt `.5`; nó không làm vậy với string này. Nếu cần integer theo quy tắc làm tròn, bạn phải định nghĩa quy tắc ấy riêng.
+
+Trộn string với integer bằng `+` lại là lỗi operation, không phải lỗi parse:
+
+```python
+print("12" + 3)
+```
+
+```text
+TypeError: can only concatenate str (not "int") to str
+```
+
+Nếu muốn cộng số, dùng `print(int("12") + 3)`. Nếu muốn nối text, dùng `print("12" + "3")`. Hai cách sửa trả hai ý nghĩa khác nhau; hãy chọn theo câu hỏi của chương trình, đừng chỉ chọn cách không báo lỗi.
+
+## Chuyển type rồi vẫn kiểm tra ý nghĩa
+
+Chuyển thành công chỉ cho biết text có thể biểu diễn number; nó không bảo đảm number phù hợp yêu cầu. `int("-3")` là hợp lệ, nhưng nếu chương trình cần số lượng không âm thì `-3` vẫn phải được kiểm tra riêng. Hãy phân biệt **parse** từ text thành number với **validate** quy tắc của bài toán. Hai bước có thể thất bại vì những lý do khác nhau.
+
+## Trường hợp biên
+
+Nếu không còn dòng nào trong input, `input()` không trả empty string; nó raise `EOFError`. Đó là một lỗi khác với việc người dùng nhấn Enter trên một dòng trống: trường hợp ấy `input()` trả `""`, rồi `int("")` mới gây `ValueError`. Text chỉ chứa spaces cũng không có chữ số để parse. Đọc traceback giúp bạn biết chương trình đã dừng ở `input()` hay `int()`.
+
+## Điều cần nhớ
+
+- `input()` trả string của một dòng, bất kể text trông giống number ra sao.
+- `int()` và `float()` tạo number object từ text hợp lệ; chúng không tự được gọi khi bạn dùng `+`.
+- String `+` nối text, numeric `+` cộng numbers; type của operands quyết định operation.
+- `ValueError` báo conversion thất bại; `TypeError` báo operation không hợp type; `EOFError` báo hết input.
+- Parse thành công không thay validation theo yêu cầu của bài toán.
+
+Bài sau bắt đầu với lists và tuples. Bạn sẽ đặt nhiều value vào một collection, nhưng vẫn cần biết type của mỗi value và operation nào nó hỗ trợ.

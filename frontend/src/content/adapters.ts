@@ -245,6 +245,38 @@ export interface PythonGrade extends GradingFeedback {
   cases: PythonCaseReport[];
 }
 
+export interface PythonSolution {
+  code: string;
+  explanation: string;
+}
+
+/** Fetches the private reference program only when the learner opens the answer. */
+export async function getPythonSolution(input: {
+  lessonId: string;
+  exerciseId: string;
+  lang: "vi" | "en";
+}): Promise<PythonSolution> {
+  const response = await fetch("/api/python/solution", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({
+      lesson_id: input.lessonId,
+      exercise_id: input.exerciseId,
+      lang: input.lang,
+    }),
+  });
+  const result: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = result as { error?: { message?: string } } | null;
+    throw new Error(error?.error?.message ?? "Could not load the answer.");
+  }
+  const answer = result as PythonSolution;
+  if (typeof answer?.code !== "string" || typeof answer.explanation !== "string")
+    throw new Error("The answer response is not valid.");
+  return answer;
+}
+
 /** Grades a Python program on the server, in its sandbox, on the exercise's private cases. */
 export async function gradePython(input: {
   lessonId: string;

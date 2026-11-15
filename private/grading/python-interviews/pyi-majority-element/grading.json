@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-majority-element",
+  "exercises": {
+    "pyi-majority-element": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3 2 3\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "2 2 1 1 1 2 2\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "7\n",
+          "expected_stdout": "7\n"
+        },
+        {
+          "stdin": "-5 -5 4\n",
+          "expected_stdout": "-5\n"
+        },
+        {
+          "stdin": "1 9 1 9 1\n",
+          "expected_stdout": "1\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Boyer\u2013Moore voting: keep a candidate and a count; an equal value adds 1, a different one subtracts 1, and at 0 the next value becomes the candidate. The majority survives every cancellation. O(n) time, O(1) memory."
+      },
+      "explanation_en": {
+        "summary": "Boyer\u2013Moore voting: keep a candidate and a count; an equal value adds 1, a different one subtracts 1, and at 0 the next value becomes the candidate. The majority survives every cancellation. O(n) time, O(1) memory."
+      }
+    }
+  },
+  "quizzes": {}
+}

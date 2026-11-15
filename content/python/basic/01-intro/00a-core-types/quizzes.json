@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-core-types-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "`type(\"42\")` trả về type nào?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`str`"
+        },
+        {
+          "id": "b",
+          "text": "`int`"
+        },
+        {
+          "id": "c",
+          "text": "`float`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-02",
+      "type": "matching",
+      "prompt": "Ghép mỗi value với type của nó.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "`[\"red\"]`"
+        },
+        {
+          "id": "l2",
+          "text": "`(\"red\",)`"
+        },
+        {
+          "id": "l3",
+          "text": "`{\"red\"}`"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "`list`"
+        },
+        {
+          "id": "r2",
+          "text": "`tuple`"
+        },
+        {
+          "id": "r3",
+          "text": "`set`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-03",
+      "type": "multiple_select",
+      "prompt": "Những value nào có type `str`? Chọn tất cả đáp án đúng.",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"42\"`"
+        },
+        {
+          "id": "b",
+          "text": "`'hello'`"
+        },
+        {
+          "id": "c",
+          "text": "`42`"
+        },
+        {
+          "id": "d",
+          "text": "`True`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-04",
+      "type": "true_false",
+      "prompt": "`{}` tạo một empty `set`.",
+      "options": [
+        {
+          "id": "true",
+          "text": "Đúng"
+        },
+        {
+          "id": "false",
+          "text": "Sai"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

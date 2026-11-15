@@ -7,12 +7,16 @@
       "reference_file": "reference_solution.py",
       "cases": [
         {
-          "stdin": "Bình\n",
-          "expected_stdout": "Bình\n"
+          "stdin": "Alice\n",
+          "expected_stdout": "Alice\n"
         },
         {
           "stdin": "\n",
           "expected_stdout": "\n"
+        },
+        {
+          "stdin": "Nova\n",
+          "expected_stdout": "Nova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Mở path trong with. Dùng read trên tệp."
+        "summary": "`write_text()` tạo file tạm từ input, rồi `path.open()` trả file object để `read()` lấy lại nội dung. Khối `with` đóng file sau lần đọc, còn `TemporaryDirectory` dọn thư mục tạm khi khối ngoài kết thúc."
       },
       "explanation_en": {
-        "summary": "Open path with with. Read from the file handle."
+        "summary": "`write_text()` creates a temporary file from input, then `path.open()` provides the file object whose `read()` retrieves the contents. The inner `with` closes the file, and `TemporaryDirectory` cleans up the directory afterward."
       }
     }
   },

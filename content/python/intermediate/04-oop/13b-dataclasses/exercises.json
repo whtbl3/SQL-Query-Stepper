@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-dataclasses-ex-01",
+      "type": "python_code",
+      "title": "Dataclass và field mặc định",
+      "instructions": "Đọc ba dòng title. Hoàn thiện method add() để thêm title vào list titles của đúng instance. Hai title đầu thuộc ReadingList(\"First\"), title thứ ba thuộc ReadingList(\"Second\"). Chương trình in repr của hai instance rồi in kết quả equality với một ReadingList có cùng data. Kể cả title là empty string, vẫn thêm nó như một element.",
+      "difficulty": "medium",
+      "starter_code": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass ReadingList:\n    name: str\n    titles: list[str] = field(default_factory=list)\n\n    def add(self, title):\n        pass  # TODO: append title to this instance's list\n\n\nfirst = ReadingList(\"First\")\nsecond = ReadingList(\"Second\")\nfirst.add(input())\nfirst.add(input())\nsecond.add(input())\nprint(first)\nprint(second)\nprint(first == ReadingList(\"First\", list(first.titles)))\n",
+      "hints": [
+        "default_factory đã tạo list riêng cho từng instance.",
+        "Method add() cần sửa self.titles, không tạo một list cục bộ."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "Atlas\nDune\nHobbit\n",
+      "public_examples": [
+        {
+          "stdin": "Atlas\nDune\nHobbit\n",
+          "stdout": "ReadingList(name='First', titles=['Atlas', 'Dune'])\nReadingList(name='Second', titles=['Hobbit'])\nTrue\n"
+        }
+      ]
+    }
+  ]
+}

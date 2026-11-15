@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-product-except-self",
+  "exercises": {
+    "pyi-product-except-self": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "1 2 3 4\n",
+          "expected_stdout": "24 12 8 6\n"
+        },
+        {
+          "stdin": "-1 1 0 -3 3\n",
+          "expected_stdout": "0 0 9 0 0\n"
+        },
+        {
+          "stdin": "0 0\n",
+          "expected_stdout": "0 0\n"
+        },
+        {
+          "stdin": "5 7\n",
+          "expected_stdout": "7 5\n"
+        },
+        {
+          "stdin": "2 3 0 4\n",
+          "expected_stdout": "0 0 24 0\n"
+        },
+        {
+          "stdin": "3 -1 -1 3 -2 1 3 3 0 -1 2 -1 2 1 1 -1 -2 -3 1 2 2 -3 1 3 3 0 -1 -2 2 0 -2 3 2 3 3 -3 0 1 2 0 3 -3 1 1 1 -1 2 2 1 -1 -3 3 2 -1 -2 1 2 3 0 0 0 -1 -2 3 3 2 1 0 3 3 -3 -3 0 0 -1 1 -3 -1 -2 1 2 0 3 2 3 -2 0 3 -3 -3 0 -1 -2 -1 -1 3 -3 1 -3 1 0 0 2 1 2 3 0 -1 0 -3 3 1 -1 -1 -1 -1 1 3 -1 0 -2 3 2 -2 -2 -1 -2 3 -3 3 3 2 0 1 0 -1 1 -3 -3 2 2 0 1 -3 2 -2 -3 -2 3 -3 -1 2 -1 1 2 0 2 1 1 -2 -3 3 3 -3 1 -1 3 -2 2 -2 -3 -2 1 1 -3 2 -1 -2 -1 -3 1 2 3 1 0 3 3 0 1 -3 -2 -1 2 2 1 -1 0 2 1 1 0 -2 -3 0 -1 0 1 1 2 2 0 1 1 0 0 -2 1 0 0 -3 -3 1 1 -1 -1 -1 -3 -1 1 2 0 2 3 -3 1 2 1 1 2 1 1 -3 -2 3 3 2 1 3 2 3 -3 1 0 -2 -2 3 -3 1 2 -1 -3 2 -3 -1 1 0 0 -2 0 3 -1 1 -2 -2 2 -3 2 -3 -1 2 -3 2 0 3 -1 3 -1 3 -1 2 3 3 -1 0 0 -1 -2 0 3 1\n",
+          "expected_stdout": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "First pass: `out[i]` = product of `nums[:i]`. Second pass from the right, keeping `right` = product of `nums[i+1:]`, multiply it in. O(n) time, no division, so zeros need no special case."
+      },
+      "explanation_en": {
+        "summary": "First pass: `out[i]` = product of `nums[:i]`. Second pass from the right, keeping `right` = product of `nums[i+1:]`, multiply it in. O(n) time, no division, so zeros need no special case."
+      }
+    }
+  },
+  "quizzes": {}
+}

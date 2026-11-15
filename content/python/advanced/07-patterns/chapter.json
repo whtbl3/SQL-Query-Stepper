@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-patterns",
+  "title": "Design patterns trong Python",
+  "title_en": "Design Patterns in Python",
+  "description": "Nhận diện Strategy, Command, Observer và State qua cách object cộng tác.",
+  "description_en": "Recognize Strategy, Command, Observer, and State through object collaboration.",
+  "order": 6,
+  "prerequisites": [
+    "python-advanced-decorators"
+  ],
+  "lessons": [
+    "00-callable-objects",
+    "01-strategy-command",
+    "02-observer-state"
+  ]
+}

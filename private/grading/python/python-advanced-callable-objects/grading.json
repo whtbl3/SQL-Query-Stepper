@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-callable-objects",
+  "exercises": {
+    "python-advanced-callable-objects-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "tag:\n3\nred\nblue\nred\n",
+          "expected_stdout": "1:tag:red\n2:tag:blue\n3:tag:red\n"
+        },
+        {
+          "stdin": "pre-\n1\nhello\n",
+          "expected_stdout": "1:pre-hello\n"
+        },
+        {
+          "stdin": "x\n0\n",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": "\n2\n\nblue\n",
+          "expected_stdout": "1:\n2:blue\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`NumberedLabel.__call__` tăng `count` của chính instance trước khi ghép số thứ tự, prefix và text. Cùng một object `label` được gọi cho mọi dòng input, nên số thứ tự tăng liên tục từ 1."
+      },
+      "explanation_en": {
+        "summary": "`NumberedLabel.__call__` increments that instance’s `count` before joining the number, prefix, and text. The same `label` object handles every input line, so numbering continues from 1."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-callable-objects-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "`__call__` cho instance cú pháp gọi; kiểu argument vẫn phải phù hợp với method.",
+      "explanation_en": "`__call__` gives an instance call syntax; arguments still need to suit the method.",
+      "wrong_option_reasons": {
+        "b": "`callable()` không kiểm tra mọi argument có thể truyền.",
+        "c": "Instance của class có `__call__` cũng có thể gọi được."
+      },
+      "wrong_option_reasons_en": {
+        "b": "`callable()` does not validate every possible argument.",
+        "c": "An instance with `__call__` can be callable too."
+      }
+    }
+  }
+}

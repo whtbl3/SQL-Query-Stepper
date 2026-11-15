@@ -25,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Tính tổng trước rồi xét ngưỡng. Thử đúng 100 và đơn rỗng."
+        "summary": "`sum(prices)` tính subtotal trước khi xét giảm giá. Đơn từ 100 trở lên trừ 10 vào `due`; function trả số item, subtotal và due theo đúng thứ tự in, còn đơn rỗng cho ba giá trị 0."
       },
       "explanation_en": {
-        "summary": "Calculate the subtotal before checking the threshold. Check exactly 100 and an empty order."
+        "summary": "`sum(prices)` computes the subtotal before the discount check. Orders of at least 100 subtract 10 from `due`; the function returns item count, subtotal, and due in print order, while an empty order produces three zeros."
       }
     }
   },

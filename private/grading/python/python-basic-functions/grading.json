@@ -13,6 +13,10 @@
         {
           "stdin": "0\n0\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "0\n5\n",
+          "expected_stdout": "5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Cộng hai tham số. Dùng return trong thân hàm."
+        "summary": "`award` nhận hai argument qua `score` và `bonus`, rồi `return` trả tổng cho nơi gọi. Hai dòng input được đổi thành integer trước khi truyền vào function; `print` in value được trả về."
       },
       "explanation_en": {
-        "summary": "Add the two parameters. Use return in the function body."
+        "summary": "`award` receives its two arguments as `score` and `bonus`, then `return` sends their sum to the caller. Both input lines are converted to integers before the call, and `print` outputs the returned value."
       }
     }
   },

@@ -13,6 +13,10 @@
         {
           "stdin": "  \n",
           "expected_stdout": "end\n"
+        },
+        {
+          "stdin": "\n Nova \nMai\n",
+          "expected_stdout": "Nova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Lọc sau khi strip. Dùng yield cho từng dòng hợp lệ."
+        "summary": "`clean` duyệt từng dòng, dùng `strip` bỏ khoảng trắng và chỉ `yield` value không rỗng. `next(..., \"end\")` tiêu thụ tới value hợp lệ đầu tiên; nếu không có value nào, nó trả `\"end\"` thay vì raise `StopIteration`."
       },
       "explanation_en": {
-        "summary": "Filter after stripping. Yield each valid line."
+        "summary": "`clean` visits each line, removes surrounding whitespace with `strip`, and yields only nonempty values. `next(..., \"end\")` consumes through the first valid value; if none exists, it returns `\"end\"` instead of raising `StopIteration`."
       }
     }
   },

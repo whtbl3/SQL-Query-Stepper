@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-properties-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Why is `self.level = level` in `__init__` also validated by the setter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assigning to the level property calls its setter."
+        },
+        {
+          "id": "b",
+          "text": "__init__ automatically runs every method in the class."
+        },
+        {
+          "id": "c",
+          "text": "_level and level are two spellings of the same attribute."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

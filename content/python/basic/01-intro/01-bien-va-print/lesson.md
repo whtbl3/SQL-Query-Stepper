@@ -1,88 +1,185 @@
 ---
 schema_version: 1
-title: "Biến, giá trị và đối tượng"
-description: "Giải thích một phép gán và theo dõi hai tên cùng tham chiếu một số."
+title: "Names, values và objects"
+description: "Đặt name cho object, rồi xem phép gán và print hoạt động ra sao."
 id: python-basic-variables
-order: 2
+order: 3
 status: published
-estimated_minutes: 26
+estimated_minutes: 35
 time_breakdown:
-  reading: 10
+  reading: 19
   practice: 12
   quiz: 4
-prerequisites: ["python-basic-orientation"]
+prerequisites: ["python-basic-core-types"]
 runtime_target: CPython 3.12
 ---
 
-# Biến, giá trị và đối tượng
+# Names, values và objects
 
-## Giữ lại một giá trị để dùng tiếp
+Bài trước đã giới thiệu các object có type khác nhau. Nhưng nếu chỉ viết một value rồi bỏ đó, những dòng code sau sẽ không biết nhắc lại nó bằng cách nào. Ta đặt **name** cho object bằng dấu `=`:
 
-Ở bài mở đầu, bạn đã thấy Python có thể hiển thị một lời chào. Nhưng một chương trình thường phải dùng lại thông tin. Điểm hiện tại cần xuất hiện trên màn hình, tham gia phép tính tiếp theo và được so sánh với điểm sau khi cập nhật. Nếu viết số 10 ở mọi nơi, ta sẽ phải tìm và sửa từng chỗ mỗi khi điểm thay đổi.
+Giả sử bạn muốn hiển thị cùng một điểm số ở vài chỗ trong chương trình. Viết lại số `12` ở mỗi chỗ có vẻ nhanh, nhưng khi điểm đổi, bạn phải tìm mọi chỗ để sửa. Một name cho phép các dòng sau nói đến value hiện tại bằng cùng một cách viết. Điều cần hiểu là Python gắn name với object như thế nào, nhất là khi name ấy được gán lần nữa.
 
-Ta cần một tên để gọi lại dữ liệu. Dòng `score = 10` gắn tên `score` với đối tượng số nguyên có giá trị 10. Khi gặp tên này trong một biểu thức, Python tìm đối tượng mà nó đang tham chiếu. Đây là ý nghĩa của **biến** trong ví dụ. Tên giúp ta nói về vai trò của dữ liệu thay vì liên tục chép lại giá trị.
+## Mô hình một mũi tên
 
-Dấu `=` là phép gán. Hãy đọc từ phải sang trái về mặt xử lý, Python tính giá trị bên phải rồi gắn tên bên trái với kết quả. Vì thế `score = score + 5` không phải lời khẳng định hai vế bằng nhau như trong phương trình. Nó là yêu cầu lấy điểm hiện tại, cộng thêm 5, rồi cập nhật tên `score`.
-
-## Dữ liệu có giá trị, kiểu và định danh
-
-Với số 10, **giá trị** là 10, **kiểu** là `int`, tức số nguyên. **Định danh** phân biệt chính đối tượng ấy với đối tượng khác. `type(score)` cho biết kiểu, còn `id(score)` trả về số đại diện cho định danh trong lần chạy hiện tại. Con số từ `id()` không phải mã người dùng hay mã bản ghi để lưu lâu dài.
-
-Bạn có thể hình dung tên biến như nhãn trỏ tới dữ liệu. Hai nhãn có thể trỏ tới cùng một đối tượng. Việc chuyển một nhãn sang đối tượng khác không kéo nhãn còn lại đi theo.
+Hãy hình dung mỗi name như một mũi tên hướng tới một object. Object có value và type; name chỉ là cách tìm object ấy. Một phép gán tạo hoặc đổi hướng mũi tên, chứ không đóng dấu type lên name mãi mãi:
 
 ```text
-Sau previous_score = score       Sau score = score + 5
-previous_score ─┐                previous_score ──▶ [10]
-               ├──▶ [10]
-score ─────────┘                score ───────────▶ [15]
+score ──→ 12 (int)
+score = 15
+score ──→ 15 (int)       12 → separate object
 ```
 
-## Theo dõi một lần chạy
+Trong sơ đồ, dòng ở giữa là instruction được chạy. Sau nó, Python dùng name `score` để tìm `15`. Sơ đồ không khẳng định object `12` bị sửa thành `15`. Với number không thay đổi được tại chỗ, việc tính toán cho ra một object kết quả rồi name có thể tham chiếu object đó.
 
 ```python
-score = 10
-previous_score = score
-score = score + 5
-print("Before:", previous_score)
-print("After:", score)
-```
-
-```text
-Before: 10
-After: 15
-```
-
-Hãy đọc lần gán thứ hai ngay tại thời điểm nó chạy. Tên ở bên phải đang chỉ đến 10. Tên mới cũng chỉ đến 10. Lúc cộng điểm, phép cộng cho 15 và chỉ có tên score được gán lại.
-
-## Hai tên cùng giữ một điểm ban đầu
-
-Một dòng gán được thực hiện tại thời điểm chương trình đi qua nó. Ví dụ nhỏ dưới đây tách phép gán khỏi phép cộng để bạn nhìn rõ vì sao tên thứ hai không tự cập nhật theo tên đầu. Cả hai tên ban đầu cùng chỉ số 10; dòng cuối của phần chuẩn bị chỉ gán lại `score`.
-
-```python
-score = 10
-saved = score
-score = 20
+score = 12
 print(score)
-print(saved)
 ```
 
 ```text
-20
-10
+12
 ```
 
-Kết quả 20 và 10 cho thấy `saved` không phải đường tắt để mỗi lần dùng lại đọc tên `score`. Nó có liên kết riêng tới đối tượng đã nhận lúc gán. Đây là nền tảng để sau này phân biệt gán lại một tên với sửa đối tượng mà nhiều tên đang dùng chung.
+Đọc dòng đầu từ phải sang trái: Python tạo hoặc lấy object `12`, rồi gắn name `score` với object ấy. Dấu `=` ở đây là **assignment**, không phải phép so sánh. `print(score)` tìm object mà `score` đang tham chiếu rồi hiển thị value của nó.
 
-## Theo dõi từng lần gán
+Cú pháp tổng quát là `name = expression`. Bên trái là name bạn muốn dùng; bên phải là một value hoặc expression mà Python phải đánh giá trước. `score = 12` gắn một name với integer object. `next_score = score + 1` trước tiên đọc `score`, cộng 1, rồi mới gắn `next_score` với kết quả. Bạn không thể đảo hai vế mà giữ nguyên nghĩa của phép gán.
 
-Dòng đầu tạo liên kết từ `score` đến số 10. Dòng thứ hai đọc liên kết đó và gắn thêm tên `previous_score` vào cùng đối tượng. Đến dòng thứ ba, Python thực hiện phép cộng trước. Kết quả là 15, nên `score` chuyển sang chỉ kết quả này. Số nguyên là dữ liệu không thể sửa tại chỗ. Chương trình không biến đối tượng 10 thành 15.
+## Assignment diễn ra theo thứ tự nào?
 
-Hai lời gọi `print` giúp chúng ta nhìn thấy hai giá trị. Chuỗi `"Before:"` và `"After:"` là nhãn hiển thị; dấu phẩy phân cách các thông tin truyền vào `print`. Khi dùng cách này, Python mặc định đặt một khoảng trắng giữa chúng.
+Ở phép gán `new_score = score + 3`, Python đánh giá expression bên phải trước. Nó tìm object mà `score` đang tham chiếu, thực hiện phép cộng, rồi gắn name `new_score` với kết quả. Nếu `score` chưa từng được gán, Python dừng ở bước đọc name và báo `NameError`; name bên trái chưa kịp nhận value. Cách đọc từ phải sang trái này cũng giải thích `score = score + 1`: bên phải dùng value cũ, bên trái nhận value mới.
 
-Điểm cần giữ lại là phép gán không tạo ra một công thức luôn được tính lại. Nếu sau đó `score` thay đổi thêm lần nữa, `previous_score` vẫn giữ liên kết cũ cho tới khi chính tên này được gán lại.
+## Hai name có thể cùng tham chiếu một object
 
-## Đặt tên để người đọc hiểu chương trình
+```python
+score = 12
+previous = score
+score = 15
+print(previous)
+print(score)
+```
 
-Tên `score` cho thấy dữ liệu được dùng làm điểm. Một tên như `x` vẫn chạy được, nhưng người đọc phải đoán ý nghĩa. Ta thường dùng chữ thường và dấu gạch dưới cho tên gồm nhiều từ, chẳng hạn `previous_score`. Tên phân biệt hoa thường, nên `score` và `Score` là hai tên khác nhau.
+```text
+12
+15
+```
 
-Python không yêu cầu khai báo kiểu của tên trước phép gán này. Tuy vậy, dữ liệu luôn có kiểu và phép toán phải phù hợp với kiểu ấy. Ta sẽ tìm hiểu kỹ điều này khi làm việc với số và chuỗi. Trước hết, bài kế tiếp sẽ đưa đoạn mã vừa đọc vào một tệp và chạy nó.
+Sau `previous = score`, hai name cùng tham chiếu value `12`. Dòng `score = 15` gắn lại riêng `score` với object mới; nó không đi tìm và sửa mọi name từng tham chiếu object cũ. Quá trình gắn lại name như vậy gọi là **rebinding**.
+
+| Sau dòng | `score` trỏ tới | `previous` trỏ tới |
+| --- | ---: | ---: |
+| `score = 12` | `12` | chưa tồn tại |
+| `previous = score` | `12` | `12` |
+| `score = 15` | `15` | `12` |
+
+Bảng cho thấy Python đi từng dòng từ trên xuống. `previous = score` đọc object của `score` tại *thời điểm ấy*. Nó không tạo một công thức tự cập nhật theo `score`. Vì vậy, hai dòng `print()` cuối đọc hai object khác nhau.
+
+Với những object mutable như list, câu chuyện còn một bước nữa: gắn lại name khác với sửa chính object đang được chia sẻ. Ta sẽ thử điều đó khi học list copying. Lúc này, hãy theo dõi name nào trỏ tới object nào sau từng dòng, thay vì xem name như một chiếc hộp chứa value.
+
+## Hai biến thể để nhìn rõ phép gán
+
+Trong biến thể thứ nhất, name được tính lại bằng chính value cũ của nó. Python đọc vế phải trước, nên dòng cuối cho kết quả mới:
+
+```python
+level = 2
+level = level + 1
+print(level)
+```
+
+```text
+3
+```
+
+Không có phép toán bí mật nào mang nghĩa “tăng name”. Vế phải `level + 1` cho integer 3; vế trái gắn `level` với object kết quả. Biến thể thứ hai cho thấy name có thể chuyển sang object khác type:
+
+```python
+status = 2
+print(type(status))
+status = "ready"
+print(type(status))
+```
+
+```text
+<class 'int'>
+<class 'str'>
+```
+
+Python cho phép điều này vì type thuộc về từng object. Tuy nhiên, đừng đổi nghĩa của một name giữa chừng nếu người đọc sẽ nhầm `status` là number ở mọi dòng. Khi dạy hoặc đọc code, hãy luôn hỏi *name đang trỏ tới object nào ở dòng này?*
+
+Với list mutable, hai name có thể cùng thấy một thay đổi bên trong object. Điều đó khác với chuyển mũi tên của một name sang object khác. Bài list copying sẽ kiểm tra hai hành động này bằng code; ở đây, các ví dụ chỉ dùng number và string để tập trung vào rebinding.
+
+## Cách đọc `print()`
+
+`print()` nhận một hay nhiều argument và hiển thị chúng. `print(score)` đọc value qua name; `print("score")` hiển thị chính chữ `score`. Dấu nháy vì thế làm thay đổi điều Python tra cứu. `print(score, previous)` đưa hai value ra cùng một dòng và mặc định ngăn chúng bằng một khoảng trắng. Lời gọi `print()` không thay đổi object được in.
+
+```python
+score = 12
+print(score)
+print("score")
+print("Score:", score)
+```
+
+```text
+12
+score
+Score: 12
+```
+
+Dòng giữa in literal string. Dòng cuối nhận hai arguments; `print()` chèn một khoảng trắng giữa chúng. Vì cả hai dòng đầu có thể trông giống nhau khi value là text, hãy nhìn dấu nháy trong source thay vì chỉ nhìn màn hình.
+
+## Ba lỗi hay gặp
+
+Bạn gọi một name trước khi gắn nó với object:
+
+```python
+print(ticket_count)
+```
+
+```text
+NameError: name 'ticket_count' is not defined
+```
+
+`print()` cần đọc `ticket_count` ngay lúc đó, nhưng name chưa tồn tại. Sửa bằng `ticket_count = 12` ở dòng trước rồi mới `print(ticket_count)`. Nếu name tồn tại nhưng bạn viết sai chính tả, Python cũng không tự đoán name nào bạn định dùng.
+
+Bạn đặt literal ở bên trái dấu gán:
+
+```python
+12 = score
+```
+
+```text
+SyntaxError: cannot assign to literal here. Maybe you meant '==' instead of '='?
+```
+
+Phép gán cần một name hợp lệ ở bên trái; integer literal `12` không thể nhận tham chiếu mới. Viết `score = 12`. Đọc vế phải trước là quy tắc đánh giá, không phải lời khuyên đổi vị trí của hai vế trong source.
+
+Bạn cộng hai object không hỗ trợ phép cộng với nhau:
+
+```python
+score = 12
+score = score + "3"
+```
+
+```text
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+```
+
+`score` đang trỏ tới `int`, còn `"3"` là `str`. Python không âm thầm đổi chữ số trong string thành number. Nếu muốn cộng ba điểm, sửa thành `score = score + 3`. Nếu muốn ghép text, bạn sẽ học cách tạo string phù hợp ở bài sau. Lỗi này cho thấy type thuộc về object đang được đọc, không phải vẻ ngoài của ký tự.
+
+## Trường hợp biên khi gán lại
+
+Name có thể trỏ tới `0`, empty string `""` hoặc `None`. Cả ba đều là object hợp lệ; gán một trong chúng không xóa name. Nếu sau đó bạn dùng name trong một operation, type của object hiện tại vẫn quyết định kết quả. Một name cũ như `previous` chỉ giữ tham chiếu tới object tại lúc gán; nó không tự tính lại khi name khác đổi.
+
+## Đặt name để người đọc hiểu
+
+Python phân biệt `score` với `Score`. Name thường dùng chữ thường và dấu gạch dưới, chẳng hạn `final_score`. Chọn name mô tả đúng value giúp bạn đọc lại code mà không phải đoán. Trong bài thực hành, bạn sẽ giữ điểm cũ, tính điểm mới rồi in cả hai; việc theo dõi hai name sẽ cho thấy phép gán nào tạo value mới.
+
+## Mang theo sang bài sau
+
+- Cú pháp `name = expression` đánh giá vế phải trước rồi gắn name bên trái với object kết quả.
+- Hai name có thể tham chiếu cùng object; gán lại một name không tự gán lại name kia.
+- Type thuộc về object, nên một name có thể trỏ tới object khác type sau khi được gán lại.
+- `print(name)` đọc object qua name; `print("name")` in string literal.
+- `NameError`, `SyntaxError` và `TypeError` chỉ ra ba kiểu nhầm khác nhau: name, cú pháp và operation.
+
+Bài kế tiếp đưa các dòng này vào một script chạy từ đầu đến cuối. Khi đó, thứ tự các phép gán và dòng `print()` sẽ trở nên dễ nhìn hơn trong một file thật.

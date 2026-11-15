@@ -13,6 +13,10 @@
         {
           "stdin": "0\n0\n",
           "expected_stdout": "0\n0\n"
+        },
+        {
+          "stdin": "0\n25\n",
+          "expected_stdout": "0\n25\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Gọi Order hai lần. Gán total qua từng đối tượng."
+        "summary": "Hai lời gọi `Order()` tạo hai instance khác nhau. Phép gán `first.total` và `second.total` lưu số vừa đọc trên từng object, nên hai dòng in đọc lại đúng value của mỗi instance."
       },
       "explanation_en": {
-        "summary": "Call Order twice. Assign total through each object."
+        "summary": "The two `Order()` calls create separate instances. Assigning `first.total` and `second.total` stores each input on its own object, so the printed lines read back the values of the corresponding instances."
       }
     }
   },

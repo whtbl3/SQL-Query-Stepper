@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-longest-unique-substring",
+  "exercises": {
+    "pyi-longest-unique-substring": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "abcabcbb\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "bbbbb\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "pwwkew\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "a b c a\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "abba\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "dvdf\n",
+          "expected_stdout": "3\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Slide `i` over the text with a dict of last positions. If the current character was last seen at or after `start`, jump `start` to one past it. The answer is the largest `i - start + 1`. O(n)."
+      },
+      "explanation_en": {
+        "summary": "Slide `i` over the text with a dict of last positions. If the current character was last seen at or after `start`, jump `start` to one past it. The answer is the largest `i - start + 1`. O(n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

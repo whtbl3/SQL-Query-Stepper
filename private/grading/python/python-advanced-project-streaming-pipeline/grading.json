@@ -37,10 +37,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng generator expression để đọc dần. Mở một TaskGroup trong mỗi lượt batched."
+        "summary": "Generator expression làm sạch và bỏ dòng rỗng khi được đọc; `batched` chỉ lấy hai code mỗi lượt. Mỗi batch có một `TaskGroup` chờ các `transform` hoàn tất, rồi list `tasks` được duyệt theo thứ tự input để in kết quả ổn định."
       },
       "explanation_en": {
-        "summary": "Use a generator expression to read incrementally. Open a TaskGroup inside each batched pass."
+        "summary": "Generator expressions clean and skip blank lines as they are consumed, and `batched` takes two codes at a time. Each batch uses a `TaskGroup` to await `transform` calls; iterating the `tasks` list in input order keeps printed results stable."
       }
     }
   },

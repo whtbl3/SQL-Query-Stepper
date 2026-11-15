@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-dataclasses-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Why is `field(default_factory=list)` suitable for the titles field?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It creates a new list for each instance."
+        },
+        {
+          "id": "b",
+          "text": "It creates one list shared by the whole class."
+        },
+        {
+          "id": "c",
+          "text": "It makes titles immutable."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

@@ -1,157 +1,172 @@
 ---
 schema_version: 1
-title: "Làm quen với Python"
-description: "Tìm hiểu người tạo ra Python, mục đích, ứng dụng và lộ trình học."
+title: "Python và các core data types"
+description: "Tìm hiểu người tạo ra Python, object, built-in functions và những type bạn sẽ gặp từ đầu khóa."
 id: python-basic-orientation
 order: 1
 status: published
-estimated_minutes: 18
+estimated_minutes: 25
 time_breakdown:
-  reading: 18
+  reading: 25
   practice: 0
   quiz: 0
 prerequisites: []
 runtime_target: CPython 3.12
 ---
 
-# Làm quen với Python
+# Python và các core data types
 
-Trước khi viết dòng mã đầu tiên, chúng ta hãy dành một chút thời gian để tìm hiểu ngôn ngữ mình sắp học.
+Python được tạo ra bởi **Guido van Rossum**. Ông bắt đầu phát triển ngôn ngữ này vào cuối năm 1989 và lấy tên *Python* từ chương trình hài *Monty Python’s Flying Circus*.
 
-Python đến từ đâu? Vì sao người ta tạo ra nó khi đã có những ngôn ngữ lập trình khác? Và sau khi học Python, bạn có thể dùng nó để làm những công việc gì?
+Lúc ấy đã có C, C++ và nhiều ngôn ngữ lập trình khác. Về sau còn có Java, JavaScript và thêm nhiều lựa chọn nữa. Mỗi ngôn ngữ có quy tắc riêng để biểu diễn data. Với C hoặc C++, người viết chương trình thường phải lo nhiều hơn về cách data được tổ chức trong memory. Python đã cung cấp sẵn các type thông dụng, để ta có thể bắt đầu từ data mình muốn xử lý.
 
-Hiểu những điều này sẽ giúp bạn hình dung việc học sắp tới có ý nghĩa như thế nào, thay vì bắt đầu bằng một loạt câu lệnh phải ghi nhớ.
+Trước khi viết một chương trình, hãy xem Python hiểu những value ta viết ra như thế nào.
 
-## Người tạo ra Python
+## Object và type
 
-Python được tạo ra bởi **Guido van Rossum**, một lập trình viên người Hà Lan. Ông bắt đầu phát triển ngôn ngữ này vào kỳ nghỉ Giáng sinh năm 1989, khi làm việc tại viện nghiên cứu CWI ở Hà Lan. Phiên bản công khai đầu tiên xuất hiện vào tháng 2 năm 1991.
-
-Khi ấy, Guido cần một cách thuận tiện hơn để viết các chương trình phục vụ công việc trên hệ điều hành Amoeba. Ông từng làm việc với ngôn ngữ ABC và thích nhiều ý tưởng của nó, nhưng muốn xây dựng một ngôn ngữ linh hoạt hơn, có khả năng mở rộng và giao tiếp với hệ thống.
-
-Python ra đời từ nhu cầu thực tế đó. [Lịch sử từ tài liệu Python](https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place).
-
-Điều đáng chú ý ở câu chuyện này là người tạo ra Python cũng gặp một vấn đề rất quen thuộc trong lập trình. Có một công việc cần giải quyết, các công cụ hiện có chưa thuận tiện, và ông muốn tìm một cách làm tốt hơn.
-
-Bạn sẽ gặp lại quá trình ấy trong lúc học. Ban đầu, một chương trình vài dòng có thể đã đủ. Khi công việc phức tạp hơn, bạn sẽ cần cách tổ chức rõ ràng hơn. Những khái niệm chúng ta học sau này sẽ xuất hiện để đáp ứng từng nhu cầu như vậy.
-
-## Học một ngôn ngữ lập trình là học điều gì?
-
-Hãy nghĩ đến việc đổi tên các tệp ảnh trong máy tính.
-
-Với vài tệp, bạn có thể mở thư mục, chọn từng tệp và đổi tên bằng tay. Nhưng nếu có vài nghìn tệp cần đặt tên theo ngày chụp, công việc ấy sẽ mất nhiều thời gian và dễ xảy ra nhầm lẫn.
-
-Bạn biết mình muốn gì. Tuy nhiên, máy tính không tự hiểu câu “sắp xếp lại ảnh cho dễ tìm”. Nó cần những chỉ dẫn cụ thể hơn. Lấy ngày chụp ở đâu? Tên mới có dạng nào? Nếu hai ảnh có cùng tên thì xử lý ra sao?
-
-**Lập trình là diễn đạt cách giải quyết công việc thành những chỉ dẫn mà máy tính có thể thực hiện.**
-
-Python cung cấp ngôn ngữ để chúng ta viết những chỉ dẫn đó. Phần chỉ dẫn được viết ra gọi là **mã nguồn**.
-
-```text
-Công việc cần giải quyết
-Đổi tên ảnh theo ngày chụp
-            │
-            ▼
-Cách làm do bạn xác định
-Đọc ngày chụp → tạo tên mới → đổi tên tệp
-            │
-            ▼
-Mã nguồn Python
-Diễn đạt cách làm theo quy tắc của Python
-            │
-            ▼
-Máy tính thực hiện
-Các tệp được đổi tên theo chỉ dẫn
-```
-
-Vì vậy, học Python có hai phần đi cùng nhau. Bạn học cách sử dụng ngôn ngữ, đồng thời tập mô tả công việc rõ ràng đến mức máy tính có thể làm theo.
-
-Bạn không cần biết cách xử lý hàng nghìn tệp ngay lúc này. Chúng ta sẽ bắt đầu từ những việc nhỏ hơn, rồi từng bước kết hợp chúng.
-
-## Python có thể dùng vào những việc gì?
-
-Python là ngôn ngữ lập trình đa mục đích. Bạn có thể dùng nó cho nhiều loại công việc, từ xử lý tệp, xây dựng ứng dụng web đến tính toán khoa học. Ngôn ngữ này có thư viện tiêu chuẩn đi kèm và nhiều thư viện do cộng đồng phát triển. Python cũng được phát hành dưới giấy phép mã nguồn mở, cho phép sử dụng cả trong hoạt động thương mại. [Giới thiệu từ Python.org](https://www.python.org/about/).
-
-Để dễ hình dung, chúng ta hãy nhìn vào một vài tình huống cụ thể.
-
-**Tự động hóa công việc lặp lại.** Giả sử cuối mỗi tuần bạn nhận được nhiều tệp báo cáo. Bạn phải mở từng tệp, lấy một số thông tin rồi ghép thành báo cáo chung. Một chương trình Python có thể thực hiện chuỗi thao tác này theo quy tắc bạn đặt ra. Khi tuần sau có dữ liệu mới, bạn chạy lại chương trình.
-
-**Xử lý và phân tích dữ liệu.** Khi có danh sách giao dịch, bạn có thể cần tìm những dòng thiếu thông tin, tính tổng theo tháng hoặc so sánh doanh thu giữa các nhóm sản phẩm. Python có thể giúp xử lý dữ liệu để trả lời các câu hỏi ấy.
-
-**Xây dựng phần xử lý phía máy chủ của website.** Khi người dùng gửi biểu mẫu đăng ký, hệ thống cần kiểm tra thông tin, lưu dữ liệu và trả lại kết quả. Python có thể được dùng để viết phần xử lý đó.
-
-**Làm việc với các công cụ học máy và trí tuệ nhân tạo.** Python thường xuất hiện trong việc chuẩn bị dữ liệu, sử dụng mô hình và xây dựng chương trình quanh mô hình. Tuy nhiên, biết Python mới là một phần của công việc. Bạn còn cần kiến thức phù hợp với bài toán đang giải quyết.
-
-Bạn chưa cần chọn một hướng chuyên sâu ngay từ đầu. Những hướng này cùng sử dụng nền tảng của ngôn ngữ. Trước hết, chúng ta sẽ học cách viết chương trình Python rõ ràng và hiểu chương trình của mình đang làm gì.
-
-## Vì sao mã Python thường dễ đọc?
-
-Khi viết chương trình, người đọc mã không chỉ có máy tính. Đó còn là đồng nghiệp, người bảo trì chương trình và chính bạn khi quay lại sau vài tuần.
-
-Vì thế, cách trình bày có ảnh hưởng trực tiếp đến việc hiểu và sửa chương trình. Hãy nhìn một dòng Python rất nhỏ.
+Nhìn vào hai value này:
 
 ```python
-print("Xin chào!")
+42
+"hello"
 ```
+
+Cả hai đều là **object**. Nhưng `42` là number, còn `"hello"` là text. Python ghi nhận sự khác biệt ấy bằng **type** của object. Type quyết định object hỗ trợ những operation nào.
+
+Ta có thể hỏi Python bằng built-in function `type()`:
+
+```python
+>>> type(42)
+<class 'int'>
+>>> type("hello")
+<class 'str'>
+```
+
+Kết quả cho biết `42` có type `int`, còn `"hello"` có type `str`. Python không yêu cầu khai báo type trước khi viết một value; nó theo dõi type của object khi chương trình chạy. Vì vậy, một phần quan trọng của việc học Python là nhận ra các type mà ngôn ngữ cung cấp sẵn.
+
+Hãy giữ một mô hình nhỏ trong đầu. Ký tự trong chương trình tạo object; type của object quyết định operation nào hợp lệ. Cùng một người có thể viết các ký tự gần giống nhau nhưng khiến Python tạo object khác nhau:
 
 ```text
-Xin chào!
+42       → int object → arithmetic
+"42"     → str object → text operations
+[42]     → list object → collection operations
 ```
 
-Ở đây, `print` yêu cầu hiển thị thông tin. Phần nằm trong dấu nháy là nội dung chúng ta muốn hiển thị.
+Mũi tên không có nghĩa Python tự đổi `"42"` thành `42`. Nó cho thấy ba cách viết tạo ba object khác type. Sau này, khi bạn gặp một lỗi, câu hỏi đầu tiên sẽ là: Python đang có object nào, và type của nó cho phép operation bạn vừa yêu cầu không?
 
-Bạn chưa cần học thuộc cách viết. Hãy để ý rằng một yêu cầu đơn giản có thể được diễn đạt bằng một dòng tương đối ngắn và dễ nhận ra mục đích.
+## Built-in functions đã có sẵn cho bạn
 
-Khi chương trình lớn hơn, chúng ta còn phải thể hiện câu lệnh nào thuộc cùng một nhóm. Python sử dụng độ thụt đầu dòng cho việc này. Bạn sẽ học kỹ khi đến chủ đề điều kiện và vòng lặp.
+`type()` là một **built-in function**: bạn có thể gọi nó ngay mà chưa phải tự định nghĩa. Khi gọi function, ta viết tên rồi đặt thông tin cần đưa vào giữa dấu ngoặc tròn. Chẳng hạn, `type(42)` đưa object `42` cho `type()`.
 
-Dễ đọc không có nghĩa là viết thế nào máy cũng hiểu. Python vẫn có quy tắc chính xác. Một dấu nháy bị thiếu hoặc một dòng đặt sai vị trí có thể làm chương trình không chạy được. Trong quá trình học, chúng ta sẽ tìm hiểu từng quy tắc ngay tại nơi cần dùng đến nó.
+Bạn sẽ gặp ba built-in functions ngay ở những bài đầu:
 
-## Python và phần mềm chạy Python có phải cùng một thứ?
+| Function | Nó làm gì? | Một lời gọi |
+| --- | --- | --- |
+| `type()` | Trả về type của object | `type("hello")` |
+| `print()` | Hiển thị value | `print("hello")` |
+| `len()` | Trả về số ký tự hoặc số element | `len("hello")` |
 
-Khi nói “tôi đang học Python”, chúng ta thường muốn nói đến việc học ngôn ngữ, gồm cách viết câu lệnh và ý nghĩa của chúng.
+Thử nhìn kết quả của `len()` và `print()`:
 
-Nhưng văn bản bạn viết trong một tệp chưa thể tự thực hiện công việc. Máy tính cần một phần mềm đọc và thực thi mã Python.
-
-Một phần mềm như vậy là **CPython**, bản triển khai Python được dùng phổ biến và cũng là bản chúng ta sử dụng trong khóa học. Tên gọi này phản ánh việc phần lõi của nó được viết bằng ngôn ngữ C. Bạn không cần học C để sử dụng Python. [Thuật ngữ CPython](https://docs.python.org/3.12/glossary.html#term-CPython).
-
-```text
-Bạn viết mã theo quy tắc của Python
-                  │
-                  ▼
-CPython xử lý và thực thi mã
-                  │
-                  ▼
-Chương trình thực hiện công việc
-Hiển thị thông tin, tính toán, đọc tệp...
+```python
+>>> len("hello")
+5
+>>> print("hello")
+hello
 ```
 
-Sơ đồ này chỉ giúp phân biệt vai trò. Bên trong bước xử lý còn có những công đoạn khác. Khi học cách chạy chương trình, chúng ta sẽ xem chúng diễn ra thế nào.
+Khi chỉ gõ `"hello"` ở dấu nhắc tương tác, Python hiển thị cách biểu diễn của string, gồm cả dấu nháy. Còn `print()` in nội dung string, nên dòng kết quả không có dấu nháy. `len()` không dùng cho mọi object: `len(42)` sẽ báo lỗi vì một integer không có độ dài theo nghĩa ấy. Built-in functions có sẵn, nhưng mỗi lời gọi vẫn phải phù hợp với type của object.
 
-Ở đây, bạn chỉ cần phân biệt được **ngôn ngữ dùng để viết chương trình** và **phần mềm dùng để chạy chương trình đó**.
+## Numbers: `int` và `float`
 
-## Bạn sẽ gặp khái niệm “hướng đối tượng”
+`int` là **integer**: number không có phần thập phân. `float` là number ở dạng **floating point**; Python dùng dấu chấm để viết phần thập phân.
 
-Trong phần giới thiệu Python, bạn thường thấy mô tả đây là ngôn ngữ hỗ trợ lập trình hướng đối tượng. Python đồng thời hỗ trợ những cách tổ chức chương trình khác, nên bạn có thể bắt đầu bằng các câu lệnh đơn giản rồi học cách tổ chức phức tạp hơn khi cần. [Đặc điểm ngôn ngữ](https://docs.python.org/3/faq/general.html#what-is-python).
+```python
+42       # int
+-15      # int
+42.0     # float
+-15.75   # float
+```
 
-Chẳng hạn, khi chương trình quản lý nhiều tài khoản, mỗi tài khoản có thông tin riêng và những thao tác được phép thực hiện. Hướng đối tượng cung cấp một cách tổ chức các thông tin và thao tác liên quan thành những đơn vị rõ ràng.
+`42` và `42.0` có thể biểu thị cùng một lượng, nhưng Python tạo object thuộc hai type khác nhau. Một số giá trị thập phân không thể được lưu chính xác hoàn toàn bằng `float`; ta sẽ trở lại điều này khi học phép tính.
 
-Chúng ta sẽ dành một chủ đề riêng để học cách làm đó. Bạn chưa phải tạo lớp hay thiết kế đối tượng ngay trong bài đầu tiên.
+## Strings: `str`
 
-Trước phần ấy, bạn sẽ làm quen với cách Python biểu diễn dữ liệu. Trong mô hình dữ liệu của Python, mỗi đối tượng có **giá trị**, **kiểu** và **định danh**. Chúng lần lượt giúp trả lời ba câu hỏi “dữ liệu mang nội dung gì”, “đây là loại dữ liệu nào” và “chúng ta đang nói đến đối tượng nào”. [Mô hình dữ liệu Python](https://docs.python.org/3.12/reference/datamodel.html#objects-values-and-types).
+**String** là một sequence các ký tự, có type `str`. Dấu nháy đơn hoặc dấu nháy kép cho Python biết ta đang viết string:
 
-Đây mới là lời giới thiệu để bạn nhận ra các thuật ngữ khi gặp lại. Chúng sẽ được giải thích bằng ví dụ và sơ đồ trong bài học về dữ liệu và biến.
+```python
+"hello"
+'Python'
+"42"
+```
 
-## Chúng ta sẽ học theo trình tự nào?
+Dấu nháy tạo ra khác biệt: `42` là `int`, còn `"42"` là `str` gồm hai ký tự. Python không tự coi string là number chỉ vì nội dung của nó trông giống chữ số. `""` là **empty string**; nó không chứa ký tự nào nhưng vẫn có type `str`.
 
-Ở phần **Basic**, bạn bắt đầu với dữ liệu, tên biến và cách chạy chương trình. Sau đó, chúng ta học điều kiện để chương trình lựa chọn cách xử lý, vòng lặp để thực hiện công việc nhiều lần, và hàm để gom những thao tác có cùng mục đích.
+## Lists và tuples
 
-Ở phần **Intermediate**, vấn đề chuyển sang tổ chức chương trình. Khi mã dài hơn, bạn cần chia thành nhiều phần, đọc và ghi tệp, xử lý lỗi, kiểm tra kết quả và sử dụng hướng đối tượng.
+Một **list** chứa nhiều element theo thứ tự và được viết trong dấu ngoặc vuông:
 
-Ở phần **Advanced**, chúng ta tìm hiểu sâu hơn những cơ chế của Python. Bạn sẽ học cách tạo và xử lý luồng dữ liệu bằng iterator, generator và `itertools`; quản lý tài nguyên; sử dụng decorator; rồi làm quen với lập trình bất đồng bộ bằng `asyncio`.
+```python
+["red", "green", "blue"]
+```
 
-Bạn không cần nhớ những tên gọi này ngay. Chúng là bản đồ để biết mình sẽ đi đâu. Mỗi chủ đề sẽ bắt đầu từ một nhu cầu cụ thể, rồi mới giới thiệu công cụ để giải quyết.
+List giữ các value trùng nhau nếu chúng xuất hiện nhiều lần. Nó cũng là một **mutable type**: sau khi tạo list, ta có thể thay đổi các element bên trong.
 
-## Trước khi sang bài tiếp theo
+Một **tuple** cũng chứa element theo thứ tự, thường được viết với dấu ngoặc tròn:
 
-Python bắt đầu từ nhu cầu viết chương trình thuận tiện hơn của Guido van Rossum. Với bạn, điểm bắt đầu cũng có thể rất nhỏ, như xử lý một phép tính, kiểm tra một thông tin hay tự động hóa một thao tác quen thuộc.
+```python
+("red", "green", "blue")
+```
 
-Từ bài tiếp theo, chúng ta sẽ chuyển từ tìm hiểu ngôn ngữ sang sử dụng nó. Trước hết, bạn sẽ thấy cách chương trình giữ lại một giá trị bằng tên để dùng tiếp. Sau đó, chúng ta đưa các dòng mã vào tệp, chạy bằng CPython và đọc kết quả.
+Tuple vẫn cho phép value trùng, nhưng nó **immutable**: ta không thể thay riêng một element sau khi tuple được tạo. Vì thế, list và tuple không phải hai cách viết của cùng một type.
+
+## Dictionaries và sets
+
+**Dictionary**, hay `dict`, chứa các cặp **key–value**:
+
+```python
+{"first": "red", "second": "blue"}
+```
+
+Trong cặp `"first": "red"`, `"first"` là key và `"red"` là value. Dict là một **mapping**: mỗi key liên kết với một value. Các key trong cùng một dict phải là duy nhất. Dict là mutable, nên các cặp bên trong có thể thay đổi.
+
+**Set** là một collection không giữ element trùng nhau:
+
+```python
+{"red", "green", "blue"}
+```
+
+Set không cung cấp position để đọc element bằng index như list hoặc tuple. Cả dict và set đều có thể dùng dấu ngoặc nhọn, nhưng dict có dấu `:` giữa key và value. Riêng `{}` tạo **empty dict**; để tạo **empty set**, ta viết `set()`.
+
+## Boolean, `None` và file objects
+
+`bool` có đúng hai value: `True` và `False`. Chúng là **truth values**; chữ cái đầu phải viết hoa.
+
+`None` là một value đặc biệt biểu thị **không có value**. Type của nó là `NoneType`. Nó khác number `0`, empty string `""` và `False`: đó là những value thuộc các type khác nhau.
+
+Khi Python mở một file, nó trả về một **file object** để chương trình làm việc với file đang mở. File object không phải filename và cũng không phải toàn bộ nội dung file. Built-in function `open()` tạo ra kết nối ấy; cách đọc, ghi và đóng file sẽ được học sau.
+
+## Nhìn lại toàn bộ bản đồ
+
+| Type | Cách viết mẫu | Điều cần nhớ |
+| --- | --- | --- |
+| `int` | `42` | Integer, không có phần thập phân |
+| `float` | `42.5` | Floating point number |
+| `str` | `"hello"` | Sequence các ký tự |
+| `list` | `["red", "blue"]` | Có thứ tự, mutable |
+| `tuple` | `("red", "blue")` | Có thứ tự, immutable |
+| `dict` | `{"first": "red"}` | Gồm các cặp key–value |
+| `set` | `{"red", "blue"}` | Không giữ element trùng |
+| `bool` | `True` | Chỉ có `True` và `False` |
+| `NoneType` | `None` | Biểu thị không có value |
+| File object | Được trả về khi mở file | Dùng để làm việc với file đang mở |
+
+## Điều cần nhớ trước khi viết nhiều code
+
+- Python được Guido van Rossum tạo ra; nó cung cấp sẵn nhiều type để biểu diễn data.
+- Mỗi value bạn viết tạo một object có type, và type quyết định các operation hợp lệ.
+- `type()`, `print()` và `len()` là built-in functions; có sẵn không có nghĩa dùng được trên mọi object.
+- Numbers, strings, collections, `bool`, `None` và file objects phục vụ các dạng data khác nhau.
+- Dấu nháy, dấu ngoặc và dấu `:` có thể đổi type của object dù nội dung nhìn gần giống.
+
+Bây giờ, khi nhìn một value, bạn đã có câu hỏi đầu tiên để hỏi Python: object này có type gì? Bài tiếp theo cho bạn tự đọc vài value gần giống nhau và kiểm tra dự đoán bằng `type()`.

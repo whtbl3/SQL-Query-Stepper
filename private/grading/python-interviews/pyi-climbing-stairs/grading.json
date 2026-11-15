@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-climbing-stairs",
+  "exercises": {
+    "pyi-climbing-stairs": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "2\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "10\n",
+          "expected_stdout": "89\n"
+        },
+        {
+          "stdin": "45\n",
+          "expected_stdout": "1836311903\n"
+        },
+        {
+          "stdin": "90\n",
+          "expected_stdout": "4660046610375530309\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`ways(n) = ways(n-1) + ways(n-2)` with `ways(1) = 1`, `ways(2) = 2`: a Fibonacci sequence. Iterate with two variables; plain recursion repeats work exponentially."
+      },
+      "explanation_en": {
+        "summary": "`ways(n) = ways(n-1) + ways(n-2)` with `ways(1) = 1`, `ways(2) = 2`: a Fibonacci sequence. Iterate with two variables; plain recursion repeats work exponentially."
+      }
+    }
+  },
+  "quizzes": {}
+}

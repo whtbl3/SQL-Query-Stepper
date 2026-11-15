@@ -5,7 +5,7 @@
   "title_en": "Resource Management and Encoding",
   "description": "Dọn tài nguyên và chuyển giữa văn bản với byte.",
   "description_en": "Clean up resources and convert between text and bytes.",
-  "order": 3,
+  "order": 4,
   "prerequisites": [
     "python-advanced-itertools"
   ],

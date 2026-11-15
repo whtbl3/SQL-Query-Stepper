@@ -3,11 +3,11 @@ schema_version: 1
 title: "Đối số dòng lệnh với argparse"
 description: "Khai báo đường dẫn bắt buộc và tùy chọn có mặc định."
 id: python-intermediate-command-line
-order: 15
+order: 20
 status: published
-estimated_minutes: 26
+estimated_minutes: 31
 time_breakdown:
-  reading: 10
+  reading: 15
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-unit-tests"]
@@ -16,73 +16,141 @@ runtime_target: CPython 3.12
 
 # Đối số dòng lệnh với argparse
 
-## Chọn dữ liệu mà không sửa chương trình
+`input()` nhận data trong lúc chương trình đang chạy. **Command-line arguments** đi vào ngay khi chương trình được khởi động. Module `argparse` giúp khai báo những argument được chấp nhận, chuyển type và tạo message khi lời gọi không hợp lệ.
 
-Một công cụ báo cáo không nên bắt người dùng mở mã để thay tên tệp mỗi ngày. Tên tệp là dữ liệu của lần chạy, giống điểm nhập ở Basic. Nhưng thay vì chờ chương trình hỏi từng câu, người dùng có thể đưa lựa chọn ngay trong lệnh khởi động.
+## Khai báo giao diện trước khi dùng value
 
-`argparse` đọc đối số dòng lệnh, cung cấp trợ giúp và kiểm tra cách gọi. Ta mô tả giao diện một lần, rồi thư viện chuyển văn bản người dùng gõ thành các thuộc tính dễ dùng.
-
-```text
-python report.py sales.csv --output result.json
-                    │                 │
-                    ▼                 ▼
-              args.input_path    args.output
-```
-
-`input_path` trong ví dụ là đối số theo vị trí, bắt buộc xuất hiện. `--output` là tùy chọn có tên; nếu bỏ qua, chương trình dùng `report.json`. Tên có hai gạch không chỉ làm đẹp lệnh mà giúp phân biệt lựa chọn với giá trị vị trí.
-
-Trong minh họa, `parse_args(["sales.csv"])` nhận danh sách giả lập để ví dụ có thể chạy ở mọi nơi mà không đọc lệnh thật của hệ thống bài học. Trong công cụ sử dụng thật, gọi `parse_args()` không truyền danh sách để đọc các đối số người dùng đã cung cấp.
-
-## Theo dõi một lần chạy
+Tên option là một phần của interface công khai. Một script đã được người khác gọi bằng `--output` sẽ làm họ hỏng workflow nếu bạn tự đổi tên thành `--out`. Default cũng là quyết định có thể quan sát: bỏ option có nghĩa chương trình chọn `"report.json"`. Khi thay default, hãy nghĩ tới file nào sẽ được ghi và liệu caller có đang dựa vào tên cũ không. Trong test CLI, kiểm tra cả lúc có option và lúc dùng default.
 
 ```python
 import argparse
+
 parser = argparse.ArgumentParser()
-parser.add_argument("input_path")
-parser.add_argument("--output", default="report.json")
-args = parser.parse_args(["sales.csv"])
-print(args.input_path)
-print(args.output)
+parser.add_argument("name")
+parser.add_argument("--repeat", type=int, default=1)
+args = parser.parse_args(["Maya", "--repeat", "2"])
+for _ in range(args.repeat):
+    print(f"Hello, {args.name}")
 ```
 
 ```text
-sales.csv
-report.json
+Hello, Maya
+Hello, Maya
 ```
 
-Ví dụ cấp một token sales.csv cho parser. Vì chưa có --output, giá trị mặc định được dùng. Nếu thêm --output may.json, đường dẫn đầu vào giữ nguyên còn đường dẫn đầu ra đổi.
+`name` là positional argument. `--repeat` là optional argument với default 1; `type=int` yêu cầu `argparse` chuyển text được truyền vào thành integer. Ở ví dụ này, list truyền cho `parse_args()` mô phỏng các argument từ command line để code chạy độc lập. Trong chương trình thật, gọi `parse_args()` không argument để đọc từ `sys.argv`.
 
-## Giá trị mặc định chỉ dùng khi lựa chọn bị bỏ qua
+Nếu người dùng đưa `--repeat many`, parser báo lỗi chuyển type trước khi phần loop chạy. Nhưng `type=int` không tự cấm số âm. Nếu quy tắc của chương trình yêu cầu `repeat >= 0`, bạn vẫn phải kiểm tra điều đó sau khi parse hoặc viết type kiểm tra riêng.
 
-Để thấy `--output` thực sự thay đổi gì, ta đưa nó vào danh sách đối số giả lập. Cách này cũng hữu ích cho kiểm thử parser, vì không phải khởi động một terminal mới để thử từng cách gọi.
+CLI tốt có phần giao diện rõ: argument nào bắt buộc, option nào có default, lỗi nào được báo sớm. Giữ phần parse tách khỏi function xử lý chính để cùng logic còn có thể được gọi từ test hoặc từ module khác mà không phụ thuộc command line.
+
+## Argument parser đứng ở ranh giới chương trình
+
+Khi chạy một script, shell đưa các argument vào dưới dạng text. `argparse` đọc text đó theo interface bạn khai báo. Positional argument như `name` phải có mặt; option như `--repeat` có thể bỏ qua để dùng default. `type=int` yêu cầu parser chuyển string sang integer trước khi trả `args`, nên loop nhận number chứ không cần tự gọi `int()`. Tuy nhiên, việc chuyển type chỉ chứng minh text có dạng integer. Số `-2` vẫn là integer, dù số lần lặp âm có thể trái ý định. Sau parse, validation của chương trình phải kiểm tra quy tắc riêng như `repeat >= 0`.
+
+Khi gọi `parse_args(["Maya", "--repeat", "2"])`, list mô phỏng đúng những token sau tên chương trình. Trong script thật, `parse_args()` lấy token từ `sys.argv`. Vì list tường minh làm input cố định, ví dụ có thể chạy trong bài và test parser mà không phụ thuộc terminal của người học. `argparse` cũng tạo help và message lỗi từ những khai báo; một option không biết tên hoặc thiếu positional argument sẽ bị báo trước khi logic chính chạy. Giao diện CLI là một hợp đồng với người dùng script, không chỉ là cách lấy vài string.
+
+## Giữ phần xử lý khỏi phần giao diện
+
+Một cấu trúc dễ test là function xử lý nhận data Python đã được kiểm tra, rồi function CLI chỉ parse, gọi xử lý và trình bày kết quả. Nếu function xử lý tự gọi `parse_args()`, mỗi test phải giả lập command line; nếu nó tự `print()`, test phải thu output thay vì so return value. Tách hai phần không có nghĩa tạo thật nhiều file. Ngay trong một file, bạn vẫn có thể để `make_greeting(name, repeat)` trả data, còn `main()` xử lý argument và in. Main guard gọi `main()` khi chạy trực tiếp, không gọi khi import để test.
+
+Với input mẫu, `args.repeat` bằng integer 2 nên vòng `for` chạy hai lần và in hai dòng. Nếu bỏ `--repeat`, default 1 làm nó in một dòng. Nếu dùng `--repeat many`, parser không tạo `args` thành công vì `"many"` không chuyển được thành integer; phần loop chưa chạy. Nếu dùng `--repeat -2`, parser nhận value `-2` nhưng `range(-2)` cho không lần lặp, thường là một lỗi thiết kế im lặng. Validation rõ ràng nên từ chối value âm và nói vì sao.
+## Biến thể: bỏ option để dùng default
+
+`parse_args` nhận list cố định cho ví dụ, nhưng default hoạt động giống khi caller không gõ option trên terminal:
 
 ```python
 import argparse
+
 parser = argparse.ArgumentParser()
-parser.add_argument("input_path")
-parser.add_argument("--output", default="report.json")
-args = parser.parse_args(["sales.csv", "--output", "may.json"])
-print(args.input_path)
-print(args.output)
+parser.add_argument("name")
+parser.add_argument("--repeat", type=int, default=1)
+args = parser.parse_args(["Maya"])
+print(args.name, args.repeat)
 ```
 
 ```text
-sales.csv
-may.json
+Maya 1
 ```
 
-Đường dẫn đầu vào vẫn là `sales.csv`; đầu ra trở thành `may.json`. Parser chỉ xác định các giá trị này, chưa đọc hay ghi tệp nào. Việc giữ bước tiếp nhận riêng cho phép kiểm tra giao diện mà không gây tác dụng phụ lên dữ liệu trên máy.
+`name` vẫn bắt buộc; chỉ `--repeat` được bỏ. Sau parse, `args.repeat` đã là integer, dù default 1 được đặt bằng integer chứ không đến từ text. Tên option và default tạo thành interface của script.
 
-## Giao diện chỉ là bước tiếp nhận yêu cầu
+## Ba lỗi ở ranh giới command line
 
-Đọc được `sales.csv` không chứng minh tệp tồn tại hoặc nội dung hợp lệ. `argparse` giúp xác định người dùng đã cung cấp lựa chọn nào. Việc mở tệp, kiểm tra CSV và tính báo cáo vẫn thuộc các phần đã học.
+**Thiếu positional argument.** Parser chặn lời gọi trước khi logic xử lý chạy. Ở đây ta thu stderr để chỉ hiện exit code ổn định:
 
-Có thể dùng `type=int` cho lựa chọn số, nhưng điều kiện nghiệp vụ như “số dòng phải lớn hơn 0” vẫn cần được kiểm tra. Với đường dẫn chứa khoảng trắng, người dùng đặt dấu nháy trong terminal để cả đường dẫn được truyền thành một đối số; đó là vai trò của môi trường dòng lệnh trước khi Python nhận dữ liệu.
+```python
+import argparse
+from contextlib import redirect_stderr
+from io import StringIO
 
-## Làm cho lỗi có ích với người gọi
+parser = argparse.ArgumentParser()
+parser.add_argument("name")
+with redirect_stderr(StringIO()):
+    try:
+        parser.parse_args([])
+    except SystemExit as error:
+        print("exit", error.code)
+```
 
-Lựa chọn `--help` được thư viện cung cấp để xem cách sử dụng. Thiếu đối số bắt buộc hoặc dùng tùy chọn không biết thường khiến parser in thông báo lỗi và kết thúc với mã thoát khác 0. Công cụ khác có thể dựa vào mã thoát để biết lần chạy thất bại.
+```text
+exit 2
+```
 
-Khi công cụ của mình gặp lỗi mở tệp, thông báo nên nêu thao tác và đường dẫn liên quan thay vì chỉ in “Error”. Kết quả báo cáo và thông báo chẩn đoán cũng nên được tổ chức sao cho người hoặc chương trình gọi không nhầm lỗi thành dữ liệu hợp lệ.
+Sửa lời gọi bằng cách cấp name, ví dụ `parse_args(["Maya"])`. Trong CLI thật, argparse in usage và message chỉ rõ argument thiếu ra stderr; exit code 2 báo lỗi cách gọi.
 
-Đưa mã khởi động vào `main()` và bảo vệ lời gọi bằng `if __name__ == "__main__"` giúp test có thể import phần tính mà không tự đọc đối số dòng lệnh. Bài tổng hợp sẽ kết nối parser, tệp CSV, xử lý dòng sai và JSON thành một công cụ có ranh giới trách nhiệm rõ ràng.
+**Gõ sai tên option.** Option không khai báo cũng bị từ chối:
+
+```python
+import argparse
+from contextlib import redirect_stderr
+from io import StringIO
+
+parser = argparse.ArgumentParser()
+parser.add_argument("name")
+parser.add_argument("--repeat", type=int, default=1)
+with redirect_stderr(StringIO()):
+    try:
+        parser.parse_args(["Maya", "--repeet", "2"])
+    except SystemExit as error:
+        print("exit", error.code)
+```
+
+```text
+exit 2
+```
+
+Sửa `--repeet` thành `--repeat`. Trong một script đã có người dùng, đổi tên option mà không có kế hoạch chuyển tiếp cũng làm những lời gọi cũ thành lỗi tương tự.
+
+**Tin `type=int` đã kiểm tra mọi quy tắc.** Số âm vẫn là integer hợp lệ cho parser:
+
+```python
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--repeat", type=int, default=1)
+args = parser.parse_args(["--repeat", "-2"])
+print(args.repeat, len(list(range(args.repeat))))
+```
+
+```text
+-2 0
+```
+
+Nếu số lần lặp phải không âm, kiểm tra `if args.repeat < 0: parser.error("repeat must be nonnegative")` sau parse. Không để `range(-2)` âm thầm tạo zero lượt rồi coi input là hợp lệ.
+
+## Trường hợp biên và thiết kế CLI
+
+`--repeat 0` có thể hợp lệ nếu nghĩa là in zero lời chào; `--repeat -1` nên bị từ chối nếu contract cấm âm. `--repeat many` không qua được `type=int`. Một positional argument chứa khoảng trắng cần được shell quote đúng để đến Python như một token; đây là bước của shell trước khi `argparse` parse. Khi test, `parse_args([...])` mô phỏng token đã tách, nên không thêm dấu quote của shell vào string. Giữ phần parse trong `main()` và phần xử lý trong function nhận data Python để test calculation mà không phải giả terminal.
+
+Nếu script có cả đường dẫn input lẫn output, hãy đặt tên argument nói rõ vai trò của từng đường dẫn. Trước khi ghi file, kiểm tra output sẽ được tạo mới hay ghi đè; `argparse` chỉ nhận token, không tự bảo vệ data trên đĩa. Một CLI dễ dùng cần nói rõ các quyết định ấy trong help và thông báo lỗi.
+
+## Tóm tắt
+
+- `argparse` mô tả positional arguments, options, types và defaults.
+- `parse_args([...])` giúp test CLI với input cố định; `parse_args()` đọc command line thật.
+- Parser kiểm tra cú pháp và conversion; rule như không âm cần validation riêng.
+- Thiếu argument hoặc option lạ làm CLI báo lỗi trước logic chính.
+- Giữ tên option và default ổn định vì caller có thể phụ thuộc vào chúng.
+
+Bài project tiếp theo nối CLI với CSV parser, validation và JSON output thành một báo cáo bán hàng.

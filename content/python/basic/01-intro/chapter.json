@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "id": "python-basic-intro",
-  "title": "Làm quen với Python",
-  "title_en": "Getting Started with Python",
-  "description": "Tìm hiểu Python trước khi học tên biến và chạy chương trình.",
-  "description_en": "Meet Python before learning variable names and running programs.",
+  "title": "Python và các core data types",
+  "title_en": "Python and Its Core Data Types",
+  "description": "Nhận diện object, type và built-in functions trước khi đặt tên cho value.",
+  "description_en": "Recognize objects, types, and built-in functions before naming values.",
   "order": 1,
   "prerequisites": [],
   "lessons": [
     "00-orientation",
+    "00a-core-types",
     "01-bien-va-print",
     "02-run-script"
   ]

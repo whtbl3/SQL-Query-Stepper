@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-observer-state-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "class Idle:\n    def play(self, player):\n        pass  # TODO\n\n    def stop(self, player):\n        return \"already idle\"\n\nclass Playing:\n    def play(self, player):\n        return \"already playing\"\n\n    def stop(self, player):\n        pass  # TODO\n\nclass Player:\n    def __init__(self):\n        self.state = Idle()\n\n    def play(self):\n        return self.state.play(self)\n\n    def stop(self):\n        return self.state.stop(self)\n\nplayer = Player()\ncount = int(input())\nfor _ in range(count):\n    command = input().strip()\n    print(player.play() if command == \"play\" else player.stop())\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "5\nplay\nplay\nstop\nstop\nplay\n",
+      "public_examples": [
+        {
+          "stdin": "5\nplay\nplay\nstop\nstop\nplay\n",
+          "stdout": "started\nalready playing\nstopped\nalready idle\nstarted\n"
+        }
+      ],
+      "title": "Observer và State",
+      "instructions": "Đọc số command rồi từng dòng `play` hoặc `stop`. Hoàn thiện `Idle.play()` và `Playing.stop()`: chuyển `player.state` sang state còn lại và trả về `started` hoặc `stopped`. Các lời gọi lặp ở cùng state đã được cài sẵn. In một dòng cho mỗi command; với 0 command, không in gì.",
+      "hints": [
+        "`player.state` giữ state object hiện tại.",
+        "Sau `play` ở `Idle`, tạo `Playing()`; sau `stop` ở `Playing`, tạo `Idle()`."
+      ]
+    }
+  ]
+}

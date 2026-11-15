@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-run-length-encoding",
+  "exercises": {
+    "pyi-run-length-encoding": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "aaabccdddd\n",
+          "expected_stdout": "a3b1c2d4\n"
+        },
+        {
+          "stdin": "abc\n",
+          "expected_stdout": "a1b1c1\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "zzzzzzzzzzzz\n",
+          "expected_stdout": "z12\n"
+        },
+        {
+          "stdin": "aabbaa\n",
+          "expected_stdout": "a2b2a2\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`groupby(text)` yields each character with an iterator over its run; write the character and the run's length. O(n)."
+      },
+      "explanation_en": {
+        "summary": "`groupby(text)` yields each character with an iterator over its run; write the character and the run's length. O(n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

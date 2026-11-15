@@ -6,68 +6,126 @@ description: "Access an item by position and group two values into a record."
 
 # Lists and Tuples
 
-## When separate names stop helping
-
-You could use `score_1`, `score_2`, and `score_3` for three rounds. A fourth round requires another name. Finding the last round or counting rounds becomes awkward because separate names do not directly express a collection.
-
-A **list** holds multiple items in order. In `[10, 15, 12]`, brackets surround the items and commas separate them. `scores` refers to the whole list, and each item has a position.
-
-```text
-Index        0     1     2
-Value       10    15    12
-                        ↑
-                   position -1
-```
-
-Positions start at zero. Negative indices count from the end, so `scores[-1]` retrieves the last item without knowing the list's length. `len(scores)` counts items. Lists preserve order and allow duplicates, which matters when two rounds have the same score.
-
-`scores.append(20)` adds an item at the end by modifying the existing list. This differs from creating a new variable for every round or rebinding `scores` to another list.
-
-## Follow one execution
+Lists and tuples are both **sequences**: their elements have an order and can be read by index. Python counts from `0`; a negative index counts backward from the end. The main difference is that a list is **mutable**, while a tuple is **immutable**.
 
 ```python
-scores = [10, 15, 12]
-scores.append(20)
-print(scores[0])
-print(("An", scores[-1]))
+colors = ["red", "green", "blue"]
+print(colors[0])
+print(colors[-1])
+print(colors[1:])
 ```
 
 ```text
-10
-('An', 20)
+red
+blue
+['green', 'blue']
 ```
 
-Before append, the last round has 12 points. After append, index -1 reads 20 while index 0 still reads 10. The tuple on the last line takes the name and current last score when that line runs.
+`colors[1:]` is a **slice** beginning at index `1` and continuing to the end. It produces a new list. An out-of-range index raises `IndexError`, so check a sequence's length before reading an uncertain position.
 
-## Appending differs from replacing
+## Order and position
 
-A list stores references by position. Replacing its first item and appending a new one affect the same list in different ways, particularly its length.
+Order contributes to the value: `["red", "blue"]` and `["blue", "red"]` are not equal even though they contain the same colors. If `colors = ["red", "blue", "red"]`, both occurrences of `"red"` remain at indices `0` and `2`. `len(colors)` is 3, not 2. Counting elements differs from counting distinct values.
+
+Slicing follows the string rule: the stop position is excluded. `colors[0:2]` makes a list with the first two elements. A slice creates a new list; it does not delete elements from the original. An out-of-range index raises `IndexError`, while an out-of-range slice usually stops at the sequence boundary. Predict the result's type as well: `colors[0]` is a string; `colors[0:1]` is a list containing one string.
+
+## Changing a list
+
+`append()` adds an element to the end of a list. It changes that list and returns `None`; do not assign the result of `append()` to the name through which you intend to keep the list.
 
 ```python
-scores = [10, 15]
-scores[0] = 12
-print(scores, len(scores))
-scores.append(20)
-print(scores, len(scores))
+colors = ["red", "green"]
+colors.append("blue")
+colors[0] = "yellow"
+print(colors)
 ```
 
 ```text
-[12, 15] 2
-[12, 15, 20] 3
+['yellow', 'green', 'blue']
 ```
 
-Replacement leaves two items; appending makes three. Decide whether you are correcting an existing round or recording a new one. Valid syntax alone cannot choose the business meaning.
+Both the index assignment and `append()` modify the object referred to by `colors`. Other names referring to that same list will see the change; the next lesson examines this carefully.
 
-## Reading, changing, and slicing
+## What can mutable and immutable containers do?
 
-`scores[0] = 11` replaces the first item. `scores[0:2]` creates a list containing positions zero through one. A single-item index must exist: `scores[10]` raises `IndexError` for a four-item list. A slice can stop at the end even when its requested endpoint is larger.
+`append()` adds exactly one element. `colors.append(["black", "white"])` adds the inner list as one element, not two strings. `extend(["black", "white"])` adds each element of that iterable. Both methods change the list in place and return `None`, so `colors = colors.append("green")` makes `colors` refer to `None`.
 
-`append()` modifies the list and returns `None`, commonly used to represent the absence of a useful result. Do not write `scores = scores.append(20)`: that rebinds `scores` to `None` after modifying the list.
+A tuple is immutable: you cannot assign `items[0] = ...` or call `append()` on it. Yet an object *inside* a tuple may itself be mutable. If one tuple element is a list, you can still change that list. The tuple prevents replacing its element positions, not every change to a referenced object.
 
-## When a tuple fits
+## A tuple keeps its elements
 
-`("An", scores[-1])` groups a name and score into a two-part record. This is a **tuple**. It preserves order but does not allow its element references to be replaced. Here it describes fixed roles rather than a growing series of rounds.
+```python
+colors = ("red", "green")
+print(colors[0])
+print(len(colors))
+```
 
-The comma creates the tuple. A single-item tuple needs `(10,)`; `(10)` is just the number. Given `record = ("An", 20)`, `name, score = record` unpacks its two items. This simple form requires matching item and name counts.
+```text
+red
+2
+```
 
-A tuple neither validates the meaning of its fields nor freezes mutable objects inside it. Advanced copying lessons revisit that boundary. For now, use a list for a collection that needs updates and a tuple for a fixed group of positions.
+You can read a tuple by index, but cannot write `colors[0] = "yellow"`. The practice task uses a list to add an element and read its ends. Afterward, explain to yourself why the equivalent assignment fails for a tuple.
+
+## Choose by the intended operation
+
+Use a list when elements will be added, removed, or replaced. A tuple communicates that the positions and order of a group should remain stable. Both support indexing and iteration with `for`; their difference is whether the container can be changed.
+
+Predict these results before moving on: after `letters = ["a", "b"]`, what is `len(letters)` after `letters.append("c")`? Is `letters[0:1]` a string or list? With `pair = ("a", "b")`, can you read `pair[0]`, and can you assign `pair[0] = "c"`? These questions separate reading from changing a sequence.
+
+Answers: after `append("c")`, the list has three elements. `letters[0:1]` is the list chứa `"a"`, while `letters[0]` is a string. `pair[0]` reads `"a"`, but assigning to that position raises `TypeError` because a tuple cannot replace an element. Being able to read an element does not imply that you can change it.
+## Three errors to read from tracebacks
+
+**Reading an index that does not exist.** A two-element list has only `0`, `1`, `-1`, and `-2` as valid indices:
+
+```python
+colors = ["red", "blue"]
+print(colors[2])
+```
+
+```text
+IndexError: list index out of range
+```
+
+Use a valid index or check `len(colors)` before reading a position supplied by input. In contrast, `colors[2:5]` returns an empty list rather than raising; indices and slices have different boundary rules.
+
+**Assigning the result of `append`.** The method changes the list in place and returns `None`:
+
+```python
+colors = ["red"]
+colors = colors.append("blue")
+print(colors[0])
+```
+
+```text
+TypeError: 'NoneType' object is not subscriptable
+```
+
+Call `colors.append("blue")` on its own line. Then `colors` is still the list `['red', 'blue']`. If you need a new list without changing the old one, concatenation or slicing means something different from `append`.
+
+**Assigning a tuple position.** A tuple supports indexed reads but not replacing an element:
+
+```python
+pair = ("red", "blue")
+pair[0] = "green"
+```
+
+```text
+TypeError: 'tuple' object does not support item assignment
+```
+
+Use a list when positions need to change. If a tuple represents a stable pair, make a new tuple and assign the name `pair` to it; the old container cannot be changed in place.
+
+## Edge cases and choice
+
+A one-element tuple needs a comma: `("red",)` is a tuple, while `("red")` is just a parenthesized string. An empty list and tuple both have `len(...) == 0`; reading their first element raises `IndexError`. Negative indices still have bounds: `colors[-3]` is invalid for a two-element list. A slice beyond the boundary usually shrinks to available elements, which can be useful for an optional segment. Do not use it when an invalid index must be detected. Choose a tuple when the number and meaning of positions are stable, and a list when elements will be added or replaced.
+
+## Summary
+
+- Lists and tuples are ordered sequences readable through indices and slices.
+- An out-of-bounds index raises `IndexError`; a slice beyond bounds can return a shorter or empty segment.
+- `append` mutates a list and returns `None`; `extend` adds each element of an iterable.
+- Tuple positions cannot be reassigned; a one-element tuple needs a comma.
+- Choose the container based on required operations, not only on its printed appearance.
+
+The next lesson explores list copying and why two names sometimes observe the same change.

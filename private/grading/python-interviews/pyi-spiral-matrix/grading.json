@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-spiral-matrix",
+  "exercises": {
+    "pyi-spiral-matrix": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "expected_stdout": "1 2 3 6 9 8 7 4 5\n"
+        },
+        {
+          "stdin": "3 4\n1 2 3 4\n5 6 7 8\n9 10 11 12\n",
+          "expected_stdout": "1 2 3 4 8 12 11 10 9 5 6 7\n"
+        },
+        {
+          "stdin": "1 1\n7\n",
+          "expected_stdout": "7\n"
+        },
+        {
+          "stdin": "1 4\n1 2 3 4\n",
+          "expected_stdout": "1 2 3 4\n"
+        },
+        {
+          "stdin": "4 1\n1\n2\n3\n4\n",
+          "expected_stdout": "1 2 3 4\n"
+        },
+        {
+          "stdin": "2 3\n1 2 3\n4 5 6\n",
+          "expected_stdout": "1 2 3 6 5 4\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Peel the matrix layer by layer with four boundaries, checking after each side that rows/columns remain so a single row or column is not read twice. O(r\u00b7c)."
+      },
+      "explanation_en": {
+        "summary": "Peel the matrix layer by layer with four boundaries, checking after each side that rows/columns remain so a single row or column is not read twice. O(r\u00b7c)."
+      }
+    }
+  },
+  "quizzes": {}
+}

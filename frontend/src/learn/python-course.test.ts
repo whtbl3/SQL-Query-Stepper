@@ -21,7 +21,7 @@ describe("the Python course (spec 061)", () => {
     expect(PYTHON_COURSES.map((c) => [c.id, c.sections.length])).toEqual([
       ["python-basic", 6],
       ["python-intermediate", 5],
-      ["python-advanced", 5],
+      ["python-advanced", 8],
     ]);
     for (const course of PYTHON_COURSES) {
       const units = course.sections.flatMap((s) => s.units);
@@ -58,8 +58,8 @@ describe("the Python course (spec 061)", () => {
   it("counts its lessons, time and programs, and starts at the first lesson", () => {
     const basic = courseById("python-basic");
     if (!basic) throw new Error("no Python Basic");
-    expect(courseMinutes(basic)).toBe(491);
-    expect(courseFacts(basic)).toEqual({ questions: 17, exercises: 17 });
+    expect(courseMinutes(basic)).toBe(610);
+    expect(courseFacts(basic)).toEqual({ questions: 21, exercises: 18 });
     expect(continueTarget(hasContent, emptyProgress(), "python-basic")).toMatchObject({
       unit: { id: "python-basic-orientation" },
       step: "learn",

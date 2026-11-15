@@ -15,11 +15,11 @@
       "validation": {
         "mode": "stdout"
       },
-      "stdin": "Bình\n",
+      "stdin": "Alice\n",
       "public_examples": [
         {
-          "stdin": "Bình\n",
-          "stdout": "Bình\n"
+          "stdin": "Alice\n",
+          "stdout": "Alice\n"
         }
       ]
     }

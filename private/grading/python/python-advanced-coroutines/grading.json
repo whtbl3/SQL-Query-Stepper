@@ -13,6 +13,10 @@
         {
           "stdin": "B\n",
           "expected_stdout": "ready B\n"
+        },
+        {
+          "stdin": "Nova\n",
+          "expected_stdout": "ready Nova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Lời gọi fetch tạo coroutine. Await trước khi in."
+        "summary": "`fetch(name)` tạo coroutine, và `await` trong `main` chạy nó đến khi nhận string `\"ready \"` cùng tên đã nhập. `asyncio.run` cung cấp event loop cho `main`, nên `print` nhận kết quả thay vì một coroutine object."
       },
       "explanation_en": {
-        "summary": "Calling fetch creates a coroutine. Await before printing."
+        "summary": "`fetch(name)` creates a coroutine, and `await` in `main` runs it to obtain `\"ready \"` plus the input name. `asyncio.run` supplies the event loop, so `print` receives the result rather than a coroutine object."
       }
     }
   },

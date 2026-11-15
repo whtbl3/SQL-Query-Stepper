@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-properties-ex-01",
+      "type": "python_code",
+      "title": "Property và setter",
+      "instructions": "Đọc hai số nguyên: level ban đầu và level mới. Hoàn thiện setter của Brightness để chỉ chấp nhận các value từ 0 đến 100, kể cả hai đầu. Value ngoài khoảng phải raise ValueError. Nếu cả hai value hợp lệ, in level sau khi cập nhật; nếu có value sai, in invalid. Phép gán trong __init__ cũng phải được kiểm tra.",
+      "difficulty": "medium",
+      "starter_code": "class Brightness:\n    def __init__(self, level):\n        self.level = level\n\n    @property\n    def level(self):\n        return self._level\n\n    @level.setter\n    def level(self, new_level):\n        self._level = new_level  # TODO: reject values outside 0..100\n\n\ninitial = int(input())\nupdated = int(input())\ntry:\n    setting = Brightness(initial)\n    setting.level = updated\n    print(setting.level)\nexcept ValueError:\n    print(\"invalid\")\n",
+      "hints": [
+        "Kiểm tra range trước khi gán vào _level.",
+        "Đừng gán vào self.level bên trong setter; phép gán đó sẽ gọi lại setter."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "20\n40\n",
+      "public_examples": [
+        {
+          "stdin": "20\n40\n",
+          "stdout": "40\n"
+        }
+      ]
+    }
+  ]
+}

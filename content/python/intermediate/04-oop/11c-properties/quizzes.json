@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-properties-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Vì sao `self.level = level` trong `__init__` cũng được setter kiểm tra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vì gán vào tên property level sẽ gọi setter."
+        },
+        {
+          "id": "b",
+          "text": "Vì __init__ luôn tự chạy mọi method trong class."
+        },
+        {
+          "id": "c",
+          "text": "Vì _level và level là hai cách viết của cùng một attribute."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

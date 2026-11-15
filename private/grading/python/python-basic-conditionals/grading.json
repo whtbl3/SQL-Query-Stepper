@@ -25,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Xét ngưỡng 20 trước. Dùng else cho điểm dưới 15."
+        "summary": "Python thử nhánh `score >= 20` trước. Nếu nhánh ấy sai, nó mới thử `score >= 15`; vì vậy điểm từ 20 trở lên là `gold`, từ 15 đến 19 là `silver`, còn lại là `practice`."
       },
       "explanation_en": {
-        "summary": "Check 20 first. Use else for scores below 15."
+        "summary": "Python checks `score >= 20` first. Only if that fails does it check `score >= 15`, so scores of at least 20 print `gold`, scores from 15 through 19 print `silver`, and lower scores print `practice`."
       }
     }
   },

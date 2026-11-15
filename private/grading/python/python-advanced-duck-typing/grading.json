@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": "\n"
+        },
+        {
+          "stdin": "Nova\n",
+          "expected_stdout": "Nova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Gọi write trên tham số. Ghép ký tự xuống dòng vào cuối."
+        "summary": "`send` chỉ cần target có method `write` nhận string, nên `StringIO` đáp ứng mà không cần type check hay inheritance riêng. Function thêm newline trước khi ghi; `getvalue()` lấy đúng text đã lưu trong memory."
       },
       "explanation_en": {
-        "summary": "Call write on the parameter. Append a newline."
+        "summary": "`send` requires only a target whose `write` accepts a string, so `StringIO` works without a special type check or inheritance. The function appends a newline before writing, and `getvalue()` retrieves the text stored in memory."
       }
     }
   },

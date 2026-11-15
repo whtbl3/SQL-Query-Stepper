@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-representation-equality-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Một class định nghĩa __eq__ theo data nhưng không định nghĩa __hash__. Điều gì xảy ra khi thêm instance vào set?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set tự dùng __repr__ để tạo hash."
+        },
+        {
+          "id": "b",
+          "text": "Instance không hashable và thao tác thất bại."
+        },
+        {
+          "id": "c",
+          "text": "Hai instance khác nhau luôn được giữ riêng."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

@@ -3,8 +3,8 @@
   "id": "python-intermediate-oop",
   "title": "Lập trình hướng đối tượng",
   "title_en": "Object-Oriented Programming",
-  "description": "Thiết kế lớp và phối hợp các đối tượng.",
-  "description_en": "Design classes and combine objects.",
+  "description": "Class, instance, attribute, method, property, inheritance và dataclass.",
+  "description_en": "Classes, instances, attributes, methods, properties, inheritance, and dataclasses.",
   "order": 4,
   "prerequisites": [
     "python-intermediate-json-data"
@@ -12,7 +12,12 @@
   "lessons": [
     "10-classes",
     "11-methods",
+    "11a-class-attributes",
+    "11b-class-methods",
+    "11c-properties",
     "12-composition",
-    "13-inheritance"
+    "13-inheritance",
+    "13a-representation-equality",
+    "13b-dataclasses"
   ]
 }

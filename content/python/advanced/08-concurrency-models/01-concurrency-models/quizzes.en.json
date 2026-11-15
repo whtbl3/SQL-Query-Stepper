@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-concurrency-models-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "What distinguishes threads from processes in this lesson?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Threads in one process share memory; processes have separate memory."
+        },
+        {
+          "id": "b",
+          "text": "Threads always run Python code across CPU cores faster than processes."
+        },
+        {
+          "id": "c",
+          "text": "Processes directly edit one shared Python object without transferring data."
+        }
+      ]
+    }
+  ]
+}

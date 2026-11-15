@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-merge-intervals",
+  "exercises": {
+    "pyi-merge-intervals": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "4\n1 3\n2 6\n8 10\n15 18\n",
+          "expected_stdout": "1 6\n8 10\n15 18\n"
+        },
+        {
+          "stdin": "2\n1 4\n4 5\n",
+          "expected_stdout": "1 5\n"
+        },
+        {
+          "stdin": "1\n3 3\n",
+          "expected_stdout": "3 3\n"
+        },
+        {
+          "stdin": "3\n5 7\n1 2\n3 4\n",
+          "expected_stdout": "1 2\n3 4\n5 7\n"
+        },
+        {
+          "stdin": "3\n1 10\n2 3\n4 5\n",
+          "expected_stdout": "1 10\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": ""
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "After sorting by start, sweep once: overlapping intervals extend the last merged end with `max`, others are appended. O(n log n)."
+      },
+      "explanation_en": {
+        "summary": "After sorting by start, sweep once: overlapping intervals extend the last merged end with `max`, others are appended. O(n log n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

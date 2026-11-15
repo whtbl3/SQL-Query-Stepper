@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-descriptors-ex-01",
+      "type": "python_code",
+      "title": "Viết descriptor cho điểm không âm",
+      "instructions": "Starter có class `NonNegative` gắn vào `Score.points` và đã đọc bốn integer từ stdin: điểm ban đầu của hai Score, rồi value mới cho từng Score. Chỉ hoàn thiện `__get__` và `__set__`: đọc/ghi value qua `instance.__dict__[self.storage_name]`; từ chối value âm bằng `ValueError`. Phần code cuối in `rejected` cho mỗi lần gán âm, rồi in điểm cuối của instance thứ nhất và thứ hai, mỗi value một dòng. Value ban đầu luôn không âm.",
+      "difficulty": "hard",
+      "starter_code": "class NonNegative:\n    def __set_name__(self, owner, name):\n        self.storage_name = \"_\" + name\n\n    def __get__(self, instance, owner):\n        if instance is None:\n            return self\n        # TODO: Read from this instance's __dict__.\n        return None\n\n    def __set__(self, instance, value):\n        # TODO: Reject negative integers and store valid values on the instance.\n        pass\n\n\nclass Score:\n    points = NonNegative()\n\n    def __init__(self, points):\n        self.points = points\n\n\nfirst = Score(int(input()))\nsecond = Score(int(input()))\nfor score, value in ((first, int(input())), (second, int(input()))):\n    try:\n        score.points = value\n    except ValueError:\n        print(\"rejected\")\nprint(first.points)\nprint(second.points)\n",
+      "hints": [
+        "`__set_name__` đã tạo `self.storage_name`; dùng key này trong dict của instance.",
+        "Nếu value âm, raise trước khi ghi để state cũ được giữ nguyên."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "3\n8\n5\n-1\n",
+      "public_examples": [
+        {
+          "stdin": "3\n8\n5\n-1\n",
+          "stdout": "rejected\n5\n8\n"
+        }
+      ]
+    }
+  ]
+}

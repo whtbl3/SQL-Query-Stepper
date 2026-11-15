@@ -6,55 +6,23 @@ description: "Create a filter that remembers a chosen threshold."
 
 # Passing Functions and Building Closures
 
-## One rule with several configurations
+## Pass a function without calling it
 
-One report qualifies scores at 15, another at 20. Duplicating the whole function for a threshold difference is unnecessary. We can create functions that share behavior but retain configuration.
+In Python, a function is an object. You can give it another name, store it in a collection, or pass it to another function. `transform` is a function object; `transform(...)` is a call that produces a result. The parentheses make the difference.
 
-Functions are objects in Python. Names can refer to them, arguments can carry them, and functions can return them. Without calling parentheses, we pass the function itself rather than execute it.
+A function defined inside another function can keep using names from the outer call even after the outer function has finished. The inner function together with the names it retains forms a **closure**.
 
-`make_filter(minimum)` defines and returns `passes`, which refers to `minimum` in its enclosing scope. Retaining access to that binding after the outer call finishes forms a **closure**.
-
-```text
-make_filter(15)
-     ↓
-passes function ── retains minimum = 15
-     ↓ called with each score
-returns score >= minimum
-```
-
-A closure packages a small configuration with behavior without requiring a separate class.
-
-## Follow one execution
+## A retained value
 
 ```python
-def make_filter(minimum):
-    def passes(score):
+def make_filter(minimum: int):
+    def accepted(score: int) -> bool:
         return score >= minimum
-    return passes
+    return accepted
 
-print(list(filter(make_filter(15), [10, 15, 20])))
-```
-
-```text
-[15, 20]
-```
-
-The call make_filter(15) creates a passes function that can read that call’s minimum. filter passes 10, 15, and 20 to it in turn. Only the last two checks return True.
-
-## Each factory call retains separate configuration
-
-Two filters receive the same score of 17. Their shared comparison logic produces different answers because each factory call supplies its own threshold.
-
-```python
-def make_filter(minimum):
-    def passes(score):
-        return score >= minimum
-    return passes
-
-basic = make_filter(15)
-advanced = make_filter(20)
-print(basic(17))
-print(advanced(17))
+passes = make_filter(70)
+print(passes(75))
+print(passes(60))
 ```
 
 ```text
@@ -62,18 +30,116 @@ True
 False
 ```
 
-17 passes the 15 threshold but fails 20. No global threshold is repeatedly overwritten. A closure neatly packages small configuration with a clear input/output behavior.
+`make_filter(70)` returns `accepted`; it does not call it. After `make_filter` finishes, `accepted` can still read `minimum` from that call. Calling `make_filter(90)` creates another closure with its own value.
 
-## Read from the inside outward
+## Where is the captured name?
 
-`make_filter(15)` returns a one-score predicate. `filter` applies it to the scores and returns an iterator. `list(...)` consumes that iterator to display `[15, 20]` without changing the source.
+When `make_filter(70)` runs, Python creates a scope for that call and binds `minimum` to `70`. It creates `accepted` within that scope and returns the function. Even after `make_filter` finishes, the returned function retains access to the name it needs. That is why `passes(75)` can still compare with `70`. A call to `make_filter(90)` creates another scope; the two closures do not share one `minimum`.
 
-Store the result as `passes_basic = make_filter(15)` for reuse. Another call with 20 creates a separate enclosing scope. Python retains the necessary bindings rather than copying the function as text.
+A subtle point is that a closure retains a binding, not always a frozen copy of the value at definition time. If an enclosing function changes the name before the inner function runs, the inner function may see the newer value. Functions created in a loop within one scope can all observe the loop name after the loop ends. To give each function its own value, create a new scope with a factory or deliberately bind a default argument. Understand the binding time rather than memorizing a trick.
 
-## Bindings are not always snapshots
+## A closure retains a name, so changes matter
 
-Functions created in one loop can share its loop-variable binding and observe its final value when called later. This is often called late binding. A factory parameter, as used here, creates distinct scopes for separate configurations.
+A closure does not merely snapshot a value at the `def` line. It refers to a name in its surrounding scope. This matters when creating functions in a loop: if they retain the same changing name, they may all see its final value. When each function needs its own value, create a new scope for each or deliberately bind a value through a default parameter.
 
-`nonlocal` allows rebinding a name in an enclosing function scope, unlike `global`, which targets module scope. Stateful closures can be useful, but several state fields and operations may fit a class more clearly.
+A closure suits a short behavior with little state. If state grows, several methods are needed, or attributes should be visible directly, a callable object with `__call__` may be clearer. The next decorator lesson uses a closure to wrap another function.
 
-Decorators next receive and return functions. A closure lets the wrapper remember the original function it must call.
+## Function object versus function call
+
+In `predicate = make_filter(70)`, the right side calls the factory and returns a function object; `predicate` holds that object. In `predicate(75)`, you call the held function. Passing `predicate(75)` to a function that expects a callback passes a Boolean result, not a callback. Checking where the parentheses appear separates passing behavior from executing it.
+
+Functions also have identity. Two calls to `make_filter(70)` create distinct function objects, even if both return the same answers for every score. Each closure can carry its own configuration or state. Do not infer that two callbacks are the same object because they happen to behave alike.
+
+## When a closure becomes hard to follow
+
+A closure can retain mutable state and use `nonlocal` to rebind an enclosing name. That works for a small counter, but a larger state with reset, inspection, and several operations is often clearer as a class. A class exposes state as instance attributes and can name several methods. A closure suits one short behavior configured at creation, as in this threshold filter.
+
+Check: `low = make_filter(50)` returns `True` for `75`, while `high = make_filter(90)` returns `False`. Each closure reads its own `minimum` binding rather than a shared global.
+## Variation: two independent configurations
+
+Each factory call makes a separate binding for `minimum`:
+
+```python
+def make_filter(minimum):
+    def accepted(score):
+        return score >= minimum
+    return accepted
+
+low = make_filter(50)
+high = make_filter(90)
+print(low(75), high(75))
+```
+
+```text
+True False
+```
+
+`low` and `high` use the same `accepted` code, but each function object keeps the scope of its creation call. This configures a short behavior without passing the threshold on every check.
+
+## Three timing and binding mistakes
+
+**Calling a callback too early.** `make_filter(70)` returns a function; immediately adding `(75)` calls it and produces a Boolean:
+
+```python
+def make_filter(minimum):
+    def accepted(score):
+        return score >= minimum
+    return accepted
+
+callback = make_filter(70)(75)
+print(callback(80))
+```
+
+```text
+TypeError: 'bool' object is not callable
+```
+
+If a recipient needs a callback, pass `make_filter(70)` without the following call. Then `callback` is a function, called only when a score is available.
+
+**Assuming a loop variable is captured separately on every turn.** These functions all read `limit` when called, after the loop has ended:
+
+```python
+checks = []
+for limit in range(3):
+    checks.append(lambda value: value >= limit)
+print([check(1) for check in checks])
+```
+
+```text
+[False, False, False]
+```
+
+All see `limit == 2`. For three thresholds `0`, `1`, and `2`, make a new scope with a factory such as `make_filter(limit)` on each turn. There is no exception, but the result differs from a common expectation.
+
+**Reassigning an outer name without `nonlocal`.** Assignment in the inner function makes Python treat that name as local there:
+
+```python
+def counter():
+    count = 0
+    def next_count():
+        count = count + 1
+        return count
+    return next_count
+
+print(counter()())
+```
+
+```text
+UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+```
+
+Add `nonlocal count` at the start of `next_count`. It says the assignment updates the enclosing scope's binding instead of making a new local name. With many state fields, class attributes may read more clearly.
+
+## Edge cases and limits
+
+A closure keeps a reference to its bound object; it does not copy a mutable object automatically. If it holds a list and a caller later changes that list, its behavior may change. An integer threshold is immutable, making this example simpler. Two closures from separate calls may produce identical output without being the same function object. When a callback needs several inspectable or resettable state fields, a class with `__call__` may fit better. For one short predicate with a fixed threshold, a closure keeps code close to its configuration.
+
+## Summary
+
+- A function is an object that can be named, passed, and called later.
+- A closure keeps access to bindings from its creation scope.
+- Separate factory calls make closures with separate state.
+- A loop variable may be read late, making several closures see its final value.
+- Use `nonlocal` when an inner function must reassign an outer binding.
+
+The next lesson uses a closure to make a decorator that preserves arguments, return values, and metadata while wrapping a function.

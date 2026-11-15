@@ -3,8 +3,8 @@
   "id": "python-advanced-object-model",
   "title": "Mô hình đối tượng Python",
   "title_en": "Python’s Object Model",
-  "description": "Theo dõi tham chiếu và thiết kế hành vi của đối tượng.",
-  "description_en": "Trace references and design object behavior.",
+  "description": "Reference, property, attribute lookup, descriptor và special methods.",
+  "description_en": "References, properties, attribute lookup, descriptors, and special methods.",
   "order": 1,
   "prerequisites": [
     "python-intermediate-project-sales-report"
@@ -12,6 +12,8 @@
   "lessons": [
     "01-references-copying",
     "02-properties",
+    "04a-attribute-lookup",
+    "04b-descriptors",
     "03-special-methods",
     "04-duck-typing"
   ]

@@ -23,6 +23,11 @@ import { SqlCode } from "../SqlCode";
 import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
 import { Md } from "./Md";
+import {
+  PythonInterviewLibrary,
+  PythonInterviewProblem,
+  isPythonProblem,
+} from "./PythonInterviews";
 import "./interviews.css";
 
 type Lang = "vi" | "en";
@@ -328,6 +333,27 @@ const ENGLISH = {
 };
 const COPY = { vi: ENGLISH, en: ENGLISH };
 
+/** Which library the Interviews page lists: SQL or Python, remembered in this browser. */
+const LANGUAGE_KEY = "chalkline.interviews.language";
+type Language = "sql" | "python";
+function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: Language) => void }) {
+  return (
+    <fieldset className="iv-lang-switch">
+      <legend className="visually-hidden">Language</legend>
+      {(
+        [
+          ["sql", "SQL"],
+          ["python", "Python"],
+        ] as const
+      ).map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>
+          {label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function InterviewPage({ caseId }: { caseId?: string }) {
   const lang: Lang = "en";
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -344,6 +370,14 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     return () => window.removeEventListener(PROGRESS_SYNCED, reread);
   }, []);
   const copy = COPY[lang];
+  const [language, setLanguage] = useState<Language>(() =>
+    stored(LANGUAGE_KEY, "sql") === "python" ? "python" : "sql",
+  );
+  const choose = (next: Language) => {
+    save(LANGUAGE_KEY, next);
+    setLanguage(next);
+  };
+  const switcher = <LanguageSwitch value={language} onChange={choose} />;
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed library request.
   useEffect(() => {
     let live = true;
@@ -360,6 +394,8 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       live = false;
     };
   }, [revision]);
+  if (caseId && isPythonProblem(caseId)) return <PythonInterviewProblem id={caseId} />;
+  if (!caseId && language === "python") return <PythonInterviewLibrary switcher={switcher} />;
   if (!catalog)
     return (
       <main className="ui page iv-page">
@@ -420,6 +456,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   return (
     <main className="ui page practice iv-library" lang={lang}>
       <PracticeHero title={copy.title} accent={copy.lead} lead={copy.intro} process={copy.process}>
+        {switcher}
         <p className="iv-library-stats">
           <span>
             <strong>{catalog.cases.length}</strong> {copy.problems}

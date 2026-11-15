@@ -6,32 +6,23 @@ description: "Run cleanup when leaving a with block, including on error."
 
 # Writing a Context Manager with contextlib
 
-## Opening a resource is only half the job
+## If you acquire something, decide when to release it
 
-Opening a file, acquiring a lock, or starting a session usually requires a matching release. Cleanup placed only at the end of straight-line code can be skipped by an earlier exception.
+Files, connections, and some other resources have a lifetime: acquire them, work with them, then release them even if the code fails halfway through. `with` expresses that boundary in the program structure. A context manager prepares a resource on entry and cleans up on exit.
 
-A **context manager** defines entering and leaving a resource-use scope. Callers focus on work inside `with`, while the manager handles setup and cleanup.
+A class can define `__enter__` and `__exit__` directly. For a short setup-and-cleanup sequence, `contextlib.contextmanager` expresses the same idea with a generator. Code before `yield` runs on entry; code after it runs on exit.
 
-```text
-Enter with
-     ↓
-Prepare resource
-     ↓
-Execute body ── success or exception
-     ↓
-Clean up on leaving scope
-     ↓
-Continue or propagate exception
-```
+## Trace the three moments of `with`
 
-`contextlib.contextmanager` builds one from a generator. Code before `yield` prepares, `yield` hands control to the body, and subsequent code handles exit. This generator must yield exactly once.
+A `with` block has an entrance, a body, and an exit. For a class-based context manager, Python calls `__enter__` before the body and `__exit__` as the block ends. `__enter__` may return the object bound after `as`. With `@contextmanager`, code before `yield` is the entrance, the yielded value is bound after `as`, and code after `yield` is the exit. Both forms express an ownership boundary around a resource.
 
-The sample session only prints `open` and `close`; it is not a real connection. Its purpose is to expose cleanup when the body raises `ValueError`.
+If the body raises an exception, Python still returns control to the context manager for cleanup. In a generator with `try/finally`, `finally` runs and the exception continues outward. Cleanup does not mean the work error has been repaired. A class-based `__exit__` receives exception information and may return a truthy value to suppress it; do so only when suppression is an explicit part of the contract.
 
-## Follow one execution
+## `finally` keeps the cleanup promise
 
 ```python
 from contextlib import contextmanager
+
 @contextmanager
 def session():
     print("open")
@@ -40,58 +31,147 @@ def session():
     finally:
         print("close")
 
-try:
-    with session():
-        raise ValueError("bad record")
-except ValueError:
-    print("handled")
+with session():
+    print("work")
 ```
 
 ```text
 open
+work
 close
-handled
 ```
 
-The example prints open and hands execution to the with body at yield. The body raises, finally prints close, and the outer except prints handled. Cleanup completes before the caller handles the error.
+`yield` hands control to the body of `with`. When the block ends, the `finally` code runs. If the body raises an exception, `finally` still runs before that exception continues outward. This is why cleanup should not simply follow a call that might fail without a `finally` guard.
 
-## The context manager supplies the as value
+## A context manager does not silently swallow errors
 
-A generator-based context manager supplies the body's resource through `yield`. A simple resource name keeps this example focused on control flow.
+Here, `session` does not catch and discard exceptions. It only ensures `close` is printed before an error continues. A context manager may choose to handle an error, but that decision should be explicit; silently swallowing errors can make a caller believe the work succeeded.
+
+`with open(...)` uses this mechanism to close a file. When writing a context manager, ask where the resource is acquired, what must run on exit, and who should handle errors. Those questions matter more than memorizing a decorator or special-method name.
+
+## Make ownership visible
+
+A file opened by `with open(...)` is closed when the block ends. Returning the file object and trying to read it later uses it after its lifetime. Likewise, a lazy generator may be created inside the block but begin reading after the file closes. A function that produces data from a resource should either return fully read data or expose an iterator whose caller keeps the resource open. Both designs can work when ownership is clear.
+
+With several resources, cleanup order matters. Nested context managers exit in the reverse order of entry. If a connection opens before a transaction, the transaction should finish before the connection closes. The structure of `with` makes that order visible.
+
+## Cleanup is broader than closing files
+
+A context manager may restore temporary state, release a lock, finish a transaction, or measure elapsed time. The common idea is that actions surround a body even when it fails. A function decorated with `@contextmanager` must yield exactly once on its normal path; otherwise `with` has no proper handoff point.
+
+Check: if the body raises, `"close"` still appears before the exception reaches the caller. `finally` guarantees cleanup during the exit path; it does not handle the work error on the caller's behalf.
+## Variation: an error in the body still triggers cleanup
+
+Wrap the caller in `try/except` to observe order without ending the example in a traceback:
 
 ```python
 from contextlib import contextmanager
 
 @contextmanager
-def resource():
-    print("enter")
+def session():
+    print("open")
     try:
-        yield "sample"
+        yield "resource"
     finally:
-        print("exit")
+        print("close")
 
-with resource() as name:
-    print("using", name)
+try:
+    with session() as resource:
+        print(resource)
+        raise ValueError("failed")
+except ValueError as error:
+    print(error)
 ```
 
 ```text
-enter
-using sample
-exit
+open
+resource
+close
+failed
 ```
 
-`using sample` occurs between entry and exit. `name` receives the yielded value, not the manager function. Real managers commonly yield a resource object valid during the body.
+The value after `yield` becomes `resource` inside `with`. The exception moves execution out of the body, `finally` prints `close`, and only then does the caller catch `ValueError` and print `failed`. Cleanup and error handling are separate responsibilities.
 
-## Why surround yield with try/finally?
+## Three mistakes in a custom context manager
 
-An exception from the `with` body is thrown back into the generator at `yield`. Plain cleanup code afterward could be skipped. `finally` arranges cleanup during ordinary exception-based exits.
+**Never reaching `yield`.** `@contextmanager` needs a point where control is given to the `with` body:
 
-The output is therefore `open`, `close`, then `handled`. Catching an exception inside the manager without propagating it can make callers believe the operation succeeded; suppress failures only deliberately.
+```python
+from contextlib import contextmanager
 
-## The underlying protocol
+@contextmanager
+def session():
+    print("open")
+    if True:
+        return
+    yield
 
-A class can implement `__enter__` and `__exit__`. The entry result becomes the name after `as`; a generator manager supplies it using `yield value`. `__exit__` can suppress exceptions, so its contract matters.
+with session():
+    print("work")
+```
 
-Cleanup is not rollback. Closing a file does not erase already written bytes. Recovery from partial effects requires its own design. Nor does `finally` survive every forced process termination or power loss; its guarantee concerns normal control flow and exception unwinding.
+```text
+open
+RuntimeError: generator didn't yield
+```
 
-Next we examine the data crossing resource boundaries: Python text versus file or network bytes.
+Ensure the successful entry path reaches exactly one `yield`. If preparation fails, raise a meaningful exception rather than returning silently; the body cannot run without its resource.
+
+**Yielding twice.** A `with` body has one entry and one exit; the generator cannot offer another resource after the body ends:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def session():
+    yield "first"
+    yield "second"
+
+with session() as value:
+    print(value)
+```
+
+```text
+first
+RuntimeError: generator didn't stop
+```
+
+Use one `yield` with cleanup after it in `finally`. If several resources are needed, put them in a tuple or nest context managers.
+
+**Unintentionally swallowing a body error.** Catching and passing makes the caller think the work succeeded:
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def session():
+    try:
+        yield
+    except ValueError:
+        print("ignored")
+
+with session():
+    raise ValueError("failed")
+print("after")
+```
+
+```text
+ignored
+after
+```
+
+If the context only needs cleanup, use `finally` or re-raise after logging. Suppress an error only when the context manager's public contract says it handles that error.
+
+## Edge cases and ownership
+
+If acquiring a resource raises before `yield`, the `with` body never runs; cleanup of partially acquired resources remains the context manager's responsibility. On normal completion, `finally` still cleans up. If the body raises, `finally` cleans up and the error continues outward unless deliberately suppressed. Nested context managers exit in reverse order of entry. With a file or lock, do not return a short-lived object and then use it after `with`; return processed data or have callers consume an iterator while the context remains open.
+
+## Summary
+
+- `with` gives a resource a clear entry, use, and exit boundary.
+- With `@contextmanager`, code before `yield` prepares, `yield` supplies a value, and `finally` cleans up.
+- Cleanup still runs when the body raises an exception.
+- A generator-based context manager must yield exactly once on a successful path.
+- Do not swallow a body error unless handling it is part of the public contract.
+
+The next lesson examines another data boundary: encoding text to bytes and decoding it as UTF-8.

@@ -13,6 +13,10 @@
         {
           "stdin": "0\n",
           "expected_stdout": "5\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "6\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "So sánh __name__ với \"__main__\". Đặt việc đọc và in bên trong khối."
+        "summary": "Function `award()` luôn được định nghĩa khi module được nạp, nhưng phần đọc input và in output chỉ chạy khi file là chương trình chính. Điều kiện `__name__ == \"__main__\"` ngăn side effect đó xảy ra khi module được import."
       },
       "explanation_en": {
-        "summary": "Compare __name__ with \"__main__\". Put reading and printing inside the guard."
+        "summary": "Function `award()` is defined when the module loads, but input reading and output printing run only when the file is the main program. `__name__ == \"__main__\"` prevents those side effects during import."
       }
     }
   },

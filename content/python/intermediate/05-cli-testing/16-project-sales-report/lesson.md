@@ -3,11 +3,11 @@ schema_version: 1
 title: "Dự án báo cáo bán hàng từ CSV"
 description: "Tách hàm tổng hợp, phần dòng lệnh và kiểm thử."
 id: python-intermediate-project-sales-report
-order: 16
+order: 21
 status: published
-estimated_minutes: 55
+estimated_minutes: 56
 time_breakdown:
-  reading: 15
+  reading: 16
   practice: 34
   quiz: 6
 prerequisites: ["python-intermediate-command-line"]
@@ -16,100 +16,146 @@ runtime_target: CPython 3.12
 
 # Dự án báo cáo bán hàng từ CSV
 
-## Từ một phép tính đến công cụ nhận dữ liệu bên ngoài
+Bài tổng hợp này đi từ CSV input tới JSON output. Mỗi bước dùng một khái niệm đã học: parser hiểu CSV, validation bảo vệ quy tắc data, function tính kết quả, exception báo lỗi, test giữ behavior, và CLI nhận đường dẫn hoặc option.
 
-Báo cáo Basic nhận danh sách đã chuẩn bị sẵn. Một công cụ dùng hằng ngày cần nhận đường dẫn, đọc dữ liệu thật và cho biết dòng nào không tính được. Nếu gom mọi việc vào một hàm, ta sẽ khó phân biệt lỗi tệp với lỗi bản ghi hoặc kiểm tra phép tính mà không mở tệp.
+## Đặt ranh giới giữa các bước
 
-Ta chia trách nhiệm theo luồng dữ liệu. Phần dòng lệnh chọn đường dẫn. Phần mở tệp quản lý tài nguyên. Hàm `summarize` nhận một nguồn văn bản có thể đọc, phân tích các dòng và trả dictionary kết quả. Cuối cùng phần xuất chuyển kết quả sang JSON.
-
-```text
-Đối số dòng lệnh → mở nguồn CSV
-                         ↓
-                  kiểm tra tiêu đề
-                         ↓
-                  đọc từng bản ghi
-                   ├─ hợp lệ → cộng giá
-                   └─ sai → tăng số dòng lỗi
-                         ↓
-                  {total, invalid}
-                         ↓
-                     ghi JSON
-```
-
-Trong phạm vi dự án, CSV phải có cột `price`. Giá hợp lệ là số nguyên không âm. Dòng có giá không hợp lệ bị bỏ khỏi tổng nhưng vẫn được đếm. Thiếu cột bắt buộc làm công cụ thất bại với thông báo rõ ràng, vì lúc đó chưa thể hiểu cấu trúc đầu vào theo giao diện đã hứa.
-
-`StringIO` trong đoạn giảng thay cho tệp để bạn nhìn trọn dữ liệu mẫu và kết quả ở một chỗ. Hàm tổng hợp vẫn nhận cùng loại giao diện đọc, nên phần tính không cần biết dữ liệu đến từ bộ nhớ hay ổ đĩa.
-
-## Theo dõi một lần chạy
+Một bản thiết kế dễ kiểm tra có thể gồm `read_rows(source)`, `parse_sale(row)` và `summarize(sales)`. `read_rows` chỉ lo định dạng CSV và header. `parse_sale` chuyển các string trong một hàng thành value có type phù hợp, rồi từ chối giá trị sai. `summarize` nhận data đã hợp lệ và tính tổng, nên không cần biết nó đến từ file hay một test.
 
 ```python
 import csv
 import json
 from io import StringIO
 
-def summarize(source):
-    total = invalid = 0
-    reader = csv.DictReader(source)
-    if reader.fieldnames is None or "price" not in reader.fieldnames:
-        raise ValueError("CSV requires a price column")
-    for row in reader:
-        try:
-            price = int(row["price"])
-            if price < 0:
-                raise ValueError("negative price")
-        except (TypeError, ValueError):
-            invalid += 1
-        else:
-            total += price
-    return {"total": total, "invalid": invalid}
-
-print(json.dumps(summarize(StringIO("price\n30\nwrong\n20\n")), sort_keys=True))
+source = StringIO("item,amount\nBook,12\nPen,3\n")
+rows = csv.DictReader(source)
+total = sum(int(row["amount"]) for row in rows)
+print(json.dumps({"total": total}))
 ```
 
 ```text
-{"invalid": 1, "total": 50}
+{"total": 15}
 ```
 
-Theo dõi total qua ba lượt. Dòng đầu tăng total lên 30. Dòng lỗi chỉ tăng invalid. Dòng cuối đưa total lên 50. Hàm trả cả hai số để phần dòng lệnh quyết định nơi lưu.
+Ví dụ ngắn chỉ cho thấy đường đi cơ bản. Một project hoàn chỉnh còn phải quyết định rõ: header thiếu thì sao, hàng rỗng có được bỏ qua không, amount âm có hợp lệ không, và output có cần thứ tự ổn định không. Nếu `int()` thất bại ở một hàng, hãy báo hàng nào sai thay vì để một message mơ hồ ở cuối báo cáo.
 
-## Kiểm tra tiêu đề trước khi tin vào các dòng
+## Thử những trường hợp không thuận tiện
 
-Một tệp có cột `amount` không đáp ứng giao diện yêu cầu `price`, ngay cả khi các số bên dưới trông hợp lý. Đoạn nhỏ này cô lập việc kiểm tra cấu trúc trước khi chuyển sang xử lý từng bản ghi.
+Một nguồn chỉ có header, một hàng sai nằm giữa hai hàng đúng, amount bằng 0, và file không tồn tại đều kiểm tra những ranh giới khác nhau. Không gom chúng thành một test lớn; khi test thất bại, bạn cần biết quy tắc nào bị phá vỡ. Sau khi các function nhỏ đã đúng, nối chúng vào CLI và kiểm tra output JSON cuối cùng.
+
+Trong bài thực hành trên trang, input/output được giữ xác định để bộ chấm có thể so sánh. Cách chia function và kiểm tra ở đây vẫn là cách bạn dùng khi chuyển chương trình sang file thật trên máy cá nhân.
+
+## Dữ liệu đi qua những ranh giới nào?
+
+Ở project này, mỗi bước nên biến input ít chắc chắn hơn thành value đáng tin hơn. `read_rows(source)` hiểu format CSV và kiểm tra header. `parse_sale(row)` chuyển các field string thành value có type, kiểm tra item không rỗng và amount hợp lệ. `summarize(sales)` nhận danh sách sale đã hợp lệ nên chỉ tập trung tính total. Cuối cùng, bước xuất chuyển kết quả thành JSON text. Nếu dồn hết vào một loop, lỗi thiếu cột, số không hợp lệ và phép tính sai dễ bị lẫn. Ranh giới function cho phép mỗi lỗi được báo ở bước có đủ context.
+
+Đừng xem `int(row["amount"])` là validation hoàn chỉnh. Nó nhận cả số âm, nhưng amount âm có thể là refund hợp lệ hoặc là data sai tùy hợp đồng bài toán. Cần quyết định trước rồi viết test. Tương tự, CSV có header nhưng không hàng nào có thể tạo total 0; header thiếu `amount` phải là lỗi, không phải total 0. Khi một hàng giữa file sai, chương trình có thể dừng toàn bộ hoặc bỏ riêng hàng đó, nhưng phải nói rõ chính sách. Nếu bỏ qua mà không báo, JSON cuối có thể trông hợp lệ trong khi đã mất data. Một error message nên nêu số hàng và field, chẳng hạn amount của hàng 3 không chuyển được.
+
+## Test từng bước trước khi nối CLI
+
+Test parser bằng header đúng, thiếu header, field có dấu phẩy trong quote và file chỉ có header. Test `parse_sale` bằng amount 0, amount âm theo quy tắc đã chọn, text không chuyển được và item rỗng. Test `summarize` với collection rỗng và nhiều sale. Những test này dùng string hoặc object trong memory nên chạy nhanh, không cần tạo file thật. Sau khi các function nhỏ đúng, thêm test đường đi từ CSV input tới JSON output. Test cuối chứng minh chúng kết nối đúng, còn test nhỏ chỉ ra bước nào hỏng khi có regression.
+
+CLI nên nhận đường dẫn input và nơi xuất hoặc in JSON theo giao diện đã chọn. Đọc file có thể raise `FileNotFoundError`; đó là lỗi tài nguyên, khác lỗi CSV trong file đã đọc được. Nếu in JSON ra stdout, message lỗi nên đi tới stderr để output JSON không bị trộn text khác. Với data mẫu, hai amount 12 và 3 tạo total 15, rồi `json.dumps` tạo string `{"total": 15}`. Nếu chỉ còn header, total phải là 0 khi chính sách cho phép dataset rỗng; nếu thiếu cột `amount`, phải báo lỗi header trước phép tính. Các kết quả này phát sinh từ hợp đồng đã chọn, nên hãy viết chúng thành test thay vì chỉ kiểm tra màn hình một lần.
+## Biến thể: báo cáo rỗng nhưng header hợp lệ
+
+Với file chỉ có header, parser tạo zero record và tổng bắt đầu ở `0`:
+
+```python
+import csv
+import json
+from io import StringIO
+
+rows = csv.DictReader(StringIO("item,amount\n"))
+result = {"total": sum(int(row["amount"]) for row in rows)}
+print(json.dumps(result))
+```
+
+```text
+{"total": 0}
+```
+
+Đây là một policy hợp lý nếu báo cáo rỗng được phép. Nó khác file thiếu header: code không thể biết cột `amount` ở đâu. `sum` cho zero trên iterable rỗng nên kết quả được xác định trước, không phải một trường hợp ngẫu nhiên.
+
+## Biến thể: dấu phẩy trong tên món
+
+Parser CSV giữ nguyên field được quote và không làm thay tổng:
 
 ```python
 import csv
 from io import StringIO
 
-def require_price(source):
-    reader = csv.DictReader(source)
-    if reader.fieldnames is None or "price" not in reader.fieldnames:
-        raise ValueError("CSV requires a price column")
-    return reader
-
-try:
-    require_price(StringIO("amount\n30\n"))
-except ValueError as error:
-    print(error)
+rows = csv.DictReader(StringIO('item,amount\n"Notebook, blue",12\nPen,3\n'))
+for row in rows:
+    print(row["item"], int(row["amount"]))
 ```
 
 ```text
-CSV requires a price column
+Notebook, blue 12
+Pen 3
 ```
 
-Thông báo nói rõ cột bị thiếu thay vì đưa tổng 0 gây hiểu nhầm. Trong công cụ đầy đủ, lỗi ấy đi đến lớp dòng lệnh và tạo mã thoát thất bại. Còn lỗi chuyển một giá trong tệp đã đúng cột vẫn được xử lý ở cấp bản ghi theo chính sách đã chọn.
+Nếu dùng `split(",")`, tên món đầu bị tách thành hai cột giả. Đây là lý do parser đứng trước bước validation và tính toán trong pipeline.
 
-## Theo một dòng qua toàn bộ quy trình
+## Ba lỗi trước khi báo cáo có thể tin được
 
-Dòng `30` được chuyển thành số và cộng vào tổng. Dòng `wrong` không chuyển được nên làm `invalid` tăng lên một. Dòng `20` vẫn được xử lý tiếp. Kết quả là tổng 50 và một dòng không hợp lệ. Số dòng lỗi giúp người xem biết báo cáo chưa phản ánh toàn bộ nguồn như thể mọi dòng đều tốt.
+**Thiếu cột amount.** Một record vẫn có thể được parse, nhưng không có key mà phép tính cần:
 
-Khối `try` chỉ bảo vệ bước chuyển và kiểm tra giá. `else` cộng vào tổng khi những bước ấy thành công. Phần này không bắt mọi ngoại lệ, để lỗi lập trình hoặc lỗi cấu trúc chưa được dự kiến không bị biến thành một dòng lỗi bình thường.
+```python
+import csv
+from io import StringIO
 
-## Kiểm tra từng ranh giới riêng
+row = next(csv.DictReader(StringIO("item,price\nBook,12\n")))
+print(int(row["amount"]))
+```
 
-Tệp chỉ có tiêu đề cho tổng 0 và số dòng lỗi 0. Giá 0 hợp lệ, còn giá âm không hợp lệ theo hợp đồng dự án. Tệp thiếu cột `price` phải báo lỗi thay vì đưa một báo cáo trống. Đây là những hành vi cần đối chiếu với yêu cầu, không chỉ so tệp JSON có tồn tại hay chưa.
+```text
+KeyError: 'amount'
+```
 
-Các tệp minh họa trong thư mục dự án đi kèm nối phần tính với `argparse`, đọc UTF-8 và ghi JSON. Bộ kiểm thử dùng nguồn nhỏ trong bộ nhớ để xác định hành vi tổng hợp, còn kiểm tra dòng lệnh chạy công cụ với tệp mẫu. Hai lớp kiểm tra giải quyết hai câu hỏi khác nhau.
+Sửa header hoặc báo lỗi header trước khi duyệt bằng `reader.fieldnames`. Không biến thiếu cột thành tổng zero; như vậy output JSON sẽ che dữ liệu sai.
 
-Khi ghi kết quả ra một đường dẫn có sẵn, nội dung cũ có thể bị thay thế. Người gọi cần lựa chọn đầu ra có chủ ý. Công cụ bài học chưa phải hệ thống xử lý giao dịch với mọi bảo đảm vận hành; mục tiêu là một quy trình nhỏ có thể đọc, giải thích và kiểm tra trọn vẹn.
+**Amount không chuyển được.** Parser trả text `"many"`, rồi conversion mới thất bại:
 
-Advanced sẽ tiếp tục từ những ranh giới này, xử lý dữ liệu theo luồng và phối hợp các tác vụ có thời gian chờ mà vẫn giữ được kiểm soát về tài nguyên và lỗi.
+```python
+import csv
+from io import StringIO
+
+row = next(csv.DictReader(StringIO("item,amount\nBook,many\n")))
+print(int(row["amount"]))
+```
+
+```text
+ValueError: invalid literal for int() with base 10: 'many'
+```
+
+Sửa data hoặc validation để nêu rõ hàng và field. Một exception có message về `int()` chưa cho người sửa file biết “amount ở hàng nào”. Giữ số hàng khi duyệt records.
+
+**Nhận amount âm mà không quyết định policy.** `int()` nhận số âm, nên tổng có thể bị giảm:
+
+```python
+import csv
+from io import StringIO
+
+rows = csv.DictReader(StringIO("item,amount\nBook,12\nPen,-3\n"))
+print(sum(int(row["amount"]) for row in rows))
+```
+
+```text
+9
+```
+
+Nếu amount âm là refund, `9` có thể đúng. Nếu mọi sale phải không âm, validation cần raise `ValueError` trước khi summarize. Conversion kiểm tra dạng text, không tự quyết định rule kinh doanh.
+
+## Trường hợp biên, lỗi và thứ tự bước
+
+Một hàng chỉ có `item` mà thiếu `amount` có thể cho `None`, khiến `int(None)` báo `TypeError`; nó khác text `"many"` gây `ValueError`. Item rỗng có thể parse được nhưng không nên trở thành record hợp lệ nếu báo cáo cần tên món. Số `0` có thể là amount hợp lệ, còn file vắng mặt gây `FileNotFoundError` trước cả bước parse. Mỗi loại lỗi thuộc một ranh giới khác nhau. Hãy kiểm tra header, từng row, conversion, range, rồi mới tính tổng. Khi CLI in JSON ra stdout, gửi message lỗi tới stderr để không trộn báo cáo với giải thích lỗi.
+
+## Tóm tắt
+
+- Tách parse CSV, validation từng sale, summarize và xuất JSON thành các bước rõ.
+- Header hợp lệ nhưng zero record khác thiếu cột bắt buộc.
+- `int()` chuyển text thành số, chưa kiểm tra amount có hợp lệ với nghiệp vụ.
+- Giữ số hàng và tên field khi báo lỗi data.
+- Test từng bước rồi mới test đường đi từ CSV input tới JSON output.
+
+Bạn đã nối dữ liệu ngoài với phần tính có thể kiểm tra riêng và một giao diện CLI. Phần Advanced sẽ mở rộng cách Python quản lý object, iteration, tài nguyên và concurrency khi chương trình phức tạp hơn.

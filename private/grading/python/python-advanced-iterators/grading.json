@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": "end\nend\n"
+        },
+        {
+          "stdin": "0 7 9\n",
+          "expected_stdout": "0\n7\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Tạo iterator một lần. Gọi next hai lần với mặc định."
+        "summary": "`iter(scores)` tạo một cursor duy nhất và hai lời gọi `next` đọc liên tiếp từ cursor đó. Khi không còn đủ score, argument mặc định `\"end\"` được in cho mỗi lần xin value sau khi iterator hết."
       },
       "explanation_en": {
-        "summary": "Create the iterator once. Call next twice with a default."
+        "summary": "`iter(scores)` creates one cursor, and the two `next` calls consume consecutive values from it. If too few scores exist, the default `\"end\"` is printed for each request after exhaustion."
       }
     }
   },

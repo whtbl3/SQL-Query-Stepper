@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-fizzbuzz",
+  "exercises": {
+    "pyi-fizzbuzz": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "15\n",
+          "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": "5\n",
+          "expected_stdout": "1\n2\nFizz\n4\nBuzz\n"
+        },
+        {
+          "stdin": "31\n",
+          "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Check 15 before 3 and 5 (or concatenate `'Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)` and fall back to the number)."
+      },
+      "explanation_en": {
+        "summary": "Check 15 before 3 and 5 (or concatenate `'Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)` and fall back to the number)."
+      }
+    }
+  },
+  "quizzes": {}
+}

@@ -1,96 +1,181 @@
 ---
 schema_version: 1
-title: "Thuộc tính, self và phương thức"
-description: "Khởi tạo thuộc tính và tính kết quả cho đúng instance."
+title: "Instance attributes, self và methods"
+description: "Khởi tạo attributes và gọi method trên đúng instance."
 id: python-intermediate-methods
 order: 11
 status: published
-estimated_minutes: 26
+estimated_minutes: 32
 time_breakdown:
-  reading: 10
+  reading: 16
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-classes"]
 runtime_target: CPython 3.12
 ---
 
-# Thuộc tính, self và phương thức
+# Instance attributes, self và methods
 
-## Tạo một đơn hàng ở trạng thái có thể dùng được
+Class rỗng cho phép tạo instance, nhưng người gọi phải tự thêm từng attribute. Nếu một attribute thiết yếu bị quên, lỗi chỉ lộ ra sau đó. `__init__` tập trung việc chuẩn bị state ban đầu vào một nơi. Một **instance method** dùng `self` để đọc hoặc thay đổi state của đúng instance nhận lời gọi.
 
-Với lớp trống, bạn có thể quên gán giá trước khi tính tổng. Nếu nhiều nơi cùng tạo đơn, mỗi nơi lại phải nhớ các bước chuẩn bị. Ta muốn một cách tạo nhất quán, sao cho sau khi nhận được đối tượng, các thông tin thiết yếu đã có.
+## Theo dõi một lời gọi
 
-`__init__` là phương thức khởi tạo trạng thái, được gọi trong quá trình tạo đối tượng thông thường. Với `Order(30)`, giá 30 được chuyển vào để thiết lập `self.price`. `__init__` không trả về đối tượng mới bằng `return`; ở mức này, hãy hiểu nó là bước chuẩn bị đối tượng đang được tạo.
-
-```text
-Order(30)
-    ↓
-Đối tượng mới được khởi tạo
-self trỏ tới đối tượng đó
-self.price nhận 30
-    ↓
-order tham chiếu đối tượng đã sẵn sàng
-```
-
-**Phương thức** là hàm được định nghĩa trong lớp và có thể được gọi gắn với đối tượng. Khi gọi `order.total(2)`, Python truyền đối tượng `order` vào tham số đầu `self`, còn 2 vào `quantity`. Tên `self` là quy ước rất quan trọng để người đọc nhận ra đối tượng đang được thao tác.
-
-Như vậy nơi gọi không cần truyền giá lại mỗi lần. Giá là trạng thái của đơn, còn số lượng là dữ liệu của lần tính hiện tại theo thiết kế ví dụ.
-
-## Theo dõi một lần chạy
+Method có thể gọi method khác trên cùng instance qua `self`. Chẳng hạn `self.summary()` trong một method khác sẽ dùng đúng title và author của object hiện tại. Cách này tránh sao chép cùng quy tắc ghép string vào nhiều nơi. Tuy nhiên, nếu các method gọi vòng lại nhau mà không có điểm dừng, bạn tạo recursion không chủ ý; hãy đọc đường gọi như khi đọc các function thông thường.
 
 ```python
-class Order:
-    def __init__(self, price):
-        self.price = price
+class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
 
-    def total(self, quantity):
-        return self.price * quantity
+    def summary(self):
+        return f"{self.title} by {self.author}"
 
-order = Order(30)
-print(order.total(2))
+first = Book("The Last Map", "Nora Bell")
+second = Book("Winter Letters", "Evan Reed")
+print(first.summary())
+print(second.summary())
 ```
 
 ```text
-60
+The Last Map by Nora Bell
+Winter Letters by Evan Reed
 ```
 
-Order(30) khởi tạo price trước khi phần còn lại của chương trình dùng đối tượng. Đến order.total(2), self là order, quantity là 2. Phương thức đọc 30 từ self.price và trả 60.
+`Book("The Last Map", "Nora Bell")` tạo instance và Python gọi `__init__` để thiết lập nó. `title` và `author` là parameter của lần gọi; `self.title` và `self.author` là attribute được lưu trên instance. `__init__` chuẩn bị object, không cần `return` object đó.
 
-## Cùng phương thức nhưng đọc trạng thái của từng đơn
+Khi gọi `first.summary()`, Python đưa `first` vào parameter `self`. Khi gọi qua `second`, `self` là `second`. Vì thế, cùng một phần code của method đọc dữ liệu riêng của từng object. Bạn không truyền `self` bằng tay trong cú pháp gọi thông thường.
 
-Một phương thức không có một giá dùng chung mặc định cho mọi thể hiện. Khi gọi qua từng đối tượng, `self` trỏ tới đối tượng nhận lời gọi đó. Ví dụ giữ số lượng bằng 2 và thay giá riêng để thấy sự khác biệt.
+## Attribute không phải local name
+
+Nếu trong `__init__` chỉ viết `title = title`, value không được gắn lên instance; sau khi method kết thúc, `first.title` vẫn thiếu. Dấu `self.` là phần quyết định dữ liệu sẽ tồn tại cùng object. Ngược lại, một biến tạm chỉ dùng trong một lần tính có thể ở local scope của method.
+
+Method `summary()` **return** string thay vì tự in nó. Caller có thể in, lưu hoặc kiểm tra kết quả. Khi đọc một class, hãy theo dõi từng method đang dùng attribute nào và có thay đổi state của instance hay chỉ trả một value mới.
+
+## Theo dõi state qua lời gọi method
+
+`__init__` chạy khi instance được tạo và nhận object mới qua `self`. Parameter `title` chỉ tồn tại trong lời gọi đang chạy; `self.title` tồn tại trên instance sau khi lời gọi kết thúc. Python không tự lấy tên parameter để tạo attribute cùng tên. Dòng `self.title = title` làm việc đó: phía phải đọc parameter, phía trái gán attribute. Nếu bỏ dòng ấy, method `summary()` sẽ raise `AttributeError` khi đọc `self.title`. Chính vì thế, đọc một constructor nên nhìn từng phép gán `self...` và hỏi invariant nào nó thiết lập.
+
+Lời gọi `first.summary()` có thể hiểu như `Book.summary(first)` về cách truyền instance vào method. Cách viết có dấu chấm dễ đọc hơn, nhưng phép so sánh ấy giải thích vì sao method định nghĩa parameter đầu là `self` mà caller không truyền thêm argument. `self` là tên theo quy ước, không phải keyword đặc biệt của Python; giữ tên ấy giúp người khác lập tức hiểu vai trò. `second.summary()` dùng cùng function code, chỉ thay object được đưa vào, nên kết quả khác. Behavior được dùng chung, state thuộc từng instance.
+
+## Method nên trả gì?
+
+`summary()` trả string để caller quyết định dùng nó ra sao. Nếu method chỉ `print()`, caller không thể dễ dàng ghép summary vào một báo cáo khác; return value mặc định sẽ là `None`. Sự khác nhau này ảnh hưởng test: `assertEqual(book.summary(), "...")` kiểm tra được value trả ra, còn output của `print()` cần cách thu riêng. Một method có thể thay đổi state rồi trả kết quả, nhưng hãy làm rõ hai tác dụng ấy trong tên và mô tả, vì caller cần biết object có bị sửa sau lời gọi không.
+
+Nếu title không được phép rỗng, `__init__` có thể kiểm tra và raise `ValueError` trước khi lưu state. Đặt quy tắc lúc tạo object giúp mọi method khác tin rằng một `Book` hợp lệ đã có title. Tuy vậy, nếu để `book.title = ""` tự do sau khi tạo, invariant lại có thể bị phá; property ở bài sau sẽ cho cách kiểm soát phép gán ấy. Với ví dụ hiện tại, dự đoán `first.summary()` sau khi đổi `second.title`: kết quả của `first` không đổi, vì `self` trong lời gọi ấy là `first` và hai instance có state riêng.
+## Biến thể: method thay đổi state
+
+Không phải method nào cũng chỉ đọc. `rename()` dưới đây thay title của instance nhận lời gọi. So sánh hai object sau khi gọi cho thấy `self` không trỏ tới một nơi chung:
 
 ```python
-class Order:
-    def __init__(self, price):
-        self.price = price
+class Book:
+    def __init__(self, title):
+        self.title = title
 
-    def total(self, quantity):
-        return self.price * quantity
+    def rename(self, title):
+        self.title = title
 
-first = Order(30)
-second = Order(25)
-print(first.total(2))
-print(second.total(2))
+first = Book("The Last Map")
+second = Book("Winter Letters")
+first.rename("The New Map")
+print(first.title)
+print(second.title)
 ```
 
 ```text
-60
-50
+The New Map
+Winter Letters
 ```
 
-Hai lời gọi dùng cùng mã phương thức nhưng kết quả là 60 và 50. Dữ liệu đến từ đối tượng đang nhận lời gọi. Đây là lý do không cần viết hai hàm khác nhau chỉ vì hai đơn có giá khác nhau, và cũng không cần đưa giá vào biến toàn cục.
+`first.rename(...)` đưa `first` vào `self`; phép gán chỉ sửa `first.title`. `second` vẫn giữ title cũ. Nếu bạn cần giữ cả tên cũ, method phải return nó trước khi thay hoặc lưu lịch sử ở một attribute khác; Python không tự tạo bản sao trước khi sửa.
 
-## Thuộc tính và biến cục bộ có vai trò khác nhau
+## Biến thể: nhìn lời gọi method từ class
 
-Trong `total`, `quantity` là tham số cục bộ của lần gọi. `self.price` là thuộc tính có thể được dùng lại ở những lời gọi sau khi đối tượng còn tồn tại. Nếu viết `price = price` trong `__init__`, bạn chỉ gán lại tên cục bộ và chưa lưu giá vào đối tượng. Dấu `self.` thể hiện rõ điều cần tồn tại cùng đơn hàng.
+Cú pháp dấu chấm che đi một argument. Với method thông thường, `first.summary()` và `Book.summary(first)` dùng cùng `first` làm `self`:
 
-Hàm `total` trả kết quả thay vì in. Nhờ đó chương trình có thể dùng cùng kết quả cho màn hình, báo cáo JSON hoặc phép kiểm thử. Hướng đối tượng không làm mất nguyên tắc tách tính toán khỏi hiển thị đã học ở Basic.
+```python
+class Book:
+    def __init__(self, title):
+        self.title = title
 
-## Dữ liệu nào thuộc từng đối tượng?
+    def summary(self):
+        return self.title
 
-Thuộc tính được gán qua `self` trong `__init__` thường dùng cho trạng thái riêng của từng thể hiện. Nếu đặt một danh sách ở ngay thân lớp rồi mọi đối tượng cùng sửa nó, bạn có thể vô tình dùng chung dữ liệu. Danh sách các dòng của từng đơn nên được tạo trong quá trình khởi tạo từng đơn khi yêu cầu là độc lập.
+first = Book("The Last Map")
+print(first.summary())
+print(Book.summary(first))
+```
 
-Tên bắt đầu bằng một gạch dưới như `_price` thể hiện quy ước nội bộ, không phải một khóa bảo mật ngăn truy cập. Advanced sẽ dùng property khi cần kiểm tra một phép gán thuộc tính. Hiện tại, điều quan trọng là thiết kế trạng thái và thao tác sao cho người gọi hiểu nghĩa.
+```text
+The Last Map
+The Last Map
+```
 
-Một đối tượng không cần tự làm mọi việc. Khi cần đổi cách trình bày báo cáo, ta có thể giao phần đó cho một đối tượng khác. Bài composition sẽ phát triển cách phối hợp ấy.
+Bạn nên dùng `first.summary()` khi gọi method trong code thông thường. Cách thứ hai chỉ giúp thấy Python truyền instance vào parameter đầu. `self` là tên theo quy ước, không phải keyword tự hoạt động nếu không có object được truyền.
+
+## Ba lỗi cần tự nhận ra
+
+**Quên `self.` khi lưu attribute.** Gán `title = title` chỉ làm việc với local name; instance vẫn thiếu title:
+
+```python
+class Book:
+    def __init__(self, title):
+        title = title
+
+book = Book("The Last Map")
+print(book.title)
+```
+
+```text
+AttributeError: 'Book' object has no attribute 'title'
+```
+
+Sửa thành `self.title = title`. Hãy đọc phép gán từ phải sang trái: lấy argument `title`, lưu vào attribute `title` của instance hiện tại.
+
+**Return một value từ `__init__`.** Python đã tạo instance trước khi gọi initializer; initializer chỉ chuẩn bị state:
+
+```python
+class Book:
+    def __init__(self, title):
+        self.title = title
+        return title
+
+Book("The Last Map")
+```
+
+```text
+TypeError: __init__() should return None, not 'str'
+```
+
+Bỏ dòng `return title`; nếu cần lấy title, đọc `book.title` hoặc gọi method trả value. Một `return` trống được phép nhưng thường không cần.
+
+**Truyền `self` thêm lần nữa.** Khi gọi qua instance, Python đã truyền instance vào method:
+
+```python
+class Book:
+    def summary(self):
+        return "ready"
+
+book = Book()
+print(book.summary(book))
+```
+
+```text
+TypeError: Book.summary() takes 1 positional argument but 2 were given
+```
+
+Sửa lời gọi thành `book.summary()`. Nếu chủ động gọi qua class thì mới viết `Book.summary(book)` như biến thể trước; hai cú pháp truyền argument khác nhau.
+
+## Trường hợp biên và cách giữ state hợp lệ
+
+`Book("")` vẫn tạo object trong ví dụ đầu vì `__init__` chưa kiểm tra title rỗng. Nếu title bắt buộc có chữ, kiểm tra `if not title: raise ValueError(...)` trước khi gán. Với `None`, `f"{self.title}"` có thể biến nó thành string `"None"`, che đi dữ liệu sai; constructor nên xác định kiểu và giá trị chấp nhận. Method chỉ đọc state có thể return value, còn method thay đổi state nên nói rõ thay đổi đó và caller có cần result hay không. Một attribute gán từ bên ngoài sau khi tạo vẫn có thể phá quy tắc; property ở bài sau sẽ xử lý ranh giới ấy.
+
+## Tóm tắt
+
+- `__init__` thiết lập state của instance mới; nó không return instance.
+- `self.title = title` lưu parameter vào object, còn `title = title` không làm vậy.
+- Gọi `book.method()` tự truyền `book` vào parameter `self`.
+- Instance method có thể đọc hoặc sửa state của đúng instance nhận lời gọi.
+- Kiểm tra invariant trong constructor nếu object không được phép có state rỗng hoặc sai kiểu.
+
+Bài sau đi sâu vào class attribute: data nào thuộc từng instance, data nào được chia sẻ trên class, và vì sao cùng tên attribute có thể cho kết quả khác nhau.

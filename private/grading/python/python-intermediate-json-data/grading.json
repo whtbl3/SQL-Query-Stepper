@@ -13,6 +13,10 @@
         {
           "stdin": "{\"scores\":[]}\n",
           "expected_stdout": "{\"count\": 0, \"total\": 0}\n"
+        },
+        {
+          "stdin": "{\"scores\":[0,5]}\n",
+          "expected_stdout": "{\"count\": 2, \"total\": 5}\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Đọc chuỗi với loads. Ghi dict với dumps và sort_keys."
+        "summary": "`json.loads()` biến input JSON text thành dict để lấy list `scores`. `len()` và `sum()` tạo count và total; `json.dumps(..., sort_keys=True)` biến dict kết quả về JSON text với thứ tự key ổn định."
       },
       "explanation_en": {
-        "summary": "Read the string with loads. Serialize the dict with dumps and sort_keys."
+        "summary": "`json.loads()` turns the input JSON text into a dict containing `scores`. `len()` and `sum()` produce count and total; `json.dumps(..., sort_keys=True)` serializes the result with stable key order."
       }
     }
   },

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-valid-anagram",
+  "exercises": {
+    "pyi-valid-anagram": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "listen\nsilent\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "rat\ncar\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "a\na\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "aab\nabb\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "abc\nabcd\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "\n\n",
+          "expected_stdout": "True\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`Counter(a) == Counter(b)` compares how many times each letter appears; it is O(n). Sorting both words works too in O(n log n)."
+      },
+      "explanation_en": {
+        "summary": "`Counter(a) == Counter(b)` compares how many times each letter appears; it is O(n). Sorting both words works too in O(n log n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

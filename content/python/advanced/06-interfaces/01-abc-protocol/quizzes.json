@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-abc-protocol-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Điều nào đúng về `Protocol` trong ví dụ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Class phải kế thừa Protocol mới dùng được."
+        },
+        {
+          "id": "b",
+          "text": "Class có method phù hợp có thể đáp ứng Protocol mà không kế thừa nó."
+        },
+        {
+          "id": "c",
+          "text": "Protocol tự chuyển mọi object sai type thành đúng type."
+        }
+      ]
+    }
+  ]
+}

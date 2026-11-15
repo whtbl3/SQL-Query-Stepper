@@ -13,6 +13,10 @@
         {
           "stdin": "0 9\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "1 -1 4 0 9\n",
+          "expected_stdout": "5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng break cho 0. Dùng continue cho số âm."
+        "summary": "Loop đi qua các score theo thứ tự. Gặp 0 thì `break` dừng hẳn, gặp số âm thì `continue` bỏ qua lượt ấy; chỉ score dương trước số 0 đầu tiên được cộng vào `total`."
       },
       "explanation_en": {
-        "summary": "Use break for zero. Use continue for negatives."
+        "summary": "The loop visits scores in order. A zero triggers `break` and ends the loop, while a negative score triggers `continue` and skips that iteration; only positive scores before the first zero enter `total`."
       }
     }
   },
