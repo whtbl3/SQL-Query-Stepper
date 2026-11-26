@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 # Loaded by name: the backend package becomes importable only after the path line above.
 content_system = importlib.import_module("sqlstepper.content_system")
+# PostgreSQL month and day names in TO_CHAR ('Mon-YYYY'), which sqlglot leaves untranslated.
+importlib.import_module("sqlstepper.pg_formats")
 ContentError = content_system.ContentError
 parse_markdown = content_system.parse_markdown
 
@@ -65,6 +67,127 @@ STAMPS = (
     "%Y-%m-%d %H:%M",
     "%Y-%m-%d",
 )
+# Reference answers that are wrong as crawled (2026-11-26). The expected output is computed
+# by running the answer, so a wrong answer made a wrong expected output.
+FIXED_SOLUTIONS = {
+    # The joins did not require the same user: three different users on three days matched.
+    "dl-amazon-shopping-spree": """
+SELECT DISTINCT t1.user_id
+FROM transactions AS t1
+JOIN transactions AS t2
+  ON t2.user_id = t1.user_id
+  AND CAST(t2.transaction_date AS DATE) = CAST(t1.transaction_date AS DATE) + 1
+JOIN transactions AS t3
+  ON t3.user_id = t1.user_id
+  AND CAST(t3.transaction_date AS DATE) = CAST(t1.transaction_date AS DATE) + 2
+ORDER BY t1.user_id;
+""",
+    # AND bound tighter than OR, so the trial_request test applied to one branch only, and a
+    # single neighbouring week passed for a three-week streak.
+    "dl-marketing-touch-streak": """
+WITH weeks AS (
+  SELECT DISTINCT contact_id, DATE_TRUNC('week', event_date) AS week_start
+  FROM marketing_touches
+),
+streaks AS (
+  SELECT w1.contact_id
+  FROM weeks AS w1
+  JOIN weeks AS w2
+    ON w2.contact_id = w1.contact_id AND w2.week_start = w1.week_start + INTERVAL '1 week'
+  JOIN weeks AS w3
+    ON w3.contact_id = w1.contact_id AND w3.week_start = w1.week_start + INTERVAL '2 weeks'
+)
+SELECT contacts.email
+FROM crm_contacts AS contacts
+WHERE contacts.contact_id IN (SELECT contact_id FROM streaks)
+  AND contacts.contact_id IN (
+    SELECT contact_id FROM marketing_touches WHERE event_type = 'trial_request'
+  );
+""",
+    # Did not check that none of a senior manager's direct reports is a senior manager.
+    "dl-senior-managers-reportees": """
+WITH managers AS (
+  SELECT DISTINCT manager_id AS emp_id FROM employees
+),
+senior AS (
+  SELECT DISTINCT e.manager_id AS emp_id
+  FROM employees AS e
+  JOIN managers AS m ON m.emp_id = e.emp_id
+)
+SELECT MAX(e.manager_name) AS manager_name, COUNT(DISTINCT e.emp_id) AS direct_reportees
+FROM employees AS e
+JOIN senior AS s ON s.emp_id = e.manager_id
+JOIN managers AS m ON m.emp_id = e.emp_id
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM employees AS r
+  JOIN senior AS s2 ON s2.emp_id = r.emp_id
+  WHERE r.manager_id = e.manager_id
+)
+GROUP BY e.manager_id
+ORDER BY direct_reportees DESC, manager_name;
+""",
+    # Named its column mth; the question asks for month.
+    "dl-user-retention": """
+SELECT
+  EXTRACT(MONTH FROM curr_month.event_date) AS month,
+  COUNT(DISTINCT curr_month.user_id) AS monthly_active_users
+FROM user_actions AS curr_month
+WHERE
+  EXISTS(
+    SELECT last_month.user_id
+    FROM user_actions AS last_month
+    WHERE
+      last_month.user_id = curr_month.user_id
+      AND EXTRACT(MONTH FROM last_month.event_date)
+        = EXTRACT(MONTH FROM curr_month.event_date - INTERVAL '1 MONTH')
+  )
+  AND EXTRACT(MONTH FROM curr_month.event_date) = 7
+  AND EXTRACT(YEAR FROM curr_month.event_date) = 2022
+GROUP BY EXTRACT(MONTH FROM curr_month.event_date);
+""",
+    # Two users share a date; without a tie-break the graded row order was arbitrary.
+    "dl-histogram-users-purchases": """
+WITH latest_transactions_cte AS (
+  SELECT
+    transaction_date,
+    user_id,
+    product_id,
+    RANK() OVER (PARTITION BY user_id ORDER BY transaction_date DESC) AS transaction_rank
+  FROM user_transactions
+)
+SELECT
+  transaction_date,
+  user_id,
+  COUNT(product_id) AS purchase_count
+FROM latest_transactions_cte
+WHERE transaction_rank = 1
+GROUP BY transaction_date, user_id
+ORDER BY transaction_date, user_id;
+""",
+}
+# Sample rows added so the wrong answers above fail: on the crawled rows they gave the right
+# output by luck (2026-11-26). The expected output is unchanged by these rows.
+EXTRA_ROWS = {
+    # Users 1, 3, 1 on three days in a row: no spree, unless users are mixed up.
+    "dl-amazon-shopping-spree": {
+        "transactions": [[3, 20.0, "2022-08-18 10:00:00"], [1, 12.0, "2022-08-19 10:00:00"]],
+    },
+    # John (1008) now has a manager too: he manages Rick, a senior manager, so he is not one.
+    "dl-senior-managers-reportees": {"employees": [[1008, 2000, "Mia"]]},
+    # The crawl lost product 3, which customer 1 bought: without it nobody is a Supercloud
+    # customer and the answer is empty.
+    "dl-supercloud-customer": {"products": [[3, "Compute", "Azure Batch"]]},
+    # The question asks about July 2022 but the rows stopped in June: an empty answer. Users
+    # 445 and 648 come back in July; 999 is new in July, so is not counted.
+    "dl-user-retention": {
+        "user_actions": [
+            [445, 8001, "sign-in", "2022-07-05 12:00:00"],
+            [648, 8002, "comment", "2022-07-10 12:00:00"],
+            [999, 8003, "like", "2022-07-11 12:00:00"],
+        ]
+    },
+}
 TABLE_BLOCK = re.compile(r"^\s*\|.*\|\s*$", re.MULTILINE)
 DATA_HEADING = re.compile(
     r"\b(table|schema|example\s+input|example\s+output)\b", re.IGNORECASE
@@ -292,11 +415,15 @@ def pretty(query: str) -> str:
 
 def build_case(record: dict) -> tuple[dict, str | None]:
     tables, example = build_tables(record)
+    for name, rows in EXTRA_ROWS.get(f"dl-{record['slug']}", {}).items():
+        tables[name]["rows"] = tables[name]["rows"] + rows
     served = [name.lower() for name in record.get("served_tables") or []] or list(
         tables
     )
     runnable = bool(tables) and all(name in tables for name in served)
-    query = record.get("solution_query") or ""
+    query = FIXED_SOLUTIONS.get(f"dl-{record['slug']}", "").strip() or (
+        record.get("solution_query") or ""
+    )
     expected, ordered, problem = (None, False, "no reference query")
     if runnable and query:
         expected, ordered, problem = run_reference(query, tables)

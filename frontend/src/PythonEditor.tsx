@@ -1,5 +1,6 @@
+import { type CompletionSource, acceptCompletion } from "@codemirror/autocomplete";
 import { indentLess, indentMore } from "@codemirror/commands";
-import { python } from "@codemirror/lang-python";
+import { python, pythonLanguage } from "@codemirror/lang-python";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -56,11 +57,14 @@ export function PythonEditor({
   onChange,
   onRun,
   label,
+  completions,
 }: {
   value: string;
   onChange: (value: string) => void;
   onRun?: () => void;
   label: string;
+  /** Suggestions besides Python's own (the interview problems' tables and methods). */
+  completions?: CompletionSource;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -83,11 +87,17 @@ export function PythonEditor({
                   return Boolean(callbacks.current.onRun);
                 },
               },
-              { key: "Tab", run: indentMore, shift: indentLess },
+              // Tab takes an open suggestion first, else indents.
+              {
+                key: "Tab",
+                run: (view) => acceptCompletion(view) || indentMore(view),
+                shift: indentLess,
+              },
             ]),
           ),
           basicSetup,
           python(),
+          completions ? pythonLanguage.data.of({ autocomplete: completions }) : [],
           indentUnit.of("    "),
           EditorState.tabSize.of(4),
           syntaxHighlighting(syntaxStyle),

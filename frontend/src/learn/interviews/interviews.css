@@ -477,16 +477,6 @@
   box-shadow: inset 3px 0 var(--color-error);
 }
 
-/* The verdict is its colour alone: green all through when it passes, red when it misses. */
-:root .exercise-toolbar .iv-verdict[data-grading-status="correct"],
-:root .exercise-toolbar .iv-verdict[data-grading-status="correct"] :is(strong, span) {
-  color: var(--color-success);
-}
-:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"],
-:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"] :is(strong, span) {
-  color: var(--color-error);
-}
-
 /* A query that did not run: the line it points at, then the course's own explanation. */
 .iv-error {
   flex: 1;
@@ -547,4 +537,238 @@
   background: var(--color-accent-soft);
   color: var(--color-text);
   box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* The structured brief (2026-11-26): task, output columns, rules. */
+.iv-brief {
+  gap: var(--space-md, 14px);
+}
+.iv-brief-returns {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.iv-brief-returns table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.iv-brief-returns th,
+.iv-brief-returns td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.iv-brief-returns tr:last-child td {
+  border-bottom: 0;
+}
+.iv-brief-returns th {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.iv-brief-returns td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.iv-brief-rules {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* The engine picker (2026-11-26): a menu of its own, in the app's colours. */
+.iv-engine {
+  position: relative;
+}
+.ui .iv-engine-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 8px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--color-line-2) 60%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-text-2);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.ui .iv-engine-trigger:hover,
+.iv-engine[data-open] .iv-engine-trigger {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line-2));
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.ui .iv-engine-trigger:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 70%, transparent);
+  outline-offset: 1px;
+}
+.iv-engine-trigger .engine-dot {
+  background: var(--color-success);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-success) 70%, transparent);
+}
+.iv-engine-chevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: transform 160ms ease;
+}
+.iv-engine[data-open] .iv-engine-chevron {
+  transform: rotate(180deg);
+}
+.iv-engine-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  min-width: 228px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.12);
+  transform-origin: top right;
+  animation: iv-engine-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ui .iv-engine-menu:focus,
+.ui .iv-engine-menu:focus-visible {
+  outline: none; /* the highlighted option shows where the keyboard is */
+}
+@keyframes iv-engine-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-engine-menu {
+    animation: none;
+  }
+}
+.iv-engine-menu [role="option"] {
+  display: grid;
+  grid-template-columns: 1fr 16px;
+  column-gap: 10px;
+  align-items: center;
+  padding: 7px 9px 7px 11px;
+  border-radius: 7px;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+.iv-engine-menu [role="option"][data-active] {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.iv-engine-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.iv-engine-about {
+  grid-row: 2;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.iv-engine-check {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.iv-engine-menu [role="option"][aria-selected="true"] .iv-engine-check {
+  opacity: 1;
+}
+.iv-engine-menu [role="option"][aria-selected="true"] .iv-engine-name {
+  color: var(--color-text);
+}
+
+/* Quieter focus rings on the workspace's small buttons than the page-wide accent ring. */
+.ui .exercise .btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 65%, transparent);
+  outline-offset: 1px;
+}
+.iv-answer-engine {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* A dataframe answer (2026-11-26): the Python editor fills the editor's place, and what the
+   answer printed shows above its result. */
+.iv-python-editor {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+.iv-python-editor .cm-editor {
+  height: 100%;
+}
+.iv-stdout {
+  margin: 0 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.iv-stdout summary {
+  padding: 6px 10px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.iv-stdout pre {
+  max-height: 10rem;
+  margin: 0;
+  padding: 0 10px 8px;
+  overflow: auto;
+  color: var(--color-text-2);
+  font: 12px / 1.55 var(--font-mono);
+  white-space: pre-wrap;
+}
+
+/* Dataframe suggestions (2026-11-26): the name always whole, its hint cut instead. */
+.iv-python-editor .cm-tooltip-autocomplete > ul {
+  min-width: 340px;
+  max-width: min(560px, 80vw);
+}
+.iv-python-editor .cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.iv-python-editor .cm-completionLabel {
+  flex: none;
+}
+.iv-python-editor .cm-completionDetail {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+  opacity: 0.7;
+}
+.iv-answer-actions {
+  display: inline-flex;
+  gap: 4px;
 }

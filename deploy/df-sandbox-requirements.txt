@@ -1,0 +1,5 @@
+# What the interview problems' pandas and PySpark engines import inside the Python sandbox
+# (2026-11-26). PySpark is sqlframe's PySpark API over DuckDB: no Java, no Spark cluster.
+pandas==3.1.1
+duckdb==2.0.1
+sqlframe==4.10.0

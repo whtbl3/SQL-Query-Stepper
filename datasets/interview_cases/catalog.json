@@ -1290,7 +1290,7 @@
         "vi": "Trả payment_id nếu lần trước trong cùng (customer_id, amount) cách từ 0 đến 10 phút, tính cả hai đầu. Thứ tự là paid_at rồi payment_id; kết quả sắp payment_id.",
         "en": "Return payment_id when the previous payment with the same customer_id and amount was 0 to 10 minutes earlier, inclusive. Order by paid_at then payment_id; sort output by payment_id."
       },
-      "solution": "WITH x AS (SELECT *,LAG(paid_at) OVER(PARTITION BY customer_id,amount ORDER BY paid_at,payment_id) AS previous_at FROM payments) SELECT payment_id FROM x WHERE DATE_DIFF('second',previous_at,paid_at) BETWEEN 0 AND 600 ORDER BY payment_id;",
+      "solution": "WITH x AS (SELECT *,LAG(paid_at) OVER(PARTITION BY customer_id,amount ORDER BY paid_at,payment_id) AS previous_at FROM payments) SELECT payment_id FROM x WHERE EXTRACT(EPOCH FROM paid_at-previous_at) BETWEEN 0 AND 600 ORDER BY payment_id;",
       "hints": {
         "vi": [
           "Chia theo cả khách và số tiền trước khi lấy LAG."
@@ -1449,7 +1449,7 @@
         "vi": "Phiên mới bắt đầu ở event đầu hoặc khi khoảng nghỉ hơn 30 phút. Trả event_id, user_id, session_id từ 1 cho mỗi user. Sắp user_id, event_at, event_id; giữ event trùng.",
         "en": "A session starts at the first event or after a gap strictly greater than 30 minutes. Return event_id, user_id and session_id starting at 1 per user. Sort by user_id, event_at and event_id; retain duplicate events."
       },
-      "solution": "WITH gaps AS (SELECT *,LAG(event_at) OVER(PARTITION BY user_id ORDER BY event_at,event_id) AS previous_at FROM events), flags AS (SELECT *,CASE WHEN previous_at IS NULL OR DATE_DIFF('second',previous_at,event_at)>1800 THEN 1 ELSE 0 END AS new_session FROM gaps) SELECT event_id,user_id,SUM(new_session) OVER(PARTITION BY user_id ORDER BY event_at,event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id FROM flags ORDER BY user_id,event_at,event_id;",
+      "solution": "WITH gaps AS (SELECT *,LAG(event_at) OVER(PARTITION BY user_id ORDER BY event_at,event_id) AS previous_at FROM events), flags AS (SELECT *,CASE WHEN previous_at IS NULL OR EXTRACT(EPOCH FROM event_at-previous_at)>1800 THEN 1 ELSE 0 END AS new_session FROM gaps) SELECT event_id,user_id,SUM(new_session) OVER(PARTITION BY user_id ORDER BY event_at,event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS session_id FROM flags ORDER BY user_id,event_at,event_id;",
       "hints": {
         "vi": [
           "LAG tìm khoảng nghỉ của từng user, event_id phá hòa timestamp."

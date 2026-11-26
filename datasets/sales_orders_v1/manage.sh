@@ -6,8 +6,8 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 # Otherwise manage our own cluster and a private Unix socket, with no TCP listener.
 action="${1:-help}"
 case "$action" in
-  init|test|psql|up|status|down|runner-init|runner-test) ;;
-  *) echo 'Usage: ./manage.sh {init|test [--report PATH]|psql [ARGS]|up|status|down|runner-init|runner-test}'; exit 2 ;;
+  init|test|psql|up|status|down|runner-init|runner-test|interviews-init) ;;
+  *) echo 'Usage: ./manage.sh {init|test [--report PATH]|psql [ARGS]|up|status|down|runner-init|runner-test|interviews-init}'; exit 2 ;;
 esac
 native=true
 [[ -z "${PGHOST:-}" ]] || native=false
@@ -89,6 +89,8 @@ case "$action" in
     ;;
   runner-test) (cd ../../backend && .venv/bin/python -m sqlstepper.pg_host_checks) ;;
   runner-init) (cd ../../backend && .venv/bin/python -m sqlstepper.pg_setup) ;;
+  # The interview problems' own database, reader and data sets (interview_pg.py).
+  interviews-init) (cd ../../backend && .venv/bin/python -m sqlstepper.interview_pg) ;;
   test) python3 run_tests.py --psql "${@:2}" ;;
   psql) "${psql_command[@]}" "${@:2}" ;;
 esac

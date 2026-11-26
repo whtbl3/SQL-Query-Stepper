@@ -1,0 +1,4974 @@
+{
+ "schema_version": 1,
+ "briefs": {
+  "paid-revenue": {
+   "en": {
+    "goal": [
+     "Finance wants revenue per customer, counting only paid orders."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "paid_orders",
+      "How many of the customer's orders have `status = 'paid'`."
+     ],
+     [
+      "revenue",
+      "Sum of `amount` over those paid orders."
+     ]
+    ],
+    "rules": [
+     "Ignore orders whose status is not `'paid'` (for example `'cancelled'`).",
+     "List only customers with at least one paid order.",
+     "Sort by `revenue` descending, then `customer_id` ascending."
+    ]
+   }
+  },
+  "never-paid": {
+   "en": {
+    "goal": [
+     "Find the customers who have never paid for an order."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "name",
+      "The customer's name."
+     ]
+    ],
+    "rules": [
+     "A customer qualifies when none of their orders has `status = 'paid'`: no orders at all, or only cancelled ones.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "repeat-buyers": {
+   "en": {
+    "goal": [
+     "Find the customers who came back: at least two paid orders."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "paid_orders",
+      "How many of their orders have `status = 'paid'`."
+     ]
+    ],
+    "rules": [
+     "Count only paid orders; keep customers with `paid_orders >= 2`.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "second-salary": {
+   "en": {
+    "goal": [
+     "Find the second-highest salary level in `employees`."
+    ],
+    "returns": [
+     [
+      "second_salary",
+      "The largest salary that is strictly below the top salary."
+     ]
+    ],
+    "rules": [
+     "Salaries that are equal form one level: if two people share the top salary, the answer is still the next lower value.",
+     "Return exactly one row; `second_salary` is `NULL` when every employee earns the same.",
+     "Row order does not matter (one row)."
+    ]
+   }
+  },
+  "department-top-two": {
+   "en": {
+    "goal": [
+     "For each department, list the employees in its two highest distinct salary levels."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "salary",
+      "The employee's salary."
+     ]
+    ],
+    "rules": [
+     "Rank salary levels within each department from highest to lowest; equal salaries share a level and the next level follows without a gap (dense rank). Keep levels 1 and 2.",
+     "Everyone tied on a kept level is included.",
+     "Sort by `department` ascending, `salary` descending, then `name` ascending."
+    ]
+   }
+  },
+  "salary-share": {
+   "en": {
+    "goal": [
+     "Show what share of their department's payroll each employee earns."
+    ],
+    "returns": [
+     [
+      "employee_id",
+      "The employee."
+     ],
+     [
+      "department",
+      "The employee's department."
+     ],
+     [
+      "salary_pct",
+      "`salary` / total salary of the department × 100, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Every employee appears once.",
+     "Sort by `employee_id` ascending."
+    ]
+   }
+  },
+  "third-paid-order": {
+   "en": {
+    "goal": [
+     "Find each customer's third paid order."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "order_id",
+      "The customer's third paid order."
+     ],
+     [
+      "ordered_at",
+      "That order's date."
+     ]
+    ],
+    "rules": [
+     "Count only orders with `status = 'paid'`, in order of `ordered_at`; on the same day the smaller `order_id` comes first.",
+     "Customers with fewer than three paid orders do not appear.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "latest-order": {
+   "en": {
+    "goal": [
+     "Find each customer's most recent order, whatever its status."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "order_id",
+      "The customer's latest order."
+     ],
+     [
+      "status",
+      "That order's status."
+     ]
+    ],
+    "rules": [
+     "Latest means the greatest `ordered_at`; when several orders share that day, take the one with the greatest `order_id`.",
+     "One row per customer who has any order.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "running-revenue": {
+   "en": {
+    "goal": [
+     "Show paid revenue for each day and the cumulative total so far."
+    ],
+    "returns": [
+     [
+      "ordered_at",
+      "A day with at least one paid order."
+     ],
+     [
+      "daily_revenue",
+      "Sum of `amount` of the paid orders on that day."
+     ],
+     [
+      "running_revenue",
+      "Sum of `daily_revenue` from the first day up to and including this day."
+     ]
+    ],
+    "rules": [
+     "Count only orders with `status = 'paid'`.",
+     "Do not add days that have no paid orders.",
+     "Sort by `ordered_at` ascending."
+    ]
+   }
+  },
+  "three-observations": {
+   "en": {
+    "goal": [
+     "Smooth the daily visitor count with a moving average over the last three rows."
+    ],
+    "returns": [
+     [
+      "day",
+      "The day, as in `daily_metrics`."
+     ],
+     [
+      "visitors",
+      "That day's visitors."
+     ],
+     [
+      "moving_avg",
+      "Average of `visitors` over this row and the two rows before it (fewer at the start), rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "The window counts rows, not calendar days: a missing date is simply skipped, never filled in.",
+     "Sort by `day` ascending."
+    ]
+   }
+  },
+  "calendar-window": {
+   "en": {
+    "goal": [
+     "For each day in `daily_metrics`, total the revenue of the last three calendar days."
+    ],
+    "returns": [
+     [
+      "day",
+      "The day, as in `daily_metrics`."
+     ],
+     [
+      "revenue_3d",
+      "Sum of `revenue` over the rows whose day is between `day` − 2 days and `day`, inclusive."
+     ]
+    ],
+    "rules": [
+     "The window is by calendar date: if a date is missing, fewer rows fall in the window.",
+     "Output only the days present in the table.",
+     "Sort by `day` ascending."
+    ]
+   }
+  },
+  "payment-retries": {
+   "en": {
+    "goal": [
+     "Flag payments that look like a retry of the payment just before them."
+    ],
+    "returns": [
+     [
+      "payment_id",
+      "A payment that is a likely retry."
+     ]
+    ],
+    "rules": [
+     "Within the same `customer_id` and `amount`, order payments by `paid_at`, then `payment_id`.",
+     "A payment is a retry when the previous payment in that order happened 0 to 600 seconds (10 minutes) earlier, both ends inclusive.",
+     "Sort by `payment_id` ascending."
+    ]
+   }
+  },
+  "deduplicate-events": {
+   "en": {
+    "goal": [
+     "Remove duplicate events, keeping one copy of each."
+    ],
+    "returns": [
+     [
+      "event_id",
+      "The kept event."
+     ],
+     [
+      "user_id",
+      "As in `events`."
+     ],
+     [
+      "event_at",
+      "As in `events`."
+     ],
+     [
+      "event_type",
+      "As in `events`."
+     ]
+    ],
+    "rules": [
+     "Two events are duplicates when `user_id`, `event_at` and `event_type` are all equal.",
+     "From each group of duplicates keep the row with the smallest `event_id`; events without duplicates are kept as they are.",
+     "Sort by `event_id` ascending."
+    ]
+   }
+  },
+  "activity-sessions": {
+   "en": {
+    "goal": [
+     "Split each user's events into sessions and number them."
+    ],
+    "returns": [
+     [
+      "event_id",
+      "The event."
+     ],
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "session_id",
+      "The session number of the event for that user: 1, 2, 3, …"
+     ]
+    ],
+    "rules": [
+     "Order each user's events by `event_at`, then `event_id`.",
+     "A new session starts at the user's first event and whenever the gap from the previous event is more than 30 minutes (exactly 30 minutes stays in the same session).",
+     "Keep every event, including duplicates.",
+     "Sort by `user_id`, `event_at`, then `event_id`, all ascending."
+    ]
+   }
+  },
+  "day-one-retention": {
+   "en": {
+    "goal": [
+     "Measure next-day retention: the share of customers who logged in on the day after they joined."
+    ],
+    "returns": [
+     [
+      "retention_pct",
+      "Customers with a login on exactly `joined_on` + 1 day ÷ all customers × 100, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "A customer counts once even with several logins that day.",
+     "The denominator is every customer in `customers`, including those who never logged in.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "seven-day-activation": {
+   "en": {
+    "goal": [
+     "Measure activation: the share of customers who made a purchase in their first seven days."
+    ],
+    "returns": [
+     [
+      "activation_pct",
+      "Customers with a `'purchase'` event at or after `joined_on` and before `joined_on` + 7 days ÷ all customers × 100, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "The window includes `joined_on` and excludes `joined_on` + 7 days.",
+     "A customer counts once even with several purchases.",
+     "The denominator is every customer in `customers`.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-sql-histogram-tweets": {
+   "en": {
+    "goal": [
+     "Build a histogram of tweets per user in 2022: how many users posted 1 tweet, how many posted 2, and so on."
+    ],
+    "returns": [
+     [
+      "tweet_bucket",
+      "A number of tweets a user posted in 2022."
+     ],
+     [
+      "users_num",
+      "How many users posted exactly that many tweets in 2022."
+     ]
+    ],
+    "rules": [
+     "Count only tweets whose `tweet_date` falls in 2022 (1 January to 31 December).",
+     "Users with no tweet in 2022 are not counted in any bucket.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-matching-skills": {
+   "en": {
+    "goal": [
+     "Find the candidates who have all three skills a Data Science job needs: Python, Tableau and PostgreSQL."
+    ],
+    "returns": [
+     [
+      "candidate_id",
+      "A candidate who has all three skills."
+     ]
+    ],
+    "rules": [
+     "A candidate missing any one of the three skills is left out; other skills do not matter.",
+     "The table has no duplicate (candidate, skill) rows.",
+     "Sort by `candidate_id` ascending."
+    ]
+   }
+  },
+  "dl-sql-page-with-no-likes": {
+   "en": {
+    "goal": [
+     "Find the pages that nobody has liked."
+    ],
+    "returns": [
+     [
+      "page_id",
+      "A page from `pages` with no row in `page_likes`."
+     ]
+    ],
+    "rules": [
+     "Sort by `page_id` ascending."
+    ]
+   }
+  },
+  "dl-tesla-unfinished-parts": {
+   "en": {
+    "goal": [
+     "List the assembly steps that have started but are not finished yet."
+    ],
+    "returns": [
+     [
+      "part",
+      "The part."
+     ],
+     [
+      "assembly_step",
+      "The step of that part still in progress."
+     ]
+    ],
+    "rules": [
+     "A step is unfinished when its `finish_date` is `NULL`.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-laptop-mobile-viewership": {
+   "en": {
+    "goal": [
+     "Compare total views on laptops with total views on mobile devices."
+    ],
+    "returns": [
+     [
+      "laptop_views",
+      "Number of rows with `device_type = 'laptop'`."
+     ],
+     [
+      "mobile_views",
+      "Number of rows with `device_type` `'tablet'` or `'phone'`."
+     ]
+    ],
+    "rules": [
+     "Return one row.",
+     "Row order does not matter (one row)."
+    ]
+   }
+  },
+  "dl-sql-average-post-hiatus-1": {
+   "en": {
+    "goal": [
+     "For users who posted at least twice in 2021, find how many days lie between their first and last post of that year."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "days_between",
+      "Date of the user's last 2021 post minus date of their first 2021 post, in days."
+     ]
+    ],
+    "rules": [
+     "Use only posts from 2021, compared by date (ignore the time of day).",
+     "Keep users with at least two posts in 2021.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-teams-power-users": {
+   "en": {
+    "goal": [
+     "Find the two users who sent the most messages in August 2022."
+    ],
+    "returns": [
+     [
+      "sender_id",
+      "The user."
+     ],
+     [
+      "count_messages",
+      "How many messages the user sent in August 2022."
+     ]
+    ],
+    "rules": [
+     "Count only messages with `sent_date` in August 2022.",
+     "Return the top two senders; no two users have the same count.",
+     "Sort by `count_messages` descending."
+    ]
+   }
+  },
+  "dl-duplicate-job-listings": {
+   "en": {
+    "goal": [
+     "Count the companies that have posted the same job more than once."
+    ],
+    "returns": [
+     [
+      "duplicate_companies",
+      "Number of companies with at least two listings sharing the same `title` and `description`."
+     ]
+    ],
+    "rules": [
+     "Listings are duplicates only within one `company_id`.",
+     "A company counts once however many duplicates it has.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-completed-trades": {
+   "en": {
+    "goal": [
+     "Find the three cities whose users completed the most trades."
+    ],
+    "returns": [
+     [
+      "city",
+      "The city of the users who placed the trades."
+     ],
+     [
+      "total_orders",
+      "Number of trades with `status = 'Completed'` placed by users in that city."
+     ]
+    ],
+    "rules": [
+     "Join each trade to its user to get the city; count only completed trades.",
+     "Return the top three cities.",
+     "Sort by `total_orders` descending."
+    ]
+   }
+  },
+  "dl-sql-avg-review-ratings": {
+   "en": {
+    "goal": [
+     "Show the average star rating of each product for each month."
+    ],
+    "returns": [
+     [
+      "mth",
+      "The month number of `submit_date` (1–12)."
+     ],
+     [
+      "product_id",
+      "The product."
+     ],
+     [
+      "avg_stars",
+      "Average `stars` of that product's reviews in that month, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "One row per (month, product) that has at least one review.",
+     "Sort by `mth`, then `product_id`, both ascending."
+    ]
+   }
+  },
+  "dl-sql-well-paid-employees": {
+   "en": {
+    "goal": [
+     "Find the employees who earn more than their direct manager."
+    ],
+    "returns": [
+     [
+      "employee_id",
+      "The employee."
+     ],
+     [
+      "employee_name",
+      "The employee's `name`."
+     ]
+    ],
+    "rules": [
+     "An employee's manager is the row whose `employee_id` equals the employee's `manager_id`.",
+     "Keep employees whose `salary` is strictly greater than their manager's.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-final-account-balance": {
+   "en": {
+    "goal": [
+     "Work out the final balance of every account from its transactions."
+    ],
+    "returns": [
+     [
+      "account_id",
+      "The account."
+     ],
+     [
+      "final_balance",
+      "Total of `'Deposit'` amounts minus total of `'Withdrawal'` amounts."
+     ]
+    ],
+    "rules": [
+     "Every transaction in the table counts; none are missing.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-click-through-rate": {
+   "en": {
+    "goal": [
+     "Compute each app's click-through rate (CTR) for 2022."
+    ],
+    "returns": [
+     [
+      "app_id",
+      "The app."
+     ],
+     [
+      "ctr",
+      "100.0 × number of `'click'` events ÷ number of `'impression'` events, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Use only events whose `timestamp` is in 2022.",
+     "Multiply by `100.0`, not `100`, so the division is not done on integers.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-second-day-confirmation": {
+   "en": {
+    "goal": [
+     "Find the users who confirmed their sign-up by text on the day after they signed up."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "A user whose confirmation came on `signup_date` + 1 day."
+     ]
+    ],
+    "rules": [
+     "Link `texts` to `emails` through `email_id`.",
+     "Keep users with a text whose `signup_action = 'Confirmed'` and whose `action_date` is exactly one day after `signup_date`.",
+     "Each user appears once.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-sql-ibm-db2-product-analytics": {
+   "en": {
+    "goal": [
+     "Build a histogram of how many distinct queries each employee ran in Q3 2023 (July–September), including employees who ran none."
+    ],
+    "returns": [
+     [
+      "unique_queries",
+      "A number of distinct `query_id`s an employee ran in Q3 2023 (0 for none)."
+     ],
+     [
+      "employee_count",
+      "How many employees ran exactly that many distinct queries."
+     ]
+    ],
+    "rules": [
+     "Q3 2023 means `query_starttime` from 2023-07-01 00:00 up to, but not including, 2023-10-01.",
+     "Every employee in `employees` is counted, so an employee with no Q3 queries falls in bucket 0.",
+     "Sort by `unique_queries` ascending."
+    ]
+   }
+  },
+  "dl-cards-issued-difference": {
+   "en": {
+    "goal": [
+     "For each credit card, find the gap between its best and worst month of issuance."
+    ],
+    "returns": [
+     [
+      "card_name",
+      "The card."
+     ],
+     [
+      "difference",
+      "Largest monthly `issued_amount` minus smallest monthly `issued_amount` for that card."
+     ]
+    ],
+    "rules": [
+     "Sort by `difference` descending."
+    ]
+   }
+  },
+  "dl-alibaba-compressed-mean": {
+   "en": {
+    "goal": [
+     "The table stores order sizes in compressed form: each row says how many orders (`order_occurrences`) had a given number of items (`item_count`). Find the mean number of items per order."
+    ],
+    "returns": [
+     [
+      "mean",
+      "Total items (sum of `item_count` × `order_occurrences`) ÷ total orders (sum of `order_occurrences`), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-top-profitable-drugs": {
+   "en": {
+    "goal": [
+     "Find the three most profitable drugs."
+    ],
+    "returns": [
+     [
+      "drug",
+      "The drug."
+     ],
+     [
+      "total_profit",
+      "`total_sales` − `cogs` (cost of goods sold) for that drug."
+     ]
+    ],
+    "rules": [
+     "There are no ties in profit.",
+     "Return the top three.",
+     "Sort by `total_profit` descending."
+    ]
+   }
+  },
+  "dl-non-profitable-drugs": {
+   "en": {
+    "goal": [
+     "For each manufacturer, count the drugs that lost money and add up the losses."
+    ],
+    "returns": [
+     [
+      "manufacturer",
+      "The manufacturer."
+     ],
+     [
+      "drug_count",
+      "Number of its drugs where `total_sales` − `cogs` is 0 or below."
+     ],
+     [
+      "total_loss",
+      "The absolute value of the sum of `total_sales` − `cogs` over those drugs (a positive number)."
+     ]
+    ],
+    "rules": [
+     "Drugs that made a profit are left out; manufacturers with no losing drug do not appear.",
+     "Sort by `total_loss` descending."
+    ]
+   }
+  },
+  "dl-total-drugs-sales": {
+   "en": {
+    "goal": [
+     "Report each manufacturer's total drug sales, in millions, formatted for a dashboard."
+    ],
+    "returns": [
+     [
+      "manufacturer",
+      "The manufacturer."
+     ],
+     [
+      "sales_mil",
+      "The text `'$'` + (sum of `total_sales` ÷ 1,000,000, rounded to the nearest whole number) + `' million'`, e.g. `'$4 million'`."
+     ]
+    ],
+    "rules": [
+     "Sort by total sales (before rounding) descending, then `manufacturer` ascending."
+    ]
+   }
+  },
+  "dl-frequent-callers": {
+   "en": {
+    "goal": [
+     "Count the policy holders who called support three or more times."
+    ],
+    "returns": [
+     [
+      "policy_holder_count",
+      "Number of `policy_holder_id`s with at least 3 calls."
+     ]
+    ],
+    "rules": [
+     "Each row (each `case_id`) is one call.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-sql-third-transaction": {
+   "en": {
+    "goal": [
+     "Find every user's third transaction."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "spend",
+      "The amount of that third transaction."
+     ],
+     [
+      "transaction_date",
+      "When it happened."
+     ]
+    ],
+    "rules": [
+     "Order each user's transactions by `transaction_date`; the third one is the answer.",
+     "Users with fewer than three transactions do not appear.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-sql-second-highest-salary": {
+   "en": {
+    "goal": [
+     "Find the second-highest salary in the company."
+    ],
+    "returns": [
+     [
+      "second_highest_salary",
+      "The largest salary strictly below the top salary."
+     ]
+    ],
+    "rules": [
+     "Several employees may share a salary; the value is shown once.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-time-spent-snaps": {
+   "en": {
+    "goal": [
+     "For each age group, split the time spent on snaps into sending versus opening."
+    ],
+    "returns": [
+     [
+      "age_bucket",
+      "The age group from `age_breakdown`."
+     ],
+     [
+      "send_perc",
+      "100.0 × time spent on `'send'` ÷ time spent on `'send'` and `'open'` together, rounded to 2 decimals."
+     ],
+     [
+      "open_perc",
+      "100.0 × time spent on `'open'` ÷ the same total, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Link activities to age groups through `user_id`.",
+     "Ignore every other `activity_type` (such as `'chat'`), including in the total.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-rolling-average-tweets": {
+   "en": {
+    "goal": [
+     "For each user, compute the 3-day rolling average of their daily tweet count."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "tweet_date",
+      "The day, as in `tweets`."
+     ],
+     [
+      "rolling_avg_3d",
+      "Average `tweet_count` of this row and the user's two previous rows (fewer at the start), rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Order each user's rows by `tweet_date`; the window is the current row and the two before it.",
+     "One row per row of `tweets`.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-sql-highest-grossing": {
+   "en": {
+    "goal": [
+     "Find the two highest-grossing products in each category in 2022."
+    ],
+    "returns": [
+     [
+      "category",
+      "The category."
+     ],
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "total_spend",
+      "Sum of `spend` on that product in 2022."
+     ]
+    ],
+    "rules": [
+     "Use only transactions whose `transaction_date` is in 2022.",
+     "Rank products by `total_spend` within each category, highest first, and keep ranks 1 and 2.",
+     "Sort by `category` ascending, then by rank (highest `total_spend` first)."
+    ]
+   }
+  },
+  "dl-sql-top-three-salaries": {
+   "en": {
+    "goal": [
+     "List each department's high earners: the employees whose salary is among the department's top three salary levels."
+    ],
+    "returns": [
+     [
+      "department_name",
+      "The department's name from `department`."
+     ],
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "salary",
+      "The employee's salary."
+     ]
+    ],
+    "rules": [
+     "Rank salaries within each department from highest to lowest; equal salaries share a level and the next level follows without a gap (dense rank). Keep levels 1 to 3.",
+     "Everyone on a kept level is included.",
+     "Sort by `department_name` ascending, `salary` descending, then `name` ascending."
+    ]
+   }
+  },
+  "dl-signup-confirmation-rate": {
+   "en": {
+    "goal": [
+     "Find the activation rate of the users in `emails`: the share whose sign-up was confirmed by text."
+    ],
+    "returns": [
+     [
+      "activation_rate",
+      "Number of `'Confirmed'` texts linked to these emails ÷ number of distinct `email_id`s in `emails`, as a fraction (0 to 1), rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Link `texts` to `emails` through `email_id`; texts for emails not in `emails` are ignored.",
+     "Emails with no confirmed text still count in the denominator.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-spotify-streaming-history": {
+   "en": {
+    "goal": [
+     "Give each user's total plays of each song up to and including 4 August 2022."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "song_id",
+      "The song."
+     ],
+     [
+      "song_count",
+      "Plays from `songs_history` (its `song_plays`) plus one per row in `songs_weekly` with `listen_time` on or before 2022-08-04 23:59:59."
+     ]
+    ],
+    "rules": [
+     "`songs_history` covers everything up to 31 July 2022; `songs_weekly` covers 1–7 August 2022, one row per play.",
+     "A (user, song) pair may exist in only one of the two tables; it still appears.",
+     "Sort by `song_count` descending."
+    ]
+   }
+  },
+  "dl-supercloud-customer": {
+   "en": {
+    "goal": [
+     "Find the customers who bought from every product category."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "A customer whose contracts cover every `product_category` in `products`."
+     ]
+    ],
+    "rules": [
+     "Link `customer_contracts` to `products` through `product_id`.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-odd-even-measurements": {
+   "en": {
+    "goal": [
+     "For each day, add up the odd-numbered and even-numbered sensor measurements separately."
+    ],
+    "returns": [
+     [
+      "measurement_day",
+      "The day (date part of `measurement_time`)."
+     ],
+     [
+      "odd_sum",
+      "Sum of `measurement_value` of the day's 1st, 3rd, 5th, … measurements."
+     ],
+     [
+      "even_sum",
+      "Sum of `measurement_value` of the day's 2nd, 4th, 6th, … measurements."
+     ]
+    ],
+    "rules": [
+     "Number the measurements within each day by `measurement_time`, starting at 1.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-sql-swapped-food-delivery": {
+   "en": {
+    "goal": [
+     "Each item was recorded against the wrong order: items were swapped in pairs (1↔2, 3↔4, …). Put every item back with its real order ID."
+    ],
+    "returns": [
+     [
+      "corrected_order_id",
+      "The fixed order ID: an odd `order_id` becomes `order_id` + 1, an even one becomes `order_id` − 1."
+     ],
+     [
+      "item",
+      "The item."
+     ]
+    ],
+    "rules": [
+     "If the total number of orders is odd, the last order (its ID equals that count) has no partner and keeps its ID.",
+     "Sort by `corrected_order_id` ascending."
+    ]
+   }
+  },
+  "dl-sql-bloomberg-stock-min-max-1": {
+   "en": {
+    "goal": [
+     "For each stock, find the month with its highest open price and the month with its lowest open price."
+    ],
+    "returns": [
+     [
+      "ticker",
+      "The stock."
+     ],
+     [
+      "highest_mth",
+      "The month of the highest `open`, written `'Mon-YYYY'` (for example `'May-2023'`)."
+     ],
+     [
+      "highest_open",
+      "That highest `open` price."
+     ],
+     [
+      "lowest_mth",
+      "The month of the lowest `open`, written the same way."
+     ],
+     [
+      "lowest_open",
+      "That lowest `open` price."
+     ]
+    ],
+    "rules": [
+     "One row per ticker.",
+     "Sort by `ticker` ascending."
+    ]
+   }
+  },
+  "dl-best-selling-products": {
+   "en": {
+    "goal": [
+     "Find the best-selling product in each category."
+    ],
+    "returns": [
+     [
+      "category_name",
+      "The category."
+     ],
+     [
+      "product_name",
+      "Its best-selling product."
+     ]
+    ],
+    "rules": [
+     "Join `products` to `product_sales` through `product_id`.",
+     "Best-selling means the highest `sales_quantity`; on a tie, the higher `rating` wins.",
+     "Sort by `category_name` ascending."
+    ]
+   }
+  },
+  "dl-amazon-shopping-spree": {
+   "en": {
+    "goal": [
+     "Find the users who went on a shopping spree: purchases on three or more consecutive days."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "A user with transactions on at least three days in a row."
+     ]
+    ],
+    "rules": [
+     "Compare dates only (ignore the time of day).",
+     "Each user appears once.",
+     "Sort by `user_id` ascending."
+    ]
+   }
+  },
+  "dl-histogram-users-purchases": {
+   "en": {
+    "goal": [
+     "For each user, look only at their most recent transaction date and count the products they bought then."
+    ],
+    "returns": [
+     [
+      "transaction_date",
+      "The user's latest `transaction_date`."
+     ],
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "purchase_count",
+      "Number of the user's rows with that `transaction_date`."
+     ]
+    ],
+    "rules": [
+     "If a user has several rows at their latest time, all of them count.",
+     "Sort by `transaction_date`, then `user_id`, both ascending."
+    ]
+   }
+  },
+  "dl-alibaba-compressed-mode": {
+   "en": {
+    "goal": [
+     "Find the mode of the order sizes: the `item_count` that occurs in the most orders."
+    ],
+    "returns": [
+     [
+      "mode",
+      "An `item_count` whose `order_occurrences` is the maximum in the table."
+     ]
+    ],
+    "rules": [
+     "If several item counts share the maximum, return all of them.",
+     "Sort by `mode` ascending."
+    ]
+   }
+  },
+  "dl-card-launch-success": {
+   "en": {
+    "goal": [
+     "For each credit card, show how many cards were issued in its launch month."
+    ],
+    "returns": [
+     [
+      "card_name",
+      "The card."
+     ],
+     [
+      "issued_amount",
+      "The `issued_amount` in the card's launch month."
+     ]
+    ],
+    "rules": [
+     "The launch month is the card's earliest (`issue_year`, `issue_month`).",
+     "Sort by `issued_amount` descending."
+    ]
+   }
+  },
+  "dl-international-call-percentage": {
+   "en": {
+    "goal": [
+     "Find the share of phone calls that are international."
+    ],
+    "returns": [
+     [
+      "international_calls_pct",
+      "100.0 × calls whose caller and receiver are in different countries ÷ all calls, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Look up both ends of a call in `phone_info`: `caller_id` matches the caller, and `receiver_id` also matches a `caller_id` there.",
+     "A call is international when the two `country_id`s differ.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-uncategorized-calls-percentage": {
+   "en": {
+    "goal": [
+     "Find the share of support calls that have no category."
+    ],
+    "returns": [
+     [
+      "uncategorised_call_pct",
+      "100.0 × calls whose `call_category` is `NULL` or `'n/a'` ÷ all calls, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-user-retention": {
+   "en": {
+    "goal": [
+     "Count the monthly active users (MAU) of July 2022: users who were active in July 2022 and also in June 2022."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month number, `7`."
+     ],
+     [
+      "monthly_active_users",
+      "Number of distinct users with an action in July 2022 and an action in the month before."
+     ]
+    ],
+    "rules": [
+     "Any `event_type` (`'sign-in'`, `'like'`, `'comment'`) counts as activity.",
+     "A user counts once however many actions they made.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-yoy-growth-rate": {
+   "en": {
+    "goal": [
+     "For each product, compare its spend each year with its spend the year before."
+    ],
+    "returns": [
+     [
+      "year",
+      "The year of `transaction_date`."
+     ],
+     [
+      "product_id",
+      "The product."
+     ],
+     [
+      "curr_year_spend",
+      "The product's `spend` that year."
+     ],
+     [
+      "prev_year_spend",
+      "The product's `spend` in its previous row by year; `NULL` for its first year."
+     ],
+     [
+      "yoy_rate",
+      "100 × (`curr_year_spend` − `prev_year_spend`) ÷ `prev_year_spend`, rounded to 2 decimals; `NULL` for the first year."
+     ]
+    ],
+    "rules": [
+     "Each product has one transaction per year.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-prime-warehouse-storage": {
+   "en": {
+    "goal": [
+     "A 500,000 sq ft warehouse is filled with whole batches. A batch of a type is one of every item of that type in `inventory`. Fill as many prime batches as fit, then use the space left for non-prime batches. Return how many items of each type are stocked."
+    ],
+    "returns": [
+     [
+      "item_type",
+      "`'prime_eligible'` or `'not_prime'`."
+     ],
+     [
+      "item_count",
+      "Batches that fit × items per batch. Prime: FLOOR(500000 ÷ prime batch sq ft) × prime items per batch. Non-prime: FLOOR(space left after the prime batches ÷ non-prime batch sq ft) × non-prime items per batch."
+     ]
+    ],
+    "rules": [
+     "A batch's size is the sum of `square_footage` of the items of that type; its item count is the number of rows of that type.",
+     "Only whole batches can be stored.",
+     "Sort with `'prime_eligible'` first, then `'not_prime'`."
+    ]
+   }
+  },
+  "dl-median-search-freq": {
+   "en": {
+    "goal": [
+     "The table summarises searches per user: `num_users` users each made `searches` searches last year. Find the median number of searches per user."
+    ],
+    "returns": [
+     [
+      "median",
+      "The median of the expanded list (each `searches` value repeated `num_users` times), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "With an even number of users the median is the average of the two middle values (continuous percentile).",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-updated-status": {
+   "en": {
+    "goal": [
+     "Update each advertiser's payment status from today's payments in `daily_pay`."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The advertiser, from either table."
+     ],
+     [
+      "new_status",
+      "The updated status, from the rules below."
+     ]
+    ],
+    "rules": [
+     "No payment today (not in `daily_pay`): `'CHURN'`, whatever the current status.",
+     "Paid today and current status `'NEW'`, `'EXISTING'` or `'RESURRECT'`: `'EXISTING'`.",
+     "Paid today and current status `'CHURN'`: `'RESURRECT'`.",
+     "Paid today but not in `advertiser` at all: `'NEW'`.",
+     "Sort by `user_id` ascending."
+    ]
+   }
+  },
+  "dl-consecutive-filing-years": {
+   "en": {
+    "goal": [
+     "Find the users who filed taxes with TurboTax for three or more years in a row."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "A user with TurboTax filings in at least three consecutive years."
+     ]
+    ],
+    "rules": [
+     "Any version counts as TurboTax: `product` starting with `'TurboTax'` (any letter case). Other products, such as QuickBooks, break the streak.",
+     "Each user files at most once a year.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-marketing-touch-streak": {
+   "en": {
+    "goal": [
+     "Find the contacts who had marketing touches in three or more consecutive weeks and at least one touch of type `'trial_request'`."
+    ],
+    "returns": [
+     [
+      "email",
+      "The contact's email from `crm_contacts`."
+     ]
+    ],
+    "rules": [
+     "Weeks are calendar weeks (`DATE_TRUNC('week', event_date)`); several touches in the same week count as one week.",
+     "Each email appears once.",
+     "Rows can come in any order."
+    ]
+   }
+  },
+  "dl-pizzas-topping-cost": {
+   "en": {
+    "goal": [
+     "List every possible pizza with three different toppings and what its toppings cost."
+    ],
+    "returns": [
+     [
+      "pizza",
+      "The three topping names in alphabetical order, joined by commas with no spaces, e.g. `'Chicken,Onions,Sausage'`."
+     ],
+     [
+      "total_cost",
+      "Sum of the three `ingredient_cost`s."
+     ]
+    ],
+    "rules": [
+     "A topping cannot appear twice in one pizza, and each combination appears once.",
+     "Sort by `total_cost` descending, then `pizza` ascending."
+    ]
+   }
+  },
+  "dl-patient-call-history": {
+   "en": {
+    "goal": [
+     "Count the policy holders who called again within 7 days of a previous call."
+    ],
+    "returns": [
+     [
+      "policy_holder_count",
+      "Number of distinct `policy_holder_id`s with at least one call 7 days or less after their previous call."
+     ]
+    ],
+    "rules": [
+     "Compare each call with the same holder's previous call, by `call_date`; the gap is measured in days including the time of day.",
+     "A holder counts once even with several such calls.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-long-calls-growth": {
+   "en": {
+    "goal": [
+     "Track month-over-month growth in long calls (calls over 300 seconds)."
+    ],
+    "returns": [
+     [
+      "yr",
+      "The year of `call_date`."
+     ],
+     [
+      "mth",
+      "The month number of `call_date`."
+     ],
+     [
+      "long_calls_growth_pct",
+      "100.0 × (this month's long calls − previous row's long calls) ÷ previous row's long calls, rounded to 1 decimal; `NULL` for the first month."
+     ]
+    ],
+    "rules": [
+     "A long call has `call_duration_secs > 300`.",
+     "Only months with at least one long call appear; the previous row is the previous such month.",
+     "Sort by `yr`, then `mth`, both ascending."
+    ]
+   }
+  },
+  "dl-repeated-payments": {
+   "en": {
+    "goal": [
+     "Count the payments that look like accidental repeats."
+    ],
+    "returns": [
+     [
+      "payment_count",
+      "Number of transactions made 10 minutes or less after the previous transaction with the same `merchant_id`, `credit_card_id` and `amount`."
+     ]
+    ],
+    "rules": [
+     "Order each (merchant, card, amount) group by `transaction_timestamp` and compare each transaction with the one just before it.",
+     "The first payment of a pair is not a repeat: two payments within 10 minutes count as 1.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "dl-reactivated-users": {
+   "en": {
+    "goal": [
+     "For each month, count the users who came back: they logged in this month but not in the month before."
+    ],
+    "returns": [
+     [
+      "mth",
+      "The month number of `login_date`."
+     ],
+     [
+      "reactivated_users",
+      "Number of distinct users with a login this month and none in the previous calendar month."
+     ]
+    ],
+    "rules": [
+     "The data covers 2022 only. A user whose first login in the table is in some month still counts as reactivated that month (they are assumed to have been active before 2022).",
+     "Months with no reactivated users do not appear.",
+     "Sort by `mth` ascending."
+    ]
+   }
+  },
+  "dl-senior-managers-reportees": {
+   "en": {
+    "goal": [
+     "Find the senior managers (people who manage at least one manager) and count their direct reports who are managers."
+    ],
+    "returns": [
+     [
+      "manager_name",
+      "The senior manager's name."
+     ],
+     [
+      "direct_reportees",
+      "Number of distinct employees reporting directly to them who themselves have direct reports."
+     ]
+    ],
+    "rules": [
+     "In `employees`, `manager_id` and `manager_name` describe each employee's direct manager.",
+     "Sort by `direct_reportees` descending."
+    ]
+   }
+  },
+  "dl-total-utilization-time": {
+   "en": {
+    "goal": [
+     "Find how long the whole server fleet was running, in full days."
+    ],
+    "returns": [
+     [
+      "total_uptime_days",
+      "The whole number of days in the sum, over all servers, of the time from each `'start'` to the server's next status change."
+     ]
+    ],
+    "rules": [
+     "A server may start and stop many times; add up every running span.",
+     "A `'start'` with no later status is not counted.",
+     "Drop the leftover hours: 21 days 5 hours gives `21`.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-agg-01": {
+   "en": {
+    "goal": [
+     "Build a monthly income and expense report with a running balance."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month of `txn_date`, written `'YYYY-MM'`."
+     ],
+     [
+      "total_income",
+      "Sum of `amount` of the month's `'Income'` rows; 0 if none."
+     ],
+     [
+      "total_expense",
+      "Sum of `amount` of the month's `'Expense'` rows; 0 if none."
+     ],
+     [
+      "balance",
+      "`total_income` − `total_expense`."
+     ],
+     [
+      "cumulative_balance",
+      "Sum of `balance` from the first month up to and including this one."
+     ]
+    ],
+    "rules": [
+     "One row per month that has any transaction.",
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-agg-02": {
+   "en": {
+    "goal": [
+     "Find the suppliers that are often late."
+    ],
+    "returns": [
+     [
+      "supplier",
+      "The supplier."
+     ],
+     [
+      "deliveries",
+      "Number of its deliveries."
+     ],
+     [
+      "avg_late_days",
+      "Average of `actual_date` − `expected_date` in days, rounded to 1 decimal."
+     ],
+     [
+      "on_time_pct",
+      "100 × deliveries with `actual_date <= expected_date` ÷ all its deliveries, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Keep suppliers with at least 3 deliveries and an average lateness above 0 (compare the unrounded average).",
+     "Sort by `avg_late_days` descending, then `supplier` ascending."
+    ]
+   }
+  },
+  "sp-agg-03": {
+   "en": {
+    "goal": [
+     "Give book statistics for every genre, including genres with no books."
+    ],
+    "returns": [
+     [
+      "genre",
+      "The genre's `name`."
+     ],
+     [
+      "book_count",
+      "Number of books in the genre, including books with a `NULL` price."
+     ],
+     [
+      "avg_price",
+      "Average of the non-NULL prices, rounded to 1 decimal; `0.0` if the genre has no priced book."
+     ],
+     [
+      "price_range",
+      "Highest price − lowest price; `0` if the genre has no priced book."
+     ]
+    ],
+    "rules": [
+     "Every genre in `genres` appears once.",
+     "Sort by `genre` ascending."
+    ]
+   }
+  },
+  "sp-agg-04": {
+   "en": {
+    "goal": [
+     "Count the goals and the cards of every team."
+    ],
+    "returns": [
+     [
+      "team",
+      "The team's `name`."
+     ],
+     [
+      "goals",
+      "Number of rows in `goals` for the team; 0 if none."
+     ],
+     [
+      "cards",
+      "Number of rows in `cards` for the team; 0 if none."
+     ]
+    ],
+    "rules": [
+     "Every team appears once.",
+     "Joining both child tables at once multiplies rows (each goal pairs with each card), so count each one only once.",
+     "Sort by `team` ascending."
+    ]
+   }
+  },
+  "sp-agg-05": {
+   "en": {
+    "goal": [
+     "Find the products priced above the average of their own category."
+    ],
+    "returns": [
+     [
+      "name",
+      "The product."
+     ],
+     [
+      "category",
+      "Its category."
+     ],
+     [
+      "price",
+      "Its price."
+     ],
+     [
+      "category_avg",
+      "Average price of the category, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "`NULL` prices are ignored in the average and are never above it.",
+     "Keep products whose price is strictly greater than the unrounded category average.",
+     "Sort by `category`, then `name`, both ascending."
+    ]
+   }
+  },
+  "sp-agg-06": {
+   "en": {
+    "goal": [
+     "Put every customer into a spending tier."
+    ],
+    "returns": [
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "orders",
+      "Number of their orders."
+     ],
+     [
+      "total_spent",
+      "Sum of their `amount`."
+     ],
+     [
+      "tier",
+      "`'Gold'` if `total_spent` ≥ 1000, `'Silver'` if ≥ 500, otherwise `'Bronze'`."
+     ]
+    ],
+    "rules": [
+     "Sort by `total_spent` descending, then `customer` ascending."
+    ]
+   }
+  },
+  "sp-agg-07": {
+   "en": {
+    "goal": [
+     "Build a three-row summary of the issues waiting to be handled."
+    ],
+    "returns": [
+     [
+      "type",
+      "`'Complaint'`, `'Cancelled Order'` or `'Out of Stock Product'`."
+     ],
+     [
+      "quantity",
+      "Complaint: complaints with `status = 'Pending'`. Cancelled Order: orders with `status = 'Cancelled'`. Out of Stock Product: products with `status = 'Out of Stock'`."
+     ],
+     [
+      "pct",
+      "100 × `quantity` ÷ the sum of the three quantities, rounded to 1 decimal; `NULL` if that sum is 0."
+     ]
+    ],
+    "rules": [
+     "Always return all three rows, even when a quantity is 0.",
+     "Sort by `quantity` descending, then `type` ascending."
+    ]
+   }
+  },
+  "sp-agg-08": {
+   "en": {
+    "goal": [
+     "Show how `NULL` ratings change counts and averages, per product."
+    ],
+    "returns": [
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "total_rows",
+      "Number of its rows, rated or not."
+     ],
+     [
+      "rated_rows",
+      "Number of its rows with a non-NULL `rating`."
+     ],
+     [
+      "avg_rating",
+      "Average over rated rows only, rounded to 1 decimal; `NULL` if none is rated."
+     ],
+     [
+      "avg_with_zeros",
+      "Average with `NULL` ratings counted as 0, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Sort by `product` ascending."
+    ]
+   }
+  },
+  "sp-agg-09": {
+   "en": {
+    "goal": [
+     "A bakery chain wants one sales report with every level of subtotal: store, province, region and the whole country."
+    ],
+    "returns": [
+     [
+      "region",
+      "The region; `'Grand total'` on the country row."
+     ],
+     [
+      "province",
+      "The province; `'Region total'` on a region row; `''` on the country row."
+     ],
+     [
+      "store",
+      "The store, `'(unknown)'` when it is `NULL`; `'Province total'` on a province row; `''` on region and country rows."
+     ],
+     [
+      "revenue_vnd",
+      "Sum of `revenue_vnd` of the rows the line covers."
+     ],
+     [
+      "level",
+      "`'Store'`, `'Province'`, `'Region'` or `'Country'`."
+     ]
+    ],
+    "rules": [
+     "Rows: one per (region, province, store), one per (region, province), one per region, and one grand total.",
+     "Sort regions by name, provinces by name inside their region, stores by name inside their province with the unknown store last.",
+     "Each subtotal comes right after the rows it sums; the grand total is last."
+    ]
+   }
+  },
+  "sp-agg-10": {
+   "en": {
+    "goal": [
+     "An order gets a combo price only when it contains exactly the items of a combo: all of them and nothing else. Find the orders that match a combo."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "The order."
+     ],
+     [
+      "combo",
+      "The combo it matches."
+     ]
+    ],
+    "rules": [
+     "Compare sets of items: quantities, and how many lines an item takes, do not matter.",
+     "An order with an extra item, or missing one, does not match.",
+     "Sort by `order_id` ascending."
+    ]
+   }
+  },
+  "sp-antijoin-01": {
+   "en": {
+    "goal": [
+     "Find the customers who never had a completed order."
+    ],
+    "returns": [
+     [
+      "name",
+      "The customer's name."
+     ]
+    ],
+    "rules": [
+     "A customer qualifies when none of their orders has `status = 'Completed'`, including customers with no orders.",
+     "`orders` contains a row whose `customer_id` is `NULL`; it must not hide anyone (watch out with `NOT IN`).",
+     "Sort by `name` ascending."
+    ]
+   }
+  },
+  "sp-antijoin-02": {
+   "en": {
+    "goal": [
+     "Find the customers who bought every product in the `'Electronics'` category."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "A customer who bought each Electronics product at least once."
+     ]
+    ],
+    "rules": [
+     "Buying the same product several times counts once.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-antijoin-03": {
+   "en": {
+    "goal": [
+     "Find the lapsed customers."
+    ],
+    "returns": [
+     [
+      "name",
+      "The customer's name."
+     ]
+    ],
+    "rules": [
+     "Lapsed: at least one order before 2024-06-01 and no order on or after 2024-06-01.",
+     "Customers with no orders at all are not lapsed.",
+     "Sort by `name` ascending."
+    ]
+   }
+  },
+  "sp-antijoin-04": {
+   "en": {
+    "goal": [
+     "Find every store and month of Q1 2024 (2024-01, 2024-02, 2024-03) in which the store made no sale."
+    ],
+    "returns": [
+     [
+      "store_id",
+      "The store."
+     ],
+     [
+      "store_name",
+      "Its name."
+     ],
+     [
+      "month",
+      "A Q1 2024 month without a sale, written `'YYYY-MM'`."
+     ]
+    ],
+    "rules": [
+     "Stores that never sold anything appear for all three months.",
+     "Sales outside Q1 2024 do not count.",
+     "Sort by `store_id`, then `month`, both ascending."
+    ]
+   }
+  },
+  "sp-antijoin-05": {
+   "en": {
+    "goal": [
+     "Find the newsletter leads that never became customers, so the shop can call them."
+    ],
+    "returns": [
+     [
+      "lead_id",
+      "The lead."
+     ],
+     [
+      "full_name",
+      "The lead's name."
+     ],
+     [
+      "phone",
+      "The lead's phone."
+     ]
+    ],
+    "rules": [
+     "A lead is converted when some customer has the same `phone`.",
+     "A lead with a `NULL` phone cannot be matched, so it is not converted and must appear.",
+     "Every signup is its own lead, even when the same person signed up twice.",
+     "Sort by `lead_id` ascending."
+    ]
+   }
+  },
+  "sp-churn-01": {
+   "en": {
+    "goal": [
+     "Review every customer's status on the as-of date 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "full_name",
+      "Their name."
+     ],
+     [
+      "last_order_date",
+      "Date of their latest counted order; `NULL` if none."
+     ],
+     [
+      "days_inactive",
+      "2024-12-31 − `last_order_date`, in days; `NULL` if none."
+     ],
+     [
+      "status",
+      "The first that matches: `'Never bought'` (no counted order), `'Active'` (`days_inactive` ≤ 30), `'At risk'` (≤ 90), else `'Lapsed'`."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` and `order_date` on or before 2024-12-31 count.",
+     "Every customer appears, including those without orders.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-churn-02": {
+   "en": {
+    "goal": [
+     "Compute the monthly churn rate of a subscription service for each month from 2024-01 to 2024-06."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month, `'YYYY-MM'`."
+     ],
+     [
+      "active_start",
+      "Subscriptions active on the first day of the month."
+     ],
+     [
+      "churned",
+      "Of those, the ones not active on the first day of the next month."
+     ],
+     [
+      "churn_rate_pct",
+      "100 × `churned` ÷ `active_start`, rounded to 1 decimal; `NULL` if `active_start` is 0."
+     ]
+    ],
+    "rules": [
+     "A subscription is active on day d when `start_date` ≤ d and (`end_date` is `NULL` or d < `end_date`).",
+     "All six months appear, even with no data.",
+     "Count subscriptions, not customers. A subscription that starts and ends inside one month is in neither number.",
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-churn-03": {
+   "en": {
+    "goal": [
+     "Find customers coming back after at least two silent months."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "last_active_month",
+      "Their active month before the comeback, `'YYYY-MM'`."
+     ],
+     [
+      "returned_month",
+      "The month they came back, `'YYYY-MM'`."
+     ],
+     [
+      "silent_months",
+      "Number of inactive calendar months in between."
+     ]
+    ],
+    "rules": [
+     "A month is active for a customer when they placed at least one order in it.",
+     "A comeback is an active month whose previous active month is at least 3 months earlier (2 or more inactive months between).",
+     "A customer can have several comebacks; list each one.",
+     "Sort by `customer_id`, then `returned_month`, both ascending."
+    ]
+   }
+  },
+  "sp-churn-04": {
+   "en": {
+    "goal": [
+     "Label each user, month by month, as new, retained, resurrected or churned."
+    ],
+    "returns": [
+     [
+      "month",
+      "The report month, `'YYYY-MM'`."
+     ],
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "status",
+      "The first that applies: `'new'` (active, and it is their first active month), `'retained'` (active this and last month), `'resurrected'` (active this month, not last month), `'churned'` (not active this month, active last month)."
+     ]
+    ],
+    "rules": [
+     "A user is active in a month when they have at least one row in `activity` that month.",
+     "Report months run from the earliest to the latest month in `activity`, every month in between included.",
+     "Each user is reported from their first active month onwards; a month where they are inactive and were inactive the month before has no row.",
+     "Sort by `month`, then `user_id`, both ascending."
+    ]
+   }
+  },
+  "sp-churn-05": {
+   "en": {
+    "goal": [
+     "Do growth accounting for each month from 2024-01 to 2024-06 and compute the quick ratio."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month, `'YYYY-MM'`."
+     ],
+     [
+      "mau",
+      "Users active that month."
+     ],
+     [
+      "new_users",
+      "Users whose first active month ever is this month."
+     ],
+     [
+      "retained",
+      "Active this month and last month."
+     ],
+     [
+      "resurrected",
+      "Active this month, not last month, and not new."
+     ],
+     [
+      "churned",
+      "Active last month, not this month."
+     ],
+     [
+      "quick_ratio",
+      "(`new_users` + `resurrected`) ÷ `churned`, rounded to 2 decimals; `NULL` when `churned` is 0."
+     ]
+    ],
+    "rules": [
+     "Active in a month = at least one `activity` row that month.",
+     "Activity before 2024-01 still decides statuses (a user first seen in 2023 is never new in 2024); activity after 2024-06 is ignored.",
+     "Every one of the six months appears.",
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-churn-06": {
+   "en": {
+    "goal": [
+     "A SaaS company bills monthly. Measure net and gross revenue retention from the base month 2024-01 to the target month 2024-07."
+    ],
+    "returns": [
+     [
+      "starting_mrr",
+      "Sum of base MRR b over the measured customers."
+     ],
+     [
+      "expansion_mrr",
+      "Sum of t − b over customers with t > b."
+     ],
+     [
+      "contraction_mrr",
+      "Sum of b − t over customers with 0 < t < b."
+     ],
+     [
+      "churned_mrr",
+      "Sum of b over customers with t = 0."
+     ],
+     [
+      "ending_mrr",
+      "Sum of target MRR t over the measured customers."
+     ],
+     [
+      "nrr_pct",
+      "`ending_mrr` ÷ `starting_mrr` × 100, rounded to 1 decimal; `NULL` if `starting_mrr` is 0."
+     ],
+     [
+      "grr_pct",
+      "(`starting_mrr` − `contraction_mrr` − `churned_mrr`) ÷ `starting_mrr` × 100, rounded to 1 decimal; `NULL` if `starting_mrr` is 0."
+     ]
+    ],
+    "rules": [
+     "A customer's MRR in a month is the sum of `mrr_vnd` of their rows in that `billing_month` (0 if none). b = MRR in 2024-01, t = MRR in 2024-07.",
+     "Only customers with b > 0 are measured; customers who start later are ignored.",
+     "Money columns are 0 when there is nothing to add.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-cohort-01": {
+   "en": {
+    "goal": [
+     "Build a monthly cohort retention table. A customer's cohort is the month of their first order."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "The cohort month, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Months since the cohort month: 0, 1, 2, …"
+     ],
+     [
+      "active_customers",
+      "Distinct customers of the cohort with an order in that month."
+     ],
+     [
+      "retention_pct",
+      "`active_customers` ÷ cohort size × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Only (cohort, offset) pairs with at least one active customer appear.",
+     "Sort by `cohort_month`, then `month_offset`, both ascending."
+    ]
+   }
+  },
+  "sp-cohort-02": {
+   "en": {
+    "goal": [
+     "Score customers with RFM (recency, frequency, monetary) using thirds."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "recency_days",
+      "As-of date − date of their latest completed order, in days."
+     ],
+     [
+      "frequency",
+      "Number of their completed orders."
+     ],
+     [
+      "monetary",
+      "Sum of `total_amount` of those orders."
+     ],
+     [
+      "r_score",
+      "`NTILE(3)` over customers ordered from longest `recency_days` to shortest: 3 = most recent."
+     ],
+     [
+      "f_score",
+      "`NTILE(3)` over customers ordered by `frequency` ascending: 3 = most orders."
+     ],
+     [
+      "m_score",
+      "`NTILE(3)` over customers ordered by `monetary` ascending: 3 = highest spend."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'Completed'` count; customers without one do not appear.",
+     "The as-of date is the day after the latest completed order in the table.",
+     "Inside each NTILE ordering, break ties by `customer_id` ascending.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-cohort-03": {
+   "en": {
+    "goal": [
+     "Build retention by signup month: each user belongs to the cohort of the month they signed up."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "The signup month, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Months between the signup month and the event month: 0, 1, 2, …"
+     ],
+     [
+      "active_users",
+      "Distinct users of the cohort with an event in that month."
+     ],
+     [
+      "retention_pct",
+      "`active_users` ÷ cohort size × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Cohort size counts every user who signed up that month, including users with no events.",
+     "Events before the signup month are ignored.",
+     "Only (cohort, offset) pairs with at least one active user appear.",
+     "Sort by `cohort_month`, then `month_offset`, both ascending."
+    ]
+   }
+  },
+  "sp-cohort-04": {
+   "en": {
+    "goal": [
+     "For each cohort (month of first order), find the share of customers who ordered again within 30 days."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "The month of the customer's first order, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Cohort size."
+     ],
+     [
+      "repeaters",
+      "Customers whose second order came at most 30 days after their first."
+     ],
+     [
+      "repeat_rate_pct",
+      "`repeaters` ÷ `customers` × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Order each customer's orders by `order_date`, then `order_id`; two orders on the same day are still first and second.",
+     "Sort by `cohort_month` ascending."
+    ]
+   }
+  },
+  "sp-cohort-05": {
+   "en": {
+    "goal": [
+     "Score customers with RFM, then give each one a segment label."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "r_score",
+      "Recency score, as in the RFM scoring problem (1–3, 3 = most recent)."
+     ],
+     [
+      "f_score",
+      "Frequency score (1–3, 3 = most orders)."
+     ],
+     [
+      "m_score",
+      "Monetary score (1–3, 3 = highest spend)."
+     ],
+     [
+      "segment",
+      "The first rule that matches: `'Champions'` (r = 3 and f = 3), `'Loyal'` (r ≥ 2 and f ≥ 2), `'New'` (r = 3 and f = 1), `'At Risk'` (r = 1 and f ≥ 2), else `'Lost'`."
+     ]
+    ],
+    "rules": [
+     "Scores: only `'Completed'` orders; as-of date = the day after the latest completed order; `NTILE(3)` with higher = better; ties by `customer_id` ascending.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-cohort-06": {
+   "en": {
+    "goal": [
+     "Score every customer with RFM using fixed thresholds, as of 2024-07-01."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "recency_days",
+      "2024-07-01 − date of their latest counted order; `NULL` if none."
+     ],
+     [
+      "frequency",
+      "Number of counted orders; 0 if none."
+     ],
+     [
+      "monetary",
+      "Sum of `total_amount` of counted orders; 0 if none."
+     ],
+     [
+      "r_score",
+      "3 if `recency_days` ≤ 30, 2 if ≤ 90, otherwise (or no orders) 1."
+     ],
+     [
+      "f_score",
+      "3 if `frequency` ≥ 3, 2 if ≥ 2, otherwise 1."
+     ],
+     [
+      "m_score",
+      "3 if `monetary` ≥ 1000, 2 if ≥ 300, otherwise 1."
+     ],
+     [
+      "rfm_code",
+      "The three scores joined as text, e.g. `'323'`."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'Completed'` placed before 2024-07-01 count.",
+     "Every customer in `customers` appears.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-cohort-07": {
+   "en": {
+    "goal": [
+     "Label customers by RFM segment and show each segment's share of revenue."
+    ],
+    "returns": [
+     [
+      "segment",
+      "One of the five segments."
+     ],
+     [
+      "customers",
+      "Number of customers in it."
+     ],
+     [
+      "revenue",
+      "Sum of their `monetary`; 0 if none."
+     ],
+     [
+      "revenue_pct",
+      "`revenue` ÷ total revenue of all customers × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Segment = the first rule that matches: `'Champions'` (r = 3 and f = 3), `'Loyal'` (r ≥ 2 and f ≥ 2), `'New'` (r = 3 and f = 1), `'At Risk'` (r = 1 and f ≥ 2), else `'Lost'`.",
+     "All five segments appear, even with no customers.",
+     "Sort in the fixed order Champions, Loyal, New, At Risk, Lost."
+    ]
+   }
+  },
+  "sp-cohort-08": {
+   "en": {
+    "goal": [
+     "Compare each customer's segment at two snapshots, 2024-04-01 (q1) and 2024-07-01 (q2), and list those who moved."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "segment_q1",
+      "Their segment at 2024-04-01."
+     ],
+     [
+      "segment_q2",
+      "Their segment at 2024-07-01."
+     ]
+    ],
+    "rules": [
+     "At each snapshot only `'Completed'` orders placed before the snapshot date count; recency_days = snapshot date − latest counted order date.",
+     "Segment = the first rule that matches: `'Not Started'` (no counted orders yet), `'Champion'` (recency ≤ 30 and frequency ≥ 3), `'Active'` (recency ≤ 30), `'At Risk'` (frequency ≥ 3), else `'Lapsed'`.",
+     "Only customers whose segment changed appear.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-dp-01": {
+   "en": {
+    "goal": [
+     "A cross-section of rice terraces has one height per position (width 1). After heavy rain, find how much water stands above each position."
+    ],
+    "returns": [
+     [
+      "pos",
+      "The position."
+     ],
+     [
+      "height",
+      "Its height."
+     ],
+     [
+      "left_max",
+      "Highest height from the first position up to this one, inclusive."
+     ],
+     [
+      "right_max",
+      "Highest height from this position to the last one, inclusive."
+     ],
+     [
+      "water",
+      "LEAST(`left_max`, `right_max`) − `height`."
+     ]
+    ],
+    "rules": [
+     "Sort by `pos` ascending."
+    ]
+   }
+  },
+  "sp-dp-02": {
+   "en": {
+    "goal": [
+     "Find the run of consecutive days with the highest total profit (maximum subarray)."
+    ],
+    "returns": [
+     [
+      "start_day",
+      "First day of the best run."
+     ],
+     [
+      "end_day",
+      "Last day of the best run."
+     ],
+     [
+      "total_profit",
+      "Sum of `profit_m` over the run."
+     ]
+    ],
+    "rules": [
+     "A run is one or more consecutive rows in `day` order; profits can be negative.",
+     "On a tie keep the earliest `start_day`, then the earliest `end_day`.",
+     "Return one row, or no rows when the table is empty; row order does not matter."
+    ]
+   }
+  },
+  "sp-dp-03": {
+   "en": {
+    "goal": [
+     "Pick flash-sale days that maximise extra revenue, never running on two consecutive days."
+    ],
+    "returns": [
+     [
+      "max_extra_revenue",
+      "The largest possible sum of `extra_revenue_m` over chosen days with no two adjacent (in `day` order); 0 when there are no days."
+     ]
+    ],
+    "rules": [
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-dp-04": {
+   "en": {
+    "goal": [
+     "For each payment, find the fewest vouchers that add up exactly to its amount."
+    ],
+    "returns": [
+     [
+      "payment_id",
+      "The payment."
+     ],
+     [
+      "amount",
+      "Its amount."
+     ],
+     [
+      "min_vouchers",
+      "Smallest number of vouchers whose values sum exactly to `amount`; 0 for amount 0; `NULL` if impossible."
+     ]
+    ],
+    "rules": [
+     "Each voucher value can be used any number of times.",
+     "Sort by `payment_id` ascending."
+    ]
+   }
+  },
+  "sp-dp-05": {
+   "en": {
+    "goal": [
+     "Choose the gear (at most 10 kg in total, each item at most once) that has the highest total value (0/1 knapsack)."
+    ],
+    "returns": [
+     [
+      "best_value",
+      "Sum of `value` of the chosen items."
+     ],
+     [
+      "total_weight",
+      "Sum of their `weight_kg`."
+     ],
+     [
+      "items",
+      "The chosen names in `item_id` order, joined with `', '`."
+     ]
+    ],
+    "rules": [
+     "On a tie in value prefer the lighter load, then the set whose `item_id` list comes first.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-fifo-01": {
+   "en": {
+    "goal": [
+     "Value the remaining stock of each product under FIFO: sales always use the oldest lots first."
+    ],
+    "returns": [
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "remaining_qty",
+      "Units bought minus units sold."
+     ],
+     [
+      "inventory_value_vnd",
+      "Sum, over the remaining units, of the `unit_cost_vnd` of the lot each unit is from."
+     ]
+    ],
+    "rules": [
+     "Lots are used in order of `purchase_date`, then `lot_id`. Sales never exceed purchases.",
+     "Every product in `purchases` appears, with 0 and 0 when all is sold.",
+     "Sort by `product` ascending."
+    ]
+   }
+  },
+  "sp-fifo-02": {
+   "en": {
+    "goal": [
+     "Apply every customer's payments to their oldest unpaid invoices first and show each invoice's state."
+    ],
+    "returns": [
+     [
+      "invoice_id",
+      "The invoice."
+     ],
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "amount_vnd",
+      "The invoice amount."
+     ],
+     [
+      "paid_vnd",
+      "How much of it the payments cover."
+     ],
+     [
+      "outstanding_vnd",
+      "`amount_vnd` − `paid_vnd`."
+     ],
+     [
+      "status",
+      "`'Paid'` (nothing outstanding), `'Unpaid'` (nothing paid) or `'Partial'`."
+     ]
+    ],
+    "rules": [
+     "A customer's total payments fill their invoices in order of `invoice_date`, then `invoice_id`.",
+     "Money left after the last invoice is credit and is ignored.",
+     "Sort by `customer`, `invoice_date`, then `invoice_id`, all ascending."
+    ]
+   }
+  },
+  "sp-fifo-03": {
+   "en": {
+    "goal": [
+     "Compute the cost of goods sold and gross profit of each sale under FIFO."
+    ],
+    "returns": [
+     [
+      "sale_id",
+      "The sale."
+     ],
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "qty",
+      "Units sold."
+     ],
+     [
+      "cogs_vnd",
+      "Sum of the `unit_cost_vnd` of the units this sale took."
+     ],
+     [
+      "revenue_vnd",
+      "`qty` × `unit_price_vnd`."
+     ],
+     [
+      "gross_profit_vnd",
+      "`revenue_vnd` − `cogs_vnd`."
+     ]
+    ],
+    "rules": [
+     "Per product, lots are used oldest first (`purchase_date`, then `lot_id`), and sales take units in order of `sale_date`, then `sale_id`.",
+     "There is always enough stock.",
+     "Sort by `sale_id` ascending."
+    ]
+   }
+  },
+  "sp-funnel-01": {
+   "en": {
+    "goal": [
+     "Count users at each step of a strict four-step onboarding funnel: signup → verify → profile → purchase."
+    ],
+    "returns": [
+     [
+      "signup",
+      "Users with a `'signup'` event."
+     ],
+     [
+      "verify",
+      "Users with `'signup'` and `'verify'`."
+     ],
+     [
+      "profile",
+      "Users with `'signup'`, `'verify'` and `'profile'`."
+     ],
+     [
+      "purchase",
+      "Users with all four steps."
+     ],
+     [
+      "purchase_rate",
+      "`purchase` × 100 ÷ `signup`, rounded to 1 decimal; `NULL` if nobody signed up."
+     ]
+    ],
+    "rules": [
+     "A user counts for a step only if they also did every earlier step. Timing does not matter and events may repeat.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-funnel-02": {
+   "en": {
+    "goal": [
+     "Find the most common path of three consecutive page views."
+    ],
+    "returns": [
+     [
+      "path",
+      "The three pages written `'a > b > c'`."
+     ],
+     [
+      "occurrences",
+      "How many times that path occurs over all users."
+     ]
+    ],
+    "rules": [
+     "For each user, take every run of three consecutive views ordered by `seq`; users with fewer than three views add nothing.",
+     "On a tie return the path that is first alphabetically.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-gaps-01": {
+   "en": {
+    "goal": [
+     "Measure how often each customer comes back: the gaps between their purchase days."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "purchase_days",
+      "Number of distinct dates with at least one order."
+     ],
+     [
+      "min_gap",
+      "Smallest number of days between two consecutive purchase days."
+     ],
+     [
+      "avg_gap",
+      "Average gap, rounded to 1 decimal."
+     ],
+     [
+      "max_gap",
+      "Largest gap."
+     ]
+    ],
+    "rules": [
+     "Several orders on one day are one purchase day.",
+     "Only customers with at least 2 purchase days appear.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-gaps-02": {
+   "en": {
+    "goal": [
+     "Find each customer's longest silence, counting the one still open on the as-of date 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "gap_start",
+      "The purchase day where the longest silence starts."
+     ],
+     [
+      "gap_end",
+      "The next purchase day, or 2024-12-31 for the open silence."
+     ],
+     [
+      "gap_days",
+      "`gap_end` − `gap_start`, in days."
+     ],
+     [
+      "gap_type",
+      "`'closed'` (between two purchase days) or `'open'` (from the last purchase day to the as-of date)."
+     ]
+    ],
+    "rules": [
+     "Only orders on or before 2024-12-31 count; use distinct purchase days.",
+     "Silences are every gap between consecutive purchase days plus the open gap to the as-of date.",
+     "On a tie keep the earliest gap. Customers with no counted order do not appear.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-gaps-03": {
+   "en": {
+    "goal": [
+     "Show how the gaps between purchase days are spread across four buckets."
+    ],
+    "returns": [
+     [
+      "bucket",
+      "`'1-7 days'`, `'8-30 days'`, `'31-90 days'` or `'91+ days'`."
+     ],
+     [
+      "gaps",
+      "Number of gaps whose length falls in the bucket."
+     ],
+     [
+      "pct_of_gaps",
+      "`gaps` ÷ all gaps × 100, rounded to 1 decimal; `NULL` when there are no gaps at all."
+     ]
+    ],
+    "rules": [
+     "A gap is the number of days between two consecutive distinct purchase days of the same customer.",
+     "All four buckets appear, even empty ones.",
+     "Sort in the bucket order above (1-7, 8-30, 31-90, 91+)."
+    ]
+   }
+  },
+  "sp-gaps-04": {
+   "en": {
+    "goal": [
+     "Find regular customers who are unusually late compared with their own rhythm, as of 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "median_gap",
+      "Median of their gaps between consecutive purchase days, rounded to 1 decimal."
+     ],
+     [
+      "days_since_last",
+      "2024-12-31 − their last purchase day."
+     ],
+     [
+      "ratio",
+      "`days_since_last` ÷ median gap, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Use distinct purchase days. Only customers with at least 3 gaps are considered.",
+     "The median of an even number of gaps is the average of the two middle values.",
+     "Keep customers with `days_since_last` > 2 × median gap.",
+     "Sort by `ratio` descending, then `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-gaps-05": {
+   "en": {
+    "goal": [
+     "For each acquisition channel, measure how many buyers came back for a second purchase day and how long it took."
+    ],
+    "returns": [
+     [
+      "channel",
+      "A channel that appears in `customers`."
+     ],
+     [
+      "buyers",
+      "Customers of the channel with at least one order."
+     ],
+     [
+      "returned",
+      "Buyers with a second purchase day."
+     ],
+     [
+      "return_rate_pct",
+      "`returned` ÷ `buyers` × 100, rounded to 1 decimal; `NULL` if no buyers."
+     ],
+     [
+      "avg_days",
+      "Average of days_to_return over returned buyers, rounded to 1 decimal; `NULL` if none."
+     ],
+     [
+      "median_days",
+      "Median of days_to_return (average of the two middle values when even), rounded to 1 decimal; `NULL` if none."
+     ]
+    ],
+    "rules": [
+     "days_to_return = second purchase day − first purchase day, using distinct days: a second order on the first day does not count.",
+     "Every channel in `customers` appears.",
+     "Sort by `channel` ascending."
+    ]
+   }
+  },
+  "sp-graph-01": {
+   "en": {
+    "goal": [
+     "Suggest \"people you may know\" for user 1: friends of their friends."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "A suggested user."
+     ],
+     [
+      "name",
+      "Their name."
+     ],
+     [
+      "mutual_friends",
+      "How many of user 1's friends they are friends with."
+     ]
+    ],
+    "rules": [
+     "A friendship is stored once in either direction, and the same pair may be stored twice by mistake; treat it as one undirected link.",
+     "Suggest users at distance exactly 2: not user 1 and not already user 1's friend.",
+     "Sort by `mutual_friends` descending, then `user_id` ascending."
+    ]
+   }
+  },
+  "sp-graph-02": {
+   "en": {
+    "goal": [
+     "Find the fewest links needed to reach every bus stop from `'Ben Thanh'`."
+    ],
+    "returns": [
+     [
+      "stop",
+      "A reachable stop."
+     ],
+     [
+      "hops",
+      "The smallest number of links from Ben Thanh; Ben Thanh itself is 0."
+     ]
+    ],
+    "rules": [
+     "Each link is stored once and buses run both ways.",
+     "Stops that cannot be reached are left out.",
+     "Sort by `hops`, then `stop`, both ascending."
+    ]
+   }
+  },
+  "sp-graph-03": {
+   "en": {
+    "goal": [
+     "Group accounts that are linked directly or through a chain of links (connected components)."
+    ],
+    "returns": [
+     [
+      "component_id",
+      "The smallest `account_id` in the group."
+     ],
+     [
+      "size",
+      "Number of accounts in the group."
+     ],
+     [
+      "members",
+      "The group's `account_id`s in increasing order, joined with `', '`."
+     ]
+    ],
+    "rules": [
+     "Links are undirected; a link may connect an account to itself.",
+     "Every account in `accounts` is in exactly one group; an account without links is a group of 1.",
+     "Sort by `component_id` ascending."
+    ]
+   }
+  },
+  "sp-graph-04": {
+   "en": {
+    "goal": [
+     "Find the accounts that lie on a circular money flow, and the length of the shortest such circle."
+    ],
+    "returns": [
+     [
+      "account",
+      "An account from which following transfers can lead back to itself."
+     ],
+     [
+      "cycle_len",
+      "Number of transfers in the shortest cycle through it."
+     ]
+    ],
+    "rules": [
+     "Transfers are directed `from_acc` → `to_acc`; several transfers between the same pair count as one link.",
+     "Sort by `account` ascending."
+    ]
+   }
+  },
+  "sp-graph-05": {
+   "en": {
+    "goal": [
+     "Assign every course a study level so each course comes after all its prerequisites."
+    ],
+    "returns": [
+     [
+      "course_id",
+      "The course."
+     ],
+     [
+      "name",
+      "Its name."
+     ],
+     [
+      "level",
+      "0 if it has no prerequisite, otherwise 1 + the highest level among its prerequisites."
+     ]
+    ],
+    "rules": [
+     "In `prerequisites`, `course_id` needs `prereq_id` first. There are no cycles.",
+     "Every course appears.",
+     "Sort by `level`, then `course_id`, both ascending."
+    ]
+   }
+  },
+  "sp-intervals-01": {
+   "en": {
+    "goal": [
+     "Find double-booked rooms: pairs of bookings of the same room whose stays overlap."
+    ],
+    "returns": [
+     [
+      "room",
+      "The room."
+     ],
+     [
+      "booking_a",
+      "The smaller booking id of the pair."
+     ],
+     [
+      "booking_b",
+      "The larger booking id."
+     ],
+     [
+      "overlap_start",
+      "The later of the two `check_in`s."
+     ],
+     [
+      "overlap_end",
+      "The earlier of the two `check_out`s."
+     ],
+     [
+      "overlap_nights",
+      "`overlap_end` − `overlap_start`, in nights."
+     ]
+    ],
+    "rules": [
+     "A stay occupies the nights from `check_in` to the day before `check_out`: a booking starting on another's `check_out` day does not overlap it.",
+     "Each overlapping pair appears once.",
+     "Sort by `room`, `booking_a`, then `booking_b`, all ascending."
+    ]
+   }
+  },
+  "sp-intervals-02": {
+   "en": {
+    "goal": [
+     "Spread each contract's value evenly per day across the calendar years it touches."
+    ],
+    "returns": [
+     [
+      "contract_id",
+      "The contract."
+     ],
+     [
+      "year",
+      "A calendar year the contract touches."
+     ],
+     [
+      "days",
+      "Contract days inside that year."
+     ],
+     [
+      "allocated_vnd",
+      "`value_vnd` × `days` ÷ total contract days, rounded to whole VND."
+     ]
+    ],
+    "rules": [
+     "A contract runs from `start_date` to `end_date`, both days included.",
+     "Sort by `contract_id`, then `year`, both ascending."
+    ]
+   }
+  },
+  "sp-intervals-03": {
+   "en": {
+    "goal": [
+     "Per server, merge incidents that overlap or touch into single outages."
+    ],
+    "returns": [
+     [
+      "server",
+      "The server."
+     ],
+     [
+      "outage_start",
+      "First day of the merged outage."
+     ],
+     [
+      "outage_end",
+      "Last day of the merged outage."
+     ],
+     [
+      "days",
+      "`outage_end` − `outage_start` + 1."
+     ],
+     [
+      "incidents",
+      "Number of logged incidents merged into it."
+     ]
+    ],
+    "rules": [
+     "An incident covers [`start_date`, `end_date`], both included.",
+     "Incidents merge when they overlap or touch: one that starts the day after another ends continues the same outage.",
+     "Sort by `server`, then `outage_start`, both ascending."
+    ]
+   }
+  },
+  "sp-intervals-04": {
+   "en": {
+    "goal": [
+     "Find the peak number of viewers watching a live class at the same time, and when it happened."
+    ],
+    "returns": [
+     [
+      "max_concurrent",
+      "The highest number of viewers watching at once."
+     ],
+     [
+      "peak_start",
+      "The first moment that number is reached."
+     ],
+     [
+      "peak_end",
+      "The first moment after `peak_start` when the number drops below `max_concurrent`."
+     ]
+    ],
+    "rules": [
+     "A viewer watches during [`joined_at`, `left_at`): someone leaving at 19:45 and someone joining at 19:45 are never counted together.",
+     "With no sessions return `0`, `NULL`, `NULL`.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-islands-01": {
+   "en": {
+    "goal": [
+     "Find each customer's longest run of consecutive calendar months with an order."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "longest_streak",
+      "Length, in months, of their longest run of consecutive months with at least one order."
+     ]
+    ],
+    "rules": [
+     "A run may cross a year boundary (Dec → Jan). Ordering in a single month is a streak of 1.",
+     "Sort by `longest_streak` descending, then `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-islands-02": {
+   "en": {
+    "goal": [
+     "Find each user's longest run of consecutive days with a login."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "longest_streak",
+      "Length, in days, of their longest run of consecutive days with at least one login."
+     ]
+    ],
+    "rules": [
+     "Several logins on one day count once.",
+     "Sort by `longest_streak` descending, then `user_id` ascending."
+    ]
+   }
+  },
+  "sp-islands-03": {
+   "en": {
+    "goal": [
+     "Invoice numbers should be continuous. Find the missing ones as ranges."
+    ],
+    "returns": [
+     [
+      "gap_start",
+      "First missing number of a range."
+     ],
+     [
+      "gap_end",
+      "Last missing number of the range (inclusive)."
+     ]
+    ],
+    "rules": [
+     "Look only strictly between the smallest and the largest `invoice_no`.",
+     "Sort by `gap_start` ascending."
+    ]
+   }
+  },
+  "sp-islands-04": {
+   "en": {
+    "goal": [
+     "Find the length of each user's current streak: the run of consecutive days that ends on their most recent activity date."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "current_streak",
+      "Number of consecutive days with activity ending on their latest activity date."
+     ]
+    ],
+    "rules": [
+     "Several rows on one day count once.",
+     "Sort by `user_id` ascending."
+    ]
+   }
+  },
+  "sp-islands-05": {
+   "en": {
+    "goal": [
+     "List every block of consecutive working days of each employee."
+    ],
+    "returns": [
+     [
+      "employee",
+      "The employee."
+     ],
+     [
+      "start_date",
+      "First day of the block."
+     ],
+     [
+      "end_date",
+      "Last day of the block."
+     ],
+     [
+      "days",
+      "Number of days in the block, both ends included."
+     ]
+    ],
+    "rules": [
+     "Several rows on one day count once.",
+     "Sort by `employee`, then `start_date`, both ascending."
+    ]
+   }
+  },
+  "sp-ltv-01": {
+   "en": {
+    "goal": [
+     "Estimate customer lifetime value (LTV) per acquisition channel from 2024 data: LTV = AOV × purchase frequency × lifespan."
+    ],
+    "returns": [
+     [
+      "channel",
+      "A channel from `channel_churn`."
+     ],
+     [
+      "customers",
+      "Customers of the channel with at least one counted order."
+     ],
+     [
+      "orders",
+      "Counted orders of those customers; 0 if none."
+     ],
+     [
+      "revenue",
+      "Their total `amount_vnd`; 0 if none."
+     ],
+     [
+      "aov",
+      "`revenue` ÷ `orders` (average order value), rounded to whole VND."
+     ],
+     [
+      "annual_frequency",
+      "`orders` ÷ `customers`, rounded to 2 decimals."
+     ],
+     [
+      "lifespan_years",
+      "1 ÷ `annual_churn_rate`, rounded to 2 decimals; `NULL` when the rate is 0."
+     ],
+     [
+      "ltv",
+      "aov × annual_frequency × lifespan_years computed from the unrounded values, then rounded to whole VND."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` placed in 2024 count.",
+     "Every channel in `channel_churn` appears. A value whose denominator is 0 is `NULL`.",
+     "Sort by `channel` ascending."
+    ]
+   }
+  },
+  "sp-ltv-02": {
+   "en": {
+    "goal": [
+     "Measure what mature customers spend in their first 90 days, by acquisition month, as of 2024-12-31."
+    ],
+    "returns": [
+     [
+      "acquisition_month",
+      "Month of the customer's first counted order, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Mature customers acquired that month."
+     ],
+     [
+      "avg_value_90d",
+      "Average over them of their total `amount_vnd` inside their 90-day window, rounded to whole VND."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` count.",
+     "The window runs from the first order date to first date + 89 days, both included.",
+     "A customer is mature when first date + 89 ≤ 2024-12-31; others are left out completely.",
+     "Sort by `acquisition_month` ascending."
+    ]
+   }
+  },
+  "sp-ltv-03": {
+   "en": {
+    "goal": [
+     "For each cohort, find how much of lifetime revenue comes in the customers' first month."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Month of the customer's first counted order, `'YYYY-MM'`."
+     ],
+     [
+      "customers",
+      "Customers in the cohort."
+     ],
+     [
+      "first_month_revenue",
+      "Sum of their revenue in that calendar month."
+     ],
+     [
+      "lifetime_revenue",
+      "Sum of all their revenue."
+     ],
+     [
+      "share_of_totals_pct",
+      "`first_month_revenue` ÷ `lifetime_revenue` × 100, rounded to 1 decimal."
+     ],
+     [
+      "avg_customer_share_pct",
+      "Average over customers of (their first-month revenue ÷ their lifetime revenue × 100), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` count.",
+     "Sort by `cohort_month` ascending."
+    ]
+   }
+  },
+  "sp-ltv-04": {
+   "en": {
+    "goal": [
+     "Show cumulative LTV per customer for each cohort as it ages, up to the report end 2024-06."
+    ],
+    "returns": [
+     [
+      "cohort_month",
+      "Month of the customer's first counted order, `'YYYY-MM'`."
+     ],
+     [
+      "month_offset",
+      "Months since the cohort month: 0, 1, … up to 2024-06."
+     ],
+     [
+      "cohort_size",
+      "Customers in the cohort."
+     ],
+     [
+      "cum_ltv",
+      "Revenue of the cohort's customers from the cohort month up to and including this month ÷ `cohort_size`, rounded to whole VND."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` up to 2024-06-30 count.",
+     "Every offset from 0 to the report end appears, even months with no revenue.",
+     "Sort by `cohort_month`, then `month_offset`, both ascending."
+    ]
+   }
+  },
+  "sp-median-01": {
+   "en": {
+    "goal": [
+     "Compare the average price with the typical (median) price of each category."
+    ],
+    "returns": [
+     [
+      "category",
+      "A category with at least one priced product."
+     ],
+     [
+      "products",
+      "Number of priced products."
+     ],
+     [
+      "avg_price",
+      "Average `price_vnd`, rounded to whole VND."
+     ],
+     [
+      "median_price",
+      "`PERCENTILE_CONT(0.5)`: the average of the two middle prices when the count is even; rounded to whole VND."
+     ],
+     [
+      "median_disc",
+      "`PERCENTILE_DISC(0.5)`: the lower of the two middle prices when the count is even."
+     ],
+     [
+      "shape",
+      "`'right-skewed'` if avg > 1.2 × median, `'left-skewed'` if avg < 0.8 × median, else `'balanced'` (compare unrounded values)."
+     ]
+    ],
+    "rules": [
+     "Products with a `NULL` price are ignored everywhere.",
+     "Sort by `category` ascending."
+    ]
+   }
+  },
+  "sp-median-02": {
+   "en": {
+    "goal": [
+     "Compute each department's median salary without the percentile functions."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "median_salary",
+      "Median of its non-NULL `salary_vnd` values (average of the two middle values when the count is even), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Equal salaries are separate values: 20, 25, 25, 40 has median 25.",
+     "Departments where every salary is `NULL` are left out.",
+     "`PERCENTILE_CONT` and `PERCENTILE_DISC` are not allowed.",
+     "Sort by `department` ascending."
+    ]
+   }
+  },
+  "sp-median-03": {
+   "en": {
+    "goal": [
+     "Each row says how many orders of a store had a given number of items. Find each store's median basket size without expanding the table."
+    ],
+    "returns": [
+     [
+      "store",
+      "A store with at least one order."
+     ],
+     [
+      "total_orders",
+      "Sum of `orders` for the store."
+     ],
+     [
+      "median_items",
+      "The median `items` per order if all orders were listed one by one (middle one, or average of the two middle ones when `total_orders` is even), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "`orders` may be 0 and rows are not sorted.",
+     "Do not expand into one row per order: `generate_series`, `unnest` and recursive CTEs are not allowed.",
+     "Sort by `store` ascending."
+    ]
+   }
+  },
+  "sp-median-04": {
+   "en": {
+    "goal": [
+     "Compare a centred 5-row rolling average with a rolling median of daily revenue."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "The day."
+     ],
+     [
+      "revenue_m",
+      "Its revenue (millions of VND)."
+     ],
+     [
+      "rolling_avg",
+      "Average of `revenue_m` over the window, rounded to 1 decimal."
+     ],
+     [
+      "rolling_median",
+      "Median over the window (average of the two middle values when it has 4 rows), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "The window is the row plus up to 2 rows before and 2 rows after it in `sale_date` order, counted in rows (missing dates are skipped). Near the ends it has 3 or 4 rows.",
+     "Sort by `sale_date` ascending."
+    ]
+   }
+  },
+  "sp-misc-01": {
+   "en": {
+    "goal": [
+     "Add a running total and a 3-day moving average to daily sales."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "The day (one row per day)."
+     ],
+     [
+      "amount",
+      "That day's revenue."
+     ],
+     [
+      "running_total",
+      "Sum of `amount` from the first day up to this one."
+     ],
+     [
+      "moving_avg_3",
+      "Average `amount` of this day and up to 2 previous rows, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Sort by `sale_date` ascending."
+    ]
+   }
+  },
+  "sp-misc-02": {
+   "en": {
+    "goal": [
+     "Show each product's share of its category's sales."
+    ],
+    "returns": [
+     [
+      "category",
+      "The category."
+     ],
+     [
+      "product_name",
+      "The product."
+     ],
+     [
+      "total_sold",
+      "Sum of `amount` of its transactions."
+     ],
+     [
+      "pct_of_category",
+      "`total_sold` ÷ the category's total × 100, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Sort by `category`, then `product_name`, both ascending."
+    ]
+   }
+  },
+  "sp-misc-03": {
+   "en": {
+    "goal": [
+     "Compute month-over-month revenue growth."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month, as in the table."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "prev_revenue",
+      "The previous row's revenue; `NULL` for the first month."
+     ],
+     [
+      "pct_change",
+      "(`revenue` − `prev_revenue`) × 100 ÷ `prev_revenue`, rounded to 1 decimal; `NULL` for the first month or when `prev_revenue` is 0."
+     ]
+    ],
+    "rules": [
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-misc-04": {
+   "en": {
+    "goal": [
+     "Compute the median salary of each department."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "median_salary",
+      "Median of its non-NULL salaries (average of the two middle values when the count is even), rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Sort by `department` ascending."
+    ]
+   }
+  },
+  "sp-misc-05": {
+   "en": {
+    "goal": [
+     "Show daily revenue for every calendar day, including days with no sales."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "Every day from the first to the last `sale_date`."
+     ],
+     [
+      "revenue",
+      "Sum of `amount` that day; 0 on days without sales."
+     ]
+    ],
+    "rules": [
+     "Sort by `sale_date` ascending."
+    ]
+   }
+  },
+  "sp-misc-06": {
+   "en": {
+    "goal": [
+     "Compare each quarter's revenue with the same quarter of the previous year."
+    ],
+    "returns": [
+     [
+      "yr",
+      "The year."
+     ],
+     [
+      "qtr",
+      "The quarter."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "yoy_pct",
+      "Growth in % versus the same quarter one year earlier, rounded to 1 decimal; `NULL` when that quarter is not in the table."
+     ]
+    ],
+    "rules": [
+     "Compare with year − 1 exactly: if a year is missing, do not fall back to an earlier one.",
+     "Sort by `yr`, then `qtr`, both ascending."
+    ]
+   }
+  },
+  "sp-misc-07": {
+   "en": {
+    "goal": [
+     "Price each order line with the price in effect on its order date (an as-of join)."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "The order."
+     ],
+     [
+      "product_id",
+      "The product."
+     ],
+     [
+      "order_date",
+      "The order date."
+     ],
+     [
+      "unit_price",
+      "The `price_vnd` of the latest change with `valid_from` on or before `order_date`; `NULL` if the product had no price yet."
+     ],
+     [
+      "line_total",
+      "`unit_price` × `qty`."
+     ]
+    ],
+    "rules": [
+     "A price is valid from `valid_from` (included) until the next change of the same product.",
+     "Sort by `order_id`, then `product_id`, both ascending."
+    ]
+   }
+  },
+  "sp-misc-08": {
+   "en": {
+    "goal": [
+     "Find order events that break the state machine created → paid → shipped → delivered."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "The order."
+     ],
+     [
+      "event_time",
+      "When the event happened."
+     ],
+     [
+      "from_status",
+      "Status of the order's previous event; `NULL` for its first event."
+     ],
+     [
+      "to_status",
+      "The event's own status."
+     ]
+    ],
+    "rules": [
+     "Sort each order's events by `event_time`; each event forms the pair (previous status or `NULL`, own status).",
+     "Return the events whose pair is not in `allowed`. In `allowed`, `from_status` `NULL` means \"first event\".",
+     "Sort by `order_id`, then `event_time`, both ascending."
+    ]
+   }
+  },
+  "sp-pivot-01": {
+   "en": {
+    "goal": [
+     "Pivot 2024 revenue into one column per quarter."
+    ],
+    "returns": [
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "q1",
+      "Sum of `amount` in January–March 2024; 0 if none."
+     ],
+     [
+      "q2",
+      "April–June 2024; 0 if none."
+     ],
+     [
+      "q3",
+      "July–September 2024; 0 if none."
+     ],
+     [
+      "q4",
+      "October–December 2024; 0 if none."
+     ]
+    ],
+    "rules": [
+     "Sort by `product` ascending."
+    ]
+   }
+  },
+  "sp-pivot-02": {
+   "en": {
+    "goal": [
+     "Count each customer's orders by status, one column per status."
+    ],
+    "returns": [
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "pending",
+      "Orders with `status = 'pending'`; 0 if none."
+     ],
+     [
+      "shipped",
+      "Orders with `status = 'shipped'`; 0 if none."
+     ],
+     [
+      "cancelled",
+      "Orders with `status = 'cancelled'`; 0 if none."
+     ]
+    ],
+    "rules": [
+     "Orders with any other status are counted in none of the columns.",
+     "Sort by `customer` ascending."
+    ]
+   }
+  },
+  "sp-pivot-03": {
+   "en": {
+    "goal": [
+     "Unpivot each student's three score columns into rows."
+    ],
+    "returns": [
+     [
+      "student",
+      "The student."
+     ],
+     [
+      "subject",
+      "`'math'`, `'physics'` or `'chem'`."
+     ],
+     [
+      "score",
+      "The score in that column."
+     ]
+    ],
+    "rules": [
+     "Skip subjects whose score is `NULL`.",
+     "Sort by `student`, then `subject`, both ascending."
+    ]
+   }
+  },
+  "sp-recursive-01": {
+   "en": {
+    "goal": [
+     "Total each org unit's budget together with every unit below it."
+    ],
+    "returns": [
+     [
+      "name",
+      "The unit."
+     ],
+     [
+      "total_budget",
+      "Its own `budget` plus the budgets of all units below it, at any depth."
+     ]
+    ],
+    "rules": [
+     "`parent_id` is the unit above; it is `NULL` for the root.",
+     "Sort by `name` ascending."
+    ]
+   }
+  },
+  "sp-recursive-02": {
+   "en": {
+    "goal": [
+     "Show each employee's reporting chain and depth."
+    ],
+    "returns": [
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "depth",
+      "Number of managers above them; 0 for someone with no manager."
+     ],
+     [
+      "path",
+      "Names from the top manager down to the employee, joined with `' > '`."
+     ]
+    ],
+    "rules": [
+     "Sort by `emp_id` ascending (it is not returned)."
+    ]
+   }
+  },
+  "sp-rfm-01": {
+   "en": {
+    "goal": [
+     "Compute raw recency, frequency and monetary values per customer, as of 2024-12-31."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "A customer with at least one delivered order."
+     ],
+     [
+      "recency_days",
+      "2024-12-31 − date of their latest delivered order (an order on 2024-12-31 gives 0)."
+     ],
+     [
+      "frequency",
+      "Number of their delivered orders."
+     ],
+     [
+      "monetary",
+      "Sum of `amount_vnd` of those orders."
+     ]
+    ],
+    "rules": [
+     "Only orders with `status = 'delivered'` count (`'cancelled'` and `'returned'` do not).",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-rfm-02": {
+   "en": {
+    "goal": [
+     "Set every member's 2025 tier from their 2024 activity."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The member."
+     ],
+     [
+      "full_name",
+      "Their name."
+     ],
+     [
+      "orders_2024",
+      "Number of counted orders."
+     ],
+     [
+      "net_spend",
+      "Total `amount_vnd` of counted orders minus all refunds on those orders; 0 if none."
+     ],
+     [
+      "tier",
+      "The first rule that matches: `'Diamond'` (`net_spend` ≥ 10,000,000 and `orders_2024` ≥ 5), `'Gold'` (`net_spend` ≥ 3,000,000), else `'Standard'`."
+     ]
+    ],
+    "rules": [
+     "Count only orders with `status = 'delivered'` and `order_date` in 2024.",
+     "An order may have several refunds; a refunded order still counts in `orders_2024`.",
+     "Every member appears, including those with no orders.",
+     "Sort by `net_spend` descending, then `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-rfm-03": {
+   "en": {
+    "goal": [
+     "Score customers from a thresholds table."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "r_score",
+      "Score of `recency_days` from the `'R'` ranges."
+     ],
+     [
+      "f_score",
+      "Score of `frequency` from the `'F'` ranges."
+     ],
+     [
+      "m_score",
+      "Score of `monetary_vnd` from the `'M'` ranges."
+     ],
+     [
+      "rfm_code",
+      "The three scores joined as text, e.g. `'524'`."
+     ]
+    ],
+    "rules": [
+     "A value v gets a range's `score` when `min_value` ≤ v ≤ `max_value`; `max_value` `NULL` means no upper bound.",
+     "A value in no range, or `NULL`, scores 0.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-rfm-04": {
+   "en": {
+    "goal": [
+     "Check the 80/20 rule: what share of customers brings 80% of revenue."
+    ],
+    "returns": [
+     [
+      "total_customers",
+      "Customers with at least one delivered order."
+     ],
+     [
+      "top_customers",
+      "Customers in the top group."
+     ],
+     [
+      "top_customers_pct",
+      "`top_customers` ÷ `total_customers` × 100, rounded to 1 decimal."
+     ],
+     [
+      "top_revenue_pct",
+      "Revenue of the top group ÷ total revenue × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "A customer's revenue = sum of `amount_vnd` of their `'delivered'` orders.",
+     "A customer is in the top group when the revenue of all customers with strictly higher revenue is below 80% of the total (so equal revenues are all in or all out).",
+     "With no delivered orders return `0`, `0`, `NULL`, `NULL`.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-rfm-05": {
+   "en": {
+    "goal": [
+     "Give quintile scores (1–5) where equal values always get equal scores."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "r_score",
+      "CEILING(5 × k ÷ n), k = customers whose `recency_days` is ≥ this customer's (most recent buyers get 5)."
+     ],
+     [
+      "f_score",
+      "CEILING(5 × k ÷ n), k = customers whose `frequency` is ≤ this customer's."
+     ],
+     [
+      "m_score",
+      "CEILING(5 × k ÷ n), k = customers whose `monetary_vnd` is ≤ this customer's."
+     ]
+    ],
+    "rules": [
+     "n = number of customers in `customer_metrics`; k counts the customer themself.",
+     "Scores are integers.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-rfm-06": {
+   "en": {
+    "goal": [
+     "Turn each customer's RFM scores into a code and map it to a segment through a rules table."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "rfm_code",
+      "`r_score`, `f_score`, `m_score` joined as text, e.g. `'545'`."
+     ],
+     [
+      "segment",
+      "The `segment` of the matching rule with the lowest `priority` number; `'Unclassified'` if no rule matches."
+     ]
+    ],
+    "rules": [
+     "A code matches a rule when it matches the POSIX regular expression in `pattern` (patterns are already anchored with `^…$`).",
+     "Rules overlap; only the lowest priority number wins.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-selfjoin-01": {
+   "en": {
+    "goal": [
+     "Find the employees who earn more than their direct manager."
+    ],
+    "returns": [
+     [
+      "employee",
+      "The employee's name."
+     ],
+     [
+      "emp_salary",
+      "The employee's salary."
+     ],
+     [
+      "manager",
+      "The manager's name."
+     ],
+     [
+      "mgr_salary",
+      "The manager's salary."
+     ]
+    ],
+    "rules": [
+     "The manager is the row whose `emp_id` equals the employee's `manager_id`.",
+     "Keep only `emp_salary` strictly greater than `mgr_salary`.",
+     "Sort by `employee` ascending."
+    ]
+   }
+  },
+  "sp-selfjoin-02": {
+   "en": {
+    "goal": [
+     "List the pairs of products in the same category that have the same price."
+    ],
+    "returns": [
+     [
+      "product_1",
+      "Name of the product with the smaller `product_id`."
+     ],
+     [
+      "product_2",
+      "Name of the other product."
+     ],
+     [
+      "category",
+      "Their category."
+     ],
+     [
+      "price",
+      "Their shared price."
+     ]
+    ],
+    "rules": [
+     "Each pair appears once, never a product with itself.",
+     "Sort by `product_1`, then `product_2`, both ascending."
+    ]
+   }
+  },
+  "sp-selfjoin-03": {
+   "en": {
+    "goal": [
+     "Find the days that were warmer than the day before."
+    ],
+    "returns": [
+     [
+      "record_date",
+      "A day whose `temp` is higher than on the previous calendar day."
+     ]
+    ],
+    "rules": [
+     "Compare with `record_date` − 1 day exactly; if that day is missing, there is no comparison and the day is not returned.",
+     "Sort by `record_date` ascending."
+    ]
+   }
+  },
+  "sp-sessions-01": {
+   "en": {
+    "goal": [
+     "Split each user's events into sessions and summarise every session."
+    ],
+    "returns": [
+     [
+      "user_id",
+      "The user."
+     ],
+     [
+      "session_no",
+      "The session number for that user: 1, 2, …"
+     ],
+     [
+      "session_start",
+      "Time of the session's first event."
+     ],
+     [
+      "session_end",
+      "Time of its last event."
+     ],
+     [
+      "events",
+      "Number of events in it."
+     ]
+    ],
+    "rules": [
+     "A new session starts when the gap since the user's previous event is more than 30 minutes (exactly 30 minutes stays in the session).",
+     "Sort by `user_id`, then `session_no`, both ascending."
+    ]
+   }
+  },
+  "sp-subquery-01": {
+   "en": {
+    "goal": [
+     "Find the employees paid above the company average."
+    ],
+    "returns": [
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "salary",
+      "Their salary."
+     ]
+    ],
+    "rules": [
+     "The average is over non-NULL salaries; keep salaries strictly above it.",
+     "Sort by `salary` descending, then `name` ascending."
+    ]
+   }
+  },
+  "sp-subquery-02": {
+   "en": {
+    "goal": [
+     "Show the units sold of every product and its share of all units."
+    ],
+    "returns": [
+     [
+      "name",
+      "The product."
+     ],
+     [
+      "units_sold",
+      "Sum of `qty` in `order_items`; 0 if never ordered."
+     ],
+     [
+      "pct_of_units",
+      "`units_sold` ÷ all units sold × 100, rounded to 1 decimal; `NULL` if nothing was sold at all."
+     ]
+    ],
+    "rules": [
+     "Every product appears, including those never ordered.",
+     "Sort by `units_sold` descending, then `name` ascending."
+    ]
+   }
+  },
+  "sp-subquery-03": {
+   "en": {
+    "goal": [
+     "Find the customers who ordered at least one Electronics product."
+    ],
+    "returns": [
+     [
+      "name",
+      "The customer's name."
+     ]
+    ],
+    "rules": [
+     "A product is Electronics when its `category` is `'Electronics'`.",
+     "Each customer appears once, however many such orders they have; two different customers with the same name are two rows.",
+     "Sort by `name`, then `customer_id` (not returned), both ascending."
+    ]
+   }
+  },
+  "sp-subquery-04": {
+   "en": {
+    "goal": [
+     "Summarise how many orders customers place."
+    ],
+    "returns": [
+     [
+      "customers",
+      "Number of customers in `customers`."
+     ],
+     [
+      "avg_orders",
+      "Average number of orders per customer, with customers without orders counted as 0, rounded to 2 decimals."
+     ],
+     [
+      "max_orders",
+      "The largest number of orders of one customer."
+     ]
+    ],
+    "rules": [
+     "Orders whose `customer_id` is not in `customers` are ignored.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  },
+  "sp-subquery-05": {
+   "en": {
+    "goal": [
+     "Find the non-Budget products priced above every Budget product."
+    ],
+    "returns": [
+     [
+      "name",
+      "The product."
+     ],
+     [
+      "price",
+      "Its price."
+     ]
+    ],
+    "rules": [
+     "Compare with every product whose `category` is `'Budget'`; ignore `NULL` prices on both sides.",
+     "If there are no Budget products, every non-Budget product with a price qualifies.",
+     "Sort by `price` descending, then `name` ascending."
+    ]
+   }
+  },
+  "sp-subquery-06": {
+   "en": {
+    "goal": [
+     "Find each department's third-highest distinct salary without window functions."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "third_highest",
+      "Its third-highest distinct salary."
+     ]
+    ],
+    "rules": [
+     "Equal salaries are one value; `NULL` salaries are ignored.",
+     "Departments with fewer than 3 distinct salaries are left out.",
+     "Window functions, `LIMIT` and `OFFSET` are not allowed.",
+     "Sort by `department` ascending."
+    ]
+   }
+  },
+  "sp-subquery-07": {
+   "en": {
+    "goal": [
+     "Find the second-highest distinct salary, or `NULL` if there is none."
+    ],
+    "returns": [
+     [
+      "second_highest",
+      "The second-highest distinct salary; `NULL` if it does not exist."
+     ]
+    ],
+    "rules": [
+     "`NULL` salaries are ignored.",
+     "Always return exactly one row, even when the answer is `NULL`; row order does not matter."
+    ]
+   }
+  },
+  "sp-subquery-08": {
+   "en": {
+    "goal": [
+     "For each customer, list their two largest orders."
+    ],
+    "returns": [
+     [
+      "name",
+      "The customer."
+     ],
+     [
+      "order_id",
+      "One of their two largest orders; `NULL` for a customer without orders."
+     ],
+     [
+      "amount",
+      "Its amount; `NULL` for a customer without orders."
+     ]
+    ],
+    "rules": [
+     "Largest by `amount`; on a tie the smaller `order_id` comes first.",
+     "A customer without orders appears once.",
+     "Sort by `name` ascending, `amount` descending, then `order_id` ascending."
+    ]
+   }
+  },
+  "sp-subquery-09": {
+   "en": {
+    "goal": [
+     "Find the categories whose revenue is above the average category revenue."
+    ],
+    "returns": [
+     [
+      "category",
+      "The category."
+     ],
+     [
+      "revenue",
+      "Sum of its `amount`."
+     ]
+    ],
+    "rules": [
+     "The average is of the categories' totals, not of single sales rows.",
+     "Sort by `revenue` descending, then `category` ascending."
+    ]
+   }
+  },
+  "sp-subquery-10": {
+   "en": {
+    "goal": [
+     "Compute a running total without window functions."
+    ],
+    "returns": [
+     [
+      "txn_id",
+      "The transaction."
+     ],
+     [
+      "amount",
+      "Its amount."
+     ],
+     [
+      "running_total",
+      "Sum of `amount` over all transactions with `txn_id` ≤ this one."
+     ]
+    ],
+    "rules": [
+     "Window functions (`OVER`) are not allowed.",
+     "Sort by `txn_id` ascending."
+    ]
+   }
+  },
+  "sp-subquery-11": {
+   "en": {
+    "goal": [
+     "Find the customers who ordered in January 2024 and February 2024 but not in March 2024."
+    ],
+    "returns": [
+     [
+      "customer",
+      "The customer."
+     ]
+    ],
+    "rules": [
+     "Each customer appears once.",
+     "Sort by `customer` ascending."
+    ]
+   }
+  },
+  "sp-subquery-12": {
+   "en": {
+    "goal": [
+     "Flag orders more than double the customer's average of earlier orders."
+    ],
+    "returns": [
+     [
+      "order_id",
+      "The unusual order."
+     ],
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "amount",
+      "Its amount."
+     ],
+     [
+      "prev_avg",
+      "Average amount of the customer's earlier orders, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Earlier means a smaller `order_date`, or the same date and a smaller `order_id`.",
+     "An order is unusual when `amount` > 2 × that average (unrounded). A first order is never unusual.",
+     "Sort by `order_id` ascending."
+    ]
+   }
+  },
+  "sp-topn-01": {
+   "en": {
+    "goal": [
+     "For each department, find the employees on the second-highest distinct salary level."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "salary",
+      "The salary."
+     ]
+    ],
+    "rules": [
+     "Equal salaries share a level: two people on the top salary are both level 1, and the next lower salary is level 2.",
+     "Ignore `NULL` salaries. Departments with no second level are skipped.",
+     "Sort by `department`, then `name`, both ascending."
+    ]
+   }
+  },
+  "sp-topn-02": {
+   "en": {
+    "goal": [
+     "The table keeps every email change. Find each customer's current email."
+    ],
+    "returns": [
+     [
+      "customer_id",
+      "The customer."
+     ],
+     [
+      "email",
+      "The email of their update with the latest `updated_at`."
+     ]
+    ],
+    "rules": [
+     "One row per customer.",
+     "Sort by `customer_id` ascending."
+    ]
+   }
+  },
+  "sp-topn-03": {
+   "en": {
+    "goal": [
+     "For each department, list the employees whose salary is in the top 2 by standard rank."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "salary",
+      "The salary."
+     ]
+    ],
+    "rules": [
+     "Use `RANK`: equal salaries share a rank and the next rank is skipped (two people tied at 1 means there is no rank 2).",
+     "Ignore `NULL` salaries.",
+     "Sort by `department` ascending, `salary` descending, then `name` ascending."
+    ]
+   }
+  },
+  "sp-topn-04": {
+   "en": {
+    "goal": [
+     "Find the highest-paid employee(s) of each department without window functions."
+    ],
+    "returns": [
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "name",
+      "An employee on the department's top salary."
+     ],
+     [
+      "salary",
+      "That salary."
+     ]
+    ],
+    "rules": [
+     "If several employees share the top salary, return all of them.",
+     "Ignore `NULL` salaries. Window functions (`OVER`) are not allowed.",
+     "Sort by `department`, then `name`, both ascending."
+    ]
+   }
+  },
+  "sp-topn-05": {
+   "en": {
+    "goal": [
+     "Find each account's most recent balance snapshot."
+    ],
+    "returns": [
+     [
+      "account_id",
+      "The account."
+     ],
+     [
+      "snapshot_id",
+      "Its latest snapshot."
+     ],
+     [
+      "balance",
+      "The balance in that snapshot."
+     ]
+    ],
+    "rules": [
+     "Latest means the greatest `snapshot_date`; if two snapshots share that date, take the larger `snapshot_id`.",
+     "Sort by `account_id` ascending."
+    ]
+   }
+  },
+  "sp-window-01": {
+   "en": {
+    "goal": [
+     "Rank players by score, highest first, with the three ranking functions side by side."
+    ],
+    "returns": [
+     [
+      "player",
+      "The player."
+     ],
+     [
+      "score",
+      "Their score."
+     ],
+     [
+      "row_num",
+      "`ROW_NUMBER`: 1, 2, 3, … with ties broken by `player`."
+     ],
+     [
+      "rnk",
+      "`RANK`: ties share a rank and the next rank is skipped."
+     ],
+     [
+      "dense_rnk",
+      "`DENSE_RANK`: ties share a rank, no gaps."
+     ]
+    ],
+    "rules": [
+     "`NULL` scores rank last.",
+     "Sort by `score` descending with `NULL`s last, then `player` ascending."
+    ]
+   }
+  },
+  "sp-window-02": {
+   "en": {
+    "goal": [
+     "Show every employee next to their department's average salary."
+    ],
+    "returns": [
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "salary",
+      "Their salary."
+     ],
+     [
+      "dept_avg",
+      "Average salary of the department, rounded to 1 decimal."
+     ],
+     [
+      "diff_from_avg",
+      "`salary` − department average, rounded to 1 decimal."
+     ],
+     [
+      "dept_headcount",
+      "Employees in the department, including those with a `NULL` salary."
+     ]
+    ],
+    "rules": [
+     "Keep every employee row.",
+     "Sort by `department`, then `name`, both ascending."
+    ]
+   }
+  },
+  "sp-window-03": {
+   "en": {
+    "goal": [
+     "Add a running balance to every transaction, even when several share a date."
+    ],
+    "returns": [
+     [
+      "txn_id",
+      "The transaction."
+     ],
+     [
+      "txn_date",
+      "Its date."
+     ],
+     [
+      "amount",
+      "Its amount."
+     ],
+     [
+      "running_balance",
+      "Sum of `amount` over all transactions up to and including this one, in order of `txn_date`, then `txn_id`."
+     ]
+    ],
+    "rules": [
+     "Each row adds exactly its own amount: same-day transactions must not be summed together (watch the default `RANGE` frame).",
+     "Sort by `txn_date`, then `txn_id`, both ascending."
+    ]
+   }
+  },
+  "sp-window-04": {
+   "en": {
+    "goal": [
+     "Show each order next to the same customer's previous and next order."
+    ],
+    "returns": [
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "order_date",
+      "The order's date."
+     ],
+     [
+      "prev_order_date",
+      "Date of the customer's previous order; `NULL` for the first."
+     ],
+     [
+      "days_since_prev",
+      "`order_date` − `prev_order_date`, in days; `NULL` for the first."
+     ],
+     [
+      "next_order_date",
+      "Date of the customer's next order; `NULL` for the last."
+     ]
+    ],
+    "rules": [
+     "Sort by `customer`, then `order_date`, both ascending."
+    ]
+   }
+  },
+  "sp-window-05": {
+   "en": {
+    "goal": [
+     "Show, on every employee row, who earns the most and the least in the department."
+    ],
+    "returns": [
+     [
+      "name",
+      "The employee."
+     ],
+     [
+      "department",
+      "The department."
+     ],
+     [
+      "salary",
+      "Their salary."
+     ],
+     [
+      "top_earner",
+      "Name of the department's highest-paid employee."
+     ],
+     [
+      "lowest_earner",
+      "Name of the department's lowest-paid employee."
+     ]
+    ],
+    "rules": [
+     "On a tie, pick the alphabetically first name.",
+     "Sort by `department`, then `name`, both ascending."
+    ]
+   }
+  },
+  "sp-window-06": {
+   "en": {
+    "goal": [
+     "Put customers into spending quartiles and give each a percent rank."
+    ],
+    "returns": [
+     [
+      "customer",
+      "The customer."
+     ],
+     [
+      "total_spent",
+      "Their total spend."
+     ],
+     [
+      "quartile",
+      "`NTILE(4)` over `total_spent` descending, ties broken by `customer`; 1 = top spenders."
+     ],
+     [
+      "pct_rank",
+      "`PERCENT_RANK()` over `total_spent` descending, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Sort by `total_spent` descending, then `customer` ascending."
+    ]
+   }
+  },
+  "sp-window-07": {
+   "en": {
+    "goal": [
+     "Compute a rolling 7-calendar-day revenue when days without sales are missing."
+    ],
+    "returns": [
+     [
+      "sale_date",
+      "A day with sales."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "rolling_7d",
+      "Sum of `revenue` from `sale_date` − 6 days to `sale_date`, inclusive."
+     ]
+    ],
+    "rules": [
+     "The window is by calendar date, not by rows.",
+     "Sort by `sale_date` ascending."
+    ]
+   }
+  },
+  "sp-window-08": {
+   "en": {
+    "goal": [
+     "Find the top two products by quantity in each month."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month of `sale_date`, `'YYYY-MM'`."
+     ],
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "total_qty",
+      "Sum of `qty` of that product in that month."
+     ],
+     [
+      "rank_in_month",
+      "`DENSE_RANK` by `total_qty` descending within the month."
+     ]
+    ],
+    "rules": [
+     "Keep ranks 1 and 2 only; ties share a rank and all tied products are kept.",
+     "Sort by `month`, `rank_in_month`, then `product`, all ascending."
+    ]
+   }
+  },
+  "sp-window-09": {
+   "en": {
+    "goal": [
+     "Keep only the snapshots where a product's price changed."
+    ],
+    "returns": [
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "changed_on",
+      "Date of the snapshot."
+     ],
+     [
+      "old_price",
+      "Price in the product's previous snapshot; `NULL` for its first."
+     ],
+     [
+      "new_price",
+      "Price in this snapshot."
+     ]
+    ],
+    "rules": [
+     "Keep each product's first snapshot and every snapshot whose price differs from the previous one.",
+     "`NULL` counts as a value: a change to or from `NULL` is a change (use `IS DISTINCT FROM`).",
+     "Sort by `product`, then `changed_on`, both ascending."
+    ]
+   }
+  },
+  "sp-window-10": {
+   "en": {
+    "goal": [
+     "Track new and cumulative unique customers by date."
+    ],
+    "returns": [
+     [
+      "order_date",
+      "A date with orders."
+     ],
+     [
+      "new_customers",
+      "Customers whose first order is on this date."
+     ],
+     [
+      "cumulative_customers",
+      "Distinct customers seen up to and including this date."
+     ]
+    ],
+    "rules": [
+     "Every date with orders appears, even with 0 new customers.",
+     "Sort by `order_date` ascending."
+    ]
+   }
+  },
+  "sp-window-11": {
+   "en": {
+    "goal": [
+     "Find the products that make up the first 80% of revenue (Pareto)."
+    ],
+    "returns": [
+     [
+      "product",
+      "The product."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "cumulative_pct",
+      "Running revenue up to and including this product ÷ total revenue × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Order products by `revenue` descending, ties by `product` ascending.",
+     "Keep every product whose cumulative share before adding it is below 80.",
+     "Sort by `revenue` descending, then `product` ascending."
+    ]
+   }
+  },
+  "sp-window-12": {
+   "en": {
+    "goal": [
+     "Find the months that set a revenue record."
+    ],
+    "returns": [
+     [
+      "month",
+      "A record month."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "previous_best",
+      "Highest revenue of all earlier months; `NULL` for the first month."
+     ]
+    ],
+    "rules": [
+     "A month is a record when its revenue is higher than every earlier month; the first month always counts.",
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-window-13": {
+   "en": {
+    "goal": [
+     "Show each trading day next to its month's opening and closing price."
+    ],
+    "returns": [
+     [
+      "ticker",
+      "The stock."
+     ],
+     [
+      "trade_date",
+      "The trading day."
+     ],
+     [
+      "close_price",
+      "That day's close."
+     ],
+     [
+      "month_open",
+      "`close_price` of the ticker's first trading day in that calendar month."
+     ],
+     [
+      "month_close",
+      "`close_price` of the ticker's last trading day in that month."
+     ],
+     [
+      "pct_vs_open",
+      "(`close_price` ÷ `month_open` − 1) × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "Sort by `ticker`, then `trade_date`, both ascending."
+    ]
+   }
+  },
+  "sp-window-14": {
+   "en": {
+    "goal": [
+     "Compare a 3-row rolling sum with a 3-calendar-month rolling sum when months are missing."
+    ],
+    "returns": [
+     [
+      "month",
+      "The month, `'YYYY-MM'`."
+     ],
+     [
+      "revenue",
+      "Its revenue."
+     ],
+     [
+      "sum_last_3_rows",
+      "Revenue of this row and the 2 rows before it."
+     ],
+     [
+      "sum_last_3_months",
+      "Revenue of this month and the 2 calendar months before it."
+     ]
+    ],
+    "rules": [
+     "`month` is stored as the first day of the month; months without revenue have no row.",
+     "Sort by `month` ascending."
+    ]
+   }
+  },
+  "sp-window-15": {
+   "en": {
+    "goal": [
+     "Find the fund's maximum drawdown: its worst fall from a previous peak."
+    ],
+    "returns": [
+     [
+      "peak_date",
+      "The latest day on or before the trough whose `nav` equals the running peak."
+     ],
+     [
+      "peak_nav",
+      "The peak `nav`."
+     ],
+     [
+      "trough_date",
+      "The day with the lowest drawdown."
+     ],
+     [
+      "trough_nav",
+      "`nav` on that day."
+     ],
+     [
+      "max_drawdown_pct",
+      "(`trough_nav` ÷ `peak_nav` − 1) × 100, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "On each day, peak = highest `nav` on or before that day; drawdown = (nav ÷ peak − 1) × 100.",
+     "On a tie take the earliest trough. If `nav` never falls, the answer is the first day with `0.0`.",
+     "Return one row, or none when `fund_nav` is empty; row order does not matter."
+    ]
+   }
+  },
+  "sp-window-16": {
+   "en": {
+    "goal": [
+     "Compute the time-weighted average price (TWAP) of the morning session, 09:00:00 to 11:30:00 on 2024-06-03."
+    ],
+    "returns": [
+     [
+      "twap",
+      "Sum of (price × seconds it was valid) ÷ total seconds, rounded to 2 decimals."
+     ],
+     [
+      "simple_avg",
+      "Plain average of the tick prices, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Each price is valid from its tick until the next tick; the last one until 11:30:00. The first tick is at 09:00:00.",
+     "Return one row; row order does not matter."
+    ]
+   }
+  }
+ }
+}
