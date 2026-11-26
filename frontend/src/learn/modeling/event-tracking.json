@@ -1,552 +1,639 @@
 {
-  "slug": "event-tracking",
-  "title": "Theo dõi sự kiện clickstream",
-  "level": "Hard",
-  "topic": "Event",
-  "domain": "ad-tech",
-  "summary": "Thiết kế schema phân tầng cho clickstream: sự kiện thô, phiên, page view, chuyển đổi và bảng tổng hợp theo ngày.",
-  "points": [],
-  "scenario": "## Theo dõi sự kiện clickstream\n\nBạn đang thiết kế schema phân tích cho một sản phẩm web. Nền tảng thu thập sự kiện clickstream thô và cần một schema hỗ trợ chia phiên (sessionization), theo dõi chuyển đổi và báo cáo tổng hợp.\n\n### Yêu cầu\n\n- Theo dõi **người dùng** với cả anonymous ID (trước khi đăng nhập) và user ID (sau khi đăng nhập)\n- Gom sự kiện thành **phiên** (một phiên kết thúc sau 30 phút không hoạt động)\n- Ghi **sự kiện** thô (click, gửi form, phát video, v.v.) với trường `properties` linh hoạt\n- Duy trì bảng tra **pages** để chuẩn hóa URL\n- Theo dõi **page view** như một loại sự kiện chuyên biệt có thêm metadata\n- Theo dõi **chuyển đổi** (đăng ký, mua hàng, nâng gói) liên kết ngược về phiên và sự kiện kích hoạt\n- Duy trì các bảng **tổng hợp theo ngày** để dashboard chạy nhanh\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Phễu chuyển đổi: bao nhiêu % phiên xem trang giá có chuyển đổi?\n2. Phân bố thời lượng phiên và số trang mỗi phiên\n3. Phân bổ: trang vào đầu tiên nào dẫn tới nhiều chuyển đổi nhất?\n4. Người dùng hoạt động theo ngày/tuần và xu hướng tương tác\n5. Phân tích thời gian tải trang theo nhóm trang\n\nThiết kế schema cân bằng giữa độ chi tiết của sự kiện thô và hiệu năng truy vấn.",
+ "slug": "event-tracking",
+ "title": "Theo dõi sự kiện clickstream",
+ "level": "Hard",
+ "topic": "Event",
+ "domain": "ad-tech",
+ "summary": "Thiết kế schema phân tầng cho clickstream: sự kiện thô, phiên, page view, chuyển đổi và bảng tổng hợp theo ngày.",
+ "points": [],
+ "scenario": "## Theo dõi sự kiện clickstream\n\nBạn đang thiết kế schema phân tích cho một sản phẩm web. Nền tảng thu thập sự kiện clickstream thô và cần một schema hỗ trợ chia phiên (sessionization), theo dõi chuyển đổi và báo cáo tổng hợp.\n\n### Yêu cầu\n\n- Theo dõi **người dùng** với cả anonymous ID (trước khi đăng nhập) và user ID (sau khi đăng nhập)\n- Gom sự kiện thành **phiên** (một phiên kết thúc sau 30 phút không hoạt động)\n- Ghi **sự kiện** thô (click, gửi form, phát video, v.v.) với trường `properties` linh hoạt\n- Duy trì bảng tra **pages** để chuẩn hóa URL\n- Theo dõi **page view** như một loại sự kiện chuyên biệt có thêm metadata\n- Theo dõi **chuyển đổi** (đăng ký, mua hàng, nâng gói) liên kết ngược về phiên và sự kiện kích hoạt\n- Duy trì các bảng **tổng hợp theo ngày** để dashboard chạy nhanh\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Phễu chuyển đổi: bao nhiêu % phiên xem trang giá có chuyển đổi?\n2. Phân bố thời lượng phiên và số trang mỗi phiên\n3. Phân bổ: trang vào đầu tiên nào dẫn tới nhiều chuyển đổi nhất?\n4. Người dùng hoạt động theo ngày/tuần và xu hướng tương tác\n5. Phân tích thời gian tải trang theo nhóm trang\n\nThiết kế schema cân bằng giữa độ chi tiết của sự kiện thô và hiệu năng truy vấn.",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Phễu chuyển đổi — bao nhiêu phần trăm phiên xem trang giá dẫn tới chuyển đổi?",
+   "concepts": [
+    "page_views.page_id",
+    "conversions.session_id",
+    "pages.category"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Phân bố thời lượng phiên và số trang mỗi phiên",
+   "concepts": [
+    "sessions.duration_seconds",
+    "sessions.page_count"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Phân bổ — trang vào đầu tiên nào dẫn tới nhiều chuyển đổi nhất?",
+   "concepts": [
+    "sessions.entry_page",
+    "conversions.session_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Người dùng hoạt động theo ngày, tuần và xu hướng tương tác",
+   "concepts": [
+    "daily_aggregates.event_date",
+    "daily_aggregates.total_users"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Phân tích thời gian tải trang theo nhóm trang",
+   "concepts": [
+    "page_views.load_time_ms",
+    "pages.category"
+   ]
+  }
+ ],
+ "constraints": [
+  "Phiên được xác định bởi khoảng 30 phút không có sự kiện",
+  "Sự kiện phải có trường properties linh hoạt cho các schema sự kiện khác nhau",
+  "Page view là tập con chuyên biệt của sự kiện, có thêm metadata",
+  "Bảng tổng hợp theo ngày không có khóa ngoại — chúng là bảng tóm tắt đứng riêng"
+ ],
+ "hints": [
+  "Bảng events là fact table cốt lõi. Page view và chuyển đổi là các loại sự kiện chuyên biệt có thêm trường.",
+  "Bảng pages chuẩn hóa URL — thay vì lưu URL đầy đủ trên mọi sự kiện, lưu khóa ngoại page_id.",
+  "daily_aggregates là bảng tóm tắt tính sẵn không có khóa ngoại. Nó đánh đổi chuẩn hóa lấy tốc độ truy vấn.",
+  "Sessions có các trường denormalize (duration_seconds, page_count, entry_page, exit_page) tính từ các sự kiện bên dưới.",
+  "Chuyển đổi liên kết với cả phiên (để phân bổ) lẫn sự kiện cụ thể (để hiểu điều gì đã kích hoạt nó).",
+  "Cột 'properties' trên events dùng kiểu STRING để lưu dữ liệu JSON linh hoạt — mỗi loại sự kiện có thuộc tính khác nhau."
+ ],
+ "alternatives": [
+  {
+   "name": "Một bảng events rộng",
+   "description": "Lưu mọi loại sự kiện trong một bảng với cột nullable cho trường riêng theo loại, thay vì tách bảng page_views và conversions",
+   "tradeoff": "Schema đơn giản hơn, ít join hơn nhưng phí dung lượng cho cột null và truy vấn theo loại phải quét cả dòng không liên quan",
+   "valid": true
+  },
+  {
+   "name": "Event sourcing với materialized view",
+   "description": "Chỉ lưu sự kiện thô và suy ra phiên, page view, bảng tổng hợp bằng materialized view hoặc biến đổi phía sau",
+   "tradeoff": "Một nguồn sự thật duy nhất, linh hoạt hoàn toàn nhưng cần pipeline duy trì các bảng suy ra và tăng độ trễ khi đọc",
+   "valid": true
+  },
+  {
+   "name": "Tổng hợp theo giờ thay vì theo ngày",
+   "description": "Tạo hourly_aggregates với chiều giờ để báo cáo chi tiết hơn",
+   "tradeoff": "Bảng tổng hợp nhiều dòng gấp 24 lần nhưng theo dõi được xu hướng trong ngày mà không cần truy vấn sự kiện thô",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\n### Kiến trúc phân tầng\n\nSchema này theo mẫu phân tầng phổ biến trong phân tích:\n\n1. **Tầng thô**: bảng `events` ghi mọi thứ với trường JSON `properties` linh hoạt\n2. **Tầng làm giàu**: `page_views` và `conversions` tách các loại sự kiện cụ thể thành bảng có cấu trúc\n3. **Tầng tổng hợp**: `daily_aggregates` tính sẵn các chỉ số để dashboard truy vấn nhanh\n\n### Chia phiên\n\nPhiên được suy ra từ sự kiện thô theo khoảng 30 phút không hoạt động. Bảng `sessions` lưu các trường tính toán:\n- `duration_seconds` = `ended_at - started_at`\n- `page_count` = số page view khác nhau trong phiên\n- `entry_page` / `exit_page` = trang xem đầu tiên và cuối cùng\n\nCác trường denormalize này tránh các truy vấn window function tốn kém lúc đọc.\n\n### Hợp nhất định danh\n\n`users.anonymous_id` nối hành vi trước và sau khi đăng nhập. Trước khi người dùng đăng ký, sự kiện được theo dõi theo anonymous ID. Sau khi đăng nhập, anonymous ID được liên kết với user_id, hợp nhất lịch sử duyệt web.\n\n### Vì sao tách `page_views` khỏi `events`?\n\nPage view có metadata riêng (`referrer`, `load_time_ms`) không áp dụng cho các loại sự kiện khác. Lưu riêng cho phép phân tích hiệu năng trang hiệu quả mà không phải quét toàn bộ bảng events.\n\n### Bảng tổng hợp\n\n`daily_aggregates` không có khóa ngoại — nó là bảng tóm tắt đứng riêng. Trong production, một job pipeline tính lại bảng này hằng ngày. Dashboard truy vấn bảng này thay vì quét hàng tỷ sự kiện thô.",
+ "rules": {
+  "entities": [
+   {
+    "role": "users",
+    "description": "Định danh người dùng nối phiên ẩn danh và phiên đã xác thực",
+    "nameHints": [
+     "users",
+     "user",
+     "visitors",
+     "identities",
+     "user_profiles"
+    ],
+    "columns": [
+     "anonymous_id"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "sessions",
+    "description": "Nhóm sự kiện giới hạn bởi khoảng không hoạt động",
+    "nameHints": [
+     "sessions",
+     "session",
+     "user_sessions",
+     "visit_sessions"
+    ],
+    "columns": [
+     "started_at",
+     "ended_at"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "events",
+    "description": "Sự kiện clickstream thô với thuộc tính linh hoạt",
+    "nameHints": [
+     "events",
+     "event",
+     "raw_events",
+     "clickstream",
+     "event_log"
+    ],
+    "columns": [
+     "event_type",
+     "timestamp"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "pages",
+    "description": "Bảng tra chuẩn hóa URL trang và nhóm trang",
+    "nameHints": [
+     "pages",
+     "page",
+     "page_lookup",
+     "urls",
+     "page_catalog"
+    ],
+    "columns": [
+     "url",
+     "category"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "conversions",
+    "description": "Sự kiện chuyển đổi được theo dõi, liên kết với phiên để phân bổ",
+    "nameHints": [
+     "conversions",
+     "conversion",
+     "goals",
+     "conversion_events"
+    ],
+    "columns": [
+     "conversion_type"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "daily_aggregates",
+    "description": "Chỉ số theo ngày tính sẵn cho hiệu năng dashboard",
+    "nameHints": [
+     "daily_aggregates",
+     "daily_stats",
+     "daily_metrics",
+     "daily_summary",
+     "agg_daily"
+    ],
+    "columns": [
+     "event_date",
+     "total_users",
+     "total_sessions"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [
+   {
+    "from": "sessions",
+    "to": "users",
+    "cardinality": "N:1",
+    "description": "Mỗi phiên thuộc về một người dùng"
+   },
+   {
+    "from": "events",
+    "to": "sessions",
+    "cardinality": "N:1",
+    "description": "Mỗi sự kiện thuộc về một phiên"
+   },
+   {
+    "from": "events",
+    "to": "users",
+    "cardinality": "N:1",
+    "description": "Mỗi sự kiện được gán cho một người dùng"
+   },
+   {
+    "from": "conversions",
+    "to": "sessions",
+    "cardinality": "N:1",
+    "description": "Mỗi chuyển đổi diễn ra trong một phiên"
+   },
+   {
+    "from": "conversions",
+    "to": "events",
+    "cardinality": "N:1",
+    "description": "Mỗi chuyển đổi được kích hoạt bởi một sự kiện"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "no_session_table",
+    "text": "Chỉ lưu dữ liệu phiên bên trong sự kiện mà không có thực thể sessions riêng",
+    "severity": "warning"
+   },
+   {
+    "id": "no_page_normalization",
+    "text": "Lưu URL đầy đủ ngay trên events thay vì chuẩn hóa vào bảng pages",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "page_views_table",
+    "text": "Tách page view khỏi sự kiện chung với metadata như load_time_ms và referrer",
+    "points": 10
+   },
+   {
+    "id": "identity_resolution",
+    "text": "Có anonymous_id trên users để nối định danh trước khi đăng nhập",
+    "points": 5
+   },
+   {
+    "id": "aggregate_table",
+    "text": "Có bảng tổng hợp theo ngày tính sẵn cho hiệu năng dashboard",
+    "points": 10
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "users",
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "anonymous_id",
+      "type": "STRING"
+     },
+     {
+      "name": "first_seen_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "last_seen_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "platform",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sessions",
+    "columns": [
+     {
+      "name": "session_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "started_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "ended_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "duration_seconds",
+      "type": "INT"
+     },
+     {
+      "name": "page_count",
+      "type": "INT"
+     },
+     {
+      "name": "entry_page",
+      "type": "STRING"
+     },
+     {
+      "name": "exit_page",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "pages",
+    "columns": [
+     {
+      "name": "page_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "url",
+      "type": "STRING"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     },
+     {
+      "name": "section",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "events",
+    "columns": [
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "session_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sessions.session_id"
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "event_type",
+      "type": "STRING"
+     },
+     {
+      "name": "event_name",
+      "type": "STRING"
+     },
+     {
+      "name": "page_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "pages.page_id"
+     },
+     {
+      "name": "properties",
+      "type": "STRING"
+     },
+     {
+      "name": "timestamp",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "page_views",
+    "columns": [
+     {
+      "name": "view_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "events.event_id"
+     },
+     {
+      "name": "page_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "pages.page_id"
+     },
+     {
+      "name": "session_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sessions.session_id"
+     },
+     {
+      "name": "referrer",
+      "type": "STRING"
+     },
+     {
+      "name": "load_time_ms",
+      "type": "INT"
+     },
+     {
+      "name": "timestamp",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "conversions",
+    "columns": [
+     {
+      "name": "conversion_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "session_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sessions.session_id"
+     },
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "events.event_id"
+     },
+     {
+      "name": "conversion_type",
+      "type": "STRING"
+     },
+     {
+      "name": "value",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "timestamp",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "daily_aggregates",
+    "columns": [
+     {
+      "name": "aggregate_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "event_date",
+      "type": "DATE"
+     },
+     {
+      "name": "total_users",
+      "type": "INT"
+     },
+     {
+      "name": "total_sessions",
+      "type": "INT"
+     },
+     {
+      "name": "total_events",
+      "type": "INT"
+     },
+     {
+      "name": "total_page_views",
+      "type": "INT"
+     },
+     {
+      "name": "total_conversions",
+      "type": "INT"
+     },
+     {
+      "name": "total_value",
+      "type": "DOUBLE"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "sessions.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "events.session_id",
+    "to": "sessions.session_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "events.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "events.page_id",
+    "to": "pages.page_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "page_views.event_id",
+    "to": "events.event_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "page_views.page_id",
+    "to": "pages.page_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "page_views.session_id",
+    "to": "sessions.session_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "conversions.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "conversions.session_id",
+    "to": "sessions.session_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "conversions.event_id",
+    "to": "events.event_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Clickstream Event Tracking",
+  "scenario": "## Clickstream Event Tracking\n\nYou are designing the analytics schema for a web product. The platform collects raw clickstream events and needs a schema that supports sessionization, conversion tracking, and aggregated reporting.\n\n### Requirements\n\n- Track **users** with both an anonymous ID (before login) and a user ID (after login)\n- Group events into **sessions** (a session ends after 30 minutes of inactivity)\n- Record raw **events** (clicks, form submissions, video plays, etc.) with a flexible `properties` field\n- Maintain a **pages** lookup table for URL normalization\n- Track **page views** as a specialized event type with additional metadata\n- Track **conversions** (sign-ups, purchases, upgrades) linked back to the session and triggering event\n- Maintain **daily aggregate** tables for dashboard performance\n\n### Business Questions This Schema Must Support\n\n1. Conversion funnel: what % of sessions that view the pricing page convert?\n2. Session duration distribution and pages-per-session metrics\n3. Attribution: which entry page leads to the most conversions?\n4. Daily/weekly active users and engagement trends\n5. Page load time analysis by page category\n\nDesign a schema that balances raw event granularity with query performance.",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Phễu chuyển đổi — bao nhiêu phần trăm phiên xem trang giá dẫn tới chuyển đổi?",
-      "concepts": ["page_views.page_id", "conversions.session_id", "pages.category"]
-    },
-    {
-      "id": "bq2",
-      "text": "Phân bố thời lượng phiên và số trang mỗi phiên",
-      "concepts": ["sessions.duration_seconds", "sessions.page_count"]
-    },
-    {
-      "id": "bq3",
-      "text": "Phân bổ — trang vào đầu tiên nào dẫn tới nhiều chuyển đổi nhất?",
-      "concepts": ["sessions.entry_page", "conversions.session_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Người dùng hoạt động theo ngày, tuần và xu hướng tương tác",
-      "concepts": ["daily_aggregates.event_date", "daily_aggregates.total_users"]
-    },
-    {
-      "id": "bq5",
-      "text": "Phân tích thời gian tải trang theo nhóm trang",
-      "concepts": ["page_views.load_time_ms", "pages.category"]
-    }
+   "Conversion funnel — what percentage of sessions viewing the pricing page result in a conversion?",
+   "Session duration distribution and pages-per-session metrics",
+   "Attribution — which entry page leads to the most conversions?",
+   "Daily and weekly active users and engagement trends",
+   "Page load time analysis by page category"
   ],
   "constraints": [
-    "Phiên được xác định bởi khoảng 30 phút không có sự kiện",
-    "Sự kiện phải có trường properties linh hoạt cho các schema sự kiện khác nhau",
-    "Page view là tập con chuyên biệt của sự kiện, có thêm metadata",
-    "Bảng tổng hợp theo ngày không có khóa ngoại — chúng là bảng tóm tắt đứng riêng"
+   "Sessions are defined by a 30-minute inactivity gap between events",
+   "Events must support a flexible properties field for varying event schemas",
+   "Page views are a specialized subset of events with additional metadata",
+   "Daily aggregates have no foreign keys — they are standalone summary tables"
   ],
   "hints": [
-    "Bảng events là fact table cốt lõi. Page view và chuyển đổi là các loại sự kiện chuyên biệt có thêm trường.",
-    "Bảng pages chuẩn hóa URL — thay vì lưu URL đầy đủ trên mọi sự kiện, lưu khóa ngoại page_id.",
-    "daily_aggregates là bảng tóm tắt tính sẵn không có khóa ngoại. Nó đánh đổi chuẩn hóa lấy tốc độ truy vấn.",
-    "Sessions có các trường denormalize (duration_seconds, page_count, entry_page, exit_page) tính từ các sự kiện bên dưới.",
-    "Chuyển đổi liên kết với cả phiên (để phân bổ) lẫn sự kiện cụ thể (để hiểu điều gì đã kích hoạt nó).",
-    "Cột 'properties' trên events dùng kiểu STRING để lưu dữ liệu JSON linh hoạt — mỗi loại sự kiện có thuộc tính khác nhau."
+   "The events table is the core fact table. Page views and conversions are specialized event types with extra fields.",
+   "The pages table normalizes URLs — instead of storing the full URL on every event, store a page_id foreign key.",
+   "daily_aggregates is a pre-computed summary table with no foreign keys. It trades normalization for query speed.",
+   "Sessions have denormalized fields (duration_seconds, page_count, entry_page, exit_page) computed from the underlying events.",
+   "Conversions link to both the session (for attribution) and the specific event (for understanding what triggered it).",
+   "The 'properties' column on events uses STRING type to store flexible JSON data — different event types have different attributes."
   ],
+  "editorial": "## Solution\n\n### Layered Architecture\n\nThis schema follows a layered pattern common in analytics:\n\n1. **Raw layer**: `events` table captures everything with a flexible `properties` JSON field\n2. **Enriched layer**: `page_views` and `conversions` extract specific event types into structured tables\n3. **Aggregated layer**: `daily_aggregates` pre-computes metrics for fast dashboard queries\n\n### Sessionization\n\nSessions are derived from raw events using a 30-minute inactivity gap. The `sessions` table stores computed fields:\n- `duration_seconds` = `ended_at - started_at`\n- `page_count` = count of distinct page views in the session\n- `entry_page` / `exit_page` = first and last page viewed\n\nThese denormalized fields avoid expensive window function queries at read time.\n\n### Identity Resolution\n\n`users.anonymous_id` bridges pre-login and post-login behavior. Before a user signs up, events are tracked under their anonymous ID. After login, the anonymous ID is linked to a user_id, unifying the browsing history.\n\n### Why Separate `page_views` from `events`?\n\nPage views have unique metadata (`referrer`, `load_time_ms`) that doesn't apply to other event types. Storing them separately enables efficient page performance analysis without scanning the entire events table.\n\n### Aggregate Tables\n\n`daily_aggregates` has no foreign keys — it's a standalone summary. In production, a pipeline job recomputes this table daily. Dashboards query this table instead of scanning billions of raw events.",
   "alternatives": [
-    {
-      "name": "Một bảng events rộng",
-      "description": "Lưu mọi loại sự kiện trong một bảng với cột nullable cho trường riêng theo loại, thay vì tách bảng page_views và conversions",
-      "tradeoff": "Schema đơn giản hơn, ít join hơn nhưng phí dung lượng cho cột null và truy vấn theo loại phải quét cả dòng không liên quan",
-      "valid": true
-    },
-    {
-      "name": "Event sourcing với materialized view",
-      "description": "Chỉ lưu sự kiện thô và suy ra phiên, page view, bảng tổng hợp bằng materialized view hoặc biến đổi phía sau",
-      "tradeoff": "Một nguồn sự thật duy nhất, linh hoạt hoàn toàn nhưng cần pipeline duy trì các bảng suy ra và tăng độ trễ khi đọc",
-      "valid": true
-    },
-    {
-      "name": "Tổng hợp theo giờ thay vì theo ngày",
-      "description": "Tạo hourly_aggregates với chiều giờ để báo cáo chi tiết hơn",
-      "tradeoff": "Bảng tổng hợp nhiều dòng gấp 24 lần nhưng theo dõi được xu hướng trong ngày mà không cần truy vấn sự kiện thô",
-      "valid": true
-    }
+   {
+    "name": "Single Wide Events Table",
+    "description": "Store all event types in one table with nullable columns for type-specific fields instead of separate page_views and conversions tables",
+    "tradeoff": "Simpler schema with fewer joins but wastes storage on null columns and makes type-specific queries scan irrelevant rows"
+   },
+   {
+    "name": "Event Sourcing with Materialized Views",
+    "description": "Store only raw events and derive sessions, page views, and aggregates as materialized views or downstream transformations",
+    "tradeoff": "Single source of truth with full flexibility but requires a pipeline to maintain derived tables and adds read latency"
+   },
+   {
+    "name": "Hourly Instead of Daily Aggregates",
+    "description": "Create hourly_aggregates with an hour dimension for finer-grained reporting",
+    "tradeoff": "24x more rows in the aggregate table but supports intra-day trending without querying raw events"
+   }
   ],
-  "editorial": "## Lời giải\n\n### Kiến trúc phân tầng\n\nSchema này theo mẫu phân tầng phổ biến trong phân tích:\n\n1. **Tầng thô**: bảng `events` ghi mọi thứ với trường JSON `properties` linh hoạt\n2. **Tầng làm giàu**: `page_views` và `conversions` tách các loại sự kiện cụ thể thành bảng có cấu trúc\n3. **Tầng tổng hợp**: `daily_aggregates` tính sẵn các chỉ số để dashboard truy vấn nhanh\n\n### Chia phiên\n\nPhiên được suy ra từ sự kiện thô theo khoảng 30 phút không hoạt động. Bảng `sessions` lưu các trường tính toán:\n- `duration_seconds` = `ended_at - started_at`\n- `page_count` = số page view khác nhau trong phiên\n- `entry_page` / `exit_page` = trang xem đầu tiên và cuối cùng\n\nCác trường denormalize này tránh các truy vấn window function tốn kém lúc đọc.\n\n### Hợp nhất định danh\n\n`users.anonymous_id` nối hành vi trước và sau khi đăng nhập. Trước khi người dùng đăng ký, sự kiện được theo dõi theo anonymous ID. Sau khi đăng nhập, anonymous ID được liên kết với user_id, hợp nhất lịch sử duyệt web.\n\n### Vì sao tách `page_views` khỏi `events`?\n\nPage view có metadata riêng (`referrer`, `load_time_ms`) không áp dụng cho các loại sự kiện khác. Lưu riêng cho phép phân tích hiệu năng trang hiệu quả mà không phải quét toàn bộ bảng events.\n\n### Bảng tổng hợp\n\n`daily_aggregates` không có khóa ngoại — nó là bảng tóm tắt đứng riêng. Trong production, một job pipeline tính lại bảng này hằng ngày. Dashboard truy vấn bảng này thay vì quét hàng tỷ sự kiện thô.",
-  "rules": {
-    "entities": [
-      {
-        "role": "users",
-        "description": "Định danh người dùng nối phiên ẩn danh và phiên đã xác thực",
-        "nameHints": ["users", "user", "visitors", "identities", "user_profiles"],
-        "columns": ["anonymous_id"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "sessions",
-        "description": "Nhóm sự kiện giới hạn bởi khoảng không hoạt động",
-        "nameHints": ["sessions", "session", "user_sessions", "visit_sessions"],
-        "columns": ["started_at", "ended_at"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "events",
-        "description": "Sự kiện clickstream thô với thuộc tính linh hoạt",
-        "nameHints": ["events", "event", "raw_events", "clickstream", "event_log"],
-        "columns": ["event_type", "timestamp"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "pages",
-        "description": "Bảng tra chuẩn hóa URL trang và nhóm trang",
-        "nameHints": ["pages", "page", "page_lookup", "urls", "page_catalog"],
-        "columns": ["url", "category"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "conversions",
-        "description": "Sự kiện chuyển đổi được theo dõi, liên kết với phiên để phân bổ",
-        "nameHints": ["conversions", "conversion", "goals", "conversion_events"],
-        "columns": ["conversion_type"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "daily_aggregates",
-        "description": "Chỉ số theo ngày tính sẵn cho hiệu năng dashboard",
-        "nameHints": [
-          "daily_aggregates",
-          "daily_stats",
-          "daily_metrics",
-          "daily_summary",
-          "agg_daily"
-        ],
-        "columns": ["event_date", "total_users", "total_sessions"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "sessions",
-        "to": "users",
-        "cardinality": "N:1",
-        "description": "Mỗi phiên thuộc về một người dùng"
-      },
-      {
-        "from": "events",
-        "to": "sessions",
-        "cardinality": "N:1",
-        "description": "Mỗi sự kiện thuộc về một phiên"
-      },
-      {
-        "from": "events",
-        "to": "users",
-        "cardinality": "N:1",
-        "description": "Mỗi sự kiện được gán cho một người dùng"
-      },
-      {
-        "from": "conversions",
-        "to": "sessions",
-        "cardinality": "N:1",
-        "description": "Mỗi chuyển đổi diễn ra trong một phiên"
-      },
-      {
-        "from": "conversions",
-        "to": "events",
-        "cardinality": "N:1",
-        "description": "Mỗi chuyển đổi được kích hoạt bởi một sự kiện"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "no_session_table",
-        "text": "Chỉ lưu dữ liệu phiên bên trong sự kiện mà không có thực thể sessions riêng",
-        "severity": "warning"
-      },
-      {
-        "id": "no_page_normalization",
-        "text": "Lưu URL đầy đủ ngay trên events thay vì chuẩn hóa vào bảng pages",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "page_views_table",
-        "text": "Tách page view khỏi sự kiện chung với metadata như load_time_ms và referrer",
-        "points": 10
-      },
-      {
-        "id": "identity_resolution",
-        "text": "Có anonymous_id trên users để nối định danh trước khi đăng nhập",
-        "points": 5
-      },
-      {
-        "id": "aggregate_table",
-        "text": "Có bảng tổng hợp theo ngày tính sẵn cho hiệu năng dashboard",
-        "points": 10
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "users",
-        "columns": [
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "anonymous_id",
-            "type": "STRING"
-          },
-          {
-            "name": "first_seen_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "last_seen_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "platform",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sessions",
-        "columns": [
-          {
-            "name": "session_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "started_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "ended_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "duration_seconds",
-            "type": "INT"
-          },
-          {
-            "name": "page_count",
-            "type": "INT"
-          },
-          {
-            "name": "entry_page",
-            "type": "STRING"
-          },
-          {
-            "name": "exit_page",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "pages",
-        "columns": [
-          {
-            "name": "page_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "url",
-            "type": "STRING"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          },
-          {
-            "name": "section",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "events",
-        "columns": [
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "session_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sessions.session_id"
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "event_type",
-            "type": "STRING"
-          },
-          {
-            "name": "event_name",
-            "type": "STRING"
-          },
-          {
-            "name": "page_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "pages.page_id"
-          },
-          {
-            "name": "properties",
-            "type": "STRING"
-          },
-          {
-            "name": "timestamp",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "page_views",
-        "columns": [
-          {
-            "name": "view_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "events.event_id"
-          },
-          {
-            "name": "page_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "pages.page_id"
-          },
-          {
-            "name": "session_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sessions.session_id"
-          },
-          {
-            "name": "referrer",
-            "type": "STRING"
-          },
-          {
-            "name": "load_time_ms",
-            "type": "INT"
-          },
-          {
-            "name": "timestamp",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "conversions",
-        "columns": [
-          {
-            "name": "conversion_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "session_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sessions.session_id"
-          },
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "events.event_id"
-          },
-          {
-            "name": "conversion_type",
-            "type": "STRING"
-          },
-          {
-            "name": "value",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "timestamp",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "daily_aggregates",
-        "columns": [
-          {
-            "name": "aggregate_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "event_date",
-            "type": "DATE"
-          },
-          {
-            "name": "total_users",
-            "type": "INT"
-          },
-          {
-            "name": "total_sessions",
-            "type": "INT"
-          },
-          {
-            "name": "total_events",
-            "type": "INT"
-          },
-          {
-            "name": "total_page_views",
-            "type": "INT"
-          },
-          {
-            "name": "total_conversions",
-            "type": "INT"
-          },
-          {
-            "name": "total_value",
-            "type": "DOUBLE"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "sessions.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "events.session_id",
-        "to": "sessions.session_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "events.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "events.page_id",
-        "to": "pages.page_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "page_views.event_id",
-        "to": "events.event_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "page_views.page_id",
-        "to": "pages.page_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "page_views.session_id",
-        "to": "sessions.session_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "conversions.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "conversions.session_id",
-        "to": "sessions.session_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "conversions.event_id",
-        "to": "events.event_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Clickstream Event Tracking",
-    "scenario": "## Clickstream Event Tracking\n\nYou are designing the analytics schema for a web product. The platform collects raw clickstream events and needs a schema that supports sessionization, conversion tracking, and aggregated reporting.\n\n### Requirements\n\n- Track **users** with both an anonymous ID (before login) and a user ID (after login)\n- Group events into **sessions** (a session ends after 30 minutes of inactivity)\n- Record raw **events** (clicks, form submissions, video plays, etc.) with a flexible `properties` field\n- Maintain a **pages** lookup table for URL normalization\n- Track **page views** as a specialized event type with additional metadata\n- Track **conversions** (sign-ups, purchases, upgrades) linked back to the session and triggering event\n- Maintain **daily aggregate** tables for dashboard performance\n\n### Business Questions This Schema Must Support\n\n1. Conversion funnel: what % of sessions that view the pricing page convert?\n2. Session duration distribution and pages-per-session metrics\n3. Attribution: which entry page leads to the most conversions?\n4. Daily/weekly active users and engagement trends\n5. Page load time analysis by page category\n\nDesign a schema that balances raw event granularity with query performance.",
-    "questions": [
-      "Conversion funnel — what percentage of sessions viewing the pricing page result in a conversion?",
-      "Session duration distribution and pages-per-session metrics",
-      "Attribution — which entry page leads to the most conversions?",
-      "Daily and weekly active users and engagement trends",
-      "Page load time analysis by page category"
-    ],
-    "constraints": [
-      "Sessions are defined by a 30-minute inactivity gap between events",
-      "Events must support a flexible properties field for varying event schemas",
-      "Page views are a specialized subset of events with additional metadata",
-      "Daily aggregates have no foreign keys — they are standalone summary tables"
-    ],
-    "hints": [
-      "The events table is the core fact table. Page views and conversions are specialized event types with extra fields.",
-      "The pages table normalizes URLs — instead of storing the full URL on every event, store a page_id foreign key.",
-      "daily_aggregates is a pre-computed summary table with no foreign keys. It trades normalization for query speed.",
-      "Sessions have denormalized fields (duration_seconds, page_count, entry_page, exit_page) computed from the underlying events.",
-      "Conversions link to both the session (for attribution) and the specific event (for understanding what triggered it).",
-      "The 'properties' column on events uses STRING type to store flexible JSON data — different event types have different attributes."
-    ],
-    "editorial": "## Solution\n\n### Layered Architecture\n\nThis schema follows a layered pattern common in analytics:\n\n1. **Raw layer**: `events` table captures everything with a flexible `properties` JSON field\n2. **Enriched layer**: `page_views` and `conversions` extract specific event types into structured tables\n3. **Aggregated layer**: `daily_aggregates` pre-computes metrics for fast dashboard queries\n\n### Sessionization\n\nSessions are derived from raw events using a 30-minute inactivity gap. The `sessions` table stores computed fields:\n- `duration_seconds` = `ended_at - started_at`\n- `page_count` = count of distinct page views in the session\n- `entry_page` / `exit_page` = first and last page viewed\n\nThese denormalized fields avoid expensive window function queries at read time.\n\n### Identity Resolution\n\n`users.anonymous_id` bridges pre-login and post-login behavior. Before a user signs up, events are tracked under their anonymous ID. After login, the anonymous ID is linked to a user_id, unifying the browsing history.\n\n### Why Separate `page_views` from `events`?\n\nPage views have unique metadata (`referrer`, `load_time_ms`) that doesn't apply to other event types. Storing them separately enables efficient page performance analysis without scanning the entire events table.\n\n### Aggregate Tables\n\n`daily_aggregates` has no foreign keys — it's a standalone summary. In production, a pipeline job recomputes this table daily. Dashboards query this table instead of scanning billions of raw events.",
-    "alternatives": [
-      {
-        "name": "Single Wide Events Table",
-        "description": "Store all event types in one table with nullable columns for type-specific fields instead of separate page_views and conversions tables",
-        "tradeoff": "Simpler schema with fewer joins but wastes storage on null columns and makes type-specific queries scan irrelevant rows"
-      },
-      {
-        "name": "Event Sourcing with Materialized Views",
-        "description": "Store only raw events and derive sessions, page views, and aggregates as materialized views or downstream transformations",
-        "tradeoff": "Single source of truth with full flexibility but requires a pipeline to maintain derived tables and adds read latency"
-      },
-      {
-        "name": "Hourly Instead of Daily Aggregates",
-        "description": "Create hourly_aggregates with an hour dimension for finer-grained reporting",
-        "tradeoff": "24x more rows in the aggregate table but supports intra-day trending without querying raw events"
-      }
-    ]
-  }
+  "entities": [
+   "User identity bridging anonymous and authenticated sessions",
+   "Groups of events bounded by inactivity windows",
+   "Raw clickstream events with flexible properties",
+   "Normalized lookup for page URLs and categories",
+   "Tracked conversion events linked to sessions for attribution",
+   "Pre-computed daily metrics for dashboard performance"
+  ],
+  "relationships": [
+   "Each session belongs to one user",
+   "Each event belongs to one session",
+   "Each event is attributed to one user",
+   "Each conversion occurs in one session",
+   "Each conversion is triggered by one event"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Storing session data only within events without a separate sessions entity",
+   "Storing full URLs inline on events instead of normalizing into a pages table"
+  ],
+  "bonus": [
+   "Separates page views from generic events with metadata like load_time_ms and referrer",
+   "Includes anonymous_id on users for pre-login identity stitching",
+   "Includes a pre-computed daily aggregates table for dashboard performance"
+  ]
+ }
 }

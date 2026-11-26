@@ -1,459 +1,531 @@
 {
-  "slug": "rel-marketplace-roles",
-  "title": "Người dùng vừa là người mua vừa là người bán",
-  "level": "Medium",
-  "topic": "Relationships",
-  "domain": "e-commerce",
-  "summary": "Thiết kế marketplace hai phía với một bảng users chung, đơn hàng có hai khóa ngoại buyer_id và seller_id cùng trỏ về users.",
-  "points": [],
-  "scenario": "## Người dùng vừa là người mua vừa là người bán\n\nMột marketplace hai phía (như eBay hay Etsy) cho phép bất kỳ người dùng nào vừa là người mua vừa là người bán. Một người dùng có thể đăng bán sản phẩm và cũng mua hàng từ người bán khác. Cùng một bảng users phục vụ cả hai vai trò. Giao dịch nối một người mua và một người bán, cả hai đều là người dùng.\n\nThách thức mô hình hóa là bảng orders có hai khóa ngoại tới cùng bảng users — một cho người mua và một cho người bán. Ngoài ra, người bán có hồ sơ với tên cửa hàng và điểm đánh giá mà người mua không cần, nhưng cả hai dùng chung thông tin xác thực và liên hệ.\n\n### Yêu cầu\n\n- Một bảng **users** duy nhất cho cả người mua và người bán\n- Một bảng **seller_profiles** cho dữ liệu riêng của người bán (tên cửa hàng, điểm đánh giá, v.v.)\n- **listings** do người bán tạo\n- **orders** nối buyer_id và seller_id, cả hai đều tham chiếu users\n- **reviews** người mua để lại cho người bán\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi đơn hàng mà một người dùng là người mua\n2. Mọi đơn hàng mà một người dùng là người bán\n3. Người dùng vừa mua vừa bán tích cực\n4. Điểm đánh giá và số lượt đánh giá của người bán\n5. Người bán có doanh thu cao nhất",
+ "slug": "rel-marketplace-roles",
+ "title": "Người dùng vừa là người mua vừa là người bán",
+ "level": "Medium",
+ "topic": "Relationships",
+ "domain": "e-commerce",
+ "summary": "Thiết kế marketplace hai phía với một bảng users chung, đơn hàng có hai khóa ngoại buyer_id và seller_id cùng trỏ về users.",
+ "points": [],
+ "scenario": "## Người dùng vừa là người mua vừa là người bán\n\nMột marketplace hai phía (như eBay hay Etsy) cho phép bất kỳ người dùng nào vừa là người mua vừa là người bán. Một người dùng có thể đăng bán sản phẩm và cũng mua hàng từ người bán khác. Cùng một bảng users phục vụ cả hai vai trò. Giao dịch nối một người mua và một người bán, cả hai đều là người dùng.\n\nThách thức mô hình hóa là bảng orders có hai khóa ngoại tới cùng bảng users — một cho người mua và một cho người bán. Ngoài ra, người bán có hồ sơ với tên cửa hàng và điểm đánh giá mà người mua không cần, nhưng cả hai dùng chung thông tin xác thực và liên hệ.\n\n### Yêu cầu\n\n- Một bảng **users** duy nhất cho cả người mua và người bán\n- Một bảng **seller_profiles** cho dữ liệu riêng của người bán (tên cửa hàng, điểm đánh giá, v.v.)\n- **listings** do người bán tạo\n- **orders** nối buyer_id và seller_id, cả hai đều tham chiếu users\n- **reviews** người mua để lại cho người bán\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi đơn hàng mà một người dùng là người mua\n2. Mọi đơn hàng mà một người dùng là người bán\n3. Người dùng vừa mua vừa bán tích cực\n4. Điểm đánh giá và số lượt đánh giá của người bán\n5. Người bán có doanh thu cao nhất",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Mọi đơn hàng mà một người dùng là người mua",
+   "concepts": [
+    "orders.buyer_id",
+    "users.user_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Mọi đơn hàng mà một người dùng là người bán",
+   "concepts": [
+    "orders.seller_id",
+    "users.user_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Người dùng vừa mua vừa bán tích cực",
+   "concepts": [
+    "orders.buyer_id",
+    "orders.seller_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Điểm đánh giá và số lượt đánh giá của người bán",
+   "concepts": [
+    "reviews.seller_id",
+    "reviews.rating"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Người bán có doanh thu cao nhất",
+   "concepts": [
+    "orders.seller_id",
+    "orders.total_amount"
+   ]
+  }
+ ],
+ "constraints": [
+  "Người dùng không được mua chính listing của mình",
+  "Cả buyer_id và seller_id đều tham chiếu cùng bảng users",
+  "Hồ sơ người bán là tùy chọn — không phải người dùng nào cũng có",
+  "Đánh giá do người mua để lại cho người bán trên đơn đã hoàn thành"
+ ],
+ "hints": [
+  "Điểm mấu chốt: cả buyer_id và seller_id trên orders đều trỏ tới cùng bảng users. Hai FK tới một bảng.",
+  "Hồ sơ người bán là tùy chọn — không phải ai cũng bán. Mô hình hóa nó thành bảng riêng với FK 1:1 tới users.",
+  "Khi join orders với users, bạn cần alias bảng users hai lần: một lần cho join người mua, một lần cho join người bán.",
+  "Để tìm người dùng vừa mua vừa bán: INTERSECT những người xuất hiện ở buyer_id với những người xuất hiện ở seller_id.",
+  "Danh mục dùng parent_category_id tự tham chiếu để phân loại sản phẩm theo cấp bậc."
+ ],
+ "alternatives": [
+  {
+   "name": "Tách bảng buyers và sellers",
+   "description": "Tạo hai bảng buyers và sellers riêng thay vì một bảng users chung",
+   "tradeoff": "Phá vỡ mô hình marketplace — người vừa mua vừa bán sẽ phải có tài khoản ở cả hai bảng",
+   "valid": false
+  },
+  {
+   "name": "Bảng users theo vai trò",
+   "description": "Thêm bảng nối user_roles (user_id, role) để ghi rõ người dùng giữ những vai trò nào",
+   "tradeoff": "Truy vấn theo vai trò dễ hơn nhưng phức tạp thêm — trong marketplace, vai trò được ngầm suy ra từ hành vi (có listing → người bán, có đơn mua → người mua)",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này mô hình hóa một marketplace hai phía nơi bất kỳ người dùng nào cũng có thể vừa mua vừa bán.\n\n### Một bảng users duy nhất\n\nQuyết định thiết kế quan trọng nhất: một bảng users cho tất cả. Tách người mua và người bán thành hai bảng sẽ buộc người làm cả hai việc phải có hai tài khoản với dữ liệu xác thực và liên hệ trùng lặp. Ở một marketplace như eBay, ai cũng có thể bán — vai trò nằm ở hành vi, không nằm ở cấu trúc.\n\n### Hai FK tới cùng một bảng\n\nBảng orders có cả buyer_id lẫn seller_id, cả hai cùng tham chiếu users.user_id. Đây là một mẫu đã được dùng rộng rãi. Khi truy vấn, hãy alias bảng users: `JOIN users AS buyer ON orders.buyer_id = buyer.user_id JOIN users AS seller ON orders.seller_id = seller.user_id`.\n\n### Hồ sơ người bán\n\nDữ liệu riêng của người bán (tên cửa hàng, điểm đánh giá) nằm trong bảng seller_profiles riêng với FK 1:1 tới users. Cách này tránh làm rối bảng users bằng các cột người bán nullable cho phần lớn người dùng không bao giờ bán.",
+ "rules": {
+  "entities": [
+   {
+    "role": "users",
+    "description": "Bảng người dùng chung cho cả người mua và người bán",
+    "nameHints": [
+     "users",
+     "user",
+     "accounts",
+     "members",
+     "marketplace_users"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "seller_profiles",
+    "description": "Dữ liệu hồ sơ riêng của người bán",
+    "nameHints": [
+     "seller_profiles",
+     "seller_profile",
+     "shops",
+     "storefronts",
+     "seller_info"
+    ],
+    "columns": [
+     "shop_name"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "listings",
+    "description": "Sản phẩm người bán đăng bán",
+    "nameHints": [
+     "listings",
+     "listing",
+     "products",
+     "items_for_sale",
+     "marketplace_items"
+    ],
+    "columns": [
+     "title",
+     "price"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "orders",
+    "description": "Đơn mua hàng nối người mua và người bán",
+    "nameHints": [
+     "orders",
+     "order",
+     "purchases",
+     "transactions",
+     "sales"
+    ],
+    "columns": [
+     "total_amount"
+    ],
+    "minForeignKeys": 2
+   }
+  ],
+  "relationships": [
+   {
+    "from": "orders",
+    "to": "users",
+    "cardinality": "N:1",
+    "description": "Đơn hàng tham chiếu người mua (user)"
+   },
+   {
+    "from": "orders",
+    "to": "users",
+    "cardinality": "N:1",
+    "description": "Đơn hàng tham chiếu người bán (user)"
+   },
+   {
+    "from": "listings",
+    "to": "users",
+    "cardinality": "N:1",
+    "description": "Listing do người bán (user) tạo"
+   },
+   {
+    "from": "seller_profiles",
+    "to": "users",
+    "cardinality": "1:1",
+    "description": "Hồ sơ người bán thuộc về một người dùng"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "separate_buyer_seller_tables",
+    "text": "Người mua và người bán phải nằm trong cùng bảng users, không phải hai bảng riêng",
+    "severity": "warning"
+   },
+   {
+    "id": "role_column",
+    "text": "Tránh một cột 'role' duy nhất khiến người dùng chỉ có thể là người mua hoặc chỉ là người bán",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "reviews_table",
+    "text": "Có bảng reviews cho phản hồi từ người mua tới người bán",
+    "points": 5
+   },
+   {
+    "id": "listing_categories",
+    "text": "Listing tham chiếu bảng categories để tổ chức",
+    "points": 5
+   },
+   {
+    "id": "self_purchase_check",
+    "text": "Có ràng buộc hoặc ghi chú buyer_id != seller_id trên orders",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "users",
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "registered_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "seller_profiles",
+    "columns": [
+     {
+      "name": "profile_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "shop_name",
+      "type": "STRING"
+     },
+     {
+      "name": "description",
+      "type": "STRING"
+     },
+     {
+      "name": "avg_rating",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "total_sales",
+      "type": "INT"
+     },
+     {
+      "name": "verified_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "categories",
+    "columns": [
+     {
+      "name": "category_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "parent_category_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "categories.category_id"
+     }
+    ]
+   },
+   {
+    "name": "listings",
+    "columns": [
+     {
+      "name": "listing_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "seller_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "category_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "categories.category_id"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "description",
+      "type": "STRING"
+     },
+     {
+      "name": "price",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     },
+     {
+      "name": "listed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "orders",
+    "columns": [
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "listing_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "listings.listing_id"
+     },
+     {
+      "name": "buyer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "seller_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "total_amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     },
+     {
+      "name": "ordered_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "reviews",
+    "columns": [
+     {
+      "name": "review_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "orders.order_id"
+     },
+     {
+      "name": "buyer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "seller_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "rating",
+      "type": "INT"
+     },
+     {
+      "name": "comment",
+      "type": "STRING"
+     },
+     {
+      "name": "reviewed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "seller_profiles.user_id",
+    "to": "users.user_id",
+    "cardinality": "1:1"
+   },
+   {
+    "from": "listings.seller_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "listings.category_id",
+    "to": "categories.category_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "categories.parent_category_id",
+    "to": "categories.category_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "orders.listing_id",
+    "to": "listings.listing_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "orders.buyer_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "orders.seller_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "reviews.order_id",
+    "to": "orders.order_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "reviews.buyer_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "reviews.seller_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Users as Both Buyers and Sellers",
+  "scenario": "## Users as Both Buyers and Sellers\n\nA two-sided marketplace (like eBay or Etsy) allows any user to be both a buyer and a seller. A user can list products for sale and also purchase from other sellers. The same users table serves both roles. Transactions connect a buyer and a seller, both of whom are users.\n\nThe modeling challenge is that the orders table has two foreign keys to the same users table — one for the buyer and one for the seller. Additionally, sellers have profiles with shop names and ratings that buyers don't need, but both share the same authentication and contact info.\n\n### Requirements\n\n- Single **users** table for both buyers and sellers\n- A **seller_profiles** table for seller-specific data (shop name, rating, etc.)\n- **listings** created by sellers\n- **orders** connecting a buyer_id and a seller_id, both referencing users\n- **reviews** that buyers leave for sellers\n\n### Business Questions This Schema Must Support\n\n1. All orders where a user was the buyer\n2. All orders where a user was the seller\n3. Users who are both active buyers and sellers\n4. Seller ratings and review counts\n5. Top sellers by revenue",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Mọi đơn hàng mà một người dùng là người mua",
-      "concepts": ["orders.buyer_id", "users.user_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Mọi đơn hàng mà một người dùng là người bán",
-      "concepts": ["orders.seller_id", "users.user_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Người dùng vừa mua vừa bán tích cực",
-      "concepts": ["orders.buyer_id", "orders.seller_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Điểm đánh giá và số lượt đánh giá của người bán",
-      "concepts": ["reviews.seller_id", "reviews.rating"]
-    },
-    {
-      "id": "bq5",
-      "text": "Người bán có doanh thu cao nhất",
-      "concepts": ["orders.seller_id", "orders.total_amount"]
-    }
+   "All orders where a user was the buyer",
+   "All orders where a user was the seller",
+   "Users who are both active buyers and sellers",
+   "Seller ratings and review counts",
+   "Top sellers by revenue"
   ],
   "constraints": [
-    "Người dùng không được mua chính listing của mình",
-    "Cả buyer_id và seller_id đều tham chiếu cùng bảng users",
-    "Hồ sơ người bán là tùy chọn — không phải người dùng nào cũng có",
-    "Đánh giá do người mua để lại cho người bán trên đơn đã hoàn thành"
+   "A user cannot buy their own listing",
+   "Both buyer_id and seller_id reference the same users table",
+   "Seller profile is optional — not all users have one",
+   "Reviews are left by buyers for sellers on completed orders"
   ],
   "hints": [
-    "Điểm mấu chốt: cả buyer_id và seller_id trên orders đều trỏ tới cùng bảng users. Hai FK tới một bảng.",
-    "Hồ sơ người bán là tùy chọn — không phải ai cũng bán. Mô hình hóa nó thành bảng riêng với FK 1:1 tới users.",
-    "Khi join orders với users, bạn cần alias bảng users hai lần: một lần cho join người mua, một lần cho join người bán.",
-    "Để tìm người dùng vừa mua vừa bán: INTERSECT những người xuất hiện ở buyer_id với những người xuất hiện ở seller_id.",
-    "Danh mục dùng parent_category_id tự tham chiếu để phân loại sản phẩm theo cấp bậc."
+   "The core insight: both buyer_id and seller_id on orders point to the same users table. Two FKs to one table.",
+   "A seller profile is optional — not every user sells. Model it as a separate table with a 1:1 FK to users.",
+   "When joining orders to users, you need to alias the users table twice: once for the buyer join, once for the seller join.",
+   "To find users who are both buyers and sellers: INTERSECT users who appear as buyer_id with users who appear as seller_id.",
+   "Categories use a self-referencing parent_category_id for hierarchical product categorization."
   ],
+  "editorial": "## Solution\n\nThis schema models a two-sided marketplace where any user can be both buyer and seller.\n\n### Single Users Table\n\nThe most critical design decision: one users table for everyone. Separating buyers and sellers into different tables would force users who do both to have two accounts with duplicated authentication and contact data. In a marketplace like eBay, any user can sell — the role is behavioral, not structural.\n\n### Two FKs to Same Table\n\nThe orders table has both buyer_id and seller_id, both referencing users.user_id. This is a well-established pattern. When querying, alias the users table: `JOIN users AS buyer ON orders.buyer_id = buyer.user_id JOIN users AS seller ON orders.seller_id = seller.user_id`.\n\n### Seller Profiles\n\nSeller-specific data (shop name, rating) lives in a separate seller_profiles table with a 1:1 FK to users. This avoids cluttering the users table with nullable seller columns for the majority of users who never sell.",
   "alternatives": [
-    {
-      "name": "Tách bảng buyers và sellers",
-      "description": "Tạo hai bảng buyers và sellers riêng thay vì một bảng users chung",
-      "tradeoff": "Phá vỡ mô hình marketplace — người vừa mua vừa bán sẽ phải có tài khoản ở cả hai bảng",
-      "valid": false
-    },
-    {
-      "name": "Bảng users theo vai trò",
-      "description": "Thêm bảng nối user_roles (user_id, role) để ghi rõ người dùng giữ những vai trò nào",
-      "tradeoff": "Truy vấn theo vai trò dễ hơn nhưng phức tạp thêm — trong marketplace, vai trò được ngầm suy ra từ hành vi (có listing → người bán, có đơn mua → người mua)",
-      "valid": true
-    }
+   {
+    "name": "Separate Buyers and Sellers Tables",
+    "description": "Create separate buyers and sellers tables instead of a unified users table",
+    "tradeoff": "Breaks the marketplace model — users who are both buyers and sellers would need accounts in both tables"
+   },
+   {
+    "name": "Role-Based Users Table",
+    "description": "Add a user_roles junction table (user_id, role) to explicitly track which roles a user holds",
+    "tradeoff": "Makes role queries easier but adds complexity — in a marketplace, role is implicit from behavior (has listings → seller, has orders → buyer)"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này mô hình hóa một marketplace hai phía nơi bất kỳ người dùng nào cũng có thể vừa mua vừa bán.\n\n### Một bảng users duy nhất\n\nQuyết định thiết kế quan trọng nhất: một bảng users cho tất cả. Tách người mua và người bán thành hai bảng sẽ buộc người làm cả hai việc phải có hai tài khoản với dữ liệu xác thực và liên hệ trùng lặp. Ở một marketplace như eBay, ai cũng có thể bán — vai trò nằm ở hành vi, không nằm ở cấu trúc.\n\n### Hai FK tới cùng một bảng\n\nBảng orders có cả buyer_id lẫn seller_id, cả hai cùng tham chiếu users.user_id. Đây là một mẫu đã được dùng rộng rãi. Khi truy vấn, hãy alias bảng users: `JOIN users AS buyer ON orders.buyer_id = buyer.user_id JOIN users AS seller ON orders.seller_id = seller.user_id`.\n\n### Hồ sơ người bán\n\nDữ liệu riêng của người bán (tên cửa hàng, điểm đánh giá) nằm trong bảng seller_profiles riêng với FK 1:1 tới users. Cách này tránh làm rối bảng users bằng các cột người bán nullable cho phần lớn người dùng không bao giờ bán.",
-  "rules": {
-    "entities": [
-      {
-        "role": "users",
-        "description": "Bảng người dùng chung cho cả người mua và người bán",
-        "nameHints": ["users", "user", "accounts", "members", "marketplace_users"],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "seller_profiles",
-        "description": "Dữ liệu hồ sơ riêng của người bán",
-        "nameHints": ["seller_profiles", "seller_profile", "shops", "storefronts", "seller_info"],
-        "columns": ["shop_name"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "listings",
-        "description": "Sản phẩm người bán đăng bán",
-        "nameHints": ["listings", "listing", "products", "items_for_sale", "marketplace_items"],
-        "columns": ["title", "price"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "orders",
-        "description": "Đơn mua hàng nối người mua và người bán",
-        "nameHints": ["orders", "order", "purchases", "transactions", "sales"],
-        "columns": ["total_amount"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "orders",
-        "to": "users",
-        "cardinality": "N:1",
-        "description": "Đơn hàng tham chiếu người mua (user)"
-      },
-      {
-        "from": "orders",
-        "to": "users",
-        "cardinality": "N:1",
-        "description": "Đơn hàng tham chiếu người bán (user)"
-      },
-      {
-        "from": "listings",
-        "to": "users",
-        "cardinality": "N:1",
-        "description": "Listing do người bán (user) tạo"
-      },
-      {
-        "from": "seller_profiles",
-        "to": "users",
-        "cardinality": "1:1",
-        "description": "Hồ sơ người bán thuộc về một người dùng"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "separate_buyer_seller_tables",
-        "text": "Người mua và người bán phải nằm trong cùng bảng users, không phải hai bảng riêng",
-        "severity": "warning"
-      },
-      {
-        "id": "role_column",
-        "text": "Tránh một cột 'role' duy nhất khiến người dùng chỉ có thể là người mua hoặc chỉ là người bán",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "reviews_table",
-        "text": "Có bảng reviews cho phản hồi từ người mua tới người bán",
-        "points": 5
-      },
-      {
-        "id": "listing_categories",
-        "text": "Listing tham chiếu bảng categories để tổ chức",
-        "points": 5
-      },
-      {
-        "id": "self_purchase_check",
-        "text": "Có ràng buộc hoặc ghi chú buyer_id != seller_id trên orders",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "users",
-        "columns": [
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "registered_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "seller_profiles",
-        "columns": [
-          {
-            "name": "profile_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "shop_name",
-            "type": "STRING"
-          },
-          {
-            "name": "description",
-            "type": "STRING"
-          },
-          {
-            "name": "avg_rating",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "total_sales",
-            "type": "INT"
-          },
-          {
-            "name": "verified_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "categories",
-        "columns": [
-          {
-            "name": "category_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "parent_category_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "categories.category_id"
-          }
-        ]
-      },
-      {
-        "name": "listings",
-        "columns": [
-          {
-            "name": "listing_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "seller_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "category_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "categories.category_id"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "description",
-            "type": "STRING"
-          },
-          {
-            "name": "price",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          },
-          {
-            "name": "listed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "orders",
-        "columns": [
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "listing_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "listings.listing_id"
-          },
-          {
-            "name": "buyer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "seller_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "total_amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          },
-          {
-            "name": "ordered_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "reviews",
-        "columns": [
-          {
-            "name": "review_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "orders.order_id"
-          },
-          {
-            "name": "buyer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "seller_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "rating",
-            "type": "INT"
-          },
-          {
-            "name": "comment",
-            "type": "STRING"
-          },
-          {
-            "name": "reviewed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "seller_profiles.user_id",
-        "to": "users.user_id",
-        "cardinality": "1:1"
-      },
-      {
-        "from": "listings.seller_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "listings.category_id",
-        "to": "categories.category_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "categories.parent_category_id",
-        "to": "categories.category_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "orders.listing_id",
-        "to": "listings.listing_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "orders.buyer_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "orders.seller_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "reviews.order_id",
-        "to": "orders.order_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "reviews.buyer_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "reviews.seller_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Users as Both Buyers and Sellers",
-    "scenario": "## Users as Both Buyers and Sellers\n\nA two-sided marketplace (like eBay or Etsy) allows any user to be both a buyer and a seller. A user can list products for sale and also purchase from other sellers. The same users table serves both roles. Transactions connect a buyer and a seller, both of whom are users.\n\nThe modeling challenge is that the orders table has two foreign keys to the same users table — one for the buyer and one for the seller. Additionally, sellers have profiles with shop names and ratings that buyers don't need, but both share the same authentication and contact info.\n\n### Requirements\n\n- Single **users** table for both buyers and sellers\n- A **seller_profiles** table for seller-specific data (shop name, rating, etc.)\n- **listings** created by sellers\n- **orders** connecting a buyer_id and a seller_id, both referencing users\n- **reviews** that buyers leave for sellers\n\n### Business Questions This Schema Must Support\n\n1. All orders where a user was the buyer\n2. All orders where a user was the seller\n3. Users who are both active buyers and sellers\n4. Seller ratings and review counts\n5. Top sellers by revenue",
-    "questions": [
-      "All orders where a user was the buyer",
-      "All orders where a user was the seller",
-      "Users who are both active buyers and sellers",
-      "Seller ratings and review counts",
-      "Top sellers by revenue"
-    ],
-    "constraints": [
-      "A user cannot buy their own listing",
-      "Both buyer_id and seller_id reference the same users table",
-      "Seller profile is optional — not all users have one",
-      "Reviews are left by buyers for sellers on completed orders"
-    ],
-    "hints": [
-      "The core insight: both buyer_id and seller_id on orders point to the same users table. Two FKs to one table.",
-      "A seller profile is optional — not every user sells. Model it as a separate table with a 1:1 FK to users.",
-      "When joining orders to users, you need to alias the users table twice: once for the buyer join, once for the seller join.",
-      "To find users who are both buyers and sellers: INTERSECT users who appear as buyer_id with users who appear as seller_id.",
-      "Categories use a self-referencing parent_category_id for hierarchical product categorization."
-    ],
-    "editorial": "## Solution\n\nThis schema models a two-sided marketplace where any user can be both buyer and seller.\n\n### Single Users Table\n\nThe most critical design decision: one users table for everyone. Separating buyers and sellers into different tables would force users who do both to have two accounts with duplicated authentication and contact data. In a marketplace like eBay, any user can sell — the role is behavioral, not structural.\n\n### Two FKs to Same Table\n\nThe orders table has both buyer_id and seller_id, both referencing users.user_id. This is a well-established pattern. When querying, alias the users table: `JOIN users AS buyer ON orders.buyer_id = buyer.user_id JOIN users AS seller ON orders.seller_id = seller.user_id`.\n\n### Seller Profiles\n\nSeller-specific data (shop name, rating) lives in a separate seller_profiles table with a 1:1 FK to users. This avoids cluttering the users table with nullable seller columns for the majority of users who never sell.",
-    "alternatives": [
-      {
-        "name": "Separate Buyers and Sellers Tables",
-        "description": "Create separate buyers and sellers tables instead of a unified users table",
-        "tradeoff": "Breaks the marketplace model — users who are both buyers and sellers would need accounts in both tables"
-      },
-      {
-        "name": "Role-Based Users Table",
-        "description": "Add a user_roles junction table (user_id, role) to explicitly track which roles a user holds",
-        "tradeoff": "Makes role queries easier but adds complexity — in a marketplace, role is implicit from behavior (has listings → seller, has orders → buyer)"
-      }
-    ]
-  }
+  "entities": [
+   "Unified user table for both buyers and sellers",
+   "Seller-specific profile data",
+   "Products listed for sale by sellers",
+   "Purchase orders connecting buyers and sellers"
+  ],
+  "relationships": [
+   "Order references buyer (user)",
+   "Order references seller (user)",
+   "Listing created by seller (user)",
+   "Seller profile belongs to one user"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Buyers and sellers should be in the same users table, not separate tables",
+   "Avoid a single 'role' column that restricts a user to only buyer or only seller"
+  ],
+  "bonus": [
+   "Includes a reviews table for buyer-to-seller feedback",
+   "Listings reference a categories table for organization",
+   "Constraint or note that buyer_id != seller_id on orders"
+  ]
+ }
 }

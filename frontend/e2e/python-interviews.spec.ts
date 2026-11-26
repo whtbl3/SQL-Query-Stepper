@@ -40,13 +40,13 @@ test("a Python problem runs, fails a hidden test, then passes", async ({ page })
   await write(
     "nums = list(map(int, input().split()))\ntarget = int(input())\nseen = {}\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        print(seen[target - x], i)\n        break\n    seen[x] = i\n",
   );
+  // Run takes the example's input itself: nothing to type (2026-11-15).
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  const line = page.getByRole("textbox", { name: "Type a line for input()" });
-  await line.fill("2 7 11 15", { timeout: 120_000 });
-  await line.press("Enter");
-  await page.getByRole("textbox", { name: "Type a line for input()" }).fill("9");
-  await page.getByRole("textbox", { name: "Type a line for input()" }).press("Enter");
-  await expect(page.locator(".python-run")).toContainText("0 1");
+  await expect(page.getByRole("textbox", { name: "Type a line for input()" })).toHaveCount(0);
+  await expect(page.locator(".py-example-run")).toContainText("Matches the expected output", {
+    timeout: 120_000,
+  });
+  await expect(page.locator(".py-example-run")).toContainText("0 1");
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.locator(".python-result-head")).toContainText("Accepted");
   await page.screenshot({ path: "test-results/python-interviews-problem.png", fullPage: false });

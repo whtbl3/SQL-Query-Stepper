@@ -1,614 +1,670 @@
 {
-  "slug": "vault-healthcare-integration",
-  "title": "Dữ liệu bệnh nhân từ nhiều bệnh viện",
-  "level": "Hard",
-  "topic": "Data Vault",
-  "domain": "healthcare",
-  "summary": "Data Vault cho mạng trao đổi thông tin y tế: hợp nhất định danh bệnh nhân giữa bốn bệnh viện mà vẫn giữ nguồn gốc dữ liệu.",
-  "points": [],
-  "scenario": "## Dữ liệu bệnh nhân từ nhiều bệnh viện\n\nBạn đang xây dựng một Data Vault cho một mạng trao đổi thông tin y tế (HIE) tích hợp dữ liệu bệnh nhân từ bốn bệnh viện. Mỗi bệnh viện có hệ thống EHR riêng với ID bệnh nhân, hệ mã hóa và định dạng dữ liệu khác nhau. Bệnh nhân có thể khám ở nhiều bệnh viện, và HIE phải hợp nhất hồ sơ của họ trong khi vẫn giữ chi tiết lâm sàng riêng của từng nguồn.\n\nThách thức là hợp nhất định danh bệnh nhân — cùng một bệnh nhân có thể xuất hiện thành nhiều bản ghi khác nhau ở các bệnh viện. HIE dùng một master patient index (MPI) để khớp bệnh nhân theo xác suất. Đội dữ liệu lâm sàng cần dựng hồ sơ bệnh nhân hợp nhất để phối hợp điều trị, đồng thời giữ nguồn gốc dữ liệu chặt chẽ để tuân thủ HIPAA.\n\n### Yêu cầu\n\n- **Hub** cho bệnh nhân, bác sĩ (provider) và chẩn đoán\n- **Satellite theo từng bệnh viện** cho thông tin nhân khẩu và dữ liệu lâm sàng của bệnh nhân\n- **Link** cho lượt khám bệnh nhân–bác sĩ và việc gán chẩn đoán cho bệnh nhân\n- Một **same-as link** để hợp nhất định danh bệnh nhân giữa các bệnh viện\n- Nguồn gốc đầy đủ: load_date, record_source, hash_diff\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hồ sơ bệnh nhân hợp nhất, gộp dữ liệu từ mọi bệnh viện\n2. Các khớp định danh bệnh nhân kèm điểm tin cậy\n3. Lịch sử khám của một bệnh nhân ở nhiều bệnh viện\n4. Chẩn đoán phổ biến nhất theo bệnh viện\n5. Độ đầy đủ dữ liệu theo từng nguồn bệnh viện",
+ "slug": "vault-healthcare-integration",
+ "title": "Dữ liệu bệnh nhân từ nhiều bệnh viện",
+ "level": "Hard",
+ "topic": "Data Vault",
+ "domain": "healthcare",
+ "summary": "Data Vault cho mạng trao đổi thông tin y tế: hợp nhất định danh bệnh nhân giữa bốn bệnh viện mà vẫn giữ nguồn gốc dữ liệu.",
+ "points": [],
+ "scenario": "## Dữ liệu bệnh nhân từ nhiều bệnh viện\n\nBạn đang xây dựng một Data Vault cho một mạng trao đổi thông tin y tế (HIE) tích hợp dữ liệu bệnh nhân từ bốn bệnh viện. Mỗi bệnh viện có hệ thống EHR riêng với ID bệnh nhân, hệ mã hóa và định dạng dữ liệu khác nhau. Bệnh nhân có thể khám ở nhiều bệnh viện, và HIE phải hợp nhất hồ sơ của họ trong khi vẫn giữ chi tiết lâm sàng riêng của từng nguồn.\n\nThách thức là hợp nhất định danh bệnh nhân — cùng một bệnh nhân có thể xuất hiện thành nhiều bản ghi khác nhau ở các bệnh viện. HIE dùng một master patient index (MPI) để khớp bệnh nhân theo xác suất. Đội dữ liệu lâm sàng cần dựng hồ sơ bệnh nhân hợp nhất để phối hợp điều trị, đồng thời giữ nguồn gốc dữ liệu chặt chẽ để tuân thủ HIPAA.\n\n### Yêu cầu\n\n- **Hub** cho bệnh nhân, bác sĩ (provider) và chẩn đoán\n- **Satellite theo từng bệnh viện** cho thông tin nhân khẩu và dữ liệu lâm sàng của bệnh nhân\n- **Link** cho lượt khám bệnh nhân–bác sĩ và việc gán chẩn đoán cho bệnh nhân\n- Một **same-as link** để hợp nhất định danh bệnh nhân giữa các bệnh viện\n- Nguồn gốc đầy đủ: load_date, record_source, hash_diff\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hồ sơ bệnh nhân hợp nhất, gộp dữ liệu từ mọi bệnh viện\n2. Các khớp định danh bệnh nhân kèm điểm tin cậy\n3. Lịch sử khám của một bệnh nhân ở nhiều bệnh viện\n4. Chẩn đoán phổ biến nhất theo bệnh viện\n5. Độ đầy đủ dữ liệu theo từng nguồn bệnh viện",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Hồ sơ bệnh nhân hợp nhất từ mọi bệnh viện",
+   "concepts": [
+    "hub_patient.patient_hash_key",
+    "sat_patient_hospital_a.name"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Khớp định danh bệnh nhân kèm độ tin cậy",
+   "concepts": [
+    "link_same_as_patient.patient_hash_key_1",
+    "link_same_as_patient.match_confidence"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Lịch sử khám ở nhiều bệnh viện",
+   "concepts": [
+    "link_encounter.patient_hash_key",
+    "link_encounter.provider_hash_key",
+    "link_encounter.record_source"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Chẩn đoán phổ biến nhất theo bệnh viện",
+   "concepts": [
+    "link_patient_diagnosis.diagnosis_hash_key",
+    "link_patient_diagnosis.record_source"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Độ đầy đủ dữ liệu theo từng nguồn bệnh viện",
+   "concepts": [
+    "sat_patient_hospital_a.load_date",
+    "sat_patient_hospital_b.load_date"
+   ]
+  }
+ ],
+ "constraints": [
+  "Mọi bảng chỉ ghi thêm để đáp ứng kiểm toán HIPAA",
+  "Mỗi bệnh viện có satellite riêng trên hub bệnh nhân",
+  "Same-as link có match_confidence cho việc khớp theo xác suất",
+  "load_date và record_source bắt buộc trên mọi bảng"
+ ],
+ "hints": [
+  "Dữ liệu bệnh nhân của mỗi bệnh viện có satellite riêng. Bệnh viện A có thể có số điện thoại nhưng không có bảo hiểm; bệnh viện B có bảo hiểm nhưng không có số điện thoại.",
+  "Same-as link ghi lại các khớp theo xác suất. Độ tin cậy 0.95 nghĩa là ta chắc 95% hai bản ghi hub này là cùng một bệnh nhân.",
+  "Bác sĩ dùng NPI (National Provider Identifier) làm business key — đây là mã định danh duy nhất chuẩn cho nhân viên y tế ở Mỹ.",
+  "link_patient_diagnosis có encounter_hash_key để đặt chẩn đoán vào ngữ cảnh lượt khám nó được gán.",
+  "Satellite trên link (sat_encounter) thêm chi tiết mô tả cho quan hệ, như loại lượt khám và lý do khám chính."
+ ],
+ "alternatives": [
+  {
+   "name": "Master Data Management",
+   "description": "Tạo một golden record duy nhất cho bệnh nhân bằng cách gộp và khử trùng lặp giữa các nguồn",
+   "tradeoff": "Truy vấn phía sau gọn hơn nhưng mất dữ liệu riêng của từng nguồn và nguồn gốc",
+   "valid": true
+  },
+  {
+   "name": "Operational Data Store",
+   "description": "Xây một ODS chuẩn hóa mọi nguồn về một schema chung ngay từ đầu",
+   "tradeoff": "Truy vấn nhanh hơn nhưng phải biến đổi trước, có thể mất các sắc thái riêng của nguồn",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nData Vault này tích hợp dữ liệu bệnh nhân từ nhiều bệnh viện trong khi giữ đầy đủ nguồn gốc để tuân thủ HIPAA.\n\n### Thách thức định danh bệnh nhân\n\nCùng một bệnh nhân khám ở hai bệnh viện sẽ có hai MRN (Medical Record Number) khác nhau. hub_patient lưu cả hai MRN, và same-as link ghi lại khi MPI khớp chúng với nhau. Cột match_method ghi lại thuật toán đã dùng (khớp chính xác SSN, khớp xác suất theo tên + ngày sinh, v.v.).\n\n### Satellite theo từng bệnh viện\n\nMỗi bệnh viện có satellite riêng vì họ thu thập những thuộc tính khác nhau với độ đầy đủ khác nhau. Bệnh viện A có thể có số điện thoại của 90% bệnh nhân; bệnh viện B có thể có mã bảo hiểm của 95%. Tách riêng giúp giữ thông tin chất lượng ở cấp nguồn này.\n\n### Satellite trên link\n\n`sat_encounter` gắn vào `link_encounter` — đây là mẫu Data Vault để thêm thuộc tính mô tả cho quan hệ. Link lượt khám ghi lại ai khám cho ai và khi nào; satellite lượt khám thêm chi tiết lâm sàng như lý do khám chính và loại lượt khám.",
+ "rules": {
+  "entities": [
+   {
+    "role": "hub_patient",
+    "description": "Hub bệnh nhân với hash key và MRN của từng bệnh viện",
+    "nameHints": [
+     "hub_patient",
+     "h_patient",
+     "hub_patients",
+     "patient_hub"
+    ],
+    "columns": [
+     "patient_hash_key",
+     "load_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "hub_provider",
+    "description": "Hub bác sĩ",
+    "nameHints": [
+     "hub_provider",
+     "h_provider",
+     "hub_providers",
+     "provider_hub",
+     "hub_doctor"
+    ],
+    "columns": [
+     "provider_hash_key",
+     "load_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "sat_patient_hospital_a",
+    "description": "Thuộc tính bệnh nhân từ bệnh viện A",
+    "nameHints": [
+     "sat_patient_hospital_a",
+     "s_patient_ha",
+     "sat_patient_hosp_a",
+     "sat_patient_source_a"
+    ],
+    "columns": [
+     "name",
+     "load_date",
+     "record_source"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "link_encounter",
+    "description": "Link giữa bệnh nhân và bác sĩ cho các lượt khám",
+    "nameHints": [
+     "link_encounter",
+     "l_encounter",
+     "link_encounters",
+     "encounter_link",
+     "link_visit"
+    ],
+    "columns": [
+     "load_date"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "link_same_as_patient",
+    "description": "Same-as link để hợp nhất định danh bệnh nhân",
+    "nameHints": [
+     "link_same_as_patient",
+     "l_same_as_patient",
+     "link_patient_match",
+     "same_as_patient_link"
+    ],
+    "columns": [
+     "match_confidence",
+     "load_date"
+    ],
+    "minForeignKeys": 2
+   }
+  ],
+  "relationships": [
+   {
+    "from": "sat_patient_hospital_a",
+    "to": "hub_patient",
+    "cardinality": "N:1",
+    "description": "Satellite bệnh viện gắn vào hub bệnh nhân"
+   },
+   {
+    "from": "link_encounter",
+    "to": "hub_patient",
+    "cardinality": "N:1",
+    "description": "Lượt khám tham chiếu bệnh nhân"
+   },
+   {
+    "from": "link_encounter",
+    "to": "hub_provider",
+    "cardinality": "N:1",
+    "description": "Lượt khám tham chiếu bác sĩ"
+   },
+   {
+    "from": "link_same_as_patient",
+    "to": "hub_patient",
+    "cardinality": "N:1",
+    "description": "Same-as link tham chiếu hub bệnh nhân hai lần"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "attributes_on_hub",
+    "text": "Hub không được chứa thuộc tính mô tả",
+    "severity": "error"
+   },
+   {
+    "id": "merged_patient_data",
+    "text": "Dữ liệu bệnh nhân từ các bệnh viện khác nhau phải nằm ở các satellite riêng",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "diagnosis_hub",
+    "text": "Có hub chẩn đoán với mã ICD làm business key",
+    "points": 5
+   },
+   {
+    "id": "multiple_hospital_sats",
+    "text": "Có ít nhất hai satellite bệnh nhân riêng theo bệnh viện",
+    "points": 10
+   },
+   {
+    "id": "encounter_satellite",
+    "text": "Có satellite trên link lượt khám cho chi tiết lần khám",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "hub_patient",
+    "columns": [
+     {
+      "name": "patient_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "hospital_a_mrn",
+      "type": "STRING"
+     },
+     {
+      "name": "hospital_b_mrn",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "hub_provider",
+    "columns": [
+     {
+      "name": "provider_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "npi",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "hub_diagnosis",
+    "columns": [
+     {
+      "name": "diagnosis_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "icd_code",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_patient_hospital_a",
+    "columns": [
+     {
+      "name": "patient_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "date_of_birth",
+      "type": "DATE"
+     },
+     {
+      "name": "gender",
+      "type": "STRING"
+     },
+     {
+      "name": "address",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_patient_hospital_b",
+    "columns": [
+     {
+      "name": "patient_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "date_of_birth",
+      "type": "DATE"
+     },
+     {
+      "name": "gender",
+      "type": "STRING"
+     },
+     {
+      "name": "address",
+      "type": "STRING"
+     },
+     {
+      "name": "insurance_id",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_provider",
+    "columns": [
+     {
+      "name": "provider_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_provider.provider_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "specialty",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_encounter",
+    "columns": [
+     {
+      "name": "encounter_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "patient_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "provider_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_provider.provider_hash_key"
+     },
+     {
+      "name": "encounter_date",
+      "type": "DATE"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_encounter",
+    "columns": [
+     {
+      "name": "encounter_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "link_encounter.encounter_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "encounter_type",
+      "type": "STRING"
+     },
+     {
+      "name": "chief_complaint",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_patient_diagnosis",
+    "columns": [
+     {
+      "name": "pat_diag_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "patient_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "diagnosis_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_diagnosis.diagnosis_hash_key"
+     },
+     {
+      "name": "encounter_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "link_encounter.encounter_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_same_as_patient",
+    "columns": [
+     {
+      "name": "same_as_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "patient_hash_key_1",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "patient_hash_key_2",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_patient.patient_hash_key"
+     },
+     {
+      "name": "match_confidence",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "match_method",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "sat_patient_hospital_a.patient_hash_key",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_patient_hospital_b.patient_hash_key",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_provider.provider_hash_key",
+    "to": "hub_provider.provider_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_encounter.patient_hash_key",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_encounter.provider_hash_key",
+    "to": "hub_provider.provider_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_encounter.encounter_hash_key",
+    "to": "link_encounter.encounter_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_patient_diagnosis.patient_hash_key",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_patient_diagnosis.diagnosis_hash_key",
+    "to": "hub_diagnosis.diagnosis_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_same_as_patient.patient_hash_key_1",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_same_as_patient.patient_hash_key_2",
+    "to": "hub_patient.patient_hash_key",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Multi-Hospital Patient Data",
+  "scenario": "## Multi-Hospital Patient Data\n\nYou are building a Data Vault for a health information exchange (HIE) that integrates patient data from four hospitals. Each hospital has its own EHR system with different patient IDs, coding schemes, and data formats. Patients may visit multiple hospitals, and the HIE must unify their records while preserving the source-specific clinical details.\n\nThe challenge is patient identity resolution — the same patient may appear as different records across hospitals. The HIE uses a master patient index (MPI) that probabilistically matches patients. The clinical data team needs to build unified patient records for care coordination while maintaining strict data provenance for HIPAA compliance.\n\n### Requirements\n\n- **Hubs** for patients, providers, and diagnoses\n- **Per-hospital satellites** for patient demographics and clinical data\n- **Links** for patient-provider encounters and patient-diagnosis assignments\n- A **same-as link** for patient identity resolution across hospitals\n- Full provenance: load_date, record_source, hash_diff\n\n### Business Questions This Schema Must Support\n\n1. Unified patient record combining data from all hospitals\n2. Patient identity matches with confidence scores\n3. Cross-hospital encounter history for a patient\n4. Most common diagnoses by hospital\n5. Data completeness per hospital source",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Hồ sơ bệnh nhân hợp nhất từ mọi bệnh viện",
-      "concepts": ["hub_patient.patient_hash_key", "sat_patient_hospital_a.name"]
-    },
-    {
-      "id": "bq2",
-      "text": "Khớp định danh bệnh nhân kèm độ tin cậy",
-      "concepts": [
-        "link_same_as_patient.patient_hash_key_1",
-        "link_same_as_patient.match_confidence"
-      ]
-    },
-    {
-      "id": "bq3",
-      "text": "Lịch sử khám ở nhiều bệnh viện",
-      "concepts": [
-        "link_encounter.patient_hash_key",
-        "link_encounter.provider_hash_key",
-        "link_encounter.record_source"
-      ]
-    },
-    {
-      "id": "bq4",
-      "text": "Chẩn đoán phổ biến nhất theo bệnh viện",
-      "concepts": [
-        "link_patient_diagnosis.diagnosis_hash_key",
-        "link_patient_diagnosis.record_source"
-      ]
-    },
-    {
-      "id": "bq5",
-      "text": "Độ đầy đủ dữ liệu theo từng nguồn bệnh viện",
-      "concepts": ["sat_patient_hospital_a.load_date", "sat_patient_hospital_b.load_date"]
-    }
+   "Unified patient record from all hospitals",
+   "Patient identity matches with confidence",
+   "Cross-hospital encounter history",
+   "Most common diagnoses by hospital",
+   "Data completeness per hospital source"
   ],
   "constraints": [
-    "Mọi bảng chỉ ghi thêm để đáp ứng kiểm toán HIPAA",
-    "Mỗi bệnh viện có satellite riêng trên hub bệnh nhân",
-    "Same-as link có match_confidence cho việc khớp theo xác suất",
-    "load_date và record_source bắt buộc trên mọi bảng"
+   "All tables append-only for HIPAA audit compliance",
+   "Each hospital gets its own satellite on the patient hub",
+   "Same-as links include match_confidence for probabilistic matching",
+   "Load_date and record_source required on every table"
   ],
   "hints": [
-    "Dữ liệu bệnh nhân của mỗi bệnh viện có satellite riêng. Bệnh viện A có thể có số điện thoại nhưng không có bảo hiểm; bệnh viện B có bảo hiểm nhưng không có số điện thoại.",
-    "Same-as link ghi lại các khớp theo xác suất. Độ tin cậy 0.95 nghĩa là ta chắc 95% hai bản ghi hub này là cùng một bệnh nhân.",
-    "Bác sĩ dùng NPI (National Provider Identifier) làm business key — đây là mã định danh duy nhất chuẩn cho nhân viên y tế ở Mỹ.",
-    "link_patient_diagnosis có encounter_hash_key để đặt chẩn đoán vào ngữ cảnh lượt khám nó được gán.",
-    "Satellite trên link (sat_encounter) thêm chi tiết mô tả cho quan hệ, như loại lượt khám và lý do khám chính."
+   "Each hospital's patient data gets its own satellite. Hospital A may have phone number but not insurance; Hospital B has insurance but not phone.",
+   "The same-as link records probabilistic matches. A confidence of 0.95 means we're 95% sure these two hub records are the same patient.",
+   "Providers use NPI (National Provider Identifier) as the business key — it's the standard unique identifier for US healthcare providers.",
+   "The link_patient_diagnosis includes encounter_hash_key to contextualize when the diagnosis was assigned.",
+   "Satellites on links (sat_encounter) add descriptive detail to relationships, like encounter type and chief complaint."
   ],
+  "editorial": "## Solution\n\nThis Data Vault integrates patient data from multiple hospitals while preserving complete source provenance for HIPAA compliance.\n\n### Patient Identity Challenge\n\nThe same patient visiting two hospitals gets two different MRNs (Medical Record Numbers). The hub_patient stores both MRNs, and the same-as link records when the MPI matches them. The match_method column documents the algorithm used (exact SSN match, probabilistic name+DOB match, etc.).\n\n### Per-Hospital Satellites\n\nEach hospital has its own satellite because they capture different attributes with different completeness. Hospital A might have phone numbers for 90% of patients; Hospital B might have insurance IDs for 95%. Keeping them separate preserves this source-level quality information.\n\n### Satellite on a Link\n\nThe `sat_encounter` hangs off `link_encounter`, which is the Data Vault pattern for adding descriptive attributes to relationships. The encounter link captures who saw whom and when; the encounter satellite adds clinical details like chief complaint and encounter type.",
   "alternatives": [
-    {
-      "name": "Master Data Management",
-      "description": "Tạo một golden record duy nhất cho bệnh nhân bằng cách gộp và khử trùng lặp giữa các nguồn",
-      "tradeoff": "Truy vấn phía sau gọn hơn nhưng mất dữ liệu riêng của từng nguồn và nguồn gốc",
-      "valid": true
-    },
-    {
-      "name": "Operational Data Store",
-      "description": "Xây một ODS chuẩn hóa mọi nguồn về một schema chung ngay từ đầu",
-      "tradeoff": "Truy vấn nhanh hơn nhưng phải biến đổi trước, có thể mất các sắc thái riêng của nguồn",
-      "valid": true
-    }
+   {
+    "name": "Master Data Management",
+    "description": "Create a single golden patient record by merging and deduplicating across sources",
+    "tradeoff": "Cleaner downstream queries but loses source-specific data and provenance"
+   },
+   {
+    "name": "Operational Data Store",
+    "description": "Build an ODS that normalizes all sources into a standard schema immediately",
+    "tradeoff": "Faster to query but requires upfront transformation that may lose source nuances"
+   }
   ],
-  "editorial": "## Lời giải\n\nData Vault này tích hợp dữ liệu bệnh nhân từ nhiều bệnh viện trong khi giữ đầy đủ nguồn gốc để tuân thủ HIPAA.\n\n### Thách thức định danh bệnh nhân\n\nCùng một bệnh nhân khám ở hai bệnh viện sẽ có hai MRN (Medical Record Number) khác nhau. hub_patient lưu cả hai MRN, và same-as link ghi lại khi MPI khớp chúng với nhau. Cột match_method ghi lại thuật toán đã dùng (khớp chính xác SSN, khớp xác suất theo tên + ngày sinh, v.v.).\n\n### Satellite theo từng bệnh viện\n\nMỗi bệnh viện có satellite riêng vì họ thu thập những thuộc tính khác nhau với độ đầy đủ khác nhau. Bệnh viện A có thể có số điện thoại của 90% bệnh nhân; bệnh viện B có thể có mã bảo hiểm của 95%. Tách riêng giúp giữ thông tin chất lượng ở cấp nguồn này.\n\n### Satellite trên link\n\n`sat_encounter` gắn vào `link_encounter` — đây là mẫu Data Vault để thêm thuộc tính mô tả cho quan hệ. Link lượt khám ghi lại ai khám cho ai và khi nào; satellite lượt khám thêm chi tiết lâm sàng như lý do khám chính và loại lượt khám.",
-  "rules": {
-    "entities": [
-      {
-        "role": "hub_patient",
-        "description": "Hub bệnh nhân với hash key và MRN của từng bệnh viện",
-        "nameHints": ["hub_patient", "h_patient", "hub_patients", "patient_hub"],
-        "columns": ["patient_hash_key", "load_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "hub_provider",
-        "description": "Hub bác sĩ",
-        "nameHints": ["hub_provider", "h_provider", "hub_providers", "provider_hub", "hub_doctor"],
-        "columns": ["provider_hash_key", "load_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "sat_patient_hospital_a",
-        "description": "Thuộc tính bệnh nhân từ bệnh viện A",
-        "nameHints": [
-          "sat_patient_hospital_a",
-          "s_patient_ha",
-          "sat_patient_hosp_a",
-          "sat_patient_source_a"
-        ],
-        "columns": ["name", "load_date", "record_source"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "link_encounter",
-        "description": "Link giữa bệnh nhân và bác sĩ cho các lượt khám",
-        "nameHints": [
-          "link_encounter",
-          "l_encounter",
-          "link_encounters",
-          "encounter_link",
-          "link_visit"
-        ],
-        "columns": ["load_date"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "link_same_as_patient",
-        "description": "Same-as link để hợp nhất định danh bệnh nhân",
-        "nameHints": [
-          "link_same_as_patient",
-          "l_same_as_patient",
-          "link_patient_match",
-          "same_as_patient_link"
-        ],
-        "columns": ["match_confidence", "load_date"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "sat_patient_hospital_a",
-        "to": "hub_patient",
-        "cardinality": "N:1",
-        "description": "Satellite bệnh viện gắn vào hub bệnh nhân"
-      },
-      {
-        "from": "link_encounter",
-        "to": "hub_patient",
-        "cardinality": "N:1",
-        "description": "Lượt khám tham chiếu bệnh nhân"
-      },
-      {
-        "from": "link_encounter",
-        "to": "hub_provider",
-        "cardinality": "N:1",
-        "description": "Lượt khám tham chiếu bác sĩ"
-      },
-      {
-        "from": "link_same_as_patient",
-        "to": "hub_patient",
-        "cardinality": "N:1",
-        "description": "Same-as link tham chiếu hub bệnh nhân hai lần"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "attributes_on_hub",
-        "text": "Hub không được chứa thuộc tính mô tả",
-        "severity": "error"
-      },
-      {
-        "id": "merged_patient_data",
-        "text": "Dữ liệu bệnh nhân từ các bệnh viện khác nhau phải nằm ở các satellite riêng",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "diagnosis_hub",
-        "text": "Có hub chẩn đoán với mã ICD làm business key",
-        "points": 5
-      },
-      {
-        "id": "multiple_hospital_sats",
-        "text": "Có ít nhất hai satellite bệnh nhân riêng theo bệnh viện",
-        "points": 10
-      },
-      {
-        "id": "encounter_satellite",
-        "text": "Có satellite trên link lượt khám cho chi tiết lần khám",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "hub_patient",
-        "columns": [
-          {
-            "name": "patient_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "hospital_a_mrn",
-            "type": "STRING"
-          },
-          {
-            "name": "hospital_b_mrn",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "hub_provider",
-        "columns": [
-          {
-            "name": "provider_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "npi",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "hub_diagnosis",
-        "columns": [
-          {
-            "name": "diagnosis_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "icd_code",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_patient_hospital_a",
-        "columns": [
-          {
-            "name": "patient_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "date_of_birth",
-            "type": "DATE"
-          },
-          {
-            "name": "gender",
-            "type": "STRING"
-          },
-          {
-            "name": "address",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_patient_hospital_b",
-        "columns": [
-          {
-            "name": "patient_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "date_of_birth",
-            "type": "DATE"
-          },
-          {
-            "name": "gender",
-            "type": "STRING"
-          },
-          {
-            "name": "address",
-            "type": "STRING"
-          },
-          {
-            "name": "insurance_id",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_provider",
-        "columns": [
-          {
-            "name": "provider_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_provider.provider_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "specialty",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_encounter",
-        "columns": [
-          {
-            "name": "encounter_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "patient_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "provider_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_provider.provider_hash_key"
-          },
-          {
-            "name": "encounter_date",
-            "type": "DATE"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_encounter",
-        "columns": [
-          {
-            "name": "encounter_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "link_encounter.encounter_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "encounter_type",
-            "type": "STRING"
-          },
-          {
-            "name": "chief_complaint",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_patient_diagnosis",
-        "columns": [
-          {
-            "name": "pat_diag_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "patient_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "diagnosis_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_diagnosis.diagnosis_hash_key"
-          },
-          {
-            "name": "encounter_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "link_encounter.encounter_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_same_as_patient",
-        "columns": [
-          {
-            "name": "same_as_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "patient_hash_key_1",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "patient_hash_key_2",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_patient.patient_hash_key"
-          },
-          {
-            "name": "match_confidence",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "match_method",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "sat_patient_hospital_a.patient_hash_key",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_patient_hospital_b.patient_hash_key",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_provider.provider_hash_key",
-        "to": "hub_provider.provider_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_encounter.patient_hash_key",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_encounter.provider_hash_key",
-        "to": "hub_provider.provider_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_encounter.encounter_hash_key",
-        "to": "link_encounter.encounter_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_patient_diagnosis.patient_hash_key",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_patient_diagnosis.diagnosis_hash_key",
-        "to": "hub_diagnosis.diagnosis_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_same_as_patient.patient_hash_key_1",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_same_as_patient.patient_hash_key_2",
-        "to": "hub_patient.patient_hash_key",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Multi-Hospital Patient Data",
-    "scenario": "## Multi-Hospital Patient Data\n\nYou are building a Data Vault for a health information exchange (HIE) that integrates patient data from four hospitals. Each hospital has its own EHR system with different patient IDs, coding schemes, and data formats. Patients may visit multiple hospitals, and the HIE must unify their records while preserving the source-specific clinical details.\n\nThe challenge is patient identity resolution — the same patient may appear as different records across hospitals. The HIE uses a master patient index (MPI) that probabilistically matches patients. The clinical data team needs to build unified patient records for care coordination while maintaining strict data provenance for HIPAA compliance.\n\n### Requirements\n\n- **Hubs** for patients, providers, and diagnoses\n- **Per-hospital satellites** for patient demographics and clinical data\n- **Links** for patient-provider encounters and patient-diagnosis assignments\n- A **same-as link** for patient identity resolution across hospitals\n- Full provenance: load_date, record_source, hash_diff\n\n### Business Questions This Schema Must Support\n\n1. Unified patient record combining data from all hospitals\n2. Patient identity matches with confidence scores\n3. Cross-hospital encounter history for a patient\n4. Most common diagnoses by hospital\n5. Data completeness per hospital source",
-    "questions": [
-      "Unified patient record from all hospitals",
-      "Patient identity matches with confidence",
-      "Cross-hospital encounter history",
-      "Most common diagnoses by hospital",
-      "Data completeness per hospital source"
-    ],
-    "constraints": [
-      "All tables append-only for HIPAA audit compliance",
-      "Each hospital gets its own satellite on the patient hub",
-      "Same-as links include match_confidence for probabilistic matching",
-      "Load_date and record_source required on every table"
-    ],
-    "hints": [
-      "Each hospital's patient data gets its own satellite. Hospital A may have phone number but not insurance; Hospital B has insurance but not phone.",
-      "The same-as link records probabilistic matches. A confidence of 0.95 means we're 95% sure these two hub records are the same patient.",
-      "Providers use NPI (National Provider Identifier) as the business key — it's the standard unique identifier for US healthcare providers.",
-      "The link_patient_diagnosis includes encounter_hash_key to contextualize when the diagnosis was assigned.",
-      "Satellites on links (sat_encounter) add descriptive detail to relationships, like encounter type and chief complaint."
-    ],
-    "editorial": "## Solution\n\nThis Data Vault integrates patient data from multiple hospitals while preserving complete source provenance for HIPAA compliance.\n\n### Patient Identity Challenge\n\nThe same patient visiting two hospitals gets two different MRNs (Medical Record Numbers). The hub_patient stores both MRNs, and the same-as link records when the MPI matches them. The match_method column documents the algorithm used (exact SSN match, probabilistic name+DOB match, etc.).\n\n### Per-Hospital Satellites\n\nEach hospital has its own satellite because they capture different attributes with different completeness. Hospital A might have phone numbers for 90% of patients; Hospital B might have insurance IDs for 95%. Keeping them separate preserves this source-level quality information.\n\n### Satellite on a Link\n\nThe `sat_encounter` hangs off `link_encounter`, which is the Data Vault pattern for adding descriptive attributes to relationships. The encounter link captures who saw whom and when; the encounter satellite adds clinical details like chief complaint and encounter type.",
-    "alternatives": [
-      {
-        "name": "Master Data Management",
-        "description": "Create a single golden patient record by merging and deduplicating across sources",
-        "tradeoff": "Cleaner downstream queries but loses source-specific data and provenance"
-      },
-      {
-        "name": "Operational Data Store",
-        "description": "Build an ODS that normalizes all sources into a standard schema immediately",
-        "tradeoff": "Faster to query but requires upfront transformation that may lose source nuances"
-      }
-    ]
-  }
+  "entities": [
+   "Patient hub with hash key and hospital-specific MRNs",
+   "Provider hub",
+   "Patient attributes from hospital A",
+   "Link between patients and providers for encounters",
+   "Same-as link for patient identity resolution"
+  ],
+  "relationships": [
+   "Hospital satellite hangs off patient hub",
+   "Encounter references patient",
+   "Encounter references provider",
+   "Same-as link references patient hub twice"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Hubs must not contain descriptive attributes",
+   "Patient data from different hospitals must be in separate satellites"
+  ],
+  "bonus": [
+   "Includes a hub for diagnoses with ICD codes as business keys",
+   "Has at least two hospital-specific patient satellites",
+   "Includes a satellite on the encounter link for visit details"
+  ]
+ }
 }

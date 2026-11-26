@@ -1,460 +1,534 @@
 {
-  "slug": "event-order-lifecycle",
-  "title": "Sự kiện state machine của đơn hàng",
-  "level": "Hard",
-  "topic": "Event",
-  "domain": "e-commerce",
-  "summary": "Mô hình hóa vòng đời đơn hàng bằng hai luồng sự kiện song song (đơn hàng và lô giao), hỗ trợ giao tách và trả hàng từng phần.",
-  "points": [],
-  "scenario": "## Sự kiện state machine của đơn hàng\n\nBạn đang thiết kế hệ thống quản lý đơn hàng cho một nền tảng thương mại điện tử lớn. Đơn hàng đi theo một state machine phức tạp: placed → confirmed → picking → packed → shipped → delivered (với các nhánh hủy, trả hàng và giao một phần). Mỗi lần chuyển trạng thái do những tác nhân khác nhau kích hoạt (khách hàng, kho, hãng vận chuyển) và phải truy vết được đầy đủ.\n\nNền tảng xử lý 100 nghìn đơn mỗi ngày. Một số đơn được tách ra giao từ nhiều kho (giao tách). Trả hàng có thể là một phần (trả vài món, giữ các món khác). Đội vận hành cần thấy theo thời gian thực các giai đoạn trong pipeline đơn hàng, còn đội tài chính cần audit trail cấp sự kiện để giải quyết tranh chấp.\n\n### Yêu cầu\n\n- Theo dõi **đơn hàng** với định danh ổn định và tham chiếu khách hàng\n- Theo dõi **món hàng trong đơn** như các dòng riêng trong đơn\n- Ghi **sự kiện đơn hàng** như các lần chuyển trạng thái bất biến kèm tác nhân và metadata\n- Theo dõi **lô giao** như đơn vị giao hàng vật lý (một đơn có thể có nhiều lô giao)\n- Ghi **sự kiện lô giao** cho vòng đời theo dõi của hãng vận chuyển\n- Theo dõi **trả hàng** liên kết với từng món hàng cụ thể trong đơn\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Thời gian trung bình từ lúc đặt đơn đến lúc giao\n2. Tỷ lệ hủy và lý do hủy phổ biến nhất\n3. Tỷ lệ giao tách — đơn cần nhiều lô giao\n4. Tỷ lệ trả hàng theo danh mục sản phẩm\n5. Pipeline xử lý đơn — số đơn đang ở mỗi trạng thái ngay lúc này",
+ "slug": "event-order-lifecycle",
+ "title": "Sự kiện state machine của đơn hàng",
+ "level": "Hard",
+ "topic": "Event",
+ "domain": "e-commerce",
+ "summary": "Mô hình hóa vòng đời đơn hàng bằng hai luồng sự kiện song song (đơn hàng và lô giao), hỗ trợ giao tách và trả hàng từng phần.",
+ "points": [],
+ "scenario": "## Sự kiện state machine của đơn hàng\n\nBạn đang thiết kế hệ thống quản lý đơn hàng cho một nền tảng thương mại điện tử lớn. Đơn hàng đi theo một state machine phức tạp: placed → confirmed → picking → packed → shipped → delivered (với các nhánh hủy, trả hàng và giao một phần). Mỗi lần chuyển trạng thái do những tác nhân khác nhau kích hoạt (khách hàng, kho, hãng vận chuyển) và phải truy vết được đầy đủ.\n\nNền tảng xử lý 100 nghìn đơn mỗi ngày. Một số đơn được tách ra giao từ nhiều kho (giao tách). Trả hàng có thể là một phần (trả vài món, giữ các món khác). Đội vận hành cần thấy theo thời gian thực các giai đoạn trong pipeline đơn hàng, còn đội tài chính cần audit trail cấp sự kiện để giải quyết tranh chấp.\n\n### Yêu cầu\n\n- Theo dõi **đơn hàng** với định danh ổn định và tham chiếu khách hàng\n- Theo dõi **món hàng trong đơn** như các dòng riêng trong đơn\n- Ghi **sự kiện đơn hàng** như các lần chuyển trạng thái bất biến kèm tác nhân và metadata\n- Theo dõi **lô giao** như đơn vị giao hàng vật lý (một đơn có thể có nhiều lô giao)\n- Ghi **sự kiện lô giao** cho vòng đời theo dõi của hãng vận chuyển\n- Theo dõi **trả hàng** liên kết với từng món hàng cụ thể trong đơn\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Thời gian trung bình từ lúc đặt đơn đến lúc giao\n2. Tỷ lệ hủy và lý do hủy phổ biến nhất\n3. Tỷ lệ giao tách — đơn cần nhiều lô giao\n4. Tỷ lệ trả hàng theo danh mục sản phẩm\n5. Pipeline xử lý đơn — số đơn đang ở mỗi trạng thái ngay lúc này",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Thời gian trung bình từ đặt đơn đến giao",
+   "concepts": [
+    "order_events.event_type",
+    "order_events.created_at"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Tỷ lệ hủy và lý do hủy",
+   "concepts": [
+    "order_events.event_type",
+    "order_events.metadata"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Tỷ lệ giao tách",
+   "concepts": [
+    "shipments.order_id",
+    "orders.order_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Tỷ lệ trả hàng theo danh mục sản phẩm",
+   "concepts": [
+    "returns.order_item_id",
+    "order_items.product_id"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Pipeline xử lý đơn — số đơn ở mỗi trạng thái",
+   "concepts": [
+    "order_events.event_type",
+    "order_events.created_at"
+   ]
+  }
+ ],
+ "constraints": [
+  "Sự kiện đơn hàng và sự kiện lô giao là bất biến — chỉ ghi thêm",
+  "Trạng thái đơn hiện tại được suy ra từ sự kiện đơn hàng mới nhất",
+  "Một đơn có thể có nhiều lô giao (giao tách)",
+  "Trả hàng tham chiếu từng món hàng cụ thể trong đơn, không phải cả đơn",
+  "Các lần chuyển trạng thái được kiểm tra — không phải lần chuyển nào cũng hợp lệ"
+ ],
+ "hints": [
+  "State machine của đơn hàng có các luồng song song: sự kiện cấp đơn (placed, confirmed, cancelled) và sự kiện cấp lô giao (picked, packed, shipped, delivered).",
+  "actor_type + actor_id ghi lại ai đã kích hoạt mỗi sự kiện — 'customer' khi hủy, 'warehouse' khi đóng gói, 'carrier' khi giao.",
+  "Trạng thái hiện tại = loại sự kiện mới nhất của mỗi đơn: SELECT event_type FROM order_events WHERE order_id = ? ORDER BY created_at DESC LIMIT 1.",
+  "Trả hàng tham chiếu order_items (không phải orders) vì có thể chỉ trả một số món, không phải cả đơn.",
+  "Giao tách: đếm số lô giao của mỗi đơn. Đơn có COUNT > 1 là đơn cần giao tách."
+ ],
+ "alternatives": [
+  {
+   "name": "Mẫu cột trạng thái",
+   "description": "Lưu current_status trên orders và cập nhật nó, không có bảng sự kiện",
+   "tradeoff": "Mất audit trail đầy đủ về ai đã làm gì và khi nào",
+   "valid": false
+  },
+  {
+   "name": "Một bảng sự kiện chung",
+   "description": "Gộp order_events và shipment_events vào một bảng events với entity_type + entity_id",
+   "tradeoff": "Schema đơn giản hơn nhưng trộn vòng đời của các thực thể khác nhau và mất quan hệ FK chặt chẽ",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này mô hình hóa trọn vòng đời đơn hàng thương mại điện tử bằng event sourcing với hai luồng sự kiện song song — một cho đơn hàng và một cho lô giao.\n\n### Hai luồng sự kiện\n\nSự kiện đơn hàng và sự kiện lô giao được tách riêng vì chúng biểu diễn các quy trình vòng đời khác nhau với tác nhân khác nhau. Một sự kiện đơn hàng có thể là 'cancelled' (do khách hàng), còn một sự kiện lô giao có thể là 'in_transit' (do hãng vận chuyển). Chúng tiến triển độc lập với nhau.\n\n### Giao tách\n\nMột đơn có thể sinh ra nhiều lô giao khi các món được gửi từ những kho khác nhau hoặc vào những thời điểm khác nhau. Quan hệ đơn hàng ↔ lô giao là 1:N. Tỷ lệ giao tách = phần trăm đơn có nhiều hơn một lô giao.\n\n### Trả hàng cấp món\n\nTrả hàng tham chiếu `order_items`, không phải `orders`, vì khách hàng có thể chỉ trả một vài món trong đơn nhiều món. Trường `quantity` trên returns hỗ trợ trả một phần (đặt 3, trả 1).\n\n### Theo dõi pipeline\n\nPipeline xử lý đơn: với mỗi đơn, tìm loại sự kiện mới nhất, rồi đếm số đơn theo từng trạng thái. Điều này cho thấy theo thời gian thực có bao nhiêu đơn ở mỗi giai đoạn.",
+ "rules": {
+  "entities": [
+   {
+    "role": "customers",
+    "description": "Tài khoản khách hàng",
+    "nameHints": [
+     "customers",
+     "customer",
+     "users",
+     "accounts",
+     "buyers"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "orders",
+    "description": "Đầu đơn hàng với định danh ổn định",
+    "nameHints": [
+     "orders",
+     "order",
+     "sales_orders",
+     "customer_orders"
+    ],
+    "columns": [
+     "order_number"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "order_items",
+    "description": "Từng món hàng trong đơn",
+    "nameHints": [
+     "order_items",
+     "order_item",
+     "line_items",
+     "order_lines"
+    ],
+    "columns": [
+     "quantity",
+     "unit_price"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "order_events",
+    "description": "Sự kiện chuyển trạng thái đơn hàng bất biến",
+    "nameHints": [
+     "order_events",
+     "order_event",
+     "order_history",
+     "order_status_log",
+     "order_transitions"
+    ],
+    "columns": [
+     "event_type",
+     "created_at"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "shipments",
+    "description": "Lô giao vật lý để thực hiện đơn",
+    "nameHints": [
+     "shipments",
+     "shipment",
+     "packages",
+     "fulfillments",
+     "parcels"
+    ],
+    "columns": [
+     "tracking_number"
+    ],
+    "minForeignKeys": 1
+   }
+  ],
+  "relationships": [
+   {
+    "from": "orders",
+    "to": "customers",
+    "cardinality": "N:1",
+    "description": "Mỗi đơn thuộc về một khách hàng"
+   },
+   {
+    "from": "order_items",
+    "to": "orders",
+    "cardinality": "N:1",
+    "description": "Mỗi món hàng thuộc về một đơn"
+   },
+   {
+    "from": "order_events",
+    "to": "orders",
+    "cardinality": "N:1",
+    "description": "Mỗi sự kiện thuộc về một đơn"
+   },
+   {
+    "from": "shipments",
+    "to": "orders",
+    "cardinality": "N:1",
+    "description": "Mỗi lô giao thực hiện một đơn"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "mutable_status",
+    "text": "Cập nhật cột trạng thái trên orders thay vì ghi thêm sự kiện",
+    "severity": "warning"
+   },
+   {
+    "id": "order_level_returns",
+    "text": "Trả hàng phải tham chiếu món hàng trong đơn, không phải cả đơn, để hỗ trợ trả một phần",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "shipment_events",
+    "text": "Có bảng shipment_events cho vòng đời theo dõi của hãng vận chuyển",
+    "points": 10
+   },
+   {
+    "id": "returns_table",
+    "text": "Có bảng returns liên kết với từng món hàng cụ thể trong đơn",
+    "points": 10
+   },
+   {
+    "id": "actor_tracking",
+    "text": "Sự kiện đơn hàng có actor_type và actor_id để truy vết",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "customers",
+    "columns": [
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "orders",
+    "columns": [
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "customers.customer_id"
+     },
+     {
+      "name": "order_number",
+      "type": "STRING"
+     },
+     {
+      "name": "total_amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "order_items",
+    "columns": [
+     {
+      "name": "order_item_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "orders.order_id"
+     },
+     {
+      "name": "product_id",
+      "type": "INT"
+     },
+     {
+      "name": "product_name",
+      "type": "STRING"
+     },
+     {
+      "name": "quantity",
+      "type": "INT"
+     },
+     {
+      "name": "unit_price",
+      "type": "DOUBLE"
+     }
+    ]
+   },
+   {
+    "name": "order_events",
+    "columns": [
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "orders.order_id"
+     },
+     {
+      "name": "event_type",
+      "type": "STRING"
+     },
+     {
+      "name": "actor_type",
+      "type": "STRING"
+     },
+     {
+      "name": "actor_id",
+      "type": "INT"
+     },
+     {
+      "name": "metadata",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "shipments",
+    "columns": [
+     {
+      "name": "shipment_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "orders.order_id"
+     },
+     {
+      "name": "tracking_number",
+      "type": "STRING"
+     },
+     {
+      "name": "carrier",
+      "type": "STRING"
+     },
+     {
+      "name": "shipped_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "delivered_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "shipment_events",
+    "columns": [
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "shipment_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "shipments.shipment_id"
+     },
+     {
+      "name": "event_type",
+      "type": "STRING"
+     },
+     {
+      "name": "location",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "returns",
+    "columns": [
+     {
+      "name": "return_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "order_item_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "order_items.order_item_id"
+     },
+     {
+      "name": "quantity",
+      "type": "INT"
+     },
+     {
+      "name": "reason",
+      "type": "STRING"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     },
+     {
+      "name": "requested_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "refund_amount",
+      "type": "DOUBLE"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "orders.customer_id",
+    "to": "customers.customer_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "order_items.order_id",
+    "to": "orders.order_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "order_events.order_id",
+    "to": "orders.order_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "shipments.order_id",
+    "to": "orders.order_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "shipment_events.shipment_id",
+    "to": "shipments.shipment_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "returns.order_item_id",
+    "to": "order_items.order_item_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Order State Machine Events",
+  "scenario": "## Order State Machine Events\n\nYou are designing the order management system for a large e-commerce platform. Orders follow a complex state machine: placed → confirmed → picking → packed → shipped → delivered (with branches for cancellation, return, and partial fulfillment). Each state transition is triggered by different actors (customer, warehouse, carrier) and must be fully traceable.\n\nThe platform processes 100K orders daily. Some orders are split across multiple warehouses (split shipments). Returns can be partial (return some items, keep others). The ops team needs real-time visibility into order pipeline stages, and finance needs event-level audit trails for dispute resolution.\n\n### Requirements\n\n- Track **orders** with stable identity and customer reference\n- Track **order items** as individual line items within orders\n- Record **order events** as immutable state transitions with actor and metadata\n- Track **shipments** as physical fulfillment units (one order can have multiple shipments)\n- Record **shipment events** for carrier tracking lifecycle\n- Track **returns** linked to specific order items\n\n### Business Questions This Schema Must Support\n\n1. Average time from order placed to delivered\n2. Cancellation rate and most common cancellation reasons\n3. Split shipment rate — orders requiring multiple shipments\n4. Return rate by product category\n5. Fulfillment pipeline — count of orders in each state right now",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Thời gian trung bình từ đặt đơn đến giao",
-      "concepts": ["order_events.event_type", "order_events.created_at"]
-    },
-    {
-      "id": "bq2",
-      "text": "Tỷ lệ hủy và lý do hủy",
-      "concepts": ["order_events.event_type", "order_events.metadata"]
-    },
-    {
-      "id": "bq3",
-      "text": "Tỷ lệ giao tách",
-      "concepts": ["shipments.order_id", "orders.order_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Tỷ lệ trả hàng theo danh mục sản phẩm",
-      "concepts": ["returns.order_item_id", "order_items.product_id"]
-    },
-    {
-      "id": "bq5",
-      "text": "Pipeline xử lý đơn — số đơn ở mỗi trạng thái",
-      "concepts": ["order_events.event_type", "order_events.created_at"]
-    }
+   "Average time from order placed to delivered",
+   "Cancellation rate and reasons",
+   "Split shipment rate",
+   "Return rate by product category",
+   "Fulfillment pipeline — orders in each state"
   ],
   "constraints": [
-    "Sự kiện đơn hàng và sự kiện lô giao là bất biến — chỉ ghi thêm",
-    "Trạng thái đơn hiện tại được suy ra từ sự kiện đơn hàng mới nhất",
-    "Một đơn có thể có nhiều lô giao (giao tách)",
-    "Trả hàng tham chiếu từng món hàng cụ thể trong đơn, không phải cả đơn",
-    "Các lần chuyển trạng thái được kiểm tra — không phải lần chuyển nào cũng hợp lệ"
+   "Order events and shipment events are immutable — append only",
+   "Current order state is derived from the latest order event",
+   "An order can have multiple shipments (split fulfillment)",
+   "Returns reference specific order items, not the entire order",
+   "State transitions are validated — not all transitions are legal"
   ],
   "hints": [
-    "State machine của đơn hàng có các luồng song song: sự kiện cấp đơn (placed, confirmed, cancelled) và sự kiện cấp lô giao (picked, packed, shipped, delivered).",
-    "actor_type + actor_id ghi lại ai đã kích hoạt mỗi sự kiện — 'customer' khi hủy, 'warehouse' khi đóng gói, 'carrier' khi giao.",
-    "Trạng thái hiện tại = loại sự kiện mới nhất của mỗi đơn: SELECT event_type FROM order_events WHERE order_id = ? ORDER BY created_at DESC LIMIT 1.",
-    "Trả hàng tham chiếu order_items (không phải orders) vì có thể chỉ trả một số món, không phải cả đơn.",
-    "Giao tách: đếm số lô giao của mỗi đơn. Đơn có COUNT > 1 là đơn cần giao tách."
+   "The order state machine has parallel tracks: order-level events (placed, confirmed, cancelled) and shipment-level events (picked, packed, shipped, delivered).",
+   "actor_type + actor_id tracks who triggered each event — 'customer' for cancellations, 'warehouse' for packing, 'carrier' for delivery.",
+   "Current state = latest event type per order: SELECT event_type FROM order_events WHERE order_id = ? ORDER BY created_at DESC LIMIT 1.",
+   "Returns reference order_items (not orders) because a return can be for specific items, not the entire order.",
+   "Split shipments: count shipments per order. Orders with COUNT > 1 required split fulfillment."
   ],
+  "editorial": "## Solution\n\nThis schema models a complete e-commerce order lifecycle using event sourcing with two parallel event streams — one for orders and one for shipments.\n\n### Dual Event Streams\n\nOrder events and shipment events are separate because they represent different lifecycle processes with different actors. An order event might be 'cancelled' (by customer), while a shipment event might be 'in_transit' (by carrier). They progress independently.\n\n### Split Shipments\n\nOne order can generate multiple shipments when items ship from different warehouses or at different times. The order ↔ shipment relationship is 1:N. Split shipment rate = percentage of orders with more than one shipment.\n\n### Item-Level Returns\n\nReturns reference `order_items`, not `orders`, because a customer might return only some items from a multi-item order. The `quantity` field on returns supports partial returns (ordered 3, returning 1).\n\n### Pipeline Visibility\n\nFulfillment pipeline: for each order, find the latest event type, then count orders per state. This gives real-time visibility into how many orders are at each stage.",
   "alternatives": [
-    {
-      "name": "Mẫu cột trạng thái",
-      "description": "Lưu current_status trên orders và cập nhật nó, không có bảng sự kiện",
-      "tradeoff": "Mất audit trail đầy đủ về ai đã làm gì và khi nào",
-      "valid": false
-    },
-    {
-      "name": "Một bảng sự kiện chung",
-      "description": "Gộp order_events và shipment_events vào một bảng events với entity_type + entity_id",
-      "tradeoff": "Schema đơn giản hơn nhưng trộn vòng đời của các thực thể khác nhau và mất quan hệ FK chặt chẽ",
-      "valid": true
-    }
+   {
+    "name": "Status Column Pattern",
+    "description": "Store current_status on orders and update it, without an events table",
+    "tradeoff": "Loses the complete audit trail of who did what when"
+   },
+   {
+    "name": "Unified Events Table",
+    "description": "Combine order_events and shipment_events into one events table with entity_type + entity_id",
+    "tradeoff": "Simpler schema but mixes different entity lifecycles and loses strong FK relationships"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này mô hình hóa trọn vòng đời đơn hàng thương mại điện tử bằng event sourcing với hai luồng sự kiện song song — một cho đơn hàng và một cho lô giao.\n\n### Hai luồng sự kiện\n\nSự kiện đơn hàng và sự kiện lô giao được tách riêng vì chúng biểu diễn các quy trình vòng đời khác nhau với tác nhân khác nhau. Một sự kiện đơn hàng có thể là 'cancelled' (do khách hàng), còn một sự kiện lô giao có thể là 'in_transit' (do hãng vận chuyển). Chúng tiến triển độc lập với nhau.\n\n### Giao tách\n\nMột đơn có thể sinh ra nhiều lô giao khi các món được gửi từ những kho khác nhau hoặc vào những thời điểm khác nhau. Quan hệ đơn hàng ↔ lô giao là 1:N. Tỷ lệ giao tách = phần trăm đơn có nhiều hơn một lô giao.\n\n### Trả hàng cấp món\n\nTrả hàng tham chiếu `order_items`, không phải `orders`, vì khách hàng có thể chỉ trả một vài món trong đơn nhiều món. Trường `quantity` trên returns hỗ trợ trả một phần (đặt 3, trả 1).\n\n### Theo dõi pipeline\n\nPipeline xử lý đơn: với mỗi đơn, tìm loại sự kiện mới nhất, rồi đếm số đơn theo từng trạng thái. Điều này cho thấy theo thời gian thực có bao nhiêu đơn ở mỗi giai đoạn.",
-  "rules": {
-    "entities": [
-      {
-        "role": "customers",
-        "description": "Tài khoản khách hàng",
-        "nameHints": ["customers", "customer", "users", "accounts", "buyers"],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "orders",
-        "description": "Đầu đơn hàng với định danh ổn định",
-        "nameHints": ["orders", "order", "sales_orders", "customer_orders"],
-        "columns": ["order_number"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "order_items",
-        "description": "Từng món hàng trong đơn",
-        "nameHints": ["order_items", "order_item", "line_items", "order_lines"],
-        "columns": ["quantity", "unit_price"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "order_events",
-        "description": "Sự kiện chuyển trạng thái đơn hàng bất biến",
-        "nameHints": [
-          "order_events",
-          "order_event",
-          "order_history",
-          "order_status_log",
-          "order_transitions"
-        ],
-        "columns": ["event_type", "created_at"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "shipments",
-        "description": "Lô giao vật lý để thực hiện đơn",
-        "nameHints": ["shipments", "shipment", "packages", "fulfillments", "parcels"],
-        "columns": ["tracking_number"],
-        "minForeignKeys": 1
-      }
-    ],
-    "relationships": [
-      {
-        "from": "orders",
-        "to": "customers",
-        "cardinality": "N:1",
-        "description": "Mỗi đơn thuộc về một khách hàng"
-      },
-      {
-        "from": "order_items",
-        "to": "orders",
-        "cardinality": "N:1",
-        "description": "Mỗi món hàng thuộc về một đơn"
-      },
-      {
-        "from": "order_events",
-        "to": "orders",
-        "cardinality": "N:1",
-        "description": "Mỗi sự kiện thuộc về một đơn"
-      },
-      {
-        "from": "shipments",
-        "to": "orders",
-        "cardinality": "N:1",
-        "description": "Mỗi lô giao thực hiện một đơn"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "mutable_status",
-        "text": "Cập nhật cột trạng thái trên orders thay vì ghi thêm sự kiện",
-        "severity": "warning"
-      },
-      {
-        "id": "order_level_returns",
-        "text": "Trả hàng phải tham chiếu món hàng trong đơn, không phải cả đơn, để hỗ trợ trả một phần",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "shipment_events",
-        "text": "Có bảng shipment_events cho vòng đời theo dõi của hãng vận chuyển",
-        "points": 10
-      },
-      {
-        "id": "returns_table",
-        "text": "Có bảng returns liên kết với từng món hàng cụ thể trong đơn",
-        "points": 10
-      },
-      {
-        "id": "actor_tracking",
-        "text": "Sự kiện đơn hàng có actor_type và actor_id để truy vết",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "customers",
-        "columns": [
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "orders",
-        "columns": [
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "customers.customer_id"
-          },
-          {
-            "name": "order_number",
-            "type": "STRING"
-          },
-          {
-            "name": "total_amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "order_items",
-        "columns": [
-          {
-            "name": "order_item_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "orders.order_id"
-          },
-          {
-            "name": "product_id",
-            "type": "INT"
-          },
-          {
-            "name": "product_name",
-            "type": "STRING"
-          },
-          {
-            "name": "quantity",
-            "type": "INT"
-          },
-          {
-            "name": "unit_price",
-            "type": "DOUBLE"
-          }
-        ]
-      },
-      {
-        "name": "order_events",
-        "columns": [
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "orders.order_id"
-          },
-          {
-            "name": "event_type",
-            "type": "STRING"
-          },
-          {
-            "name": "actor_type",
-            "type": "STRING"
-          },
-          {
-            "name": "actor_id",
-            "type": "INT"
-          },
-          {
-            "name": "metadata",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "shipments",
-        "columns": [
-          {
-            "name": "shipment_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "orders.order_id"
-          },
-          {
-            "name": "tracking_number",
-            "type": "STRING"
-          },
-          {
-            "name": "carrier",
-            "type": "STRING"
-          },
-          {
-            "name": "shipped_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "delivered_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "shipment_events",
-        "columns": [
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "shipment_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "shipments.shipment_id"
-          },
-          {
-            "name": "event_type",
-            "type": "STRING"
-          },
-          {
-            "name": "location",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "returns",
-        "columns": [
-          {
-            "name": "return_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "order_item_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "order_items.order_item_id"
-          },
-          {
-            "name": "quantity",
-            "type": "INT"
-          },
-          {
-            "name": "reason",
-            "type": "STRING"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          },
-          {
-            "name": "requested_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "refund_amount",
-            "type": "DOUBLE"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "orders.customer_id",
-        "to": "customers.customer_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "order_items.order_id",
-        "to": "orders.order_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "order_events.order_id",
-        "to": "orders.order_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "shipments.order_id",
-        "to": "orders.order_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "shipment_events.shipment_id",
-        "to": "shipments.shipment_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "returns.order_item_id",
-        "to": "order_items.order_item_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Order State Machine Events",
-    "scenario": "## Order State Machine Events\n\nYou are designing the order management system for a large e-commerce platform. Orders follow a complex state machine: placed → confirmed → picking → packed → shipped → delivered (with branches for cancellation, return, and partial fulfillment). Each state transition is triggered by different actors (customer, warehouse, carrier) and must be fully traceable.\n\nThe platform processes 100K orders daily. Some orders are split across multiple warehouses (split shipments). Returns can be partial (return some items, keep others). The ops team needs real-time visibility into order pipeline stages, and finance needs event-level audit trails for dispute resolution.\n\n### Requirements\n\n- Track **orders** with stable identity and customer reference\n- Track **order items** as individual line items within orders\n- Record **order events** as immutable state transitions with actor and metadata\n- Track **shipments** as physical fulfillment units (one order can have multiple shipments)\n- Record **shipment events** for carrier tracking lifecycle\n- Track **returns** linked to specific order items\n\n### Business Questions This Schema Must Support\n\n1. Average time from order placed to delivered\n2. Cancellation rate and most common cancellation reasons\n3. Split shipment rate — orders requiring multiple shipments\n4. Return rate by product category\n5. Fulfillment pipeline — count of orders in each state right now",
-    "questions": [
-      "Average time from order placed to delivered",
-      "Cancellation rate and reasons",
-      "Split shipment rate",
-      "Return rate by product category",
-      "Fulfillment pipeline — orders in each state"
-    ],
-    "constraints": [
-      "Order events and shipment events are immutable — append only",
-      "Current order state is derived from the latest order event",
-      "An order can have multiple shipments (split fulfillment)",
-      "Returns reference specific order items, not the entire order",
-      "State transitions are validated — not all transitions are legal"
-    ],
-    "hints": [
-      "The order state machine has parallel tracks: order-level events (placed, confirmed, cancelled) and shipment-level events (picked, packed, shipped, delivered).",
-      "actor_type + actor_id tracks who triggered each event — 'customer' for cancellations, 'warehouse' for packing, 'carrier' for delivery.",
-      "Current state = latest event type per order: SELECT event_type FROM order_events WHERE order_id = ? ORDER BY created_at DESC LIMIT 1.",
-      "Returns reference order_items (not orders) because a return can be for specific items, not the entire order.",
-      "Split shipments: count shipments per order. Orders with COUNT > 1 required split fulfillment."
-    ],
-    "editorial": "## Solution\n\nThis schema models a complete e-commerce order lifecycle using event sourcing with two parallel event streams — one for orders and one for shipments.\n\n### Dual Event Streams\n\nOrder events and shipment events are separate because they represent different lifecycle processes with different actors. An order event might be 'cancelled' (by customer), while a shipment event might be 'in_transit' (by carrier). They progress independently.\n\n### Split Shipments\n\nOne order can generate multiple shipments when items ship from different warehouses or at different times. The order ↔ shipment relationship is 1:N. Split shipment rate = percentage of orders with more than one shipment.\n\n### Item-Level Returns\n\nReturns reference `order_items`, not `orders`, because a customer might return only some items from a multi-item order. The `quantity` field on returns supports partial returns (ordered 3, returning 1).\n\n### Pipeline Visibility\n\nFulfillment pipeline: for each order, find the latest event type, then count orders per state. This gives real-time visibility into how many orders are at each stage.",
-    "alternatives": [
-      {
-        "name": "Status Column Pattern",
-        "description": "Store current_status on orders and update it, without an events table",
-        "tradeoff": "Loses the complete audit trail of who did what when"
-      },
-      {
-        "name": "Unified Events Table",
-        "description": "Combine order_events and shipment_events into one events table with entity_type + entity_id",
-        "tradeoff": "Simpler schema but mixes different entity lifecycles and loses strong FK relationships"
-      }
-    ]
-  }
+  "entities": [
+   "Customer accounts",
+   "Order header with stable identity",
+   "Individual line items in orders",
+   "Immutable order state transition events",
+   "Physical shipment units for fulfillment"
+  ],
+  "relationships": [
+   "Each order belongs to one customer",
+   "Each item belongs to one order",
+   "Each event belongs to one order",
+   "Each shipment fulfills one order"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Updating status column on orders instead of appending events",
+   "Returns should reference order items, not the entire order, for partial return support"
+  ],
+  "bonus": [
+   "Includes a shipment_events table for carrier tracking lifecycle",
+   "Includes a returns table linked to specific order items",
+   "Order events include actor_type and actor_id for traceability"
+  ]
+ }
 }

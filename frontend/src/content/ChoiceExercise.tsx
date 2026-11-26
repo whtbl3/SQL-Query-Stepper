@@ -9,6 +9,7 @@ import {
   toSubmission,
 } from "../learn/Choice";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
+import { Verdict } from "./Verdict";
 import type { GradingEngine } from "./adapters";
 import type { ChoiceExercise, FileLesson } from "./contract";
 
@@ -111,19 +112,14 @@ export function ChoiceExerciseRenderer({
         />
         {status !== "correct" && <ChoiceHints hints={exercise.hints} />}
         {feedback && (
-          <output className="exercise-verdict choice-verdict" data-grading-status={status}>
-            <strong>
-              <span className="exercise-verdict-icon" aria-hidden="true">
-                <PracticeStatusIcon state={status || "unavailable"} />
-              </span>
-              {status === "correct"
-                ? "Correct"
-                : status === "incorrect"
-                  ? "Not quite"
-                  : "Not graded"}
-            </strong>
-            <span>{feedback}</span>
-          </output>
+          <Verdict
+            className="choice-verdict"
+            status={status}
+            label={
+              status === "correct" ? "Correct" : status === "incorrect" ? "Not quite" : "Not graded"
+            }
+            detail={feedback}
+          />
         )}
         <div className="choice-actions">
           {status === "correct" || (solved && !submitted) ? (

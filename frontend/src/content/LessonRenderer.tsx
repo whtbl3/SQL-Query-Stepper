@@ -19,6 +19,7 @@ import { Instructions } from "./Instructions";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonExerciseRenderer } from "./PythonExercise";
 import { ExpectedOutputTable, ResultComparison } from "./ResultComparison";
+import { Verdict } from "./Verdict";
 import {
   type ExecutionStatus,
   type ExpectedOutput,
@@ -728,22 +729,22 @@ export function ExerciseRenderer({
             {/* The verdict sits on the bar, beside the submit that gave it; the result below
                 keeps its room. */}
             {feedback && (
-              <output className="exercise-verdict" data-grading-status={status}>
-                <strong>
-                  <span className="exercise-verdict-icon" aria-hidden="true">
-                    <PracticeStatusIcon state={status || "unavailable"} />
-                  </span>
-                  {status === "correct"
-                    ? "PASS"
+              <Verdict
+                status={status}
+                label={
+                  status === "correct"
+                    ? "Passed"
                     : status === "incorrect"
                       ? "Not quite"
-                      : "Unable to grade"}
-                </strong>
-                <span>
-                  {feedback}
-                  {status === "incorrect" && " Update your query and submit again."}
-                </span>
-              </output>
+                      : "Unable to grade"
+                }
+                detail={
+                  <>
+                    {feedback}
+                    {status === "incorrect" && " Update your query and submit again."}
+                  </>
+                }
+              />
             )}
             {/* Right: nothing is left to run or send, only the way on. An edit brings them back. */}
             {status !== "correct" && (

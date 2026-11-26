@@ -1,252 +1,301 @@
 {
-  "slug": "rel-org-hierarchy",
-  "title": "Sơ đồ tổ chức tự tham chiếu với chuỗi báo cáo",
-  "level": "Easy",
-  "topic": "Relationships",
-  "domain": "hr",
-  "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
-  "points": [
-    "Thiết kế khóa ngoại self-reference",
-    "Phát hiện chu trình không hợp lệ",
-    "Truy vấn toàn bộ cấp dưới của một manager"
+ "slug": "rel-org-hierarchy",
+ "title": "Sơ đồ tổ chức tự tham chiếu với chuỗi báo cáo",
+ "level": "Easy",
+ "topic": "Relationships",
+ "domain": "hr",
+ "summary": "Mô hình hóa nhân sự có cấp quản lý nhiều tầng.",
+ "points": [
+  "Thiết kế khóa ngoại self-reference",
+  "Phát hiện chu trình không hợp lệ",
+  "Truy vấn toàn bộ cấp dưới của một manager"
+ ],
+ "scenario": "## Sơ đồ tổ chức tự tham chiếu\n\nCông ty bạn cần mô hình hóa cơ cấu tổ chức trong database. Mỗi nhân viên có một quản lý, trừ CEO. Bản thân quản lý cũng là nhân viên. Hệ thống phải hỗ trợ các truy vấn như 'ai báo cáo cho Alice?' và 'chuỗi báo cáo đầy đủ từ thực tập sinh lên CEO là gì?'\n\nCông ty cũng có các phòng ban, và mỗi nhân viên thuộc một phòng ban. Trưởng phòng cũng là nhân viên trong cùng bảng. Thách thức chính là quan hệ tự tham chiếu — bảng employees tham chiếu chính nó cho quan hệ quản lý.\n\n### Yêu cầu\n\n- Mô hình hóa **nhân viên** với khóa ngoại tự tham chiếu `manager_id`\n- Tạo bảng **phòng ban** trong đó mỗi phòng ban có `head_id` tham chiếu nhân viên\n- CEO có `manager_id = NULL`\n- Hỗ trợ truy vấn cấp dưới trực tiếp và chuỗi báo cáo đầy đủ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Ai là cấp dưới trực tiếp của một quản lý cho trước?\n2. Chuỗi báo cáo đầy đủ từ một nhân viên lên CEO là gì?\n3. Mỗi phòng ban có bao nhiêu nhân viên?\n4. Ai là trưởng phòng của một nhân viên cho trước?",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Cấp dưới trực tiếp của một quản lý",
+   "concepts": [
+    "employees.manager_id",
+    "employees.employee_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Chuỗi báo cáo đầy đủ lên CEO",
+   "concepts": [
+    "employees.manager_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Số nhân viên mỗi phòng ban",
+   "concepts": [
+    "employees.department_id",
+    "departments.department_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Trưởng phòng của một nhân viên",
+   "concepts": [
+    "departments.head_id",
+    "employees.department_id"
+   ]
+  }
+ ],
+ "constraints": [
+  "manager_id là FK tự tham chiếu tới employee_id",
+  "CEO có manager_id = NULL",
+  "Mỗi phòng ban có đúng một trưởng phòng là nhân viên",
+  "Mỗi nhân viên thuộc đúng một phòng ban"
+ ],
+ "hints": [
+  "Điểm mấu chốt là bảng employees tham chiếu chính nó: manager_id trỏ tới một dòng khác trong cùng bảng.",
+  "CEO là nhân viên duy nhất có manager_id là NULL — đây là gốc của cây phân cấp.",
+  "Departments tham chiếu employees qua head_id, tạo ra phụ thuộc vòng giữa hai bảng ở cấp schema.",
+  "Để duyệt toàn bộ chuỗi báo cáo, dùng recursive CTE (WITH RECURSIVE) đi theo manager_id lên tới NULL."
+ ],
+ "alternatives": [
+  {
+   "name": "Adjacency list kèm cột đường dẫn",
+   "description": "Thêm cột materialized_path lưu toàn bộ đường dẫn phân cấp dạng chuỗi (ví dụ '/1/5/12/')",
+   "tradeoff": "Truy vấn tổ tiên/hậu duệ nhanh hơn nhưng phải tính lại đường dẫn mỗi khi đổi quản lý",
+   "valid": true
+  },
+  {
+   "name": "Bảng managers riêng",
+   "description": "Tạo bảng managers riêng thay vì để employees tự tham chiếu",
+   "tradeoff": "Quản lý cũng là nhân viên — tách riêng gây trùng lặp dữ liệu và phải đồng bộ hai bảng",
+   "valid": false
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này dùng khóa ngoại tự tham chiếu để mô hình hóa phân cấp sơ đồ tổ chức.\n\n### Mẫu tự tham chiếu\n\nBảng employees có cột manager_id tham chiếu employee_id trong cùng bảng. Đây là mẫu adjacency list kinh điển để mô hình hóa cấu trúc cây trong database quan hệ. CEO có manager_id = NULL, đánh dấu gốc của cây.\n\n### Phụ thuộc vòng\n\nCó một phụ thuộc vòng có chủ đích giữa employees và departments: employees.department_id tham chiếu departments, còn departments.head_id tham chiếu employees. Điều này hợp lệ và phổ biến — nghĩa là bạn phải insert một bảng trước khi chưa có ràng buộc FK, rồi thêm ràng buộc sau khi cả hai bảng đã có dữ liệu.\n\n### Truy vấn phân cấp\n\nCấp dưới trực tiếp chỉ cần một WHERE đơn giản: `SELECT * FROM employees WHERE manager_id = ?`. Chuỗi báo cáo đầy đủ cần recursive CTE. Trong thực tế, nếu phân cấp sâu (10+ cấp), hãy cân nhắc thêm cột materialized_path để truy vấn tổ tiên nhanh hơn.",
+ "rules": {
+  "entities": [
+   {
+    "role": "employees",
+    "description": "Bảng nhân viên với FK quản lý tự tham chiếu",
+    "nameHints": [
+     "employees",
+     "employee",
+     "staff",
+     "workers",
+     "team_members"
+    ],
+    "columns": [
+     "name",
+     "title",
+     "manager_id",
+     "department_id"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "departments",
+    "description": "Phòng ban có tham chiếu tới nhân viên trưởng phòng",
+    "nameHints": [
+     "departments",
+     "department",
+     "dept",
+     "divisions",
+     "teams"
+    ],
+    "columns": [
+     "name",
+     "head_id"
+    ],
+    "minForeignKeys": 0
+   }
   ],
-  "scenario": "## Sơ đồ tổ chức tự tham chiếu\n\nCông ty bạn cần mô hình hóa cơ cấu tổ chức trong database. Mỗi nhân viên có một quản lý, trừ CEO. Bản thân quản lý cũng là nhân viên. Hệ thống phải hỗ trợ các truy vấn như 'ai báo cáo cho Alice?' và 'chuỗi báo cáo đầy đủ từ thực tập sinh lên CEO là gì?'\n\nCông ty cũng có các phòng ban, và mỗi nhân viên thuộc một phòng ban. Trưởng phòng cũng là nhân viên trong cùng bảng. Thách thức chính là quan hệ tự tham chiếu — bảng employees tham chiếu chính nó cho quan hệ quản lý.\n\n### Yêu cầu\n\n- Mô hình hóa **nhân viên** với khóa ngoại tự tham chiếu `manager_id`\n- Tạo bảng **phòng ban** trong đó mỗi phòng ban có `head_id` tham chiếu nhân viên\n- CEO có `manager_id = NULL`\n- Hỗ trợ truy vấn cấp dưới trực tiếp và chuỗi báo cáo đầy đủ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Ai là cấp dưới trực tiếp của một quản lý cho trước?\n2. Chuỗi báo cáo đầy đủ từ một nhân viên lên CEO là gì?\n3. Mỗi phòng ban có bao nhiêu nhân viên?\n4. Ai là trưởng phòng của một nhân viên cho trước?",
+  "relationships": [
+   {
+    "from": "employees",
+    "to": "employees",
+    "cardinality": "N:1",
+    "description": "Tự tham chiếu: nhân viên báo cáo cho quản lý"
+   },
+   {
+    "from": "employees",
+    "to": "departments",
+    "cardinality": "N:1",
+    "description": "Nhân viên thuộc phòng ban"
+   },
+   {
+    "from": "departments",
+    "to": "employees",
+    "cardinality": "N:1",
+    "description": "Phòng ban có một trưởng phòng"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "separate_manager_table",
+    "text": "Quản lý phải nằm trong cùng bảng employees, không phải bảng riêng",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "hire_date",
+    "text": "Bảng employees có hire_date để tính thâm niên",
+    "points": 5
+   },
+   {
+    "id": "salary",
+    "text": "Bảng employees có salary để phân tích lương thưởng",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "employees",
+    "columns": [
+     {
+      "name": "employee_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "salary",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "hire_date",
+      "type": "DATE"
+     },
+     {
+      "name": "manager_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "employees.employee_id"
+     },
+     {
+      "name": "department_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "departments.department_id"
+     }
+    ]
+   },
+   {
+    "name": "departments",
+    "columns": [
+     {
+      "name": "department_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "head_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "employees.employee_id"
+     },
+     {
+      "name": "budget",
+      "type": "DOUBLE"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "employees.manager_id",
+    "to": "employees.employee_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "employees.department_id",
+    "to": "departments.department_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "departments.head_id",
+    "to": "employees.employee_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Self-Referential Org Chart with Reporting Chains",
+  "scenario": "## Self-Referential Org Chart\n\nYour company needs to model its organizational structure in the database. Every employee has a manager, except the CEO. Managers are themselves employees. The system must support queries like 'who reports to Alice?' and 'what is the full reporting chain from intern to CEO?'\n\nThe company also has departments, and an employee belongs to one department. Department heads are also employees in the same table. The key challenge is the self-referential relationship — the employees table references itself for the manager relationship.\n\n### Requirements\n\n- Model **employees** with a self-referencing `manager_id` foreign key\n- Create a **departments** table where each department has a `head_id` referencing employees\n- The CEO has `manager_id = NULL`\n- Support querying direct reports and full reporting chains\n\n### Business Questions This Schema Must Support\n\n1. Who are the direct reports of a given manager?\n2. What is the full reporting chain from an employee to the CEO?\n3. How many employees are in each department?\n4. Who is the department head for a given employee?",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Cấp dưới trực tiếp của một quản lý",
-      "concepts": ["employees.manager_id", "employees.employee_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Chuỗi báo cáo đầy đủ lên CEO",
-      "concepts": ["employees.manager_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Số nhân viên mỗi phòng ban",
-      "concepts": ["employees.department_id", "departments.department_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Trưởng phòng của một nhân viên",
-      "concepts": ["departments.head_id", "employees.department_id"]
-    }
+   "Direct reports for a given manager",
+   "Full reporting chain to CEO",
+   "Employee count per department",
+   "Department head for an employee"
   ],
   "constraints": [
-    "manager_id là FK tự tham chiếu tới employee_id",
-    "CEO có manager_id = NULL",
-    "Mỗi phòng ban có đúng một trưởng phòng là nhân viên",
-    "Mỗi nhân viên thuộc đúng một phòng ban"
+   "manager_id is a self-referencing FK to employee_id",
+   "CEO has manager_id = NULL",
+   "Each department has exactly one head who is an employee",
+   "An employee belongs to exactly one department"
   ],
   "hints": [
-    "Điểm mấu chốt là bảng employees tham chiếu chính nó: manager_id trỏ tới một dòng khác trong cùng bảng.",
-    "CEO là nhân viên duy nhất có manager_id là NULL — đây là gốc của cây phân cấp.",
-    "Departments tham chiếu employees qua head_id, tạo ra phụ thuộc vòng giữa hai bảng ở cấp schema.",
-    "Để duyệt toàn bộ chuỗi báo cáo, dùng recursive CTE (WITH RECURSIVE) đi theo manager_id lên tới NULL."
+   "The key insight is that the employees table references itself: manager_id points to another row in the same table.",
+   "The CEO is the only employee where manager_id is NULL — this is the root of the hierarchy.",
+   "Departments reference employees for the head_id, creating a circular dependency between the two tables at the schema level.",
+   "To traverse the full reporting chain, use a recursive CTE (WITH RECURSIVE) that follows manager_id up to NULL."
   ],
+  "editorial": "## Solution\n\nThis schema uses a self-referential foreign key to model the org chart hierarchy.\n\n### Self-Referencing Pattern\n\nThe employees table has a manager_id column that references employee_id in the same table. This is the classic adjacency list pattern for modeling tree structures in a relational database. The CEO has manager_id = NULL, marking the root of the tree.\n\n### Circular Dependency\n\nThere is a deliberate circular dependency between employees and departments: employees.department_id references departments, while departments.head_id references employees. This is valid and common — it means you must insert one table first without the FK constraint, then add the constraint after both tables have data.\n\n### Querying the Hierarchy\n\nDirect reports are a simple WHERE: `SELECT * FROM employees WHERE manager_id = ?`. The full reporting chain requires a recursive CTE. In practice, if the hierarchy is deep (10+ levels), consider adding a materialized_path column for faster ancestor queries.",
   "alternatives": [
-    {
-      "name": "Adjacency list kèm cột đường dẫn",
-      "description": "Thêm cột materialized_path lưu toàn bộ đường dẫn phân cấp dạng chuỗi (ví dụ '/1/5/12/')",
-      "tradeoff": "Truy vấn tổ tiên/hậu duệ nhanh hơn nhưng phải tính lại đường dẫn mỗi khi đổi quản lý",
-      "valid": true
-    },
-    {
-      "name": "Bảng managers riêng",
-      "description": "Tạo bảng managers riêng thay vì để employees tự tham chiếu",
-      "tradeoff": "Quản lý cũng là nhân viên — tách riêng gây trùng lặp dữ liệu và phải đồng bộ hai bảng",
-      "valid": false
-    }
+   {
+    "name": "Adjacency List with Path Column",
+    "description": "Add a materialized_path column storing the full hierarchy path as a string (e.g., '/1/5/12/')",
+    "tradeoff": "Faster ancestor/descendant queries but path must be recalculated on every manager change"
+   },
+   {
+    "name": "Separate Managers Table",
+    "description": "Create a separate managers table instead of self-referencing employees",
+    "tradeoff": "Managers are employees — separating them creates data duplication and the need to keep both tables in sync"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này dùng khóa ngoại tự tham chiếu để mô hình hóa phân cấp sơ đồ tổ chức.\n\n### Mẫu tự tham chiếu\n\nBảng employees có cột manager_id tham chiếu employee_id trong cùng bảng. Đây là mẫu adjacency list kinh điển để mô hình hóa cấu trúc cây trong database quan hệ. CEO có manager_id = NULL, đánh dấu gốc của cây.\n\n### Phụ thuộc vòng\n\nCó một phụ thuộc vòng có chủ đích giữa employees và departments: employees.department_id tham chiếu departments, còn departments.head_id tham chiếu employees. Điều này hợp lệ và phổ biến — nghĩa là bạn phải insert một bảng trước khi chưa có ràng buộc FK, rồi thêm ràng buộc sau khi cả hai bảng đã có dữ liệu.\n\n### Truy vấn phân cấp\n\nCấp dưới trực tiếp chỉ cần một WHERE đơn giản: `SELECT * FROM employees WHERE manager_id = ?`. Chuỗi báo cáo đầy đủ cần recursive CTE. Trong thực tế, nếu phân cấp sâu (10+ cấp), hãy cân nhắc thêm cột materialized_path để truy vấn tổ tiên nhanh hơn.",
-  "rules": {
-    "entities": [
-      {
-        "role": "employees",
-        "description": "Bảng nhân viên với FK quản lý tự tham chiếu",
-        "nameHints": ["employees", "employee", "staff", "workers", "team_members"],
-        "columns": ["name", "title", "manager_id", "department_id"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "departments",
-        "description": "Phòng ban có tham chiếu tới nhân viên trưởng phòng",
-        "nameHints": ["departments", "department", "dept", "divisions", "teams"],
-        "columns": ["name", "head_id"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "employees",
-        "to": "employees",
-        "cardinality": "N:1",
-        "description": "Tự tham chiếu: nhân viên báo cáo cho quản lý"
-      },
-      {
-        "from": "employees",
-        "to": "departments",
-        "cardinality": "N:1",
-        "description": "Nhân viên thuộc phòng ban"
-      },
-      {
-        "from": "departments",
-        "to": "employees",
-        "cardinality": "N:1",
-        "description": "Phòng ban có một trưởng phòng"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "separate_manager_table",
-        "text": "Quản lý phải nằm trong cùng bảng employees, không phải bảng riêng",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "hire_date",
-        "text": "Bảng employees có hire_date để tính thâm niên",
-        "points": 5
-      },
-      {
-        "id": "salary",
-        "text": "Bảng employees có salary để phân tích lương thưởng",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "employees",
-        "columns": [
-          {
-            "name": "employee_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "salary",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "hire_date",
-            "type": "DATE"
-          },
-          {
-            "name": "manager_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "employees.employee_id"
-          },
-          {
-            "name": "department_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "departments.department_id"
-          }
-        ]
-      },
-      {
-        "name": "departments",
-        "columns": [
-          {
-            "name": "department_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "head_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "employees.employee_id"
-          },
-          {
-            "name": "budget",
-            "type": "DOUBLE"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "employees.manager_id",
-        "to": "employees.employee_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "employees.department_id",
-        "to": "departments.department_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "departments.head_id",
-        "to": "employees.employee_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Self-Referential Org Chart with Reporting Chains",
-    "scenario": "## Self-Referential Org Chart\n\nYour company needs to model its organizational structure in the database. Every employee has a manager, except the CEO. Managers are themselves employees. The system must support queries like 'who reports to Alice?' and 'what is the full reporting chain from intern to CEO?'\n\nThe company also has departments, and an employee belongs to one department. Department heads are also employees in the same table. The key challenge is the self-referential relationship — the employees table references itself for the manager relationship.\n\n### Requirements\n\n- Model **employees** with a self-referencing `manager_id` foreign key\n- Create a **departments** table where each department has a `head_id` referencing employees\n- The CEO has `manager_id = NULL`\n- Support querying direct reports and full reporting chains\n\n### Business Questions This Schema Must Support\n\n1. Who are the direct reports of a given manager?\n2. What is the full reporting chain from an employee to the CEO?\n3. How many employees are in each department?\n4. Who is the department head for a given employee?",
-    "questions": [
-      "Direct reports for a given manager",
-      "Full reporting chain to CEO",
-      "Employee count per department",
-      "Department head for an employee"
-    ],
-    "constraints": [
-      "manager_id is a self-referencing FK to employee_id",
-      "CEO has manager_id = NULL",
-      "Each department has exactly one head who is an employee",
-      "An employee belongs to exactly one department"
-    ],
-    "hints": [
-      "The key insight is that the employees table references itself: manager_id points to another row in the same table.",
-      "The CEO is the only employee where manager_id is NULL — this is the root of the hierarchy.",
-      "Departments reference employees for the head_id, creating a circular dependency between the two tables at the schema level.",
-      "To traverse the full reporting chain, use a recursive CTE (WITH RECURSIVE) that follows manager_id up to NULL."
-    ],
-    "editorial": "## Solution\n\nThis schema uses a self-referential foreign key to model the org chart hierarchy.\n\n### Self-Referencing Pattern\n\nThe employees table has a manager_id column that references employee_id in the same table. This is the classic adjacency list pattern for modeling tree structures in a relational database. The CEO has manager_id = NULL, marking the root of the tree.\n\n### Circular Dependency\n\nThere is a deliberate circular dependency between employees and departments: employees.department_id references departments, while departments.head_id references employees. This is valid and common — it means you must insert one table first without the FK constraint, then add the constraint after both tables have data.\n\n### Querying the Hierarchy\n\nDirect reports are a simple WHERE: `SELECT * FROM employees WHERE manager_id = ?`. The full reporting chain requires a recursive CTE. In practice, if the hierarchy is deep (10+ levels), consider adding a materialized_path column for faster ancestor queries.",
-    "alternatives": [
-      {
-        "name": "Adjacency List with Path Column",
-        "description": "Add a materialized_path column storing the full hierarchy path as a string (e.g., '/1/5/12/')",
-        "tradeoff": "Faster ancestor/descendant queries but path must be recalculated on every manager change"
-      },
-      {
-        "name": "Separate Managers Table",
-        "description": "Create a separate managers table instead of self-referencing employees",
-        "tradeoff": "Managers are employees — separating them creates data duplication and the need to keep both tables in sync"
-      }
-    ]
-  }
+  "entities": [
+   "Employee table with self-referencing manager FK",
+   "Department with head employee reference"
+  ],
+  "relationships": [
+   "Self-referencing: employee reports to manager",
+   "Employee belongs to department",
+   "Department has one head"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Managers should be in the same employees table, not a separate table"
+  ],
+  "bonus": [
+   "Employees table includes hire_date for tenure calculations",
+   "Employees table includes salary for compensation analysis"
+  ]
+ }
 }

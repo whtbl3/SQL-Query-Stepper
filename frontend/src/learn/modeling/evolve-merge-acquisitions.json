@@ -1,359 +1,409 @@
 {
-  "slug": "evolve-merge-acquisitions",
-  "title": "Hợp nhất schema của hai công ty được mua lại",
-  "level": "Hard",
-  "topic": "Schema Evolution",
-  "domain": "enterprise",
-  "summary": "Gộp hai database khách hàng thành golden record với bảng ánh xạ nguồn, hợp nhất định danh và giữ nguồn gốc dữ liệu.",
-  "points": [],
-  "scenario": "## Hợp nhất schema của hai công ty được mua lại\n\nCông ty bạn vừa mua lại hai công ty nhỏ hơn (AlphaCo và BetaCo). Mỗi công ty có database khách hàng riêng với schema khác nhau, hệ thống ID khác nhau và một phần khách hàng trùng nhau. CEO muốn có một góc nhìn hợp nhất trong vòng 90 ngày.\n\nAlphaCo có bảng customers dùng email làm định danh chính. BetaCo dùng số điện thoại. Một số khách hàng tồn tại ở cả hai hệ thống với dữ liệu hơi khác nhau. Bạn cần thiết kế một schema hợp nhất giữ được dữ liệu từ cả hai nguồn, giải quyết xung đột định danh và hỗ trợ truy vấn trên tập dữ liệu hợp nhất.\n\n### Yêu cầu\n\n- Thiết kế bảng **unified customers** tích hợp dữ liệu từ cả hai nguồn\n- Tạo bảng **customer_source_mapping** liên kết ID hợp nhất với ID của hệ thống nguồn\n- Giữ mọi thuộc tính riêng của từng nguồn không có ở cả hai schema\n- Xử lý **hợp nhất định danh** — khách hàng xuất hiện ở cả hai hệ thống\n- Theo dõi **nguồn gốc dữ liệu** — nguồn nào cung cấp từng thuộc tính\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Danh sách khách hàng hợp nhất với mọi thuộc tính từ cả hai nguồn\n2. Khách hàng tồn tại ở cả hệ thống AlphaCo lẫn BetaCo\n3. Thuộc tính riêng theo nguồn của từng khách hàng\n4. Tổng số khách hàng sau khi khử trùng lặp\n5. Doanh thu theo khách hàng trên cả hai hệ thống nguồn",
+ "slug": "evolve-merge-acquisitions",
+ "title": "Hợp nhất schema của hai công ty được mua lại",
+ "level": "Hard",
+ "topic": "Schema Evolution",
+ "domain": "enterprise",
+ "summary": "Gộp hai database khách hàng thành golden record với bảng ánh xạ nguồn, hợp nhất định danh và giữ nguồn gốc dữ liệu.",
+ "points": [],
+ "scenario": "## Hợp nhất schema của hai công ty được mua lại\n\nCông ty bạn vừa mua lại hai công ty nhỏ hơn (AlphaCo và BetaCo). Mỗi công ty có database khách hàng riêng với schema khác nhau, hệ thống ID khác nhau và một phần khách hàng trùng nhau. CEO muốn có một góc nhìn hợp nhất trong vòng 90 ngày.\n\nAlphaCo có bảng customers dùng email làm định danh chính. BetaCo dùng số điện thoại. Một số khách hàng tồn tại ở cả hai hệ thống với dữ liệu hơi khác nhau. Bạn cần thiết kế một schema hợp nhất giữ được dữ liệu từ cả hai nguồn, giải quyết xung đột định danh và hỗ trợ truy vấn trên tập dữ liệu hợp nhất.\n\n### Yêu cầu\n\n- Thiết kế bảng **unified customers** tích hợp dữ liệu từ cả hai nguồn\n- Tạo bảng **customer_source_mapping** liên kết ID hợp nhất với ID của hệ thống nguồn\n- Giữ mọi thuộc tính riêng của từng nguồn không có ở cả hai schema\n- Xử lý **hợp nhất định danh** — khách hàng xuất hiện ở cả hai hệ thống\n- Theo dõi **nguồn gốc dữ liệu** — nguồn nào cung cấp từng thuộc tính\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Danh sách khách hàng hợp nhất với mọi thuộc tính từ cả hai nguồn\n2. Khách hàng tồn tại ở cả hệ thống AlphaCo lẫn BetaCo\n3. Thuộc tính riêng theo nguồn của từng khách hàng\n4. Tổng số khách hàng sau khi khử trùng lặp\n5. Doanh thu theo khách hàng trên cả hai hệ thống nguồn",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Danh sách khách hàng hợp nhất từ cả hai nguồn",
+   "concepts": [
+    "customers_unified.name",
+    "customers_unified.email",
+    "customers_unified.phone"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Khách hàng có mặt ở cả hai hệ thống",
+   "concepts": [
+    "customer_source_mapping.source_system",
+    "customer_source_mapping.unified_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Thuộc tính riêng theo nguồn",
+   "concepts": [
+    "customer_source_mapping.source_system",
+    "customer_source_mapping.source_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Tổng số khách hàng sau khi khử trùng lặp",
+   "concepts": [
+    "customers_unified.unified_id"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Doanh thu theo khách hàng trên các hệ thống",
+   "concepts": [
+    "orders_unified.unified_customer_id",
+    "orders_unified.amount"
+   ]
+  }
+ ],
+ "constraints": [
+  "Không mất dữ liệu — mọi dữ liệu nguồn phải được giữ lại",
+  "Khách hàng trùng lặp phải được nhận diện và gộp thành một bản ghi hợp nhất duy nhất",
+  "ID của hệ thống nguồn phải truy vết được qua bảng ánh xạ",
+  "Schema hợp nhất phải hỗ trợ dữ liệu tiếp tục đổ về từ cả hai hệ thống nguồn"
+ ],
+ "hints": [
+  "Bảng customer_source_mapping là chìa khóa của việc hợp nhất — nó ánh xạ ID 123 của AlphaCo và ID 456 của BetaCo tới ID hợp nhất 789.",
+  "customers_unified chứa 'golden record' — giá trị tốt nhất hiện có cho từng thuộc tính, được chọn theo quy tắc nghiệp vụ.",
+  "customer_source_attributes giữ dữ liệu riêng của nguồn không vừa với schema hợp nhất (ví dụ điểm thưởng của AlphaCo).",
+  "Hợp nhất định danh: khớp theo email trước (chính xác), rồi tên + số điện thoại (gần đúng). Ghi lại match_method và match_confidence.",
+  "Đơn hàng từ cả hai hệ thống tham chiếu unified_customer_id, nhưng giữ source_system và source_order_id để truy vết."
+ ],
+ "alternatives": [
+  {
+   "name": "Giữ riêng + federation",
+   "description": "Giữ cả hai schema nguồn và dùng một view federation để truy vấn xuyên qua chúng",
+   "tradeoff": "Không có rủi ro migration nhưng truy vấn xuyên hệ thống chậm và việc hợp nhất định danh bị hoãn lại",
+   "valid": true
+  },
+  {
+   "name": "Tích hợp bằng Data Vault",
+   "description": "Dùng mẫu Data Vault với hub, satellite và same-as link để tích hợp",
+   "tradeoff": "Có hệ thống và kiểm toán được hơn nhưng schema phức tạp hơn đáng kể",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này gộp schema của hai công ty thành một mô hình hợp nhất với khả năng theo dõi nguồn gốc đầy đủ và hợp nhất định danh.\n\n### Golden record\n\nBảng customers_unified chứa 'golden record' — giá trị tốt nhất hiện có cho từng thuộc tính. Quy tắc nghiệp vụ quyết định bên thắng khi các nguồn mâu thuẫn: ví dụ lấy email từ AlphaCo (đáng tin hơn), lấy số điện thoại từ BetaCo (đầy đủ hơn), lấy địa chỉ mới nhất.\n\n### Ánh xạ nguồn\n\nBảng customer_source_mapping là một bảng tham chiếu chéo. Khi một khách hàng tồn tại ở cả hai hệ thống, hai dòng ánh xạ trỏ về cùng một unified_id. Các cột match_confidence và match_method ghi lại cách xác định việc khớp.\n\n### Thuộc tính riêng theo nguồn\n\nAlphaCo có thể theo dõi điểm thưởng còn BetaCo theo dõi điểm tín dụng. Những thuộc tính riêng theo nguồn này được giữ trong bảng customer_source_attributes kiểu EAV thay vì thêm cột nullable vào bảng hợp nhất cho mọi thuộc tính có thể có.",
+ "rules": {
+  "entities": [
+   {
+    "role": "customers_unified",
+    "description": "Bảng khách hàng hợp nhất với thuộc tính golden record",
+    "nameHints": [
+     "customers_unified",
+     "unified_customers",
+     "customers_merged",
+     "customers",
+     "master_customers"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "customer_source_mapping",
+    "description": "Ánh xạ ID khách hàng hợp nhất với ID của hệ thống nguồn",
+    "nameHints": [
+     "customer_source_mapping",
+     "source_mapping",
+     "customer_xref",
+     "identity_mapping",
+     "customer_crossref"
+    ],
+    "columns": [
+     "source_system",
+     "source_id"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "orders_unified",
+    "description": "Đơn hàng hợp nhất từ cả hai hệ thống nguồn",
+    "nameHints": [
+     "orders_unified",
+     "unified_orders",
+     "orders_merged",
+     "orders",
+     "all_orders"
+    ],
+    "columns": [
+     "amount",
+     "order_date"
+    ],
+    "minForeignKeys": 1
+   }
+  ],
+  "relationships": [
+   {
+    "from": "customer_source_mapping",
+    "to": "customers_unified",
+    "cardinality": "N:1",
+    "description": "Nhiều bản ghi nguồn ánh xạ về một khách hàng hợp nhất"
+   },
+   {
+    "from": "orders_unified",
+    "to": "customers_unified",
+    "cardinality": "N:1",
+    "description": "Mỗi đơn thuộc về một khách hàng hợp nhất"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "data_loss",
+    "text": "Không được bỏ thuộc tính riêng theo nguồn khi hợp nhất",
+    "severity": "error"
+   },
+   {
+    "id": "no_provenance",
+    "text": "Phải theo dõi hệ thống nguồn nào cung cấp mỗi bản ghi",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "match_confidence",
+    "text": "Ánh xạ nguồn có match_confidence thể hiện chất lượng hợp nhất định danh",
+    "points": 5
+   },
+   {
+    "id": "source_attributes",
+    "text": "Có bảng thuộc tính riêng theo nguồn cho dữ liệu chỉ một hệ thống có",
+    "points": 10
+   },
+   {
+    "id": "golden_record_rules",
+    "text": "Ghi lại cách chọn giá trị 'thắng' khi các nguồn mâu thuẫn",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "customers_unified",
+    "columns": [
+     {
+      "name": "unified_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "address",
+      "type": "STRING"
+     },
+     {
+      "name": "city",
+      "type": "STRING"
+     },
+     {
+      "name": "state",
+      "type": "STRING"
+     },
+     {
+      "name": "primary_source",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "customer_source_mapping",
+    "columns": [
+     {
+      "name": "mapping_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "unified_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "customers_unified.unified_id"
+     },
+     {
+      "name": "source_system",
+      "type": "STRING"
+     },
+     {
+      "name": "source_id",
+      "type": "STRING"
+     },
+     {
+      "name": "match_confidence",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "match_method",
+      "type": "STRING"
+     },
+     {
+      "name": "mapped_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "customer_source_attributes",
+    "columns": [
+     {
+      "name": "attribute_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "unified_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "customers_unified.unified_id"
+     },
+     {
+      "name": "source_system",
+      "type": "STRING"
+     },
+     {
+      "name": "attribute_name",
+      "type": "STRING"
+     },
+     {
+      "name": "attribute_value",
+      "type": "STRING"
+     },
+     {
+      "name": "loaded_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "orders_unified",
+    "columns": [
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "unified_customer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "customers_unified.unified_id"
+     },
+     {
+      "name": "source_system",
+      "type": "STRING"
+     },
+     {
+      "name": "source_order_id",
+      "type": "STRING"
+     },
+     {
+      "name": "amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "order_date",
+      "type": "DATE"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "customer_source_mapping.unified_id",
+    "to": "customers_unified.unified_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "customer_source_attributes.unified_id",
+    "to": "customers_unified.unified_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "orders_unified.unified_customer_id",
+    "to": "customers_unified.unified_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Merge Schemas from Two Acquired Companies",
+  "scenario": "## Merge Schemas from Two Acquired Companies\n\nYour company just acquired two smaller companies (AlphaCo and BetaCo). Each has its own customer database with different schemas, different ID systems, and partially overlapping customers. The CEO wants a unified view within 90 days.\n\nAlphaCo has a customers table with email as the primary identifier. BetaCo uses phone number. Some customers exist in both systems with slightly different data. You need to design a merged schema that preserves data from both sources, resolves identity conflicts, and supports queries across the unified dataset.\n\n### Requirements\n\n- Design a **unified customers** table that integrates data from both sources\n- Create a **customer_source_mapping** table that links unified IDs to source-system IDs\n- Preserve all source-specific attributes that don't exist in both schemas\n- Handle **identity resolution** — customers appearing in both systems\n- Track **data provenance** — which source provided each attribute\n\n### Business Questions This Schema Must Support\n\n1. Unified customer list with all attributes from both sources\n2. Customers who exist in both AlphaCo and BetaCo systems\n3. Source-specific attributes for each customer\n4. Total customer count after deduplication\n5. Revenue by customer across both source systems",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Danh sách khách hàng hợp nhất từ cả hai nguồn",
-      "concepts": ["customers_unified.name", "customers_unified.email", "customers_unified.phone"]
-    },
-    {
-      "id": "bq2",
-      "text": "Khách hàng có mặt ở cả hai hệ thống",
-      "concepts": ["customer_source_mapping.source_system", "customer_source_mapping.unified_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Thuộc tính riêng theo nguồn",
-      "concepts": ["customer_source_mapping.source_system", "customer_source_mapping.source_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Tổng số khách hàng sau khi khử trùng lặp",
-      "concepts": ["customers_unified.unified_id"]
-    },
-    {
-      "id": "bq5",
-      "text": "Doanh thu theo khách hàng trên các hệ thống",
-      "concepts": ["orders_unified.unified_customer_id", "orders_unified.amount"]
-    }
+   "Unified customer list from both sources",
+   "Customers in both systems",
+   "Source-specific attributes",
+   "Total customer count after deduplication",
+   "Revenue by customer across systems"
   ],
   "constraints": [
-    "Không mất dữ liệu — mọi dữ liệu nguồn phải được giữ lại",
-    "Khách hàng trùng lặp phải được nhận diện và gộp thành một bản ghi hợp nhất duy nhất",
-    "ID của hệ thống nguồn phải truy vết được qua bảng ánh xạ",
-    "Schema hợp nhất phải hỗ trợ dữ liệu tiếp tục đổ về từ cả hai hệ thống nguồn"
+   "No data loss — all source data must be preserved",
+   "Duplicate customers must be identified and merged into a single unified record",
+   "Source-system IDs must remain traceable through the mapping table",
+   "The unified schema must support ongoing data feeds from both source systems"
   ],
   "hints": [
-    "Bảng customer_source_mapping là chìa khóa của việc hợp nhất — nó ánh xạ ID 123 của AlphaCo và ID 456 của BetaCo tới ID hợp nhất 789.",
-    "customers_unified chứa 'golden record' — giá trị tốt nhất hiện có cho từng thuộc tính, được chọn theo quy tắc nghiệp vụ.",
-    "customer_source_attributes giữ dữ liệu riêng của nguồn không vừa với schema hợp nhất (ví dụ điểm thưởng của AlphaCo).",
-    "Hợp nhất định danh: khớp theo email trước (chính xác), rồi tên + số điện thoại (gần đúng). Ghi lại match_method và match_confidence.",
-    "Đơn hàng từ cả hai hệ thống tham chiếu unified_customer_id, nhưng giữ source_system và source_order_id để truy vết."
+   "The customer_source_mapping table is the key to the merge — it maps AlphaCo ID 123 and BetaCo ID 456 to unified ID 789.",
+   "customers_unified contains the 'golden record' — the best-available value for each attribute, chosen by business rules.",
+   "customer_source_attributes preserves source-specific data that doesn't fit the unified schema (e.g., AlphaCo's loyalty points).",
+   "Identity resolution: match on email first (exact), then name + phone (fuzzy). Record the match_method and match_confidence.",
+   "Orders from both systems reference the unified_customer_id, but preserve source_system and source_order_id for traceability."
   ],
+  "editorial": "## Solution\n\nThis schema merges two company schemas into a unified model with full provenance tracking and identity resolution.\n\n### Golden Record\n\nThe customers_unified table contains the 'golden record' — the best-available value for each attribute. Business rules determine the winner when sources conflict: e.g., take email from AlphaCo (more reliable), take phone from BetaCo (more complete), take the most recent address.\n\n### Source Mapping\n\nThe customer_source_mapping table is a cross-reference. When a customer exists in both systems, two mapping rows point to the same unified_id. The match_confidence and match_method columns document how the match was determined.\n\n### Source-Specific Attributes\n\nAlphaCo might track loyalty points while BetaCo tracks credit scores. These source-specific attributes are preserved in the EAV-style customer_source_attributes table rather than adding nullable columns to the unified table for every possible attribute.",
   "alternatives": [
-    {
-      "name": "Giữ riêng + federation",
-      "description": "Giữ cả hai schema nguồn và dùng một view federation để truy vấn xuyên qua chúng",
-      "tradeoff": "Không có rủi ro migration nhưng truy vấn xuyên hệ thống chậm và việc hợp nhất định danh bị hoãn lại",
-      "valid": true
-    },
-    {
-      "name": "Tích hợp bằng Data Vault",
-      "description": "Dùng mẫu Data Vault với hub, satellite và same-as link để tích hợp",
-      "tradeoff": "Có hệ thống và kiểm toán được hơn nhưng schema phức tạp hơn đáng kể",
-      "valid": true
-    }
+   {
+    "name": "Keep Separate + Federation",
+    "description": "Keep both source schemas and use a federated view to query across them",
+    "tradeoff": "No migration risk but cross-system queries are slow and identity resolution is deferred"
+   },
+   {
+    "name": "Data Vault Integration",
+    "description": "Use the Data Vault pattern with hubs, satellites, and same-as links for integration",
+    "tradeoff": "More systematic and auditable but significantly more complex schema"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này gộp schema của hai công ty thành một mô hình hợp nhất với khả năng theo dõi nguồn gốc đầy đủ và hợp nhất định danh.\n\n### Golden record\n\nBảng customers_unified chứa 'golden record' — giá trị tốt nhất hiện có cho từng thuộc tính. Quy tắc nghiệp vụ quyết định bên thắng khi các nguồn mâu thuẫn: ví dụ lấy email từ AlphaCo (đáng tin hơn), lấy số điện thoại từ BetaCo (đầy đủ hơn), lấy địa chỉ mới nhất.\n\n### Ánh xạ nguồn\n\nBảng customer_source_mapping là một bảng tham chiếu chéo. Khi một khách hàng tồn tại ở cả hai hệ thống, hai dòng ánh xạ trỏ về cùng một unified_id. Các cột match_confidence và match_method ghi lại cách xác định việc khớp.\n\n### Thuộc tính riêng theo nguồn\n\nAlphaCo có thể theo dõi điểm thưởng còn BetaCo theo dõi điểm tín dụng. Những thuộc tính riêng theo nguồn này được giữ trong bảng customer_source_attributes kiểu EAV thay vì thêm cột nullable vào bảng hợp nhất cho mọi thuộc tính có thể có.",
-  "rules": {
-    "entities": [
-      {
-        "role": "customers_unified",
-        "description": "Bảng khách hàng hợp nhất với thuộc tính golden record",
-        "nameHints": [
-          "customers_unified",
-          "unified_customers",
-          "customers_merged",
-          "customers",
-          "master_customers"
-        ],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "customer_source_mapping",
-        "description": "Ánh xạ ID khách hàng hợp nhất với ID của hệ thống nguồn",
-        "nameHints": [
-          "customer_source_mapping",
-          "source_mapping",
-          "customer_xref",
-          "identity_mapping",
-          "customer_crossref"
-        ],
-        "columns": ["source_system", "source_id"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "orders_unified",
-        "description": "Đơn hàng hợp nhất từ cả hai hệ thống nguồn",
-        "nameHints": ["orders_unified", "unified_orders", "orders_merged", "orders", "all_orders"],
-        "columns": ["amount", "order_date"],
-        "minForeignKeys": 1
-      }
-    ],
-    "relationships": [
-      {
-        "from": "customer_source_mapping",
-        "to": "customers_unified",
-        "cardinality": "N:1",
-        "description": "Nhiều bản ghi nguồn ánh xạ về một khách hàng hợp nhất"
-      },
-      {
-        "from": "orders_unified",
-        "to": "customers_unified",
-        "cardinality": "N:1",
-        "description": "Mỗi đơn thuộc về một khách hàng hợp nhất"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "data_loss",
-        "text": "Không được bỏ thuộc tính riêng theo nguồn khi hợp nhất",
-        "severity": "error"
-      },
-      {
-        "id": "no_provenance",
-        "text": "Phải theo dõi hệ thống nguồn nào cung cấp mỗi bản ghi",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "match_confidence",
-        "text": "Ánh xạ nguồn có match_confidence thể hiện chất lượng hợp nhất định danh",
-        "points": 5
-      },
-      {
-        "id": "source_attributes",
-        "text": "Có bảng thuộc tính riêng theo nguồn cho dữ liệu chỉ một hệ thống có",
-        "points": 10
-      },
-      {
-        "id": "golden_record_rules",
-        "text": "Ghi lại cách chọn giá trị 'thắng' khi các nguồn mâu thuẫn",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "customers_unified",
-        "columns": [
-          {
-            "name": "unified_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "address",
-            "type": "STRING"
-          },
-          {
-            "name": "city",
-            "type": "STRING"
-          },
-          {
-            "name": "state",
-            "type": "STRING"
-          },
-          {
-            "name": "primary_source",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "customer_source_mapping",
-        "columns": [
-          {
-            "name": "mapping_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "unified_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "customers_unified.unified_id"
-          },
-          {
-            "name": "source_system",
-            "type": "STRING"
-          },
-          {
-            "name": "source_id",
-            "type": "STRING"
-          },
-          {
-            "name": "match_confidence",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "match_method",
-            "type": "STRING"
-          },
-          {
-            "name": "mapped_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "customer_source_attributes",
-        "columns": [
-          {
-            "name": "attribute_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "unified_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "customers_unified.unified_id"
-          },
-          {
-            "name": "source_system",
-            "type": "STRING"
-          },
-          {
-            "name": "attribute_name",
-            "type": "STRING"
-          },
-          {
-            "name": "attribute_value",
-            "type": "STRING"
-          },
-          {
-            "name": "loaded_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "orders_unified",
-        "columns": [
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "unified_customer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "customers_unified.unified_id"
-          },
-          {
-            "name": "source_system",
-            "type": "STRING"
-          },
-          {
-            "name": "source_order_id",
-            "type": "STRING"
-          },
-          {
-            "name": "amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "order_date",
-            "type": "DATE"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "customer_source_mapping.unified_id",
-        "to": "customers_unified.unified_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "customer_source_attributes.unified_id",
-        "to": "customers_unified.unified_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "orders_unified.unified_customer_id",
-        "to": "customers_unified.unified_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Merge Schemas from Two Acquired Companies",
-    "scenario": "## Merge Schemas from Two Acquired Companies\n\nYour company just acquired two smaller companies (AlphaCo and BetaCo). Each has its own customer database with different schemas, different ID systems, and partially overlapping customers. The CEO wants a unified view within 90 days.\n\nAlphaCo has a customers table with email as the primary identifier. BetaCo uses phone number. Some customers exist in both systems with slightly different data. You need to design a merged schema that preserves data from both sources, resolves identity conflicts, and supports queries across the unified dataset.\n\n### Requirements\n\n- Design a **unified customers** table that integrates data from both sources\n- Create a **customer_source_mapping** table that links unified IDs to source-system IDs\n- Preserve all source-specific attributes that don't exist in both schemas\n- Handle **identity resolution** — customers appearing in both systems\n- Track **data provenance** — which source provided each attribute\n\n### Business Questions This Schema Must Support\n\n1. Unified customer list with all attributes from both sources\n2. Customers who exist in both AlphaCo and BetaCo systems\n3. Source-specific attributes for each customer\n4. Total customer count after deduplication\n5. Revenue by customer across both source systems",
-    "questions": [
-      "Unified customer list from both sources",
-      "Customers in both systems",
-      "Source-specific attributes",
-      "Total customer count after deduplication",
-      "Revenue by customer across systems"
-    ],
-    "constraints": [
-      "No data loss — all source data must be preserved",
-      "Duplicate customers must be identified and merged into a single unified record",
-      "Source-system IDs must remain traceable through the mapping table",
-      "The unified schema must support ongoing data feeds from both source systems"
-    ],
-    "hints": [
-      "The customer_source_mapping table is the key to the merge — it maps AlphaCo ID 123 and BetaCo ID 456 to unified ID 789.",
-      "customers_unified contains the 'golden record' — the best-available value for each attribute, chosen by business rules.",
-      "customer_source_attributes preserves source-specific data that doesn't fit the unified schema (e.g., AlphaCo's loyalty points).",
-      "Identity resolution: match on email first (exact), then name + phone (fuzzy). Record the match_method and match_confidence.",
-      "Orders from both systems reference the unified_customer_id, but preserve source_system and source_order_id for traceability."
-    ],
-    "editorial": "## Solution\n\nThis schema merges two company schemas into a unified model with full provenance tracking and identity resolution.\n\n### Golden Record\n\nThe customers_unified table contains the 'golden record' — the best-available value for each attribute. Business rules determine the winner when sources conflict: e.g., take email from AlphaCo (more reliable), take phone from BetaCo (more complete), take the most recent address.\n\n### Source Mapping\n\nThe customer_source_mapping table is a cross-reference. When a customer exists in both systems, two mapping rows point to the same unified_id. The match_confidence and match_method columns document how the match was determined.\n\n### Source-Specific Attributes\n\nAlphaCo might track loyalty points while BetaCo tracks credit scores. These source-specific attributes are preserved in the EAV-style customer_source_attributes table rather than adding nullable columns to the unified table for every possible attribute.",
-    "alternatives": [
-      {
-        "name": "Keep Separate + Federation",
-        "description": "Keep both source schemas and use a federated view to query across them",
-        "tradeoff": "No migration risk but cross-system queries are slow and identity resolution is deferred"
-      },
-      {
-        "name": "Data Vault Integration",
-        "description": "Use the Data Vault pattern with hubs, satellites, and same-as links for integration",
-        "tradeoff": "More systematic and auditable but significantly more complex schema"
-      }
-    ]
-  }
+  "entities": [
+   "Merged customer table with golden record attributes",
+   "Maps unified customer IDs to source-system IDs",
+   "Merged orders from both source systems"
+  ],
+  "relationships": [
+   "Multiple source records map to one unified customer",
+   "Each order belongs to one unified customer"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Source-specific attributes must not be dropped during merge",
+   "Must track which source system provided each record"
+  ],
+  "bonus": [
+   "Source mapping includes match_confidence for identity resolution quality",
+   "Includes source-specific attribute tables for data that only one system has",
+   "Documents how 'winning' attribute values are chosen when sources conflict"
+  ]
+ }
 }

@@ -1,339 +1,376 @@
 {
-  "slug": "denorm-recommendation-engine",
-  "title": "Feature store người dùng–nội dung",
-  "level": "Hard",
-  "topic": "Denormalization",
-  "domain": "ml",
-  "summary": "Thiết kế feature store tính sẵn cho hệ gợi ý: feature người dùng, feature nội dung và feature tương tác, phục vụ dưới 10ms.",
-  "points": [],
-  "scenario": "## Feature store người dùng–nội dung\n\nBạn đang thiết kế feature store cung cấp dữ liệu cho hệ gợi ý của một nền tảng streaming. Đội ML cần các feature người dùng và feature nội dung (item) tính sẵn, có thể kết hợp lúc phục vụ để tạo gợi ý cá nhân hóa. Các feature bao gồm tín hiệu hành vi, thuộc tính nhân khẩu học, metadata nội dung và lịch sử tương tác.\n\nFeature store phải phục vụ feature với độ trễ thấp (< 10ms) cho suy luận thời gian thực. Feature người dùng được cập nhật hằng giờ từ dữ liệu clickstream. Feature nội dung được cập nhật hằng ngày từ catalog nội dung. Feature tương tác ghi lại quan hệ người dùng–nội dung cho huấn luyện và chấm điểm.\n\n### Yêu cầu\n\n- Tạo bảng **user features** với feature hành vi và nhân khẩu học cho mỗi người dùng\n- Tạo bảng **item features** với metadata nội dung và feature độ phổ biến cho mỗi item\n- Tạo bảng **interaction features** với feature của từng cặp người dùng–item cho dữ liệu huấn luyện\n- Mọi feature phải được tính sẵn và sẵn sàng phục vụ mà không cần join\n- Có versioning feature với timestamp computed_at\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Vector feature người dùng để chấm điểm gợi ý thời gian thực\n2. Điểm phổ biến và điểm trending của item\n3. Lịch sử tương tác người dùng–item để huấn luyện mô hình\n4. Giám sát độ mới của feature — feature nào đã cũ?\n5. So sánh feature trong A/B test giữa các phiên bản mô hình",
+ "slug": "denorm-recommendation-engine",
+ "title": "Feature store người dùng–nội dung",
+ "level": "Hard",
+ "topic": "Denormalization",
+ "domain": "ml",
+ "summary": "Thiết kế feature store tính sẵn cho hệ gợi ý: feature người dùng, feature nội dung và feature tương tác, phục vụ dưới 10ms.",
+ "points": [],
+ "scenario": "## Feature store người dùng–nội dung\n\nBạn đang thiết kế feature store cung cấp dữ liệu cho hệ gợi ý của một nền tảng streaming. Đội ML cần các feature người dùng và feature nội dung (item) tính sẵn, có thể kết hợp lúc phục vụ để tạo gợi ý cá nhân hóa. Các feature bao gồm tín hiệu hành vi, thuộc tính nhân khẩu học, metadata nội dung và lịch sử tương tác.\n\nFeature store phải phục vụ feature với độ trễ thấp (< 10ms) cho suy luận thời gian thực. Feature người dùng được cập nhật hằng giờ từ dữ liệu clickstream. Feature nội dung được cập nhật hằng ngày từ catalog nội dung. Feature tương tác ghi lại quan hệ người dùng–nội dung cho huấn luyện và chấm điểm.\n\n### Yêu cầu\n\n- Tạo bảng **user features** với feature hành vi và nhân khẩu học cho mỗi người dùng\n- Tạo bảng **item features** với metadata nội dung và feature độ phổ biến cho mỗi item\n- Tạo bảng **interaction features** với feature của từng cặp người dùng–item cho dữ liệu huấn luyện\n- Mọi feature phải được tính sẵn và sẵn sàng phục vụ mà không cần join\n- Có versioning feature với timestamp computed_at\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Vector feature người dùng để chấm điểm gợi ý thời gian thực\n2. Điểm phổ biến và điểm trending của item\n3. Lịch sử tương tác người dùng–item để huấn luyện mô hình\n4. Giám sát độ mới của feature — feature nào đã cũ?\n5. So sánh feature trong A/B test giữa các phiên bản mô hình",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Vector feature người dùng để chấm điểm",
+   "concepts": [
+    "user_features.avg_session_duration",
+    "user_features.genre_preferences",
+    "user_features.watch_count_7d"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Điểm phổ biến và trending của item",
+   "concepts": [
+    "item_features.total_views",
+    "item_features.trending_score"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Các cặp tương tác người dùng–item để huấn luyện",
+   "concepts": [
+    "interaction_features.user_id",
+    "interaction_features.item_id",
+    "interaction_features.label"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Giám sát độ mới của feature",
+   "concepts": [
+    "user_features.computed_at",
+    "item_features.computed_at"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "So sánh feature trong A/B test",
+   "concepts": [
+    "user_features.feature_version",
+    "interaction_features.model_version"
+   ]
+  }
+ ],
+ "constraints": [
+  "Bảng feature phải tự đủ — không join lúc phục vụ",
+  "User features có một dòng mỗi người dùng, item features có một dòng mỗi item",
+  "Interaction features có một dòng mỗi cặp người dùng–item",
+  "Mọi bảng có computed_at để theo dõi độ mới"
+ ],
+ "hints": [
+  "Feature store tách việc tính feature (offline, batch) khỏi việc phục vụ feature (online, độ trễ thấp).",
+  "Feature người dùng thay đổi thường xuyên (hằng giờ) còn feature item thay đổi chậm (hằng ngày). Lên kế hoạch làm mới cho phù hợp.",
+  "Cột label trong interaction_features là tín hiệu huấn luyện: 1 = người dùng đã xem > 50% item, 0 = người dùng bỏ qua hoặc bỏ dở.",
+  "genre_preferences lưu một phân bố JSON như '{\"action\": 0.4, \"comedy\": 0.3, \"drama\": 0.3}' — tính sẵn từ lịch sử xem.",
+  "feature_version cho phép A/B test: phục vụ các bộ feature khác nhau cho những người dùng khác nhau và so sánh hiệu năng mô hình."
+ ],
+ "alternatives": [
+  {
+   "name": "Tính feature thời gian thực",
+   "description": "Tính feature ngay từ sự kiện thô lúc phục vụ",
+   "tradeoff": "Luôn mới nhưng quá chậm cho suy luận thời gian thực (phải quét log sự kiện)",
+   "valid": true
+  },
+  {
+   "name": "Chỉ dùng embedding vector",
+   "description": "Chỉ lưu embedding vector đã học thay vì các feature tường minh",
+   "tradeoff": "Biểu diễn gọn nhưng mất khả năng diễn giải và khó debug hơn",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema feature store này tách feature người dùng, feature item và feature tương tác — ba thành phần cần cho một hệ gợi ý collaborative filtering.\n\n### Ba bảng feature\n\n1. **User features**: Tín hiệu hành vi tính từ clickstream (số lượt xem, thời lượng phiên, sở thích thể loại). Cập nhật hằng giờ.\n2. **Item features**: Metadata nội dung được bổ sung tín hiệu độ phổ biến (tổng lượt xem, điểm trending, điểm đánh giá trung bình). Cập nhật hằng ngày.\n3. **Interaction features**: Các cặp người dùng–item kèm tín hiệu và nhãn để huấn luyện mô hình. Cập nhật liên tục.\n\n### Cách phục vụ\n\nLúc suy luận: tra dòng feature của người dùng, tra các dòng feature của item ứng viên, kết hợp chúng (thường bằng tích vô hướng hoặc mạng nơ-ron), rồi xếp hạng. Không join sang bảng chuẩn hóa — mọi thứ đều được tính sẵn.\n\n### Versioning feature\n\nCột feature_version cho phép thử nghiệm có kiểm soát. Phiên bản 'v1' có thể dùng số lượt xem 7 ngày; phiên bản 'v2' có thể thêm sở thích thể loại. A/B test so sánh hiệu năng mô hình giữa các phiên bản feature.",
+ "rules": {
+  "entities": [
+   {
+    "role": "user_features",
+    "description": "Feature cấp người dùng tính sẵn để chấm điểm gợi ý",
+    "nameHints": [
+     "user_features",
+     "user_feature_store",
+     "user_vectors",
+     "user_signals",
+     "user_embeddings"
+    ],
+    "columns": [
+     "user_id",
+     "watch_count_7d",
+     "computed_at"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "item_features",
+    "description": "Feature cấp item tính sẵn",
+    "nameHints": [
+     "item_features",
+     "item_feature_store",
+     "content_features",
+     "item_vectors",
+     "item_metadata"
+    ],
+    "columns": [
+     "item_id",
+     "total_views",
+     "computed_at"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "interaction_features",
+    "description": "Feature tương tác người dùng–item để huấn luyện",
+    "nameHints": [
+     "interaction_features",
+     "user_item_features",
+     "training_data",
+     "interaction_pairs",
+     "user_item_interactions"
+    ],
+    "columns": [
+     "user_id",
+     "item_id",
+     "label"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Bảng feature được thiết kế để đứng riêng",
+    "severity": "warning"
+   },
+   {
+    "id": "raw_data_in_features",
+    "text": "Feature phải là giá trị tổng hợp tính sẵn, không phải dữ liệu sự kiện thô",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "genre_preferences",
+    "text": "User features có phân bố sở thích thể loại",
+    "points": 5
+   },
+   {
+    "id": "trending_score",
+    "text": "Item features có điểm trending được tính sẵn",
+    "points": 5
+   },
+   {
+    "id": "feature_version",
+    "text": "Các bảng có feature_version để A/B test các bộ feature khác nhau",
+    "points": 10
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "user_features",
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "watch_count_7d",
+      "type": "INT"
+     },
+     {
+      "name": "watch_count_30d",
+      "type": "INT"
+     },
+     {
+      "name": "avg_session_duration",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "genre_preferences",
+      "type": "STRING"
+     },
+     {
+      "name": "avg_completion_rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "days_since_last_watch",
+      "type": "INT"
+     },
+     {
+      "name": "account_age_days",
+      "type": "INT"
+     },
+     {
+      "name": "subscription_tier",
+      "type": "STRING"
+     },
+     {
+      "name": "feature_version",
+      "type": "STRING"
+     },
+     {
+      "name": "computed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "item_features",
+    "columns": [
+     {
+      "name": "item_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "genre",
+      "type": "STRING"
+     },
+     {
+      "name": "release_year",
+      "type": "INT"
+     },
+     {
+      "name": "duration_minutes",
+      "type": "INT"
+     },
+     {
+      "name": "total_views",
+      "type": "INT"
+     },
+     {
+      "name": "avg_rating",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "avg_completion_rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "trending_score",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "feature_version",
+      "type": "STRING"
+     },
+     {
+      "name": "computed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "interaction_features",
+    "columns": [
+     {
+      "name": "interaction_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT"
+     },
+     {
+      "name": "item_id",
+      "type": "INT"
+     },
+     {
+      "name": "watch_duration",
+      "type": "INT"
+     },
+     {
+      "name": "completion_pct",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "rating",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "label",
+      "type": "INT"
+     },
+     {
+      "name": "interaction_date",
+      "type": "DATE"
+     },
+     {
+      "name": "model_version",
+      "type": "STRING"
+     },
+     {
+      "name": "computed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": []
+ },
+ "en": {
+  "title": "User-Item Feature Store",
+  "scenario": "## User-Item Feature Store\n\nYou are designing the feature store that feeds a recommendation engine for a streaming platform. The ML team needs pre-computed user features and item features that can be combined at serving time to generate personalized recommendations. Features span behavioral signals, demographic attributes, content metadata, and interaction history.\n\nThe feature store must serve features with low latency (< 10ms) for real-time inference. User features are updated hourly from clickstream data. Item features are updated daily from the content catalog. Interaction features capture the user-item relationship for training and scoring.\n\n### Requirements\n\n- Create a **user features** table with behavioral and demographic features per user\n- Create an **item features** table with content metadata and popularity features per item\n- Create an **interaction features** table with user-item pair features for training data\n- All features must be pre-computed and ready for serving without joins\n- Include feature versioning with computed_at timestamps\n\n### Business Questions This Schema Must Support\n\n1. User feature vector for real-time recommendation scoring\n2. Item popularity and trending scores\n3. User-item interaction history for model training\n4. Feature freshness monitoring — which features are stale?\n5. A/B test feature comparison between model versions",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Vector feature người dùng để chấm điểm",
-      "concepts": [
-        "user_features.avg_session_duration",
-        "user_features.genre_preferences",
-        "user_features.watch_count_7d"
-      ]
-    },
-    {
-      "id": "bq2",
-      "text": "Điểm phổ biến và trending của item",
-      "concepts": ["item_features.total_views", "item_features.trending_score"]
-    },
-    {
-      "id": "bq3",
-      "text": "Các cặp tương tác người dùng–item để huấn luyện",
-      "concepts": [
-        "interaction_features.user_id",
-        "interaction_features.item_id",
-        "interaction_features.label"
-      ]
-    },
-    {
-      "id": "bq4",
-      "text": "Giám sát độ mới của feature",
-      "concepts": ["user_features.computed_at", "item_features.computed_at"]
-    },
-    {
-      "id": "bq5",
-      "text": "So sánh feature trong A/B test",
-      "concepts": ["user_features.feature_version", "interaction_features.model_version"]
-    }
+   "User feature vector for scoring",
+   "Item popularity and trending scores",
+   "User-item interaction pairs for training",
+   "Feature freshness monitoring",
+   "A/B test feature comparison"
   ],
   "constraints": [
-    "Bảng feature phải tự đủ — không join lúc phục vụ",
-    "User features có một dòng mỗi người dùng, item features có một dòng mỗi item",
-    "Interaction features có một dòng mỗi cặp người dùng–item",
-    "Mọi bảng có computed_at để theo dõi độ mới"
+   "Feature tables must be self-contained — no joins at serving time",
+   "User features have one row per user, item features have one row per item",
+   "Interaction features have one row per user-item pair",
+   "All tables include computed_at for freshness tracking"
   ],
   "hints": [
-    "Feature store tách việc tính feature (offline, batch) khỏi việc phục vụ feature (online, độ trễ thấp).",
-    "Feature người dùng thay đổi thường xuyên (hằng giờ) còn feature item thay đổi chậm (hằng ngày). Lên kế hoạch làm mới cho phù hợp.",
-    "Cột label trong interaction_features là tín hiệu huấn luyện: 1 = người dùng đã xem > 50% item, 0 = người dùng bỏ qua hoặc bỏ dở.",
-    "genre_preferences lưu một phân bố JSON như '{\"action\": 0.4, \"comedy\": 0.3, \"drama\": 0.3}' — tính sẵn từ lịch sử xem.",
-    "feature_version cho phép A/B test: phục vụ các bộ feature khác nhau cho những người dùng khác nhau và so sánh hiệu năng mô hình."
+   "Feature stores separate feature computation (offline, batch) from feature serving (online, low-latency).",
+   "User features change frequently (hourly) while item features change slowly (daily). Plan refresh accordingly.",
+   "The label column in interaction_features is the training signal: 1 = user watched > 50% of the item, 0 = user skipped or abandoned.",
+   "genre_preferences stores a JSON distribution like '{\"action\": 0.4, \"comedy\": 0.3, \"drama\": 0.3}' — pre-computed from watch history.",
+   "feature_version enables A/B testing: serve different feature sets to different users and compare model performance."
   ],
+  "editorial": "## Solution\n\nThis feature store schema separates user features, item features, and interaction features — the three components needed for a collaborative filtering recommendation system.\n\n### Three Feature Tables\n\n1. **User features**: Behavioral signals computed from clickstream (watch counts, session duration, genre preferences). Updated hourly.\n2. **Item features**: Content metadata enriched with popularity signals (total views, trending score, avg rating). Updated daily.\n3. **Interaction features**: User-item pairs with signals and labels for model training. Updated continuously.\n\n### Serving Pattern\n\nAt inference time: look up the user's feature row, look up candidate item feature rows, combine them (typically via dot product or neural network), and rank. No joins to normalized tables — everything is pre-computed.\n\n### Feature Versioning\n\nThe feature_version column enables controlled experimentation. Version 'v1' might use 7-day watch counts; version 'v2' might add genre preferences. A/B tests compare model performance across feature versions.",
   "alternatives": [
-    {
-      "name": "Tính feature thời gian thực",
-      "description": "Tính feature ngay từ sự kiện thô lúc phục vụ",
-      "tradeoff": "Luôn mới nhưng quá chậm cho suy luận thời gian thực (phải quét log sự kiện)",
-      "valid": true
-    },
-    {
-      "name": "Chỉ dùng embedding vector",
-      "description": "Chỉ lưu embedding vector đã học thay vì các feature tường minh",
-      "tradeoff": "Biểu diễn gọn nhưng mất khả năng diễn giải và khó debug hơn",
-      "valid": true
-    }
+   {
+    "name": "Real-Time Feature Computation",
+    "description": "Compute features on-the-fly from raw events at serving time",
+    "tradeoff": "Always fresh but too slow for real-time inference (requires scanning event logs)"
+   },
+   {
+    "name": "Embedding Vectors Only",
+    "description": "Store only learned embedding vectors instead of explicit features",
+    "tradeoff": "Compact representation but loses interpretability and harder to debug"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema feature store này tách feature người dùng, feature item và feature tương tác — ba thành phần cần cho một hệ gợi ý collaborative filtering.\n\n### Ba bảng feature\n\n1. **User features**: Tín hiệu hành vi tính từ clickstream (số lượt xem, thời lượng phiên, sở thích thể loại). Cập nhật hằng giờ.\n2. **Item features**: Metadata nội dung được bổ sung tín hiệu độ phổ biến (tổng lượt xem, điểm trending, điểm đánh giá trung bình). Cập nhật hằng ngày.\n3. **Interaction features**: Các cặp người dùng–item kèm tín hiệu và nhãn để huấn luyện mô hình. Cập nhật liên tục.\n\n### Cách phục vụ\n\nLúc suy luận: tra dòng feature của người dùng, tra các dòng feature của item ứng viên, kết hợp chúng (thường bằng tích vô hướng hoặc mạng nơ-ron), rồi xếp hạng. Không join sang bảng chuẩn hóa — mọi thứ đều được tính sẵn.\n\n### Versioning feature\n\nCột feature_version cho phép thử nghiệm có kiểm soát. Phiên bản 'v1' có thể dùng số lượt xem 7 ngày; phiên bản 'v2' có thể thêm sở thích thể loại. A/B test so sánh hiệu năng mô hình giữa các phiên bản feature.",
-  "rules": {
-    "entities": [
-      {
-        "role": "user_features",
-        "description": "Feature cấp người dùng tính sẵn để chấm điểm gợi ý",
-        "nameHints": [
-          "user_features",
-          "user_feature_store",
-          "user_vectors",
-          "user_signals",
-          "user_embeddings"
-        ],
-        "columns": ["user_id", "watch_count_7d", "computed_at"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "item_features",
-        "description": "Feature cấp item tính sẵn",
-        "nameHints": [
-          "item_features",
-          "item_feature_store",
-          "content_features",
-          "item_vectors",
-          "item_metadata"
-        ],
-        "columns": ["item_id", "total_views", "computed_at"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "interaction_features",
-        "description": "Feature tương tác người dùng–item để huấn luyện",
-        "nameHints": [
-          "interaction_features",
-          "user_item_features",
-          "training_data",
-          "interaction_pairs",
-          "user_item_interactions"
-        ],
-        "columns": ["user_id", "item_id", "label"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Bảng feature được thiết kế để đứng riêng",
-        "severity": "warning"
-      },
-      {
-        "id": "raw_data_in_features",
-        "text": "Feature phải là giá trị tổng hợp tính sẵn, không phải dữ liệu sự kiện thô",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "genre_preferences",
-        "text": "User features có phân bố sở thích thể loại",
-        "points": 5
-      },
-      {
-        "id": "trending_score",
-        "text": "Item features có điểm trending được tính sẵn",
-        "points": 5
-      },
-      {
-        "id": "feature_version",
-        "text": "Các bảng có feature_version để A/B test các bộ feature khác nhau",
-        "points": 10
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "user_features",
-        "columns": [
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "watch_count_7d",
-            "type": "INT"
-          },
-          {
-            "name": "watch_count_30d",
-            "type": "INT"
-          },
-          {
-            "name": "avg_session_duration",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "genre_preferences",
-            "type": "STRING"
-          },
-          {
-            "name": "avg_completion_rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "days_since_last_watch",
-            "type": "INT"
-          },
-          {
-            "name": "account_age_days",
-            "type": "INT"
-          },
-          {
-            "name": "subscription_tier",
-            "type": "STRING"
-          },
-          {
-            "name": "feature_version",
-            "type": "STRING"
-          },
-          {
-            "name": "computed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "item_features",
-        "columns": [
-          {
-            "name": "item_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "genre",
-            "type": "STRING"
-          },
-          {
-            "name": "release_year",
-            "type": "INT"
-          },
-          {
-            "name": "duration_minutes",
-            "type": "INT"
-          },
-          {
-            "name": "total_views",
-            "type": "INT"
-          },
-          {
-            "name": "avg_rating",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "avg_completion_rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "trending_score",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "feature_version",
-            "type": "STRING"
-          },
-          {
-            "name": "computed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "interaction_features",
-        "columns": [
-          {
-            "name": "interaction_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT"
-          },
-          {
-            "name": "item_id",
-            "type": "INT"
-          },
-          {
-            "name": "watch_duration",
-            "type": "INT"
-          },
-          {
-            "name": "completion_pct",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "rating",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "label",
-            "type": "INT"
-          },
-          {
-            "name": "interaction_date",
-            "type": "DATE"
-          },
-          {
-            "name": "model_version",
-            "type": "STRING"
-          },
-          {
-            "name": "computed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": []
-  },
-  "en": {
-    "title": "User-Item Feature Store",
-    "scenario": "## User-Item Feature Store\n\nYou are designing the feature store that feeds a recommendation engine for a streaming platform. The ML team needs pre-computed user features and item features that can be combined at serving time to generate personalized recommendations. Features span behavioral signals, demographic attributes, content metadata, and interaction history.\n\nThe feature store must serve features with low latency (< 10ms) for real-time inference. User features are updated hourly from clickstream data. Item features are updated daily from the content catalog. Interaction features capture the user-item relationship for training and scoring.\n\n### Requirements\n\n- Create a **user features** table with behavioral and demographic features per user\n- Create an **item features** table with content metadata and popularity features per item\n- Create an **interaction features** table with user-item pair features for training data\n- All features must be pre-computed and ready for serving without joins\n- Include feature versioning with computed_at timestamps\n\n### Business Questions This Schema Must Support\n\n1. User feature vector for real-time recommendation scoring\n2. Item popularity and trending scores\n3. User-item interaction history for model training\n4. Feature freshness monitoring — which features are stale?\n5. A/B test feature comparison between model versions",
-    "questions": [
-      "User feature vector for scoring",
-      "Item popularity and trending scores",
-      "User-item interaction pairs for training",
-      "Feature freshness monitoring",
-      "A/B test feature comparison"
-    ],
-    "constraints": [
-      "Feature tables must be self-contained — no joins at serving time",
-      "User features have one row per user, item features have one row per item",
-      "Interaction features have one row per user-item pair",
-      "All tables include computed_at for freshness tracking"
-    ],
-    "hints": [
-      "Feature stores separate feature computation (offline, batch) from feature serving (online, low-latency).",
-      "User features change frequently (hourly) while item features change slowly (daily). Plan refresh accordingly.",
-      "The label column in interaction_features is the training signal: 1 = user watched > 50% of the item, 0 = user skipped or abandoned.",
-      "genre_preferences stores a JSON distribution like '{\"action\": 0.4, \"comedy\": 0.3, \"drama\": 0.3}' — pre-computed from watch history.",
-      "feature_version enables A/B testing: serve different feature sets to different users and compare model performance."
-    ],
-    "editorial": "## Solution\n\nThis feature store schema separates user features, item features, and interaction features — the three components needed for a collaborative filtering recommendation system.\n\n### Three Feature Tables\n\n1. **User features**: Behavioral signals computed from clickstream (watch counts, session duration, genre preferences). Updated hourly.\n2. **Item features**: Content metadata enriched with popularity signals (total views, trending score, avg rating). Updated daily.\n3. **Interaction features**: User-item pairs with signals and labels for model training. Updated continuously.\n\n### Serving Pattern\n\nAt inference time: look up the user's feature row, look up candidate item feature rows, combine them (typically via dot product or neural network), and rank. No joins to normalized tables — everything is pre-computed.\n\n### Feature Versioning\n\nThe feature_version column enables controlled experimentation. Version 'v1' might use 7-day watch counts; version 'v2' might add genre preferences. A/B tests compare model performance across feature versions.",
-    "alternatives": [
-      {
-        "name": "Real-Time Feature Computation",
-        "description": "Compute features on-the-fly from raw events at serving time",
-        "tradeoff": "Always fresh but too slow for real-time inference (requires scanning event logs)"
-      },
-      {
-        "name": "Embedding Vectors Only",
-        "description": "Store only learned embedding vectors instead of explicit features",
-        "tradeoff": "Compact representation but loses interpretability and harder to debug"
-      }
-    ]
-  }
+  "entities": [
+   "Pre-computed user-level features for recommendation scoring",
+   "Pre-computed item-level features",
+   "User-item interaction features for training"
+  ],
+  "relationships": [],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "Feature tables are standalone by design",
+   "Features should be pre-computed aggregates, not raw event data"
+  ],
+  "bonus": [
+   "User features include genre preference distribution",
+   "Item features include a computed trending score",
+   "Tables include feature_version for A/B testing different feature sets"
+  ]
+ }
 }

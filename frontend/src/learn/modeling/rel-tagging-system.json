@@ -1,381 +1,459 @@
 {
-  "slug": "rel-tagging-system",
-  "title": "Hệ thống gắn tag đa hình",
-  "level": "Medium",
-  "topic": "Relationships",
-  "domain": "social-media",
-  "summary": "Dùng một bảng nối taggings đa hình để gắn tag cho bài đăng, ảnh và video, hỗ trợ tìm kiếm và tag thịnh hành.",
-  "points": [],
-  "scenario": "## Hệ thống gắn tag đa hình\n\nMột nền tảng mạng xã hội cho phép người dùng gắn hashtag cho nhiều loại nội dung — bài đăng, ảnh và video. Tag được dùng chung giữa các loại nội dung (ví dụ #travel có thể xuất hiện trên một bài đăng, một ảnh và một video). Hệ thống cần hỗ trợ tìm kiếm theo tag, tính tag thịnh hành và khám phá nội dung trên mọi loại nội dung.\n\nThách thức là quan hệ đa hình: một tag có thể được gắn cho các loại thực thể khác nhau. Bạn cần mô hình hóa điều này mà không lặp logic gắn tag cho từng loại nội dung, đồng thời giữ truy vấn hiệu quả.\n\n### Yêu cầu\n\n- Tạo bảng **tags** cho định nghĩa tag\n- Tạo bảng nối **taggings** hỗ trợ liên kết đa hình (nối tag với bài đăng, ảnh hoặc video)\n- Tạo các bảng nội dung **posts**, **photos** và **videos**\n- Hỗ trợ truy vấn mọi nội dung được gắn một tag cụ thể\n- Hỗ trợ đếm số lần dùng tag để tính tag thịnh hành\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi nội dung (bài đăng, ảnh, video) được gắn #travel\n2. Top 10 tag thịnh hành trong 24 giờ qua\n3. Mọi tag trên một bài đăng cụ thể\n4. Loại nội dung mà một tag phổ biến nhất\n5. Người dùng dùng một tag cụ thể nhiều nhất",
+ "slug": "rel-tagging-system",
+ "title": "Hệ thống gắn tag đa hình",
+ "level": "Medium",
+ "topic": "Relationships",
+ "domain": "social-media",
+ "summary": "Dùng một bảng nối taggings đa hình để gắn tag cho bài đăng, ảnh và video, hỗ trợ tìm kiếm và tag thịnh hành.",
+ "points": [],
+ "scenario": "## Hệ thống gắn tag đa hình\n\nMột nền tảng mạng xã hội cho phép người dùng gắn hashtag cho nhiều loại nội dung — bài đăng, ảnh và video. Tag được dùng chung giữa các loại nội dung (ví dụ #travel có thể xuất hiện trên một bài đăng, một ảnh và một video). Hệ thống cần hỗ trợ tìm kiếm theo tag, tính tag thịnh hành và khám phá nội dung trên mọi loại nội dung.\n\nThách thức là quan hệ đa hình: một tag có thể được gắn cho các loại thực thể khác nhau. Bạn cần mô hình hóa điều này mà không lặp logic gắn tag cho từng loại nội dung, đồng thời giữ truy vấn hiệu quả.\n\n### Yêu cầu\n\n- Tạo bảng **tags** cho định nghĩa tag\n- Tạo bảng nối **taggings** hỗ trợ liên kết đa hình (nối tag với bài đăng, ảnh hoặc video)\n- Tạo các bảng nội dung **posts**, **photos** và **videos**\n- Hỗ trợ truy vấn mọi nội dung được gắn một tag cụ thể\n- Hỗ trợ đếm số lần dùng tag để tính tag thịnh hành\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi nội dung (bài đăng, ảnh, video) được gắn #travel\n2. Top 10 tag thịnh hành trong 24 giờ qua\n3. Mọi tag trên một bài đăng cụ thể\n4. Loại nội dung mà một tag phổ biến nhất\n5. Người dùng dùng một tag cụ thể nhiều nhất",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Mọi nội dung được gắn một tag cụ thể",
+   "concepts": [
+    "taggings.tag_id",
+    "taggings.taggable_type",
+    "taggings.taggable_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Top tag thịnh hành trong 24 giờ qua",
+   "concepts": [
+    "taggings.tagged_at",
+    "tags.name"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Mọi tag trên một bài đăng cụ thể",
+   "concepts": [
+    "taggings.taggable_id",
+    "taggings.taggable_type",
+    "tags.name"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Độ phổ biến của tag theo loại nội dung",
+   "concepts": [
+    "taggings.taggable_type",
+    "tags.tag_id"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Người dùng dùng một tag nhiều nhất",
+   "concepts": [
+    "taggings.tagged_by",
+    "taggings.tag_id"
+   ]
+  }
+ ],
+ "constraints": [
+  "Tag được dùng lại giữa các loại nội dung",
+  "Một bảng taggings duy nhất xử lý mọi loại nội dung qua các cột đa hình",
+  "Mỗi nội dung có thể có nhiều tag và mỗi tag có thể xuất hiện trên nhiều nội dung",
+  "Việc gắn tag phải ghi lại ai gắn và khi nào"
+ ],
+ "hints": [
+  "Mẫu đa hình dùng hai cột: taggable_type (bảng nào) và taggable_id (dòng nào trong bảng đó).",
+  "taggable_type lưu giá trị như 'post', 'photo', 'video'. taggable_id lưu giá trị PK tương ứng.",
+  "Liên kết đa hình đánh đổi toàn vẹn tham chiếu lấy sự linh hoạt — database không thể ép FK trên nhiều bảng.",
+  "Với tag thịnh hành: GROUP BY tag_id, COUNT(*), WHERE tagged_at > NOW() - INTERVAL '24 hours'.",
+  "Cột use_count trên tags là counter cache denormalize — nhanh hơn đếm taggings mỗi lần."
+ ],
+ "alternatives": [
+  {
+   "name": "Mỗi loại một bảng nối",
+   "description": "Tạo các bảng nối post_tags, photo_tags, video_tags riêng thay vì taggings đa hình",
+   "tradeoff": "Có ràng buộc FK thật tới từng bảng nội dung nhưng phải dùng UNION ALL khi tìm tag xuyên loại",
+   "valid": true
+  },
+  {
+   "name": "Cột tag phân cách bằng dấu phẩy",
+   "description": "Lưu tag thành chuỗi phân cách bằng dấu phẩy trên mỗi bảng nội dung",
+   "tradeoff": "Không chuẩn hóa, không có toàn vẹn FK, không thể truy vấn hay đếm số lần dùng tag hiệu quả",
+   "valid": false
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này dùng mẫu liên kết đa hình để nối tag với nhiều loại nội dung qua một bảng nối duy nhất.\n\n### Bảng nối đa hình\n\nBảng taggings có hai cột chính: taggable_type (bảng nội dung nào) và taggable_id (dòng nào). Nhờ vậy một bảng taggings phục vụ được cả bài đăng, ảnh và video mà không cần ba bảng nối riêng.\n\n### Đánh đổi: linh hoạt và toàn vẹn\n\nDatabase không thể ép FK từ taggable_id tới đúng bảng nội dung vì bảng đích phụ thuộc vào taggable_type. Đánh đổi này được hiểu rõ và dùng rộng rãi (polymorphic association của Rails, generic relation của Django). Kiểm tra ở tầng ứng dụng lấp khoảng trống đó.\n\n### Tag thịnh hành\n\nCột use_count trên tags là counter cache denormalize. Nó được tăng/giảm khi tag được thêm/bỏ. Với tag thịnh hành thời gian thực, truy vấn taggings với bộ lọc thời gian và GROUP BY. Để hiển thị trên dashboard, dùng use_count đã cache.",
+ "rules": {
+  "entities": [
+   {
+    "role": "tags",
+    "description": "Định nghĩa tag",
+    "nameHints": [
+     "tags",
+     "tag",
+     "hashtags",
+     "labels",
+     "keywords"
+    ],
+    "columns": [
+     "name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "taggings",
+    "description": "Bảng nối đa hình liên kết tag với nội dung",
+    "nameHints": [
+     "taggings",
+     "tagging",
+     "content_tags",
+     "tag_assignments",
+     "tag_links"
+    ],
+    "columns": [
+     "taggable_type",
+     "taggable_id"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "posts",
+    "description": "Nội dung bài đăng dạng văn bản",
+    "nameHints": [
+     "posts",
+     "post",
+     "text_posts",
+     "articles",
+     "entries"
+    ],
+    "columns": [
+     "body"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "photos",
+    "description": "Nội dung ảnh",
+    "nameHints": [
+     "photos",
+     "photo",
+     "images",
+     "pictures",
+     "media_images"
+    ],
+    "columns": [
+     "url"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "videos",
+    "description": "Nội dung video",
+    "nameHints": [
+     "videos",
+     "video",
+     "clips",
+     "media_videos"
+    ],
+    "columns": [
+     "url"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [
+   {
+    "from": "taggings",
+    "to": "tags",
+    "cardinality": "N:1",
+    "description": "Mỗi lần gắn tag tham chiếu một tag"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "per_type_tag_tables",
+    "text": "Không tạo post_tags, photo_tags, video_tags — dùng một bảng taggings đa hình",
+    "severity": "warning"
+   },
+   {
+    "id": "tags_in_content",
+    "text": "Tag không được lưu thành chuỗi phân cách bằng dấu phẩy trong bảng nội dung",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "users_table",
+    "text": "Có bảng users được nội dung và taggings tham chiếu",
+    "points": 5
+   },
+   {
+    "id": "tag_count_cache",
+    "text": "Bảng tags có cột use_count để truy vấn tag thịnh hành nhanh",
+    "points": 5
+   },
+   {
+    "id": "composite_unique",
+    "text": "Taggings có ràng buộc unique trên (tag_id, taggable_type, taggable_id)",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "users",
+    "columns": [
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "username",
+      "type": "STRING"
+     },
+     {
+      "name": "display_name",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "posts",
+    "columns": [
+     {
+      "name": "post_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "body",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "photos",
+    "columns": [
+     {
+      "name": "photo_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "url",
+      "type": "STRING"
+     },
+     {
+      "name": "caption",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "videos",
+    "columns": [
+     {
+      "name": "video_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "user_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "url",
+      "type": "STRING"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "duration_seconds",
+      "type": "INT"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "tags",
+    "columns": [
+     {
+      "name": "tag_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "use_count",
+      "type": "INT"
+     }
+    ]
+   },
+   {
+    "name": "taggings",
+    "columns": [
+     {
+      "name": "tagging_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "tag_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "tags.tag_id"
+     },
+     {
+      "name": "taggable_type",
+      "type": "STRING"
+     },
+     {
+      "name": "taggable_id",
+      "type": "INT"
+     },
+     {
+      "name": "tagged_by",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "users.user_id"
+     },
+     {
+      "name": "tagged_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "posts.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "photos.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "videos.user_id",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "taggings.tag_id",
+    "to": "tags.tag_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "taggings.tagged_by",
+    "to": "users.user_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Polymorphic Tagging System",
+  "scenario": "## Polymorphic Tagging System\n\nA social media platform allows users to tag multiple types of content — posts, photos, and videos — with hashtags. Tags are shared across content types (e.g., #travel can appear on a post, a photo, and a video). The system needs to support tag-based search, trending tag calculations, and content discovery across all content types.\n\nThe challenge is the polymorphic relationship: a single tag can be applied to different entity types. You need to model this without duplicating the tagging logic for each content type while keeping queries efficient.\n\n### Requirements\n\n- Create a **tags** table for the tag definitions\n- Create a **taggings** junction table that supports polymorphic associations (links tags to posts, photos, or videos)\n- Create **posts**, **photos**, and **videos** content tables\n- Support querying all content tagged with a specific tag\n- Support counting tag usage for trending calculations\n\n### Business Questions This Schema Must Support\n\n1. All content (posts, photos, videos) tagged with #travel\n2. Top 10 trending tags in the last 24 hours\n3. All tags on a specific post\n4. Content types where a tag is most popular\n5. Users who use a specific tag most frequently",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Mọi nội dung được gắn một tag cụ thể",
-      "concepts": ["taggings.tag_id", "taggings.taggable_type", "taggings.taggable_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Top tag thịnh hành trong 24 giờ qua",
-      "concepts": ["taggings.tagged_at", "tags.name"]
-    },
-    {
-      "id": "bq3",
-      "text": "Mọi tag trên một bài đăng cụ thể",
-      "concepts": ["taggings.taggable_id", "taggings.taggable_type", "tags.name"]
-    },
-    {
-      "id": "bq4",
-      "text": "Độ phổ biến của tag theo loại nội dung",
-      "concepts": ["taggings.taggable_type", "tags.tag_id"]
-    },
-    {
-      "id": "bq5",
-      "text": "Người dùng dùng một tag nhiều nhất",
-      "concepts": ["taggings.tagged_by", "taggings.tag_id"]
-    }
+   "All content tagged with a specific tag",
+   "Top trending tags in the last 24 hours",
+   "All tags on a specific post",
+   "Tag popularity by content type",
+   "Users who use a tag most frequently"
   ],
   "constraints": [
-    "Tag được dùng lại giữa các loại nội dung",
-    "Một bảng taggings duy nhất xử lý mọi loại nội dung qua các cột đa hình",
-    "Mỗi nội dung có thể có nhiều tag và mỗi tag có thể xuất hiện trên nhiều nội dung",
-    "Việc gắn tag phải ghi lại ai gắn và khi nào"
+   "Tags are reusable across content types",
+   "A single taggings table handles all content types via polymorphic columns",
+   "Each content item can have multiple tags and each tag can appear on multiple items",
+   "Tagging must track who tagged and when"
   ],
   "hints": [
-    "Mẫu đa hình dùng hai cột: taggable_type (bảng nào) và taggable_id (dòng nào trong bảng đó).",
-    "taggable_type lưu giá trị như 'post', 'photo', 'video'. taggable_id lưu giá trị PK tương ứng.",
-    "Liên kết đa hình đánh đổi toàn vẹn tham chiếu lấy sự linh hoạt — database không thể ép FK trên nhiều bảng.",
-    "Với tag thịnh hành: GROUP BY tag_id, COUNT(*), WHERE tagged_at > NOW() - INTERVAL '24 hours'.",
-    "Cột use_count trên tags là counter cache denormalize — nhanh hơn đếm taggings mỗi lần."
+   "The polymorphic pattern uses two columns: taggable_type (which table) and taggable_id (which row in that table).",
+   "taggable_type stores values like 'post', 'photo', 'video'. taggable_id stores the corresponding PK value.",
+   "Polymorphic associations trade referential integrity for flexibility — the database cannot enforce the FK across multiple tables.",
+   "For trending tags: GROUP BY tag_id, COUNT(*), WHERE tagged_at > NOW() - INTERVAL '24 hours'.",
+   "The use_count column on tags is a denormalized counter cache — faster than counting taggings every time."
   ],
+  "editorial": "## Solution\n\nThis schema uses the polymorphic association pattern to connect tags to multiple content types through a single junction table.\n\n### Polymorphic Junction Table\n\nThe taggings table has two key columns: taggable_type (which content table) and taggable_id (which row). This lets one taggings table serve posts, photos, and videos without three separate junction tables.\n\n### Tradeoff: Flexibility vs. Integrity\n\nThe database cannot enforce a FK from taggable_id to the correct content table because the target table depends on taggable_type. This tradeoff is well-understood and widely used (Rails' polymorphic associations, Django's generic relations). Application-level validation fills the gap.\n\n### Trending Tags\n\nThe use_count column on tags is a denormalized counter cache. It is incremented/decremented when tags are added/removed. For real-time trending, query taggings with a time filter and GROUP BY. For dashboard display, use the cached use_count.",
   "alternatives": [
-    {
-      "name": "Mỗi loại một bảng nối",
-      "description": "Tạo các bảng nối post_tags, photo_tags, video_tags riêng thay vì taggings đa hình",
-      "tradeoff": "Có ràng buộc FK thật tới từng bảng nội dung nhưng phải dùng UNION ALL khi tìm tag xuyên loại",
-      "valid": true
-    },
-    {
-      "name": "Cột tag phân cách bằng dấu phẩy",
-      "description": "Lưu tag thành chuỗi phân cách bằng dấu phẩy trên mỗi bảng nội dung",
-      "tradeoff": "Không chuẩn hóa, không có toàn vẹn FK, không thể truy vấn hay đếm số lần dùng tag hiệu quả",
-      "valid": false
-    }
+   {
+    "name": "Per-Type Junction Tables",
+    "description": "Create separate post_tags, photo_tags, video_tags junction tables instead of polymorphic taggings",
+    "tradeoff": "Enables real FK constraints to each content table but requires UNION ALL queries for cross-type tag searches"
+   },
+   {
+    "name": "Comma-Separated Tags Column",
+    "description": "Store tags as a comma-separated string on each content table",
+    "tradeoff": "No normalization, no FK integrity, impossible to efficiently query or count tag usage"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này dùng mẫu liên kết đa hình để nối tag với nhiều loại nội dung qua một bảng nối duy nhất.\n\n### Bảng nối đa hình\n\nBảng taggings có hai cột chính: taggable_type (bảng nội dung nào) và taggable_id (dòng nào). Nhờ vậy một bảng taggings phục vụ được cả bài đăng, ảnh và video mà không cần ba bảng nối riêng.\n\n### Đánh đổi: linh hoạt và toàn vẹn\n\nDatabase không thể ép FK từ taggable_id tới đúng bảng nội dung vì bảng đích phụ thuộc vào taggable_type. Đánh đổi này được hiểu rõ và dùng rộng rãi (polymorphic association của Rails, generic relation của Django). Kiểm tra ở tầng ứng dụng lấp khoảng trống đó.\n\n### Tag thịnh hành\n\nCột use_count trên tags là counter cache denormalize. Nó được tăng/giảm khi tag được thêm/bỏ. Với tag thịnh hành thời gian thực, truy vấn taggings với bộ lọc thời gian và GROUP BY. Để hiển thị trên dashboard, dùng use_count đã cache.",
-  "rules": {
-    "entities": [
-      {
-        "role": "tags",
-        "description": "Định nghĩa tag",
-        "nameHints": ["tags", "tag", "hashtags", "labels", "keywords"],
-        "columns": ["name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "taggings",
-        "description": "Bảng nối đa hình liên kết tag với nội dung",
-        "nameHints": ["taggings", "tagging", "content_tags", "tag_assignments", "tag_links"],
-        "columns": ["taggable_type", "taggable_id"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "posts",
-        "description": "Nội dung bài đăng dạng văn bản",
-        "nameHints": ["posts", "post", "text_posts", "articles", "entries"],
-        "columns": ["body"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "photos",
-        "description": "Nội dung ảnh",
-        "nameHints": ["photos", "photo", "images", "pictures", "media_images"],
-        "columns": ["url"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "videos",
-        "description": "Nội dung video",
-        "nameHints": ["videos", "video", "clips", "media_videos"],
-        "columns": ["url"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "taggings",
-        "to": "tags",
-        "cardinality": "N:1",
-        "description": "Mỗi lần gắn tag tham chiếu một tag"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "per_type_tag_tables",
-        "text": "Không tạo post_tags, photo_tags, video_tags — dùng một bảng taggings đa hình",
-        "severity": "warning"
-      },
-      {
-        "id": "tags_in_content",
-        "text": "Tag không được lưu thành chuỗi phân cách bằng dấu phẩy trong bảng nội dung",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "users_table",
-        "text": "Có bảng users được nội dung và taggings tham chiếu",
-        "points": 5
-      },
-      {
-        "id": "tag_count_cache",
-        "text": "Bảng tags có cột use_count để truy vấn tag thịnh hành nhanh",
-        "points": 5
-      },
-      {
-        "id": "composite_unique",
-        "text": "Taggings có ràng buộc unique trên (tag_id, taggable_type, taggable_id)",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "users",
-        "columns": [
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "username",
-            "type": "STRING"
-          },
-          {
-            "name": "display_name",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "posts",
-        "columns": [
-          {
-            "name": "post_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "body",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "photos",
-        "columns": [
-          {
-            "name": "photo_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "url",
-            "type": "STRING"
-          },
-          {
-            "name": "caption",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "videos",
-        "columns": [
-          {
-            "name": "video_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "user_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "url",
-            "type": "STRING"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "duration_seconds",
-            "type": "INT"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "tags",
-        "columns": [
-          {
-            "name": "tag_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "use_count",
-            "type": "INT"
-          }
-        ]
-      },
-      {
-        "name": "taggings",
-        "columns": [
-          {
-            "name": "tagging_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "tag_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "tags.tag_id"
-          },
-          {
-            "name": "taggable_type",
-            "type": "STRING"
-          },
-          {
-            "name": "taggable_id",
-            "type": "INT"
-          },
-          {
-            "name": "tagged_by",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "users.user_id"
-          },
-          {
-            "name": "tagged_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "posts.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "photos.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "videos.user_id",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "taggings.tag_id",
-        "to": "tags.tag_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "taggings.tagged_by",
-        "to": "users.user_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Polymorphic Tagging System",
-    "scenario": "## Polymorphic Tagging System\n\nA social media platform allows users to tag multiple types of content — posts, photos, and videos — with hashtags. Tags are shared across content types (e.g., #travel can appear on a post, a photo, and a video). The system needs to support tag-based search, trending tag calculations, and content discovery across all content types.\n\nThe challenge is the polymorphic relationship: a single tag can be applied to different entity types. You need to model this without duplicating the tagging logic for each content type while keeping queries efficient.\n\n### Requirements\n\n- Create a **tags** table for the tag definitions\n- Create a **taggings** junction table that supports polymorphic associations (links tags to posts, photos, or videos)\n- Create **posts**, **photos**, and **videos** content tables\n- Support querying all content tagged with a specific tag\n- Support counting tag usage for trending calculations\n\n### Business Questions This Schema Must Support\n\n1. All content (posts, photos, videos) tagged with #travel\n2. Top 10 trending tags in the last 24 hours\n3. All tags on a specific post\n4. Content types where a tag is most popular\n5. Users who use a specific tag most frequently",
-    "questions": [
-      "All content tagged with a specific tag",
-      "Top trending tags in the last 24 hours",
-      "All tags on a specific post",
-      "Tag popularity by content type",
-      "Users who use a tag most frequently"
-    ],
-    "constraints": [
-      "Tags are reusable across content types",
-      "A single taggings table handles all content types via polymorphic columns",
-      "Each content item can have multiple tags and each tag can appear on multiple items",
-      "Tagging must track who tagged and when"
-    ],
-    "hints": [
-      "The polymorphic pattern uses two columns: taggable_type (which table) and taggable_id (which row in that table).",
-      "taggable_type stores values like 'post', 'photo', 'video'. taggable_id stores the corresponding PK value.",
-      "Polymorphic associations trade referential integrity for flexibility — the database cannot enforce the FK across multiple tables.",
-      "For trending tags: GROUP BY tag_id, COUNT(*), WHERE tagged_at > NOW() - INTERVAL '24 hours'.",
-      "The use_count column on tags is a denormalized counter cache — faster than counting taggings every time."
-    ],
-    "editorial": "## Solution\n\nThis schema uses the polymorphic association pattern to connect tags to multiple content types through a single junction table.\n\n### Polymorphic Junction Table\n\nThe taggings table has two key columns: taggable_type (which content table) and taggable_id (which row). This lets one taggings table serve posts, photos, and videos without three separate junction tables.\n\n### Tradeoff: Flexibility vs. Integrity\n\nThe database cannot enforce a FK from taggable_id to the correct content table because the target table depends on taggable_type. This tradeoff is well-understood and widely used (Rails' polymorphic associations, Django's generic relations). Application-level validation fills the gap.\n\n### Trending Tags\n\nThe use_count column on tags is a denormalized counter cache. It is incremented/decremented when tags are added/removed. For real-time trending, query taggings with a time filter and GROUP BY. For dashboard display, use the cached use_count.",
-    "alternatives": [
-      {
-        "name": "Per-Type Junction Tables",
-        "description": "Create separate post_tags, photo_tags, video_tags junction tables instead of polymorphic taggings",
-        "tradeoff": "Enables real FK constraints to each content table but requires UNION ALL queries for cross-type tag searches"
-      },
-      {
-        "name": "Comma-Separated Tags Column",
-        "description": "Store tags as a comma-separated string on each content table",
-        "tradeoff": "No normalization, no FK integrity, impossible to efficiently query or count tag usage"
-      }
-    ]
-  }
+  "entities": [
+   "Tag definitions",
+   "Polymorphic junction table linking tags to content",
+   "Text post content",
+   "Photo content",
+   "Video content"
+  ],
+  "relationships": [
+   "Each tagging references one tag"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Should not create post_tags, photo_tags, video_tags — use one polymorphic taggings table",
+   "Tags should not be stored as comma-separated strings in content tables"
+  ],
+  "bonus": [
+   "Includes a users table referenced by content and taggings",
+   "Tags table includes a use_count column for fast trending queries",
+   "Taggings has a unique constraint on (tag_id, taggable_type, taggable_id)"
+  ]
+ }
 }

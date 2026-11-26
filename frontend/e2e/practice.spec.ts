@@ -84,6 +84,12 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   const facts = work.locator(".modeling-report li", { hasText: "fact_orders" }).first();
   await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
+  // The report reads in the brief's language and follows the switch without a new check.
+  const lang = page.getByRole("group", { name: "Language of the brief" });
+  await lang.getByRole("button", { name: "EN" }).click();
+  await expect(facts).toContainText("Central fact table recording order line items");
+  await lang.getByRole("button", { name: "VI" }).click();
+  await expect(facts).toContainText("Fact table trung tâm ghi các dòng đơn hàng");
 
   // The draft is kept in this browser.
   await page.reload();

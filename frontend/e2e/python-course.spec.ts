@@ -66,7 +66,14 @@ test("a program runs in the browser and is graded on hidden tests", async ({ pag
   await expect(page.locator(".exercise-verdict")).toContainText("Ca kiểm tra ẩn 1");
   await expect(page.locator(".python-case.is-failed")).toContainText("Hidden test 1");
   await write("score = int(input())\nbonus = int(input())\nprint(score)\nprint(score + bonus)\n");
-  // Run is a terminal: the program stops at each input() and the learner types the line.
+  // Run gives the example's input, nothing to type, and sets the output over the expected
+  // one (2026-11-15).
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".py-example-run")).toContainText("Matches the expected output", {
+    timeout: 120_000,
+  });
+  // Custom input is a terminal: the program stops at each input() and the learner types.
+  await page.getByRole("button", { name: "Custom input" }).click();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   const line = page.getByRole("textbox", { name: "Type a line for input()" });
   await line.fill("10", { timeout: 120_000 });
@@ -76,7 +83,9 @@ test("a program runs in the browser and is graded on hidden tests", async ({ pag
   await expect(page.locator(".python-run")).toContainText("10\n5\n10\n15");
   await expect(page.locator(".python-run")).toContainText("Program finished");
   await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.locator(".exercise-verdict")).toContainText("PASS");
+  await expect(page.locator(".exercise-verdict")).toContainText("Passed");
+  // A pass names the tests, not the explanation: that is in the answer (2026-11-15).
+  await expect(page.locator(".exercise-verdict")).toContainText(/All \d+ tests passed/);
   await page.goto("/#/course/python-basic");
   // Reading and the program are done; the quiz is still to do, so the lesson is 2 of 3.
   await expect(page.locator(".lesson-row").nth(2)).toContainText("2/3");

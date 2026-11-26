@@ -1318,54 +1318,6 @@
   border-top: 1px solid var(--color-line);
   background: var(--color-surface);
 }
-.exercise-verdict {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin: var(--space-md) var(--space-md) 0;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-card);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-.exercise-verdict-text {
-  display: grid;
-  gap: 2px;
-}
-.exercise-verdict-text strong {
-  font-size: var(--text-md);
-}
-.exercise-verdict-tip {
-  opacity: 0.85;
-}
-.exercise-verdict {
-  --v-ok: var(--color-success);
-  --v-warn: var(--level-advanced);
-  --v-bad: var(--color-error);
-}
-:root[data-theme="dark"] .exercise-verdict {
-  --v-ok: var(--color-mint-chalk);
-  --v-warn: var(--color-orange-chalk);
-  --v-bad: var(--color-coral-chalk);
-}
-.exercise-verdict[data-grading-status="correct"] {
-  --v: var(--v-ok);
-}
-.exercise-verdict[data-grading-status="incorrect"] {
-  --v: var(--v-warn);
-}
-.exercise-verdict[data-grading-status="unavailable"] {
-  --v: var(--v-bad);
-}
-.exercise-verdict[data-grading-status] {
-  border: 1px solid color-mix(in srgb, var(--v) 40%, transparent);
-  background: color-mix(in srgb, var(--v) 14%, var(--bg));
-  color: var(--v);
-}
-.exercise-verdict .btn {
-  flex: none;
-}
 .exercise-console {
   flex: 1;
   min-height: 8rem;
@@ -1949,28 +1901,6 @@
   border-radius: var(--radius-card);
 }
 
-/* The verdict on the bar: one compact line beside the submit, coloured by its state. */
-.exercise-toolbar .exercise-verdict {
-  display: flex;
-  flex: 1;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 5px 12px;
-  border-radius: var(--radius-control);
-  font-size: var(--text-xs);
-  line-height: 1.45;
-}
-.exercise-toolbar .exercise-verdict strong {
-  flex: none;
-  font-size: var(--text-sm);
-}
-.exercise-toolbar .exercise-verdict + .btn {
-  margin-left: var(--space-xs);
-}
 .lesson-result .result-head-end {
   display: inline-flex;
   align-items: center;
@@ -2195,14 +2125,7 @@
   font-size: var(--text-md);
 }
 
-/* A verdict that is right says so in one small line; the result's head is one slim row. */
-.exercise-toolbar .exercise-verdict[data-grading-status="correct"] {
-  padding-block: 4px;
-}
-.exercise-toolbar .exercise-verdict span {
-  font-size: 0.72rem;
-  opacity: 0.85;
-}
+/* The result's head is one slim row. */
 .exercise-console .lesson-result .result-head {
   align-items: center;
   padding: 4px 6px 4px 12px;
@@ -2345,18 +2268,6 @@
 /* The engine label and format control share the toolbar above the query. */
 .exercise-editor .cm-content {
   padding-right: 12px;
-}
-
-/* The verdict's line reads at the size of the text around it. */
-.exercise-toolbar .exercise-verdict {
-  font-size: var(--text-sm);
-}
-.exercise-toolbar .exercise-verdict strong {
-  font-size: var(--text-md);
-}
-.exercise-toolbar .exercise-verdict span {
-  font-size: var(--text-sm);
-  opacity: 0.9;
 }
 
 /* ---------- The lesson's three steps, compact, on every step ----------
@@ -2513,38 +2424,6 @@
   }
 }
 
-/* ---------- The verdict, plain ----------
-   No box: a small coloured mark, the word in its colour, the reason in the text's own. */
-.exercise-toolbar .exercise-verdict[data-grading-status] {
-  align-items: center;
-  gap: 4px 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.exercise-toolbar .exercise-verdict strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--v);
-  font-weight: 600;
-}
-.exercise-verdict-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 50%;
-  background: var(--v);
-  color: var(--bg);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-.exercise-toolbar .exercise-verdict span:not(.exercise-verdict-icon) {
-  color: var(--text);
-  opacity: 0.8;
-}
-
 /* ---------- Choice activities: single choice, multiple select, matching ----------
    Built on the quiz's options and the exercise card; matching pairs a fixed left column with
    a right column put in order by dragging (or its arrows), as Hyperskill does. */
@@ -2677,45 +2556,6 @@
   display: flex;
   gap: var(--space-xs);
 }
-.choice-verdict[data-grading-status] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: var(--text-sm);
-}
-.choice-verdict strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--v);
-}
-.choice-verdict > span {
-  color: var(--color-text-2);
-}
-.choice-verdict {
-  --v-ok: var(--color-success);
-  --v-warn: var(--level-advanced);
-  --v-bad: var(--color-error);
-}
-:root[data-theme="dark"] .choice-verdict {
-  --v-ok: var(--color-mint-chalk);
-  --v-warn: var(--color-orange-chalk);
-  --v-bad: var(--color-coral-chalk);
-}
-.choice-verdict .exercise-verdict-icon {
-  color: var(--color-bg);
-}
-.exercise-verdict.choice-verdict[data-grading-status] {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.exercise-verdict.choice-verdict[data-grading-status] {
-  justify-content: flex-start;
-}
-
 /* The Python course's contents (spec 061): a chapter number over its title, the chapter's
    introduction under it, and each lesson's aim under its title. */
 .course-python .section-head .chapter-no {

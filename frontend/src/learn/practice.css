@@ -865,12 +865,6 @@
 .mw-results-head > span:first-child {
   font-weight: 700;
 }
-.mw-results-head strong {
-  color: var(--mw-bad);
-}
-.mw-results-head strong.all {
-  color: var(--mw-ok);
-}
 .mw-results-head em {
   color: var(--mw-muted);
   font-style: normal;

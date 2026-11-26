@@ -1,496 +1,546 @@
 {
-  "slug": "dim-multi-currency",
-  "title": "Báo cáo tài chính đa tiền tệ",
-  "level": "Hard",
-  "topic": "Dimensional",
-  "domain": "fintech",
-  "summary": "Thiết kế mô hình dimensional lưu song song số tiền nguyên tệ và tiền tệ báo cáo, kèm bảng tỷ giá theo loại tỷ giá.",
-  "points": [],
-  "scenario": "## Báo cáo tài chính đa tiền tệ\n\nBạn là data engineer ở một công ty fintech đa quốc gia xử lý giao dịch bằng hơn 30 loại tiền tệ. Đội tài chính cần một mô hình dimensional hỗ trợ báo cáo cả bằng tiền tệ gốc của giao dịch lẫn một tiền tệ báo cáo chung (USD), và có khả năng trình bày lại số liệu lịch sử theo tỷ giá hiện tại.\n\nCông ty có công ty con ở nhiều quốc gia, mỗi nơi giao dịch bằng nội tệ. Cuối tháng, mọi số liệu tài chính phải được hợp nhất về USD để báo cáo cho cơ quan quản lý. Tuy nhiên, CFO cũng muốn xem báo cáo bằng EUR và GBP cho các bên liên quan ở châu Âu và Anh. Tỷ giá biến động hằng ngày, và việc chọn tỷ giá nào (tỷ giá giao ngay, trung bình tháng hay tỷ giá lịch sử) ảnh hưởng đến số liệu báo cáo.\n\n### Yêu cầu\n\n- Một **fact table** cho giao dịch tài chính với số tiền ở cả tiền tệ gốc lẫn tiền tệ báo cáo\n- Các **bảng dimension** cho tài khoản, tiền tệ, pháp nhân (công ty con) và ngày\n- Một bảng **tỷ giá** với tỷ giá hằng ngày cho mọi cặp tiền tệ\n- Hỗ trợ ba phương pháp quy đổi: tỷ giá giao ngay, tỷ giá trung bình kỳ và tỷ giá lịch sử\n- Theo dõi mỗi giao dịch thuộc nhóm tài khoản GL nào\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo công ty con bằng nội tệ so với USD\n2. Ảnh hưởng của biến động tỷ giá lên doanh thu báo cáo (phân tích constant currency)\n3. Tổng chi phí theo nhóm tài khoản GL bằng tiền tệ báo cáo\n4. Bảng cân đối kế toán hợp nhất cuối tháng bằng USD\n5. So sánh cùng kỳ năm trước đã loại bỏ ảnh hưởng tỷ giá",
+ "slug": "dim-multi-currency",
+ "title": "Báo cáo tài chính đa tiền tệ",
+ "level": "Hard",
+ "topic": "Dimensional",
+ "domain": "fintech",
+ "summary": "Thiết kế mô hình dimensional lưu song song số tiền nguyên tệ và tiền tệ báo cáo, kèm bảng tỷ giá theo loại tỷ giá.",
+ "points": [],
+ "scenario": "## Báo cáo tài chính đa tiền tệ\n\nBạn là data engineer ở một công ty fintech đa quốc gia xử lý giao dịch bằng hơn 30 loại tiền tệ. Đội tài chính cần một mô hình dimensional hỗ trợ báo cáo cả bằng tiền tệ gốc của giao dịch lẫn một tiền tệ báo cáo chung (USD), và có khả năng trình bày lại số liệu lịch sử theo tỷ giá hiện tại.\n\nCông ty có công ty con ở nhiều quốc gia, mỗi nơi giao dịch bằng nội tệ. Cuối tháng, mọi số liệu tài chính phải được hợp nhất về USD để báo cáo cho cơ quan quản lý. Tuy nhiên, CFO cũng muốn xem báo cáo bằng EUR và GBP cho các bên liên quan ở châu Âu và Anh. Tỷ giá biến động hằng ngày, và việc chọn tỷ giá nào (tỷ giá giao ngay, trung bình tháng hay tỷ giá lịch sử) ảnh hưởng đến số liệu báo cáo.\n\n### Yêu cầu\n\n- Một **fact table** cho giao dịch tài chính với số tiền ở cả tiền tệ gốc lẫn tiền tệ báo cáo\n- Các **bảng dimension** cho tài khoản, tiền tệ, pháp nhân (công ty con) và ngày\n- Một bảng **tỷ giá** với tỷ giá hằng ngày cho mọi cặp tiền tệ\n- Hỗ trợ ba phương pháp quy đổi: tỷ giá giao ngay, tỷ giá trung bình kỳ và tỷ giá lịch sử\n- Theo dõi mỗi giao dịch thuộc nhóm tài khoản GL nào\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo công ty con bằng nội tệ so với USD\n2. Ảnh hưởng của biến động tỷ giá lên doanh thu báo cáo (phân tích constant currency)\n3. Tổng chi phí theo nhóm tài khoản GL bằng tiền tệ báo cáo\n4. Bảng cân đối kế toán hợp nhất cuối tháng bằng USD\n5. So sánh cùng kỳ năm trước đã loại bỏ ảnh hưởng tỷ giá",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Doanh thu theo công ty con bằng nội tệ so với USD",
+   "concepts": [
+    "fact_transactions.amount_local",
+    "fact_transactions.amount_reporting",
+    "dim_entities.entity_name"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Ảnh hưởng của biến động tỷ giá lên doanh thu báo cáo (phân tích constant currency)",
+   "concepts": [
+    "exchange_rates.rate",
+    "fact_transactions.amount_local",
+    "dim_currencies.currency_code"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Tổng chi phí theo nhóm tài khoản GL bằng tiền tệ báo cáo",
+   "concepts": [
+    "fact_transactions.amount_reporting",
+    "dim_accounts.account_category"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Bảng cân đối kế toán hợp nhất cuối tháng bằng USD",
+   "concepts": [
+    "fact_transactions.amount_reporting",
+    "dim_accounts.account_type",
+    "dim_dates.month"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "So sánh cùng kỳ năm trước đã loại bỏ ảnh hưởng tỷ giá",
+   "concepts": [
+    "fact_transactions.amount_local",
+    "exchange_rates.rate",
+    "dim_dates.year"
+   ]
+  }
+ ],
+ "constraints": [
+  "Mọi giao dịch phải lưu cả số tiền nội tệ lẫn số tiền tiền tệ báo cáo",
+  "Tỷ giá phải hỗ trợ nhiều loại (giao ngay, trung bình, lịch sử)",
+  "Bảng tỷ giá phải theo dõi tỷ giá hằng ngày cho mọi cặp tiền tệ đang dùng",
+  "Tài khoản GL phải được phân nhóm để ánh xạ vào báo cáo tài chính (doanh thu, chi phí, tài sản, nợ phải trả)"
+ ],
+ "hints": [
+  "Mỗi giao dịch tài chính cần hai số tiền: số tiền nội tệ (điều thực sự xảy ra) và số tiền tiền tệ báo cáo (để báo cáo hợp nhất).",
+  "Bảng exchange_rates có HAI khóa ngoại tới dim_currencies — from_currency và to_currency — giống mẫu xuất phát/đích.",
+  "Lưu exchange_rate_used trên fact table tạo ra audit trail — bạn có thể kiểm tra số tiền báo cáo đã được tính như thế nào.",
+  "rate_type phân biệt tỷ giá giao ngay (cho khoản mục bảng cân đối) với tỷ giá trung bình (cho khoản mục báo cáo kết quả kinh doanh).",
+  "Phân tích constant currency tính lại doanh thu kỳ trước theo tỷ giá kỳ hiện tại để tách riêng ảnh hưởng tỷ giá."
+ ],
+ "alternatives": [
+  {
+   "name": "Quy đổi lúc truy vấn",
+   "description": "Chỉ lưu số tiền nội tệ và join với exchange_rates lúc truy vấn để quy đổi",
+   "tradeoff": "Không lưu số tiền trùng lặp nhưng truy vấn báo cáo nào cũng phức tạp và chậm hơn",
+   "valid": true
+  },
+  {
+   "name": "Nhiều cột tiền tệ báo cáo",
+   "description": "Thêm các cột amount_usd, amount_eur, amount_gbp vào fact table cho từng tiền tệ báo cáo",
+   "tradeoff": "Đọc nhanh với các tiền tệ báo cáo cố định nhưng kém linh hoạt khi cần thêm tiền tệ mới",
+   "valid": true
+  },
+  {
+   "name": "Snapshot cuối kỳ",
+   "description": "Tạo fact table snapshot hằng tháng với số dư trình bày lại theo tỷ giá cuối kỳ",
+   "tradeoff": "Đơn giản hóa báo cáo cuối tháng nhưng mất độ chi tiết cấp giao dịch",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này xử lý báo cáo tài chính đa tiền tệ bằng một fact table mang hai số tiền và một bảng tra tỷ giá để trình bày lại.\n\n### Mẫu hai số tiền\n\nCác cột `amount_local` và `amount_reporting` trên fact table phục vụ mục đích khác nhau. `amount_local` là sự thật bất biến — số tiền thực tế bằng tiền tệ giao dịch. `amount_reporting` là giá trị suy ra — tính tại thời điểm quy đổi theo một tỷ giá cụ thể. Lưu cả hai cho phép phân tích constant currency: bạn có thể tính lại `amount_reporting` theo các tỷ giá khác.\n\n### Thiết kế bảng tỷ giá\n\nBảng exchange_rates không phải dimension truyền thống — nó là bảng tra tỷ giá với natural key ghép (from_currency, to_currency, rate_date, rate_type). Cột `rate_type` rất quan trọng: khoản mục bảng cân đối dùng tỷ giá giao ngay cuối kỳ, còn khoản mục báo cáo kết quả kinh doanh dùng tỷ giá trung bình kỳ (yêu cầu của GAAP/IFRS).\n\n### Phân tích constant currency\n\nĐể tách riêng ảnh hưởng của biến động tỷ giá: trình bày lại doanh thu nội tệ năm nay theo tỷ giá trung bình năm ngoái. Chênh lệch giữa số tiền trình bày lại và số tiền báo cáo thực tế cho biết bao nhiêu phần thay đổi doanh thu là do tỷ giá, bao nhiêu là do tăng trưởng vận hành.\n\n### Lịch tài chính\n\nDimension ngày có fiscal_month và fiscal_year bên cạnh thuộc tính lịch thông thường. Nhiều công ty có năm tài chính không trùng năm dương lịch, và quy trình khóa sổ cuối tháng cần nhóm theo kỳ tài chính.",
+ "rules": {
+  "entities": [
+   {
+    "role": "fact_transactions",
+    "description": "Giao dịch tài chính với số tiền ở hai tiền tệ",
+    "nameHints": [
+     "fact_transactions",
+     "fct_transactions",
+     "fact_gl_entries",
+     "fact_financials",
+     "fact_journal_entries"
+    ],
+    "columns": [
+     "amount_local",
+     "amount_reporting"
+    ],
+    "minForeignKeys": 3
+   },
+   {
+    "role": "dim_accounts",
+    "description": "Tài khoản sổ cái (GL) có phân nhóm",
+    "nameHints": [
+     "dim_accounts",
+     "dim_account",
+     "dim_gl_accounts",
+     "account_dim",
+     "d_accounts"
+    ],
+    "columns": [
+     "account_name",
+     "account_category"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_currencies",
+    "description": "Bảng tham chiếu tiền tệ với mã ISO",
+    "nameHints": [
+     "dim_currencies",
+     "dim_currency",
+     "currency_dim",
+     "d_currencies"
+    ],
+    "columns": [
+     "currency_code",
+     "currency_name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_entities",
+    "description": "Dimension công ty con/pháp nhân",
+    "nameHints": [
+     "dim_entities",
+     "dim_entity",
+     "dim_subsidiaries",
+     "entity_dim",
+     "dim_companies"
+    ],
+    "columns": [
+     "entity_name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "exchange_rates",
+    "description": "Tỷ giá hằng ngày cho các cặp tiền tệ kèm loại tỷ giá",
+    "nameHints": [
+     "exchange_rates",
+     "fx_rates",
+     "currency_rates",
+     "dim_exchange_rates",
+     "rate_table"
+    ],
+    "columns": [
+     "rate",
+     "rate_type"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_transactions",
+    "to": "dim_accounts",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch ghi vào một tài khoản GL"
+   },
+   {
+    "from": "fact_transactions",
+    "to": "dim_entities",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch thuộc về một công ty con"
+   },
+   {
+    "from": "fact_transactions",
+    "to": "dim_dates",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch có một ngày ghi sổ"
+   },
+   {
+    "from": "fact_transactions",
+    "to": "dim_currencies",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch có một nội tệ"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "single_currency_amount",
+    "text": "Chỉ lưu số tiền tiền tệ báo cáo sẽ làm mất số tiền giao dịch gốc",
+    "severity": "error"
+   },
+   {
+    "id": "no_rate_type",
+    "text": "Tỷ giá phải phân biệt giao ngay, trung bình và lịch sử",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "rate_type_support",
+    "text": "Bảng tỷ giá hỗ trợ nhiều loại tỷ giá (giao ngay, trung bình, lịch sử)",
+    "points": 10
+   },
+   {
+    "id": "exchange_rate_used",
+    "text": "Fact table lưu tỷ giá đã dùng lúc quy đổi để làm audit trail",
+    "points": 5
+   },
+   {
+    "id": "account_type",
+    "text": "Tài khoản có account_type để phân loại theo báo cáo tài chính (bảng cân đối hay kết quả kinh doanh)",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "fact_transactions",
+    "columns": [
+     {
+      "name": "transaction_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "account_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_accounts.account_id"
+     },
+     {
+      "name": "entity_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_entities.entity_id"
+     },
+     {
+      "name": "currency_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_currencies.currency_id"
+     },
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_dates.date_id"
+     },
+     {
+      "name": "amount_local",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "amount_reporting",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "exchange_rate_used",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "description",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_accounts",
+    "columns": [
+     {
+      "name": "account_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "account_code",
+      "type": "STRING"
+     },
+     {
+      "name": "account_name",
+      "type": "STRING"
+     },
+     {
+      "name": "account_type",
+      "type": "STRING"
+     },
+     {
+      "name": "account_category",
+      "type": "STRING"
+     },
+     {
+      "name": "is_balance_sheet",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "dim_currencies",
+    "columns": [
+     {
+      "name": "currency_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "currency_code",
+      "type": "STRING"
+     },
+     {
+      "name": "currency_name",
+      "type": "STRING"
+     },
+     {
+      "name": "symbol",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_entities",
+    "columns": [
+     {
+      "name": "entity_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "entity_name",
+      "type": "STRING"
+     },
+     {
+      "name": "entity_code",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     },
+     {
+      "name": "functional_currency_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_currencies.currency_id"
+     }
+    ]
+   },
+   {
+    "name": "exchange_rates",
+    "columns": [
+     {
+      "name": "rate_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "from_currency_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_currencies.currency_id"
+     },
+     {
+      "name": "to_currency_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_currencies.currency_id"
+     },
+     {
+      "name": "rate_date",
+      "type": "DATE"
+     },
+     {
+      "name": "rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "rate_type",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_dates",
+    "columns": [
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "full_date",
+      "type": "DATE"
+     },
+     {
+      "name": "day_of_week",
+      "type": "STRING"
+     },
+     {
+      "name": "month",
+      "type": "INT"
+     },
+     {
+      "name": "quarter",
+      "type": "INT"
+     },
+     {
+      "name": "year",
+      "type": "INT"
+     },
+     {
+      "name": "fiscal_month",
+      "type": "INT"
+     },
+     {
+      "name": "fiscal_year",
+      "type": "INT"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_transactions.account_id",
+    "to": "dim_accounts.account_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_transactions.entity_id",
+    "to": "dim_entities.entity_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_transactions.currency_id",
+    "to": "dim_currencies.currency_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_transactions.date_id",
+    "to": "dim_dates.date_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "dim_entities.functional_currency_id",
+    "to": "dim_currencies.currency_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "exchange_rates.from_currency_id",
+    "to": "dim_currencies.currency_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "exchange_rates.to_currency_id",
+    "to": "dim_currencies.currency_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Multi-Currency Financial Reporting",
+  "scenario": "## Multi-Currency Financial Reporting\n\nYou are a data engineer at a multinational fintech company that processes transactions in 30+ currencies. The finance team needs a dimensional model that supports reporting in both the original transaction currency and a common reporting currency (USD), with the ability to restate historical financials at current exchange rates.\n\nThe company operates subsidiaries in multiple countries, each transacting in local currencies. At month-end, all financials must be consolidated into USD for regulatory reporting. However, the CFO also wants to see reports in EUR and GBP for European and UK stakeholders. Exchange rates fluctuate daily, and the choice of rate (spot rate, monthly average, or historical rate) affects reported figures.\n\n### Requirements\n\n- A **fact table** for financial transactions with amounts in both original and reporting currencies\n- **Dimension tables** for accounts, currencies, entities (subsidiaries), and dates\n- An **exchange rate** table with daily rates for all currency pairs\n- Support three conversion methods: spot rate, period average, and historical rate\n- Track which GL account category each transaction belongs to\n\n### Business Questions This Schema Must Support\n\n1. Revenue by subsidiary in local currency vs. USD\n2. Impact of currency fluctuation on reported revenue (constant currency analysis)\n3. Total expenses by GL account category in reporting currency\n4. Month-end consolidated balance sheet in USD\n5. Year-over-year comparison excluding FX effects",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Doanh thu theo công ty con bằng nội tệ so với USD",
-      "concepts": [
-        "fact_transactions.amount_local",
-        "fact_transactions.amount_reporting",
-        "dim_entities.entity_name"
-      ]
-    },
-    {
-      "id": "bq2",
-      "text": "Ảnh hưởng của biến động tỷ giá lên doanh thu báo cáo (phân tích constant currency)",
-      "concepts": [
-        "exchange_rates.rate",
-        "fact_transactions.amount_local",
-        "dim_currencies.currency_code"
-      ]
-    },
-    {
-      "id": "bq3",
-      "text": "Tổng chi phí theo nhóm tài khoản GL bằng tiền tệ báo cáo",
-      "concepts": ["fact_transactions.amount_reporting", "dim_accounts.account_category"]
-    },
-    {
-      "id": "bq4",
-      "text": "Bảng cân đối kế toán hợp nhất cuối tháng bằng USD",
-      "concepts": [
-        "fact_transactions.amount_reporting",
-        "dim_accounts.account_type",
-        "dim_dates.month"
-      ]
-    },
-    {
-      "id": "bq5",
-      "text": "So sánh cùng kỳ năm trước đã loại bỏ ảnh hưởng tỷ giá",
-      "concepts": ["fact_transactions.amount_local", "exchange_rates.rate", "dim_dates.year"]
-    }
+   "Revenue by subsidiary in local currency vs. USD",
+   "Impact of currency fluctuation on reported revenue (constant currency analysis)",
+   "Total expenses by GL account category in reporting currency",
+   "Month-end consolidated balance sheet in USD",
+   "Year-over-year comparison excluding FX effects"
   ],
   "constraints": [
-    "Mọi giao dịch phải lưu cả số tiền nội tệ lẫn số tiền tiền tệ báo cáo",
-    "Tỷ giá phải hỗ trợ nhiều loại (giao ngay, trung bình, lịch sử)",
-    "Bảng tỷ giá phải theo dõi tỷ giá hằng ngày cho mọi cặp tiền tệ đang dùng",
-    "Tài khoản GL phải được phân nhóm để ánh xạ vào báo cáo tài chính (doanh thu, chi phí, tài sản, nợ phải trả)"
+   "Every transaction must store both local currency amount and reporting currency amount",
+   "Exchange rates must support multiple rate types (spot, average, historical)",
+   "The exchange rate table must track rates daily for all active currency pairs",
+   "GL accounts must be categorized for financial statement mapping (revenue, expense, asset, liability)"
   ],
   "hints": [
-    "Mỗi giao dịch tài chính cần hai số tiền: số tiền nội tệ (điều thực sự xảy ra) và số tiền tiền tệ báo cáo (để báo cáo hợp nhất).",
-    "Bảng exchange_rates có HAI khóa ngoại tới dim_currencies — from_currency và to_currency — giống mẫu xuất phát/đích.",
-    "Lưu exchange_rate_used trên fact table tạo ra audit trail — bạn có thể kiểm tra số tiền báo cáo đã được tính như thế nào.",
-    "rate_type phân biệt tỷ giá giao ngay (cho khoản mục bảng cân đối) với tỷ giá trung bình (cho khoản mục báo cáo kết quả kinh doanh).",
-    "Phân tích constant currency tính lại doanh thu kỳ trước theo tỷ giá kỳ hiện tại để tách riêng ảnh hưởng tỷ giá."
+   "Every financial transaction needs two amounts: the local currency amount (what actually happened) and the reporting currency amount (for consolidated reporting).",
+   "The exchange_rates table has TWO foreign keys to dim_currencies — from_currency and to_currency — similar to the origin/destination pattern.",
+   "Storing the exchange_rate_used on the fact table creates an audit trail — you can verify how the reporting amount was calculated.",
+   "rate_type distinguishes spot rates (for balance sheet items) from average rates (for income statement items).",
+   "Constant currency analysis re-computes prior period revenue using current period exchange rates to isolate FX impact."
   ],
+  "editorial": "## Solution\n\nThis schema handles multi-currency financial reporting with a fact table carrying dual amounts and an exchange rate lookup for restatement.\n\n### Dual Amount Pattern\n\nThe `amount_local` and `amount_reporting` columns on the fact table serve different purposes. `amount_local` is the immutable truth — the actual amount in the transaction currency. `amount_reporting` is derived — computed at conversion time using a specific exchange rate. Storing both enables constant currency analysis: you can re-compute `amount_reporting` using different rates.\n\n### Exchange Rate Table Design\n\nThe exchange_rates table is not a traditional dimension — it's a rate lookup with composite natural keys (from_currency, to_currency, rate_date, rate_type). The `rate_type` column is crucial: balance sheet items use the period-end spot rate, while income statement items use the period average rate (GAAP/IFRS requirement).\n\n### Constant Currency Analysis\n\nTo isolate the impact of currency fluctuations: restate this year's local-currency revenue using last year's average exchange rates. The difference between the restated amount and the actual reporting amount shows how much of the revenue change is due to FX vs. operational growth.\n\n### Fiscal Calendar\n\nThe date dimension includes fiscal_month and fiscal_year alongside calendar attributes. Many companies have fiscal years that don't align with calendar years, and month-end close processes need fiscal period grouping.",
   "alternatives": [
-    {
-      "name": "Quy đổi lúc truy vấn",
-      "description": "Chỉ lưu số tiền nội tệ và join với exchange_rates lúc truy vấn để quy đổi",
-      "tradeoff": "Không lưu số tiền trùng lặp nhưng truy vấn báo cáo nào cũng phức tạp và chậm hơn",
-      "valid": true
-    },
-    {
-      "name": "Nhiều cột tiền tệ báo cáo",
-      "description": "Thêm các cột amount_usd, amount_eur, amount_gbp vào fact table cho từng tiền tệ báo cáo",
-      "tradeoff": "Đọc nhanh với các tiền tệ báo cáo cố định nhưng kém linh hoạt khi cần thêm tiền tệ mới",
-      "valid": true
-    },
-    {
-      "name": "Snapshot cuối kỳ",
-      "description": "Tạo fact table snapshot hằng tháng với số dư trình bày lại theo tỷ giá cuối kỳ",
-      "tradeoff": "Đơn giản hóa báo cáo cuối tháng nhưng mất độ chi tiết cấp giao dịch",
-      "valid": true
-    }
+   {
+    "name": "Convert at Query Time",
+    "description": "Store only local currency amounts and join to exchange_rates at query time for conversion",
+    "tradeoff": "Avoids storing duplicate amounts but makes every report query more complex and slower"
+   },
+   {
+    "name": "Multiple Reporting Currency Columns",
+    "description": "Add amount_usd, amount_eur, amount_gbp columns to the fact table for each reporting currency",
+    "tradeoff": "Fast reads for fixed reporting currencies but inflexible when new currencies are needed"
+   },
+   {
+    "name": "Period-End Snapshot",
+    "description": "Create a monthly fact snapshot table with balances restated at period-end rates",
+    "tradeoff": "Simplifies month-end reporting but loses transaction-level granularity"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này xử lý báo cáo tài chính đa tiền tệ bằng một fact table mang hai số tiền và một bảng tra tỷ giá để trình bày lại.\n\n### Mẫu hai số tiền\n\nCác cột `amount_local` và `amount_reporting` trên fact table phục vụ mục đích khác nhau. `amount_local` là sự thật bất biến — số tiền thực tế bằng tiền tệ giao dịch. `amount_reporting` là giá trị suy ra — tính tại thời điểm quy đổi theo một tỷ giá cụ thể. Lưu cả hai cho phép phân tích constant currency: bạn có thể tính lại `amount_reporting` theo các tỷ giá khác.\n\n### Thiết kế bảng tỷ giá\n\nBảng exchange_rates không phải dimension truyền thống — nó là bảng tra tỷ giá với natural key ghép (from_currency, to_currency, rate_date, rate_type). Cột `rate_type` rất quan trọng: khoản mục bảng cân đối dùng tỷ giá giao ngay cuối kỳ, còn khoản mục báo cáo kết quả kinh doanh dùng tỷ giá trung bình kỳ (yêu cầu của GAAP/IFRS).\n\n### Phân tích constant currency\n\nĐể tách riêng ảnh hưởng của biến động tỷ giá: trình bày lại doanh thu nội tệ năm nay theo tỷ giá trung bình năm ngoái. Chênh lệch giữa số tiền trình bày lại và số tiền báo cáo thực tế cho biết bao nhiêu phần thay đổi doanh thu là do tỷ giá, bao nhiêu là do tăng trưởng vận hành.\n\n### Lịch tài chính\n\nDimension ngày có fiscal_month và fiscal_year bên cạnh thuộc tính lịch thông thường. Nhiều công ty có năm tài chính không trùng năm dương lịch, và quy trình khóa sổ cuối tháng cần nhóm theo kỳ tài chính.",
-  "rules": {
-    "entities": [
-      {
-        "role": "fact_transactions",
-        "description": "Giao dịch tài chính với số tiền ở hai tiền tệ",
-        "nameHints": [
-          "fact_transactions",
-          "fct_transactions",
-          "fact_gl_entries",
-          "fact_financials",
-          "fact_journal_entries"
-        ],
-        "columns": ["amount_local", "amount_reporting"],
-        "minForeignKeys": 3
-      },
-      {
-        "role": "dim_accounts",
-        "description": "Tài khoản sổ cái (GL) có phân nhóm",
-        "nameHints": [
-          "dim_accounts",
-          "dim_account",
-          "dim_gl_accounts",
-          "account_dim",
-          "d_accounts"
-        ],
-        "columns": ["account_name", "account_category"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_currencies",
-        "description": "Bảng tham chiếu tiền tệ với mã ISO",
-        "nameHints": ["dim_currencies", "dim_currency", "currency_dim", "d_currencies"],
-        "columns": ["currency_code", "currency_name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_entities",
-        "description": "Dimension công ty con/pháp nhân",
-        "nameHints": [
-          "dim_entities",
-          "dim_entity",
-          "dim_subsidiaries",
-          "entity_dim",
-          "dim_companies"
-        ],
-        "columns": ["entity_name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "exchange_rates",
-        "description": "Tỷ giá hằng ngày cho các cặp tiền tệ kèm loại tỷ giá",
-        "nameHints": [
-          "exchange_rates",
-          "fx_rates",
-          "currency_rates",
-          "dim_exchange_rates",
-          "rate_table"
-        ],
-        "columns": ["rate", "rate_type"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_transactions",
-        "to": "dim_accounts",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch ghi vào một tài khoản GL"
-      },
-      {
-        "from": "fact_transactions",
-        "to": "dim_entities",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch thuộc về một công ty con"
-      },
-      {
-        "from": "fact_transactions",
-        "to": "dim_dates",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch có một ngày ghi sổ"
-      },
-      {
-        "from": "fact_transactions",
-        "to": "dim_currencies",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch có một nội tệ"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "single_currency_amount",
-        "text": "Chỉ lưu số tiền tiền tệ báo cáo sẽ làm mất số tiền giao dịch gốc",
-        "severity": "error"
-      },
-      {
-        "id": "no_rate_type",
-        "text": "Tỷ giá phải phân biệt giao ngay, trung bình và lịch sử",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "rate_type_support",
-        "text": "Bảng tỷ giá hỗ trợ nhiều loại tỷ giá (giao ngay, trung bình, lịch sử)",
-        "points": 10
-      },
-      {
-        "id": "exchange_rate_used",
-        "text": "Fact table lưu tỷ giá đã dùng lúc quy đổi để làm audit trail",
-        "points": 5
-      },
-      {
-        "id": "account_type",
-        "text": "Tài khoản có account_type để phân loại theo báo cáo tài chính (bảng cân đối hay kết quả kinh doanh)",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "fact_transactions",
-        "columns": [
-          {
-            "name": "transaction_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "account_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_accounts.account_id"
-          },
-          {
-            "name": "entity_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_entities.entity_id"
-          },
-          {
-            "name": "currency_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_currencies.currency_id"
-          },
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_dates.date_id"
-          },
-          {
-            "name": "amount_local",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "amount_reporting",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "exchange_rate_used",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "description",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_accounts",
-        "columns": [
-          {
-            "name": "account_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "account_code",
-            "type": "STRING"
-          },
-          {
-            "name": "account_name",
-            "type": "STRING"
-          },
-          {
-            "name": "account_type",
-            "type": "STRING"
-          },
-          {
-            "name": "account_category",
-            "type": "STRING"
-          },
-          {
-            "name": "is_balance_sheet",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "dim_currencies",
-        "columns": [
-          {
-            "name": "currency_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "currency_code",
-            "type": "STRING"
-          },
-          {
-            "name": "currency_name",
-            "type": "STRING"
-          },
-          {
-            "name": "symbol",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_entities",
-        "columns": [
-          {
-            "name": "entity_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "entity_name",
-            "type": "STRING"
-          },
-          {
-            "name": "entity_code",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          },
-          {
-            "name": "functional_currency_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_currencies.currency_id"
-          }
-        ]
-      },
-      {
-        "name": "exchange_rates",
-        "columns": [
-          {
-            "name": "rate_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "from_currency_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_currencies.currency_id"
-          },
-          {
-            "name": "to_currency_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_currencies.currency_id"
-          },
-          {
-            "name": "rate_date",
-            "type": "DATE"
-          },
-          {
-            "name": "rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "rate_type",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_dates",
-        "columns": [
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "full_date",
-            "type": "DATE"
-          },
-          {
-            "name": "day_of_week",
-            "type": "STRING"
-          },
-          {
-            "name": "month",
-            "type": "INT"
-          },
-          {
-            "name": "quarter",
-            "type": "INT"
-          },
-          {
-            "name": "year",
-            "type": "INT"
-          },
-          {
-            "name": "fiscal_month",
-            "type": "INT"
-          },
-          {
-            "name": "fiscal_year",
-            "type": "INT"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_transactions.account_id",
-        "to": "dim_accounts.account_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_transactions.entity_id",
-        "to": "dim_entities.entity_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_transactions.currency_id",
-        "to": "dim_currencies.currency_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_transactions.date_id",
-        "to": "dim_dates.date_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "dim_entities.functional_currency_id",
-        "to": "dim_currencies.currency_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "exchange_rates.from_currency_id",
-        "to": "dim_currencies.currency_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "exchange_rates.to_currency_id",
-        "to": "dim_currencies.currency_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Multi-Currency Financial Reporting",
-    "scenario": "## Multi-Currency Financial Reporting\n\nYou are a data engineer at a multinational fintech company that processes transactions in 30+ currencies. The finance team needs a dimensional model that supports reporting in both the original transaction currency and a common reporting currency (USD), with the ability to restate historical financials at current exchange rates.\n\nThe company operates subsidiaries in multiple countries, each transacting in local currencies. At month-end, all financials must be consolidated into USD for regulatory reporting. However, the CFO also wants to see reports in EUR and GBP for European and UK stakeholders. Exchange rates fluctuate daily, and the choice of rate (spot rate, monthly average, or historical rate) affects reported figures.\n\n### Requirements\n\n- A **fact table** for financial transactions with amounts in both original and reporting currencies\n- **Dimension tables** for accounts, currencies, entities (subsidiaries), and dates\n- An **exchange rate** table with daily rates for all currency pairs\n- Support three conversion methods: spot rate, period average, and historical rate\n- Track which GL account category each transaction belongs to\n\n### Business Questions This Schema Must Support\n\n1. Revenue by subsidiary in local currency vs. USD\n2. Impact of currency fluctuation on reported revenue (constant currency analysis)\n3. Total expenses by GL account category in reporting currency\n4. Month-end consolidated balance sheet in USD\n5. Year-over-year comparison excluding FX effects",
-    "questions": [
-      "Revenue by subsidiary in local currency vs. USD",
-      "Impact of currency fluctuation on reported revenue (constant currency analysis)",
-      "Total expenses by GL account category in reporting currency",
-      "Month-end consolidated balance sheet in USD",
-      "Year-over-year comparison excluding FX effects"
-    ],
-    "constraints": [
-      "Every transaction must store both local currency amount and reporting currency amount",
-      "Exchange rates must support multiple rate types (spot, average, historical)",
-      "The exchange rate table must track rates daily for all active currency pairs",
-      "GL accounts must be categorized for financial statement mapping (revenue, expense, asset, liability)"
-    ],
-    "hints": [
-      "Every financial transaction needs two amounts: the local currency amount (what actually happened) and the reporting currency amount (for consolidated reporting).",
-      "The exchange_rates table has TWO foreign keys to dim_currencies — from_currency and to_currency — similar to the origin/destination pattern.",
-      "Storing the exchange_rate_used on the fact table creates an audit trail — you can verify how the reporting amount was calculated.",
-      "rate_type distinguishes spot rates (for balance sheet items) from average rates (for income statement items).",
-      "Constant currency analysis re-computes prior period revenue using current period exchange rates to isolate FX impact."
-    ],
-    "editorial": "## Solution\n\nThis schema handles multi-currency financial reporting with a fact table carrying dual amounts and an exchange rate lookup for restatement.\n\n### Dual Amount Pattern\n\nThe `amount_local` and `amount_reporting` columns on the fact table serve different purposes. `amount_local` is the immutable truth — the actual amount in the transaction currency. `amount_reporting` is derived — computed at conversion time using a specific exchange rate. Storing both enables constant currency analysis: you can re-compute `amount_reporting` using different rates.\n\n### Exchange Rate Table Design\n\nThe exchange_rates table is not a traditional dimension — it's a rate lookup with composite natural keys (from_currency, to_currency, rate_date, rate_type). The `rate_type` column is crucial: balance sheet items use the period-end spot rate, while income statement items use the period average rate (GAAP/IFRS requirement).\n\n### Constant Currency Analysis\n\nTo isolate the impact of currency fluctuations: restate this year's local-currency revenue using last year's average exchange rates. The difference between the restated amount and the actual reporting amount shows how much of the revenue change is due to FX vs. operational growth.\n\n### Fiscal Calendar\n\nThe date dimension includes fiscal_month and fiscal_year alongside calendar attributes. Many companies have fiscal years that don't align with calendar years, and month-end close processes need fiscal period grouping.",
-    "alternatives": [
-      {
-        "name": "Convert at Query Time",
-        "description": "Store only local currency amounts and join to exchange_rates at query time for conversion",
-        "tradeoff": "Avoids storing duplicate amounts but makes every report query more complex and slower"
-      },
-      {
-        "name": "Multiple Reporting Currency Columns",
-        "description": "Add amount_usd, amount_eur, amount_gbp columns to the fact table for each reporting currency",
-        "tradeoff": "Fast reads for fixed reporting currencies but inflexible when new currencies are needed"
-      },
-      {
-        "name": "Period-End Snapshot",
-        "description": "Create a monthly fact snapshot table with balances restated at period-end rates",
-        "tradeoff": "Simplifies month-end reporting but loses transaction-level granularity"
-      }
-    ]
-  }
+  "entities": [
+   "Financial transactions with dual-currency amounts",
+   "General ledger accounts with category classification",
+   "Currency reference table with ISO codes",
+   "Subsidiary/legal entity dimension",
+   "Daily exchange rates for currency pairs with rate type"
+  ],
+  "relationships": [
+   "Each transaction posts to one GL account",
+   "Each transaction belongs to one subsidiary",
+   "Each transaction has a posting date",
+   "Each transaction has a local currency"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Storing only reporting currency amount loses the original transaction amount",
+   "Exchange rates must distinguish between spot, average, and historical rates"
+  ],
+  "bonus": [
+   "Exchange rate table supports multiple rate types (spot, average, historical)",
+   "Fact table stores the exchange rate used at time of conversion for audit trail",
+   "Accounts include account_type for financial statement classification (BS vs. IS)"
+  ]
+ }
 }

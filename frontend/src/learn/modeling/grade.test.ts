@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import data from "../practice-data.json";
-import { type ModelingExercise, type Table, grade, referenceTables, score } from "./grade";
+import {
+  type ModelingExercise,
+  type Table,
+  grade,
+  inLanguage,
+  referenceTables,
+  score,
+} from "./grade";
 
 const files = import.meta.glob<ModelingExercise>("./*.json", { eager: true, import: "default" });
 const exercises = Object.values(files);
@@ -37,6 +44,57 @@ describe("grade", () => {
       expect(passed).toBe(total);
     },
   );
+
+  /** The reference with every table renamed by `rename`, its foreign keys following. */
+  const renamed = (ex: ModelingExercise, rename: (name: string) => string): Table[] => {
+    const tables = referenceTables(ex);
+    const to = new Map(tables.map((t) => [t.name.toLowerCase(), rename(t.name)]));
+    return tables.map((t) => ({
+      name: rename(t.name),
+      columns: t.columns.map((c) => {
+        if (!c.ref) return c;
+        const [table = "", column] = c.ref.split(".");
+        return { ...c, ref: `${to.get(table.toLowerCase()) ?? table}.${column}` };
+      }),
+    }));
+  };
+
+  it.each(exercises.map((ex) => [ex.slug, ex] as const))(
+    "%s: the reference passes with singular/plural or upper-case table names",
+    (_slug, ex) => {
+      const plural = (n: string) => (n.endsWith("s") ? n.slice(0, -1) : `${n}s`);
+      for (const rename of [plural, (n: string) => n.toUpperCase()]) {
+        const { passed, total } = score(grade(ex, renamed(ex, rename)));
+        expect(passed, rename(ex.reference.tables[0]?.name ?? "")).toBe(total);
+      }
+    },
+  );
+
+  it("a foreign key to a column its target lacks does not count", () => {
+    const tables = referenceTables(star).map((t) => ({
+      ...t,
+      columns: t.columns.map((c) => (c.ref ? { ...c, ref: `${c.ref.split(".")[0]}.nope` } : c)),
+    }));
+    expect(grade(star, tables).relationships.every((r) => !r.ok)).toBe(true);
+  });
+
+  it("reports in English when the brief is in English, with the same score", () => {
+    for (const ex of exercises) {
+      const vi = grade(ex, referenceTables(ex));
+      const en = grade(inLanguage(ex, "en"), referenceTables(ex));
+      expect(score(en), ex.slug).toEqual(score(vi));
+      const texts = [
+        ...en.entities.map((e) => e.description),
+        ...en.relationships.map((r) => r.text),
+        ...en.questions.map((q) => q.text),
+        ...en.automatic.map((a) => a.text),
+        ...en.selfCheck.map((s) => s.text),
+      ];
+      for (const t of texts)
+        expect(t, ex.slug).not.toMatch(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệịỉĩọỏốồổỗộớờởỡợụủũứừửữựỳỷỹỵ]/i);
+    }
+    expect(inLanguage(star, "vi")).toBe(star);
+  });
 
   it("an empty draft has every entity missing and nothing passing", () => {
     for (const ex of exercises) {

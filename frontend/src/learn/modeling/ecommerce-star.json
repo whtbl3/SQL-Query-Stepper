@@ -1,338 +1,410 @@
 {
-  "slug": "ecommerce-star",
-  "title": "Star schema cho thương mại điện tử",
-  "level": "Easy",
-  "topic": "Dimensional",
-  "domain": "e-commerce",
-  "summary": "Từ đơn hàng, sản phẩm, khách hàng đến star schema phục vụ báo cáo.",
-  "points": [
-    "Chọn fact ở mức dòng đơn hàng",
-    "Thiết kế dimension và các khóa",
-    "Xử lý đơn hàng hoàn trả và nhiều trạng thái"
+ "slug": "ecommerce-star",
+ "title": "Star schema cho thương mại điện tử",
+ "level": "Easy",
+ "topic": "Dimensional",
+ "domain": "e-commerce",
+ "summary": "Từ đơn hàng, sản phẩm, khách hàng đến star schema phục vụ báo cáo.",
+ "points": [
+  "Chọn fact ở mức dòng đơn hàng",
+  "Thiết kế dimension và các khóa",
+  "Xử lý đơn hàng hoàn trả và nhiều trạng thái"
+ ],
+ "scenario": "## Star schema cho thương mại điện tử\n\nBạn là data engineer ở một nhà bán lẻ online. Đội phân tích cần một **star schema** để phục vụ các dashboard phân tích đơn hàng.\n\n### Yêu cầu\n\n- Một **fact table** cho đơn hàng, ghi số lượng và doanh thu của từng dòng hàng\n- Các **bảng dimension** cho khách hàng, sản phẩm và ngày\n- Mỗi dimension có surrogate key làm khóa chính\n- Fact table tham chiếu từng dimension qua khóa ngoại\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng doanh thu theo danh mục sản phẩm mỗi tháng\n2. Top 10 khách hàng theo tổng chi tiêu trọn đời\n3. Giá trị đơn hàng trung bình theo thứ trong tuần\n4. Xu hướng doanh thu theo quý và năm\n\nThiết kế schema với các cột, kiểu dữ liệu, khóa chính và quan hệ khóa ngoại phù hợp.",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Tổng doanh thu theo danh mục sản phẩm mỗi tháng",
+   "concepts": [
+    "fact_orders.total_amount",
+    "dim_products.category",
+    "dim_dates.month"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Top 10 khách hàng theo chi tiêu trọn đời",
+   "concepts": [
+    "fact_orders.total_amount",
+    "dim_customers.customer_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Giá trị đơn hàng trung bình theo thứ trong tuần",
+   "concepts": [
+    "fact_orders.total_amount",
+    "dim_dates.day_of_week"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Xu hướng doanh thu theo quý và năm",
+   "concepts": [
+    "fact_orders.total_amount",
+    "dim_dates.quarter",
+    "dim_dates.year"
+   ]
+  }
+ ],
+ "constraints": [
+  "Fact table chỉ chứa measure và khóa ngoại — không có thuộc tính mô tả",
+  "Mỗi dimension phải có surrogate key làm khóa chính",
+  "Dimension ngày phải tính sẵn các thuộc tính lịch thay vì dựa vào hàm ngày tháng"
+ ],
+ "hints": [
+  "Star schema có một fact table ở trung tâm, bao quanh là các bảng dimension.",
+  "Fact table lưu các sự kiện đo đếm được (đơn hàng) và khóa ngoại tới từng dimension.",
+  "Bảng dimension chứa thuộc tính mô tả — hãy nghĩ chúng là ngữ cảnh 'ai, cái gì, khi nào'.",
+  "Một dimension ngày cho phép cắt theo day_of_week, tháng, quý hoặc năm mà không cần hàm ngày tháng trong truy vấn."
+ ],
+ "alternatives": [
+  {
+   "name": "Snowflake schema",
+   "description": "Chuẩn hóa dimension sâu hơn — ví dụ tách category và subcategory thành bảng product_categories được dim_products tham chiếu",
+   "tradeoff": "Giảm dư thừa trong dimension nhưng thêm join, khiến truy vấn phức tạp hơn",
+   "valid": true
+  },
+  {
+   "name": "Galaxy schema (fact constellation)",
+   "description": "Thêm fact table thứ hai cho trả hàng hoặc tồn kho bên cạnh fact_orders, dùng chung các dimension",
+   "tradeoff": "Hỗ trợ nhiều trường hợp phân tích hơn nhưng schema phức tạp hơn",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nStar schema kinh điển có **một fact table** (`fact_orders`) ở trung tâm với khóa ngoại trỏ tới **ba bảng dimension**:\n\n- `dim_customers` — ai đặt đơn\n- `dim_products` — mua cái gì\n- `dim_dates` — đơn diễn ra khi nào\n\n### Vì sao dùng star schema?\n\nStar schema denormalize dữ liệu dimension thành các bảng rộng, giúp truy vấn phân tích đơn giản và nhanh hơn. Mỗi truy vấn chỉ join fact table với những dimension nó cần, không có join nhiều bước.\n\n### Các quyết định thiết kế chính\n\n1. **Surrogate key** (`customer_id`, `product_id`, `date_id`) tách warehouse khỏi ID của hệ thống nguồn\n2. **Thuộc tính ngày tính sẵn** trong `dim_dates` tránh phải phân tích ngày lúc chạy\n3. **Measure cộng dồn được** (`quantity`, `total_amount`, `discount_amount`) trong fact table có thể cộng theo bất kỳ dimension nào",
+ "rules": {
+  "entities": [
+   {
+    "role": "fact_orders",
+    "description": "Fact table trung tâm ghi các dòng đơn hàng với measure và khóa dimension",
+    "nameHints": [
+     "fact_orders",
+     "fct_orders",
+     "order_facts",
+     "fact_sales",
+     "fct_sales"
+    ],
+    "columns": [
+     "quantity",
+     "total_amount"
+    ],
+    "minForeignKeys": 3
+   },
+   {
+    "role": "dim_customers",
+    "description": "Dimension khách hàng với thuộc tính mô tả",
+    "nameHints": [
+     "dim_customers",
+     "dim_customer",
+     "customer_dim",
+     "d_customers"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_products",
+    "description": "Dimension sản phẩm với phân cấp danh mục",
+    "nameHints": [
+     "dim_products",
+     "dim_product",
+     "product_dim",
+     "d_products"
+    ],
+    "columns": [
+     "category",
+     "price"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_dates",
+    "description": "Dimension ngày với thuộc tính lịch tính sẵn",
+    "nameHints": [
+     "dim_dates",
+     "dim_date",
+     "date_dim",
+     "d_dates",
+     "dim_calendar"
+    ],
+    "columns": [
+     "day_of_week",
+     "month",
+     "quarter",
+     "year"
+    ],
+    "minForeignKeys": 0
+   }
   ],
-  "scenario": "## Star schema cho thương mại điện tử\n\nBạn là data engineer ở một nhà bán lẻ online. Đội phân tích cần một **star schema** để phục vụ các dashboard phân tích đơn hàng.\n\n### Yêu cầu\n\n- Một **fact table** cho đơn hàng, ghi số lượng và doanh thu của từng dòng hàng\n- Các **bảng dimension** cho khách hàng, sản phẩm và ngày\n- Mỗi dimension có surrogate key làm khóa chính\n- Fact table tham chiếu từng dimension qua khóa ngoại\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng doanh thu theo danh mục sản phẩm mỗi tháng\n2. Top 10 khách hàng theo tổng chi tiêu trọn đời\n3. Giá trị đơn hàng trung bình theo thứ trong tuần\n4. Xu hướng doanh thu theo quý và năm\n\nThiết kế schema với các cột, kiểu dữ liệu, khóa chính và quan hệ khóa ngoại phù hợp.",
+  "relationships": [
+   {
+    "from": "fact_orders",
+    "to": "dim_customers",
+    "cardinality": "N:1",
+    "description": "Mỗi dòng đơn hàng tham chiếu một khách hàng"
+   },
+   {
+    "from": "fact_orders",
+    "to": "dim_products",
+    "cardinality": "N:1",
+    "description": "Mỗi dòng đơn hàng tham chiếu một sản phẩm"
+   },
+   {
+    "from": "fact_orders",
+    "to": "dim_dates",
+    "cardinality": "N:1",
+    "description": "Mỗi dòng đơn hàng tham chiếu một ngày"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "descriptive_in_fact",
+    "text": "Fact table không nên chứa thuộc tính mô tả như tên khách hàng hay danh mục sản phẩm",
+    "severity": "warning"
+   },
+   {
+    "id": "missing_date_dim",
+    "text": "Dùng cột ngày thô thay vì bảng dimension ngày",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "discount_measure",
+    "text": "Có discount_amount làm measure trong fact table",
+    "points": 5
+   },
+   {
+    "id": "brand_attribute",
+    "text": "Có thương hiệu trong dimension sản phẩm",
+    "points": 5
+   },
+   {
+    "id": "geography_hierarchy",
+    "text": "Dimension khách hàng có phân cấp địa lý (thành phố, tỉnh/bang, quốc gia)",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "fact_orders",
+    "columns": [
+     {
+      "name": "order_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_customers.customer_id"
+     },
+     {
+      "name": "product_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_products.product_id"
+     },
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_dates.date_id"
+     },
+     {
+      "name": "quantity",
+      "type": "INT"
+     },
+     {
+      "name": "total_amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "discount_amount",
+      "type": "DOUBLE"
+     }
+    ]
+   },
+   {
+    "name": "dim_customers",
+    "columns": [
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "city",
+      "type": "STRING"
+     },
+     {
+      "name": "state",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_products",
+    "columns": [
+     {
+      "name": "product_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     },
+     {
+      "name": "subcategory",
+      "type": "STRING"
+     },
+     {
+      "name": "price",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "brand",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_dates",
+    "columns": [
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "full_date",
+      "type": "DATE"
+     },
+     {
+      "name": "day_of_week",
+      "type": "STRING"
+     },
+     {
+      "name": "month",
+      "type": "INT"
+     },
+     {
+      "name": "quarter",
+      "type": "INT"
+     },
+     {
+      "name": "year",
+      "type": "INT"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_orders.customer_id",
+    "to": "dim_customers.customer_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_orders.product_id",
+    "to": "dim_products.product_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_orders.date_id",
+    "to": "dim_dates.date_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "E-Commerce Star Schema",
+  "scenario": "## E-Commerce Star Schema\n\nYou are a data engineer at an online retailer. The analytics team needs a **star schema** to power dashboards for order analysis.\n\n### Requirements\n\n- A **fact table** for orders that captures each line item's quantity and revenue\n- **Dimension tables** for customers, products, and dates\n- Each dimension should have a surrogate key as the primary key\n- The fact table should reference each dimension via foreign keys\n\n### Business Questions This Schema Must Support\n\n1. Total revenue by product category per month\n2. Top 10 customers by lifetime spend\n3. Average order value by day of week\n4. Revenue trends by quarter and year\n\nDesign the schema with appropriate columns, data types, primary keys, and foreign key relationships.",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Tổng doanh thu theo danh mục sản phẩm mỗi tháng",
-      "concepts": ["fact_orders.total_amount", "dim_products.category", "dim_dates.month"]
-    },
-    {
-      "id": "bq2",
-      "text": "Top 10 khách hàng theo chi tiêu trọn đời",
-      "concepts": ["fact_orders.total_amount", "dim_customers.customer_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Giá trị đơn hàng trung bình theo thứ trong tuần",
-      "concepts": ["fact_orders.total_amount", "dim_dates.day_of_week"]
-    },
-    {
-      "id": "bq4",
-      "text": "Xu hướng doanh thu theo quý và năm",
-      "concepts": ["fact_orders.total_amount", "dim_dates.quarter", "dim_dates.year"]
-    }
+   "Total revenue by product category per month",
+   "Top 10 customers by lifetime spend",
+   "Average order value by day of week",
+   "Revenue trends by quarter and year"
   ],
   "constraints": [
-    "Fact table chỉ chứa measure và khóa ngoại — không có thuộc tính mô tả",
-    "Mỗi dimension phải có surrogate key làm khóa chính",
-    "Dimension ngày phải tính sẵn các thuộc tính lịch thay vì dựa vào hàm ngày tháng"
+   "Fact table must contain only measures and foreign keys — no descriptive attributes",
+   "Each dimension must have a surrogate primary key",
+   "Date dimension must pre-compute calendar attributes rather than relying on date functions"
   ],
   "hints": [
-    "Star schema có một fact table ở trung tâm, bao quanh là các bảng dimension.",
-    "Fact table lưu các sự kiện đo đếm được (đơn hàng) và khóa ngoại tới từng dimension.",
-    "Bảng dimension chứa thuộc tính mô tả — hãy nghĩ chúng là ngữ cảnh 'ai, cái gì, khi nào'.",
-    "Một dimension ngày cho phép cắt theo day_of_week, tháng, quý hoặc năm mà không cần hàm ngày tháng trong truy vấn."
+   "Star schemas have one fact table in the center surrounded by dimension tables.",
+   "The fact table stores measurable events (orders) and foreign keys to each dimension.",
+   "Dimension tables contain descriptive attributes — think of them as the 'who, what, when' context.",
+   "A date dimension lets you slice by day_of_week, month, quarter, or year without date functions in queries."
   ],
+  "editorial": "## Solution\n\nThe classic star schema has **one fact table** (`fact_orders`) at the center with foreign keys pointing to **three dimension tables**:\n\n- `dim_customers` — who placed the order\n- `dim_products` — what was ordered\n- `dim_dates` — when the order happened\n\n### Why a Star Schema?\n\nStar schemas denormalize dimension data into wide tables, making analytical queries simpler and faster. Each query joins the fact table to only the dimensions it needs, with no multi-hop joins.\n\n### Key Design Decisions\n\n1. **Surrogate keys** (`customer_id`, `product_id`, `date_id`) decouple the warehouse from source system IDs\n2. **Pre-computed date attributes** in `dim_dates` avoid runtime date parsing\n3. **Additive measures** (`quantity`, `total_amount`, `discount_amount`) in the fact table can be summed across any dimension",
   "alternatives": [
-    {
-      "name": "Snowflake schema",
-      "description": "Chuẩn hóa dimension sâu hơn — ví dụ tách category và subcategory thành bảng product_categories được dim_products tham chiếu",
-      "tradeoff": "Giảm dư thừa trong dimension nhưng thêm join, khiến truy vấn phức tạp hơn",
-      "valid": true
-    },
-    {
-      "name": "Galaxy schema (fact constellation)",
-      "description": "Thêm fact table thứ hai cho trả hàng hoặc tồn kho bên cạnh fact_orders, dùng chung các dimension",
-      "tradeoff": "Hỗ trợ nhiều trường hợp phân tích hơn nhưng schema phức tạp hơn",
-      "valid": true
-    }
+   {
+    "name": "Snowflake Schema",
+    "description": "Normalize dimensions further — e.g., separate category and subcategory into a product_categories table referenced by dim_products",
+    "tradeoff": "Reduces data redundancy in dimensions but adds joins, making queries more complex"
+   },
+   {
+    "name": "Galaxy Schema (Fact Constellation)",
+    "description": "Add a second fact table for returns or inventory alongside fact_orders, sharing the same dimensions",
+    "tradeoff": "Supports more analytical use cases but increases schema complexity"
+   }
   ],
-  "editorial": "## Lời giải\n\nStar schema kinh điển có **một fact table** (`fact_orders`) ở trung tâm với khóa ngoại trỏ tới **ba bảng dimension**:\n\n- `dim_customers` — ai đặt đơn\n- `dim_products` — mua cái gì\n- `dim_dates` — đơn diễn ra khi nào\n\n### Vì sao dùng star schema?\n\nStar schema denormalize dữ liệu dimension thành các bảng rộng, giúp truy vấn phân tích đơn giản và nhanh hơn. Mỗi truy vấn chỉ join fact table với những dimension nó cần, không có join nhiều bước.\n\n### Các quyết định thiết kế chính\n\n1. **Surrogate key** (`customer_id`, `product_id`, `date_id`) tách warehouse khỏi ID của hệ thống nguồn\n2. **Thuộc tính ngày tính sẵn** trong `dim_dates` tránh phải phân tích ngày lúc chạy\n3. **Measure cộng dồn được** (`quantity`, `total_amount`, `discount_amount`) trong fact table có thể cộng theo bất kỳ dimension nào",
-  "rules": {
-    "entities": [
-      {
-        "role": "fact_orders",
-        "description": "Fact table trung tâm ghi các dòng đơn hàng với measure và khóa dimension",
-        "nameHints": ["fact_orders", "fct_orders", "order_facts", "fact_sales", "fct_sales"],
-        "columns": ["quantity", "total_amount"],
-        "minForeignKeys": 3
-      },
-      {
-        "role": "dim_customers",
-        "description": "Dimension khách hàng với thuộc tính mô tả",
-        "nameHints": ["dim_customers", "dim_customer", "customer_dim", "d_customers"],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_products",
-        "description": "Dimension sản phẩm với phân cấp danh mục",
-        "nameHints": ["dim_products", "dim_product", "product_dim", "d_products"],
-        "columns": ["category", "price"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_dates",
-        "description": "Dimension ngày với thuộc tính lịch tính sẵn",
-        "nameHints": ["dim_dates", "dim_date", "date_dim", "d_dates", "dim_calendar"],
-        "columns": ["day_of_week", "month", "quarter", "year"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_orders",
-        "to": "dim_customers",
-        "cardinality": "N:1",
-        "description": "Mỗi dòng đơn hàng tham chiếu một khách hàng"
-      },
-      {
-        "from": "fact_orders",
-        "to": "dim_products",
-        "cardinality": "N:1",
-        "description": "Mỗi dòng đơn hàng tham chiếu một sản phẩm"
-      },
-      {
-        "from": "fact_orders",
-        "to": "dim_dates",
-        "cardinality": "N:1",
-        "description": "Mỗi dòng đơn hàng tham chiếu một ngày"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "descriptive_in_fact",
-        "text": "Fact table không nên chứa thuộc tính mô tả như tên khách hàng hay danh mục sản phẩm",
-        "severity": "warning"
-      },
-      {
-        "id": "missing_date_dim",
-        "text": "Dùng cột ngày thô thay vì bảng dimension ngày",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "discount_measure",
-        "text": "Có discount_amount làm measure trong fact table",
-        "points": 5
-      },
-      {
-        "id": "brand_attribute",
-        "text": "Có thương hiệu trong dimension sản phẩm",
-        "points": 5
-      },
-      {
-        "id": "geography_hierarchy",
-        "text": "Dimension khách hàng có phân cấp địa lý (thành phố, tỉnh/bang, quốc gia)",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "fact_orders",
-        "columns": [
-          {
-            "name": "order_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_customers.customer_id"
-          },
-          {
-            "name": "product_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_products.product_id"
-          },
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_dates.date_id"
-          },
-          {
-            "name": "quantity",
-            "type": "INT"
-          },
-          {
-            "name": "total_amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "discount_amount",
-            "type": "DOUBLE"
-          }
-        ]
-      },
-      {
-        "name": "dim_customers",
-        "columns": [
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "city",
-            "type": "STRING"
-          },
-          {
-            "name": "state",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_products",
-        "columns": [
-          {
-            "name": "product_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          },
-          {
-            "name": "subcategory",
-            "type": "STRING"
-          },
-          {
-            "name": "price",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "brand",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_dates",
-        "columns": [
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "full_date",
-            "type": "DATE"
-          },
-          {
-            "name": "day_of_week",
-            "type": "STRING"
-          },
-          {
-            "name": "month",
-            "type": "INT"
-          },
-          {
-            "name": "quarter",
-            "type": "INT"
-          },
-          {
-            "name": "year",
-            "type": "INT"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_orders.customer_id",
-        "to": "dim_customers.customer_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_orders.product_id",
-        "to": "dim_products.product_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_orders.date_id",
-        "to": "dim_dates.date_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "E-Commerce Star Schema",
-    "scenario": "## E-Commerce Star Schema\n\nYou are a data engineer at an online retailer. The analytics team needs a **star schema** to power dashboards for order analysis.\n\n### Requirements\n\n- A **fact table** for orders that captures each line item's quantity and revenue\n- **Dimension tables** for customers, products, and dates\n- Each dimension should have a surrogate key as the primary key\n- The fact table should reference each dimension via foreign keys\n\n### Business Questions This Schema Must Support\n\n1. Total revenue by product category per month\n2. Top 10 customers by lifetime spend\n3. Average order value by day of week\n4. Revenue trends by quarter and year\n\nDesign the schema with appropriate columns, data types, primary keys, and foreign key relationships.",
-    "questions": [
-      "Total revenue by product category per month",
-      "Top 10 customers by lifetime spend",
-      "Average order value by day of week",
-      "Revenue trends by quarter and year"
-    ],
-    "constraints": [
-      "Fact table must contain only measures and foreign keys — no descriptive attributes",
-      "Each dimension must have a surrogate primary key",
-      "Date dimension must pre-compute calendar attributes rather than relying on date functions"
-    ],
-    "hints": [
-      "Star schemas have one fact table in the center surrounded by dimension tables.",
-      "The fact table stores measurable events (orders) and foreign keys to each dimension.",
-      "Dimension tables contain descriptive attributes — think of them as the 'who, what, when' context.",
-      "A date dimension lets you slice by day_of_week, month, quarter, or year without date functions in queries."
-    ],
-    "editorial": "## Solution\n\nThe classic star schema has **one fact table** (`fact_orders`) at the center with foreign keys pointing to **three dimension tables**:\n\n- `dim_customers` — who placed the order\n- `dim_products` — what was ordered\n- `dim_dates` — when the order happened\n\n### Why a Star Schema?\n\nStar schemas denormalize dimension data into wide tables, making analytical queries simpler and faster. Each query joins the fact table to only the dimensions it needs, with no multi-hop joins.\n\n### Key Design Decisions\n\n1. **Surrogate keys** (`customer_id`, `product_id`, `date_id`) decouple the warehouse from source system IDs\n2. **Pre-computed date attributes** in `dim_dates` avoid runtime date parsing\n3. **Additive measures** (`quantity`, `total_amount`, `discount_amount`) in the fact table can be summed across any dimension",
-    "alternatives": [
-      {
-        "name": "Snowflake Schema",
-        "description": "Normalize dimensions further — e.g., separate category and subcategory into a product_categories table referenced by dim_products",
-        "tradeoff": "Reduces data redundancy in dimensions but adds joins, making queries more complex"
-      },
-      {
-        "name": "Galaxy Schema (Fact Constellation)",
-        "description": "Add a second fact table for returns or inventory alongside fact_orders, sharing the same dimensions",
-        "tradeoff": "Supports more analytical use cases but increases schema complexity"
-      }
-    ]
-  }
+  "entities": [
+   "Central fact table recording order line items with measures and dimension keys",
+   "Customer dimension with descriptive attributes",
+   "Product dimension with category hierarchy",
+   "Date dimension with pre-computed calendar attributes"
+  ],
+  "relationships": [
+   "Each order line references one customer",
+   "Each order line references one product",
+   "Each order line references one date"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Fact table should not contain descriptive attributes like customer name or product category",
+   "Using raw date columns instead of a date dimension table"
+  ],
+  "bonus": [
+   "Includes discount_amount as a measure in the fact table",
+   "Includes brand in the product dimension",
+   "Customer dimension includes geographic hierarchy (city, state, country)"
+  ]
+ }
 }

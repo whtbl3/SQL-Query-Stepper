@@ -1,586 +1,648 @@
 {
-  "slug": "vault-financial-compliance",
-  "title": "Vault kiểm toán giao dịch tài chính",
-  "level": "Hard",
-  "topic": "Data Vault",
-  "domain": "fintech",
-  "summary": "Data Vault phục vụ tuân thủ chống rửa tiền: truy vết mọi giao dịch về nguồn và dựng lại toàn bộ lịch sử.",
-  "points": [],
-  "scenario": "## Vault kiểm toán giao dịch tài chính\n\nBạn đang xây dựng một Data Vault cho một công ty dịch vụ tài chính phải tuân thủ quy định chống rửa tiền (AML). Dữ liệu giao dịch đến từ nhiều hệ thống ngân hàng (core banking, chuyển khoản wire, xử lý thẻ). Mọi giao dịch phải truy vết được về hệ thống nguồn, và toàn bộ lịch sử của bất kỳ thực thể nào phải dựng lại được khi có kiểm toán của cơ quan quản lý.\n\nĐội tuân thủ cần truy vết đầy đủ lịch sử của bất kỳ khách hàng hay tài khoản nào trên mọi hệ thống. Họ cần nhận diện các mẫu đáng ngờ (giao dịch giá trị lớn, tần suất bất thường, dòng tiền xuyên biên giới) trong khi vẫn giữ audit trail đầy đủ, chứng minh được hệ thống đã biết gì và biết khi nào.\n\n### Yêu cầu\n\n- **Hub** cho khách hàng, tài khoản và giao dịch\n- **Satellite** theo từng hệ thống nguồn cho thuộc tính khách hàng và tài khoản\n- **Link** nối khách hàng với tài khoản và giao dịch với tài khoản\n- Một **same-as link** để hợp nhất định danh khách hàng giữa các hệ thống\n- Kiểm toán đầy đủ: load_date, record_source, hash_diff trên mọi bảng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Toàn bộ lịch sử giao dịch của một khách hàng trên mọi tài khoản và hệ thống\n2. Các khớp định danh khách hàng giữa các hệ thống nguồn (same-as link)\n3. Cảnh báo giao dịch giá trị lớn (giao dịch vượt ngưỡng)\n4. Thay đổi thuộc tính tài khoản theo thời gian từ từng hệ thống nguồn\n5. Data lineage — hệ thống nguồn nào cung cấp từng mẩu dữ liệu và vào lúc nào",
+ "slug": "vault-financial-compliance",
+ "title": "Vault kiểm toán giao dịch tài chính",
+ "level": "Hard",
+ "topic": "Data Vault",
+ "domain": "fintech",
+ "summary": "Data Vault phục vụ tuân thủ chống rửa tiền: truy vết mọi giao dịch về nguồn và dựng lại toàn bộ lịch sử.",
+ "points": [],
+ "scenario": "## Vault kiểm toán giao dịch tài chính\n\nBạn đang xây dựng một Data Vault cho một công ty dịch vụ tài chính phải tuân thủ quy định chống rửa tiền (AML). Dữ liệu giao dịch đến từ nhiều hệ thống ngân hàng (core banking, chuyển khoản wire, xử lý thẻ). Mọi giao dịch phải truy vết được về hệ thống nguồn, và toàn bộ lịch sử của bất kỳ thực thể nào phải dựng lại được khi có kiểm toán của cơ quan quản lý.\n\nĐội tuân thủ cần truy vết đầy đủ lịch sử của bất kỳ khách hàng hay tài khoản nào trên mọi hệ thống. Họ cần nhận diện các mẫu đáng ngờ (giao dịch giá trị lớn, tần suất bất thường, dòng tiền xuyên biên giới) trong khi vẫn giữ audit trail đầy đủ, chứng minh được hệ thống đã biết gì và biết khi nào.\n\n### Yêu cầu\n\n- **Hub** cho khách hàng, tài khoản và giao dịch\n- **Satellite** theo từng hệ thống nguồn cho thuộc tính khách hàng và tài khoản\n- **Link** nối khách hàng với tài khoản và giao dịch với tài khoản\n- Một **same-as link** để hợp nhất định danh khách hàng giữa các hệ thống\n- Kiểm toán đầy đủ: load_date, record_source, hash_diff trên mọi bảng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Toàn bộ lịch sử giao dịch của một khách hàng trên mọi tài khoản và hệ thống\n2. Các khớp định danh khách hàng giữa các hệ thống nguồn (same-as link)\n3. Cảnh báo giao dịch giá trị lớn (giao dịch vượt ngưỡng)\n4. Thay đổi thuộc tính tài khoản theo thời gian từ từng hệ thống nguồn\n5. Data lineage — hệ thống nguồn nào cung cấp từng mẩu dữ liệu và vào lúc nào",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Toàn bộ lịch sử giao dịch trên mọi hệ thống",
+   "concepts": [
+    "link_transaction_account.transaction_hash_key",
+    "link_customer_account.customer_hash_key"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Khớp định danh khách hàng giữa các hệ thống nguồn",
+   "concepts": [
+    "link_same_as_customer.customer_hash_key_1",
+    "link_same_as_customer.customer_hash_key_2"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Cảnh báo giao dịch giá trị lớn",
+   "concepts": [
+    "sat_transaction.amount",
+    "sat_transaction.currency"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Thay đổi thuộc tính tài khoản theo thời gian",
+   "concepts": [
+    "sat_account.load_date",
+    "sat_account.hash_diff"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Data lineage theo từng thuộc tính",
+   "concepts": [
+    "sat_customer_core.record_source",
+    "sat_customer_cards.record_source"
+   ]
+  }
+ ],
+ "constraints": [
+  "Mọi bảng chỉ được ghi thêm — không update hay delete",
+  "Mọi bảng phải có load_date, record_source",
+  "Same-as link nối các bản ghi hub cùng đại diện một thực thể ngoài đời thực",
+  "Hub giao dịch phải lưu ID giao dịch của hệ thống nguồn làm business key"
+ ],
+ "hints": [
+  "Ba hub (khách hàng, tài khoản, giao dịch) biểu diễn ba thực thể nghiệp vụ cốt lõi.",
+  "Same-as link là một link đặc biệt tự tham chiếu trên hub_customer, ghi lại các khớp định danh giữa các hệ thống nguồn.",
+  "match_confidence trên same-as link cho biết mức chắc chắn của việc khớp định danh (1.0 = khớp chính xác, 0.7 = có thể khớp).",
+  "Để truy vết toàn bộ lịch sử giao dịch của khách hàng: đi theo link từ hub_customer → link_customer_account → hub_account → link_transaction_account → hub_transaction.",
+  "Khi kiểm toán tuân thủ, load_date chứng minh hệ thống lần đầu biết về từng mẩu dữ liệu vào lúc nào."
+ ],
+ "alternatives": [
+  {
+   "name": "Star schema truyền thống",
+   "description": "Gộp toàn bộ dữ liệu nguồn vào dim_customer và fact_transactions",
+   "tradeoff": "Truy vấn đơn giản hơn nhưng không chứng minh được nguồn nào nói gì và khi nào — không đủ cho kiểm toán của cơ quan quản lý",
+   "valid": true
+  },
+  {
+   "name": "Chỉ có raw vault",
+   "description": "Bỏ satellite và lưu mọi thuộc tính trong một tầng staging thô duy nhất",
+   "tradeoff": "Mất sự tách bạch trách nhiệm và khả năng theo dõi thay đổi mà satellite mang lại",
+   "valid": false
+  }
+ ],
+ "editorial": "## Lời giải\n\nData Vault này được thiết kế cho tuân thủ tài chính, nơi khả năng chứng minh hệ thống đã biết gì và khi nào là yêu cầu bắt buộc của cơ quan quản lý.\n\n### Ba hub, ba khái niệm nghiệp vụ\n\nKhách hàng, tài khoản và giao dịch là ba thực thể cốt lõi trong ngân hàng. Mỗi thực thể có hub riêng với business key từ hệ thống nguồn. hub_customer chứa ID từ cả hệ thống core banking lẫn hệ thống xử lý thẻ.\n\n### Same-as link\n\n`link_same_as_customer` là một link tự tham chiếu, ghi lại khi hai bản ghi hub được xác định là cùng một khách hàng ngoài đời thực. Điều này thiết yếu cho AML — một khách hàng xuất hiện trên nhiều hệ thống với tên hơi khác nhau phải được hợp nhất để giám sát giao dịch.\n\n### Audit trail cho cơ quan quản lý\n\nMọi bảng đều có `load_date` (lúc hệ thống nạp dữ liệu) và `record_source` (hệ thống nào cung cấp). Điều này tạo ra một audit trail bất biến. Kiểm toán viên có thể hỏi: 'Vào ngày Y, hệ thống biết gì về khách hàng X?' và câu trả lời là xác định.",
+ "rules": {
+  "entities": [
+   {
+    "role": "hub_customer",
+    "description": "Hub khách hàng với hash key và business key từ các nguồn",
+    "nameHints": [
+     "hub_customer",
+     "h_customer",
+     "hub_customers",
+     "customer_hub"
+    ],
+    "columns": [
+     "customer_hash_key",
+     "load_date",
+     "record_source"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "hub_account",
+    "description": "Hub tài khoản",
+    "nameHints": [
+     "hub_account",
+     "h_account",
+     "hub_accounts",
+     "account_hub"
+    ],
+    "columns": [
+     "account_hash_key",
+     "load_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "hub_transaction",
+    "description": "Hub giao dịch",
+    "nameHints": [
+     "hub_transaction",
+     "h_transaction",
+     "hub_transactions",
+     "transaction_hub"
+    ],
+    "columns": [
+     "transaction_hash_key",
+     "load_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "link_customer_account",
+    "description": "Link giữa khách hàng và tài khoản",
+    "nameHints": [
+     "link_customer_account",
+     "l_customer_account",
+     "link_cust_acct",
+     "customer_account_link"
+    ],
+    "columns": [
+     "load_date"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "link_transaction_account",
+    "description": "Link giữa giao dịch và tài khoản",
+    "nameHints": [
+     "link_transaction_account",
+     "l_txn_account",
+     "link_txn_acct",
+     "transaction_account_link"
+    ],
+    "columns": [
+     "load_date"
+    ],
+    "minForeignKeys": 2
+   }
+  ],
+  "relationships": [
+   {
+    "from": "link_customer_account",
+    "to": "hub_customer",
+    "cardinality": "N:1",
+    "description": "Link tham chiếu hub khách hàng"
+   },
+   {
+    "from": "link_customer_account",
+    "to": "hub_account",
+    "cardinality": "N:1",
+    "description": "Link tham chiếu hub tài khoản"
+   },
+   {
+    "from": "link_transaction_account",
+    "to": "hub_transaction",
+    "cardinality": "N:1",
+    "description": "Link tham chiếu hub giao dịch"
+   },
+   {
+    "from": "link_transaction_account",
+    "to": "hub_account",
+    "cardinality": "N:1",
+    "description": "Link tham chiếu hub tài khoản"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "attributes_on_hub",
+    "text": "Hub không được chứa thuộc tính mô tả",
+    "severity": "error"
+   },
+   {
+    "id": "mutable_records",
+    "text": "Bản ghi Data Vault phải chỉ ghi thêm để đáp ứng kiểm toán",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "same_as_link",
+    "text": "Có same-as link để hợp nhất định danh khách hàng giữa các hệ thống",
+    "points": 10
+   },
+   {
+    "id": "per_source_satellites",
+    "text": "Có satellite khách hàng riêng cho từng hệ thống nguồn",
+    "points": 10
+   },
+   {
+    "id": "transaction_satellite",
+    "text": "Có satellite trên hub_transaction cho chi tiết giao dịch",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "hub_customer",
+    "columns": [
+     {
+      "name": "customer_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "core_banking_id",
+      "type": "STRING"
+     },
+     {
+      "name": "card_system_id",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "hub_account",
+    "columns": [
+     {
+      "name": "account_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "account_number",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "hub_transaction",
+    "columns": [
+     {
+      "name": "transaction_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "source_transaction_id",
+      "type": "STRING"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_customer_core",
+    "columns": [
+     {
+      "name": "customer_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_customer.customer_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "address",
+      "type": "STRING"
+     },
+     {
+      "name": "risk_rating",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_customer_cards",
+    "columns": [
+     {
+      "name": "customer_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_customer.customer_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_account",
+    "columns": [
+     {
+      "name": "account_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_account.account_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "account_type",
+      "type": "STRING"
+     },
+     {
+      "name": "currency",
+      "type": "STRING"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sat_transaction",
+    "columns": [
+     {
+      "name": "transaction_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_transaction.transaction_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "currency",
+      "type": "STRING"
+     },
+     {
+      "name": "transaction_type",
+      "type": "STRING"
+     },
+     {
+      "name": "transaction_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "hash_diff",
+      "type": "STRING"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_customer_account",
+    "columns": [
+     {
+      "name": "cust_acct_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "customer_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_customer.customer_hash_key"
+     },
+     {
+      "name": "account_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_account.account_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_transaction_account",
+    "columns": [
+     {
+      "name": "txn_acct_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "transaction_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_transaction.transaction_hash_key"
+     },
+     {
+      "name": "account_hash_key",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_account.account_hash_key"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "link_same_as_customer",
+    "columns": [
+     {
+      "name": "same_as_hash_key",
+      "type": "STRING",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "customer_hash_key_1",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_customer.customer_hash_key"
+     },
+     {
+      "name": "customer_hash_key_2",
+      "type": "STRING",
+      "isForeignKey": true,
+      "references": "hub_customer.customer_hash_key"
+     },
+     {
+      "name": "match_confidence",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "load_date",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "record_source",
+      "type": "STRING"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "sat_customer_core.customer_hash_key",
+    "to": "hub_customer.customer_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_customer_cards.customer_hash_key",
+    "to": "hub_customer.customer_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_account.account_hash_key",
+    "to": "hub_account.account_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sat_transaction.transaction_hash_key",
+    "to": "hub_transaction.transaction_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_customer_account.customer_hash_key",
+    "to": "hub_customer.customer_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_customer_account.account_hash_key",
+    "to": "hub_account.account_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_transaction_account.transaction_hash_key",
+    "to": "hub_transaction.transaction_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_transaction_account.account_hash_key",
+    "to": "hub_account.account_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_same_as_customer.customer_hash_key_1",
+    "to": "hub_customer.customer_hash_key",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "link_same_as_customer.customer_hash_key_2",
+    "to": "hub_customer.customer_hash_key",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Financial Transaction Audit Vault",
+  "scenario": "## Financial Transaction Audit Vault\n\nYou are building a Data Vault for a financial services company that must comply with anti-money laundering (AML) regulations. Transaction data comes from multiple banking systems (core banking, wire transfers, card processing). Every transaction must be traceable to its source system, and the full history of any entity must be reconstructable for regulatory audits.\n\nThe compliance team needs to trace the complete history of any customer or account across all systems. They need to identify suspicious patterns (high-value transactions, unusual frequency, cross-border flows) while maintaining a complete audit trail that proves what was known and when.\n\n### Requirements\n\n- **Hubs** for customers, accounts, and transactions\n- **Satellites** per source system for customer and account attributes\n- **Links** connecting customers to accounts and transactions to accounts\n- A **same-as link** for customer identity resolution across systems\n- Full auditability: load_date, record_source, hash_diff on all tables\n\n### Business Questions This Schema Must Support\n\n1. Complete transaction history for a customer across all accounts and systems\n2. Customer identity matches across source systems (same-as link)\n3. High-value transaction alerts (transactions above threshold)\n4. Account attribute changes over time from each source system\n5. Data lineage — which source system provided each piece of data and when",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Toàn bộ lịch sử giao dịch trên mọi hệ thống",
-      "concepts": [
-        "link_transaction_account.transaction_hash_key",
-        "link_customer_account.customer_hash_key"
-      ]
-    },
-    {
-      "id": "bq2",
-      "text": "Khớp định danh khách hàng giữa các hệ thống nguồn",
-      "concepts": [
-        "link_same_as_customer.customer_hash_key_1",
-        "link_same_as_customer.customer_hash_key_2"
-      ]
-    },
-    {
-      "id": "bq3",
-      "text": "Cảnh báo giao dịch giá trị lớn",
-      "concepts": ["sat_transaction.amount", "sat_transaction.currency"]
-    },
-    {
-      "id": "bq4",
-      "text": "Thay đổi thuộc tính tài khoản theo thời gian",
-      "concepts": ["sat_account.load_date", "sat_account.hash_diff"]
-    },
-    {
-      "id": "bq5",
-      "text": "Data lineage theo từng thuộc tính",
-      "concepts": ["sat_customer_core.record_source", "sat_customer_cards.record_source"]
-    }
+   "Complete transaction history across all systems",
+   "Customer identity matches across source systems",
+   "High-value transaction alerts",
+   "Account attribute changes over time",
+   "Data lineage per attribute"
   ],
   "constraints": [
-    "Mọi bảng chỉ được ghi thêm — không update hay delete",
-    "Mọi bảng phải có load_date, record_source",
-    "Same-as link nối các bản ghi hub cùng đại diện một thực thể ngoài đời thực",
-    "Hub giao dịch phải lưu ID giao dịch của hệ thống nguồn làm business key"
+   "All tables must be append-only — no updates or deletes",
+   "Every table must include load_date, record_source",
+   "Same-as links connect hub records that represent the same real-world entity",
+   "Transaction hubs must store the source system's transaction ID as the business key"
   ],
   "hints": [
-    "Ba hub (khách hàng, tài khoản, giao dịch) biểu diễn ba thực thể nghiệp vụ cốt lõi.",
-    "Same-as link là một link đặc biệt tự tham chiếu trên hub_customer, ghi lại các khớp định danh giữa các hệ thống nguồn.",
-    "match_confidence trên same-as link cho biết mức chắc chắn của việc khớp định danh (1.0 = khớp chính xác, 0.7 = có thể khớp).",
-    "Để truy vết toàn bộ lịch sử giao dịch của khách hàng: đi theo link từ hub_customer → link_customer_account → hub_account → link_transaction_account → hub_transaction.",
-    "Khi kiểm toán tuân thủ, load_date chứng minh hệ thống lần đầu biết về từng mẩu dữ liệu vào lúc nào."
+   "Three hubs (customer, account, transaction) capture the three core business entities.",
+   "The same-as link is a special self-referencing link on hub_customer that records identity matches across source systems.",
+   "match_confidence on the same-as link indicates how certain the identity match is (1.0 = exact match, 0.7 = probable match).",
+   "To trace a customer's full transaction history: follow links from hub_customer → link_customer_account → hub_account → link_transaction_account → hub_transaction.",
+   "For compliance audits, load_date proves when the system first knew about each piece of data."
   ],
+  "editorial": "## Solution\n\nThis Data Vault is designed for financial compliance, where the ability to prove what was known and when is a regulatory requirement.\n\n### Three Hubs, Three Business Concepts\n\nCustomers, accounts, and transactions are the three core entities in banking. Each gets its own hub with source-system business keys. The hub_customer includes IDs from both the core banking system and the card processing system.\n\n### Same-As Link\n\nThe `link_same_as_customer` is a self-referencing link that records when two hub records are determined to represent the same real-world customer. This is essential for AML — a customer appearing across multiple systems under slightly different names must be consolidated for transaction monitoring.\n\n### Regulatory Audit Trail\n\nEvery table has `load_date` (when the system ingested the data) and `record_source` (which system provided it). This creates an immutable audit trail. An auditor can ask: 'What did the system know about customer X on date Y?' and the answer is deterministic.",
   "alternatives": [
-    {
-      "name": "Star schema truyền thống",
-      "description": "Gộp toàn bộ dữ liệu nguồn vào dim_customer và fact_transactions",
-      "tradeoff": "Truy vấn đơn giản hơn nhưng không chứng minh được nguồn nào nói gì và khi nào — không đủ cho kiểm toán của cơ quan quản lý",
-      "valid": true
-    },
-    {
-      "name": "Chỉ có raw vault",
-      "description": "Bỏ satellite và lưu mọi thuộc tính trong một tầng staging thô duy nhất",
-      "tradeoff": "Mất sự tách bạch trách nhiệm và khả năng theo dõi thay đổi mà satellite mang lại",
-      "valid": false
-    }
+   {
+    "name": "Traditional Star Schema",
+    "description": "Merge all source data into dim_customer and fact_transactions",
+    "tradeoff": "Simpler queries but cannot prove which source said what and when — insufficient for regulatory audits"
+   },
+   {
+    "name": "Raw Vault Only",
+    "description": "Skip satellites and store all attributes in a single raw staging layer",
+    "tradeoff": "Loses the separation of concerns and change tracking that satellites provide"
+   }
   ],
-  "editorial": "## Lời giải\n\nData Vault này được thiết kế cho tuân thủ tài chính, nơi khả năng chứng minh hệ thống đã biết gì và khi nào là yêu cầu bắt buộc của cơ quan quản lý.\n\n### Ba hub, ba khái niệm nghiệp vụ\n\nKhách hàng, tài khoản và giao dịch là ba thực thể cốt lõi trong ngân hàng. Mỗi thực thể có hub riêng với business key từ hệ thống nguồn. hub_customer chứa ID từ cả hệ thống core banking lẫn hệ thống xử lý thẻ.\n\n### Same-as link\n\n`link_same_as_customer` là một link tự tham chiếu, ghi lại khi hai bản ghi hub được xác định là cùng một khách hàng ngoài đời thực. Điều này thiết yếu cho AML — một khách hàng xuất hiện trên nhiều hệ thống với tên hơi khác nhau phải được hợp nhất để giám sát giao dịch.\n\n### Audit trail cho cơ quan quản lý\n\nMọi bảng đều có `load_date` (lúc hệ thống nạp dữ liệu) và `record_source` (hệ thống nào cung cấp). Điều này tạo ra một audit trail bất biến. Kiểm toán viên có thể hỏi: 'Vào ngày Y, hệ thống biết gì về khách hàng X?' và câu trả lời là xác định.",
-  "rules": {
-    "entities": [
-      {
-        "role": "hub_customer",
-        "description": "Hub khách hàng với hash key và business key từ các nguồn",
-        "nameHints": ["hub_customer", "h_customer", "hub_customers", "customer_hub"],
-        "columns": ["customer_hash_key", "load_date", "record_source"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "hub_account",
-        "description": "Hub tài khoản",
-        "nameHints": ["hub_account", "h_account", "hub_accounts", "account_hub"],
-        "columns": ["account_hash_key", "load_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "hub_transaction",
-        "description": "Hub giao dịch",
-        "nameHints": ["hub_transaction", "h_transaction", "hub_transactions", "transaction_hub"],
-        "columns": ["transaction_hash_key", "load_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "link_customer_account",
-        "description": "Link giữa khách hàng và tài khoản",
-        "nameHints": [
-          "link_customer_account",
-          "l_customer_account",
-          "link_cust_acct",
-          "customer_account_link"
-        ],
-        "columns": ["load_date"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "link_transaction_account",
-        "description": "Link giữa giao dịch và tài khoản",
-        "nameHints": [
-          "link_transaction_account",
-          "l_txn_account",
-          "link_txn_acct",
-          "transaction_account_link"
-        ],
-        "columns": ["load_date"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "link_customer_account",
-        "to": "hub_customer",
-        "cardinality": "N:1",
-        "description": "Link tham chiếu hub khách hàng"
-      },
-      {
-        "from": "link_customer_account",
-        "to": "hub_account",
-        "cardinality": "N:1",
-        "description": "Link tham chiếu hub tài khoản"
-      },
-      {
-        "from": "link_transaction_account",
-        "to": "hub_transaction",
-        "cardinality": "N:1",
-        "description": "Link tham chiếu hub giao dịch"
-      },
-      {
-        "from": "link_transaction_account",
-        "to": "hub_account",
-        "cardinality": "N:1",
-        "description": "Link tham chiếu hub tài khoản"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "attributes_on_hub",
-        "text": "Hub không được chứa thuộc tính mô tả",
-        "severity": "error"
-      },
-      {
-        "id": "mutable_records",
-        "text": "Bản ghi Data Vault phải chỉ ghi thêm để đáp ứng kiểm toán",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "same_as_link",
-        "text": "Có same-as link để hợp nhất định danh khách hàng giữa các hệ thống",
-        "points": 10
-      },
-      {
-        "id": "per_source_satellites",
-        "text": "Có satellite khách hàng riêng cho từng hệ thống nguồn",
-        "points": 10
-      },
-      {
-        "id": "transaction_satellite",
-        "text": "Có satellite trên hub_transaction cho chi tiết giao dịch",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "hub_customer",
-        "columns": [
-          {
-            "name": "customer_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "core_banking_id",
-            "type": "STRING"
-          },
-          {
-            "name": "card_system_id",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "hub_account",
-        "columns": [
-          {
-            "name": "account_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "account_number",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "hub_transaction",
-        "columns": [
-          {
-            "name": "transaction_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "source_transaction_id",
-            "type": "STRING"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_customer_core",
-        "columns": [
-          {
-            "name": "customer_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_customer.customer_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "address",
-            "type": "STRING"
-          },
-          {
-            "name": "risk_rating",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_customer_cards",
-        "columns": [
-          {
-            "name": "customer_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_customer.customer_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_account",
-        "columns": [
-          {
-            "name": "account_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_account.account_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "account_type",
-            "type": "STRING"
-          },
-          {
-            "name": "currency",
-            "type": "STRING"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sat_transaction",
-        "columns": [
-          {
-            "name": "transaction_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_transaction.transaction_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "currency",
-            "type": "STRING"
-          },
-          {
-            "name": "transaction_type",
-            "type": "STRING"
-          },
-          {
-            "name": "transaction_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "hash_diff",
-            "type": "STRING"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_customer_account",
-        "columns": [
-          {
-            "name": "cust_acct_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "customer_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_customer.customer_hash_key"
-          },
-          {
-            "name": "account_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_account.account_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_transaction_account",
-        "columns": [
-          {
-            "name": "txn_acct_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "transaction_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_transaction.transaction_hash_key"
-          },
-          {
-            "name": "account_hash_key",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_account.account_hash_key"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "link_same_as_customer",
-        "columns": [
-          {
-            "name": "same_as_hash_key",
-            "type": "STRING",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "customer_hash_key_1",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_customer.customer_hash_key"
-          },
-          {
-            "name": "customer_hash_key_2",
-            "type": "STRING",
-            "isForeignKey": true,
-            "references": "hub_customer.customer_hash_key"
-          },
-          {
-            "name": "match_confidence",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "load_date",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "record_source",
-            "type": "STRING"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "sat_customer_core.customer_hash_key",
-        "to": "hub_customer.customer_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_customer_cards.customer_hash_key",
-        "to": "hub_customer.customer_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_account.account_hash_key",
-        "to": "hub_account.account_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sat_transaction.transaction_hash_key",
-        "to": "hub_transaction.transaction_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_customer_account.customer_hash_key",
-        "to": "hub_customer.customer_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_customer_account.account_hash_key",
-        "to": "hub_account.account_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_transaction_account.transaction_hash_key",
-        "to": "hub_transaction.transaction_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_transaction_account.account_hash_key",
-        "to": "hub_account.account_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_same_as_customer.customer_hash_key_1",
-        "to": "hub_customer.customer_hash_key",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "link_same_as_customer.customer_hash_key_2",
-        "to": "hub_customer.customer_hash_key",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Financial Transaction Audit Vault",
-    "scenario": "## Financial Transaction Audit Vault\n\nYou are building a Data Vault for a financial services company that must comply with anti-money laundering (AML) regulations. Transaction data comes from multiple banking systems (core banking, wire transfers, card processing). Every transaction must be traceable to its source system, and the full history of any entity must be reconstructable for regulatory audits.\n\nThe compliance team needs to trace the complete history of any customer or account across all systems. They need to identify suspicious patterns (high-value transactions, unusual frequency, cross-border flows) while maintaining a complete audit trail that proves what was known and when.\n\n### Requirements\n\n- **Hubs** for customers, accounts, and transactions\n- **Satellites** per source system for customer and account attributes\n- **Links** connecting customers to accounts and transactions to accounts\n- A **same-as link** for customer identity resolution across systems\n- Full auditability: load_date, record_source, hash_diff on all tables\n\n### Business Questions This Schema Must Support\n\n1. Complete transaction history for a customer across all accounts and systems\n2. Customer identity matches across source systems (same-as link)\n3. High-value transaction alerts (transactions above threshold)\n4. Account attribute changes over time from each source system\n5. Data lineage — which source system provided each piece of data and when",
-    "questions": [
-      "Complete transaction history across all systems",
-      "Customer identity matches across source systems",
-      "High-value transaction alerts",
-      "Account attribute changes over time",
-      "Data lineage per attribute"
-    ],
-    "constraints": [
-      "All tables must be append-only — no updates or deletes",
-      "Every table must include load_date, record_source",
-      "Same-as links connect hub records that represent the same real-world entity",
-      "Transaction hubs must store the source system's transaction ID as the business key"
-    ],
-    "hints": [
-      "Three hubs (customer, account, transaction) capture the three core business entities.",
-      "The same-as link is a special self-referencing link on hub_customer that records identity matches across source systems.",
-      "match_confidence on the same-as link indicates how certain the identity match is (1.0 = exact match, 0.7 = probable match).",
-      "To trace a customer's full transaction history: follow links from hub_customer → link_customer_account → hub_account → link_transaction_account → hub_transaction.",
-      "For compliance audits, load_date proves when the system first knew about each piece of data."
-    ],
-    "editorial": "## Solution\n\nThis Data Vault is designed for financial compliance, where the ability to prove what was known and when is a regulatory requirement.\n\n### Three Hubs, Three Business Concepts\n\nCustomers, accounts, and transactions are the three core entities in banking. Each gets its own hub with source-system business keys. The hub_customer includes IDs from both the core banking system and the card processing system.\n\n### Same-As Link\n\nThe `link_same_as_customer` is a self-referencing link that records when two hub records are determined to represent the same real-world customer. This is essential for AML — a customer appearing across multiple systems under slightly different names must be consolidated for transaction monitoring.\n\n### Regulatory Audit Trail\n\nEvery table has `load_date` (when the system ingested the data) and `record_source` (which system provided it). This creates an immutable audit trail. An auditor can ask: 'What did the system know about customer X on date Y?' and the answer is deterministic.",
-    "alternatives": [
-      {
-        "name": "Traditional Star Schema",
-        "description": "Merge all source data into dim_customer and fact_transactions",
-        "tradeoff": "Simpler queries but cannot prove which source said what and when — insufficient for regulatory audits"
-      },
-      {
-        "name": "Raw Vault Only",
-        "description": "Skip satellites and store all attributes in a single raw staging layer",
-        "tradeoff": "Loses the separation of concerns and change tracking that satellites provide"
-      }
-    ]
-  }
+  "entities": [
+   "Customer hub with hash key and source business keys",
+   "Account hub",
+   "Transaction hub",
+   "Link between customers and accounts",
+   "Link between transactions and accounts"
+  ],
+  "relationships": [
+   "Link references customer hub",
+   "Link references account hub",
+   "Link references transaction hub",
+   "Link references account hub"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Hubs must not contain descriptive attributes",
+   "Data Vault records must be append-only for audit compliance"
+  ],
+  "bonus": [
+   "Includes a same-as link for cross-system customer identity resolution",
+   "Has separate customer satellites per source system",
+   "Includes a satellite on hub_transaction for transaction details"
+  ]
+ }
 }

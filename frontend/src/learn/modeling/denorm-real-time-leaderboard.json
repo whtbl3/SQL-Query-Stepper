@@ -1,375 +1,412 @@
 {
-  "slug": "denorm-real-time-leaderboard",
-  "title": "Bảng xếp hạng game với số liệu xếp hạng tính sẵn",
-  "level": "Hard",
-  "topic": "Denormalization",
-  "domain": "gaming",
-  "summary": "Thiết kế các bảng leaderboard denormalize, cập nhật tăng dần sau mỗi trận, trả lời truy vấn xếp hạng dưới 50ms.",
-  "points": [],
-  "scenario": "## Bảng xếp hạng game với số liệu xếp hạng tính sẵn\n\nBạn đang thiết kế mô hình dữ liệu cho hệ thống bảng xếp hạng (leaderboard) của một nền tảng game đối kháng. Nền tảng có nhiều chế độ chơi với hàng triệu người chơi. Leaderboard phải cập nhật gần như thời gian thực khi trận đấu kết thúc, hiển thị thứ hạng người chơi theo nhiều chỉ số (điểm, tỷ lệ thắng, tỷ lệ kill/death, chuỗi thắng).\n\nBảng lịch sử trận đấu chuẩn hóa có hàng tỷ dòng. Tính thứ hạng từ dữ liệu trận thô lúc truy vấn là quá chậm. Giải pháp cần các bảng leaderboard denormalize tính sẵn thứ hạng và được cập nhật tăng dần khi trận đấu kết thúc.\n\n### Yêu cầu\n\n- Tạo bảng **player stats** với số liệu tổng hợp sẵn trọn đời và theo kỳ\n- Tạo **leaderboard snapshot** cho xếp hạng theo ngày, tuần và mùa giải\n- Tạo bảng **match summary** với thông tin người chơi và chế độ chơi đã denormalize\n- Hỗ trợ nhiều chiều xếp hạng (điểm, tỷ lệ thắng, tỷ lệ KD)\n- Theo dõi thay đổi thứ hạng (chênh lệch vị trí so với kỳ trước)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Top 100 người chơi theo điểm hiện tại trong một chế độ chơi cụ thể\n2. Thứ hạng và percentile của một người chơi theo mọi chiều xếp hạng\n3. Thay đổi thứ hạng trong 7 ngày qua (đang leo hay đang tụt)\n4. Leaderboard phân theo khu vực và hạng kỹ năng\n5. Người chơi tiến bộ nhiều nhất mùa này",
+ "slug": "denorm-real-time-leaderboard",
+ "title": "Bảng xếp hạng game với số liệu xếp hạng tính sẵn",
+ "level": "Hard",
+ "topic": "Denormalization",
+ "domain": "gaming",
+ "summary": "Thiết kế các bảng leaderboard denormalize, cập nhật tăng dần sau mỗi trận, trả lời truy vấn xếp hạng dưới 50ms.",
+ "points": [],
+ "scenario": "## Bảng xếp hạng game với số liệu xếp hạng tính sẵn\n\nBạn đang thiết kế mô hình dữ liệu cho hệ thống bảng xếp hạng (leaderboard) của một nền tảng game đối kháng. Nền tảng có nhiều chế độ chơi với hàng triệu người chơi. Leaderboard phải cập nhật gần như thời gian thực khi trận đấu kết thúc, hiển thị thứ hạng người chơi theo nhiều chỉ số (điểm, tỷ lệ thắng, tỷ lệ kill/death, chuỗi thắng).\n\nBảng lịch sử trận đấu chuẩn hóa có hàng tỷ dòng. Tính thứ hạng từ dữ liệu trận thô lúc truy vấn là quá chậm. Giải pháp cần các bảng leaderboard denormalize tính sẵn thứ hạng và được cập nhật tăng dần khi trận đấu kết thúc.\n\n### Yêu cầu\n\n- Tạo bảng **player stats** với số liệu tổng hợp sẵn trọn đời và theo kỳ\n- Tạo **leaderboard snapshot** cho xếp hạng theo ngày, tuần và mùa giải\n- Tạo bảng **match summary** với thông tin người chơi và chế độ chơi đã denormalize\n- Hỗ trợ nhiều chiều xếp hạng (điểm, tỷ lệ thắng, tỷ lệ KD)\n- Theo dõi thay đổi thứ hạng (chênh lệch vị trí so với kỳ trước)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Top 100 người chơi theo điểm hiện tại trong một chế độ chơi cụ thể\n2. Thứ hạng và percentile của một người chơi theo mọi chiều xếp hạng\n3. Thay đổi thứ hạng trong 7 ngày qua (đang leo hay đang tụt)\n4. Leaderboard phân theo khu vực và hạng kỹ năng\n5. Người chơi tiến bộ nhiều nhất mùa này",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Top 100 người chơi theo điểm trong một chế độ chơi",
+   "concepts": [
+    "leaderboard_snapshot.rank",
+    "leaderboard_snapshot.game_mode",
+    "leaderboard_snapshot.score"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Thứ hạng và percentile của người chơi theo các chiều",
+   "concepts": [
+    "player_stats.rank_score",
+    "player_stats.rank_win_rate",
+    "player_stats.percentile"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Thay đổi thứ hạng trong 7 ngày qua",
+   "concepts": [
+    "leaderboard_snapshot.rank",
+    "leaderboard_snapshot.previous_rank",
+    "leaderboard_snapshot.snapshot_date"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Leaderboard theo khu vực và hạng kỹ năng",
+   "concepts": [
+    "player_stats.region",
+    "player_stats.skill_tier"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Người chơi tiến bộ nhiều nhất mùa này",
+   "concepts": [
+    "player_stats.season_score",
+    "leaderboard_snapshot.rank_delta"
+   ]
+  }
+ ],
+ "constraints": [
+  "Truy vấn leaderboard phải trả về trong < 50ms — không tổng hợp thời gian thực từ lịch sử trận",
+  "Player stats được cập nhật tăng dần sau mỗi trận",
+  "Leaderboard snapshot được chụp định kỳ (ngày/tuần) và giữ lại làm lịch sử",
+  "Thứ hạng tính riêng theo từng chế độ chơi"
+ ],
+ "hints": [
+  "player_stats được cập nhật tăng dần sau mỗi trận — tính lại các giá trị tổng hợp thay vì tính lại từ toàn bộ các trận.",
+  "leaderboard_snapshot giữ lịch sử thứ hạng. rank_delta = previous_rank - current_rank (dương = tiến bộ).",
+  "skill_tier được suy ra từ percentile: top 1% = Diamond, top 5% = Platinum, v.v.",
+  "match_summary denormalize player_name và game_mode lên mỗi trận để truy vấn dễ mà không cần join.",
+  "Cột period_type trên leaderboard_snapshot phân biệt snapshot theo ngày, tuần và mùa giải."
+ ],
+ "alternatives": [
+  {
+   "name": "Redis sorted set",
+   "description": "Dùng Redis sorted set cho leaderboard thời gian thực thay vì bảng quan hệ",
+   "tradeoff": "Tra thứ hạng dưới một mili giây nhưng truy vấn kém linh hoạt và không có snapshot lịch sử",
+   "valid": true
+  },
+  {
+   "name": "Materialized view làm mới tăng dần",
+   "description": "Dùng materialized view của database có làm mới tăng dần",
+   "tradeoff": "Ít code ETL hơn nhưng cách làm mới phụ thuộc từng database và có thể không hỗ trợ mọi phép tính",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này tính sẵn thứ hạng và số liệu tổng hợp để truy vấn leaderboard tức thì, đánh đổi dung lượng và độ phức tạp khi cập nhật lấy hiệu năng đọc.\n\n### Cập nhật tăng dần\n\nSau mỗi trận, player_stats được cập nhật tăng dần: matches_played += 1, wins += (1 nếu thắng), total_score += match_score, win_rate = wins / matches_played. Cách này tránh tính lại từ hàng tỷ dòng trận đấu.\n\n### Lịch sử snapshot\n\nBảng leaderboard_snapshot giữ thứ hạng tại mỗi mốc kỳ. So sánh các snapshot liên tiếp cho ra rank_delta — người chơi đang leo hay đang tụt. Dữ liệu này phục vụ các tính năng 'tiến bộ nhiều nhất' và 'tụt hạng mạnh nhất'.\n\n### Phân loại hạng kỹ năng\n\nHạng kỹ năng được tính từ percentile: percentile = (số người chơi có điểm thấp hơn) / total_players. Các hạng được chia theo ngưỡng: top 1% = Diamond, top 5% = Platinum, top 15% = Gold, v.v. Giá trị này được tính sẵn trên player_stats để khỏi tính lại.",
+ "rules": {
+  "entities": [
+   {
+    "role": "player_stats",
+    "description": "Số liệu người chơi tổng hợp sẵn theo mọi chỉ số",
+    "nameHints": [
+     "player_stats",
+     "player_statistics",
+     "player_aggregate",
+     "player_profile_stats",
+     "gamer_stats"
+    ],
+    "columns": [
+     "player_id",
+     "total_score",
+     "win_rate",
+     "matches_played"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "leaderboard_snapshot",
+    "description": "Các dòng leaderboard đã xếp hạng tại một thời điểm",
+    "nameHints": [
+     "leaderboard_snapshot",
+     "leaderboard",
+     "rankings",
+     "ranked_players",
+     "leaderboard_entry"
+    ],
+    "columns": [
+     "rank",
+     "score",
+     "game_mode",
+     "snapshot_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "match_summary",
+    "description": "Kết quả trận đã denormalize kèm thông tin người chơi và chế độ chơi",
+    "nameHints": [
+     "match_summary",
+     "match_results",
+     "game_results",
+     "match_history_flat",
+     "match_records"
+    ],
+    "columns": [
+     "player_name",
+     "game_mode",
+     "score",
+     "result"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Bảng leaderboard được thiết kế để đứng riêng",
+    "severity": "warning"
+   },
+   {
+    "id": "real_time_aggregation",
+    "text": "Thứ hạng phải được tính sẵn, không tính lúc truy vấn từ lịch sử trận",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "rank_delta",
+    "text": "Leaderboard có rank_delta (thay đổi so với snapshot trước)",
+    "points": 5
+   },
+   {
+    "id": "percentile",
+    "text": "Player stats có xếp hạng percentile",
+    "points": 5
+   },
+   {
+    "id": "skill_tier",
+    "text": "Player stats có hạng kỹ năng tính sẵn (Bronze, Silver, Gold, v.v.)",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "player_stats",
+    "columns": [
+     {
+      "name": "player_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "player_name",
+      "type": "STRING"
+     },
+     {
+      "name": "region",
+      "type": "STRING"
+     },
+     {
+      "name": "skill_tier",
+      "type": "STRING"
+     },
+     {
+      "name": "total_score",
+      "type": "INT"
+     },
+     {
+      "name": "season_score",
+      "type": "INT"
+     },
+     {
+      "name": "matches_played",
+      "type": "INT"
+     },
+     {
+      "name": "wins",
+      "type": "INT"
+     },
+     {
+      "name": "losses",
+      "type": "INT"
+     },
+     {
+      "name": "win_rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "kd_ratio",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "current_streak",
+      "type": "INT"
+     },
+     {
+      "name": "best_streak",
+      "type": "INT"
+     },
+     {
+      "name": "percentile",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "rank_score",
+      "type": "INT"
+     },
+     {
+      "name": "rank_win_rate",
+      "type": "INT"
+     },
+     {
+      "name": "last_match_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "computed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "leaderboard_snapshot",
+    "columns": [
+     {
+      "name": "snapshot_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "player_id",
+      "type": "INT"
+     },
+     {
+      "name": "player_name",
+      "type": "STRING"
+     },
+     {
+      "name": "game_mode",
+      "type": "STRING"
+     },
+     {
+      "name": "rank",
+      "type": "INT"
+     },
+     {
+      "name": "previous_rank",
+      "type": "INT"
+     },
+     {
+      "name": "rank_delta",
+      "type": "INT"
+     },
+     {
+      "name": "score",
+      "type": "INT"
+     },
+     {
+      "name": "win_rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "matches_played",
+      "type": "INT"
+     },
+     {
+      "name": "snapshot_date",
+      "type": "DATE"
+     },
+     {
+      "name": "period_type",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "match_summary",
+    "columns": [
+     {
+      "name": "match_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "player_id",
+      "type": "INT"
+     },
+     {
+      "name": "player_name",
+      "type": "STRING"
+     },
+     {
+      "name": "game_mode",
+      "type": "STRING"
+     },
+     {
+      "name": "score",
+      "type": "INT"
+     },
+     {
+      "name": "kills",
+      "type": "INT"
+     },
+     {
+      "name": "deaths",
+      "type": "INT"
+     },
+     {
+      "name": "result",
+      "type": "STRING"
+     },
+     {
+      "name": "match_duration_seconds",
+      "type": "INT"
+     },
+     {
+      "name": "played_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": []
+ },
+ "en": {
+  "title": "Gaming Leaderboard with Ranked Aggregates",
+  "scenario": "## Gaming Leaderboard with Ranked Aggregates\n\nYou are designing the data model for a competitive gaming platform's leaderboard system. The platform hosts multiple game modes with millions of players. Leaderboards must update in near real-time as matches complete, showing player rankings by various metrics (score, win rate, kill/death ratio, streak).\n\nThe normalized match history table has billions of rows. Computing rankings from raw match data at query time is too slow. The solution requires denormalized leaderboard tables that pre-compute rankings and are updated incrementally as matches conclude.\n\n### Requirements\n\n- Create a **player stats** table with pre-aggregated lifetime and period stats\n- Create **leaderboard snapshots** for daily, weekly, and seasonal rankings\n- Create a **match summary** table with denormalized player and game mode info\n- Support multiple ranking dimensions (score, win rate, KD ratio)\n- Track rank changes (position delta from previous period)\n\n### Business Questions This Schema Must Support\n\n1. Current top 100 players by score in a specific game mode\n2. A player's rank and percentile across all ranking dimensions\n3. Rank change over the last 7 days (climbing or falling)\n4. Leaderboard segmented by region and skill tier\n5. Most improved players this season",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Top 100 người chơi theo điểm trong một chế độ chơi",
-      "concepts": [
-        "leaderboard_snapshot.rank",
-        "leaderboard_snapshot.game_mode",
-        "leaderboard_snapshot.score"
-      ]
-    },
-    {
-      "id": "bq2",
-      "text": "Thứ hạng và percentile của người chơi theo các chiều",
-      "concepts": [
-        "player_stats.rank_score",
-        "player_stats.rank_win_rate",
-        "player_stats.percentile"
-      ]
-    },
-    {
-      "id": "bq3",
-      "text": "Thay đổi thứ hạng trong 7 ngày qua",
-      "concepts": [
-        "leaderboard_snapshot.rank",
-        "leaderboard_snapshot.previous_rank",
-        "leaderboard_snapshot.snapshot_date"
-      ]
-    },
-    {
-      "id": "bq4",
-      "text": "Leaderboard theo khu vực và hạng kỹ năng",
-      "concepts": ["player_stats.region", "player_stats.skill_tier"]
-    },
-    {
-      "id": "bq5",
-      "text": "Người chơi tiến bộ nhiều nhất mùa này",
-      "concepts": ["player_stats.season_score", "leaderboard_snapshot.rank_delta"]
-    }
+   "Top 100 players by score in a game mode",
+   "Player rank and percentile across dimensions",
+   "Rank change over the last 7 days",
+   "Leaderboard by region and skill tier",
+   "Most improved players this season"
   ],
   "constraints": [
-    "Truy vấn leaderboard phải trả về trong < 50ms — không tổng hợp thời gian thực từ lịch sử trận",
-    "Player stats được cập nhật tăng dần sau mỗi trận",
-    "Leaderboard snapshot được chụp định kỳ (ngày/tuần) và giữ lại làm lịch sử",
-    "Thứ hạng tính riêng theo từng chế độ chơi"
+   "Leaderboard queries must return in < 50ms — no real-time aggregation from match history",
+   "Player stats are updated incrementally after each match",
+   "Leaderboard snapshots are taken periodically (daily/weekly) and preserved for history",
+   "Rankings are per game mode"
   ],
   "hints": [
-    "player_stats được cập nhật tăng dần sau mỗi trận — tính lại các giá trị tổng hợp thay vì tính lại từ toàn bộ các trận.",
-    "leaderboard_snapshot giữ lịch sử thứ hạng. rank_delta = previous_rank - current_rank (dương = tiến bộ).",
-    "skill_tier được suy ra từ percentile: top 1% = Diamond, top 5% = Platinum, v.v.",
-    "match_summary denormalize player_name và game_mode lên mỗi trận để truy vấn dễ mà không cần join.",
-    "Cột period_type trên leaderboard_snapshot phân biệt snapshot theo ngày, tuần và mùa giải."
+   "player_stats is updated incrementally after each match — recalculate aggregates rather than recomputing from all matches.",
+   "leaderboard_snapshot preserves historical rankings. rank_delta = previous_rank - current_rank (positive = improved).",
+   "skill_tier is derived from percentile: top 1% = Diamond, top 5% = Platinum, etc.",
+   "match_summary denormalizes player_name and game_mode onto each match for easy querying without joins.",
+   "The period_type column on leaderboard_snapshot distinguishes daily, weekly, and seasonal snapshots."
   ],
+  "editorial": "## Solution\n\nThis schema pre-computes rankings and aggregates for instant leaderboard queries, trading storage and update complexity for read performance.\n\n### Incremental Updates\n\nAfter each match, player_stats is updated incrementally: matches_played += 1, wins += (1 if won), total_score += match_score, win_rate = wins / matches_played. This avoids recomputing from billions of match rows.\n\n### Snapshot History\n\nThe leaderboard_snapshot table preserves rankings at each period boundary. Comparing consecutive snapshots shows rank_delta — whether a player is climbing or falling. This data powers 'most improved' and 'biggest drops' features.\n\n### Skill Tier Classification\n\nSkill tiers are computed from percentiles: percentile = (players with lower score) / total_players. Tiers are thresholded: top 1% = Diamond, top 5% = Platinum, top 15% = Gold, etc. This is pre-computed on player_stats to avoid recalculation.",
   "alternatives": [
-    {
-      "name": "Redis sorted set",
-      "description": "Dùng Redis sorted set cho leaderboard thời gian thực thay vì bảng quan hệ",
-      "tradeoff": "Tra thứ hạng dưới một mili giây nhưng truy vấn kém linh hoạt và không có snapshot lịch sử",
-      "valid": true
-    },
-    {
-      "name": "Materialized view làm mới tăng dần",
-      "description": "Dùng materialized view của database có làm mới tăng dần",
-      "tradeoff": "Ít code ETL hơn nhưng cách làm mới phụ thuộc từng database và có thể không hỗ trợ mọi phép tính",
-      "valid": true
-    }
+   {
+    "name": "Redis Sorted Sets",
+    "description": "Use Redis sorted sets for real-time leaderboard instead of a relational table",
+    "tradeoff": "Sub-millisecond rank lookups but limited query flexibility and no historical snapshots"
+   },
+   {
+    "name": "Materialized Views with Incremental Refresh",
+    "description": "Use database materialized views that refresh incrementally",
+    "tradeoff": "Less ETL code but refresh semantics are database-specific and may not support all computations"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này tính sẵn thứ hạng và số liệu tổng hợp để truy vấn leaderboard tức thì, đánh đổi dung lượng và độ phức tạp khi cập nhật lấy hiệu năng đọc.\n\n### Cập nhật tăng dần\n\nSau mỗi trận, player_stats được cập nhật tăng dần: matches_played += 1, wins += (1 nếu thắng), total_score += match_score, win_rate = wins / matches_played. Cách này tránh tính lại từ hàng tỷ dòng trận đấu.\n\n### Lịch sử snapshot\n\nBảng leaderboard_snapshot giữ thứ hạng tại mỗi mốc kỳ. So sánh các snapshot liên tiếp cho ra rank_delta — người chơi đang leo hay đang tụt. Dữ liệu này phục vụ các tính năng 'tiến bộ nhiều nhất' và 'tụt hạng mạnh nhất'.\n\n### Phân loại hạng kỹ năng\n\nHạng kỹ năng được tính từ percentile: percentile = (số người chơi có điểm thấp hơn) / total_players. Các hạng được chia theo ngưỡng: top 1% = Diamond, top 5% = Platinum, top 15% = Gold, v.v. Giá trị này được tính sẵn trên player_stats để khỏi tính lại.",
-  "rules": {
-    "entities": [
-      {
-        "role": "player_stats",
-        "description": "Số liệu người chơi tổng hợp sẵn theo mọi chỉ số",
-        "nameHints": [
-          "player_stats",
-          "player_statistics",
-          "player_aggregate",
-          "player_profile_stats",
-          "gamer_stats"
-        ],
-        "columns": ["player_id", "total_score", "win_rate", "matches_played"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "leaderboard_snapshot",
-        "description": "Các dòng leaderboard đã xếp hạng tại một thời điểm",
-        "nameHints": [
-          "leaderboard_snapshot",
-          "leaderboard",
-          "rankings",
-          "ranked_players",
-          "leaderboard_entry"
-        ],
-        "columns": ["rank", "score", "game_mode", "snapshot_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "match_summary",
-        "description": "Kết quả trận đã denormalize kèm thông tin người chơi và chế độ chơi",
-        "nameHints": [
-          "match_summary",
-          "match_results",
-          "game_results",
-          "match_history_flat",
-          "match_records"
-        ],
-        "columns": ["player_name", "game_mode", "score", "result"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Bảng leaderboard được thiết kế để đứng riêng",
-        "severity": "warning"
-      },
-      {
-        "id": "real_time_aggregation",
-        "text": "Thứ hạng phải được tính sẵn, không tính lúc truy vấn từ lịch sử trận",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "rank_delta",
-        "text": "Leaderboard có rank_delta (thay đổi so với snapshot trước)",
-        "points": 5
-      },
-      {
-        "id": "percentile",
-        "text": "Player stats có xếp hạng percentile",
-        "points": 5
-      },
-      {
-        "id": "skill_tier",
-        "text": "Player stats có hạng kỹ năng tính sẵn (Bronze, Silver, Gold, v.v.)",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "player_stats",
-        "columns": [
-          {
-            "name": "player_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "player_name",
-            "type": "STRING"
-          },
-          {
-            "name": "region",
-            "type": "STRING"
-          },
-          {
-            "name": "skill_tier",
-            "type": "STRING"
-          },
-          {
-            "name": "total_score",
-            "type": "INT"
-          },
-          {
-            "name": "season_score",
-            "type": "INT"
-          },
-          {
-            "name": "matches_played",
-            "type": "INT"
-          },
-          {
-            "name": "wins",
-            "type": "INT"
-          },
-          {
-            "name": "losses",
-            "type": "INT"
-          },
-          {
-            "name": "win_rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "kd_ratio",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "current_streak",
-            "type": "INT"
-          },
-          {
-            "name": "best_streak",
-            "type": "INT"
-          },
-          {
-            "name": "percentile",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "rank_score",
-            "type": "INT"
-          },
-          {
-            "name": "rank_win_rate",
-            "type": "INT"
-          },
-          {
-            "name": "last_match_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "computed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "leaderboard_snapshot",
-        "columns": [
-          {
-            "name": "snapshot_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "player_id",
-            "type": "INT"
-          },
-          {
-            "name": "player_name",
-            "type": "STRING"
-          },
-          {
-            "name": "game_mode",
-            "type": "STRING"
-          },
-          {
-            "name": "rank",
-            "type": "INT"
-          },
-          {
-            "name": "previous_rank",
-            "type": "INT"
-          },
-          {
-            "name": "rank_delta",
-            "type": "INT"
-          },
-          {
-            "name": "score",
-            "type": "INT"
-          },
-          {
-            "name": "win_rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "matches_played",
-            "type": "INT"
-          },
-          {
-            "name": "snapshot_date",
-            "type": "DATE"
-          },
-          {
-            "name": "period_type",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "match_summary",
-        "columns": [
-          {
-            "name": "match_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "player_id",
-            "type": "INT"
-          },
-          {
-            "name": "player_name",
-            "type": "STRING"
-          },
-          {
-            "name": "game_mode",
-            "type": "STRING"
-          },
-          {
-            "name": "score",
-            "type": "INT"
-          },
-          {
-            "name": "kills",
-            "type": "INT"
-          },
-          {
-            "name": "deaths",
-            "type": "INT"
-          },
-          {
-            "name": "result",
-            "type": "STRING"
-          },
-          {
-            "name": "match_duration_seconds",
-            "type": "INT"
-          },
-          {
-            "name": "played_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": []
-  },
-  "en": {
-    "title": "Gaming Leaderboard with Ranked Aggregates",
-    "scenario": "## Gaming Leaderboard with Ranked Aggregates\n\nYou are designing the data model for a competitive gaming platform's leaderboard system. The platform hosts multiple game modes with millions of players. Leaderboards must update in near real-time as matches complete, showing player rankings by various metrics (score, win rate, kill/death ratio, streak).\n\nThe normalized match history table has billions of rows. Computing rankings from raw match data at query time is too slow. The solution requires denormalized leaderboard tables that pre-compute rankings and are updated incrementally as matches conclude.\n\n### Requirements\n\n- Create a **player stats** table with pre-aggregated lifetime and period stats\n- Create **leaderboard snapshots** for daily, weekly, and seasonal rankings\n- Create a **match summary** table with denormalized player and game mode info\n- Support multiple ranking dimensions (score, win rate, KD ratio)\n- Track rank changes (position delta from previous period)\n\n### Business Questions This Schema Must Support\n\n1. Current top 100 players by score in a specific game mode\n2. A player's rank and percentile across all ranking dimensions\n3. Rank change over the last 7 days (climbing or falling)\n4. Leaderboard segmented by region and skill tier\n5. Most improved players this season",
-    "questions": [
-      "Top 100 players by score in a game mode",
-      "Player rank and percentile across dimensions",
-      "Rank change over the last 7 days",
-      "Leaderboard by region and skill tier",
-      "Most improved players this season"
-    ],
-    "constraints": [
-      "Leaderboard queries must return in < 50ms — no real-time aggregation from match history",
-      "Player stats are updated incrementally after each match",
-      "Leaderboard snapshots are taken periodically (daily/weekly) and preserved for history",
-      "Rankings are per game mode"
-    ],
-    "hints": [
-      "player_stats is updated incrementally after each match — recalculate aggregates rather than recomputing from all matches.",
-      "leaderboard_snapshot preserves historical rankings. rank_delta = previous_rank - current_rank (positive = improved).",
-      "skill_tier is derived from percentile: top 1% = Diamond, top 5% = Platinum, etc.",
-      "match_summary denormalizes player_name and game_mode onto each match for easy querying without joins.",
-      "The period_type column on leaderboard_snapshot distinguishes daily, weekly, and seasonal snapshots."
-    ],
-    "editorial": "## Solution\n\nThis schema pre-computes rankings and aggregates for instant leaderboard queries, trading storage and update complexity for read performance.\n\n### Incremental Updates\n\nAfter each match, player_stats is updated incrementally: matches_played += 1, wins += (1 if won), total_score += match_score, win_rate = wins / matches_played. This avoids recomputing from billions of match rows.\n\n### Snapshot History\n\nThe leaderboard_snapshot table preserves rankings at each period boundary. Comparing consecutive snapshots shows rank_delta — whether a player is climbing or falling. This data powers 'most improved' and 'biggest drops' features.\n\n### Skill Tier Classification\n\nSkill tiers are computed from percentiles: percentile = (players with lower score) / total_players. Tiers are thresholded: top 1% = Diamond, top 5% = Platinum, top 15% = Gold, etc. This is pre-computed on player_stats to avoid recalculation.",
-    "alternatives": [
-      {
-        "name": "Redis Sorted Sets",
-        "description": "Use Redis sorted sets for real-time leaderboard instead of a relational table",
-        "tradeoff": "Sub-millisecond rank lookups but limited query flexibility and no historical snapshots"
-      },
-      {
-        "name": "Materialized Views with Incremental Refresh",
-        "description": "Use database materialized views that refresh incrementally",
-        "tradeoff": "Less ETL code but refresh semantics are database-specific and may not support all computations"
-      }
-    ]
-  }
+  "entities": [
+   "Pre-aggregated player statistics across all metrics",
+   "Point-in-time ranked leaderboard entries",
+   "Denormalized match results with player and mode info"
+  ],
+  "relationships": [],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "Leaderboard tables are standalone by design",
+   "Rankings should be pre-computed, not computed at query time from match history"
+  ],
+  "bonus": [
+   "Leaderboard includes rank_delta (change from previous snapshot)",
+   "Player stats include percentile ranking",
+   "Player stats include computed skill tier (Bronze, Silver, Gold, etc.)"
+  ]
+ }
 }

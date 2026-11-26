@@ -1,472 +1,551 @@
 {
-  "slug": "dim-gaming-economy",
-  "title": "Phân tích nền kinh tế trong game",
-  "level": "Hard",
-  "topic": "Dimensional",
-  "domain": "gaming",
-  "summary": "Thiết kế galaxy schema với hai fact table: giao dịch tiền thật (IAP) và giao dịch tiền ảo, dùng chung dimension.",
-  "points": [],
-  "scenario": "## Phân tích nền kinh tế trong game\n\nBạn là data engineer cho một game mobile free-to-play có hàng triệu người dùng hoạt động mỗi ngày. Game có nền kinh tế ảo, nơi người chơi kiếm soft currency (vàng) qua lối chơi và tiêu hard currency (ngọc, mua bằng tiền thật) cho vật phẩm cao cấp. Đội monetization cần hiểu thói quen chi tiêu, dòng tiền tệ và giá trị vòng đời người chơi.\n\nNgười chơi tương tác với nền kinh tế theo nhiều cách: mua ngọc bằng tiền thật (IAP), tiêu ngọc/vàng cho vật phẩm trong game, kiếm vàng khi hoàn thành nhiệm vụ và thành tựu, và trao đổi vật phẩm với người chơi khác. Đội kinh tế cần theo dõi cả phía tiền thật (doanh thu) lẫn phía tiền ảo (lạm phát, sink, faucet) để giữ nền kinh tế game cân bằng.\n\n### Yêu cầu\n\n- **Hai fact table**: một cho giao dịch tiền thật (IAP) và một cho giao dịch tiền ảo\n- Các **bảng dimension** cho người chơi, vật phẩm, loại tiền tệ và ngày\n- Ghi cấp độ người chơi và hạng VIP tại thời điểm giao dịch\n- Vật phẩm có cấp độ hiếm và phân loại danh mục\n- Hỗ trợ cả tiền kiếm được (faucet) và tiền đã tiêu (sink)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu trung bình mỗi người dùng hoạt động hằng ngày (ARPDAU) theo ngày\n2. Cân bằng tiền ảo — tổng vàng/ngọc kiếm được so với đã tiêu mỗi ngày\n3. Vật phẩm được mua nhiều nhất theo doanh thu và theo số lượng\n4. Tỷ lệ chuyển đổi: bao nhiêu % người chơi mua lần đầu trước ngày thứ 7?\n5. Phân tích whale — top 1% người chi tiêu nhiều nhất và hành vi của họ",
+ "slug": "dim-gaming-economy",
+ "title": "Phân tích nền kinh tế trong game",
+ "level": "Hard",
+ "topic": "Dimensional",
+ "domain": "gaming",
+ "summary": "Thiết kế galaxy schema với hai fact table: giao dịch tiền thật (IAP) và giao dịch tiền ảo, dùng chung dimension.",
+ "points": [],
+ "scenario": "## Phân tích nền kinh tế trong game\n\nBạn là data engineer cho một game mobile free-to-play có hàng triệu người dùng hoạt động mỗi ngày. Game có nền kinh tế ảo, nơi người chơi kiếm soft currency (vàng) qua lối chơi và tiêu hard currency (ngọc, mua bằng tiền thật) cho vật phẩm cao cấp. Đội monetization cần hiểu thói quen chi tiêu, dòng tiền tệ và giá trị vòng đời người chơi.\n\nNgười chơi tương tác với nền kinh tế theo nhiều cách: mua ngọc bằng tiền thật (IAP), tiêu ngọc/vàng cho vật phẩm trong game, kiếm vàng khi hoàn thành nhiệm vụ và thành tựu, và trao đổi vật phẩm với người chơi khác. Đội kinh tế cần theo dõi cả phía tiền thật (doanh thu) lẫn phía tiền ảo (lạm phát, sink, faucet) để giữ nền kinh tế game cân bằng.\n\n### Yêu cầu\n\n- **Hai fact table**: một cho giao dịch tiền thật (IAP) và một cho giao dịch tiền ảo\n- Các **bảng dimension** cho người chơi, vật phẩm, loại tiền tệ và ngày\n- Ghi cấp độ người chơi và hạng VIP tại thời điểm giao dịch\n- Vật phẩm có cấp độ hiếm và phân loại danh mục\n- Hỗ trợ cả tiền kiếm được (faucet) và tiền đã tiêu (sink)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu trung bình mỗi người dùng hoạt động hằng ngày (ARPDAU) theo ngày\n2. Cân bằng tiền ảo — tổng vàng/ngọc kiếm được so với đã tiêu mỗi ngày\n3. Vật phẩm được mua nhiều nhất theo doanh thu và theo số lượng\n4. Tỷ lệ chuyển đổi: bao nhiêu % người chơi mua lần đầu trước ngày thứ 7?\n5. Phân tích whale — top 1% người chi tiêu nhiều nhất và hành vi của họ",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Doanh thu trung bình mỗi người dùng hoạt động hằng ngày (ARPDAU) theo ngày",
+   "concepts": [
+    "fact_iap.revenue_usd",
+    "dim_dates.full_date",
+    "dim_players.player_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Cân bằng tiền ảo — tổng kiếm được so với đã tiêu mỗi ngày",
+   "concepts": [
+    "fact_currency.amount",
+    "fact_currency.transaction_type",
+    "dim_dates.full_date"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Vật phẩm được mua nhiều nhất theo doanh thu và số lượng",
+   "concepts": [
+    "fact_iap.revenue_usd",
+    "fact_currency.amount",
+    "dim_items.item_name"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Tỷ lệ chuyển đổi — phần trăm người chơi mua lần đầu trước ngày thứ 7",
+   "concepts": [
+    "dim_players.first_iap_date",
+    "dim_players.registration_date"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Phân tích whale — top 1% người chi tiêu và hành vi của họ",
+   "concepts": [
+    "fact_iap.revenue_usd",
+    "dim_players.player_id",
+    "dim_players.vip_tier"
+   ]
+  }
+ ],
+ "constraints": [
+  "Hai fact table riêng — không trộn giao dịch tiền thật và tiền ảo",
+  "Giao dịch tiền ảo phải phân biệt faucet (kiếm được) và sink (đã tiêu)",
+  "Cấp độ người chơi và hạng VIP tại thời điểm giao dịch phải ghi trên fact, không chỉ giá trị hiện tại trên dimension"
+ ],
+ "hints": [
+  "Cần hai fact table riêng vì giao dịch mua bằng tiền thật và giao dịch tiền ảo có measure khác nhau về bản chất.",
+  "player_level trên fact table là một snapshot kiểu 'junk dimension' — nó ghi cấp độ của người chơi tại thời điểm giao dịch, có thể khác cấp độ hiện tại.",
+  "Giao dịch tiền ảo cần cột transaction_type để phân biệt faucet (kiếm được) với sink (đã tiêu).",
+  "Một dimension loại tiền tệ cho phép game thêm loại tiền mới mà không cần đổi schema.",
+  "Phân tích whale cần xếp hạng người chơi theo tổng doanh thu — một phép tổng hợp trên fact table IAP."
+ ],
+ "alternatives": [
+  {
+   "name": "Một fact giao dịch chung",
+   "description": "Gộp giao dịch IAP và tiền ảo vào một fact table với cột phân loại transaction_type",
+   "tradeoff": "Schema đơn giản hơn nhưng trộn các grain khác nhau về bản chất — giao dịch tiền thật có thuộc tính khác với dòng tiền ảo",
+   "valid": true
+  },
+  {
+   "name": "Accumulating snapshot",
+   "description": "Thêm fact table snapshot hằng ngày của người chơi, ghi số dư tiền tệ, số phiên và cấp độ cuối mỗi ngày",
+   "tradeoff": "Truy vấn được số dư tại một thời điểm mà không phải phát lại mọi giao dịch, nhưng thêm một bảng khối lượng lớn",
+   "valid": true
+  },
+  {
+   "name": "Nền kinh tế event-sourced",
+   "description": "Lưu mọi tương tác kinh tế thành sự kiện bất biến và suy ra số dư bằng cách phát lại sự kiện",
+   "tradeoff": "Audit trail đầy đủ và phát lại được nhưng truy vấn trạng thái hiện tại phức tạp",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nĐây là một multi-fact constellation (galaxy schema) với hai fact table dùng chung các dimension. Thiết kế hai fact tách bạch trách nhiệm: phân tích doanh thu tiền thật tách khỏi giám sát sức khỏe nền kinh tế ảo.\n\n### Vì sao hai fact table?\n\nGiao dịch IAP có measure như `revenue_usd` và `platform` không áp dụng cho giao dịch tiền ảo. Giao dịch tiền ảo có `currency_id`, `source` và `transaction_type` không áp dụng cho IAP. Ép chúng vào một bảng sẽ sinh ra nhiều cột nullable và ngữ nghĩa khó hiểu.\n\n### Snapshot cấp độ người chơi\n\nGhi `player_level` trên cả hai fact table là rất quan trọng. Cấp độ người chơi thay đổi theo thời gian — nếu chỉ lưu cấp độ hiện tại trên dimension người chơi, bạn không thể trả lời câu hỏi như 'người chơi mua lần đầu ở cấp độ nào?' Snapshot ở cấp fact giữ lại ngữ cảnh này.\n\n### Chỉ số sức khỏe nền kinh tế\n\nFact tiền ảo cho phép phân tích faucet–sink:\n- **Faucet** (transaction_type = 'earn'): vàng từ nhiệm vụ, thành tựu, phần thưởng hằng ngày\n- **Sink** (transaction_type = 'spend'): vàng tiêu cho vật phẩm, nâng cấp\n\nNếu faucet liên tục vượt sink, lạm phát tiền tệ xảy ra và vật phẩm mất giá trị. Sự cân bằng này là then chốt cho sức khỏe nền kinh tế game.",
+ "rules": {
+  "entities": [
+   {
+    "role": "fact_iap",
+    "description": "Fact table cho giao dịch mua trong ứng dụng bằng tiền thật",
+    "nameHints": [
+     "fact_iap",
+     "fact_purchases",
+     "fct_iap",
+     "fact_revenue",
+     "fact_real_money"
+    ],
+    "columns": [
+     "revenue_usd"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "fact_currency",
+    "description": "Fact table cho giao dịch tiền ảo (kiếm và tiêu)",
+    "nameHints": [
+     "fact_currency",
+     "fct_currency",
+     "fact_virtual_currency",
+     "fact_economy",
+     "fact_currency_flow"
+    ],
+    "columns": [
+     "amount"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "dim_players",
+    "description": "Dimension người chơi với thuộc tính đăng ký và chi tiêu",
+    "nameHints": [
+     "dim_players",
+     "dim_player",
+     "dim_users",
+     "player_dim",
+     "d_players"
+    ],
+    "columns": [
+     "registration_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_items",
+    "description": "Vật phẩm trong game với độ hiếm và danh mục",
+    "nameHints": [
+     "dim_items",
+     "dim_item",
+     "item_dim",
+     "d_items",
+     "dim_products"
+    ],
+    "columns": [
+     "item_name",
+     "rarity"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_dates",
+    "description": "Dimension ngày để phân tích theo thời gian",
+    "nameHints": [
+     "dim_dates",
+     "dim_date",
+     "date_dim",
+     "d_dates"
+    ],
+    "columns": [
+     "full_date",
+     "month",
+     "year"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_iap",
+    "to": "dim_players",
+    "cardinality": "N:1",
+    "description": "Mỗi IAP là của một người chơi"
+   },
+   {
+    "from": "fact_iap",
+    "to": "dim_dates",
+    "cardinality": "N:1",
+    "description": "Mỗi IAP diễn ra vào một ngày"
+   },
+   {
+    "from": "fact_currency",
+    "to": "dim_players",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch tiền tệ là của một người chơi"
+   },
+   {
+    "from": "fact_currency",
+    "to": "dim_dates",
+    "cardinality": "N:1",
+    "description": "Mỗi giao dịch tiền tệ diễn ra vào một ngày"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "mixed_currency_types",
+    "text": "Không trộn giao dịch tiền thật và tiền ảo trong cùng một fact table",
+    "severity": "error"
+   },
+   {
+    "id": "no_transaction_type",
+    "text": "Fact tiền ảo phải phân biệt faucet (earn) với sink (spend)",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "currency_dimension",
+    "text": "Có dimension loại tiền tệ (vàng, ngọc, v.v.) cho game nhiều loại tiền",
+    "points": 5
+   },
+   {
+    "id": "player_level_snapshot",
+    "text": "Ghi cấp độ người chơi tại thời điểm giao dịch trên fact table",
+    "points": 10
+   },
+   {
+    "id": "source_tracking",
+    "text": "Theo dõi nguồn của tiền (nhiệm vụ, thành tựu, mua) trên fact tiền ảo",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "fact_iap",
+    "columns": [
+     {
+      "name": "iap_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "player_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_players.player_id"
+     },
+     {
+      "name": "item_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_items.item_id"
+     },
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_dates.date_id"
+     },
+     {
+      "name": "revenue_usd",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "currency_granted",
+      "type": "INT"
+     },
+     {
+      "name": "player_level",
+      "type": "INT"
+     },
+     {
+      "name": "platform",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "fact_currency",
+    "columns": [
+     {
+      "name": "transaction_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "player_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_players.player_id"
+     },
+     {
+      "name": "item_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_items.item_id"
+     },
+     {
+      "name": "currency_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_currencies.currency_id"
+     },
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_dates.date_id"
+     },
+     {
+      "name": "transaction_type",
+      "type": "STRING"
+     },
+     {
+      "name": "amount",
+      "type": "INT"
+     },
+     {
+      "name": "source",
+      "type": "STRING"
+     },
+     {
+      "name": "player_level",
+      "type": "INT"
+     }
+    ]
+   },
+   {
+    "name": "dim_players",
+    "columns": [
+     {
+      "name": "player_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "username",
+      "type": "STRING"
+     },
+     {
+      "name": "registration_date",
+      "type": "DATE"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     },
+     {
+      "name": "vip_tier",
+      "type": "STRING"
+     },
+     {
+      "name": "current_level",
+      "type": "INT"
+     },
+     {
+      "name": "first_iap_date",
+      "type": "DATE"
+     }
+    ]
+   },
+   {
+    "name": "dim_items",
+    "columns": [
+     {
+      "name": "item_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "item_name",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     },
+     {
+      "name": "rarity",
+      "type": "STRING"
+     },
+     {
+      "name": "base_price_gold",
+      "type": "INT"
+     },
+     {
+      "name": "base_price_gems",
+      "type": "INT"
+     }
+    ]
+   },
+   {
+    "name": "dim_currencies",
+    "columns": [
+     {
+      "name": "currency_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "currency_name",
+      "type": "STRING"
+     },
+     {
+      "name": "currency_type",
+      "type": "STRING"
+     },
+     {
+      "name": "is_premium",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "dim_dates",
+    "columns": [
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "full_date",
+      "type": "DATE"
+     },
+     {
+      "name": "day_of_week",
+      "type": "STRING"
+     },
+     {
+      "name": "month",
+      "type": "INT"
+     },
+     {
+      "name": "quarter",
+      "type": "INT"
+     },
+     {
+      "name": "year",
+      "type": "INT"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_iap.player_id",
+    "to": "dim_players.player_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_iap.item_id",
+    "to": "dim_items.item_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_iap.date_id",
+    "to": "dim_dates.date_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_currency.player_id",
+    "to": "dim_players.player_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_currency.item_id",
+    "to": "dim_items.item_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_currency.currency_id",
+    "to": "dim_currencies.currency_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_currency.date_id",
+    "to": "dim_dates.date_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "In-Game Economy Analytics",
+  "scenario": "## In-Game Economy Analytics\n\nYou are the data engineer for a free-to-play mobile game with millions of daily active users. The game has a virtual economy where players earn soft currency (gold) through gameplay and spend hard currency (gems, purchased with real money) on premium items. The monetization team needs to understand spending patterns, currency flows, and player lifetime value.\n\nPlayers interact with the economy in several ways: they purchase gems with real money (IAP), spend gems/gold on in-game items, earn gold from completing quests and achievements, and trade items with other players. The economy team needs to track both the real-money side (revenue) and the virtual-currency side (inflation, sinks, faucets) to keep the game economy balanced.\n\n### Requirements\n\n- **Two fact tables**: one for real-money transactions (IAP) and one for virtual currency transactions\n- **Dimension tables** for players, items, currencies, and dates\n- Track player level and VIP tier at time of transaction\n- Items have rarity tiers and category classification\n- Support both currency earned (faucets) and currency spent (sinks)\n\n### Business Questions This Schema Must Support\n\n1. Average revenue per daily active user (ARPDAU) by date\n2. Virtual currency balance — total gold/gems earned vs. spent per day\n3. Most purchased items by revenue and by quantity\n4. Conversion rate: what % of players make their first purchase by day 7?\n5. Whale analysis — top 1% spenders and their behavioral patterns",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Doanh thu trung bình mỗi người dùng hoạt động hằng ngày (ARPDAU) theo ngày",
-      "concepts": ["fact_iap.revenue_usd", "dim_dates.full_date", "dim_players.player_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Cân bằng tiền ảo — tổng kiếm được so với đã tiêu mỗi ngày",
-      "concepts": ["fact_currency.amount", "fact_currency.transaction_type", "dim_dates.full_date"]
-    },
-    {
-      "id": "bq3",
-      "text": "Vật phẩm được mua nhiều nhất theo doanh thu và số lượng",
-      "concepts": ["fact_iap.revenue_usd", "fact_currency.amount", "dim_items.item_name"]
-    },
-    {
-      "id": "bq4",
-      "text": "Tỷ lệ chuyển đổi — phần trăm người chơi mua lần đầu trước ngày thứ 7",
-      "concepts": ["dim_players.first_iap_date", "dim_players.registration_date"]
-    },
-    {
-      "id": "bq5",
-      "text": "Phân tích whale — top 1% người chi tiêu và hành vi của họ",
-      "concepts": ["fact_iap.revenue_usd", "dim_players.player_id", "dim_players.vip_tier"]
-    }
+   "Average revenue per daily active user (ARPDAU) by date",
+   "Virtual currency balance — total earned vs. spent per day",
+   "Most purchased items by revenue and quantity",
+   "Conversion rate — percentage of players who make first purchase by day 7",
+   "Whale analysis — top 1% spenders and their behavior"
   ],
   "constraints": [
-    "Hai fact table riêng — không trộn giao dịch tiền thật và tiền ảo",
-    "Giao dịch tiền ảo phải phân biệt faucet (kiếm được) và sink (đã tiêu)",
-    "Cấp độ người chơi và hạng VIP tại thời điểm giao dịch phải ghi trên fact, không chỉ giá trị hiện tại trên dimension"
+   "Two separate fact tables — do not mix real-money and virtual-currency transactions",
+   "Virtual currency transactions must distinguish between faucets (earned) and sinks (spent)",
+   "Player level and VIP tier at time of transaction should be captured on the fact, not just the current value on the dimension"
   ],
   "hints": [
-    "Cần hai fact table riêng vì giao dịch mua bằng tiền thật và giao dịch tiền ảo có measure khác nhau về bản chất.",
-    "player_level trên fact table là một snapshot kiểu 'junk dimension' — nó ghi cấp độ của người chơi tại thời điểm giao dịch, có thể khác cấp độ hiện tại.",
-    "Giao dịch tiền ảo cần cột transaction_type để phân biệt faucet (kiếm được) với sink (đã tiêu).",
-    "Một dimension loại tiền tệ cho phép game thêm loại tiền mới mà không cần đổi schema.",
-    "Phân tích whale cần xếp hạng người chơi theo tổng doanh thu — một phép tổng hợp trên fact table IAP."
+   "Two separate fact tables are needed because real-money purchases and virtual currency transactions have fundamentally different measures.",
+   "player_level on the fact table is a 'junk dimension' snapshot — it captures the player's level at the time of the transaction, which may differ from their current level.",
+   "Virtual currency transactions need a transaction_type column to distinguish faucets (earned) from sinks (spent).",
+   "A currency dimension allows the game to add new currency types without schema changes.",
+   "Whale analysis requires ranking players by total revenue — an aggregation across the IAP fact table."
   ],
+  "editorial": "## Solution\n\nThis is a multi-fact constellation (galaxy schema) with two fact tables sharing common dimensions. The dual-fact design separates concerns: real-money revenue analysis from virtual economy health monitoring.\n\n### Why Two Fact Tables?\n\nIAP transactions have measures like `revenue_usd` and `platform` that don't apply to virtual currency transactions. Virtual currency transactions have `currency_id`, `source`, and `transaction_type` that don't apply to IAP. Forcing them into one table would result in many nullable columns and confusing semantics.\n\n### Player Level Snapshots\n\nCapturing `player_level` on both fact tables is crucial. A player's level changes over time — if you only store the current level on the player dimension, you can't answer questions like 'at what level do players make their first purchase?' The fact-level snapshot preserves this context.\n\n### Economy Health Metrics\n\nThe virtual currency fact enables faucet-sink analysis:\n- **Faucets** (transaction_type = 'earn'): gold from quests, achievements, daily rewards\n- **Sinks** (transaction_type = 'spend'): gold spent on items, upgrades\n\nIf faucets consistently exceed sinks, currency inflation occurs and items become worthless. This balance is critical for game economy health.",
   "alternatives": [
-    {
-      "name": "Một fact giao dịch chung",
-      "description": "Gộp giao dịch IAP và tiền ảo vào một fact table với cột phân loại transaction_type",
-      "tradeoff": "Schema đơn giản hơn nhưng trộn các grain khác nhau về bản chất — giao dịch tiền thật có thuộc tính khác với dòng tiền ảo",
-      "valid": true
-    },
-    {
-      "name": "Accumulating snapshot",
-      "description": "Thêm fact table snapshot hằng ngày của người chơi, ghi số dư tiền tệ, số phiên và cấp độ cuối mỗi ngày",
-      "tradeoff": "Truy vấn được số dư tại một thời điểm mà không phải phát lại mọi giao dịch, nhưng thêm một bảng khối lượng lớn",
-      "valid": true
-    },
-    {
-      "name": "Nền kinh tế event-sourced",
-      "description": "Lưu mọi tương tác kinh tế thành sự kiện bất biến và suy ra số dư bằng cách phát lại sự kiện",
-      "tradeoff": "Audit trail đầy đủ và phát lại được nhưng truy vấn trạng thái hiện tại phức tạp",
-      "valid": true
-    }
+   {
+    "name": "Single Unified Transaction Fact",
+    "description": "Combine IAP and virtual currency transactions into one fact table with a transaction_type discriminator",
+    "tradeoff": "Simpler schema but mixes fundamentally different grain levels — real-money transactions have different attributes than virtual currency flows"
+   },
+   {
+    "name": "Accumulating Snapshot",
+    "description": "Add a player daily snapshot fact table tracking currency balances, session count, and level at end of each day",
+    "tradeoff": "Enables point-in-time balance queries without replaying all transactions, but adds a high-volume table"
+   },
+   {
+    "name": "Event-Sourced Economy",
+    "description": "Store every economy interaction as an immutable event and derive balances via event replay",
+    "tradeoff": "Full audit trail and replayability but complex to query for current-state questions"
+   }
   ],
-  "editorial": "## Lời giải\n\nĐây là một multi-fact constellation (galaxy schema) với hai fact table dùng chung các dimension. Thiết kế hai fact tách bạch trách nhiệm: phân tích doanh thu tiền thật tách khỏi giám sát sức khỏe nền kinh tế ảo.\n\n### Vì sao hai fact table?\n\nGiao dịch IAP có measure như `revenue_usd` và `platform` không áp dụng cho giao dịch tiền ảo. Giao dịch tiền ảo có `currency_id`, `source` và `transaction_type` không áp dụng cho IAP. Ép chúng vào một bảng sẽ sinh ra nhiều cột nullable và ngữ nghĩa khó hiểu.\n\n### Snapshot cấp độ người chơi\n\nGhi `player_level` trên cả hai fact table là rất quan trọng. Cấp độ người chơi thay đổi theo thời gian — nếu chỉ lưu cấp độ hiện tại trên dimension người chơi, bạn không thể trả lời câu hỏi như 'người chơi mua lần đầu ở cấp độ nào?' Snapshot ở cấp fact giữ lại ngữ cảnh này.\n\n### Chỉ số sức khỏe nền kinh tế\n\nFact tiền ảo cho phép phân tích faucet–sink:\n- **Faucet** (transaction_type = 'earn'): vàng từ nhiệm vụ, thành tựu, phần thưởng hằng ngày\n- **Sink** (transaction_type = 'spend'): vàng tiêu cho vật phẩm, nâng cấp\n\nNếu faucet liên tục vượt sink, lạm phát tiền tệ xảy ra và vật phẩm mất giá trị. Sự cân bằng này là then chốt cho sức khỏe nền kinh tế game.",
-  "rules": {
-    "entities": [
-      {
-        "role": "fact_iap",
-        "description": "Fact table cho giao dịch mua trong ứng dụng bằng tiền thật",
-        "nameHints": ["fact_iap", "fact_purchases", "fct_iap", "fact_revenue", "fact_real_money"],
-        "columns": ["revenue_usd"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "fact_currency",
-        "description": "Fact table cho giao dịch tiền ảo (kiếm và tiêu)",
-        "nameHints": [
-          "fact_currency",
-          "fct_currency",
-          "fact_virtual_currency",
-          "fact_economy",
-          "fact_currency_flow"
-        ],
-        "columns": ["amount"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "dim_players",
-        "description": "Dimension người chơi với thuộc tính đăng ký và chi tiêu",
-        "nameHints": ["dim_players", "dim_player", "dim_users", "player_dim", "d_players"],
-        "columns": ["registration_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_items",
-        "description": "Vật phẩm trong game với độ hiếm và danh mục",
-        "nameHints": ["dim_items", "dim_item", "item_dim", "d_items", "dim_products"],
-        "columns": ["item_name", "rarity"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_dates",
-        "description": "Dimension ngày để phân tích theo thời gian",
-        "nameHints": ["dim_dates", "dim_date", "date_dim", "d_dates"],
-        "columns": ["full_date", "month", "year"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_iap",
-        "to": "dim_players",
-        "cardinality": "N:1",
-        "description": "Mỗi IAP là của một người chơi"
-      },
-      {
-        "from": "fact_iap",
-        "to": "dim_dates",
-        "cardinality": "N:1",
-        "description": "Mỗi IAP diễn ra vào một ngày"
-      },
-      {
-        "from": "fact_currency",
-        "to": "dim_players",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch tiền tệ là của một người chơi"
-      },
-      {
-        "from": "fact_currency",
-        "to": "dim_dates",
-        "cardinality": "N:1",
-        "description": "Mỗi giao dịch tiền tệ diễn ra vào một ngày"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "mixed_currency_types",
-        "text": "Không trộn giao dịch tiền thật và tiền ảo trong cùng một fact table",
-        "severity": "error"
-      },
-      {
-        "id": "no_transaction_type",
-        "text": "Fact tiền ảo phải phân biệt faucet (earn) với sink (spend)",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "currency_dimension",
-        "text": "Có dimension loại tiền tệ (vàng, ngọc, v.v.) cho game nhiều loại tiền",
-        "points": 5
-      },
-      {
-        "id": "player_level_snapshot",
-        "text": "Ghi cấp độ người chơi tại thời điểm giao dịch trên fact table",
-        "points": 10
-      },
-      {
-        "id": "source_tracking",
-        "text": "Theo dõi nguồn của tiền (nhiệm vụ, thành tựu, mua) trên fact tiền ảo",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "fact_iap",
-        "columns": [
-          {
-            "name": "iap_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "player_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_players.player_id"
-          },
-          {
-            "name": "item_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_items.item_id"
-          },
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_dates.date_id"
-          },
-          {
-            "name": "revenue_usd",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "currency_granted",
-            "type": "INT"
-          },
-          {
-            "name": "player_level",
-            "type": "INT"
-          },
-          {
-            "name": "platform",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "fact_currency",
-        "columns": [
-          {
-            "name": "transaction_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "player_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_players.player_id"
-          },
-          {
-            "name": "item_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_items.item_id"
-          },
-          {
-            "name": "currency_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_currencies.currency_id"
-          },
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_dates.date_id"
-          },
-          {
-            "name": "transaction_type",
-            "type": "STRING"
-          },
-          {
-            "name": "amount",
-            "type": "INT"
-          },
-          {
-            "name": "source",
-            "type": "STRING"
-          },
-          {
-            "name": "player_level",
-            "type": "INT"
-          }
-        ]
-      },
-      {
-        "name": "dim_players",
-        "columns": [
-          {
-            "name": "player_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "username",
-            "type": "STRING"
-          },
-          {
-            "name": "registration_date",
-            "type": "DATE"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          },
-          {
-            "name": "vip_tier",
-            "type": "STRING"
-          },
-          {
-            "name": "current_level",
-            "type": "INT"
-          },
-          {
-            "name": "first_iap_date",
-            "type": "DATE"
-          }
-        ]
-      },
-      {
-        "name": "dim_items",
-        "columns": [
-          {
-            "name": "item_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "item_name",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          },
-          {
-            "name": "rarity",
-            "type": "STRING"
-          },
-          {
-            "name": "base_price_gold",
-            "type": "INT"
-          },
-          {
-            "name": "base_price_gems",
-            "type": "INT"
-          }
-        ]
-      },
-      {
-        "name": "dim_currencies",
-        "columns": [
-          {
-            "name": "currency_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "currency_name",
-            "type": "STRING"
-          },
-          {
-            "name": "currency_type",
-            "type": "STRING"
-          },
-          {
-            "name": "is_premium",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "dim_dates",
-        "columns": [
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "full_date",
-            "type": "DATE"
-          },
-          {
-            "name": "day_of_week",
-            "type": "STRING"
-          },
-          {
-            "name": "month",
-            "type": "INT"
-          },
-          {
-            "name": "quarter",
-            "type": "INT"
-          },
-          {
-            "name": "year",
-            "type": "INT"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_iap.player_id",
-        "to": "dim_players.player_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_iap.item_id",
-        "to": "dim_items.item_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_iap.date_id",
-        "to": "dim_dates.date_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_currency.player_id",
-        "to": "dim_players.player_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_currency.item_id",
-        "to": "dim_items.item_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_currency.currency_id",
-        "to": "dim_currencies.currency_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_currency.date_id",
-        "to": "dim_dates.date_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "In-Game Economy Analytics",
-    "scenario": "## In-Game Economy Analytics\n\nYou are the data engineer for a free-to-play mobile game with millions of daily active users. The game has a virtual economy where players earn soft currency (gold) through gameplay and spend hard currency (gems, purchased with real money) on premium items. The monetization team needs to understand spending patterns, currency flows, and player lifetime value.\n\nPlayers interact with the economy in several ways: they purchase gems with real money (IAP), spend gems/gold on in-game items, earn gold from completing quests and achievements, and trade items with other players. The economy team needs to track both the real-money side (revenue) and the virtual-currency side (inflation, sinks, faucets) to keep the game economy balanced.\n\n### Requirements\n\n- **Two fact tables**: one for real-money transactions (IAP) and one for virtual currency transactions\n- **Dimension tables** for players, items, currencies, and dates\n- Track player level and VIP tier at time of transaction\n- Items have rarity tiers and category classification\n- Support both currency earned (faucets) and currency spent (sinks)\n\n### Business Questions This Schema Must Support\n\n1. Average revenue per daily active user (ARPDAU) by date\n2. Virtual currency balance — total gold/gems earned vs. spent per day\n3. Most purchased items by revenue and by quantity\n4. Conversion rate: what % of players make their first purchase by day 7?\n5. Whale analysis — top 1% spenders and their behavioral patterns",
-    "questions": [
-      "Average revenue per daily active user (ARPDAU) by date",
-      "Virtual currency balance — total earned vs. spent per day",
-      "Most purchased items by revenue and quantity",
-      "Conversion rate — percentage of players who make first purchase by day 7",
-      "Whale analysis — top 1% spenders and their behavior"
-    ],
-    "constraints": [
-      "Two separate fact tables — do not mix real-money and virtual-currency transactions",
-      "Virtual currency transactions must distinguish between faucets (earned) and sinks (spent)",
-      "Player level and VIP tier at time of transaction should be captured on the fact, not just the current value on the dimension"
-    ],
-    "hints": [
-      "Two separate fact tables are needed because real-money purchases and virtual currency transactions have fundamentally different measures.",
-      "player_level on the fact table is a 'junk dimension' snapshot — it captures the player's level at the time of the transaction, which may differ from their current level.",
-      "Virtual currency transactions need a transaction_type column to distinguish faucets (earned) from sinks (spent).",
-      "A currency dimension allows the game to add new currency types without schema changes.",
-      "Whale analysis requires ranking players by total revenue — an aggregation across the IAP fact table."
-    ],
-    "editorial": "## Solution\n\nThis is a multi-fact constellation (galaxy schema) with two fact tables sharing common dimensions. The dual-fact design separates concerns: real-money revenue analysis from virtual economy health monitoring.\n\n### Why Two Fact Tables?\n\nIAP transactions have measures like `revenue_usd` and `platform` that don't apply to virtual currency transactions. Virtual currency transactions have `currency_id`, `source`, and `transaction_type` that don't apply to IAP. Forcing them into one table would result in many nullable columns and confusing semantics.\n\n### Player Level Snapshots\n\nCapturing `player_level` on both fact tables is crucial. A player's level changes over time — if you only store the current level on the player dimension, you can't answer questions like 'at what level do players make their first purchase?' The fact-level snapshot preserves this context.\n\n### Economy Health Metrics\n\nThe virtual currency fact enables faucet-sink analysis:\n- **Faucets** (transaction_type = 'earn'): gold from quests, achievements, daily rewards\n- **Sinks** (transaction_type = 'spend'): gold spent on items, upgrades\n\nIf faucets consistently exceed sinks, currency inflation occurs and items become worthless. This balance is critical for game economy health.",
-    "alternatives": [
-      {
-        "name": "Single Unified Transaction Fact",
-        "description": "Combine IAP and virtual currency transactions into one fact table with a transaction_type discriminator",
-        "tradeoff": "Simpler schema but mixes fundamentally different grain levels — real-money transactions have different attributes than virtual currency flows"
-      },
-      {
-        "name": "Accumulating Snapshot",
-        "description": "Add a player daily snapshot fact table tracking currency balances, session count, and level at end of each day",
-        "tradeoff": "Enables point-in-time balance queries without replaying all transactions, but adds a high-volume table"
-      },
-      {
-        "name": "Event-Sourced Economy",
-        "description": "Store every economy interaction as an immutable event and derive balances via event replay",
-        "tradeoff": "Full audit trail and replayability but complex to query for current-state questions"
-      }
-    ]
-  }
+  "entities": [
+   "Fact table for real-money in-app purchases",
+   "Fact table for virtual currency transactions (earn and spend)",
+   "Player dimension with registration and spending attributes",
+   "In-game items with rarity and category",
+   "Date dimension for time-based analysis"
+  ],
+  "relationships": [
+   "Each IAP is by one player",
+   "Each IAP occurs on one date",
+   "Each currency transaction is by one player",
+   "Each currency transaction occurs on one date"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Do not mix real-money and virtual-currency transactions in the same fact table",
+   "Virtual currency fact must distinguish faucets (earn) from sinks (spend)"
+  ],
+  "bonus": [
+   "Includes a currency dimension (gold, gems, etc.) for multi-currency games",
+   "Captures player level at time of transaction on the fact table",
+   "Tracks the source of currency (quest, achievement, purchase) on virtual currency facts"
+  ]
+ }
 }

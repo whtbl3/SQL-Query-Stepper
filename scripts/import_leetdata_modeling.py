@@ -116,6 +116,15 @@ def exercise_of(en: dict, vi: dict, kept: dict | None) -> dict:
                 {k: a.get(k, "") for k in ("name", "description", "tradeoff")}
                 for a in en.get("alternativeApproaches", [])
             ],
+            # The rules' own words, for the check's report in English.
+            "entities": [e.get("description", "") for e in rules.get("requiredEntities", [])],
+            "relationships": [
+                r.get("description", "") for r in rules.get("requiredRelationships", [])
+            ],
+            "antiPatterns": [
+                a.get("check") or a.get("description", "") for a in rules.get("antiPatterns", [])
+            ],
+            "bonus": [b.get("description", "") for b in rules.get("bonusCriteria", [])],
         },
     }
 

@@ -1,389 +1,470 @@
 {
-  "slug": "norm-hotel-booking",
-  "title": "Hệ thống đặt phòng khách sạn",
-  "level": "Easy",
-  "topic": "Normalization",
-  "domain": "hospitality",
-  "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
-  "points": [
-    "Tách booking, room và guest",
-    "Thiết kế ràng buộc ngày trùng",
-    "Giữ lịch sử giá tại thời điểm đặt"
+ "slug": "norm-hotel-booking",
+ "title": "Hệ thống đặt phòng khách sạn",
+ "level": "Easy",
+ "topic": "Normalization",
+ "domain": "hospitality",
+ "summary": "Thiết kế phòng, đặt phòng và khách sao cho không double-booking.",
+ "points": [
+  "Tách booking, room và guest",
+  "Thiết kế ràng buộc ngày trùng",
+  "Giữ lịch sử giá tại thời điểm đặt"
+ ],
+ "scenario": "## Hệ thống đặt phòng khách sạn\n\nBạn đang thiết kế database cho một chuỗi khách sạn boutique với 12 cơ sở ở ba thành phố. Đội lễ tân hiện quản lý đặt phòng bằng bảng tính, dẫn tới trùng phòng và mất thông tin sở thích của khách. Tổng quản lý muốn một schema quan hệ đúng nghĩa.\n\nMỗi cơ sở có các loại phòng khác nhau (standard, deluxe, suite) với giá khác nhau. Khách đặt kỳ lưu trú kéo dài một hoặc nhiều đêm, và mỗi lượt đặt là cho một phòng cụ thể. Khách sạn theo dõi thông tin liên hệ và hạng thành viên của khách. Đội doanh thu cần phân tích công suất phòng, giá phòng trung bình mỗi ngày (ADR) và doanh thu trên mỗi phòng sẵn có (RevPAR).\n\n### Yêu cầu\n\n- Theo dõi **khách sạn** (cơ sở) với chi tiết vị trí\n- Theo dõi **loại phòng** với giá cơ bản theo khách sạn\n- Theo dõi **phòng** như từng đơn vị tồn kho trong mỗi khách sạn\n- Ghi **khách** với thông tin liên hệ và hạng thành viên\n- Ghi **đặt phòng** nối một khách với một phòng cụ thể trong một khoảng ngày\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Công suất phòng theo khách sạn mỗi tháng\n2. Giá phòng trung bình mỗi ngày (ADR) theo loại phòng\n3. Doanh thu trên mỗi phòng sẵn có (RevPAR) theo cơ sở\n4. Phân bố hạng thành viên của khách giữa các khách sạn\n5. Loại phòng được đặt nhiều nhất ở mỗi thành phố",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Công suất phòng theo khách sạn mỗi tháng",
+   "concepts": [
+    "reservations.check_in",
+    "reservations.check_out",
+    "rooms.hotel_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Giá phòng trung bình mỗi ngày theo loại phòng",
+   "concepts": [
+    "reservations.total_amount",
+    "room_types.type_name"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Doanh thu trên mỗi phòng sẵn có theo cơ sở",
+   "concepts": [
+    "reservations.total_amount",
+    "rooms.room_id",
+    "hotels.hotel_id"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Phân bố hạng thành viên của khách giữa các khách sạn",
+   "concepts": [
+    "guests.loyalty_tier",
+    "hotels.hotel_name"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Loại phòng được đặt nhiều nhất ở mỗi thành phố",
+   "concepts": [
+    "room_types.type_name",
+    "hotels.city"
+   ]
+  }
+ ],
+ "constraints": [
+  "Một phòng thuộc đúng một khách sạn",
+  "Mỗi phòng có đúng một loại phòng",
+  "Các lượt đặt của cùng một phòng không được chồng lấn",
+  "Một lượt đặt là cho một khách và một phòng"
+ ],
+ "hints": [
+  "Phòng là tồn kho vật lý — mỗi phòng thuộc một khách sạn và có một loại phòng.",
+  "Đặt phòng nối một khách với một phòng trong một khoảng ngày. Ngày check_in và check_out xác định kỳ lưu trú.",
+  "Loại phòng định nghĩa các hạng (standard, deluxe, suite) với giá cơ bản. Từng phòng kế thừa loại của nó.",
+  "Để tính công suất, bạn cần biết có bao nhiêu phòng (bảng rooms) và bao nhiêu phòng đã được đặt (bảng reservations) cho mỗi ngày.",
+  "ADR = tổng doanh thu phòng / số phòng đã bán. RevPAR = tổng doanh thu phòng / tổng số phòng sẵn có."
+ ],
+ "alternatives": [
+  {
+   "name": "Loại phòng theo từng khách sạn",
+   "description": "Làm room_types riêng cho từng khách sạn bằng cách thêm FK hotel_id trên room_types thay vì dùng chung loại giữa các khách sạn",
+   "tradeoff": "Cho phép định giá theo khách sạn ngay trên loại phòng nhưng lặp định nghĩa loại giữa các cơ sở",
+   "valid": true
+  },
+  {
+   "name": "Chi tiết đặt phòng theo đêm",
+   "description": "Thêm bảng reservation_nights với một dòng mỗi đêm, theo dõi giá thay đổi theo đêm",
+   "tradeoff": "Hỗ trợ giá động và tính phí lưu trú một phần nhưng tăng khối lượng và độ phức tạp",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nĐây là một schema OLTP chuẩn hóa đơn giản với năm bảng tạo thành phân cấp rõ ràng: hotels → rooms → reservations, với room_types và guests là các thực thể hỗ trợ.\n\n### Các quyết định thiết kế\n\n1. **Phòng là thực thể riêng** — Mỗi phòng là một đơn vị tồn kho. Không có bảng rooms, bạn không thể biết khách ở phòng cụ thể nào hay ép ràng buộc không chồng lấn.\n\n2. **Loại phòng dùng chung giữa các khách sạn** — Loại phòng 'Deluxe' được định nghĩa một lần và được các phòng ở nhiều khách sạn tham chiếu. Điều chỉnh giá theo khách sạn có thể xử lý qua total_amount của lượt đặt.\n\n3. **Trạng thái đặt phòng** — Trường status (confirmed, checked_in, checked_out, cancelled) cho phép theo dõi vòng đời mà không cần bảng riêng.\n\n### Tính công suất phòng\n\nCông suất của một ngày = (số phòng có lượt đặt còn hiệu lực vào ngày đó) / (tổng số phòng của khách sạn). Việc này cần trải khoảng check_in/check_out thành từng ngày, một mẫu SQL phổ biến dùng bảng lịch hoặc generate_series.",
+ "rules": {
+  "entities": [
+   {
+    "role": "hotels",
+    "description": "Cơ sở khách sạn với chi tiết vị trí",
+    "nameHints": [
+     "hotels",
+     "hotel",
+     "properties",
+     "hotel_properties",
+     "locations"
+    ],
+    "columns": [
+     "hotel_name",
+     "city"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "room_types",
+    "description": "Hạng phòng với giá cơ bản",
+    "nameHints": [
+     "room_types",
+     "room_type",
+     "room_categories",
+     "categories",
+     "room_classes"
+    ],
+    "columns": [
+     "type_name",
+     "base_rate"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "rooms",
+    "description": "Từng đơn vị phòng trong tồn kho",
+    "nameHints": [
+     "rooms",
+     "room",
+     "room_inventory",
+     "hotel_rooms"
+    ],
+    "columns": [],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "guests",
+    "description": "Hồ sơ khách với thông tin liên hệ và hạng thành viên",
+    "nameHints": [
+     "guests",
+     "guest",
+     "customers",
+     "patrons",
+     "hotel_guests"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "reservations",
+    "description": "Bản ghi đặt phòng nối khách với phòng trong một khoảng ngày",
+    "nameHints": [
+     "reservations",
+     "reservation",
+     "bookings",
+     "stays",
+     "hotel_bookings"
+    ],
+    "columns": [
+     "check_in",
+     "check_out"
+    ],
+    "minForeignKeys": 2
+   }
   ],
-  "scenario": "## Hệ thống đặt phòng khách sạn\n\nBạn đang thiết kế database cho một chuỗi khách sạn boutique với 12 cơ sở ở ba thành phố. Đội lễ tân hiện quản lý đặt phòng bằng bảng tính, dẫn tới trùng phòng và mất thông tin sở thích của khách. Tổng quản lý muốn một schema quan hệ đúng nghĩa.\n\nMỗi cơ sở có các loại phòng khác nhau (standard, deluxe, suite) với giá khác nhau. Khách đặt kỳ lưu trú kéo dài một hoặc nhiều đêm, và mỗi lượt đặt là cho một phòng cụ thể. Khách sạn theo dõi thông tin liên hệ và hạng thành viên của khách. Đội doanh thu cần phân tích công suất phòng, giá phòng trung bình mỗi ngày (ADR) và doanh thu trên mỗi phòng sẵn có (RevPAR).\n\n### Yêu cầu\n\n- Theo dõi **khách sạn** (cơ sở) với chi tiết vị trí\n- Theo dõi **loại phòng** với giá cơ bản theo khách sạn\n- Theo dõi **phòng** như từng đơn vị tồn kho trong mỗi khách sạn\n- Ghi **khách** với thông tin liên hệ và hạng thành viên\n- Ghi **đặt phòng** nối một khách với một phòng cụ thể trong một khoảng ngày\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Công suất phòng theo khách sạn mỗi tháng\n2. Giá phòng trung bình mỗi ngày (ADR) theo loại phòng\n3. Doanh thu trên mỗi phòng sẵn có (RevPAR) theo cơ sở\n4. Phân bố hạng thành viên của khách giữa các khách sạn\n5. Loại phòng được đặt nhiều nhất ở mỗi thành phố",
+  "relationships": [
+   {
+    "from": "rooms",
+    "to": "hotels",
+    "cardinality": "N:1",
+    "description": "Mỗi phòng thuộc về một khách sạn"
+   },
+   {
+    "from": "rooms",
+    "to": "room_types",
+    "cardinality": "N:1",
+    "description": "Mỗi phòng có một loại phòng"
+   },
+   {
+    "from": "reservations",
+    "to": "rooms",
+    "cardinality": "N:1",
+    "description": "Mỗi lượt đặt là cho một phòng"
+   },
+   {
+    "from": "reservations",
+    "to": "guests",
+    "cardinality": "N:1",
+    "description": "Mỗi lượt đặt là của một khách"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "room_type_on_reservation",
+    "text": "Lưu loại phòng thẳng trên reservations thay vì suy ra qua rooms",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "loyalty_tier",
+    "text": "Có loyalty_tier trên guests để phân tích theo phân khúc",
+    "points": 5
+   },
+   {
+    "id": "status_tracking",
+    "text": "Có trạng thái đặt phòng (confirmed, checked_in, checked_out, cancelled)",
+    "points": 5
+   },
+   {
+    "id": "floor_attribute",
+    "text": "Có số tầng trên rooms để quản lý tồn kho",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "hotels",
+    "columns": [
+     {
+      "name": "hotel_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "hotel_name",
+      "type": "STRING"
+     },
+     {
+      "name": "city",
+      "type": "STRING"
+     },
+     {
+      "name": "state",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     },
+     {
+      "name": "star_rating",
+      "type": "INT"
+     }
+    ]
+   },
+   {
+    "name": "room_types",
+    "columns": [
+     {
+      "name": "room_type_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "type_name",
+      "type": "STRING"
+     },
+     {
+      "name": "base_rate",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "max_occupancy",
+      "type": "INT"
+     },
+     {
+      "name": "description",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "rooms",
+    "columns": [
+     {
+      "name": "room_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "hotel_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "hotels.hotel_id"
+     },
+     {
+      "name": "room_type_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "room_types.room_type_id"
+     },
+     {
+      "name": "room_number",
+      "type": "STRING"
+     },
+     {
+      "name": "floor",
+      "type": "INT"
+     }
+    ]
+   },
+   {
+    "name": "guests",
+    "columns": [
+     {
+      "name": "guest_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "loyalty_tier",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "reservations",
+    "columns": [
+     {
+      "name": "reservation_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "guest_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "guests.guest_id"
+     },
+     {
+      "name": "room_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "rooms.room_id"
+     },
+     {
+      "name": "check_in",
+      "type": "DATE"
+     },
+     {
+      "name": "check_out",
+      "type": "DATE"
+     },
+     {
+      "name": "total_amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "status",
+      "type": "STRING"
+     },
+     {
+      "name": "booked_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "rooms.hotel_id",
+    "to": "hotels.hotel_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "rooms.room_type_id",
+    "to": "room_types.room_type_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "reservations.guest_id",
+    "to": "guests.guest_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "reservations.room_id",
+    "to": "rooms.room_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Hotel Reservation System",
+  "scenario": "## Hotel Reservation System\n\nYou are designing the database for a boutique hotel chain with 12 properties across three cities. The front desk team currently manages reservations in spreadsheets, leading to double-bookings and lost guest preferences. The GM wants a proper relational schema.\n\nEach property has different room types (standard, deluxe, suite) at different rates. Guests book stays that span one or more nights, and each booking is for a specific room. The hotel tracks guest contact information and loyalty tier. The revenue team needs to analyze occupancy rates, average daily rate (ADR), and revenue per available room (RevPAR).\n\n### Requirements\n\n- Track **hotels** (properties) with location details\n- Track **room types** with base pricing per hotel\n- Track **rooms** as individual inventory units within each hotel\n- Record **guests** with contact info and loyalty tier\n- Record **reservations** linking a guest to a specific room for a date range\n\n### Business Questions This Schema Must Support\n\n1. Occupancy rate by hotel per month\n2. Average daily rate (ADR) by room type\n3. Revenue per available room (RevPAR) by property\n4. Guest loyalty tier distribution across hotels\n5. Most frequently booked room type per city",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Công suất phòng theo khách sạn mỗi tháng",
-      "concepts": ["reservations.check_in", "reservations.check_out", "rooms.hotel_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Giá phòng trung bình mỗi ngày theo loại phòng",
-      "concepts": ["reservations.total_amount", "room_types.type_name"]
-    },
-    {
-      "id": "bq3",
-      "text": "Doanh thu trên mỗi phòng sẵn có theo cơ sở",
-      "concepts": ["reservations.total_amount", "rooms.room_id", "hotels.hotel_id"]
-    },
-    {
-      "id": "bq4",
-      "text": "Phân bố hạng thành viên của khách giữa các khách sạn",
-      "concepts": ["guests.loyalty_tier", "hotels.hotel_name"]
-    },
-    {
-      "id": "bq5",
-      "text": "Loại phòng được đặt nhiều nhất ở mỗi thành phố",
-      "concepts": ["room_types.type_name", "hotels.city"]
-    }
+   "Occupancy rate by hotel per month",
+   "Average daily rate by room type",
+   "Revenue per available room by property",
+   "Guest loyalty tier distribution across hotels",
+   "Most frequently booked room type per city"
   ],
   "constraints": [
-    "Một phòng thuộc đúng một khách sạn",
-    "Mỗi phòng có đúng một loại phòng",
-    "Các lượt đặt của cùng một phòng không được chồng lấn",
-    "Một lượt đặt là cho một khách và một phòng"
+   "A room belongs to exactly one hotel",
+   "Each room has exactly one room type",
+   "Reservations must not overlap for the same room",
+   "A reservation is for one guest and one room"
   ],
   "hints": [
-    "Phòng là tồn kho vật lý — mỗi phòng thuộc một khách sạn và có một loại phòng.",
-    "Đặt phòng nối một khách với một phòng trong một khoảng ngày. Ngày check_in và check_out xác định kỳ lưu trú.",
-    "Loại phòng định nghĩa các hạng (standard, deluxe, suite) với giá cơ bản. Từng phòng kế thừa loại của nó.",
-    "Để tính công suất, bạn cần biết có bao nhiêu phòng (bảng rooms) và bao nhiêu phòng đã được đặt (bảng reservations) cho mỗi ngày.",
-    "ADR = tổng doanh thu phòng / số phòng đã bán. RevPAR = tổng doanh thu phòng / tổng số phòng sẵn có."
+   "Rooms are the physical inventory — each room belongs to one hotel and has one room type.",
+   "Reservations link a guest to a room for a date range. The check_in and check_out dates define the stay.",
+   "Room types define categories (standard, deluxe, suite) with base pricing. Individual rooms inherit their type.",
+   "To calculate occupancy, you need to know how many rooms exist (rooms table) and how many are booked (reservations table) for each date.",
+   "ADR = total room revenue / number of rooms sold. RevPAR = total room revenue / total available rooms."
   ],
+  "editorial": "## Solution\n\nThis is a straightforward normalized OLTP schema with five tables forming a clear hierarchy: hotels → rooms → reservations, with room_types and guests as supporting entities.\n\n### Design Decisions\n\n1. **Rooms as separate entities** — Each room is an inventory unit. Without a rooms table, you can't track which specific room a guest stays in or enforce no-overlap constraints.\n\n2. **Room types shared across hotels** — A 'Deluxe' room type is defined once and referenced by rooms in different hotels. Per-hotel pricing adjustments can be handled via the reservation's total_amount.\n\n3. **Reservation status** — The status field (confirmed, checked_in, checked_out, cancelled) enables lifecycle tracking without separate tables.\n\n### Occupancy Calculation\n\nOccupancy rate for a given date = (rooms with an active reservation on that date) / (total rooms in the hotel). This requires expanding the check_in/check_out range into individual dates, which is a common SQL pattern using a calendar table or generate_series.",
   "alternatives": [
-    {
-      "name": "Loại phòng theo từng khách sạn",
-      "description": "Làm room_types riêng cho từng khách sạn bằng cách thêm FK hotel_id trên room_types thay vì dùng chung loại giữa các khách sạn",
-      "tradeoff": "Cho phép định giá theo khách sạn ngay trên loại phòng nhưng lặp định nghĩa loại giữa các cơ sở",
-      "valid": true
-    },
-    {
-      "name": "Chi tiết đặt phòng theo đêm",
-      "description": "Thêm bảng reservation_nights với một dòng mỗi đêm, theo dõi giá thay đổi theo đêm",
-      "tradeoff": "Hỗ trợ giá động và tính phí lưu trú một phần nhưng tăng khối lượng và độ phức tạp",
-      "valid": true
-    }
+   {
+    "name": "Room-Type per Hotel",
+    "description": "Make room_types hotel-specific by adding a hotel_id FK on room_types instead of sharing types across hotels",
+    "tradeoff": "Allows per-hotel pricing on the type itself but duplicates type definitions across properties"
+   },
+   {
+    "name": "Reservation Line Items",
+    "description": "Add a reservation_nights table with one row per night, tracking nightly rate variations",
+    "tradeoff": "Supports dynamic pricing and partial-stay charges but adds volume and complexity"
+   }
   ],
-  "editorial": "## Lời giải\n\nĐây là một schema OLTP chuẩn hóa đơn giản với năm bảng tạo thành phân cấp rõ ràng: hotels → rooms → reservations, với room_types và guests là các thực thể hỗ trợ.\n\n### Các quyết định thiết kế\n\n1. **Phòng là thực thể riêng** — Mỗi phòng là một đơn vị tồn kho. Không có bảng rooms, bạn không thể biết khách ở phòng cụ thể nào hay ép ràng buộc không chồng lấn.\n\n2. **Loại phòng dùng chung giữa các khách sạn** — Loại phòng 'Deluxe' được định nghĩa một lần và được các phòng ở nhiều khách sạn tham chiếu. Điều chỉnh giá theo khách sạn có thể xử lý qua total_amount của lượt đặt.\n\n3. **Trạng thái đặt phòng** — Trường status (confirmed, checked_in, checked_out, cancelled) cho phép theo dõi vòng đời mà không cần bảng riêng.\n\n### Tính công suất phòng\n\nCông suất của một ngày = (số phòng có lượt đặt còn hiệu lực vào ngày đó) / (tổng số phòng của khách sạn). Việc này cần trải khoảng check_in/check_out thành từng ngày, một mẫu SQL phổ biến dùng bảng lịch hoặc generate_series.",
-  "rules": {
-    "entities": [
-      {
-        "role": "hotels",
-        "description": "Cơ sở khách sạn với chi tiết vị trí",
-        "nameHints": ["hotels", "hotel", "properties", "hotel_properties", "locations"],
-        "columns": ["hotel_name", "city"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "room_types",
-        "description": "Hạng phòng với giá cơ bản",
-        "nameHints": ["room_types", "room_type", "room_categories", "categories", "room_classes"],
-        "columns": ["type_name", "base_rate"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "rooms",
-        "description": "Từng đơn vị phòng trong tồn kho",
-        "nameHints": ["rooms", "room", "room_inventory", "hotel_rooms"],
-        "columns": [],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "guests",
-        "description": "Hồ sơ khách với thông tin liên hệ và hạng thành viên",
-        "nameHints": ["guests", "guest", "customers", "patrons", "hotel_guests"],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "reservations",
-        "description": "Bản ghi đặt phòng nối khách với phòng trong một khoảng ngày",
-        "nameHints": ["reservations", "reservation", "bookings", "stays", "hotel_bookings"],
-        "columns": ["check_in", "check_out"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "rooms",
-        "to": "hotels",
-        "cardinality": "N:1",
-        "description": "Mỗi phòng thuộc về một khách sạn"
-      },
-      {
-        "from": "rooms",
-        "to": "room_types",
-        "cardinality": "N:1",
-        "description": "Mỗi phòng có một loại phòng"
-      },
-      {
-        "from": "reservations",
-        "to": "rooms",
-        "cardinality": "N:1",
-        "description": "Mỗi lượt đặt là cho một phòng"
-      },
-      {
-        "from": "reservations",
-        "to": "guests",
-        "cardinality": "N:1",
-        "description": "Mỗi lượt đặt là của một khách"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "room_type_on_reservation",
-        "text": "Lưu loại phòng thẳng trên reservations thay vì suy ra qua rooms",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "loyalty_tier",
-        "text": "Có loyalty_tier trên guests để phân tích theo phân khúc",
-        "points": 5
-      },
-      {
-        "id": "status_tracking",
-        "text": "Có trạng thái đặt phòng (confirmed, checked_in, checked_out, cancelled)",
-        "points": 5
-      },
-      {
-        "id": "floor_attribute",
-        "text": "Có số tầng trên rooms để quản lý tồn kho",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "hotels",
-        "columns": [
-          {
-            "name": "hotel_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "hotel_name",
-            "type": "STRING"
-          },
-          {
-            "name": "city",
-            "type": "STRING"
-          },
-          {
-            "name": "state",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          },
-          {
-            "name": "star_rating",
-            "type": "INT"
-          }
-        ]
-      },
-      {
-        "name": "room_types",
-        "columns": [
-          {
-            "name": "room_type_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "type_name",
-            "type": "STRING"
-          },
-          {
-            "name": "base_rate",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "max_occupancy",
-            "type": "INT"
-          },
-          {
-            "name": "description",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "rooms",
-        "columns": [
-          {
-            "name": "room_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "hotel_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "hotels.hotel_id"
-          },
-          {
-            "name": "room_type_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "room_types.room_type_id"
-          },
-          {
-            "name": "room_number",
-            "type": "STRING"
-          },
-          {
-            "name": "floor",
-            "type": "INT"
-          }
-        ]
-      },
-      {
-        "name": "guests",
-        "columns": [
-          {
-            "name": "guest_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "loyalty_tier",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "reservations",
-        "columns": [
-          {
-            "name": "reservation_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "guest_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "guests.guest_id"
-          },
-          {
-            "name": "room_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "rooms.room_id"
-          },
-          {
-            "name": "check_in",
-            "type": "DATE"
-          },
-          {
-            "name": "check_out",
-            "type": "DATE"
-          },
-          {
-            "name": "total_amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "status",
-            "type": "STRING"
-          },
-          {
-            "name": "booked_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "rooms.hotel_id",
-        "to": "hotels.hotel_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "rooms.room_type_id",
-        "to": "room_types.room_type_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "reservations.guest_id",
-        "to": "guests.guest_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "reservations.room_id",
-        "to": "rooms.room_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Hotel Reservation System",
-    "scenario": "## Hotel Reservation System\n\nYou are designing the database for a boutique hotel chain with 12 properties across three cities. The front desk team currently manages reservations in spreadsheets, leading to double-bookings and lost guest preferences. The GM wants a proper relational schema.\n\nEach property has different room types (standard, deluxe, suite) at different rates. Guests book stays that span one or more nights, and each booking is for a specific room. The hotel tracks guest contact information and loyalty tier. The revenue team needs to analyze occupancy rates, average daily rate (ADR), and revenue per available room (RevPAR).\n\n### Requirements\n\n- Track **hotels** (properties) with location details\n- Track **room types** with base pricing per hotel\n- Track **rooms** as individual inventory units within each hotel\n- Record **guests** with contact info and loyalty tier\n- Record **reservations** linking a guest to a specific room for a date range\n\n### Business Questions This Schema Must Support\n\n1. Occupancy rate by hotel per month\n2. Average daily rate (ADR) by room type\n3. Revenue per available room (RevPAR) by property\n4. Guest loyalty tier distribution across hotels\n5. Most frequently booked room type per city",
-    "questions": [
-      "Occupancy rate by hotel per month",
-      "Average daily rate by room type",
-      "Revenue per available room by property",
-      "Guest loyalty tier distribution across hotels",
-      "Most frequently booked room type per city"
-    ],
-    "constraints": [
-      "A room belongs to exactly one hotel",
-      "Each room has exactly one room type",
-      "Reservations must not overlap for the same room",
-      "A reservation is for one guest and one room"
-    ],
-    "hints": [
-      "Rooms are the physical inventory — each room belongs to one hotel and has one room type.",
-      "Reservations link a guest to a room for a date range. The check_in and check_out dates define the stay.",
-      "Room types define categories (standard, deluxe, suite) with base pricing. Individual rooms inherit their type.",
-      "To calculate occupancy, you need to know how many rooms exist (rooms table) and how many are booked (reservations table) for each date.",
-      "ADR = total room revenue / number of rooms sold. RevPAR = total room revenue / total available rooms."
-    ],
-    "editorial": "## Solution\n\nThis is a straightforward normalized OLTP schema with five tables forming a clear hierarchy: hotels → rooms → reservations, with room_types and guests as supporting entities.\n\n### Design Decisions\n\n1. **Rooms as separate entities** — Each room is an inventory unit. Without a rooms table, you can't track which specific room a guest stays in or enforce no-overlap constraints.\n\n2. **Room types shared across hotels** — A 'Deluxe' room type is defined once and referenced by rooms in different hotels. Per-hotel pricing adjustments can be handled via the reservation's total_amount.\n\n3. **Reservation status** — The status field (confirmed, checked_in, checked_out, cancelled) enables lifecycle tracking without separate tables.\n\n### Occupancy Calculation\n\nOccupancy rate for a given date = (rooms with an active reservation on that date) / (total rooms in the hotel). This requires expanding the check_in/check_out range into individual dates, which is a common SQL pattern using a calendar table or generate_series.",
-    "alternatives": [
-      {
-        "name": "Room-Type per Hotel",
-        "description": "Make room_types hotel-specific by adding a hotel_id FK on room_types instead of sharing types across hotels",
-        "tradeoff": "Allows per-hotel pricing on the type itself but duplicates type definitions across properties"
-      },
-      {
-        "name": "Reservation Line Items",
-        "description": "Add a reservation_nights table with one row per night, tracking nightly rate variations",
-        "tradeoff": "Supports dynamic pricing and partial-stay charges but adds volume and complexity"
-      }
-    ]
-  }
+  "entities": [
+   "Hotel properties with location details",
+   "Room categories with base pricing",
+   "Individual room inventory units",
+   "Guest profiles with contact and loyalty information",
+   "Booking records linking guests to rooms for date ranges"
+  ],
+  "relationships": [
+   "Each room belongs to one hotel",
+   "Each room has one room type",
+   "Each reservation is for one room",
+   "Each reservation is by one guest"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Storing room type directly on reservations instead of deriving it through rooms"
+  ],
+  "bonus": [
+   "Includes loyalty_tier on guests for segmented analysis",
+   "Includes reservation status (confirmed, checked_in, checked_out, cancelled)",
+   "Includes floor number on rooms for inventory management"
+  ]
+ }
 }

@@ -1,396 +1,469 @@
 {
-  "slug": "event-iot-sensors",
-  "title": "Pipeline dữ liệu cảm biến IoT",
-  "level": "Medium",
-  "topic": "Event",
-  "domain": "iot",
-  "summary": "Mô hình hóa tòa nhà → khu vực → cảm biến → số đo dạng time-series, kèm tầng quy tắc và cảnh báo.",
-  "points": [],
-  "scenario": "## Pipeline dữ liệu cảm biến IoT\n\nBạn đang thiết kế mô hình dữ liệu cho một hệ thống quản lý tòa nhà thông minh. Tòa nhà có hàng trăm cảm biến theo dõi nhiệt độ, độ ẩm, chất lượng không khí và mức tiêu thụ năng lượng trên các tầng và phòng. Cảm biến gửi số đo mỗi 30 giây, và đội vận hành cần phát hiện bất thường, theo dõi xu hướng và lập báo cáo hiệu quả năng lượng.\n\nHệ thống nạp hàng triệu số đo mỗi ngày. Schema phải hỗ trợ cả cảnh báo thời gian thực (số đo gần đây) lẫn phân tích xu hướng lịch sử (tổng hợp theo tháng). Cảm biến thỉnh thoảng mất kết nối, và đội cần phát hiện các khoảng trống dữ liệu.\n\n### Yêu cầu\n\n- Theo dõi **tòa nhà** và các **tầng/khu vực** bên trong\n- Theo dõi **cảm biến** với loại, vị trí và metadata hiệu chuẩn\n- Ghi **số đo cảm biến** như các sự kiện time-series bất biến\n- Duy trì **quy tắc cảnh báo** định nghĩa ngưỡng theo loại cảm biến\n- Ghi **cảnh báo** được tạo ra khi số đo vi phạm ngưỡng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Nhiệt độ trung bình theo tầng trong 7 ngày qua\n2. Cảm biến có nhiều số đo bất thường nhất\n3. Xu hướng tiêu thụ năng lượng theo tòa nhà mỗi tháng\n4. Tần suất cảnh báo theo loại cảm biến và khu vực\n5. Thời gian hoạt động của cảm biến — khoảng trống giữa các số đo dài hơn 5 phút",
+ "slug": "event-iot-sensors",
+ "title": "Pipeline dữ liệu cảm biến IoT",
+ "level": "Medium",
+ "topic": "Event",
+ "domain": "iot",
+ "summary": "Mô hình hóa tòa nhà → khu vực → cảm biến → số đo dạng time-series, kèm tầng quy tắc và cảnh báo.",
+ "points": [],
+ "scenario": "## Pipeline dữ liệu cảm biến IoT\n\nBạn đang thiết kế mô hình dữ liệu cho một hệ thống quản lý tòa nhà thông minh. Tòa nhà có hàng trăm cảm biến theo dõi nhiệt độ, độ ẩm, chất lượng không khí và mức tiêu thụ năng lượng trên các tầng và phòng. Cảm biến gửi số đo mỗi 30 giây, và đội vận hành cần phát hiện bất thường, theo dõi xu hướng và lập báo cáo hiệu quả năng lượng.\n\nHệ thống nạp hàng triệu số đo mỗi ngày. Schema phải hỗ trợ cả cảnh báo thời gian thực (số đo gần đây) lẫn phân tích xu hướng lịch sử (tổng hợp theo tháng). Cảm biến thỉnh thoảng mất kết nối, và đội cần phát hiện các khoảng trống dữ liệu.\n\n### Yêu cầu\n\n- Theo dõi **tòa nhà** và các **tầng/khu vực** bên trong\n- Theo dõi **cảm biến** với loại, vị trí và metadata hiệu chuẩn\n- Ghi **số đo cảm biến** như các sự kiện time-series bất biến\n- Duy trì **quy tắc cảnh báo** định nghĩa ngưỡng theo loại cảm biến\n- Ghi **cảnh báo** được tạo ra khi số đo vi phạm ngưỡng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Nhiệt độ trung bình theo tầng trong 7 ngày qua\n2. Cảm biến có nhiều số đo bất thường nhất\n3. Xu hướng tiêu thụ năng lượng theo tòa nhà mỗi tháng\n4. Tần suất cảnh báo theo loại cảm biến và khu vực\n5. Thời gian hoạt động của cảm biến — khoảng trống giữa các số đo dài hơn 5 phút",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Nhiệt độ trung bình theo tầng trong 7 ngày qua",
+   "concepts": [
+    "sensor_readings.value",
+    "sensors.sensor_type",
+    "sensors.zone_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Cảm biến có nhiều số đo bất thường nhất",
+   "concepts": [
+    "alerts.sensor_id",
+    "alerts.alert_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Xu hướng tiêu thụ năng lượng theo tòa nhà mỗi tháng",
+   "concepts": [
+    "sensor_readings.value",
+    "zones.building_id",
+    "sensor_readings.recorded_at"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Tần suất cảnh báo theo loại cảm biến và khu vực",
+   "concepts": [
+    "alerts.alert_rule_id",
+    "sensors.sensor_type",
+    "sensors.zone_id"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Thời gian hoạt động của cảm biến — khoảng trống số đo dài hơn 5 phút",
+   "concepts": [
+    "sensor_readings.recorded_at",
+    "sensor_readings.sensor_id"
+   ]
+  }
+ ],
+ "constraints": [
+  "Số đo cảm biến là dữ liệu time-series bất biến — không bao giờ cập nhật",
+  "Mỗi số đo có một giá trị số duy nhất kèm đơn vị đo",
+  "Quy tắc cảnh báo định nghĩa ngưỡng theo loại cảm biến (ví dụ nhiệt độ > 30C)",
+  "Cảnh báo được tạo từ số đo và liên kết ngược về cả số đo lẫn quy tắc"
+ ],
+ "hints": [
+  "Số đo cảm biến là dữ liệu time-series kinh điển — bất biến, chỉ ghi thêm, sắp theo timestamp.",
+  "Phân cấp là: tòa nhà → khu vực → cảm biến → số đo. Mỗi cấp thêm ngữ cảnh.",
+  "Quy tắc cảnh báo định nghĩa thế nào là bất thường. Cảnh báo được tạo khi số đo vi phạm quy tắc.",
+  "Khoảng trống hoạt động của cảm biến: dùng LAG(recorded_at) OVER (PARTITION BY sensor_id ORDER BY recorded_at) và tìm khoảng cách > 5 phút.",
+  "Với dữ liệu IoT khối lượng lớn, bảng readings sẽ lớn nhất cho tới giờ. Hãy thiết kế để dễ phân vùng theo recorded_at."
+ ],
+ "alternatives": [
+  {
+   "name": "Tổng hợp theo khung thời gian",
+   "description": "Tổng hợp sẵn số đo theo khung 5 phút hoặc theo giờ để truy vấn xu hướng nhanh hơn",
+   "tradeoff": "Dashboard nhanh hơn rất nhiều nhưng mất độ chi tiết dưới khung để phát hiện bất thường",
+   "valid": true
+  },
+  {
+   "name": "Mỗi loại cảm biến một bảng rộng",
+   "description": "Tạo các bảng riêng temperature_readings, humidity_readings, v.v.",
+   "tradeoff": "Kiểu chặt hơn và truy vấn tối ưu theo từng loại nhưng làm phân mảnh schema và khó phân tích xuyên loại",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này mô hình hóa một pipeline giám sát IoT với phân cấp rõ ràng từ tòa nhà xuống từng số đo cảm biến, cộng thêm một tầng cảnh báo.\n\n### Time-series ở quy mô lớn\n\nBảng `sensor_readings` có khối lượng lớn nhất. Mỗi cảm biến gửi số đo mỗi 30 giây sinh ra khoảng 2.880 dòng mỗi ngày. Với hàng trăm cảm biến, con số này thành hàng triệu dòng mỗi ngày. Schema được thiết kế để phân vùng theo thời gian trên `recorded_at`.\n\n### Kiến trúc cảnh báo\n\nQuy tắc cảnh báo định nghĩa ngưỡng (ví dụ nhiệt độ > 30C = cảnh báo). Khi một số đo vi phạm quy tắc, một dòng cảnh báo được tạo ra liên kết số đo cụ thể với quy tắc cụ thể. Tách quy tắc khỏi cảnh báo cho phép quản lý quy tắc mà không ảnh hưởng dữ liệu cảnh báo lịch sử.\n\n### Phát hiện khoảng trống\n\nPhân tích thời gian hoạt động của cảm biến dùng window function để tìm khoảng trống giữa các số đo liên tiếp. Khoảng trống > 5 phút cho thấy cảm biến đã mất kết nối hoặc pipeline dữ liệu gặp sự cố.",
+ "rules": {
+  "entities": [
+   {
+    "role": "buildings",
+    "description": "Tòa nhà thực tế đang được giám sát",
+    "nameHints": [
+     "buildings",
+     "building",
+     "facilities",
+     "sites",
+     "properties"
+    ],
+    "columns": [
+     "name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "zones",
+    "description": "Tầng, phòng hoặc khu vực trong tòa nhà",
+    "nameHints": [
+     "zones",
+     "zone",
+     "floors",
+     "rooms",
+     "areas",
+     "spaces"
+    ],
+    "columns": [
+     "zone_name"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "sensors",
+    "description": "Cảm biến IoT với loại và vị trí",
+    "nameHints": [
+     "sensors",
+     "sensor",
+     "devices",
+     "iot_devices",
+     "monitoring_devices"
+    ],
+    "columns": [
+     "sensor_type"
+    ],
+    "minForeignKeys": 1
+   },
+   {
+    "role": "sensor_readings",
+    "description": "Các điểm dữ liệu time-series của cảm biến",
+    "nameHints": [
+     "sensor_readings",
+     "readings",
+     "measurements",
+     "data_points",
+     "sensor_data"
+    ],
+    "columns": [
+     "value",
+     "recorded_at"
+    ],
+    "minForeignKeys": 1
+   }
+  ],
+  "relationships": [
+   {
+    "from": "zones",
+    "to": "buildings",
+    "cardinality": "N:1",
+    "description": "Mỗi khu vực thuộc về một tòa nhà"
+   },
+   {
+    "from": "sensors",
+    "to": "zones",
+    "cardinality": "N:1",
+    "description": "Mỗi cảm biến nằm trong một khu vực"
+   },
+   {
+    "from": "sensor_readings",
+    "to": "sensors",
+    "cardinality": "N:1",
+    "description": "Mỗi số đo đến từ một cảm biến"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "latest_reading_on_sensor",
+    "text": "Lưu số đo mới nhất trên bảng sensors thay vì truy vấn bảng readings",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "alert_rules",
+    "text": "Có bảng alert_rules với định nghĩa ngưỡng",
+    "points": 10
+   },
+   {
+    "id": "alerts_table",
+    "text": "Có bảng alerts liên kết số đo với các vi phạm quy tắc",
+    "points": 5
+   },
+   {
+    "id": "unit_of_measure",
+    "text": "Số đo cảm biến có đơn vị đo để hỗ trợ nhiều loại",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "buildings",
+    "columns": [
+     {
+      "name": "building_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "address",
+      "type": "STRING"
+     },
+     {
+      "name": "city",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "zones",
+    "columns": [
+     {
+      "name": "zone_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "building_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "buildings.building_id"
+     },
+     {
+      "name": "zone_name",
+      "type": "STRING"
+     },
+     {
+      "name": "floor_number",
+      "type": "INT"
+     },
+     {
+      "name": "zone_type",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "sensors",
+    "columns": [
+     {
+      "name": "sensor_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "zone_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "zones.zone_id"
+     },
+     {
+      "name": "sensor_type",
+      "type": "STRING"
+     },
+     {
+      "name": "model",
+      "type": "STRING"
+     },
+     {
+      "name": "installed_at",
+      "type": "DATE"
+     },
+     {
+      "name": "is_active",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "sensor_readings",
+    "columns": [
+     {
+      "name": "reading_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "sensor_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sensors.sensor_id"
+     },
+     {
+      "name": "value",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "unit",
+      "type": "STRING"
+     },
+     {
+      "name": "recorded_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "alert_rules",
+    "columns": [
+     {
+      "name": "rule_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "sensor_type",
+      "type": "STRING"
+     },
+     {
+      "name": "condition",
+      "type": "STRING"
+     },
+     {
+      "name": "threshold",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "severity",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "alerts",
+    "columns": [
+     {
+      "name": "alert_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "reading_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sensor_readings.reading_id"
+     },
+     {
+      "name": "rule_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "alert_rules.rule_id"
+     },
+     {
+      "name": "sensor_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "sensors.sensor_id"
+     },
+     {
+      "name": "triggered_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "acknowledged",
+      "type": "BOOLEAN"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "zones.building_id",
+    "to": "buildings.building_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sensors.zone_id",
+    "to": "zones.zone_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "sensor_readings.sensor_id",
+    "to": "sensors.sensor_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "alerts.reading_id",
+    "to": "sensor_readings.reading_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "alerts.rule_id",
+    "to": "alert_rules.rule_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "alerts.sensor_id",
+    "to": "sensors.sensor_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "IoT Sensor Data Pipeline",
+  "scenario": "## IoT Sensor Data Pipeline\n\nYou are designing the data model for a smart building management system. The building has hundreds of sensors monitoring temperature, humidity, air quality, and energy consumption across floors and rooms. Sensors emit readings every 30 seconds, and the operations team needs to detect anomalies, track trends, and generate energy efficiency reports.\n\nThe system ingests millions of readings daily. The schema must support both real-time alerting (recent readings) and historical trend analysis (monthly aggregates). Sensors occasionally go offline, and the team needs to detect gaps in coverage.\n\n### Requirements\n\n- Track **buildings** and **floors/zones** within them\n- Track **sensors** with type, location, and calibration metadata\n- Record **sensor readings** as immutable time-series events\n- Maintain **alert rules** that define thresholds per sensor type\n- Record **alerts** generated when readings violate thresholds\n\n### Business Questions This Schema Must Support\n\n1. Average temperature by floor over the last 7 days\n2. Sensors with the most anomalous readings\n3. Energy consumption trends by building per month\n4. Alert frequency by sensor type and zone\n5. Sensor uptime — gaps in readings longer than 5 minutes",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Nhiệt độ trung bình theo tầng trong 7 ngày qua",
-      "concepts": ["sensor_readings.value", "sensors.sensor_type", "sensors.zone_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Cảm biến có nhiều số đo bất thường nhất",
-      "concepts": ["alerts.sensor_id", "alerts.alert_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Xu hướng tiêu thụ năng lượng theo tòa nhà mỗi tháng",
-      "concepts": ["sensor_readings.value", "zones.building_id", "sensor_readings.recorded_at"]
-    },
-    {
-      "id": "bq4",
-      "text": "Tần suất cảnh báo theo loại cảm biến và khu vực",
-      "concepts": ["alerts.alert_rule_id", "sensors.sensor_type", "sensors.zone_id"]
-    },
-    {
-      "id": "bq5",
-      "text": "Thời gian hoạt động của cảm biến — khoảng trống số đo dài hơn 5 phút",
-      "concepts": ["sensor_readings.recorded_at", "sensor_readings.sensor_id"]
-    }
+   "Average temperature by floor over the last 7 days",
+   "Sensors with the most anomalous readings",
+   "Energy consumption trends by building per month",
+   "Alert frequency by sensor type and zone",
+   "Sensor uptime — gaps in readings longer than 5 minutes"
   ],
   "constraints": [
-    "Số đo cảm biến là dữ liệu time-series bất biến — không bao giờ cập nhật",
-    "Mỗi số đo có một giá trị số duy nhất kèm đơn vị đo",
-    "Quy tắc cảnh báo định nghĩa ngưỡng theo loại cảm biến (ví dụ nhiệt độ > 30C)",
-    "Cảnh báo được tạo từ số đo và liên kết ngược về cả số đo lẫn quy tắc"
+   "Sensor readings are immutable time-series data — never updated",
+   "Each reading has a single numeric value with a unit of measure",
+   "Alert rules define thresholds per sensor type (e.g., temperature > 30C)",
+   "Alerts are generated from readings and link back to both the reading and the rule"
   ],
   "hints": [
-    "Số đo cảm biến là dữ liệu time-series kinh điển — bất biến, chỉ ghi thêm, sắp theo timestamp.",
-    "Phân cấp là: tòa nhà → khu vực → cảm biến → số đo. Mỗi cấp thêm ngữ cảnh.",
-    "Quy tắc cảnh báo định nghĩa thế nào là bất thường. Cảnh báo được tạo khi số đo vi phạm quy tắc.",
-    "Khoảng trống hoạt động của cảm biến: dùng LAG(recorded_at) OVER (PARTITION BY sensor_id ORDER BY recorded_at) và tìm khoảng cách > 5 phút.",
-    "Với dữ liệu IoT khối lượng lớn, bảng readings sẽ lớn nhất cho tới giờ. Hãy thiết kế để dễ phân vùng theo recorded_at."
+   "Sensor readings are classic time-series data — immutable, append-only, ordered by timestamp.",
+   "The hierarchy is: buildings → zones → sensors → readings. Each level adds context.",
+   "Alert rules define what constitutes an anomaly. Alerts are generated when readings violate rules.",
+   "Sensor uptime gaps: use LAG(recorded_at) OVER (PARTITION BY sensor_id ORDER BY recorded_at) and look for gaps > 5 minutes.",
+   "For high-volume IoT data, the readings table will be the largest by far. Design it for partition-friendliness on recorded_at."
   ],
+  "editorial": "## Solution\n\nThis schema models an IoT monitoring pipeline with a clear hierarchy from buildings down to individual sensor readings, plus an alerting layer.\n\n### Time-Series at Scale\n\nThe `sensor_readings` table is the highest-volume table. Each sensor emitting readings every 30 seconds generates ~2,880 rows per day. With hundreds of sensors, this becomes millions of rows per day. The schema is designed for time-based partitioning on `recorded_at`.\n\n### Alerting Architecture\n\nAlert rules define thresholds (e.g., temperature > 30C = warning). When a reading violates a rule, an alert row is created linking the specific reading to the specific rule. This separation of rules from alerts enables rule management without affecting historical alert data.\n\n### Gap Detection\n\nSensor uptime analysis uses window functions to find gaps between consecutive readings. A gap > 5 minutes indicates the sensor was offline or the data pipeline had issues.",
   "alternatives": [
-    {
-      "name": "Tổng hợp theo khung thời gian",
-      "description": "Tổng hợp sẵn số đo theo khung 5 phút hoặc theo giờ để truy vấn xu hướng nhanh hơn",
-      "tradeoff": "Dashboard nhanh hơn rất nhiều nhưng mất độ chi tiết dưới khung để phát hiện bất thường",
-      "valid": true
-    },
-    {
-      "name": "Mỗi loại cảm biến một bảng rộng",
-      "description": "Tạo các bảng riêng temperature_readings, humidity_readings, v.v.",
-      "tradeoff": "Kiểu chặt hơn và truy vấn tối ưu theo từng loại nhưng làm phân mảnh schema và khó phân tích xuyên loại",
-      "valid": true
-    }
+   {
+    "name": "Time-Bucketed Aggregates",
+    "description": "Pre-aggregate readings into 5-minute or hourly buckets for faster trend queries",
+    "tradeoff": "Dramatically faster for dashboards but loses sub-bucket granularity for anomaly detection"
+   },
+   {
+    "name": "Wide Table per Sensor Type",
+    "description": "Create separate tables for temperature_readings, humidity_readings, etc.",
+    "tradeoff": "Stronger typing and optimized queries per type but fragments the schema and complicates cross-type analysis"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này mô hình hóa một pipeline giám sát IoT với phân cấp rõ ràng từ tòa nhà xuống từng số đo cảm biến, cộng thêm một tầng cảnh báo.\n\n### Time-series ở quy mô lớn\n\nBảng `sensor_readings` có khối lượng lớn nhất. Mỗi cảm biến gửi số đo mỗi 30 giây sinh ra khoảng 2.880 dòng mỗi ngày. Với hàng trăm cảm biến, con số này thành hàng triệu dòng mỗi ngày. Schema được thiết kế để phân vùng theo thời gian trên `recorded_at`.\n\n### Kiến trúc cảnh báo\n\nQuy tắc cảnh báo định nghĩa ngưỡng (ví dụ nhiệt độ > 30C = cảnh báo). Khi một số đo vi phạm quy tắc, một dòng cảnh báo được tạo ra liên kết số đo cụ thể với quy tắc cụ thể. Tách quy tắc khỏi cảnh báo cho phép quản lý quy tắc mà không ảnh hưởng dữ liệu cảnh báo lịch sử.\n\n### Phát hiện khoảng trống\n\nPhân tích thời gian hoạt động của cảm biến dùng window function để tìm khoảng trống giữa các số đo liên tiếp. Khoảng trống > 5 phút cho thấy cảm biến đã mất kết nối hoặc pipeline dữ liệu gặp sự cố.",
-  "rules": {
-    "entities": [
-      {
-        "role": "buildings",
-        "description": "Tòa nhà thực tế đang được giám sát",
-        "nameHints": ["buildings", "building", "facilities", "sites", "properties"],
-        "columns": ["name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "zones",
-        "description": "Tầng, phòng hoặc khu vực trong tòa nhà",
-        "nameHints": ["zones", "zone", "floors", "rooms", "areas", "spaces"],
-        "columns": ["zone_name"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "sensors",
-        "description": "Cảm biến IoT với loại và vị trí",
-        "nameHints": ["sensors", "sensor", "devices", "iot_devices", "monitoring_devices"],
-        "columns": ["sensor_type"],
-        "minForeignKeys": 1
-      },
-      {
-        "role": "sensor_readings",
-        "description": "Các điểm dữ liệu time-series của cảm biến",
-        "nameHints": ["sensor_readings", "readings", "measurements", "data_points", "sensor_data"],
-        "columns": ["value", "recorded_at"],
-        "minForeignKeys": 1
-      }
-    ],
-    "relationships": [
-      {
-        "from": "zones",
-        "to": "buildings",
-        "cardinality": "N:1",
-        "description": "Mỗi khu vực thuộc về một tòa nhà"
-      },
-      {
-        "from": "sensors",
-        "to": "zones",
-        "cardinality": "N:1",
-        "description": "Mỗi cảm biến nằm trong một khu vực"
-      },
-      {
-        "from": "sensor_readings",
-        "to": "sensors",
-        "cardinality": "N:1",
-        "description": "Mỗi số đo đến từ một cảm biến"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "latest_reading_on_sensor",
-        "text": "Lưu số đo mới nhất trên bảng sensors thay vì truy vấn bảng readings",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "alert_rules",
-        "text": "Có bảng alert_rules với định nghĩa ngưỡng",
-        "points": 10
-      },
-      {
-        "id": "alerts_table",
-        "text": "Có bảng alerts liên kết số đo với các vi phạm quy tắc",
-        "points": 5
-      },
-      {
-        "id": "unit_of_measure",
-        "text": "Số đo cảm biến có đơn vị đo để hỗ trợ nhiều loại",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "buildings",
-        "columns": [
-          {
-            "name": "building_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "address",
-            "type": "STRING"
-          },
-          {
-            "name": "city",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "zones",
-        "columns": [
-          {
-            "name": "zone_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "building_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "buildings.building_id"
-          },
-          {
-            "name": "zone_name",
-            "type": "STRING"
-          },
-          {
-            "name": "floor_number",
-            "type": "INT"
-          },
-          {
-            "name": "zone_type",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "sensors",
-        "columns": [
-          {
-            "name": "sensor_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "zone_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "zones.zone_id"
-          },
-          {
-            "name": "sensor_type",
-            "type": "STRING"
-          },
-          {
-            "name": "model",
-            "type": "STRING"
-          },
-          {
-            "name": "installed_at",
-            "type": "DATE"
-          },
-          {
-            "name": "is_active",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "sensor_readings",
-        "columns": [
-          {
-            "name": "reading_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "sensor_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sensors.sensor_id"
-          },
-          {
-            "name": "value",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "unit",
-            "type": "STRING"
-          },
-          {
-            "name": "recorded_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "alert_rules",
-        "columns": [
-          {
-            "name": "rule_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "sensor_type",
-            "type": "STRING"
-          },
-          {
-            "name": "condition",
-            "type": "STRING"
-          },
-          {
-            "name": "threshold",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "severity",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "alerts",
-        "columns": [
-          {
-            "name": "alert_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "reading_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sensor_readings.reading_id"
-          },
-          {
-            "name": "rule_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "alert_rules.rule_id"
-          },
-          {
-            "name": "sensor_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "sensors.sensor_id"
-          },
-          {
-            "name": "triggered_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "acknowledged",
-            "type": "BOOLEAN"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "zones.building_id",
-        "to": "buildings.building_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sensors.zone_id",
-        "to": "zones.zone_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "sensor_readings.sensor_id",
-        "to": "sensors.sensor_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "alerts.reading_id",
-        "to": "sensor_readings.reading_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "alerts.rule_id",
-        "to": "alert_rules.rule_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "alerts.sensor_id",
-        "to": "sensors.sensor_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "IoT Sensor Data Pipeline",
-    "scenario": "## IoT Sensor Data Pipeline\n\nYou are designing the data model for a smart building management system. The building has hundreds of sensors monitoring temperature, humidity, air quality, and energy consumption across floors and rooms. Sensors emit readings every 30 seconds, and the operations team needs to detect anomalies, track trends, and generate energy efficiency reports.\n\nThe system ingests millions of readings daily. The schema must support both real-time alerting (recent readings) and historical trend analysis (monthly aggregates). Sensors occasionally go offline, and the team needs to detect gaps in coverage.\n\n### Requirements\n\n- Track **buildings** and **floors/zones** within them\n- Track **sensors** with type, location, and calibration metadata\n- Record **sensor readings** as immutable time-series events\n- Maintain **alert rules** that define thresholds per sensor type\n- Record **alerts** generated when readings violate thresholds\n\n### Business Questions This Schema Must Support\n\n1. Average temperature by floor over the last 7 days\n2. Sensors with the most anomalous readings\n3. Energy consumption trends by building per month\n4. Alert frequency by sensor type and zone\n5. Sensor uptime — gaps in readings longer than 5 minutes",
-    "questions": [
-      "Average temperature by floor over the last 7 days",
-      "Sensors with the most anomalous readings",
-      "Energy consumption trends by building per month",
-      "Alert frequency by sensor type and zone",
-      "Sensor uptime — gaps in readings longer than 5 minutes"
-    ],
-    "constraints": [
-      "Sensor readings are immutable time-series data — never updated",
-      "Each reading has a single numeric value with a unit of measure",
-      "Alert rules define thresholds per sensor type (e.g., temperature > 30C)",
-      "Alerts are generated from readings and link back to both the reading and the rule"
-    ],
-    "hints": [
-      "Sensor readings are classic time-series data — immutable, append-only, ordered by timestamp.",
-      "The hierarchy is: buildings → zones → sensors → readings. Each level adds context.",
-      "Alert rules define what constitutes an anomaly. Alerts are generated when readings violate rules.",
-      "Sensor uptime gaps: use LAG(recorded_at) OVER (PARTITION BY sensor_id ORDER BY recorded_at) and look for gaps > 5 minutes.",
-      "For high-volume IoT data, the readings table will be the largest by far. Design it for partition-friendliness on recorded_at."
-    ],
-    "editorial": "## Solution\n\nThis schema models an IoT monitoring pipeline with a clear hierarchy from buildings down to individual sensor readings, plus an alerting layer.\n\n### Time-Series at Scale\n\nThe `sensor_readings` table is the highest-volume table. Each sensor emitting readings every 30 seconds generates ~2,880 rows per day. With hundreds of sensors, this becomes millions of rows per day. The schema is designed for time-based partitioning on `recorded_at`.\n\n### Alerting Architecture\n\nAlert rules define thresholds (e.g., temperature > 30C = warning). When a reading violates a rule, an alert row is created linking the specific reading to the specific rule. This separation of rules from alerts enables rule management without affecting historical alert data.\n\n### Gap Detection\n\nSensor uptime analysis uses window functions to find gaps between consecutive readings. A gap > 5 minutes indicates the sensor was offline or the data pipeline had issues.",
-    "alternatives": [
-      {
-        "name": "Time-Bucketed Aggregates",
-        "description": "Pre-aggregate readings into 5-minute or hourly buckets for faster trend queries",
-        "tradeoff": "Dramatically faster for dashboards but loses sub-bucket granularity for anomaly detection"
-      },
-      {
-        "name": "Wide Table per Sensor Type",
-        "description": "Create separate tables for temperature_readings, humidity_readings, etc.",
-        "tradeoff": "Stronger typing and optimized queries per type but fragments the schema and complicates cross-type analysis"
-      }
-    ]
-  }
+  "entities": [
+   "Physical buildings being monitored",
+   "Floors, rooms, or zones within buildings",
+   "IoT sensors with type and location",
+   "Time-series sensor data points"
+  ],
+  "relationships": [
+   "Each zone belongs to one building",
+   "Each sensor is in one zone",
+   "Each reading is from one sensor"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Storing the latest reading on the sensors table instead of querying readings"
+  ],
+  "bonus": [
+   "Includes an alert_rules table with threshold definitions",
+   "Includes an alerts table linking readings to rule violations",
+   "Sensor readings include unit of measure for multi-type support"
+  ]
+ }
 }

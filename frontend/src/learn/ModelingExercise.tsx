@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { PracticeStatusIcon } from "../content/PracticeStatusIcon";
+import { Verdict } from "../content/Verdict";
 import { useContentLang } from "../content/lang";
 import { Inline } from "./bits";
 import { type CanvasApi, type PlacedTable, SchemaCanvas, layout } from "./modeling/SchemaCanvas";
@@ -7,6 +8,7 @@ import {
   type ModelingExercise as Exercise,
   type Report,
   grade,
+  inLanguage,
   referenceTables,
   score,
 } from "./modeling/grade";
@@ -295,7 +297,14 @@ function saveDraft(slug: string, tables: PlacedTable[]) {
 function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
   const [tables, setTables] = useState<PlacedTable[]>(() => readDraft(exercise.slug));
   const [message, setMessage] = useState("");
-  const [report, setReport] = useState<{ report: Report; tables: PlacedTable[] } | null>(null);
+  // The tables last checked; the report is drawn from them in the brief's language, so
+  // switching VI | EN after a check rewords it without checking again.
+  const [checked, setChecked] = useState<PlacedTable[] | null>(null);
+  const worded = useMemo(() => inLanguage(exercise, lang), [exercise, lang]);
+  const report = useMemo(
+    () => (checked ? { report: grade(worded, checked), tables: checked } : null),
+    [worded, checked],
+  );
   const [open, setOpen] = useState(true);
   const [briefOpen, setBriefOpen] = useState(true);
   const api = useRef<CanvasApi | null>(null);
@@ -329,13 +338,13 @@ function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
   }, [report, stale]);
 
   function check() {
-    setReport({ report: grade(exercise, tables), tables });
+    setChecked(tables);
     setOpen(true);
   }
   function clearAll() {
     if (tables.length && !window.confirm("Delete every table of this draft?")) return;
     change([], "The draft is empty.");
-    setReport(null);
+    setChecked(null);
   }
   const passed = report ? score(report.report) : null;
   const links = tables.reduce((n, t) => n + t.columns.filter((c) => c.ref).length, 0);
@@ -452,9 +461,10 @@ function Workspace({ exercise, lang }: { exercise: Exercise; lang: Lang }) {
                 onClick={() => setOpen(!open)}
               >
                 <span>Results</span>
-                <strong className={passed.passed === passed.total ? "all" : undefined}>
-                  {passed.passed}/{passed.total} passed
-                </strong>
+                <Verdict
+                  status={passed.passed === passed.total ? "correct" : "incorrect"}
+                  label={`${passed.passed}/${passed.total} passed`}
+                />
                 {stale && <em>The diagram changed. Check again.</em>}
                 <span className="mw-results-toggle">{open ? "Hide" : "Show"}</span>
               </button>

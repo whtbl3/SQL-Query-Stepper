@@ -1,350 +1,413 @@
 {
-  "slug": "event-payment-ledger",
-  "title": "Event log giao dịch thanh toán",
-  "level": "Medium",
-  "topic": "Event",
-  "domain": "fintech",
-  "summary": "Thiết kế lịch sử giao dịch có thể audit và replay an toàn.",
-  "points": [
-    "Phân biệt transaction và event",
-    "Xử lý idempotency key",
-    "Đảm bảo traceability và trạng thái cuối"
+ "slug": "event-payment-ledger",
+ "title": "Event log giao dịch thanh toán",
+ "level": "Medium",
+ "topic": "Event",
+ "domain": "fintech",
+ "summary": "Thiết kế lịch sử giao dịch có thể audit và replay an toàn.",
+ "points": [
+  "Phân biệt transaction và event",
+  "Xử lý idempotency key",
+  "Đảm bảo traceability và trạng thái cuối"
+ ],
+ "scenario": "## Event log giao dịch thanh toán\n\nBạn đang thiết kế event log cho một nền tảng xử lý thanh toán. Mỗi khoản thanh toán đi qua một vòng đời: initiated → authorized → captured → settled (hoặc failed/refunded ở các giai đoạn khác nhau). Mỗi lần chuyển trạng thái là một sự kiện bất biến. Hệ thống phải hỗ trợ phát lại sự kiện để debug, đối soát và kiểm toán.\n\nNền tảng xử lý thanh toán giữa merchant và khách hàng. Mỗi khoản thanh toán có vòng đời sinh ra nhiều sự kiện. Đội tài chính cần đối soát thời gian thực, còn đội vận hành cần theo dõi tỷ lệ lỗi và thời gian xử lý ở từng giai đoạn.\n\n### Yêu cầu\n\n- Theo dõi **merchant** và **khách hàng** là các bên tham gia thanh toán\n- Theo dõi **khoản thanh toán** như thực thể với payment ID ổn định\n- Ghi **sự kiện thanh toán** như các lần chuyển trạng thái bất biến kèm timestamp\n- Mỗi sự kiện ghi lại thay đổi trạng thái, số tiền và chi tiết lỗi (nếu có)\n- Hỗ trợ dựng lại trạng thái thanh toán tại bất kỳ thời điểm nào bằng cách phát lại sự kiện\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ thanh toán thành công theo merchant\n2. Thời gian trung bình từ authorization đến settlement\n3. Lý do lỗi phổ biến nhất theo phương thức thanh toán\n4. Số lượng và giá trị settlement hằng ngày\n5. Khoản thanh toán bị kẹt ở một trạng thái hơn 24 giờ",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Tỷ lệ thanh toán thành công theo merchant",
+   "concepts": [
+    "payment_events.event_type",
+    "payments.merchant_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Thời gian trung bình từ authorization đến settlement",
+   "concepts": [
+    "payment_events.event_type",
+    "payment_events.created_at"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Lý do lỗi phổ biến nhất theo phương thức thanh toán",
+   "concepts": [
+    "payment_events.error_code",
+    "payments.payment_method"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Số lượng và giá trị settlement hằng ngày",
+   "concepts": [
+    "payment_events.event_type",
+    "payment_events.amount",
+    "payment_events.created_at"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Khoản thanh toán kẹt ở một trạng thái hơn 24 giờ",
+   "concepts": [
+    "payment_events.event_type",
+    "payment_events.created_at"
+   ]
+  }
+ ],
+ "constraints": [
+  "Sự kiện thanh toán là bất biến — chỉ ghi thêm, không bao giờ cập nhật hay xóa",
+  "Mỗi sự kiện ghi lần chuyển trạng thái, không phải trạng thái hiện tại",
+  "Trạng thái thanh toán hiện tại được suy ra từ sự kiện mới nhất",
+  "Sự kiện phải có đủ ngữ cảnh để phát lại toàn bộ mà không cần tra cứu bên ngoài"
+ ],
+ "hints": [
+  "Sự kiện thanh toán là nguồn sự thật. Trạng thái hiện tại của một khoản thanh toán là sự kiện mới nhất.",
+  "Mỗi event_type biểu diễn một lần chuyển trạng thái: initiated, authorized, captured, settled, failed, refunded.",
+  "Số tiền trên sự kiện hỗ trợ thao tác một phần — khoản thanh toán $100 có thể có sự kiện hoàn tiền một phần $40.",
+  "Thời gian xử lý = chênh lệch thời gian giữa các sự kiện liên tiếp (ví dụ authorized_at - initiated_at).",
+  "Thanh toán bị kẹt: tìm sự kiện mới nhất của mỗi khoản thanh toán và kiểm tra xem nó có cũ hơn 24 giờ và chưa ở trạng thái kết thúc hay không."
+ ],
+ "alternatives": [
+  {
+   "name": "Cột trạng thái thay cho sự kiện",
+   "description": "Lưu current_status trên payments và cập nhật nó khi thanh toán tiến triển",
+   "tradeoff": "Mất lịch sử vòng đời, khiến đối soát và debug trở nên bất khả thi",
+   "valid": false
+  },
+  {
+   "name": "Event sourcing thuần",
+   "description": "Bỏ hẳn bảng payments và suy ra mọi thứ từ sự kiện",
+   "tradeoff": "Event sourcing thuần túy nhưng cần projection cho cả truy vấn cơ bản như 'tìm thanh toán theo ID'",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này tách thực thể thanh toán (định danh ổn định) khỏi các sự kiện vòng đời của nó (log bất biến), theo mẫu event sourcing.\n\n### Thực thể và sự kiện\n\nBảng `payments` giữ định danh của khoản thanh toán: ai trả cho ai, bao nhiêu, bằng phương thức gì. Bảng `payment_events` ghi lại mọi lần chuyển trạng thái. Trạng thái hiện tại = sự kiện mới nhất. Tính hai mặt này cho bạn cả tra cứu thực thể nhanh lẫn lịch sử đầy đủ.\n\n### Trạng thái suy ra từ sự kiện\n\nĐể tìm trạng thái hiện tại của một khoản thanh toán: `SELECT event_type FROM payment_events WHERE payment_id = ? ORDER BY created_at DESC LIMIT 1`. Để dựng lại toàn bộ vòng đời: truy vấn mọi sự kiện của khoản thanh toán sắp theo created_at.\n\n### Phân tích thời gian xử lý\n\nThời gian giữa các giai đoạn dùng window function: `LAG(created_at) OVER (PARTITION BY payment_id ORDER BY created_at)` tính khoảng thời gian giữa các sự kiện liên tiếp.",
+ "rules": {
+  "entities": [
+   {
+    "role": "merchants",
+    "description": "Doanh nghiệp nhận thanh toán",
+    "nameHints": [
+     "merchants",
+     "merchant",
+     "sellers",
+     "vendors",
+     "businesses"
+    ],
+    "columns": [
+     "name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "customers",
+    "description": "Người gửi thanh toán",
+    "nameHints": [
+     "customers",
+     "customer",
+     "buyers",
+     "payers",
+     "users"
+    ],
+    "columns": [
+     "name",
+     "email"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "payments",
+    "description": "Thực thể thanh toán với ID ổn định",
+    "nameHints": [
+     "payments",
+     "payment",
+     "transactions",
+     "payment_records",
+     "charges"
+    ],
+    "columns": [
+     "amount",
+     "payment_method"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "payment_events",
+    "description": "Sự kiện vòng đời thanh toán bất biến",
+    "nameHints": [
+     "payment_events",
+     "payment_event",
+     "payment_log",
+     "payment_history",
+     "transaction_events"
+    ],
+    "columns": [
+     "event_type",
+     "created_at"
+    ],
+    "minForeignKeys": 1
+   }
   ],
-  "scenario": "## Event log giao dịch thanh toán\n\nBạn đang thiết kế event log cho một nền tảng xử lý thanh toán. Mỗi khoản thanh toán đi qua một vòng đời: initiated → authorized → captured → settled (hoặc failed/refunded ở các giai đoạn khác nhau). Mỗi lần chuyển trạng thái là một sự kiện bất biến. Hệ thống phải hỗ trợ phát lại sự kiện để debug, đối soát và kiểm toán.\n\nNền tảng xử lý thanh toán giữa merchant và khách hàng. Mỗi khoản thanh toán có vòng đời sinh ra nhiều sự kiện. Đội tài chính cần đối soát thời gian thực, còn đội vận hành cần theo dõi tỷ lệ lỗi và thời gian xử lý ở từng giai đoạn.\n\n### Yêu cầu\n\n- Theo dõi **merchant** và **khách hàng** là các bên tham gia thanh toán\n- Theo dõi **khoản thanh toán** như thực thể với payment ID ổn định\n- Ghi **sự kiện thanh toán** như các lần chuyển trạng thái bất biến kèm timestamp\n- Mỗi sự kiện ghi lại thay đổi trạng thái, số tiền và chi tiết lỗi (nếu có)\n- Hỗ trợ dựng lại trạng thái thanh toán tại bất kỳ thời điểm nào bằng cách phát lại sự kiện\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ thanh toán thành công theo merchant\n2. Thời gian trung bình từ authorization đến settlement\n3. Lý do lỗi phổ biến nhất theo phương thức thanh toán\n4. Số lượng và giá trị settlement hằng ngày\n5. Khoản thanh toán bị kẹt ở một trạng thái hơn 24 giờ",
+  "relationships": [
+   {
+    "from": "payments",
+    "to": "merchants",
+    "cardinality": "N:1",
+    "description": "Mỗi khoản thanh toán là cho một merchant"
+   },
+   {
+    "from": "payments",
+    "to": "customers",
+    "cardinality": "N:1",
+    "description": "Mỗi khoản thanh toán là từ một khách hàng"
+   },
+   {
+    "from": "payment_events",
+    "to": "payments",
+    "cardinality": "N:1",
+    "description": "Mỗi sự kiện thuộc về một khoản thanh toán"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "mutable_status",
+    "text": "Cập nhật cột trạng thái trên payments thay vì ghi thêm sự kiện",
+    "severity": "warning"
+   },
+   {
+    "id": "no_event_type",
+    "text": "Sự kiện phải có event_type để xác định lần chuyển trạng thái",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "error_code",
+    "text": "Sự kiện thanh toán có error_code và error_message cho các lần chuyển thất bại",
+    "points": 5
+   },
+   {
+    "id": "amount_on_event",
+    "text": "Sự kiện có số tiền cho capture một phần và hoàn tiền một phần",
+    "points": 5
+   },
+   {
+    "id": "idempotency_key",
+    "text": "Payments có idempotency_key để retry an toàn",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "merchants",
+    "columns": [
+     {
+      "name": "merchant_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "customers",
+    "columns": [
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "payments",
+    "columns": [
+     {
+      "name": "payment_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "merchant_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "merchants.merchant_id"
+     },
+     {
+      "name": "customer_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "customers.customer_id"
+     },
+     {
+      "name": "amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "currency",
+      "type": "STRING"
+     },
+     {
+      "name": "payment_method",
+      "type": "STRING"
+     },
+     {
+      "name": "idempotency_key",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "payment_events",
+    "columns": [
+     {
+      "name": "event_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "payment_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "payments.payment_id"
+     },
+     {
+      "name": "event_type",
+      "type": "STRING"
+     },
+     {
+      "name": "amount",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "error_code",
+      "type": "STRING"
+     },
+     {
+      "name": "error_message",
+      "type": "STRING"
+     },
+     {
+      "name": "metadata",
+      "type": "STRING"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "payments.merchant_id",
+    "to": "merchants.merchant_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "payments.customer_id",
+    "to": "customers.customer_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "payment_events.payment_id",
+    "to": "payments.payment_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Payment Transaction Event Log",
+  "scenario": "## Payment Transaction Event Log\n\nYou are designing the event log for a payment processing platform. Every payment goes through a lifecycle: initiated → authorized → captured → settled (or failed/refunded at various stages). Each state transition is an immutable event. The system must support event replay for debugging, reconciliation, and audit.\n\nThe platform processes payments between merchants and customers. Each payment has a lifecycle that generates multiple events. The finance team needs real-time reconciliation, while operations needs to track failure rates and processing times at each stage.\n\n### Requirements\n\n- Track **merchants** and **customers** as payment participants\n- Track **payments** as entities with a stable payment ID\n- Record **payment events** as immutable state transitions with timestamps\n- Each event captures the state change, amount, and any error details\n- Support reconstructing payment state at any point in time via event replay\n\n### Business Questions This Schema Must Support\n\n1. Payment success rate by merchant\n2. Average time between authorization and settlement\n3. Most common failure reasons by payment method\n4. Daily settlement volume and value\n5. Payments stuck in a specific state for more than 24 hours",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Tỷ lệ thanh toán thành công theo merchant",
-      "concepts": ["payment_events.event_type", "payments.merchant_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Thời gian trung bình từ authorization đến settlement",
-      "concepts": ["payment_events.event_type", "payment_events.created_at"]
-    },
-    {
-      "id": "bq3",
-      "text": "Lý do lỗi phổ biến nhất theo phương thức thanh toán",
-      "concepts": ["payment_events.error_code", "payments.payment_method"]
-    },
-    {
-      "id": "bq4",
-      "text": "Số lượng và giá trị settlement hằng ngày",
-      "concepts": [
-        "payment_events.event_type",
-        "payment_events.amount",
-        "payment_events.created_at"
-      ]
-    },
-    {
-      "id": "bq5",
-      "text": "Khoản thanh toán kẹt ở một trạng thái hơn 24 giờ",
-      "concepts": ["payment_events.event_type", "payment_events.created_at"]
-    }
+   "Payment success rate by merchant",
+   "Average time between authorization and settlement",
+   "Most common failure reasons by payment method",
+   "Daily settlement volume and value",
+   "Payments stuck in a state for more than 24 hours"
   ],
   "constraints": [
-    "Sự kiện thanh toán là bất biến — chỉ ghi thêm, không bao giờ cập nhật hay xóa",
-    "Mỗi sự kiện ghi lần chuyển trạng thái, không phải trạng thái hiện tại",
-    "Trạng thái thanh toán hiện tại được suy ra từ sự kiện mới nhất",
-    "Sự kiện phải có đủ ngữ cảnh để phát lại toàn bộ mà không cần tra cứu bên ngoài"
+   "Payment events are immutable — append only, never updated or deleted",
+   "Each event records the state transition, not the current state",
+   "Current payment state is derived from the latest event",
+   "Events must include enough context for full replay without external lookups"
   ],
   "hints": [
-    "Sự kiện thanh toán là nguồn sự thật. Trạng thái hiện tại của một khoản thanh toán là sự kiện mới nhất.",
-    "Mỗi event_type biểu diễn một lần chuyển trạng thái: initiated, authorized, captured, settled, failed, refunded.",
-    "Số tiền trên sự kiện hỗ trợ thao tác một phần — khoản thanh toán $100 có thể có sự kiện hoàn tiền một phần $40.",
-    "Thời gian xử lý = chênh lệch thời gian giữa các sự kiện liên tiếp (ví dụ authorized_at - initiated_at).",
-    "Thanh toán bị kẹt: tìm sự kiện mới nhất của mỗi khoản thanh toán và kiểm tra xem nó có cũ hơn 24 giờ và chưa ở trạng thái kết thúc hay không."
+   "Payment events are the source of truth. The current state of a payment is the latest event.",
+   "Each event_type represents a state transition: initiated, authorized, captured, settled, failed, refunded.",
+   "Amount on events supports partial operations — a $100 payment might have a $40 partial refund event.",
+   "Processing time = time difference between consecutive events (e.g., authorized_at - initiated_at).",
+   "Stuck payments: find the latest event per payment and check if it's older than 24 hours and not in a terminal state."
   ],
+  "editorial": "## Solution\n\nThis schema separates the payment entity (stable identity) from its lifecycle events (immutable log), following the event sourcing pattern.\n\n### Entity vs. Events\n\nThe `payments` table holds the payment identity: who's paying whom, how much, by what method. The `payment_events` table records every state transition. Current state = latest event. This duality gives you both fast entity lookups and full history.\n\n### Event-Derived State\n\nTo find the current state of a payment: `SELECT event_type FROM payment_events WHERE payment_id = ? ORDER BY created_at DESC LIMIT 1`. To reconstruct the full lifecycle: query all events for a payment ordered by created_at.\n\n### Processing Time Analysis\n\nLead time between stages uses window functions: `LAG(created_at) OVER (PARTITION BY payment_id ORDER BY created_at)` computes the time between consecutive events.",
   "alternatives": [
-    {
-      "name": "Cột trạng thái thay cho sự kiện",
-      "description": "Lưu current_status trên payments và cập nhật nó khi thanh toán tiến triển",
-      "tradeoff": "Mất lịch sử vòng đời, khiến đối soát và debug trở nên bất khả thi",
-      "valid": false
-    },
-    {
-      "name": "Event sourcing thuần",
-      "description": "Bỏ hẳn bảng payments và suy ra mọi thứ từ sự kiện",
-      "tradeoff": "Event sourcing thuần túy nhưng cần projection cho cả truy vấn cơ bản như 'tìm thanh toán theo ID'",
-      "valid": true
-    }
+   {
+    "name": "Status Column Instead of Events",
+    "description": "Store current_status on payments and update it as the payment progresses",
+    "tradeoff": "Loses lifecycle history, making reconciliation and debugging impossible"
+   },
+   {
+    "name": "Pure Event Sourcing",
+    "description": "Eliminate the payments table entirely and derive everything from events",
+    "tradeoff": "Purist event sourcing but requires projection for basic queries like 'find payment by ID'"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này tách thực thể thanh toán (định danh ổn định) khỏi các sự kiện vòng đời của nó (log bất biến), theo mẫu event sourcing.\n\n### Thực thể và sự kiện\n\nBảng `payments` giữ định danh của khoản thanh toán: ai trả cho ai, bao nhiêu, bằng phương thức gì. Bảng `payment_events` ghi lại mọi lần chuyển trạng thái. Trạng thái hiện tại = sự kiện mới nhất. Tính hai mặt này cho bạn cả tra cứu thực thể nhanh lẫn lịch sử đầy đủ.\n\n### Trạng thái suy ra từ sự kiện\n\nĐể tìm trạng thái hiện tại của một khoản thanh toán: `SELECT event_type FROM payment_events WHERE payment_id = ? ORDER BY created_at DESC LIMIT 1`. Để dựng lại toàn bộ vòng đời: truy vấn mọi sự kiện của khoản thanh toán sắp theo created_at.\n\n### Phân tích thời gian xử lý\n\nThời gian giữa các giai đoạn dùng window function: `LAG(created_at) OVER (PARTITION BY payment_id ORDER BY created_at)` tính khoảng thời gian giữa các sự kiện liên tiếp.",
-  "rules": {
-    "entities": [
-      {
-        "role": "merchants",
-        "description": "Doanh nghiệp nhận thanh toán",
-        "nameHints": ["merchants", "merchant", "sellers", "vendors", "businesses"],
-        "columns": ["name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "customers",
-        "description": "Người gửi thanh toán",
-        "nameHints": ["customers", "customer", "buyers", "payers", "users"],
-        "columns": ["name", "email"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "payments",
-        "description": "Thực thể thanh toán với ID ổn định",
-        "nameHints": ["payments", "payment", "transactions", "payment_records", "charges"],
-        "columns": ["amount", "payment_method"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "payment_events",
-        "description": "Sự kiện vòng đời thanh toán bất biến",
-        "nameHints": [
-          "payment_events",
-          "payment_event",
-          "payment_log",
-          "payment_history",
-          "transaction_events"
-        ],
-        "columns": ["event_type", "created_at"],
-        "minForeignKeys": 1
-      }
-    ],
-    "relationships": [
-      {
-        "from": "payments",
-        "to": "merchants",
-        "cardinality": "N:1",
-        "description": "Mỗi khoản thanh toán là cho một merchant"
-      },
-      {
-        "from": "payments",
-        "to": "customers",
-        "cardinality": "N:1",
-        "description": "Mỗi khoản thanh toán là từ một khách hàng"
-      },
-      {
-        "from": "payment_events",
-        "to": "payments",
-        "cardinality": "N:1",
-        "description": "Mỗi sự kiện thuộc về một khoản thanh toán"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "mutable_status",
-        "text": "Cập nhật cột trạng thái trên payments thay vì ghi thêm sự kiện",
-        "severity": "warning"
-      },
-      {
-        "id": "no_event_type",
-        "text": "Sự kiện phải có event_type để xác định lần chuyển trạng thái",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "error_code",
-        "text": "Sự kiện thanh toán có error_code và error_message cho các lần chuyển thất bại",
-        "points": 5
-      },
-      {
-        "id": "amount_on_event",
-        "text": "Sự kiện có số tiền cho capture một phần và hoàn tiền một phần",
-        "points": 5
-      },
-      {
-        "id": "idempotency_key",
-        "text": "Payments có idempotency_key để retry an toàn",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "merchants",
-        "columns": [
-          {
-            "name": "merchant_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "customers",
-        "columns": [
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "payments",
-        "columns": [
-          {
-            "name": "payment_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "merchant_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "merchants.merchant_id"
-          },
-          {
-            "name": "customer_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "customers.customer_id"
-          },
-          {
-            "name": "amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "currency",
-            "type": "STRING"
-          },
-          {
-            "name": "payment_method",
-            "type": "STRING"
-          },
-          {
-            "name": "idempotency_key",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "payment_events",
-        "columns": [
-          {
-            "name": "event_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "payment_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "payments.payment_id"
-          },
-          {
-            "name": "event_type",
-            "type": "STRING"
-          },
-          {
-            "name": "amount",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "error_code",
-            "type": "STRING"
-          },
-          {
-            "name": "error_message",
-            "type": "STRING"
-          },
-          {
-            "name": "metadata",
-            "type": "STRING"
-          },
-          {
-            "name": "created_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "payments.merchant_id",
-        "to": "merchants.merchant_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "payments.customer_id",
-        "to": "customers.customer_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "payment_events.payment_id",
-        "to": "payments.payment_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Payment Transaction Event Log",
-    "scenario": "## Payment Transaction Event Log\n\nYou are designing the event log for a payment processing platform. Every payment goes through a lifecycle: initiated → authorized → captured → settled (or failed/refunded at various stages). Each state transition is an immutable event. The system must support event replay for debugging, reconciliation, and audit.\n\nThe platform processes payments between merchants and customers. Each payment has a lifecycle that generates multiple events. The finance team needs real-time reconciliation, while operations needs to track failure rates and processing times at each stage.\n\n### Requirements\n\n- Track **merchants** and **customers** as payment participants\n- Track **payments** as entities with a stable payment ID\n- Record **payment events** as immutable state transitions with timestamps\n- Each event captures the state change, amount, and any error details\n- Support reconstructing payment state at any point in time via event replay\n\n### Business Questions This Schema Must Support\n\n1. Payment success rate by merchant\n2. Average time between authorization and settlement\n3. Most common failure reasons by payment method\n4. Daily settlement volume and value\n5. Payments stuck in a specific state for more than 24 hours",
-    "questions": [
-      "Payment success rate by merchant",
-      "Average time between authorization and settlement",
-      "Most common failure reasons by payment method",
-      "Daily settlement volume and value",
-      "Payments stuck in a state for more than 24 hours"
-    ],
-    "constraints": [
-      "Payment events are immutable — append only, never updated or deleted",
-      "Each event records the state transition, not the current state",
-      "Current payment state is derived from the latest event",
-      "Events must include enough context for full replay without external lookups"
-    ],
-    "hints": [
-      "Payment events are the source of truth. The current state of a payment is the latest event.",
-      "Each event_type represents a state transition: initiated, authorized, captured, settled, failed, refunded.",
-      "Amount on events supports partial operations — a $100 payment might have a $40 partial refund event.",
-      "Processing time = time difference between consecutive events (e.g., authorized_at - initiated_at).",
-      "Stuck payments: find the latest event per payment and check if it's older than 24 hours and not in a terminal state."
-    ],
-    "editorial": "## Solution\n\nThis schema separates the payment entity (stable identity) from its lifecycle events (immutable log), following the event sourcing pattern.\n\n### Entity vs. Events\n\nThe `payments` table holds the payment identity: who's paying whom, how much, by what method. The `payment_events` table records every state transition. Current state = latest event. This duality gives you both fast entity lookups and full history.\n\n### Event-Derived State\n\nTo find the current state of a payment: `SELECT event_type FROM payment_events WHERE payment_id = ? ORDER BY created_at DESC LIMIT 1`. To reconstruct the full lifecycle: query all events for a payment ordered by created_at.\n\n### Processing Time Analysis\n\nLead time between stages uses window functions: `LAG(created_at) OVER (PARTITION BY payment_id ORDER BY created_at)` computes the time between consecutive events.",
-    "alternatives": [
-      {
-        "name": "Status Column Instead of Events",
-        "description": "Store current_status on payments and update it as the payment progresses",
-        "tradeoff": "Loses lifecycle history, making reconciliation and debugging impossible"
-      },
-      {
-        "name": "Pure Event Sourcing",
-        "description": "Eliminate the payments table entirely and derive everything from events",
-        "tradeoff": "Purist event sourcing but requires projection for basic queries like 'find payment by ID'"
-      }
-    ]
-  }
+  "entities": [
+   "Businesses accepting payments",
+   "Payment senders",
+   "Payment entities with stable IDs",
+   "Immutable payment lifecycle events"
+  ],
+  "relationships": [
+   "Each payment is to one merchant",
+   "Each payment is from one customer",
+   "Each event belongs to one payment"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Updating a status column on payments instead of appending events",
+   "Events must include event_type to identify the state transition"
+  ],
+  "bonus": [
+   "Payment events include error_code and error_message for failed transitions",
+   "Events include amount for partial captures and partial refunds",
+   "Payments include idempotency_key for retry safety"
+  ]
+ }
 }

@@ -1,413 +1,468 @@
 {
-  "slug": "dim-supply-chain",
-  "title": "Theo dõi lô hàng chuỗi cung ứng",
-  "level": "Medium",
-  "topic": "Dimensional",
-  "domain": "logistics",
-  "summary": "Dựng star schema cho lô hàng với role-playing dimension cơ sở đi/đến để đo tỷ lệ giao đúng hạn và thời gian vận chuyển.",
-  "points": [],
-  "scenario": "## Theo dõi lô hàng chuỗi cung ứng\n\nBạn đang thiết kế analytics warehouse cho một công ty logistics toàn cầu quản lý lô hàng giữa kho, trung tâm phân phối và cửa hàng bán lẻ. Đội vận hành cần giám sát khối lượng lô hàng, thời gian vận chuyển và tỷ lệ giao đúng hạn trên toàn mạng lưới.\n\nCông ty xử lý hàng chục nghìn lô hàng mỗi ngày qua nhiều phương thức vận tải (xe tải, đường sắt, hàng không, đường biển). Mỗi lô hàng chuyển hàng hóa từ một cơ sở xuất phát tới một cơ sở đích, mang khối lượng và giá trị cụ thể. Giao trễ sẽ kích hoạt điều khoản phạt trong hợp đồng với khách hàng, nên hiệu suất đúng hạn là KPI then chốt.\n\n### Yêu cầu\n\n- Một **fact table** cho lô hàng, ghi khối lượng, giá trị, thời gian vận chuyển thực tế và ước tính\n- Các **bảng dimension** cho cơ sở xuất phát/đích, hãng vận chuyển, sản phẩm và ngày\n- Theo dõi phương thức vận tải (xe tải, đường sắt, hàng không, đường biển) cho mỗi lô hàng\n- Hỗ trợ phân tích giao đúng hạn và giao trễ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ giao đúng hạn theo hãng vận chuyển mỗi tháng\n2. Thời gian vận chuyển trung bình theo phương thức vận tải và tuyến\n3. Khối lượng và giá trị lô hàng theo cơ sở xuất phát\n4. Chi phí mỗi kilogram theo hãng vận chuyển và phương thức\n5. Xu hướng giao trễ theo khu vực đích",
+ "slug": "dim-supply-chain",
+ "title": "Theo dõi lô hàng chuỗi cung ứng",
+ "level": "Medium",
+ "topic": "Dimensional",
+ "domain": "logistics",
+ "summary": "Dựng star schema cho lô hàng với role-playing dimension cơ sở đi/đến để đo tỷ lệ giao đúng hạn và thời gian vận chuyển.",
+ "points": [],
+ "scenario": "## Theo dõi lô hàng chuỗi cung ứng\n\nBạn đang thiết kế analytics warehouse cho một công ty logistics toàn cầu quản lý lô hàng giữa kho, trung tâm phân phối và cửa hàng bán lẻ. Đội vận hành cần giám sát khối lượng lô hàng, thời gian vận chuyển và tỷ lệ giao đúng hạn trên toàn mạng lưới.\n\nCông ty xử lý hàng chục nghìn lô hàng mỗi ngày qua nhiều phương thức vận tải (xe tải, đường sắt, hàng không, đường biển). Mỗi lô hàng chuyển hàng hóa từ một cơ sở xuất phát tới một cơ sở đích, mang khối lượng và giá trị cụ thể. Giao trễ sẽ kích hoạt điều khoản phạt trong hợp đồng với khách hàng, nên hiệu suất đúng hạn là KPI then chốt.\n\n### Yêu cầu\n\n- Một **fact table** cho lô hàng, ghi khối lượng, giá trị, thời gian vận chuyển thực tế và ước tính\n- Các **bảng dimension** cho cơ sở xuất phát/đích, hãng vận chuyển, sản phẩm và ngày\n- Theo dõi phương thức vận tải (xe tải, đường sắt, hàng không, đường biển) cho mỗi lô hàng\n- Hỗ trợ phân tích giao đúng hạn và giao trễ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ giao đúng hạn theo hãng vận chuyển mỗi tháng\n2. Thời gian vận chuyển trung bình theo phương thức vận tải và tuyến\n3. Khối lượng và giá trị lô hàng theo cơ sở xuất phát\n4. Chi phí mỗi kilogram theo hãng vận chuyển và phương thức\n5. Xu hướng giao trễ theo khu vực đích",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Tỷ lệ giao đúng hạn theo hãng vận chuyển mỗi tháng",
+   "concepts": [
+    "fact_shipments.is_on_time",
+    "dim_carriers.carrier_name",
+    "dim_dates.month"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Thời gian vận chuyển trung bình theo phương thức và tuyến",
+   "concepts": [
+    "fact_shipments.actual_transit_days",
+    "fact_shipments.transport_mode"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Khối lượng và giá trị lô hàng theo cơ sở xuất phát",
+   "concepts": [
+    "fact_shipments.weight_kg",
+    "fact_shipments.shipment_value",
+    "dim_facilities.facility_name"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Chi phí mỗi kilogram theo hãng vận chuyển và phương thức",
+   "concepts": [
+    "fact_shipments.shipping_cost",
+    "fact_shipments.weight_kg",
+    "dim_carriers.carrier_name"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Xu hướng giao trễ theo khu vực đích",
+   "concepts": [
+    "fact_shipments.is_on_time",
+    "dim_facilities.region"
+   ]
+  }
+ ],
+ "constraints": [
+  "Lô hàng tham chiếu hai cơ sở — xuất phát và đích — từ cùng một dimension",
+  "Thời gian vận chuyển phải ghi cả ước tính lẫn thực tế để phân tích SLA",
+  "Phương thức vận tải là degenerate dimension trên fact table"
+ ],
+ "hints": [
+  "Giống bài gọi xe, fact table có HAI khóa ngoại tới cùng một dimension cơ sở — xuất phát và đích.",
+  "is_on_time có thể suy ra bằng cách so sánh actual_transit_days với estimated_transit_days.",
+  "Phương thức vận tải (xe tải, đường sắt, hàng không, đường biển) là degenerate dimension — nó không có thuộc tính nào ngoài tên phương thức.",
+  "Cân nhắc lô hàng nhiều chặng — mỗi chặng có dòng fact riêng không?",
+  "Khối lượng và giá trị là measure cộng dồn được, còn thời gian vận chuyển thì không — không thể cộng thời gian vận chuyển giữa các lô hàng."
+ ],
+ "alternatives": [
+  {
+   "name": "Tách dimension xuất phát và đích",
+   "description": "Tạo dim_origins và dim_destinations thay vì dùng lại một dim_facilities với hai FK",
+   "tradeoff": "Ngữ nghĩa rõ hơn nhưng lặp dữ liệu cơ sở và không phân tích cơ sở thống nhất được",
+   "valid": true
+  },
+  {
+   "name": "Dimension tuyến",
+   "description": "Tạo bảng dim_routes với các cặp xuất phát–đích là tuyến định nghĩa sẵn",
+   "tradeoff": "Đơn giản hóa phân tích cấp tuyến nhưng phải duy trì mọi tổ hợp tuyến hợp lệ",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nStar schema này theo dõi lô hàng với một fact table tham chiếu cơ sở (hai lần — cho xuất phát và đích), hãng vận chuyển, sản phẩm và ngày.\n\n### Hai tham chiếu cơ sở\n\nCùng một bảng `dim_facilities` đóng vai trò cả dimension xuất phát lẫn dimension đích. Đây là mẫu role-playing dimension — cùng một dimension đóng các vai trò khác nhau trong fact table. Alias (origin_facility, dest_facility) trong truy vấn giúp phân biệt các phép join.\n\n### Giao đúng hạn\n\n`is_on_time` là boolean suy ra: `actual_transit_days <= estimated_transit_days`. Lưu sẵn trên fact table giúp khỏi tính lại trong mọi truy vấn dashboard. Tỷ lệ giao đúng hạn khi đó chỉ là `AVG(CAST(is_on_time AS INT))`.\n\n### Measure bán cộng dồn\n\nKhối lượng, giá trị và chi phí cộng dồn hoàn toàn — có thể cộng theo bất kỳ dimension nào. Thời gian vận chuyển cùng lắm chỉ bán cộng dồn — cộng số ngày vận chuyển giữa các lô hàng là vô nghĩa. Hãy dùng AVG hoặc hàm percentile để phân tích thời gian vận chuyển.",
+ "rules": {
+  "entities": [
+   {
+    "role": "fact_shipments",
+    "description": "Fact table ghi mỗi lô hàng với khối lượng, giá trị, chi phí và thời gian vận chuyển",
+    "nameHints": [
+     "fact_shipments",
+     "fct_shipments",
+     "fact_deliveries",
+     "shipment_facts",
+     "fact_logistics"
+    ],
+    "columns": [
+     "weight_kg",
+     "shipping_cost",
+     "actual_transit_days"
+    ],
+    "minForeignKeys": 3
+   },
+   {
+    "role": "dim_facilities",
+    "description": "Vị trí kho và trung tâm phân phối",
+    "nameHints": [
+     "dim_facilities",
+     "dim_facility",
+     "dim_locations",
+     "dim_warehouses",
+     "facility_dim"
+    ],
+    "columns": [
+     "facility_name",
+     "region"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_carriers",
+    "description": "Các hãng vận chuyển",
+    "nameHints": [
+     "dim_carriers",
+     "dim_carrier",
+     "carrier_dim",
+     "dim_shippers",
+     "d_carriers"
+    ],
+    "columns": [
+     "carrier_name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "dim_dates",
+    "description": "Dimension ngày để phân tích theo thời gian",
+    "nameHints": [
+     "dim_dates",
+     "dim_date",
+     "date_dim",
+     "d_dates"
+    ],
+    "columns": [
+     "month",
+     "quarter",
+     "year"
+    ],
+    "minForeignKeys": 0
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_shipments",
+    "to": "dim_facilities",
+    "cardinality": "N:1",
+    "description": "Mỗi lô hàng có cơ sở xuất phát và cơ sở đích"
+   },
+   {
+    "from": "fact_shipments",
+    "to": "dim_carriers",
+    "cardinality": "N:1",
+    "description": "Mỗi lô hàng dùng một hãng vận chuyển"
+   },
+   {
+    "from": "fact_shipments",
+    "to": "dim_dates",
+    "cardinality": "N:1",
+    "description": "Mỗi lô hàng có một ngày gửi"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "single_facility_fk",
+    "text": "Lô hàng cần cả tham chiếu cơ sở xuất phát lẫn cơ sở đích",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "on_time_flag",
+    "text": "Có boolean is_on_time suy ra từ thời gian vận chuyển thực tế so với ước tính",
+    "points": 5
+   },
+   {
+    "id": "product_dimension",
+    "text": "Có dimension sản phẩm/hàng hóa để phân tích theo danh mục",
+    "points": 5
+   },
+   {
+    "id": "transport_mode",
+    "text": "Ghi lại phương thức vận tải để phân tích theo phương thức",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "fact_shipments",
+    "columns": [
+     {
+      "name": "shipment_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "origin_facility_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_facilities.facility_id"
+     },
+     {
+      "name": "dest_facility_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_facilities.facility_id"
+     },
+     {
+      "name": "carrier_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_carriers.carrier_id"
+     },
+     {
+      "name": "product_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_products.product_id"
+     },
+     {
+      "name": "ship_date_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "dim_dates.date_id"
+     },
+     {
+      "name": "transport_mode",
+      "type": "STRING"
+     },
+     {
+      "name": "weight_kg",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "shipment_value",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "shipping_cost",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "estimated_transit_days",
+      "type": "INT"
+     },
+     {
+      "name": "actual_transit_days",
+      "type": "INT"
+     },
+     {
+      "name": "is_on_time",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "dim_facilities",
+    "columns": [
+     {
+      "name": "facility_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "facility_name",
+      "type": "STRING"
+     },
+     {
+      "name": "facility_type",
+      "type": "STRING"
+     },
+     {
+      "name": "city",
+      "type": "STRING"
+     },
+     {
+      "name": "region",
+      "type": "STRING"
+     },
+     {
+      "name": "country",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_carriers",
+    "columns": [
+     {
+      "name": "carrier_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "carrier_name",
+      "type": "STRING"
+     },
+     {
+      "name": "carrier_type",
+      "type": "STRING"
+     },
+     {
+      "name": "headquarters_country",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "dim_products",
+    "columns": [
+     {
+      "name": "product_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "product_name",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     },
+     {
+      "name": "is_hazardous",
+      "type": "BOOLEAN"
+     },
+     {
+      "name": "is_fragile",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "dim_dates",
+    "columns": [
+     {
+      "name": "date_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "full_date",
+      "type": "DATE"
+     },
+     {
+      "name": "day_of_week",
+      "type": "STRING"
+     },
+     {
+      "name": "month",
+      "type": "INT"
+     },
+     {
+      "name": "quarter",
+      "type": "INT"
+     },
+     {
+      "name": "year",
+      "type": "INT"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "fact_shipments.origin_facility_id",
+    "to": "dim_facilities.facility_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_shipments.dest_facility_id",
+    "to": "dim_facilities.facility_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_shipments.carrier_id",
+    "to": "dim_carriers.carrier_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_shipments.product_id",
+    "to": "dim_products.product_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "fact_shipments.ship_date_id",
+    "to": "dim_dates.date_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Supply Chain Shipment Tracking",
+  "scenario": "## Supply Chain Shipment Tracking\n\nYou are designing the analytics warehouse for a global logistics company that manages shipments between warehouses, distribution centers, and retail stores. The operations team needs to monitor shipment volumes, transit times, and on-time delivery rates across their network.\n\nThe company handles tens of thousands of shipments daily across multiple transportation modes (truck, rail, air, sea). Each shipment moves goods from an origin facility to a destination facility, carrying a specific weight and value. Late deliveries trigger penalty clauses in customer contracts, so on-time performance is a critical KPI.\n\n### Requirements\n\n- A **fact table** for shipments capturing weight, value, actual and estimated transit times\n- **Dimension tables** for origin/destination facilities, carriers, products, and dates\n- Track transportation mode (truck, rail, air, sea) per shipment\n- Support on-time vs. late delivery analysis\n\n### Business Questions This Schema Must Support\n\n1. On-time delivery rate by carrier per month\n2. Average transit time by transportation mode and route\n3. Shipment volume and value by origin facility\n4. Cost per kilogram by carrier and mode\n5. Late delivery trends by destination region",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Tỷ lệ giao đúng hạn theo hãng vận chuyển mỗi tháng",
-      "concepts": ["fact_shipments.is_on_time", "dim_carriers.carrier_name", "dim_dates.month"]
-    },
-    {
-      "id": "bq2",
-      "text": "Thời gian vận chuyển trung bình theo phương thức và tuyến",
-      "concepts": ["fact_shipments.actual_transit_days", "fact_shipments.transport_mode"]
-    },
-    {
-      "id": "bq3",
-      "text": "Khối lượng và giá trị lô hàng theo cơ sở xuất phát",
-      "concepts": [
-        "fact_shipments.weight_kg",
-        "fact_shipments.shipment_value",
-        "dim_facilities.facility_name"
-      ]
-    },
-    {
-      "id": "bq4",
-      "text": "Chi phí mỗi kilogram theo hãng vận chuyển và phương thức",
-      "concepts": [
-        "fact_shipments.shipping_cost",
-        "fact_shipments.weight_kg",
-        "dim_carriers.carrier_name"
-      ]
-    },
-    {
-      "id": "bq5",
-      "text": "Xu hướng giao trễ theo khu vực đích",
-      "concepts": ["fact_shipments.is_on_time", "dim_facilities.region"]
-    }
+   "On-time delivery rate by carrier per month",
+   "Average transit time by transportation mode and route",
+   "Shipment volume and value by origin facility",
+   "Cost per kilogram by carrier and mode",
+   "Late delivery trends by destination region"
   ],
   "constraints": [
-    "Lô hàng tham chiếu hai cơ sở — xuất phát và đích — từ cùng một dimension",
-    "Thời gian vận chuyển phải ghi cả ước tính lẫn thực tế để phân tích SLA",
-    "Phương thức vận tải là degenerate dimension trên fact table"
+   "Shipments reference two facilities — origin and destination — from the same dimension",
+   "Transit time should be tracked as both estimated and actual for SLA analysis",
+   "Transportation mode is a degenerate dimension on the fact table"
   ],
   "hints": [
-    "Giống bài gọi xe, fact table có HAI khóa ngoại tới cùng một dimension cơ sở — xuất phát và đích.",
-    "is_on_time có thể suy ra bằng cách so sánh actual_transit_days với estimated_transit_days.",
-    "Phương thức vận tải (xe tải, đường sắt, hàng không, đường biển) là degenerate dimension — nó không có thuộc tính nào ngoài tên phương thức.",
-    "Cân nhắc lô hàng nhiều chặng — mỗi chặng có dòng fact riêng không?",
-    "Khối lượng và giá trị là measure cộng dồn được, còn thời gian vận chuyển thì không — không thể cộng thời gian vận chuyển giữa các lô hàng."
+   "Like the ride-sharing problem, the fact table has TWO foreign keys to the same facility dimension — origin and destination.",
+   "is_on_time can be derived from comparing actual_transit_days to estimated_transit_days.",
+   "Transportation mode (truck, rail, air, sea) is a degenerate dimension — it has no attributes beyond the mode name.",
+   "Consider what happens with multi-leg shipments — does each leg get its own fact row?",
+   "Weight and value are additive measures, but transit time is not — you can't sum transit times across shipments."
   ],
+  "editorial": "## Solution\n\nThis star schema tracks shipments with a fact table referencing facilities (twice — for origin and destination), carriers, products, and dates.\n\n### Dual Facility References\n\nThe same `dim_facilities` table serves as both the origin and destination dimension. This is the role-playing dimension pattern — the same dimension plays different roles in the fact table. Aliases (origin_facility, dest_facility) in queries disambiguate the joins.\n\n### On-Time Delivery\n\n`is_on_time` is a derived boolean: `actual_transit_days <= estimated_transit_days`. Storing it pre-computed on the fact table avoids re-computing it in every dashboard query. On-time delivery rate is then simply `AVG(CAST(is_on_time AS INT))`.\n\n### Semi-Additive Measures\n\nWeight, value, and cost are fully additive — you can sum them across any dimension. Transit time is semi-additive at best — summing transit days across shipments is meaningless. Use AVG or percentile functions for transit time analysis.",
   "alternatives": [
-    {
-      "name": "Tách dimension xuất phát và đích",
-      "description": "Tạo dim_origins và dim_destinations thay vì dùng lại một dim_facilities với hai FK",
-      "tradeoff": "Ngữ nghĩa rõ hơn nhưng lặp dữ liệu cơ sở và không phân tích cơ sở thống nhất được",
-      "valid": true
-    },
-    {
-      "name": "Dimension tuyến",
-      "description": "Tạo bảng dim_routes với các cặp xuất phát–đích là tuyến định nghĩa sẵn",
-      "tradeoff": "Đơn giản hóa phân tích cấp tuyến nhưng phải duy trì mọi tổ hợp tuyến hợp lệ",
-      "valid": true
-    }
+   {
+    "name": "Separate Origin and Destination Dimensions",
+    "description": "Create dim_origins and dim_destinations instead of reusing one dim_facilities with two FKs",
+    "tradeoff": "Clearer semantics but duplicates facility data and prevents unified facility analysis"
+   },
+   {
+    "name": "Route Dimension",
+    "description": "Create a dim_routes table with origin-destination pairs as pre-defined routes",
+    "tradeoff": "Simplifies route-level analysis but requires maintaining all valid route combinations"
+   }
   ],
-  "editorial": "## Lời giải\n\nStar schema này theo dõi lô hàng với một fact table tham chiếu cơ sở (hai lần — cho xuất phát và đích), hãng vận chuyển, sản phẩm và ngày.\n\n### Hai tham chiếu cơ sở\n\nCùng một bảng `dim_facilities` đóng vai trò cả dimension xuất phát lẫn dimension đích. Đây là mẫu role-playing dimension — cùng một dimension đóng các vai trò khác nhau trong fact table. Alias (origin_facility, dest_facility) trong truy vấn giúp phân biệt các phép join.\n\n### Giao đúng hạn\n\n`is_on_time` là boolean suy ra: `actual_transit_days <= estimated_transit_days`. Lưu sẵn trên fact table giúp khỏi tính lại trong mọi truy vấn dashboard. Tỷ lệ giao đúng hạn khi đó chỉ là `AVG(CAST(is_on_time AS INT))`.\n\n### Measure bán cộng dồn\n\nKhối lượng, giá trị và chi phí cộng dồn hoàn toàn — có thể cộng theo bất kỳ dimension nào. Thời gian vận chuyển cùng lắm chỉ bán cộng dồn — cộng số ngày vận chuyển giữa các lô hàng là vô nghĩa. Hãy dùng AVG hoặc hàm percentile để phân tích thời gian vận chuyển.",
-  "rules": {
-    "entities": [
-      {
-        "role": "fact_shipments",
-        "description": "Fact table ghi mỗi lô hàng với khối lượng, giá trị, chi phí và thời gian vận chuyển",
-        "nameHints": [
-          "fact_shipments",
-          "fct_shipments",
-          "fact_deliveries",
-          "shipment_facts",
-          "fact_logistics"
-        ],
-        "columns": ["weight_kg", "shipping_cost", "actual_transit_days"],
-        "minForeignKeys": 3
-      },
-      {
-        "role": "dim_facilities",
-        "description": "Vị trí kho và trung tâm phân phối",
-        "nameHints": [
-          "dim_facilities",
-          "dim_facility",
-          "dim_locations",
-          "dim_warehouses",
-          "facility_dim"
-        ],
-        "columns": ["facility_name", "region"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_carriers",
-        "description": "Các hãng vận chuyển",
-        "nameHints": ["dim_carriers", "dim_carrier", "carrier_dim", "dim_shippers", "d_carriers"],
-        "columns": ["carrier_name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "dim_dates",
-        "description": "Dimension ngày để phân tích theo thời gian",
-        "nameHints": ["dim_dates", "dim_date", "date_dim", "d_dates"],
-        "columns": ["month", "quarter", "year"],
-        "minForeignKeys": 0
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_shipments",
-        "to": "dim_facilities",
-        "cardinality": "N:1",
-        "description": "Mỗi lô hàng có cơ sở xuất phát và cơ sở đích"
-      },
-      {
-        "from": "fact_shipments",
-        "to": "dim_carriers",
-        "cardinality": "N:1",
-        "description": "Mỗi lô hàng dùng một hãng vận chuyển"
-      },
-      {
-        "from": "fact_shipments",
-        "to": "dim_dates",
-        "cardinality": "N:1",
-        "description": "Mỗi lô hàng có một ngày gửi"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "single_facility_fk",
-        "text": "Lô hàng cần cả tham chiếu cơ sở xuất phát lẫn cơ sở đích",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "on_time_flag",
-        "text": "Có boolean is_on_time suy ra từ thời gian vận chuyển thực tế so với ước tính",
-        "points": 5
-      },
-      {
-        "id": "product_dimension",
-        "text": "Có dimension sản phẩm/hàng hóa để phân tích theo danh mục",
-        "points": 5
-      },
-      {
-        "id": "transport_mode",
-        "text": "Ghi lại phương thức vận tải để phân tích theo phương thức",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "fact_shipments",
-        "columns": [
-          {
-            "name": "shipment_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "origin_facility_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_facilities.facility_id"
-          },
-          {
-            "name": "dest_facility_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_facilities.facility_id"
-          },
-          {
-            "name": "carrier_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_carriers.carrier_id"
-          },
-          {
-            "name": "product_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_products.product_id"
-          },
-          {
-            "name": "ship_date_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "dim_dates.date_id"
-          },
-          {
-            "name": "transport_mode",
-            "type": "STRING"
-          },
-          {
-            "name": "weight_kg",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "shipment_value",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "shipping_cost",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "estimated_transit_days",
-            "type": "INT"
-          },
-          {
-            "name": "actual_transit_days",
-            "type": "INT"
-          },
-          {
-            "name": "is_on_time",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "dim_facilities",
-        "columns": [
-          {
-            "name": "facility_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "facility_name",
-            "type": "STRING"
-          },
-          {
-            "name": "facility_type",
-            "type": "STRING"
-          },
-          {
-            "name": "city",
-            "type": "STRING"
-          },
-          {
-            "name": "region",
-            "type": "STRING"
-          },
-          {
-            "name": "country",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_carriers",
-        "columns": [
-          {
-            "name": "carrier_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "carrier_name",
-            "type": "STRING"
-          },
-          {
-            "name": "carrier_type",
-            "type": "STRING"
-          },
-          {
-            "name": "headquarters_country",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "dim_products",
-        "columns": [
-          {
-            "name": "product_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "product_name",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          },
-          {
-            "name": "is_hazardous",
-            "type": "BOOLEAN"
-          },
-          {
-            "name": "is_fragile",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "dim_dates",
-        "columns": [
-          {
-            "name": "date_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "full_date",
-            "type": "DATE"
-          },
-          {
-            "name": "day_of_week",
-            "type": "STRING"
-          },
-          {
-            "name": "month",
-            "type": "INT"
-          },
-          {
-            "name": "quarter",
-            "type": "INT"
-          },
-          {
-            "name": "year",
-            "type": "INT"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "fact_shipments.origin_facility_id",
-        "to": "dim_facilities.facility_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_shipments.dest_facility_id",
-        "to": "dim_facilities.facility_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_shipments.carrier_id",
-        "to": "dim_carriers.carrier_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_shipments.product_id",
-        "to": "dim_products.product_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "fact_shipments.ship_date_id",
-        "to": "dim_dates.date_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Supply Chain Shipment Tracking",
-    "scenario": "## Supply Chain Shipment Tracking\n\nYou are designing the analytics warehouse for a global logistics company that manages shipments between warehouses, distribution centers, and retail stores. The operations team needs to monitor shipment volumes, transit times, and on-time delivery rates across their network.\n\nThe company handles tens of thousands of shipments daily across multiple transportation modes (truck, rail, air, sea). Each shipment moves goods from an origin facility to a destination facility, carrying a specific weight and value. Late deliveries trigger penalty clauses in customer contracts, so on-time performance is a critical KPI.\n\n### Requirements\n\n- A **fact table** for shipments capturing weight, value, actual and estimated transit times\n- **Dimension tables** for origin/destination facilities, carriers, products, and dates\n- Track transportation mode (truck, rail, air, sea) per shipment\n- Support on-time vs. late delivery analysis\n\n### Business Questions This Schema Must Support\n\n1. On-time delivery rate by carrier per month\n2. Average transit time by transportation mode and route\n3. Shipment volume and value by origin facility\n4. Cost per kilogram by carrier and mode\n5. Late delivery trends by destination region",
-    "questions": [
-      "On-time delivery rate by carrier per month",
-      "Average transit time by transportation mode and route",
-      "Shipment volume and value by origin facility",
-      "Cost per kilogram by carrier and mode",
-      "Late delivery trends by destination region"
-    ],
-    "constraints": [
-      "Shipments reference two facilities — origin and destination — from the same dimension",
-      "Transit time should be tracked as both estimated and actual for SLA analysis",
-      "Transportation mode is a degenerate dimension on the fact table"
-    ],
-    "hints": [
-      "Like the ride-sharing problem, the fact table has TWO foreign keys to the same facility dimension — origin and destination.",
-      "is_on_time can be derived from comparing actual_transit_days to estimated_transit_days.",
-      "Transportation mode (truck, rail, air, sea) is a degenerate dimension — it has no attributes beyond the mode name.",
-      "Consider what happens with multi-leg shipments — does each leg get its own fact row?",
-      "Weight and value are additive measures, but transit time is not — you can't sum transit times across shipments."
-    ],
-    "editorial": "## Solution\n\nThis star schema tracks shipments with a fact table referencing facilities (twice — for origin and destination), carriers, products, and dates.\n\n### Dual Facility References\n\nThe same `dim_facilities` table serves as both the origin and destination dimension. This is the role-playing dimension pattern — the same dimension plays different roles in the fact table. Aliases (origin_facility, dest_facility) in queries disambiguate the joins.\n\n### On-Time Delivery\n\n`is_on_time` is a derived boolean: `actual_transit_days <= estimated_transit_days`. Storing it pre-computed on the fact table avoids re-computing it in every dashboard query. On-time delivery rate is then simply `AVG(CAST(is_on_time AS INT))`.\n\n### Semi-Additive Measures\n\nWeight, value, and cost are fully additive — you can sum them across any dimension. Transit time is semi-additive at best — summing transit days across shipments is meaningless. Use AVG or percentile functions for transit time analysis.",
-    "alternatives": [
-      {
-        "name": "Separate Origin and Destination Dimensions",
-        "description": "Create dim_origins and dim_destinations instead of reusing one dim_facilities with two FKs",
-        "tradeoff": "Clearer semantics but duplicates facility data and prevents unified facility analysis"
-      },
-      {
-        "name": "Route Dimension",
-        "description": "Create a dim_routes table with origin-destination pairs as pre-defined routes",
-        "tradeoff": "Simplifies route-level analysis but requires maintaining all valid route combinations"
-      }
-    ]
-  }
+  "entities": [
+   "Fact table recording each shipment with weight, value, cost, and transit time",
+   "Warehouse and distribution center locations",
+   "Shipping carrier companies",
+   "Date dimension for time-based analysis"
+  ],
+  "relationships": [
+   "Each shipment has origin and destination facilities",
+   "Each shipment uses one carrier",
+   "Each shipment has a ship date"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Shipments need both origin and destination facility references"
+  ],
+  "bonus": [
+   "Includes is_on_time boolean derived from actual vs. estimated transit",
+   "Includes a product/goods dimension for category-level analysis",
+   "Captures transportation mode for modal analysis"
+  ]
+ }
 }

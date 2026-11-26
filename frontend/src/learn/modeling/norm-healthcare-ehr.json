@@ -1,517 +1,597 @@
 {
-  "slug": "norm-healthcare-ehr",
-  "title": "Hồ sơ sức khỏe điện tử",
-  "level": "Hard",
-  "topic": "Normalization",
-  "domain": "healthcare",
-  "summary": "Thiết kế EHR lấy lượt khám làm trung tâm, nối chẩn đoán mã ICD-10, đơn thuốc và xét nghiệm.",
-  "points": [],
-  "scenario": "## Hồ sơ sức khỏe điện tử\n\nBạn đang thiết kế database EHR lõi cho một mạng lưới phòng khám đa chuyên khoa. Hệ thống phải theo dõi bệnh nhân, các lượt khám với bác sĩ, chẩn đoán, thuốc được kê và kết quả xét nghiệm. Mỗi lượt khám có thể có nhiều chẩn đoán và nhiều đơn thuốc, và xét nghiệm có thể được chỉ định qua nhiều lần khám.\n\nPhòng khám tiếp nhận bệnh nhân ở nhiều chuyên khoa — chăm sóc ban đầu, tim mạch, chỉnh hình, v.v. Mỗi lượt khám là với một bác sĩ nhưng có thể dẫn tới nhiều chẩn đoán (mã ICD-10). Đơn thuốc được kê trong lượt khám, còn xét nghiệm được chỉ định rồi sau đó hoàn tất kèm kết quả. Đội tuân thủ yêu cầu audit trail đầy đủ, và đội thanh toán cần liên kết chẩn đoán với lượt khám để lập hồ sơ yêu cầu chi trả.\n\n### Yêu cầu\n\n- Theo dõi **bệnh nhân** với thông tin nhân khẩu và bảo hiểm\n- Theo dõi **bác sĩ** (bác sĩ, điều dưỡng chuyên khoa) với chuyên khoa\n- Ghi **lượt khám** nối bệnh nhân với bác sĩ\n- Ghi **chẩn đoán** bằng mã ICD-10, liên kết với lượt khám (nhiều–nhiều)\n- Ghi **đơn thuốc** liên kết với lượt khám và thuốc\n- Ghi **chỉ định xét nghiệm** kèm kết quả, liên kết với lượt khám\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Chẩn đoán phổ biến nhất theo chuyên khoa\n2. Số đơn thuốc trung bình mỗi lượt khám theo bác sĩ\n3. Thời gian trả kết quả xét nghiệm theo loại xét nghiệm\n4. Tần suất khám của bệnh nhân theo nhóm tuổi\n5. Các chẩn đoán cùng xuất hiện trong cùng một lượt khám",
+ "slug": "norm-healthcare-ehr",
+ "title": "Hồ sơ sức khỏe điện tử",
+ "level": "Hard",
+ "topic": "Normalization",
+ "domain": "healthcare",
+ "summary": "Thiết kế EHR lấy lượt khám làm trung tâm, nối chẩn đoán mã ICD-10, đơn thuốc và xét nghiệm.",
+ "points": [],
+ "scenario": "## Hồ sơ sức khỏe điện tử\n\nBạn đang thiết kế database EHR lõi cho một mạng lưới phòng khám đa chuyên khoa. Hệ thống phải theo dõi bệnh nhân, các lượt khám với bác sĩ, chẩn đoán, thuốc được kê và kết quả xét nghiệm. Mỗi lượt khám có thể có nhiều chẩn đoán và nhiều đơn thuốc, và xét nghiệm có thể được chỉ định qua nhiều lần khám.\n\nPhòng khám tiếp nhận bệnh nhân ở nhiều chuyên khoa — chăm sóc ban đầu, tim mạch, chỉnh hình, v.v. Mỗi lượt khám là với một bác sĩ nhưng có thể dẫn tới nhiều chẩn đoán (mã ICD-10). Đơn thuốc được kê trong lượt khám, còn xét nghiệm được chỉ định rồi sau đó hoàn tất kèm kết quả. Đội tuân thủ yêu cầu audit trail đầy đủ, và đội thanh toán cần liên kết chẩn đoán với lượt khám để lập hồ sơ yêu cầu chi trả.\n\n### Yêu cầu\n\n- Theo dõi **bệnh nhân** với thông tin nhân khẩu và bảo hiểm\n- Theo dõi **bác sĩ** (bác sĩ, điều dưỡng chuyên khoa) với chuyên khoa\n- Ghi **lượt khám** nối bệnh nhân với bác sĩ\n- Ghi **chẩn đoán** bằng mã ICD-10, liên kết với lượt khám (nhiều–nhiều)\n- Ghi **đơn thuốc** liên kết với lượt khám và thuốc\n- Ghi **chỉ định xét nghiệm** kèm kết quả, liên kết với lượt khám\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Chẩn đoán phổ biến nhất theo chuyên khoa\n2. Số đơn thuốc trung bình mỗi lượt khám theo bác sĩ\n3. Thời gian trả kết quả xét nghiệm theo loại xét nghiệm\n4. Tần suất khám của bệnh nhân theo nhóm tuổi\n5. Các chẩn đoán cùng xuất hiện trong cùng một lượt khám",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Chẩn đoán phổ biến nhất theo chuyên khoa",
+   "concepts": [
+    "diagnoses.icd_code",
+    "providers.specialty",
+    "encounter_diagnoses.encounter_id"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Số đơn thuốc trung bình mỗi lượt khám theo bác sĩ",
+   "concepts": [
+    "prescriptions.prescription_id",
+    "encounters.provider_id"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Thời gian trả kết quả xét nghiệm theo loại xét nghiệm",
+   "concepts": [
+    "lab_orders.ordered_at",
+    "lab_orders.completed_at",
+    "lab_orders.test_name"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Tần suất khám của bệnh nhân theo nhóm tuổi",
+   "concepts": [
+    "patients.date_of_birth",
+    "encounters.encounter_id"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Các chẩn đoán cùng xuất hiện trong một lượt khám",
+   "concepts": [
+    "encounter_diagnoses.encounter_id",
+    "encounter_diagnoses.diagnosis_id"
+   ]
+  }
+ ],
+ "constraints": [
+  "Một lượt khám có một bác sĩ nhưng có thể có nhiều chẩn đoán (nhiều–nhiều)",
+  "Đơn thuốc tham chiếu cả lượt khám lẫn một loại thuốc trong danh mục thuốc",
+  "Chỉ định xét nghiệm liên kết với lượt khám đã chỉ định và ghi timestamp chỉ định/hoàn tất",
+  "Mã ICD-10 phải nằm trong bảng tham chiếu, không phải văn bản tự do trên lượt khám"
+ ],
+ "hints": [
+  "Lượt khám là thực thể trung tâm — mọi thứ quan trọng về lâm sàng (chẩn đoán, đơn thuốc, xét nghiệm) đều liên kết ngược về một lượt khám.",
+  "Chẩn đoán và lượt khám là nhiều–nhiều: một lượt khám có thể có nhiều chẩn đoán, và cùng một chẩn đoán có thể xuất hiện ở nhiều lượt khám.",
+  "Dùng bảng tham chiếu cho chẩn đoán (mã ICD-10) thay vì lưu mã dạng văn bản tự do trên lượt khám.",
+  "Đơn thuốc liên kết với cả lượt khám (kê khi nào?) lẫn thuốc (kê thuốc gì?).",
+  "Cờ is_primary trên encounter_diagnoses phân biệt chẩn đoán chính với chẩn đoán phụ, điều quan trọng khi thanh toán."
+ ],
+ "alternatives": [
+  {
+   "name": "EAV cho dữ liệu lâm sàng",
+   "description": "Dùng mẫu entity-attribute-value cho các quan sát lâm sàng linh hoạt thay vì các cột cố định của lab_orders",
+   "tradeoff": "Cực kỳ linh hoạt với dữ liệu lâm sàng đa dạng nhưng truy vấn phức tạp và mất an toàn kiểu",
+   "valid": true
+  },
+  {
+   "name": "Bảng lượt khám phẳng",
+   "description": "Lưu chẩn đoán chính và một đơn thuốc thẳng trên bảng encounters",
+   "tradeoff": "Mất khả năng hỗ trợ nhiều chẩn đoán và nhiều đơn thuốc, vi phạm yêu cầu lâm sàng thực tế",
+   "valid": false
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema EHR này lấy lượt khám làm trục của hoạt động lâm sàng, với các nhánh cho chẩn đoán, đơn thuốc và chỉ định xét nghiệm.\n\n### Trục và nhánh từ lượt khám\n\nMọi hành động lâm sàng đều truy ngược về một lượt khám: chẩn đoán được gán trong lượt khám, đơn thuốc được kê trong lượt khám, xét nghiệm được chỉ định trong lượt khám. Điều này khiến lượt khám trở thành điểm neo khóa ngoại tự nhiên.\n\n### Chẩn đoán có mã\n\nDùng bảng tham chiếu `diagnoses` với mã ICD-10 đảm bảo chuẩn hóa. Chẩn đoán dạng văn bản tự do dẫn tới trùng lặp ('diabetes', 'Diabetes', 'Type 2 DM') khiến phân tích không đáng tin. Bảng nối `encounter_diagnoses` xử lý quan hệ nhiều–nhiều và thêm `is_primary` phục vụ thanh toán.\n\n### Thuốc là dữ liệu tham chiếu\n\nTách `medications` khỏi `prescriptions` giúp tránh nhập cùng một tên thuốc theo nhiều cách khác nhau. Bảng danh mục thuốc đóng vai trò từ vựng có kiểm soát, còn đơn thuốc ghi liều và thời gian dùng cụ thể của từng lần kê.",
+ "rules": {
+  "entities": [
+   {
+    "role": "patients",
+    "description": "Thông tin nhân khẩu và liên hệ của bệnh nhân",
+    "nameHints": [
+     "patients",
+     "patient",
+     "patient_records",
+     "persons",
+     "individuals"
+    ],
+    "columns": [
+     "name",
+     "date_of_birth"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "providers",
+    "description": "Nhân viên y tế với chuyên khoa",
+    "nameHints": [
+     "providers",
+     "provider",
+     "doctors",
+     "physicians",
+     "practitioners",
+     "clinicians"
+    ],
+    "columns": [
+     "name",
+     "specialty"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "encounters",
+    "description": "Lượt khám của bệnh nhân với bác sĩ",
+    "nameHints": [
+     "encounters",
+     "encounter",
+     "visits",
+     "appointments",
+     "consultations"
+    ],
+    "columns": [
+     "encounter_date"
+    ],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "diagnoses",
+    "description": "Bảng tham chiếu chẩn đoán ICD-10",
+    "nameHints": [
+     "diagnoses",
+     "diagnosis",
+     "icd_codes",
+     "conditions",
+     "diagnosis_codes"
+    ],
+    "columns": [
+     "icd_code",
+     "description"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "encounter_diagnoses",
+    "description": "Bảng nối liên kết lượt khám với chẩn đoán",
+    "nameHints": [
+     "encounter_diagnoses",
+     "encounter_diagnosis",
+     "visit_diagnoses",
+     "diagnosis_assignments"
+    ],
+    "columns": [],
+    "minForeignKeys": 2
+   },
+   {
+    "role": "prescriptions",
+    "description": "Thuốc được kê trong lượt khám",
+    "nameHints": [
+     "prescriptions",
+     "prescription",
+     "rx",
+     "medications_prescribed",
+     "rx_orders"
+    ],
+    "columns": [
+     "dosage"
+    ],
+    "minForeignKeys": 2
+   }
+  ],
+  "relationships": [
+   {
+    "from": "encounters",
+    "to": "patients",
+    "cardinality": "N:1",
+    "description": "Mỗi lượt khám là của một bệnh nhân"
+   },
+   {
+    "from": "encounters",
+    "to": "providers",
+    "cardinality": "N:1",
+    "description": "Mỗi lượt khám là với một bác sĩ"
+   },
+   {
+    "from": "encounter_diagnoses",
+    "to": "encounters",
+    "cardinality": "N:1",
+    "description": "Mỗi lần gán chẩn đoán là cho một lượt khám"
+   },
+   {
+    "from": "encounter_diagnoses",
+    "to": "diagnoses",
+    "cardinality": "N:1",
+    "description": "Mỗi lần gán tham chiếu một chẩn đoán"
+   },
+   {
+    "from": "prescriptions",
+    "to": "encounters",
+    "cardinality": "N:1",
+    "description": "Mỗi đơn thuốc xuất phát từ một lượt khám"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "diagnosis_as_text",
+    "text": "Lưu chẩn đoán dạng văn bản tự do trên encounters thay vì bảng tham chiếu có mã",
+    "severity": "error"
+   },
+   {
+    "id": "no_encounter_diagnosis_junction",
+    "text": "Phải hỗ trợ nhiều chẩn đoán mỗi lượt khám qua một bảng nối",
+    "severity": "error"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "medications_table",
+    "text": "Có bảng tham chiếu medications/danh mục thuốc riêng",
+    "points": 5
+   },
+   {
+    "id": "lab_orders",
+    "text": "Có chỉ định xét nghiệm với timestamp chỉ định và hoàn tất",
+    "points": 10
+   },
+   {
+    "id": "insurance_info",
+    "text": "Hồ sơ bệnh nhân có thông tin đơn vị bảo hiểm",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "patients",
+    "columns": [
+     {
+      "name": "patient_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "date_of_birth",
+      "type": "DATE"
+     },
+     {
+      "name": "gender",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "phone",
+      "type": "STRING"
+     },
+     {
+      "name": "insurance_provider",
+      "type": "STRING"
+     },
+     {
+      "name": "insurance_id",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "providers",
+    "columns": [
+     {
+      "name": "provider_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "specialty",
+      "type": "STRING"
+     },
+     {
+      "name": "npi",
+      "type": "STRING"
+     },
+     {
+      "name": "hire_date",
+      "type": "DATE"
+     }
+    ]
+   },
+   {
+    "name": "encounters",
+    "columns": [
+     {
+      "name": "encounter_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "patient_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "patients.patient_id"
+     },
+     {
+      "name": "provider_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "providers.provider_id"
+     },
+     {
+      "name": "encounter_date",
+      "type": "DATE"
+     },
+     {
+      "name": "encounter_type",
+      "type": "STRING"
+     },
+     {
+      "name": "chief_complaint",
+      "type": "STRING"
+     },
+     {
+      "name": "notes",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "diagnoses",
+    "columns": [
+     {
+      "name": "diagnosis_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "icd_code",
+      "type": "STRING"
+     },
+     {
+      "name": "description",
+      "type": "STRING"
+     },
+     {
+      "name": "category",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "encounter_diagnoses",
+    "columns": [
+     {
+      "name": "encounter_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "encounters.encounter_id"
+     },
+     {
+      "name": "diagnosis_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "diagnoses.diagnosis_id"
+     },
+     {
+      "name": "is_primary",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "medications",
+    "columns": [
+     {
+      "name": "medication_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "drug_class",
+      "type": "STRING"
+     },
+     {
+      "name": "form",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "prescriptions",
+    "columns": [
+     {
+      "name": "prescription_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "encounter_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "encounters.encounter_id"
+     },
+     {
+      "name": "medication_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "medications.medication_id"
+     },
+     {
+      "name": "dosage",
+      "type": "STRING"
+     },
+     {
+      "name": "frequency",
+      "type": "STRING"
+     },
+     {
+      "name": "duration_days",
+      "type": "INT"
+     },
+     {
+      "name": "prescribed_at",
+      "type": "TIMESTAMP"
+     }
+    ]
+   },
+   {
+    "name": "lab_orders",
+    "columns": [
+     {
+      "name": "lab_order_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "encounter_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "encounters.encounter_id"
+     },
+     {
+      "name": "test_name",
+      "type": "STRING"
+     },
+     {
+      "name": "ordered_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "completed_at",
+      "type": "TIMESTAMP"
+     },
+     {
+      "name": "result_value",
+      "type": "STRING"
+     },
+     {
+      "name": "result_unit",
+      "type": "STRING"
+     },
+     {
+      "name": "is_abnormal",
+      "type": "BOOLEAN"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "encounters.patient_id",
+    "to": "patients.patient_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "encounters.provider_id",
+    "to": "providers.provider_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "encounter_diagnoses.encounter_id",
+    "to": "encounters.encounter_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "encounter_diagnoses.diagnosis_id",
+    "to": "diagnoses.diagnosis_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "prescriptions.encounter_id",
+    "to": "encounters.encounter_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "prescriptions.medication_id",
+    "to": "medications.medication_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "lab_orders.encounter_id",
+    "to": "encounters.encounter_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Electronic Health Records",
+  "scenario": "## Electronic Health Records\n\nYou are designing the core EHR database for a multi-specialty clinic network. The system must track patients, their encounters with providers, diagnoses, prescribed medications, and lab results. Each encounter can involve multiple diagnoses and multiple prescriptions, and lab tests can be ordered across visits.\n\nThe clinic sees patients across specialties — primary care, cardiology, orthopedics, etc. Each encounter is with one provider but may result in multiple diagnoses (ICD-10 codes). Prescriptions are written during encounters, and lab tests are ordered and later completed with results. The compliance team requires full audit trails, and the billing team needs to link diagnoses to encounters for claims.\n\n### Requirements\n\n- Track **patients** with demographics and insurance\n- Track **providers** (doctors, NPs) with specialty\n- Record **encounters** (visits) linking patients to providers\n- Record **diagnoses** using ICD-10 codes, linked to encounters (many-to-many)\n- Record **prescriptions** linked to encounters and medications\n- Record **lab orders** with results linked to encounters\n\n### Business Questions This Schema Must Support\n\n1. Most common diagnoses by specialty\n2. Average prescriptions per encounter by provider\n3. Lab result turnaround time by test type\n4. Patient visit frequency by age group\n5. Co-occurring diagnoses within the same encounter",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Chẩn đoán phổ biến nhất theo chuyên khoa",
-      "concepts": ["diagnoses.icd_code", "providers.specialty", "encounter_diagnoses.encounter_id"]
-    },
-    {
-      "id": "bq2",
-      "text": "Số đơn thuốc trung bình mỗi lượt khám theo bác sĩ",
-      "concepts": ["prescriptions.prescription_id", "encounters.provider_id"]
-    },
-    {
-      "id": "bq3",
-      "text": "Thời gian trả kết quả xét nghiệm theo loại xét nghiệm",
-      "concepts": ["lab_orders.ordered_at", "lab_orders.completed_at", "lab_orders.test_name"]
-    },
-    {
-      "id": "bq4",
-      "text": "Tần suất khám của bệnh nhân theo nhóm tuổi",
-      "concepts": ["patients.date_of_birth", "encounters.encounter_id"]
-    },
-    {
-      "id": "bq5",
-      "text": "Các chẩn đoán cùng xuất hiện trong một lượt khám",
-      "concepts": ["encounter_diagnoses.encounter_id", "encounter_diagnoses.diagnosis_id"]
-    }
+   "Most common diagnoses by specialty",
+   "Average prescriptions per encounter by provider",
+   "Lab result turnaround time by test type",
+   "Patient visit frequency by age group",
+   "Co-occurring diagnoses within the same encounter"
   ],
   "constraints": [
-    "Một lượt khám có một bác sĩ nhưng có thể có nhiều chẩn đoán (nhiều–nhiều)",
-    "Đơn thuốc tham chiếu cả lượt khám lẫn một loại thuốc trong danh mục thuốc",
-    "Chỉ định xét nghiệm liên kết với lượt khám đã chỉ định và ghi timestamp chỉ định/hoàn tất",
-    "Mã ICD-10 phải nằm trong bảng tham chiếu, không phải văn bản tự do trên lượt khám"
+   "An encounter has one provider but can have multiple diagnoses (many-to-many)",
+   "Prescriptions reference both an encounter and a medication from the formulary",
+   "Lab orders are linked to the ordering encounter and track order/completion timestamps",
+   "ICD-10 codes should be in a reference table, not free-text on encounters"
   ],
   "hints": [
-    "Lượt khám là thực thể trung tâm — mọi thứ quan trọng về lâm sàng (chẩn đoán, đơn thuốc, xét nghiệm) đều liên kết ngược về một lượt khám.",
-    "Chẩn đoán và lượt khám là nhiều–nhiều: một lượt khám có thể có nhiều chẩn đoán, và cùng một chẩn đoán có thể xuất hiện ở nhiều lượt khám.",
-    "Dùng bảng tham chiếu cho chẩn đoán (mã ICD-10) thay vì lưu mã dạng văn bản tự do trên lượt khám.",
-    "Đơn thuốc liên kết với cả lượt khám (kê khi nào?) lẫn thuốc (kê thuốc gì?).",
-    "Cờ is_primary trên encounter_diagnoses phân biệt chẩn đoán chính với chẩn đoán phụ, điều quan trọng khi thanh toán."
+   "Encounters are the central entity — everything clinically significant (diagnoses, prescriptions, labs) links back to an encounter.",
+   "Diagnoses and encounters are many-to-many: one encounter can have multiple diagnoses, and the same diagnosis can appear in many encounters.",
+   "Use a reference table for diagnoses (ICD-10 codes) rather than storing free-text codes on encounters.",
+   "Prescriptions link to both an encounter (when was it prescribed?) and a medication (what was prescribed?).",
+   "The is_primary flag on encounter_diagnoses distinguishes the primary from secondary diagnoses, which matters for billing."
   ],
+  "editorial": "## Solution\n\nThis EHR schema centers on the encounter as the hub of clinical activity, with spokes for diagnoses, prescriptions, and lab orders.\n\n### Hub-and-Spoke from Encounters\n\nEvery clinical action traces back to an encounter: diagnoses are assigned during encounters, prescriptions are written during encounters, labs are ordered during encounters. This makes the encounter the natural foreign key anchor.\n\n### Coded Diagnoses\n\nUsing a `diagnoses` reference table with ICD-10 codes ensures standardization. Free-text diagnoses lead to duplicates ('diabetes', 'Diabetes', 'Type 2 DM') that make analysis unreliable. The `encounter_diagnoses` junction table handles the many-to-many relationship and adds `is_primary` for billing purposes.\n\n### Medications as Reference Data\n\nSeparating `medications` from `prescriptions` prevents the same drug name being entered inconsistently. The formulary table acts as controlled vocabulary, while prescriptions capture the instance-specific dosage and duration.",
   "alternatives": [
-    {
-      "name": "EAV cho dữ liệu lâm sàng",
-      "description": "Dùng mẫu entity-attribute-value cho các quan sát lâm sàng linh hoạt thay vì các cột cố định của lab_orders",
-      "tradeoff": "Cực kỳ linh hoạt với dữ liệu lâm sàng đa dạng nhưng truy vấn phức tạp và mất an toàn kiểu",
-      "valid": true
-    },
-    {
-      "name": "Bảng lượt khám phẳng",
-      "description": "Lưu chẩn đoán chính và một đơn thuốc thẳng trên bảng encounters",
-      "tradeoff": "Mất khả năng hỗ trợ nhiều chẩn đoán và nhiều đơn thuốc, vi phạm yêu cầu lâm sàng thực tế",
-      "valid": false
-    }
+   {
+    "name": "EAV for Clinical Data",
+    "description": "Use an entity-attribute-value pattern for flexible clinical observations instead of fixed lab_orders columns",
+    "tradeoff": "Extremely flexible for varied clinical data but makes queries complex and loses type safety"
+   },
+   {
+    "name": "Flat Encounter Table",
+    "description": "Store primary diagnosis and one prescription directly on the encounters table",
+    "tradeoff": "Loses multi-diagnosis and multi-prescription support, violating real-world clinical requirements"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema EHR này lấy lượt khám làm trục của hoạt động lâm sàng, với các nhánh cho chẩn đoán, đơn thuốc và chỉ định xét nghiệm.\n\n### Trục và nhánh từ lượt khám\n\nMọi hành động lâm sàng đều truy ngược về một lượt khám: chẩn đoán được gán trong lượt khám, đơn thuốc được kê trong lượt khám, xét nghiệm được chỉ định trong lượt khám. Điều này khiến lượt khám trở thành điểm neo khóa ngoại tự nhiên.\n\n### Chẩn đoán có mã\n\nDùng bảng tham chiếu `diagnoses` với mã ICD-10 đảm bảo chuẩn hóa. Chẩn đoán dạng văn bản tự do dẫn tới trùng lặp ('diabetes', 'Diabetes', 'Type 2 DM') khiến phân tích không đáng tin. Bảng nối `encounter_diagnoses` xử lý quan hệ nhiều–nhiều và thêm `is_primary` phục vụ thanh toán.\n\n### Thuốc là dữ liệu tham chiếu\n\nTách `medications` khỏi `prescriptions` giúp tránh nhập cùng một tên thuốc theo nhiều cách khác nhau. Bảng danh mục thuốc đóng vai trò từ vựng có kiểm soát, còn đơn thuốc ghi liều và thời gian dùng cụ thể của từng lần kê.",
-  "rules": {
-    "entities": [
-      {
-        "role": "patients",
-        "description": "Thông tin nhân khẩu và liên hệ của bệnh nhân",
-        "nameHints": ["patients", "patient", "patient_records", "persons", "individuals"],
-        "columns": ["name", "date_of_birth"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "providers",
-        "description": "Nhân viên y tế với chuyên khoa",
-        "nameHints": [
-          "providers",
-          "provider",
-          "doctors",
-          "physicians",
-          "practitioners",
-          "clinicians"
-        ],
-        "columns": ["name", "specialty"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "encounters",
-        "description": "Lượt khám của bệnh nhân với bác sĩ",
-        "nameHints": ["encounters", "encounter", "visits", "appointments", "consultations"],
-        "columns": ["encounter_date"],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "diagnoses",
-        "description": "Bảng tham chiếu chẩn đoán ICD-10",
-        "nameHints": ["diagnoses", "diagnosis", "icd_codes", "conditions", "diagnosis_codes"],
-        "columns": ["icd_code", "description"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "encounter_diagnoses",
-        "description": "Bảng nối liên kết lượt khám với chẩn đoán",
-        "nameHints": [
-          "encounter_diagnoses",
-          "encounter_diagnosis",
-          "visit_diagnoses",
-          "diagnosis_assignments"
-        ],
-        "columns": [],
-        "minForeignKeys": 2
-      },
-      {
-        "role": "prescriptions",
-        "description": "Thuốc được kê trong lượt khám",
-        "nameHints": ["prescriptions", "prescription", "rx", "medications_prescribed", "rx_orders"],
-        "columns": ["dosage"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "encounters",
-        "to": "patients",
-        "cardinality": "N:1",
-        "description": "Mỗi lượt khám là của một bệnh nhân"
-      },
-      {
-        "from": "encounters",
-        "to": "providers",
-        "cardinality": "N:1",
-        "description": "Mỗi lượt khám là với một bác sĩ"
-      },
-      {
-        "from": "encounter_diagnoses",
-        "to": "encounters",
-        "cardinality": "N:1",
-        "description": "Mỗi lần gán chẩn đoán là cho một lượt khám"
-      },
-      {
-        "from": "encounter_diagnoses",
-        "to": "diagnoses",
-        "cardinality": "N:1",
-        "description": "Mỗi lần gán tham chiếu một chẩn đoán"
-      },
-      {
-        "from": "prescriptions",
-        "to": "encounters",
-        "cardinality": "N:1",
-        "description": "Mỗi đơn thuốc xuất phát từ một lượt khám"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "diagnosis_as_text",
-        "text": "Lưu chẩn đoán dạng văn bản tự do trên encounters thay vì bảng tham chiếu có mã",
-        "severity": "error"
-      },
-      {
-        "id": "no_encounter_diagnosis_junction",
-        "text": "Phải hỗ trợ nhiều chẩn đoán mỗi lượt khám qua một bảng nối",
-        "severity": "error"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "medications_table",
-        "text": "Có bảng tham chiếu medications/danh mục thuốc riêng",
-        "points": 5
-      },
-      {
-        "id": "lab_orders",
-        "text": "Có chỉ định xét nghiệm với timestamp chỉ định và hoàn tất",
-        "points": 10
-      },
-      {
-        "id": "insurance_info",
-        "text": "Hồ sơ bệnh nhân có thông tin đơn vị bảo hiểm",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "patients",
-        "columns": [
-          {
-            "name": "patient_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "date_of_birth",
-            "type": "DATE"
-          },
-          {
-            "name": "gender",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "phone",
-            "type": "STRING"
-          },
-          {
-            "name": "insurance_provider",
-            "type": "STRING"
-          },
-          {
-            "name": "insurance_id",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "providers",
-        "columns": [
-          {
-            "name": "provider_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "specialty",
-            "type": "STRING"
-          },
-          {
-            "name": "npi",
-            "type": "STRING"
-          },
-          {
-            "name": "hire_date",
-            "type": "DATE"
-          }
-        ]
-      },
-      {
-        "name": "encounters",
-        "columns": [
-          {
-            "name": "encounter_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "patient_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "patients.patient_id"
-          },
-          {
-            "name": "provider_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "providers.provider_id"
-          },
-          {
-            "name": "encounter_date",
-            "type": "DATE"
-          },
-          {
-            "name": "encounter_type",
-            "type": "STRING"
-          },
-          {
-            "name": "chief_complaint",
-            "type": "STRING"
-          },
-          {
-            "name": "notes",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "diagnoses",
-        "columns": [
-          {
-            "name": "diagnosis_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "icd_code",
-            "type": "STRING"
-          },
-          {
-            "name": "description",
-            "type": "STRING"
-          },
-          {
-            "name": "category",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "encounter_diagnoses",
-        "columns": [
-          {
-            "name": "encounter_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "encounters.encounter_id"
-          },
-          {
-            "name": "diagnosis_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "diagnoses.diagnosis_id"
-          },
-          {
-            "name": "is_primary",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "medications",
-        "columns": [
-          {
-            "name": "medication_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "drug_class",
-            "type": "STRING"
-          },
-          {
-            "name": "form",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "prescriptions",
-        "columns": [
-          {
-            "name": "prescription_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "encounter_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "encounters.encounter_id"
-          },
-          {
-            "name": "medication_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "medications.medication_id"
-          },
-          {
-            "name": "dosage",
-            "type": "STRING"
-          },
-          {
-            "name": "frequency",
-            "type": "STRING"
-          },
-          {
-            "name": "duration_days",
-            "type": "INT"
-          },
-          {
-            "name": "prescribed_at",
-            "type": "TIMESTAMP"
-          }
-        ]
-      },
-      {
-        "name": "lab_orders",
-        "columns": [
-          {
-            "name": "lab_order_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "encounter_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "encounters.encounter_id"
-          },
-          {
-            "name": "test_name",
-            "type": "STRING"
-          },
-          {
-            "name": "ordered_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "completed_at",
-            "type": "TIMESTAMP"
-          },
-          {
-            "name": "result_value",
-            "type": "STRING"
-          },
-          {
-            "name": "result_unit",
-            "type": "STRING"
-          },
-          {
-            "name": "is_abnormal",
-            "type": "BOOLEAN"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "encounters.patient_id",
-        "to": "patients.patient_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "encounters.provider_id",
-        "to": "providers.provider_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "encounter_diagnoses.encounter_id",
-        "to": "encounters.encounter_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "encounter_diagnoses.diagnosis_id",
-        "to": "diagnoses.diagnosis_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "prescriptions.encounter_id",
-        "to": "encounters.encounter_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "prescriptions.medication_id",
-        "to": "medications.medication_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "lab_orders.encounter_id",
-        "to": "encounters.encounter_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Electronic Health Records",
-    "scenario": "## Electronic Health Records\n\nYou are designing the core EHR database for a multi-specialty clinic network. The system must track patients, their encounters with providers, diagnoses, prescribed medications, and lab results. Each encounter can involve multiple diagnoses and multiple prescriptions, and lab tests can be ordered across visits.\n\nThe clinic sees patients across specialties — primary care, cardiology, orthopedics, etc. Each encounter is with one provider but may result in multiple diagnoses (ICD-10 codes). Prescriptions are written during encounters, and lab tests are ordered and later completed with results. The compliance team requires full audit trails, and the billing team needs to link diagnoses to encounters for claims.\n\n### Requirements\n\n- Track **patients** with demographics and insurance\n- Track **providers** (doctors, NPs) with specialty\n- Record **encounters** (visits) linking patients to providers\n- Record **diagnoses** using ICD-10 codes, linked to encounters (many-to-many)\n- Record **prescriptions** linked to encounters and medications\n- Record **lab orders** with results linked to encounters\n\n### Business Questions This Schema Must Support\n\n1. Most common diagnoses by specialty\n2. Average prescriptions per encounter by provider\n3. Lab result turnaround time by test type\n4. Patient visit frequency by age group\n5. Co-occurring diagnoses within the same encounter",
-    "questions": [
-      "Most common diagnoses by specialty",
-      "Average prescriptions per encounter by provider",
-      "Lab result turnaround time by test type",
-      "Patient visit frequency by age group",
-      "Co-occurring diagnoses within the same encounter"
-    ],
-    "constraints": [
-      "An encounter has one provider but can have multiple diagnoses (many-to-many)",
-      "Prescriptions reference both an encounter and a medication from the formulary",
-      "Lab orders are linked to the ordering encounter and track order/completion timestamps",
-      "ICD-10 codes should be in a reference table, not free-text on encounters"
-    ],
-    "hints": [
-      "Encounters are the central entity — everything clinically significant (diagnoses, prescriptions, labs) links back to an encounter.",
-      "Diagnoses and encounters are many-to-many: one encounter can have multiple diagnoses, and the same diagnosis can appear in many encounters.",
-      "Use a reference table for diagnoses (ICD-10 codes) rather than storing free-text codes on encounters.",
-      "Prescriptions link to both an encounter (when was it prescribed?) and a medication (what was prescribed?).",
-      "The is_primary flag on encounter_diagnoses distinguishes the primary from secondary diagnoses, which matters for billing."
-    ],
-    "editorial": "## Solution\n\nThis EHR schema centers on the encounter as the hub of clinical activity, with spokes for diagnoses, prescriptions, and lab orders.\n\n### Hub-and-Spoke from Encounters\n\nEvery clinical action traces back to an encounter: diagnoses are assigned during encounters, prescriptions are written during encounters, labs are ordered during encounters. This makes the encounter the natural foreign key anchor.\n\n### Coded Diagnoses\n\nUsing a `diagnoses` reference table with ICD-10 codes ensures standardization. Free-text diagnoses lead to duplicates ('diabetes', 'Diabetes', 'Type 2 DM') that make analysis unreliable. The `encounter_diagnoses` junction table handles the many-to-many relationship and adds `is_primary` for billing purposes.\n\n### Medications as Reference Data\n\nSeparating `medications` from `prescriptions` prevents the same drug name being entered inconsistently. The formulary table acts as controlled vocabulary, while prescriptions capture the instance-specific dosage and duration.",
-    "alternatives": [
-      {
-        "name": "EAV for Clinical Data",
-        "description": "Use an entity-attribute-value pattern for flexible clinical observations instead of fixed lab_orders columns",
-        "tradeoff": "Extremely flexible for varied clinical data but makes queries complex and loses type safety"
-      },
-      {
-        "name": "Flat Encounter Table",
-        "description": "Store primary diagnosis and one prescription directly on the encounters table",
-        "tradeoff": "Loses multi-diagnosis and multi-prescription support, violating real-world clinical requirements"
-      }
-    ]
-  }
+  "entities": [
+   "Patient demographics and contact info",
+   "Healthcare providers with specialty",
+   "Patient visits/encounters with providers",
+   "ICD-10 diagnosis reference table",
+   "Junction table linking encounters to diagnoses",
+   "Medications prescribed during encounters"
+  ],
+  "relationships": [
+   "Each encounter is for one patient",
+   "Each encounter is with one provider",
+   "Each diagnosis assignment is for one encounter",
+   "Each assignment references one diagnosis",
+   "Each prescription originates from one encounter"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Storing diagnoses as free-text on encounters instead of a coded reference table",
+   "Must support multiple diagnoses per encounter via a junction table"
+  ],
+  "bonus": [
+   "Includes a separate medications/formulary reference table",
+   "Includes lab orders with order and completion timestamps",
+   "Patient records include insurance provider information"
+  ]
+ }
 }

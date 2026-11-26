@@ -4,15 +4,70 @@ import { PythonCode } from "../learn/PythonCode";
 import { Inline } from "../learn/bits";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonConsole } from "./PythonConsole";
+import { Verdict } from "./Verdict";
 import { type PythonGrade, type PythonSolution, getPythonSolution, gradePython } from "./adapters";
 import type { FileLesson, PythonExercise } from "./contract";
-import { type PythonRun, runPythonSession, warmPython } from "./pythonRunner";
+import { type PythonRun, runPython, runPythonSession, warmPython } from "./pythonRunner";
 
 const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 /** Text that may end without a newline, shown so that the difference is visible. */
 function Shown({ text, empty = "(nothing)" }: { text: string; empty?: string }) {
   return <pre className="python-output">{text === "" ? <em>{empty}</em> : text}</pre>;
+}
+
+/** Output as a judge reads it: no trailing spaces on a line, no blank lines at the end. */
+const tidy = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trimEnd();
+
+/** Run on the example (2026-11-15): the program gets the example's input as Submit gives
+ *  it, nothing to type, and its output sits over the expected one. */
+function ExampleRun({
+  example,
+  run,
+  running,
+}: {
+  example: { stdin: string; stdout: string };
+  run: PythonRun | null;
+  running: boolean;
+}) {
+  const same = run?.status === "ok" && tidy(run.stdout) === tidy(example.stdout);
+  return (
+    <div className="py-example-run python-io">
+      <p className="meta">Input</p>
+      <Shown text={example.stdin} empty="(no input)" />
+      {running && <p className="py-terminal-hint">Running on the example…</p>}
+      {!run && !running && (
+        <p className="py-terminal-hint">Press Run to run your program on this input.</p>
+      )}
+      {run && !running && (
+        <>
+          <p className="meta">Output</p>
+          <Shown text={run.stdout} />
+          {run.stderr && <pre className="python-output python-stderr">{run.stderr}</pre>}
+          <p className="meta">Expected</p>
+          <Shown text={example.stdout} />
+          <p className={`py-example-verdict ${same ? "is-same" : "is-different"}`}>
+            {run.status === "timeout"
+              ? "Stopped after 10 s: an endless loop?"
+              : run.status === "unavailable"
+                ? "Python could not start in this browser."
+                : run.status === "error"
+                  ? "Stopped with an error."
+                  : run.status === "output_limit"
+                    ? "Stopped: the program printed too much."
+                    : same
+                      ? "Matches the expected output. Submit to run the hidden tests."
+                      : "Differs from the expected output."}
+          </p>
+        </>
+      )}
+    </div>
+  );
 }
 
 /** What Submit gave: the verdict, a chip per test, and the chosen test's input and output. */
@@ -143,6 +198,9 @@ export function PythonExerciseRenderer({
   const [tab, setTab] = useState<"console" | "tests">("console");
   // An interactive Run: the lines typed so far, given again each time the program restarts.
   const [typed, setTyped] = useState<string[]>([]);
+  // Run gives the example's input by default; "Custom input" is the interactive terminal.
+  const [custom, setCustom] = useState(false);
+  const [exampleRun, setExampleRun] = useState<PythonRun | null>(null);
   const latest = useRef(code);
   latest.current = code;
   const exerciseRef = useRef<HTMLElement>(null);
@@ -198,13 +256,18 @@ export function PythonExerciseRenderer({
     if (grade?.status !== "correct") setGrade(null);
     setProblem("");
   };
+  const onExample = Boolean(example) && !custom;
   const execute = async (lines: string[] = [], closed = false) => {
     if (running) return;
     setRunning(true);
     setTab("console");
-    setTyped(lines);
     try {
-      setRun(await runPythonSession(code, lines, closed));
+      if (example && !custom) {
+        setExampleRun(await runPython(code, example.stdin));
+      } else {
+        setTyped(lines);
+        setRun(await runPythonSession(code, lines, closed));
+      }
     } finally {
       setRunning(false);
     }
@@ -383,22 +446,29 @@ export function PythonExerciseRenderer({
           />
           <div className="exercise-toolbar">
             {(grade || problem) && (
-              <output className="exercise-verdict" data-grading-status={status}>
-                <strong>
-                  <span className="exercise-verdict-icon" aria-hidden="true">
-                    <PracticeStatusIcon state={status || "unavailable"} />
-                  </span>
-                  {status === "correct"
-                    ? "PASS"
+              <Verdict
+                status={status}
+                label={
+                  status === "correct"
+                    ? "Passed"
                     : status === "incorrect"
                       ? "Not quite"
-                      : "Unable to grade"}
-                </strong>
-                <span>
-                  {problem || <Inline text={grade?.message ?? ""} />}
-                  {status === "incorrect" && " Fix your program and submit again."}
-                </span>
-              </output>
+                      : "Unable to grade"
+                }
+                detail={
+                  // A pass: how many tests, no more; the explanation is in the answer.
+                  status === "correct" ? (
+                    grade?.cases.length ? (
+                      `All ${grade.cases.length} tests passed.`
+                    ) : null
+                  ) : (
+                    <>
+                      {problem || <Inline text={grade?.message ?? ""} />}
+                      {status === "incorrect" && " Fix your program and submit again."}
+                    </>
+                  )
+                }
+              />
             )}
             {status !== "correct" && (
               <>
@@ -465,13 +535,31 @@ export function PythonExerciseRenderer({
             </span>
           </div>
           {tab === "console" ? (
-            <div className="python-run" data-run-status={run?.status ?? "idle"}>
-              <PythonConsole
-                run={run}
-                running={running}
-                onLine={(line) => void execute([...typed, line], false)}
-                onEnd={() => void execute(typed, true)}
-              />
+            <div
+              className="python-run"
+              data-run-status={(onExample ? exampleRun : run)?.status ?? "idle"}
+            >
+              {example && (
+                <fieldset className="py-input-mode">
+                  <legend className="visually-hidden">Input for Run</legend>
+                  <button type="button" aria-pressed={!custom} onClick={() => setCustom(false)}>
+                    Example input
+                  </button>
+                  <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>
+                    Custom input
+                  </button>
+                </fieldset>
+              )}
+              {onExample && example ? (
+                <ExampleRun example={example} run={exampleRun} running={running} />
+              ) : (
+                <PythonConsole
+                  run={run}
+                  running={running}
+                  onLine={(line) => void execute([...typed, line], false)}
+                  onEnd={() => void execute(typed, true)}
+                />
+              )}
             </div>
           ) : (
             <div className="py-tests" role="tabpanel" aria-label="Tests">

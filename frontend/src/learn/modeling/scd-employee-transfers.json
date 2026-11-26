@@ -1,313 +1,362 @@
 {
-  "slug": "scd-employee-transfers",
-  "title": "Điều chuyển phòng ban của nhân viên",
-  "level": "Medium",
-  "topic": "Temporal",
-  "domain": "hr",
-  "summary": "Áp dụng SCD Type 2 cho việc phân công nhân viên (phòng ban, chức danh, lương, quản lý) để đếm headcount tại mọi thời điểm.",
-  "points": [],
-  "scenario": "## Điều chuyển phòng ban của nhân viên\n\nBạn đang thiết kế database phân tích nhân sự cho một công ty có 5.000 nhân viên trên 40 phòng ban. Nhân viên chuyển phòng ban, được thăng chức và được điều chỉnh lương. Đội nhân sự cần theo dõi toàn bộ lịch sử các thay đổi này để lập kế hoạch nhân lực và báo cáo tuân thủ.\n\nHRIS hiện tại ghi đè hồ sơ nhân viên khi có thay đổi, nên đội nhân sự không trả lời được những câu như 'nhân viên này ở phòng ban nào trong Q3 năm ngoái?' hay 'headcount của phòng Engineering vào ngày 1 tháng 1 là bao nhiêu?'. Giải pháp cần SCD Type 2 cho việc phân công nhân viên.\n\n### Yêu cầu\n\n- Theo dõi **nhân viên** với định danh ổn định (tên, ngày vào làm, mã nhân viên)\n- Theo dõi **phòng ban** như các đơn vị tổ chức\n- Theo dõi **phân công nhân viên** bằng SCD Type 2 — phòng ban, chức danh, lương và quản lý tại mỗi thời điểm\n- Hỗ trợ truy vấn headcount tại một thời điểm\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Headcount phòng ban tại bất kỳ ngày nào trong quá khứ\n2. Toàn bộ lịch sử phòng ban và chức danh của một nhân viên\n3. Thâm niên trung bình ở mỗi phòng ban trước khi chuyển đi\n4. Diễn tiến lương của một nhân viên\n5. Phòng ban có tỷ lệ nghỉ/chuyển đi cao nhất (nhiều lượt chuyển ra nhất)",
+ "slug": "scd-employee-transfers",
+ "title": "Điều chuyển phòng ban của nhân viên",
+ "level": "Medium",
+ "topic": "Temporal",
+ "domain": "hr",
+ "summary": "Áp dụng SCD Type 2 cho việc phân công nhân viên (phòng ban, chức danh, lương, quản lý) để đếm headcount tại mọi thời điểm.",
+ "points": [],
+ "scenario": "## Điều chuyển phòng ban của nhân viên\n\nBạn đang thiết kế database phân tích nhân sự cho một công ty có 5.000 nhân viên trên 40 phòng ban. Nhân viên chuyển phòng ban, được thăng chức và được điều chỉnh lương. Đội nhân sự cần theo dõi toàn bộ lịch sử các thay đổi này để lập kế hoạch nhân lực và báo cáo tuân thủ.\n\nHRIS hiện tại ghi đè hồ sơ nhân viên khi có thay đổi, nên đội nhân sự không trả lời được những câu như 'nhân viên này ở phòng ban nào trong Q3 năm ngoái?' hay 'headcount của phòng Engineering vào ngày 1 tháng 1 là bao nhiêu?'. Giải pháp cần SCD Type 2 cho việc phân công nhân viên.\n\n### Yêu cầu\n\n- Theo dõi **nhân viên** với định danh ổn định (tên, ngày vào làm, mã nhân viên)\n- Theo dõi **phòng ban** như các đơn vị tổ chức\n- Theo dõi **phân công nhân viên** bằng SCD Type 2 — phòng ban, chức danh, lương và quản lý tại mỗi thời điểm\n- Hỗ trợ truy vấn headcount tại một thời điểm\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Headcount phòng ban tại bất kỳ ngày nào trong quá khứ\n2. Toàn bộ lịch sử phòng ban và chức danh của một nhân viên\n3. Thâm niên trung bình ở mỗi phòng ban trước khi chuyển đi\n4. Diễn tiến lương của một nhân viên\n5. Phòng ban có tỷ lệ nghỉ/chuyển đi cao nhất (nhiều lượt chuyển ra nhất)",
+ "questions": [
+  {
+   "id": "bq1",
+   "text": "Headcount phòng ban tại bất kỳ ngày nào trong quá khứ",
+   "concepts": [
+    "employee_assignments.department_id",
+    "employee_assignments.effective_from",
+    "employee_assignments.effective_to"
+   ]
+  },
+  {
+   "id": "bq2",
+   "text": "Toàn bộ lịch sử phòng ban và chức danh của nhân viên",
+   "concepts": [
+    "employee_assignments.employee_id",
+    "employee_assignments.department_id",
+    "employee_assignments.title"
+   ]
+  },
+  {
+   "id": "bq3",
+   "text": "Thâm niên trung bình ở mỗi phòng ban trước khi chuyển đi",
+   "concepts": [
+    "employee_assignments.effective_from",
+    "employee_assignments.effective_to",
+    "departments.department_name"
+   ]
+  },
+  {
+   "id": "bq4",
+   "text": "Diễn tiến lương của một nhân viên",
+   "concepts": [
+    "employee_assignments.salary",
+    "employee_assignments.effective_from"
+   ]
+  },
+  {
+   "id": "bq5",
+   "text": "Phòng ban có tỷ lệ chuyển đi cao nhất",
+   "concepts": [
+    "employee_assignments.department_id",
+    "employee_assignments.effective_to"
+   ]
+  }
+ ],
+ "constraints": [
+  "Mỗi nhân viên có đúng một phân công hiện tại (is_current = true)",
+  "Khi nhân viên chuyển đi, phân công cũ được điền effective_to và một dòng mới được insert",
+  "Phân công theo dõi đồng thời phòng ban, chức danh, lương và quản lý trực tiếp",
+  "Bảng employees giữ định danh bất biến; bảng phân công giữ các thuộc tính sự nghiệp có thể thay đổi"
+ ],
+ "hints": [
+  "employee_assignments gói phòng ban, chức danh, lương và quản lý vào một bản ghi phiên bản hóa vì chúng thường cùng thay đổi khi điều chuyển hoặc thăng chức.",
+  "manager_id là khóa ngoại tự tham chiếu tới employees — quản lý cũng là một nhân viên.",
+  "Headcount tại một thời điểm: COUNT nhân viên có phân công WHERE target_date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31'), nhóm theo phòng ban.",
+  "Tỷ lệ chuyển đi: đếm số phân công có effective_to IS NOT NULL, nhóm theo phòng ban."
+ ],
+ "alternatives": [
+  {
+   "name": "Tách các bảng lịch sử",
+   "description": "Tạo các bảng salary_history, title_history và department_history riêng",
+   "tradeoff": "Ghi được các thay đổi độc lập nhưng tạo join phức tạp khi các thuộc tính cùng thay đổi (thăng chức + điều chuyển + tăng lương)",
+   "valid": true
+  },
+  {
+   "name": "Cách tiếp cận event log",
+   "description": "Lưu mỗi thay đổi thành một sự kiện (transferred, promoted, salary_adjusted) kèm giá trị trước/sau",
+   "tradeoff": "Audit trail thay đổi đầy đủ nhưng dựng lại trạng thái hiện tại phải phát lại sự kiện",
+   "valid": true
+  }
+ ],
+ "editorial": "## Lời giải\n\nSchema này áp dụng SCD Type 2 cho quan hệ nhân viên–phòng ban, cho phép phân tích nhân lực lịch sử đầy đủ.\n\n### Vì sao gói các thuộc tính?\n\nPhòng ban, chức danh, lương và quản lý được gói trong một bản ghi phân công vì chúng thường cùng thay đổi. Một lần điều chuyển thường đi kèm phòng ban mới VÀ quản lý mới VÀ đôi khi chức danh/lương mới. Tách chúng thành các bảng lịch sử riêng sẽ gây bùng nổ tổ hợp khi dựng lại trạng thái tại một thời điểm.\n\n### Headcount tại một thời điểm\n\nĐể tìm headcount phòng Engineering ngày 1/1/2025:\n```sql\nSELECT COUNT(*)\nFROM employee_assignments a\nJOIN departments d ON a.department_id = d.department_id\nWHERE d.department_name = 'Engineering'\n  AND '2025-01-01' BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```\n\n### Quản lý tự tham chiếu\n\nFK manager_id trỏ ngược về employees, tạo quan hệ phân cấp. Kết hợp với SCD Type 2, điều này nghĩa là bạn có thể truy ai báo cáo cho ai tại bất kỳ ngày nào trong quá khứ.",
+ "rules": {
+  "entities": [
+   {
+    "role": "employees",
+    "description": "Bản ghi định danh nhân viên ổn định",
+    "nameHints": [
+     "employees",
+     "employee",
+     "staff",
+     "workers",
+     "team_members"
+    ],
+    "columns": [
+     "name",
+     "hire_date"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "departments",
+    "description": "Các phòng ban của tổ chức",
+    "nameHints": [
+     "departments",
+     "department",
+     "teams",
+     "orgs",
+     "divisions"
+    ],
+    "columns": [
+     "department_name"
+    ],
+    "minForeignKeys": 0
+   },
+   {
+    "role": "employee_assignments",
+    "description": "Bản ghi nhân viên–phòng ban–chức danh–lương phiên bản hóa theo SCD Type 2",
+    "nameHints": [
+     "employee_assignments",
+     "assignments",
+     "employee_history",
+     "position_history",
+     "employee_versions"
+    ],
+    "columns": [
+     "title",
+     "salary",
+     "effective_from",
+     "effective_to",
+     "is_current"
+    ],
+    "minForeignKeys": 2
+   }
+  ],
+  "relationships": [
+   {
+    "from": "employee_assignments",
+    "to": "employees",
+    "cardinality": "N:1",
+    "description": "Nhiều phiên bản phân công cho mỗi nhân viên"
+   },
+   {
+    "from": "employee_assignments",
+    "to": "departments",
+    "cardinality": "N:1",
+    "description": "Mỗi phân công thuộc một phòng ban"
+   }
+  ],
+  "antiPatterns": [
+   {
+    "id": "missing_primary_keys",
+    "text": "Mọi bảng phải có cột khóa chính",
+    "severity": "error"
+   },
+   {
+    "id": "orphan_tables",
+    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+    "severity": "error"
+   },
+   {
+    "id": "mutable_department",
+    "text": "Ghi đè phòng ban trên employees thay vì phiên bản hóa",
+    "severity": "error"
+   },
+   {
+    "id": "separate_salary_history",
+    "text": "Tách lịch sử lương, chức danh và phòng ban thành các bảng riêng khi chúng cùng thay đổi",
+    "severity": "warning"
+   }
+  ],
+  "bonus": [
+   {
+    "id": "manager_tracking",
+    "text": "Phân công có manager_id là FK tới employees để lưu lịch sử chuỗi báo cáo",
+    "points": 10
+   },
+   {
+    "id": "location_tracking",
+    "text": "Phòng ban có vị trí văn phòng để phân tích theo địa điểm",
+    "points": 5
+   },
+   {
+    "id": "employment_status",
+    "text": "Nhân viên có cờ is_active để xử lý nhân viên đã nghỉ việc",
+    "points": 5
+   }
+  ]
+ },
+ "reference": {
+  "tables": [
+   {
+    "name": "employees",
+    "columns": [
+     {
+      "name": "employee_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "email",
+      "type": "STRING"
+     },
+     {
+      "name": "hire_date",
+      "type": "DATE"
+     },
+     {
+      "name": "is_active",
+      "type": "BOOLEAN"
+     }
+    ]
+   },
+   {
+    "name": "departments",
+    "columns": [
+     {
+      "name": "department_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "department_name",
+      "type": "STRING"
+     },
+     {
+      "name": "location",
+      "type": "STRING"
+     },
+     {
+      "name": "cost_center",
+      "type": "STRING"
+     }
+    ]
+   },
+   {
+    "name": "employee_assignments",
+    "columns": [
+     {
+      "name": "assignment_id",
+      "type": "INT",
+      "isPrimaryKey": true
+     },
+     {
+      "name": "employee_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "employees.employee_id"
+     },
+     {
+      "name": "department_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "departments.department_id"
+     },
+     {
+      "name": "manager_id",
+      "type": "INT",
+      "isForeignKey": true,
+      "references": "employees.employee_id"
+     },
+     {
+      "name": "title",
+      "type": "STRING"
+     },
+     {
+      "name": "salary",
+      "type": "DOUBLE"
+     },
+     {
+      "name": "effective_from",
+      "type": "DATE"
+     },
+     {
+      "name": "effective_to",
+      "type": "DATE"
+     },
+     {
+      "name": "is_current",
+      "type": "BOOLEAN"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "from": "employee_assignments.employee_id",
+    "to": "employees.employee_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "employee_assignments.department_id",
+    "to": "departments.department_id",
+    "cardinality": "N:1"
+   },
+   {
+    "from": "employee_assignments.manager_id",
+    "to": "employees.employee_id",
+    "cardinality": "N:1"
+   }
+  ]
+ },
+ "en": {
+  "title": "Employee Department Transfers",
+  "scenario": "## Employee Department Transfers\n\nYou are designing the HR analytics database for a company with 5,000 employees across 40 departments. Employees transfer between departments, get promoted, and receive salary adjustments. HR needs to track the full history of these changes for workforce planning and compliance reporting.\n\nThe current HRIS overwrites employee records when changes occur, so HR can't answer questions like 'which department was this employee in during Q3 last year?' or 'what was the headcount in Engineering on January 1st?'. The solution requires SCD Type 2 on employee assignments.\n\n### Requirements\n\n- Track **employees** with stable identity (name, hire date, employee ID)\n- Track **departments** as organizational units\n- Track **employee assignments** using SCD Type 2 — department, title, salary, and manager at each point in time\n- Support point-in-time headcount queries\n\n### Business Questions This Schema Must Support\n\n1. Department headcount at any historical date\n2. Employee's complete department and title history\n3. Average tenure in each department before transfer\n4. Salary progression for an individual employee\n5. Departments with the highest turnover (most transfers out)",
   "questions": [
-    {
-      "id": "bq1",
-      "text": "Headcount phòng ban tại bất kỳ ngày nào trong quá khứ",
-      "concepts": [
-        "employee_assignments.department_id",
-        "employee_assignments.effective_from",
-        "employee_assignments.effective_to"
-      ]
-    },
-    {
-      "id": "bq2",
-      "text": "Toàn bộ lịch sử phòng ban và chức danh của nhân viên",
-      "concepts": [
-        "employee_assignments.employee_id",
-        "employee_assignments.department_id",
-        "employee_assignments.title"
-      ]
-    },
-    {
-      "id": "bq3",
-      "text": "Thâm niên trung bình ở mỗi phòng ban trước khi chuyển đi",
-      "concepts": [
-        "employee_assignments.effective_from",
-        "employee_assignments.effective_to",
-        "departments.department_name"
-      ]
-    },
-    {
-      "id": "bq4",
-      "text": "Diễn tiến lương của một nhân viên",
-      "concepts": ["employee_assignments.salary", "employee_assignments.effective_from"]
-    },
-    {
-      "id": "bq5",
-      "text": "Phòng ban có tỷ lệ chuyển đi cao nhất",
-      "concepts": ["employee_assignments.department_id", "employee_assignments.effective_to"]
-    }
+   "Department headcount at any historical date",
+   "Employee's complete department and title history",
+   "Average tenure in each department before transfer",
+   "Salary progression for an individual employee",
+   "Departments with highest transfer-out rates"
   ],
   "constraints": [
-    "Mỗi nhân viên có đúng một phân công hiện tại (is_current = true)",
-    "Khi nhân viên chuyển đi, phân công cũ được điền effective_to và một dòng mới được insert",
-    "Phân công theo dõi đồng thời phòng ban, chức danh, lương và quản lý trực tiếp",
-    "Bảng employees giữ định danh bất biến; bảng phân công giữ các thuộc tính sự nghiệp có thể thay đổi"
+   "Each employee has exactly one current assignment (is_current = true)",
+   "When an employee transfers, the old assignment gets effective_to and a new row is inserted",
+   "Assignments track department, title, salary, and reporting manager together",
+   "Employees table holds immutable identity; assignments hold mutable career attributes"
   ],
   "hints": [
-    "employee_assignments gói phòng ban, chức danh, lương và quản lý vào một bản ghi phiên bản hóa vì chúng thường cùng thay đổi khi điều chuyển hoặc thăng chức.",
-    "manager_id là khóa ngoại tự tham chiếu tới employees — quản lý cũng là một nhân viên.",
-    "Headcount tại một thời điểm: COUNT nhân viên có phân công WHERE target_date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31'), nhóm theo phòng ban.",
-    "Tỷ lệ chuyển đi: đếm số phân công có effective_to IS NOT NULL, nhóm theo phòng ban."
+   "employee_assignments bundles department, title, salary, and manager into one versioned record because they often change together during a transfer or promotion.",
+   "manager_id is a self-referencing foreign key to employees — the manager is also an employee.",
+   "Point-in-time headcount: COUNT employees with an assignment WHERE target_date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31'), grouped by department.",
+   "Transfer-out rate: count of assignments where effective_to IS NOT NULL, grouped by department."
   ],
+  "editorial": "## Solution\n\nThis schema applies SCD Type 2 to the employee-department relationship, enabling full historical workforce analysis.\n\n### Why Bundle Attributes?\n\nDepartment, title, salary, and manager are bundled in one assignment record because they typically change together. A transfer usually involves a new department AND a new manager AND sometimes a new title/salary. Separating these into individual history tables creates a combinatorial explosion when reconstructing state at a point in time.\n\n### Point-in-Time Headcount\n\nTo find Engineering headcount on Jan 1, 2025:\n```sql\nSELECT COUNT(*)\nFROM employee_assignments a\nJOIN departments d ON a.department_id = d.department_id\nWHERE d.department_name = 'Engineering'\n  AND '2025-01-01' BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```\n\n### Self-Referencing Manager\n\nThe manager_id FK points back to employees, creating a hierarchical relationship. Combined with SCD Type 2, this means you can trace who reported to whom at any historical date.",
   "alternatives": [
-    {
-      "name": "Tách các bảng lịch sử",
-      "description": "Tạo các bảng salary_history, title_history và department_history riêng",
-      "tradeoff": "Ghi được các thay đổi độc lập nhưng tạo join phức tạp khi các thuộc tính cùng thay đổi (thăng chức + điều chuyển + tăng lương)",
-      "valid": true
-    },
-    {
-      "name": "Cách tiếp cận event log",
-      "description": "Lưu mỗi thay đổi thành một sự kiện (transferred, promoted, salary_adjusted) kèm giá trị trước/sau",
-      "tradeoff": "Audit trail thay đổi đầy đủ nhưng dựng lại trạng thái hiện tại phải phát lại sự kiện",
-      "valid": true
-    }
+   {
+    "name": "Separate History Tables",
+    "description": "Create separate salary_history, title_history, and department_history tables",
+    "tradeoff": "Captures independent changes but creates complex joins when attributes change together (promotion + transfer + raise)"
+   },
+   {
+    "name": "Event Log Approach",
+    "description": "Store each change as an event (transferred, promoted, salary_adjusted) with before/after values",
+    "tradeoff": "Full change audit trail but reconstructing current state requires replaying events"
+   }
   ],
-  "editorial": "## Lời giải\n\nSchema này áp dụng SCD Type 2 cho quan hệ nhân viên–phòng ban, cho phép phân tích nhân lực lịch sử đầy đủ.\n\n### Vì sao gói các thuộc tính?\n\nPhòng ban, chức danh, lương và quản lý được gói trong một bản ghi phân công vì chúng thường cùng thay đổi. Một lần điều chuyển thường đi kèm phòng ban mới VÀ quản lý mới VÀ đôi khi chức danh/lương mới. Tách chúng thành các bảng lịch sử riêng sẽ gây bùng nổ tổ hợp khi dựng lại trạng thái tại một thời điểm.\n\n### Headcount tại một thời điểm\n\nĐể tìm headcount phòng Engineering ngày 1/1/2025:\n```sql\nSELECT COUNT(*)\nFROM employee_assignments a\nJOIN departments d ON a.department_id = d.department_id\nWHERE d.department_name = 'Engineering'\n  AND '2025-01-01' BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```\n\n### Quản lý tự tham chiếu\n\nFK manager_id trỏ ngược về employees, tạo quan hệ phân cấp. Kết hợp với SCD Type 2, điều này nghĩa là bạn có thể truy ai báo cáo cho ai tại bất kỳ ngày nào trong quá khứ.",
-  "rules": {
-    "entities": [
-      {
-        "role": "employees",
-        "description": "Bản ghi định danh nhân viên ổn định",
-        "nameHints": ["employees", "employee", "staff", "workers", "team_members"],
-        "columns": ["name", "hire_date"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "departments",
-        "description": "Các phòng ban của tổ chức",
-        "nameHints": ["departments", "department", "teams", "orgs", "divisions"],
-        "columns": ["department_name"],
-        "minForeignKeys": 0
-      },
-      {
-        "role": "employee_assignments",
-        "description": "Bản ghi nhân viên–phòng ban–chức danh–lương phiên bản hóa theo SCD Type 2",
-        "nameHints": [
-          "employee_assignments",
-          "assignments",
-          "employee_history",
-          "position_history",
-          "employee_versions"
-        ],
-        "columns": ["title", "salary", "effective_from", "effective_to", "is_current"],
-        "minForeignKeys": 2
-      }
-    ],
-    "relationships": [
-      {
-        "from": "employee_assignments",
-        "to": "employees",
-        "cardinality": "N:1",
-        "description": "Nhiều phiên bản phân công cho mỗi nhân viên"
-      },
-      {
-        "from": "employee_assignments",
-        "to": "departments",
-        "cardinality": "N:1",
-        "description": "Mỗi phân công thuộc một phòng ban"
-      }
-    ],
-    "antiPatterns": [
-      {
-        "id": "missing_primary_keys",
-        "text": "Mọi bảng phải có cột khóa chính",
-        "severity": "error"
-      },
-      {
-        "id": "orphan_tables",
-        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-        "severity": "error"
-      },
-      {
-        "id": "mutable_department",
-        "text": "Ghi đè phòng ban trên employees thay vì phiên bản hóa",
-        "severity": "error"
-      },
-      {
-        "id": "separate_salary_history",
-        "text": "Tách lịch sử lương, chức danh và phòng ban thành các bảng riêng khi chúng cùng thay đổi",
-        "severity": "warning"
-      }
-    ],
-    "bonus": [
-      {
-        "id": "manager_tracking",
-        "text": "Phân công có manager_id là FK tới employees để lưu lịch sử chuỗi báo cáo",
-        "points": 10
-      },
-      {
-        "id": "location_tracking",
-        "text": "Phòng ban có vị trí văn phòng để phân tích theo địa điểm",
-        "points": 5
-      },
-      {
-        "id": "employment_status",
-        "text": "Nhân viên có cờ is_active để xử lý nhân viên đã nghỉ việc",
-        "points": 5
-      }
-    ]
-  },
-  "reference": {
-    "tables": [
-      {
-        "name": "employees",
-        "columns": [
-          {
-            "name": "employee_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "name",
-            "type": "STRING"
-          },
-          {
-            "name": "email",
-            "type": "STRING"
-          },
-          {
-            "name": "hire_date",
-            "type": "DATE"
-          },
-          {
-            "name": "is_active",
-            "type": "BOOLEAN"
-          }
-        ]
-      },
-      {
-        "name": "departments",
-        "columns": [
-          {
-            "name": "department_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "department_name",
-            "type": "STRING"
-          },
-          {
-            "name": "location",
-            "type": "STRING"
-          },
-          {
-            "name": "cost_center",
-            "type": "STRING"
-          }
-        ]
-      },
-      {
-        "name": "employee_assignments",
-        "columns": [
-          {
-            "name": "assignment_id",
-            "type": "INT",
-            "isPrimaryKey": true
-          },
-          {
-            "name": "employee_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "employees.employee_id"
-          },
-          {
-            "name": "department_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "departments.department_id"
-          },
-          {
-            "name": "manager_id",
-            "type": "INT",
-            "isForeignKey": true,
-            "references": "employees.employee_id"
-          },
-          {
-            "name": "title",
-            "type": "STRING"
-          },
-          {
-            "name": "salary",
-            "type": "DOUBLE"
-          },
-          {
-            "name": "effective_from",
-            "type": "DATE"
-          },
-          {
-            "name": "effective_to",
-            "type": "DATE"
-          },
-          {
-            "name": "is_current",
-            "type": "BOOLEAN"
-          }
-        ]
-      }
-    ],
-    "relationships": [
-      {
-        "from": "employee_assignments.employee_id",
-        "to": "employees.employee_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "employee_assignments.department_id",
-        "to": "departments.department_id",
-        "cardinality": "N:1"
-      },
-      {
-        "from": "employee_assignments.manager_id",
-        "to": "employees.employee_id",
-        "cardinality": "N:1"
-      }
-    ]
-  },
-  "en": {
-    "title": "Employee Department Transfers",
-    "scenario": "## Employee Department Transfers\n\nYou are designing the HR analytics database for a company with 5,000 employees across 40 departments. Employees transfer between departments, get promoted, and receive salary adjustments. HR needs to track the full history of these changes for workforce planning and compliance reporting.\n\nThe current HRIS overwrites employee records when changes occur, so HR can't answer questions like 'which department was this employee in during Q3 last year?' or 'what was the headcount in Engineering on January 1st?'. The solution requires SCD Type 2 on employee assignments.\n\n### Requirements\n\n- Track **employees** with stable identity (name, hire date, employee ID)\n- Track **departments** as organizational units\n- Track **employee assignments** using SCD Type 2 — department, title, salary, and manager at each point in time\n- Support point-in-time headcount queries\n\n### Business Questions This Schema Must Support\n\n1. Department headcount at any historical date\n2. Employee's complete department and title history\n3. Average tenure in each department before transfer\n4. Salary progression for an individual employee\n5. Departments with the highest turnover (most transfers out)",
-    "questions": [
-      "Department headcount at any historical date",
-      "Employee's complete department and title history",
-      "Average tenure in each department before transfer",
-      "Salary progression for an individual employee",
-      "Departments with highest transfer-out rates"
-    ],
-    "constraints": [
-      "Each employee has exactly one current assignment (is_current = true)",
-      "When an employee transfers, the old assignment gets effective_to and a new row is inserted",
-      "Assignments track department, title, salary, and reporting manager together",
-      "Employees table holds immutable identity; assignments hold mutable career attributes"
-    ],
-    "hints": [
-      "employee_assignments bundles department, title, salary, and manager into one versioned record because they often change together during a transfer or promotion.",
-      "manager_id is a self-referencing foreign key to employees — the manager is also an employee.",
-      "Point-in-time headcount: COUNT employees with an assignment WHERE target_date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31'), grouped by department.",
-      "Transfer-out rate: count of assignments where effective_to IS NOT NULL, grouped by department."
-    ],
-    "editorial": "## Solution\n\nThis schema applies SCD Type 2 to the employee-department relationship, enabling full historical workforce analysis.\n\n### Why Bundle Attributes?\n\nDepartment, title, salary, and manager are bundled in one assignment record because they typically change together. A transfer usually involves a new department AND a new manager AND sometimes a new title/salary. Separating these into individual history tables creates a combinatorial explosion when reconstructing state at a point in time.\n\n### Point-in-Time Headcount\n\nTo find Engineering headcount on Jan 1, 2025:\n```sql\nSELECT COUNT(*)\nFROM employee_assignments a\nJOIN departments d ON a.department_id = d.department_id\nWHERE d.department_name = 'Engineering'\n  AND '2025-01-01' BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```\n\n### Self-Referencing Manager\n\nThe manager_id FK points back to employees, creating a hierarchical relationship. Combined with SCD Type 2, this means you can trace who reported to whom at any historical date.",
-    "alternatives": [
-      {
-        "name": "Separate History Tables",
-        "description": "Create separate salary_history, title_history, and department_history tables",
-        "tradeoff": "Captures independent changes but creates complex joins when attributes change together (promotion + transfer + raise)"
-      },
-      {
-        "name": "Event Log Approach",
-        "description": "Store each change as an event (transferred, promoted, salary_adjusted) with before/after values",
-        "tradeoff": "Full change audit trail but reconstructing current state requires replaying events"
-      }
-    ]
-  }
+  "entities": [
+   "Stable employee identity records",
+   "Organizational departments",
+   "SCD Type 2 versioned employee-department-title-salary records"
+  ],
+  "relationships": [
+   "Multiple assignment versions per employee",
+   "Each assignment is in one department"
+  ],
+  "antiPatterns": [
+   "Every table must have a primary key column",
+   "No table should be disconnected from all others",
+   "Overwriting department on employees instead of versioning",
+   "Splitting salary, title, and department history into separate tables when they change together"
+  ],
+  "bonus": [
+   "Assignment includes manager_id as FK to employees for reporting chain history",
+   "Departments include office location for site-based analysis",
+   "Employees include is_active flag for terminated employee handling"
+  ]
+ }
 }
