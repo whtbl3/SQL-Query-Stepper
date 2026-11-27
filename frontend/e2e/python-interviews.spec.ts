@@ -42,12 +42,12 @@ test("a Python problem is a function: Run on the examples, Submit on every case"
   // Right on the first example only.
   await write("def two_sum(nums, target):\n    print('debug')\n    return [0, 1]\n");
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".pyf-kind")).toContainText("Wrong Answer", { timeout: 60_000 });
+  await expect(page.locator(".result-count")).toContainText("Wrong Answer", { timeout: 60_000 });
   await expect(page.locator(".iv-verdict")).toContainText("Not quite");
   await expect(page.locator(".iv-verdict")).toContainText("2/3 test cases passed");
   await expect(page.locator(".pyf-case")).toContainText("debug");
   await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.locator(".pyf-kind")).toContainText("Wrong Answer");
+  await expect(page.locator(".result-count")).toContainText("Wrong Answer");
   await expect(page.locator(".iv-verdict")).toContainText("1/7 test cases passed");
   await write(
     "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n",

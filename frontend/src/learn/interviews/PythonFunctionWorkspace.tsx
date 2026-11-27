@@ -96,8 +96,6 @@ function ResultView({ result }: { result: FunctionResult }) {
   const ok = result.status === "correct";
   return (
     <div className="pyf-result">
-      {/* The verdict itself is the badge by Run and Submit, as on SQL problems. */}
-      {result.verdict && !ok && <p className="pyf-kind">{result.verdict}</p>}
       {result.submitted && ok ? (
         <p className="meta">Every test case passed, including the hidden ones.</p>
       ) : (
@@ -154,7 +152,6 @@ export function PythonFunctionWorkspace({
   const [busy, setBusy] = useState<"" | "run" | "submit">("");
   const [result, setResult] = useState<FunctionResult | null>(null);
   const [problem, setProblem] = useState("");
-  const [tab, setTab] = useState<"cases" | "result">("cases");
   const [caseAt, setCaseAt] = useState(0);
   const [share, setShare] = useState(0.4);
   const [answerOpen, setAnswerOpen] = useState(false);
@@ -164,6 +161,9 @@ export function PythonFunctionWorkspace({
   const latest = useRef(code);
   latest.current = code;
   const box = useRef<HTMLElement>(null);
+  const work = useRef<HTMLDivElement>(null);
+  const [editorShare, setEditorShare] = useState(0.6);
+  const resizeHeight = (value: number) => setEditorShare(Math.min(0.8, Math.max(0.2, value)));
 
   useEffect(() => {
     if (!answerOpen || answer) return;
@@ -187,7 +187,6 @@ export function PythonFunctionWorkspace({
   const go = async (kind: "run" | "submit") => {
     if (busy) return;
     setBusy(kind);
-    setTab("result");
     setResult(null);
     setProblem("");
     const sent = code;
@@ -344,7 +343,11 @@ export function PythonFunctionWorkspace({
           }
         }}
       />
-      <div className="exercise-work">
+      <div
+        className="exercise-work"
+        ref={work}
+        style={{ "--editor-share": `${editorShare * 100}%` } as CSSProperties}
+      >
         <div className="exercise-editor" aria-label={`Python editor: ${exercise.title}`}>
           <PythonEditor
             value={code}
@@ -398,66 +401,96 @@ export function PythonFunctionWorkspace({
             )}
           </div>
         </div>
-        <div className="exercise-console python-console python-panel">
-          <div className="py-strip" role="tablist" aria-label="Test cases">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "cases"}
-              className="py-strip-tab"
-              onClick={() => setTab("cases")}
+        {/* The editor and the results split as on a SQL problem: a handle between them. */}
+        <div
+          className="exercise-split"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize editor and results"
+          aria-valuemin={20}
+          aria-valuemax={80}
+          aria-valuenow={Math.round(editorShare * 100)}
+          tabIndex={0}
+          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerMove={(e) => {
+            const rect = work.current?.getBoundingClientRect();
+            if (!rect || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            resizeHeight((e.clientY - rect.top) / rect.height);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+              e.preventDefault();
+              resizeHeight(editorShare + (e.key === "ArrowUp" ? -0.05 : 0.05));
+            }
+          }}
+        />
+        <div className="exercise-console">
+          <div className="result-comparison">
+            <section
+              className="lesson-result comparison-pane"
+              aria-label={result ? "Results" : "Test cases"}
             >
-              Testcase
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "result"}
-              className="py-strip-tab"
-              data-status={result?.status ?? (problem ? "unavailable" : undefined)}
-              onClick={() => setTab("result")}
-            >
-              {(result || problem) && <span className="py-strip-dot" aria-hidden="true" />}
-              Test Result
-            </button>
-          </div>
-          <div className="py-tests pyf-panel" role="tabpanel">
-            {tab === "cases" ? (
-              <>
-                <div className="pyf-case-tabs" role="tablist" aria-label="Cases">
-                  {examples.map((example, index) => (
+              <header className="result-head">
+                <h4>{result ? "Results" : "Test cases"}</h4>
+                <span className="result-head-end">
+                  <span className="result-count">
+                    {result
+                      ? result.status === "correct"
+                        ? result.submitted
+                          ? "Accepted"
+                          : `${result.cases.length} cases`
+                        : (result.verdict ?? "")
+                      : `${examples.length} cases`}
+                  </span>
+                  {result && (
                     <button
-                      key={JSON.stringify(example.args)}
                       type="button"
-                      role="tab"
-                      aria-selected={index === caseAt}
-                      onClick={() => setCaseAt(index)}
+                      className="btn btn-quiet btn-small"
+                      onClick={() => {
+                        setResult(null);
+                        setProblem("");
+                      }}
                     >
-                      Case {index + 1}
+                      Test cases
                     </button>
-                  ))}
-                </div>
-                {examples[caseAt] && (
-                  <div className="pyf-case">
-                    <Args args={examples[caseAt].args} />
-                  </div>
+                  )}
+                </span>
+              </header>
+              <section className="result-scroll pyf-panel" aria-label="Cases">
+                {busy ? (
+                  <p className="exercise-empty">
+                    {busy === "run" ? "Running the example cases…" : "Running every test case…"}
+                  </p>
+                ) : problem ? (
+                  <p className="pyf-error" role="alert">
+                    {problem}
+                  </p>
+                ) : result ? (
+                  <ResultView key={JSON.stringify(result)} result={result} />
+                ) : (
+                  <>
+                    <div className="pyf-case-tabs" role="tablist" aria-label="Cases">
+                      {examples.map((example, index) => (
+                        <button
+                          key={JSON.stringify(example.args)}
+                          type="button"
+                          role="tab"
+                          aria-selected={index === caseAt}
+                          onClick={() => setCaseAt(index)}
+                        >
+                          Case {index + 1}
+                        </button>
+                      ))}
+                    </div>
+                    {examples[caseAt] && (
+                      <div className="pyf-case">
+                        <Args args={examples[caseAt].args} />
+                      </div>
+                    )}
+                  </>
                 )}
-              </>
-            ) : busy ? (
-              <p className="py-terminal-hint">
-                {busy === "run" ? "Running the example cases…" : "Running every test case…"}
-              </p>
-            ) : problem ? (
-              <p className="pyf-error" role="alert">
-                {problem}
-              </p>
-            ) : result ? (
-              <ResultView key={JSON.stringify(result)} result={result} />
-            ) : (
-              <p className="py-terminal-hint">
-                Run checks the example cases; Submit checks every case, hidden ones too.
-              </p>
-            )}
+              </section>
+            </section>
           </div>
         </div>
       </div>
