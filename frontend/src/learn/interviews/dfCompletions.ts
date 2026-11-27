@@ -446,13 +446,6 @@ function dedupe(found: Completion[]): Completion[] {
   return found.filter((item) => !seen.has(item.label) && seen.add(item.label));
 }
 
-const FUNCTIONS_OF_F = new Set([...SPARK_F.map(([label]) => label), "over"]);
-const FRAME_METHODS = new Set(
-  [...SPARK_FRAME, ...PANDAS_FRAME]
-    .map(([label]) => label)
-    .filter((label) => !["count", "sum", "avg", "min", "max", "mean", "median"].includes(label)),
-);
-
 /** Python's keywords: the language's own suggestions leave them out. */
 const KEYWORDS: Completion[] = [
   "return",
@@ -556,6 +549,114 @@ export function dfSuggestions(engine: string, tables: TableInfo[], entry?: strin
   };
 }
 
+/** Where the bracket closing at `end` opens, strings skipped; -1 when it does not. */
+function matching(text: string, end: number): number {
+  let depth = 0;
+  let quote = "";
+  for (let i = end; i >= 0; i--) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === ")" || c === "]" || c === "}") depth++;
+    else if ((c === "(" || c === "[" || c === "{") && --depth === 0) return i;
+  }
+  return -1;
+}
+/** An assignment's value: to the end of its line, or of its brackets when they span lines;
+ *  comments and line breaks folded to spaces. */
+function rightSide(text: string, from: number): string {
+  let depth = 0;
+  let quote = "";
+  let end = text.length;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === "#") {
+      const stop = text.indexOf("\n", i);
+      if (stop < 0) break;
+      i = stop - 1;
+    } else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "\n" && depth <= 0 && text[i - 1] !== "\\") {
+      end = i;
+      break;
+    }
+  }
+  return text
+    .slice(from, end)
+    .replace(/#[^\n]*/g, "")
+    .replace(/\\\s*\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+/** Of a DataFrame's methods, those a pandas Series has too and an answer uses on one. */
+const SERIES_METHODS = new Set([
+  "value_counts",
+  "nunique",
+  "count",
+  "sum",
+  "mean",
+  "median",
+  "min",
+  "max",
+  "std",
+  "round",
+  "abs",
+  "astype",
+  "fillna",
+  "isna",
+  "notna",
+  "shift",
+  "diff",
+  "cumsum",
+  "rank",
+  "apply",
+  "where",
+  "mask",
+  "clip",
+  "head",
+  "tail",
+  "nlargest",
+  "nsmallest",
+  "idxmax",
+  "idxmin",
+  "sort_values",
+  "drop_duplicates",
+  "reset_index",
+  "to_frame",
+  "pct_change",
+  "rolling",
+]);
+/** What `df.groupby(...)["col"]` answers: per-group reductions and same-shape results. */
+const GROUPED_SERIES = new Set([
+  "sum",
+  "mean",
+  "count",
+  "nunique",
+  "min",
+  "max",
+  "median",
+  "first",
+  "last",
+  "transform",
+  "cumsum",
+  "cumcount",
+  "rank",
+  "shift",
+  "diff",
+  "value_counts",
+  "apply",
+  "std",
+  "size",
+]);
+
 export function dfCompletions(engine: string, tables: TableInfo[]) {
   const spark = engine === "pyspark";
   const tableNames = new Set(tables.map((table) => table.name));
@@ -577,6 +678,85 @@ export function dfCompletions(engine: string, tables: TableInfo[]) {
     ? [...options(SPARK_COLUMN, "method"), ...frame]
     : [...frame, ...options(PANDAS_SERIES, "method")];
 
+  const groupedEntries = GROUPED.filter(([, detail]) =>
+    spark ? !detail.includes("pandas") : !detail.includes("PySpark"),
+  );
+  // What a pandas Series answers most: its own methods, then the reductions.
+  const seriesEntries = PANDAS_FRAME.filter(([label]) => SERIES_METHODS.has(label));
+  const groupedSeriesEntries = [
+    ...groupedEntries,
+    ...PANDAS_FRAME.filter(([label]) => GROUPED_SERIES.has(label)),
+  ];
+
+  /** What an expression is: "frame", "grouped", "grouped-series", "column" (PySpark),
+   *  "series" (pandas), "window", "number" or "unknown". */
+  const kindOf = (expression: string, prior: string, depth: number): string => {
+    const head = expression.trim();
+    if (depth > 4 || !head) return "unknown";
+    if (/(^|[^\w])\d+$/.test(head)) return "number";
+    const last = head[head.length - 1];
+    if (last === ")" || last === "]") {
+      const open = matching(head, head.length - 1);
+      if (open < 0) return "unknown";
+      const inner = head.slice(open + 1, -1);
+      const callee = head.slice(0, open).trimEnd();
+      if (last === "]") {
+        const base = kindOf(callee, prior, depth + 1);
+        if (spark) return "column";
+        if (/\.i?loc$/.test(callee)) return "frame";
+        const single = /^\s*(['"])[^'"]*\1\s*$/.test(inner);
+        if (base === "grouped") return single ? "grouped-series" : "grouped";
+        return single ? "series" : "frame";
+      }
+      const name = /([A-Za-z_]\w*)$/.exec(callee)?.[1];
+      if (!name) return kindOf(inner, prior, depth + 1); // ( … ) around an expression
+      const ownerText = callee.slice(0, -name.length).trimEnd();
+      if (!ownerText.endsWith(".")) return "unknown"; // a function of the answer's own
+      const ownerHead = ownerText.slice(0, -1).trimEnd();
+      if (/^group[bB]y$/.test(name)) return "grouped";
+      if (spark && /(^|[^\w.])F$/.test(ownerHead)) return "column";
+      if (spark && /Window$/.test(ownerHead.split(".")[0] ?? "")) return "window";
+      if (!spark && /(^|[^\w.])pd$/.test(ownerHead))
+        return ["merge", "concat", "DataFrame", "crosstab", "pivot_table"].includes(name)
+          ? "frame"
+          : "series";
+      const base = kindOf(ownerHead, prior, depth + 1);
+      if (base === "window") return "window";
+      if (base === "column") return "column";
+      if (base === "grouped" || base === "grouped-series") {
+        if (spark) return name === "pivot" ? "grouped" : "frame";
+        if (["transform", "cumcount", "cumsum", "rank", "shift", "diff", "size"].includes(name))
+          return "series";
+        return base === "grouped-series" && name !== "agg" ? "series" : "frame";
+      }
+      if (base === "series") return ["reset_index", "to_frame"].includes(name) ? "frame" : "series";
+      if (base === "frame") {
+        if (spark) return SPARK_FRAME.some(([label]) => label === name) ? "frame" : "unknown";
+        return ["sum", "mean", "count", "nunique", "max", "min", "median", "std"].includes(name)
+          ? "series"
+          : "frame";
+      }
+      return "unknown";
+    }
+    // The text is everything before the dot: only its last word counts.
+    const word = /(\.?)\s?([A-Za-z_]\w*)$/.exec(head);
+    if (!word) return "unknown";
+    const name = word[2];
+    if (word[1]) {
+      // An attribute: a column of a frame (users.city), else unknown.
+      const base = kindOf(head.slice(0, word.index), prior, depth + 1);
+      return base === "frame" ? (spark ? "column" : "series") : "unknown";
+    }
+    if (tableNames.has(name)) return "frame";
+    // A variable: the last `name = …` before the cursor, its value read the same way.
+    const assigned = [
+      ...prior.matchAll(new RegExp(`(^|\\n)[ \\t]*${name}[ \\t]*=(?!=)`, "g")),
+    ].pop();
+    if (!assigned || assigned.index === undefined) return "unknown";
+    const value = rightSide(prior, assigned.index + assigned[0].length);
+    return kindOf(value, prior.slice(0, assigned.index), depth + 1);
+  };
+
   return (context: CompletionContext): CompletionResult | null => {
     // Inside quotes: a column name, whatever the call (df["…"], F.col("…"), groupby("…")).
     const quoted = context.matchBefore(/["'][\w ]*$/);
@@ -596,32 +776,34 @@ export function dfCompletions(engine: string, tables: TableInfo[]) {
     if (/\.\s?$/.test(before)) {
       const head = before.replace(/\s?\.\s?$/, "");
       const owner = /([A-Za-z_]\w*)$/.exec(head)?.[1];
+      // What the dot is on, read from the code: a table, a variable assigned earlier (its
+      // value read the same way), a call's result or an index (2026-11-27: `result = users
+      // .join(...)` then `result.` offered column methods).
+      const prior = context.state.sliceDoc(0, at);
+      const kind = kindOf(head, prior, 0);
       let found: Completion[];
-      if (/(^|[^\w])\d+$/.test(head))
-        found = []; // a number: 1.5
-      else if (owner && spark && owner === "F") found = options(SPARK_F, "function");
-      else if (owner && spark && owner === "Window") found = options(SPARK_WINDOW, "method");
-      else if (owner && !spark && owner === "pd") found = options(PANDAS_TOP, "function");
-      else if (owner && !spark && owner === "np") found = options(NUMPY, "function");
-      else if (owner && !spark && owner === "str") found = options(PANDAS_STR, "method");
-      else if (owner && !spark && owner === "dt") found = options(PANDAS_DT, "method");
+      if (kind === "number") found = [];
+      else if (owner === "F" && spark) found = options(SPARK_F, "function");
+      else if (owner === "Window" && spark) found = options(SPARK_WINDOW, "method");
+      else if (owner === "pd" && !spark) found = options(PANDAS_TOP, "function");
+      else if (owner === "np" && !spark) found = options(NUMPY, "function");
+      else if (owner === "str" && !spark) found = options(PANDAS_STR, "method");
+      else if (owner === "dt" && !spark) found = options(PANDAS_DT, "method");
       else if (owner && tableNames.has(owner)) found = [...columnsOf(owner), ...frame];
-      else if (/\)$/.test(head)) {
-        // The result of a call, by what was called: a grouped frame after groupBy, a frame
-        // after a frame method, a column after F.col(...) and the other functions.
-        const call =
-          /\.?\s?([A-Za-z_]\w*)\s?\([^()]*(?:\([^()]*\)[^()]*)*\)$/.exec(head)?.[1] ?? "";
-        if (/^group[bB]y$/.test(call)) {
-          const grouped = GROUPED.filter(([, detail]) =>
-            spark ? !detail.includes("pandas") : !detail.includes("PySpark"),
-          );
-          found = [...options(grouped, "method", 3), ...value];
-        } else if (spark && FUNCTIONS_OF_F.has(call)) found = options(SPARK_COLUMN, "method", 2);
-        else if (FRAME_METHODS.has(call)) found = [...frame, ...(spark ? [] : value)];
-        else found = value;
-      } else if (/\]$/.test(head))
-        found = spark ? value : options([...PANDAS_SERIES], "method").concat(value);
-      else found = value; // a frame, a group or a column the answer named
+      else if (kind === "frame")
+        found = spark ? [...frame, ...columnsOf()] : [...frame, ...columnsOf()];
+      else if (kind === "grouped") found = [...options(groupedEntries, "method", 3), ...value];
+      else if (kind === "grouped-series")
+        found = [...options(groupedSeriesEntries, "method", 3), ...value];
+      else if (kind === "column") found = options(SPARK_COLUMN, "method", 2);
+      else if (kind === "series")
+        found = [
+          ...options(PANDAS_SERIES, "method", 2),
+          ...options(seriesEntries, "method", 1),
+          ...frame,
+        ];
+      else if (kind === "window") found = options(SPARK_WINDOW, "method");
+      else found = value; // something the code does not say
       return { from: at, options: dedupe(found), validFor: /^\w*$/ };
     }
     // A bare word: the tables, then (for pandas) column names for df.query and assign.

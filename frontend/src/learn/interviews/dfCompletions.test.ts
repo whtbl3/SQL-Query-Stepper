@@ -34,3 +34,43 @@ describe("argument suggestions", () => {
     expect(labels("pyspark", "users.join(trades, on='")).toBeNull();
   });
 });
+
+describe("what a dot is on", () => {
+  const tables = [
+    { name: "users", columns: [{ name: "user_id", type: "bigint" }] },
+    { name: "trades", columns: [{ name: "status", type: "string" }] },
+  ];
+  const first = async (engine: string, code: string) => {
+    const head =
+      engine === "pyspark"
+        ? "from pyspark.sql import functions as F\n\ndef f(users, trades):\n"
+        : "import pandas as pd\n\ndef f(users, trades):\n";
+    const doc = head + code;
+    const state = EditorState.create({ doc });
+    const { dfSuggestions } = await import("./dfCompletions");
+    const result = await dfSuggestions(
+      engine,
+      tables,
+      "f",
+    )(new CompletionContext(state, doc.length, true));
+    return [...(result?.options ?? [])]
+      .sort((a, b) => (b.boost ?? 0) - (a.boost ?? 0))
+      .slice(0, 4)
+      .map((option) => option.label);
+  };
+  it("reads a variable's value", async () => {
+    expect(
+      await first(
+        "pyspark",
+        "    r = (\n        users.join(trades, 'x')  # c\n        .filter(F.col('status') == 'a')\n    )\n    r.",
+      ),
+    ).toContain("select");
+    expect(await first("pyspark", "    g = users.groupBy('city')\n    g.")).toContain("agg");
+    expect(await first("pyspark", "    t = F.sum('x')\n    t.")).toContain("alias");
+    expect(await first("pyspark", "    w = Window.partitionBy('a')\n    w.")).toContain("orderBy");
+    expect(await first("pandas", "    s = users['user_id']\n    s.")).toContain("isin");
+    expect(await first("pandas", "    c = users.groupby('a').size()\n    c.")).toContain("isin");
+    expect(await first("pandas", "    users.groupby('a')['b'].")).toContain("sum");
+    expect(await first("pandas", "    m = users.merge(trades)\n    m.")).toContain("user_id");
+  });
+});
