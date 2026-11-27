@@ -1296,7 +1296,8 @@ function InterviewWorkspace({
                         ))}
                       </div>
                       {expected.columns.length > 0 && (
-                        <ExpectedOutputTable expected={expected} actual={result} />
+                        // The brief's table never changes with a run: the comparison is in the cases.
+                        <ExpectedOutputTable expected={expected} />
                       )}
                       <div className="exercise-hints">
                         {exercise.hint_blocks
@@ -1568,7 +1569,7 @@ function InterviewWorkspace({
                           ) : (
                             <ResultComparison
                               actual={result}
-                              expected={expected}
+                              // Plain rows: the comparison with the expected is in the cases.
                               stale={!current}
                               action={
                                 <>
