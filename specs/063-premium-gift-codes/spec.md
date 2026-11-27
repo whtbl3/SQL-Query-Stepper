@@ -1,5 +1,5 @@
 # Spec 063: Premium access and gift codes
-Status: Approved 2026-11-26 ("Duyệt") · Intent: chat 2026-11-26 ("commit và push lên trước sau đó viết spec"; "Premium
+Status: Implemented 2026-11-27 · Approved 2026-11-26 ("Duyệt") · Intent: chat 2026-11-26 ("commit và push lên trước sau đó viết spec"; "Premium
 thì mở khóa cái code recommend nữa. 1 Duyệt. Giá ủng hộ sớm là 390k/năm cho 100 người đầu") ·
 2026-11-26 ("bài nào phổ biến hay mức độ nâng cao thì premium", "1 tháng hoặc 3 tháng") ·
 Author: Claude

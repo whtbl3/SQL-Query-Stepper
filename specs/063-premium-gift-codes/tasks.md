@@ -19,4 +19,4 @@
       pay buttons "coming soon".
 - [x] T11 Interview workspace: suggestions only with Premium, one note why.
 - [x] T12 e2e `premium.spec.ts`; existing e2e adjusted to sign in where they open Premium.
-- [ ] T13 `CHALKLINE_PREMIUM=off` switch; docs/project-spec.md (done); deploy off → check → on.
+- [x] T13 `CHALKLINE_PREMIUM=off` switch; docs/project-spec.md; deployed off → checked → on (2026-11-27).
