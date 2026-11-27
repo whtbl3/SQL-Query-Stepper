@@ -42,8 +42,7 @@ _Last updated: 2026-11-27._
 3. Everything up to `31923fa` is pushed (branch `feat/hosting-oracle`, 2026-11-27).
 
 ## Open questions and loose ends
-- 43 files in `frontend/src/learn/modeling/*.json` show changes nobody in the 2026-11-26/27
-  sessions made (left out of commits); ask the owner before committing or reverting them.
+- Done 2026-11-27: the 43 updated modeling files were kept and committed (owner: "Modeling giữ").
 - Advanced SQL is still legacy JSON and mostly "being rewritten".
 
 ## Gotchas
