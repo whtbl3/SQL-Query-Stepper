@@ -36,11 +36,22 @@ _Last updated: 2026-11-27._
   and records each case's arguments and result (`private/.../calls.json`). Rebuild with
   `python3.12 -I scripts/build_python_interviews.py`. The Python course keeps stdin.
 - Reset sits in the editor's top bar in every workspace (SQL, Python course, interviews).
+- **Run vs Submit (2026-11-27, as LeetCode/HackerRank)**: Run checks the example case only
+  (server returns `sample_passed`); Submit runs every case. Both show the same case view
+  (Case tabs, a one-line reason, your output beside expected, input folded). Hidden tests
+  send only `{name, passed, error}` (SQL) / `{case, shown, passed, error}` (Python): their
+  data never reaches the browser; the name ("empty table") is the hint (owner agreed).
+  The brief's Expected output table never shows run marks.
+- **pandas/PySpark suggestions** (`dfCompletions.ts`): signature popup, keyword arguments,
+  argument values (`how='left'`), and what a dot is on (variables, groupBy, Series, F, Window).
 - **Backups**: Litestream replicates `~/chalkline/.local/accounts.sqlite3` to the private
   Oracle bucket `chalkline-backups` (30 days; `deploy/backup.sh restore` checks a restore);
   each push also copies a snapshot to `~/chalkline-backups` on the owner's machine.
 
 ## Next (in this order)
+0. More problems: the owner is crawling IDEAS with `docs/crawl-prompt.md` (SQL 60, Python 50,
+   modeling 30) and will send JSONL. Write every problem originally (wording, tables, data,
+   named hidden tests, answers), dedupe against the library, check all engines, deploy.
 1. Rewrite the 54 problems copied from DataLemur (`dl-*`, `.local/interview-sources/cases.json`)
    as original problems: own wording, tables and data, same patterns. They are never Premium
    until then. Re-run `interviews-init` and the brief check after.
