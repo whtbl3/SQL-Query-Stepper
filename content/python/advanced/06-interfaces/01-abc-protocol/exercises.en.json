@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-abc-protocol-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "from abc import ABC, abstractmethod\n\nclass Formatter(ABC):\n    @abstractmethod\n    def format(self, text: str) -> str:\n        ...\n\nclass UpperFormatter(Formatter):\n    def format(self, text: str) -> str:\n        pass  # TODO\n\nclass PrefixFormatter(Formatter):\n    def __init__(self, prefix: str):\n        self.prefix = prefix\n\n    def format(self, text: str) -> str:\n        pass  # TODO\n\nmode = input().strip()\ntext = input()\nformatter = UpperFormatter() if mode == \"upper\" else PrefixFormatter(mode)\nprint(formatter.format(text))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "upper\nhello\n",
+      "public_examples": [
+        {
+          "stdin": "upper\nhello\n",
+          "stdout": "HELLO\n"
+        }
+      ],
+      "title": "ABCs and Protocols",
+      "instructions": "Read two lines: mode and text. Complete `format()` in both subclasses. For mode `upper`, print uppercase text; otherwise mode is a prefix placed before text. Print exactly one line, including for empty text.",
+      "hints": [
+        "Each subclass should return a string from `format()`.",
+        "`PrefixFormatter` already stores the prefix in `self.prefix`."
+      ]
+    }
+  ]
+}

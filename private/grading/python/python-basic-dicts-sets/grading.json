@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "Nova Mai An\n",
+          "expected_stdout": "3\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Tạo set từ các tên. Dùng len để đếm."
+        "summary": "`split()` tách dòng thành các name; `set(names)` chỉ giữ một bản của mỗi name. `len()` đếm số element còn lại, nên name lặp không làm tăng kết quả và dòng rỗng cho 0."
       },
       "explanation_en": {
-        "summary": "Build a set from the names. Count with len."
+        "summary": "`split()` turns the line into names, and `set(names)` keeps one copy of each distinct name. `len()` counts the remaining elements, so duplicates do not increase the result and an empty line produces 0."
       }
     }
   },

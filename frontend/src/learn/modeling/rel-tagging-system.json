@@ -376,6 +376,25 @@
         "description": "Store tags as a comma-separated string on each content table",
         "tradeoff": "No normalization, no FK integrity, impossible to efficiently query or count tag usage"
       }
+    ],
+    "entities": [
+      "Tag definitions",
+      "Polymorphic junction table linking tags to content",
+      "Text post content",
+      "Photo content",
+      "Video content"
+    ],
+    "relationships": ["Each tagging references one tag"],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Should not create post_tags, photo_tags, video_tags — use one polymorphic taggings table",
+      "Tags should not be stored as comma-separated strings in content tables"
+    ],
+    "bonus": [
+      "Includes a users table referenced by content and taggings",
+      "Tags table includes a use_count column for fast trending queries",
+      "Taggings has a unique constraint on (tag_id, taggable_type, taggable_id)"
     ]
   }
 }

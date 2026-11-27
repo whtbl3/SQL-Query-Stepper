@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-callable-objects-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Khi `callable(label)` trả `True`, điều đó xác nhận điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Object hỗ trợ cú pháp gọi như `label(text)`."
+        },
+        {
+          "id": "b",
+          "text": "Mọi argument truyền vào `label` đều hợp lệ."
+        },
+        {
+          "id": "c",
+          "text": "`label` là function được định nghĩa bằng `def` ở cấp module."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-observer-state-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Điều nào mô tả đúng Observer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Object nguồn thông báo cho các listener đã đăng ký khi event xảy ra."
+        },
+        {
+          "id": "b",
+          "text": "Object đổi state object để cùng method cho hành vi khác."
+        },
+        {
+          "id": "c",
+          "text": "Một command giữ argument để chạy sau."
+        }
+      ]
+    }
+  ]
+}

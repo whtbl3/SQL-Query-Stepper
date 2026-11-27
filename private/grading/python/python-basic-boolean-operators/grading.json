@@ -25,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "So sánh dòng nhập với chuỗi yes. Kết hợp hai phép kiểm tra bằng and."
+        "summary": "`score >= 15` và `present` đều là boolean. `present` chỉ là `True` khi dòng thứ hai đúng chuỗi `yes`; `and` cho `True` khi cả điểm lẫn điều kiện có mặt đều đạt, rồi `print` in kết quả ấy."
       },
       "explanation_en": {
-        "summary": "Compare the input with yes. Combine both checks with and."
+        "summary": "`score >= 15` and `present` are booleans. `present` is `True` only when the second input line is exactly `yes`; `and` is `True` only when both requirements hold, and `print` shows that result."
       }
     }
   },

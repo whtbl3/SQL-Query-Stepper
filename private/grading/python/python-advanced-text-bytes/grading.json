@@ -13,6 +13,10 @@
         {
           "stdin": "ff\n",
           "expected_stdout": "invalid\n"
+        },
+        {
+          "stdin": "48656c6c6f\n",
+          "expected_stdout": "Hello\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Starter đã chuyển hex thành bytes. Bắt UnicodeDecodeError."
+        "summary": "`bytes.fromhex` chuyển hex input thành raw bytes; `decode(\"utf-8\")` diễn giải chúng thành text để in. Nếu byte sequence không hợp lệ theo UTF-8, `UnicodeDecodeError` được bắt và chương trình in `\"invalid\"` thay vì để lỗi thoát ra."
       },
       "explanation_en": {
-        "summary": "The starter converts hex into bytes. Catch UnicodeDecodeError."
+        "summary": "`bytes.fromhex` converts the hex input to raw bytes; `decode(\"utf-8\")` interprets them as printable text. An invalid UTF-8 sequence raises `UnicodeDecodeError`, which the handler turns into `\"invalid\"` output."
       }
     }
   },

@@ -13,6 +13,10 @@
         {
           "stdin": "\n0\n",
           "expected_stdout": "[]\n[0]\n"
+        },
+        {
+          "stdin": "0 15\n20\n",
+          "expected_stdout": "[0, 15]\n[0, 15, 20]\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Gọi copy trước append. In hai tên để kiểm tra chúng."
+        "summary": "`scores.copy()` tạo list phẳng mới trước khi `append`. Vì `trial` là list khác, thêm `new_score` chỉ đổi `trial`; hai dòng in cho thấy list gốc và bản thử có nội dung khác nhau."
       },
       "explanation_en": {
-        "summary": "Call copy before append. Print both names to check the result."
+        "summary": "`scores.copy()` creates a new flat list before `append`. Because `trial` is a different list, adding `new_score` changes only `trial`; the two printed lines show the original and trial contents separately."
       }
     }
   },

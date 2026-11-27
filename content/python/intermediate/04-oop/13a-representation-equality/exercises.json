@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-representation-equality-ex-01",
+      "type": "python_code",
+      "title": "Representation, equality và hash",
+      "instructions": "Đọc lần lượt name và level của BadgeKey thứ nhất, rồi name và level của BadgeKey thứ hai (4 dòng). Hoàn thiện __repr__ để trả dạng BadgeKey('Ada', 2), __str__ để trả dạng Ada#2, __eq__ để so sánh cả name và level và trả NotImplemented với type khác, __hash__ để hash cùng hai field. Chương trình in repr và str của first, kết quả first == second, rồi số phần tử của set chứa cả hai.",
+      "difficulty": "medium",
+      "starter_code": "class BadgeKey:\n    def __init__(self, name, level):\n        self.name = name\n        self.level = level\n\n    def __repr__(self):\n        return \"\"  # TODO\n\n    def __str__(self):\n        return \"\"  # TODO\n\n    def __eq__(self, other):\n        return False  # TODO\n\n    def __hash__(self):\n        return 0  # TODO\n\n\nfirst = BadgeKey(input(), int(input()))\nsecond = BadgeKey(input(), int(input()))\nprint(repr(first))\nprint(str(first))\nprint(first == second)\nprint(len({first, second}))\n",
+      "hints": [
+        "Dùng !r trong f-string để name có dấu nháy trong repr.",
+        "Equality và hash phải dùng cùng cặp (name, level)."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "Ada\n2\nAda\n2\n",
+      "public_examples": [
+        {
+          "stdin": "Ada\n2\nAda\n2\n",
+          "stdout": "BadgeKey('Ada', 2)\nAda#2\nTrue\n1\n"
+        }
+      ]
+    }
+  ]
+}

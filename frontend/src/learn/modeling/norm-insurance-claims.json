@@ -416,6 +416,30 @@
         "description": "Add a claim_parties junction table for multiple claimants and third parties involved in each claim",
         "tradeoff": "Handles complex multi-vehicle accidents but adds schema complexity for simple claims"
       }
+    ],
+    "entities": [
+      "Insurance customers who hold policies",
+      "Insurance policies with coverage details",
+      "Claims filed against policies",
+      "Claims adjusters who investigate and adjudicate",
+      "Individual payment disbursements on claims"
+    ],
+    "relationships": [
+      "Each policy belongs to one policyholder",
+      "Each claim is against one policy",
+      "Each claim is assigned one adjuster",
+      "Each payment is for one claim"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing payment as a single column on claims instead of a separate payments table",
+      "Claims should have a status field for lifecycle tracking"
+    ],
+    "bonus": [
+      "Policies include coverage_limit for max payout validation",
+      "Claims track both incident_date and filed_at separately",
+      "Claim payments include type (initial, supplement, final)"
     ]
   }
 }

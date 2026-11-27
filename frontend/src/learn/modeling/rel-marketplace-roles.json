@@ -454,6 +454,29 @@
         "description": "Add a user_roles junction table (user_id, role) to explicitly track which roles a user holds",
         "tradeoff": "Makes role queries easier but adds complexity — in a marketplace, role is implicit from behavior (has listings → seller, has orders → buyer)"
       }
+    ],
+    "entities": [
+      "Unified user table for both buyers and sellers",
+      "Seller-specific profile data",
+      "Products listed for sale by sellers",
+      "Purchase orders connecting buyers and sellers"
+    ],
+    "relationships": [
+      "Order references buyer (user)",
+      "Order references seller (user)",
+      "Listing created by seller (user)",
+      "Seller profile belongs to one user"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Buyers and sellers should be in the same users table, not separate tables",
+      "Avoid a single 'role' column that restricts a user to only buyer or only seller"
+    ],
+    "bonus": [
+      "Includes a reviews table for buyer-to-seller feedback",
+      "Listings reference a categories table for organization",
+      "Constraint or note that buyer_id != seller_id on orders"
     ]
   }
 }

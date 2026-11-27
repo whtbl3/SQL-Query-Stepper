@@ -385,6 +385,27 @@
         "description": "Create separate fact tables for emergency vs. outpatient visits since they have different measures",
         "tradeoff": "Cleaner measures per visit type but fragments analysis that crosses visit types"
       }
+    ],
+    "entities": [
+      "Central fact table recording each patient visit with charges and duration",
+      "Patient dimension with demographic attributes",
+      "Physician dimension with specialty information",
+      "Department dimension with campus location"
+    ],
+    "relationships": [
+      "Each visit is for one patient",
+      "Each visit is with one physician",
+      "Each visit occurs in one department"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Fact table should not contain patient names or department names"
+    ],
+    "bonus": [
+      "Includes a full date dimension rather than a raw date column on the fact",
+      "Includes visit_type as a degenerate dimension on the fact table",
+      "Includes insurance or payer information on the patient dimension"
     ]
   }
 }

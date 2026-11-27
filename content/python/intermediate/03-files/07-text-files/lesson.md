@@ -5,9 +5,9 @@ description: "Mở tệp UTF-8 và đọc nội dung trong khối with."
 id: python-intermediate-text-files
 order: 7
 status: published
-estimated_minutes: 26
+estimated_minutes: 31
 time_breakdown:
-  reading: 10
+  reading: 15
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-exceptions"]
@@ -16,74 +16,140 @@ runtime_target: CPython 3.12
 
 # Tệp văn bản, pathlib và with
 
-## Dữ liệu cần tồn tại sau khi chương trình kết thúc
+Values trong memory biến mất khi chương trình kết thúc. File cho phép data tồn tại ngoài lần chạy ấy. Python không xem filename là nội dung file: `open()` tạo một **file object** để chương trình đọc hoặc ghi qua object đó.
 
-Danh sách trong bộ nhớ biến mất khi lần chạy kết thúc. Nếu muốn lưu tên người tham gia cho ngày mai hoặc nhận dữ liệu từ người khác, chương trình cần đọc và ghi tệp. Lúc này xuất hiện thêm những câu hỏi mà danh sách viết sẵn không có, như tệp ở đâu, chữ được mã hóa thế nào và ai đóng tệp sau khi dùng.
+## Giới hạn thời gian file được mở
 
-`pathlib.Path` biểu diễn đường dẫn. Nó giúp ghép tên thư mục và tệp mà không tự nối dấu phân cách của từng hệ điều hành. `Path(directory) / "players.txt"` tạo đường dẫn con; dấu `/` ở đây là thao tác của đối tượng đường dẫn, không phải chia số.
-
-```text
-Đường dẫn → mở tệp → đối tượng để đọc
-                         ↓
-                   dùng trong khối with
-                         ↓
-                  đóng khi rời khối
-```
-
-`with` quản lý vòng đời tài nguyên. Khi thân kết thúc bình thường hoặc vì ngoại lệ, phần quản lý tệp thực hiện đóng. Ta không cần nhớ đặt `close()` ở từng đường thoát.
-
-Ví dụ dùng `TemporaryDirectory` để tạo thư mục thử tạm thời rồi tự dọn đi. Công cụ này chỉ giúp minh họa không để lại tệp trên máy. Trong ứng dụng thật, bạn có thể dùng một đường dẫn đã chọn như `Path("players.txt")` và dữ liệu sẽ nằm ở đó cho đến khi bị sửa hoặc xóa.
-
-## Theo dõi một lần chạy
-
-```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-with TemporaryDirectory() as directory:
-    path = Path(directory) / "players.txt"
-    path.write_text("An\nBình", encoding="utf-8")
-    with path.open(encoding="utf-8") as source:
-        print(source.read())
-```
-
-```text
-An
-Bình
-```
-
-Trong ví dụ, thư mục tạm chuẩn bị một tệp nhỏ. Khối with bên trong mở tệp, read trả về chữ và print hiện hai tên. Rời khối bên trong thì tệp đóng. Rời khối ngoài thì thư mục tạm được dọn.
-
-## Một lần ghi thay nội dung cũ
-
-Tên `write_text` nói việc ghi nhưng không tự nhắc bạn về dữ liệu đã có. Thư mục tạm dưới đây giúp quan sát việc ghi hai lần cùng đường dẫn. Đây là lý do chế độ và đích ghi phải được chọn có chủ ý.
+Đường dẫn tương đối được hiểu dựa trên working directory của process, không nhất thiết dựa trên thư mục chứa file `.py`. Vì vậy cùng một script chạy từ hai thư mục có thể tìm `names.txt` ở hai nơi khác nhau. Nếu file “có trên đĩa” nhưng `open()` vẫn không thấy, hãy kiểm tra working directory và đường dẫn thực được ghép, rồi quyết định chương trình muốn nhận đường dẫn từ caller hay tự xác định vị trí của tài nguyên.
 
 ```python
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 with TemporaryDirectory() as directory:
-    path = Path(directory) / "note.txt"
-    path.write_text("first", encoding="utf-8")
-    path.write_text("second", encoding="utf-8")
+    path = Path(directory) / "names.txt"
+    path.write_text("Alice\nBen\n", encoding="utf-8")
+    with path.open(encoding="utf-8") as file:
+        print(file.read().strip())
+```
+
+```text
+Alice
+Ben
+```
+
+`Path` biểu diễn đường dẫn. `write_text()` tạo nội dung UTF-8 trong file tạm. `path.open()` trả file object, và `file.read()` đọc text từ vị trí hiện tại đến hết file. `with` gọi phần dọn dẹp khi khối kết thúc, kể cả khi có exception. `TemporaryDirectory` trong ví dụ chỉ giúp code chạy độc lập; bài học chính là thời gian file được mở nằm trong khối `with` bên trong.
+
+`read()` không tự xóa newline cuối nội dung; ở đây `strip()` bỏ phần whitespace ấy trước khi in. Nếu cần giữ nguyên mọi ký tự trong file, đừng gọi `strip()` theo thói quen. Cũng cần phân biệt mode đọc và mode ghi: mở một file ở mode ghi có thể thay nội dung cũ. Hãy đọc rõ mode trước khi chạy code trên một file quan trọng.
+
+Trong bài thực hành, file tạm đã được tạo từ input. Bạn cần mở nó, đọc đúng text và để `with` đóng file. Khi gặp traceback ở phần đọc file, hãy xem exception đến từ đường dẫn, encoding hay operation trên file object; ba nguyên nhân đó cần cách xử lý khác nhau.
+
+## File object giữ vị trí đọc
+
+`file.read()` đọc từ vị trí hiện tại đến cuối file. Sau lần đọc đầu, vị trí ở cuối nên `file.read()` lần nữa thường trả string rỗng; nội dung file không bị xóa. `seek(0)` có thể đưa vị trí về đầu, nhưng đọc theo luồng một lần thường đơn giản hơn. `for line in file` duyệt từng dòng mà không cần giữ toàn bộ nội dung trong một string lớn. Với file dài, lựa chọn giữa đọc toàn bộ và đọc từng dòng ảnh hưởng tới memory.
+
+Text file có hai lớp: bytes được lưu trên đĩa và string Python trong chương trình. `encoding="utf-8"` nói cho Python cách giải mã bytes khi đọc và mã hóa string khi ghi. Encoding sai có thể gây `UnicodeDecodeError` dù đường dẫn đúng và file tồn tại. Newline là ký tự thật trong nội dung. `read().strip()` bỏ whitespace ở cả hai đầu; nếu khoảng trắng đầu dòng có ý nghĩa, hãy dùng thao tác hẹp hơn như `rstrip("\n")` hoặc giữ nguyên text. Không nên bỏ ký tự chỉ vì output ví dụ nhìn gọn hơn.
+
+## Mode là một quyết định về data
+
+Mode mặc định là đọc text. Mode `"w"` ghi và thay nội dung cũ ngay khi mở; `"a"` thêm vào cuối; `"x"` chỉ tạo file mới và báo lỗi nếu file đã tồn tại. Nếu một báo cáo cũ không được phép ghi đè, `"x"` thể hiện quy tắc ấy rõ hơn `"w"`. Nếu muốn cập nhật file hiện có, chỉ append khi thực sự muốn giữ toàn bộ nội dung trước. Chọn mode không phải thao tác phụ sau khi đã viết logic; nó quyết định điều gì xảy ra với data hiện có.
+
+`Path` mô tả vị trí chứ không đảm bảo file tồn tại. `path.open()` mới thử truy cập và có thể raise `FileNotFoundError` hoặc `PermissionError`. `with` bảo đảm đóng file đã mở khi khối kết thúc; nó không tự sửa đường dẫn sai. Nếu gọi `read()` hai lần trên cùng file object, lần thứ hai rỗng vì vị trí đọc; nếu lần đọc đầu raise exception, `with` vẫn đóng file vì quản lý vòng đời. Hai kết quả này đến từ hai cơ chế khác nhau, nên khi debug cần biết mình đang kiểm tra vị trí đọc hay việc dọn tài nguyên.
+## Biến thể: đọc hai lần không quay về đầu
+
+File object giữ vị trí đọc. Lần đầu lấy hết text, lần thứ hai gặp cuối file và trả string rỗng:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "notes.txt"
+    path.write_text("A\n", encoding="utf-8")
+    with path.open(encoding="utf-8") as file:
+        print(repr(file.read()))
+        print(repr(file.read()))
+        file.seek(0)
+        print(repr(file.read()))
+```
+
+```text
+'A\n'
+''
+'A\n'
+```
+
+`repr` cho thấy newline thật trong string. `seek(0)` đưa vị trí đọc về đầu; file chưa bị xóa hay thay đổi. Với file lớn, thường duyệt từng dòng thay vì `read()` toàn bộ rồi quay lại.
+
+## Ba lỗi cần phân biệt
+
+**Đường dẫn không có file.** `Path` chỉ biểu diễn vị trí; nó chưa mở hay tạo file:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "missing.txt"
+    path.read_text(encoding="utf-8")
+```
+
+```text
+FileNotFoundError: [Errno 2] No such file or directory
+```
+
+Sửa đường dẫn hoặc tạo file trước khi đọc. Nếu thiếu file là trường hợp bình thường, dùng `path.exists()` để quyết định behavior, nhưng nhớ trạng thái trên đĩa có thể đổi giữa lúc kiểm tra và lúc mở. Catch đúng `FileNotFoundError` khi cần xử lý chắc chắn.
+
+**Dùng file object sau khi rời `with`.** `with` đã đóng file đúng như dự định:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "notes.txt"
+    path.write_text("A", encoding="utf-8")
+    with path.open(encoding="utf-8") as file:
+        text = file.read()
+    print(file.read())
+```
+
+```text
+ValueError: I/O operation on closed file.
+```
+
+Sửa bằng cách dùng `text` đã lưu sau `with`, hoặc đặt mọi operation cần file object trong block. `with` quản lý vòng đời object, không giữ nó mở cho code phía sau.
+
+**Mở mode `"w"` khi chỉ muốn đọc.** Mode ghi thay nội dung cũ ngay khi mở:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "notes.txt"
+    path.write_text("original", encoding="utf-8")
+    with path.open("w", encoding="utf-8") as file:
+        file.write("new")
     print(path.read_text(encoding="utf-8"))
 ```
 
 ```text
-second
+new
 ```
 
-Chỉ `second` còn trong tệp. Không có lỗi nào vì thay nội dung chính là hành vi yêu cầu. Nếu mục đích là nối nhật ký, cần mở chế độ append thay vì mong `write_text` tự giữ cả hai lần. Việc xác nhận kết quả nên bao gồm cả dữ liệu cũ có được giữ theo yêu cầu hay không.
+Code không báo lỗi nhưng `original` đã mất. Nếu chỉ đọc, dùng mode mặc định hoặc `"r"`; nếu muốn thêm mà giữ nội dung, dùng `"a"` theo đúng contract. Chọn mode trước khi chạy trên data quan trọng.
 
-## Đọc đúng những gì đã ghi
+## Trường hợp biên và giới hạn
 
-`write_text()` ghi chuỗi vào đường dẫn và đóng tệp sau khi ghi. Nếu tệp đã tồn tại, nội dung cũ bị thay thế. Trong chuỗi mẫu, `\n` biểu thị ký tự xuống dòng nên hai tên xuất hiện trên hai dòng. `encoding="utf-8"` xác định cách chuyển giữa văn bản Python và byte trong tệp, giúp tên tiếng Việt được xử lý nhất quán.
+File rỗng làm `read()` trả `""`; đây khác `FileNotFoundError`. `strip()` bỏ cả khoảng trắng đầu/cuối, có thể xóa dữ liệu có ý nghĩa; chỉ dùng khi thật sự muốn loại whitespace ấy. Đường dẫn tương đối dựa vào working directory. Với text không phải UTF-8, đọc bằng `encoding="utf-8"` có thể báo `UnicodeDecodeError`; bạn cần biết encoding nguồn, không chỉ đổi tùy tiện để lỗi biến mất. `with` đóng file kể cả khi thân block raise exception, nhưng không bảo đảm operation ghi đã hợp lệ về mặt business.
 
-`path.open()` mặc định mở để đọc văn bản. `source.read()` đọc toàn bộ phần còn lại thành chuỗi. Khi tệp lớn, có thể duyệt `for line in source` để xử lý từng dòng thay vì giữ toàn bộ nội dung cùng lúc. Dòng đọc thường còn ký tự xuống dòng; chỉ bỏ những phần mà yêu cầu dữ liệu cho phép.
+## Tóm tắt
 
-## Đường dẫn tương đối tính từ đâu?
+- `Path` mô tả đường dẫn; `open` hoặc `read_text` mới truy cập file.
+- `with` giới hạn vòng đời file object và đóng nó khi rời block.
+- `read()` tiến vị trí đọc tới cuối; `seek(0)` có thể quay về đầu.
+- Chọn mode đọc/ghi rõ ràng vì `"w"` thay nội dung cũ.
+- Phân biệt file rỗng, file vắng mặt và lỗi encoding.
 
-`Path("players.txt")` được hiểu theo thư mục làm việc hiện tại của tiến trình, không tự động theo nơi chứa tệp mã nguồn. Chạy cùng chương trình từ thư mục khác có thể đọc một tệp khác hoặc gây `FileNotFoundError`. Khi gặp lỗi “không tìm thấy”, hãy kiểm tra cả đường dẫn lẫn nơi chương trình đang chạy.
-
-Chế độ ghi `"w"` thay nội dung, `"a"` nối thêm, và `"r"` đọc. Chọn sai chế độ có thể xóa dữ liệu cũ dù chương trình không báo lỗi. Bài này dùng tệp thử để thấy hành vi an toàn và rõ ràng.
-
-Tệp văn bản giải quyết việc lưu lâu dài, nhưng mỗi dòng còn cần một cấu trúc nếu chứa nhiều trường. Bài CSV tiếp theo sẽ giải thích vì sao không thể cứ tách bằng dấu phẩy là đọc đúng mọi bản ghi.
+Bài tiếp theo đọc CSV thành các record và kiểm tra dữ liệu từng cột trước khi tính.

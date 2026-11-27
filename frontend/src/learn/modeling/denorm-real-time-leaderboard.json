@@ -370,6 +370,22 @@
         "description": "Use database materialized views that refresh incrementally",
         "tradeoff": "Less ETL code but refresh semantics are database-specific and may not support all computations"
       }
+    ],
+    "entities": [
+      "Pre-aggregated player statistics across all metrics",
+      "Point-in-time ranked leaderboard entries",
+      "Denormalized match results with player and mode info"
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Leaderboard tables are standalone by design",
+      "Rankings should be pre-computed, not computed at query time from match history"
+    ],
+    "bonus": [
+      "Leaderboard includes rank_delta (change from previous snapshot)",
+      "Player stats include percentile ranking",
+      "Player stats include computed skill tier (Bronze, Silver, Gold, etc.)"
     ]
   }
 }

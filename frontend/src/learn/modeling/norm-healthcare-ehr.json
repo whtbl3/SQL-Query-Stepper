@@ -512,6 +512,32 @@
         "description": "Store primary diagnosis and one prescription directly on the encounters table",
         "tradeoff": "Loses multi-diagnosis and multi-prescription support, violating real-world clinical requirements"
       }
+    ],
+    "entities": [
+      "Patient demographics and contact info",
+      "Healthcare providers with specialty",
+      "Patient visits/encounters with providers",
+      "ICD-10 diagnosis reference table",
+      "Junction table linking encounters to diagnoses",
+      "Medications prescribed during encounters"
+    ],
+    "relationships": [
+      "Each encounter is for one patient",
+      "Each encounter is with one provider",
+      "Each diagnosis assignment is for one encounter",
+      "Each assignment references one diagnosis",
+      "Each prescription originates from one encounter"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing diagnoses as free-text on encounters instead of a coded reference table",
+      "Must support multiple diagnoses per encounter via a junction table"
+    ],
+    "bonus": [
+      "Includes a separate medications/formulary reference table",
+      "Includes lab orders with order and completion timestamps",
+      "Patient records include insurance provider information"
     ]
   }
 }

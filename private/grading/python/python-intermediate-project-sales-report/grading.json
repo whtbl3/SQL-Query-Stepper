@@ -25,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Bắt lỗi int cho từng dòng. Tách việc đọc dòng khỏi phần in báo cáo."
+        "summary": "`DictReader` tạo từng record và header được kiểm tra trước khi tính. Mỗi price hợp lệ cộng vào total; price không chuyển được hoặc âm tăng invalid, còn `json.dumps()` xuất hai bộ đếm dưới dạng JSON có thứ tự key ổn định."
       },
       "explanation_en": {
-        "summary": "Catch integer conversion failures per row. Separate row processing from output."
+        "summary": "`DictReader` creates records and the header is checked before calculation. Each valid price adds to total; an unconvertible or negative price increments invalid, and `json.dumps()` emits both counters as JSON with stable key order."
       }
     }
   },

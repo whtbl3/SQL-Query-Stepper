@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-attribute-lookup-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Which class hook runs first when an existing attribute is read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`__getattribute__`"
+        },
+        {
+          "id": "b",
+          "text": "`__getattr__`"
+        },
+        {
+          "id": "c",
+          "text": "`__setattr__`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    },
+    {
+      "id": "python-advanced-attribute-lookup-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Inside `__getattribute__`, which call reads an attribute without invoking the same hook again?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`object.__getattribute__(self, name)`"
+        },
+        {
+          "id": "b",
+          "text": "`self.name`"
+        },
+        {
+          "id": "c",
+          "text": "`getattr(self, name)`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

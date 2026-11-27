@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-properties-ex-01",
+      "type": "python_code",
+      "title": "Properties and Setters",
+      "instructions": "Read two integers: the initial level and the new level. Complete the Brightness setter to accept only values from 0 through 100, including the endpoints. Raise ValueError outside that range. If both values are valid, print the updated level; otherwise print invalid. The assignment in __init__ must be validated too.",
+      "difficulty": "medium",
+      "starter_code": "class Brightness:\n    def __init__(self, level):\n        self.level = level\n\n    @property\n    def level(self):\n        return self._level\n\n    @level.setter\n    def level(self, new_level):\n        self._level = new_level  # TODO: reject values outside 0..100\n\n\ninitial = int(input())\nupdated = int(input())\ntry:\n    setting = Brightness(initial)\n    setting.level = updated\n    print(setting.level)\nexcept ValueError:\n    print(\"invalid\")\n",
+      "hints": [
+        "Check the range before assigning _level.",
+        "Do not assign self.level inside the setter; that would call the setter again."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "20\n40\n",
+      "public_examples": [
+        {
+          "stdin": "20\n40\n",
+          "stdout": "40\n"
+        }
+      ]
+    }
+  ]
+}

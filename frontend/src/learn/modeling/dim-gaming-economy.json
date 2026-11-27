@@ -467,6 +467,30 @@
         "description": "Store every economy interaction as an immutable event and derive balances via event replay",
         "tradeoff": "Full audit trail and replayability but complex to query for current-state questions"
       }
+    ],
+    "entities": [
+      "Fact table for real-money in-app purchases",
+      "Fact table for virtual currency transactions (earn and spend)",
+      "Player dimension with registration and spending attributes",
+      "In-game items with rarity and category",
+      "Date dimension for time-based analysis"
+    ],
+    "relationships": [
+      "Each IAP is by one player",
+      "Each IAP occurs on one date",
+      "Each currency transaction is by one player",
+      "Each currency transaction occurs on one date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Do not mix real-money and virtual-currency transactions in the same fact table",
+      "Virtual currency fact must distinguish faucets (earn) from sinks (spend)"
+    ],
+    "bonus": [
+      "Includes a currency dimension (gold, gems, etc.) for multi-currency games",
+      "Captures player level at time of transaction on the fact table",
+      "Tracks the source of currency (quest, achievement, purchase) on virtual currency facts"
     ]
   }
 }

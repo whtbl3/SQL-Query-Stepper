@@ -3,11 +3,11 @@ schema_version: 1
 title: "Tham số và return"
 description: "Viết hàm nhận dữ liệu và trả kết quả cho nơi gọi."
 id: python-basic-functions
-order: 16
+order: 17
 status: published
-estimated_minutes: 26
+estimated_minutes: 30
 time_breakdown:
-  reading: 10
+  reading: 14
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-loop-control"]
@@ -16,76 +16,120 @@ runtime_target: CPython 3.12
 
 # Tham số và return
 
-## Một phép tính được dùng ở nhiều nơi
+Khi một nhóm thao tác cần được dùng lại, ta có thể đặt nó trong một **function**. Function có tên, nhận input qua **parameters**, thực hiện phần thân khi được gọi, rồi có thể gửi một value về nơi gọi bằng `return`.
 
-Khi cùng quy tắc cộng điểm xuất hiện ở màn hình và báo cáo, chép mã giúp bạn làm nhanh lúc đầu. Đến khi quy tắc thay đổi, bạn phải nhớ sửa mọi bản sao. Nếu bỏ sót một chỗ, hai phần của chương trình có thể đưa ra hai kết quả khác nhau.
-
-Ta cần một phần mã có tên, nhận dữ liệu từ bên ngoài và trả kết quả. Đó là vai trò của **hàm**. Với hàm `award`, nơi gọi chỉ cần cung cấp điểm và phần thưởng. Cách tính được giữ ở một chỗ.
-
-```text
-Nơi gọi đưa 10 và 5
-         ↓
-award(score, bonus)
-         ↓ tính score + bonus
-return chuyển 15 về nơi gọi
-         ↓
-Nơi gọi có thể in hoặc dùng tiếp
-```
-
-`def` bắt đầu định nghĩa hàm. Các tên trong ngoặc là **tham số**, dùng để nhận dữ liệu khi gọi. Các giá trị thật truyền vào, như 10 và 5, là **đối số**. Thân hàm thụt vào và chỉ được thực hiện khi hàm được gọi, không phải ngay khi Python gặp dòng `def`.
-
-Trong `print(award(10, 5))`, Python cần kết quả của lời gọi bên trong trước. Nó gọi `award`, nhận 15, rồi truyền 15 cho `print`. Vì vậy đọc từ biểu thức bên trong ra ngoài sẽ thấy rõ luồng dữ liệu.
-
-## Theo dõi một lần chạy
+## Từ định nghĩa tới lời gọi
 
 ```python
-def award(score, bonus):
-    return score + bonus
+def greeting(name):
+    return f"Hello, {name}"
 
-print(award(10, 5))
+print(greeting("Maya"))
+print(greeting("Leo"))
 ```
 
 ```text
-15
+Hello, Maya
+Hello, Leo
 ```
 
-Ở lời gọi award(10, 5), 10 vào tham số score và 5 vào bonus. Dòng return tính và gửi 15 ra ngoài. Dòng print bao quanh lời gọi mới là chỗ hiển thị.
+Dòng `def` chỉ **định nghĩa** function; phần thân chưa chạy tại thời điểm đó. Khi Python gặp `greeting("Maya")`, string `"Maya"` là **argument** được đưa vào parameter `name`. Function tạo string mới rồi `return` nó. Lời gọi thứ hai chạy cùng phần thân với một argument khác.
 
-## In ra được nhưng chưa trả về dữ liệu
+`return` kết thúc lần gọi và đưa value về expression đã gọi function. Vì vậy `print(greeting("Maya"))` nhận string do `greeting()` trả về và hiển thị nó. Nếu thay `return` bằng `print()` bên trong `greeting()`, function sẽ hiển thị text nhưng lời gọi không nhận được string để dùng tiếp. Hai hành động đó không tương đương.
 
-Hai hàm dưới đây đều liên quan đến tổng 10 và 5, nhưng giao diện kết quả khác nhau. Ta in thêm điều nơi gọi nhận được để không nhầm số xuất hiện trên màn hình với giá trị được trả qua lời gọi.
+## Definition, call và local scope
+
+Khi Python chạy statement `def greeting(name):`, nó tạo một function object và gắn name `greeting` với object ấy. Phần thân chưa chạy. Chỉ khi chương trình gặp lời gọi, Python mới đưa argument vào parameter và thực hiện block indent. Vì script chạy theo thứ tự, lời gọi xuất hiện trước khi statement `def` được thực hiện sẽ chưa tìm thấy name của function.
+
+**Argument** là value tại nơi gọi; **parameter** là name trong định nghĩa nhận value ấy. Với `greeting("Maya")`, `"Maya"` là argument, `name` là parameter. Mỗi lời gọi có một lần gắn parameter riêng. Value cũ của `name` không tự giữ lại cho lời gọi kế tiếp, nên cùng một function có thể xử lý `"Maya"` rồi `"Leo"` mà không sửa body.
+
+Name tạo trong function thường thuộc **local scope** của lần gọi. Sau `greeting("Maya")`, code ngoài function không thể tự đọc `name` chỉ vì parameter ấy từng tồn tại. Muốn dùng kết quả bên ngoài, hãy nhận return value: `message = greeting("Maya")`. `message` là name bên ngoài trỏ tới string được trả về; `name` vẫn chỉ là parameter của function.
+
+## Một function nên trả lời một câu hỏi rõ
+
+Ta có thể dùng kết quả trả về trong expression khác:
 
 ```python
-def show_total(a, b):
-    print(a + b)
+def double(value):
+    return value * 2
 
-def get_total(a, b):
-    return a + b
-
-shown = show_total(10, 5)
-received = get_total(10, 5)
-print("shown result:", shown)
-print("received result:", received)
+total = double(4) + double(6)
+print(total)
 ```
 
 ```text
-15
-shown result: None
-received result: 15
+20
 ```
 
-Số 15 đầu tiên do `show_total` in. Nhưng biến `shown` nhận `None`, vì hàm không trả số. `get_total` không tự in; nó giao 15 cho `received`. Khi xây hàm tính toán, chọn cách trả kết quả giúp nơi gọi chủ động quyết định cách sử dụng.
+Mỗi lời gọi trả về một value, nên ta có thể kết hợp chúng trong cùng một phép tính. Một function chỉ in kết quả sẽ không cho phép cách kết hợp ấy.
 
-## Return khác print ở đâu?
+Khi viết function, hãy xác định input cần thiết, value cần trả về, và liệu phần thân có đang làm quá nhiều việc khác nhau không. Bài tiếp theo sẽ dùng những input rất nhỏ để kiểm tra function có giữ đúng lời hứa của mình hay chưa.
 
-`print` tạo nội dung hiển thị. `return` kết thúc lời gọi hiện tại và giao một giá trị cho nơi gọi. Nếu hàm chỉ in 15, nơi gọi chưa nhận được số 15 để cộng tiếp hoặc lưu vào báo cáo. Nó thường nhận `None` nếu hàm đi hết thân mà không `return` một giá trị.
+`return` kết thúc lần gọi ngay tại dòng ấy. Những statement phía sau `return` trên cùng đường chạy không được thực hiện. Nếu body kết thúc mà không gặp `return`, Python tự trả về `None`. Vì vậy, một function chỉ gọi `print()` có thể tạo output nhưng expression gọi nó vẫn có value `None`. Hãy tách hai câu hỏi: “người đọc nhìn thấy gì?” và “code gọi function nhận được gì?”.
 
-Ví dụ `new_score = award(10, 5)` giữ kết quả vào tên. Dòng này chưa in gì. Bạn có thể in sau, so sánh kết quả hoặc truyền nó cho hàm khác. Tách tính toán khỏi hiển thị giúp cùng hàm phục vụ nhiều nhu cầu.
+Input cũng cần được mô tả rõ. `double(value)` định dùng number; nếu đưa string vào, `* 2` có thể lặp lại text thay vì tạo number gấp đôi. Python làm theo type của object thực tế, không theo điều bạn ngầm mong đợi từ tên function. Trước khi viết body, hãy nói function nhận type nào, trả type nào và có trường hợp đặc biệt nào.
 
-`return` cũng dừng phần còn lại của hàm ở lần gọi đó. Nếu đặt nó quá sớm trong vòng lặp cộng dồn, hàm có thể trả tổng ngay sau mục đầu. Vị trí thụt dòng tiếp tục quyết định chương trình làm gì.
+**Tự kiểm tra:** `double(4) + double(6)` cho 20 vì hai lời gọi trả 8 và 12 rồi phép cộng mới chạy. Nếu `double()` chỉ `print()` hai number mà không `return`, mỗi lời gọi trả `None`, nên phép cộng không tạo được 20. Nếu không có `return` nào, `type(double(4)).__name__` sẽ là `NoneType`, dù màn hình có thể đã hiện một dòng do `print()` trong body. Đó là khác biệt giữa output và return value.
+## Ba lỗi về argument và return value
 
-## Một giao diện nhỏ, một trách nhiệm rõ
+**In thay vì return.** Caller nhận `None` dù màn hình đã có lời chào:
 
-Tên tham số không phải tên bắt buộc ở nơi gọi. Bạn có thể có tên `current` bên ngoài rồi gọi `award(current, 5)`; giá trị của `current` được truyền vào tham số `score`. Với số nguyên này, gán lại `score` trong hàm không gán lại tên `current` bên ngoài.
+```python
+def greeting(name):
+    print(f"Hello, {name}")
 
-Một hàm dễ sử dụng nên có mục đích có thể mô tả trong một câu. `award` tính điểm mới từ điểm và phần thưởng. Nó chưa đồng thời đọc bàn phím, ghi tệp và gửi thông báo. Chia trách nhiệm như vậy giúp bạn kiểm tra bằng những đầu vào nhỏ, chủ đề của bài tiếp theo.
+message = greeting("Maya")
+print(message)
+```
+
+```text
+Hello, Maya
+None
+```
+
+Nếu caller cần lưu hoặc ghép lời chào, sửa thân function thành `return f"Hello, {name}"`. Để caller quyết định lúc nào in. Output nhìn thấy và value của lời gọi là hai đường dữ liệu khác nhau.
+
+**Thiếu argument bắt buộc.** Parameter `name` phải nhận value ở mỗi lời gọi:
+
+```python
+def greeting(name):
+    return f"Hello, {name}"
+
+print(greeting())
+```
+
+```text
+TypeError: greeting() missing 1 required positional argument: 'name'
+```
+
+Sửa bằng `greeting("Maya")`. Sau này, default parameter cho phép argument tùy chọn, nhưng không có default thì Python không tự đoán name bạn muốn.
+
+**Đọc parameter ở ngoài local scope.** Name trong function không tự tồn tại bên ngoài:
+
+```python
+def greeting(name):
+    return f"Hello, {name}"
+
+greeting("Maya")
+print(name)
+```
+
+```text
+NameError: name 'name' is not defined
+```
+
+Sửa bằng `message = greeting("Maya")` rồi đọc `message`. `return` là cầu nối từ local calculation ra nơi gọi; parameter chỉ là name của lần gọi đang chạy.
+
+## Trường hợp biên và cách gọi
+
+`greeting("")` vẫn trả `"Hello, "` vì body chưa đặt quy tắc cấm name rỗng. `double("A")` trả `"AA"` vì toán tử `*` với string mang nghĩa lặp lại; tên function không ép input thành number. Nếu function cần một type nhất định, hãy mô tả và kiểm tra ở ranh giới nhận input. `return` ở giữa một nhánh làm những dòng phía sau nhánh đó không chạy; function không có `return` trên một đường đi sẽ trả `None` ở đường ấy.
+
+## Tóm tắt
+
+- `def` tạo function object; body chạy khi function được gọi.
+- Argument ở nơi gọi được gắn vào parameter của lần gọi ấy.
+- `return` kết thúc lần gọi và đưa value cho caller.
+- `print` hiển thị output, không thay cho `return`.
+- Parameter và local names không tự xuất hiện ở ngoài function.
+
+Bài tiếp theo dùng những ca nhỏ, nhất là input rỗng và boundary, để kiểm tra function có giữ lời hứa hay không.

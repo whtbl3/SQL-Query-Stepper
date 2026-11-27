@@ -408,6 +408,27 @@
         "description": "Create a dim_routes table with origin-destination pairs as pre-defined routes",
         "tradeoff": "Simplifies route-level analysis but requires maintaining all valid route combinations"
       }
+    ],
+    "entities": [
+      "Fact table recording each shipment with weight, value, cost, and transit time",
+      "Warehouse and distribution center locations",
+      "Shipping carrier companies",
+      "Date dimension for time-based analysis"
+    ],
+    "relationships": [
+      "Each shipment has origin and destination facilities",
+      "Each shipment uses one carrier",
+      "Each shipment has a ship date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Shipments need both origin and destination facility references"
+    ],
+    "bonus": [
+      "Includes is_on_time boolean derived from actual vs. estimated transit",
+      "Includes a product/goods dimension for category-level analysis",
+      "Captures transportation mode for modal analysis"
     ]
   }
 }

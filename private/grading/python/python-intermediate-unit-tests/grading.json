@@ -13,6 +13,10 @@
         {
           "stdin": "bug\n",
           "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "other\n",
+          "expected_stdout": "True\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Viết hai assertEqual. Kiểm tra tổng rỗng bằng 0."
+        "summary": "Hai `assertEqual` kiểm tra cả collection rỗng và tổng của nhiều số. Ở mode bug, `total([])` trả 1 nên assertion đầu thất bại và `wasSuccessful()` là `False`; mode thường trả đúng cả hai kết quả."
       },
       "explanation_en": {
-        "summary": "Write two assertEqual checks. Expect zero for the empty basket."
+        "summary": "The two `assertEqual` calls check both an empty collection and a multi-number sum. In bug mode, `total([])` returns 1, so the first assertion fails and `wasSuccessful()` is `False`; normal mode satisfies both checks."
       }
     }
   },

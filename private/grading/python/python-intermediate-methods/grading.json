@@ -13,6 +13,10 @@
         {
           "stdin": "30\n0\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "1\n2\n",
+          "expected_stdout": "2\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Lưu giá ở self.price. Trả tích với quantity."
+        "summary": "`__init__` lưu price trên instance dưới tên `self.price`. Khi gọi `total(quantity)`, method đọc price của đúng object ấy và trả tích với quantity, nên caller có thể in kết quả."
       },
       "explanation_en": {
-        "summary": "Store the price in self.price. Return the product with quantity."
+        "summary": "`__init__` stores the price on the instance as `self.price`. When `total(quantity)` runs, it reads that object’s price and returns its product with quantity for the caller to print."
       }
     }
   },

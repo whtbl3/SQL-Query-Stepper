@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-representation-equality-ex-01",
+      "type": "python_code",
+      "title": "Representation, Equality, and Hashing",
+      "instructions": "Read name and level for the first BadgeKey, then name and level for the second (4 lines). Complete __repr__ to return a form such as BadgeKey('Ada', 2), __str__ to return a form such as Ada#2, __eq__ to compare both fields and return NotImplemented for another type, and __hash__ to hash those same fields. The program prints repr and str of first, first == second, then the size of a set containing both.",
+      "difficulty": "medium",
+      "starter_code": "class BadgeKey:\n    def __init__(self, name, level):\n        self.name = name\n        self.level = level\n\n    def __repr__(self):\n        return \"\"  # TODO\n\n    def __str__(self):\n        return \"\"  # TODO\n\n    def __eq__(self, other):\n        return False  # TODO\n\n    def __hash__(self):\n        return 0  # TODO\n\n\nfirst = BadgeKey(input(), int(input()))\nsecond = BadgeKey(input(), int(input()))\nprint(repr(first))\nprint(str(first))\nprint(first == second)\nprint(len({first, second}))\n",
+      "hints": [
+        "Use !r in an f-string so the name has quotes in repr.",
+        "Equality and hash must use the same (name, level) pair."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "Ada\n2\nAda\n2\n",
+      "public_examples": [
+        {
+          "stdin": "Ada\n2\nAda\n2\n",
+          "stdout": "BadgeKey('Ada', 2)\nAda#2\nTrue\n1\n"
+        }
+      ]
+    }
+  ]
+}

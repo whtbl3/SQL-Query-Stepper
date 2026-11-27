@@ -13,6 +13,10 @@
         {
           "stdin": "fail\n",
           "expected_stdout": "open\nclose\nhandled\n"
+        },
+        {
+          "stdin": "other\n",
+          "expected_stdout": "open\nwork\nclose\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "In open trước yield. In close trong finally."
+        "summary": "`@contextmanager` chạy phần trước `yield` khi vào `with` và phần `finally` khi ra, nên `\"close\"` được in cả khi công việc raise `ValueError`. Exception tiếp tục đến khối `except` bên ngoài, nơi chương trình in `\"handled\"`."
       },
       "explanation_en": {
-        "summary": "Print open before yield. Print close in finally."
+        "summary": "`@contextmanager` runs the code before `yield` on entry and the `finally` block on exit, so `\"close\"` prints even when the work raises `ValueError`. The exception then reaches the outer `except` block, which prints `\"handled\"`."
       }
     }
   },

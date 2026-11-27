@@ -468,6 +468,30 @@
         "description": "Store every policy change as an immutable event and derive current state",
         "tradeoff": "Perfect audit trail and replayability but requires event projection for current-state queries"
       }
+    ],
+    "entities": [
+      "Insurance customers with stable identity",
+      "Policy header with stable policy number",
+      "Bi-temporal versioned policy details",
+      "Coverage types and limits per policy version",
+      "Claims filed against policies"
+    ],
+    "relationships": [
+      "Each policy belongs to one policyholder",
+      "Multiple versions per policy",
+      "Coverage details per policy version",
+      "Each claim is against one policy"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Policy versions need both effective dates and transaction dates for audit compliance",
+      "Policy versions must be immutable — endorsements create new versions"
+    ],
+    "bonus": [
+      "Includes an endorsements table linking the change event to the new version",
+      "Policy versions include transaction_to for when a system record was superseded",
+      "Coverages include deductible_amount alongside limit_amount"
     ]
   }
 }

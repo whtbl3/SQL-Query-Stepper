@@ -13,6 +13,10 @@
         {
           "stdin": "\nA\n",
           "expected_stdout": "['']\n['A']\n"
+        },
+        {
+          "stdin": "Nova\nMai\n",
+          "expected_stdout": "['Nova']\n['Mai']\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Giữ mặc định None. Tạo list bên trong hàm khi rows is None."
+        "summary": "Khi caller bỏ `rows`, default `None` làm function tạo list mới trong mỗi lời gọi. `append()` thêm row vào list của lời gọi ấy, nên hai lần gọi không dùng chung dữ liệu."
       },
       "explanation_en": {
-        "summary": "Keep the default None. Build the list inside the function when rows is None."
+        "summary": "When the caller omits `rows`, the `None` default causes a new list to be created for each call. `append()` adds the row to that call’s list, so consecutive calls do not share data."
       }
     }
   },

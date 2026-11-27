@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-solid-interfaces-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Why does `format_all` receive a formatter through a parameter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "So the function can use new behavior without editing class-checking branches."
+        },
+        {
+          "id": "b",
+          "text": "So Python converts every string into a formatter object."
+        },
+        {
+          "id": "c",
+          "text": "So the `format()` method no longer needs to be called."
+        }
+      ]
+    }
+  ]
+}

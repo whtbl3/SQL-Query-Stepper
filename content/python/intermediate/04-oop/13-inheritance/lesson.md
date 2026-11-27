@@ -1,92 +1,199 @@
 ---
 schema_version: 1
-title: "Kế thừa, ghi đè và super"
-description: "Tái sử dụng một phương thức rồi bổ sung hành vi ở lớp con."
+title: "Inheritance, override và super"
+description: "Tái sử dụng method rồi thay behavior trong subclass."
 id: python-intermediate-inheritance
-order: 13
+order: 16
 status: published
-estimated_minutes: 26
+estimated_minutes: 32
 time_breakdown:
-  reading: 10
+  reading: 16
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-composition"]
 runtime_target: CPython 3.12
 ---
 
-# Kế thừa, ghi đè và super
+# Inheritance, override và super
 
-## Một biến thể chỉ thay đổi một phần quy tắc
+**Inheritance** cho một class con nhận behavior từ class cha. Khi class con cần behavior khác ở một method, nó có thể **override** method ấy. Python tìm method trên class của instance trước, rồi đi tiếp trong cây inheritance nếu không thấy.
 
-Một đơn thông thường tính tiền bằng giá nhân số lượng. Một loại đơn khác có cùng phép tính nhưng cộng thêm phí cố định. Chép lại toàn bộ lớp khiến quy tắc chung bị lặp; thay đổi cách tính cơ bản sau này phải tìm sửa nhiều bản.
+## Giữ phần chung, thay phần khác
 
-**Kế thừa** cho phép lớp con sử dụng hành vi từ lớp cha và cung cấp phiên bản riêng cho một số phương thức. Trong `class FeeOrder(Order)`, `FeeOrder` là lớp con của `Order`. Nó giữ cùng giao diện tính tổng nhưng điều chỉnh kết quả.
-
-```text
-FeeOrder.total(price, quantity)
-            ↓ super().total(...)
-Phép tính cơ bản của Order
-            ↓ trả tiền hàng
-Cộng phí 3
-            ↓ trả tổng của loại đơn có phí
-```
-
-Việc định nghĩa `total` trong lớp con gọi là ghi đè. Khi gọi phương thức qua một đối tượng `FeeOrder`, Python chọn phiên bản phù hợp với lớp của đối tượng. `super()` cho phép tiếp tục tìm phương thức theo thứ tự phân giải kế thừa; trong ví dụ một lớp cha này, lời gọi đi đến `Order.total`.
-
-Ta không cần khởi tạo thêm một đối tượng cha để tính phần cơ bản. Lời gọi qua `super()` vẫn phục vụ đối tượng hiện tại.
-
-## Theo dõi một lần chạy
+Python còn có `isinstance(value, Message)` để hỏi một object có thuộc `Message` hoặc subclass của nó không. Nó có ích ở ranh giới cần từ chối type không hợp lệ, nhưng không nên thay mọi lời gọi polymorphic bằng một chuỗi kiểm tra type. Nếu cả hai class đều giữ `display()` đúng hợp đồng, chỉ gọi method là đủ; mỗi object tự chọn implementation qua lookup.
 
 ```python
-class Order:
-    def total(self, price, quantity):
-        return price * quantity
-class FeeOrder(Order):
-    def total(self, price, quantity):
-        return super().total(price, quantity) + 3
-print(FeeOrder().total(30, 2))
+class Message:
+    def __init__(self, text):
+        self.text = text
+
+    def display(self):
+        return self.text
+
+class LoudMessage(Message):
+    def display(self):
+        return super().display().upper()
+
+messages = [Message("hello"), LoudMessage("hello")]
+for message in messages:
+    print(message.display())
 ```
 
 ```text
-63
+hello
+HELLO
 ```
 
-Với 30 và 2, lời gọi super trả 60 trước. FeeOrder mới cộng 3 để ra 63. Nếu công thức cơ sở thay đổi, lời gọi qua super tiếp tục lấy kết quả từ công thức chung.
+`LoudMessage` thừa hưởng `__init__` nên vẫn nhận `text`. Nó override `display()`. `super().display()` gọi phần behavior của class cha rồi class con biến kết quả thành chữ hoa. Cùng lời gọi `message.display()` cho behavior phù hợp với type của từng instance; đó là **polymorphism**.
 
-## Giao diện chung giúp nơi gọi không cần phân loại
+## Class con phải giữ lời hứa
 
-Một vòng lặp có thể gọi `total` trên cả đơn thường và đơn có phí. Ví dụ này giữ cùng dữ liệu đầu vào và để mỗi đối tượng thực hiện phiên bản phương thức của mình. Nơi gọi chỉ phụ thuộc vào giao diện đã thống nhất.
+Inheritance không chỉ là cách tái sử dụng vài dòng code. Nếu caller được hứa rằng mọi `Message` đều có `display()` trả string, một `LoudMessage.display()` bất ngờ raise lỗi hoặc trả list sẽ phá vỡ lời hứa ấy. **Liskov Substitution** yêu cầu ta kiểm tra class con có thể dùng ở nơi class cha được mong đợi mà vẫn giữ những behavior quan trọng.
+
+Một custom exception cũng là class con: nó kế thừa `Exception` hoặc một exception thích hợp hơn, rồi có thể được raise và bắt theo quan hệ type. Ta sẽ học sâu hơn về method lookup và các quan hệ inheritance phức tạp ở Advanced. Hiện tại, hãy thử hai instance cùng qua một lời gọi và dự đoán method nào Python sẽ tìm thấy.
+
+## Method lookup đi theo type của instance
+
+Trong vòng `for` của ví dụ, variable `message` lần lượt tham chiếu một `Message` và một `LoudMessage`. Cú pháp `message.display()` giữ nguyên, nhưng Python nhìn type thực của object để tìm method. Với `Message`, nó dùng `Message.display`; với `LoudMessage`, method override trên class con được chọn trước. `super().display()` trong method con tiếp tục tìm behavior ở class cha theo method resolution order, rồi kết quả mới được `upper()`. Điều này khác với việc gọi cứng `Message.display(self)`: `super()` tôn trọng thứ tự lookup của Python, nhất là khi cấu trúc inheritance phức tạp hơn.
+
+Class con thừa hưởng `__init__` vì không tự định nghĩa constructor. Nếu class con thêm state riêng và viết `__init__` mới, nó phải chuẩn bị cả state mà method kế thừa cần, thường bằng `super().__init__(...)`. Nếu quên, `display()` có thể đọc `self.text` chưa tồn tại và raise `AttributeError`. Inheritance là dùng chung một lời hứa về state và behavior, không chỉ là được dùng lại vài dòng code. Một class con hợp lệ phải giữ những điều caller có lý do kỳ vọng từ class cha.
+
+## Kiểm tra quan hệ “là một”
+
+`LoudMessage` là một dạng `Message`: nó vẫn có text và `display()` trả string, chỉ khác cách trình bày. Một formatter thuộc `Report` lại không phải một dạng `Report`; quan hệ đó hợp với composition. Khi chọn inheritance, hãy thử thay instance class cha bằng instance class con trong một đoạn code đang dùng interface chung. Nếu đoạn code phải thêm nhiều kiểm tra `isinstance` hoặc class con làm method cũ không còn ý nghĩa, quan hệ “là một” có thể đang bị ép.
+
+Liskov Substitution không yêu cầu mọi output của class con giống hệt class cha; override chính là chỗ behavior được phép khác. Nó yêu cầu những điều caller dựa vào vẫn đúng. Nếu caller dựa vào `display()` trả string, class con trả list sẽ phá hợp đồng; nếu nó trả string chữ hoa, hợp đồng ấy vẫn giữ. Với list hai message trong ví dụ, dòng đầu là `hello` vì class cha trả text nguyên, dòng sau là `HELLO` vì class con gọi phần cha rồi biến đổi. Dự đoán này dựa vào type của từng object, không dựa vào tên variable trong vòng lặp.
+## Biến thể: class con chỉ thêm state
+
+Class con có thể giữ method của class cha nhưng cần thêm attribute riêng. Hãy gọi `super().__init__(...)` để chuẩn bị state mà method kế thừa vẫn dùng:
 
 ```python
-class Order:
-    def total(self, price, quantity):
-        return price * quantity
+class Message:
+    def __init__(self, text):
+        self.text = text
 
-class FeeOrder(Order):
-    def total(self, price, quantity):
-        return super().total(price, quantity) + 3
+    def display(self):
+        return self.text
 
-for order in [Order(), FeeOrder()]:
-    print(order.total(30, 2))
+class TaggedMessage(Message):
+    def __init__(self, text, tag):
+        super().__init__(text)
+        self.tag = tag
+
+    def display(self):
+        return f"[{self.tag}] {super().display()}"
+
+print(TaggedMessage("hello", "INFO").display())
 ```
 
 ```text
-60
-63
+[INFO] hello
 ```
 
-Kết quả 60 và 63 đến từ hai quy tắc bên trong, không phải một `if` ở vòng lặp để xét tên lớp. Khả năng thay thế này có giá trị khi lớp con giữ lời hứa của giao diện. Nếu đổi kiểu kết quả hoặc cách gọi, lợi ích dùng chung sẽ bị phá vỡ.
+`super().__init__(text)` đặt `self.text` trước khi class con đặt `self.tag`. `super().display()` lấy phần text theo quy tắc cha, còn class con thêm tag. `super()` không tạo instance cha riêng; nó tiếp tục tìm method cho **cùng instance**.
 
-## Giữ lời hứa của lớp cha
+## Biến thể: dùng một interface cho nhiều type
 
-Nơi gọi đang kỳ vọng `total(price, quantity)` trả một con số. Lớp con có thể thêm phí nhưng nên giữ giao diện và ý nghĩa có thể sử dụng thay thế. Nếu lớp con đổi sang yêu cầu ba đối số bắt buộc hoặc chỉ in kết quả, mã dùng `Order` trước đó có thể không còn dùng được với nó.
+Một function nhận `Message` vẫn có thể làm việc với subclass mà không cần nhánh theo type:
 
-Không phải mọi quan hệ dùng chung vài dòng mã đều là quan hệ kế thừa tốt. Một báo cáo dùng bộ định dạng không phải “một loại bộ định dạng”, nên composition ở bài trước diễn tả đúng hơn. Hãy nhìn mối quan hệ của các khái niệm trước khi chọn cơ chế tái sử dụng.
+```python
+class Message:
+    def display(self):
+        return "normal"
 
-## Tránh gọi lại chính phiên bản đang chạy
+class LoudMessage(Message):
+    def display(self):
+        return "LOUD"
 
-Nếu bên trong `FeeOrder.total` viết `self.total(...)` để tìm phép tính cơ bản, lời gọi lại chọn phương thức của `FeeOrder` và có thể lặp đệ quy vô hạn. `super().total(...)` thể hiện ý định dùng bước tiếp theo trong chuỗi kế thừa.
+def show(message):
+    print(message.display())
 
-Với nhiều lớp và nhiều nhánh kế thừa, thứ tự tìm phức tạp hơn mô hình “đi thẳng lên cha”. Chưa cần dùng đa kế thừa trong dự án này. Một cấu trúc lớp nông, vai trò rõ và giao diện ổn định sẽ dễ kiểm tra hơn một cây lớp lớn chỉ để tiết kiệm vài dòng.
+show(Message())
+show(LoudMessage())
+```
 
-Ví dụ phí 3 là quy tắc minh họa, không phải hướng dẫn tính phí thực tế cho mọi đơn rỗng. Quy tắc cần được định nghĩa trước rồi viết kiểm thử. Bài tiếp theo tự động hóa những đối chiếu để việc sửa lớp hoặc hàm không âm thầm thay kết quả cũ.
+```text
+normal
+LOUD
+```
+
+`show` không hỏi `isinstance` vì cả hai object giữ lời hứa `display()` trả string. Đây là polymorphism ở nơi caller: cùng lời gọi, implementation được chọn từ type thực của object.
+
+## Ba lỗi thường gặp
+
+**Quên khởi tạo phần cha.** Method kế thừa cần `text`, nhưng constructor mới không đặt nó:
+
+```python
+class Message:
+    def __init__(self, text):
+        self.text = text
+
+    def display(self):
+        return self.text
+
+class TaggedMessage(Message):
+    def __init__(self, text, tag):
+        self.tag = tag
+
+print(TaggedMessage("hello", "INFO").display())
+```
+
+```text
+AttributeError: 'TaggedMessage' object has no attribute 'text'
+```
+
+Sửa bằng `super().__init__(text)` trong constructor con. Mỗi invariant mà method cha dựa vào phải còn đúng trên instance con.
+
+**Override rồi gọi lại chính method qua `self`.** `self.display()` bên trong `display()` của class con gọi lại override ấy, không gọi phần cha:
+
+```python
+class Message:
+    def display(self):
+        return "hello"
+
+class LoudMessage(Message):
+    def display(self):
+        return self.display().upper()
+
+print(LoudMessage().display())
+```
+
+```text
+RecursionError: maximum recursion depth exceeded
+```
+
+Sửa thành `super().display().upper()`. `super()` chuyển lookup tới implementation tiếp theo trong thứ tự inheritance.
+
+**Phá return contract.** Một override trả list thay vì string vẫn chạy nhưng làm caller ghép string bị lỗi:
+
+```python
+class Message:
+    def display(self):
+        return "hello"
+
+class ListMessage(Message):
+    def display(self):
+        return ["hello"]
+
+print("Message: " + ListMessage().display())
+```
+
+```text
+TypeError: can only concatenate str (not "list") to str
+```
+
+Sửa override để trả string. Class con có thể thay nội dung nhưng cần giữ những điều caller của class cha có lý do kỳ vọng.
+
+## Trường hợp biên và giới hạn
+
+Một class con không override method sẽ dùng implementation cha. Override chỉ thay đúng method cùng tên; các method khác vẫn được kế thừa. Nếu `super()` được gọi trong class không có implementation kế tiếp phù hợp, bạn sẽ gặp `AttributeError`. Với nhiều lớp cha, method resolution order phức tạp hơn chuỗi cha–con đơn giản; phần Advanced sẽ đi sâu. Inheritance không tự thích hợp chỉ vì hai class có vài dòng code giống nhau. Nếu một object chỉ **có** một formatter hoặc collaborator, composition thường diễn tả quan hệ chính xác hơn.
+
+## Tóm tắt
+
+- Inheritance diễn tả class con là một dạng class cha và nhận behavior của nó.
+- Override thay method ở class con; lookup chọn method theo type của instance.
+- `super()` tiếp tục tìm implementation cha trên cùng instance.
+- Constructor con phải giữ state mà method kế thừa cần.
+- Một subclass nên giữ return contract mà caller của class cha dựa vào.
+
+Bài sau xem `repr`, `str`, equality và hash: những quy tắc khiến object tự định nghĩa hiển thị và so sánh value.

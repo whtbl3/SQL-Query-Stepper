@@ -334,6 +334,22 @@
         "description": "Store only learned embedding vectors instead of explicit features",
         "tradeoff": "Compact representation but loses interpretability and harder to debug"
       }
+    ],
+    "entities": [
+      "Pre-computed user-level features for recommendation scoring",
+      "Pre-computed item-level features",
+      "User-item interaction features for training"
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Feature tables are standalone by design",
+      "Features should be pre-computed aggregates, not raw event data"
+    ],
+    "bonus": [
+      "User features include genre preference distribution",
+      "Item features include a computed trending score",
+      "Tables include feature_version for A/B testing different feature sets"
     ]
   }
 }

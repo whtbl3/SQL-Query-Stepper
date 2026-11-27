@@ -308,6 +308,26 @@
         "description": "Store each change as an event (transferred, promoted, salary_adjusted) with before/after values",
         "tradeoff": "Full change audit trail but reconstructing current state requires replaying events"
       }
+    ],
+    "entities": [
+      "Stable employee identity records",
+      "Organizational departments",
+      "SCD Type 2 versioned employee-department-title-salary records"
+    ],
+    "relationships": [
+      "Multiple assignment versions per employee",
+      "Each assignment is in one department"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Overwriting department on employees instead of versioning",
+      "Splitting salary, title, and department history into separate tables when they change together"
+    ],
+    "bonus": [
+      "Assignment includes manager_id as FK to employees for reporting chain history",
+      "Departments include office location for site-based analysis",
+      "Employees include is_active flag for terminated employee handling"
     ]
   }
 }

@@ -6,64 +6,141 @@ description: "Use division to distinguish a quotient, complete groups, and a rem
 
 # Integers, Floats, and Arithmetic
 
-## Let the question choose the operation
+You have recognized `int` and `float` from their syntax. Now let us examine operations on numbers. Python uses `+`, `-`, and `*` in familiar ways. Division deserves a closer look because three operators answer different questions.
 
-When packing 17 tickets into envelopes holding five each, the computer does not know which question you mean. Counting full envelopes, counting leftover tickets, and calculating a ratio are different requests. Choosing an operation merely because the question says “divide” can produce a mathematically valid but unhelpful answer.
+Suppose you have 19 tickets and want to divide them into groups of four. One answer is the exact quotient, `4.75`; another is four complete groups; a third is three tickets left over. One division symbol cannot express all three questions. Before choosing an operator, state *what the result is meant to represent*.
 
-Python uses `int` for integers such as 17 and `float` for floating-point numbers such as 3.4. Source code uses a decimal point. The operators `+`, `-`, and `*` add, subtract, and multiply. `/` produces a `float`, even when two integers divide evenly.
+## A model of quotient and remainder
 
-For nonnegative ticket counts and positive capacities, `//` gives the number of full envelopes and `%` gives the remainder.
+The two numbers in a division are the **dividend** and the **divisor**. With a positive divisor, floor division gives the count of complete groups and remainder gives what is left. An identity connects them and provides a way to check your work:
 
 ```text
-17 tickets = 3 envelopes × 5 tickets + 2 left over
-             └── 17 // 5 ───────┘     └17 % 5┘
+dividend = divisor × quotient_floor + remainder
+19       = 4       × 4              + 3
 ```
 
-Both results describe one packing operation. Fifteen tickets leave no remainder; two tickets cannot fill an envelope. These cases distinguish the group count from the leftover count.
-
-## Follow one execution
+The syntax `a / b` asks for a float quotient; `a // b` asks for the quotient rounded downward; `a % b` asks for the remainder. These expressions use the same operands but answer different questions. `//` does not mean “divide twice,” and `%` is not the percentage sign here.
 
 ```python
-tickets = 17
-print(tickets / 5)
-print(tickets // 5)
-print(tickets % 5)
+total = 19
+size = 4
+print(total / size)
+print(total // size)
+print(total % size)
 ```
 
 ```text
-3.4
+4.75
+4
 3
-2
 ```
 
-Think of 17 as 5 + 5 + 5 + 2. Three groups of five fit in envelopes. Two tickets remain. That is why the example prints the quotient, the complete groups, and the remainder separately.
+`/` returns a quotient as a `float`. `//` performs **floor division**; with the positive numbers here, it counts complete groups. `%` returns the **remainder**, what is left after division. The results `4` and `3` agree with `19 = 4 * 4 + 3`.
 
-## The same operators with negative input
+Python executes the two assignments first, so both `total` and `size` have values when it reaches the first `print()`. It then performs each division independently. The `//` line does not round the previous line's `4.75` result; it reads `total` and `size` again, calculates a new value, and displays it. Use `//` when you need complete groups and `%` when you need the leftover amount.
 
-Full-group counting is convenient for nonnegative tickets. Negative input requires the actual floor-division rule. Keeping the divisor at 3 makes the effect visible.
+## Three divisions answer different questions
+
+Even exact division, `20 / 4`, gives `5.0`. `//` is floor division: it returns the greatest integer no larger than the real quotient. For positive numbers, “number of full groups” often describes it well. For negative numbers, floor is not the same as discarding a decimal part. `-19 // 4` is `-5`, because `-5` is the integer just below `-4.75`. The remainder `-19 % 4` is `1`, preserving `-19 = 4 * (-5) + 1`. For negative operands, rely on floor and the identity rather than carrying over an intuition from positive values.
+
+Compare two variations. Exact division has a zero remainder; changing the dividend's sign moves floor toward the negative side:
 
 ```python
-print(7 // 3, 7 % 3)
-print(-7 // 3, -7 % 3)
+print(20 / 4, 20 // 4, 20 % 4)
+print(-19 / 4, -19 // 4, -19 % 4)
 ```
 
 ```text
-2 1
--3 2
+5.0 5 0
+-4.75 -5 1
 ```
 
-The results satisfy `7 = 2 * 3 + 1` and `-7 = -3 * 3 + 2`. Quotient and remainder still reconstruct the input. Treating `//` as truncation would predict the second line incorrectly.
+`print()` separates the values on each line with spaces. For a negative dividend, do not call `-5` “five full groups”; it is the result of the floor rule. A group interpretation is useful only when the problem and operands support it.
 
-## Expressions with several operations
+Dividing by zero is a separate boundary: `/`, `//`, and `%` raise `ZeroDivisionError` when the divisor is `0`. If the divisor is held in a name, inspect that name's current value before changing the calculation.
 
-In `2 + 3 * 4`, multiplication comes first, giving 14. Write `(2 + 3) * 4` to perform the addition first and obtain 20. Parentheses communicate grouping without requiring readers to mentally reconstruct precedence in a long expression.
+## Parentheses decide what happens first
 
-`**` performs exponentiation; `2 ** 3` is 8. You do not need every operator in your first program. Start from the question about the data and choose the appropriate operation.
+As in arithmetic, `*` is evaluated before `+`. Parentheses can change that order:
 
-## Understanding the boundaries
+```python
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+```
 
-`//` rounds the quotient toward negative infinity rather than simply deleting decimal digits. Thus `-7 // 3` is -3. The full-envelope interpretation applies to nonnegative counts. Dividing by zero raises `ZeroDivisionError`; a group capacity of zero cannot describe a packing operation.
+```text
+14
+20
+```
 
-A `float` approximates many decimal values. Consequently, an expression such as `0.1 + 0.2` can display an unexpected tail. This follows from binary representation. The monetary examples in this course use integers in an agreed smallest unit so that rounding does not obscure the current concept.
+Python evaluates the parenthesized expression first. If a result surprises you, break the expression into smaller steps instead of changing numbers until the output looks right.
 
-A result still needs a label telling the reader whether it counts envelopes or leftover tickets. Strings will let us turn numbers into readable messages.
+Python evaluates parentheses first, then exponentiation `**`, multiplication and division, and finally addition and subtraction. Parentheses still help a reader see the intention. Compare `(19 + 1) // 4` with `19 + 1 // 4`: the first adds before floor division, while the second divides 1 before adding 19. Work through each part before running it.
+
+## Watch the result's type
+
+An operation may return a type different from its operands. `19 / 4` is a `float` even though both operands are `int`. In this example, `19 // 4` is an `int`. When studying numbers, predict both the **value** and the **type** of a result. For `8 / 4`, predict `2.0` of type `float`; `8 // 4` and `8 % 4` give `2` and `0` of type `int`. When a result surprises you, inspect the operator before changing operands.
+
+## Representation has limits
+
+`int` represents integers exactly, subject to available memory. `float` uses binary floating point, so many decimal fractions cannot be represented exactly. An expression such as `0.1 + 0.2` may not display exactly `0.3`. That is a representation property, not a faulty addition operation. Calculations that demand strict rounding need an appropriate representation; for now, recognize the limit of `float`.
+
+```python
+print(0.1 + 0.2)
+print((0.1 + 0.2) == 0.3)
+```
+
+```text
+0.30000000000000004
+False
+```
+
+The second line checks equality; `==` compares, while `=` assigns. This result warns against using exact equality to assume two complex float calculations reached the same ideal value. For integer group calculations, the quotient–remainder identity remains an exact check.
+
+## Three errors to recognize
+
+With a zero divisor, none of the three division operators has a result:
+
+```python
+print(19 / 0)
+```
+
+```text
+ZeroDivisionError: division by zero
+```
+
+Fix it by choosing a valid positive divisor, for example `print(19 / 4)`. When a divisor comes from input, a later program will need to check it before division. Replacing `/` with `//` does not solve division by zero.
+
+If the divisor is a string, Python does not turn its digits into a number automatically:
+
+```python
+print(19 // "4")
+```
+
+```text
+TypeError: unsupported operand type(s) for //: 'int' and 'str'
+```
+
+Write `print(19 // 4)` if the divisor is a number. You will study conversion of input text into numbers later. Checking each operand's type identifies this problem faster than trying different operators.
+
+An expression without its second operand is not a complete calculation:
+
+```python
+print(19 +)
+```
+
+```text
+SyntaxError: invalid syntax
+```
+
+Use `print(19 + 1)`, or remove `+` if you only want to print 19. A `SyntaxError` appears before Python can understand the source. A `TypeError` happens after valid source tries an operation on actual objects.
+
+## What to carry forward
+
+- `/` gives a float quotient; `//` gives floor division; `%` gives the remainder.
+- With a positive divisor, `a = b * (a // b) + (a % b)` checks the result.
+- Parentheses clarify evaluation order and may change an expression's value.
+- Predict both value and type; float has representation limits.
+- Zero division, mixing numbers with strings, and a missing operand cause different kinds of errors.
+
+The next lesson works with strings. You will see that the same digit can be text, changing which operations are valid for the object.

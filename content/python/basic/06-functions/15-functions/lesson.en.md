@@ -6,76 +6,120 @@ description: "Write a function that takes inputs and returns a result to its cal
 
 # Parameters and return
 
-## One calculation used in several places
+When a group of operations needs to be reused, we can put it in a **function**. A function has a name, receives input through **parameters**, runs its body when called, and can send a value back with `return`.
 
-Copying a scoring rule into both a display and a report is initially convenient. When the rule changes, every copy needs updating. A missed copy can make parts of one program disagree.
-
-A **function** gives a name to code that receives data and returns a result. Callers of `award` supply a score and bonus while the rule stays in one place.
-
-```text
-Caller supplies 10 and 5
-          ↓
-award(score, bonus)
-          ↓ compute score + bonus
-return sends 15 to the caller
-          ↓
-Caller may print it or use it again
-```
-
-`def` defines the function. Names in its parentheses are **parameters**; supplied values such as 10 and 5 are **arguments**. The indented body executes when called, not simply when Python encounters the definition.
-
-In `print(award(10, 5))`, Python first obtains the inner call's result, then passes 15 to `print`. Reading from the inner expression outward reveals the data flow.
-
-## Follow one execution
+## From definition to call
 
 ```python
-def award(score, bonus):
-    return score + bonus
+def greeting(name):
+    return f"Hello, {name}"
 
-print(award(10, 5))
+print(greeting("Maya"))
+print(greeting("Leo"))
 ```
 
 ```text
-15
+Hello, Maya
+Hello, Leo
 ```
 
-In award(10, 5), 10 binds to score and 5 binds to bonus. The return line computes 15 and sends it out. The surrounding print call displays it.
+The `def` statement **defines** the function; its body does not run at that point. When Python reaches `greeting("Maya")`, the string `"Maya"` is an **argument** passed to parameter `name`. The function builds a new string and returns it. The second call runs the same body with a different argument.
 
-## Visible output is not a returned value
+`return` ends that call and gives a value back to the calling expression. Thus `print(greeting("Maya"))` receives and displays the returned string. If `greeting()` printed instead of returning, it would display text but the caller would not receive that string for further work. Those actions are not interchangeable.
 
-Both functions concern 10 plus 5, but their result interfaces differ. Printing the caller's received value separates display from return behavior.
+## Definition, call, and local scope
+
+Executing `def greeting(name):` creates a function object and binds `greeting` to it. The body has not run. Only at a call does Python bind an argument to the parameter and execute the indented block. Because a script runs in order, a call before its `def` statement has executed cannot find the function name yet.
+
+An argument is a value at the call site; a parameter is the name in the definition that receives it. In `greeting("Maya")`, `"Maya"` is the argument and `name` the parameter. Each call has its own binding. The old value of `name` does not carry into the next call, allowing the same function to handle `"Maya"` and then `"Leo"` without changing its body.
+
+A name created in a function usually belongs to that call's local scope. After `greeting("Maya")`, outside code cannot read `name` simply because the parameter once existed. Receive the returned value instead: `message = greeting("Maya")`. `message` is an outside name for the returned string; `name` remains a function parameter.
+
+## A function should answer a clear question
+
+We can use returned values inside another expression:
 
 ```python
-def show_total(a, b):
-    print(a + b)
+def double(value):
+    return value * 2
 
-def get_total(a, b):
-    return a + b
-
-shown = show_total(10, 5)
-received = get_total(10, 5)
-print("shown result:", shown)
-print("received result:", received)
+total = double(4) + double(6)
+print(total)
 ```
 
 ```text
-15
-shown result: None
-received result: 15
+20
 ```
 
-The first 15 is printed inside `show_total`, but `shown` receives `None`. `get_total` displays nothing itself and returns 15 into `received`. Returning calculations leaves their use to the caller.
+Each call returns a value, so the calls can be combined in one calculation. A function that only prints its result would not support this use.
 
-## Return versus print
+When writing a function, identify the input it needs, the value it should return, and whether its body is trying to do too many unrelated jobs. In the next lesson, small inputs will help us check whether a function keeps its promise.
 
-`print` displays information. `return` ends the current call and hands a value to its caller. A function that merely prints 15 does not give the caller that number to reuse. Reaching the end without returning a value produces `None`.
+`return` ends a call at that point. Statements later on the same path do not run. If the body ends without reaching `return`, Python returns `None`. A function that only calls `print()` can therefore produce visible output while its call still has value `None`. Separate what a reader sees from what the calling code receives.
 
-`new_score = award(10, 5)` saves the result without displaying anything. It can later be printed, compared, or passed to another function. Separating calculation from presentation makes the function reusable.
+Describe the input clearly too. `double(value)` intends a number; passing a string may make `* 2` repeat text instead of producing twice a number. Python follows the actual object's type, not an unstated intention in the function name. Before writing the body, state the accepted type, the returned type, and any special cases.
 
-`return` stops the remaining body for that call. Placing it too early in an accumulation loop can return after just one item. Indentation still determines the behavior.
+**Check:** `double(4) + double(6)` is 20 because the calls return 8 and 12 before addition. If `double()` only printed numbers without returning them, both calls would return `None`, so addition could not produce 20. With no `return`, `type(double(4)).__name__` is `NoneType` even if a `print()` in the body displayed a line. That is the difference between output and return value.
+## Three argument and return-value mistakes
 
-## A small interface and a clear responsibility
+**Printing instead of returning.** The caller receives `None` even though a greeting appeared on screen:
 
-Parameter names need not match caller names. `award(current, 5)` passes the value referenced by `current` into `score`. Rebinding this integer parameter does not rebind the caller's `current`.
+```python
+def greeting(name):
+    print(f"Hello, {name}")
 
-A useful function has a purpose you can describe in one sentence. `award` calculates a new score; it need not also read the keyboard, write files, and send notifications. This separation lets us check it using small inputs in the next lesson.
+message = greeting("Maya")
+print(message)
+```
+
+```text
+Hello, Maya
+None
+```
+
+If a caller needs to save or combine the greeting, make the body `return f"Hello, {name}"`. Let the caller choose when to print. Visible output and the call's value are separate data paths.
+
+**Omitting a required argument.** Parameter `name` needs a value at each call:
+
+```python
+def greeting(name):
+    return f"Hello, {name}"
+
+print(greeting())
+```
+
+```text
+TypeError: greeting() missing 1 required positional argument: 'name'
+```
+
+Call `greeting("Maya")`. A later lesson's default parameters can make arguments optional, but without a default Python cannot guess the name you wanted.
+
+**Reading a parameter outside local scope.** A name inside a function does not automatically exist outside it:
+
+```python
+def greeting(name):
+    return f"Hello, {name}"
+
+greeting("Maya")
+print(name)
+```
+
+```text
+NameError: name 'name' is not defined
+```
+
+Assign `message = greeting("Maya")` and read `message`. `return` bridges a local calculation to the caller; a parameter is a name for the active call only.
+
+## Edge cases and calling rules
+
+`greeting("")` still returns `"Hello, "` because the body does not reject an empty name. `double("A")` returns `"AA"` because `*` on a string repeats it; a function name does not enforce a numeric input type. If a function needs a particular type, describe and validate that boundary. A `return` in one branch means later lines on that path do not run. A function with no `return` on another path returns `None` there.
+
+## Summary
+
+- `def` creates a function object; its body runs when called.
+- An argument at the call site is assigned to a parameter for that call.
+- `return` ends a call and supplies a value to its caller.
+- `print` displays output and does not substitute for `return`.
+- Parameters and local names do not appear outside the function automatically.
+
+The next lesson uses small cases, especially empty input and boundaries, to check whether a function keeps its promise.

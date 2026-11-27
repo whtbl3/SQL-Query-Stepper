@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-house-robber",
+  "exercises": {
+    "pyi-house-robber": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "1 2 3 1\n",
+          "expected_stdout": "4\n"
+        },
+        {
+          "stdin": "2 7 9 3 1\n",
+          "expected_stdout": "12\n"
+        },
+        {
+          "stdin": "\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "5\n",
+          "expected_stdout": "5\n"
+        },
+        {
+          "stdin": "2 1 1 2\n",
+          "expected_stdout": "4\n"
+        },
+        {
+          "stdin": "8 43 20 45 44 12 44 7 39 19 1 1 50 26\n",
+          "expected_stdout": "222\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`best[i] = max(best[i-1], best[i-2] + money[i])`. Keep only the last two bests: O(n) time, O(1) memory."
+      },
+      "explanation_en": {
+        "summary": "`best[i] = max(best[i-1], best[i-2] + money[i])`. Keep only the last two bests: O(n) time, O(1) memory."
+      }
+    }
+  },
+  "quizzes": {}
+}

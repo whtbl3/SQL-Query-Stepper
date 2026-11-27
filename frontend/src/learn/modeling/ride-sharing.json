@@ -431,6 +431,30 @@
         "description": "Use rider_ratings and driver_ratings as separate tables instead of a single ratings table with a from_rider flag",
         "tradeoff": "Clearer schema but duplicates structure and complicates queries that aggregate all ratings"
       }
+    ],
+    "entities": [
+      "Rider entity with contact and profile information",
+      "Driver entity with vehicle and licensing details",
+      "Named locations with geographic coordinates",
+      "Central fact table recording each ride with fare, distance, and timestamps",
+      "Post-trip feedback scores linked to a specific trip"
+    ],
+    "relationships": [
+      "Each trip has one rider",
+      "Each trip has one driver",
+      "Each trip has pickup and dropoff locations",
+      "Each rating belongs to one trip"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Trips should have separate pickup and dropoff location foreign keys, not a single location reference",
+      "Combining riders and drivers into a single users table loses domain-specific attributes"
+    ],
+    "bonus": [
+      "Includes surge_multiplier on the trips table",
+      "Includes vehicle_type on drivers for ride class analysis",
+      "Includes zone or area classification on locations"
     ]
   }
 }

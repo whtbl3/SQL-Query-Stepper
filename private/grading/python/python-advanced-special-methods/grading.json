@@ -13,6 +13,10 @@
         {
           "stdin": "A\nB\n",
           "expected_stdout": "Item('A')\nFalse\n"
+        },
+        {
+          "stdin": "Nova\nA\n",
+          "expected_stdout": "Item('Nova')\nFalse\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng !r để biểu diễn chuỗi mã. Kiểm tra kiểu trước khi lấy other.code."
+        "summary": "`__repr__` dùng `!r` để hiển thị code như một string trong `Item(...)`. `__eq__` chỉ so `code` khi object bên kia là `Item`; với type khác nó trả `NotImplemented` để Python xử lý phép so sánh tiếp."
       },
       "explanation_en": {
-        "summary": "Use !r for the code's representation. Check the type before reading other.code."
+        "summary": "`__repr__` uses `!r` to show the code as a string inside `Item(...)`. `__eq__` compares `code` only with another `Item` and returns `NotImplemented` for other types so Python can continue comparison dispatch."
       }
     }
   },

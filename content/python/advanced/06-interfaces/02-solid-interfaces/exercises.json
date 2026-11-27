@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-solid-interfaces-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "from typing import Protocol\n\nclass Formatter(Protocol):\n    def format(self, text: str) -> str:\n        ...\n\nclass PlainFormatter:\n    def format(self, text: str) -> str:\n        return text\n\nclass UpperFormatter:\n    def format(self, text: str) -> str:\n        return text.upper()\n\ndef format_all(formatter: Formatter, items: list[str]) -> str:\n    pass  # TODO\n\nmode = input().strip()\ncount = int(input())\nitems = [input() for _ in range(count)]\nformatter = UpperFormatter() if mode == \"upper\" else PlainFormatter()\nprint(format_all(formatter, items))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "upper\n3\nred\nblue\ngreen\n",
+      "public_examples": [
+        {
+          "stdin": "upper\n3\nred\nblue\ngreen\n",
+          "stdout": "RED | BLUE | GREEN\n"
+        }
+      ],
+      "title": "Thiết kế qua interface",
+      "instructions": "Dòng đầu là mode (`upper` hoặc `plain`), dòng hai là số item, tiếp theo là từng item. Hoàn thiện `format_all`: gọi `format()` trên formatter được truyền vào cho từng item, rồi ghép kết quả bằng ` | `. Với 0 item, in một dòng rỗng. Không rẽ nhánh theo mode trong `format_all`.",
+      "hints": [
+        "Duyệt items và gọi `formatter.format(item)`.",
+        "`join` với một list rỗng trả về empty string."
+      ]
+    }
+  ]
+}

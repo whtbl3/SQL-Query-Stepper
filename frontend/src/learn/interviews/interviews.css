@@ -399,17 +399,6 @@
 }
 
 /* The first failed test case of a submission: its input, your output and the expected. */
-.iv-case-head {
-  margin: 0;
-  color: var(--color-error);
-  font: 600 12px / 1.4 var(--font-body);
-}
-.iv-case-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  align-items: start;
-  gap: 12px;
-}
 .iv-case {
   display: flex;
   flex-direction: column;
@@ -419,10 +408,30 @@
   padding: 12px;
   overflow: auto;
 }
-/* Input, your output and expected side by side, as one row of tables. */
-.iv-case-inputs,
+/* Why the case fails, in words, above the two tables. */
+.iv-case-why {
+  margin: 0;
+  color: var(--color-error);
+  font: 500 13px / 1.5 var(--font-body);
+}
+/* Your output and expected, side by side; one above the other when narrow. */
 .iv-case-compare {
-  display: contents;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.iv-case-inputs > summary {
+  cursor: pointer;
+  color: var(--color-text-2);
+  font: 500 12px / 1.5 var(--font-body);
+}
+.iv-case-input-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 8px;
 }
 .iv-case-table {
   min-width: 0;
@@ -444,7 +453,7 @@
   font-weight: 400;
 }
 .iv-case-scroll {
-  max-height: 14rem;
+  max-height: 18rem;
   overflow: auto;
 }
 .iv-case-table table {
@@ -465,6 +474,11 @@
   color: var(--color-text);
   font-weight: 500;
 }
+/* A column the other side lacks. */
+.iv-case-table th[data-miss] {
+  color: var(--color-error);
+  box-shadow: inset 0 -2px var(--color-error);
+}
 .iv-case-table td.null {
   color: var(--color-faint);
 }
@@ -475,16 +489,6 @@
 }
 .iv-case-table tr[data-miss] td:first-child {
   box-shadow: inset 3px 0 var(--color-error);
-}
-
-/* The verdict is its colour alone: green all through when it passes, red when it misses. */
-:root .exercise-toolbar .iv-verdict[data-grading-status="correct"],
-:root .exercise-toolbar .iv-verdict[data-grading-status="correct"] :is(strong, span) {
-  color: var(--color-success);
-}
-:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"],
-:root .exercise-toolbar .iv-verdict[data-grading-status="incorrect"] :is(strong, span) {
-  color: var(--color-error);
 }
 
 /* A query that did not run: the line it points at, then the course's own explanation. */
@@ -518,4 +522,522 @@
 /* A problem with no hints leaves its hints list empty; no gap for it. */
 .iv-unit .exercise-hints:empty {
   display: none;
+}
+
+/* Interviews → SQL | Python, under the library's lead. */
+.iv-lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  min-width: 0;
+  margin: 4px 0 14px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+.ui .iv-lang-switch button {
+  height: 30px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-2);
+  font: 600 13px / 1 var(--font-body);
+  cursor: pointer;
+}
+.ui .iv-lang-switch button:hover {
+  color: var(--color-text);
+}
+.ui .iv-lang-switch button[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* The structured brief (2026-11-26): task, output columns, rules. */
+.iv-brief {
+  gap: var(--space-md, 14px);
+}
+.iv-brief-returns {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.iv-brief-returns table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.iv-brief-returns th,
+.iv-brief-returns td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.iv-brief-returns tr:last-child td {
+  border-bottom: 0;
+}
+.iv-brief-returns th {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.iv-brief-returns td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.iv-brief-rules {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* The engine picker (2026-11-26): a menu of its own, in the app's colours. */
+.iv-engine {
+  position: relative;
+}
+.ui .iv-engine-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 8px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--color-line-2) 60%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-text-2);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.ui .iv-engine-trigger:hover,
+.iv-engine[data-open] .iv-engine-trigger {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line-2));
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.ui .iv-engine-trigger:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 70%, transparent);
+  outline-offset: 1px;
+}
+.iv-engine-trigger .engine-dot {
+  background: var(--color-success);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-success) 70%, transparent);
+}
+.iv-engine-chevron {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: transform 160ms ease;
+}
+.iv-engine[data-open] .iv-engine-chevron {
+  transform: rotate(180deg);
+}
+.iv-engine-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  min-width: 228px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--color-line-2);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.12);
+  transform-origin: top right;
+  animation: iv-engine-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ui .iv-engine-menu:focus,
+.ui .iv-engine-menu:focus-visible {
+  outline: none; /* the highlighted option shows where the keyboard is */
+}
+@keyframes iv-engine-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-engine-menu {
+    animation: none;
+  }
+}
+.iv-engine-menu [role="option"] {
+  display: grid;
+  grid-template-columns: 1fr 16px;
+  column-gap: 10px;
+  align-items: center;
+  padding: 7px 9px 7px 11px;
+  border-radius: 7px;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+.iv-engine-menu [role="option"][data-active] {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.iv-engine-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.iv-engine-about {
+  grid-row: 2;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.iv-engine-check {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.iv-engine-menu [role="option"][aria-selected="true"] .iv-engine-check {
+  opacity: 1;
+}
+.iv-engine-menu [role="option"][aria-selected="true"] .iv-engine-name {
+  color: var(--color-text);
+}
+
+/* Quieter focus rings on the workspace's small buttons than the page-wide accent ring. */
+.ui .exercise .btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-focus) 65%, transparent);
+  outline-offset: 1px;
+}
+.iv-answer-engine {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* A dataframe answer (2026-11-26): the Python editor fills the editor's place, and what the
+   answer printed shows above its result. */
+/* The Python editor fills the editor's place as the SQL one does (2026-11-27: a short answer
+   left the sideways scrollbar under its last line, mid-panel). */
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .iv-python-editor,
+:root .unit.file-lesson.step-practice .exercise-deck .iv-python-editor .cm-editor {
+  display: flex;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.iv-python-editor > .python-editor {
+  display: flex;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.iv-python-editor .cm-scroller {
+  flex: 1;
+}
+.iv-stdout {
+  margin: 0 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.iv-stdout summary {
+  padding: 6px 10px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.iv-stdout pre {
+  max-height: 10rem;
+  margin: 0;
+  padding: 0 10px 8px;
+  overflow: auto;
+  color: var(--color-text-2);
+  font: 12px / 1.55 var(--font-mono);
+  white-space: pre-wrap;
+}
+
+/* Dataframe suggestions (2026-11-26): the name always whole, its hint cut instead. */
+.iv-python-editor .cm-tooltip-autocomplete > ul {
+  min-width: 340px;
+  max-width: min(560px, 80vw);
+}
+.iv-python-editor .cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.iv-python-editor .cm-completionLabel {
+  flex: none;
+}
+.iv-python-editor .cm-completionDetail {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+  opacity: 0.7;
+}
+.iv-answer-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* Without Premium the workspace has no code suggestions; it says so once (spec 063). */
+.iv-suggest-note {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.iv-suggest-note button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Suggestions as an IDE shows them (2026-11-27; LeetCode and HackerRank use Monaco): a kind
+   mark before each name (the SQL editor keeps none), a wider list, the signature beside. */
+.iv-python-editor .cm-editor .cm-completionIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  font: 600 11px / 1 var(--font-sql, monospace);
+  opacity: 1;
+}
+.iv-python-editor .cm-completionIcon::after {
+  content: "abc";
+  color: var(--color-muted);
+  font-size: 8px;
+}
+.iv-python-editor .cm-completionIcon-method::after,
+.iv-python-editor .cm-completionIcon-function::after {
+  content: "ƒ";
+  color: #c792ea;
+  font-size: 12px;
+}
+.iv-python-editor .cm-completionIcon-property::after {
+  content: "◆";
+  color: #6cb6ff;
+  font-size: 9px;
+}
+.iv-python-editor .cm-completionIcon-variable::after {
+  content: "𝑥";
+  color: #82d2f5;
+  font-size: 12px;
+}
+.iv-python-editor .cm-completionIcon-namespace::after,
+.iv-python-editor .cm-completionIcon-class::after,
+.iv-python-editor .cm-completionIcon-type::after {
+  content: "{}";
+  color: #f1d38b;
+}
+.iv-python-editor .cm-completionIcon-keyword::after {
+  content: "▢";
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.iv-python-editor .cm-completionIcon-constant::after {
+  content: "π";
+  color: #6cb6ff;
+}
+.iv-python-editor .cm-editor .cm-tooltip.cm-completionInfo {
+  max-width: min(340px, 60vw);
+  color: var(--color-text-2);
+  font: 12px / 1.55 var(--font-sql, monospace);
+  white-space: pre-wrap;
+}
+
+/* A tighter head (2026-11-27): the problem's name once, in the page's head; the card's bar
+   keeps its level and tools; less room above the workspace. */
+:root .unit.file-lesson.step-practice.iv-unit > .unit-head {
+  padding-block: 8px 6px;
+}
+:root .unit.file-lesson.step-practice.iv-unit .unit-title h1 {
+  margin-block: 2px;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+:root .iv-unit .unit-title .crumbs {
+  margin-bottom: 2px;
+}
+:root .iv-unit #iv-exercise-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:root .iv-unit .exercise-layout-bar {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+/* The engine menu and Reset sit on one line, centred; an empty Format slot takes no room. */
+.iv-engine {
+  display: flex;
+  align-items: center;
+}
+:root .iv-unit .exercise-format-controls:empty {
+  display: none;
+}
+/* The code a little smaller than the lessons' (15px), SQL and Python alike. */
+:root .unit.file-lesson.step-practice.iv-unit .exercise-editor .cm-editor {
+  font-size: 14px;
+}
+
+/* Python interview problems as functions (2026-11-27), LeetCode's case panel. */
+.exercise-task-panel .pyf-example {
+  margin: 10px 0 0;
+}
+.pyf-example-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.exercise-task-panel .pyf-example-body {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--line, rgba(255, 255, 255, 0.15));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pyf-panel {
+  padding: 10px 14px;
+  overflow: auto;
+}
+.pyf-case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.pyf-case-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.pyf-case-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+}
+.pyf-case-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.pyf-arg {
+  margin-bottom: 8px;
+}
+.pyf-arg .meta {
+  margin: 0 0 3px;
+}
+.pyf-value {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+}
+.pyf-error {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(229, 143, 110, 0.12);
+  color: #e58f6e;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.pyf-kind {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: #e58f6e;
+}
+/* The case tabs of a failed submit sit under the head, as on Python problems. */
+.iv-cases .iv-case-tabs {
+  margin: 10px 12px 0;
+}
+
+/* The signature popup of a pandas or PySpark call (2026-11-27), the active argument bold. */
+:root .cm-editor .cm-tooltip.cm-signature {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+:root .cm-editor .cm-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 560px;
+  padding: 5px 9px;
+  color: var(--color-text-2);
+  font: 12px / 1.5 var(--font-sql);
+}
+:root .cm-editor .cm-signature strong {
+  color: var(--color-accent, #f1d38b);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cm-signature-note {
+  color: var(--color-muted);
+  font-family: var(--font-body);
+}
+/* A hidden test: only its name and the verdict (2026-11-27). */
+.iv-hidden-note {
+  margin: 0;
+  color: var(--color-text-2);
+  font: 13px / 1.55 var(--font-body);
+}
+.iv-hidden-pass {
+  margin: 0;
+  color: var(--color-success, #3f9c84);
+  font: 500 13px / 1.5 var(--font-body);
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-observer-state-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Which statement correctly describes Observer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A source notifies registered listeners when an event occurs."
+        },
+        {
+          "id": "b",
+          "text": "An object swaps its state object so the same method behaves differently."
+        },
+        {
+          "id": "c",
+          "text": "A command stores arguments for later execution."
+        }
+      ]
+    }
+  ]
+}

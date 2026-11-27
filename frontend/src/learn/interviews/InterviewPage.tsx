@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Dialog } from "../../Dialog";
 import { ErrorNote } from "../../ErrorNote";
+import { PythonEditor } from "../../PythonEditor";
 import { SqlEditor, type SqlSchema } from "../../SqlEditor";
 import { ExerciseSteps } from "../../content/ExerciseSteps";
 import { Instructions } from "../../content/Instructions";
@@ -11,18 +12,29 @@ import {
   ResultComparison,
   SampleRowsTable,
 } from "../../content/ResultComparison";
+import { Verdict } from "../../content/Verdict";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
 import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
+import { ResetButton } from "../../content/ResetButton";
 import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
 import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
+import { PremiumGate } from "../premium/Premium";
 import { hrefOf } from "../router";
+import { type Brief, BriefView } from "./Brief";
+import { type EngineInfo, EnginePicker } from "./EnginePicker";
 import { Md } from "./Md";
+import {
+  PythonInterviewLibrary,
+  PythonInterviewProblem,
+  isPythonProblem,
+} from "./PythonInterviews";
+import { dfSuggestions, signatureHelp } from "./dfCompletions";
 import "./interviews.css";
 
 type Lang = "vi" | "en";
@@ -46,6 +58,17 @@ interface Case {
   /** sql-practice: the problem's pattern, shown under its title in the library. */
   pattern?: string;
   prompt_blocks?: MarkdownNode[];
+  /** The structured brief (datasets/interview_cases/briefs.json), shown in place of the prompt. */
+  brief?: Brief;
+  /** The engine the reference answer is written for. */
+  reference_engine?: string;
+  /** The function a pandas or PySpark answer defines. */
+  entry?: string;
+  /** Premium (spec 063); locked when the viewer has no Premium: only its name comes. */
+  premium?: boolean;
+  locked?: boolean;
+  /** Column types per engine where they differ from the listed (DuckDB) ones. */
+  engine_types?: Record<string, Record<string, string[]>>;
   hint_blocks?: MarkdownNode[][];
   table_data?: Record<string, Table>;
   runnable?: boolean;
@@ -59,6 +82,10 @@ interface Catalog {
   schema_version: number;
   cases: Case[];
   tables: Record<string, Table>;
+  /** What a problem can be answered with (2026-11-26); every one is graded the same. */
+  engines?: EngineInfo[];
+  /** Code suggestions in the workspace (Premium, spec 063). */
+  suggestions?: boolean;
 }
 interface Solution {
   sql: string;
@@ -67,6 +94,8 @@ interface Solution {
 }
 interface RunResult extends QueryResult {
   elapsed_ms: number;
+  /** A dataframe answer's own prints on the sample data. */
+  stdout?: string;
   verdict?: "correct" | "incorrect";
   /** sql-practice: each hidden data set, run once the visible one passes. */
   /** Submit only: whether the sample data set matches. */
@@ -78,8 +107,9 @@ interface HiddenCase {
   name: string;
   passed: boolean;
   error?: string;
-  tables: Record<string, Table>;
-  expected: { columns: string[]; rows: QueryResult["rows"] };
+  /** Only the example case carries its data; a hidden one says its name (what it tries). */
+  tables?: Record<string, Table>;
+  expected?: { columns: string[]; rows: QueryResult["rows"] };
   columns?: string[];
   rows?: QueryResult["rows"];
 }
@@ -130,12 +160,17 @@ function CaseTable({
   columns,
   rows,
   miss,
+  other,
 }: {
   title: string;
   columns: string[];
   rows: QueryResult["rows"];
   miss?: boolean[];
+  /** The other side's columns: a column it lacks is marked in the header. */
+  other?: string[];
 }) {
+  const lacks = (column: string) =>
+    other !== undefined && !other.some((o) => o.toLowerCase() === column.toLowerCase());
   return (
     <section className="iv-case-table">
       <header>
@@ -149,7 +184,9 @@ function CaseTable({
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column}>{column}</th>
+                <th key={column} data-miss={lacks(column) || undefined}>
+                  {column}
+                </th>
               ))}
             </tr>
           </thead>
@@ -171,45 +208,182 @@ function CaseTable({
     </section>
   );
 }
-function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
+/** Why a case fails, in one line, as a judge would say it: the columns, the row count or
+ *  which rows (2026-11-27; red rows alone did not say what was wrong). */
+function caseWhy(
+  output: { columns: string[]; rows: QueryResult["rows"] },
+  expected: { columns: string[]; rows: QueryResult["rows"] },
+  miss: { output: boolean[]; expected: boolean[] },
+  ordered: boolean,
+) {
+  const lower = (columns: string[]) => columns.map((c) => c.toLowerCase());
+  if (lower(output.columns).join("\u0001") !== lower(expected.columns).join("\u0001")) {
+    const want = lower(expected.columns);
+    const have = lower(output.columns);
+    const missing = expected.columns.filter((c) => !have.includes(c.toLowerCase()));
+    const extra = output.columns.filter((c) => !want.includes(c.toLowerCase()));
+    if (!missing.length && !extra.length) return "Same columns, in another order.";
+    return [
+      missing.length
+        ? `Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}.`
+        : "",
+      extra.length ? `Extra column${extra.length > 1 ? "s" : ""}: ${extra.join(", ")}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (output.rows.length !== expected.rows.length)
+    return `Expected ${expected.rows.length} ${expected.rows.length === 1 ? "row" : "rows"}, your query returned ${output.rows.length}.`;
+  const wrong = miss.output.filter(Boolean).length;
+  if (wrong === 0) return "";
+  if (ordered) {
+    // The same rows in another order: say so, it is the sort that is missing.
+    const key = (row: Cell[]) => row.map(cellKey).join("\u0001");
+    const sorted = (rows: QueryResult["rows"]) => rows.map(key).sort().join("\u0002");
+    if (sorted(output.rows) === sorted(expected.rows))
+      return "The right rows, in another order: the problem asks for a sort (see the rules).";
+  }
+  return ordered
+    ? `${wrong} ${wrong === 1 ? "row differs" : "rows differ"} (the order counts).`
+    : `${wrong} ${wrong === 1 ? "row differs" : "rows differ"}.`;
+}
+function CaseDetail({
+  test,
+  ordered,
+}: {
+  test: HiddenCase & Required<Pick<HiddenCase, "tables" | "expected">>;
+  ordered: boolean;
+}) {
   const output = { columns: test.columns ?? [], rows: test.rows ?? [] };
   const miss = test.error ? null : missRows(output, test.expected, ordered);
+  const lower = (columns: string[]) => columns.map((c) => c.toLowerCase());
+  const sameColumns =
+    lower(output.columns).join("\u0001") === lower(test.expected.columns).join("\u0001");
+  const why = miss ? caseWhy(output, test.expected, miss, ordered) : "";
+  const tables = Object.entries(test.tables);
   return (
     <div className="iv-case">
-      <p className="iv-case-head">Failed test case</p>
-      <div className="iv-case-grid">
-        <div className="iv-case-inputs">
-          {Object.entries(test.tables).map(([name, table]) => (
+      {why && <p className="iv-case-why">{why}</p>}
+      {/* Your output beside the expected, as LeetCode's Output and Expected. */}
+      <div className="iv-case-compare">
+        {test.error ? (
+          <div className="iv-query-error" role="alert">
+            <strong>Query error</strong>
+            <p>{test.error}</p>
+          </div>
+        ) : (
+          <CaseTable
+            title="Your output"
+            columns={output.columns}
+            rows={output.rows}
+            miss={sameColumns ? miss?.output : undefined}
+            other={sameColumns ? undefined : test.expected.columns}
+          />
+        )}
+        <CaseTable
+          title="Expected"
+          columns={test.expected.columns}
+          rows={test.expected.rows}
+          miss={sameColumns ? miss?.expected : undefined}
+          other={sameColumns || test.error ? undefined : output.columns}
+        />
+      </div>
+      {/* The input, folded: the comparison is what a learner reads first. */}
+      <details className="iv-case-inputs">
+        <summary>
+          Input:{" "}
+          {tables
+            .map(
+              ([name, table]) =>
+                `${name} (${table.rows.length} ${table.rows.length === 1 ? "row" : "rows"})`,
+            )
+            .join(" · ")}
+        </summary>
+        <div className="iv-case-input-tables">
+          {tables.map(([name, table]) => (
             <CaseTable
               key={name}
-              title={`Input · ${name}`}
+              title={name}
               columns={table.columns.map(([column]) => column)}
               rows={table.rows}
             />
           ))}
         </div>
-        <div className="iv-case-compare">
-          {test.error ? (
-            <div className="iv-query-error" role="alert">
-              <strong>Query error</strong>
-              <p>{test.error}</p>
-            </div>
-          ) : (
-            <CaseTable
-              title="Your output"
-              columns={output.columns}
-              rows={output.rows}
-              miss={miss?.output}
-            />
-          )}
-          <CaseTable
-            title="Expected"
-            columns={test.expected.columns}
-            rows={test.expected.rows}
-            miss={miss?.expected}
-          />
+      </details>
+    </div>
+  );
+}
+/** A submit that failed, as a judge shows it (2026-11-27): a tab per test case, ✓ or ✗, and
+ *  the chosen one's input tables, the query's output and the expected rows side by side. */
+function CaseResults({
+  cases,
+  ordered,
+  onShowResult,
+}: {
+  cases: HiddenCase[];
+  ordered: boolean;
+  onShowResult: () => void;
+}) {
+  const firstFailed = cases.findIndex((test) => !test.passed);
+  const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
+  const shown = cases[at];
+  return (
+    <div className="result-comparison">
+      <section className="lesson-result comparison-pane iv-cases" aria-label="Test cases">
+        <header className="result-head">
+          <h4>Test cases</h4>
+          <span className="result-head-end">
+            <span className="result-count">
+              {cases.filter((test) => test.passed).length}/{cases.length} passed
+            </span>
+            <button type="button" className="btn btn-quiet btn-small" onClick={onShowResult}>
+              Your result
+            </button>
+          </span>
+        </header>
+        <div className="pyf-case-tabs iv-case-tabs" role="tablist" aria-label="Test cases">
+          {cases.map((test, index) => (
+            <button
+              key={test.name}
+              type="button"
+              role="tab"
+              aria-selected={index === at}
+              className={test.passed ? "is-passed" : "is-failed"}
+              onClick={() => setAt(index)}
+            >
+              <span className="pyf-case-mark" aria-hidden="true">
+                <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
+              </span>
+              {test.tables ? `Case ${index + 1}` : `Hidden ${index}`}
+            </button>
+          ))}
         </div>
-      </div>
+        {shown?.tables && shown.expected ? (
+          <CaseDetail
+            test={{ ...shown, tables: shown.tables, expected: shown.expected }}
+            ordered={ordered}
+          />
+        ) : shown ? (
+          // A hidden test: what it tries, never its data (2026-11-27).
+          <div className="iv-case">
+            <p className={shown.passed ? "iv-hidden-pass" : "iv-case-why"}>
+              Hidden test “{shown.name}” {shown.passed ? "passed." : "failed."}
+            </p>
+            {shown.error && (
+              <div className="iv-query-error" role="alert">
+                <strong>Query error</strong>
+                <p>{shown.error}</p>
+              </div>
+            )}
+            {!shown.passed && (
+              <p className="iv-hidden-note">
+                Its data stays hidden, as in an interview: think about what “{shown.name}” means for
+                your query, then submit again.
+              </p>
+            )}
+          </div>
+        ) : null}
+      </section>
     </div>
   );
 }
@@ -328,6 +502,45 @@ const ENGLISH = {
 };
 const COPY = { vi: ENGLISH, en: ENGLISH };
 
+/** Whether the note "suggestions come with Premium" was dismissed (spec 063: said once). */
+const SUGGEST_NOTE_KEY = "chalkline.interviews.suggest-note";
+/** Engines whose answer is Python, not SQL. */
+const PYTHON_ENGINES = new Set(["pandas", "pyspark"]);
+/** What a dataframe answer starts from, as on LeetCode: a function named after the problem
+ *  that takes each table as a DataFrame and returns the answer. */
+function pythonStarter(engine: string, tables: string[], entry: string) {
+  const spark = engine === "pyspark";
+  const type = spark ? "DataFrame" : "pd.DataFrame";
+  const parameters = tables.map((name) => `${name}: ${type}`).join(", ");
+  const imports = spark
+    ? ["from pyspark.sql import DataFrame", "from pyspark.sql import functions as F"]
+    : ["import pandas as pd"];
+  return [...imports, "", "", `def ${entry}(${parameters}) -> ${type}:`, "    "].join("\n");
+}
+
+/** The engine a learner answers with, remembered in this browser (2026-11-26). */
+const ENGINE_KEY = "chalkline.interviews.engine";
+/** Which library the Interviews page lists: SQL or Python, remembered in this browser. */
+const LANGUAGE_KEY = "chalkline.interviews.language";
+type Language = "sql" | "python";
+function LanguageSwitch({ value, onChange }: { value: Language; onChange: (l: Language) => void }) {
+  return (
+    <fieldset className="iv-lang-switch">
+      <legend className="visually-hidden">Language</legend>
+      {(
+        [
+          ["sql", "SQL"],
+          ["python", "Python"],
+        ] as const
+      ).map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>
+          {label}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function InterviewPage({ caseId }: { caseId?: string }) {
   const lang: Lang = "en";
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -344,6 +557,14 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     return () => window.removeEventListener(PROGRESS_SYNCED, reread);
   }, []);
   const copy = COPY[lang];
+  const [language, setLanguage] = useState<Language>(() =>
+    stored(LANGUAGE_KEY, "sql") === "python" ? "python" : "sql",
+  );
+  const choose = (next: Language) => {
+    save(LANGUAGE_KEY, next);
+    setLanguage(next);
+  };
+  const switcher = <LanguageSwitch value={language} onChange={choose} />;
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision explicitly retries a failed library request.
   useEffect(() => {
     let live = true;
@@ -360,6 +581,8 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       live = false;
     };
   }, [revision]);
+  if (caseId && isPythonProblem(caseId)) return <PythonInterviewProblem id={caseId} />;
+  if (!caseId && language === "python") return <PythonInterviewLibrary switcher={switcher} />;
   if (!catalog)
     return (
       <main className="ui page iv-page">
@@ -378,6 +601,19 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       </main>
     );
   const selected = caseId ? catalog.cases.find((item) => item.id === caseId) : null;
+  // A Premium problem the viewer cannot open (spec 063): its name, then the gate.
+  if (caseId && selected?.locked)
+    return (
+      <main className="ui page">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
+          <span aria-hidden="true">/</span>
+          <span>{selected.topic}</span>
+        </nav>
+        <h1>{selected.title[lang]}</h1>
+        <PremiumGate what="problem" />
+      </main>
+    );
   if (caseId)
     return selected ? (
       <InterviewWorkspace
@@ -408,7 +644,13 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     (item) =>
       (!difficulty || item.difficulty === difficulty) &&
       fold(
-        [item.title.vi, item.title.en, item.prompt[lang], item.topic, item.pattern ?? ""].join(" "),
+        [
+          item.title.vi,
+          item.title.en,
+          item.prompt?.[lang] ?? "",
+          item.topic,
+          item.pattern ?? "",
+        ].join(" "),
       ).includes(needle),
   );
   // Sections by tag, in the order the tags first appear in the catalogue.
@@ -420,6 +662,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
   return (
     <main className="ui page practice iv-library" lang={lang}>
       <PracticeHero title={copy.title} accent={copy.lead} lead={copy.intro} process={copy.process}>
+        {switcher}
         <p className="iv-library-stats">
           <span>
             <strong>{catalog.cases.length}</strong> {copy.problems}
@@ -515,7 +758,15 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
                     <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
                       {copy.levels[item.difficulty]}
                     </span>
-                    <span className="iv-duration">{item.minutes} min</span>
+                    <span className="iv-duration">
+                      {item.locked ? (
+                        <span className="pm-lock" title="Premium">
+                          Premium
+                        </span>
+                      ) : (
+                        `${item.minutes} min`
+                      )}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -686,6 +937,17 @@ function InterviewWorkspace({
   passed: boolean;
   onPass: () => void;
 }) {
+  const engines = (
+    catalog.engines ?? [{ name: "duckdb", label: "DuckDB", available: true }]
+  ).filter((item) => item.available);
+  const [engine, setEngine] = useState(() => {
+    const chosen = stored(ENGINE_KEY, "postgres");
+    return engines.some((item) => item.name === chosen) ? chosen : (engines[0]?.name ?? "duckdb");
+  });
+  const chooseEngine = (next: string) => {
+    save(ENGINE_KEY, next);
+    setEngine(next);
+  };
   // The workspace's own words (Run SQL, Results, errors) are English, as a judge's are; the
   // language the app spoke before comes back when the workspace closes.
   const spokeBefore = useRef(speaking());
@@ -695,11 +957,29 @@ function InterviewWorkspace({
     return () => speak(before);
   }, []);
   const copy = COPY[lang];
-  const draftKey = `chalkline.interviews.sql.${exercise.id}`;
-  const [sql, setSql] = useState(() => stored(draftKey, exercise.starter));
+  // SQL engines share one draft; each dataframe engine keeps its own (2026-11-26).
+  const python = PYTHON_ENGINES.has(engine);
+  const hasAnswer = engine === "postgres";
+  const draftKey = python
+    ? `chalkline.interviews.${engine}.${exercise.id}`
+    : `chalkline.interviews.sql.${exercise.id}`;
+  // SQL starts empty (2026-11-26); a dataframe answer starts from its function, as on LeetCode.
+  const starter = python ? pythonStarter(engine, exercise.tables, exercise.entry ?? "solve") : "";
+  const [sql, setSql] = useState(() => stored(draftKey, starter));
+  const shownKey = useRef(draftKey);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the draft changes
+  useEffect(() => {
+    if (shownKey.current === draftKey) return;
+    shownKey.current = draftKey;
+    setSql(stored(draftKey, starter));
+    setResult(null);
+    setError(null);
+  }, [draftKey]);
   const latest = useRef(sql);
   latest.current = sql;
   const [result, setResult] = useState<(RunResult & { sql: string; graded: boolean }) | null>(null);
+  const [edited, setEdited] = useState(false);
+  const [suggestNoted, setSuggestNoted] = useState(() => stored(SUGGEST_NOTE_KEY, "") === "1");
   const [busy, setBusy] = useState(false);
   // Each submission lands afresh, even when it gives the same verdict as the last.
   const [attempt, setAttempt] = useState(0);
@@ -709,6 +989,7 @@ function InterviewWorkspace({
   const [solution, setSolution] = useState<Solution | null>(null);
   const [solutionError, setSolutionError] = useState("");
   const [loadingSolution, setLoadingSolution] = useState(false);
+  const [answerOpen, setAnswerOpen] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLElement>(null);
@@ -740,6 +1021,31 @@ function InterviewWorkspace({
       ),
     [exercise.tables, exercise.table_data, catalog.tables],
   );
+  const completions = useMemo(
+    () =>
+      dfSuggestions(
+        engine,
+        exercise.tables.map((name) => {
+          const table = exercise.table_data?.[name] ?? catalog.tables[name];
+          return {
+            name,
+            columns: table.columns.map(([column, type], index) => ({
+              name: column,
+              type: (exercise.engine_types?.[engine]?.[name]?.[index] ?? type).toLowerCase(),
+            })),
+          };
+        }),
+        exercise.entry,
+      ),
+    [
+      engine,
+      exercise.tables,
+      exercise.table_data,
+      exercise.engine_types,
+      exercise.entry,
+      catalog.tables,
+    ],
+  );
   const names = useMemo(
     () =>
       new Set([
@@ -751,12 +1057,14 @@ function InterviewWorkspace({
       ]),
     [exercise.tables, exercise.table_data, exercise.expected.columns, catalog.tables],
   );
+  const brief = exercise.brief?.[lang];
   const expected: ExpectedOutput = {
     ...exercise.expected,
     row_count: exercise.expected.rows.length,
     ordered: exercise.ordered,
   };
   const edit = (value: string) => {
+    if (value !== latest.current) setEdited(true);
     latest.current = value;
     setSql(value);
     save(draftKey, value);
@@ -779,16 +1087,18 @@ function InterviewWorkspace({
     controller.current = abort;
     const submitted = sql;
     setBusy(true);
+    setSubmitting(grade);
     setError(null);
     try {
       const value = await json<RunResult>(`/api/interviews/${exercise.id}/run`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sql: submitted, grade }),
+        body: JSON.stringify({ sql: submitted, grade, engine }),
         signal: abort.signal,
       });
       if (abort.signal.aborted) return;
       setResult({ ...value, sql: submitted, graded: grade });
+      setEdited(latest.current !== submitted);
       if (grade) setAttempt((n) => n + 1);
       if (grade && value.verdict === "correct" && latest.current === submitted) onPass();
     } catch (reason) {
@@ -811,6 +1121,7 @@ function InterviewWorkspace({
     setSolutionError("");
     try {
       setSolution(await json<Solution>(`/api/interviews/${exercise.id}/solution`));
+      setAnswerOpen(true);
     } catch (reason) {
       setSolutionError(reason instanceof Error ? reason.message : String(reason));
     } finally {
@@ -818,14 +1129,46 @@ function InterviewWorkspace({
     }
   }
   const [stepsOpen, setStepsOpen] = useState(false);
+  // Which button is working: only that one says so (2026-11-27).
+  const [submitting, setSubmitting] = useState(false);
+  // After a failed submit the test cases show; "Your result" opens the whole output.
+  const [wholeResult, setWholeResult] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new result shows its cases again.
+  useEffect(() => setWholeResult(false), [result]);
 
-  const current = result?.sql === sql;
+  // A result belongs to the text it ran: once the code is edited it stays old, even if the
+  // edit is undone, so a verdict never comes back without a run (2026-11-26).
+  const current = !edited && result?.sql === sql;
   const verdict = current && result?.graded ? result.verdict : undefined;
   // As a judge reports it: how many test cases pass, and only the first one that fails.
   const hiddenTests = (current && result?.graded && result.hidden) || [];
   const testsTotal = hiddenTests.length + 1;
   const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
-  const failedCase = result?.sample_passed ? hiddenTests.find((test) => !test.passed) : undefined;
+  // Every case once a submit fails: the visible data set first, then the hidden ones.
+  // Run checks the example case, as LeetCode's Run: the same case view as a submit.
+  const ranExample = Boolean(
+    current && result && !result.graded && result.sample_passed !== undefined,
+  );
+  const caseList: HiddenCase[] =
+    (verdict === "incorrect" || ranExample) && result
+      ? [
+          {
+            name: "sample",
+            passed: Boolean(result.sample_passed),
+            tables: Object.fromEntries(
+              exercise.tables.map((name) => [
+                name,
+                exercise.table_data?.[name] ?? catalog.tables[name],
+              ]),
+            ),
+            expected: exercise.expected,
+            columns: result.columns,
+            rows: result.rows,
+          },
+          ...(ranExample ? [] : hiddenTests),
+        ]
+      : [];
+  const showCases = caseList.length > 0 && !wholeResult;
   return (
     <main className="unit step-practice file-lesson iv-unit" lang={lang}>
       <header className="unit-head ui">
@@ -873,13 +1216,20 @@ function InterviewWorkspace({
                       </p>
                     </div>
                     <div className="exercise-editor-tools">
-                      <EngineBadge engine="duckdb" />
+                      {engines.length > 1 ? (
+                        <EnginePicker engines={engines} value={engine} onChange={chooseEngine} />
+                      ) : (
+                        <EngineBadge engine={engine} />
+                      )}
+                      <ResetButton code={sql} starter={starter} onReset={edit} />
                       <div className="exercise-format-controls" ref={toolbar} />
                     </div>
                   </header>
                   <div className="exercise-brief">
                     <div className="exercise-task-panel">
-                      {exercise.prompt_blocks ? (
+                      {brief ? (
+                        <BriefView brief={brief} />
+                      ) : exercise.prompt_blocks ? (
                         <div className="exercise-instructions">
                           <strong className="exercise-label">{copy.task}:</strong>
                           <Md nodes={exercise.prompt_blocks} />
@@ -906,13 +1256,15 @@ function InterviewWorkspace({
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    {tableOf(name).columns.map(([column, type]) => (
+                                    {tableOf(name).columns.map(([column, type], index) => (
                                       <tr key={column}>
                                         <td>
                                           <code>{column}</code>
                                         </td>
                                         <td className="exercise-schema-type">
-                                          {type.toLowerCase()}
+                                          {(
+                                            exercise.engine_types?.[engine]?.[name]?.[index] ?? type
+                                          ).toLowerCase()}
                                         </td>
                                       </tr>
                                     ))}
@@ -944,7 +1296,8 @@ function InterviewWorkspace({
                         ))}
                       </div>
                       {expected.columns.length > 0 && (
-                        <ExpectedOutputTable expected={expected} actual={result} />
+                        // The brief's table never changes with a run: the comparison is in the cases.
+                        <ExpectedOutputTable expected={expected} />
                       )}
                       <div className="exercise-hints">
                         {exercise.hint_blocks
@@ -967,55 +1320,74 @@ function InterviewWorkspace({
                               </details>
                             )}
                       </div>
-                      <div className="exercise-answer iv-solution">
-                        {solution ? (
-                          <>
-                            <p className="exercise-answer-head">
-                              <span>{copy.answer}</span>
-                              <button
-                                type="button"
-                                className="btn btn-quiet btn-small"
-                                onClick={() => edit(solution.sql)}
-                              >
-                                Use in editor
-                              </button>
-                            </p>
-                            {solution.sql && <SqlCode code={solution.sql} />}
-                            {solution.blocks ? (
-                              <Md nodes={solution.blocks} />
-                            ) : (
-                              <div className="answer-explain">
-                                <p className="answer-explain-head">{copy.explanation}</p>
-                                {solution.explanation[lang].map((line) => {
-                                  // "Ý tưởng: …", "Lỗi hay gặp: …": the label leads its paragraph.
-                                  const label = /^([^:]{2,24}):\s+(.*)$/.exec(line);
-                                  return (
-                                    <p key={line}>
-                                      {label ? (
-                                        <>
-                                          <strong>{label[1]}:</strong> {label[2]}
-                                        </>
-                                      ) : (
-                                        line
-                                      )}
-                                    </p>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-quiet btn-small"
-                            disabled={loadingSolution}
-                            onClick={() => void reveal()}
-                          >
-                            {loadingSolution ? copy.loadingAnswer : copy.solution}
-                          </button>
-                        )}
-                        {solutionError && <p className="meta">{solutionError}</p>}
-                      </div>
+                      {/* The answers are PostgreSQL (the committed ones run there too): other
+                          engines have none to show (2026-11-26). */}
+                      {hasAnswer && (
+                        <div className="exercise-answer iv-solution">
+                          {solution && answerOpen ? (
+                            <>
+                              <p className="exercise-answer-head">
+                                <span>{copy.answer}</span>
+                                <span className="iv-answer-actions">
+                                  <button
+                                    type="button"
+                                    className="btn btn-quiet btn-small"
+                                    onClick={() => {
+                                      edit(solution.sql);
+                                      // Straight back to the editor, ready to run or change it.
+                                      card.current
+                                        ?.querySelector<HTMLElement>(".cm-content")
+                                        ?.focus();
+                                    }}
+                                  >
+                                    Use in editor
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-quiet btn-small"
+                                    onClick={() => setAnswerOpen(false)}
+                                  >
+                                    Hide answer
+                                  </button>
+                                </span>
+                              </p>
+                              {solution.sql && <SqlCode code={solution.sql} />}
+                              {solution.blocks ? (
+                                <Md nodes={solution.blocks} />
+                              ) : (
+                                <div className="answer-explain">
+                                  <p className="answer-explain-head">{copy.explanation}</p>
+                                  {solution.explanation[lang].map((line) => {
+                                    // "Ý tưởng: …", "Lỗi hay gặp: …": the label leads its paragraph.
+                                    const label = /^([^:]{2,24}):\s+(.*)$/.exec(line);
+                                    return (
+                                      <p key={line}>
+                                        {label ? (
+                                          <>
+                                            <strong>{label[1]}:</strong> {label[2]}
+                                          </>
+                                        ) : (
+                                          line
+                                        )}
+                                      </p>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-quiet btn-small"
+                              disabled={loadingSolution}
+                              onClick={() => (solution ? setAnswerOpen(true) : void reveal())}
+                            >
+                              {loadingSolution ? copy.loadingAnswer : copy.solution}
+                            </button>
+                          )}
+                          {solutionError && <p className="meta">{solutionError}</p>}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div
@@ -1053,29 +1425,69 @@ function InterviewWorkspace({
                   >
                     <div
                       className="exercise-editor"
-                      aria-label={`SQL editor: ${exercise.title[lang]}`}
+                      aria-label={`${python ? "Python" : "SQL"} editor: ${exercise.title[lang]}`}
                     >
-                      <SqlEditor
-                        initialValue={sql}
-                        value={sql}
-                        onChange={edit}
-                        onRun={() => void run()}
-                        schema={schema}
-                        formatToolbarRef={toolbar}
-                        errorLine={error?.line ?? null}
-                      />
-                      <div className="exercise-toolbar">
-                        {verdict && (
-                          <output
-                            key={attempt}
-                            className="exercise-verdict iv-verdict"
-                            data-grading-status={verdict}
+                      {catalog.suggestions === false && !suggestNoted && (
+                        <p className="iv-suggest-note">
+                          Code suggestions come with{" "}
+                          <a href={hrefOf({ name: "pricing" })}>Premium</a>.
+                          <button
+                            type="button"
+                            aria-label="Dismiss"
+                            onClick={() => {
+                              save(SUGGEST_NOTE_KEY, "1");
+                              setSuggestNoted(true);
+                            }}
                           >
-                            <strong>
-                              {testsPassed}/{testsTotal} test cases passed
-                            </strong>
+                            ×
+                          </button>
+                        </p>
+                      )}
+                      {python ? (
+                        <div className="iv-python-editor">
+                          <PythonEditor
+                            key={draftKey}
+                            value={sql}
+                            onChange={edit}
+                            onRun={() => void run()}
+                            completions={catalog.suggestions === false ? undefined : completions}
+                            extensions={
+                              catalog.suggestions === false ? undefined : signatureHelp(engine)
+                            }
+                            wrap
+                            label={`Python answer: ${exercise.title[lang]}`}
+                          />
+                        </div>
+                      ) : (
+                        <SqlEditor
+                          initialValue={sql}
+                          value={sql}
+                          onChange={edit}
+                          onRun={() => void run()}
+                          schema={catalog.suggestions === false ? undefined : schema}
+                          formatToolbarRef={toolbar}
+                          errorLine={error?.line ?? null}
+                        />
+                      )}
+                      <div className="exercise-toolbar">
+                        {ranExample && !verdict && (
+                          <Verdict
+                            className="iv-verdict"
+                            status={result?.sample_passed ? "correct" : "incorrect"}
+                            label={result?.sample_passed ? "Passed" : "Not quite"}
+                            detail={`${result?.sample_passed ? 1 : 0}/1 example case passed`}
+                          />
+                        )}
+                        {verdict && (
+                          <Verdict
+                            key={attempt}
+                            className="iv-verdict"
+                            status={verdict}
+                            label={verdict === "correct" ? "Passed" : "Not quite"}
+                            detail={`${testsPassed}/${testsTotal} test cases passed`}
+                          >
                             {verdict === "correct" && attempt > 0 && <Celebrate />}
-                          </output>
+                          </Verdict>
                         )}
                         {verdict !== "correct" && (
                           <>
@@ -1085,7 +1497,7 @@ function InterviewWorkspace({
                               disabled={busy || !runnable}
                               onClick={() => void run()}
                             >
-                              {busy ? "Running…" : "Run SQL"}
+                              {busy && !submitting ? "Running…" : python ? "Run" : "Run SQL"}
                             </button>
                             {gradable && (
                               <button
@@ -1094,7 +1506,7 @@ function InterviewWorkspace({
                                 disabled={busy}
                                 onClick={() => void run(true)}
                               >
-                                {busy ? "Submitting…" : "Submit"}
+                                {busy && submitting ? "Submitting…" : "Submit"}
                               </button>
                             )}
                           </>
@@ -1141,21 +1553,46 @@ function InterviewWorkspace({
                         </div>
                       ) : result ? (
                         <>
-                          {failedCase ? (
-                            <CaseDetail test={failedCase} ordered={exercise.ordered} />
+                          {result.stdout && (
+                            <details className="iv-stdout" open>
+                              <summary>Printed output</summary>
+                              <pre>{result.stdout}</pre>
+                            </details>
+                          )}
+                          {showCases ? (
+                            <CaseResults
+                              key={result.sql + result.elapsed_ms}
+                              cases={caseList}
+                              ordered={exercise.ordered}
+                              onShowResult={() => setWholeResult(true)}
+                            />
                           ) : (
                             <ResultComparison
                               actual={result}
-                              expected={expected}
+                              // Plain rows: the comparison with the expected is in the cases.
                               stale={!current}
                               action={
-                                <button
-                                  type="button"
-                                  className="btn btn-quiet btn-small"
-                                  onClick={() => setStepsOpen(true)}
-                                >
-                                  View steps
-                                </button>
+                                <>
+                                  {caseList.length > 0 && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-quiet btn-small"
+                                      onClick={() => setWholeResult(false)}
+                                    >
+                                      Test cases
+                                    </button>
+                                  )}
+                                  {/* Query steps read SQL; a dataframe answer has none. */}
+                                  {!python && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-quiet btn-small"
+                                      onClick={() => setStepsOpen(true)}
+                                    >
+                                      View steps
+                                    </button>
+                                  )}
+                                </>
                               }
                             />
                           )}

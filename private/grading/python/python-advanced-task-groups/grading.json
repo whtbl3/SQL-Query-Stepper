@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": ""
+        },
+        {
+          "stdin": "Nova A\n",
+          "expected_stdout": "nova\na\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Giữ task do create_task trả về. Đọc result sau khối async with."
+        "summary": "Mỗi `group.create_task` lên lịch một `fetch` và trả Task được giữ trong list theo thứ tự input. Ra khỏi `TaskGroup` nghĩa là các task đã xong; duyệt list rồi gọi `result()` in tên chữ thường theo thứ tự ban đầu."
       },
       "explanation_en": {
-        "summary": "Keep the tasks returned by create_task. Read result after the async with block."
+        "summary": "Each `group.create_task` schedules a `fetch` and returns a Task stored in input order. Exiting `TaskGroup` means the tasks have finished; iterating the list and calling `result()` prints lowercase names in their original order."
       }
     }
   },

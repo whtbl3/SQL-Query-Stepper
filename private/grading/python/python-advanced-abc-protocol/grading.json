@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-abc-protocol",
+  "exercises": {
+    "python-advanced-abc-protocol-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "upper\nhello\n",
+          "expected_stdout": "HELLO\n"
+        },
+        {
+          "stdin": "tag:\nhello\n",
+          "expected_stdout": "tag:hello\n"
+        },
+        {
+          "stdin": "upper\n\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "pre-\nblue\n",
+          "expected_stdout": "pre-blue\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`UpperFormatter` và `PrefixFormatter` kế thừa ABC `Formatter` rồi cài method `format`, nên mỗi object đều có thể xử lý text qua cùng interface. Giá trị nhập đầu tiên chọn implementation; lời gọi `format` trên object đã chọn tạo chữ hoa hoặc thêm prefix."
+      },
+      "explanation_en": {
+        "summary": "`UpperFormatter` and `PrefixFormatter` inherit the `Formatter` ABC and implement `format`, so either object can process text through the same interface. The first input selects the implementation; calling `format` produces uppercase text or adds a prefix."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-abc-protocol-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Protocol mô tả cấu trúc mà object cần cung cấp; ABC dùng inheritance tường minh.",
+      "explanation_en": "A Protocol describes the required structure; an ABC uses explicit inheritance.",
+      "wrong_option_reasons": {
+        "a": "Đó là cách ABC hoạt động; Protocol dùng structural typing.",
+        "c": "Protocol không chuyển đổi object."
+      },
+      "wrong_option_reasons_en": {
+        "a": "That describes an ABC; a Protocol uses structural typing.",
+        "c": "A Protocol does not convert objects."
+      }
+    }
+  }
+}

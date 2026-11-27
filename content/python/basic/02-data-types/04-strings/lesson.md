@@ -3,11 +3,11 @@ schema_version: 1
 title: "Chuỗi và f-string"
 description: "Làm sạch chữ ở hai đầu chuỗi và chèn giá trị vào thông báo."
 id: python-basic-strings
-order: 5
+order: 6
 status: published
-estimated_minutes: 26
+estimated_minutes: 35
 time_breakdown:
-  reading: 10
+  reading: 19
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-numbers"]
@@ -16,57 +16,165 @@ runtime_target: CPython 3.12
 
 # Chuỗi và f-string
 
-## Máy tính cần phân biệt chữ với tên biến
+String là một sequence ký tự có type `str`. Các ký tự có vị trí: Python đếm từ `0`, nên trong `"Python"`, ký tự ở index `0` là `"P"`. Dấu ngoặc vuông đọc một vị trí hoặc một **slice**. Với slice, điểm dừng không được lấy vào kết quả.
 
-Một số 15 có thể tham gia phép cộng. Một tên người như An cần được giữ như văn bản. Trong Python, ta đặt văn bản trong dấu nháy, chẳng hạn `"An"`, để biểu thị một **chuỗi**, có kiểu `str`. Nếu bỏ dấu nháy và viết `An`, Python sẽ hiểu đó là tên cần tìm, giống như tên `score` ở bài trước.
+Một dòng tên lấy từ danh sách có thể có space ở hai đầu, còn thông báo bạn muốn in lại cần tên gọn gàng. Nếu sửa từng ký tự bằng tay, bạn phải biết trước tên dài bao nhiêu và space nằm ở đâu. String có sẵn các operation để đọc phần mình cần, tạo một bản sạch rồi đặt value vào câu thông báo. Điều quan trọng là phân biệt operation nào **đọc** string, operation nào **trả string mới**, và name nào đang giữ kết quả.
 
-Bạn có thể dùng dấu nháy đơn hoặc kép, miễn dấu mở và đóng khớp nhau. Hai cách ấy không tạo hai loại chuỗi khác nhau. Chọn cách giúp nội dung dễ đọc, nhất là khi bên trong có dấu nháy.
+## Mô hình một sequence không sửa tại chỗ
 
-Trong dữ liệu nhập thực tế, tên có thể là `"  An "`. Những khoảng trắng này cũng thuộc chuỗi. Ta cần làm sạch phần thừa mà vẫn giữ khoảng trắng có ý nghĩa trong tên như `"Mai Linh"`. Phương thức `strip()` xử lý hai đầu chuỗi. Dấu chấm trong `name.strip()` có nghĩa là dùng thao tác thuộc đối tượng mà `name` đang chỉ tới. Cặp ngoặc tròn yêu cầu thực hiện thao tác ấy.
+Hãy hình dung string như các ký tự có vị trí cố định. `"Maya"` có bốn vị trí `0`, `1`, `2`, `3`; index âm đếm từ cuối. Một lời gọi `strip()` tạo object kết quả mới, không tẩy ký tự trong object cũ:
 
-Sau khi có tên sạch và điểm số, chúng ta cần ghép chúng vào một câu dễ đọc. F-string cho phép đặt biểu thức vào trong một mẫu văn bản mà không phải tự chuyển từng con số thành chuỗi trước khi ghép.
+```text
+"  Maya  " (raw) ──strip()──→ "Maya" (clean)
+ index:                    0 1 2 3
+```
 
-## Theo dõi một lần chạy
+**Immutable** nghĩa là không thay riêng một ký tự trên object string đã tạo. Nó không cấm bạn gắn lại name `raw` với một string mới. Đó vẫn là rebinding đã học ở bài trước. Nếu bạn cần giữ cả bản gốc lẫn bản sạch để so sánh, hãy dùng hai name.
+
+Ba cú pháp cần nhớ có mục đích khác nhau: `text[index]` lấy một ký tự; `text[start:stop]` lấy một đoạn và bỏ `stop`; `text.strip()` gọi method trên string để trả về bản bỏ whitespace hai đầu. Chữ `f` trước dấu nháy ở `f"...{value}..."` tạo một string mới bằng cách chèn expression trong `{}`. Không cú pháp nào trong bốn dạng ấy sửa string gốc.
 
 ```python
-name = "  An "
+word = "Python"
+print(word[0])
+print(word[1:4])
+```
+
+```text
+P
+yth
+```
+
+String là **immutable**. Một method như `strip()` không sửa string gốc; nó trả về string mới đã bỏ whitespace ở hai đầu. Nếu cần value mới, hãy giữ kết quả trả về.
+
+```python
+name = "  Maya  "
+clean = name.strip()
+print(repr(name))
+print(repr(clean))
+```
+
+```text
+'  Maya  '
+'Maya'
+```
+
+`repr()` làm khoảng trắng hiện rõ hơn bằng cách hiển thị dấu nháy. Đừng nhầm việc một method **trả về** string mới với việc nó **thay đổi** object cũ.
+
+Theo dõi chương trình từ trên xuống: dòng đầu tạo object có tám ký tự, trong đó bốn ký tự là space ở hai đầu. `strip()` trả object bốn ký tự và `clean` nhận nó. `name` vẫn tham chiếu bản tám ký tự, nên hai lời gọi `repr()` hiển thị khác nhau. `repr()` chỉ giúp bạn *nhìn thấy* whitespace; nó cũng không sửa string.
+
+## Index và slice đọc một sequence
+
+`word[-1]` đọc ký tự cuối. Index âm đếm từ phải sang trái, nhưng `-1` vẫn chọn một ký tự, không phải một slice. Với `"Python"`, `word[-2]` sẽ đọc `"o"`; index âm giúp đọc từ cuối mà không cần biết trước `len(word)`. Nếu index vượt ra ngoài string, Python báo `IndexError`. Với empty string `""`, không có ký tự nào ở index `0` hoặc `-1`.
+
+Slice dùng dạng `word[start:stop]`. Nó lấy từ `start` tới ngay trước `stop`, vì vậy độ dài của `word[1:4]` là ba ký tự. Có thể bỏ `start` để bắt đầu từ đầu hoặc bỏ `stop` để lấy tới cuối. Slice rỗng, chẳng hạn khi hai mốc bằng nhau, trả về empty string. Khác với đọc một index vượt biên, slice vượt biên thường được giới hạn ở đầu hoặc cuối sequence; điều này hữu ích nhưng cũng có thể che một mốc tính sai, nên vẫn cần kiểm tra dự đoán.
+
+`strip()` mặc định bỏ whitespace ở hai đầu, gồm space và newline, chứ không bỏ whitespace nằm giữa các từ. `"  Ada Lovelace  ".strip()` giữ khoảng trắng giữa `Ada` và `Lovelace`. Khi đọc text nhập vào, sự phân biệt này quyết định bạn có vô tình thay đổi nội dung ở giữa hay không.
+
+Thử đổi dữ liệu thành tên có hai từ và dùng thêm `upper()` trên bản sạch. Mỗi dòng dưới cho thấy một string kết quả khác, còn `title` gốc vẫn giữ space ở đầu và cuối:
+
+```python
+title = "  Ada Lovelace  "
+print(repr(title.strip()))
+print(repr(title.strip().upper()))
+print(repr(title[-1]))
+```
+
+```text
+'Ada Lovelace'
+'ADA LOVELACE'
+' '
+```
+
+Lời gọi `title[-1]` đọc ký tự cuối của bản gốc, là một space. `repr()` làm nó hiện thành `' '`. `upper()` chỉ đổi chữ hoa trong string mới mà `strip()` vừa trả; không có assignment nào chuyển `title` sang kết quả ấy.
+
+## Đưa value vào text
+
+Một **f-string** bắt đầu bằng chữ `f` trước dấu nháy. Python đánh giá expression trong `{}` rồi đưa kết quả vào string:
+
+```python
+name = "Maya"
 score = 15
-name = name.strip()
 print(f"{name}: {score}")
 ```
 
 ```text
-An: 15
+Maya: 15
 ```
 
-Đọc f-string từ trái sang phải. Nội dung trong ngoặc nhọn được tính khi dòng đó chạy. Dấu hai chấm nằm ngoài ngoặc nhọn nên xuất hiện nguyên dạng trong lời nhắn.
+Trong ví dụ, Python đọc object của `name` và `score` tại thời điểm f-string được tạo. Nó biến value số thành text để đặt vào string kết quả `"Maya: 15"`, rồi `print()` hiển thị string ấy. Dấu hai chấm và space nằm ngoài `{}` là ký tự cố định, còn phần trong ngoặc nhọn thay đổi theo value. Nếu đổi `score` trước khi tạo f-string, thông báo sẽ mang value mới; một string đã tạo trước đó không tự cập nhật.
 
-## Gọi thao tác và sử dụng kết quả là hai bước
-
-Để thấy việc chuỗi không bị sửa tại chỗ, ta giữ tên gốc và đặt kết quả làm sạch vào một tên khác. Dấu ngoặc vuông trong lời nhắn dưới đây chỉ là ký tự hiển thị, giúp nhìn ra các khoảng trắng ở hai đầu.
+Một chương trình đầy đủ có thể kết hợp các operation vừa học mà không cần sửa string tại chỗ:
 
 ```python
-raw_name = "  An  "
-clean_name = raw_name.strip()
-print(f"[{raw_name}]")
-print(f"[{clean_name}]")
+raw = "  Maya  "
+clean = raw.strip()
+first = clean[0]
+message = f"{first}: {clean}"
+print(message)
 ```
 
 ```text
-[  An  ]
-[An]
+M: Maya
 ```
 
-Dòng đầu vẫn còn khoảng trắng, dòng sau thì không. Không có thao tác nào sửa chuỗi mà `raw_name` đang chỉ tới. Khi viết `name = name.strip()`, ta chỉ chọn dùng một tên cho kết quả mới vì không còn cần truy cập bản cũ qua tên ấy.
+Sau dòng hai, `raw` và `clean` trỏ tới hai string khác nhau. Dòng ba đọc ký tự đầu của bản sạch; dòng bốn tạo một string mới bằng f-string. Dòng cuối chỉ hiển thị `message`. Nếu `raw` chỉ gồm whitespace, `clean` sẽ rỗng và `clean[0]` gây `IndexError`; vì vậy hãy hiểu giới hạn của chương trình mẫu, không xem nó là lời giải cho mọi input.
 
-## Vì sao phải gán lại kết quả của strip?
+Bài thực hành kết hợp `strip()` và f-string. Hãy giữ name đã làm sạch trước khi tạo dòng output; nếu chỉ gọi `name.strip()` rồi bỏ kết quả, whitespace ban đầu vẫn còn trong `name`.
 
-Chuỗi là dữ liệu bất biến. `strip()` không cắt sửa đối tượng chuỗi cũ, mà trả về kết quả đã xử lý. Dòng `name = name.strip()` nhận kết quả ấy và gắn lại tên `name`. Nếu chỉ gọi `name.strip()` rồi bỏ qua kết quả, lần in sau vẫn dùng liên kết cũ.
+## f-string là expression tạo string
 
-Trong `f"{name}: {score}"`, chữ `f` đứng ngay trước dấu nháy. Nội dung trong ngoặc nhọn được tính khi dòng mã chạy; phần nằm ngoài ngoặc được giữ nguyên. Dấu hai chấm ở ví dụ nằm ngoài ngoặc nhọn nên chỉ là ký tự hiển thị. Một dấu hai chấm bên trong ngoặc nhọn có thể mở phần định dạng, như `{score:.2f}` để hiển thị hai chữ số sau dấu thập phân. Việc định dạng chỉ thay cách trình bày, không sửa số ban đầu.
+Phần trong `{}` không nhất thiết chỉ là một name: `f"{score + 1}"` tính `score + 1` rồi chèn kết quả. Phần ngoài dấu ngoặc nhọn vẫn là text nguyên dạng. Nếu bỏ chữ `f`, `{name}` chỉ là các ký tự bình thường và không được thay bằng value. Một f-string tạo **string mới**; nó không thay đổi object mà `name` hoặc `score` tham chiếu.
 
-## Chuỗi có thể được đọc từng phần
+## Ba lỗi thường gặp
 
-Với `name = "Mai"`, `name[0]` cho `"M"` vì vị trí bắt đầu từ 0. `name[0:2]` lấy phần từ vị trí 0 đến trước vị trí 2, tức `"Ma"`. Đây là phép cắt chuỗi. `len(name)` cho số phần tử của chuỗi; với ví dụ này là 3. Khi làm việc sâu hơn với Unicode, một ký tự người dùng nhìn thấy có thể được tạo từ nhiều mã ký tự, nên chưa nên coi phép đếm này là mọi cách đo chiều dài văn bản.
+Đọc một index không tồn tại gây lỗi thay vì trả empty string:
 
-Bạn chưa cần dùng chỉ số để tạo lời nhắn. Điều đã giải quyết ở đây là tách việc chuẩn bị dữ liệu khỏi việc trình bày. Bài kế tiếp thay những giá trị viết sẵn bằng dữ liệu người dùng nhập.
+```python
+print("Maya"[9])
+```
+
+```text
+IndexError: string index out of range
+```
+
+`"Maya"` chỉ có index `0` đến `3`. Sửa thành `print("Maya"[3])` để lấy `a`, hoặc dùng slice `"Maya"[9:]` nếu bạn thật sự muốn một đoạn có thể rỗng. Index đơn và slice có quy tắc vượt biên khác nhau.
+
+Cố gán vào một ký tự của string sẽ gặp tính immutable:
+
+```python
+name = "Maya"
+name[0] = "L"
+```
+
+```text
+TypeError: 'str' object does not support item assignment
+```
+
+Muốn tên bắt đầu bằng `L`, tạo string mới: `name = "L" + name[1:]`. Phép cộng nối hai strings, còn `name = ...` gắn lại name với kết quả. Object `"Maya"` ban đầu không bị sửa.
+
+Bỏ chữ `f` không tạo exception, nhưng tạo output sai ý định:
+
+```python
+name = "Maya"
+print("{name}")
+```
+
+```text
+{name}
+```
+
+Sửa thành `print(f"{name}")` để Python đánh giá `name` trong ngoặc nhọn. Khi thấy `{name}` nguyên vẹn trong output, hãy kiểm tra chữ `f` trước dấu nháy trước khi nghi ngờ value của name.
+
+## Trường hợp biên và giới hạn
+
+Empty string `""` có độ dài `0` và slice của nó vẫn là string rỗng, nhưng bất kỳ index đơn nào cũng gây `IndexError`. `strip()` trên `""` cũng trả string rỗng. Whitespace ở giữa hai từ không bị `strip()` xóa; nếu bạn muốn thay đổi phần giữa, cần operation khác và phải nói rõ quy tắc mong muốn. Với string rất dài, mỗi lần `strip()` hay nối string tạo kết quả mới; tránh tưởng rằng các lời gọi lặp lại miễn phí.
+
+## Giữ lại trước khi học input
+
+- Index đọc một ký tự; slice đọc một đoạn và bỏ điểm dừng.
+- `strip()` trả string mới đã bỏ whitespace hai đầu; string gốc immutable.
+- `repr()` giúp nhìn thấy space và dấu nháy khi kiểm tra kết quả.
+- F-string đánh giá expression trong `{}` để tạo string mới; thiếu `f` thì ngoặc nhọn chỉ là text.
+- Empty string không có ký tự để đọc bằng index, dù slice rỗng vẫn hợp lệ.
+
+Bài sau đưa text từ người dùng vào chương trình. Vì input luôn bắt đầu là string, bạn sẽ cần phân biệt khi nào giữ nguyên text và khi nào chuyển nó thành number.

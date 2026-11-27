@@ -13,6 +13,10 @@
         {
           "stdin": "plain\n0\n",
           "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "label\n0\n",
+          "expected_stdout": "Total: 0\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng self.formatter. Gọi render của formatter với amount."
+        "summary": "`Report` giữ formatter được truyền vào và ủy quyền `render(amount)` cho object ấy. Vì `Plain` và `Labeled` cùng có method `render`, việc chọn formatter từ input quyết định output mà không cần đổi code của `Report`."
       },
       "explanation_en": {
-        "summary": "Use self.formatter. Call the formatter's render with amount."
+        "summary": "`Report` stores the supplied formatter and delegates `render(amount)` to it. Both `Plain` and `Labeled` provide `render`, so the input selects the output style without changing `Report` itself."
       }
     }
   },

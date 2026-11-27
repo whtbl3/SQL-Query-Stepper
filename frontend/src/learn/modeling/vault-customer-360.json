@@ -443,6 +443,28 @@
         "description": "Merge all source attributes into a single satellite instead of per-source satellites",
         "tradeoff": "Fewer tables but can't track which source provided which attribute or detect cross-source conflicts"
       }
+    ],
+    "entities": [
+      "Customer hub with hash key and business keys from each source",
+      "Customer attributes from e-commerce source",
+      "Product hub with hash key",
+      "Link table connecting customers to products via purchases"
+    ],
+    "relationships": [
+      "Satellite hangs off the customer hub",
+      "Purchase link references customer hub",
+      "Purchase link references product hub"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Hubs should not contain descriptive attributes — those belong in satellites",
+      "All Data Vault tables must include load_date for auditability"
+    ],
+    "bonus": [
+      "Includes separate satellites per source system (ecommerce, POS, CRM)",
+      "Satellites include hash_diff for change detection",
+      "Link has an effectivity satellite tracking when the relationship is active"
     ]
   }
 }

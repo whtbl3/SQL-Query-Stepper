@@ -1,147 +1,162 @@
 ---
 schema_version: 1
-title: "Getting to Know Python"
-description: "Understand Python’s creator, purpose, uses, and learning path."
+title: "Python and Its Core Data Types"
+description: "Meet Python’s creator and explore objects, built-in functions, and the types you will see from the start."
 ---
 
-# Getting to Know Python
+# Python and Its Core Data Types
 
-Before writing our first line of code, let us take a little time to understand the language we are about to learn.
+Python was created by **Guido van Rossum**. He began developing it in late 1989 and named it after the comedy show *Monty Python’s Flying Circus*.
 
-Where did Python come from? Why create it when other programming languages already existed? What kinds of work can you do after learning it?
+C, C++, and many other programming languages already existed. Java, JavaScript, and others followed. Each language has its own rules for representing data. In C or C++, programmers often have to manage more of the details of how data is arranged in memory. Python provides many common types from the start, so we can begin with the data we want to work with.
 
-These questions give the lessons a purpose before you begin remembering commands.
+Before writing a program, let’s see how Python understands the values we write.
 
-## Python's creator
+## Objects and types
 
-Python was created by **Guido van Rossum**, a Dutch programmer. He began developing it during the Christmas holidays of 1989 while working at CWI in the Netherlands. The first public release followed in February 1991.
-
-Guido wanted a more convenient way to write programs for work on the Amoeba operating system. His experience with ABC supplied ideas he liked, but he wanted a flexible, extensible language that could interact with the system.
-
-Python grew out of that practical need. [History in the Python documentation](https://docs.python.org/3/faq/general.html#why-was-python-created-in-the-first-place).
-
-Notice the familiar pattern. There was work to do, existing tools were inconvenient for it, and someone sought a better approach.
-
-You will encounter that pattern throughout learning. A few lines may initially suffice. As the work grows, clearer organization becomes necessary. New concepts will appear in response to those needs.
-
-## What does learning a programming language involve?
-
-Consider renaming photographs on your computer.
-
-A handful can be renamed manually. Several thousand photographs that need names based on their capture dates would take much longer and invite mistakes.
-
-You know what you want, but the computer cannot infer all the details from “organize these photos.” Where should it obtain the date? What should the name look like? What if two photos produce the same name?
-
-**Programming expresses a way to solve a task as instructions a computer can execute.**
-
-Python provides a language for writing those instructions. The written instructions are called **source code**.
-
-```text
-Task to solve
-Rename photos by capture date
-            │
-            ▼
-Procedure you determine
-Read date → construct name → rename file
-            │
-            ▼
-Python source code
-Express that procedure using Python's rules
-            │
-            ▼
-Computer execution
-Files are renamed according to the instructions
-```
-
-Learning Python therefore involves both using the language and describing a task precisely enough for a computer to follow.
-
-You do not need to process thousands of files immediately. We will start with smaller operations and gradually connect them.
-
-## What can Python do?
-
-Python is a general-purpose programming language. It supports work ranging from file processing and web applications to scientific computing. It includes a standard library and has community-developed libraries. Its open-source license also permits commercial use. [Python.org introduction](https://www.python.org/about/).
-
-A few concrete situations make that scope easier to picture.
-
-**Automating repeated work.** Each week, you might receive several report files, open each, extract information, and combine the results. A Python program can follow those rules again when next week's files arrive.
-
-**Processing and analyzing data.** A transaction list may need checks for missing fields, monthly totals, or comparisons between product categories. Python can process the data needed to answer those questions.
-
-**Building server-side website behavior.** A registration form needs its submitted information checked, stored, and answered. Python can implement that processing.
-
-**Working with machine learning and AI tools.** Python can prepare data, use models, and build surrounding applications. Language knowledge is one part of the task; the problem also needs relevant domain knowledge.
-
-You do not need to choose a specialization immediately. These paths share language foundations. We first learn to write clear Python and understand its behavior.
-
-## Why is Python often readable?
-
-Computers are not the only readers of source code. Colleagues, maintainers, and your future self also need to understand it.
-
-Presentation affects how easily a program can be understood and changed. Here is a tiny example.
+Look at these two values:
 
 ```python
-print("Xin chào!")
+42
+"hello"
 ```
+
+Both are **objects**. But `42` is a number, while `"hello"` is text. Python records that difference in each object’s **type**. A type determines which operations an object supports.
+
+We can ask Python with the built-in function `type()`:
+
+```python
+>>> type(42)
+<class 'int'>
+>>> type("hello")
+<class 'str'>
+```
+
+The results tell us that `42` has type `int` and `"hello"` has type `str`. Python does not require a type declaration before you write a value; it tracks the object’s type as the program runs. Recognizing the types Python already provides is therefore an important first step.
+
+Keep a small model in mind. Characters in source code create an object; the object's type determines which operations are valid. Similar-looking characters can make Python create different objects:
 
 ```text
-Xin chào!
+42       → int object → arithmetic
+"42"     → str object → text operations
+[42]     → list object → collection operations
 ```
 
-`print` displays information. The quoted text is what we want to display; here it means “Hello.”
+The arrows do not mean Python automatically converts `"42"` to `42`. They show three spellings that create objects with three different types. Later, when you meet an error, your first question can be: what object does Python have, and does its type support the operation you requested?
 
-You do not need to memorize the syntax yet. Notice that a small request can be expressed in a short line with a recognizable purpose.
+## Built-in functions are ready to use
 
-Larger programs must also show which statements belong together. Python uses indentation for grouping, which we will study with conditions and loops.
+`type()` is a **built-in function**: you can call it without defining it yourself. To call a function, write its name and put the information you want to pass between parentheses. In `type(42)`, the object `42` is passed to `type()`.
 
-Readability does not mean arbitrary writing is accepted. Python has precise rules. A missing quotation mark or misplaced line can prevent execution. We will explain each rule where it becomes useful.
+You will encounter these three built-in functions in the first lessons:
 
-## Is Python the same as the software that runs it?
+| Function | What it does | A call |
+| --- | --- | --- |
+| `type()` | Returns an object’s type | `type("hello")` |
+| `print()` | Displays a value | `print("hello")` |
+| `len()` | Returns a number of characters or elements | `len("hello")` |
 
-“Learning Python” usually means learning the language: how statements are written and what they mean.
+Look at what `len()` and `print()` produce:
 
-Text in a file does not execute itself. Software must process and execute the source.
-
-**CPython** is a widely used Python implementation and the one used in this course. Its name reflects that its core is written in C. Learning C is not required to use Python. [CPython glossary entry](https://docs.python.org/3.12/glossary.html#term-CPython).
-
-```text
-You write code using Python's rules
-                  │
-                  ▼
-CPython processes and executes it
-                  │
-                  ▼
-The program performs its work
-Displaying, calculating, reading files...
+```python
+>>> len("hello")
+5
+>>> print("hello")
+hello
 ```
 
-This diagram distinguishes roles rather than showing every internal stage. The execution lesson will examine those stages.
+If you enter `"hello"` by itself at the interactive prompt, Python shows a representation of the string, including quotation marks. `print()` displays its contents, so its output has no quotation marks. `len()` does not work on every object: `len(42)` raises an error because an integer has no length in that sense. Built-in functions are available, but each call must still make sense for the object’s type.
 
-For now, distinguish **the language used to write a program** from **the software used to run it**.
+## Numbers: `int` and `float`
 
-## You will encounter object-oriented programming
+`int` represents an **integer**, a number without a fractional part. `float` represents a **floating-point** number. Python uses a period to write its fractional part.
 
-Python is described as supporting object-oriented programming. It supports other organizational approaches as well, so simple statements can come before more elaborate designs. [Language characteristics](https://docs.python.org/3/faq/general.html#what-is-python).
+```python
+42       # int
+-15      # int
+42.0     # float
+-15.75   # float
+```
 
-For example, an application managing accounts has separate information and permitted operations for each account. Object-oriented organization groups related information and behavior into understandable units.
+`42` and `42.0` may represent the same quantity, but Python creates objects of different types. Some decimal values cannot be stored exactly as a `float`; we will return to this when we study arithmetic.
 
-A dedicated chapter will develop this approach. You do not need to design classes in the opening lesson.
+## Strings: `str`
 
-Before that, we will explore data. Python objects have a **value**, a **type**, and an **identity**. These describe what data an object carries, what kind it is, and which particular object we mean. [Python data model](https://docs.python.org/3.12/reference/datamodel.html#objects-values-and-types).
+A **string** is a sequence of characters with type `str`. Single or double quotation marks tell Python that we are writing a string:
 
-This is an introduction to the terminology. The variables lesson will explain it with examples and reference diagrams.
+```python
+"hello"
+'Python'
+"42"
+```
 
-## How will the course progress?
+The quotation marks matter: `42` is an `int`, while `"42"` is a `str` containing two characters. Python does not treat a string as a number just because its contents look like digits. `""` is an **empty string**. It contains no characters but still has type `str`.
 
-**Basic** begins with data, names, and running programs. Conditions then choose actions, loops repeat work, and functions group operations with a shared purpose.
+## Lists and tuples
 
-**Intermediate** focuses on organization. Larger programs need modules, files, error handling, tests, and object-oriented design.
+A **list** holds several elements in order and is written with square brackets:
 
-**Advanced** explores Python mechanisms more deeply: iterators, generators, `itertools`, resource management, decorators, and asynchronous programming with `asyncio`.
+```python
+["red", "green", "blue"]
+```
 
-These names are a map, not a memorization list. Each topic begins with a concrete need before introducing its tool.
+A list keeps repeated values when they appear more than once. It is also a **mutable type**: after creating a list, we can change its elements.
 
-## Before the next lesson
+A **tuple** also holds elements in order. It is commonly written with parentheses:
 
-Python began with Guido van Rossum's need for more convenient programming. Your own starting point can be small: a calculation, a check, or a repeated operation worth automating.
+```python
+("red", "green", "blue")
+```
 
-Next, we move from learning about the language to using it. First we retain a value under a name so later statements can reuse it. Then we put those statements in a file, run them with CPython, and read the result.
+A tuple permits repeated values, but it is **immutable**: we cannot replace an individual element after the tuple has been created. Lists and tuples are therefore not two spellings for the same type.
+
+## Dictionaries and sets
+
+A **dictionary**, or `dict`, contains **key–value** pairs:
+
+```python
+{"first": "red", "second": "blue"}
+```
+
+In `"first": "red"`, `"first"` is the key and `"red"` is the value. A dict is a **mapping**: each key is associated with a value. Keys must be unique within a dict. A dict is mutable, so its pairs can change.
+
+A **set** is a collection that keeps no duplicate elements:
+
+```python
+{"red", "green", "blue"}
+```
+
+A set offers no position for reading an element by index as a list or tuple does. Both dicts and sets may use curly braces, but dicts have a `:` between keys and values. On its own, `{}` creates an **empty dict**. Use `set()` for an **empty set**.
+
+## Boolean, `None`, and file objects
+
+`bool` has exactly two values: `True` and `False`. These are **truth values**, and their initial letters must be capitalized.
+
+`None` is a special value representing **the absence of a value**. Its type is `NoneType`. It differs from the number `0`, the empty string `""`, and `False`: those values belong to different types.
+
+When Python opens a file, it returns a **file object** through which the program works with the open file. The file object is neither the filename nor the complete contents of the file. The built-in function `open()` creates that connection. We will study reading, writing, and closing files later.
+
+## The complete map
+
+| Type | Example spelling | Remember |
+| --- | --- | --- |
+| `int` | `42` | Integer, no fractional part |
+| `float` | `42.5` | Floating-point number |
+| `str` | `"hello"` | Sequence of characters |
+| `list` | `["red", "blue"]` | Ordered and mutable |
+| `tuple` | `("red", "blue")` | Ordered and immutable |
+| `dict` | `{"first": "red"}` | Contains key–value pairs |
+| `set` | `{"red", "blue"}` | Keeps no duplicate elements |
+| `bool` | `True` | Has only `True` and `False` |
+| `NoneType` | `None` | Represents the absence of a value |
+| File object | Returned when opening a file | Used to work with an open file |
+
+## What to remember before writing more code
+
+- Guido van Rossum created Python; it supplies many types for representing data.
+- Each value you write creates an object with a type, and the type determines valid operations.
+- `type()`, `print()`, and `len()` are built-in functions; availability does not make them valid on every object.
+- Numbers, strings, collections, `bool`, `None`, and file objects serve different kinds of data.
+- Quotes, brackets, and `:` can change the object's type even when contents look similar.
+
+Now, when you see a value, you have a first question to ask Python: what type of object is this? In the next lesson, you will inspect values that look deceptively similar and check your predictions with `type()`.

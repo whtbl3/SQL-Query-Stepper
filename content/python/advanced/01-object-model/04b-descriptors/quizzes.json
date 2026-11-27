@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-descriptors-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Nếu descriptor lưu value bằng `self.value`, điều gì dễ xảy ra với nhiều instance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Các instance cùng nhìn vào một value trên descriptor."
+        },
+        {
+          "id": "b",
+          "text": "Mỗi instance tự có một bản sao của descriptor."
+        },
+        {
+          "id": "c",
+          "text": "Python tự chuyển value vào `instance.__dict__`."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    },
+    {
+      "id": "python-advanced-descriptors-quiz-02",
+      "type": "multiple_choice",
+      "prompt": "Khi đọc `Score.points` trực tiếp qua class, `instance` truyền vào `__get__` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`None`"
+        },
+        {
+          "id": "b",
+          "text": "Một instance `Score` mới"
+        },
+        {
+          "id": "c",
+          "text": "Tên string `\"points\"`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

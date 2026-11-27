@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-basic-core-types-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "What does `type(\"42\")` return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "`str`"
+        },
+        {
+          "id": "b",
+          "text": "`int`"
+        },
+        {
+          "id": "c",
+          "text": "`float`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-02",
+      "type": "matching",
+      "prompt": "Match each value to its type.",
+      "left": [
+        {
+          "id": "l1",
+          "text": "`[\"red\"]`"
+        },
+        {
+          "id": "l2",
+          "text": "`(\"red\",)`"
+        },
+        {
+          "id": "l3",
+          "text": "`{\"red\"}`"
+        }
+      ],
+      "right": [
+        {
+          "id": "r1",
+          "text": "`list`"
+        },
+        {
+          "id": "r2",
+          "text": "`tuple`"
+        },
+        {
+          "id": "r3",
+          "text": "`set`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-03",
+      "type": "multiple_select",
+      "prompt": "Which values have type `str`? Select every correct answer.",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"42\"`"
+        },
+        {
+          "id": "b",
+          "text": "`'hello'`"
+        },
+        {
+          "id": "c",
+          "text": "`42`"
+        },
+        {
+          "id": "d",
+          "text": "`True`"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    },
+    {
+      "id": "python-basic-core-types-quiz-04",
+      "type": "true_false",
+      "prompt": "`{}` creates an empty `set`.",
+      "options": [
+        {
+          "id": "true",
+          "text": "True"
+        },
+        {
+          "id": "false",
+          "text": "False"
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

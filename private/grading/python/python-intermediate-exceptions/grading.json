@@ -25,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Đặt int trong try. Dùng raise khi giá trị âm."
+        "summary": "`int(text)` và quy tắc count không âm đều nằm trong `try`; text không chuyển được hoặc count âm đều dẫn tới `ValueError`. Nhánh `except` in `invalid`, còn input hợp lệ đi tới `print(count)`."
       },
       "explanation_en": {
-        "summary": "Place int in try. Raise an error for negative values."
+        "summary": "Both `int(text)` and the nonnegative count rule run inside `try`; unconvertible text and a negative count both produce `ValueError`. The `except` branch prints `invalid`, while valid input reaches `print(count)`."
       }
     }
   },

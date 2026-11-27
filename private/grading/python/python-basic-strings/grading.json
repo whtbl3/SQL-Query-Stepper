@@ -13,6 +13,10 @@
         {
           "stdin": "Mai Linh\n0\n",
           "expected_stdout": "Mai Linh: 0\n"
+        },
+        {
+          "stdin": "  An  \n0\n",
+          "expected_stdout": "An: 0\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Gọi `strip()` trên tên. Dùng f-string với dấu hai chấm và một khoảng trắng."
+        "summary": "`name.strip()` bỏ khoảng trắng ở hai đầu name và trả string mới. F-string ghép name đã làm sạch, dấu hai chấm, một space và `score`, tạo đúng một dòng theo định dạng yêu cầu."
       },
       "explanation_en": {
-        "summary": "Call `strip()` on the name. Use an f-string with a colon and one space."
+        "summary": "`name.strip()` removes surrounding whitespace and returns a new string. The f-string combines the cleaned name, a colon, one space, and `score` into the required single output line."
       }
     }
   },

@@ -13,6 +13,10 @@
         {
           "stdin": "0\n0\n",
           "expected_stdout": "0\n0\n"
+        },
+        {
+          "stdin": "0\n5\n",
+          "expected_stdout": "0\n5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Giữ tên thứ hai trước khi gán lại. Cộng điểm thưởng vào điểm hiện tại."
+        "summary": "`previous_score = score` giữ value ban đầu trước khi `score` được gán lại bằng `score + bonus`. Vì integer không bị sửa tại chỗ bởi phép gán này, dòng đầu in điểm cũ và dòng sau in điểm mới."
       },
       "explanation_en": {
-        "summary": "Bind a second name before reassigning. Add the bonus to the current score."
+        "summary": "`previous_score = score` keeps the original value before `score` is rebound to `score + bonus`. This assignment does not modify the integer in place, so the first line prints the old score and the second the new score."
       }
     }
   },

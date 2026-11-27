@@ -249,6 +249,18 @@
         "description": "One table for filter/sort fields (compact) and another for display fields (wider)",
         "tradeoff": "Smaller index size for filtering but requires a second lookup for display data"
       }
+    ],
+    "entities": ["Fully denormalized product search index"],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Standalone denormalized tables are expected",
+      "Search index should include pre-computed avg_rating and review_count"
+    ],
+    "bonus": [
+      "Includes is_on_sale and sale_price fields",
+      "Includes primary image URL for card display",
+      "Includes a concatenated search_text field for full-text search"
     ]
   }
 }

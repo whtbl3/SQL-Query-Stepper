@@ -547,6 +547,32 @@
         "description": "Create hourly_aggregates with an hour dimension for finer-grained reporting",
         "tradeoff": "24x more rows in the aggregate table but supports intra-day trending without querying raw events"
       }
+    ],
+    "entities": [
+      "User identity bridging anonymous and authenticated sessions",
+      "Groups of events bounded by inactivity windows",
+      "Raw clickstream events with flexible properties",
+      "Normalized lookup for page URLs and categories",
+      "Tracked conversion events linked to sessions for attribution",
+      "Pre-computed daily metrics for dashboard performance"
+    ],
+    "relationships": [
+      "Each session belongs to one user",
+      "Each event belongs to one session",
+      "Each event is attributed to one user",
+      "Each conversion occurs in one session",
+      "Each conversion is triggered by one event"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing session data only within events without a separate sessions entity",
+      "Storing full URLs inline on events instead of normalizing into a pages table"
+    ],
+    "bonus": [
+      "Separates page views from generic events with metadata like load_time_ms and referrer",
+      "Includes anonymous_id on users for pre-login identity stitching",
+      "Includes a pre-computed daily aggregates table for dashboard performance"
     ]
   }
 }

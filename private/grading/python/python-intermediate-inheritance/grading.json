@@ -13,6 +13,10 @@
         {
           "stdin": "0\n0\n",
           "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "1\n2\n",
+          "expected_stdout": "5\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng super để lấy kết quả cơ sở. Cộng 3 vào kết quả đó."
+        "summary": "`FeeOrder.total()` override method của `Order` nhưng dùng `super().total(...)` để tính `price * quantity` theo quy tắc gốc. Nó cộng thêm 3 vào kết quả đó, nên phần phí không thay cách tính base total."
       },
       "explanation_en": {
-        "summary": "Use super for the base result. Add 3 to that result."
+        "summary": "`FeeOrder.total()` overrides the `Order` method but calls `super().total(...)` for the base `price * quantity` calculation. It adds 3 to that result, preserving the original calculation before the fee."
       }
     }
   },

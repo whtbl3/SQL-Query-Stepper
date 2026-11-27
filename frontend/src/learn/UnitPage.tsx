@@ -6,7 +6,14 @@ import { clauseOf } from "../clause";
 import { LessonRenderer, lessonBlocksForMode, plainText } from "../content/LessonRenderer";
 import { mockRunner, serverGrading } from "../content/adapters";
 import type { FileLesson, Quiz as FileQuiz } from "../content/contract";
-import { contentIndex, pythonIndex, resolveContent, useLessonBody } from "../content/index";
+import {
+  PremiumRequired,
+  contentIndex,
+  lessonLocked,
+  pythonIndex,
+  resolveContent,
+  useLessonBody,
+} from "../content/index";
 import {
   type ContentLang,
   chapterTitle as chapterTitleIn,
@@ -47,6 +54,7 @@ import {
   loadContent,
   stepProgress,
 } from "./lesson";
+import { PremiumGate } from "./premium/Premium";
 import { type Progress, markDone, markSkipped, visit } from "./progress";
 import { courseHref, hrefOf, navigate, previewNextHref, unitHref } from "./router";
 
@@ -169,6 +177,7 @@ export function UnitPage({
     content: Content | undefined;
   } | null>(null);
   const content = !previewLesson && loaded?.unit === unitId ? loaded.content : undefined;
+  const [lockedUnit, setLocked] = useState<string | null>(null);
   const loading =
     !previewLesson &&
     unit !== undefined &&
@@ -179,7 +188,15 @@ export function UnitPage({
   useEffect(() => {
     if (previewLesson) return;
     let live = true;
-    loadContent(unitId).then((c) => live && setLoaded({ unit: unitId, content: c }));
+    loadContent(unitId).then(
+      (c) => live && setLoaded({ unit: unitId, content: c }),
+      (error) => {
+        if (!live) return;
+        // A Premium lesson the viewer cannot open (spec 063) shows the gate, not an error.
+        if (error instanceof PremiumRequired) setLocked(unitId);
+        setLoaded({ unit: unitId, content: undefined });
+      },
+    );
     return () => {
       live = false;
     };
@@ -470,7 +487,12 @@ export function UnitPage({
         </div>
       </div>
     );
-  } else if (fileLesson && !bodyHere && step !== "quiz") {
+  } else if (
+    lockedUnit === unitId ||
+    (!previewLesson && sourceLesson && lessonLocked(sourceLesson))
+  ) {
+    body = <PremiumGate />;
+  } else if (fileLesson && !bodyHere && (step !== "quiz" || fileLesson.premium)) {
     body = (
       <output className="lesson-skeleton" aria-label="Loading the lesson">
         <span className="sk sk-title" />

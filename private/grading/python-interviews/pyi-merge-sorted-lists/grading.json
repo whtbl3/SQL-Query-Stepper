@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-merge-sorted-lists",
+  "exercises": {
+    "pyi-merge-sorted-lists": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "1 2 4\n1 3 4\n",
+          "expected_stdout": "1 1 2 3 4 4\n"
+        },
+        {
+          "stdin": "\n0\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "\n\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "-5 10\n-6 -5 11\n",
+          "expected_stdout": "-6 -5 -5 10 11\n"
+        },
+        {
+          "stdin": "1 1 1\n1\n",
+          "expected_stdout": "1 1 1 1\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "The merge step of merge sort: two indices, always take the smaller front value, then add what is left. O(n + m)."
+      },
+      "explanation_en": {
+        "summary": "The merge step of merge sort: two indices, always take the smaller front value, then add what is left. O(n + m)."
+      }
+    }
+  },
+  "quizzes": {}
+}

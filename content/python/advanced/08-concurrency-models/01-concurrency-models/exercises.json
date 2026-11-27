@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-concurrency-models-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "def choose_model(workload: str, api: str) -> str:\n    pass  # TODO\n\nworkload = input().strip()\napi = input().strip()\nprint(choose_model(workload, api))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "io\nblocking\n",
+      "public_examples": [
+        {
+          "stdin": "io\nblocking\n",
+          "stdout": "thread\n"
+        }
+      ],
+      "title": "Thread, process và asyncio",
+      "instructions": "Đọc hai dòng: workload là `io` hoặc `cpu`, api là `blocking` hoặc `async`. Viết `choose_model`: nếu workload là `cpu`, trả `process`; nếu là `io` với api `blocking`, trả `thread`; nếu là `io` với api `async`, trả `asyncio`. In đúng một dòng. Chỉ dùng các giá trị đầu vào vừa nêu.",
+      "hints": [
+        "Xét CPU-bound trước vì lựa chọn của nó không phụ thuộc api.",
+        "Với I/O, quyết định dựa trên kiểu API đang có."
+      ]
+    }
+  ]
+}

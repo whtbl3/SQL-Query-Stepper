@@ -13,6 +13,10 @@
         {
           "stdin": "ready\n",
           "expected_stdout": "closed\ndone\n"
+        },
+        {
+          "stdin": "other\n",
+          "expected_stdout": "closed\ndone\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Đặt await trong asyncio.timeout. Bắt TimeoutError ngoài async with."
+        "summary": "`asyncio.timeout(0)` giới hạn khối chờ; mode `wait` khiến `work` chờ mãi nên task bị hủy tại `await`. `finally` in `\"closed\"` trước khi timeout được bắt ở ngoài và in `\"timeout\"`; mode khác return `\"done\"` rồi vẫn chạy `finally`."
       },
       "explanation_en": {
-        "summary": "Put await in asyncio.timeout. Catch TimeoutError outside async with."
+        "summary": "`asyncio.timeout(0)` bounds the wait; `wait` mode makes `work` wait indefinitely, so cancellation reaches its `await`. `finally` prints `\"closed\"` before the outer handler prints `\"timeout\"`; another mode returns `\"done\"` and still runs `finally`."
       }
     }
   },

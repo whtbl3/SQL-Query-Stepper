@@ -5,7 +5,7 @@
   "title_en": "Closures and Decorators",
   "description": "Dùng hàm như dữ liệu và bọc hành vi.",
   "description_en": "Use functions as values and wrap behavior.",
-  "order": 4,
+  "order": 5,
   "prerequisites": [
     "python-advanced-text-bytes"
   ],

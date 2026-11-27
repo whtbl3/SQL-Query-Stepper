@@ -373,6 +373,27 @@
         "description": "Aggregate multiple watch events in a single session into one row with total duration",
         "tradeoff": "Fewer rows and simpler session-level queries but loses per-play granularity"
       }
+    ],
+    "entities": [
+      "Fact table recording each viewing event with duration and completion metrics",
+      "User dimension with demographic attributes",
+      "Content dimension covering movies, series, and episodes",
+      "Date dimension with calendar attributes"
+    ],
+    "relationships": [
+      "Each watch event is by one user",
+      "Each watch event is for one piece of content",
+      "Each watch event occurs on one date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Fact table should not contain genre, title, or user name"
+    ],
+    "bonus": [
+      "Includes a device dimension for platform/device analysis",
+      "Content dimension includes content rating (PG, R, etc.)",
+      "Fact table includes a boolean for whether the user finished the content"
     ]
   }
 }

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-properties",
+  "exercises": {
+    "python-intermediate-properties-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "20\n40\n",
+          "expected_stdout": "40\n"
+        },
+        {
+          "stdin": "0\n100\n",
+          "expected_stdout": "100\n"
+        },
+        {
+          "stdin": "-1\n50\n",
+          "expected_stdout": "invalid\n"
+        },
+        {
+          "stdin": "20\n101\n",
+          "expected_stdout": "invalid\n"
+        },
+        {
+          "stdin": "100\n0\n",
+          "expected_stdout": "0\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`__init__` và lần cập nhật đều gán qua `self.level` nên cùng đi qua setter kiểm tra range 0–100. Setter chỉ lưu `_level` sau khi hợp lệ; nếu không, `ValueError` đưa chương trình tới output `invalid`."
+      },
+      "explanation_en": {
+        "summary": "Both `__init__` and the later update assign through `self.level`, so both pass through the setter’s 0–100 validation. The setter stores `_level` only after validation; otherwise `ValueError` leads to `invalid`."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-properties-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Property chặn phép gán vào level và chuyển value đến setter.",
+      "explanation_en": "The property intercepts assignment to level and passes the value to its setter.",
+      "wrong_option_reasons": {
+        "b": "__init__ chỉ chạy những lời gọi và phép gán được viết trong thân nó.",
+        "c": "_level là nơi lưu value; level là property điều khiển cách đọc và gán."
+      },
+      "wrong_option_reasons_en": {
+        "b": "__init__ runs only the calls and assignments written in its body.",
+        "c": "_level stores the value; level is the property controlling reads and assignments."
+      }
+    }
+  }
+}

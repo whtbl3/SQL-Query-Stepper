@@ -345,6 +345,28 @@
         "description": "Eliminate the payments table entirely and derive everything from events",
         "tradeoff": "Purist event sourcing but requires projection for basic queries like 'find payment by ID'"
       }
+    ],
+    "entities": [
+      "Businesses accepting payments",
+      "Payment senders",
+      "Payment entities with stable IDs",
+      "Immutable payment lifecycle events"
+    ],
+    "relationships": [
+      "Each payment is to one merchant",
+      "Each payment is from one customer",
+      "Each event belongs to one payment"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Updating a status column on payments instead of appending events",
+      "Events must include event_type to identify the state transition"
+    ],
+    "bonus": [
+      "Payment events include error_code and error_message for failed transitions",
+      "Events include amount for partial captures and partial refunds",
+      "Payments include idempotency_key for retry safety"
     ]
   }
 }

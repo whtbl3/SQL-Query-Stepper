@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-descriptors",
+  "exercises": {
+    "python-advanced-descriptors-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "3\n8\n5\n-1\n",
+          "expected_stdout": "rejected\n5\n8\n"
+        },
+        {
+          "stdin": "0\n1\n0\n4\n",
+          "expected_stdout": "0\n4\n"
+        },
+        {
+          "stdin": "10\n20\n-5\n30\n",
+          "expected_stdout": "rejected\n10\n30\n"
+        },
+        {
+          "stdin": "1\n2\n2\n1\n",
+          "expected_stdout": "2\n1\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`__set_name__` đặt key lưu trữ theo tên attribute; `__set__` từ chối điểm âm rồi lưu điểm hợp lệ vào `__dict__` của từng `Score` instance. `__get__` đọc từ đúng instance ấy, nên hai object không dùng chung điểm dù cùng descriptor trên class."
+      },
+      "explanation_en": {
+        "summary": "`__set_name__` derives a storage key from the attribute name; `__set__` rejects negative points and stores valid points in each `Score` instance’s `__dict__`. `__get__` reads the selected instance, so objects do not share scores despite using one class-level descriptor."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-descriptors-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Descriptor nằm trên class, nên state trên chính descriptor có thể được mọi instance chia sẻ.",
+      "explanation_en": "The descriptor lives on the class, so state on the descriptor itself can be shared by all instances.",
+      "wrong_option_reasons": {
+        "b": "Python không sao chép descriptor cho từng instance.",
+        "c": "`__dict__` của instance chỉ được dùng khi code tự lưu vào đó."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Python does not copy the descriptor for each instance.",
+        "c": "The instance `__dict__` is used only when your code stores data there."
+      }
+    },
+    "python-advanced-descriptors-quiz-02": {
+      "correct_option_id": "a",
+      "explanation": "Truy cập qua class không gắn instance cụ thể, nên `instance` là `None`.",
+      "explanation_en": "Access through the class has no particular instance, so `instance` is `None`.",
+      "wrong_option_reasons": {
+        "b": "Python không tạo instance mới khi đọc descriptor qua class.",
+        "c": "Tên attribute được nhận qua `__set_name__`, không phải tham số `instance`."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Reading through a class does not create a new instance.",
+        "c": "The attribute name arrives through `__set_name__`, not as `instance`."
+      }
+    }
+  }
+}

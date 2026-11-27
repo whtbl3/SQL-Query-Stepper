@@ -23,7 +23,12 @@ export function ErrorNote({
   return (
     <div className={`query-error ${className}`.trim()} role="alert">
       <h3 className="error-title">
-        {codeSpans(help?.title ?? t("Câu lệnh chưa chạy được", "The query did not run"))}
+        {codeSpans(
+          help?.title ??
+            (kind === "python"
+              ? t("Code chưa chạy được", "The code did not run")
+              : t("Câu lệnh chưa chạy được", "The query did not run")),
+        )}
       </h3>
       {help?.lines.map((line) => (
         <p key={line}>{codeSpans(line)}</p>

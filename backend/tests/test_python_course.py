@@ -7,7 +7,7 @@ import sys
 import httpx
 import pytest
 
-from sqlstepper import python_runner
+from sqlstepper import auth, python_runner
 from sqlstepper.app import app
 from sqlstepper.content_system import ContentError
 from sqlstepper.python_content import CONTENT, load_python
@@ -49,8 +49,8 @@ def test_three_levels_in_learning_order(index):
         level: sum(1 for lesson in index["lessons"] if lesson["level_id"] == level)
         for level in ("basic", "intermediate", "advanced")
     }
-    assert counts == {"basic": 18, "intermediate": 16, "advanced": 15}
-    assert len(index["chapters"]) == 16
+    assert counts == {"basic": 19, "intermediate": 21, "advanced": 23}
+    assert len(index["chapters"]) == 19
     # Each lesson after the first needs the one before it: the path is one line.
     ids = [lesson["id"] for lesson in index["lessons"]]
     for before, lesson in zip(ids, index["lessons"][1:], strict=False):
@@ -172,7 +172,11 @@ def test_quiz_feedback_in_both_languages(index, keys):
 def post(path, body):
     async def call():
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://test",
+            cookies={auth.COOKIE: auth.open_session("admin")},
+        ) as client:
             return await client.post(path, json=body)
 
     return asyncio.run(call())

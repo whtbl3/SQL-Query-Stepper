@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-solid-interfaces",
+  "exercises": {
+    "python-advanced-solid-interfaces-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "upper\n3\nred\nblue\ngreen\n",
+          "expected_stdout": "RED | BLUE | GREEN\n"
+        },
+        {
+          "stdin": "plain\n2\nred\nblue\n",
+          "expected_stdout": "red | blue\n"
+        },
+        {
+          "stdin": "upper\n0\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "upper\n1\nMixed Case\n",
+          "expected_stdout": "MIXED CASE\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`format_all` chỉ gọi `formatter.format` cho từng item rồi nối kết quả, nên nó làm việc với cả `PlainFormatter` và `UpperFormatter`. `Protocol` mô tả method chung, còn input `mode` quyết định object cụ thể được truyền vào."
+      },
+      "explanation_en": {
+        "summary": "`format_all` calls `formatter.format` for each item and joins the results, so it works with both `PlainFormatter` and `UpperFormatter`. The `Protocol` describes their shared method, while `mode` chooses the concrete object passed in."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-solid-interfaces-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "`format_all` phụ thuộc vào interface `format`, không phụ thuộc một class cụ thể.",
+      "explanation_en": "`format_all` depends on the `format` interface, not a concrete class.",
+      "wrong_option_reasons": {
+        "b": "Truyền object không tự chuyển string thành formatter.",
+        "c": "Hàm vẫn gọi `format()` trên object được truyền vào."
+      },
+      "wrong_option_reasons_en": {
+        "b": "Passing an object does not convert strings into formatters.",
+        "c": "The function still calls `format()` on the supplied object."
+      }
+    }
+  }
+}

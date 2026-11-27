@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "python-advanced-interfaces",
+  "title": "ABC, Protocol và thiết kế interface",
+  "title_en": "ABCs, Protocols, and Interface Design",
+  "description": "Định nghĩa hợp đồng giữa các object và mở rộng hành vi qua interface.",
+  "description_en": "Define contracts between objects and extend behavior through interfaces.",
+  "order": 2,
+  "prerequisites": [
+    "python-advanced-duck-typing"
+  ],
+  "lessons": [
+    "01-abc-protocol",
+    "02-solid-interfaces"
+  ]
+}

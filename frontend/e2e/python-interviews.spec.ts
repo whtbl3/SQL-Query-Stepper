@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+
+// Interviews → Python: LeetCode-shaped functions, run and graded on the server's sandbox;
+// a pass shows in the library.
+
+test("the Interviews page switches to the Python library, grouped by topic", async ({ page }) => {
+  await page.goto("/#/practice/interviews");
+  await page.getByRole("button", { name: "Python", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Python interviews/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Arrays & hashing" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Two numbers that add up to a target" }),
+  ).toBeVisible();
+  await page.screenshot({ path: "test-results/python-interviews-library.png", fullPage: false });
+  // The choice is remembered; SQL comes back with one click.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /Python interviews/ })).toBeVisible();
+  await page.getByRole("button", { name: "SQL", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /SQL interviews/ })).toBeVisible();
+});
+
+test("a Python problem is a function: Run on the examples, Submit on every case", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await page.goto("/#/practice/interviews/pyi-two-sum");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Two numbers that add up to a target" }),
+  ).toBeVisible();
+  // LeetCode's shape (2026-11-27): examples as arguments, no input to type.
+  await expect(page.locator(".pyf-example")).toHaveCount(3);
+  await expect(page.locator(".pyf-example").first()).toContainText("nums = [2, 7, 11, 15]");
+  await expect(page.getByText("Custom input")).toHaveCount(0);
+  const editor = page.locator(".python-editor .cm-content");
+  await expect(editor).toContainText("def two_sum(nums: list[int], target: int) -> list[int]:");
+  const write = async (code: string) => {
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Delete");
+    await page.keyboard.insertText(code);
+  };
+  // Right on the first example only.
+  await write("def two_sum(nums, target):\n    print('debug')\n    return [0, 1]\n");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".result-count")).toContainText("Wrong Answer", { timeout: 60_000 });
+  await expect(page.locator(".iv-verdict")).toContainText("Not quite");
+  await expect(page.locator(".iv-verdict")).toContainText("2/3 test cases passed");
+  await expect(page.locator(".pyf-case")).toContainText("debug");
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.locator(".result-count")).toContainText("Wrong Answer");
+  await expect(page.locator(".iv-verdict")).toContainText("1/7 test cases passed");
+  await write(
+    "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n",
+  );
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.locator(".iv-verdict")).toContainText("Passed", { timeout: 60_000 });
+  await expect(page.locator(".iv-verdict")).toContainText("7/7 test cases passed");
+  await page.screenshot({ path: "test-results/python-interviews-problem.png", fullPage: false });
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await expect(page.locator(".python-answer-body")).toContainText("def two_sum");
+  await expect(page.locator(".python-answer-body")).not.toContainText("input()");
+  await page.goto("/#/practice/interviews");
+  await page.getByRole("button", { name: "Python", exact: true }).click();
+  await expect(
+    page.locator("li[data-passed]").filter({ hasText: "Two numbers that add up to a target" }),
+  ).toHaveCount(1);
+});

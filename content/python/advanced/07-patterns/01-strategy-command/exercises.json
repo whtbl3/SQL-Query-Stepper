@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-strategy-command-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "class Upper:\n    def apply(self, text: str) -> str:\n        pass  # TODO\n\nclass Reverse:\n    def apply(self, text: str) -> str:\n        pass  # TODO\n\nclass TransformCommand:\n    def __init__(self, strategy, text: str):\n        self.strategy = strategy\n        self.text = text\n\n    def execute(self) -> str:\n        pass  # TODO\n\nmode = input().strip()\ntext = input()\nstrategy = Upper() if mode == \"upper\" else Reverse()\ncommand = TransformCommand(strategy, text)\nprint(command.execute())\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "upper\nHello\n",
+      "public_examples": [
+        {
+          "stdin": "upper\nHello\n",
+          "stdout": "HELLO\n"
+        }
+      ],
+      "title": "Strategy và Command",
+      "instructions": "Đọc mode (`upper` hoặc `reverse`) và text. Hoàn thiện hai strategy cùng method `apply()` và command `execute()`. `upper` viết hoa text, `reverse` đảo thứ tự ký tự. `execute()` dùng strategy và text đã lưu, rồi in một dòng kết quả.",
+      "hints": [
+        "`execute()` gọi `apply()` trên strategy đã lưu.",
+        "String có thể đảo bằng slice với bước `-1`."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-solid-interfaces-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Vì sao `format_all` nhận formatter qua parameter?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Để hàm có thể dùng hành vi mới mà không sửa các nhánh kiểm tra class."
+        },
+        {
+          "id": "b",
+          "text": "Để Python tự chuyển mọi string thành object formatter."
+        },
+        {
+          "id": "c",
+          "text": "Để không cần gọi method `format()` nữa."
+        }
+      ]
+    }
+  ]
+}

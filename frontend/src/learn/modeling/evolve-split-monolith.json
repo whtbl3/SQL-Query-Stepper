@@ -411,6 +411,27 @@
         "description": "After normalization, recreate the flat table as a view joining the new tables for backward compatibility",
         "tradeoff": "Maintains backward compatibility but adds maintenance overhead for the view"
       }
+    ],
+    "entities": [
+      "Customer entity extracted from flat table",
+      "Product catalog extracted from flat table",
+      "Order headers with customer reference",
+      "Line items linking orders to products"
+    ],
+    "relationships": [
+      "Each order belongs to one customer",
+      "Each line item belongs to one order",
+      "Each line item references one product"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Customer, product, and shipping data must be extracted into separate tables"
+    ],
+    "bonus": [
+      "Includes a separate shipping_addresses table with customer reference",
+      "Includes a payments table supporting multiple payment methods per order",
+      "Notes that a view joining the new tables can mimic the old flat table for backward compatibility"
     ]
   }
 }

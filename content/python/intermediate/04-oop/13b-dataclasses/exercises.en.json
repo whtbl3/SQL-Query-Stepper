@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-dataclasses-ex-01",
+      "type": "python_code",
+      "title": "Dataclasses and Default Fields",
+      "instructions": "Read three title lines. Complete add() to append each title to the titles list of the receiving instance. The first two titles belong to ReadingList(\"First\"); the third belongs to ReadingList(\"Second\"). The program prints repr of both instances, then equality with another ReadingList holding the same data. Add an empty string as an element too.",
+      "difficulty": "medium",
+      "starter_code": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass ReadingList:\n    name: str\n    titles: list[str] = field(default_factory=list)\n\n    def add(self, title):\n        pass  # TODO: append title to this instance's list\n\n\nfirst = ReadingList(\"First\")\nsecond = ReadingList(\"Second\")\nfirst.add(input())\nfirst.add(input())\nsecond.add(input())\nprint(first)\nprint(second)\nprint(first == ReadingList(\"First\", list(first.titles)))\n",
+      "hints": [
+        "default_factory already creates a separate list per instance.",
+        "add() must modify self.titles, not create a local list."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "Atlas\nDune\nHobbit\n",
+      "public_examples": [
+        {
+          "stdin": "Atlas\nDune\nHobbit\n",
+          "stdout": "ReadingList(name='First', titles=['Atlas', 'Dune'])\nReadingList(name='Second', titles=['Hobbit'])\nTrue\n"
+        }
+      ]
+    }
+  ]
+}

@@ -333,6 +333,28 @@
         "description": "Add a second fact table for returns or inventory alongside fact_orders, sharing the same dimensions",
         "tradeoff": "Supports more analytical use cases but increases schema complexity"
       }
+    ],
+    "entities": [
+      "Central fact table recording order line items with measures and dimension keys",
+      "Customer dimension with descriptive attributes",
+      "Product dimension with category hierarchy",
+      "Date dimension with pre-computed calendar attributes"
+    ],
+    "relationships": [
+      "Each order line references one customer",
+      "Each order line references one product",
+      "Each order line references one date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Fact table should not contain descriptive attributes like customer name or product category",
+      "Using raw date columns instead of a date dimension table"
+    ],
+    "bonus": [
+      "Includes discount_amount as a measure in the fact table",
+      "Includes brand in the product dimension",
+      "Customer dimension includes geographic hierarchy (city, state, country)"
     ]
   }
 }

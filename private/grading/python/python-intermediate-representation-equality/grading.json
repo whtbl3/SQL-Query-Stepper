@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-representation-equality",
+  "exercises": {
+    "python-intermediate-representation-equality-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "Ada\n2\nAda\n2\n",
+          "expected_stdout": "BadgeKey('Ada', 2)\nAda#2\nTrue\n1\n"
+        },
+        {
+          "stdin": "Ada\n2\nAda\n3\n",
+          "expected_stdout": "BadgeKey('Ada', 2)\nAda#2\nFalse\n2\n"
+        },
+        {
+          "stdin": "Red\n0\nBlue\n0\n",
+          "expected_stdout": "BadgeKey('Red', 0)\nRed#0\nFalse\n2\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`__repr__` và `__str__` tạo hai cách hiển thị từ cùng name và level. `__eq__` và `__hash__` đều dựa trên cặp field ấy, nên hai badge cùng value so sánh bằng nhau và chỉ chiếm một phần tử trong set."
+      },
+      "explanation_en": {
+        "summary": "`__repr__` and `__str__` produce two displays from the same name and level. `__eq__` and `__hash__` both use those fields, so badges with equal values compare equal and occupy one set element."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-representation-equality-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Khi class tự định nghĩa __eq__, Python vô hiệu hóa hash mặc định nếu không có __hash__ tương ứng.",
+      "explanation_en": "When a class defines __eq__, Python disables the default hash unless a matching __hash__ is provided.",
+      "wrong_option_reasons": {
+        "a": "__repr__ chỉ tạo string hiển thị, không quyết định hash.",
+        "c": "Set cần hash trước khi có thể xét giữ hay loại một element."
+      },
+      "wrong_option_reasons_en": {
+        "a": "__repr__ produces a display string; it does not determine the hash.",
+        "c": "A set needs a hash before it can decide whether to retain an element."
+      }
+    }
+  }
+}

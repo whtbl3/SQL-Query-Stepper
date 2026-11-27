@@ -13,6 +13,10 @@
         {
           "stdin": "item,price\n",
           "expected_stdout": ""
+        },
+        {
+          "stdin": "item,price\n\"pen, blue\",10\n,20\n\nNova\n",
+          "expected_stdout": "pen, blue\nNova\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng csv.DictReader. Dùng row.get(\"item\") để lấy trường."
+        "summary": "`csv.DictReader` dùng header làm key và đọc đúng field CSV, kể cả field được quote. `row.get(\"item\")` bỏ qua hàng không có item hoặc item rỗng; hàng còn lại in value của cột `item`."
       },
       "explanation_en": {
-        "summary": "Use csv.DictReader. Use row.get(\"item\") to read the field."
+        "summary": "`csv.DictReader` uses the header as keys and parses CSV fields correctly, including quoted fields. `row.get(\"item\")` skips rows with a missing or empty item; remaining rows print the `item` value."
       }
     }
   },

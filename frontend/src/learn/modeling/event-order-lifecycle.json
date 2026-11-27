@@ -455,6 +455,30 @@
         "description": "Combine order_events and shipment_events into one events table with entity_type + entity_id",
         "tradeoff": "Simpler schema but mixes different entity lifecycles and loses strong FK relationships"
       }
+    ],
+    "entities": [
+      "Customer accounts",
+      "Order header with stable identity",
+      "Individual line items in orders",
+      "Immutable order state transition events",
+      "Physical shipment units for fulfillment"
+    ],
+    "relationships": [
+      "Each order belongs to one customer",
+      "Each item belongs to one order",
+      "Each event belongs to one order",
+      "Each shipment fulfills one order"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Updating status column on orders instead of appending events",
+      "Returns should reference order items, not the entire order, for partial return support"
+    ],
+    "bonus": [
+      "Includes a shipment_events table for carrier tracking lifecycle",
+      "Includes a returns table linked to specific order items",
+      "Order events include actor_type and actor_id for traceability"
     ]
   }
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-abc-protocol-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Which statement about the example's `Protocol` is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A class must inherit the Protocol to use it."
+        },
+        {
+          "id": "b",
+          "text": "A class with the matching method can satisfy the Protocol without inheriting it."
+        },
+        {
+          "id": "c",
+          "text": "A Protocol converts every object of the wrong type."
+        }
+      ]
+    }
+  ]
+}

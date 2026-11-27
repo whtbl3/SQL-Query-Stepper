@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-valid-palindrome",
+  "exercises": {
+    "pyi-valid-palindrome": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "A man, a plan, a canal: Panama\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "race a car\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": " \n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "0P\n",
+          "expected_stdout": "False\n"
+        },
+        {
+          "stdin": "No 'x' in Nixon\n",
+          "expected_stdout": "True\n"
+        },
+        {
+          "stdin": "ab_a\n",
+          "expected_stdout": "True\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Move `i` from the left and `j` from the right, skipping characters that are not `isalnum()`, and compare `lower()` forms. Any mismatch is `False`. O(n), O(1) extra memory."
+      },
+      "explanation_en": {
+        "summary": "Move `i` from the left and `j` from the right, skipping characters that are not `isalnum()`, and compare `lower()` forms. Any mismatch is `False`. O(n), O(1) extra memory."
+      }
+    }
+  },
+  "quizzes": {}
+}

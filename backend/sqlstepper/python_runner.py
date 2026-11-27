@@ -96,11 +96,29 @@ def _processes_of_user() -> int:
     return count
 
 
-def _limits(nproc: int):
+@dataclass(frozen=True)
+class Limits:
+    """What one run may use. The defaults are the Python course's; the dataframe engines of
+    the interview problems (2026-11-26) take more: pandas and DuckDB load in about a second
+    and map far more address space than they touch."""
+
+    cpu: int = CPU_SECONDS
+    memory: int = MEMORY_BYTES
+    output: int = OUTPUT_BYTES
+    wall: float = WALL_SECONDS
+    # (host folder, path inside the sandbox), both read-only.
+    binds: tuple[tuple[str, str], ...] = ()
+    env: tuple[tuple[str, str], ...] = ()
+
+
+DEFAULT = Limits()
+
+
+def _limits(nproc: int, limits: Limits = DEFAULT):
     def apply() -> None:
-        resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
-        resource.setrlimit(resource.RLIMIT_AS, (MEMORY_BYTES, MEMORY_BYTES))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (OUTPUT_BYTES, OUTPUT_BYTES))
+        resource.setrlimit(resource.RLIMIT_CPU, (limits.cpu, limits.cpu))
+        resource.setrlimit(resource.RLIMIT_AS, (limits.memory, limits.memory))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (limits.output, limits.output))
         resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         resource.setrlimit(resource.RLIMIT_NPROC, (nproc, nproc))
@@ -119,14 +137,15 @@ ENV = {
 }
 
 
-def _command(work: Path) -> tuple[list[str], dict[str, str], str]:
+def _command(work: Path, limits: Limits = DEFAULT) -> tuple[list[str], dict[str, str], str]:
     python, prefix = interpreter()
+    env = dict(ENV, **dict(limits.env))
     if mode() == "rlimit":
-        return [python, "-I", str(work / "main.py")], dict(ENV, HOME=str(work)), str(work)
+        return [python, "-I", str(work / "main.py")], dict(env, HOME=str(work)), str(work)
     path, sized = bwrap()
     command = [path, "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL"]
     command += ["--hostname", "sandbox", "--clearenv"]
-    for key, value in ENV.items():
+    for key, value in env.items():
         command += ["--setenv", key, value]
     command += ["--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev"]
     for link in ("bin", "lib", "lib64", "sbin"):
@@ -137,17 +156,24 @@ def _command(work: Path) -> tuple[list[str], dict[str, str], str]:
     if not prefix.startswith("/usr/"):
         command += ["--ro-bind", prefix, prefix]
     command += (["--size", str(TMP_BYTES)] if sized else []) + ["--tmpfs", "/tmp"]
+    for source, target in limits.binds:
+        command += ["--ro-bind", source, target]
     command += ["--ro-bind", str(work / "main.py"), "/tmp/main.py", "--chdir", "/tmp"]
     return command + ["--", python, "-I", "/tmp/main.py"], {}, "/"
 
 
-def run_python(code: str, stdin: str, timeout: float = WALL_SECONDS) -> RunResult:
+def run_python(
+    code: str, stdin: str, timeout: float = WALL_SECONDS, limits: Limits = DEFAULT
+) -> RunResult:
     """Runs `code` with `stdin` in the sandbox; never raises for anything the code does."""
+    if limits is not DEFAULT:
+        timeout = limits.wall
+    output_bytes = limits.output
     with tempfile.TemporaryDirectory(prefix="chalkline-py-") as folder:
         work = Path(folder)
         (work / "main.py").write_text(code, encoding="utf-8")
         (work / "stdin").write_text(stdin, encoding="utf-8")
-        command, env, cwd = _command(work)
+        command, env, cwd = _command(work, limits)
         with (
             open(work / "stdin", "rb") as given,
             open(work / "stdout", "wb") as out,
@@ -162,7 +188,7 @@ def run_python(code: str, stdin: str, timeout: float = WALL_SECONDS) -> RunResul
                 env=env,
                 cwd=cwd,
                 start_new_session=True,
-                preexec_fn=_limits(_processes_of_user() + EXTRA_PROCESSES),
+                preexec_fn=_limits(_processes_of_user() + EXTRA_PROCESSES, limits),
             )
             try:
                 code_ = process.wait(timeout=timeout)
@@ -172,8 +198,8 @@ def run_python(code: str, stdin: str, timeout: float = WALL_SECONDS) -> RunResul
                 process.wait()
                 code_, timed_out = None, True
             elapsed = time.monotonic() - started
-        stdout = (work / "stdout").read_bytes()[:OUTPUT_BYTES].decode("utf-8", "replace")
-        stderr = (work / "stderr").read_bytes()[:OUTPUT_BYTES].decode("utf-8", "replace")
+        stdout = (work / "stdout").read_bytes()[:output_bytes].decode("utf-8", "replace")
+        stderr = (work / "stderr").read_bytes()[:output_bytes].decode("utf-8", "replace")
         # A traceback names the program as main.py, wherever the sandbox put it.
         for place in (str(work / "main.py"), "/tmp/main.py"):
             stderr = stderr.replace(f'"{place}"', '"main.py"')
@@ -183,9 +209,9 @@ def run_python(code: str, stdin: str, timeout: float = WALL_SECONDS) -> RunResul
         for number in (signal.SIGXCPU, signal.SIGKILL, signal.SIGXFSZ)
         if code_ in (-number, 128 + number)
     }
-    if timed_out or (signalled & {signal.SIGXCPU, signal.SIGKILL} and elapsed >= CPU_SECONDS):
+    if timed_out or (signalled & {signal.SIGXCPU, signal.SIGKILL} and elapsed >= limits.cpu):
         status = "timeout"
-    elif signal.SIGXFSZ in signalled or len(stdout.encode()) >= OUTPUT_BYTES:
+    elif signal.SIGXFSZ in signalled or len(stdout.encode()) >= output_bytes:
         status = "output_limit"
     elif code_ != 0 and "MemoryError" in stderr:
         status = "memory"

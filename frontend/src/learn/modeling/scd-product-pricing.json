@@ -369,6 +369,28 @@
         "description": "Use TIMESTAMP for effective_from/effective_to instead of DATE for intra-day price changes",
         "tradeoff": "More precise but adds complexity for daily reporting queries"
       }
+    ],
+    "entities": [
+      "Product catalog with stable attributes",
+      "SCD Type 2 price versioning for products",
+      "Customer orders",
+      "Line items within orders capturing selling price"
+    ],
+    "relationships": [
+      "Multiple price versions per product",
+      "Each line item belongs to one order",
+      "Each line item references one product"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Overwriting price on products table instead of versioning",
+      "Order items should capture unit_price at time of sale"
+    ],
+    "bonus": [
+      "Includes a customers table linked to orders",
+      "Price history includes a reason field (promotion, competitor match, seasonal)",
+      "Price history tracks both list price and cost for margin analysis"
     ]
   }
 }

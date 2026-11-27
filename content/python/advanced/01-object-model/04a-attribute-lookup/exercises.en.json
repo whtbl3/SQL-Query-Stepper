@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-attribute-lookup-ex-01",
+      "type": "python_code",
+      "title": "Manage Flags With Attribute Hooks",
+      "instructions": "The starter contains `Flags` and command parsing. Input: the first line is command count N; the next N lines are `SET flag_name value`, `GET flag_name`, or `COUNT`. SET stores a string value; GET prints the stored value, or `unset` if the flag is missing; COUNT prints the number of distinct flags set. Edit only the three TODO methods: use `__getattribute__` for stored flags and `count`, `__getattr__` for a missing flag, and `__setattr__` to write to `_flags`. Use `object.__getattribute__`/`object.__setattr__` where needed to avoid recursion. Print one line per GET or COUNT; SET prints nothing.",
+      "difficulty": "hard",
+      "starter_code": "class Flags:\n    def __init__(self):\n        object.__setattr__(self, \"_flags\", {})\n\n    def __getattribute__(self, name):\n        # TODO: Return the number of stored flags for \"count\".\n        # For a stored flag, return its value. For a missing flag, raise AttributeError.\n        return object.__getattribute__(self, name)\n\n    def __getattr__(self, name):\n        # TODO: Return \"unset\" for a missing flag_* name.\n        raise AttributeError(name)\n\n    def __setattr__(self, name, value):\n        # TODO: Store flag_* values in _flags, not directly on the instance.\n        object.__setattr__(self, name, value)\n\n\nflags = Flags()\nfor _ in range(int(input())):\n    parts = input().split()\n    if parts[0] == \"SET\":\n        setattr(flags, parts[1], parts[2])\n    elif parts[0] == \"GET\":\n        print(getattr(flags, parts[1]))\n    else:\n        print(flags.count)\n",
+      "hints": [
+        "`_flags` is the dict created in `__init__`; each flag needs one key in it.",
+        "For a missing flag, raise `AttributeError` in `__getattribute__` so Python calls `__getattr__`."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "6\nSET flag_dark on\nGET flag_dark\nGET flag_beta\nCOUNT\nSET flag_beta off\nCOUNT\n",
+      "public_examples": [
+        {
+          "stdin": "6\nSET flag_dark on\nGET flag_dark\nGET flag_beta\nCOUNT\nSET flag_beta off\nCOUNT\n",
+          "stdout": "on\nunset\n1\n2\n"
+        }
+      ]
+    }
+  ]
+}

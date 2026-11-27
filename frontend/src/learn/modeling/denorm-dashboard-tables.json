@@ -322,6 +322,22 @@
         "description": "Build a multidimensional cube for ad-hoc slicing instead of fixed dashboard tables",
         "tradeoff": "More flexible analysis but higher infrastructure complexity and less predictable query performance"
       }
+    ],
+    "entities": [
+      "Pre-computed daily KPIs for dashboard consumption",
+      "Denormalized customer-level aggregates",
+      "Monthly cohort retention table"
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Standalone tables are acceptable in denormalization — this check is relaxed",
+      "Dashboard tables should not require joins to answer their target questions"
+    ],
+    "bonus": [
+      "Daily metrics includes pre-computed churn rate",
+      "Customer summary includes a computed health score",
+      "Tables include a last_refreshed_at column for staleness tracking"
     ]
   }
 }

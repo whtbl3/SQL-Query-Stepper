@@ -502,6 +502,33 @@
         "description": "Use a role_hierarchy closure table storing all ancestor-descendant pairs instead of parent_role_id",
         "tradeoff": "Makes ancestor queries O(1) but requires maintaining the closure table on every hierarchy change"
       }
+    ],
+    "entities": [
+      "Application users",
+      "Tenant organizations",
+      "Roles with optional parent for inheritance",
+      "Granular permission definitions",
+      "Junction table linking roles to permissions",
+      "Junction table assigning users to roles in an org"
+    ],
+    "relationships": [
+      "User role assignment references user",
+      "User role assignment references role",
+      "Assignment scoped to organization",
+      "Permission grant references role",
+      "Permission grant references permission",
+      "Role inherits from parent role"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Permissions must be a separate table, not string columns on roles",
+      "Roles should support inheritance via parent_role_id, not duplicate permissions across roles"
+    ],
+    "bonus": [
+      "Includes a separate org_memberships table for user-org relationship",
+      "Permissions include a scope field for resource-level granularity",
+      "Design supports multi-level role inheritance (viewer → editor → admin → super_admin)"
     ]
   }
 }

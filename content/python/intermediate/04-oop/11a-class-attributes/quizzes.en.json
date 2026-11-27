@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-class-attributes-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "After `first.prefix = \"VIP\"`, why is `second.prefix` still `\"MEM\"`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The assignment creates a prefix attribute on first only."
+        },
+        {
+          "id": "b",
+          "text": "Python copies every class attribute when creating an instance."
+        },
+        {
+          "id": "c",
+          "text": "second cannot read class attributes."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

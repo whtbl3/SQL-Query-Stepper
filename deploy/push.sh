@@ -58,6 +58,14 @@ set -e
 export PATH="$HOME/.local/bin:$PATH"
 cd ~/chalkline/backend
 if command -v uv >/dev/null; then uv sync --frozen --no-dev >/dev/null; fi
+# The interview problems on PostgreSQL (2026-11-26): their database, read-only role, every
+# data set's schema and the reference answers' expected outputs. Idempotent.
+pg_bin="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
+CHALKLINE_PG_BIN="$pg_bin" bash ~/chalkline/datasets/sales_orders_v1/manage.sh interviews-init
+# The accounts database's continuous backup to Object Storage (2026-11-26).
+bash ~/chalkline/deploy/backup.sh
+# The pandas and PySpark engines' packages, for the same sandbox (2026-11-26).
+bash ~/chalkline/deploy/df-sandbox.sh
 # The Python course's grading sandbox (spec 061); installs it the first time.
 bash ~/chalkline/deploy/python-sandbox.sh || true
 if systemctl is-enabled chalkline.service >/dev/null 2>&1; then
@@ -68,6 +76,27 @@ else
   echo "Not set up yet: on the server run  bash ~/chalkline/deploy/setup-server.sh <domain>"
 fi
 REMOTE
+# A copy of the accounts database on this machine as well, outside Oracle (2026-11-26):
+# SQLite's backup API gives a consistent snapshot while the app runs. The newest 30 stay.
+backups="${CHALKLINE_BACKUP_DIR:-$HOME/chalkline-backups}"
+mkdir -p "$backups" && chmod 700 "$backups"
+snapshot="$backups/accounts-$(date +%Y%m%d-%H%M%S).sqlite3"
+if ssh "$target" 'python3 - <<"PY"
+import os, sqlite3, sys, tempfile
+source = sqlite3.connect(os.path.expanduser("~/chalkline/.local/accounts.sqlite3"))
+with tempfile.NamedTemporaryFile(suffix=".sqlite3") as copy:
+    target = sqlite3.connect(copy.name)
+    source.backup(target)
+    target.close()
+    sys.stdout.buffer.write(open(copy.name, "rb").read())
+PY' > "$snapshot" && [[ -s "$snapshot" ]]; then
+  chmod 600 "$snapshot"
+  ls -1t "$backups"/accounts-*.sqlite3 | tail -n +31 | xargs -r rm -f
+  echo "==> Accounts database copied to $snapshot"
+else
+  rm -f "$snapshot"
+  echo "Could not copy the accounts database to this machine" >&2
+fi
 # The Vercel front (chalklinedata.vercel.app) serves the same build; once this machine
 # has deployed it (deploy/push-vercel.sh), every push updates it too.
 if [[ -f "$app_dir/deploy/.vercel-site/chalklinedata/.vercel/project.json" ]]; then

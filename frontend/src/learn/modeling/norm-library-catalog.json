@@ -433,6 +433,33 @@
         "description": "Add a reservations/holds table for members to place holds on titles when all copies are checked out",
         "tradeoff": "Better member experience but adds queue management complexity"
       }
+    ],
+    "entities": [
+      "Book catalog with title, genre, and publication info",
+      "Author records",
+      "Junction table linking books to authors",
+      "Physical book copies at specific branches",
+      "Library members who borrow books",
+      "Borrowing records linking members to copies"
+    ],
+    "relationships": [
+      "Each book-author link references one book",
+      "Each book-author link references one author",
+      "Each copy is of one book",
+      "Each copy belongs to one branch",
+      "Each loan is for one copy",
+      "Each loan is by one member"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing authors as a comma-separated string on books instead of a separate table",
+      "Loaning books directly without tracking individual copies"
+    ],
+    "bonus": [
+      "Loans include due_date for overdue tracking",
+      "Books include ISBN for standard identification",
+      "Copies include condition status (new, good, fair, worn)"
     ]
   }
 }

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-basic-core-types-ex-01",
+      "type": "python_code",
+      "title": "In type của một value",
+      "instructions": "Phần đọc dữ liệu trong mã khởi đầu đã được cung cấp: dòng nhập là một value viết theo cú pháp Python, ví dụ `\"42\"`, `42.0` hay `[]`, và được đọc sẵn vào `value`. Chỉ hoàn thiện vị trí TODO: in kết quả của `type(value)`, đúng như dạng `<class 'str'>` trong bài. Dấu nháy là một phần của dữ liệu: khi bấm Run, hãy gõ đúng `\"42\"` (có dấu nháy) thì value mới là `str`; gõ `42` sẽ ra `int`.",
+      "difficulty": "easy",
+      "starter_code": "import ast\n\nvalue = ast.literal_eval(input())  # Có sẵn: đọc một value Python từ dòng nhập\npass  # TODO: in type của value\n",
+      "hints": [
+        "Gọi `type(value)`.",
+        "Đưa kết quả vào `print()`."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "\"42\"\n",
+      "public_examples": [
+        {
+          "stdin": "\"42\"\n",
+          "stdout": "<class 'str'>\n"
+        }
+      ]
+    }
+  ]
+}

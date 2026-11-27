@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-representation-equality-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "A class defines __eq__ by data but no __hash__. What happens when adding an instance to a set?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The set uses __repr__ to make a hash."
+        },
+        {
+          "id": "b",
+          "text": "The instance is unhashable and the operation fails."
+        },
+        {
+          "id": "c",
+          "text": "Distinct instances are always retained separately."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

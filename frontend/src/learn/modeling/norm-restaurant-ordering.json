@@ -318,6 +318,27 @@
         "description": "Normalize menu categories into a separate table instead of a string column on menu_items",
         "tradeoff": "Enforces category consistency but over-normalizes for a small, stable set of values"
       }
+    ],
+    "entities": [
+      "Menu catalog with categories and pricing",
+      "Restaurant staff who take and serve orders",
+      "Customer orders linked to a table and server",
+      "Individual line items within an order"
+    ],
+    "relationships": [
+      "Each order is handled by one server",
+      "Each line item belongs to one order",
+      "Each line item references one menu item"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing menu items as comma-separated text on the orders table instead of a line items table"
+    ],
+    "bonus": [
+      "Includes a modifications field on order_items for customizations",
+      "Includes status on orders (open, preparing, served, paid)",
+      "Includes line_total or subtotal on order_items computed from quantity * price"
     ]
   }
 }

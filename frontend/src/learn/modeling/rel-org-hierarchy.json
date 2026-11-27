@@ -247,6 +247,24 @@
         "description": "Create a separate managers table instead of self-referencing employees",
         "tradeoff": "Managers are employees — separating them creates data duplication and the need to keep both tables in sync"
       }
+    ],
+    "entities": [
+      "Employee table with self-referencing manager FK",
+      "Department with head employee reference"
+    ],
+    "relationships": [
+      "Self-referencing: employee reports to manager",
+      "Employee belongs to department",
+      "Department has one head"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Managers should be in the same employees table, not a separate table"
+    ],
+    "bonus": [
+      "Employees table includes hire_date for tenure calculations",
+      "Employees table includes salary for compensation analysis"
     ]
   }
 }

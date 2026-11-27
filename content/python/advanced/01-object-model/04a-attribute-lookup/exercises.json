@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-attribute-lookup-ex-01",
+      "type": "python_code",
+      "title": "Quản lý flag bằng attribute hooks",
+      "instructions": "Starter đã có class `Flags` và phần đọc lệnh. Input: dòng đầu là số lệnh N; N dòng tiếp theo là `SET flag_name value`, `GET flag_name`, hoặc `COUNT`. `SET` lưu value dạng string; `GET` in value đã lưu, hoặc `unset` nếu flag chưa có; `COUNT` in số flag khác nhau đã được SET. Chỉ sửa ba method có TODO: dùng `__getattribute__` cho flag đã lưu và `count`, `__getattr__` cho flag còn thiếu, `__setattr__` để ghi vào `_flags`. Dùng `object.__getattribute__`/`object.__setattr__` khi cần tránh recursion. Mỗi GET hoặc COUNT in một dòng; SET không in.",
+      "difficulty": "hard",
+      "starter_code": "class Flags:\n    def __init__(self):\n        object.__setattr__(self, \"_flags\", {})\n\n    def __getattribute__(self, name):\n        # TODO: Return the number of stored flags for \"count\".\n        # For a stored flag, return its value. For a missing flag, raise AttributeError.\n        return object.__getattribute__(self, name)\n\n    def __getattr__(self, name):\n        # TODO: Return \"unset\" for a missing flag_* name.\n        raise AttributeError(name)\n\n    def __setattr__(self, name, value):\n        # TODO: Store flag_* values in _flags, not directly on the instance.\n        object.__setattr__(self, name, value)\n\n\nflags = Flags()\nfor _ in range(int(input())):\n    parts = input().split()\n    if parts[0] == \"SET\":\n        setattr(flags, parts[1], parts[2])\n    elif parts[0] == \"GET\":\n        print(getattr(flags, parts[1]))\n    else:\n        print(flags.count)\n",
+      "hints": [
+        "`_flags` là dict đã được tạo trong `__init__`; mỗi flag chỉ cần một key trong đó.",
+        "Nếu flag chưa có, cho `__getattribute__` báo `AttributeError` để Python gọi `__getattr__`."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "6\nSET flag_dark on\nGET flag_dark\nGET flag_beta\nCOUNT\nSET flag_beta off\nCOUNT\n",
+      "public_examples": [
+        {
+          "stdin": "6\nSET flag_dark on\nGET flag_dark\nGET flag_beta\nCOUNT\nSET flag_beta off\nCOUNT\n",
+          "stdout": "on\nunset\n1\n2\n"
+        }
+      ]
+    }
+  ]
+}

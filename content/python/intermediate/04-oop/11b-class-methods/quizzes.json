@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-class-methods-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Trong classmethod `from_text(cls, text)`, `cls` là gì khi gọi `ClockTime.from_text(\"7:05\")`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "String \"7:05\"."
+        },
+        {
+          "id": "b",
+          "text": "Class ClockTime."
+        },
+        {
+          "id": "c",
+          "text": "Instance được tạo trước khi gọi method."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

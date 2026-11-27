@@ -13,6 +13,10 @@
         {
           "stdin": "\n\n0\n",
           "expected_stdout": "[[], []]\n[[0], []]\n"
+        },
+        {
+          "stdin": "0\n15\n20\n",
+          "expected_stdout": "[[0], [15]]\n[[0, 20], [15]]\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Sao chép mỗi list con. Chỉ thêm vào bản thử."
+        "summary": "List comprehension tạo bản sao riêng của từng inner list trước khi thêm score vào `trial[0]`. Vì `teams` và `trial` không còn chia sẻ inner list ấy, bản gốc giữ nguyên còn bản thử có score mới."
       },
       "explanation_en": {
-        "summary": "Copy each inner list. Append only to the trial."
+        "summary": "The comprehension copies each inner list before appending a score to `trial[0]`. Because `teams` and `trial` no longer share that inner list, the original stays unchanged while the trial gains the new score."
       }
     }
   },

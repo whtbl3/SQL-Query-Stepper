@@ -13,6 +13,10 @@
         {
           "stdin": "20\n\n",
           "expected_stdout": "[]\n"
+        },
+        {
+          "stdin": "0\n10 15 20\n",
+          "expected_stdout": "[10, 15, 20]\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Hàm trong nhận score. Trả chính hàm đó từ make_filter."
+        "summary": "`make_filter(minimum)` trả function `passes` vẫn đọc được `minimum` của lần gọi đã tạo nó. `filter` gọi function ấy cho từng score và chỉ giữ các score có `score >= minimum`, rồi `list` gom kết quả để in."
       },
       "explanation_en": {
-        "summary": "The inner function takes score. Return that function from make_filter."
+        "summary": "`make_filter(minimum)` returns a `passes` function that retains access to the creating call’s `minimum`. `filter` invokes it for each score, keeps values with `score >= minimum`, and `list` collects the result for printing."
       }
     }
   },

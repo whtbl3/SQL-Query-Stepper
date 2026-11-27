@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Theme, applyTheme, currentTheme } from "../theme";
 import { BrandLockup } from "./Brand";
+import { untilDate, usePremium } from "./premium/Premium";
 import { type Route, hrefOf } from "./router";
 
 /** Sáng / tối: the choice is remembered; with none, the system's setting decides. */
@@ -108,6 +109,29 @@ function PracticeMenu({ current }: { current: boolean }) {
 
 /** The floating pill bar of the learning screens (spec 042): the wordmark, the two
  *  destinations. Continuing lives on Home and the course page; motion lives with the Stepper. */
+/** Premium in the bar (spec 063): the end date for an account that has it, else the way to
+ *  the plans (where a code is redeemed too). */
+function PremiumLink({ current }: { current: boolean }) {
+  const state = usePremium();
+  if (state && !state.enabled) return null;
+  const label =
+    state?.premium && state.until && !state.always
+      ? `Premium · until ${untilDate(state.until)}`
+      : state?.premium
+        ? "Premium"
+        : "Go Premium";
+  return (
+    <a
+      className="premium-link"
+      href={hrefOf({ name: "pricing" })}
+      aria-current={current ? "page" : undefined}
+      data-premium={state?.premium || undefined}
+    >
+      {label}
+    </a>
+  );
+}
+
 export function LearnBar({
   route,
   signedIn,
@@ -144,6 +168,7 @@ export function LearnBar({
         </a>
         <PracticeMenu current={route.name === "practice"} />
         <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+        <PremiumLink current={route.name === "pricing"} />
         <ThemeToggle />
         {compact && (
           <details
@@ -168,6 +193,7 @@ export function LearnBar({
               <a href={hrefOf({ name: "practice", area: "modeling" })}>Data modeling</a>
               <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
               <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
+              <a href={hrefOf({ name: "pricing" })}>Premium</a>
               <button type="button" onClick={signedIn ? onSignOut : onSignIn}>
                 {signedIn ? "Sign out" : "Sign in"}
               </button>

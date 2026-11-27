@@ -3,11 +3,11 @@ schema_version: 1
 title: "Rẽ nhánh với if, elif, else"
 description: "Chọn đúng một nhánh và đặt ngưỡng theo thứ tự."
 id: python-basic-conditionals
-order: 11
+order: 12
 status: published
-estimated_minutes: 26
+estimated_minutes: 30
 time_breakdown:
-  reading: 10
+  reading: 14
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-comparisons"]
@@ -16,71 +16,137 @@ runtime_target: CPython 3.12
 
 # Rẽ nhánh với if, elif, else
 
-## Một chương trình, nhiều đường đi
-
-Khi chỉ có phép tính và lệnh in, Python thường đi lần lượt từ trên xuống. Nhưng một bảng kết quả không nên chúc mừng mọi người giống nhau. Người đạt mức cao nhận nhãn gold, người đạt mức tiếp theo nhận silver, người còn lại nhận hướng dẫn luyện tập.
-
-Ta đã biết viết điều kiện bằng phép so sánh. Việc còn thiếu là gắn mỗi điều kiện với một nhóm hành động. Câu lệnh `if` mở một nhánh chỉ chạy khi điều kiện được xem là đúng. Dấu hai chấm kết thúc dòng điều kiện; các dòng thụt vào bên dưới thuộc nhánh ấy.
-
-```text
-Điểm >= 20?
-  ├─ đúng ─▶ gold
-  └─ sai ──▶ Điểm >= 15?
-                ├─ đúng ─▶ silver
-                └─ sai ──▶ practice
-```
-
-`elif` nghĩa là kiểm tra thêm một điều kiện khi các nhánh trước chưa được chọn. `else` nhận trường hợp còn lại nên không có biểu thức điều kiện phía sau. Trong một chuỗi `if/elif/else`, Python chọn tối đa một nhánh. Đây là điều cần thiết khi mỗi người chỉ nhận một nhãn.
-
-Thụt dòng biểu thị cấu trúc, không chỉ làm đẹp mã. Khóa học dùng bốn dấu cách cho mỗi mức. Một dòng trở lại mức thụt ngoài nhánh sẽ chạy sau phần lựa chọn, bất kể nhánh nào được chọn, nếu chương trình không bị dừng trước đó.
-
-## Theo dõi một lần chạy
+Comparison tạo Boolean value; **branching** dùng value ấy để quyết định đoạn code nào được chạy. `if` kiểm tra điều kiện đầu. `elif` được xét nếu các nhánh trước chưa được chọn. `else` nhận những trường hợp còn lại. Phần code thuộc một nhánh được **indent** vào bên trong nhánh ấy.
 
 ```python
-score = 22
+score = 15
 if score >= 20:
-    print("gold")
+    label = "gold"
 elif score >= 15:
-    print("silver")
+    label = "silver"
 else:
-    print("practice")
+    label = "practice"
+print(label)
 ```
 
 ```text
+silver
+```
+
+Python kiểm tra từ trên xuống. Với `score = 15`, điều kiện đầu sai; điều kiện thứ hai đúng, nên Python chạy đúng nhánh `silver` rồi bỏ qua `else`.
+
+## Một chuỗi nhánh chọn tối đa một đường
+
+Python kiểm tra `if` trước. Chỉ nếu điều kiện ấy sai, nó mới xét `elif` tiếp theo. Một nhánh đúng khiến Python chạy phần thân của nhánh ấy rồi rời khỏi toàn bộ chuỗi `if`/`elif`/`else`. Vì vậy, một chuỗi như trong ví dụ chỉ gán một label. `else` không có condition riêng: nó nhận mọi trường hợp mà những nhánh phía trên không nhận.
+
+Hai câu `if` đứng độc lập thì khác. Mỗi câu tự kiểm tra condition của nó, nên cả hai phần thân đều có thể chạy. Nếu bạn muốn chọn đúng một trong nhiều nhãn loại trừ nhau, `elif` thể hiện ý định đó rõ hơn. Nếu hai hành động có thể cùng xảy ra, hai câu `if` riêng có thể phù hợp. Nhìn vào cấu trúc nhánh để biết Python sẽ tiếp tục kiểm tra hay dừng sau lần đúng đầu tiên.
+
+## Thứ tự các nhánh có ý nghĩa
+
+Nếu đặt `score >= 15` trước `score >= 20`, một score bằng `25` sẽ dừng ở nhánh đầu và không bao giờ tới nhánh `gold`. Cả hai điều kiện đều đúng với `25`, nhưng `if`/`elif` chỉ chọn nhánh đúng **đầu tiên**.
+
+Hãy thử các value ngay ranh giới: `14`, `15`, `19`, `20`. Mỗi value giúp kiểm tra một đoạn của logic. Bài thực hành dùng đúng ba label trên; trước khi viết, hãy đọc yêu cầu theo thứ tự ưu tiên của các nhánh. Dùng `else` khi không còn điều kiện nào cần hỏi, thay vì viết lại một comparison dài cho mọi trường hợp còn lại.
+
+## Indentation là một phần của cú pháp
+
+Dấu `:` mở đầu một block; những dòng indent phía dưới thuộc block ấy. Khi giảm indent về mức của `if`, bạn đã ra khỏi block. Một dòng `print(label)` đặt ngoài chuỗi nhánh sẽ chạy sau khi nhánh được chọn; nếu đặt bên trong một nhánh, nó chỉ chạy khi nhánh đó đúng. Python không dùng dấu ngoặc nhọn để đánh dấu block nên mức indent phải nhất quán. Khi output xuất hiện nhiều hoặc ít hơn dự đoán, hãy kiểm tra vị trí của dòng `print()` trước.
+
+Condition không nhất thiết phải là comparison. Python có quy tắc **truthiness**: `0`, `""`, `[]`, `{}` và `None` được xem là false trong `if`; số khác 0 và collection không rỗng thường được xem là true. Điều này cho phép `if items:` hỏi list có element hay không. Tuy nhiên, khi cần phân biệt `0` với `None`, hãy viết comparison rõ ràng; một condition chỉ dựa vào truthiness sẽ gom chúng vào cùng nhánh.
+
+## Kiểm tra thứ tự và độ bao phủ
+
+Với các ngưỡng 20 và 15, viết bảng cho 14, 15, 19, 20 và 25. Ghi condition đầu đúng hay sai, rồi condition thứ hai có được xét không. Ở 25, condition đầu đúng, nên nhánh sau không được đọc dù `25 >= 15` cũng đúng. Ở 14, không nhánh nào trước `else` đúng. Bảng nhỏ này chứng minh cả **priority** lẫn **coverage** của chuỗi nhánh.
+
+Khi thêm một trường hợp mới, hỏi nó có bị nhánh rộng hơn ở phía trên bắt mất không. Sắp xếp điều kiện từ chặt hơn đến rộng hơn là một cách thường dùng, nhưng hãy luôn kiểm tra chính logic của bài toán. Đừng tin vào việc output của một ví dụ duy nhất trông hợp lý.
+## Biến thể: kiểm tra cả hai ngưỡng
+
+Thay một score bằng vài value ngay quanh boundary. Một function nhỏ giúp dùng cùng quy tắc cho từng lần thử:
+
+```python
+def label(score):
+    if score >= 20:
+        return "gold"
+    elif score >= 15:
+        return "silver"
+    else:
+        return "practice"
+
+for score in [14, 15, 19, 20]:
+    print(score, label(score))
+```
+
+```text
+14 practice
+15 silver
+19 silver
+20 gold
+```
+
+`14` không qua điều kiện nào; `15` và `19` qua nhánh thứ hai; `20` được nhánh đầu nhận. Dòng `return` kết thúc function, cũng như một nhánh đúng làm Python bỏ qua các `elif` và `else` còn lại trong cùng chuỗi.
+
+## Ba lỗi về đường đi của chương trình
+
+**Đặt ngưỡng rộng trước ngưỡng hẹp.** Code không báo lỗi, nhưng `25` bị nhánh đầu bắt mất:
+
+```python
+score = 25
+if score >= 15:
+    label = "silver"
+elif score >= 20:
+    label = "gold"
+print(label)
+```
+
+```text
+silver
+```
+
+Sửa bằng cách đặt `score >= 20` trước. Với một chuỗi `if`/`elif`, Python dừng ở nhánh đúng đầu tiên; nó không chọn điều kiện “cụ thể nhất” giúp bạn.
+
+**Viết hai `if` khi chỉ muốn một nhãn.** Hai câu `if` độc lập đều có thể chạy:
+
+```python
+score = 25
+if score >= 15:
+    print("silver")
+if score >= 20:
+    print("gold")
+```
+
+```text
+silver
 gold
 ```
 
-Nếu chuyển kiểm tra 15 lên trước, người có 22 sẽ khớp ngay nhánh đầu. Python tiếp tục sau cả khối, nên dòng kiểm tra 20 không có cơ hội sửa hạng. Thứ tự trong mã phải phản ánh thứ tự của quy tắc.
+Nếu hai hành động loại trừ nhau, đổi câu thứ hai thành `elif` và đặt ngưỡng cao trước. Nếu thực sự muốn cả hai thông báo, hai `if` là đúng; hãy chọn theo contract, không theo thói quen viết.
 
-## Hai if độc lập có thể cùng chạy
-
-Giả sử mục đích là ghi nhận mọi điều kiện mà điểm 22 thỏa mãn. Lúc ấy hai `if` độc lập là phù hợp. Ví dụ này giữ cùng ngưỡng của phần xếp hạng nhưng thay cấu trúc lựa chọn, nên kết quả có hai dòng.
+**Không gán value trên mọi đường đi.** Nếu thiếu `else`, một score thấp có thể khiến name chưa tồn tại:
 
 ```python
-score = 22
-if score >= 15:
-    print("passed")
+score = 10
 if score >= 20:
-    print("high score")
+    label = "gold"
+elif score >= 15:
+    label = "silver"
+print(label)
 ```
 
 ```text
-passed
-high score
+NameError: name 'label' is not defined
 ```
 
-Dòng thứ hai không bị bỏ qua vì nhánh thứ nhất đã đúng; chúng không thuộc một chuỗi `if/elif`. Hãy chọn cấu trúc từ yêu cầu “một trong các kết quả” hay “tất cả hành động phù hợp”, thay vì nhìn hai cách viết như những biến thể tương đương.
+Sửa bằng `else: label = "practice"`, hoặc đặt default trước chuỗi nhánh. Hãy vẽ đường đi cho trường hợp không condition nào đúng, không chỉ cho ví dụ đã qua ngưỡng.
 
-## Vì sao xét mức cao trước?
+## Trường hợp biên
 
-Với điểm 22, điều kiện `score >= 20` đúng nên Python in gold và bỏ qua những nhánh còn lại. Nếu đưa `score >= 15` lên trước, 22 cũng thỏa điều kiện đó và sẽ nhận silver. Máy tính không tìm nhánh “cụ thể nhất”; nó chọn nhánh đúng đầu tiên theo thứ tự bạn viết.
+List rỗng, string rỗng, `0` và `None` đều được xem là false trong condition, nhưng chúng không có cùng ý nghĩa. Nếu `0` là score hợp lệ còn `None` là thiếu score, dùng `score is None` để phân biệt. Indentation xác định dòng nào thuộc nhánh; một `print` đặt sau khi giảm indent luôn chạy sau chuỗi nhánh. `else` không nhận condition riêng và chỉ chạy khi mọi nhánh trước sai.
 
-Ta cũng có thể viết nhiều `if` độc lập, nhưng ý nghĩa sẽ khác. Hai `if` kiểm tra `>= 15` và `>= 20` đều có thể chạy với điểm 22. Cách ấy phù hợp khi có hai hành động độc lập, chẳng hạn gửi thông báo và cấp thêm quyền, nhưng không phù hợp quy tắc chỉ chọn một hạng ở đây.
+## Tóm tắt
 
-## Nhìn vào ranh giới để hiểu quy tắc
+- `if`/`elif`/`else` chọn tối đa một nhánh trong cùng chuỗi.
+- Python xét điều kiện từ trên xuống; nhánh đúng đầu tiên thắng.
+- Hai câu `if` độc lập có thể cùng chạy.
+- Dấu `:` và indentation xác định phần thân của nhánh.
+- Kiểm tra boundary và đường đi không nhánh nào đúng để tránh thiếu value.
 
-Điểm 20 đi vào gold, 19 đi vào silver, 15 vẫn là silver và 14 nhận practice. Các con số sát ngưỡng cho thấy rõ quy tắc có đúng ý định không. Bạn không cần hàng trăm dữ liệu để nhận ra nhầm `>` với `>=`.
-
-Nếu không có `else`, trường hợp không thỏa nhánh nào sẽ bỏ qua toàn bộ phần ấy rồi tiếp tục phía dưới. Điều này hợp lệ khi chỉ muốn làm thêm một việc trong một số trường hợp. `else` không phải thành phần bắt buộc của mọi `if`.
-
-Đến đây, chương trình đã chọn được đường đi dựa trên một điều kiện. Khi quy định có thêm yêu cầu như vừa đủ điểm vừa có mặt, ta cần kết hợp nhiều nhận định. Đó là vai trò của `and`, `or` và `not`.
+Bài tiếp theo kết hợp nhiều điều kiện bằng `and`, `or` và `not`.

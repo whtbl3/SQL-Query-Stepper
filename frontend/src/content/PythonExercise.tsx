@@ -1,17 +1,74 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PythonEditor } from "../PythonEditor";
+import { PythonCode } from "../learn/PythonCode";
 import { Inline } from "../learn/bits";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonConsole } from "./PythonConsole";
-import { type PythonGrade, gradePython } from "./adapters";
+import { ResetButton } from "./ResetButton";
+import { Verdict } from "./Verdict";
+import { type PythonGrade, type PythonSolution, getPythonSolution, gradePython } from "./adapters";
 import type { FileLesson, PythonExercise } from "./contract";
-import { type PythonRun, runPythonSession, warmPython } from "./pythonRunner";
+import { type PythonRun, runPython, runPythonSession, warmPython } from "./pythonRunner";
 
 const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
 /** Text that may end without a newline, shown so that the difference is visible. */
 function Shown({ text, empty = "(nothing)" }: { text: string; empty?: string }) {
   return <pre className="python-output">{text === "" ? <em>{empty}</em> : text}</pre>;
+}
+
+/** Output as a judge reads it: no trailing spaces on a line, no blank lines at the end. */
+const tidy = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trimEnd();
+
+/** Run on the example (2026-11-15): the program gets the example's input as Submit gives
+ *  it, nothing to type, and its output sits over the expected one. */
+function ExampleRun({
+  example,
+  run,
+  running,
+}: {
+  example: { stdin: string; stdout: string };
+  run: PythonRun | null;
+  running: boolean;
+}) {
+  const same = run?.status === "ok" && tidy(run.stdout) === tidy(example.stdout);
+  return (
+    <div className="py-example-run python-io">
+      <p className="meta">Input</p>
+      <Shown text={example.stdin} empty="(no input)" />
+      {running && <p className="py-terminal-hint">Running on the example…</p>}
+      {!run && !running && (
+        <p className="py-terminal-hint">Press Run to run your program on this input.</p>
+      )}
+      {run && !running && (
+        <>
+          <p className="meta">Output</p>
+          <Shown text={run.stdout} />
+          {run.stderr && <pre className="python-output python-stderr">{run.stderr}</pre>}
+          <p className="meta">Expected</p>
+          <Shown text={example.stdout} />
+          <p className={`py-example-verdict ${same ? "is-same" : "is-different"}`}>
+            {run.status === "timeout"
+              ? "Stopped after 10 s: an endless loop?"
+              : run.status === "unavailable"
+                ? "Python could not start in this browser."
+                : run.status === "error"
+                  ? "Stopped with an error."
+                  : run.status === "output_limit"
+                    ? "Stopped: the program printed too much."
+                    : same
+                      ? "Matches the expected output. Submit to run the hidden tests."
+                      : "Differs from the expected output."}
+          </p>
+        </>
+      )}
+    </div>
+  );
 }
 
 /** What Submit gave: the verdict, a chip per test, and the chosen test's input and output. */
@@ -104,9 +161,12 @@ export function PythonExerciseRenderer({
   next,
   briefShare = 0.34,
   onResizeBrief,
+  grade: gradeWith,
+  solution: solutionWith,
 }: {
   exercise: PythonExercise;
-  lesson: FileLesson;
+  /** Only its ID and reading language are used: an interview problem passes its own. */
+  lesson: Pick<FileLesson, "id" | "read_in">;
   onSolved?: (exerciseId: string) => void;
   onGraded?: (correct: boolean) => void;
   solved?: boolean;
@@ -114,6 +174,10 @@ export function PythonExerciseRenderer({
   next?: { label: string; go: () => void };
   briefShare?: number;
   onResizeBrief?: (share: number) => void;
+  /** Grades somewhere else than a lesson's exercise (an interview problem). */
+  grade?: (code: string) => Promise<PythonGrade>;
+  /** Fetches the reference program from somewhere else than a lesson's exercise. */
+  solution?: () => Promise<PythonSolution>;
 }) {
   const [code, setCode] = useState(exercise.starter_code);
   const [loading, setLoading] = useState(false);
@@ -122,14 +186,27 @@ export function PythonExerciseRenderer({
   const [checking, setChecking] = useState(false);
   const [grade, setGrade] = useState<PythonGrade | null>(null);
   const [problem, setProblem] = useState("");
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const [answer, setAnswer] = useState<{
+    lessonId: string;
+    exerciseId: string;
+    lang: "vi" | "en";
+    value: PythonSolution;
+  } | null>(null);
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [answerProblem, setAnswerProblem] = useState("");
   // The console: an interactive terminal for Run, and the tests once something is submitted.
   const [tab, setTab] = useState<"console" | "tests">("console");
   // An interactive Run: the lines typed so far, given again each time the program restarts.
   const [typed, setTyped] = useState<string[]>([]);
+  // Run gives the example's input by default; "Custom input" is the interactive terminal.
+  const [custom, setCustom] = useState(false);
+  const [exampleRun, setExampleRun] = useState<PythonRun | null>(null);
   const latest = useRef(code);
   latest.current = code;
   const exerciseRef = useRef<HTMLElement>(null);
   const example = exercise.public_examples[0];
+  const answerLang = lesson.read_in === "en" ? "en" : "vi";
 
   // Python (about 10 MB the first time, then cached) starts loading as the practice opens.
   useEffect(() => {
@@ -144,19 +221,54 @@ export function PythonExerciseRenderer({
     };
   }, [hidden]);
 
+  useEffect(() => {
+    if (
+      !answerOpen ||
+      (answer?.lessonId === lesson.id &&
+        answer.exerciseId === exercise.id &&
+        answer.lang === answerLang)
+    )
+      return;
+    let live = true;
+    setAnswerLoading(true);
+    setAnswerProblem("");
+    (
+      solutionWith?.() ??
+      getPythonSolution({ lessonId: lesson.id, exerciseId: exercise.id, lang: answerLang })
+    )
+      .then((value) => {
+        if (live)
+          setAnswer({ lessonId: lesson.id, exerciseId: exercise.id, lang: answerLang, value });
+      })
+      .catch((error) => {
+        if (live) setAnswerProblem(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        if (live) setAnswerLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [answerOpen, answerLang, answer, lesson.id, exercise.id, solutionWith]);
+
   const edit = (value: string) => {
     latest.current = value;
     setCode(value);
     if (grade?.status !== "correct") setGrade(null);
     setProblem("");
   };
+  const onExample = Boolean(example) && !custom;
   const execute = async (lines: string[] = [], closed = false) => {
     if (running) return;
     setRunning(true);
     setTab("console");
-    setTyped(lines);
     try {
-      setRun(await runPythonSession(code, lines, closed));
+      if (example && !custom) {
+        setExampleRun(await runPython(code, example.stdin));
+      } else {
+        setTyped(lines);
+        setRun(await runPythonSession(code, lines, closed));
+      }
     } finally {
       setRunning(false);
     }
@@ -169,7 +281,9 @@ export function PythonExerciseRenderer({
     setProblem("");
     const sent = code;
     try {
-      const result = await gradePython({ lessonId: lesson.id, exerciseId: exercise.id, code });
+      const result = gradeWith
+        ? await gradeWith(code)
+        : await gradePython({ lessonId: lesson.id, exerciseId: exercise.id, code });
       if (latest.current !== sent) return;
       setGrade(result);
       if (result.status !== "unavailable") onGraded?.(result.status === "correct");
@@ -218,13 +332,18 @@ export function PythonExerciseRenderer({
             <span className="engine-dot" aria-hidden="true" />
             Python 3.12
           </span>
+          {/* Reset sits here, beside the engine, as in every workspace (2026-11-27). */}
+          <ResetButton code={code} starter={exercise.starter_code} onReset={edit} />
         </div>
       </header>
       <div className="exercise-brief">
         <div className="exercise-task-panel">
-          <p className="python-brief">
-            <Inline text={exercise.instructions} />
-          </p>
+          {/* A blank line starts a new paragraph (interview problems have several). */}
+          {exercise.instructions.split(/\n\s*\n/).map((paragraph) => (
+            <p key={paragraph} className="python-brief">
+              <Inline text={paragraph} />
+            </p>
+          ))}
           <div className="python-example">
             <div>
               <p className="meta">Example input</p>
@@ -251,6 +370,46 @@ export function PythonExerciseRenderer({
               ))}
             </div>
           )}
+          <div className="python-answer">
+            <button
+              type="button"
+              className="btn btn-quiet btn-small"
+              aria-expanded={answerOpen}
+              aria-controls={`${exercise.id}-answer`}
+              onClick={() => setAnswerOpen((open) => !open)}
+            >
+              {answerOpen ? "Hide answer" : "Show answer"}
+            </button>
+            <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
+              {answerLoading && <p className="meta">Loading answer…</p>}
+              {answerProblem && (
+                <p className="meta" role="alert">
+                  {answerProblem}
+                </p>
+              )}
+              {answer?.lessonId === lesson.id &&
+                answer.exerciseId === exercise.id &&
+                answer.lang === answerLang && (
+                  // As a SQL exercise shows its answer (.exercise-answer): coloured, usable.
+                  <div className="exercise-answer">
+                    <p className="exercise-answer-head">
+                      <span>Answer</span>
+                      <button
+                        type="button"
+                        className="btn btn-quiet btn-small"
+                        onClick={() => edit(answer.value.code)}
+                      >
+                        Use in editor
+                      </button>
+                    </p>
+                    <PythonCode code={answer.value.code} />
+                    <p className="python-answer-explanation">
+                      <Inline text={answer.value.explanation} />
+                    </p>
+                  </div>
+                )}
+            </div>
+          </div>
         </div>
       </div>
       <div
@@ -290,33 +449,32 @@ export function PythonExerciseRenderer({
           />
           <div className="exercise-toolbar">
             {(grade || problem) && (
-              <output className="exercise-verdict" data-grading-status={status}>
-                <strong>
-                  <span className="exercise-verdict-icon" aria-hidden="true">
-                    <PracticeStatusIcon state={status || "unavailable"} />
-                  </span>
-                  {status === "correct"
-                    ? "PASS"
+              <Verdict
+                status={status}
+                label={
+                  status === "correct"
+                    ? "Passed"
                     : status === "incorrect"
                       ? "Not quite"
-                      : "Unable to grade"}
-                </strong>
-                <span>
-                  {problem || grade?.message}
-                  {status === "incorrect" && " Fix your program and submit again."}
-                </span>
-              </output>
+                      : "Unable to grade"
+                }
+                detail={
+                  // A pass: how many tests, no more; the explanation is in the answer.
+                  status === "correct" ? (
+                    grade?.cases.length ? (
+                      `All ${grade.cases.length} tests passed.`
+                    ) : null
+                  ) : (
+                    <>
+                      {problem || <Inline text={grade?.message ?? ""} />}
+                      {status === "incorrect" && " Fix your program and submit again."}
+                    </>
+                  )
+                }
+              />
             )}
             {status !== "correct" && (
               <>
-                <button
-                  type="button"
-                  className="btn btn-quiet btn-small"
-                  onClick={() => edit(exercise.starter_code)}
-                  disabled={code === exercise.starter_code}
-                >
-                  Reset
-                </button>
                 <button
                   type="button"
                   className="btn btn-small"
@@ -372,13 +530,31 @@ export function PythonExerciseRenderer({
             </span>
           </div>
           {tab === "console" ? (
-            <div className="python-run" data-run-status={run?.status ?? "idle"}>
-              <PythonConsole
-                run={run}
-                running={running}
-                onLine={(line) => void execute([...typed, line], false)}
-                onEnd={() => void execute(typed, true)}
-              />
+            <div
+              className="python-run"
+              data-run-status={(onExample ? exampleRun : run)?.status ?? "idle"}
+            >
+              {example && (
+                <fieldset className="py-input-mode">
+                  <legend className="visually-hidden">Input for Run</legend>
+                  <button type="button" aria-pressed={!custom} onClick={() => setCustom(false)}>
+                    Example input
+                  </button>
+                  <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>
+                    Custom input
+                  </button>
+                </fieldset>
+              )}
+              {onExample && example ? (
+                <ExampleRun example={example} run={exampleRun} running={running} />
+              ) : (
+                <PythonConsole
+                  run={run}
+                  running={running}
+                  onLine={(line) => void execute([...typed, line], false)}
+                  onEnd={() => void execute(typed, true)}
+                />
+              )}
             </div>
           ) : (
             <div className="py-tests" role="tabpanel" aria-label="Tests">

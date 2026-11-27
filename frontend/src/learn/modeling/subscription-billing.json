@@ -484,6 +484,32 @@
         "description": "Store every billing event (subscription_created, plan_changed, invoice_issued, payment_received) as immutable events",
         "tradeoff": "Full audit trail and replayability but requires event replay logic for current-state queries"
       }
+    ],
+    "entities": [
+      "Immutable customer identity with stable ID",
+      "SCD Type 2 table tracking customer profile changes over time",
+      "Available subscription plans with pricing",
+      "Customer-plan linkage with temporal tracking",
+      "Billing records generated from subscriptions",
+      "Payment transactions applied against invoices"
+    ],
+    "relationships": [
+      "Multiple history records per customer",
+      "Each subscription belongs to one customer",
+      "Each subscription references one plan",
+      "Each invoice is generated from one subscription",
+      "Each payment is applied to one invoice"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "History table must have effective_from/effective_to for point-in-time queries",
+      "Storing mutable attributes directly on the customers table instead of a separate history table"
+    ],
+    "bonus": [
+      "Applies SCD Type 2 pattern to subscriptions as well for plan change history",
+      "Includes tax field on invoices for accurate billing",
+      "Tracks payment method (credit card, bank transfer, etc.)"
     ]
   }
 }

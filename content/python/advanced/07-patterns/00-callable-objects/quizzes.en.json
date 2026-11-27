@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-callable-objects-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "What does `callable(label)` returning `True` establish?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The object supports call syntax such as `label(text)`."
+        },
+        {
+          "id": "b",
+          "text": "Every possible argument passed to `label` is valid."
+        },
+        {
+          "id": "c",
+          "text": "`label` is a module-level function defined with `def`."
+        }
+      ]
+    }
+  ]
+}

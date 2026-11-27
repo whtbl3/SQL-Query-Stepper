@@ -486,6 +486,28 @@
         "description": "Use a products table with a vendor_id FK and update attributes on change",
         "tradeoff": "Simpler but loses attribute history and source traceability"
       }
+    ],
+    "entities": [
+      "Product hub with hash key and business keys",
+      "Vendor hub",
+      "Product attributes from vendor A",
+      "Link between products and vendors"
+    ],
+    "relationships": [
+      "Satellite hangs off product hub",
+      "Link references product hub",
+      "Link references vendor hub"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Hubs must not contain descriptive attributes",
+      "All Data Vault tables must include load_date"
+    ],
+    "bonus": [
+      "Includes a hub_category with product-category link",
+      "Has separate satellites per vendor source",
+      "Includes a satellite on hub_vendor for vendor attributes"
     ]
   }
 }

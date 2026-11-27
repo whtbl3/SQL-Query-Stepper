@@ -6,73 +6,170 @@ description: "Explain assignment and trace two names that refer to the same numb
 
 # Names, Values, and Objects
 
-## Keeping a value for later use
+The previous lesson introduced objects of different types. But if we write a value and leave it there, later lines need a way to refer to it. We bind a **name** to an object with `=`:
 
-The introduction showed Python displaying a greeting. A program also needs to reuse information. A score appears on screen, participates in the next calculation, and gets compared with the updated score. Repeating the literal 10 everywhere would require changing every occurrence whenever the score changes.
+Suppose you need to display the same score at several points in a program. Writing `12` in each place seems quick, but when the score changes, you must find every copy. A name lets later lines refer to the current value with the same spelling. The key is to understand how Python binds that name to an object, especially when the name is assigned again.
 
-We need a name for the data. `score = 10` binds the name `score` to an integer object whose value is 10. When an expression uses that name, Python looks up the object it currently refers to. This is the role of a **variable** here. Its name describes what the data means in the program.
+## A model with one arrow
 
-The `=` sign performs assignment. Python evaluates the right side, then binds the name on the left to the result. Thus `score = score + 5` is not an equation asserting that both sides are equal. It asks Python to read the current score, add five, and update the binding.
-
-## Value, type, and identity
-
-For the number 10, the **value** is 10 and the **type** is `int`, meaning integer. **Identity** distinguishes this particular object from other objects. `type(score)` reports its type; `id(score)` returns an integer representing its identity during the current execution. That integer is not a persistent customer or record identifier.
-
-Think of a variable name as a label pointing to data. Two labels can point to one object. Moving one label to a different object does not move the other label with it.
+Picture each name as an arrow pointing to an object. The object has a value and type; the name is a way to find it. Assignment creates or redirects the arrow rather than fixing a type to the name forever:
 
 ```text
-After previous_score = score     After score = score + 5
-previous_score ─┐                previous_score ──▶ [10]
-               ├──▶ [10]
-score ─────────┘                score ───────────▶ [15]
+score ──→ 12 (int)
+score = 15
+score ──→ 15 (int)       12 → separate object
 ```
 
-## Follow one execution
+The middle line of the diagram is an instruction being executed. After it, Python uses `score` to find `15`. The diagram does not say that the object `12` was edited into `15`. With a number that cannot be changed in place, calculation produces a result object and a name can then refer to it.
 
 ```python
-score = 10
-previous_score = score
-score = score + 5
-print("Before:", previous_score)
-print("After:", score)
-```
-
-```text
-Before: 10
-After: 15
-```
-
-Read the second assignment at the moment it runs. The name on the right refers to 10. The new name refers to 10 as well. The addition produces 15 and only score is rebound.
-
-## Two names for the initial score
-
-Assignment happens when execution reaches the statement. This smaller example separates rebinding from arithmetic: both names initially refer to 10, and the final assignment changes only `score`.
-
-```python
-score = 10
-saved = score
-score = 20
+score = 12
 print(score)
-print(saved)
 ```
 
 ```text
-20
-10
+12
 ```
 
-The outputs 20 and 10 show that `saved` is not a shortcut that re-reads `score`. It retains its own binding. Later we distinguish rebinding a name from modifying an object shared by several names.
+Read the first line from right to left: Python creates or obtains the object `12`, then binds the name `score` to it. Here `=` means **assignment**, not comparison. `print(score)` finds the object referred to by `score` and displays its value.
 
-## Following each assignment
+The general syntax is `name = expression`. On the left is the name you want to use; on the right is a value or expression Python must evaluate first. `score = 12` binds a name to an integer object. `next_score = score + 1` first reads `score`, adds one, and only then binds `next_score` to the result. Reversing the two sides in source does not preserve the assignment's meaning.
 
-The first line binds `score` to 10. The second reads that binding and adds `previous_score` as another name for the same object. On the third line, Python evaluates the addition first. Its result is 15, so `score` is rebound to that result. Integers cannot be modified in place; the program does not turn the object 10 into 15.
+## In what order does assignment happen?
 
-The two `print` calls reveal the two values. `"Before:"` and `"After:"` are display labels. Commas separate arguments to `print`, which inserts a space between them by default.
+In `new_score = score + 3`, Python evaluates the expression on the right first. It looks up the object referred to by `score`, performs the addition, and binds `new_score` to the result. If `score` has never been assigned, reading it raises `NameError`; the name on the left receives nothing. The same rule explains `score = score + 1`: the right side reads the old value, then the left side receives the new one.
 
-Assignment does not create a formula that keeps recalculating. If `score` changes again, `previous_score` keeps its old binding until that name is reassigned.
+## Two names can refer to one object
 
-## Choosing readable names
+```python
+score = 12
+previous = score
+score = 15
+print(previous)
+print(score)
+```
 
-`score` explains the purpose of the data. A name such as `x` would work, but readers would have to infer its meaning. Lowercase words separated by underscores, such as `previous_score`, are conventional. Names are case-sensitive, so `score` and `Score` are different names.
+```text
+12
+15
+```
 
-Python does not require a type declaration before this assignment. Nevertheless, every data object has a type, and operations must suit that type. Numbers and strings will make this distinction concrete. First, the next lesson puts this code in a file and runs it.
+After `previous = score`, both names refer to the value `12`. The line `score = 15` binds only `score` to a new object; it does not search for and change every name that once referred to the old one. Binding a name again is called **rebinding**.
+
+| After this line | `score` points to | `previous` points to |
+| --- | ---: | ---: |
+| `score = 12` | `12` | does not exist yet |
+| `previous = score` | `12` | `12` |
+| `score = 15` | `15` | `12` |
+
+The table follows Python from top to bottom. `previous = score` reads the object of `score` *at that moment*. It does not create a formula that keeps following `score`. The final two `print()` calls therefore read different objects.
+
+Mutable objects such as lists add another possibility: rebinding a name differs from modifying the shared object itself. We will try that when studying list copying. For now, trace which object each name refers to after every line, rather than imagining a name as a box containing a value.
+
+## Two variations that make assignment clearer
+
+In the first variation, a name is assigned using its own previous value. Python reads the right side first, so the final line displays a new result:
+
+```python
+level = 2
+level = level + 1
+print(level)
+```
+
+```text
+3
+```
+
+There is no hidden operation meaning “increase the name.” The right side `level + 1` produces the integer 3; the left side binds `level` to that result object. The second variation shows that a name can later point to an object of another type:
+
+```python
+status = 2
+print(type(status))
+status = "ready"
+print(type(status))
+```
+
+```text
+<class 'int'>
+<class 'str'>
+```
+
+Python allows this because each object owns its type. Still, do not change the meaning of a name halfway through if readers may assume `status` is a number on every line. When teaching or reading code, ask *which object does this name point to now?*
+
+With a mutable list, two names may both observe a change inside the same object. That is different from redirecting one name to another object. The list-copying lesson will test both actions in code. Here we use numbers and strings to concentrate on rebinding.
+
+## Reading `print()`
+
+`print()` accepts one or more arguments and displays them. `print(score)` looks up the value through a name. `print("score")` displays the literal word `score`. The quotes determine whether Python performs a lookup. `print(score, previous)` displays both values on one line with a space between them by default. Printing an object does not change it.
+
+```python
+score = 12
+print(score)
+print("score")
+print("Score:", score)
+```
+
+```text
+12
+score
+Score: 12
+```
+
+The middle line prints a literal string. The last line passes two arguments, so `print()` places a space between them. When a value is text, literal text and a name's value can look identical on screen. Read the quotes in source instead of relying only on output.
+
+## Three common mistakes
+
+You read a name before binding it to an object:
+
+```python
+print(ticket_count)
+```
+
+```text
+NameError: name 'ticket_count' is not defined
+```
+
+`print()` must read `ticket_count` immediately, but that name does not yet exist. Put `ticket_count = 12` before `print(ticket_count)`. A misspelled name can cause the same error; Python will not silently guess the name you intended.
+
+You put a literal on the left of an assignment:
+
+```python
+12 = score
+```
+
+```text
+SyntaxError: cannot assign to literal here. Maybe you meant '==' instead of '='?
+```
+
+Assignment needs a valid name on its left; the integer literal `12` cannot receive a new reference. Write `score = 12`. Reading the right side first is an evaluation rule, not advice to reverse the written sides.
+
+You add objects whose types do not support addition together:
+
+```python
+score = 12
+score = score + "3"
+```
+
+```text
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+```
+
+`score` points to an `int`, while `"3"` is a `str`. Python does not quietly turn digits in a string into a number. To add three points, write `score = score + 3`. If you want to join text, you will learn how to build the appropriate string later. The error shows that the current object's type matters more than the appearance of its characters.
+
+## Boundaries of rebinding
+
+A name can point to `0`, an empty string `""`, or `None`. All three are valid objects; assigning one does not delete the name. When you later use the name in an operation, the current object's type still determines the result. An older name such as `previous` retains its reference from the time of assignment; it does not automatically recalculate when another name changes.
+
+## Names help readers understand
+
+Python distinguishes `score` from `Score`. Names usually use lowercase letters and underscores, as in `final_score`. A name that describes its value makes code easier to read later. In the practice task, you will keep an old score, calculate a new one, and print both. Tracing the two names shows which assignment produced a new value.
+
+## Take into the next lesson
+
+- `name = expression` evaluates the right side first and then binds the name on the left to the result object.
+- Two names can refer to one object; rebinding one does not automatically rebind the other.
+- Type belongs to an object, so a name may later refer to an object of another type.
+- `print(name)` looks up an object; `print("name")` displays a string literal.
+- `NameError`, `SyntaxError`, and `TypeError` reveal three distinct confusions: a name, syntax, or an operation.
+
+The next lesson places these lines in a script that runs from start to finish. The order of assignment and `print()` calls will be easier to see in a complete file.

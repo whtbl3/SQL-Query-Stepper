@@ -1,0 +1,16 @@
+{
+ "name": "is_valid",
+ "params": [
+  "brackets"
+ ],
+ "results": [
+  "True",
+  "False",
+  "False",
+  "True",
+  "True",
+  "False",
+  "False",
+  "True"
+ ]
+}

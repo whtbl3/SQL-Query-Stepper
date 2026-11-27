@@ -401,6 +401,32 @@
         "description": "Store like_count and comment_count directly on the posts table, updated via triggers",
         "tradeoff": "Faster reads for feed display but requires careful write-path logic to keep counters accurate"
       }
+    ],
+    "entities": [
+      "Central user entity referenced by all other tables",
+      "User-generated content entries",
+      "Comments on posts by users",
+      "Junction table tracking which users liked which posts",
+      "Self-referencing junction table for user-follows-user relationships"
+    ],
+    "relationships": [
+      "Each post belongs to one user",
+      "Each comment belongs to one post",
+      "Each comment is by one user",
+      "Each like is by one user",
+      "Each like targets one post",
+      "Follow references users for both follower and following"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing like count as a column on posts instead of a separate likes table",
+      "Junction tables should include created_at for temporal queries"
+    ],
+    "bonus": [
+      "Documents unique constraints on (user_id, post_id) for likes and (follower_id, following_id) for follows",
+      "Includes media_url or a separate media table for post attachments",
+      "Includes created_at on likes and follows for time-based analytics"
     ]
   }
 }

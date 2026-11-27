@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-class-methods-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "In the class method `from_text(cls, text)`, what is `cls` when calling `ClockTime.from_text(\"7:05\")`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The string \"7:05\"."
+        },
+        {
+          "id": "b",
+          "text": "The ClockTime class."
+        },
+        {
+          "id": "c",
+          "text": "An instance created before the call."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "This question cannot be graded right now."
+      }
+    }
+  ]
+}

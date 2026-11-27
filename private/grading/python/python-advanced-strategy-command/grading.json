@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-strategy-command",
+  "exercises": {
+    "python-advanced-strategy-command-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "upper\nHello\n",
+          "expected_stdout": "HELLO\n"
+        },
+        {
+          "stdin": "reverse\nHello\n",
+          "expected_stdout": "olleH\n"
+        },
+        {
+          "stdin": "reverse\n\n",
+          "expected_stdout": "\n"
+        },
+        {
+          "stdin": "upper\nMixed Case\n",
+          "expected_stdout": "MIXED CASE\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Input `mode` chọn strategy `Upper` hoặc `Reverse`, còn `TransformCommand` giữ strategy và text cho đến lúc `execute` được gọi. `execute` chuyển việc biến đổi cho `apply` của strategy đã chọn, nên một command object biểu diễn trọn yêu cầu."
+      },
+      "explanation_en": {
+        "summary": "The input `mode` selects `Upper` or `Reverse`, and `TransformCommand` retains that strategy and the text until `execute` is called. `execute` delegates transformation to the chosen strategy’s `apply`, making the command object a complete request."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-strategy-command-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Command đóng gói lời gọi cần thực hiện cùng dữ liệu của lời gọi đó.",
+      "explanation_en": "A Command packages an operation together with the data needed to perform it.",
+      "wrong_option_reasons": {
+        "a": "Strategy được thay bằng object khác, không phải sửa class cũ.",
+        "c": "Command không đòi hỏi một ABC trong ví dụ này."
+      },
+      "wrong_option_reasons_en": {
+        "a": "A strategy is replaced with another object; the old class need not be edited.",
+        "c": "The Command here does not require an ABC."
+      }
+    }
+  }
+}

@@ -399,6 +399,28 @@
         "description": "Store all transactions as immutable events with derived materialized views for balances",
         "tradeoff": "Perfect for audit compliance but requires infrastructure for materialization and event replay"
       }
+    ],
+    "entities": [
+      "Bank customers with KYC information",
+      "Customer accounts of various types",
+      "Financial transactions that generate journal entries",
+      "Individual debit/credit entries tied to transactions and accounts"
+    ],
+    "relationships": [
+      "Each account belongs to one customer",
+      "Each entry belongs to one transaction",
+      "Each entry affects one account"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing account balance as a mutable column instead of deriving from journal entries",
+      "Recording only one side of a transaction instead of both debit and credit entries"
+    ],
+    "bonus": [
+      "Includes a chart of accounts (GL classification) table",
+      "Design supports immutable entries with reversal transactions for corrections",
+      "Transactions include a total amount for quick reporting"
     ]
   }
 }

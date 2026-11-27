@@ -298,6 +298,23 @@
         "description": "Store only local currency and convert via JOIN to exchange_rates at query time",
         "tradeoff": "Avoids storing redundant amounts but makes every report query slower and more complex"
       }
+    ],
+    "entities": [
+      "Extended invoices table with multi-currency support",
+      "Currency reference table",
+      "Daily exchange rate table"
+    ],
+    "relationships": ["Each invoice has one currency", "Rates reference currencies"],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Existing columns must not be removed or renamed",
+      "Must store both local and reporting currency amounts"
+    ],
+    "bonus": [
+      "Invoice stores the exchange_rate_used for audit",
+      "Existing rows default to USD with amount_local = amount",
+      "Exchange rates support multiple types (spot, average)"
     ]
   }
 }

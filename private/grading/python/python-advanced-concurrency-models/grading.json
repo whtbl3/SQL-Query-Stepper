@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-concurrency-models",
+  "exercises": {
+    "python-advanced-concurrency-models-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "io\nblocking\n",
+          "expected_stdout": "thread\n"
+        },
+        {
+          "stdin": "io\nasync\n",
+          "expected_stdout": "asyncio\n"
+        },
+        {
+          "stdin": "cpu\nblocking\n",
+          "expected_stdout": "process\n"
+        },
+        {
+          "stdin": "cpu\nasync\n",
+          "expected_stdout": "process\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "Function kiểm tra CPU-bound trước và chọn `process`, vì nhiều process có thể dùng nhiều core. Với công việc I/O, API async dẫn tới `asyncio`; API blocking còn lại dẫn tới `thread`, nên mọi cặp input có một lựa chọn theo đúng thứ tự điều kiện."
+      },
+      "explanation_en": {
+        "summary": "The function checks CPU-bound work first and selects `process`, which can use multiple cores. For I/O work, an async API selects `asyncio`; the remaining blocking API selects `thread`, giving each input pair one result in condition order."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-concurrency-models-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Shared memory tạo thuận lợi cho threads nhưng cũng đòi hỏi kiểm soát shared state.",
+      "explanation_en": "Shared memory helps threads communicate but also requires care with shared state.",
+      "wrong_option_reasons": {
+        "b": "CPython thông thường có GIL; tốc độ còn tùy workload.",
+        "c": "Processes có memory riêng; chuyển data có chi phí."
+      },
+      "wrong_option_reasons_en": {
+        "b": "A regular CPython build has a GIL; performance depends on the workload.",
+        "c": "Processes have separate memory; transferring data has a cost."
+      }
+    }
+  }
+}

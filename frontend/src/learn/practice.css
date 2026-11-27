@@ -671,6 +671,7 @@
     grid-template-columns: var(--brief) 8px minmax(0, 1fr);
   }
   .mw-body > .exercise-width-split {
+    grid-column: 2;
     grid-row: 1;
   }
   .mw-body:has(> .exercise-width-split) > .mw-brief {
@@ -863,12 +864,6 @@
 }
 .mw-results-head > span:first-child {
   font-weight: 700;
-}
-.mw-results-head strong {
-  color: var(--mw-bad);
-}
-.mw-results-head strong.all {
-  color: var(--mw-ok);
 }
 .mw-results-head em {
   color: var(--mw-muted);

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-callable-objects-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "class NumberedLabel:\n    def __init__(self, prefix: str):\n        self.prefix = prefix\n        self.count = 0\n\n    def __call__(self, text: str) -> str:\n        pass  # TODO\n\nprefix = input()\ncount = int(input())\nlabel = NumberedLabel(prefix)\nfor _ in range(count):\n    print(label(input()))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "tag:\n3\nred\nblue\nred\n",
+      "public_examples": [
+        {
+          "stdin": "tag:\n3\nred\nblue\nred\n",
+          "stdout": "1:tag:red\n2:tag:blue\n3:tag:red\n"
+        }
+      ],
+      "title": "Callable objects",
+      "instructions": "Đọc prefix, số dòng text, rồi từng dòng text. Hoàn thiện `__call__`: mỗi lần gọi tăng `self.count` một đơn vị và trả string dạng `<count>:<prefix><text>`. In một dòng mỗi lần gọi; với 0 dòng text, không in gì. State bắt đầu từ 0.",
+      "hints": [
+        "Tăng `self.count` trước khi tạo string trả về.",
+        "`self.prefix` đã được lưu trong `__init__`."
+      ]
+    }
+  ]
+}

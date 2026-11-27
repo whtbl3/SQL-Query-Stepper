@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-class-methods-ex-01",
+      "type": "python_code",
+      "title": "Instance Methods, Class Methods, and Static Methods",
+      "instructions": "Read one line in hour:minute form containing two integers (for example 7:05). Complete is_valid() to accept hours from 0 through 23 and minutes from 0 through 59. Complete the class method from_text() to split, convert, validate, and return cls(hour, minute); raise ValueError for an out-of-range value. The program prints HH:MM or invalid. Input always has exactly one colon and two integer parts.",
+      "difficulty": "medium",
+      "starter_code": "class ClockTime:\n    def __init__(self, hour, minute):\n        self.hour = hour\n        self.minute = minute\n\n    @staticmethod\n    def is_valid(hour, minute):\n        return False  # TODO\n\n    @classmethod\n    def from_text(cls, text):\n        return cls(0, 0)  # TODO\n\n    def display(self):\n        return f\"{self.hour:02d}:{self.minute:02d}\"\n\n\ntext = input()\ntry:\n    clock = ClockTime.from_text(text)\n    print(clock.display())\nexcept ValueError:\n    print(\"invalid\")\n",
+      "hints": [
+        "is_valid() only needs its two explicit arguments.",
+        "In from_text(), use cls(...) to create an instance after validation."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "7:05\n",
+      "public_examples": [
+        {
+          "stdin": "7:05\n",
+          "stdout": "07:05\n"
+        }
+      ]
+    }
+  ]
+}

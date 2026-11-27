@@ -1,0 +1,13 @@
+{
+ "name": "group_anagrams",
+ "params": [
+  "words"
+ ],
+ "results": [
+  "[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]",
+  "[['a']]",
+  "[['abc', 'bca', 'cab'], ['xyz', 'zyx']]",
+  "[['dog', 'god', 'dog']]",
+  "[['one'], ['two'], ['three']]"
+ ]
+}

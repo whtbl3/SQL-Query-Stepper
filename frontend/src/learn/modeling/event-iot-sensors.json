@@ -391,6 +391,27 @@
         "description": "Create separate tables for temperature_readings, humidity_readings, etc.",
         "tradeoff": "Stronger typing and optimized queries per type but fragments the schema and complicates cross-type analysis"
       }
+    ],
+    "entities": [
+      "Physical buildings being monitored",
+      "Floors, rooms, or zones within buildings",
+      "IoT sensors with type and location",
+      "Time-series sensor data points"
+    ],
+    "relationships": [
+      "Each zone belongs to one building",
+      "Each sensor is in one zone",
+      "Each reading is from one sensor"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing the latest reading on the sensors table instead of querying readings"
+    ],
+    "bonus": [
+      "Includes an alert_rules table with threshold definitions",
+      "Includes an alerts table linking readings to rule violations",
+      "Sensor readings include unit of measure for multi-type support"
     ]
   }
 }

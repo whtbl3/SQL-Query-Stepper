@@ -31,7 +31,9 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
   await expect(cards.first()).toContainText("E-Commerce Star Schema");
 
-  // Spec 052: an exercise has a page of its own, its brief beside its schema draft.
+  // Spec 052: an exercise has a page of its own, its brief beside its schema draft. Modeling
+  // is Premium (spec 063): the shared account, which always has it, opens it.
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await cards.first().click();
   await expect(page).toHaveURL(/#\/practice\/modeling\/ecommerce-star$/);
   // The brief and its title are in English unless VI is picked.
@@ -84,6 +86,12 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   const facts = work.locator(".modeling-report li", { hasText: "fact_orders" }).first();
   await expect(facts).toContainText("Missing");
   await expect(facts).toContainText("quantity");
+  // The report reads in the brief's language and follows the switch without a new check.
+  const lang = page.getByRole("group", { name: "Language of the brief" });
+  await lang.getByRole("button", { name: "EN" }).click();
+  await expect(facts).toContainText("Central fact table recording order line items");
+  await lang.getByRole("button", { name: "VI" }).click();
+  await expect(facts).toContainText("Fact table trung tâm ghi các dòng đơn hàng");
 
   // The draft is kept in this browser.
   await page.reload();
@@ -127,7 +135,10 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await expect(page.locator(".iv-language")).toHaveCount(0);
   await page.reload();
   await expect(editor).toHaveText(sql);
+  // Run checks the example case, as LeetCode's Run; the whole result is one click away.
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();
+  await expect(page.locator(".iv-cases .result-count")).toHaveText("1/1 passed");
+  await page.getByRole("button", { name: "Your result", exact: true }).click();
   await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
   await page
     .getByRole("link", { name: /Library/ })
@@ -143,4 +154,15 @@ test("Interview: a missing problem and the small-screen layout", async ({ page }
   await page.goto("/#/practice/interviews/second-salary");
   await expect(page.locator(".iv-unit .cm-content")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
+
+test("A modeling exercise opened directly shows its brief beside the diagram", async ({ page }) => {
+  // Regression (2026-11-13): opened without a lesson first, the page lacked the lessons' CSS
+  // for the resize bar, which then took the brief's column and left the brief 8px wide.
+  // Modeling is Premium (spec 063): the shared account has it.
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
+  await page.goto("/#/practice/modeling/ecommerce-star");
+  const brief = page.locator(".mw-brief");
+  await expect(brief).toContainText("star schema");
+  expect((await brief.boundingBox())?.width ?? 0).toBeGreaterThan(250);
 });

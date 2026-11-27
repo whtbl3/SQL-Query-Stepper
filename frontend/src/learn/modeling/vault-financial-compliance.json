@@ -581,6 +581,30 @@
         "description": "Skip satellites and store all attributes in a single raw staging layer",
         "tradeoff": "Loses the separation of concerns and change tracking that satellites provide"
       }
+    ],
+    "entities": [
+      "Customer hub with hash key and source business keys",
+      "Account hub",
+      "Transaction hub",
+      "Link between customers and accounts",
+      "Link between transactions and accounts"
+    ],
+    "relationships": [
+      "Link references customer hub",
+      "Link references account hub",
+      "Link references transaction hub",
+      "Link references account hub"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Hubs must not contain descriptive attributes",
+      "Data Vault records must be append-only for audit compliance"
+    ],
+    "bonus": [
+      "Includes a same-as link for cross-system customer identity resolution",
+      "Has separate customer satellites per source system",
+      "Includes a satellite on hub_transaction for transaction details"
     ]
   }
 }

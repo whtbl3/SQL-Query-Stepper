@@ -453,6 +453,30 @@
         "description": "Add a separate fact table for conversion paths that captures the sequence of touchpoints leading to each conversion",
         "tradeoff": "Enables multi-touch attribution models but significantly increases data volume and query complexity"
       }
+    ],
+    "entities": [
+      "Daily ad-level performance metrics",
+      "Campaign hierarchy with budget information",
+      "Advertising channels (Google, Facebook, etc.)",
+      "Advertiser/client entities",
+      "Date dimension for time-based analysis"
+    ],
+    "relationships": [
+      "Each ad performance row references one campaign",
+      "Each row is for one day",
+      "Each campaign runs on one channel",
+      "Each campaign belongs to one advertiser"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Spend and revenue should be separate measures, not a single profit column",
+      "Campaign hierarchy (advertiser → campaign → channel) should be modeled with foreign keys"
+    ],
+    "bonus": [
+      "Includes an audience/segment dimension for targeting analysis",
+      "Includes attributed revenue alongside spend for ROAS calculation",
+      "Campaigns include daily_budget for utilization analysis"
     ]
   }
 }

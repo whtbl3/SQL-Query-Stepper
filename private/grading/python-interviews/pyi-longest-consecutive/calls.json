@@ -1,0 +1,15 @@
+{
+ "name": "longest_consecutive",
+ "params": [
+  "nums"
+ ],
+ "results": [
+  "4",
+  "9",
+  "0",
+  "1",
+  "3",
+  "3",
+  "4"
+ ]
+}

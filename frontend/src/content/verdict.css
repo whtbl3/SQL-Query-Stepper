@@ -1,0 +1,76 @@
+/* ---------- A grade (content/Verdict.tsx), one look on every page ----------
+   A tinted badge, the mark in a filled circle and the word centred on one line; the reason,
+   if any, beside it in the text's colour, at most two lines. */
+.exercise-verdict {
+  --v: var(--level-advanced);
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.exercise-verdict[data-grading-status="correct"] {
+  --v: var(--color-success);
+}
+.exercise-verdict[data-grading-status="incorrect"] {
+  --v: var(--color-error);
+}
+.exercise-verdict-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 4px;
+  border: 1px solid color-mix(in srgb, var(--v) 32%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v) 12%, transparent);
+  color: var(--v);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.exercise-verdict-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--v);
+  color: var(--color-bg);
+}
+.exercise-verdict-icon .practice-status-icon {
+  display: block;
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+.exercise-verdict-detail {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* On an editor's bar: it takes the room left of the buttons. */
+.exercise-toolbar .exercise-verdict {
+  flex: 1;
+}
+.exercise-toolbar .exercise-verdict + .btn {
+  margin-left: var(--space-xs);
+}
+@media (max-width: 640px) {
+  .exercise-toolbar .exercise-verdict {
+    flex-basis: 100%;
+  }
+}

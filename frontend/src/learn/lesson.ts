@@ -1,5 +1,5 @@
 import LESSON_META from "virtual:lesson-meta";
-import { resolveContent } from "../content/index";
+import { PremiumRequired, resolveContent } from "../content/index";
 import type { StepId, Unit } from "./curriculum";
 import { FIXTURES } from "./fixtures";
 
@@ -126,9 +126,13 @@ export interface Content {
 
 // Each lesson file is its own chunk, fetched when the lesson is opened; META (a small summary,
 // made at build time) answers "is it written" for every unit without them.
-const loaders = import.meta.glob<Content>("./lessons/*.json", {
-  import: "default",
-});
+// Intermediate and Advanced are Premium (spec 063, content/access.yaml): left out of the
+// build and fetched from the API by an account with Premium. The build's Premium check
+// (python -m sqlstepper.access --check-dist) fails if this and access.yaml ever disagree.
+const loaders = import.meta.glob<Content>(
+  ["./lessons/*.json", "!./lessons/intermediate-*.json", "!./lessons/advanced-*.json"],
+  { import: "default" },
+);
 
 interface Meta {
   file: string;
@@ -187,7 +191,14 @@ export async function loadContent(unitId: string): Promise<Content | undefined> 
   if (fixture) return fixture;
   const meta = META[unitId];
   if (!meta || meta.legacy) return undefined;
-  return loaders[`./lessons/${meta.file}`]?.();
+  const bundled = loaders[`./lessons/${meta.file}`];
+  if (bundled) return bundled();
+  const response = await fetch(`/api/premium/legacy/${encodeURIComponent(unitId)}`, {
+    credentials: "same-origin",
+  });
+  if (response.status === 402) throw new PremiumRequired();
+  if (!response.ok) return undefined;
+  return (await response.json()) as Content;
 }
 
 /** Whether a step of a unit has been written. */

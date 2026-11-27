@@ -3,11 +3,11 @@ schema_version: 1
 title: "Truyền hàm và tạo closure"
 description: "Tạo một bộ lọc ghi nhớ ngưỡng đã chọn."
 id: python-advanced-closures
-order: 10
+order: 14
 status: published
-estimated_minutes: 30
+estimated_minutes: 33
 time_breakdown:
-  reading: 12
+  reading: 15
   practice: 13
   quiz: 5
 prerequisites: ["python-advanced-text-bytes"]
@@ -16,55 +16,23 @@ runtime_target: CPython 3.12
 
 # Truyền hàm và tạo closure
 
-## Khi cùng một quy tắc cần nhiều cấu hình
+## Truyền function mà chưa gọi nó
 
-Bạn muốn lọc người đạt 15 điểm trong một báo cáo và đạt 20 điểm trong báo cáo khác. Có thể viết hai hàm gần giống nhau, nhưng điểm khác biệt chỉ là ngưỡng. Ta muốn tạo những hàm cùng cách làm nhưng giữ cấu hình riêng.
+Trong Python, function là object. Bạn có thể đặt tên khác cho nó, giữ nó trong một collection hoặc truyền nó vào một function khác. `transform` là object function; `transform(...)` là lời gọi tạo ra một kết quả. Dấu ngoặc làm nên khác biệt.
 
-Trong Python, hàm cũng là đối tượng. Một tên có thể tham chiếu hàm, hàm có thể được truyền vào nơi khác hoặc được trả về từ một hàm. Không có dấu ngoặc gọi thì ta đang chuyển chính hàm; có dấu ngoặc thì ta yêu cầu thực hiện nó.
+Một function được định nghĩa bên trong function khác có thể tiếp tục dùng name từ lần gọi bên ngoài, ngay cả khi function bên ngoài đã kết thúc. Function bên trong cùng những name nó giữ được tạo thành một **closure**.
 
-`make_filter(minimum)` định nghĩa hàm `passes` bên trong rồi trả về hàm ấy. `passes` dùng biến `minimum` từ phạm vi bao ngoài. Khi hàm trong còn dùng liên kết đó sau lúc hàm ngoài kết thúc, ta có một **closure**.
-
-```text
-make_filter(15)
-     ↓
-hàm passes ── giữ liên kết tới minimum = 15
-     ↓ được gọi với từng score
-trả score >= minimum
-```
-
-Closure giúp đóng gói một lượng cấu hình nhỏ cùng hành vi. Nó không đòi hỏi lớp riêng khi công việc chỉ cần một hàm đã được cấu hình.
-
-## Theo dõi một lần chạy
+## Một value được giữ lại
 
 ```python
-def make_filter(minimum):
-    def passes(score):
+def make_filter(minimum: int):
+    def accepted(score: int) -> bool:
         return score >= minimum
-    return passes
+    return accepted
 
-print(list(filter(make_filter(15), [10, 15, 20])))
-```
-
-```text
-[15, 20]
-```
-
-Lời gọi make_filter(15) tạo hàm passes có thể đọc minimum của lần gọi đó. filter lần lượt đưa 10, 15 và 20 vào passes. Chỉ hai lần cuối cho True.
-
-## Mỗi lời gọi hàm tạo giữ một cấu hình riêng
-
-Ta giữ hai bộ lọc rồi đưa cùng điểm 17 vào cả hai. Sự khác biệt không đến từ mã hàm trong, vì chúng có cùng cách so sánh, mà từ ngưỡng thuộc từng lần gọi hàm tạo.
-
-```python
-def make_filter(minimum):
-    def passes(score):
-        return score >= minimum
-    return passes
-
-basic = make_filter(15)
-advanced = make_filter(20)
-print(basic(17))
-print(advanced(17))
+passes = make_filter(70)
+print(passes(75))
+print(passes(60))
 ```
 
 ```text
@@ -72,18 +40,116 @@ True
 False
 ```
 
-Kết quả đúng ở bộ lọc 15 và sai ở bộ lọc 20. Không có biến ngưỡng toàn cục bị sửa qua lại giữa hai lần gọi. Khi cấu hình nhỏ và hành vi là một phép kiểm tra, closure cung cấp một đơn vị gọn nhưng vẫn có đầu vào và kết quả rõ ràng.
+`make_filter(70)` trả về function `accepted`, không gọi nó. Sau khi `make_filter` kết thúc, `accepted` vẫn đọc được `minimum` của lần gọi ấy. Gọi `make_filter(90)` sẽ tạo một closure khác với value riêng.
 
-## Đọc biểu thức từ trong ra ngoài
+## Name được giữ ở đâu?
 
-`make_filter(15)` trả một hàm nhận một điểm. `filter` dùng hàm ấy để quyết định giữ từng mục trong `[10, 15, 20]`. Nó trả một iterator, nên `list(...)` trong ví dụ tiêu thụ kết quả để hiển thị `[15, 20]`. `filter` không thay đổi danh sách nguồn.
+Khi `make_filter(70)` chạy, Python tạo scope cho lần gọi ấy và gắn `minimum` với `70`. Function `accepted` được tạo trong scope đó rồi trả ra ngoài. Dù lời gọi `make_filter` đã kết thúc, function được trả vẫn có đường truy cập tới name `minimum` mà nó cần. Đó là lý do `passes(75)` còn so được với `70`. Nếu gọi `make_filter(90)`, một scope mới được tạo; hai closure không dùng chung `minimum` của nhau.
 
-Có thể giữ hàm bằng tên `passes_basic = make_filter(15)` rồi gọi nhiều lần. Một lần gọi khác `make_filter(20)` có phạm vi riêng cho ngưỡng khác. Việc trả hàm không có nghĩa là chép toàn bộ khung làm việc thành văn bản; Python giữ những liên kết cần thiết để hàm hoạt động.
+Điểm tinh tế là closure giữ **binding**, không phải luôn chụp value tại lúc định nghĩa. Nếu một function bên ngoài thay đổi name ấy trước khi function bên trong chạy, function bên trong có thể thấy value mới. Trong vòng `for` tạo nhiều function, các function được định nghĩa trong cùng scope có thể cùng nhìn name loop sau khi loop kết thúc. Khi cần một value riêng cho từng function, hãy tạo một scope qua factory function hoặc cố ý bind bằng default argument. Đừng dùng default argument như một mẹo thuộc lòng; hãy giải thích nó tạo một binding tại thời điểm định nghĩa.
 
-## Closure giữ liên kết, không luôn chụp giá trị ngay lúc tạo
+## Closure giữ name, nên phải chú ý lúc value đổi
 
-Nếu nhiều hàm được tạo trong cùng một vòng lặp và cùng tham chiếu một biến vòng lặp, chúng có thể đọc giá trị cuối của biến khi được gọi sau đó. Đây là hiện tượng thường được gọi là late binding. Khi cần mỗi hàm giữ cấu hình riêng, một hàm tạo với tham số như ví dụ giúp tạo các phạm vi riêng rõ ràng.
+Closure không đơn giản chụp một bản sao của value tại dòng `def`. Nó tham chiếu tới name trong scope bao quanh. Điều này quan trọng khi tạo nhiều function trong loop: nếu cùng giữ một name đang thay đổi, các function có thể cùng thấy value cuối cùng. Khi cần mỗi function giữ một value riêng, hãy tạo một scope mới cho mỗi lần hoặc truyền value qua parameter mặc định có chủ đích.
 
-`nonlocal` cho phép gán lại tên trong một phạm vi hàm bao ngoài, khác `global` hướng tới mô-đun. Nó hữu ích khi closure cần trạng thái thay đổi, nhưng cũng làm các lời gọi phụ thuộc lịch sử. Nếu trạng thái có nhiều phần và nhiều thao tác, một lớp có thể dễ đọc và kiểm thử hơn.
+Closure hợp với một hành vi ngắn và ít state. Nếu state lớn, cần nhiều method hoặc cần nhìn trực tiếp các attribute, một callable object có `__call__` có thể dễ đọc hơn. Bài về decorator tiếp theo dùng closure để bọc một function khác.
 
-Bài decorator sẽ dùng khả năng nhận hàm và trả hàm để thêm hành vi quanh một lời gọi. Closure là nền tảng giúp hàm bọc nhớ hàm gốc mà nó cần chuyển tiếp đến.
+## Function object và lời gọi function
+
+Khi viết `predicate = make_filter(70)`, phần bên phải **gọi** factory và trả về một function object; `predicate` giữ object ấy. Khi viết `predicate(75)`, ta mới gọi function được giữ. Nếu truyền `predicate(75)` vào một function mong chờ callback, ta đang truyền Boolean kết quả thay vì truyền callback. Nhìn dấu ngoặc ở đúng chỗ là cách đơn giản nhất để phân biệt việc truyền hành vi với thực hiện hành vi.
+
+Function object cũng có identity. Hai lần gọi `make_filter(70)` tạo hai function object khác nhau dù chúng có thể trả cùng kết quả với mọi score. Điều này giúp mỗi closure có state hoặc cấu hình riêng. Nó cũng có nghĩa không nên dùng identity của callback để suy ra hai callback “làm cùng việc” nếu chúng được tạo ở hai lần gọi khác nhau.
+
+## Khi closure bắt đầu khó đọc
+
+Một closure có thể giữ state mutable và dùng `nonlocal` để cập nhật binding ở scope ngoài. Điều đó hữu ích cho counter nhỏ, nhưng nếu phải theo dõi nhiều biến, reset, inspect và serialize state, một class thường rõ hơn. Class đặt state thành instance attributes và cho phép nhiều method có tên. Closure hợp với một hành vi ngắn được cấu hình lúc tạo, như bộ lọc ngưỡng trong bài.
+
+Tự kiểm tra: `low = make_filter(50)` và `high = make_filter(90)` khi cùng nhận `75` lần lượt trả `True` và `False`. Mỗi closure đọc binding `minimum` của lần gọi đã tạo ra nó, không đọc một biến global dùng chung.
+## Biến thể: hai cấu hình độc lập
+
+Mỗi lần gọi factory tạo binding riêng cho `minimum`:
+
+```python
+def make_filter(minimum):
+    def accepted(score):
+        return score >= minimum
+    return accepted
+
+low = make_filter(50)
+high = make_filter(90)
+print(low(75), high(75))
+```
+
+```text
+True False
+```
+
+`low` và `high` dùng cùng code của `accepted`, nhưng mỗi function object giữ scope của lần tạo nó. Đây là cách cấu hình một behavior ngắn mà không cần truyền threshold lại ở mỗi lần kiểm tra.
+
+## Ba lỗi về thời điểm và binding
+
+**Gọi callback quá sớm.** `make_filter(70)` trả function; thêm `(75)` ngay sẽ gọi nó và cho Boolean:
+
+```python
+def make_filter(minimum):
+    def accepted(score):
+        return score >= minimum
+    return accepted
+
+callback = make_filter(70)(75)
+print(callback(80))
+```
+
+```text
+TypeError: 'bool' object is not callable
+```
+
+Nếu nơi nhận cần callback, truyền `make_filter(70)` chưa gọi tiếp. `callback` khi ấy là function; nó chỉ được gọi lúc có score cần kiểm tra.
+
+**Tưởng loop variable được chụp riêng ở mỗi lượt.** Các function dưới đây cùng đọc `limit` khi được gọi, sau khi loop kết thúc:
+
+```python
+checks = []
+for limit in range(3):
+    checks.append(lambda value: value >= limit)
+print([check(1) for check in checks])
+```
+
+```text
+[False, False, False]
+```
+
+Tất cả thấy `limit == 2`. Nếu cần ba ngưỡng `0`, `1`, `2`, tạo scope mới bằng factory như `make_filter(limit)` trong mỗi lượt. Code không raise lỗi, nhưng result sai với điều người viết dễ ngầm mong.
+
+**Gán lại name ngoài mà thiếu `nonlocal`.** Khi có phép gán trong inner function, Python xem name là local ở đó:
+
+```python
+def counter():
+    count = 0
+    def next_count():
+        count = count + 1
+        return count
+    return next_count
+
+print(counter()())
+```
+
+```text
+UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+```
+
+Sửa bằng `nonlocal count` ở đầu `next_count`. Nó nói rõ phép gán cập nhật binding trong scope bao quanh, không tạo local name mới. Với state nhiều field, class có attributes có thể rõ hơn.
+
+## Trường hợp biên và giới hạn
+
+Closure giữ reference tới object được bind, không tự copy object mutable. Nếu một list được giữ và caller còn sửa list ấy, behavior của closure có thể đổi. Với threshold là integer, value immutable nên trường hợp này đơn giản hơn. Hai closure tạo từ hai lời gọi riêng có thể cho cùng output nhưng không phải cùng function object. Khi callback cần inspect hoặc reset nhiều state, class với `__call__` có thể hợp lý hơn. Khi chỉ cần một predicate ngắn với một threshold cố định, closure giữ code gần chỗ cấu hình.
+
+## Tóm tắt
+
+- Function là object có thể giữ trong name, truyền đi và gọi sau.
+- Closure giữ quyền truy cập tới binding trong scope tạo ra nó.
+- Hai lần gọi factory tạo hai closure với state riêng.
+- Loop variable có thể được đọc muộn, khiến nhiều closure thấy value cuối.
+- Dùng `nonlocal` khi inner function cần gán lại binding ngoài.
+
+Bài sau dùng closure để tạo decorator bọc một function và giữ đúng arguments, return value cùng metadata.

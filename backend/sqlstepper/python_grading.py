@@ -1,7 +1,6 @@
-"""Server-only grading of the Python course (spec 061): a program is run on the exercise's
-private cases in the sandbox; a quiz question is graded like an SQL lesson's. Hidden cases,
-reference solutions and quiz keys never leave the server; for a hidden case the learner is
-told only whether it passed and how it failed, never its input or expected output."""
+"""Server grading of the Python course: submitted programs run on private cases in the
+sandbox. The public index and grade response omit answers; a separate explicit request
+reveals one reference program and its explanation. Hidden cases and quiz keys stay private."""
 
 import functools
 import json
@@ -194,3 +193,27 @@ def grade_program(
 def reference_code(lesson_id: str, key: GradingFile, exercise_id: str) -> str:
     entry = key.exercises[exercise_id]
     return (GRADING_DIR / lesson_id / entry.reference_file).read_text(encoding="utf-8")
+
+
+def program_solution(
+    index: dict,
+    keys: dict[str, GradingFile],
+    lesson_id: str,
+    exercise_id: str,
+    lang: str = "vi",
+) -> dict[str, str]:
+    """Return one worked answer on request, without exposing tests or quiz keys."""
+    lesson = next((item for item in index["lessons"] if item["id"] == lesson_id), None)
+    if not lesson or lesson["status"] != "published":
+        raise GradingError("LESSON_NOT_FOUND", "Lesson not found.", 404)
+    if not any(item["id"] == exercise_id for item in lesson["exercises"]):
+        raise GradingError("EXERCISE_NOT_FOUND", "Exercise not found.", 404)
+    key = keys.get(lesson_id)
+    entry = key.exercises.get(exercise_id) if key else None
+    if not entry:
+        raise GradingError("GRADING_DATA_INVALID", "The Python grading data is not valid.", 503)
+    explanation = entry.explanation_en if lang == "en" else entry.explanation
+    return {
+        "code": reference_code(lesson_id, key, exercise_id),
+        "explanation": explanation.summary,
+    }

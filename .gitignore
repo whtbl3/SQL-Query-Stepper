@@ -26,9 +26,10 @@ docs/media/video/
 # A signed-in browser state for the browser tests (spec 043)
 frontend/e2e/.auth.json
 
-# Native Chalkline PostgreSQL cluster and server log
-/.local/sales-orders-postgres/
-/.local/interview-sources/
+# Everything under .local is this machine's own (2026-11-26): the PostgreSQL cluster, the
+# interview sources and their database (reader password), the dataframe sandbox packages,
+# the accounts database and imports. Never in the repo.
+/.local/
 
 # Review bundles, imports and local tool folders: kept on this machine, not in the repo.
 /*.zip

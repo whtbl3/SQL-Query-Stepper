@@ -5,9 +5,9 @@
   "title_en": "Asynchronous Programming",
   "description": "Chạy coroutine, quản lý nhóm tác vụ và giới hạn thời gian chờ.",
   "description_en": "Run coroutines, manage task groups, and bound wait time.",
-  "order": 5,
+  "order": 8,
   "prerequisites": [
-    "python-advanced-decorators"
+    "python-advanced-concurrency-models"
   ],
   "lessons": [
     "12-coroutines",

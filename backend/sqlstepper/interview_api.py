@@ -1,14 +1,10 @@
 """Original interview practice: isolated, resource-bounded read-only DuckDB queries."""
 
-import datetime as dt
-import decimal
 import json
-import math
 import os
 import re
 import threading
 import time
-from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,6 +17,15 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 from starlette.concurrency import run_in_threadpool
 
+from . import (
+    access,
+    interview_engines,
+    interview_pg,
+    pg_formats,  # noqa: F401  (PostgreSQL month and day names in TO_CHAR)
+    premium_api,
+)
+from .interview_engines import ENGINES, cell, matches, value_key  # noqa: F401
+
 router = APIRouter(prefix="/api/interviews", tags=["interviews"])
 CATALOG = Path(__file__).resolve().parents[2] / "datasets/interview_cases/catalog.json"
 # Personal study copies of third-party questions (scripts/build_local_interview_sources.py).
@@ -28,7 +33,12 @@ CATALOG = Path(__file__).resolve().parents[2] / "datasets/interview_cases/catalo
 LOCAL_CASES = Path(__file__).resolve().parents[2] / ".local/interview-sources/cases.json"
 # The owner's own problem set (scripts/build_practice_interview_sources.py), also git ignored.
 LOCAL_PRACTICE = Path(__file__).resolve().parents[2] / ".local/interview-sources/practice.json"
-PRIVATE = frozenset({"solution", "explanation", "explanation_blocks", "hidden_tests"})
+# The structured brief of each problem (what to return, column by column, and the rules), kept
+# apart from the generated case files so rebuilding them does not lose it (2026-11-26).
+BRIEFS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/briefs.json"
+PRIVATE = frozenset(
+    {"solution", "explanation", "explanation_blocks", "hidden_tests", "reference_tests"}
+)
 SLOTS = threading.BoundedSemaphore(4)
 # A run waits this long for a free slot before "busy" (2026-11-12: a class at once).
 QUEUE_SECONDS = 5
@@ -83,7 +93,7 @@ FUNCTIONS = frozenset(
 
 
 @lru_cache(maxsize=4)
-def load(local_stamps):
+def load(local_stamps, briefs_stamp=None, expected_stamp=None):
     data = json.loads(CATALOG.read_text())
     for path, stamp in local_stamps:
         if stamp is None:
@@ -91,6 +101,42 @@ def load(local_stamps):
         local = json.loads(Path(path).read_text(encoding="utf-8"))["cases"]
         taken = {case["id"] for case in data["cases"]}
         data["cases"] = data["cases"] + [case for case in local if case["id"] not in taken]
+    if briefs_stamp is not None:
+        briefs = json.loads(BRIEFS.read_text(encoding="utf-8"))["briefs"]
+        data["cases"] = [
+            {**case, "brief": briefs[case["id"]]} if case["id"] in briefs else case
+            for case in data["cases"]
+        ]
+    if expected_stamp is not None:
+        # The reference answers' outputs (interview_pg.setup): what every engine is graded on.
+        outputs = json.loads(interview_pg.EXPECTED.read_text(encoding="utf-8"))["cases"]
+
+        def current(case):
+            found = outputs.get(case["id"])
+            # Outputs of another answer or other rows (the case files changed after
+            # interviews-init) do not apply: the problem keeps its own expected rows.
+            if found and found.get("fingerprint") == interview_engines.fingerprint(
+                case, data["tables"]
+            ):
+                return found
+            return None
+
+        merged = []
+        for case in data["cases"]:
+            found = current(case)
+            merged.append(
+                {
+                    **case,
+                    "expected": found["sample"],
+                    "gradable": found["gradable"],
+                    "runnable": True,
+                    "reference_engine": found["engine"],
+                    "reference_tests": found["tests"],
+                }
+                if found
+                else case
+            )
+        data["cases"] = merged
     return data
 
 
@@ -102,7 +148,14 @@ def catalog():
             stamps.append((str(path), path.stat().st_mtime_ns if enabled else None))
         except OSError:
             stamps.append((str(path), None))
-    return load(tuple(stamps))
+
+    def stamp(path):
+        try:
+            return path.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    return load(tuple(stamps), stamp(BRIEFS), stamp(interview_pg.EXPECTED))
 
 
 def problem(case_id):
@@ -176,25 +229,17 @@ def compile_query(sql, allowed, local=False):
             continue
     if statements is None:
         raise syntax_error(sql, failure)
-    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
+    # A trailing `;` followed by a comment reads as an empty statement of its own.
+    statements = [
+        item for item in statements if item is not None and not isinstance(item, exp.Semicolon)
+    ]
+    if len(statements) != 1:
         raise HTTPException(400, "Run one read-only SELECT query")
-    tree = statements[0]
-    if any(
-        isinstance(
-            node, (exp.Into, exp.Insert, exp.Update, exp.Delete, exp.Create, exp.Drop, exp.Command)
-        )
-        for node in tree.walk()
-    ):
-        raise HTTPException(400, "Only read-only queries are available")
-    ctes = {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE)}
-    for table in tree.find_all(exp.Table):
-        if (
-            not isinstance(table.this, exp.Identifier)
-            or table.catalog
-            or table.db
-            or table.name.lower() not in set(allowed) | ctes
-        ):
-            raise HTTPException(400, "Query only the tables shown in this exercise")
+    tree = interview_engines.checked_tree(statements[0], allowed)
+    for function in tree.find_all(exp.Func):
+        name = function.name if isinstance(function, exp.Anonymous) else function.sql_name()
+        if name.lower().startswith(("read_", "glob", "sniff_")) or name.lower().endswith("_scan"):
+            raise HTTPException(400, f"Function {name} is not available in this practice runner")
     for function in () if local else tree.find_all(exp.Func):
         name = function.name.upper() if isinstance(function, exp.Anonymous) else function.sql_name()
         if name not in FUNCTIONS:
@@ -248,86 +293,6 @@ def steps_source(case_id, sql):
     return found, compiled if case.get("source") else sql
 
 
-def cell(value):
-    if isinstance(value, dt.datetime):
-        return value.isoformat(sep=" ")
-    if isinstance(value, (dt.date, dt.time)):
-        return value.isoformat()
-    if isinstance(value, dt.timedelta):
-        return str(value)
-    if isinstance(value, decimal.Decimal):
-        return float(value)
-    if isinstance(value, float) and not math.isfinite(value):
-        return str(value)
-    if isinstance(value, (list, tuple, dict)):
-        return json.dumps(value, default=str)
-    return value
-
-
-def value_key(value):
-    if value is None:
-        return ("null",)
-    if isinstance(value, bool):
-        return ("bool", value)
-    if isinstance(value, (int, float)):
-        return ("number", decimal.Decimal(str(value)).normalize())
-    return ("text", str(value))
-
-
-def matches(columns, rows, expected, ordered):
-    if [value.lower() for value in columns] != [value.lower() for value in expected["columns"]]:
-        return False
-    actual_keys = [tuple(value_key(value) for value in row) for row in rows]
-    expected_keys = [tuple(value_key(value) for value in row) for row in expected["rows"]]
-    return (
-        actual_keys == expected_keys if ordered else Counter(actual_keys) == Counter(expected_keys)
-    )
-
-
-def run_on(tables, compiled):
-    """Run one compiled query on fresh in-memory tables; (columns, rows, truncated)."""
-    connection = duckdb.connect(
-        config={
-            "enable_external_access": "false",
-            "memory_limit": "64MB",
-            "threads": "1",
-            "max_temp_directory_size": "0B",
-            "autoload_known_extensions": "false",
-            "autoinstall_known_extensions": "false",
-        }
-    )
-    timer = None
-    try:
-        for name, table in tables.items():
-            columns = ", ".join(f'"{key}" {kind}' for key, kind in table["columns"])
-            connection.execute(f'CREATE TABLE "{name}" ({columns})')
-            slots = ", ".join("?" for _ in table["columns"])
-            if table["rows"]:
-                connection.executemany(f'INSERT INTO "{name}" VALUES ({slots})', table["rows"])
-        timer = threading.Timer(2, connection.interrupt)
-        timer.start()
-        cursor = connection.execute(compiled)
-        columns = [item[0] for item in cursor.description]
-        if len(columns) > 64:
-            raise HTTPException(400, "Result exceeds 64 columns")
-        fetched = cursor.fetchmany(MAX_ROWS + 1)
-        rows, size, truncated = [], 0, len(fetched) > MAX_ROWS
-        for row in fetched[:MAX_ROWS]:
-            encoded = [cell(value) for value in row]
-            size += len(json.dumps(encoded, ensure_ascii=False).encode())
-            if size > 262_144:
-                truncated = True
-                break
-            rows.append(encoded)
-        return columns, rows, truncated
-    finally:
-        if timer:
-            timer.cancel()
-            timer.join()
-        connection.close()
-
-
-_generated: dict = {}
 VARIANTS = (
     ("empty tables", lambda rows: []),
     ("one row per table", lambda rows: rows[:1]),
@@ -336,122 +301,254 @@ VARIANTS = (
 )
 
 
+def sample_tables(case):
+    local = case.get("table_data") or {}
+    return {name: local.get(name) or catalog()["tables"][name] for name in case["tables"]}
+
+
+def variant_tables(sample):
+    """The generated edge cases of a problem without hidden tests: [(name, tables)], each
+    one different from the sample and from the others."""
+    found, seen = [], [sample]
+    for name, change in VARIANTS:
+        tables = {
+            table: {**data, "rows": change(list(data["rows"]))} for table, data in sample.items()
+        }
+        if tables not in seen:
+            seen.append(tables)
+            found.append((name, tables))
+    return found
+
+
+def run_on(tables, compiled):
+    """Run one compiled DuckDB query on fresh in-memory tables; (columns, rows, truncated)."""
+    return ENGINES["duckdb"].run(tables, compiled)
+
+
+_generated: dict = {}
+
+
 def generated_tests(case):
     """Edge cases for a problem with one data set (spec 055): its sample tables emptied, cut
     to one row, doubled and reversed; each expected output is the reference solution's on
-    that input. Built on first use and kept per catalogue version."""
+    that input, run on DuckDB. Only for a problem whose reference outputs were not computed
+    (interviews-init not run). Built on first use and kept per catalogue version."""
     key = (case["id"], id(catalog()))
     if key in _generated:
         return _generated[key]
     tests = []
     solution = case.get("solution")
     if solution and case.get("runnable", True) and case.get("gradable", True):
-        local = case.get("table_data") or {}
-        sample = {name: local.get(name) or catalog()["tables"][name] for name in case["tables"]}
         compiled = compile_query(solution, case["tables"], local=bool(case.get("source")))
-        seen = [sample]
-        for name, change in VARIANTS:
-            tables = {
-                table: {**data, "rows": change(list(data["rows"]))}
-                for table, data in sample.items()
-            }
-            if tables in seen:
-                continue
+        for name, tables in variant_tables(sample_tables(case)):
             try:
                 columns, rows, truncated = run_on(tables, compiled)
             except (duckdb.Error, HTTPException):
                 continue
-            if truncated:
-                continue
-            seen.append(tables)
-            tests.append(
-                {"name": name, "tables": tables, "expected": {"columns": columns, "rows": rows}}
-            )
+            if not truncated:
+                tests.append(
+                    {"name": name, "tables": tables, "expected": {"columns": columns, "rows": rows}}
+                )
     if len(_generated) > 256:
         _generated.clear()
     _generated[key] = tests
     return tests
 
 
-def hidden_results(case, compiled):
-    """Each hidden data set of a case: its name, whether the query's output matches, and
-    (a local study copy only) its input, output and expected rows so a miss can be read."""
+def test_sets(case):
+    """The hidden data sets a submission runs on: [{name, tables, expected}]."""
+    if "reference_tests" in case:
+        tables = dict(
+            [(test["name"], test["tables"]) for test in case.get("hidden_tests") or ()]
+            or variant_tables(sample_tables(case))
+        )
+        return [
+            {"name": test["name"], "tables": tables[test["name"]], "expected": test["expected"]}
+            for test in case["reference_tests"]
+            if test["name"] in tables
+        ]
+    return case.get("hidden_tests") or generated_tests(case)
+
+
+def hidden_results(case, compiled, engine, session):
+    """Each hidden data set of a case: its name (what it tries: "empty table") and whether the
+    query's output matches. Its data, the output and the expected rows stay on the server
+    (2026-11-27, owner: hidden tests are for the learner to think out)."""
     results = []
-    for test in case.get("hidden_tests") or generated_tests(case):
-        found = {"name": test["name"], "tables": test["tables"], "expected": test["expected"]}
+    for test in test_sets(case):
+        found = {"name": test["name"]}
         try:
-            columns, rows, truncated = run_on(test["tables"], compiled)
+            columns, rows, truncated = session.run(test["tables"], compiled)
             found.update(
-                columns=columns,
-                rows=rows,
                 passed=not truncated and matches(columns, rows, test["expected"], case["ordered"]),
             )
-        except duckdb.InterruptException:
-            found.update(passed=False, error="Query exceeded the two-second time limit")
-        except duckdb.Error as error:
-            found.update(passed=False, error=str(error).split("\n")[0][:300])
         except HTTPException as error:
-            found.update(passed=False, error=str(error.detail))
+            detail = error.detail
+            found.update(
+                passed=False,
+                error=str(detail.get("message") if isinstance(detail, dict) else detail)[:600],
+            )
+        except Exception as error:  # noqa: BLE001 - an engine's own error fails this data set
+            if engine.error(error, "") is None:
+                raise
+            found.update(passed=False, error=str(error).strip().split("\n")[0][:300])
         results.append(found)
     return results
 
 
-def execute(case_id, sql, grade=False):
+def execute(case_id, sql, grade=False, engine_name="duckdb"):
     case = problem(case_id)
     if case.get("runnable") is False:
         raise HTTPException(400, "This problem has no runnable sample data")
-    local_tables = case.get("table_data") or {}
-    # A problem may forbid a construct (sql-practice's `-- @forbid:`), as its own checker does.
-    bare = re.sub(r"--.*", "", sql)
-    for pattern in case.get("forbid") or ():
+    engine = ENGINES.get(engine_name)
+    if engine is None:
+        raise HTTPException(400, f"Unknown engine {engine_name}")
+    # A problem may forbid a construct (sql-practice's `-- @forbid:`), as its own checker does:
+    # SQL patterns, so they bind the SQL engines only.
+    bare = re.sub(r"--.*", "", sql) if engine.name in interview_engines.SQL_ENGINES else ""
+    for pattern in case.get("forbid") or () if bare else ():
         if re.search(pattern, bare, flags=re.IGNORECASE):
             raise HTTPException(400, f"This problem forbids the pattern /{pattern}/")
-    compiled = compile_query(sql, case["tables"], local=bool(case.get("source")))
+    compiled = engine.compile(sql, case)
     if not SLOTS.acquire(timeout=QUEUE_SECONDS):
         raise HTTPException(429, "Runner is busy. Please try again shortly.")
     started = time.monotonic()
     try:
-        tables = {
-            name: local_tables.get(name) or catalog()["tables"][name] for name in case["tables"]
-        }
-        columns, rows, truncated = run_on(tables, compiled)
-        result = {
-            "engine": "duckdb",
-            "columns": columns,
-            "rows": rows,
-            "truncated": truncated,
-        }
-        if grade and case.get("gradable", True):
-            correct = not truncated and matches(columns, rows, case["expected"], case["ordered"])
-            result["sample_passed"] = correct
-            # Every hidden data set runs, even when the sample misses, so the count is whole.
-            hidden = hidden_results(case, compiled)
-            if hidden:
-                result["hidden"] = hidden
-                correct = correct and all(item["passed"] for item in result["hidden"])
-            result["verdict"] = "correct" if correct else "incorrect"
+        with engine.session() as session:
+            sample = sample_tables(case)
+            grading = grade and case.get("gradable", True)
+            if hasattr(session, "prefetch"):  # one sandboxed process for every data set
+                session.entry = interview_engines.entry_name(case)
+                session.prefetch(
+                    [sample] + ([test["tables"] for test in test_sets(case)] if grading else []),
+                    compiled,
+                )
+            columns, rows, truncated = session.run(sample, compiled)
+            result = {
+                "engine": engine.name,
+                "columns": columns,
+                "rows": rows,
+                "truncated": truncated,
+            }
+            if getattr(session, "stdout", ""):
+                result["stdout"] = session.stdout
+            if not grading and grade is False and case.get("gradable", True):
+                # Run (2026-11-27), as LeetCode's: the example case is checked too, no more.
+                result["sample_passed"] = not truncated and matches(
+                    columns, rows, case["expected"], case["ordered"]
+                )
+            if grading:
+                correct = not truncated and matches(
+                    columns, rows, case["expected"], case["ordered"]
+                )
+                result["sample_passed"] = correct
+                # Every hidden data set runs, even when the sample misses, so the count is whole.
+                hidden = hidden_results(case, compiled, engine, session)
+                if hidden:
+                    result["hidden"] = hidden
+                    correct = correct and all(item["passed"] for item in result["hidden"])
+                result["verdict"] = "correct" if correct else "incorrect"
         result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
         return result
-    except duckdb.InterruptException as error:
-        raise HTTPException(408, "Query exceeded the two-second time limit") from error
-    except duckdb.Error as error:
-        raise query_error(str(error), sql) from error
+    except HTTPException:
+        raise
+    except Exception as error:  # noqa: BLE001 - mapped by the engine, or not ours to hide
+        mapped = engine.error(error, sql)
+        if mapped is None:
+            raise
+        raise mapped from error
     finally:
         SLOTS.release()
 
 
-@router.get("")
-def list_cases():
-    data = catalog()
+PANDAS_TYPES = {
+    "BIGINT": "int64",
+    "INTEGER": "int64",
+    "DOUBLE": "float64",
+    "VARCHAR": "str",
+    "DATE": "datetime64[ns]",
+    "TIMESTAMP": "datetime64[ns]",
+    "BOOLEAN": "bool",
+}
+SPARK_TYPES = {
+    "BIGINT": "bigint",
+    "INTEGER": "int",
+    "DOUBLE": "double",
+    "VARCHAR": "string",
+    "DATE": "date",
+    "TIMESTAMP": "timestamp",
+    "BOOLEAN": "boolean",
+}
+
+
+def engine_types(case):
+    """Each sample table's column types as each engine other than DuckDB loads them."""
+    tables = sample_tables(case) if case.get("tables") else {}
+
+    def mapped(types, table):
+        return [types.get(kind.upper().split("(")[0], kind.lower()) for _, kind in table["columns"]]
+
     return {
+        "postgres": {name: interview_pg.column_types(table) for name, table in tables.items()},
+        "pandas": {name: mapped(PANDAS_TYPES, table) for name, table in tables.items()},
+        "pyspark": {name: mapped(SPARK_TYPES, table) for name, table in tables.items()},
+        "sqlite": {
+            name: [interview_engines.sqlite_type(kind) for _, kind in table["columns"]]
+            for name, table in tables.items()
+        },
+    }
+
+
+# What a locked problem shows in the library (spec 063): what it is, not what it asks.
+LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source")
+
+
+def locked(case: dict, request: Request) -> bool:
+    return access.interview_is_premium(case) and not premium_api.allowed(request)
+
+
+def require_case(case: dict, request: Request) -> None:
+    if access.interview_is_premium(case):
+        premium_api.require_premium(request)
+
+
+@router.get("")
+def list_cases(request: Request):
+    data = catalog()
+    open_all = premium_api.allowed(request)
+    cases = []
+    for case in data["cases"]:
+        is_premium = access.interview_is_premium(case)
+        if is_premium and not open_all:
+            cases.append(
+                {key: case[key] for key in LOCKED_KEYS if key in case}
+                | {"premium": True, "locked": True}
+            )
+            continue
+        cases.append(
+            {
+                **{key: value for key, value in case.items() if key not in PRIVATE},
+                "engine_types": engine_types(case),
+                # The function a pandas or PySpark answer defines (LeetCode's shape).
+                "entry": interview_engines.entry_name(case),
+                "premium": is_premium,
+            }
+        )
+    body = {
         "schema_version": 1,
         "authorship": data["authorship"],
         "tables": data["tables"],
-        "cases": [
-            {key: value for key, value in case.items() if key not in PRIVATE}
-            for case in data["cases"]
+        "cases": cases,
+        # Code suggestions in the workspace are Premium (spec 063).
+        "suggestions": open_all or not access.suggestions_are_premium(),
+        # What the learner can answer with; every problem is graded the same on each.
+        "engines": [
+            {"name": engine.name, "label": engine.label, "available": engine.available()}
+            for engine in (ENGINES[name] for name in interview_engines.OFFERED)
         ],
     }
+    # It differs by viewer now: never kept by a shared cache.
+    return JSONResponse(body, headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/count")
@@ -461,8 +558,9 @@ def count_cases():
 
 
 @router.get("/{case_id}/solution")
-def solution(case_id: str):
+def solution(case_id: str, request: Request):
     case = problem(case_id)
+    require_case(case, request)
     return {
         "sql": case["solution"],
         "explanation": case["explanation"],
@@ -474,6 +572,7 @@ class QueryIn(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     sql: str = Field(min_length=1, max_length=16_384)
     grade: bool = False
+    engine: str = Field(default="duckdb", pattern=r"^[a-z]{1,16}$")
 
 
 @router.post("/{case_id}/run")
@@ -486,6 +585,9 @@ async def run(case_id: str, request: Request):
     try:
         body = QueryIn.model_validate_json(bytes(raw))
     except ValidationError as error:
-        raise HTTPException(422, "Send SQL text and an optional grade boolean") from error
-    result = await run_in_threadpool(execute, case_id, body.sql, body.grade)
+        raise HTTPException(
+            422, "Send SQL text, an optional grade boolean and an optional engine"
+        ) from error
+    require_case(problem(case_id), request)
+    result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine)
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

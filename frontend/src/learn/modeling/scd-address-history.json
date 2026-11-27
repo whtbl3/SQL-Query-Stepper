@@ -305,6 +305,26 @@
         "description": "Keep current address on customers and move old addresses to a separate history table",
         "tradeoff": "Current address queries are simpler but historical lookups require UNION across two tables"
       }
+    ],
+    "entities": [
+      "Stable customer identity",
+      "SCD Type 2 versioned address records",
+      "Customer orders with order date"
+    ],
+    "relationships": [
+      "Multiple address versions per customer",
+      "Each order belongs to one customer"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Overwriting the address on customers table instead of versioning",
+      "Address history must include effective_from and effective_to for point-in-time queries"
+    ],
+    "bonus": [
+      "Address includes zip/postal code for geographic analysis",
+      "Distinguishes shipping vs. billing addresses",
+      "Orders include total_amount for revenue analysis"
     ]
   }
 }

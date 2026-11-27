@@ -384,6 +384,29 @@
         "description": "Add a reservation_nights table with one row per night, tracking nightly rate variations",
         "tradeoff": "Supports dynamic pricing and partial-stay charges but adds volume and complexity"
       }
+    ],
+    "entities": [
+      "Hotel properties with location details",
+      "Room categories with base pricing",
+      "Individual room inventory units",
+      "Guest profiles with contact and loyalty information",
+      "Booking records linking guests to rooms for date ranges"
+    ],
+    "relationships": [
+      "Each room belongs to one hotel",
+      "Each room has one room type",
+      "Each reservation is for one room",
+      "Each reservation is by one guest"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing room type directly on reservations instead of deriving it through rooms"
+    ],
+    "bonus": [
+      "Includes loyalty_tier on guests for segmented analysis",
+      "Includes reservation status (confirmed, checked_in, checked_out, cancelled)",
+      "Includes floor number on rooms for inventory management"
     ]
   }
 }

@@ -236,6 +236,14 @@
         "description": "Keep normalized tables but add a semantic/metrics layer (Looker, dbt metrics) on top",
         "tradeoff": "No data duplication, dynamic aggregation, but requires specialized tooling"
       }
+    ],
+    "entities": ["One Big Table with fully denormalized revenue data"],
+    "relationships": [],
+    "antiPatterns": ["Every table must have a primary key column", "OBT is standalone by design"],
+    "bonus": [
+      "Includes computed customer_tenure_months field",
+      "Includes is_enterprise classification flag",
+      "Includes prior_plan_name for upgrade/downgrade analysis"
     ]
   }
 }

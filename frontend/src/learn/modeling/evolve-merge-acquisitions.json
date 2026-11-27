@@ -354,6 +354,26 @@
         "description": "Use the Data Vault pattern with hubs, satellites, and same-as links for integration",
         "tradeoff": "More systematic and auditable but significantly more complex schema"
       }
+    ],
+    "entities": [
+      "Merged customer table with golden record attributes",
+      "Maps unified customer IDs to source-system IDs",
+      "Merged orders from both source systems"
+    ],
+    "relationships": [
+      "Multiple source records map to one unified customer",
+      "Each order belongs to one unified customer"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Source-specific attributes must not be dropped during merge",
+      "Must track which source system provided each record"
+    ],
+    "bonus": [
+      "Source mapping includes match_confidence for identity resolution quality",
+      "Includes source-specific attribute tables for data that only one system has",
+      "Documents how 'winning' attribute values are chosen when sources conflict"
     ]
   }
 }

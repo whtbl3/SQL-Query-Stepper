@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-concurrency-models-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Điều gì làm thread và process khác nhau trong bài này?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Threads cùng process chia sẻ memory; processes có memory riêng."
+        },
+        {
+          "id": "b",
+          "text": "Threads luôn chạy Python code trên nhiều CPU cores nhanh hơn processes."
+        },
+        {
+          "id": "c",
+          "text": "Processes cùng sửa một object Python trong memory mà không cần chuyển data."
+        }
+      ]
+    }
+  ]
+}

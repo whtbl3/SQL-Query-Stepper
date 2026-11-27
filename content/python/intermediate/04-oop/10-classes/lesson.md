@@ -1,92 +1,166 @@
 ---
 schema_version: 1
-title: "Lớp và đối tượng đầu tiên"
-description: "Phân biệt một lớp với các đối tượng được tạo từ lớp."
+title: "Class và instance đầu tiên"
+description: "Phân biệt class với các instance được tạo từ class."
 id: python-intermediate-classes
 order: 10
 status: published
-estimated_minutes: 26
+estimated_minutes: 31
 time_breakdown:
-  reading: 10
+  reading: 15
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-json-data"]
 runtime_target: CPython 3.12
 ---
 
-# Lớp và đối tượng đầu tiên
+# Class và instance đầu tiên
 
-## Khi nhiều bản ghi có cùng vai trò
+Ở những bài trước, bạn lưu một cuốn sách bằng dict: `{"title": "The Last Map"}`. Nếu có nhiều cuốn, mỗi dict có thể vô tình dùng key khác nhau: cuốn này là `title`, cuốn kia là `name`. Code đọc dữ liệu phải kiểm tra liên tục. Ta muốn nói rõ “đây là một Book” và tạo nhiều cuốn theo cùng một cách. **Class** cho Python một type do bạn định nghĩa; **instance** là một object cụ thể được tạo từ class ấy.
 
-Bạn đã dùng dictionary để nhóm thông tin. Một đơn hàng có thể giữ giá, số lượng và trạng thái. Khi chương trình có nhiều đơn, bạn bắt đầu cần quy tắc chung cho cách tạo đơn và những thao tác mà mỗi đơn có thể thực hiện.
+Bài này tập trung vào ranh giới giữa class, instance và name tham chiếu instance. Ta chưa cần method hay inheritance. Nếu nắm được ranh giới ấy, bạn sẽ hiểu vì sao hai object cùng type vẫn có state khác nhau và vì sao `second = first` không tạo cuốn sách thứ hai.
 
-Hàm và dictionary vẫn có thể giải quyết nhiều việc. Hướng đối tượng trở nên hữu ích khi muốn mô tả một loại đối tượng có trạng thái cùng hành vi liên quan, rồi tạo nhiều đối tượng theo mô tả đó. **Lớp**, hay class, cung cấp mô tả ấy; một **thể hiện**, hay instance, là đối tượng cụ thể được tạo từ lớp.
+## Hình dung class và instance
+
+Python đã có các type như `str`, `list`, `dict`. `class Book:` tạo một type mới có name `Book`. Gọi `Book()` tạo một object thuộc type đó. **Attribute** là value bạn đọc hoặc gán qua dấu chấm, ví dụ `first.title`. **Identity** trả lời hai name có trỏ tới đúng cùng một object hay không; toán tử `is` dùng để hỏi điều đó.
 
 ```text
-Lớp Order
-    ├── first  → một đơn cụ thể, total = 30
-    └── second → một đơn khác, total = 25
+Book (class object)
+  ├─ Book() → instance A ← first
+  └─ Book() → instance B ← second
 ```
 
-Lớp không phải một đơn hàng duy nhất dùng chung cho tất cả. Trong ví dụ, `Order()` được gọi hai lần, tạo hai đối tượng riêng. `first.total` và `second.total` là dữ liệu gắn với từng đối tượng, gọi là thuộc tính.
+Class giống một quy tắc tạo object; instance là object đã được tạo. Nhưng phép so sánh cũng có giới hạn: class bản thân là một object trong Python, có thể gán cho name khác và truyền vào function. Hai lần gọi cùng class tạo hai instance độc lập. Hai name chỉ cùng trỏ tới một instance nếu bạn chủ động gán một name từ name kia.
 
-Ta bắt đầu bằng một lớp rỗng để nhìn rõ sự phân biệt này. `pass` là câu lệnh không làm gì, dùng để có một thân hợp lệ khi chưa thêm hành vi. Nó không phải lời yêu cầu Python tự hoàn thiện lớp.
+## Cú pháp tạo object
 
-## Theo dõi một lần chạy
+Dạng ngắn nhất là `class Book:` rồi một phần thân thụt vào. `pass` làm phần thân hợp lệ khi chưa định nghĩa gì. Viết `first = Book()` để tạo instance mới và gán name `first`. Dấu ngoặc sau `Book` rất quan trọng: `Book` là class object; `Book()` là instance mới. Python sẽ chạy phần thân class một lần khi thực thi định nghĩa, còn lời gọi class có thể diễn ra nhiều lần về sau.
+
+Gán `first.title = "The Last Map"` đặt attribute trên instance `first`. Đọc `first.title` tìm value ấy. Trong class trống, Python chưa tự tạo `title`; nếu bạn quên gán, đọc nó sẽ raise `AttributeError`. Bài sau đưa `__init__` vào để đặt state bắt buộc ngay lúc tạo instance.
+
+## Chạy hai instance và theo dõi name
 
 ```python
-class Order:
+class Book:
     pass
-first = Order()
-second = Order()
-first.total = 30
-second.total = 25
-print(first.total)
-print(second.total)
+
+first = Book()
+second = Book()
+first.title = "The Last Map"
+second.title = "Winter Letters"
+print(first.title)
+print(second.title)
+print(first is second)
 ```
 
 ```text
-30
-25
+The Last Map
+Winter Letters
+False
 ```
 
-Hai lời gọi Order tạo first và second. Khi ghi first.total, dữ liệu đi vào đối tượng first. Khi ghi second.total, đối tượng kia nhận giá khác. Hai dòng in cho thấy thuộc tính thuộc về từng đơn.
+Dòng `class Book` tạo class object và gắn name `Book` vào nó. Hai dòng `Book()` tạo hai instance khác nhau. Phép gán `first.title` đặt string trên instance đầu; `second.title` đặt string khác trên instance sau. Hai lệnh `print` đọc từ đúng instance của mình. Dòng cuối in `False` vì `is` kiểm tra identity, không kiểm tra hai object có cùng class hay có cùng attribute name.
 
-## Hai tên chưa chắc là hai đơn hàng
+| Sau dòng | `first.title` | `second.title` | `first is second` |
+| --- | --- | --- | --- |
+| Hai lần `Book()` | chưa có | chưa có | `False` |
+| Gán title cho first | `"The Last Map"` | chưa có | `False` |
+| Gán title cho second | `"The Last Map"` | `"Winter Letters"` | `False` |
 
-Số tên trong chương trình không quyết định số đối tượng. Ta tạo một đơn rồi gán thêm tên cho nó để nhìn lại quy tắc tham chiếu trong bối cảnh lớp tự định nghĩa. Không có lời gọi `Order()` thứ hai ở đây.
+Bảng giúp tách hai câu hỏi: “attribute nằm trên object nào?” và “name nào tham chiếu object ấy?”. Cùng type không có nghĩa chung state.
+
+## Biến thể: một instance có hai name
+
+Nếu gán `second = first`, Python chỉ gán thêm một name cho object đang có. Không có lần gọi `Book()` thứ hai:
 
 ```python
-class Order:
+class Book:
     pass
 
-first = Order()
-first.total = 30
-alias = first
-alias.total = 50
-print(first.total)
-print(first is alias)
+first = Book()
+first.title = "The Last Map"
+second = first
+second.title = "New Title"
+print(first.title)
+print(first is second)
 ```
 
 ```text
-50
+New Title
 True
 ```
 
-Giá trị nhìn qua `first` trở thành 50 vì cả hai tên trỏ cùng một đơn. Phép `is` xác nhận điều đó. Khi muốn một đơn độc lập, cần tạo đối tượng mới và xác định dữ liệu nào được dùng để khởi tạo, không chỉ đặt thêm một tên nghe có vẻ khác.
+Thay đổi qua `second` được nhìn thấy qua `first` vì cả hai mũi tên đi tới một instance. Đây là cùng quy tắc tham chiếu bạn đã gặp với list. Đừng dùng `is` để hỏi hai cuốn sách có cùng nội dung; nó chỉ hỏi có phải cùng object.
 
-## Dấu chấm cho biết dữ liệu thuộc về ai
+## Biến thể: class cũng là value
 
-Khi đọc `first.total`, hãy đọc thành “total của first”. Gán 30 vào thuộc tính ấy không gán 30 cho thuộc tính của `second`. Vì hai đối tượng độc lập, mỗi đơn có thể giữ trạng thái riêng trong cùng chương trình.
+Không có cú pháp đặc biệt khi truyền class vào function. Name `factory` dưới đây giữ cùng class object với `Book`; gọi nó vẫn tạo `Book` instance:
 
-Nếu viết `alias = first`, ta lại có hai tên cho cùng một đơn. Sửa `alias.total` sẽ được nhìn thấy qua `first.total`. Quy tắc tham chiếu đã học với danh sách vẫn áp dụng; việc tạo lớp không làm phép gán tự trở thành sao chép.
+```python
+class Book:
+    pass
 
-Trong lớp trống này, đọc thuộc tính chưa được gán như `first.customer` gây `AttributeError`. Điều đó cho thấy cách thêm thuộc tính rời rạc sau khi tạo chưa bảo đảm mọi đơn có đủ thông tin cần thiết. Bài phương thức sẽ đưa việc khởi tạo vào một chỗ nhất quán.
+factory = Book
+item = factory()
+print(factory is Book)
+print(type(item) is Book)
+```
 
-## Khi nào chưa cần tự tạo lớp?
+```text
+True
+True
+```
 
-Nếu chỉ đọc một bảng, tính tổng rồi xuất kết quả, một hàm nhận danh sách có thể đã đủ rõ. Tạo lớp cho mọi số và mọi dòng dữ liệu không tự làm chương trình tốt hơn. Hãy tìm một khái niệm có trạng thái riêng, những thao tác liên quan và nhu cầu dùng nhiều thể hiện.
+`type(item)` trả class của instance. Việc gán `factory = Book` không biến class thành instance; chỉ lời gọi `factory()` mới tạo object. Sau này, khả năng truyền class như value giúp viết function nhận “cách tạo object” mà không phải biết trước class cụ thể.
 
-Python vốn đã dùng đối tượng cho số, chuỗi và danh sách. Viết `class Order` là cách bạn định nghĩa một kiểu phù hợp công việc của mình, không phải bước chuyển từ thế giới “không có đối tượng” sang “có đối tượng”.
+## Ba lỗi hay gặp
 
-Đến đây, ta đã có các đơn hàng riêng nhưng vẫn phải tự gán dữ liệu sau mỗi lần tạo. Bài tiếp theo giải quyết việc tạo trạng thái ban đầu và đặt thao tác tính toán vào chính đối tượng.
+**Quên tạo instance.** Name `Book` là class object, nên gán `Book.title` đặt attribute trên class, không phải trên một cuốn sách riêng:
+
+```python
+class Book:
+    pass
+
+Book.title = "Shared Title"
+print(Book.title)
+```
+
+```text
+Shared Title
+```
+
+Code chạy, nhưng `title` giờ là class attribute dùng chung. Nếu bạn định lưu title cho từng cuốn, hãy tạo `book = Book()` rồi gán `book.title`. Bài về class attribute sẽ giải thích thêm lúc nào state dùng chung là đúng ý.
+
+**Đọc attribute chưa tồn tại.** Class trống không tự cấp title:
+
+```python
+class Book:
+    pass
+
+book = Book()
+print(book.title)
+```
+
+```text
+AttributeError: 'Book' object has no attribute 'title'
+```
+
+Sửa bằng cách gán `book.title = "The Last Map"` trước khi đọc. Về lâu dài, đặt attribute thiết yếu trong `__init__` đáng tin cậy hơn việc mong caller nhớ gán sau.
+
+**Nhầm name với bản sao.** Phép gán `second = first` không sao chép instance. Nếu sửa `second.title`, `first.title` cũng đổi như biến thể đầu. Khi cần một object độc lập, hãy gọi `Book()` lần nữa rồi cấp state cho nó. Một class có constructor phù hợp sẽ làm việc này rõ ràng hơn.
+
+## Giới hạn của class rỗng
+
+`Book()` hiện tạo instance không có title. **Invariant** là điều bạn muốn luôn đúng với một instance hợp lệ, chẳng hạn “mọi Book đều có title”. Class rỗng chưa bảo vệ invariant ấy. Nó cũng chưa định nghĩa cách so sánh value: hai instance riêng có cùng title không tự động được coi là bằng nhau. `is` vẫn `False`; với class trống, `==` cũng không so nội dung. Phần equality ở bài sau sẽ cho bạn chọn quy tắc này.
+
+Không phải dữ liệu nào cũng cần class. Nếu chỉ có vài value tạm và không có behavior đi kèm, dict có thể đủ. Class có ích khi nhiều object độc lập phải đi theo cùng cấu trúc và các operation sẽ gắn với state đó. `None` không phải instance của `Book`; đọc `None.title` báo lỗi. Vì vậy khi một function có thể trả `None`, caller phải kiểm tra trước khi truy cập attribute.
+
+## Tóm tắt
+
+- `class Book:` định nghĩa một type mới; `Book()` tạo một instance của type ấy.
+- Mỗi lời gọi class tạo object riêng, có identity và instance attributes riêng.
+- `second = first` chỉ thêm name cho cùng object; nó không tạo bản sao.
+- `Book` là class object, còn `Book()` là instance: dấu ngoặc thay đổi ý nghĩa.
+- Class trống chưa bảo đảm attribute thiết yếu tồn tại; hãy thiết kế state ban đầu.
+
+Bài tiếp theo dùng `__init__` và method để mỗi `Book` có state hợp lệ ngay khi được tạo, thay vì gán từng attribute thủ công.

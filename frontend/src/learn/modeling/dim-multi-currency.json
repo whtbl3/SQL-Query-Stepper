@@ -491,6 +491,30 @@
         "description": "Create a monthly fact snapshot table with balances restated at period-end rates",
         "tradeoff": "Simplifies month-end reporting but loses transaction-level granularity"
       }
+    ],
+    "entities": [
+      "Financial transactions with dual-currency amounts",
+      "General ledger accounts with category classification",
+      "Currency reference table with ISO codes",
+      "Subsidiary/legal entity dimension",
+      "Daily exchange rates for currency pairs with rate type"
+    ],
+    "relationships": [
+      "Each transaction posts to one GL account",
+      "Each transaction belongs to one subsidiary",
+      "Each transaction has a posting date",
+      "Each transaction has a local currency"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing only reporting currency amount loses the original transaction amount",
+      "Exchange rates must distinguish between spot, average, and historical rates"
+    ],
+    "bonus": [
+      "Exchange rate table supports multiple rate types (spot, average, historical)",
+      "Fact table stores the exchange rate used at time of conversion for audit trail",
+      "Accounts include account_type for financial statement classification (BS vs. IS)"
     ]
   }
 }

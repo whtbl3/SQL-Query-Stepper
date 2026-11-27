@@ -3,11 +3,11 @@ schema_version: 1
 title: "Văn bản, bytes và UTF-8"
 description: "Chuyển văn bản sang byte và xử lý byte UTF-8 sai."
 id: python-advanced-text-bytes
-order: 9
+order: 13
 status: published
-estimated_minutes: 30
+estimated_minutes: 33
 time_breakdown:
-  reading: 12
+  reading: 15
   practice: 13
   quiz: 5
 prerequisites: ["python-advanced-context-managers"]
@@ -16,69 +16,123 @@ runtime_target: CPython 3.12
 
 # Văn bản, bytes và UTF-8
 
-## Chữ trên màn hình phải có cách biểu diễn để lưu
+## Ký tự và byte không phải cùng một thứ
 
-Trong Python, bạn có thể thao tác với chuỗi `"é"` mà không cần nghĩ tới byte. Nhưng tệp và đường truyền cần một biểu diễn cụ thể. Nếu bên ghi và bên đọc không thống nhất cách mã hóa, cùng dữ liệu byte có thể bị đọc sai hoặc không giải mã được.
+Một `str` là text: Python làm việc với các ký tự của nó. Một `bytes` là dãy các giá trị byte từ 0 đến 255. Khi text cần đi qua file hoặc một giao diện nhận byte, ta phải chọn một **encoding** để biến string thành bytes. Khi nhận bytes, ta cần biết encoding đã dùng để **decode** chúng trở lại text.
 
-`str` biểu diễn văn bản Unicode. `bytes` biểu diễn dãy giá trị byte. **Encoding** là quy tắc chuyển từ văn bản sang byte; **decoding** đi theo chiều ngược lại. UTF-8 là một cách mã hóa Unicode được sử dụng rộng rãi và được chọn rõ trong các tệp của khóa học.
+UTF-8 là một encoding phổ biến. Đừng mặc định một ký tự tương ứng một byte: nhiều ký tự cần nhiều byte trong UTF-8. Cũng đừng gọi `str(bytes_value)` để giải mã; thao tác ấy tạo biểu diễn của object bytes, không diễn giải nội dung theo encoding.
 
-```text
-str "é"
-    ↓ encode("utf-8")
-bytes b'\xc3\xa9'
-    ↓ decode("utf-8")
-str "é"
-```
-
-Một ký tự không nhất thiết là một byte. Chữ trong ví dụ được biểu diễn bằng hai byte UTF-8. Vì vậy giới hạn “100 byte” trong một giao thức không đồng nghĩa với “100 ký tự” của văn bản. Cần xác định đơn vị trước khi cắt hoặc đếm dữ liệu.
-
-Trong các bài tệp, `encoding="utf-8"` đã giao việc chuyển đổi này cho đối tượng tệp văn bản. Bây giờ ta tách hai bước ra để nhìn thấy điều đang xảy ra.
-
-## Theo dõi một lần chạy
+## Hai hướng chuyển đổi
 
 ```python
-text = "é"
-payload = text.encode("utf-8")
-print(len(text))
-print(len(payload))
-print(payload.decode("utf-8"))
+text = "café"
+raw = text.encode("utf-8")
+print(raw.hex())
+print(raw.decode("utf-8"))
 ```
 
 ```text
-1
-2
-é
+636166c3a9
+café
 ```
 
-Ví dụ đo cùng dữ liệu ở hai dạng. Dạng str có độ dài 1. Dạng UTF-8 có hai byte. Sau decode, chữ hiện lại như ban đầu. Hai phép đo trả lời hai câu hỏi khác nhau.
+`encode` đi từ `str` sang `bytes`; `decode` đi từ `bytes` về `str`. Hex string cho thấy ký tự cuối dùng nhiều hơn một byte. Nếu dùng sai encoding hoặc gặp chuỗi byte không hợp lệ, `decode` có thể raise `UnicodeDecodeError`.
 
-## Biểu diễn bytes khác văn bản đã giải mã
+## Encoding là một quyết định ở ranh giới
 
-Khi ghi log, tiền tố `b` và những escape là dấu hiệu bạn đang nhìn biểu diễn bytes. Ví dụ in hai cách chuyển thường bị nhầm. Cả hai cho chuỗi khi đưa vào `print`, nhưng nội dung của chúng không cùng ý nghĩa.
+Một string trong Python là text, còn file nhị phân hoặc socket chuyển các byte. Để chuyển qua ranh giới ấy, hai bên phải thống nhất encoding. `text.encode("utf-8")` không chỉ “đổi type”; nó chọn quy tắc biểu diễn các ký tự thành byte. `raw.decode("utf-8")` áp dụng quy tắc ngược. Nếu một bên encode bằng một encoding và bên kia decode bằng encoding khác, kết quả có thể sai dù code không raise exception. Vì vậy encoding là một phần của contract dữ liệu, giống format của file.
+
+Trong ví dụ, ba ký tự đầu của `"café"` có byte tương ứng với ASCII, còn ký tự cuối được biểu diễn bằng hai byte `c3 a9` trong UTF-8. `len(text)` và `len(raw)` vì thế không nhất thiết bằng nhau. Khi giới hạn độ dài của một field, hãy hỏi giới hạn đó tính theo character hay byte của format lưu trữ. API nhận tối đa 20 byte không thể được kiểm tra chỉ bằng `len()` trên `str` rồi mặc định mỗi ký tự là một byte.
+
+## Giữ ranh giới rõ ràng
+
+Trong code xử lý text, hãy giữ dữ liệu là `str` càng lâu càng hợp lý. Chuyển sang `bytes` tại ranh giới thực sự yêu cầu bytes, rồi decode ngay khi nhận bytes từ ranh giới ấy. Một lỗi hay gặp là trộn `str` và `bytes` như thể chúng cùng type; Python không đoán encoding giúp ta.
+
+Khi đọc một file text, truyền encoding rõ ràng cho `open()` giúp kết quả ổn định giữa các máy. Với bytes không giải mã được, chương trình phải quyết định báo lỗi, thay thế ký tự lỗi hoặc bỏ dữ liệu. Quyết định đó thuộc yêu cầu xử lý data, không nên được giấu trong một phép chuyển đổi mơ hồ.
+
+## Decode lỗi nên làm gì?
+
+Một chuỗi byte không hợp lệ theo UTF-8 sẽ làm `decode` raise `UnicodeDecodeError` theo mặc định. Đây là hành vi tốt khi dữ liệu phải chính xác, vì nó chỉ ra ranh giới đang nhận input sai. `errors="replace"` chèn ký tự thay thế vào chỗ không giải mã được; `errors="ignore"` bỏ byte lỗi. Hai lựa chọn ấy có thể hữu ích khi hiển thị dữ liệu không tin cậy, nhưng có thể làm mất thông tin. Với tên, mã định danh hoặc dữ liệu cần đối chiếu chính xác, im lặng bỏ byte là quyết định nguy hiểm.
+
+Cũng cần phân biệt lỗi decode với lỗi hiển thị. Một `str` đã decode đúng vẫn có thể trông lạ nếu font không có glyph hoặc terminal cấu hình sai. Đổi encoding bừa ở nhiều bước thường làm vấn đề khó tìm hơn. Hãy kiểm tra byte nguồn, encoding được khai báo, rồi mới kiểm tra nơi hiển thị.
+
+## Giữ type nhất quán trong pipeline
+
+`b"hello"` là bytes; `"hello"` là str. Chúng trông gần giống khi in ra, nhưng không được nối trực tiếp bằng `+`. Một function xử lý nội dung nên có contract rõ: nhận text đã decode hay nhận raw bytes? Nếu nhận text, hãy decode một lần ở ranh giới file/network. Nếu xử lý binary protocol, giữ bytes và chỉ decode những field thật sự là text. Trộn hai tầng làm mỗi function phải đoán lại encoding.
+
+Tự kiểm tra: `text` là `str` dài bốn character, còn `raw` là `bytes` dài năm byte trong ví dụ. `str(raw)` không trả lại `"café"` vì nó tạo representation của bytes object; phải dùng `raw.decode("utf-8")` để diễn giải byte thành text.
+## Biến thể: đếm byte và chọn cách xử lý byte lỗi
+
+Giới hạn theo character khác giới hạn theo byte. Với dữ liệu không giải mã được, `errors="replace"` giữ vị trí lỗi bằng ký tự thay thế:
 
 ```python
-payload = "é".encode("utf-8")
-print(str(payload))
-print(payload.decode("utf-8"))
+text = "café"
+raw = text.encode("utf-8")
+print(len(text), len(raw))
+print(b"A\xffB".decode("utf-8", errors="replace"))
 ```
 
 ```text
-b'\xc3\xa9'
-é
+4 5
+A�B
 ```
 
-Dòng đầu mô tả đối tượng byte, hữu ích khi cần nhìn dữ liệu nhị phân. Dòng sau phục hồi chữ để người dùng đọc. Khi tên người xuất hiện thành một dãy escape trên báo cáo, cần kiểm tra bạn đã decode đúng ranh giới hay chỉ dùng biểu diễn gỡ lỗi của đối tượng.
+`é` dùng hai byte UTF-8 nên số byte lớn hơn số character. Byte `ff` không hợp lệ theo UTF-8, được thay bằng `�`. Cách này hữu ích khi mục tiêu là hiển thị phần đọc được; với identifier cần chính xác, thay ký tự có thể làm mất thông tin quan trọng.
 
-## Len đang đếm loại phần tử nào?
+## Ba lỗi ở ranh giới text và bytes
 
-`len(text)` trong ví dụ cho 1 vì chuỗi có một mã ký tự Unicode. `len(payload)` cho 2 vì đối tượng bytes có hai byte. Với một số chữ ghép hoặc biểu tượng, một ký tự người dùng nhìn thấy có thể gồm nhiều mã ký tự. Do đó ngay cả độ dài `str` cũng không luôn bằng số ký tự cảm nhận trên màn hình.
+**Nối `str` trực tiếp với `bytes`.** Python không tự chọn encoding cho bạn:
 
-Cắt bytes tùy ý có thể tách giữa một chuỗi byte của cùng ký tự UTF-8. Phần còn lại khi đó có thể gây `UnicodeDecodeError`. Với văn bản, hãy giải mã đúng trước khi thao tác theo ký tự, trừ khi bạn đang chủ động xử lý giao thức nhị phân hoặc giải mã theo luồng.
+```python
+text = "Hello "
+raw = b"Maya"
+print(text + raw)
+```
 
-## Đừng chữa lỗi mã hóa bằng cách bỏ dữ liệu một cách vô thức
+```text
+TypeError: can only concatenate str (not "bytes") to str
+```
 
-Tùy chọn bỏ qua lỗi giải mã có thể làm chương trình chạy tiếp, nhưng những byte không đọc được sẽ biến mất. Với tên, mã định danh hoặc nội dung cần giữ chính xác, đó có thể là mất dữ liệu. Trước hết hãy xác định encoding thật từ hợp đồng nguồn hoặc thông tin đi kèm.
+Nếu `raw` là UTF-8 text, sửa thành `text + raw.decode("utf-8")`. Nếu output phải là bytes, encode `text` trước rồi nối hai bytes objects. Chọn một type thống nhất ở ranh giới.
 
-`str(payload)` không tương đương `payload.decode("utf-8")`. Với bytes, `str` tạo biểu diễn văn bản của đối tượng, thường còn tiền tố `b` và escape, chứ không tự đọc nội dung theo encoding mong muốn. Chọn đúng thao tác để khỏi đưa biểu diễn gỡ lỗi vào báo cáo.
+**Decode byte sai theo UTF-8.** Mode mặc định là báo lỗi để data không bị sửa im lặng:
 
-Một quy tắc tổ chức hữu ích là làm việc bằng `str` trong phần xử lý văn bản, rồi encode hoặc decode ở ranh giới đã xác định. Nhờ đó phép làm sạch, so sánh và định dạng không phải liên tục đoán mình đang nhận chữ hay byte.
+```python
+raw = b"A\xffB"
+print(raw.decode("utf-8"))
+```
+
+```text
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 1
+```
+
+Nếu nguồn thật không phải UTF-8, dùng encoding đúng của nguồn. Nếu chỉ cần hiển thị phần có thể đọc, chọn `errors="replace"` có chủ ý. `errors="ignore"` bỏ byte lỗi và có thể làm hai identifier khác nhau trông giống nhau.
+
+**Dùng `str(raw)` để “decode”.** Lời gọi này tạo representation của bytes object:
+
+```python
+raw = "café".encode("utf-8")
+print(str(raw))
+print(raw.decode("utf-8"))
+```
+
+```text
+b'caf\xc3\xa9'
+café
+```
+
+Sửa bằng `.decode("utf-8")` nếu cần text. Representation `b'...'` giúp debug các byte, nhưng nó không phải nội dung text ban đầu.
+
+## Trường hợp biên và giới hạn
+
+String rỗng encode thành `b""`; bytes rỗng decode thành `""`. ASCII nằm trong UTF-8 nên `"A"` có một byte, còn nhiều ký tự khác cần nhiều byte. `len(str)` đếm code points Python đang giữ, chưa chắc trùng cách người đọc đếm “ký tự nhìn thấy” với dấu kết hợp. Một API giới hạn theo byte phải đo `len(text.encode("utf-8"))`, không chỉ `len(text)`. Khi lỗi hiển thị, phân biệt byte nguồn, bước decode và font/terminal; đổi encoding bừa có thể làm data sai thêm.
+
+## Tóm tắt
+
+- `encode` đổi `str` thành `bytes` theo encoding đã chọn.
+- `decode` đổi `bytes` thành `str` theo cùng encoding.
+- Số character và số byte UTF-8 có thể khác nhau.
+- Không nối trực tiếp `str` với `bytes` và không dùng `str(raw)` để decode.
+- Chọn cách xử lý byte lỗi theo yêu cầu giữ dữ liệu chính xác hay hiển thị.
+
+Bài tiếp theo dùng closure và decorator để gắn behavior quanh lời gọi function mà vẫn giữ rõ state được lưu ở đâu.

@@ -1,88 +1,135 @@
 ---
 schema_version: 1
-title: "Duyệt danh sách với for"
-description: "Lấy từng phần tử và tính tổng tích lũy."
+title: "Duyệt list với for"
+description: "Theo dõi từng element và cập nhật kết quả qua các lượt for."
 id: python-basic-for-loop
-order: 13
+order: 14
 status: published
-estimated_minutes: 26
+estimated_minutes: 30
 time_breakdown:
-  reading: 10
+  reading: 14
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-boolean-operators"]
 runtime_target: CPython 3.12
 ---
 
-# Duyệt danh sách với for
+# Duyệt list với for
 
-## Cùng một việc cho nhiều phần tử
+Một list có thể chứa nhiều element, nhưng viết riêng một lệnh cho từng element sẽ nhanh chóng trở nên cồng kềnh. Vòng `for` cho Python biết: lấy từng element theo thứ tự, rồi chạy cùng một khối code với element ấy.
 
-Bạn đã có danh sách giá nhưng chưa có tổng. Với ba món, có thể cộng trực tiếp ba vị trí. Đến khi giỏ có bốn món hoặc không có món nào, biểu thức viết riêng cho ba vị trí không còn phù hợp.
-
-Ta muốn mô tả một công việc được áp dụng cho từng mục, bất kể có bao nhiêu mục. Vòng lặp `for` lấy lần lượt các phần tử từ một đối tượng có thể duyệt. Với danh sách, thứ tự lấy chính là thứ tự trong danh sách.
-
-Trong `for price in prices:`, `prices` là nguồn dữ liệu và `price` là tên nhận từng phần tử. Bạn tự chọn tên này; Python không yêu cầu danh sách số nhiều phải đi với tên số ít. Ta đặt vậy để người đọc nhận ra một giá đang được lấy từ nhiều giá.
-
-Phần thụt vào là thân vòng lặp. Cùng một dòng cộng được chạy nhiều lần, nhưng mỗi lần `price` nhận một giá trị khác. Tổng cần được giữ ở ngoài vòng lặp để các lượt dùng tiếp kết quả của nhau.
-
-```text
-Trước vòng lặp: total = 0
-Lượt 1: price = 30 → total = 30
-Lượt 2: price = 20 → total = 50
-Lượt 3: price = 50 → total = 100
-Hết phần tử → đi tiếp sau vòng lặp
-```
-
-## Theo dõi một lần chạy
+## Đọc một vòng `for`
 
 ```python
-prices = [30, 20, 50]
+colors = ["red", "blue", "green"]
+for color in colors:
+    print(color)
+print("done")
+```
+
+```text
+red
+blue
+green
+done
+```
+
+Ở lượt đầu, `color` tham chiếu tới `"red"`; lượt sau nó tham chiếu tới `"blue"`, rồi `"green"`. Dòng `print(color)` thụt vào nên thuộc vòng lặp và chạy ba lần. Dòng `print("done")` không thụt vào, vì thế chỉ chạy một lần sau khi vòng lặp kết thúc.
+
+Hãy thử hình dung `colors` là `[]`. Không có element nào để lấy, nên phần thân không chạy lần nào; `"done"` vẫn được in. Python không cần một trường hợp riêng để xử lý list rỗng.
+
+## `for` nhận element từ một iterable
+
+Trong `for color in colors:`, Python xin element tiếp theo, gắn name `color` với element ấy, rồi chạy block indent. Sau block, nó lại xin element. Khi nguồn hết element, vòng lặp dừng. `color` được gán lại qua từng lượt; nó không phải bản sao của cả list. Vì vậy, khi chỉ cần value, bạn có thể dùng trực tiếp `color` thay vì tự tính index.
+
+List không phải nguồn duy nhất. String đưa ra từng ký tự, tuple đưa ra từng element, còn `range(3)` lần lượt đưa ra 0, 1, 2. Trong `range(1, 4)`, 4 là stop nên ba value là 1, 2, 3. Nếu cần cả index và value, `enumerate(colors)` đưa ra một cặp ở mỗi lượt. Nhưng khi bài toán chỉ hỏi từng value, `for color in colors` đọc rõ hơn việc tạo index rồi lấy `colors[index]`.
+
+Nếu phần thân thay đổi chính list đang được duyệt, số element và vị trí còn lại có thể thay đổi giữa chừng. Ở những bài đầu, hãy duyệt list ổn định và ghi kết quả vào một list khác nếu cần. Điều này giúp bạn đọc từng lượt theo đúng thứ tự đã dự đoán.
+
+## Giữ kết quả qua các lượt
+
+Đôi khi mỗi lượt cần đóng góp vào một kết quả chung. Ta tạo một name trước vòng lặp, rồi cập nhật nó trong từng lượt:
+
+```python
+scores = [4, 6, 3]
 total = 0
-for price in prices:
-    total = total + price
+for score in scores:
+    total = total + score
 print(total)
 ```
 
 ```text
-100
+13
 ```
 
-Hãy dừng sau món thứ hai. Giá vừa đọc là 20, còn tổng đã thành 50. Sang món cuối, giá đang đọc cũng là 50. Hai số trùng nhau nhưng giữ hai vai trò khác nhau.
+Sau lượt đầu, `total` là 4; sau lượt hai là 10; sau lượt ba là 13. Nếu đặt `total = 0` *bên trong* vòng lặp, mỗi lượt lại xóa kết quả của lượt trước. Vị trí của dòng khởi tạo vì vậy quyết định phép tính có thực sự tích lũy hay không.
 
-## Vị trí in quyết định bạn đang xem gì
+Khi cần lặp qua một dãy số nguyên, `range()` tạo một iterable phù hợp. `range(3)` lần lượt cho 0, 1, 2; số 3 là điểm dừng, không phải element cuối. Với dict, `items()` cho từng cặp key–value để ta đọc cả hai phần trong cùng một lượt. Những cách duyệt này vẫn tuân theo một ý tưởng: `for` xin element tiếp theo cho đến khi nguồn hết element.
 
-Đôi khi bạn muốn quan sát từng bước để biết tổng sai từ lượt nào. Đặt một lệnh in bên trong vòng lặp và một lệnh sau vòng lặp giúp phân biệt trạng thái đang hình thành với kết quả đã hoàn tất.
+Để xem phép cộng có đúng, hãy theo dõi `total` sau mỗi lượt: 4, 10, rồi 13. Sau lượt thứ hai, `total` phải bằng tổng của đúng hai element đã đọc. Nếu nó trở lại 6, có lẽ bạn đã đặt `total = 0` bên trong loop. Đây là một **invariant** nhỏ: sau mỗi lượt, biến tích lũy bằng tổng của phần input đã xử lý.
+
+Đặt bảng cạnh code khi đọc: mỗi hàng tương ứng đúng một element mà `for` đã lấy. Nếu bảng có nhiều hàng hơn list, hãy xem bạn đã tính cả lần kiểm tra cuối như một lượt hay chưa; lần kiểm tra hết nguồn không chạy phần thân và không cộng thêm number.
+
+**Tự kiểm tra.** Với `scores = []` và `total = 0`, kết quả cuối là 0 vì phần thân chạy zero lượt. Nếu đặt `print(total)` trong block với `[4, 6, 3]`, output là 4, 10, 13 ở ba dòng; đặt ngoài block chỉ in 13. Hai cách đặt không đổi phép cộng, nhưng đổi thời điểm hiển thị. Với một phép tìm maximum, khởi tạo `0` không an toàn cho list toàn số âm; value khởi tạo phải phù hợp với ý nghĩa của bài toán và trường hợp list rỗng.
+## Ba lỗi khi theo dõi một vòng for
+
+**Đặt accumulator sai vị trí.** Reset trong mỗi lượt làm mất tổng đã tính:
 
 ```python
-total = 0
-for price in [30, 20, 50]:
-    total += price
-    print("partial", total)
-print("final", total)
+scores = [4, 6, 3]
+for score in scores:
+    total = 0
+    total = total + score
+print(total)
 ```
 
 ```text
-partial 30
-partial 50
-partial 100
-final 100
+3
 ```
 
-Ba dòng `partial` cho ba lần cập nhật; dòng `final` chỉ chạy một lần sau khi hết nguồn. Nếu danh sách rỗng, không có dòng `partial`, nhưng `final 0` vẫn xuất hiện vì tổng đã được tạo trước vòng lặp.
+Sửa bằng `total = 0` **trước** `for`. Trong code sai, sau lượt cuối `total` chỉ bằng score cuối là `3`. Một bảng theo dõi `total` qua các lượt sẽ lộ lỗi ngay.
 
-## Vị trí của một dòng làm đổi cả kết quả
+**Tính cả stop của `range`.** Stop không được sinh ra:
 
-Nếu đặt `total = 0` bên trong thân vòng lặp, mỗi lượt sẽ xóa tổng trước đó. Kết quả cuối chỉ còn giá của món cuối. Nếu đặt `print(total)` trong vòng lặp, chương trình in các tổng tạm 30, 50, 100. Đặt nó ở ngoài như ví dụ thì chỉ in tổng hoàn tất.
+```python
+for number in range(3):
+    print(number)
+```
 
-Viết `total += price` là dạng cập nhật ngắn thường gặp cho phép cộng dồn này. Ta dùng dạng dài trước để nhìn rõ việc đọc tổng cũ rồi gán kết quả mới.
+```text
+0
+1
+2
+```
 
-## Khi cần số lần hoặc vị trí
+Nếu muốn in cả `3`, dùng `range(4)` hoặc `range(0, 4)`. `range(3)` tạo ba value bắt đầu từ zero, không phải các value từ zero đến ba. Đừng suy output từ tên argument; hãy liệt kê các value thật.
 
-`for` không chỉ dành cho danh sách. `range(3)` cung cấp các số 0, 1, 2 để lặp ba lượt; điểm kết thúc 3 không được lấy. `range(1, 4)` cung cấp 1, 2, 3. Khi chỉ cần xử lý từng giá, không cần tạo chỉ số rồi dùng chỉ số để lấy lại giá.
+**Dùng index vượt list.** Khi đã có list, vòng `for` trên chính list tránh lỗi biên này:
 
-Nếu cần cả vị trí lẫn giá trị, `enumerate(prices, start=1)` cung cấp từng cặp số thứ tự và giá. Ta có thể tách cặp bằng hai tên như cách tách tuple đã học. `zip(names, scores)` ghép từng cặp từ hai nguồn và mặc định dừng ở nguồn ngắn nhất; chỉ dùng khi hiểu rõ quan hệ giữa chúng.
+```python
+colors = ["red", "blue"]
+for index in range(len(colors) + 1):
+    print(colors[index])
+```
 
-Không nên thêm hoặc xóa mục trong chính danh sách đang duyệt khi chưa chủ động thiết kế việc đó. Vị trí các mục có thể thay đổi khiến việc xử lý khó theo dõi. Tạo danh sách kết quả riêng thường rõ ràng hơn.
+```text
+red
+blue
+IndexError: list index out of range
+```
 
-`for` phù hợp khi công việc gắn với các phần tử của một nguồn. Nếu câu hỏi là “tiếp tục chừng nào điều kiện còn đúng”, chẳng hạn đếm ngược đến 0, ta sẽ dùng `while`.
+Sửa thành `for color in colors: print(color)` nếu chỉ cần element. Nếu cần index, `enumerate(colors)` đưa index hợp lệ cùng value. Dùng `range(len(colors))` cũng không vượt biên, nhưng dài hơn khi không cần index.
+
+## Trường hợp biên
+
+List rỗng làm thân `for` chạy zero lần; accumulator khởi tạo trước loop vẫn giữ value ban đầu. Một `range(0)` cũng rỗng. Vòng `for` có thể duyệt string từng ký tự, nhưng nó không tự sửa string; muốn tạo output mới, cần lưu hoặc ghép kết quả. Tránh thêm/xóa element của chính list đang duyệt khi còn học cách theo dõi các lượt, vì nguồn sẽ đổi giữa chừng.
+
+## Tóm tắt
+
+- `for` lấy từng element từ iterable rồi chạy block indent.
+- Dòng ngoài block chạy sau loop, kể cả khi nguồn rỗng.
+- Khởi tạo accumulator trước loop để giữ kết quả qua các lượt.
+- Stop của `range` không được sinh ra.
+- Duyệt trực tiếp element khi không cần index; dùng `enumerate` khi cần cả hai.
+
+Bài tiếp theo dùng `while` khi việc lặp phụ thuộc vào condition được kiểm tra lại sau mỗi lượt.

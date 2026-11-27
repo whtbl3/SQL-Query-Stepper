@@ -7,7 +7,7 @@
   "description_en": "Check behavior and make a tool usable.",
   "order": 5,
   "prerequisites": [
-    "python-intermediate-inheritance"
+    "python-intermediate-dataclasses"
   ],
   "lessons": [
     "14-unit-tests",

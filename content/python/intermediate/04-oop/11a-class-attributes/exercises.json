@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-intermediate-class-attributes-ex-01",
+      "type": "python_code",
+      "title": "Instance attribute và class attribute",
+      "instructions": "Dòng đầu là số nguyên không âm n. Đọc tiếp n dòng, mỗi dòng là một tên. Hoàn thiện Entry: mỗi instance nhận số thứ tự tăng từ 1 bằng class attribute issued; code() ghép prefix E, số thứ tự, dấu hai chấm và tên, như E1:Ada. In mỗi code trên một dòng theo thứ tự tạo, rồi in tổng số Entry đã tạo. Nếu n = 0, chỉ in 0.",
+      "difficulty": "medium",
+      "starter_code": "class Entry:\n    prefix = \"E\"\n    issued = 0\n\n    def __init__(self, name):\n        self.name = name\n        self.number = 0  # TODO: use and advance the shared counter\n\n    def code(self):\n        return \"\"  # TODO: format the entry code\n\n\ncount = int(input())\nentries = [Entry(input()) for _ in range(count)]\nfor entry in entries:\n    print(entry.code())\nprint(Entry.issued)\n",
+      "hints": [
+        "Bộ đếm chung phải được tăng qua Entry.issued.",
+        "Số của từng entry được giữ trên self.number."
+      ],
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "2\nAda\nBen\n",
+      "public_examples": [
+        {
+          "stdin": "2\nAda\nBen\n",
+          "stdout": "E1:Ada\nE2:Ben\n2\n"
+        }
+      ]
+    }
+  ]
+}

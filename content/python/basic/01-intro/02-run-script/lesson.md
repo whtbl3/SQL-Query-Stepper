@@ -3,11 +3,11 @@ schema_version: 1
 title: "Chạy chương trình Python và đọc thông báo lỗi"
 description: "Chạy tệp Python và xác định loại lỗi, tệp và dòng cần xem."
 id: python-basic-run-script
-order: 3
+order: 4
 status: published
-estimated_minutes: 28
+estimated_minutes: 32
 time_breakdown:
-  reading: 12
+  reading: 16
   practice: 12
   quiz: 4
 prerequisites: ["python-basic-variables"]
@@ -16,101 +16,132 @@ runtime_target: CPython 3.12
 
 # Chạy chương trình Python và đọc thông báo lỗi
 
-Ở bài trước, ta đã viết một chương trình tính điểm. Người chơi có `10` điểm, trả lời đúng và được cộng thêm `5`. Đọc ba dòng dưới đây, bạn đã biết vì sao kết quả phải là `15`.
+Ở dấu nhắc `>>>`, Python xử lý từng dòng bạn gõ. Một **script** gom các dòng code trong một file `.py` để bạn lưu và chạy lại. Khi chạy script, Python đi qua các statement theo thứ tự từ trên xuống. Một name phải được gắn với object trước lúc chương trình đọc nó.
 
-```python
-score = 10
-score = score + 5
-print(score)
-```
+Tưởng tượng bạn đã thử tính điểm trong REPL và muốn ngày mai chạy lại đúng các bước ấy. Nếu chỉ giữ các lệnh trong trí nhớ, bạn sẽ phải gõ lại và dễ đổi thứ tự. Một file `.py` giữ các statement thành một chương trình có thể đọc lại, sửa và chạy nhiều lần. Vì thế, học chạy script cũng là học nhìn **thứ tự thực hiện**, chứ không chỉ học một lệnh terminal.
 
-Bây giờ hãy lưu ba dòng ấy vào tệp `score.py`. Trong trình soạn thảo, bạn thấy mã mình vừa viết. Muốn thấy số `15`, bạn cần chạy tệp đó.
+## Từ file nguồn đến output
 
-## Điều gì xảy ra khi ta chạy `score.py`?
-
-Terminal là cửa sổ nhận lệnh để khởi động chương trình. Máy cần có CPython 3.12; nếu chưa có, dùng hướng dẫn cài đặt trên [Python.org](https://www.python.org/downloads/). Trong môi trường học trên web, nút Run có thể thực hiện bước chạy thay bạn. Phần dưới mô tả chạy trên máy cá nhân.
-
-Mở terminal ở thư mục chứa `score.py` và nhập lệnh.
+File `scores.py` chứa text của chương trình. **Interpreter** đọc file đó, hiểu từng statement và thực hiện lần lượt. Chỉ những statement yêu cầu hiển thị mới tạo output trên terminal:
 
 ```text
-python score.py
+scores.py → Python interpreter → statement 1 → statement 2 → ... → output
 ```
 
-Màn hình hiện:
+Lệnh terminal `python scores.py` chọn file để chạy; nó không phải một statement viết *trong* file Python. Trên một số máy, tên lệnh là `python3` hoặc `py`. Cùng một file có thể cho kết quả khác sau khi bạn sửa source, nhưng chỉ khi bạn lưu rồi chạy lại.
+
+```python
+score = 12
+bonus = 3
+new_score = score + bonus
+print(new_score)
+```
 
 ```text
 15
 ```
 
-Nếu máy dùng tên lệnh `python3` hoặc Windows dùng `py -3.12`, thay phần `python` bằng lệnh trỏ đúng bản đã cài. Thông báo không tìm thấy lệnh thường liên quan cài đặt hoặc cách tìm chương trình, chưa phải lỗi trong `score.py`.
+Nếu lưu code này thành `scores.py`, bạn có thể chạy `python scores.py` trong terminal. Lệnh ấy đưa file cho Python interpreter. `print()` tạo dòng output; các phép gán không tự in value như biểu thức bạn gõ trực tiếp ở REPL.
 
-Hai phần trong lệnh có hai vai trò. `python` là tên lệnh dùng để khởi động phần mềm chạy Python. `score.py` là tên tệp bạn đưa cho phần mềm đó.
+| Statement vừa chạy | `score` | `bonus` | `new_score` | Output |
+| --- | ---: | ---: | ---: | --- |
+| `score = 12` | 12 | chưa có | chưa có | chưa có |
+| `bonus = 3` | 12 | 3 | chưa có | chưa có |
+| `new_score = score + bonus` | 12 | 3 | 15 | chưa có |
+| `print(new_score)` | 12 | 3 | 15 | `15` |
 
-**Python** là ngôn ngữ bạn dùng để viết `score.py`. **CPython** là một phần mềm có thể chạy mã viết bằng ngôn ngữ đó. Khi lệnh `python score.py` gọi CPython, nó đọc tệp `score.py`, biên dịch mã nguồn thành **bytecode** rồi thực thi bytecode trong cùng lần gọi.
+Bảng này là cách lần theo script. Ở dòng ba, Python đọc hai name đã tồn tại và gắn `new_score` với kết quả. Dòng bốn mới in. Nếu bạn đổi vị trí hai dòng cuối, `print(new_score)` chạy khi name chưa có value và chương trình dừng; Python không nhìn trước xuống dòng sau để đoán ý bạn.
 
-Từ *biên dịch* ở đây có nghĩa là chuyển các dòng bạn viết sang một dạng chỉ dẫn khác. Với `score = score + 5`, các chỉ dẫn cần lấy điểm hiện tại, cộng `5`, rồi gắn kết quả với tên `score`. Bytecode là dạng chỉ dẫn trung gian mà CPython tạo ra để làm những việc đó.
+## REPL và script trả lời hai nhu cầu khác nhau
 
-```text
-python score.py
-    ↓
-CPython đọc mã nguồn trong score.py
-    ↓
-CPython biên dịch mã nguồn thành bytecode
-    ↓
-CPython thực thi bytecode
-    ↓
-print(score) hiển thị 15
-```
+Trong REPL, expression bạn gõ trực tiếp thường được hiển thị để bạn khám phá nhanh. Script chạy toàn bộ file và chỉ hiển thị khi code yêu cầu, chẳng hạn bằng `print()`. Vì vậy, viết riêng `score + bonus` ở cuối `scores.py` sẽ tính expression nhưng không tạo một dòng output có chủ đích. Nếu kết quả cần xuất hiện khi chạy file, hãy gọi `print(score + bonus)` hoặc gán nó cho một name rồi in name ấy.
 
-## Khi nào việc tách biên dịch và chạy có ích?
-
-Ta vừa chạy `score.py` để xem kết quả. Bây giờ giả sử bạn sửa chương trình và muốn kiểm tra một việc cụ thể hơn. Một chỗ đáng lẽ nhận số nguyên `20` lại nhận chuỗi `"20"`. Với một chương trình Java có biến được khai báo là `int`, bạn có thể phát hiện lỗi gán đó ngay khi biên dịch, trước khi chương trình chạy tới dòng in điểm.
-
-Khi muốn kiểm tra mã và tạo một bản đã biên dịch, bạn gọi trình biên dịch. Khi muốn xem chương trình làm gì, bạn chạy bản đã biên dịch đó. Bạn cũng có thể dùng lại cùng một bản để chạy nhiều lần.
-
-**Java** là tên ngôn ngữ. Trong quy trình hai lệnh, **`javac`** gọi trình biên dịch Java. Nếu biên dịch thành công, lệnh này tạo tệp `Score.class` chứa bytecode Java. **`java`** là lệnh chạy. Nó khởi động **JVM**, phần mềm nạp lớp đã biên dịch và thực thi chương trình.
-
-```text
-javac Score.java
-    ↓
-Kiểm tra và biên dịch mã nguồn
-    ↓
-Tạo Score.class nếu biên dịch thành công
-
-java Score
-    ↓
-JVM nạp lớp Score từ bản đã biên dịch
-    ↓
-Chạy chương trình và in điểm
-```
-
-Giả sử `Score.class` được tạo lúc chương trình còn in `15`. Bạn sửa `Score.java` để in `20`, lưu lại, rồi gõ `java Score`. Kết quả vẫn là `15`. Bạn vừa sửa tệp nguồn, còn lệnh chạy đang dùng lớp đã biên dịch từ trước. Để thấy `20`, hãy biên dịch lại bằng `javac Score.java`, rồi chạy `java Score`.
-
-Với `python score.py`, nếu bạn vừa sửa dòng cộng điểm từ `5` thành `10` rồi lưu tệp, lần chạy tiếp theo sẽ đọc bản mã vừa sửa và in `20`. Vì thế, khi đang sửa từng dòng và muốn xem kết quả ngay, một lệnh bắt đầu từ tệp nguồn rất tiện. Java cũng có cách chạy từ tệp nguồn với `java Score.java` cho ví dụ một tệp này. Hãy nhìn xem **lệnh bạn vừa gõ bắt đầu từ tệp nguồn hay từ lớp đã biên dịch**.
-
-## Đã bấm Run. Sao số `15` chưa xuất hiện?
-
-Quay lại bản Python ban đầu. Lần này, bạn vô tình gõ thêm chữ `s` ở dòng cuối.
+Thử một biến thể nhỏ: expression được tính nhưng không thay đổi name `score` và không tự in kết quả trong script.
 
 ```python
-score = 10
-score = score + 5
-print(scores)
+score = 7
+score + 2
+print(score)
 ```
-
-Khi chạy, bạn sẽ thấy thông báo tương tự dưới đây. Đường dẫn và phần đánh dấu vị trí lỗi có thể khác tùy môi trường.
 
 ```text
-Traceback (most recent call last):
-  File "score.py", line 3, in <module>
-    print(scores)
-NameError: name 'scores' is not defined
+7
 ```
 
-Hãy đọc dòng cuối trước. `NameError` là tên loại lỗi. Phần còn lại cho biết Python đã tìm tên `scores` nhưng chưa có tên nào như vậy trong chương trình.
+Đổi dòng giữa thành `score = score + 2`, output sẽ là `9`: phép gán thêm đã chuyển name sang kết quả mới. Biến thể thứ hai chỉ có hai lời gọi `print()` để làm rõ thứ tự:
 
-Giờ nhìn lên dòng có `score.py` và `line 3`. Đó là chỗ Python gặp lỗi. Hai dòng đầu dùng `score`, còn dòng in dùng `scores`. Sửa dòng cuối thành `print(score)` rồi chạy lại. Số `15` xuất hiện.
+```python
+print("start")
+print("end")
+```
 
-`print(scores)` là một dòng viết đúng cú pháp, nên CPython vẫn biên dịch được tệp. Đến khi thực thi dòng đó, nó mới cần tìm `scores` và phát hiện tên này chưa được gán.
+```text
+start
+end
+```
 
-Lần tới khi thấy một thông báo dài, hãy bắt đầu từ **dòng cuối để biết chuyện gì xảy ra**, rồi tìm **tên tệp và số dòng để biết chỗ cần xem**. Ở bài sau, ta sẽ quay lại phép cộng điểm và xem Python xử lý số nguyên như `15` và số có phần thập phân như `7.5` ra sao.
+Script không gom hai dòng output lại hoặc tự đảo chúng. Nếu muốn dòng `end` xuất hiện trước, bạn phải đổi thứ tự các statement trong file.
+
+## Chạy đúng file, đúng phiên bản
+
+Lệnh chạy phụ thuộc máy của bạn: có nơi là `python scores.py`, có nơi dùng `python3 scores.py` hoặc `py scores.py`. Điều cốt yếu là interpreter chạy file bạn vừa lưu. Nếu output vẫn giống bản cũ, hãy kiểm tra bạn đã lưu file chưa và terminal đang chạy đúng đường dẫn chưa. Một script có thể chạy thành công nhưng cho output sai nếu bạn chạy nhầm bản sao của file.
+
+## Đọc ba lỗi trong một script
+
+Một **traceback** là thông báo chỉ ra nơi chương trình dừng vì lỗi. Trong script ngắn, hãy bắt đầu ở dòng cuối để biết exception type, rồi nhìn lên tên file, số dòng và statement liên quan. Đừng sửa mọi thứ cùng lúc: chọn một nguyên nhân có thể kiểm tra, sửa nó, lưu file và chạy lại.
+
+Lỗi đầu tiên là đọc name quá sớm:
+
+```python
+print(total)
+total = 5
+```
+
+```text
+NameError: name 'total' is not defined
+```
+
+Dù `total = 5` có trong file, Python chưa đến dòng ấy. Sửa bằng cách đặt `total = 5` trước `print(total)`. Nếu script nằm trong `scores.py`, traceback cũng nêu tên file và dòng `print(total)`; dòng lỗi cho biết nơi *phát hiện*, còn nguyên nhân là thứ tự statement.
+
+Lỗi thứ hai xảy ra trước cả khi chương trình chạy, vì Python không hiểu source code:
+
+```python
+print("ready"
+```
+
+```text
+SyntaxError: '(' was never closed
+```
+
+Thêm dấu `)` để thành `print("ready")`. Không có output `ready` trước khi sửa, vì Python chưa tạo được một lời gọi function hoàn chỉnh.
+
+Lỗi thứ ba là cú pháp hợp lệ nhưng operation không hợp với object:
+
+```python
+score = 7
+print(score + "2")
+```
+
+```text
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+```
+
+`score` là integer, còn `"2"` là string. Nếu muốn cộng số, sửa thành `print(score + 2)`. Nếu bạn chỉ muốn in text cạnh number, `print("Score:", score)` là một lời gọi khác. Traceback giúp bạn phân biệt vấn đề type với một name bị viết sai.
+
+## Ranh giới của việc chạy lại
+
+Mỗi lần bạn chạy `python scores.py`, script bắt đầu lại từ dòng đầu; những name tạo ở lần chạy trước không tự còn trong lần chạy mới. Một script không có `print()` có thể hoàn thành mà không in gì. File rỗng cũng như vậy. Nếu terminal báo không tìm thấy file, interpreter thậm chí chưa đọc source: hãy kiểm tra đường dẫn và thư mục hiện tại trước khi sửa code. Nếu script chạy nhưng output khác dự đoán, hãy chắc chắn bạn vừa lưu đúng file và đang chạy đúng bản sao.
+
+## Chạy lại sau khi sửa
+
+Sửa source file không làm lần chạy cũ tự đổi kết quả. Hãy chạy script một lần nữa và kiểm tra output mới. Bài thực hành cố ý để một name sai ở dòng in; bạn sẽ xác định name đúng bằng cách lần theo các assignment trước đó.
+
+## Mang theo khi mở terminal
+
+- Script là file `.py` giữ các statement để chạy lại; lệnh terminal chọn file cho interpreter.
+- Python chạy các statement theo thứ tự; assignment phải đi trước lần đọc name.
+- Trong script, expression trần không tự hiện output; dùng `print()` khi cần hiển thị.
+- Đọc traceback từ exception type ở cuối rồi xem file, dòng và state ở ngay trước lỗi.
+- Sửa một nguyên nhân, lưu file và chạy lại để đối chiếu kết quả.
+
+Bài tiếp theo đi vào numbers và những phép tính mà các script này có thể thực hiện. Khi đọc một phép tính mới, bạn vẫn sẽ lần theo các name và output theo đúng thứ tự như ở đây.

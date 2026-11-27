@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from sqlstepper import access, premium_api
 from sqlstepper.content_system import load_content
 from sqlstepper.exercise_grading import (
     expected_output,
@@ -36,6 +37,17 @@ class ExerciseGradeIn(BaseModel):
     preview: bool = False
 
 
+def locked_lesson(request: Request, index, lesson_id: str) -> JSONResponse | None:
+    """A Premium level's exercises are graded and answered only with Premium (spec 063)."""
+    lesson = next((item for item in index.get("lessons", []) if item.get("id") == lesson_id), None)
+    level = lesson.get("level_id") if lesson else None
+    if access.lesson_is_premium(lesson_id, "sql", level) and not premium_api.allowed(request):
+        return JSONResponse(
+            premium_api.NEEDS, status_code=402, headers={"Cache-Control": "no-store"}
+        )
+    return None
+
+
 async def _handle(request: Request, model, work):
     raw = bytearray()
     async for chunk in request.stream():
@@ -53,6 +65,8 @@ async def _handle(request: Request, model, work):
             index, _warnings = load_content(include_drafts=True)
         else:
             index = published_content()
+        if refused := locked_lesson(request, index, body.lesson_id):
+            return refused
         result = await run_in_threadpool(work, index, load_references(), body)
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
     except ValidationError:

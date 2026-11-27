@@ -55,3 +55,8 @@ export function Instructions({ text, names }: { text: string; names: ReadonlySet
     </div>
   );
 }
+
+/** One line of a brief written with its names in backticks, set as code. */
+export function Coded({ text }: { text: string }) {
+  return <>{codeIn(text, NO_NAMES, true)}</>;
+}

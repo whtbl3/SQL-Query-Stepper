@@ -13,6 +13,10 @@
         {
           "stdin": "0\n",
           "expected_stdout": "running\n5\naward\n"
+        },
+        {
+          "stdin": "1\n",
+          "expected_stdout": "running\n6\naward\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Đặt wraps trên wrapper. Dùng return khi gọi func."
+        "summary": "`trace` trả wrapper in `\"running\"` rồi trả đúng kết quả của `award`, vì vậy caller vẫn nhận score đã cộng 5. `@wraps(func)` giữ metadata của function gốc, nên `award.__name__` vẫn là `\"award\"`."
       },
       "explanation_en": {
-        "summary": "Apply wraps to the wrapper. Return the call to func."
+        "summary": "`trace` returns a wrapper that prints `\"running\"` and returns `award`’s result, so the caller receives the score plus 5. `@wraps(func)` preserves the original function metadata, leaving `award.__name__` as `\"award\"`."
       }
     }
   },

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-strategy-command-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "In this lesson, what is the distinct role of `TransformCommand`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Select an algorithm by editing another class's `apply` method."
+        },
+        {
+          "id": "b",
+          "text": "Hold a request containing strategy and text for a later `execute()` call."
+        },
+        {
+          "id": "c",
+          "text": "Require all classes to inherit from one ABC."
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,10 @@
         {
           "stdin": "python\npython\n",
           "expected_stdout": "base\n"
+        },
+        {
+          "stdin": "project/.venv\nproject/.venv\n",
+          "expected_stdout": "base\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "So sánh hai dòng. Chọn đúng nhãn."
+        "summary": "`sys.prefix` khác `sys.base_prefix` khi interpreter đang chạy trong venv, nên hai input khác nhau được gắn nhãn `virtual`. Khi chúng bằng nhau, chương trình in `base` vì không có dấu hiệu môi trường riêng."
       },
       "explanation_en": {
-        "summary": "Compare the two lines. Pick the matching label."
+        "summary": "`sys.prefix` differs from `sys.base_prefix` when the interpreter runs in a venv, so different input paths yield `virtual`. Equal paths yield `base` because they show no separate environment."
       }
     }
   },

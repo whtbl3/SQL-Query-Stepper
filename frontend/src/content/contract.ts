@@ -85,6 +85,8 @@ export interface Quiz extends ChoiceFields {
 export interface FileLesson {
   schema_version: 1;
   id: string;
+  /** Premium (spec 063): the build leaves out its text and activities; the API sends them. */
+  premium?: boolean;
   title: string;
   description: string;
   order: number;

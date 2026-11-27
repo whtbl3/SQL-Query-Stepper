@@ -288,6 +288,25 @@
         "description": "Fan out activities into a per-user feed table at write time",
         "tradeoff": "Fast reads for feed display but expensive write amplification for popular users"
       }
+    ],
+    "entities": [
+      "User profiles",
+      "Immutable activity events with type and actor",
+      "User follow relationships"
+    ],
+    "relationships": [
+      "Each activity is by one user",
+      "Connections reference users for both follower and followed"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Activity events should be append-only, never updated or deleted"
+    ],
+    "bonus": [
+      "Activities include target_type and target_id for referencing different entity types",
+      "Activities include a metadata/properties field for type-specific data",
+      "Connections include created_at for follow/unfollow timeline"
     ]
   }
 }

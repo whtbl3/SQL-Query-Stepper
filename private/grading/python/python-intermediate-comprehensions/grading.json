@@ -13,6 +13,10 @@
         {
           "stdin": "\n",
           "expected_stdout": "[]\n"
+        },
+        {
+          "stdin": "99 15 21\n",
+          "expected_stdout": "[99, 15, 21]\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Giữ nguyên giá trị ở đầu biểu thức. Đặt điều kiện sau for."
+        "summary": "Comprehension duyệt từng `score` theo thứ tự ban đầu và chỉ giữ những value thỏa `score >= 15`. Expression đầu là chính `score`, nên các value được giữ không bị biến đổi."
       },
       "explanation_en": {
-        "summary": "Put the unchanged score first. Put the filter after for."
+        "summary": "The comprehension visits scores in source order and keeps only values satisfying `score >= 15`. Its leading expression is `score` itself, so retained values are not transformed."
       }
     }
   },

@@ -13,6 +13,10 @@
         {
           "stdin": "0 0 0\n-1\n",
           "expected_stdout": "0 -1\n"
+        },
+        {
+          "stdin": "0 15 12\n20\n",
+          "expected_stdout": "0 20\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Thêm vào cuối với append. Dùng chỉ số 0 và -1."
+        "summary": "`append` thêm `new_score` vào cuối list `scores`. Sau đó index `0` đọc element đầu, còn index `-1` đọc element cuối vừa thêm; cả hai được in trên cùng một dòng."
       },
       "explanation_en": {
-        "summary": "Add at the end with append. Use indices 0 and -1."
+        "summary": "`append` adds `new_score` to the end of `scores`. Index `0` then reads the first element, while index `-1` reads the newly added last element; both are printed on one line."
       }
     }
   },

@@ -388,6 +388,27 @@
         "description": "Normalize department into its own table referenced by courses and instructors",
         "tradeoff": "Cleaner normalization but adds a join for every department-based query"
       }
+    ],
+    "entities": [
+      "Student records with academic information",
+      "Course catalog with department and credits",
+      "Specific course offerings per semester",
+      "Student-section registrations with grades"
+    ],
+    "relationships": [
+      "Each section is an offering of one course",
+      "Each enrollment is by one student",
+      "Each enrollment is in one section"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Students should enroll in sections, not directly in courses"
+    ],
+    "bonus": [
+      "Includes a separate instructors table rather than storing instructor name on sections",
+      "Includes a prerequisites self-referencing table for course dependencies",
+      "Sections include schedule information (days, time, room)"
     ]
   }
 }

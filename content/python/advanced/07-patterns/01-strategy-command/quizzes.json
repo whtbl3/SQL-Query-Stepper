@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-advanced-strategy-command-quiz-01",
+      "type": "multiple_choice",
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Please try again shortly."
+      },
+      "prompt": "Trong bài này, vai trò riêng của `TransformCommand` là gì?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chọn thuật toán bằng cách đổi method `apply` của class khác."
+        },
+        {
+          "id": "b",
+          "text": "Giữ một yêu cầu gồm strategy và text để gọi `execute()` sau."
+        },
+        {
+          "id": "c",
+          "text": "Buộc tất cả class phải kế thừa cùng một ABC."
+        }
+      ]
+    }
+  ]
+}

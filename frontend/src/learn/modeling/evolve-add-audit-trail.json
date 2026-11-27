@@ -258,6 +258,19 @@
         "description": "Use Change Data Capture (Debezium, database triggers) to stream changes to a log rather than a table",
         "tradeoff": "More scalable for high-volume systems but adds infrastructure complexity"
       }
+    ],
+    "entities": ["Immutable log of all data changes", "Configuration of which tables are audited"],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Audit tables are standalone by design",
+      "Audit should not require changes to existing application tables",
+      "Audit log must be append-only for compliance"
+    ],
+    "bonus": [
+      "Tracks changes at the field level rather than row level",
+      "Audit entries include IP address of the actor",
+      "Tracked tables include retention_days for automated cleanup policies"
     ]
   }
 }

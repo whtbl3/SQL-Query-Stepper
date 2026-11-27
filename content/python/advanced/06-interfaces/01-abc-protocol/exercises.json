@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-abc-protocol-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "from abc import ABC, abstractmethod\n\nclass Formatter(ABC):\n    @abstractmethod\n    def format(self, text: str) -> str:\n        ...\n\nclass UpperFormatter(Formatter):\n    def format(self, text: str) -> str:\n        pass  # TODO\n\nclass PrefixFormatter(Formatter):\n    def __init__(self, prefix: str):\n        self.prefix = prefix\n\n    def format(self, text: str) -> str:\n        pass  # TODO\n\nmode = input().strip()\ntext = input()\nformatter = UpperFormatter() if mode == \"upper\" else PrefixFormatter(mode)\nprint(formatter.format(text))\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "upper\nhello\n",
+      "public_examples": [
+        {
+          "stdin": "upper\nhello\n",
+          "stdout": "HELLO\n"
+        }
+      ],
+      "title": "ABC và Protocol",
+      "instructions": "Đọc hai dòng: mode và text. Hoàn thiện `format()` trong hai class con. Với mode `upper`, in text viết hoa; với mode khác, mode là prefix được ghép trước text. In đúng một dòng, kể cả khi text rỗng.",
+      "hints": [
+        "Mỗi subclass cần trả về một string từ `format()`.",
+        "`PrefixFormatter` đã lưu prefix trong `self.prefix`."
+      ]
+    }
+  ]
+}

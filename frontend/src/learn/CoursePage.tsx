@@ -30,6 +30,7 @@ import {
   unitsLine,
 } from "./curriculum";
 import { hasContent, isLegacy, stepProgress } from "./lesson";
+import { Crown, courseLocked, usePremium } from "./premium/Premium";
 import type { Progress } from "./progress";
 import { courseHref, hrefOf, unitHref } from "./router";
 
@@ -392,6 +393,7 @@ export function CoursePage({
   const n = courseCounts(course, hasContent, progress);
   const facts = courseFacts(course);
   const marks = marksFor(course, progress, !signedIn && needsSignIn(course.id));
+  const premiumState = usePremium();
   const target = continueTarget(hasContent, progress, course.id);
   const python = subjectOf(course.id) === "python";
   const level = levelOf(course.id);
@@ -412,6 +414,11 @@ export function CoursePage({
             {marks.locked && (
               <span className="locked-note">
                 <Lock /> Sign in to open the lessons
+              </span>
+            )}
+            {!marks.locked && courseLocked(premiumState, course.id) && (
+              <span className="locked-note premium-note">
+                <Crown /> Premium · <a href={hrefOf({ name: "pricing" })}>See plans</a>
               </span>
             )}
           </p>

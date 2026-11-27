@@ -5,9 +5,9 @@ description: "Viết lại vòng lọc đơn giản thành comprehension."
 id: python-intermediate-comprehensions
 order: 3
 status: published
-estimated_minutes: 26
+estimated_minutes: 36
 time_breakdown:
-  reading: 10
+  reading: 20
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-defaults"]
@@ -16,66 +16,166 @@ runtime_target: CPython 3.12
 
 # List comprehension
 
-## Khi vòng lặp chỉ đang tạo một danh sách mới
+Bạn có một list tên màu và cần một list mới chỉ chứa những tên dài hơn ba ký tự, viết bằng chữ hoa. Cách quen thuộc là tạo list rỗng, duyệt từng tên, kiểm tra độ dài rồi `append`. Cách ấy đúng và vẫn rất hữu ích. Nhưng khi toàn bộ vòng lặp chỉ làm một việc duy nhất là tạo collection mới, người đọc phải đi qua vài dòng điều khiển để nhận ra kết quả muốn tạo. List comprehension đưa câu trả lời “list mới chứa gì?” lên cùng một dòng.
 
-Bạn có danh sách điểm và muốn giữ các điểm đạt từ 15. Cách quen thuộc là tạo danh sách rỗng, duyệt từng điểm, kiểm tra điều kiện rồi thêm điểm đạt vào kết quả. Cách ấy hoàn toàn đúng và làm rõ từng bước.
+Một vòng `for` có thể làm nhiều việc. Nhưng nếu toàn bộ vòng lặp chỉ nhằm tạo một list mới từ một iterable, **list comprehension** diễn đạt ý đó gọn hơn. Hãy đọc nó như một phép duyệt có kết quả: lấy từng element, có thể lọc bớt, rồi tạo element cho list mới.
 
-Khi mục đích của cả đoạn chỉ là tạo danh sách theo một quy tắc, Python cho phép viết **list comprehension**. Cú pháp gom phần giá trị cần tạo, nguồn cần duyệt và điều kiện giữ lại vào một biểu thức. Nó vẫn cần được đọc theo luồng dữ liệu, không phải đọc máy móc từ ký tự đầu tiên.
+## Mô hình và cú pháp
+
+Một **comprehension** là expression tạo collection từ một lượt duyệt. Với list, dạng cơ bản là `[value_expression for item in source if condition]`. `source` được duyệt từ trái sang phải; mỗi lượt gắn một element vào `item`. Nếu có `if condition` ở cuối, Python chỉ giữ những lượt điều kiện đúng. `value_expression` tạo element được thêm vào list mới.
 
 ```text
-scores
-  ↓ lấy từng score
-score >= 15?
-  ├─ sai → bỏ qua
-  └─ đúng → đưa score vào danh sách mới
+source → get item → test if (if present) → evaluate value_expression → new list
 ```
 
-Trong `[score for score in scores if score >= 15]`, hãy bắt đầu ở `for score in scores`, đi đến `if`, rồi quay lại biểu thức đầu. Nếu muốn kết quả là điểm cộng thưởng, phần đầu có thể là `score + 5` trong khi điều kiện vẫn xét điểm ban đầu.
+Phần `if` ở cuối là *lọc*: nó có thể làm kết quả ngắn hơn nguồn. Còn `A if condition else B` ở đầu là expression chọn value cho **mọi** element, nên thường giữ nguyên số phần tử. Hai vị trí của `if` không thể hoán đổi tùy tiện. Khi đọc một comprehension, hãy đọc từ `for` để xác định nguồn, rồi `if` để biết phần nào bị bỏ, sau cùng mới đọc expression đầu.
 
-Dấu ngoặc vuông cho biết kết quả được xây thành danh sách ngay. Đây không phải chỉ là một cách hiển thị ngắn của dữ liệu gốc; nó tạo một đối tượng danh sách khác và duyệt nguồn để thu các mục.
+## Từ vòng lặp sang comprehension
 
-## Theo dõi một lần chạy
+Iterable nguồn không nhất thiết là list: string, tuple hoặc `range` cũng có thể được duyệt. Kết quả của list comprehension vẫn là list dù nguồn là type khác. Nguồn được duyệt khi comprehension chạy, theo thứ tự iterable cung cấp. Một nguồn chỉ đi được một lượt, như generator bạn sẽ học sau, có thể bị tiêu thụ trong quá trình ấy.
 
 ```python
-scores = [14, 15, 21]
-passed = [score for score in scores if score >= 15]
-print(passed)
+words = ["red", "blue", "green"]
+lengths = []
+for word in words:
+    lengths.append(len(word))
+print(lengths)
+
+print([len(word) for word in words])
 ```
 
 ```text
-[15, 21]
+[3, 4, 5]
+[3, 4, 5]
 ```
 
-Với 14, điều kiện sai nên không thêm. Với 15 và 21, điều kiện đúng nên biểu thức đầu đưa chính score vào list mới. List gốc vẫn có đủ ba điểm.
+Trong `[len(word) for word in words]`, phần `for` cho biết nguồn và thứ tự duyệt; `len(word)` cho biết value nào được đưa vào list mới. Comprehension tạo một list mới, không sửa `words`.
 
-## Biểu thức đầu quyết định giá trị được đưa vào
+Ở phiên bản vòng lặp, `lengths = []` tạo đích rồi `append` thêm lần lượt `3`, `4` và `5`. Phiên bản comprehension thực hiện cùng ba lượt nhưng tự tạo và trả list đích. Nó không biến đổi `words` tại chỗ. Bạn có thể kiểm tra điều đó bằng cách in `words` sau hai cách: ba string gốc vẫn còn nguyên.
 
-Điều kiện giữ một mục và cách biến đổi mục đó là hai bước khác nhau. Ở đây ta vẫn giữ người đạt từ 15 nhưng kết quả là điểm đã cộng thưởng. List nguồn được in thêm để thấy nó không bị gán lại qua phép cộng này.
+Ta có thể thêm một condition ở cuối:
 
 ```python
-scores = [14, 15, 21]
-awarded = [score + 5 for score in scores if score >= 15]
-print(scores)
-print(awarded)
+words = ["red", "blue", "green"]
+print([word.upper() for word in words if len(word) > 3])
 ```
 
 ```text
-[14, 15, 21]
-[20, 26]
+['BLUE', 'GREEN']
 ```
 
-Điểm 14 bị loại trước khi biểu thức kết quả được dùng cho nó. Hai điểm còn lại thành 20 và 26. Việc viết `score + 5` không sửa số nguyên cũ. Với dữ liệu có thể thay đổi tại chỗ, cần xem biểu thức có thực hiện thao tác sửa hay không.
+Python kiểm tra `len(word) > 3` cho từng element. Chỉ element vượt qua condition mới được biến đổi bằng `upper()` và thêm vào kết quả. Nếu không element nào đạt, kết quả là `[]`.
 
-## Kết quả mới không có nghĩa là mọi mục đều được sao chép
+| `word` | `len(word) > 3` | Đưa vào kết quả? | Value mới |
+| --- | --- | --- | --- |
+| `"red"` | `False` | Không | — |
+| `"blue"` | `True` | Có | `"BLUE"` |
+| `"green"` | `True` | Có | `"GREEN"` |
 
-Comprehension tạo danh sách ngoài mới. Nếu biểu thức đầu chỉ lấy lại một đối tượng có thể sửa, kết quả vẫn có thể chứa tham chiếu đến đối tượng gốc. Trong ví dụ số nguyên, điều này không gây vấn đề sửa tại chỗ. Với các dòng là dictionary, bạn phải quyết định muốn dùng chung hay sao chép từng dòng.
+Đổi đúng một yếu tố để thấy expression co giãn: với `["a", "bb", "ccc"]` và condition `len(word) > 2`, kết quả của `[word.upper() for word in words if len(word) > 2]` là `["CCC"]`. Nếu bỏ `if`, kết quả là `["A", "BB", "CCC"]`. Nếu giữ `if` nhưng đổi expression đầu thành `len(word)`, kết quả là `[3]`. Mỗi biến thể thay một phần của công thức, nên bạn nhìn rõ phần nào quyết định lọc và phần nào quyết định value.
 
-Tên biến duyệt của comprehension trong Python 3 không rò ra phạm vi ngoài. Điều đó giúp biểu thức xây danh sách không vô tình thay tên vòng lặp ở xung quanh. Tuy nhiên, việc gọi một hàm có tác dụng phụ trong phần biểu thức vẫn có thể làm thay đổi trạng thái khác.
+Đừng ép mọi vòng lặp thành comprehension. Khi phần thân cần nhiều bước, nhiều nhánh hoặc chủ yếu tạo side effect như `print()`, vòng `for` thường dễ đọc hơn. Ở đây, comprehension phù hợp vì câu hỏi rất rõ: *list mới chứa gì?* Các dạng set và dict comprehension dùng cùng ý tưởng nhưng tạo collection khác; ta sẽ nhận diện chúng khi cần.
 
-## Ngắn hơn có luôn dễ đọc hơn không?
+## Đọc theo thứ tự data được xử lý
 
-Nếu thân xử lý gồm ghi log, xử lý lỗi và nhiều quyết định, một vòng `for` thông thường có thể rõ ràng hơn. Không nên dùng comprehension chỉ để gọi `print` nhiều lần, vì khi đó bạn đang tạo một danh sách các kết quả `None` mà không cần đến nó.
+Cách đọc chắc chắn là bắt đầu ở `for word in words`: mỗi lần duyệt gắn một element vào `word`. Nếu có `if` ở cuối, condition quyết định element ấy có đi tiếp không. Expression đầu tiên tạo value cho collection kết quả. Trong `[word.upper() for word in words if len(word) > 3]`, `"red"` bị loại trước khi gọi `upper()`; `"blue"` tạo `"BLUE"`. List kết quả theo thứ tự nguồn được duyệt. Comprehension không tự sort, không sửa list nguồn, và không giữ element trượt condition.
 
-Ngoài list comprehension, Python có set comprehension và dict comprehension để xây tập hợp hoặc ánh xạ. Việc chọn dạng nào vẫn phụ thuộc đầu ra cần giữ thứ tự, loại trùng hay gắn khóa với giá trị. Chúng không thay thế việc xác định yêu cầu dữ liệu.
+`if` ở cuối và `if ... else ...` trong expression làm hai việc khác nhau. `[word for word in words if len(word) > 3]` lọc nên list có thể ngắn đi. `[word.upper() if len(word) > 3 else word for word in words]` tạo một value cho mỗi element nên độ dài giữ nguyên. Nhìn thấy `else`, hãy tìm value của nhánh còn lại; nhìn thấy `if` sau `for`, hãy tìm element bị bỏ qua. Nếu nguồn là list rỗng, cả hai trả `[]` vì không có lần duyệt nào diễn ra.
 
-Ở Advanced, generator expression sẽ cho phép mô tả quá trình tạo từng mục mà chưa xây toàn bộ danh sách. Hiện tại hãy dùng comprehension khi một phép biến đổi và một điều kiện ngắn đã diễn đạt trọn nhu cầu. Khi cần dừng lại để giải mã một dòng quá dài, tách nó ra thường là lựa chọn tốt hơn.
+## Chọn collection kết quả
+
+Dấu `[...]` tạo list khi thứ tự và các value trùng nhau quan trọng. `{expression for ...}` tạo set, nên value trùng nhau được gộp và không có thứ tự list để dựa vào. `{key: value for ...}` tạo dict; nếu nhiều element tạo cùng key, value được gán sau cùng thắng. Nếu hai word có cùng độ dài và bạn cần giữ cả hai, set các độ dài sẽ làm mất thông tin. Nếu muốn tra word theo một key, dict có thể hợp hơn list. Dữ liệu cần giữ quyết định loại collection, không phải số ký tự tiết kiệm được.
+
+Expression trong comprehension vẫn chạy cho từng element được giữ. Nếu nó gọi function có side effect, cách viết ngắn không làm side effect biến mất mà chỉ khiến nó khó nhìn hơn. Vòng `for` nhiều dòng dễ đọc hơn khi cần ghi log, bắt lỗi từng element hay giữ nhiều bước trung gian. Bạn có thể tự kiểm tra bằng cách viết lại comprehension thành vòng `for` và `append()`. Với list có value trùng và một element không qua condition, hai cách phải cho cùng thứ tự và cùng số element; nếu không, rất có thể bạn đã đặt condition ở sai vị trí.
+
+## Ba lỗi hay gặp
+
+Lỗi thứ nhất là đặt `if` của bộ lọc vào vị trí của expression chọn value, nhưng quên `else`. Python không thể hoàn tất expression đầu:
+
+```python
+words = ["red", "blue"]
+print([word.upper() if len(word) > 3 for word in words])
+```
+
+```text
+Traceback (most recent call last):
+SyntaxError: expected 'else' after 'if' expression
+```
+
+Nếu mục tiêu là *bỏ* tên ngắn, đặt `if` sau `for`:
+
+```python
+words = ["red", "blue"]
+print([word.upper() for word in words if len(word) > 3])
+```
+
+```text
+['BLUE']
+```
+
+Lỗi thứ hai là tưởng `word` của comprehension còn là name dùng được ở ngoài. Trong Python 3, name duyệt của comprehension có phạm vi riêng:
+
+```python
+words = ["red"]
+upper = [word.upper() for word in words]
+print(word)
+```
+
+```text
+Traceback (most recent call last):
+NameError: name 'word' is not defined
+```
+
+Đọc kết quả từ list mới, hoặc viết vòng `for` nhiều dòng nếu cần giữ name duyệt:
+
+```python
+words = ["red"]
+upper = [word.upper() for word in words]
+print(upper[0])
+```
+
+```text
+RED
+```
+
+Lỗi thứ ba là giả định mọi element đều là string. `len(None)` không hợp lệ, và lỗi dừng toàn bộ comprehension:
+
+```python
+words = ["red", None]
+print([len(word) for word in words])
+```
+
+```text
+Traceback (most recent call last):
+TypeError: object of type 'NoneType' has no len()
+```
+
+Nếu `None` là dữ liệu cần bỏ qua, lọc nó trước khi tính độ dài:
+
+```python
+words = ["red", None]
+print([len(word) for word in words if word is not None])
+```
+
+```text
+[3]
+```
+
+Đừng thêm điều kiện lọc một cách máy móc: nếu `None` biểu thị “chưa biết”, có thể bạn cần giữ một placeholder thay vì xóa nó. Quy tắc của data quyết định cách xử lý value thiếu.
+
+## Ranh giới và chọn cách viết
+
+Nguồn rỗng tạo `[]` mà không chạy condition hay expression đầu lần nào. Value trùng trong list nguồn được giữ nếu nó qua lọc; comprehension không tự loại trùng. Một source rất lớn vẫn tạo toàn bộ list kết quả trong memory. Nếu bạn chỉ cần xử lý từng element rồi bỏ qua, vòng `for` có thể rõ hơn và không cần giữ list mới. Generator expression sẽ được học khi bạn cần tạo value dần.
+
+Set và dict comprehension dùng cùng mô hình duyệt nhưng tạo collection khác. `{len(word) for word in words}` có thể gộp những độ dài trùng; `{word: len(word) for word in words}` tạo mapping theo word. Chọn dấu bao theo dữ liệu cần giữ, không theo số ký tự code. Khi logic có nhiều nhánh, bắt lỗi riêng từng record hoặc side effect, vài dòng `for` thường dễ kiểm tra hơn một comprehension dài.
+
+## Ghi nhớ
+
+- Dạng list là `[expression for item in source if condition]`; `if` cuối lọc element.
+- Đọc từ nguồn `for` qua điều kiện `if`, rồi tới expression tạo value.
+- `if ... else` ở đầu chọn value cho mọi element, khác với lọc ở cuối.
+- List comprehension tạo list mới và giữ thứ tự cùng element trùng của nguồn được chọn.
+- Name duyệt không được dùng như một local name ở ngoài comprehension.
+- Nếu logic dài, nhiều side effect hoặc cần xử lý lỗi từng lượt, dùng vòng `for` rõ ràng hơn.
+
+Bài tiếp theo đặt các function và data vào module riêng. Bạn sẽ thấy cùng một expression có thể được viết ở tệp khác, nhưng cần hiểu lúc nào module được chạy và name được tìm ở đâu.

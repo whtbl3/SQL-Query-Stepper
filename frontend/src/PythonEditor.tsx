@@ -1,7 +1,8 @@
+import { type CompletionSource, acceptCompletion, autocompletion } from "@codemirror/autocomplete";
 import { indentLess, indentMore } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { EditorState, Prec } from "@codemirror/state";
+import { EditorState, type Extension, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
@@ -56,11 +57,20 @@ export function PythonEditor({
   onChange,
   onRun,
   label,
+  completions,
+  extensions,
+  wrap = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onRun?: () => void;
   label: string;
+  /** Suggestions besides Python's own (the interview problems' tables and methods). */
+  completions?: CompletionSource;
+  /** More editor behaviour (the interview problems' signature popup). */
+  extensions?: Extension;
+  /** Long lines wrap instead of scrolling sideways, as the SQL editor's do. */
+  wrap?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -83,11 +93,20 @@ export function PythonEditor({
                   return Boolean(callbacks.current.onRun);
                 },
               },
-              { key: "Tab", run: indentMore, shift: indentLess },
+              // Tab takes an open suggestion first, else indents.
+              {
+                key: "Tab",
+                run: (view) => acceptCompletion(view) || indentMore(view),
+                shift: indentLess,
+              },
             ]),
           ),
           basicSetup,
           python(),
+          // Given suggestions replace the language's own: they already merge them, once each.
+          completions ? Prec.highest(autocompletion({ override: [completions] })) : [],
+          wrap ? EditorView.lineWrapping : [],
+          extensions ?? [],
           indentUnit.of("    "),
           EditorState.tabSize.of(4),
           syntaxHighlighting(syntaxStyle),

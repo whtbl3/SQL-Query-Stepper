@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-dataclasses",
+  "exercises": {
+    "python-intermediate-dataclasses-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "Atlas\nDune\nHobbit\n",
+          "expected_stdout": "ReadingList(name='First', titles=['Atlas', 'Dune'])\nReadingList(name='Second', titles=['Hobbit'])\nTrue\n"
+        },
+        {
+          "stdin": "\nBlue\n\n",
+          "expected_stdout": "ReadingList(name='First', titles=['', 'Blue'])\nReadingList(name='Second', titles=[''])\nTrue\n"
+        },
+        {
+          "stdin": "Red\nRed\nGreen\n",
+          "expected_stdout": "ReadingList(name='First', titles=['Red', 'Red'])\nReadingList(name='Second', titles=['Green'])\nTrue\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`default_factory=list` tạo list `titles` riêng cho từng `ReadingList`, nên `add()` chỉ thay instance được gọi. Dataclass tạo `repr` và `__eq__` từ field; bản sao có cùng name và cùng titles so sánh bằng nhau."
+      },
+      "explanation_en": {
+        "summary": "`default_factory=list` creates a separate `titles` list for each `ReadingList`, so `add()` changes only its receiver. The dataclass generates `repr` and `__eq__` from fields; a copy with the same name and titles compares equal."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-dataclasses-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "default_factory được gọi mỗi khi tạo instance cần default, nên mỗi object nhận một list riêng.",
+      "explanation_en": "default_factory is called for each instance needing the default, giving each object its own list.",
+      "wrong_option_reasons": {
+        "b": "Một list dùng chung sẽ khiến các instance ảnh hưởng lẫn nhau.",
+        "c": "List trong titles vẫn mutable."
+      },
+      "wrong_option_reasons_en": {
+        "b": "One shared list would let instances affect one another.",
+        "c": "The list in titles remains mutable."
+      }
+    }
+  }
+}

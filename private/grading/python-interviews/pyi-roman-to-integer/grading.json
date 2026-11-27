@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-roman-to-integer",
+  "exercises": {
+    "pyi-roman-to-integer": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "MCMXCIV\n",
+          "expected_stdout": "1994\n"
+        },
+        {
+          "stdin": "III\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "LVIII\n",
+          "expected_stdout": "58\n"
+        },
+        {
+          "stdin": "IX\n",
+          "expected_stdout": "9\n"
+        },
+        {
+          "stdin": "MMMCMXCIX\n",
+          "expected_stdout": "3999\n"
+        },
+        {
+          "stdin": "XLIV\n",
+          "expected_stdout": "44\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Add each symbol's value, except subtract it when the following symbol is larger. O(n)."
+      },
+      "explanation_en": {
+        "summary": "Add each symbol's value, except subtract it when the following symbol is larger. O(n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

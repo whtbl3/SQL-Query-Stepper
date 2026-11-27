@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-basic-core-types",
+  "exercises": {
+    "python-basic-core-types-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "\"42\"\n",
+          "expected_stdout": "<class 'str'>\n"
+        },
+        {
+          "stdin": "42\n",
+          "expected_stdout": "<class 'int'>\n"
+        },
+        {
+          "stdin": "42.0\n",
+          "expected_stdout": "<class 'float'>\n"
+        },
+        {
+          "stdin": "(\"red\", \"blue\")\n",
+          "expected_stdout": "<class 'tuple'>\n"
+        },
+        {
+          "stdin": "{}\n",
+          "expected_stdout": "<class 'dict'>\n"
+        },
+        {
+          "stdin": "set()\n",
+          "expected_stdout": "<class 'set'>\n"
+        },
+        {
+          "stdin": "None\n",
+          "expected_stdout": "<class 'NoneType'>\n"
+        },
+        {
+          "stdin": "\"True\"\n",
+          "expected_stdout": "<class 'str'>\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`print(type(value))` in đúng type mà Python đọc từ cú pháp của value: dấu nháy, dấu chấm, dấu ngoặc."
+      },
+      "explanation_en": {
+        "summary": "`print(type(value))` prints the type Python reads from the value's syntax: quotes, decimal point, brackets."
+      }
+    }
+  },
+  "quizzes": {
+    "python-basic-core-types-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Dấu nháy tạo string, nên type là `str`.",
+      "explanation_en": "Quotation marks create a string, so its type is `str`.",
+      "wrong_option_reasons": {
+        "b": "`42` không có dấu nháy mới là `int`.",
+        "c": "Dấu nháy không tạo `float`."
+      },
+      "wrong_option_reasons_en": {
+        "b": "`42` without quotes is the `int`.",
+        "c": "Quotation marks do not create a `float`."
+      }
+    },
+    "python-basic-core-types-quiz-02": {
+      "correct_matches": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3"
+      },
+      "explanation": "`[]` tạo list, `()` với dấu phẩy tạo tuple, còn `{}` chứa element riêng lẻ tạo set.",
+      "explanation_en": "`[]` creates a list, comma-separated values in `()` form a tuple, and `{}` with separate elements creates a set."
+    },
+    "python-basic-core-types-quiz-03": {
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
+      "explanation": "Cả dấu nháy đơn và dấu nháy kép đều tạo string.",
+      "explanation_en": "Both single and double quotation marks create strings."
+    },
+    "python-basic-core-types-quiz-04": {
+      "correct_option_id": "false",
+      "explanation": "`{}` tạo empty dict; empty set được viết `set()`.",
+      "explanation_en": "`{}` creates an empty dict; an empty set is written `set()`.",
+      "wrong_option_reasons": {
+        "true": "Dấu ngoặc nhọn rỗng dành cho dict."
+      },
+      "wrong_option_reasons_en": {
+        "true": "Empty curly braces denote a dict."
+      }
+    }
+  }
+}

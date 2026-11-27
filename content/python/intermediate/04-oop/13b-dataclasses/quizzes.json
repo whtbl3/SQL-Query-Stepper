@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "id": "python-intermediate-dataclasses-quiz-01",
+      "type": "multiple_choice",
+      "prompt": "Vì sao `field(default_factory=list)` phù hợp cho field titles?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nó tạo list mới cho từng instance."
+        },
+        {
+          "id": "b",
+          "text": "Nó tạo một list duy nhất dùng chung cho cả class."
+        },
+        {
+          "id": "c",
+          "text": "Nó khiến titles trở thành immutable."
+        }
+      ],
+      "feedback": {
+        "mode": "server",
+        "pending_message": "Chưa thể chấm câu hỏi lúc này."
+      }
+    }
+  ]
+}

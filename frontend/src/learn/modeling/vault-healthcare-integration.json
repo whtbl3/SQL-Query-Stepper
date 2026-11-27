@@ -609,6 +609,30 @@
         "description": "Build an ODS that normalizes all sources into a standard schema immediately",
         "tradeoff": "Faster to query but requires upfront transformation that may lose source nuances"
       }
+    ],
+    "entities": [
+      "Patient hub with hash key and hospital-specific MRNs",
+      "Provider hub",
+      "Patient attributes from hospital A",
+      "Link between patients and providers for encounters",
+      "Same-as link for patient identity resolution"
+    ],
+    "relationships": [
+      "Hospital satellite hangs off patient hub",
+      "Encounter references patient",
+      "Encounter references provider",
+      "Same-as link references patient hub twice"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Hubs must not contain descriptive attributes",
+      "Patient data from different hospitals must be in separate satellites"
+    ],
+    "bonus": [
+      "Includes a hub for diagnoses with ICD codes as business keys",
+      "Has at least two hospital-specific patient satellites",
+      "Includes a satellite on the encounter link for visit details"
     ]
   }
 }

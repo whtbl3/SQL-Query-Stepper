@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-attribute-lookup",
+  "exercises": {
+    "python-advanced-attribute-lookup-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "6\nSET flag_dark on\nGET flag_dark\nGET flag_beta\nCOUNT\nSET flag_beta off\nCOUNT\n",
+          "expected_stdout": "on\nunset\n1\n2\n"
+        },
+        {
+          "stdin": "4\nGET flag_one\nCOUNT\nSET flag_one yes\nGET flag_one\n",
+          "expected_stdout": "unset\n0\nyes\n"
+        },
+        {
+          "stdin": "5\nSET flag_a on\nSET flag_a off\nCOUNT\nGET flag_a\nGET flag_b\n",
+          "expected_stdout": "1\noff\nunset\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": ""
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`__setattr__` lưu các tên `flag_` vào dict riêng của instance, còn `__getattribute__` đọc value đã lưu và tính `count` từ số flag. Khi một flag chưa có, nó raise `AttributeError` để `__getattr__` trả `\"unset\"`; các lời gọi `object.__getattribute__` và `object.__setattr__` tránh gọi lại chính hook."
+      },
+      "explanation_en": {
+        "summary": "`__setattr__` stores `flag_` names in the instance dictionary, while `__getattribute__` reads stored values and computes `count`. For a missing flag it raises `AttributeError` so `__getattr__` returns `\"unset\"`; the direct `object` calls avoid recursive hook calls."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-attribute-lookup-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "`__getattribute__` chạy với mọi lần đọc; `__getattr__` chỉ tham gia khi lookup thất bại.",
+      "explanation_en": "`__getattribute__` runs on every read; `__getattr__` is a fallback after lookup fails.",
+      "wrong_option_reasons": {
+        "b": "`__getattr__` không phải bước đầu của một lần đọc thành công.",
+        "c": "`__setattr__` xử lý phép gán, không phải phép đọc."
+      },
+      "wrong_option_reasons_en": {
+        "b": "`__getattr__` is not the first step of a successful read.",
+        "c": "`__setattr__` handles assignment, not reading."
+      }
+    },
+    "python-advanced-attribute-lookup-quiz-02": {
+      "correct_option_id": "a",
+      "explanation": "Gọi trực tiếp method của `object` để tiếp tục lookup mà không quay vào hook của instance.",
+      "explanation_en": "Call the method on `object` directly to continue lookup without re-entering the instance hook.",
+      "wrong_option_reasons": {
+        "b": "`self.name` là một lần đọc attribute mới và lại gọi hook.",
+        "c": "`getattr(self, name)` cũng bắt đầu một lần đọc mới."
+      },
+      "wrong_option_reasons_en": {
+        "b": "`self.name` starts another attribute read and re-enters the hook.",
+        "c": "`getattr(self, name)` starts another read too."
+      }
+    }
+  }
+}

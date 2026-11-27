@@ -571,7 +571,7 @@ add(
         "WITH x AS (SELECT *,LAG(paid_at) OVER(PARTITION BY "
         "customer_id,amount ORDER BY paid_at,payment_id) AS previous_at "
         "FROM payments) SELECT payment_id FROM x WHERE "
-        "DATE_DIFF('second',previous_at,paid_at) BETWEEN 0 AND 600 ORDER "
+        "EXTRACT(EPOCH FROM paid_at-previous_at) BETWEEN 0 AND 600 ORDER "
         "BY payment_id;"
     ),
     [
@@ -653,7 +653,7 @@ add(
         "WITH gaps AS (SELECT *,LAG(event_at) OVER(PARTITION BY user_id "
         "ORDER BY event_at,event_id) AS previous_at FROM events), flags AS "
         "(SELECT *,CASE WHEN previous_at IS NULL OR "
-        "DATE_DIFF('second',previous_at,event_at)>1800 THEN 1 ELSE 0 END "
+        "EXTRACT(EPOCH FROM event_at-previous_at)>1800 THEN 1 ELSE 0 END "
         "AS new_session FROM gaps) SELECT "
         "event_id,user_id,SUM(new_session) OVER(PARTITION BY user_id ORDER "
         "BY event_at,event_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT "

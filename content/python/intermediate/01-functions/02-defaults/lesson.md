@@ -5,9 +5,9 @@ description: "Dùng None để tạo list riêng mỗi lần gọi."
 id: python-intermediate-defaults
 order: 2
 status: published
-estimated_minutes: 26
+estimated_minutes: 36
 time_breakdown:
-  reading: 10
+  reading: 20
   practice: 12
   quiz: 4
 prerequisites: ["python-intermediate-scope"]
@@ -16,76 +16,183 @@ runtime_target: CPython 3.12
 
 # Đối số có tên và giá trị mặc định
 
-## Không phải lần gọi nào cũng cần viết mọi lựa chọn
+Một trang hiển thị lời chào cho nhiều người: phần lớn câu kết thúc bằng `!`, đôi khi lại cần dấu `.`. Nếu mỗi lời gọi đều phải truyền cả tên lẫn dấu câu, caller phải lặp một lựa chọn giống nhau. Nếu function lặng lẽ giữ một list dùng chung cho các lời gọi, kết quả còn nguy hiểm hơn: dữ liệu của người trước xuất hiện trong lời gọi của người sau. Default value giải quyết vấn đề đầu, nhưng chỉ khi bạn hiểu lúc nào nó được tạo mới tránh được vấn đề thứ hai.
 
-Một hàm thêm dòng có thể tạo danh sách mới khi người gọi chưa có danh sách, hoặc thêm vào danh sách đã được cung cấp. Nếu tách thành hai hàm gần giống nhau, ta phải duy trì hai cách làm cho cùng một nhiệm vụ.
+Khi gọi function, Python ghép mỗi **argument** với một **parameter**. Bạn có thể đưa argument theo vị trí hoặc theo tên. Một parameter có **default value** thì có thể được bỏ qua ở lời gọi; Python dùng default khi không có argument tương ứng.
 
-Tham số mặc định cho phép người gọi bỏ qua một lựa chọn. Đối số có tên giúp diễn đạt rõ vai trò, như `add_row(row="An")`. Tên `row` ở đây thuộc giao diện hàm; đổi tên tham số có thể làm những nơi gọi kiểu này bị lỗi.
+## Mô hình ghép argument
 
-Điểm dễ nhầm nằm ở thời điểm tạo giá trị mặc định. Python tính biểu thức mặc định khi thực hiện định nghĩa hàm, không tính lại ở mỗi lần gọi. Nếu viết mặc định là `[]`, cùng một danh sách có thể được dùng lại qua nhiều lần gọi và giữ các dòng đã thêm trước đó.
+Hãy xem signature như một danh sách chỗ nhận value. Python điền positional arguments từ trái sang phải, rồi điền keyword arguments theo tên. Chỗ nào chưa được điền mà có default thì dùng default; chỗ bắt buộc còn trống khiến lời gọi thất bại trước khi thân function chạy.
 
 ```text
-Mặc định là một danh sách
-lần gọi 1 ─┐
-           ├──▶ cùng danh sách mặc định
-lần gọi 2 ─┘
-
-Mặc định None, tạo [] trong thân
-lần gọi 1 ───▶ danh sách mới 1
-lần gọi 2 ───▶ danh sách mới 2
+greeting("Leo", punctuation=".")
+           │               │
+           ▼               ▼
+        name="Leo"   punctuation="."
 ```
 
-`None` trong ví dụ đánh dấu “chưa cung cấp danh sách”. Khi gặp trạng thái ấy, thân hàm tạo danh sách mới cho lần gọi hiện tại. Ta dùng `is None` để kiểm tra đúng giá trị đánh dấu này.
+Trong cú pháp `def greeting(name, punctuation="!"):`, `name` là parameter bắt buộc; `punctuation` là parameter có default. Ở lời gọi `greeting("Leo", punctuation=".")`, string thứ nhất đi vào `name` theo vị trí, còn string thứ hai đi vào `punctuation` theo tên. Bạn có thể bỏ keyword thứ hai để dùng `!`. Không thể vừa điền `name` theo vị trí vừa điền nó lần nữa theo tên.
 
-## Theo dõi một lần chạy
+Một lời gọi có thể dùng keyword argument theo thứ tự khác với thứ tự trong signature, miễn mỗi parameter chỉ nhận một value. Nhưng positional argument phải đi trước keyword argument trong cú pháp lời gọi thông thường. Khi code báo `TypeError` ở lúc gọi, hãy kiểm tra việc ghép argument trước khi tìm lỗi trong thân function. Python chưa chạy thân nếu không ghép được đầy đủ các parameter bắt buộc.
 
 ```python
-def add_row(row, rows=None):
-    if rows is None:
-        rows = []
-    rows.append(row)
-    return rows
-print(add_row(row="An"))
-print(add_row(row="Mai"))
+def greeting(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+
+print(greeting("Maya"))
+print(greeting("Leo", punctuation="."))
 ```
 
 ```text
-['An']
-['Mai']
+Hello, Maya!
+Hello, Leo.
 ```
 
-Trong ví dụ, cả hai lời gọi bỏ qua rows nên đều đi vào nhánh tạo list mới. Lần đầu in danh sách chỉ có An. Lần sau in danh sách chỉ có Mai. Tên tham số row làm rõ vai trò của đối số.
+Ở lời gọi đầu, `name` nhận `"Maya"` theo vị trí, còn `punctuation` dùng `"!"`. Lời gọi sau truyền `punctuation` theo tên nên thay default bằng `"."`. Keyword argument làm rõ một lựa chọn, nhất là khi function có nhiều parameter cùng type.
 
-## Một mặc định có thể nhớ dữ liệu từ lần gọi trước
+| Lời gọi | `name` | `punctuation` | Kết quả |
+| --- | --- | --- | --- |
+| `greeting("Maya")` | `"Maya"` | default `"!"` | `"Hello, Maya!"` |
+| `greeting("Leo", punctuation=".")` | `"Leo"` | `"."` | `"Hello, Leo."` |
+| `greeting("Ava", "?")` | `"Ava"` | `"?"` | `"Hello, Ava?"` |
 
-Đây là phiên bản cố ý dùng danh sách mặc định để quan sát cơ chế, không phải cách sửa được khuyên dùng. Mỗi lời gọi bỏ qua `rows` sẽ dùng đối tượng đã được tạo lúc định nghĩa hàm.
+Hàng thứ ba là một biến thể hợp lệ: cả hai arguments đều theo vị trí. Nó chạy đúng, nhưng keyword `punctuation="?"` thường giúp người đọc nhận ra ý định nhanh hơn. Thay `"Ava"` bằng string rỗng, function vẫn trả `"Hello, !"`; Python không tự kiểm tra một tên có “hợp lý” hay không. Nếu muốn từ chối tên rỗng, bạn cần viết quy tắc ấy trong function.
+
+## Default mutable có thể sống qua nhiều lời gọi
+
+Default được tạo khi Python **định nghĩa** function, không tạo lại mỗi lần gọi. Với number hoặc string immutable, điều này ít gây bất ngờ. Với list mutable, hai lần gọi có thể cùng sửa một object:
 
 ```python
-def add_row(row, rows=[]):
-    rows.append(row)
-    return rows
+def collect(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
 
-print(add_row("An"))
-print(add_row("Mai"))
+print(collect("red"))
+print(collect("blue"))
 ```
 
 ```text
-['An']
-['An', 'Mai']
+['red']
+['blue']
 ```
 
-Lần thứ hai có cả An và Mai, dù nơi gọi chỉ truyền Mai. Quay lại phiên bản `None` ở ví dụ chính, thao tác tạo list được chuyển vào thân hàm và chỉ chạy khi không có danh sách được cung cấp. Thời điểm tạo đối tượng là phần quyết định khác biệt.
+`None` là tín hiệu “người gọi chưa đưa list”. Mỗi lời gọi như vậy tạo list mới trong thân function. Nếu viết `items=[]` ngay trong phần parameter rồi append vào đó, lời gọi thứ hai sẽ nhìn lại list đã bị lời gọi đầu sửa.
 
-## Khi truyền danh sách vào thì chuyện gì xảy ra?
+Theo dõi từng bước của `collect("red")`: argument `item` nhận `"red"`, `items` nhận default `None`, điều kiện `items is None` đúng, và `items = []` tạo một list mới trước khi `append`. Lời gọi đã xong thì local `items` của nó hết vòng đời, nhưng list trả về vẫn được caller giữ nếu caller gán kết quả. Ở `collect("blue")`, function lại nhận `None` và tạo một list mới khác; đó là lý do hai dòng in không cộng dồn.
 
-Nếu nơi gọi có `existing = ["Bình"]` và gọi `add_row("An", existing)`, tham số `rows` tham chiếu chính danh sách đó. Nhánh tạo danh sách mới không chạy. `append()` thêm An vào danh sách mà nơi gọi đang giữ. Đây là hành vi có chủ ý của hàm, cần được mô tả rõ để người sử dụng không tưởng rằng luôn nhận bản sao.
+Một biến thể khác là truyền list có sẵn: `shared = []; collect("green", shared)` trả `["green"]` và `shared` cũng thành `["green"]`. Function đang sửa object do caller cung cấp. Nếu yêu cầu của function là không sửa list ấy, hãy copy nó trước khi append; default `None` chỉ giải quyết chuyện không dùng chung *default list*, không tự làm lời gọi trở nên thuần khiết.
 
-Đừng thay `rows is None` bằng `if not rows` mà không nghĩ về ý nghĩa. Danh sách rỗng được cung cấp chủ động cũng là giá trị falsey. Kiểm tra kiểu đó sẽ thay nó bằng danh sách khác, làm mất yêu cầu sửa đúng đối tượng người gọi đưa vào.
+Khi đọc một signature, hãy kiểm tra parameter nào là bắt buộc, parameter nào có default, và default ấy có mutable không. Sau đó thử hai lời gọi liên tiếp: lỗi dùng chung state thường không xuất hiện ở lời gọi đầu.
 
-## Đọc lời gọi trước khi đọc thân hàm
+## Signature là lời hứa với caller
 
-Đối số theo vị trí được ghép theo thứ tự tham số; đối số có tên chỉ rõ tham số đích. Một tham số không được nhận hai giá trị trong cùng lời gọi. Khi chữ ký có nhiều lựa chọn cùng kiểu, tên đối số giúp tránh đảo thứ tự mà chương trình vẫn chạy được.
+Signature cho caller biết những lựa chọn nào được chấp nhận. Trong `greeting(name, punctuation="!")`, `name` là bắt buộc còn `punctuation` có value sẵn. `greeting("Maya", ".")` truyền cả hai theo vị trí; `greeting("Maya", punctuation=".")` nêu rõ lựa chọn đang thay. Một parameter không thể vừa nhận positional argument vừa nhận keyword argument trong cùng lời gọi. `greeting("Maya", name="Leo")` sẽ raise `TypeError` trước khi function chạy vì `name` nhận hai value. Đó là lỗi ghép argument, không phải lỗi ở phép nối string trong thân function.
 
-Với hàm nhận số lượng đối số thay đổi, `*args` gom đối số vị trí thành tuple và `**kwargs` gom đối số có tên thành dictionary. Ta sẽ gặp chúng trong bài decorator để chuyển tiếp lời gọi. Chúng không cần thiết cho `add_row`; một chữ ký cụ thể vẫn dễ đọc hơn khi số vai trò đã biết.
+Thứ tự parameter cũng có ý nghĩa. Parameter có default thông thường đứng sau parameter bắt buộc. Với function nhiều option dễ nhầm, dấu `*` trong signature có thể buộc các parameter sau nó được truyền bằng keyword. Chẳng hạn caller nhìn `punctuation="."` sẽ dễ hiểu hơn một string thứ hai không có tên. Tuy nhiên, chỉ thêm quy tắc khi nó làm lời gọi rõ hơn; người đọc vẫn cần theo được value nào đi vào parameter nào.
 
-Điều cần nhớ không phải “mọi mặc định đều nguy hiểm”, mà là biết nó được tạo lúc nào và đối tượng ấy có bị sửa hay không. Với `None`, số và chuỗi bất biến, việc dùng mặc định thường đơn giản hơn.
+## Vì sao mutable default gây bất ngờ?
+
+Khi Python thực thi `def`, nó tạo function object và đánh giá các default expression lúc đó. Function object giữ các value ấy qua những lời gọi tiếp theo. Nếu default là `[]`, `append()` sửa chính list được giữ, nên lời gọi thứ hai thấy item từ lời gọi đầu. Với `None`, ta giữ một marker immutable rồi tạo list mới trong thân mỗi khi marker xuất hiện. Điều kiện `items is None` kiểm tra đúng marker đó. `if not items` lại coi cả list rỗng do caller cố ý đưa vào là “chưa truyền”, khiến function bỏ qua object của caller.
+
+## Ba lỗi hay gặp
+
+Lỗi đầu tiên là bỏ parameter bắt buộc. Thân function chưa chạy, vì Python không có value cho `name`:
+
+```python
+def greeting(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+print(greeting())
+```
+
+```text
+Traceback (most recent call last):
+TypeError: greeting() missing 1 required positional argument: 'name'
+```
+
+Truyền tên ở lời gọi:
+
+```python
+def greeting(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+print(greeting("Maya"))
+```
+
+```text
+Hello, Maya!
+```
+
+Lỗi thứ hai là điền một parameter hai lần. `"Maya"` đã đi vào `name` theo vị trí; `name="Leo"` cố điền lại:
+
+```python
+def greeting(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+print(greeting("Maya", name="Leo"))
+```
+
+```text
+Traceback (most recent call last):
+TypeError: greeting() got multiple values for argument 'name'
+```
+
+Chọn một cách truyền `name`:
+
+```python
+def greeting(name, punctuation="!"):
+    return f"Hello, {name}{punctuation}"
+print(greeting("Leo", punctuation="."))
+```
+
+```text
+Hello, Leo.
+```
+
+Lỗi thứ ba không gây traceback, nên càng dễ bỏ sót. Default list bên dưới được tạo một lần khi chạy `def`. `append` trong lần gọi thứ hai sửa lại chính list ấy:
+
+```python
+def add(item, items=[]):
+    items.append(item)
+    return items
+print(add("red"))
+print(add("blue"))
+```
+
+```text
+['red']
+['red', 'blue']
+```
+
+Nếu mỗi lời gọi không truyền list cần kết quả riêng, dùng marker `None` và tạo list trong thân:
+
+```python
+def add(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+print(add("red"))
+print(add("blue"))
+```
+
+```text
+['red']
+['blue']
+```
+
+## Ranh giới cần nhớ
+
+`None` ở đây là marker do function tự quy ước, không phải một cách viết thần kỳ. Caller cố ý truyền `None` cũng được hiểu là “không đưa list”. Nếu `None` là một input có ý nghĩa riêng, bạn cần marker khác. Đừng thay `items is None` bằng `if not items`: một list rỗng do caller đưa vào cũng là false, và function sẽ lặng lẽ bỏ object ấy để tạo list mới.
+
+Default là một object được giữ ở function object, không phải một đoạn code được chạy lại ở mỗi lời gọi. Điều đó áp dụng cả với expression tạo thời gian hoặc data khác: value chỉ phản ánh lúc định nghĩa function. Với một collection rất lớn, việc dùng chung object có thể tiết kiệm tạo lại, nhưng nếu function sửa nó thì state chung cần được thiết kế rõ ràng. Khi không cần giữ state giữa các lời gọi, marker và tạo mới trong thân thường dễ dự đoán hơn.
+
+## Ghi nhớ
+
+- Positional arguments đi vào parameters theo thứ tự; keyword arguments đi vào theo tên.
+- Parameter bắt buộc thiếu value và parameter được điền hai lần đều gây `TypeError` trước khi thân chạy.
+- Default expression được đánh giá khi định nghĩa function, không phải ở mỗi lời gọi.
+- Default mutable bị sửa sẽ giữ thay đổi cho những lời gọi về sau.
+- Dùng `None` làm marker rồi tạo collection trong thân khi mỗi lời gọi cần object riêng.
+- Truyền một list có sẵn có thể cho function quyền sửa list ấy; hãy ghi rõ quy tắc này.
+
+Bài tiếp theo dùng function và loop để tạo collection mới bằng comprehension. Bạn vẫn sẽ phải nhìn rõ input nào được dùng, value nào được tạo, và có object nào bị sửa hay không.

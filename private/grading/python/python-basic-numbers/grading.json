@@ -13,6 +13,10 @@
         {
           "stdin": "0\n5\n",
           "expected_stdout": "0\n0\n"
+        },
+        {
+          "stdin": "1\n5\n",
+          "expected_stdout": "0\n1\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng phép chia lấy phần nguyên cho số phong bì. Dùng phần dư cho số vé lẻ."
+        "summary": "`tickets // capacity` cho số phong bì đầy, còn `tickets % capacity` cho số vé còn dư. Với 17 vé và sức chứa 5, hai dòng lần lượt là 3 và 2 vì `17 = 3 * 5 + 2`."
       },
       "explanation_en": {
-        "summary": "Use floor division for complete envelopes. Use remainder for loose tickets."
+        "summary": "`tickets // capacity` gives the number of full envelopes, while `tickets % capacity` gives the leftover tickets. For 17 tickets and capacity 5, the lines are 3 and 2 because `17 = 3 * 5 + 2`."
       }
     }
   },

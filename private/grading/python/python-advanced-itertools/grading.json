@@ -13,6 +13,10 @@
         {
           "stdin": "\n\n",
           "expected_stdout": ""
+        },
+        {
+          "stdin": "Nova B\nC D E\n",
+          "expected_stdout": "Nova B\nC D\nE\n"
         }
       ],
       "comparison": {
@@ -21,10 +25,10 @@
         "trim_spaces": false
       },
       "explanation": {
-        "summary": "Dùng chain nối trước. Dùng batched và join."
+        "summary": "`chain` tạo một dòng item từ hai input theo thứ tự, rồi `batched(..., 2)` lấy từng cặp liên tiếp. `join` in các item của mỗi batch trên một dòng; batch cuối vẫn được in nếu chỉ còn một item."
       },
       "explanation_en": {
-        "summary": "Chain first. Use batched and join."
+        "summary": "`chain` presents the two inputs as one ordered stream, and `batched(..., 2)` takes consecutive pairs. `join` prints each batch on one line, including a final batch containing only one item."
       }
     }
   },

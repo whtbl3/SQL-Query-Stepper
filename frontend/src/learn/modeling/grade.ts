@@ -63,6 +63,39 @@ export interface ModelingExercise {
     hints: string[];
     editorial: string;
     alternatives: { name: string; description: string; tradeoff: string }[];
+    /** The rules' descriptions, in the order of `rules.entities`, `rules.relationships`… */
+    entities?: string[];
+    relationships?: string[];
+    antiPatterns?: string[];
+    bonus?: string[];
+  };
+}
+
+/** The exercise with its rules and questions in English, when it has them, so the check's
+ *  report reads in the brief's language. The same object while the language is Vietnamese. */
+export function inLanguage(ex: ModelingExercise, lang: "en" | "vi"): ModelingExercise {
+  const en = lang === "en" ? ex.en : undefined;
+  if (!en) return ex;
+  const or = <T>(texts: string[] | undefined, i: number, fallback: T) => texts?.[i] || fallback;
+  return {
+    ...ex,
+    questions: ex.questions.map((q, i) => ({ ...q, text: or(en.questions, i, q.text) })),
+    rules: {
+      ...ex.rules,
+      entities: ex.rules.entities.map((e, i) => ({
+        ...e,
+        description: or(en.entities, i, e.description),
+      })),
+      relationships: ex.rules.relationships.map((r, i) => ({
+        ...r,
+        description: or(en.relationships, i, r.description),
+      })),
+      antiPatterns: ex.rules.antiPatterns.map((a, i) => ({
+        ...a,
+        text: or(en.antiPatterns, i, a.text),
+      })),
+      bonus: ex.rules.bonus.map((b, i) => ({ ...b, text: or(en.bonus, i, b.text) })),
+    },
   };
 }
 
@@ -114,9 +147,24 @@ function hasColumn(table: Table, required: string): boolean {
   return table.columns.some((c) => names.includes(low(c.name)));
 }
 
-/** A required entity's table: first a name equal to its role or a hint, then a name that
- *  holds a hint (or is held by one), then, for those left, the table with the most of its
- *  required columns (half at least). */
+/** A table name without its modeling prefix or plural: `dim_dates`, `dim_date` and `dates`
+ *  all read `date`; `sat_customer_crm` reads `customer_crm`. */
+const stem = (s: string) =>
+  low(s)
+    .replace(/^(dim|fact|fct|hub|sat|link|lnk|stg|tbl|d|f)_(?=.)/, "")
+    .replace(/ies$/, "y")
+    .replace(/(?<=[^s])s$/, "");
+
+/** A foreign key lands: its table is in the draft and, when it names one, so is its column. */
+function pointsAt(c: Column, to: Table): boolean {
+  if (!c.ref || refTable(c.ref) !== low(to.name)) return false;
+  const col = c.ref.split(".")[1];
+  return !col || hasColumn(to, col);
+}
+
+/** A required entity's table: first a name equal to its role or a hint, then one equal
+ *  after `stem`, then a name that holds a hint (or is held by one), then, for those left,
+ *  the table with the most of its required columns (half at least). */
 function matchEntities(entities: Entity[], tables: Table[]): Map<string, Table> {
   const taken = new Set<string>();
   const found = new Map<string, Table>();
@@ -135,9 +183,11 @@ function matchEntities(entities: Entity[], tables: Table[]): Map<string, Table> 
     }
   };
   byName((name, hint) => name === hint);
+  byName((name, hint) => stem(name) === stem(hint));
   byName((name, hint) => name.length >= 3 && (name.includes(hint) || hint.includes(name)));
   for (const e of entities) {
     if (found.has(e.role) || e.columns.length === 0) continue;
+    if (e.description === IMPLICIT && e.columns.length < 2) continue;
     let best: Table | null = null;
     let bestShare = 0;
     for (const t of tables) {
@@ -185,11 +235,45 @@ function keyed(t: Table): boolean {
 
 type Exercise = Pick<ModelingExercise, "rules" | "reference" | "questions">;
 
+const IMPLICIT = "\0implicit";
+
+/** Tables the relationships and question concepts name that no entity stands for. They are
+ *  matched like entities (by name, stem, or two or more of their concept columns) so a
+ *  draft that names them `dim_date` or `customer_crm` is not failed, but they are not
+ *  graded as entities themselves. */
+function implicitEntities(rules: Rules, questions: Exercise["questions"]): Entity[] {
+  const named = new Set(rules.entities.flatMap((e) => [e.role, ...e.nameHints].map(low)));
+  const columns = new Map<string, Set<string>>();
+  const add = (table: string, column?: string) => {
+    const key = low(table);
+    if (!key || named.has(key)) return;
+    if (!columns.has(key)) columns.set(key, new Set());
+    if (column) columns.get(key)?.add(column);
+  };
+  for (const r of rules.relationships) {
+    add(r.from);
+    add(r.to);
+  }
+  for (const q of questions) {
+    for (const c of q.concepts) {
+      const dot = c.indexOf(".");
+      add(c.slice(0, dot), c.slice(dot + 1));
+    }
+  }
+  return [...columns].map(([role, cols]) => ({
+    role,
+    description: IMPLICIT,
+    nameHints: [],
+    columns: [...cols],
+    minForeignKeys: 0,
+  }));
+}
+
 /** A rule's side in a draft: a role's matched table, else a table of that name. */
-function resolver(rules: Rules, tables: Table[]) {
-  const found = matchEntities(rules.entities, tables);
+function resolver(rules: Rules, tables: Table[], questions: Exercise["questions"]) {
+  const found = matchEntities([...rules.entities, ...implicitEntities(rules, questions)], tables);
   const resolve = (side: string) =>
-    found.get(side) ?? tables.find((t) => low(t.name) === low(side));
+    found.get(side) ?? found.get(low(side)) ?? tables.find((t) => low(t.name) === low(side));
   return { found, resolve };
 }
 
@@ -207,7 +291,7 @@ function fairRules(ex: Exercise): Rules & { concepts: Map<string, string[]> } {
   const known = fair.get(ex);
   if (known) return known;
   const reference = referenceTables(ex);
-  const { found, resolve } = resolver(ex.rules, reference);
+  const { found, resolve } = resolver(ex.rules, reference, ex.questions);
   const rules = {
     ...ex.rules,
     entities: ex.rules.entities.map((e) => {
@@ -217,7 +301,7 @@ function fairRules(ex: Exercise): Rules & { concepts: Map<string, string[]> } {
     relationships: ex.rules.relationships.filter((r) => {
       const from = resolve(r.from);
       const to = resolve(r.to);
-      return from && to && from.columns.some((c) => c.ref && refTable(c.ref) === low(to.name));
+      return from && to && from.columns.some((c) => pointsAt(c, to));
     }),
     concepts: new Map(
       ex.questions.map((q) => [q.id, q.concepts.filter((c) => conceptMet(resolve, c))]),
@@ -231,7 +315,7 @@ function fairRules(ex: Exercise): Rules & { concepts: Map<string, string[]> } {
  *  exercise's own reference schema has none (denormalized and audit tables stand alone). */
 export function grade(ex: Exercise, tables: Table[]): Report {
   const rules = fairRules(ex);
-  const { found, resolve } = resolver(rules, tables);
+  const { found, resolve } = resolver(rules, tables, ex.questions);
 
   const entities: EntityResult[] = rules.entities.map((e) => {
     const table = found.get(e.role) ?? null;
@@ -270,7 +354,7 @@ export function grade(ex: Exercise, tables: Table[]): Report {
         detail: `No table for ${!from ? r.from : r.to}`,
       };
     }
-    const ok = from.columns.some((c) => c.ref && refTable(c.ref) === low(to.name));
+    const ok = from.columns.some((c) => pointsAt(c, to));
     return {
       id,
       text: r.description,

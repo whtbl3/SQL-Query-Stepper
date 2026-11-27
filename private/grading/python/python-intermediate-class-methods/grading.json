@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-intermediate-class-methods",
+  "exercises": {
+    "python-intermediate-class-methods-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "7:05\n",
+          "expected_stdout": "07:05\n"
+        },
+        {
+          "stdin": "0:0\n",
+          "expected_stdout": "00:00\n"
+        },
+        {
+          "stdin": "23:59\n",
+          "expected_stdout": "23:59\n"
+        },
+        {
+          "stdin": "12:60\n",
+          "expected_stdout": "invalid\n"
+        },
+        {
+          "stdin": "-1:10\n",
+          "expected_stdout": "invalid\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`from_text()` tách giờ và phút, chuyển sang integer rồi gọi `is_valid()` trước khi tạo object bằng `cls(...)`. Input sai format hoặc ngoài range được chuyển thành output `invalid` qua `except ValueError`; value hợp lệ được `display()` định dạng hai chữ số."
+      },
+      "explanation_en": {
+        "summary": "`from_text()` splits and converts the hour and minute, then calls `is_valid()` before constructing an object with `cls(...)`. Bad format or out-of-range values reach `except ValueError` and print `invalid`; a valid time is displayed with two digits per field."
+      }
+    }
+  },
+  "quizzes": {
+    "python-intermediate-class-methods-quiz-01": {
+      "correct_option_id": "b",
+      "explanation": "Classmethod nhận class đã dùng để gọi method qua parameter đầu cls.",
+      "explanation_en": "A class method receives the calling class in its first parameter, cls.",
+      "wrong_option_reasons": {
+        "a": "String được truyền vào parameter text.",
+        "c": "Constructor thay thế tạo instance sau khi method bắt đầu chạy."
+      },
+      "wrong_option_reasons_en": {
+        "a": "The string is passed into text.",
+        "c": "The alternative constructor creates the instance after the method begins."
+      }
+    }
+  }
+}

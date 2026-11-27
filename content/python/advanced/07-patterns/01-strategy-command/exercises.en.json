@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "exercises": [
+    {
+      "id": "python-advanced-strategy-command-ex-01",
+      "type": "python_code",
+      "difficulty": "medium",
+      "starter_code": "class Upper:\n    def apply(self, text: str) -> str:\n        pass  # TODO\n\nclass Reverse:\n    def apply(self, text: str) -> str:\n        pass  # TODO\n\nclass TransformCommand:\n    def __init__(self, strategy, text: str):\n        self.strategy = strategy\n        self.text = text\n\n    def execute(self) -> str:\n        pass  # TODO\n\nmode = input().strip()\ntext = input()\nstrategy = Upper() if mode == \"upper\" else Reverse()\ncommand = TransformCommand(strategy, text)\nprint(command.execute())\n",
+      "validation": {
+        "mode": "stdout"
+      },
+      "stdin": "upper\nHello\n",
+      "public_examples": [
+        {
+          "stdin": "upper\nHello\n",
+          "stdout": "HELLO\n"
+        }
+      ],
+      "title": "Strategy and Command",
+      "instructions": "Read mode (`upper` or `reverse`) and text. Complete both strategies' `apply()` methods and the command's `execute()`. `upper` capitalizes text; `reverse` reverses character order. `execute()` uses the stored strategy and text, then prints one result line.",
+      "hints": [
+        "`execute()` calls `apply()` on the stored strategy.",
+        "A string can be reversed with a slice step of `-1`."
+      ]
+    }
+  ]
+}

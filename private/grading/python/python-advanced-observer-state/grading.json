@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "lesson_id": "python-advanced-observer-state",
+  "exercises": {
+    "python-advanced-observer-state-ex-01": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "5\nplay\nplay\nstop\nstop\nplay\n",
+          "expected_stdout": "started\nalready playing\nstopped\nalready idle\nstarted\n"
+        },
+        {
+          "stdin": "1\nstop\n",
+          "expected_stdout": "already idle\n"
+        },
+        {
+          "stdin": "0\n",
+          "expected_stdout": ""
+        },
+        {
+          "stdin": "4\nplay\nstop\nplay\nstop\n",
+          "expected_stdout": "started\nstopped\nstarted\nstopped\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": false
+      },
+      "explanation": {
+        "summary": "`Player` chuyển lời gọi `play` hoặc `stop` cho object đang nằm ở `state`. `Idle.play` chuyển sang `Playing`, còn `Playing.stop` chuyển về `Idle`; vì vậy cùng một command cho kết quả phụ thuộc vào state sau các command trước."
+      },
+      "explanation_en": {
+        "summary": "`Player` delegates `play` and `stop` to its current `state` object. `Idle.play` changes to `Playing`, while `Playing.stop` changes back to `Idle`, so a command’s result depends on prior state transitions."
+      }
+    }
+  },
+  "quizzes": {
+    "python-advanced-observer-state-quiz-01": {
+      "correct_option_id": "a",
+      "explanation": "Observer tách nguồn event khỏi các listener nhận thông báo.",
+      "explanation_en": "Observer decouples an event source from the listeners it notifies.",
+      "wrong_option_reasons": {
+        "b": "Đó là State, không phải Observer.",
+        "c": "Đó là Command."
+      },
+      "wrong_option_reasons_en": {
+        "b": "That is State, not Observer.",
+        "c": "That is Command."
+      }
+    }
+  }
+}
