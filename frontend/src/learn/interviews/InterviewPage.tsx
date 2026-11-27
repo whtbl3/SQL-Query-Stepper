@@ -236,6 +236,13 @@ function caseWhy(
     return `Expected ${expected.rows.length} ${expected.rows.length === 1 ? "row" : "rows"}, your query returned ${output.rows.length}.`;
   const wrong = miss.output.filter(Boolean).length;
   if (wrong === 0) return "";
+  if (ordered) {
+    // The same rows in another order: say so, it is the sort that is missing.
+    const key = (row: Cell[]) => row.map(cellKey).join("\u0001");
+    const sorted = (rows: QueryResult["rows"]) => rows.map(key).sort().join("\u0002");
+    if (sorted(output.rows) === sorted(expected.rows))
+      return "The right rows, in another order: the problem asks for a sort (see the rules).";
+  }
   return ordered
     ? `${wrong} ${wrong === 1 ? "row differs" : "rows differ"} (the order counts).`
     : `${wrong} ${wrong === 1 ? "row differs" : "rows differ"}.`;
