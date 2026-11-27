@@ -44,7 +44,7 @@ test("a Python problem is a function: Run on the examples, Submit on every case"
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".pyf-kind")).toContainText("Wrong Answer", { timeout: 60_000 });
   await expect(page.locator(".iv-verdict")).toContainText("Not quite");
-  await expect(page.locator(".iv-verdict")).toContainText("1/3 test cases passed");
+  await expect(page.locator(".iv-verdict")).toContainText("2/3 test cases passed");
   await expect(page.locator(".pyf-case")).toContainText("debug");
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.locator(".pyf-kind")).toContainText("Wrong Answer");
