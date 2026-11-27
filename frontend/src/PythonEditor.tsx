@@ -1,6 +1,6 @@
-import { type CompletionSource, acceptCompletion } from "@codemirror/autocomplete";
+import { type CompletionSource, acceptCompletion, autocompletion } from "@codemirror/autocomplete";
 import { indentLess, indentMore } from "@codemirror/commands";
-import { python, pythonLanguage } from "@codemirror/lang-python";
+import { python } from "@codemirror/lang-python";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -100,7 +100,8 @@ export function PythonEditor({
           ),
           basicSetup,
           python(),
-          completions ? pythonLanguage.data.of({ autocomplete: completions }) : [],
+          // Given suggestions replace the language's own: they already merge them, once each.
+          completions ? Prec.highest(autocompletion({ override: [completions] })) : [],
           wrap ? EditorView.lineWrapping : [],
           indentUnit.of("    "),
           EditorState.tabSize.of(4),

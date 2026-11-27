@@ -809,3 +809,59 @@
   line-height: 1;
   cursor: pointer;
 }
+
+/* Suggestions as an IDE shows them (2026-11-27; LeetCode and HackerRank use Monaco): a kind
+   mark before each name (the SQL editor keeps none), a wider list, the signature beside. */
+.iv-python-editor .cm-editor .cm-completionIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  font: 600 11px / 1 var(--font-sql, monospace);
+  opacity: 1;
+}
+.iv-python-editor .cm-completionIcon::after {
+  content: "abc";
+  color: var(--color-muted);
+  font-size: 8px;
+}
+.iv-python-editor .cm-completionIcon-method::after,
+.iv-python-editor .cm-completionIcon-function::after {
+  content: "ƒ";
+  color: #c792ea;
+  font-size: 12px;
+}
+.iv-python-editor .cm-completionIcon-property::after {
+  content: "◆";
+  color: #6cb6ff;
+  font-size: 9px;
+}
+.iv-python-editor .cm-completionIcon-variable::after {
+  content: "𝑥";
+  color: #82d2f5;
+  font-size: 12px;
+}
+.iv-python-editor .cm-completionIcon-namespace::after,
+.iv-python-editor .cm-completionIcon-class::after,
+.iv-python-editor .cm-completionIcon-type::after {
+  content: "{}";
+  color: #f1d38b;
+}
+.iv-python-editor .cm-completionIcon-keyword::after {
+  content: "▢";
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.iv-python-editor .cm-completionIcon-constant::after {
+  content: "π";
+  color: #6cb6ff;
+}
+.iv-python-editor .cm-editor .cm-tooltip.cm-completionInfo {
+  max-width: min(340px, 60vw);
+  color: var(--color-text-2);
+  font: 12px / 1.55 var(--font-sql, monospace);
+  white-space: pre-wrap;
+}

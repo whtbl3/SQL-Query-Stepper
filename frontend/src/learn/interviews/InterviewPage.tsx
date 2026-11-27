@@ -33,7 +33,7 @@ import {
   PythonInterviewProblem,
   isPythonProblem,
 } from "./PythonInterviews";
-import { dfCompletions } from "./dfCompletions";
+import { dfSuggestions } from "./dfCompletions";
 import "./interviews.css";
 
 type Lang = "vi" | "en";
@@ -877,7 +877,7 @@ function InterviewWorkspace({
   );
   const completions = useMemo(
     () =>
-      dfCompletions(
+      dfSuggestions(
         engine,
         exercise.tables.map((name) => {
           const table = exercise.table_data?.[name] ?? catalog.tables[name];
@@ -889,8 +889,16 @@ function InterviewWorkspace({
             })),
           };
         }),
+        exercise.entry,
       ),
-    [engine, exercise.tables, exercise.table_data, exercise.engine_types, catalog.tables],
+    [
+      engine,
+      exercise.tables,
+      exercise.table_data,
+      exercise.engine_types,
+      exercise.entry,
+      catalog.tables,
+    ],
   );
   const names = useMemo(
     () =>

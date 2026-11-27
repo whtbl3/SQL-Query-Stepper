@@ -5,6 +5,7 @@ import {
   insertBracket,
   pickedCompletion,
 } from "@codemirror/autocomplete";
+import { globalCompletion, localCompletionSource } from "@codemirror/lang-python";
 import type { EditorView } from "@codemirror/view";
 
 /** Code suggestions for a pandas or PySpark answer (2026-11-26): the problem's tables and
@@ -427,6 +428,8 @@ function options(entries: Entry[], type: string, boost = 0): Completion[] {
     return {
       label,
       detail,
+      // The side panel says it in full, as a parameter hint does.
+      info: property ? detail : `${label}${detail.startsWith("(") ? "" : " "}${detail}`,
       type: property ? "property" : type,
       apply: property || label === "loc" || label === "iloc" ? label : applyCall,
       boost: boost + (COMMON.has(label) ? 1 : 0),
@@ -445,6 +448,99 @@ const FRAME_METHODS = new Set(
     .map(([label]) => label)
     .filter((label) => !["count", "sum", "avg", "min", "max", "mean", "median"].includes(label)),
 );
+
+/** Python's keywords: the language's own suggestions leave them out. */
+const KEYWORDS: Completion[] = [
+  "return",
+  "def",
+  "if",
+  "elif",
+  "else",
+  "for",
+  "while",
+  "in",
+  "not",
+  "and",
+  "or",
+  "is",
+  "None",
+  "True",
+  "False",
+  "lambda",
+  "import",
+  "from",
+  "as",
+  "with",
+  "try",
+  "except",
+  "finally",
+  "raise",
+  "break",
+  "continue",
+  "pass",
+  "yield",
+  "global",
+  "nonlocal",
+  "assert",
+  "class",
+  "del",
+].map((label) => ({ label, type: "keyword" }));
+/** Builtin exceptions and warnings rarely belong in an answer: listed last. */
+const RARE = /(Error|Exception|Warning|Exit|Interrupt|Iteration)$/;
+
+/** One list, as an IDE's IntelliSense shows (LeetCode and HackerRank use Monaco, VS Code's
+ *  editor): this problem's names first, then Python's own (the answer's variables, keywords,
+ *  builtins), each name once. After a dot or inside quotes only this problem's suggestions
+ *  apply. The solution's own function and the word being typed are never offered. */
+export function dfSuggestions(engine: string, tables: TableInfo[], entry?: string) {
+  const ours = dfCompletions(engine, tables);
+  return async (context: CompletionContext): Promise<CompletionResult | null> => {
+    const mine = ours(context);
+    const typed = context.matchBefore(/\w*$/);
+    const word = typed?.text ?? "";
+    const skip = (label: string) =>
+      label === entry ||
+      (word !== "" && label === word) ||
+      // Dunder names (__package__…) only when an underscore is typed, as an IDE does.
+      (label.startsWith("__") && !word.startsWith("_"));
+    const before = mine ? context.state.sliceDoc(Math.max(0, mine.from - 1), mine.from) : "";
+    if (mine && (before === "." || before === '"' || before === "'")) {
+      return { ...mine, options: mine.options.filter((item) => !skip(item.label)) };
+    }
+    if (!typed || (word === "" && !context.explicit)) return mine;
+    const theirs = await Promise.all([localCompletionSource(context), globalCompletion(context)]);
+    const seen = new Set<string>();
+    const options: Completion[] = [];
+    const add = (items: readonly Completion[], boost: number) => {
+      for (const item of items) {
+        if (seen.has(item.label) || skip(item.label)) continue;
+        seen.add(item.label);
+        options.push({ ...item, boost: (item.boost ?? 0) + boost });
+      }
+    };
+    if (mine) add(mine.options, 3);
+    const [locals, builtins] = theirs;
+    // The answer's own names, then keywords, then builtins; exceptions last.
+    if (locals && locals.from === typed.from) add(locals.options, 2);
+    add(
+      KEYWORDS.filter((item) => item.label.startsWith(word)),
+      1,
+    );
+    if (builtins && builtins.from === typed.from) {
+      add(
+        builtins.options.filter((item) => !RARE.test(item.label)),
+        0,
+      );
+      // Exceptions and warnings only when a capital is typed (Value… → ValueError).
+      if (/^[A-Z]/.test(word))
+        add(
+          builtins.options.filter((item) => RARE.test(item.label)),
+          -2,
+        );
+    }
+    return options.length ? { from: typed.from, options } : null;
+  };
+}
 
 export function dfCompletions(engine: string, tables: TableInfo[]) {
   const spark = engine === "pyspark";

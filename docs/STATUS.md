@@ -39,7 +39,7 @@ _Last updated: 2026-11-27._
 2. Spec 064: payment. VietQR with automatic confirmation (payOS if the owner has a business
    registration, else SePay), orders table, webhook with signature and idempotency, the
    early-supporter offer (390,000đ / 12 months, first 100; the API's `offer.left`).
-3. Not pushed to GitHub: commits since `20dea1b` are local until the owner says push.
+3. Everything up to `31923fa` is pushed (branch `feat/hosting-oracle`, 2026-11-27).
 
 ## Open questions and loose ends
 - 43 files in `frontend/src/learn/modeling/*.json` show changes nobody in the 2026-11-26/27
