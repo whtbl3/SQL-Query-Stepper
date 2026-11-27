@@ -2054,3 +2054,22 @@ for _problem in PROBLEMS:
             "for line in fizzbuzz(n):\n"
             "    print(line)\n"
         )
+
+
+# 2026-11-27: more problems, written compactly (reference function + cases) in
+# scripts/python_originals_source.py and turned into the same shape here.
+def _load_originals():
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).with_name("python_originals_source.py")
+    spec = importlib.util.spec_from_file_location("python_originals_source", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for question in module.QUESTIONS:
+        problem, returns = module.to_problem(question)
+        PROBLEMS.append(problem)
+        RETURNS[problem["id"]] = returns
+
+
+_load_originals()

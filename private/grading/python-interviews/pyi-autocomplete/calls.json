@@ -1,0 +1,15 @@
+{
+ "name": "suggest",
+ "params": [
+  "terms",
+  "prefixes",
+  "k"
+ ],
+ "results": [
+  "[['database', 'data'], ['database', 'data'], ['database', 'data'], [], ['database', 'data']]",
+  "[['a', 'b']]",
+  "[[]]",
+  "[['sql'], []]",
+  "[['a', 'aaa', 'aaaabb', 'aabbcc'], ['ab', 'abb', 'abab', 'abbc'], ['cabcac', 'ca', 'cab', 'ca'], ['bbbbcb', 'bbbbc', 'bbbcc', 'bbbcc'], ['a', 'aaa', 'aaaabb', 'aabbcc']]"
+ ]
+}

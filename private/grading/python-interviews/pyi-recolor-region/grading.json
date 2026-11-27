@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-recolor-region",
+  "exercises": {
+    "pyi-recolor-region": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[[[1, 1, 1], [1, 1, 0], [1, 0, 1]], [1, 1], 2]\n",
+          "expected_stdout": "[[2, 2, 2], [2, 2, 0], [2, 0, 1]]\n"
+        },
+        {
+          "stdin": "[[[0, 0], [0, 0]], [0, 0], 0]\n",
+          "expected_stdout": "[[0, 0], [0, 0]]\n"
+        },
+        {
+          "stdin": "[[[5]], [0, 0], 9]\n",
+          "expected_stdout": "[[9]]\n"
+        },
+        {
+          "stdin": "[[[1, 2, 1], [2, 1, 2], [1, 2, 1]], [1, 1], 7]\n",
+          "expected_stdout": "[[1, 2, 1], [2, 7, 2], [1, 2, 1]]\n"
+        },
+        {
+          "stdin": "[[[3, 3, 4], [4, 3, 4], [3, 3, 3]], [0, 0], 8]\n",
+          "expected_stdout": "[[8, 8, 4], [4, 8, 4], [8, 8, 8]]\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "A stack or queue of pixels to paint; painting a pixel before pushing its neighbours stops revisits. O(rows \u00d7 cols)."
+      },
+      "explanation_en": {
+        "summary": "A stack or queue of pixels to paint; painting a pixel before pushing its neighbours stops revisits. O(rows \u00d7 cols)."
+      }
+    }
+  },
+  "quizzes": {}
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-flatten-record",
+  "exercises": {
+    "pyi-flatten-record": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[{\"user\": {\"name\": \"An\", \"tags\": [\"a\", \"b\"]}, \"active\": true}]\n",
+          "expected_stdout": "{\"active\": true, \"user.name\": \"An\", \"user.tags.0\": \"a\", \"user.tags.1\": \"b\"}\n"
+        },
+        {
+          "stdin": "[{}]\n",
+          "expected_stdout": "{}\n"
+        },
+        {
+          "stdin": "[{\"a\": {}, \"b\": [], \"c\": null}]\n",
+          "expected_stdout": "{\"a\": {}, \"b\": [], \"c\": null}\n"
+        },
+        {
+          "stdin": "[{\"x\": [[1, 2], [3]], \"y\": {\"z\": {\"w\": 0}}}]\n",
+          "expected_stdout": "{\"x.0.0\": 1, \"x.0.1\": 2, \"x.1.0\": 3, \"y.z.w\": 0}\n"
+        },
+        {
+          "stdin": "[{\"order\": {\"lines\": [{\"sku\": \"A\", \"qty\": 2}, {\"sku\": \"B\", \"qty\": 1}], \"paid\": false}}]\n",
+          "expected_stdout": "{\"order.lines.0.qty\": 2, \"order.lines.0.sku\": \"A\", \"order.lines.1.qty\": 1, \"order.lines.1.sku\": \"B\", \"order.paid\": false}\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Depth-first walk; containers recurse, anything else (including None) is a leaf stored at its path. Empty containers are leaves too, or they would vanish."
+      },
+      "explanation_en": {
+        "summary": "Depth-first walk; containers recurse, anything else (including None) is a leaf stored at its path. Empty containers are leaves too, or they would vanish."
+      }
+    }
+  },
+  "quizzes": {}
+}

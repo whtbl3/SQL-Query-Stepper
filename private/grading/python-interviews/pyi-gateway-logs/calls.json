@@ -1,0 +1,12 @@
+{
+ "name": "summarize_logs",
+ "params": [
+  "lines"
+ ],
+ "results": [
+  "{'hours': {'2025-03-01T10': {'2xx': 2, '4xx': 1}, '2025-03-01T11': {'2xx': 1}}, 'malformed': 1}",
+  "{'hours': {}, 'malformed': 0}",
+  "{'hours': {}, 'malformed': 5}",
+  "{'hours': {'2024-12-31T23': {'5xx': 1}, '2025-01-01T00': {'3xx': 2}}, 'malformed': 0}"
+ ]
+}

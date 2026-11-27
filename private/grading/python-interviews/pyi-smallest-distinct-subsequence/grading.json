@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-smallest-distinct-subsequence",
+  "exercises": {
+    "pyi-smallest-distinct-subsequence": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[\"bcabc\"]\n",
+          "expected_stdout": "\"abc\"\n"
+        },
+        {
+          "stdin": "[\"cbacdcbc\"]\n",
+          "expected_stdout": "\"acdb\"\n"
+        },
+        {
+          "stdin": "[\"aaaa\"]\n",
+          "expected_stdout": "\"a\"\n"
+        },
+        {
+          "stdin": "[\"\"]\n",
+          "expected_stdout": "\"\"\n"
+        },
+        {
+          "stdin": "[\"abc\"]\n",
+          "expected_stdout": "\"abc\"\n"
+        },
+        {
+          "stdin": "[\"ecbacba\"]\n",
+          "expected_stdout": "\"eacb\"\n"
+        },
+        {
+          "stdin": "[\"bbcaac\"]\n",
+          "expected_stdout": "\"bac\"\n"
+        },
+        {
+          "stdin": "[\"leetcodeai\"]\n",
+          "expected_stdout": "\"letcodai\"\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "A larger letter before a smaller one can be dropped only if a later copy exists; the stack enforces that greedily, and a 'used' set keeps each letter once. O(n)."
+      },
+      "explanation_en": {
+        "summary": "A larger letter before a smaller one can be dropped only if a later copy exists; the stack enforces that greedily, and a 'used' set keeps each letter once. O(n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

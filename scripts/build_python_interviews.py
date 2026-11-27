@@ -122,7 +122,8 @@ def main() -> None:
         ):
             raise SystemExit(f"{pid}: the function starter passes every case")
         params = python_driver.parameters(starter_function, name)
-        header = python_driver.signature(
+        # A problem may state its signature when the cases' types say too little.
+        header = p.get("signature") or python_driver.signature(
             name,
             params,
             [

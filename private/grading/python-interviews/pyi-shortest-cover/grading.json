@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-shortest-cover",
+  "exercises": {
+    "pyi-shortest-cover": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[\"ADOBECODEBANC\", \"ABC\"]\n",
+          "expected_stdout": "\"BANC\"\n"
+        },
+        {
+          "stdin": "[\"a\", \"aa\"]\n",
+          "expected_stdout": "\"\"\n"
+        },
+        {
+          "stdin": "[\"aa\", \"aa\"]\n",
+          "expected_stdout": "\"aa\"\n"
+        },
+        {
+          "stdin": "[\"abc\", \"\"]\n",
+          "expected_stdout": "\"\"\n"
+        },
+        {
+          "stdin": "[\"xyz\", \"a\"]\n",
+          "expected_stdout": "\"\"\n"
+        },
+        {
+          "stdin": "[\"abAB\", \"ab\"]\n",
+          "expected_stdout": "\"ab\"\n"
+        },
+        {
+          "stdin": "[\"bbaac\", \"abc\"]\n",
+          "expected_stdout": "\"baac\"\n"
+        },
+        {
+          "stdin": "[\"fcadbbffaeeeabfbbfeaccdfefeafdfaebaeccebadefdcebedccdcfdaacacbcfcdcceeacdeabefffebcbaecaaebcaecdafdddfbaeaedbeeceabbceccacdbeedeecadaaddbbfbacbfdcdfbecbfdccdbbb\", \"fedcba\"]\n",
+          "expected_stdout": "\"bfeaccd\"\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Each end only moves forward, so the window slides in O(n). A single 'missing' counter tells in O(1) whether the window covers `required`."
+      },
+      "explanation_en": {
+        "summary": "Each end only moves forward, so the window slides in O(n). A single 'missing' counter tells in O(1) whether the window covers `required`."
+      }
+    }
+  },
+  "quizzes": {}
+}

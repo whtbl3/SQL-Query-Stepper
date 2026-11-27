@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-swap-bit-pairs",
+  "exercises": {
+    "pyi-swap-bit-pairs": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[2]\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "[1]\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "[0]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[4294967295]\n",
+          "expected_stdout": "4294967295\n"
+        },
+        {
+          "stdin": "[2147483648]\n",
+          "expected_stdout": "1073741824\n"
+        },
+        {
+          "stdin": "[10]\n",
+          "expected_stdout": "5\n"
+        },
+        {
+          "stdin": "[305419896]\n",
+          "expected_stdout": "557361588\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "((value & 0xAAAAAAAA) >> 1) | ((value & 0x55555555) << 1) moves all odd bits down and all even bits up at once. The masks keep the result within 32 bits."
+      },
+      "explanation_en": {
+        "summary": "((value & 0xAAAAAAAA) >> 1) | ((value & 0x55555555) << 1) moves all odd bits down and all even bits up at once. The masks keep the result within 32 bits."
+      }
+    }
+  },
+  "quizzes": {}
+}

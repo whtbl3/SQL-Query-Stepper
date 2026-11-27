@@ -1,0 +1,17 @@
+{
+ "name": "shortest_cover",
+ "params": [
+  "text",
+  "required"
+ ],
+ "results": [
+  "'BANC'",
+  "''",
+  "'aa'",
+  "''",
+  "''",
+  "'ab'",
+  "'baac'",
+  "'bfeaccd'"
+ ]
+}

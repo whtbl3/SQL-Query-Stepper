@@ -1,0 +1,17 @@
+{
+ "name": "has_divisible_run",
+ "params": [
+  "values",
+  "divisor"
+ ],
+ "results": [
+  "True",
+  "False",
+  "False",
+  "False",
+  "True",
+  "True",
+  "False",
+  "True"
+ ]
+}

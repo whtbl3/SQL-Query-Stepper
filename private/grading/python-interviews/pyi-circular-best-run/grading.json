@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-circular-best-run",
+  "exercises": {
+    "pyi-circular-best-run": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[[1, -2, 3, -2]]\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "[[5, -3, 5]]\n",
+          "expected_stdout": "10\n"
+        },
+        {
+          "stdin": "[[-3, -2, -3]]\n",
+          "expected_stdout": "-2\n"
+        },
+        {
+          "stdin": "[[7]]\n",
+          "expected_stdout": "7\n"
+        },
+        {
+          "stdin": "[[0, 0, 0]]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[[3, -1, 2, -1]]\n",
+          "expected_stdout": "4\n"
+        },
+        {
+          "stdin": "[[-8, -3, 5, -8, -13, -7, 17, 4, -11, 16, 2, 14, -3, -14, 11, -19, -13, -16, 12, 16, 2, 2, -14, -6, 3, -7, 19, 17, -12, -18, 9, -13, -8, -17, 3, 20, 11, 18, -17, -6, -11, -9, -11, -11, 13, -20, -2, -2, -17, -3, 8, -7, 7, 16, 18, 19, 15, 9, 4, -16, -14, 20, 9, -11, 0, 0, -13, 8, -15, -19, 14, -19, -16, -19, 19, 4, 3, -8, 6, -13, -8, 5, -17, -20, -13, -12, 8, -16, -3, 14, 15, -6, 11, 5, 20, -19, -14, -20, 16, 12, 15, 10, 8, 10, 17, 19, 8, -14, 20, 17, -8, -14, -19, 8, 20, -1, -2, 2, 20, -20]]\n",
+          "expected_stdout": "150\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Answer = max(best run, total \u2212 worst run). When every value is negative the second form would pick the empty run, so then the answer is the best run alone. O(n)."
+      },
+      "explanation_en": {
+        "summary": "Answer = max(best run, total \u2212 worst run). When every value is negative the second form would pick the empty run, so then the answer is the best run alone. O(n)."
+      }
+    }
+  },
+  "quizzes": {}
+}

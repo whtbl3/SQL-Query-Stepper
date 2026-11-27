@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-integer-square-root",
+  "exercises": {
+    "pyi-integer-square-root": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[8]\n",
+          "expected_stdout": "2\n"
+        },
+        {
+          "stdin": "[16]\n",
+          "expected_stdout": "4\n"
+        },
+        {
+          "stdin": "[0]\n",
+          "expected_stdout": "0\n"
+        },
+        {
+          "stdin": "[1]\n",
+          "expected_stdout": "1\n"
+        },
+        {
+          "stdin": "[15]\n",
+          "expected_stdout": "3\n"
+        },
+        {
+          "stdin": "[2147395599]\n",
+          "expected_stdout": "46339\n"
+        },
+        {
+          "stdin": "[1000000000000000000000000012345]\n",
+          "expected_stdout": "1000000000000000\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "`mid * mid <= area` is true up to the answer and false after it, so binary search finds the boundary in O(log area) steps, exact even for huge integers (floats are not)."
+      },
+      "explanation_en": {
+        "summary": "`mid * mid <= area` is true up to the answer and false after it, so binary search finds the boundary in O(log area) steps, exact even for huge integers (floats are not)."
+      }
+    }
+  },
+  "quizzes": {}
+}

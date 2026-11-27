@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-gateway-logs",
+  "exercises": {
+    "pyi-gateway-logs": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[[\"2025-03-01T10:15:00Z|/api/orders|200\", \"2025-03-01T10:59:59Z|/api/orders|404\", \"2025-03-01T11:00:00Z|/api/pay|200\", \"garbage\", \"2025-03-01T10:20:00Z|/api/orders|201\"]]\n",
+          "expected_stdout": "{\"hours\": {\"2025-03-01T10\": {\"2xx\": 2, \"4xx\": 1}, \"2025-03-01T11\": {\"2xx\": 1}}, \"malformed\": 1}\n"
+        },
+        {
+          "stdin": "[[]]\n",
+          "expected_stdout": "{\"hours\": {}, \"malformed\": 0}\n"
+        },
+        {
+          "stdin": "[[\"2025-02-30T10:00:00Z|/x|200\", \"2025-03-01T10:00:00Z|/x|99\", \"2025-03-01T10:00:00Z|/x|abc\", \"2025-03-01T10:00:00Z|/x\", \"2025-03-01T10:00:00Z|/x|200|extra\"]]\n",
+          "expected_stdout": "{\"hours\": {}, \"malformed\": 5}\n"
+        },
+        {
+          "stdin": "[[\"2024-12-31T23:59:59Z|/a|503\", \"2025-01-01T00:00:00Z|/a|302\", \"2025-01-01T00:30:00Z|/a|302\"]]\n",
+          "expected_stdout": "{\"hours\": {\"2024-12-31T23\": {\"5xx\": 1}, \"2025-01-01T00\": {\"3xx\": 2}}, \"malformed\": 0}\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Validate each line fully before counting it; a try/except around parsing keeps one bad line from stopping the rest. Nested `setdefault` (or defaultdict) does the counting."
+      },
+      "explanation_en": {
+        "summary": "Validate each line fully before counting it; a try/except around parsing keeps one bad line from stopping the rest. Nested `setdefault` (or defaultdict) does the counting."
+      }
+    }
+  },
+  "quizzes": {}
+}

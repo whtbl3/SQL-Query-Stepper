@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "lesson_id": "pyi-chain-palindrome",
+  "exercises": {
+    "pyi-chain-palindrome": {
+      "mode": "stdout",
+      "reference_file": "reference_solution.py",
+      "cases": [
+        {
+          "stdin": "[[{\"value\": 2, \"next\": 1}, {\"value\": 1, \"next\": -1}, {\"value\": 1, \"next\": 3}, {\"value\": 2, \"next\": 0}], 2]\n",
+          "expected_stdout": "true\n"
+        },
+        {
+          "stdin": "[[{\"value\": 2, \"next\": 1}, {\"value\": 3, \"next\": -1}, {\"value\": 1, \"next\": 0}], 2]\n",
+          "expected_stdout": "false\n"
+        },
+        {
+          "stdin": "[[], -1]\n",
+          "expected_stdout": "true\n"
+        },
+        {
+          "stdin": "[[{\"value\": 5, \"next\": -1}], 0]\n",
+          "expected_stdout": "true\n"
+        },
+        {
+          "stdin": "[[{\"value\": 1, \"next\": -1}, {\"value\": 3, \"next\": 2}, {\"value\": 2, \"next\": 0}, {\"value\": 2, \"next\": 1}, {\"value\": 1, \"next\": 3}], 4]\n",
+          "expected_stdout": "true\n"
+        },
+        {
+          "stdin": "[[{\"value\": 1, \"next\": -1}, {\"value\": 2, \"next\": 0}, {\"value\": 1, \"next\": 3}, {\"value\": 1, \"next\": 1}], 2]\n",
+          "expected_stdout": "false\n"
+        },
+        {
+          "stdin": "[[{\"value\": 4, \"next\": 1}, {\"value\": 4, \"next\": -1}], 0]\n",
+          "expected_stdout": "true\n"
+        }
+      ],
+      "comparison": {
+        "normalize_crlf": true,
+        "ignore_final_newline": false,
+        "trim_spaces": true
+      },
+      "explanation": {
+        "summary": "Walk the `next` indices from `head`, collecting values, and compare with the reverse: O(n) time and memory. The two-pointer version reverses the second half in place."
+      },
+      "explanation_en": {
+        "summary": "Walk the `next` indices from `head`, collecting values, and compare with the reverse: O(n) time and memory. The two-pointer version reverses the second half in place."
+      }
+    }
+  },
+  "quizzes": {}
+}
