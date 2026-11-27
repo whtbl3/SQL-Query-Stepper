@@ -865,3 +865,40 @@
   font: 12px / 1.55 var(--font-sql, monospace);
   white-space: pre-wrap;
 }
+
+/* A tighter head (2026-11-27): the problem's name once, in the page's head; the card's bar
+   keeps its level and tools; less room above the workspace. */
+:root .unit.file-lesson.step-practice.iv-unit > .unit-head {
+  padding-block: 8px 6px;
+}
+:root .unit.file-lesson.step-practice.iv-unit .unit-title h1 {
+  margin-block: 2px;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+:root .iv-unit .unit-title .crumbs {
+  margin-bottom: 2px;
+}
+:root .iv-unit #iv-exercise-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:root .iv-unit .exercise-layout-bar {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+/* The engine menu and Reset sit on one line, centred; an empty Format slot takes no room. */
+.iv-engine {
+  display: flex;
+  align-items: center;
+}
+:root .iv-unit .exercise-format-controls:empty {
+  display: none;
+}
+/* The code a little smaller than the lessons' (15px), SQL and Python alike. */
+:root .unit.file-lesson.step-practice.iv-unit .exercise-editor .cm-editor {
+  font-size: 14px;
+}
