@@ -19,6 +19,7 @@ import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
 import "../../content/practice-editor.css";
 import "../code-surface.css";
+import { ResetButton } from "../../content/ResetButton";
 import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
@@ -1044,6 +1045,7 @@ function InterviewWorkspace({
                       ) : (
                         <EngineBadge engine={engine} />
                       )}
+                      <ResetButton code={sql} starter={starter} onReset={edit} />
                       <div className="exercise-format-controls" ref={toolbar} />
                     </div>
                   </header>

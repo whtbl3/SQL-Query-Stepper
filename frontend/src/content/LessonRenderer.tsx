@@ -18,6 +18,7 @@ import { ExerciseSteps } from "./ExerciseSteps";
 import { Instructions } from "./Instructions";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonExerciseRenderer } from "./PythonExercise";
+import { ResetButton } from "./ResetButton";
 import { ExpectedOutputTable, ResultComparison } from "./ResultComparison";
 import { Verdict } from "./Verdict";
 import {
@@ -615,6 +616,7 @@ export function ExerciseRenderer({
         </div>
         <div className="exercise-editor-tools">
           <EngineBadge engine={runner.engine} />
+          <ResetButton code={sql} starter={exercise.starter_code} onReset={editSql} />
           <div className="exercise-format-controls" ref={formatToolbarRef} />
         </div>
       </header>
