@@ -1,0 +1,311 @@
+{
+  "slug": "evolve-session-region",
+  "title": "Thêm vùng ghép trận vào sự kiện game",
+  "level": "Easy",
+  "topic": "Schema Evolution",
+  "domain": "gaming",
+  "summary": "Thêm một trường tùy chọn vào sự kiện phiên chơi mà client cũ vẫn chạy và báo cáo lịch sử vẫn đúng.",
+  "points": [
+    "Thay đổi chỉ thêm (additive), tương thích ngược",
+    "Phân biệt 'không biết' với 'không có'",
+    "Ghi phiên bản schema trên từng sự kiện"
+  ],
+  "scenario": "## Thêm vùng ghép trận vào sự kiện game\n\nMột game mobile ghi sự kiện `session_started` và `session_ended` từ client. Đội ghép trận muốn thêm vùng ghép trận (`asia-se`, `asia-ne`...) để xem độ trễ theo vùng. Bản client mới sẽ gửi trường này; bản cũ vẫn còn được dùng nhiều tháng và không gửi.\n\nDữ liệu hai năm trước đó cũng không có vùng.\n\n### Yêu cầu\n\n- Thêm vùng như một cột **cho phép NULL**: client cũ và dữ liệu cũ không bị lỗi\n- Bảng **vùng** làm danh mục giá trị hợp lệ\n- Mỗi sự kiện ghi **phiên bản schema** và **phiên bản client**\n- Grain và khóa của sự kiện giữ nguyên\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Thời lượng phiên trung bình theo vùng\n2. Tỷ lệ sự kiện chưa có vùng theo phiên bản client\n3. Từ khi nào dữ liệu bắt đầu có vùng",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Thời lượng phiên trung bình theo vùng",
+      "concepts": ["session_events.region_code", "session_events.duration_sec"]
+    },
+    {
+      "id": "bq2",
+      "text": "Tỷ lệ sự kiện chưa có vùng theo phiên bản client",
+      "concepts": ["session_events.client_version", "session_events.region_code"]
+    },
+    {
+      "id": "bq3",
+      "text": "Từ khi nào dữ liệu bắt đầu có vùng",
+      "concepts": ["session_events.schema_version", "schema_versions.released_at"]
+    }
+  ],
+  "constraints": [
+    "Không sửa hay điền giá trị đoán cho dữ liệu cũ",
+    "Client cũ vẫn ghi được sự kiện như trước",
+    "NULL nghĩa là 'không được ghi nhận', không phải một vùng"
+  ],
+  "hints": [
+    "Cột mới cho phép NULL là thay đổi an toàn nhất: không ai phải đổi gì.",
+    "Đừng điền 'unknown' vào cột vùng: báo cáo theo vùng sẽ có một 'vùng' giả.",
+    "schema_version trên sự kiện cho biết trường nào được kỳ vọng có mặt."
+  ],
+  "alternatives": [
+    {
+      "name": "Bảng sự kiện mới cho phiên bản mới",
+      "description": "session_events_v2 có vùng, bảng cũ giữ nguyên",
+      "tradeoff": "Mọi báo cáo phải UNION hai bảng; mỗi lần thêm trường lại thêm một bảng",
+      "valid": false
+    },
+    {
+      "name": "Thuộc tính dạng JSON",
+      "description": "Đưa vùng vào cột JSON properties",
+      "tradeoff": "Linh hoạt cho trường thử nghiệm, nhưng mất kiểu, khóa ngoại và khó lọc",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nThay đổi chỉ thêm, cho phép NULL là thay đổi **tương thích ngược**: client cũ vẫn ghi được, dữ liệu cũ vẫn đọc được, khóa và grain không đổi.\n\n### NULL có nghĩa\n\n`region_code` NULL nghĩa là 'không được ghi nhận'. Báo cáo theo vùng lọc `region_code IS NOT NULL` và nói rõ độ phủ; không điền giá trị đoán.\n\n### Phiên bản\n\n`schema_version` (trỏ tới `schema_versions`) và `client_version` trên mỗi sự kiện cho biết lúc nào trường được kỳ vọng có mặt, nên 'thiếu vùng' của client mới là lỗi, còn của client cũ là bình thường.",
+  "rules": {
+    "entities": [
+      {
+        "role": "session_events",
+        "description": "Sự kiện phiên chơi, có vùng tùy chọn",
+        "nameHints": ["events", "game_events", "session_event", "sessions"],
+        "columns": ["event_type", "client_version", "region_code", "schema_version"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "regions",
+        "description": "Danh mục vùng ghép trận",
+        "nameHints": ["region", "matchmaking_regions"],
+        "columns": ["region_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "schema_versions",
+        "description": "Các phiên bản schema sự kiện và ngày phát hành",
+        "nameHints": ["event_schema_versions", "versions"],
+        "columns": ["released_at"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "players",
+        "description": "Người chơi",
+        "nameHints": ["player", "users", "accounts"],
+        "columns": ["player_handle"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "session_events",
+        "to": "regions",
+        "cardinality": "N:1",
+        "description": "Sự kiện có thể trỏ tới một vùng (tùy chọn)"
+      },
+      {
+        "from": "session_events",
+        "to": "schema_versions",
+        "cardinality": "N:1",
+        "description": "Mỗi sự kiện theo một phiên bản schema"
+      },
+      {
+        "from": "session_events",
+        "to": "players",
+        "cardinality": "N:1",
+        "description": "Mỗi sự kiện của một người chơi"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "backfill_guess",
+        "text": "Không điền giá trị đoán cho vùng của dữ liệu cũ",
+        "severity": "error"
+      },
+      {
+        "id": "not_null_region",
+        "text": "Cột vùng không được NOT NULL",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "received_at",
+        "text": "Sự kiện có cả thời điểm xảy ra và thời điểm nhận",
+        "points": 5
+      },
+      {
+        "id": "event_id",
+        "text": "Khóa sự kiện ổn định để khử trùng lặp",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "players",
+        "columns": [
+          {
+            "name": "player_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "player_handle",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "regions",
+        "columns": [
+          {
+            "name": "region_code",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "region_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "schema_versions",
+        "columns": [
+          {
+            "name": "schema_version",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "released_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "notes",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "session_events",
+        "columns": [
+          {
+            "name": "event_id",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "player_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "players.player_id"
+          },
+          {
+            "name": "event_type",
+            "type": "STRING"
+          },
+          {
+            "name": "occurred_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "received_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "duration_sec",
+            "type": "INT"
+          },
+          {
+            "name": "client_version",
+            "type": "STRING"
+          },
+          {
+            "name": "schema_version",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "schema_versions.schema_version"
+          },
+          {
+            "name": "region_code",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "regions.region_code"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "session_events.player_id",
+        "to": "players.player_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "session_events.schema_version",
+        "to": "schema_versions.schema_version",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "session_events.region_code",
+        "to": "regions.region_code",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Adding a Matchmaking Region to Game Events",
+    "scenario": "## Adding a Matchmaking Region to Game Events\n\nA mobile game records `session_started` and `session_ended` events from clients. The matchmaking team wants to add the matchmaking region (`asia-se`, `asia-ne`...) to study latency by region. New clients will send it; old clients stay in use for months and will not.\n\nThe previous two years of data have no region either.\n\n### Requirements\n\n- Add the region as a **nullable** column: old clients and old data do not break\n- A **regions** table as the list of valid values\n- Every event records its **schema version** and **client version**\n- The event's grain and key stay the same\n\n### Business Questions This Schema Must Support\n\n1. Average session length by region\n2. Share of events without a region by client version\n3. Since when the data has regions",
+    "questions": [
+      "Average session length by region",
+      "Share of events without a region by client version",
+      "Since when the data has regions"
+    ],
+    "constraints": [
+      "Do not edit or back-fill guessed values into old data",
+      "Old clients can still write events as before",
+      "NULL means 'not recorded', not a region"
+    ],
+    "hints": [
+      "A new nullable column is the safest change: nobody else has to change anything.",
+      "Do not fill 'unknown' into the region column: reports by region would show a fake region.",
+      "schema_version on the event says which fields are expected to be present."
+    ],
+    "editorial": "## Solution\n\nAn additive, nullable change is **backward compatible**: old clients still write, old data still reads, and the key and grain do not change.\n\n### NULL has a meaning\n\nA NULL `region_code` means 'not recorded'. Reports by region filter `region_code IS NOT NULL` and state the coverage; nothing is back-filled with guesses.\n\n### Versions\n\n`schema_version` (pointing at `schema_versions`) and `client_version` on every event say when the field is expected, so a missing region from a new client is a bug while one from an old client is normal.",
+    "alternatives": [
+      {
+        "name": "A new event table for the new version",
+        "description": "session_events_v2 has the region; the old table stays",
+        "tradeoff": "Every report must UNION two tables; each new field adds another table"
+      },
+      {
+        "name": "Properties as JSON",
+        "description": "Put the region in a JSON properties column",
+        "tradeoff": "Flexible for experimental fields, but loses types, foreign keys and easy filtering"
+      }
+    ],
+    "entities": [
+      "Game-session events, with an optional region",
+      "The matchmaking regions",
+      "Event schema versions and release dates",
+      "Players"
+    ],
+    "relationships": [
+      "An event may point at one region (optional)",
+      "Each event follows one schema version",
+      "Each event is from one player"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No guessed region back-filled into old data",
+      "The region column must not be NOT NULL"
+    ],
+    "bonus": ["Events have both occurred_at and received_at", "A stable event id for deduplication"]
+  }
+}

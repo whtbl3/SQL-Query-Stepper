@@ -1,0 +1,325 @@
+{
+  "slug": "rel-care-teams",
+  "title": "Nhóm chăm sóc trong một đợt điều trị",
+  "level": "Medium",
+  "topic": "Relationships",
+  "domain": "healthcare",
+  "summary": "Nhiều bác sĩ, điều dưỡng với các vai trò khác nhau trong một đợt nằm viện, và vai trò thay đổi trong lúc điều trị.",
+  "points": [
+    "Bảng kết hợp có vai trò",
+    "Khoảng tham gia trong một đợt điều trị",
+    "Danh mục vai trò"
+  ],
+  "scenario": "## Nhóm chăm sóc trong một đợt điều trị\n\nMỗi đợt điều trị nội trú (encounter) của bệnh nhân có một nhóm chăm sóc: bác sĩ điều trị chính, bác sĩ hội chẩn, điều dưỡng phụ trách... Một người có thể giữ hai vai trò; bác sĩ chính có thể được thay giữa chừng.\n\nBệnh viện cần biết ai chịu trách nhiệm chính tại bất kỳ thời điểm nào và khối lượng công việc của mỗi người.\n\n### Yêu cầu\n\n- Bảng **tham gia nhóm** (encounter, nhân viên y tế, vai trò, từ lúc, đến lúc)\n- Danh mục **vai trò chăm sóc**\n- Encounter thuộc về bệnh nhân\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Bác sĩ điều trị chính của một encounter tại một thời điểm\n2. Số encounter mỗi bác sĩ tham gia theo vai trò trong tháng\n3. Toàn bộ nhóm chăm sóc của một đợt điều trị",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Bác sĩ điều trị chính của một encounter tại một thời điểm",
+      "concepts": [
+        "care_team_members.role_id",
+        "care_team_members.started_at",
+        "care_team_members.ended_at"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Số encounter mỗi bác sĩ tham gia theo vai trò trong tháng",
+      "concepts": ["care_team_members.clinician_id", "care_roles.role_name"]
+    },
+    {
+      "id": "bq3",
+      "text": "Toàn bộ nhóm chăm sóc của một đợt điều trị",
+      "concepts": ["care_team_members.encounter_id"]
+    }
+  ],
+  "constraints": [
+    "Một người có thể có nhiều vai trò trong cùng encounter",
+    "Thay người là đóng một dòng và mở dòng mới"
+  ],
+  "hints": [
+    "Quan hệ ba chiều encounter × clinician × role: bảng kết hợp có ba khóa ngoại.",
+    "Thời gian tham gia nằm trong encounter, nên ended_at có thể NULL khi còn đang điều trị."
+  ],
+  "alternatives": [
+    {
+      "name": "Cột attending_id trên encounter",
+      "description": "Lưu bác sĩ chính ngay trên encounter",
+      "tradeoff": "Đơn giản nhưng mất lịch sử thay người và không có các vai trò khác",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\n`care_team_members(member_id, encounter_id, clinician_id, role_id, started_at, ended_at)` là một thực thể kết hợp ba chiều. Vai trò là một bảng danh mục (`care_roles`) để báo cáo và quy tắc (mỗi encounter một bác sĩ chính tại mỗi thời điểm) dùng chung một tập giá trị.\n\nThay bác sĩ chính: đóng `ended_at` dòng cũ, thêm dòng mới. 'Ai phụ trách lúc 3 giờ sáng' là dòng có vai trò attending và `started_at <= t < COALESCE(ended_at, ∞)`.",
+  "rules": {
+    "entities": [
+      {
+        "role": "care_team_members",
+        "description": "Một người, một vai trò, một khoảng thời gian trong encounter",
+        "nameHints": ["care_team", "team_participation", "encounter_staff", "team_members"],
+        "columns": ["started_at", "ended_at"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "encounters",
+        "description": "Đợt điều trị",
+        "nameHints": ["encounter", "admissions", "stays", "visits"],
+        "columns": ["admitted_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "clinicians",
+        "description": "Nhân viên y tế",
+        "nameHints": ["clinician", "staff", "providers", "doctors"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "care_roles",
+        "description": "Danh mục vai trò chăm sóc",
+        "nameHints": ["roles", "care_role", "team_roles"],
+        "columns": ["role_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "patients",
+        "description": "Bệnh nhân",
+        "nameHints": ["patient"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "care_team_members",
+        "to": "encounters",
+        "cardinality": "N:1",
+        "description": "Một encounter có nhiều thành viên nhóm"
+      },
+      {
+        "from": "care_team_members",
+        "to": "clinicians",
+        "cardinality": "N:1",
+        "description": "Một người tham gia nhiều nhóm"
+      },
+      {
+        "from": "care_team_members",
+        "to": "care_roles",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng có một vai trò"
+      },
+      {
+        "from": "encounters",
+        "to": "patients",
+        "cardinality": "N:1",
+        "description": "Mỗi encounter của một bệnh nhân"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "role_columns",
+        "text": "Không có cột attending_id, nurse_id... trên encounter",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "handover_note",
+        "text": "Ghi chú bàn giao khi đổi người",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "patients",
+        "columns": [
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "encounters",
+        "columns": [
+          {
+            "name": "encounter_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "patients.patient_id"
+          },
+          {
+            "name": "admitted_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "discharged_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "ward",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "clinicians",
+        "columns": [
+          {
+            "name": "clinician_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "profession",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "care_roles",
+        "columns": [
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "role_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "care_team_members",
+        "columns": [
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "encounter_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "encounters.encounter_id"
+          },
+          {
+            "name": "clinician_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "clinicians.clinician_id"
+          },
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "care_roles.role_id"
+          },
+          {
+            "name": "started_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "ended_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "handover_note",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "encounters.patient_id",
+        "to": "patients.patient_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "care_team_members.encounter_id",
+        "to": "encounters.encounter_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "care_team_members.clinician_id",
+        "to": "clinicians.clinician_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "care_team_members.role_id",
+        "to": "care_roles.role_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Care Teams within an Encounter",
+    "scenario": "## Care Teams within an Encounter\n\nEach inpatient stay (encounter) has a care team: attending physician, consultants, the responsible nurse... One person may hold two roles; the attending may be replaced midway.\n\nThe hospital needs to know who was responsible at any moment and each clinician's workload.\n\n### Requirements\n\n- A **team participation** table (encounter, clinician, role, from, to)\n- A **care roles** list\n- Encounters belong to patients\n\n### Business Questions This Schema Must Support\n\n1. An encounter's attending at a given moment\n2. Encounters per clinician by role in a month\n3. The whole care team of a stay",
+    "questions": [
+      "An encounter's attending at a given moment",
+      "Encounters per clinician by role in a month",
+      "The whole care team of a stay"
+    ],
+    "constraints": [
+      "One person may hold several roles in the same encounter",
+      "A replacement closes one row and opens another"
+    ],
+    "hints": [
+      "A three-way relationship encounter × clinician × role: the association has three foreign keys.",
+      "Participation time lies inside the encounter; ended_at may be NULL while the stay continues."
+    ],
+    "editorial": "## Solution\n\n`care_team_members(member_id, encounter_id, clinician_id, role_id, started_at, ended_at)` is a three-way associative entity. The role is a lookup table (`care_roles`) so that reports and rules (one attending per encounter at any moment) share one value set.\n\nReplacing the attending closes the old row's `ended_at` and adds a new row. 'Who was in charge at 3 a.m.' is the attending row with `started_at <= t < COALESCE(ended_at, ∞)`.",
+    "alternatives": [
+      {
+        "name": "attending_id on the encounter",
+        "description": "Store the attending on the encounter",
+        "tradeoff": "Simple, but loses replacements and every other role"
+      }
+    ],
+    "entities": [
+      "One clinician, one role, one time span in an encounter",
+      "Hospital stays",
+      "Clinicians",
+      "Care role lookup",
+      "Patients"
+    ],
+    "relationships": [
+      "An encounter has many team members",
+      "A clinician joins many teams",
+      "Each row has one role",
+      "Each encounter is for one patient"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No attending_id, nurse_id... columns on the encounter"
+    ],
+    "bonus": ["A handover note when someone is replaced"]
+  }
+}

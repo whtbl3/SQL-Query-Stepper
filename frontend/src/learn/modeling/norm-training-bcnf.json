@@ -1,0 +1,273 @@
+{
+  "slug": "norm-training-bcnf",
+  "title": "Phân công giảng dạy và BCNF",
+  "level": "Medium",
+  "topic": "Normalization",
+  "domain": "education",
+  "summary": "Một bảng 3NF vẫn còn bất thường vì 'mỗi giảng viên dạy một môn': phân tích phụ thuộc hàm và tách về BCNF.",
+  "points": [
+    "Tìm mọi phụ thuộc hàm",
+    "3NF khác BCNF ở đâu",
+    "Đánh đổi: ràng buộc nào mất khi tách"
+  ],
+  "scenario": "## Phân công giảng dạy và BCNF\n\nMột trung tâm đào tạo lưu `assignments(learner_id, subject, instructor_id)`. Quy tắc: mỗi học viên có đúng một giảng viên cho mỗi môn; mỗi giảng viên chỉ dạy một môn; một môn có nhiều giảng viên.\n\nKhóa là (learner_id, subject). Bảng đã ở 3NF, nhưng khi một giảng viên mới chưa có học viên nào thì không có chỗ ghi 'giảng viên này dạy môn gì', và đổi môn của một giảng viên phải sửa nhiều dòng.\n\n### Yêu cầu\n\n- Liệt kê các phụ thuộc hàm và chỉ ra cái vi phạm BCNF\n- Tách thành bảng **giảng viên** (giảng viên → môn) và bảng **phân công** (học viên, giảng viên)\n- Nói rõ ràng buộc nào không còn được khóa bảo đảm sau khi tách\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Môn mà một giảng viên dạy, kể cả khi chưa có học viên\n2. Giảng viên của một học viên cho từng môn\n3. Số học viên của mỗi giảng viên",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Môn mà một giảng viên dạy, kể cả khi chưa có học viên",
+      "concepts": ["instructors.subject_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Giảng viên của một học viên cho từng môn",
+      "concepts": ["learner_assignments.learner_id", "learner_assignments.instructor_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Số học viên của mỗi giảng viên",
+      "concepts": ["learner_assignments.instructor_id"]
+    }
+  ],
+  "constraints": [
+    "instructor_id → subject",
+    "(learner_id, subject) → instructor_id",
+    "Sau khi tách, mọi phụ thuộc phải có vế trái là khóa của bảng chứa nó"
+  ],
+  "hints": [
+    "BCNF: với mọi X → Y, X phải là siêu khóa. instructor_id → subject có instructor_id không phải khóa.",
+    "Tách theo phụ thuộc vi phạm: (instructor_id, subject) và (learner_id, instructor_id). Phép tách này không mất dữ liệu.",
+    "Cái giá: 'một giảng viên cho mỗi môn của học viên' giờ trải trên hai bảng; cần trigger hoặc kiểm tra ở ứng dụng."
+  ],
+  "alternatives": [
+    {
+      "name": "Giữ 3NF",
+      "description": "Giữ bảng ba cột với khóa (learner_id, subject)",
+      "tradeoff": "Khóa bảo đảm 'một giảng viên mỗi môn', đổi lại có lặp dữ liệu và bất thường chèn/sửa",
+      "valid": true
+    },
+    {
+      "name": "BCNF kèm kiểm tra",
+      "description": "Tách về BCNF và thêm ràng buộc kiểm tra qua join",
+      "tradeoff": "Không còn lặp; ràng buộc liên bảng phải được viết và kiểm thử riêng",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nPhụ thuộc hàm: (learner_id, subject) → instructor_id và instructor_id → subject. Bảng ở 3NF vì subject là một phần của khóa (thuộc tính nguyên tố), nhưng **không** ở BCNF vì instructor_id không phải siêu khóa.\n\n### Tách\n\n- `instructors(instructor_id, subject_id)`: mỗi giảng viên một môn, ghi được cả khi chưa có học viên.\n- `learner_assignments(learner_id, instructor_id)`: môn suy ra qua giảng viên.\n\nPhép tách không mất dữ liệu (join lại ra đúng bảng cũ) nhưng **không bảo toàn phụ thuộc**: (learner_id, subject) → instructor_id không còn là khóa của bảng nào. Đây là đánh đổi thật giữa 3NF và BCNF; phỏng vấn muốn nghe bạn nói ra điều này.",
+  "rules": {
+    "entities": [
+      {
+        "role": "instructors",
+        "description": "Giảng viên và môn duy nhất họ dạy",
+        "nameHints": ["instructor", "teachers", "trainers"],
+        "columns": ["subject_id"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "learner_assignments",
+        "description": "Học viên được phân cho giảng viên",
+        "nameHints": ["assignments", "teaching_assignments", "learner_instructors"],
+        "columns": ["learner_id", "instructor_id"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "subjects",
+        "description": "Môn học",
+        "nameHints": ["subject", "courses"],
+        "columns": ["subject_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "learners",
+        "description": "Học viên",
+        "nameHints": ["learner", "students", "trainees"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "instructors",
+        "to": "subjects",
+        "cardinality": "N:1",
+        "description": "Mỗi giảng viên dạy một môn"
+      },
+      {
+        "from": "learner_assignments",
+        "to": "instructors",
+        "cardinality": "N:1",
+        "description": "Nhiều học viên với một giảng viên"
+      },
+      {
+        "from": "learner_assignments",
+        "to": "learners",
+        "cardinality": "N:1",
+        "description": "Một học viên có nhiều phân công"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "subject_on_assignment",
+        "text": "Môn không lặp lại trên bảng phân công",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "rule_check",
+        "text": "Ghi rõ cách kiểm tra 'một giảng viên mỗi môn' sau khi tách",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "subjects",
+        "columns": [
+          {
+            "name": "subject_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subject_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "learners",
+        "columns": [
+          {
+            "name": "learner_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "instructors",
+        "columns": [
+          {
+            "name": "instructor_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subject_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "subjects.subject_id"
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "learner_assignments",
+        "columns": [
+          {
+            "name": "learner_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "learners.learner_id"
+          },
+          {
+            "name": "instructor_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "instructors.instructor_id"
+          },
+          {
+            "name": "assigned_on",
+            "type": "DATE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "instructors.subject_id",
+        "to": "subjects.subject_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "learner_assignments.learner_id",
+        "to": "learners.learner_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "learner_assignments.instructor_id",
+        "to": "instructors.instructor_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Training Assignments and BCNF",
+    "scenario": "## Training Assignments and BCNF\n\nA training centre stores `assignments(learner_id, subject, instructor_id)`. Rules: each learner has exactly one instructor per subject; each instructor teaches only one subject; a subject has many instructors.\n\nThe key is (learner_id, subject). The table is in 3NF, yet a new instructor with no learners has nowhere to record their subject, and changing an instructor's subject edits many rows.\n\n### Requirements\n\n- List the functional dependencies and point out the one that breaks BCNF\n- Decompose into an **instructors** table (instructor → subject) and an **assignments** table (learner, instructor)\n- State which rule is no longer enforced by a key after the split\n\n### Business Questions This Schema Must Support\n\n1. The subject an instructor teaches, even with no learners\n2. A learner's instructor for each subject\n3. Learners per instructor",
+    "questions": [
+      "The subject an instructor teaches, even with no learners",
+      "A learner's instructor for each subject",
+      "Learners per instructor"
+    ],
+    "constraints": [
+      "instructor_id → subject",
+      "(learner_id, subject) → instructor_id",
+      "After the split, every dependency's left side must be a key of its table"
+    ],
+    "hints": [
+      "BCNF: for every X → Y, X must be a superkey. In instructor_id → subject, instructor_id is not a key.",
+      "Split on the violating dependency: (instructor_id, subject) and (learner_id, instructor_id). The decomposition is lossless.",
+      "The cost: 'one instructor per subject per learner' now spans two tables; it needs a trigger or an application check."
+    ],
+    "editorial": "## Solution\n\nDependencies: (learner_id, subject) → instructor_id and instructor_id → subject. The table is in 3NF because subject is part of a key (a prime attribute), but **not** in BCNF because instructor_id is not a superkey.\n\n### The split\n\n- `instructors(instructor_id, subject_id)`: one subject per instructor, recordable before they have learners.\n- `learner_assignments(learner_id, instructor_id)`: the subject follows from the instructor.\n\nThe decomposition is lossless (joining gives back the old table) but **not dependency-preserving**: (learner_id, subject) → instructor_id is no longer a key of any table. That is the real trade-off between 3NF and BCNF, and interviewers want to hear you say it.",
+    "alternatives": [
+      {
+        "name": "Stay in 3NF",
+        "description": "Keep the three-column table keyed on (learner_id, subject)",
+        "tradeoff": "The key enforces 'one instructor per subject', at the cost of repetition and insert/update anomalies"
+      },
+      {
+        "name": "BCNF with a check",
+        "description": "Decompose to BCNF and add a check across the join",
+        "tradeoff": "No repetition; the cross-table rule must be written and tested separately"
+      }
+    ],
+    "entities": [
+      "Instructors and the one subject they teach",
+      "Learners assigned to instructors",
+      "Subjects",
+      "Learners"
+    ],
+    "relationships": [
+      "Each instructor teaches one subject",
+      "Many learners with one instructor",
+      "A learner has many assignments"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "The subject is not repeated on the assignments table"
+    ],
+    "bonus": ["States how 'one instructor per subject' is checked after the split"]
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "slug": "dim-flight-legs",
+  "title": "Chặng bay và sân bay đóng nhiều vai",
+  "level": "Easy",
+  "topic": "Dimensional",
+  "domain": "airlines",
+  "summary": "Star schema cho vận hành bay: fact theo từng chặng bay thực tế, một dimension sân bay dùng cho cả nơi đi lẫn nơi đến.",
+  "points": [
+    "Phân biệt chuyến bay theo lịch với chặng bay thực tế",
+    "Dùng một dimension cho hai vai (đi, đến)",
+    "Giữ cả chặng bị hủy trong fact"
+  ],
+  "scenario": "## Chặng bay và sân bay đóng nhiều vai\n\nMột hãng bay nội địa muốn phân tích độ đúng giờ. Mỗi số hiệu chuyến (VN123) bay theo lịch nhiều ngày; mỗi ngày nó có thể gồm một hoặc nhiều chặng (HAN → DAD → SGN). Đội vận hành cần biết từng chặng của từng ngày đã cất cánh, hạ cánh trễ bao nhiêu phút, dùng tàu bay nào, và chặng nào bị hủy.\n\nSân bay vừa là nơi đi vừa là nơi đến của các chặng. Báo cáo thường lọc theo cả hai: 'các chặng rời Hà Nội và đến Phú Quốc'.\n\n### Yêu cầu\n\n- Một bảng **fact** có grain là một chặng bay của một ngày, kể cả chặng bị hủy\n- Một dimension **sân bay** duy nhất, được fact tham chiếu hai lần (đi và đến)\n- Dimension cho ngày, tàu bay và chuyến bay theo lịch\n- Độ trễ đo bằng phút, là measure cộng được\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Độ trễ cất cánh trung bình theo sân bay đi và tháng\n2. Số chặng bị hủy theo cặp sân bay đi – đến\n3. Tỷ lệ đến đúng giờ theo loại tàu bay\n4. Các chặng của một số hiệu chuyến trong một ngày, theo thứ tự",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Độ trễ cất cánh trung bình theo sân bay đi và tháng",
+      "concepts": [
+        "fact_flight_leg.departure_delay_min",
+        "fact_flight_leg.departure_airport_key",
+        "dim_date.month"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Số chặng bị hủy theo cặp sân bay đi – đến",
+      "concepts": ["fact_flight_leg.is_cancelled", "fact_flight_leg.arrival_airport_key"]
+    },
+    {
+      "id": "bq3",
+      "text": "Tỷ lệ đến đúng giờ theo loại tàu bay",
+      "concepts": ["fact_flight_leg.arrival_delay_min", "dim_aircraft.aircraft_type"]
+    },
+    {
+      "id": "bq4",
+      "text": "Các chặng của một số hiệu chuyến trong một ngày, theo thứ tự",
+      "concepts": ["dim_flight.flight_number", "fact_flight_leg.leg_sequence"]
+    }
+  ],
+  "constraints": [
+    "Grain của fact: một chặng của một ngày bay",
+    "Không tạo hai bảng sân bay riêng cho đi và đến",
+    "Chặng bị hủy vẫn là một dòng fact, có cờ hủy"
+  ],
+  "hints": [
+    "Hỏi 'một dòng fact là gì?' trước: ở đây là chặng HAN → DAD của VN123 ngày 2025-03-01.",
+    "Role-playing dimension: một bảng dim_airport, fact có departure_airport_key và arrival_airport_key cùng trỏ vào nó.",
+    "Chuyến bay theo lịch (số hiệu, hãng) là dimension; mỗi ngày bay là một dòng fact.",
+    "Lưu độ trễ bằng số phút để cộng và lấy trung bình được; tính 'đúng giờ' từ đó."
+  ],
+  "alternatives": [
+    {
+      "name": "Hai dimension sân bay",
+      "description": "Tạo dim_departure_airport và dim_arrival_airport",
+      "tradeoff": "Truy vấn dễ đọc nhưng dữ liệu sân bay bị lặp và phải cập nhật hai nơi; view đổi tên trên một bảng cho cùng lợi ích",
+      "valid": false
+    },
+    {
+      "name": "Fact theo chuyến bay cả ngày",
+      "description": "Một dòng cho cả số hiệu chuyến trong ngày, các chặng gộp lại",
+      "tradeoff": "Ít dòng hơn nhưng mất độ trễ từng chặng và không trả lời được câu hỏi theo cặp sân bay",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nGrain là **một chặng của một ngày bay**. Mọi câu hỏi (độ trễ theo sân bay, hủy theo cặp sân bay, đúng giờ theo tàu bay) đều cộng từ grain này lên.\n\n### Sân bay đóng hai vai\n\n`dim_airport` có một dòng mỗi sân bay. `fact_flight_leg` trỏ vào nó hai lần: `departure_airport_key` và `arrival_airport_key`. Khi truy vấn, join `dim_airport` hai lần với hai alias (hoặc tạo hai view `departure_airport`, `arrival_airport`).\n\n### Chặng bị hủy\n\nChặng bị hủy vẫn là một dòng với `is_cancelled = true` và độ trễ NULL. Bỏ nó đi thì tỷ lệ hủy không tính được.\n\n### Chuyến theo lịch\n\n`dim_flight` giữ số hiệu và hãng; `leg_sequence` trên fact cho thứ tự các chặng trong ngày.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_flight_leg",
+        "description": "Fact: một chặng của một ngày bay",
+        "nameHints": ["fact_leg", "flight_legs", "fact_flight_legs", "leg_facts"],
+        "columns": ["departure_delay_min", "arrival_delay_min", "is_cancelled", "leg_sequence"],
+        "minForeignKeys": 4
+      },
+      {
+        "role": "dim_airport",
+        "description": "Dimension sân bay, dùng cho cả nơi đi và nơi đến",
+        "nameHints": ["airports", "airport", "dim_airports"],
+        "columns": ["iata_code", "city"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_flight",
+        "description": "Chuyến bay theo lịch: số hiệu và hãng",
+        "nameHints": ["flights", "flight", "dim_flights", "scheduled_flights"],
+        "columns": ["flight_number"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_aircraft",
+        "description": "Tàu bay và loại tàu bay",
+        "nameHints": ["aircraft", "aircrafts", "planes"],
+        "columns": ["aircraft_type"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_date",
+        "description": "Dimension ngày bay",
+        "nameHints": ["dates", "date", "calendar"],
+        "columns": ["month"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_flight_leg",
+        "to": "dim_airport",
+        "cardinality": "N:1",
+        "description": "Mỗi chặng có sân bay đi và sân bay đến trong cùng dim_airport"
+      },
+      {
+        "from": "fact_flight_leg",
+        "to": "dim_flight",
+        "cardinality": "N:1",
+        "description": "Mỗi chặng thuộc một chuyến bay theo lịch"
+      },
+      {
+        "from": "fact_flight_leg",
+        "to": "dim_aircraft",
+        "cardinality": "N:1",
+        "description": "Mỗi chặng do một tàu bay thực hiện"
+      },
+      {
+        "from": "fact_flight_leg",
+        "to": "dim_date",
+        "cardinality": "N:1",
+        "description": "Mỗi chặng thuộc một ngày bay"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "two_airport_tables",
+        "text": "Không tạo hai bảng sân bay riêng cho đi và đến",
+        "severity": "warning"
+      },
+      {
+        "id": "drop_cancelled",
+        "text": "Chặng bị hủy không được bỏ khỏi fact",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "scheduled_times",
+        "text": "Fact giữ giờ đi/đến theo lịch và thực tế",
+        "points": 5
+      },
+      {
+        "id": "delay_reason",
+        "text": "Có dimension lý do trễ",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "year",
+            "type": "INT"
+          },
+          {
+            "name": "day_of_week",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_airport",
+        "columns": [
+          {
+            "name": "airport_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "iata_code",
+            "type": "STRING"
+          },
+          {
+            "name": "airport_name",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "country",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_flight",
+        "columns": [
+          {
+            "name": "flight_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "flight_number",
+            "type": "STRING"
+          },
+          {
+            "name": "carrier_code",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_aircraft",
+        "columns": [
+          {
+            "name": "aircraft_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "registration",
+            "type": "STRING"
+          },
+          {
+            "name": "aircraft_type",
+            "type": "STRING"
+          },
+          {
+            "name": "seat_count",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "fact_flight_leg",
+        "columns": [
+          {
+            "name": "leg_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_date.date_key"
+          },
+          {
+            "name": "flight_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_flight.flight_key"
+          },
+          {
+            "name": "aircraft_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_aircraft.aircraft_key"
+          },
+          {
+            "name": "departure_airport_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_airport.airport_key"
+          },
+          {
+            "name": "arrival_airport_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_airport.airport_key"
+          },
+          {
+            "name": "leg_sequence",
+            "type": "INT"
+          },
+          {
+            "name": "scheduled_departure",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "actual_departure",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "departure_delay_min",
+            "type": "INT"
+          },
+          {
+            "name": "arrival_delay_min",
+            "type": "INT"
+          },
+          {
+            "name": "is_cancelled",
+            "type": "BOOLEAN"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_flight_leg.date_key",
+        "to": "dim_date.date_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_flight_leg.flight_key",
+        "to": "dim_flight.flight_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_flight_leg.aircraft_key",
+        "to": "dim_aircraft.aircraft_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_flight_leg.departure_airport_key",
+        "to": "dim_airport.airport_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_flight_leg.arrival_airport_key",
+        "to": "dim_airport.airport_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Flight Legs with Role-Playing Airports",
+    "scenario": "## Flight Legs with Role-Playing Airports\n\nA domestic airline wants to analyse punctuality. Each flight number (VN123) flies on a schedule over many days; each day it may have one or more legs (HAN → DAD → SGN). Operations need, for each leg of each day, the departure and arrival delay in minutes, the aircraft used, and whether the leg was cancelled.\n\nAn airport is both where legs depart and where they arrive. Reports often filter on both: 'legs leaving Hanoi and arriving in Phu Quoc'.\n\n### Requirements\n\n- A **fact** table whose grain is one leg on one day, cancelled legs included\n- A single **airport** dimension, referenced twice by the fact (departure and arrival)\n- Dimensions for the date, the aircraft and the scheduled flight\n- Delays measured in minutes, as additive measures\n\n### Business Questions This Schema Must Support\n\n1. Average departure delay by departure airport and month\n2. Cancelled legs by departure–arrival airport pair\n3. On-time arrival rate by aircraft type\n4. The legs of one flight number on one day, in order",
+    "questions": [
+      "Average departure delay by departure airport and month",
+      "Cancelled legs by departure–arrival airport pair",
+      "On-time arrival rate by aircraft type",
+      "The legs of one flight number on one day, in order"
+    ],
+    "constraints": [
+      "Fact grain: one leg on one flight day",
+      "Do not create separate departure and arrival airport tables",
+      "A cancelled leg is still a fact row, with a cancelled flag"
+    ],
+    "hints": [
+      "Ask 'what is one fact row?' first: here, the HAN → DAD leg of VN123 on 2025-03-01.",
+      "Role-playing dimension: one dim_airport table; the fact has departure_airport_key and arrival_airport_key both pointing at it.",
+      "The scheduled flight (number, carrier) is a dimension; each day it flies is a fact row.",
+      "Store delays as minutes so they can be summed and averaged; derive 'on time' from them."
+    ],
+    "editorial": "## Solution\n\nThe grain is **one leg on one flight day**. Every question (delay by airport, cancellations by airport pair, punctuality by aircraft) rolls up from it.\n\n### Airports in two roles\n\n`dim_airport` has one row per airport. `fact_flight_leg` points at it twice: `departure_airport_key` and `arrival_airport_key`. Query it by joining `dim_airport` twice under two aliases (or two views, `departure_airport` and `arrival_airport`).\n\n### Cancelled legs\n\nA cancelled leg is still a row, with `is_cancelled = true` and NULL delays. Dropping it would make the cancellation rate impossible to compute.\n\n### The scheduled flight\n\n`dim_flight` holds the number and the carrier; `leg_sequence` on the fact orders the legs of a day.",
+    "alternatives": [
+      {
+        "name": "Two airport dimensions",
+        "description": "Create dim_departure_airport and dim_arrival_airport",
+        "tradeoff": "Queries read easily but airport data is duplicated and updated twice; renamed views over one table give the same benefit"
+      },
+      {
+        "name": "One fact per flight-day",
+        "description": "One row per flight number per day, legs rolled up",
+        "tradeoff": "Fewer rows but loses per-leg delay and cannot answer airport-pair questions"
+      }
+    ],
+    "entities": [
+      "Fact: one leg on one flight day",
+      "Airport dimension, used for both departure and arrival",
+      "The scheduled flight: number and carrier",
+      "Aircraft and aircraft type",
+      "Flight date dimension"
+    ],
+    "relationships": [
+      "Each leg has a departure and an arrival airport in the same dim_airport",
+      "Each leg belongs to one scheduled flight",
+      "Each leg is flown by one aircraft",
+      "Each leg belongs to one flight date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No separate departure and arrival airport tables",
+      "Cancelled legs must not be left out of the fact"
+    ],
+    "bonus": [
+      "The fact keeps scheduled and actual departure/arrival times",
+      "A delay-reason dimension"
+    ]
+  }
+}

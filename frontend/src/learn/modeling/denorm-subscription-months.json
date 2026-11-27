@@ -1,0 +1,364 @@
+{
+  "slug": "denorm-subscription-months",
+  "title": "Bảng rộng theo tháng thuê bao cho dashboard",
+  "level": "Medium",
+  "topic": "Denormalization",
+  "domain": "saas",
+  "summary": "Một bảng rộng (OBT) mỗi dòng một thuê bao trong một tháng, dựng lại được từ các bảng gốc, với MRR được định nghĩa rõ.",
+  "points": [
+    "Bảng phục vụ (serving) dựng lại được",
+    "Grain thuê bao × tháng",
+    "Định nghĩa MRR, mới, mở rộng, rời bỏ"
+  ],
+  "scenario": "## Bảng rộng theo tháng thuê bao cho dashboard\n\nMột công ty SaaS có các bảng gốc chuẩn hóa: tài khoản, thuê bao, gói, sự kiện thanh toán. Dashboard doanh thu chạy chậm vì mỗi biểu đồ join năm bảng và tự tính MRR theo một cách khác nhau.\n\nĐội dữ liệu muốn một bảng rộng cho BI: mỗi dòng một thuê bao trong một tháng, đủ cột để vẽ MRR, khách mới, nâng cấp, hạ cấp và rời bỏ mà không join thêm.\n\n### Yêu cầu\n\n- Bảng gốc chuẩn hóa vẫn là nguồn sự thật\n- **Bảng phục vụ** `subscription_months`: grain thuê bao × tháng, có tên tài khoản, gói, MRR đầu kỳ và cuối kỳ\n- Cột phân loại thay đổi MRR: new, expansion, contraction, churn\n- Bảng phục vụ dựng lại được hoàn toàn từ bảng gốc\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. MRR toàn công ty theo tháng\n2. MRR mất do rời bỏ theo tháng\n3. MRR theo gói và khu vực\n4. Sự kiện thanh toán gốc của một thay đổi",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "MRR toàn công ty theo tháng",
+      "concepts": ["subscription_months.closing_mrr", "subscription_months.month_start"]
+    },
+    {
+      "id": "bq2",
+      "text": "MRR mất do rời bỏ theo tháng",
+      "concepts": ["subscription_months.movement", "subscription_months.opening_mrr"]
+    },
+    {
+      "id": "bq3",
+      "text": "MRR theo gói và khu vực",
+      "concepts": ["subscription_months.plan_name", "subscription_months.region"]
+    },
+    {
+      "id": "bq4",
+      "text": "Sự kiện thanh toán gốc của một thay đổi",
+      "concepts": ["billing_events.subscription_id", "billing_events.event_type"]
+    }
+  ],
+  "constraints": [
+    "Một dòng mỗi thuê bao mỗi tháng nó hoạt động, cộng tháng rời bỏ",
+    "Tên gói trên bảng phục vụ là gói của tháng đó, không phải gói hiện tại",
+    "Không ai ghi trực tiếp vào bảng phục vụ"
+  ],
+  "hints": [
+    "OBT là bản chụp đã join sẵn cho đọc nhanh; nó không thay thế mô hình gốc.",
+    "closing_mrr − opening_mrr cùng với opening_mrr = 0 hoặc closing_mrr = 0 cho biết loại thay đổi.",
+    "Ghi rõ trên bảng thời điểm dựng (built_at) để biết dữ liệu mới tới đâu."
+  ],
+  "alternatives": [
+    {
+      "name": "Dashboard đọc thẳng bảng gốc",
+      "description": "Mỗi biểu đồ tự join và tự tính MRR",
+      "tradeoff": "Không có bản sao, nhưng chậm và mỗi nơi một định nghĩa MRR",
+      "valid": false
+    },
+    {
+      "name": "View thay vì bảng",
+      "description": "Cùng logic nhưng là view (hoặc materialized view)",
+      "tradeoff": "Luôn mới nhất; view thường thì chậm như cũ, materialized view gần như bảng phục vụ",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nGiữ mô hình gốc chuẩn hóa (`accounts`, `plans`, `subscriptions`, `billing_events`) làm nguồn sự thật, và dựng `subscription_months` là một **bảng phục vụ** phi chuẩn hóa: mỗi dòng một thuê bao trong một tháng, có sẵn tên tài khoản, khu vực, tên gói của tháng đó, `opening_mrr`, `closing_mrr` và `movement`.\n\n### Định nghĩa một lần\n\nMRR và các loại thay đổi được tính ở một chỗ, khi dựng bảng. Mọi biểu đồ đọc cùng con số. Bảng không có khóa ngoại bắt buộc tới bảng gốc vì nó được dựng lại toàn bộ (cột `built_at` cho biết lần dựng gần nhất).",
+  "rules": {
+    "entities": [
+      {
+        "role": "subscription_months",
+        "description": "Bảng phục vụ: thuê bao × tháng, đã join sẵn",
+        "nameHints": [
+          "subscription_month",
+          "mrr_monthly",
+          "obt_subscriptions",
+          "subscription_monthly"
+        ],
+        "columns": ["month_start", "opening_mrr", "closing_mrr", "movement", "plan_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "subscriptions",
+        "description": "Thuê bao (bảng gốc)",
+        "nameHints": ["subscription"],
+        "columns": ["started_at"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "billing_events",
+        "description": "Sự kiện thanh toán (bảng gốc)",
+        "nameHints": ["billing_event", "invoices", "charges"],
+        "columns": ["event_type", "amount"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "accounts",
+        "description": "Tài khoản khách hàng",
+        "nameHints": ["account", "customers"],
+        "columns": ["account_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "plans",
+        "description": "Gói dịch vụ",
+        "nameHints": ["plan", "pricing_plans"],
+        "columns": ["plan_name", "monthly_price"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "subscriptions",
+        "to": "accounts",
+        "cardinality": "N:1",
+        "description": "Một tài khoản có nhiều thuê bao"
+      },
+      {
+        "from": "subscriptions",
+        "to": "plans",
+        "cardinality": "N:1",
+        "description": "Thuê bao theo một gói"
+      },
+      {
+        "from": "billing_events",
+        "to": "subscriptions",
+        "cardinality": "N:1",
+        "description": "Sự kiện thanh toán của một thuê bao"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "write_to_obt",
+        "text": "Không ghi trực tiếp vào bảng phục vụ",
+        "severity": "error"
+      },
+      {
+        "id": "current_plan_in_history",
+        "text": "Tên gói của tháng cũ không được là gói hiện tại",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "built_at",
+        "text": "Bảng phục vụ có cột built_at",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_name",
+            "type": "STRING"
+          },
+          {
+            "name": "region",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "plans",
+        "columns": [
+          {
+            "name": "plan_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "plan_name",
+            "type": "STRING"
+          },
+          {
+            "name": "monthly_price",
+            "type": "DOUBLE"
+          }
+        ]
+      },
+      {
+        "name": "subscriptions",
+        "columns": [
+          {
+            "name": "subscription_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "plan_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "plans.plan_id"
+          },
+          {
+            "name": "started_at",
+            "type": "DATE"
+          },
+          {
+            "name": "ended_at",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "billing_events",
+        "columns": [
+          {
+            "name": "event_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subscription_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "subscriptions.subscription_id"
+          },
+          {
+            "name": "event_type",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "occurred_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "subscription_months",
+        "columns": [
+          {
+            "name": "subscription_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "month_start",
+            "type": "DATE",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_name",
+            "type": "STRING"
+          },
+          {
+            "name": "region",
+            "type": "STRING"
+          },
+          {
+            "name": "plan_name",
+            "type": "STRING"
+          },
+          {
+            "name": "opening_mrr",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "closing_mrr",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "movement",
+            "type": "STRING"
+          },
+          {
+            "name": "built_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "subscriptions.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "subscriptions.plan_id",
+        "to": "plans.plan_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "billing_events.subscription_id",
+        "to": "subscriptions.subscription_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "A Subscription-Month Table for Dashboards",
+    "scenario": "## A Subscription-Month Table for Dashboards\n\nA SaaS company has normalized core tables: accounts, subscriptions, plans, billing events. The revenue dashboard is slow because every chart joins five tables and computes MRR its own way.\n\nThe data team wants one wide table for BI: one row per subscription per month, with enough columns to chart MRR, new customers, upgrades, downgrades and churn without further joins.\n\n### Requirements\n\n- The normalized core stays the source of truth\n- A **serving table** `subscription_months`: grain subscription × month, with account name, plan, opening and closing MRR\n- An MRR movement column: new, expansion, contraction, churn\n- The serving table can be rebuilt entirely from the core\n\n### Business Questions This Schema Must Support\n\n1. Company MRR by month\n2. MRR lost to churn by month\n3. MRR by plan and region\n4. The billing events behind a change",
+    "questions": [
+      "Company MRR by month",
+      "MRR lost to churn by month",
+      "MRR by plan and region",
+      "The billing events behind a change"
+    ],
+    "constraints": [
+      "One row per subscription per month it is active, plus its churn month",
+      "The plan name on the serving table is that month's plan, not today's",
+      "Nobody writes to the serving table directly"
+    ],
+    "hints": [
+      "An OBT is a pre-joined copy for fast reads; it does not replace the core model.",
+      "closing_mrr − opening_mrr together with opening_mrr = 0 or closing_mrr = 0 gives the movement type.",
+      "Record when the table was built (built_at) so readers know how fresh it is."
+    ],
+    "editorial": "## Solution\n\nKeep the normalized core (`accounts`, `plans`, `subscriptions`, `billing_events`) as the source of truth, and build `subscription_months` as a denormalized **serving table**: one row per subscription per month, carrying the account name, region, that month's plan name, `opening_mrr`, `closing_mrr` and `movement`.\n\n### Defined once\n\nMRR and the movement types are computed in one place, when the table is built. Every chart reads the same numbers. The table has no enforced foreign keys to the core because it is rebuilt entirely (`built_at` says when it last was).",
+    "alternatives": [
+      {
+        "name": "Dashboards read the core",
+        "description": "Each chart joins and computes MRR itself",
+        "tradeoff": "No copy, but slow, and each chart defines MRR its own way"
+      },
+      {
+        "name": "A view instead of a table",
+        "description": "The same logic as a view (or materialized view)",
+        "tradeoff": "Always fresh; a plain view is as slow as before, a materialized view is close to the serving table"
+      }
+    ],
+    "entities": [
+      "Serving table: subscription × month, pre-joined",
+      "Subscriptions (core)",
+      "Billing events (core)",
+      "Customer accounts",
+      "Plans"
+    ],
+    "relationships": [
+      "An account has many subscriptions",
+      "A subscription is on one plan",
+      "Billing events belong to one subscription"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not write to the serving table directly",
+      "Old months must not show today's plan"
+    ],
+    "bonus": ["The serving table has a built_at column"]
+  }
+}

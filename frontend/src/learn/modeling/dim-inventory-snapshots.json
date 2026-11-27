@@ -1,0 +1,440 @@
+{
+  "slug": "dim-inventory-snapshots",
+  "title": "Tồn kho: ảnh chụp hằng ngày và các lần biến động",
+  "level": "Medium",
+  "topic": "Dimensional",
+  "domain": "logistics",
+  "summary": "Hai fact bổ sung nhau: fact biến động kho theo từng sự kiện và fact ảnh chụp tồn kho theo ngày (semi-additive).",
+  "points": [
+    "Transaction fact và periodic snapshot fact",
+    "Measure bán cộng (semi-additive) theo thời gian",
+    "Đối chiếu tồn kho với biến động"
+  ],
+  "scenario": "## Tồn kho: ảnh chụp hằng ngày và các lần biến động\n\nMột công ty logistics có nhiều kho. Mỗi lần nhập, xuất, điều chuyển hay kiểm kê điều chỉnh đều làm tồn kho thay đổi. Quản lý muốn hai loại câu hỏi: 'cuối mỗi ngày mỗi kho còn bao nhiêu' và 'vì sao tồn kho tháng này giảm'.\n\nTính tồn kho cuối ngày bằng cách cộng mọi biến động từ đầu là quá chậm với hàng chục triệu dòng.\n\n### Yêu cầu\n\n- Một **fact biến động**: grain là một sự kiện làm thay đổi tồn kho\n- Một **fact ảnh chụp ngày**: grain là một mặt hàng ở một kho trong một ngày\n- Dimension kho, mặt hàng, ngày và loại biến động\n- Nêu rõ measure nào cộng được theo thời gian, measure nào không\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tồn kho cuối ngày theo kho\n2. Tổng nhập, xuất theo loại biến động trong tháng\n3. Tồn kho trung bình của một mặt hàng trong tháng\n4. Ngày nào một mặt hàng hết hàng ở một kho",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Tồn kho cuối ngày theo kho",
+      "concepts": [
+        "fact_stock_daily.on_hand_qty",
+        "fact_stock_daily.warehouse_key",
+        "dim_date.full_date"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Tổng nhập, xuất theo loại biến động trong tháng",
+      "concepts": ["fact_stock_movement.qty_change", "dim_movement_type.movement_type"]
+    },
+    {
+      "id": "bq3",
+      "text": "Tồn kho trung bình của một mặt hàng trong tháng",
+      "concepts": ["fact_stock_daily.on_hand_qty", "dim_item.sku"]
+    },
+    {
+      "id": "bq4",
+      "text": "Ngày nào một mặt hàng hết hàng ở một kho",
+      "concepts": ["fact_stock_daily.on_hand_qty", "fact_stock_daily.date_key"]
+    }
+  ],
+  "constraints": [
+    "Fact biến động: qty_change có dấu, cộng được theo mọi chiều",
+    "Fact ảnh chụp: on_hand_qty không cộng theo thời gian (chỉ trung bình hoặc lấy cuối kỳ)",
+    "Ngày không có biến động vẫn có dòng ảnh chụp"
+  ],
+  "hints": [
+    "Hai câu hỏi khác grain: 'còn bao nhiêu' là trạng thái, 'vì sao thay đổi' là sự kiện. Hai fact.",
+    "Cộng on_hand_qty của 30 ngày cho một con số vô nghĩa; hãy lấy AVG hoặc giá trị ngày cuối.",
+    "Ảnh chụp ngày D = ảnh chụp ngày D−1 + tổng biến động ngày D: đó cũng là phép kiểm tra đối chiếu."
+  ],
+  "alternatives": [
+    {
+      "name": "Chỉ có fact biến động",
+      "description": "Tính tồn kho bằng tổng cộng dồn khi truy vấn",
+      "tradeoff": "Đúng về nguyên tắc nhưng chậm và mọi báo cáo phải lặp lại phép cộng dồn",
+      "valid": true
+    },
+    {
+      "name": "Chỉ có ảnh chụp",
+      "description": "Bỏ fact biến động",
+      "tradeoff": "Biết tồn bao nhiêu nhưng không giải thích được vì sao thay đổi",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nĐây là cặp kinh điển: **transaction fact** và **periodic snapshot fact** trên cùng các dimension.\n\n- `fact_stock_movement`: một dòng mỗi biến động, `qty_change` có dấu (+ nhập, − xuất). Cộng được theo mọi chiều.\n- `fact_stock_daily`: một dòng mỗi (mặt hàng, kho, ngày), `on_hand_qty` cuối ngày. Đây là measure **semi-additive**: cộng theo kho hoặc mặt hàng thì được, theo ngày thì không.\n\n### Đối chiếu\n\nẢnh chụp ngày D phải bằng ngày D−1 cộng biến động ngày D. Chạy kiểm tra này mỗi đêm sẽ bắt được biến động bị mất hay nạp trùng.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_stock_movement",
+        "description": "Fact biến động: một sự kiện thay đổi tồn kho",
+        "nameHints": ["stock_movements", "inventory_movements", "fact_movements", "movements"],
+        "columns": ["qty_change", "moved_at"],
+        "minForeignKeys": 4
+      },
+      {
+        "role": "fact_stock_daily",
+        "description": "Ảnh chụp tồn kho cuối ngày theo mặt hàng và kho",
+        "nameHints": [
+          "stock_snapshots",
+          "daily_stock",
+          "inventory_snapshots",
+          "fact_inventory_daily"
+        ],
+        "columns": ["on_hand_qty"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "dim_item",
+        "description": "Mặt hàng",
+        "nameHints": ["items", "products", "dim_product"],
+        "columns": ["sku"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_warehouse",
+        "description": "Kho",
+        "nameHints": ["warehouses", "warehouse", "locations"],
+        "columns": ["warehouse_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_movement_type",
+        "description": "Loại biến động: nhập, xuất, điều chuyển, điều chỉnh",
+        "nameHints": ["movement_types", "movement_type"],
+        "columns": ["movement_type"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_date",
+        "description": "Ngày",
+        "nameHints": ["dates", "calendar"],
+        "columns": ["full_date"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_stock_movement",
+        "to": "dim_item",
+        "cardinality": "N:1",
+        "description": "Mỗi biến động của một mặt hàng"
+      },
+      {
+        "from": "fact_stock_movement",
+        "to": "dim_warehouse",
+        "cardinality": "N:1",
+        "description": "Mỗi biến động ở một kho"
+      },
+      {
+        "from": "fact_stock_movement",
+        "to": "dim_movement_type",
+        "cardinality": "N:1",
+        "description": "Mỗi biến động có một loại"
+      },
+      {
+        "from": "fact_stock_daily",
+        "to": "dim_item",
+        "cardinality": "N:1",
+        "description": "Ảnh chụp theo mặt hàng"
+      },
+      {
+        "from": "fact_stock_daily",
+        "to": "dim_date",
+        "cardinality": "N:1",
+        "description": "Ảnh chụp theo ngày"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "sum_snapshots_over_time",
+        "text": "Không cộng on_hand_qty qua nhiều ngày",
+        "severity": "error"
+      },
+      {
+        "id": "one_mixed_fact",
+        "text": "Không trộn biến động và ảnh chụp vào một bảng fact",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "reserved_qty",
+        "text": "Ảnh chụp có cả số lượng đã giữ chỗ",
+        "points": 5
+      },
+      {
+        "id": "stock_value",
+        "text": "Ảnh chụp có giá trị tồn kho",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "year",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_item",
+        "columns": [
+          {
+            "name": "item_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "sku",
+            "type": "STRING"
+          },
+          {
+            "name": "item_name",
+            "type": "STRING"
+          },
+          {
+            "name": "category",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_warehouse",
+        "columns": [
+          {
+            "name": "warehouse_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "warehouse_name",
+            "type": "STRING"
+          },
+          {
+            "name": "region",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_movement_type",
+        "columns": [
+          {
+            "name": "movement_type_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "movement_type",
+            "type": "STRING"
+          },
+          {
+            "name": "direction",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "fact_stock_movement",
+        "columns": [
+          {
+            "name": "movement_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_date.date_key"
+          },
+          {
+            "name": "item_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_item.item_key"
+          },
+          {
+            "name": "warehouse_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_warehouse.warehouse_key"
+          },
+          {
+            "name": "movement_type_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_movement_type.movement_type_key"
+          },
+          {
+            "name": "moved_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "qty_change",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "fact_stock_daily",
+        "columns": [
+          {
+            "name": "snapshot_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_date.date_key"
+          },
+          {
+            "name": "item_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_item.item_key"
+          },
+          {
+            "name": "warehouse_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_warehouse.warehouse_key"
+          },
+          {
+            "name": "on_hand_qty",
+            "type": "INT"
+          },
+          {
+            "name": "reserved_qty",
+            "type": "INT"
+          },
+          {
+            "name": "stock_value",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_stock_movement.date_key",
+        "to": "dim_date.date_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_movement.item_key",
+        "to": "dim_item.item_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_movement.warehouse_key",
+        "to": "dim_warehouse.warehouse_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_movement.movement_type_key",
+        "to": "dim_movement_type.movement_type_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_daily.date_key",
+        "to": "dim_date.date_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_daily.item_key",
+        "to": "dim_item.item_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_stock_daily.warehouse_key",
+        "to": "dim_warehouse.warehouse_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Inventory: Daily Snapshots and Movements",
+    "scenario": "## Inventory: Daily Snapshots and Movements\n\nA logistics company has many warehouses. Every receipt, shipment, transfer or count adjustment changes stock. Managers ask two kinds of question: 'how much did each warehouse hold at the end of each day' and 'why did stock fall this month'.\n\nComputing end-of-day stock by adding every movement since the beginning is too slow over tens of millions of rows.\n\n### Requirements\n\n- A **movement fact**: the grain is one event that changes stock\n- A **daily snapshot fact**: the grain is one item in one warehouse on one day\n- Dimensions for warehouse, item, date and movement type\n- State which measures add up over time and which do not\n\n### Business Questions This Schema Must Support\n\n1. End-of-day stock by warehouse\n2. Total in and out by movement type in a month\n3. An item's average stock over a month\n4. Days an item was out of stock in a warehouse",
+    "questions": [
+      "End-of-day stock by warehouse",
+      "Total in and out by movement type in a month",
+      "An item's average stock over a month",
+      "Days an item was out of stock in a warehouse"
+    ],
+    "constraints": [
+      "Movement fact: signed qty_change, additive across every dimension",
+      "Snapshot fact: on_hand_qty does not add up over time (average it or take the period end)",
+      "Days without movements still have snapshot rows"
+    ],
+    "hints": [
+      "The two questions have different grains: 'how much is left' is a state, 'why did it change' is an event. Two facts.",
+      "Summing on_hand_qty over 30 days gives a meaningless number; take the AVG or the last day's value.",
+      "Snapshot of day D = snapshot of D−1 + day D's movements: that is also the reconciliation check."
+    ],
+    "editorial": "## Solution\n\nThis is the classic pair: a **transaction fact** and a **periodic snapshot fact** over the same dimensions.\n\n- `fact_stock_movement`: one row per movement, signed `qty_change` (+ in, − out). Additive across every dimension.\n- `fact_stock_daily`: one row per (item, warehouse, day), the end-of-day `on_hand_qty`. This measure is **semi-additive**: it sums across warehouses or items, not across days.\n\n### Reconciliation\n\nDay D's snapshot must equal day D−1's plus day D's movements. Running that check nightly catches lost or double-loaded movements.",
+    "alternatives": [
+      {
+        "name": "Movement fact only",
+        "description": "Compute stock as a running sum at query time",
+        "tradeoff": "Correct in principle but slow, and every report repeats the running sum"
+      },
+      {
+        "name": "Snapshots only",
+        "description": "Drop the movement fact",
+        "tradeoff": "Knows how much is held but cannot explain why it changed"
+      }
+    ],
+    "entities": [
+      "Movement fact: one stock-changing event",
+      "End-of-day stock snapshot by item and warehouse",
+      "Items",
+      "Warehouses",
+      "Movement type: receipt, shipment, transfer, adjustment",
+      "Date"
+    ],
+    "relationships": [
+      "Each movement is for one item",
+      "Each movement is in one warehouse",
+      "Each movement has one type",
+      "Snapshots are per item",
+      "Snapshots are per day"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not sum on_hand_qty across days",
+      "Do not mix movements and snapshots in one fact table"
+    ],
+    "bonus": ["Snapshots also hold the reserved quantity", "Snapshots hold the stock value"]
+  }
+}

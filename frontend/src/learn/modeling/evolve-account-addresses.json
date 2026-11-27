@@ -1,0 +1,285 @@
+{
+  "slug": "evolve-account-addresses",
+  "title": "Từ một địa chỉ sang nhiều địa chỉ, không làm gãy ai",
+  "level": "Medium",
+  "topic": "Schema Evolution",
+  "domain": "marketplace",
+  "summary": "Chuyển địa chỉ nhúng trong bảng tài khoản thành bảng địa chỉ có vai trò, theo mô hình expand–contract với view tương thích.",
+  "points": [
+    "Expand, migrate, contract",
+    "View tương thích cho client cũ",
+    "Theo dõi trạng thái di chuyển"
+  ],
+  "scenario": "## Từ một địa chỉ sang nhiều địa chỉ, không làm gãy ai\n\nBảng `accounts` của một sàn có các cột `street`, `city`, `postcode`. Giờ người bán cần địa chỉ lấy hàng, địa chỉ hóa đơn và địa chỉ trả hàng riêng. Hàng chục dịch vụ đang đọc `accounts.city`; không thể đổi tất cả trong một ngày.\n\n### Yêu cầu\n\n- **Expand**: thêm bảng `addresses` (tài khoản, vai trò, đường, thành phố, mã bưu chính, is_default)\n- **Migrate**: chép địa chỉ cũ thành một dòng vai trò mặc định; ghi kép trong thời gian chuyển\n- **Tương thích**: view `accounts_v1` trả đúng các cột cũ từ địa chỉ mặc định\n- **Contract**: chỉ xóa cột cũ khi không còn ai đọc\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Địa chỉ lấy hàng của một người bán\n2. Địa chỉ mặc định cho client cũ\n3. Bao nhiêu tài khoản đã được chuyển",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Địa chỉ lấy hàng của một người bán",
+      "concepts": ["addresses.role_id", "addresses.account_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Địa chỉ mặc định cho client cũ",
+      "concepts": ["addresses.is_default"]
+    },
+    {
+      "id": "bq3",
+      "text": "Bao nhiêu tài khoản đã được chuyển",
+      "concepts": ["address_migration.status", "address_migration.migrated_at"]
+    }
+  ],
+  "constraints": [
+    "Mỗi tài khoản có đúng một địa chỉ mặc định",
+    "Không dịch vụ nào bị gãy trong thời gian chuyển"
+  ],
+  "hints": [
+    "Expand–contract: thêm cái mới bên cạnh cái cũ, chuyển dần, rồi mới bỏ cái cũ.",
+    "View tương thích cho phép client cũ tiếp tục chạy mà không biết bảng mới."
+  ],
+  "alternatives": [
+    {
+      "name": "Đổi một lần (big bang)",
+      "description": "Xóa cột cũ và sửa mọi dịch vụ trong một lần phát hành",
+      "tradeoff": "Nhanh trên giấy, rủi ro cao: một dịch vụ quên sửa là gãy production",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nBa giai đoạn:\n\n1. **Expand**: tạo `address_roles` và `addresses`; cột cũ trên `accounts` vẫn giữ.\n2. **Migrate**: chép mỗi địa chỉ cũ thành một dòng `is_default = true`; ứng dụng ghi cả hai nơi; `address_migration` theo dõi từng tài khoản.\n3. **Contract**: khi log cho thấy không ai đọc cột cũ, đổi client sang `addresses`, rồi xóa cột.\n\n`accounts_v1` (view: `accounts` join địa chỉ mặc định) cho client cũ đúng hình dạng cũ suốt thời gian chuyển.",
+  "rules": {
+    "entities": [
+      {
+        "role": "addresses",
+        "description": "Địa chỉ có vai trò, nhiều cho mỗi tài khoản",
+        "nameHints": ["address", "account_addresses"],
+        "columns": ["street", "city", "is_default"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "address_roles",
+        "description": "Vai trò địa chỉ: lấy hàng, hóa đơn, trả hàng",
+        "nameHints": ["roles", "address_types"],
+        "columns": ["role_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "accounts",
+        "description": "Tài khoản (cột cũ còn trong thời gian chuyển)",
+        "nameHints": ["account", "sellers", "users"],
+        "columns": ["account_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "address_migration",
+        "description": "Trạng thái chuyển của từng tài khoản",
+        "nameHints": ["migration_status", "address_migrations"],
+        "columns": ["status", "migrated_at"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "addresses",
+        "to": "accounts",
+        "cardinality": "N:1",
+        "description": "Một tài khoản có nhiều địa chỉ"
+      },
+      {
+        "from": "addresses",
+        "to": "address_roles",
+        "cardinality": "N:1",
+        "description": "Mỗi địa chỉ có một vai trò"
+      },
+      {
+        "from": "address_migration",
+        "to": "accounts",
+        "cardinality": "1:1",
+        "description": "Mỗi tài khoản có một dòng trạng thái chuyển"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "drop_first",
+        "text": "Không xóa cột cũ trước khi mọi client đã chuyển",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "compat_view",
+        "text": "Mô tả view tương thích accounts_v1",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_name",
+            "type": "STRING"
+          },
+          {
+            "name": "street",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "postcode",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "address_roles",
+        "columns": [
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "role_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "addresses",
+        "columns": [
+          {
+            "name": "address_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "role_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "address_roles.role_id"
+          },
+          {
+            "name": "street",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "postcode",
+            "type": "STRING"
+          },
+          {
+            "name": "is_default",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "address_migration",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "migrated_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "addresses.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "addresses.role_id",
+        "to": "address_roles.role_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "address_migration.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "From One Address to Many, Breaking Nobody",
+    "scenario": "## From One Address to Many, Breaking Nobody\n\nA marketplace's `accounts` table has `street`, `city` and `postcode` columns. Sellers now need separate pickup, billing and returns addresses. Dozens of services read `accounts.city`; they cannot all change on the same day.\n\n### Requirements\n\n- **Expand**: add an `addresses` table (account, role, street, city, postcode, is_default)\n- **Migrate**: copy the old address as one default-role row; dual-write during the transition\n- **Compatibility**: a view `accounts_v1` returns the old columns from the default address\n- **Contract**: drop the old columns only when nobody reads them\n\n### Business Questions This Schema Must Support\n\n1. A seller's pickup address\n2. The default address for old clients\n3. How many accounts have been migrated",
+    "questions": [
+      "A seller's pickup address",
+      "The default address for old clients",
+      "How many accounts have been migrated"
+    ],
+    "constraints": [
+      "Each account has exactly one default address",
+      "No service breaks during the transition"
+    ],
+    "hints": [
+      "Expand–contract: add the new beside the old, move gradually, then remove the old.",
+      "A compatibility view lets old clients run without knowing about the new table."
+    ],
+    "editorial": "## Solution\n\nThree phases:\n\n1. **Expand**: create `address_roles` and `addresses`; the old columns on `accounts` stay.\n2. **Migrate**: copy each old address as an `is_default = true` row; the application writes both places; `address_migration` tracks each account.\n3. **Contract**: once logs show nobody reads the old columns, move clients to `addresses`, then drop them.\n\n`accounts_v1` (a view: `accounts` joined to the default address) gives old clients the old shape throughout.",
+    "alternatives": [
+      {
+        "name": "Big-bang change",
+        "description": "Drop the old columns and fix every service in one release",
+        "tradeoff": "Quick on paper, risky: one forgotten service breaks production"
+      }
+    ],
+    "entities": [
+      "Typed addresses, many per account",
+      "Address roles: pickup, billing, returns",
+      "Accounts (old columns kept during the transition)",
+      "Each account's migration status"
+    ],
+    "relationships": [
+      "An account has many addresses",
+      "Each address has one role",
+      "Each account has one migration row"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not drop the old columns before every client has moved"
+    ],
+    "bonus": ["Describes the accounts_v1 compatibility view"]
+  }
+}

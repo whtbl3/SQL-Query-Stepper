@@ -1,0 +1,320 @@
+{
+  "slug": "rel-joint-accounts",
+  "title": "Tài khoản đồng sở hữu theo thời gian",
+  "level": "Medium",
+  "topic": "Relationships",
+  "domain": "banking",
+  "summary": "Bảng cầu nối người – tài khoản có ngày hiệu lực, để phân tích số dư theo chủ sở hữu mà không nhân đôi tổng.",
+  "points": [
+    "Quan hệ nhiều–nhiều có thời gian",
+    "Tránh đếm trùng qua bảng cầu nối",
+    "Tỷ lệ sở hữu"
+  ],
+  "scenario": "## Tài khoản đồng sở hữu theo thời gian\n\nMột ngân hàng có tài khoản đứng tên một người và tài khoản đồng sở hữu (vợ chồng, đối tác). Chủ sở hữu có thể được thêm hoặc rút tên khỏi tài khoản theo thời gian. Số dư được chụp cuối mỗi ngày theo tài khoản.\n\nBáo cáo cần cả 'tổng tiền gửi toàn ngân hàng' (không được đếm trùng tài khoản chung) và 'tiền gửi của một khách hàng' (gồm phần của họ trong tài khoản chung).\n\n### Yêu cầu\n\n- Bảng **tham gia tài khoản** (người, tài khoản, vai trò, tỷ lệ, valid_from, valid_to)\n- **Ảnh chụp số dư** theo tài khoản và ngày, không theo người\n- Các khoảng hiệu lực của cùng một cặp người – tài khoản không chồng nhau\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng số dư toàn ngân hàng ngày cuối tháng\n2. Số dư thuộc về một khách hàng theo tỷ lệ sở hữu tại một ngày\n3. Những ai là chủ sở hữu của một tài khoản vào ngày đã cho\n4. Số tài khoản chung đang hoạt động",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Tổng số dư toàn ngân hàng ngày cuối tháng",
+      "concepts": ["balance_snapshots.balance", "balance_snapshots.balance_date"]
+    },
+    {
+      "id": "bq2",
+      "text": "Số dư thuộc về một khách hàng theo tỷ lệ sở hữu tại một ngày",
+      "concepts": [
+        "account_holders.share_pct",
+        "account_holders.valid_from",
+        "account_holders.valid_to"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Những ai là chủ sở hữu của một tài khoản vào ngày đã cho",
+      "concepts": ["account_holders.person_id", "account_holders.account_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Số tài khoản chung đang hoạt động",
+      "concepts": ["account_holders.role", "accounts.opened_on"]
+    }
+  ],
+  "constraints": [
+    "Số dư thuộc tài khoản; tỷ lệ sở hữu thuộc bảng cầu nối",
+    "Tổng tỷ lệ của các chủ tại một thời điểm là 100%",
+    "Rút tên thì đóng khoảng hiệu lực, không xóa dòng"
+  ],
+  "hints": [
+    "Join số dư với bảng cầu nối rồi SUM sẽ đếm tài khoản chung hai lần; tổng toàn ngân hàng tính trên balance_snapshots một mình.",
+    "Phần của một người = balance × share_pct, với dòng cầu nối có hiệu lực vào ngày của ảnh chụp.",
+    "Khoảng nửa mở [valid_from, valid_to) giúp kiểm tra không chồng nhau dễ hơn."
+  ],
+  "alternatives": [
+    {
+      "name": "Cột holder1, holder2 trên tài khoản",
+      "description": "Lưu tối đa hai chủ ngay trên bảng tài khoản",
+      "tradeoff": "Không có lịch sử, không có tỷ lệ, và tài khoản ba chủ không vừa",
+      "valid": false
+    },
+    {
+      "name": "Số dư chia sẵn theo người",
+      "description": "Lưu ảnh chụp theo (người, tài khoản)",
+      "tradeoff": "Đọc phần của từng người nhanh, nhưng tổng ngân hàng phải khử trùng và tỷ lệ đổi thì phải tính lại lịch sử",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nQuan hệ người – tài khoản là nhiều–nhiều **có thời gian**: `account_holders(person_id, account_id, role, share_pct, valid_from, valid_to)`.\n\n### Đặt measure ở đúng grain\n\n`balance_snapshots` giữ số dư theo (tài khoản, ngày). Tổng ngân hàng cộng thẳng bảng này. Câu hỏi theo khách hàng đi qua bảng cầu nối và nhân với `share_pct` (bridge có trọng số), nên tổng phần của mọi chủ bằng đúng số dư tài khoản.\n\n### Lịch sử\n\nThêm hay rút tên là đóng/mở khoảng hiệu lực; chọn dòng cầu nối bằng `valid_from <= ngày < valid_to`.",
+  "rules": {
+    "entities": [
+      {
+        "role": "account_holders",
+        "description": "Cầu nối người – tài khoản có vai trò, tỷ lệ và ngày hiệu lực",
+        "nameHints": ["account_participation", "account_owners", "holders", "account_parties"],
+        "columns": ["share_pct", "valid_from", "valid_to", "role"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "balance_snapshots",
+        "description": "Số dư cuối ngày theo tài khoản",
+        "nameHints": ["balances", "daily_balances", "account_balances"],
+        "columns": ["balance", "balance_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "accounts",
+        "description": "Tài khoản",
+        "nameHints": ["account", "bank_accounts"],
+        "columns": ["account_number"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "persons",
+        "description": "Khách hàng (người)",
+        "nameHints": ["people", "customers", "person", "parties"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "account_holders",
+        "to": "accounts",
+        "cardinality": "N:1",
+        "description": "Một tài khoản có nhiều chủ theo thời gian"
+      },
+      {
+        "from": "account_holders",
+        "to": "persons",
+        "cardinality": "N:1",
+        "description": "Một người có thể là chủ nhiều tài khoản"
+      },
+      {
+        "from": "balance_snapshots",
+        "to": "accounts",
+        "cardinality": "N:1",
+        "description": "Số dư theo tài khoản"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "sum_through_bridge",
+        "text": "Không cộng số dư qua bảng cầu nối khi tính tổng ngân hàng",
+        "severity": "error"
+      },
+      {
+        "id": "delete_on_removal",
+        "text": "Rút tên không được xóa dòng tham gia",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "share_check",
+        "text": "Có kiểm tra tổng tỷ lệ = 100% tại mọi thời điểm",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "persons",
+        "columns": [
+          {
+            "name": "person_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "id_number",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "accounts",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_number",
+            "type": "STRING"
+          },
+          {
+            "name": "product",
+            "type": "STRING"
+          },
+          {
+            "name": "opened_on",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "account_holders",
+        "columns": [
+          {
+            "name": "holder_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "person_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "persons.person_id"
+          },
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "role",
+            "type": "STRING"
+          },
+          {
+            "name": "share_pct",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "balance_snapshots",
+        "columns": [
+          {
+            "name": "snapshot_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "balance_date",
+            "type": "DATE"
+          },
+          {
+            "name": "balance",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "account_holders.person_id",
+        "to": "persons.person_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "account_holders.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "balance_snapshots.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Joint Account Ownership over Time",
+    "scenario": "## Joint Account Ownership over Time\n\nA bank has single-holder accounts and joint accounts (spouses, partners). Holders can be added to or removed from an account over time. Balances are captured at the end of each day per account.\n\nReports need both 'total bank deposits' (joint accounts must not be counted twice) and 'one customer's deposits' (including their share of joint accounts).\n\n### Requirements\n\n- An **account participation** table (person, account, role, share, valid_from, valid_to)\n- **Balance snapshots** per account and day, not per person\n- Validity ranges of one person–account pair do not overlap\n\n### Business Questions This Schema Must Support\n\n1. Total bank balance at month end\n2. A customer's share of balances on a date\n3. Who held an account on a given date\n4. Active joint accounts",
+    "questions": [
+      "Total bank balance at month end",
+      "A customer's share of balances on a date",
+      "Who held an account on a given date",
+      "Active joint accounts"
+    ],
+    "constraints": [
+      "The balance belongs to the account; the share belongs to the bridge",
+      "Holders' shares at any moment add up to 100%",
+      "Removing a holder closes the validity range; the row is not deleted"
+    ],
+    "hints": [
+      "Joining balances to the bridge and summing counts a joint account twice; the bank total is computed on balance_snapshots alone.",
+      "A person's part = balance × share_pct, using the bridge row valid on the snapshot date.",
+      "Half-open [valid_from, valid_to) ranges make the no-overlap check easier."
+    ],
+    "editorial": "## Solution\n\nPerson–account is a many-to-many **with time**: `account_holders(person_id, account_id, role, share_pct, valid_from, valid_to)`.\n\n### Measures at the right grain\n\n`balance_snapshots` holds the balance per (account, day). The bank total sums this table directly. Per-customer questions go through the bridge and multiply by `share_pct` (a weighted bridge), so all holders' parts add up to exactly the account balance.\n\n### History\n\nAdding or removing a holder closes or opens a validity range; pick bridge rows with `valid_from <= day < valid_to`.",
+    "alternatives": [
+      {
+        "name": "holder1, holder2 on the account",
+        "description": "Store up to two holders on the account",
+        "tradeoff": "No history, no shares, and a three-holder account does not fit"
+      },
+      {
+        "name": "Balances pre-split per person",
+        "description": "Snapshot per (person, account)",
+        "tradeoff": "Fast per-person reads, but bank totals need deduplication and a share change forces history to be recomputed"
+      }
+    ],
+    "entities": [
+      "Person–account bridge with role, share and validity",
+      "End-of-day balance per account",
+      "Accounts",
+      "Customers (people)"
+    ],
+    "relationships": [
+      "An account has many holders over time",
+      "A person can hold many accounts",
+      "Balances are per account"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not sum balances through the bridge for bank totals",
+      "Removing a holder must not delete the participation row"
+    ],
+    "bonus": ["Checks that shares add up to 100% at every moment"]
+  }
+}

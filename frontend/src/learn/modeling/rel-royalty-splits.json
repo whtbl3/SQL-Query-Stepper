@@ -1,0 +1,394 @@
+{
+  "slug": "rel-royalty-splits",
+  "title": "Chia tiền bản quyền theo hợp đồng thay đổi",
+  "level": "Hard",
+  "topic": "Relationships",
+  "domain": "streaming",
+  "summary": "Bridge có trọng số và phiên bản: mỗi lượt nghe được chia cho các chủ quyền theo tỷ lệ của hợp đồng đang hiệu lực lúc nghe.",
+  "points": [
+    "Bridge có trọng số",
+    "Phiên bản tỷ lệ có ngày hiệu lực",
+    "Fact nguyên tử không bị nhân đôi"
+  ],
+  "scenario": "## Chia tiền bản quyền theo hợp đồng thay đổi\n\nMột nền tảng nghe nhạc trả tiền bản quyền cho mỗi bản ghi. Một bản ghi có nhiều chủ quyền (ca sĩ, nhạc sĩ, hãng đĩa) với tỷ lệ chia theo hợp đồng. Hợp đồng được ký lại: từ tháng 7 hãng đĩa nhận 50% thay vì 60%.\n\nLượt nghe tháng 6 phải chia theo tỷ lệ cũ, lượt nghe tháng 7 theo tỷ lệ mới, và báo cáo tổng lượt nghe không được nhân lên theo số chủ quyền.\n\n### Yêu cầu\n\n- **Fact lượt nghe** nguyên tử: một dòng mỗi lượt nghe một bản ghi\n- Bảng **phiên bản phân chia**: (bản ghi, hợp đồng, valid_from, valid_to)\n- Bảng **tỷ lệ**: (phiên bản, chủ quyền, share) với tổng share = 1\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu bản quyền của một chủ quyền theo tháng\n2. Tổng lượt nghe của một bản ghi (không nhân đôi)\n3. Tỷ lệ chia đang hiệu lực vào một ngày\n4. Hợp đồng nào quy định một phiên bản chia",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Doanh thu bản quyền của một chủ quyền theo tháng",
+      "concepts": ["allocation_shares.share", "fact_plays.revenue", "fact_plays.played_at"]
+    },
+    {
+      "id": "bq2",
+      "text": "Tổng lượt nghe của một bản ghi (không nhân đôi)",
+      "concepts": ["fact_plays.recording_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Tỷ lệ chia đang hiệu lực vào một ngày",
+      "concepts": ["allocation_versions.valid_from", "allocation_versions.valid_to"]
+    },
+    {
+      "id": "bq4",
+      "text": "Hợp đồng nào quy định một phiên bản chia",
+      "concepts": ["allocation_versions.contract_id"]
+    }
+  ],
+  "constraints": [
+    "Các phiên bản của một bản ghi không chồng thời gian",
+    "Tổng share của một phiên bản là 1",
+    "Không sửa phiên bản cũ khi ký lại; thêm phiên bản mới"
+  ],
+  "hints": [
+    "Đừng gắn chủ quyền vào fact: một lượt nghe vẫn là một dòng.",
+    "Doanh thu của chủ quyền = SUM(play.revenue × share) với phiên bản có valid_from <= played_at < valid_to.",
+    "Tách phiên bản (thời gian, hợp đồng) khỏi các dòng tỷ lệ (ai, bao nhiêu)."
+  ],
+  "alternatives": [
+    {
+      "name": "Fact theo chủ quyền",
+      "description": "Mỗi lượt nghe nhân thành một dòng cho mỗi chủ quyền, revenue đã chia",
+      "tradeoff": "Tính tiền nhanh, nhưng đếm lượt nghe phải khử trùng và đổi tỷ lệ phải tính lại fact",
+      "valid": true
+    },
+    {
+      "name": "Tỷ lệ không phiên bản",
+      "description": "Một bảng tỷ lệ hiện tại, ghi đè khi ký lại",
+      "tradeoff": "Lượt nghe cũ bị chia theo tỷ lệ mới: sai về tiền",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\n`fact_plays` giữ grain nguyên tử. Tiền được chia qua một **bridge có trọng số và phiên bản**:\n\n- `allocation_versions(version_id, recording_id, contract_id, valid_from, valid_to)`\n- `allocation_shares(version_id, holder_id, share)` với tổng share = 1\n\n### Tính tiền\n\nJoin lượt nghe với phiên bản có hiệu lực tại `played_at`, rồi với các dòng share; `SUM(revenue × share)` theo chủ quyền. Vì tổng share = 1, tổng tiền mọi chủ quyền bằng đúng tổng doanh thu.\n\n### Đếm lượt nghe\n\nĐếm trên `fact_plays` một mình. Đi qua bridge mà không nhân trọng số sẽ nhân số lượt nghe lên theo số chủ quyền.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_plays",
+        "description": "Một lượt nghe một bản ghi",
+        "nameHints": ["plays", "play_events", "streams", "fact_streams"],
+        "columns": ["played_at", "revenue"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "allocation_versions",
+        "description": "Phiên bản phân chia theo thời gian và hợp đồng",
+        "nameHints": ["allocation_version", "split_versions", "royalty_versions"],
+        "columns": ["valid_from", "valid_to"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "allocation_shares",
+        "description": "Tỷ lệ của từng chủ quyền trong một phiên bản",
+        "nameHints": ["shares", "royalty_shares", "split_shares"],
+        "columns": ["share"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "rights_holders",
+        "description": "Chủ quyền",
+        "nameHints": ["holders", "rights_holder", "payees"],
+        "columns": ["holder_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "recordings",
+        "description": "Bản ghi",
+        "nameHints": ["recording", "tracks", "songs"],
+        "columns": ["title"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "contracts",
+        "description": "Hợp đồng",
+        "nameHints": ["contract", "agreements"],
+        "columns": ["signed_on"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_plays",
+        "to": "recordings",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt nghe một bản ghi"
+      },
+      {
+        "from": "allocation_versions",
+        "to": "recordings",
+        "cardinality": "N:1",
+        "description": "Một bản ghi có nhiều phiên bản phân chia"
+      },
+      {
+        "from": "allocation_versions",
+        "to": "contracts",
+        "cardinality": "N:1",
+        "description": "Mỗi phiên bản do một hợp đồng quy định"
+      },
+      {
+        "from": "allocation_shares",
+        "to": "allocation_versions",
+        "cardinality": "N:1",
+        "description": "Một phiên bản có nhiều dòng tỷ lệ"
+      },
+      {
+        "from": "allocation_shares",
+        "to": "rights_holders",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng tỷ lệ của một chủ quyền"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "holders_on_fact",
+        "text": "Không gắn chủ quyền vào fact lượt nghe",
+        "severity": "warning"
+      },
+      {
+        "id": "overwrite_shares",
+        "text": "Không ghi đè tỷ lệ khi ký lại hợp đồng",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "share_sum_check",
+        "text": "Kiểm tra tổng share = 1 mỗi phiên bản",
+        "points": 5
+      },
+      {
+        "id": "territory",
+        "text": "Tỷ lệ theo lãnh thổ",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "recordings",
+        "columns": [
+          {
+            "name": "recording_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "title",
+            "type": "STRING"
+          },
+          {
+            "name": "isrc",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "rights_holders",
+        "columns": [
+          {
+            "name": "holder_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "holder_name",
+            "type": "STRING"
+          },
+          {
+            "name": "holder_type",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "contracts",
+        "columns": [
+          {
+            "name": "contract_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "signed_on",
+            "type": "DATE"
+          },
+          {
+            "name": "reference",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "allocation_versions",
+        "columns": [
+          {
+            "name": "version_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "recording_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "recordings.recording_id"
+          },
+          {
+            "name": "contract_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "contracts.contract_id"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "allocation_shares",
+        "columns": [
+          {
+            "name": "version_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "allocation_versions.version_id"
+          },
+          {
+            "name": "holder_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "rights_holders.holder_id"
+          },
+          {
+            "name": "share",
+            "type": "DOUBLE"
+          }
+        ]
+      },
+      {
+        "name": "fact_plays",
+        "columns": [
+          {
+            "name": "play_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "recording_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "recordings.recording_id"
+          },
+          {
+            "name": "played_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "listener_country",
+            "type": "STRING"
+          },
+          {
+            "name": "revenue",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "allocation_versions.recording_id",
+        "to": "recordings.recording_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "allocation_versions.contract_id",
+        "to": "contracts.contract_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "allocation_shares.version_id",
+        "to": "allocation_versions.version_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "allocation_shares.holder_id",
+        "to": "rights_holders.holder_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_plays.recording_id",
+        "to": "recordings.recording_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Royalty Splits under Changing Contracts",
+    "scenario": "## Royalty Splits under Changing Contracts\n\nA music platform pays royalties per recording. A recording has several rights holders (artist, songwriter, label) with shares set by contract. Contracts get renegotiated: from July the label gets 50% instead of 60%.\n\nJune plays must be split with the old shares, July plays with the new ones, and total play counts must not be multiplied by the number of holders.\n\n### Requirements\n\n- An atomic **play fact**: one row per play of a recording\n- An **allocation version** table: (recording, contract, valid_from, valid_to)\n- A **share** table: (version, holder, share) with shares adding up to 1\n\n### Business Questions This Schema Must Support\n\n1. A holder's royalties by month\n2. Total plays of a recording (not multiplied)\n3. The shares in force on a date\n4. Which contract set an allocation version",
+    "questions": [
+      "A holder's royalties by month",
+      "Total plays of a recording (not multiplied)",
+      "The shares in force on a date",
+      "Which contract set an allocation version"
+    ],
+    "constraints": [
+      "A recording's versions do not overlap in time",
+      "A version's shares add up to 1",
+      "Renegotiation adds a version; old ones are not edited"
+    ],
+    "hints": [
+      "Do not attach holders to the fact: a play stays one row.",
+      "A holder's revenue = SUM(play.revenue × share) using the version with valid_from <= played_at < valid_to.",
+      "Separate the version (time, contract) from the share rows (who, how much)."
+    ],
+    "editorial": "## Solution\n\n`fact_plays` keeps the atomic grain. Money is split through a **versioned weighted bridge**:\n\n- `allocation_versions(version_id, recording_id, contract_id, valid_from, valid_to)`\n- `allocation_shares(version_id, holder_id, share)` with shares adding up to 1\n\n### Payouts\n\nJoin each play to the version in force at `played_at`, then to its share rows; `SUM(revenue × share)` per holder. Because shares add up to 1, all holders' money equals total revenue.\n\n### Counting plays\n\nCount on `fact_plays` alone. Going through the bridge without the weights multiplies plays by the number of holders.",
+    "alternatives": [
+      {
+        "name": "A fact per holder",
+        "description": "Each play becomes one row per holder, revenue already split",
+        "tradeoff": "Fast payouts, but counting plays needs deduplication and a share change means recomputing the fact"
+      },
+      {
+        "name": "Unversioned shares",
+        "description": "One current share table, overwritten on renegotiation",
+        "tradeoff": "Old plays get split with new shares: wrong money"
+      }
+    ],
+    "entities": [
+      "One play of a recording",
+      "Allocation versions by time and contract",
+      "Each holder's share in a version",
+      "Rights holders",
+      "Recordings",
+      "Contracts"
+    ],
+    "relationships": [
+      "Each play is of one recording",
+      "A recording has many allocation versions",
+      "Each version is set by one contract",
+      "A version has many share rows",
+      "Each share row is for one holder"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not attach holders to the play fact",
+      "Do not overwrite shares on renegotiation"
+    ],
+    "bonus": ["Checks shares add up to 1 per version", "Shares by territory"]
+  }
+}

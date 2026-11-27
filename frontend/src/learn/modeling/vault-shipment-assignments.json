@@ -1,0 +1,407 @@
+{
+  "slug": "vault-shipment-assignments",
+  "title": "Vault cho lô hàng đổi hãng vận chuyển",
+  "level": "Hard",
+  "topic": "Data Vault",
+  "domain": "logistics",
+  "summary": "Link ghi danh tính quan hệ lô hàng – hãng – chặng; effectivity satellite ghi khi nào quan hệ đó có hiệu lực.",
+  "points": [
+    "Link là danh tính, không phải thời gian",
+    "Effectivity satellite",
+    "Đổi tuyến không xóa lịch sử"
+  ],
+  "scenario": "## Vault cho lô hàng đổi hãng vận chuyển\n\nMột công ty logistics giao lô hàng qua nhiều chặng. Một chặng có thể được giao cho hãng A, rồi chuyển cho hãng B vì thiếu xe, rồi trả lại cho A. Hệ thống nguồn chỉ giữ hãng hiện tại.\n\nKho dữ liệu cần biết từng lô đã được giao cho hãng nào, ở chặng nào, trong khoảng thời gian nào, và từ nguồn nào.\n\n### Yêu cầu\n\n- Hub cho **lô hàng**, **hãng vận chuyển**, **chặng**\n- **Link** cho tổ hợp (lô hàng, hãng, chặng): mỗi tổ hợp một dòng, chỉ thêm\n- **Effectivity satellite** trên link: start, end, load_date, record_source\n- Satellite trạng thái lô hàng trên hub lô hàng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hãng nào phụ trách một chặng tại một thời điểm\n2. Bao nhiêu lần một lô hàng bị đổi hãng\n3. Dữ liệu phân công đến từ nguồn nào và khi nào\n4. Trạng thái hiện tại của lô hàng",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Hãng nào phụ trách một chặng tại một thời điểm",
+      "concepts": [
+        "sat_assignment_effectivity.effective_from",
+        "sat_assignment_effectivity.effective_to"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Bao nhiêu lần một lô hàng bị đổi hãng",
+      "concepts": ["link_shipment_assignment.shipment_hk", "link_shipment_assignment.carrier_hk"]
+    },
+    {
+      "id": "bq3",
+      "text": "Dữ liệu phân công đến từ nguồn nào và khi nào",
+      "concepts": [
+        "sat_assignment_effectivity.record_source",
+        "sat_assignment_effectivity.load_date"
+      ]
+    },
+    {
+      "id": "bq4",
+      "text": "Trạng thái hiện tại của lô hàng",
+      "concepts": ["sat_shipment_status.status"]
+    }
+  ],
+  "constraints": [
+    "Hub chỉ có hash key, business key, load_date, record_source",
+    "Link không có thời gian hiệu lực; satellite có",
+    "Không bao giờ cập nhật hay xóa"
+  ],
+  "hints": [
+    "Quay lại hãng A không tạo link mới (tổ hợp đã có), nhưng tạo dòng effectivity mới.",
+    "Effectivity satellite là cách Data Vault ghi 'quan hệ này có hiệu lực khi nào'."
+  ],
+  "alternatives": [
+    {
+      "name": "Thời gian trên link",
+      "description": "Thêm effective_from/to vào link",
+      "tradeoff": "Phá quy tắc link chỉ thêm: phải sửa dòng link khi quan hệ kết thúc",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nHub: `hub_shipment`, `hub_carrier`, `hub_route_leg`, mỗi cái chỉ có hash key, business key, `load_date`, `record_source`.\n\n`link_shipment_assignment(assignment_hk, shipment_hk, carrier_hk, leg_hk, load_date, record_source)` ghi **danh tính** tổ hợp; nó xuất hiện một lần dù tổ hợp hiệu lực nhiều lần.\n\n`sat_assignment_effectivity(assignment_hk, load_date, effective_from, effective_to, record_source)` ghi **khi nào**. A → B → A tạo hai link (A, B) và ba dòng effectivity. Không dòng nào bị sửa: kết thúc một phân công là một dòng satellite mới có `effective_to`.",
+  "rules": {
+    "entities": [
+      {
+        "role": "hub_shipment",
+        "description": "Hub lô hàng",
+        "nameHints": ["shipments", "shipment_hub"],
+        "columns": ["shipment_hk", "shipment_number", "load_date", "record_source"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "hub_carrier",
+        "description": "Hub hãng vận chuyển",
+        "nameHints": ["carriers", "carrier_hub"],
+        "columns": ["carrier_hk", "carrier_code"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "hub_route_leg",
+        "description": "Hub chặng",
+        "nameHints": ["route_legs", "legs", "leg_hub"],
+        "columns": ["leg_hk", "leg_code"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "link_shipment_assignment",
+        "description": "Link lô hàng – hãng – chặng",
+        "nameHints": ["assignment_link", "shipment_assignments", "link_assignment"],
+        "columns": ["assignment_hk", "load_date", "record_source"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "sat_assignment_effectivity",
+        "description": "Effectivity satellite của phân công",
+        "nameHints": ["assignment_effectivity", "effectivity_sat", "sat_effectivity"],
+        "columns": ["effective_from", "effective_to", "load_date", "record_source"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "sat_shipment_status",
+        "description": "Satellite trạng thái lô hàng",
+        "nameHints": ["shipment_status", "sat_shipment"],
+        "columns": ["status", "load_date"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "link_shipment_assignment",
+        "to": "hub_shipment",
+        "cardinality": "N:1",
+        "description": "Link trỏ tới hub lô hàng"
+      },
+      {
+        "from": "link_shipment_assignment",
+        "to": "hub_carrier",
+        "cardinality": "N:1",
+        "description": "Link trỏ tới hub hãng"
+      },
+      {
+        "from": "link_shipment_assignment",
+        "to": "hub_route_leg",
+        "cardinality": "N:1",
+        "description": "Link trỏ tới hub chặng"
+      },
+      {
+        "from": "sat_assignment_effectivity",
+        "to": "link_shipment_assignment",
+        "cardinality": "N:1",
+        "description": "Nhiều dòng hiệu lực cho một link"
+      },
+      {
+        "from": "sat_shipment_status",
+        "to": "hub_shipment",
+        "cardinality": "N:1",
+        "description": "Lịch sử trạng thái của lô hàng"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "dates_on_link",
+        "text": "Link không có cột thời gian hiệu lực",
+        "severity": "error"
+      },
+      {
+        "id": "update_rows",
+        "text": "Không cập nhật hay xóa dòng trong vault",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "hash_diff",
+        "text": "Satellite có hash_diff để phát hiện thay đổi",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "hub_shipment",
+        "columns": [
+          {
+            "name": "shipment_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "shipment_number",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_carrier",
+        "columns": [
+          {
+            "name": "carrier_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "carrier_code",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_route_leg",
+        "columns": [
+          {
+            "name": "leg_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "leg_code",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "link_shipment_assignment",
+        "columns": [
+          {
+            "name": "assignment_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "shipment_hk",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_shipment.shipment_hk"
+          },
+          {
+            "name": "carrier_hk",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_carrier.carrier_hk"
+          },
+          {
+            "name": "leg_hk",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_route_leg.leg_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_assignment_effectivity",
+        "columns": [
+          {
+            "name": "assignment_hk",
+            "type": "STRING",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "link_shipment_assignment.assignment_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "effective_from",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "effective_to",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_shipment_status",
+        "columns": [
+          {
+            "name": "shipment_hk",
+            "type": "STRING",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "hub_shipment.shipment_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "link_shipment_assignment.shipment_hk",
+        "to": "hub_shipment.shipment_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_shipment_assignment.carrier_hk",
+        "to": "hub_carrier.carrier_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_shipment_assignment.leg_hk",
+        "to": "hub_route_leg.leg_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_assignment_effectivity.assignment_hk",
+        "to": "link_shipment_assignment.assignment_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_shipment_status.shipment_hk",
+        "to": "hub_shipment.shipment_hk",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "A Vault for Shipments that Change Carrier",
+    "scenario": "## A Vault for Shipments that Change Carrier\n\nA logistics company moves shipments over several legs. A leg may be given to carrier A, moved to carrier B for lack of trucks, then back to A. The source system keeps only the current carrier.\n\nThe warehouse must know which carrier had which leg of each shipment, over which period, and from which source.\n\n### Requirements\n\n- Hubs for **shipments**, **carriers**, **route legs**\n- A **link** for the (shipment, carrier, leg) combination: one row per combination, insert-only\n- An **effectivity satellite** on the link: start, end, load_date, record_source\n- A shipment status satellite on the shipment hub\n\n### Business Questions This Schema Must Support\n\n1. Which carrier had a leg at a given moment\n2. How many times a shipment changed carrier\n3. Which source an assignment came from, and when\n4. A shipment's current status",
+    "questions": [
+      "Which carrier had a leg at a given moment",
+      "How many times a shipment changed carrier",
+      "Which source an assignment came from, and when",
+      "A shipment's current status"
+    ],
+    "constraints": [
+      "Hubs hold only the hash key, business key, load_date and record_source",
+      "Links have no effective dates; satellites do",
+      "Never update or delete"
+    ],
+    "hints": [
+      "Going back to carrier A creates no new link (the combination exists) but a new effectivity row.",
+      "An effectivity satellite is Data Vault's way of saying when a relationship was in force."
+    ],
+    "editorial": "## Solution\n\nHubs: `hub_shipment`, `hub_carrier`, `hub_route_leg`, each with only the hash key, business key, `load_date` and `record_source`.\n\n`link_shipment_assignment(assignment_hk, shipment_hk, carrier_hk, leg_hk, load_date, record_source)` records the combination's **identity**; it appears once however many times the combination is in force.\n\n`sat_assignment_effectivity(assignment_hk, load_date, effective_from, effective_to, record_source)` records **when**. A → B → A makes two links (A, B) and three effectivity rows. Nothing is edited: ending an assignment is a new satellite row with `effective_to`.",
+    "alternatives": [
+      {
+        "name": "Dates on the link",
+        "description": "Put effective_from/to on the link",
+        "tradeoff": "Breaks the insert-only link rule: the link row must be edited when the relationship ends"
+      }
+    ],
+    "entities": [
+      "Shipment hub",
+      "Carrier hub",
+      "Route leg hub",
+      "Shipment–carrier–leg link",
+      "Assignment effectivity satellite",
+      "Shipment status satellite"
+    ],
+    "relationships": [
+      "The link points at the shipment hub",
+      "The link points at the carrier hub",
+      "The link points at the leg hub",
+      "Many effectivity rows per link",
+      "A shipment's status history"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Links carry no effective-date columns",
+      "No updates or deletes in the vault"
+    ],
+    "bonus": ["Satellites carry a hash_diff for change detection"]
+  }
+}

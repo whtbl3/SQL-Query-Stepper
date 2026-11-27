@@ -1,0 +1,272 @@
+{
+  "slug": "scd-customer-segments-type6",
+  "title": "Phân khúc khách hàng theo SCD loại 6",
+  "level": "Hard",
+  "topic": "Temporal",
+  "domain": "banking",
+  "summary": "Mỗi giao dịch gắn với phân khúc lúc giao dịch, đồng thời mọi phiên bản mang cột phân khúc hiện tại được đồng bộ.",
+  "points": [
+    "Loại 6 = 1 + 2 + 3",
+    "Cột lịch sử và cột hiện tại trên cùng dòng",
+    "Cập nhật đồng bộ khi phân khúc đổi"
+  ],
+  "scenario": "## Phân khúc khách hàng theo SCD loại 6\n\nMột ngân hàng chia khách thành phân khúc (mass, affluent, private). Báo cáo rủi ro cần giao dịch theo phân khúc lúc giao dịch; báo cáo kinh doanh cần cùng giao dịch đó theo phân khúc hôm nay, để biết khách 'private' hiện tại đã giao dịch bao nhiêu trong năm.\n\nHai đội không muốn hai bảng dimension khác nhau.\n\n### Yêu cầu\n\n- **dim_customer** loại 2 (một dòng mỗi phiên bản) với `historical_segment_id` của phiên bản\n- Thêm `current_segment_id` trên **mọi** phiên bản, cập nhật kiểu loại 1 khi phân khúc đổi\n- **fact_transactions** trỏ vào phiên bản lúc giao dịch\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Giá trị giao dịch theo phân khúc lúc giao dịch\n2. Giá trị giao dịch trong năm theo phân khúc hiện tại\n3. Khách đã đổi phân khúc trong quý",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Giá trị giao dịch theo phân khúc lúc giao dịch",
+      "concepts": ["dim_customer.historical_segment_id", "fact_transactions.amount"]
+    },
+    {
+      "id": "bq2",
+      "text": "Giá trị giao dịch trong năm theo phân khúc hiện tại",
+      "concepts": ["dim_customer.current_segment_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Khách đã đổi phân khúc trong quý",
+      "concepts": ["dim_customer.valid_from", "dim_customer.customer_id"]
+    }
+  ],
+  "constraints": [
+    "Khi phân khúc đổi: đóng phiên bản cũ, mở phiên bản mới, và cập nhật current_segment_id của mọi phiên bản của khách",
+    "Fact không bao giờ phải cập nhật"
+  ],
+  "hints": [
+    "Loại 6 = loại 2 (dòng mới) + loại 3 (cột hiện tại bên cạnh cột lịch sử) + loại 1 (ghi đè cột hiện tại).",
+    "Một join duy nhất fact → dim_customer cho cả hai góc nhìn: chọn cột historical hoặc current."
+  ],
+  "alternatives": [
+    {
+      "name": "Self-join về phiên bản hiện tại",
+      "description": "Loại 2 thuần, góc nhìn hiện tại tự join theo customer_id",
+      "tradeoff": "Không cần cập nhật hàng loạt, đổi lại mọi truy vấn hiện tại thêm một join",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\n`dim_customer(customer_key, customer_id, historical_segment_id, current_segment_id, valid_from, valid_to, is_current)`.\n\n- Phân khúc đổi → đóng dòng cũ, thêm dòng mới (loại 2), với `historical_segment_id` = phân khúc mới.\n- Đồng thời `UPDATE dim_customer SET current_segment_id = mới WHERE customer_id = ...` trên mọi dòng của khách (loại 1 trên cột loại 3).\n\n`fact_transactions.customer_key` trỏ vào phiên bản lúc giao dịch và không bao giờ đổi. Rủi ro nhóm theo `historical_segment_id`, kinh doanh theo `current_segment_id`, cùng một join.",
+  "rules": {
+    "entities": [
+      {
+        "role": "dim_customer",
+        "description": "Phiên bản khách hàng có cột phân khúc lịch sử và hiện tại",
+        "nameHints": ["customers", "customer_versions", "dim_customers"],
+        "columns": [
+          "customer_id",
+          "historical_segment_id",
+          "current_segment_id",
+          "valid_from",
+          "valid_to"
+        ],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "fact_transactions",
+        "description": "Giao dịch, trỏ tới phiên bản lúc giao dịch",
+        "nameHints": ["transactions", "fact_transaction", "payments"],
+        "columns": ["amount", "posted_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "dim_segment",
+        "description": "Phân khúc",
+        "nameHints": ["segments", "segment", "customer_segments"],
+        "columns": ["segment_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_transactions",
+        "to": "dim_customer",
+        "cardinality": "N:1",
+        "description": "Mỗi giao dịch gắn một phiên bản khách"
+      },
+      {
+        "from": "dim_customer",
+        "to": "dim_segment",
+        "cardinality": "N:1",
+        "description": "Phiên bản trỏ tới phân khúc"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "update_fact",
+        "text": "Không cập nhật fact khi phân khúc đổi",
+        "severity": "error"
+      },
+      {
+        "id": "two_dimensions",
+        "text": "Không tạo hai bảng dimension khách hàng",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "change_reason",
+        "text": "Phiên bản ghi lý do đổi phân khúc",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "dim_segment",
+        "columns": [
+          {
+            "name": "segment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "segment_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_customer",
+        "columns": [
+          {
+            "name": "customer_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT"
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "historical_segment_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_segment.segment_id"
+          },
+          {
+            "name": "current_segment_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_segment.segment_id"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "change_reason",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "fact_transactions",
+        "columns": [
+          {
+            "name": "transaction_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_customer.customer_key"
+          },
+          {
+            "name": "posted_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "channel",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "dim_customer.historical_segment_id",
+        "to": "dim_segment.segment_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dim_customer.current_segment_id",
+        "to": "dim_segment.segment_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_transactions.customer_key",
+        "to": "dim_customer.customer_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Customer Segments with SCD Type 6",
+    "scenario": "## Customer Segments with SCD Type 6\n\nA bank places customers in segments (mass, affluent, private). Risk reports need transactions by the segment at transaction time; sales reports need the same transactions by today's segment, to see how much today's 'private' customers transacted this year.\n\nThe two teams do not want two different dimension tables.\n\n### Requirements\n\n- A type 2 **dim_customer** (one row per version) with the version's `historical_segment_id`\n- A `current_segment_id` on **every** version, updated type-1 style when the segment changes\n- **fact_transactions** points at the version at transaction time\n\n### Business Questions This Schema Must Support\n\n1. Transaction value by segment at the time\n2. This year's transaction value by current segment\n3. Customers who changed segment this quarter",
+    "questions": [
+      "Transaction value by segment at the time",
+      "This year's transaction value by current segment",
+      "Customers who changed segment this quarter"
+    ],
+    "constraints": [
+      "On a segment change: close the old version, open a new one, and update current_segment_id on all of the customer's versions",
+      "The fact never needs updating"
+    ],
+    "hints": [
+      "Type 6 = type 2 (new row) + type 3 (a current column beside the historical one) + type 1 (overwrite the current column).",
+      "One join fact → dim_customer serves both views: pick the historical or the current column."
+    ],
+    "editorial": "## Solution\n\n`dim_customer(customer_key, customer_id, historical_segment_id, current_segment_id, valid_from, valid_to, is_current)`.\n\n- Segment changes → close the old row, add a new one (type 2), whose `historical_segment_id` is the new segment.\n- At the same time `UPDATE dim_customer SET current_segment_id = new WHERE customer_id = ...` on all of the customer's rows (type 1 on a type 3 column).\n\n`fact_transactions.customer_key` points at the version at transaction time and never changes. Risk groups by `historical_segment_id`, sales by `current_segment_id`, over the same join.",
+    "alternatives": [
+      {
+        "name": "Self-join to the current version",
+        "description": "Plain type 2; today's view self-joins on customer_id",
+        "tradeoff": "No mass update, but every current-view query needs an extra join"
+      }
+    ],
+    "entities": [
+      "Customer versions with historical and current segment",
+      "Transactions, pointing at the version at the time",
+      "Segments"
+    ],
+    "relationships": [
+      "Each transaction binds to one customer version",
+      "Versions point at segments"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not update the fact on a segment change",
+      "No two customer dimension tables"
+    ],
+    "bonus": ["Versions record why the segment changed"]
+  }
+}

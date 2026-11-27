@@ -1,0 +1,369 @@
+{
+  "slug": "norm-rental-leases",
+  "title": "Sổ cho thuê nhà có cột lặp",
+  "level": "Easy",
+  "topic": "Normalization",
+  "domain": "real-estate",
+  "summary": "Đưa bảng hợp đồng thuê có tenant1, tenant2, tenant3 và danh sách số điện thoại phân cách bằng dấu phẩy về 1NF.",
+  "points": [
+    "Bỏ nhóm cột lặp",
+    "Mỗi ô một giá trị",
+    "Bảng nối người thuê – hợp đồng có ngày hiệu lực"
+  ],
+  "scenario": "## Sổ cho thuê nhà có cột lặp\n\nMột công ty quản lý căn hộ lưu hợp đồng thuê trong một bảng: căn hộ, ngày bắt đầu, tiền thuê, rồi `tenant1_name`, `tenant2_name`, `tenant3_name` và cột `phones` kiểu \"0901..., 0912...\".\n\nCó hợp đồng bốn người ở thì không có chỗ ghi; người thuê dọn ra giữa chừng thì bị xóa tên, mất lịch sử. Tìm 'mọi hợp đồng của chị Lan' phải dò ba cột.\n\n### Yêu cầu\n\n- Bỏ các cột tenant1..3: mỗi người thuê là một dòng trong bảng **người thuê**\n- Bảng **tham gia hợp đồng** nối người thuê với hợp đồng, có ngày vào và ngày ra\n- Số điện thoại thành bảng **phương thức liên lạc**, mỗi dòng một số\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi hợp đồng một người từng tham gia\n2. Ai đang ở trong một căn hộ hôm nay\n3. Mọi số điện thoại của một người thuê\n4. Tiền thuê theo căn hộ",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Mọi hợp đồng một người từng tham gia",
+      "concepts": ["lease_participants.tenant_id", "lease_participants.lease_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Ai đang ở trong một căn hộ hôm nay",
+      "concepts": [
+        "lease_participants.moved_in",
+        "lease_participants.moved_out",
+        "leases.property_id"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Mọi số điện thoại của một người thuê",
+      "concepts": ["contact_methods.tenant_id", "contact_methods.value"]
+    },
+    {
+      "id": "bq4",
+      "text": "Tiền thuê theo căn hộ",
+      "concepts": ["leases.monthly_rent", "properties.address"]
+    }
+  ],
+  "constraints": [
+    "Một hợp đồng có thể có bất kỳ số người thuê nào",
+    "Người dọn ra vẫn được giữ trong lịch sử hợp đồng",
+    "Mỗi ô chứa một giá trị duy nhất"
+  ],
+  "hints": [
+    "tenant1, tenant2, tenant3 là một nhóm lặp: chuyển thành dòng.",
+    "Quan hệ hợp đồng – người thuê là nhiều–nhiều; bảng nối giữ ngày vào/ra.",
+    "\"0901, 0912\" trong một ô vi phạm 1NF: mỗi số một dòng."
+  ],
+  "alternatives": [
+    {
+      "name": "Thêm cột tenant4, tenant5",
+      "description": "Mở rộng bảng cũ",
+      "tradeoff": "Chỉ dời giới hạn đi xa hơn; truy vấn và lịch sử vẫn khó như cũ",
+      "valid": false
+    },
+    {
+      "name": "Mảng JSON người thuê",
+      "description": "Lưu danh sách người thuê trong một cột JSON",
+      "tradeoff": "Linh hoạt nhưng không có khóa ngoại, không tìm theo người hiệu quả và không giữ ngày vào/ra rõ ràng",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\n1NF yêu cầu mỗi ô một giá trị và không có nhóm cột lặp. Tách thành:\n\n- `properties`: căn hộ\n- `leases`: hợp đồng (căn hộ, ngày bắt đầu, ngày kết thúc, tiền thuê)\n- `tenants`: con người\n- `lease_participants`: ai ở trong hợp đồng nào, từ `moved_in` đến `moved_out`\n- `contact_methods`: mỗi số điện thoại hoặc email một dòng\n\n### Vì sao có ngày trên bảng nối\n\nNgười dọn ra giữa hợp đồng chỉ cần điền `moved_out`; không xóa gì cả. 'Ai đang ở hôm nay' là các dòng có `moved_out` NULL hoặc sau hôm nay.",
+  "rules": {
+    "entities": [
+      {
+        "role": "leases",
+        "description": "Hợp đồng thuê",
+        "nameHints": ["lease", "rental_agreements", "contracts"],
+        "columns": ["start_date", "monthly_rent"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "tenants",
+        "description": "Người thuê",
+        "nameHints": ["tenant", "people", "renters", "occupants"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "lease_participants",
+        "description": "Bảng nối người thuê – hợp đồng có ngày vào/ra",
+        "nameHints": ["lease_tenants", "lease_participation", "tenancies", "lease_members"],
+        "columns": ["moved_in", "moved_out"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "contact_methods",
+        "description": "Mỗi số điện thoại/email một dòng",
+        "nameHints": ["contacts", "tenant_contacts", "phones", "contact_details"],
+        "columns": ["kind|type", "value"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "properties",
+        "description": "Căn hộ",
+        "nameHints": ["property", "flats", "units", "apartments"],
+        "columns": ["address"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "lease_participants",
+        "to": "leases",
+        "cardinality": "N:1",
+        "description": "Một hợp đồng có nhiều người tham gia"
+      },
+      {
+        "from": "lease_participants",
+        "to": "tenants",
+        "cardinality": "N:1",
+        "description": "Một người có thể tham gia nhiều hợp đồng"
+      },
+      {
+        "from": "contact_methods",
+        "to": "tenants",
+        "cardinality": "N:1",
+        "description": "Một người thuê có nhiều phương thức liên lạc"
+      },
+      {
+        "from": "leases",
+        "to": "properties",
+        "cardinality": "N:1",
+        "description": "Mỗi hợp đồng cho một căn hộ"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "repeating_tenant_columns",
+        "text": "Không có cột tenant1, tenant2, tenant3...",
+        "severity": "error"
+      },
+      {
+        "id": "comma_lists",
+        "text": "Không lưu nhiều số điện thoại trong một ô",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "primary_tenant",
+        "text": "Đánh dấu người đứng tên chính của hợp đồng",
+        "points": 5
+      },
+      {
+        "id": "contact_verified",
+        "text": "Ghi nhận số điện thoại đã xác minh",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "properties",
+        "columns": [
+          {
+            "name": "property_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "bedrooms",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "leases",
+        "columns": [
+          {
+            "name": "lease_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "property_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "properties.property_id"
+          },
+          {
+            "name": "start_date",
+            "type": "DATE"
+          },
+          {
+            "name": "end_date",
+            "type": "DATE"
+          },
+          {
+            "name": "monthly_rent",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "tenants",
+        "columns": [
+          {
+            "name": "tenant_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "id_number",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "lease_participants",
+        "columns": [
+          {
+            "name": "participation_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "lease_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "leases.lease_id"
+          },
+          {
+            "name": "tenant_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "tenants.tenant_id"
+          },
+          {
+            "name": "moved_in",
+            "type": "DATE"
+          },
+          {
+            "name": "moved_out",
+            "type": "DATE"
+          },
+          {
+            "name": "is_primary",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "contact_methods",
+        "columns": [
+          {
+            "name": "contact_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "tenant_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "tenants.tenant_id"
+          },
+          {
+            "name": "kind",
+            "type": "STRING"
+          },
+          {
+            "name": "value",
+            "type": "STRING"
+          },
+          {
+            "name": "verified",
+            "type": "BOOLEAN"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "leases.property_id",
+        "to": "properties.property_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "lease_participants.lease_id",
+        "to": "leases.lease_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "lease_participants.tenant_id",
+        "to": "tenants.tenant_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "contact_methods.tenant_id",
+        "to": "tenants.tenant_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "A Rental Register with Repeating Columns",
+    "scenario": "## A Rental Register with Repeating Columns\n\nA flat-management company stores leases in one table: the flat, the start date, the rent, then `tenant1_name`, `tenant2_name`, `tenant3_name` and a `phones` column like \"0901..., 0912...\".\n\nA lease with four occupants has nowhere to go; a tenant who moves out mid-lease is erased, losing history. Finding 'every lease of Ms Lan' means searching three columns.\n\n### Requirements\n\n- Remove tenant1..3: each tenant is one row in a **tenants** table\n- A **lease participation** table linking tenants to leases, with move-in and move-out dates\n- Phone numbers become a **contact methods** table, one number per row\n\n### Business Questions This Schema Must Support\n\n1. Every lease a person has been part of\n2. Who lives in a flat today\n3. All phone numbers of a tenant\n4. Rent by property",
+    "questions": [
+      "Every lease a person has been part of",
+      "Who lives in a flat today",
+      "All phone numbers of a tenant",
+      "Rent by property"
+    ],
+    "constraints": [
+      "A lease may have any number of tenants",
+      "Tenants who move out stay in the lease history",
+      "Every cell holds a single value"
+    ],
+    "hints": [
+      "tenant1, tenant2, tenant3 is a repeating group: turn it into rows.",
+      "Lease–tenant is many-to-many; the junction keeps move-in and move-out dates.",
+      "\"0901, 0912\" in one cell breaks 1NF: one number per row."
+    ],
+    "editorial": "## Solution\n\n1NF requires one value per cell and no repeating groups of columns. Split into:\n\n- `properties`: the flats\n- `leases`: the contracts (property, start, end, rent)\n- `tenants`: the people\n- `lease_participants`: who is on which lease, from `moved_in` to `moved_out`\n- `contact_methods`: one phone or email per row\n\n### Why the junction has dates\n\nA tenant leaving mid-lease just gets a `moved_out`; nothing is deleted. 'Who lives there today' is the rows whose `moved_out` is NULL or after today.",
+    "alternatives": [
+      {
+        "name": "Add tenant4, tenant5 columns",
+        "description": "Widen the old table",
+        "tradeoff": "Only moves the limit; queries and history stay as hard as before"
+      },
+      {
+        "name": "A JSON array of tenants",
+        "description": "Store the tenants in one JSON column",
+        "tradeoff": "Flexible but no foreign keys, no efficient search by person and no clear move-in/out dates"
+      }
+    ],
+    "entities": [
+      "The lease contract",
+      "Tenants",
+      "Tenant–lease junction with move-in/out dates",
+      "One phone or email per row",
+      "The flats"
+    ],
+    "relationships": [
+      "A lease has many participants",
+      "A tenant can be on many leases",
+      "A tenant has many contact methods",
+      "Each lease is for one property"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No tenant1, tenant2, tenant3... columns",
+      "No list of phone numbers in one cell"
+    ],
+    "bonus": ["Marks the lease's primary tenant", "Records whether a contact was verified"]
+  }
+}

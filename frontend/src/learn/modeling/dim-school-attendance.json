@@ -1,0 +1,466 @@
+{
+  "slug": "dim-school-attendance",
+  "title": "Điểm danh trong mạng lưới trường học",
+  "level": "Easy",
+  "topic": "Dimensional",
+  "domain": "education",
+  "summary": "Factless fact cho điểm danh: mỗi học sinh ở mỗi buổi học một dòng, so với danh sách ghi danh có ngày hiệu lực.",
+  "points": [
+    "Fact không có measure (factless)",
+    "Biết ai lẽ ra phải có mặt từ ghi danh có ngày",
+    "So sánh dimension trường phẳng với snowflake"
+  ],
+  "scenario": "## Điểm danh trong mạng lưới trường học\n\nMột sở giáo dục quản lý nhiều quận, mỗi quận có nhiều trường. Mỗi buổi học (lớp 10A1, Toán, sáng thứ Hai) giáo viên điểm danh từng học sinh: có mặt, vắng có phép, vắng không phép, đi trễ.\n\nHọc sinh chuyển lớp giữa năm, nên 'ai lẽ ra phải có mặt' tùy vào ghi danh đang hiệu lực ngày đó. Dữ liệu quận do sở quản lý, dữ liệu trường do từng trường cập nhật.\n\n### Yêu cầu\n\n- Một **fact điểm danh** với grain là một học sinh ở một buổi học\n- Ghi danh có **ngày bắt đầu và kết thúc** để biết sĩ số dự kiến\n- Dimension trường và quận; giải thích chọn bảng phẳng hay snowflake\n- Buổi học gắn với lớp và ngày\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tỷ lệ vắng không phép theo trường và tháng\n2. Học sinh vắng từ 3 buổi trở lên trong một tuần\n3. Sĩ số dự kiến của một buổi học\n4. So sánh chuyên cần giữa các quận",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Tỷ lệ vắng không phép theo trường và tháng",
+      "concepts": ["fact_attendance.status", "dim_school.school_name", "dim_date.month"]
+    },
+    {
+      "id": "bq2",
+      "text": "Học sinh vắng từ 3 buổi trở lên trong một tuần",
+      "concepts": ["fact_attendance.learner_id", "dim_date.week_of_year"]
+    },
+    {
+      "id": "bq3",
+      "text": "Sĩ số dự kiến của một buổi học",
+      "concepts": ["enrollment.valid_from", "enrollment.valid_to", "enrollment.class_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "So sánh chuyên cần giữa các quận",
+      "concepts": ["dim_district.district_name"]
+    }
+  ],
+  "constraints": [
+    "Một dòng fact cho mỗi học sinh ở mỗi buổi học, kể cả khi vắng",
+    "Ghi danh có hiệu lực theo khoảng ngày, không ghi đè khi chuyển lớp",
+    "Quận và trường do hai đơn vị khác nhau cập nhật"
+  ],
+  "hints": [
+    "Fact không cần measure: sự kiện 'học sinh X ở buổi Y với trạng thái Z' tự nó là thông tin; đếm dòng là đủ.",
+    "Sĩ số dự kiến lấy từ enrollment có valid_from <= ngày buổi học < valid_to.",
+    "Quận đổi tên ít nhưng do sở quản lý riêng: một bảng dim_district tách ra (snowflake) giữ một nguồn sự thật."
+  ],
+  "alternatives": [
+    {
+      "name": "Dimension trường phẳng",
+      "description": "Chép tên quận vào từng dòng dim_school",
+      "tradeoff": "Truy vấn ít join hơn nhưng đổi tên quận phải sửa mọi trường của quận đó",
+      "valid": true
+    },
+    {
+      "name": "Chỉ lưu buổi vắng",
+      "description": "Fact chỉ có dòng khi học sinh vắng",
+      "tradeoff": "Nhỏ hơn nhưng không phân biệt 'có mặt' với 'không có dữ liệu', và tỷ lệ phải dựa hoàn toàn vào ghi danh",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\n`fact_attendance` là **factless fact**: grain một học sinh ở một buổi học, cột chính là `status`. Tỷ lệ vắng là đếm dòng theo trạng thái chia cho tổng dòng.\n\n### Ai lẽ ra phải có mặt\n\n`enrollment` giữ (học sinh, lớp, valid_from, valid_to). Khi học sinh chuyển lớp, dòng cũ được đóng và dòng mới mở, nên sĩ số dự kiến của bất kỳ ngày nào cũng tính được, và học sinh không bị điểm danh thiếu ở lớp cũ.\n\n### Trường và quận\n\nQuận do sở quản lý nên tách thành `dim_district`, `dim_school` trỏ tới nó. Nếu báo cáo cần nhanh hơn, có thể làm một view phẳng trên hai bảng này.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_attendance",
+        "description": "Fact điểm danh: một học sinh ở một buổi học",
+        "nameHints": ["attendance", "attendances", "fact_attendances", "attendance_records"],
+        "columns": ["status"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "class_meeting",
+        "description": "Một buổi học của một lớp vào một ngày",
+        "nameHints": ["class_meetings", "meetings", "sessions", "dim_class_meeting"],
+        "columns": ["starts_at|meeting_date"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "enrollment",
+        "description": "Ghi danh của học sinh vào lớp, có ngày hiệu lực",
+        "nameHints": ["enrollments", "class_enrollments", "roster"],
+        "columns": ["valid_from", "valid_to"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "dim_learner",
+        "description": "Học sinh",
+        "nameHints": ["learners", "students", "dim_student", "learner"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_school",
+        "description": "Trường, trỏ tới quận",
+        "nameHints": ["schools", "school"],
+        "columns": ["school_name"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "dim_district",
+        "description": "Quận, do sở quản lý",
+        "nameHints": ["districts", "district"],
+        "columns": ["district_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_attendance",
+        "to": "class_meeting",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng điểm danh thuộc một buổi học"
+      },
+      {
+        "from": "fact_attendance",
+        "to": "dim_learner",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng điểm danh là của một học sinh"
+      },
+      {
+        "from": "enrollment",
+        "to": "dim_learner",
+        "cardinality": "N:1",
+        "description": "Một học sinh có nhiều ghi danh theo thời gian"
+      },
+      {
+        "from": "dim_school",
+        "to": "dim_district",
+        "cardinality": "N:1",
+        "description": "Mỗi trường thuộc một quận"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "overwrite_enrollment",
+        "text": "Chuyển lớp không được ghi đè ghi danh cũ",
+        "severity": "error"
+      },
+      {
+        "id": "absences_only",
+        "text": "Không chỉ lưu buổi vắng",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "minutes_late",
+        "text": "Ghi số phút đi trễ",
+        "points": 5
+      },
+      {
+        "id": "excuse_reason",
+        "text": "Có lý do vắng có phép",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "dim_district",
+        "columns": [
+          {
+            "name": "district_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "district_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_school",
+        "columns": [
+          {
+            "name": "school_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "district_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_district.district_id"
+          },
+          {
+            "name": "school_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_learner",
+        "columns": [
+          {
+            "name": "learner_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "birth_year",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_date",
+        "columns": [
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "week_of_year",
+            "type": "INT"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "school_year",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "school_class",
+        "columns": [
+          {
+            "name": "class_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "school_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_school.school_id"
+          },
+          {
+            "name": "class_name",
+            "type": "STRING"
+          },
+          {
+            "name": "subject",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "class_meeting",
+        "columns": [
+          {
+            "name": "meeting_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "class_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "school_class.class_id"
+          },
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_date.date_key"
+          },
+          {
+            "name": "starts_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "enrollment",
+        "columns": [
+          {
+            "name": "enrollment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "learner_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_learner.learner_id"
+          },
+          {
+            "name": "class_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "school_class.class_id"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "fact_attendance",
+        "columns": [
+          {
+            "name": "attendance_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "meeting_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "class_meeting.meeting_id"
+          },
+          {
+            "name": "learner_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_learner.learner_id"
+          },
+          {
+            "name": "date_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_date.date_key"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "minutes_late",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "dim_school.district_id",
+        "to": "dim_district.district_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "school_class.school_id",
+        "to": "dim_school.school_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "class_meeting.class_id",
+        "to": "school_class.class_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "class_meeting.date_key",
+        "to": "dim_date.date_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "enrollment.learner_id",
+        "to": "dim_learner.learner_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "enrollment.class_id",
+        "to": "school_class.class_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_attendance.meeting_id",
+        "to": "class_meeting.meeting_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_attendance.learner_id",
+        "to": "dim_learner.learner_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_attendance.date_key",
+        "to": "dim_date.date_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Attendance Across a School Network",
+    "scenario": "## Attendance Across a School Network\n\nAn education office runs several districts, each with many schools. At each class meeting (class 10A1, maths, Monday morning) the teacher records every learner: present, excused, absent, late.\n\nLearners change class during the year, so 'who should have been there' depends on the enrollment in effect that day. The office maintains districts; each school maintains its own data.\n\n### Requirements\n\n- An **attendance fact** whose grain is one learner at one class meeting\n- Enrollments with **start and end dates** to know the expected roster\n- School and district dimensions; explain the choice of flat or snowflaked\n- Class meetings tied to a class and a date\n\n### Business Questions This Schema Must Support\n\n1. Unexcused absence rate by school and month\n2. Learners absent from 3 or more meetings in a week\n3. The expected roster of a class meeting\n4. Attendance compared across districts",
+    "questions": [
+      "Unexcused absence rate by school and month",
+      "Learners absent from 3 or more meetings in a week",
+      "The expected roster of a class meeting",
+      "Attendance compared across districts"
+    ],
+    "constraints": [
+      "One fact row per learner per meeting, absences included",
+      "Enrollments are valid over date ranges, not overwritten when a learner moves",
+      "Districts and schools are maintained by different owners"
+    ],
+    "hints": [
+      "The fact needs no measure: 'learner X at meeting Y with status Z' is the information; counting rows is enough.",
+      "The expected roster comes from enrollments with valid_from <= meeting date < valid_to.",
+      "Districts change rarely but have their own owner: a separate dim_district (snowflake) keeps one source of truth."
+    ],
+    "editorial": "## Solution\n\n`fact_attendance` is a **factless fact**: the grain is one learner at one class meeting, and its main column is `status`. An absence rate is a count of rows by status over all rows.\n\n### Who should have been there\n\n`enrollment` holds (learner, class, valid_from, valid_to). When a learner moves class, the old row is closed and a new one opened, so the expected roster of any day can be computed and nobody is marked missing from their old class.\n\n### Schools and districts\n\nThe office owns districts, so they get their own `dim_district`, which `dim_school` points to. If reports need speed, a flat view over the two tables gives that.",
+    "alternatives": [
+      {
+        "name": "Flat school dimension",
+        "description": "Copy the district name onto every dim_school row",
+        "tradeoff": "Fewer joins, but renaming a district means updating all of its schools"
+      },
+      {
+        "name": "Store absences only",
+        "description": "The fact only has rows for absences",
+        "tradeoff": "Smaller, but cannot tell 'present' from 'no data', and every rate depends entirely on enrollments"
+      }
+    ],
+    "entities": [
+      "Attendance fact: one learner at one meeting",
+      "One meeting of a class on a date",
+      "A learner's enrollment in a class, with validity dates",
+      "Learner",
+      "School, pointing at its district",
+      "District, owned by the office"
+    ],
+    "relationships": [
+      "Each attendance row belongs to one meeting",
+      "Each attendance row is for one learner",
+      "A learner has many enrollments over time",
+      "Each school belongs to one district"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Moving class must not overwrite the old enrollment",
+      "Do not store absences only"
+    ],
+    "bonus": ["Records the minutes late", "Keeps the reason for an excused absence"]
+  }
+}

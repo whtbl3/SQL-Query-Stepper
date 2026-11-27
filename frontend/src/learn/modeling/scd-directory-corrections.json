@@ -1,0 +1,327 @@
+{
+  "slug": "scd-directory-corrections",
+  "title": "Danh bạ nhân viên: sửa là thay ngay",
+  "level": "Easy",
+  "topic": "Temporal",
+  "domain": "hr",
+  "summary": "SCD loại 1 cho danh bạ: lỗi chính tả và liên lạc được ghi đè ngay, còn ai sửa gì được ghi vào một bảng audit riêng.",
+  "points": [
+    "Khi nào ghi đè là đúng (SCD Type 1)",
+    "Tách audit vận hành khỏi dữ liệu nghiệp vụ",
+    "Một dòng hiện tại cho mỗi nhân viên"
+  ],
+  "scenario": "## Danh bạ nhân viên: sửa là thay ngay\n\nDanh bạ nội bộ của một công ty có tên hiển thị, email, số máy lẻ và phòng ban. Khi ai đó sửa tên bị gõ sai (\"Nguyen Van Aan\" → \"Nguyen Van An\") hoặc đổi số máy lẻ, mọi màn hình phải thấy giá trị mới ngay; không ai cần xem tên sai cũ trong báo cáo.\n\nTuy vậy, phòng nhân sự muốn biết ai đã sửa gì và lúc nào.\n\n### Yêu cầu\n\n- Bảng **hồ sơ danh bạ**: một dòng hiện tại cho mỗi nhân viên, sửa là ghi đè\n- Bảng **audit sửa đổi**: mỗi lần sửa một dòng, có giá trị cũ, mới, người sửa và thời điểm\n- Nhân viên và phòng ban là bảng riêng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Thông tin liên lạc hiện tại của một nhân viên\n2. Ai đã sửa hồ sơ của một nhân viên và sửa gì\n3. Số lần sửa theo tháng\n4. Danh bạ theo phòng ban",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Thông tin liên lạc hiện tại của một nhân viên",
+      "concepts": ["directory_profiles.display_name", "directory_profiles.extension"]
+    },
+    {
+      "id": "bq2",
+      "text": "Ai đã sửa hồ sơ của một nhân viên và sửa gì",
+      "concepts": [
+        "profile_audit.field_name",
+        "profile_audit.old_value",
+        "profile_audit.changed_by"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Số lần sửa theo tháng",
+      "concepts": ["profile_audit.changed_at"]
+    },
+    {
+      "id": "bq4",
+      "text": "Danh bạ theo phòng ban",
+      "concepts": ["directory_profiles.department_id", "departments.department_name"]
+    }
+  ],
+  "constraints": [
+    "Báo cáo luôn dùng giá trị hiện tại; không có phiên bản lịch sử trên bảng chính",
+    "Audit không được ảnh hưởng tới truy vấn danh bạ"
+  ],
+  "hints": [
+    "SCD loại 1: thuộc tính đổi thì UPDATE tại chỗ, không thêm dòng.",
+    "Lịch sử 'ai sửa gì' là audit vận hành, không phải lịch sử nghiệp vụ: để ở bảng riêng.",
+    "Mỗi dòng audit một trường đã đổi: field_name, old_value, new_value."
+  ],
+  "alternatives": [
+    {
+      "name": "SCD loại 2 cho danh bạ",
+      "description": "Mỗi lần sửa thêm một phiên bản có effective_from/to",
+      "tradeoff": "Giữ cả lỗi chính tả như lịch sử thật và buộc mọi truy vấn lọc phiên bản hiện tại",
+      "valid": false
+    },
+    {
+      "name": "Cột last_modified_by trên hồ sơ",
+      "description": "Chỉ ghi người sửa cuối cùng",
+      "tradeoff": "Đơn giản nhưng mất mọi lần sửa trước và không biết giá trị cũ",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nSửa lỗi chính tả và số máy lẻ không phải là thay đổi nghiệp vụ cần phân tích theo thời gian, nên **SCD loại 1** (ghi đè) là đúng: `directory_profiles` luôn có đúng một dòng hiện tại cho mỗi nhân viên.\n\n### Audit tách riêng\n\n`profile_audit(audit_id, employee_id, field_name, old_value, new_value, changed_by, changed_at)` nhận một dòng mỗi trường bị sửa. Danh bạ không bao giờ đọc bảng này, nên ghi đè vẫn đơn giản, còn nhân sự vẫn trả lời được 'ai sửa gì'.",
+  "rules": {
+    "entities": [
+      {
+        "role": "directory_profiles",
+        "description": "Hồ sơ danh bạ hiện tại, một dòng mỗi nhân viên",
+        "nameHints": ["directory", "profiles", "employee_profiles", "directory_profile"],
+        "columns": ["display_name", "email", "extension"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "profile_audit",
+        "description": "Mỗi lần sửa một trường: giá trị cũ, mới, người sửa, thời điểm",
+        "nameHints": ["audit_log", "profile_changes", "correction_audit", "directory_audit"],
+        "columns": ["field_name", "old_value", "new_value", "changed_by", "changed_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "employees",
+        "description": "Nhân viên",
+        "nameHints": ["employee", "staff", "people"],
+        "columns": ["employee_code"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "departments",
+        "description": "Phòng ban",
+        "nameHints": ["department", "teams", "units"],
+        "columns": ["department_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "directory_profiles",
+        "to": "employees",
+        "cardinality": "1:1",
+        "description": "Mỗi nhân viên có một hồ sơ hiện tại"
+      },
+      {
+        "from": "profile_audit",
+        "to": "employees",
+        "cardinality": "N:1",
+        "description": "Một nhân viên có nhiều lần sửa"
+      },
+      {
+        "from": "directory_profiles",
+        "to": "departments",
+        "cardinality": "N:1",
+        "description": "Hồ sơ thuộc một phòng ban"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "versions_on_profile",
+        "text": "Không thêm effective_from/effective_to vào hồ sơ danh bạ",
+        "severity": "warning"
+      },
+      {
+        "id": "audit_in_profile",
+        "text": "Lịch sử sửa không được nhét vào cột của hồ sơ",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "change_reason",
+        "text": "Audit có lý do sửa",
+        "points": 5
+      },
+      {
+        "id": "unique_email",
+        "text": "Email unique trên hồ sơ",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "departments",
+        "columns": [
+          {
+            "name": "department_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "department_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "employees",
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "employee_code",
+            "type": "STRING"
+          },
+          {
+            "name": "hired_on",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "directory_profiles",
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "employees.employee_id"
+          },
+          {
+            "name": "department_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "departments.department_id"
+          },
+          {
+            "name": "display_name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "extension",
+            "type": "STRING"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "profile_audit",
+        "columns": [
+          {
+            "name": "audit_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "employee_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "employees.employee_id"
+          },
+          {
+            "name": "field_name",
+            "type": "STRING"
+          },
+          {
+            "name": "old_value",
+            "type": "STRING"
+          },
+          {
+            "name": "new_value",
+            "type": "STRING"
+          },
+          {
+            "name": "changed_by",
+            "type": "STRING"
+          },
+          {
+            "name": "changed_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "reason",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "directory_profiles.employee_id",
+        "to": "employees.employee_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "directory_profiles.department_id",
+        "to": "departments.department_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "profile_audit.employee_id",
+        "to": "employees.employee_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Employee Directory: Corrections Overwrite",
+    "scenario": "## Employee Directory: Corrections Overwrite\n\nA company's internal directory has a display name, email, extension and department. When someone fixes a misspelt name (\"Nguyen Van Aan\" → \"Nguyen Van An\") or changes an extension, every screen must show the new value at once; nobody needs the old typo in reports.\n\nStill, HR wants to know who changed what, and when.\n\n### Requirements\n\n- A **directory profile** table: one current row per employee, corrections overwrite\n- A **correction audit** table: one row per change, with old and new value, editor and time\n- Employees and departments are separate tables\n\n### Business Questions This Schema Must Support\n\n1. An employee's current contact details\n2. Who edited an employee's profile and what they changed\n3. Corrections per month\n4. The directory by department",
+    "questions": [
+      "An employee's current contact details",
+      "Who edited an employee's profile and what they changed",
+      "Corrections per month",
+      "The directory by department"
+    ],
+    "constraints": [
+      "Reports always use current values; no historical versions on the main table",
+      "The audit must not affect directory queries"
+    ],
+    "hints": [
+      "SCD type 1: when an attribute changes, UPDATE it in place; no new row.",
+      "'Who changed what' is an operational audit, not business history: keep it in its own table.",
+      "One audit row per changed field: field_name, old_value, new_value."
+    ],
+    "editorial": "## Solution\n\nFixing typos and extensions is not a business change to analyse over time, so **SCD type 1** (overwrite) is right: `directory_profiles` always has exactly one current row per employee.\n\n### A separate audit\n\n`profile_audit(audit_id, employee_id, field_name, old_value, new_value, changed_by, changed_at)` gets one row per edited field. The directory never reads it, so overwriting stays simple, and HR can still answer 'who changed what'.",
+    "alternatives": [
+      {
+        "name": "SCD type 2 for the directory",
+        "description": "Add a version with effective_from/to on every edit",
+        "tradeoff": "Keeps typos as if they were real history and forces every query to filter for the current version"
+      },
+      {
+        "name": "A last_modified_by column on the profile",
+        "description": "Record only the last editor",
+        "tradeoff": "Simple, but loses every earlier edit and the old values"
+      }
+    ],
+    "entities": [
+      "Current directory profile, one row per employee",
+      "One row per field edit: old, new, editor, time",
+      "Employees",
+      "Departments"
+    ],
+    "relationships": [
+      "Each employee has one current profile",
+      "An employee has many edits",
+      "A profile belongs to one department"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No effective_from/effective_to on the directory profile",
+      "Edit history must not be stuffed into profile columns"
+    ],
+    "bonus": ["The audit keeps a reason for the change", "Email is unique on the profile"]
+  }
+}

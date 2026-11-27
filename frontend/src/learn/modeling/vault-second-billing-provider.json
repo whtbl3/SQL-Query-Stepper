@@ -1,0 +1,413 @@
+{
+  "slug": "vault-second-billing-provider",
+  "title": "Thêm nhà cung cấp thanh toán thứ hai vào vault",
+  "level": "Hard",
+  "topic": "Data Vault",
+  "domain": "saas",
+  "summary": "Đưa một nguồn thanh toán mới vào Data Vault bằng satellite riêng và link đối chiếu định danh, trong khi mart thuê bao không đổi.",
+  "points": [
+    "Satellite theo nguồn",
+    "Same-as link cho định danh nhà cung cấp",
+    "Mart ổn định khi thêm nguồn"
+  ],
+  "scenario": "## Thêm nhà cung cấp thanh toán thứ hai vào vault\n\nMột công ty SaaS đã có Data Vault với hub tài khoản, hub thuê bao và satellite từ nhà cung cấp thanh toán A. Công ty bắt đầu dùng thêm nhà cung cấp B cho khách châu Âu. B có mã khách và mã thuê bao riêng, và định nghĩa trạng thái khác A ('past_due' vs 'overdue').\n\nCác dashboard đang đọc mart `subscription_periods` không được thay đổi.\n\n### Yêu cầu\n\n- Hub **định danh nhà cung cấp** giữ mã của A và B, kèm mã nhà cung cấp\n- **Link** nối định danh nhà cung cấp với hub thuê bao chung\n- **Satellite riêng** cho dữ liệu của B; satellite của A giữ nguyên\n- Mart `subscription_periods` được dựng từ quy tắc chung, có cột nguồn\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi định danh nhà cung cấp của một thuê bao\n2. Trạng thái gốc theo từng nhà cung cấp\n3. MRR theo nhà cung cấp trong mart\n4. Khi nào dữ liệu của B bắt đầu được nạp",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Mọi định danh nhà cung cấp của một thuê bao",
+      "concepts": [
+        "link_provider_subscription.subscription_hk",
+        "hub_provider_identity.provider_code"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Trạng thái gốc theo từng nhà cung cấp",
+      "concepts": [
+        "sat_billing_provider_b.provider_status",
+        "sat_billing_provider_a.provider_status"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "MRR theo nhà cung cấp trong mart",
+      "concepts": ["subscription_periods.mrr", "subscription_periods.source_provider"]
+    },
+    {
+      "id": "bq4",
+      "text": "Khi nào dữ liệu của B bắt đầu được nạp",
+      "concepts": ["sat_billing_provider_b.load_date"]
+    }
+  ],
+  "constraints": [
+    "Không đổi bảng hay satellite hiện có của A",
+    "Trạng thái được chuẩn hóa ở tầng mart, không ở satellite"
+  ],
+  "hints": [
+    "Satellite theo nguồn: mỗi nguồn một satellite, để thêm nguồn là thêm bảng chứ không sửa bảng.",
+    "Định danh của nhà cung cấp không phải định danh nghiệp vụ: hub riêng, link về hub thuê bao.",
+    "Ánh xạ 'past_due'/'overdue' → 'overdue' là quy tắc nghiệp vụ ở business vault hoặc mart."
+  ],
+  "alternatives": [
+    {
+      "name": "Gộp vào satellite của A",
+      "description": "Thêm cột provider vào satellite có sẵn",
+      "tradeoff": "Ít bảng hơn nhưng phải sửa bảng đang chạy và trộn hai định nghĩa trạng thái",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nThêm nguồn trong Data Vault là **thêm**, không sửa:\n\n- `hub_provider_identity(provider_identity_hk, provider_code, provider_subscription_id, ...)` giữ mã của cả A và B.\n- `link_provider_subscription` nối mỗi định danh nhà cung cấp với `hub_subscription` chung (một thuê bao có thể có mã ở cả hai nơi khi chuyển nhà cung cấp).\n- `sat_billing_provider_b` mới, cạnh `sat_billing_provider_a` không đổi, mỗi cái giữ trạng thái gốc của nguồn.\n\nMart `subscription_periods` được dựng bằng quy tắc chung (chuẩn hóa trạng thái, tính MRR) và thêm `source_provider`; dashboard đọc cùng cột như trước.",
+  "rules": {
+    "entities": [
+      {
+        "role": "hub_subscription",
+        "description": "Hub thuê bao chung",
+        "nameHints": ["subscriptions", "subscription_hub"],
+        "columns": ["subscription_hk", "subscription_key"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "hub_provider_identity",
+        "description": "Hub định danh của nhà cung cấp",
+        "nameHints": ["provider_identities", "provider_hub"],
+        "columns": ["provider_code", "provider_subscription_id"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "link_provider_subscription",
+        "description": "Link định danh nhà cung cấp – thuê bao",
+        "nameHints": ["provider_subscription_link", "link_provider_identity"],
+        "columns": ["load_date", "record_source"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "sat_billing_provider_a",
+        "description": "Satellite của nhà cung cấp A (không đổi)",
+        "nameHints": ["sat_provider_a", "billing_a"],
+        "columns": ["provider_status", "load_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "sat_billing_provider_b",
+        "description": "Satellite mới của nhà cung cấp B",
+        "nameHints": ["sat_provider_b", "billing_b"],
+        "columns": ["provider_status", "load_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "subscription_periods",
+        "description": "Mart thuê bao theo kỳ, dựng bằng quy tắc chung",
+        "nameHints": ["subscription_mart", "mart_subscription_periods"],
+        "columns": ["mrr", "source_provider", "standard_status"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "link_provider_subscription",
+        "to": "hub_subscription",
+        "cardinality": "N:1",
+        "description": "Một thuê bao có thể có nhiều định danh nhà cung cấp"
+      },
+      {
+        "from": "link_provider_subscription",
+        "to": "hub_provider_identity",
+        "cardinality": "N:1",
+        "description": "Link trỏ tới định danh nhà cung cấp"
+      },
+      {
+        "from": "sat_billing_provider_b",
+        "to": "hub_provider_identity",
+        "cardinality": "N:1",
+        "description": "Dữ liệu B gắn với định danh B"
+      },
+      {
+        "from": "subscription_periods",
+        "to": "hub_subscription",
+        "cardinality": "N:1",
+        "description": "Mart theo thuê bao chung"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "alter_existing",
+        "text": "Không sửa satellite hay hub đang chạy của A",
+        "severity": "error"
+      },
+      {
+        "id": "standardize_in_sat",
+        "text": "Không chuẩn hóa trạng thái bên trong satellite",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "account_hub",
+        "text": "Có hub tài khoản và link tài khoản – thuê bao",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "hub_subscription",
+        "columns": [
+          {
+            "name": "subscription_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subscription_key",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_provider_identity",
+        "columns": [
+          {
+            "name": "provider_identity_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "provider_code",
+            "type": "STRING"
+          },
+          {
+            "name": "provider_subscription_id",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "link_provider_subscription",
+        "columns": [
+          {
+            "name": "link_hk",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "subscription_hk",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_subscription.subscription_hk"
+          },
+          {
+            "name": "provider_identity_hk",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_provider_identity.provider_identity_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_billing_provider_a",
+        "columns": [
+          {
+            "name": "provider_identity_hk",
+            "type": "STRING",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "hub_provider_identity.provider_identity_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "provider_status",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "currency",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_billing_provider_b",
+        "columns": [
+          {
+            "name": "provider_identity_hk",
+            "type": "STRING",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "hub_provider_identity.provider_identity_hk"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "provider_status",
+            "type": "STRING"
+          },
+          {
+            "name": "amount_minor",
+            "type": "INT"
+          },
+          {
+            "name": "currency",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "subscription_periods",
+        "columns": [
+          {
+            "name": "subscription_hk",
+            "type": "STRING",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "hub_subscription.subscription_hk"
+          },
+          {
+            "name": "period_start",
+            "type": "DATE",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "standard_status",
+            "type": "STRING"
+          },
+          {
+            "name": "mrr",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "source_provider",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "link_provider_subscription.subscription_hk",
+        "to": "hub_subscription.subscription_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_provider_subscription.provider_identity_hk",
+        "to": "hub_provider_identity.provider_identity_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_billing_provider_a.provider_identity_hk",
+        "to": "hub_provider_identity.provider_identity_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_billing_provider_b.provider_identity_hk",
+        "to": "hub_provider_identity.provider_identity_hk",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "subscription_periods.subscription_hk",
+        "to": "hub_subscription.subscription_hk",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Adding a Second Billing Provider to the Vault",
+    "scenario": "## Adding a Second Billing Provider to the Vault\n\nA SaaS company already has a Data Vault with account and subscription hubs and satellites from billing provider A. It now also uses provider B for European customers. B has its own customer and subscription ids, and defines statuses differently from A ('past_due' vs 'overdue').\n\nDashboards reading the `subscription_periods` mart must not change.\n\n### Requirements\n\n- A **provider identity** hub holding A's and B's ids, with the provider code\n- A **link** joining provider identities to the shared subscription hub\n- A **separate satellite** for B's data; A's satellite stays unchanged\n- The `subscription_periods` mart is built by shared rules, with a source column\n\n### Business Questions This Schema Must Support\n\n1. Every provider id of a subscription\n2. The raw status per provider\n3. MRR by provider in the mart\n4. When B's data started loading",
+    "questions": [
+      "Every provider id of a subscription",
+      "The raw status per provider",
+      "MRR by provider in the mart",
+      "When B's data started loading"
+    ],
+    "constraints": [
+      "Do not change A's existing tables or satellites",
+      "Statuses are standardized in the mart, not in the satellites"
+    ],
+    "hints": [
+      "Satellites per source: adding a source adds tables instead of changing them.",
+      "A provider's id is not the business identity: its own hub, linked to the subscription hub.",
+      "Mapping 'past_due'/'overdue' → 'overdue' is a business rule in the business vault or mart."
+    ],
+    "editorial": "## Solution\n\nAdding a source in a Data Vault is **adding**, not changing:\n\n- `hub_provider_identity(provider_identity_hk, provider_code, provider_subscription_id, ...)` holds both A's and B's ids.\n- `link_provider_subscription` joins each provider identity to the shared `hub_subscription` (a subscription can have ids at both while it moves provider).\n- A new `sat_billing_provider_b` sits beside the unchanged `sat_billing_provider_a`, each keeping its source's raw status.\n\nThe `subscription_periods` mart is built with shared rules (status standardization, MRR) and gains `source_provider`; dashboards read the same columns as before.",
+    "alternatives": [
+      {
+        "name": "Merge into A's satellite",
+        "description": "Add a provider column to the existing satellite",
+        "tradeoff": "Fewer tables, but changes a live table and mixes two status definitions"
+      }
+    ],
+    "entities": [
+      "Shared subscription hub",
+      "Provider identity hub",
+      "Provider identity – subscription link",
+      "Provider A satellite (unchanged)",
+      "New provider B satellite",
+      "Subscription period mart, built by shared rules"
+    ],
+    "relationships": [
+      "A subscription may have many provider identities",
+      "The link points at the provider identity",
+      "B's data hangs off B's identities",
+      "The mart is per shared subscription"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not alter A's live satellite or hub",
+      "Do not standardize statuses inside satellites"
+    ],
+    "bonus": ["An account hub and an account–subscription link"]
+  }
+}

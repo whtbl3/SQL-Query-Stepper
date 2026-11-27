@@ -1,0 +1,399 @@
+{
+  "slug": "denorm-dispatch-board",
+  "title": "Bảng điều phối hiện tại và KPI theo giờ",
+  "level": "Medium",
+  "topic": "Denormalization",
+  "domain": "logistics",
+  "summary": "Hai bảng đọc nhanh với hai grain khác nhau: trạng thái hiện tại mỗi đơn, và chỉ số mỗi kho theo từng giờ.",
+  "points": [
+    "Không trộn grain trong một bảng",
+    "Bảng trạng thái hiện tại cập nhật tại chỗ",
+    "Bảng tổng hợp theo giờ chỉ thêm"
+  ],
+  "scenario": "## Bảng điều phối hiện tại và KPI theo giờ\n\nNhân viên điều phối của một công ty giao hàng cần một màn hình cho biết mỗi đơn đang ở đâu, xe nào chở, trễ chưa. Quản lý kho cần biểu đồ số đơn giao, tỷ lệ đúng giờ theo từng giờ của từng kho trong 90 ngày.\n\nCả hai đang đọc từ bảng sự kiện trạng thái hàng trăm triệu dòng.\n\n### Yêu cầu\n\n- **Bảng sự kiện trạng thái** là nguồn (chỉ thêm)\n- **Bảng điều phối**: một dòng mỗi đơn đang mở, ghi đè khi trạng thái đổi\n- **Bảng KPI theo giờ**: một dòng mỗi kho mỗi giờ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Các đơn đang trễ của một kho ngay lúc này\n2. Tỷ lệ giao đúng giờ theo kho và giờ\n3. Lịch sử trạng thái của một đơn\n4. Xe đang chở những đơn nào",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Các đơn đang trễ của một kho ngay lúc này",
+      "concepts": ["dispatch_board.depot_id", "dispatch_board.is_late"]
+    },
+    {
+      "id": "bq2",
+      "text": "Tỷ lệ giao đúng giờ theo kho và giờ",
+      "concepts": [
+        "depot_hourly_kpis.on_time",
+        "depot_hourly_kpis.delivered",
+        "depot_hourly_kpis.hour_start"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Lịch sử trạng thái của một đơn",
+      "concepts": ["status_events.order_id", "status_events.status"]
+    },
+    {
+      "id": "bq4",
+      "text": "Xe đang chở những đơn nào",
+      "concepts": ["dispatch_board.vehicle_id"]
+    }
+  ],
+  "constraints": [
+    "Bảng điều phối chỉ chứa đơn đang mở",
+    "Không có bảng nào trộn dòng đơn với dòng tổng hợp"
+  ],
+  "hints": [
+    "Hai câu hỏi, hai grain, hai bảng.",
+    "Bảng điều phối là trạng thái mới nhất: ghi đè là đúng; lịch sử đã có ở bảng sự kiện."
+  ],
+  "alternatives": [
+    {
+      "name": "Một bảng chung có cột level",
+      "description": "Dòng đơn và dòng tổng hợp chung một bảng",
+      "tradeoff": "Mọi truy vấn phải lọc theo level và tổng dễ bị cộng trùng",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nNguồn sự thật là `status_events` (chỉ thêm). Từ đó dựng hai bảng phục vụ với hai grain:\n\n- `dispatch_board`: một dòng mỗi đơn đang mở, có trạng thái mới nhất, xe, kho, hạn giao, `is_late`. Cập nhật tại chỗ mỗi sự kiện; đơn xong thì xóa khỏi bảng.\n- `depot_hourly_kpis`: một dòng mỗi (kho, giờ) với `delivered`, `on_time`, `failed`. Chỉ thêm khi một giờ kết thúc.\n\nTrộn hai grain vào một bảng là lỗi kinh điển: tổng của bảng sẽ cộng cả dòng chi tiết lẫn dòng tổng hợp.",
+  "rules": {
+    "entities": [
+      {
+        "role": "dispatch_board",
+        "description": "Trạng thái hiện tại của mỗi đơn đang mở",
+        "nameHints": ["board", "current_orders", "order_board", "live_orders"],
+        "columns": ["status", "is_late", "due_at"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "depot_hourly_kpis",
+        "description": "Chỉ số mỗi kho mỗi giờ",
+        "nameHints": ["hourly_kpis", "depot_kpis", "kpi_hourly"],
+        "columns": ["hour_start", "delivered", "on_time"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "status_events",
+        "description": "Sự kiện trạng thái, chỉ thêm",
+        "nameHints": ["order_events", "status_history", "events"],
+        "columns": ["status", "occurred_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "delivery_orders",
+        "description": "Đơn giao hàng",
+        "nameHints": ["orders", "deliveries"],
+        "columns": ["due_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "depots",
+        "description": "Kho",
+        "nameHints": ["depot", "hubs", "warehouses"],
+        "columns": ["depot_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "vehicles",
+        "description": "Xe",
+        "nameHints": ["vehicle", "trucks"],
+        "columns": ["plate"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "dispatch_board",
+        "to": "delivery_orders",
+        "cardinality": "1:1",
+        "description": "Mỗi đơn đang mở có một dòng điều phối"
+      },
+      {
+        "from": "depot_hourly_kpis",
+        "to": "depots",
+        "cardinality": "N:1",
+        "description": "KPI theo kho"
+      },
+      {
+        "from": "status_events",
+        "to": "delivery_orders",
+        "cardinality": "N:1",
+        "description": "Một đơn có nhiều sự kiện"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "mixed_grain",
+        "text": "Không trộn dòng đơn và dòng tổng hợp",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "eta",
+        "text": "Bảng điều phối có thời gian đến dự kiến",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "depots",
+        "columns": [
+          {
+            "name": "depot_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "depot_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "vehicles",
+        "columns": [
+          {
+            "name": "vehicle_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "plate",
+            "type": "STRING"
+          },
+          {
+            "name": "depot_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "depots.depot_id"
+          }
+        ]
+      },
+      {
+        "name": "delivery_orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "depot_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "depots.depot_id"
+          },
+          {
+            "name": "due_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "status_events",
+        "columns": [
+          {
+            "name": "event_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "delivery_orders.order_id"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "vehicle_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "vehicles.vehicle_id"
+          },
+          {
+            "name": "occurred_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "dispatch_board",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "delivery_orders.order_id"
+          },
+          {
+            "name": "depot_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "depots.depot_id"
+          },
+          {
+            "name": "vehicle_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "vehicles.vehicle_id"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "due_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "eta",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "is_late",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "updated_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "depot_hourly_kpis",
+        "columns": [
+          {
+            "name": "depot_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "depots.depot_id"
+          },
+          {
+            "name": "hour_start",
+            "type": "TIMESTAMP",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "delivered",
+            "type": "INT"
+          },
+          {
+            "name": "on_time",
+            "type": "INT"
+          },
+          {
+            "name": "failed",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "vehicles.depot_id",
+        "to": "depots.depot_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "delivery_orders.depot_id",
+        "to": "depots.depot_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "status_events.order_id",
+        "to": "delivery_orders.order_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "status_events.vehicle_id",
+        "to": "vehicles.vehicle_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dispatch_board.order_id",
+        "to": "delivery_orders.order_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dispatch_board.depot_id",
+        "to": "depots.depot_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dispatch_board.vehicle_id",
+        "to": "vehicles.vehicle_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "depot_hourly_kpis.depot_id",
+        "to": "depots.depot_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "A Live Dispatch Board and Hourly KPIs",
+    "scenario": "## A Live Dispatch Board and Hourly KPIs\n\nA delivery company's dispatchers need a screen showing where each order is, which vehicle has it, and whether it is late. Depot managers need charts of deliveries and on-time rate per hour per depot over 90 days.\n\nBoth currently read from a status-event table of hundreds of millions of rows.\n\n### Requirements\n\n- A **status event** table is the source (append-only)\n- A **dispatch board**: one row per open order, overwritten on each status change\n- An **hourly KPI** table: one row per depot per hour\n\n### Business Questions This Schema Must Support\n\n1. A depot's late orders right now\n2. On-time rate by depot and hour\n3. An order's status history\n4. Which orders a vehicle carries",
+    "questions": [
+      "A depot's late orders right now",
+      "On-time rate by depot and hour",
+      "An order's status history",
+      "Which orders a vehicle carries"
+    ],
+    "constraints": [
+      "The board holds open orders only",
+      "No table mixes order rows with aggregate rows"
+    ],
+    "hints": [
+      "Two questions, two grains, two tables.",
+      "The board is the latest state: overwriting is right; the history lives in the event table."
+    ],
+    "editorial": "## Solution\n\nThe source of truth is `status_events` (append-only). Two serving tables with two grains come from it:\n\n- `dispatch_board`: one row per open order with the latest status, vehicle, depot, due time and `is_late`. Updated in place on every event; finished orders are removed.\n- `depot_hourly_kpis`: one row per (depot, hour) with `delivered`, `on_time`, `failed`. Appended when an hour closes.\n\nMixing the two grains in one table is the classic mistake: its totals add detail and aggregate rows together.",
+    "alternatives": [
+      {
+        "name": "One table with a level column",
+        "description": "Order rows and aggregate rows in one table",
+        "tradeoff": "Every query must filter by level and totals get double-counted"
+      }
+    ],
+    "entities": [
+      "Current state of each open order",
+      "Metrics per depot per hour",
+      "Status events, append-only",
+      "Delivery orders",
+      "Depots",
+      "Vehicles"
+    ],
+    "relationships": [
+      "Each open order has one board row",
+      "KPIs are per depot",
+      "An order has many events"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not mix order rows and aggregate rows"
+    ],
+    "bonus": ["The board has an estimated arrival time"]
+  }
+}

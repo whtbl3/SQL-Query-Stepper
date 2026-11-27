@@ -1,0 +1,398 @@
+{
+  "slug": "rel-moderation-targets",
+  "title": "Báo cáo vi phạm nhắm vào nhiều loại đối tượng",
+  "level": "Medium",
+  "topic": "Relationships",
+  "domain": "gaming",
+  "summary": "Một vụ kiểm duyệt có thể nhắm vào người chơi, guild hoặc trận đấu: dùng supertype chung để khóa ngoại vẫn được kiểm tra.",
+  "points": [
+    "Liên kết đa hình có kiểm tra khóa ngoại",
+    "Supertype/subtype",
+    "Giữ danh tính tối thiểu khi đối tượng bị xóa"
+  ],
+  "scenario": "## Báo cáo vi phạm nhắm vào nhiều loại đối tượng\n\nĐội kiểm duyệt của một game nhận báo cáo về người chơi gian lận, guild có tên phản cảm, hay trận đấu bị dàn xếp. Một vụ việc có thể liên quan nhiều đối tượng (hai người chơi và trận đấu của họ).\n\nCách `target_type + target_id` hiện tại không có khóa ngoại: id rác lọt vào, và khi một guild bị xóa thì vụ việc trỏ vào hư không.\n\n### Yêu cầu\n\n- Bảng **supertype** `moderation_targets` có một dòng cho mỗi đối tượng có thể bị báo cáo\n- Người chơi, guild, trận đấu trỏ tới supertype của chúng\n- Bảng nối **vụ việc – đối tượng** có khóa ngoại thật\n- Đối tượng bị xóa vẫn giữ một danh tính tối thiểu để audit\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi vụ việc liên quan một người chơi\n2. Số vụ việc theo loại đối tượng\n3. Vụ việc về đối tượng đã bị xóa\n4. Thời gian xử lý trung bình theo người kiểm duyệt",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Mọi vụ việc liên quan một người chơi",
+      "concepts": ["case_targets.target_id", "players.target_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Số vụ việc theo loại đối tượng",
+      "concepts": ["moderation_targets.target_type"]
+    },
+    {
+      "id": "bq3",
+      "text": "Vụ việc về đối tượng đã bị xóa",
+      "concepts": ["moderation_targets.deleted_at"]
+    },
+    {
+      "id": "bq4",
+      "text": "Thời gian xử lý trung bình theo người kiểm duyệt",
+      "concepts": [
+        "moderation_cases.opened_at",
+        "moderation_cases.closed_at",
+        "moderation_cases.moderator_id"
+      ]
+    }
+  ],
+  "constraints": [
+    "Không dùng cặp target_type/target_id không khóa ngoại",
+    "Một vụ việc có một hoặc nhiều đối tượng"
+  ],
+  "hints": [
+    "Supertype: mỗi player/guild/match có một dòng moderation_targets; khóa chính của chúng đồng thời là khóa ngoại tới đó.",
+    "case_targets(case_id, target_id) giờ trỏ vào một bảng duy nhất, nên khóa ngoại được kiểm tra.",
+    "Xóa mềm: giữ dòng supertype với deleted_at và tên hiển thị cuối cùng."
+  ],
+  "alternatives": [
+    {
+      "name": "Bảng nối theo từng loại",
+      "description": "case_players, case_guilds, case_matches",
+      "tradeoff": "Có khóa ngoại thật, nhưng truy vấn 'mọi đối tượng của vụ việc' phải UNION và thêm loại mới phải thêm bảng",
+      "valid": true
+    },
+    {
+      "name": "Đa hình không khóa ngoại",
+      "description": "target_type + target_id",
+      "tradeoff": "Linh hoạt nhưng không bảo đảm toàn vẹn",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nLiên kết đa hình kiểu `target_type + target_id` không kiểm tra được khóa ngoại. Cách khắc phục là một **supertype**: `moderation_targets(target_id, target_type, display_name, deleted_at)`. `players`, `guilds`, `matches` dùng `target_id` làm khóa chính và cũng là khóa ngoại tới supertype.\n\n`case_targets(case_id, target_id)` trỏ vào một bảng duy nhất, nên database bảo đảm mọi vụ việc nhắm vào thứ có thật. Khi xóa một guild, dòng supertype được giữ với `deleted_at`, nên audit vẫn đọc được tên.",
+  "rules": {
+    "entities": [
+      {
+        "role": "moderation_targets",
+        "description": "Supertype: mọi đối tượng có thể bị báo cáo",
+        "nameHints": ["targets", "reportable_entities", "moderation_target"],
+        "columns": ["target_type", "deleted_at"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "case_targets",
+        "description": "Nối vụ việc với đối tượng",
+        "nameHints": ["case_target", "moderation_case_targets"],
+        "columns": ["case_id", "target_id"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "moderation_cases",
+        "description": "Vụ việc kiểm duyệt",
+        "nameHints": ["cases", "reports", "moderation_case"],
+        "columns": ["opened_at", "status"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "players",
+        "description": "Người chơi (subtype)",
+        "nameHints": ["player", "users"],
+        "columns": ["target_id"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "guilds",
+        "description": "Guild (subtype)",
+        "nameHints": ["guild", "clans", "teams"],
+        "columns": ["target_id"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "matches",
+        "description": "Trận đấu (subtype)",
+        "nameHints": ["match", "games"],
+        "columns": ["target_id"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "case_targets",
+        "to": "moderation_cases",
+        "cardinality": "N:1",
+        "description": "Một vụ việc có nhiều đối tượng"
+      },
+      {
+        "from": "case_targets",
+        "to": "moderation_targets",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng nối trỏ tới một đối tượng có thật"
+      },
+      {
+        "from": "players",
+        "to": "moderation_targets",
+        "cardinality": "1:1",
+        "description": "Người chơi là một loại đối tượng"
+      },
+      {
+        "from": "guilds",
+        "to": "moderation_targets",
+        "cardinality": "1:1",
+        "description": "Guild là một loại đối tượng"
+      },
+      {
+        "from": "matches",
+        "to": "moderation_targets",
+        "cardinality": "1:1",
+        "description": "Trận đấu là một loại đối tượng"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "type_id_pair",
+        "text": "Không dùng target_type + target_id không khóa ngoại",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "moderator_table",
+        "text": "Có bảng người kiểm duyệt",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "moderation_targets",
+        "columns": [
+          {
+            "name": "target_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "target_type",
+            "type": "STRING"
+          },
+          {
+            "name": "display_name",
+            "type": "STRING"
+          },
+          {
+            "name": "deleted_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "players",
+        "columns": [
+          {
+            "name": "target_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "moderation_targets.target_id"
+          },
+          {
+            "name": "player_handle",
+            "type": "STRING"
+          },
+          {
+            "name": "level",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "guilds",
+        "columns": [
+          {
+            "name": "target_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "moderation_targets.target_id"
+          },
+          {
+            "name": "guild_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "matches",
+        "columns": [
+          {
+            "name": "target_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "moderation_targets.target_id"
+          },
+          {
+            "name": "played_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "mode",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "moderators",
+        "columns": [
+          {
+            "name": "moderator_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "moderation_cases",
+        "columns": [
+          {
+            "name": "case_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "moderator_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "moderators.moderator_id"
+          },
+          {
+            "name": "reason",
+            "type": "STRING"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "opened_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "closed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "case_targets",
+        "columns": [
+          {
+            "name": "case_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "moderation_cases.case_id"
+          },
+          {
+            "name": "target_id",
+            "type": "INT",
+            "isPrimaryKey": true,
+            "isForeignKey": true,
+            "references": "moderation_targets.target_id"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "players.target_id",
+        "to": "moderation_targets.target_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "guilds.target_id",
+        "to": "moderation_targets.target_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "matches.target_id",
+        "to": "moderation_targets.target_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "moderation_cases.moderator_id",
+        "to": "moderators.moderator_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "case_targets.case_id",
+        "to": "moderation_cases.case_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "case_targets.target_id",
+        "to": "moderation_targets.target_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Moderation Cases with Many Target Types",
+    "scenario": "## Moderation Cases with Many Target Types\n\nA game's moderation team gets reports about cheating players, guilds with offensive names, or fixed matches. One case may involve several targets (two players and their match).\n\nThe current `target_type + target_id` design has no foreign key: garbage ids get in, and when a guild is deleted, its cases point at nothing.\n\n### Requirements\n\n- A **supertype** table `moderation_targets` with one row per reportable object\n- Players, guilds and matches point at their supertype row\n- A **case–target** junction with real foreign keys\n- Deleted objects keep a minimal identity for audit\n\n### Business Questions This Schema Must Support\n\n1. Every case involving a player\n2. Cases by target type\n3. Cases about deleted objects\n4. Average handling time by moderator",
+    "questions": [
+      "Every case involving a player",
+      "Cases by target type",
+      "Cases about deleted objects",
+      "Average handling time by moderator"
+    ],
+    "constraints": [
+      "No target_type/target_id pair without a foreign key",
+      "A case has one or more targets"
+    ],
+    "hints": [
+      "Supertype: every player/guild/match has a moderation_targets row; their primary key is also a foreign key to it.",
+      "case_targets(case_id, target_id) now points at one table, so the foreign key is enforced.",
+      "Soft delete: keep the supertype row with deleted_at and the last display name."
+    ],
+    "editorial": "## Solution\n\nA `target_type + target_id` polymorphic link cannot enforce a foreign key. The fix is a **supertype**: `moderation_targets(target_id, target_type, display_name, deleted_at)`. `players`, `guilds` and `matches` use `target_id` as their primary key, which is also a foreign key to the supertype.\n\n`case_targets(case_id, target_id)` points at a single table, so the database guarantees every case targets something real. When a guild is deleted, its supertype row stays with `deleted_at`, so the audit can still read its name.",
+    "alternatives": [
+      {
+        "name": "One junction per type",
+        "description": "case_players, case_guilds, case_matches",
+        "tradeoff": "Real foreign keys, but 'all targets of a case' needs a UNION and a new type needs a new table"
+      },
+      {
+        "name": "Polymorphic without foreign keys",
+        "description": "target_type + target_id",
+        "tradeoff": "Flexible but without integrity"
+      }
+    ],
+    "entities": [
+      "Supertype: every reportable object",
+      "Links cases to targets",
+      "Moderation cases",
+      "Players (subtype)",
+      "Guilds (subtype)",
+      "Matches (subtype)"
+    ],
+    "relationships": [
+      "A case has many targets",
+      "Each link points at a real target",
+      "A player is a kind of target",
+      "A guild is a kind of target",
+      "A match is a kind of target"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "No target_type + target_id without a foreign key"
+    ],
+    "bonus": ["A moderators table"]
+  }
+}

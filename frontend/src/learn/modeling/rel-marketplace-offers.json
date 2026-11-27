@@ -1,0 +1,328 @@
+{
+  "slug": "rel-marketplace-offers",
+  "title": "Nhiều người bán cùng một sản phẩm",
+  "level": "Easy",
+  "topic": "Relationships",
+  "domain": "marketplace",
+  "summary": "Tách danh tính sản phẩm khỏi lời chào bán của từng người bán: giá, tồn kho và mã riêng nằm trên offer.",
+  "points": [
+    "Thực thể kết hợp (associative entity) có thuộc tính riêng",
+    "Một sản phẩm, nhiều offer",
+    "Lịch sử giá theo offer"
+  ],
+  "scenario": "## Nhiều người bán cùng một sản phẩm\n\nMột sàn thương mại điện tử có một danh mục sản phẩm chung (\"Tai nghe X200, màu đen\"). Nhiều người bán cùng bán sản phẩm đó với giá khác nhau, số lượng tồn khác nhau và mã SKU riêng của họ.\n\nHiện tại giá và tồn kho nằm trên bảng sản phẩm, nên mỗi lần có người bán mới, nhóm vận hành lại tạo một sản phẩm trùng.\n\n### Yêu cầu\n\n- Bảng **sản phẩm** chỉ giữ danh tính và mô tả chung\n- Bảng **offer** nối người bán với sản phẩm, có giá, tồn kho và SKU của người bán\n- Giữ **lịch sử giá** của từng offer\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Giá thấp nhất hiện có của một sản phẩm\n2. Mọi sản phẩm một người bán đang bán\n3. Giá của một offer thay đổi thế nào theo thời gian\n4. Sản phẩm hết hàng ở mọi người bán",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Giá thấp nhất hiện có của một sản phẩm",
+      "concepts": ["offers.product_id", "offers.price"]
+    },
+    {
+      "id": "bq2",
+      "text": "Mọi sản phẩm một người bán đang bán",
+      "concepts": ["offers.seller_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Giá của một offer thay đổi thế nào theo thời gian",
+      "concepts": ["offer_prices.offer_id", "offer_prices.valid_from"]
+    },
+    {
+      "id": "bq4",
+      "text": "Sản phẩm hết hàng ở mọi người bán",
+      "concepts": ["offers.stock_qty"]
+    }
+  ],
+  "constraints": [
+    "Một sản phẩm có nhiều offer; một người bán có nhiều offer",
+    "Một người bán chỉ có một offer cho mỗi sản phẩm",
+    "SKU là mã của người bán, không phải của sàn"
+  ],
+  "hints": [
+    "Giá thuộc về cặp (người bán, sản phẩm), không thuộc về sản phẩm.",
+    "Bảng nối có thuộc tính riêng thì đặt cho nó một tên nghiệp vụ: offer.",
+    "Ràng buộc unique (seller_id, product_id) chặn offer trùng."
+  ],
+  "alternatives": [
+    {
+      "name": "Giá trên sản phẩm",
+      "description": "Mỗi người bán một bản sao sản phẩm",
+      "tradeoff": "Danh mục phình ra, tìm kiếm trả kết quả trùng, không so được giá",
+      "valid": false
+    },
+    {
+      "name": "Bảng nối không thuộc tính + bảng giá riêng",
+      "description": "seller_products chỉ có hai khóa; giá ở bảng khác",
+      "tradeoff": "Chạy được nhưng thêm một bước join cho thông tin luôn đi cùng nhau",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nĐây là quan hệ nhiều–nhiều giữa `sellers` và `products`, nhưng bảng nối có dữ liệu riêng (giá, tồn kho, SKU, trạng thái). Bảng nối như vậy là một **thực thể kết hợp**: `offers`.\n\n### Lịch sử giá\n\n`offers.price` là giá hiện tại để đọc nhanh; `offer_prices(offer_id, price, valid_from, valid_to)` giữ mọi lần đổi giá để phân tích.\n\n### Khóa\n\n`offers` có khóa riêng `offer_id` (các bảng khác như đơn hàng sẽ trỏ vào nó) và ràng buộc unique (seller_id, product_id).",
+  "rules": {
+    "entities": [
+      {
+        "role": "offers",
+        "description": "Lời chào bán: người bán × sản phẩm, có giá và tồn kho",
+        "nameHints": ["offer", "listings", "seller_products", "product_offers"],
+        "columns": ["price", "stock_qty", "seller_sku"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "products",
+        "description": "Danh tính sản phẩm chung",
+        "nameHints": ["product", "catalog_products", "items"],
+        "columns": ["product_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "sellers",
+        "description": "Người bán",
+        "nameHints": ["seller", "merchants", "vendors", "shops"],
+        "columns": ["seller_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "offer_prices",
+        "description": "Lịch sử giá theo offer",
+        "nameHints": ["offer_price_history", "price_history", "prices"],
+        "columns": ["price", "valid_from"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "offers",
+        "to": "products",
+        "cardinality": "N:1",
+        "description": "Một sản phẩm có nhiều offer"
+      },
+      {
+        "from": "offers",
+        "to": "sellers",
+        "cardinality": "N:1",
+        "description": "Một người bán có nhiều offer"
+      },
+      {
+        "from": "offer_prices",
+        "to": "offers",
+        "cardinality": "N:1",
+        "description": "Một offer có nhiều mức giá theo thời gian"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "price_on_product",
+        "text": "Giá và tồn kho không nằm trên bảng sản phẩm",
+        "severity": "error"
+      },
+      {
+        "id": "duplicate_products",
+        "text": "Không tạo một sản phẩm mới cho mỗi người bán",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "unique_offer",
+        "text": "Unique (seller_id, product_id) trên offers",
+        "points": 5
+      },
+      {
+        "id": "condition",
+        "text": "Offer có tình trạng hàng (mới, đã qua sử dụng)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "sellers",
+        "columns": [
+          {
+            "name": "seller_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "seller_name",
+            "type": "STRING"
+          },
+          {
+            "name": "joined_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "products",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_name",
+            "type": "STRING"
+          },
+          {
+            "name": "brand",
+            "type": "STRING"
+          },
+          {
+            "name": "category",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "offers",
+        "columns": [
+          {
+            "name": "offer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "seller_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "sellers.seller_id"
+          },
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "products.product_id"
+          },
+          {
+            "name": "seller_sku",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "INT"
+          },
+          {
+            "name": "stock_qty",
+            "type": "INT"
+          },
+          {
+            "name": "condition",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "offer_prices",
+        "columns": [
+          {
+            "name": "offer_price_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "offer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "offers.offer_id"
+          },
+          {
+            "name": "price",
+            "type": "INT"
+          },
+          {
+            "name": "valid_from",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "valid_to",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "offers.seller_id",
+        "to": "sellers.seller_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "offers.product_id",
+        "to": "products.product_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "offer_prices.offer_id",
+        "to": "offers.offer_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Many Sellers, One Product",
+    "scenario": "## Many Sellers, One Product\n\nA marketplace has one shared product catalog (\"X200 headphones, black\"). Many sellers sell that product at different prices, with different stock and their own SKUs.\n\nToday price and stock sit on the product table, so every new seller makes the operations team create a duplicate product.\n\n### Requirements\n\n- A **products** table holding only identity and shared description\n- An **offers** table linking a seller to a product, with price, stock and the seller's SKU\n- Keep each offer's **price history**\n\n### Business Questions This Schema Must Support\n\n1. The lowest current price of a product\n2. Every product a seller offers\n3. How an offer's price changed over time\n4. Products out of stock at every seller",
+    "questions": [
+      "The lowest current price of a product",
+      "Every product a seller offers",
+      "How an offer's price changed over time",
+      "Products out of stock at every seller"
+    ],
+    "constraints": [
+      "One product has many offers; one seller has many offers",
+      "A seller has at most one offer per product",
+      "The SKU is the seller's code, not the marketplace's"
+    ],
+    "hints": [
+      "Price belongs to the (seller, product) pair, not to the product.",
+      "A junction with its own attributes deserves a business name: offer.",
+      "A unique constraint on (seller_id, product_id) blocks duplicate offers."
+    ],
+    "editorial": "## Solution\n\nThis is a many-to-many between `sellers` and `products`, but the junction has data of its own (price, stock, SKU, status). Such a junction is an **associative entity**: `offers`.\n\n### Price history\n\n`offers.price` is the current price for fast reads; `offer_prices(offer_id, price, valid_from, valid_to)` keeps every change for analysis.\n\n### Keys\n\n`offers` has its own `offer_id` (other tables, such as orders, will point at it) and a unique constraint on (seller_id, product_id).",
+    "alternatives": [
+      {
+        "name": "Price on the product",
+        "description": "One product copy per seller",
+        "tradeoff": "The catalog bloats, search returns duplicates, prices cannot be compared"
+      },
+      {
+        "name": "Plain junction + separate price table",
+        "description": "seller_products with only the two keys; price elsewhere",
+        "tradeoff": "Works, but adds a join for information that always travels together"
+      }
+    ],
+    "entities": [
+      "Offer: seller × product, with price and stock",
+      "Shared product identity",
+      "Sellers",
+      "Price history per offer"
+    ],
+    "relationships": [
+      "A product has many offers",
+      "A seller has many offers",
+      "An offer has many prices over time"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Price and stock are not on the products table",
+      "No new product per seller"
+    ],
+    "bonus": [
+      "Unique (seller_id, product_id) on offers",
+      "Offers carry an item condition (new, used)"
+    ]
+  }
+}

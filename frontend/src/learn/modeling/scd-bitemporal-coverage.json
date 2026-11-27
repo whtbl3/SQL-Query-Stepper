@@ -1,0 +1,360 @@
+{
+  "slug": "scd-bitemporal-coverage",
+  "title": "Quyền lợi bảo hiểm theo hai trục thời gian",
+  "level": "Hard",
+  "topic": "Temporal",
+  "domain": "healthcare",
+  "summary": "Tách thời gian hiệu lực nghiệp vụ khỏi thời gian hệ thống ghi nhận, để trả lời cả 'thực ra có được bảo hiểm không' và 'lúc xử lý hệ thống tin gì'.",
+  "points": [
+    "Valid time và transaction time",
+    "Sửa hồi tố không mất điều đã biết trước đó",
+    "Truy vấn 'as of' trên hai trục"
+  ],
+  "scenario": "## Quyền lợi bảo hiểm theo hai trục thời gian\n\nMột công ty bảo hiểm sức khỏe nhận hồ sơ quyền lợi từ chủ doanh nghiệp. Ngày 10/03 công ty nhận được thông tin rằng nhân viên A đã nghỉ việc từ 01/02, nên quyền lợi của A kết thúc từ 01/02.\n\nMột yêu cầu bồi thường ngày 15/02 của A đã được duyệt hôm 20/02. Kiểm toán muốn biết: theo dữ liệu đúng hiện nay A có được bảo hiểm ngày 15/02 không, và vào hôm 20/02 hệ thống đã tin điều gì.\n\n### Yêu cầu\n\n- Bảng **khẳng định quyền lợi** có `valid_from`/`valid_to` (nghiệp vụ) và `recorded_from`/`recorded_to` (hệ thống)\n- Sửa đổi không ghi đè: đóng `recorded_to` của dòng cũ, thêm dòng mới\n- Mỗi sửa đổi trỏ tới **nguồn sửa** (file, người gửi)\n- **Yêu cầu bồi thường** ghi thời điểm xử lý\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Thành viên có được bảo hiểm ở ngày dịch vụ theo dữ liệu hiện tại\n2. Hệ thống tin gì vào thời điểm xử lý một yêu cầu\n3. Yêu cầu nào được duyệt dựa trên thông tin sau đó bị sửa\n4. Ai gửi sửa đổi và khi nào",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Thành viên có được bảo hiểm ở ngày dịch vụ theo dữ liệu hiện tại",
+      "concepts": [
+        "coverage_assertions.valid_from",
+        "coverage_assertions.valid_to",
+        "coverage_assertions.recorded_to"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Hệ thống tin gì vào thời điểm xử lý một yêu cầu",
+      "concepts": ["coverage_assertions.recorded_from", "claims.processed_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Yêu cầu nào được duyệt dựa trên thông tin sau đó bị sửa",
+      "concepts": ["claims.service_date", "coverage_assertions.source_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Ai gửi sửa đổi và khi nào",
+      "concepts": ["source_corrections.received_at", "source_corrections.sender"]
+    }
+  ],
+  "constraints": [
+    "Không dòng nào bị xóa hay sửa giá trị nghiệp vụ",
+    "recorded_to NULL nghĩa là đang được tin"
+  ],
+  "hints": [
+    "Valid time: sự thật đúng trong thế giới thực khi nào. Transaction time: hệ thống biết điều đó khi nào.",
+    "'Hiện tại tin gì': recorded_to IS NULL. 'Hôm 20/02 tin gì': recorded_from <= '20/02' < COALESCE(recorded_to, ∞).",
+    "Một sửa đổi hồi tố tạo dòng mới với valid_to = 01/02 và recorded_from = 10/03."
+  ],
+  "alternatives": [
+    {
+      "name": "Chỉ valid time (SCD loại 2)",
+      "description": "Ghi đè khoảng hiệu lực khi có sửa",
+      "tradeoff": "Trả lời được 'thực ra thế nào' nhưng mất 'đã từng tin gì': kiểm toán không giải thích được quyết định cũ",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\n`coverage_assertions(assertion_id, member_id, policy_id, valid_from, valid_to, recorded_from, recorded_to, source_id)` là bảng **bitemporal**.\n\n### Ví dụ\n\n- Dòng 1: valid [01/01, ∞), recorded [05/01, 10/03).\n- Ngày 10/03: đóng dòng 1 (`recorded_to = 10/03`), thêm dòng 2: valid [01/01, 01/02), recorded [10/03, ∞).\n\n'Hiện nay A có được bảo hiểm ngày 15/02?' → lọc `recorded_to IS NULL` → dòng 2 → không. 'Hôm 20/02 hệ thống tin gì?' → lọc recorded chứa 20/02 → dòng 1 → có. Cả hai câu trả lời đều đúng, và yêu cầu bồi thường được duyệt là hợp lý với điều đã biết lúc đó.",
+  "rules": {
+    "entities": [
+      {
+        "role": "coverage_assertions",
+        "description": "Khẳng định quyền lợi với hai trục thời gian",
+        "nameHints": ["coverage", "coverage_history", "coverages", "coverage_versions"],
+        "columns": ["valid_from", "valid_to", "recorded_from", "recorded_to"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "claims",
+        "description": "Yêu cầu bồi thường",
+        "nameHints": ["claim"],
+        "columns": ["service_date", "processed_at"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "members",
+        "description": "Thành viên được bảo hiểm",
+        "nameHints": ["member", "insureds", "people"],
+        "columns": ["full_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "policies",
+        "description": "Hợp đồng bảo hiểm",
+        "nameHints": ["policy", "plans"],
+        "columns": ["policy_number"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "source_corrections",
+        "description": "Nguồn của mỗi lần ghi nhận",
+        "nameHints": ["sources", "corrections", "source_files"],
+        "columns": ["received_at", "sender"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "coverage_assertions",
+        "to": "members",
+        "cardinality": "N:1",
+        "description": "Một thành viên có nhiều khẳng định"
+      },
+      {
+        "from": "coverage_assertions",
+        "to": "policies",
+        "cardinality": "N:1",
+        "description": "Khẳng định thuộc một hợp đồng"
+      },
+      {
+        "from": "coverage_assertions",
+        "to": "source_corrections",
+        "cardinality": "N:1",
+        "description": "Mỗi khẳng định đến từ một nguồn"
+      },
+      {
+        "from": "claims",
+        "to": "members",
+        "cardinality": "N:1",
+        "description": "Yêu cầu của một thành viên"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "overwrite_validity",
+        "text": "Không ghi đè khoảng hiệu lực khi có sửa đổi",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "claim_assertion",
+        "text": "Yêu cầu bồi thường ghi khẳng định đã dùng khi duyệt",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "members",
+        "columns": [
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "employer",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "policies",
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "policy_number",
+            "type": "STRING"
+          },
+          {
+            "name": "product",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "source_corrections",
+        "columns": [
+          {
+            "name": "source_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "sender",
+            "type": "STRING"
+          },
+          {
+            "name": "file_name",
+            "type": "STRING"
+          },
+          {
+            "name": "received_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "coverage_assertions",
+        "columns": [
+          {
+            "name": "assertion_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "members.member_id"
+          },
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "policies.policy_id"
+          },
+          {
+            "name": "source_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "source_corrections.source_id"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          },
+          {
+            "name": "recorded_from",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "recorded_to",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "claims",
+        "columns": [
+          {
+            "name": "claim_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "member_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "members.member_id"
+          },
+          {
+            "name": "service_date",
+            "type": "DATE"
+          },
+          {
+            "name": "processed_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "decision",
+            "type": "STRING"
+          },
+          {
+            "name": "assertion_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "coverage_assertions.assertion_id"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "coverage_assertions.member_id",
+        "to": "members.member_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "coverage_assertions.policy_id",
+        "to": "policies.policy_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "coverage_assertions.source_id",
+        "to": "source_corrections.source_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claims.member_id",
+        "to": "members.member_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "claims.assertion_id",
+        "to": "coverage_assertions.assertion_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Insurance Coverage on Two Time Axes",
+    "scenario": "## Insurance Coverage on Two Time Axes\n\nA health insurer receives coverage data from employers. On 10 March it learns that employee A left on 1 February, so A's coverage ended on 1 February.\n\nA claim from 15 February had already been approved on 20 February. Auditors want to know: according to today's corrected data, was A covered on 15 February, and what did the system believe on 20 February?\n\n### Requirements\n\n- A **coverage assertion** table with `valid_from`/`valid_to` (business) and `recorded_from`/`recorded_to` (system)\n- Corrections do not overwrite: close the old row's `recorded_to`, add a new row\n- Each correction points at its **source correction** (file, sender)\n- **Claims** record when they were processed\n\n### Business Questions This Schema Must Support\n\n1. Was the member covered on the service date per current data\n2. What the system believed when a claim was processed\n3. Claims approved on information later corrected\n4. Who sent a correction and when",
+    "questions": [
+      "Was the member covered on the service date per current data",
+      "What the system believed when a claim was processed",
+      "Claims approved on information later corrected",
+      "Who sent a correction and when"
+    ],
+    "constraints": [
+      "No row is deleted or has its business values edited",
+      "recorded_to NULL means currently believed"
+    ],
+    "hints": [
+      "Valid time: when a fact is true in the world. Transaction time: when the system knew it.",
+      "'What is believed now': recorded_to IS NULL. 'What was believed on 20 Feb': recorded_from <= '20 Feb' < COALESCE(recorded_to, ∞).",
+      "A retroactive correction creates a new row with valid_to = 1 Feb and recorded_from = 10 Mar."
+    ],
+    "editorial": "## Solution\n\n`coverage_assertions(assertion_id, member_id, policy_id, valid_from, valid_to, recorded_from, recorded_to, source_id)` is a **bitemporal** table.\n\n### Example\n\n- Row 1: valid [1 Jan, ∞), recorded [5 Jan, 10 Mar).\n- On 10 March: close row 1 (`recorded_to = 10 Mar`) and add row 2: valid [1 Jan, 1 Feb), recorded [10 Mar, ∞).\n\n'Was A covered on 15 Feb, per today?' → filter `recorded_to IS NULL` → row 2 → no. 'What did the system believe on 20 Feb?' → filter recorded ranges containing 20 Feb → row 1 → yes. Both answers are right, and the approved claim was reasonable given what was known then.",
+    "alternatives": [
+      {
+        "name": "Valid time only (SCD type 2)",
+        "description": "Overwrite the validity range on a correction",
+        "tradeoff": "Answers 'what was true' but loses 'what was believed': the audit cannot explain past decisions"
+      }
+    ],
+    "entities": [
+      "Coverage assertions on two time axes",
+      "Claims",
+      "Insured members",
+      "Policies",
+      "The source of each recording"
+    ],
+    "relationships": [
+      "A member has many assertions",
+      "An assertion is under one policy",
+      "Each assertion comes from one source",
+      "A claim is for one member"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not overwrite validity ranges on corrections"
+    ],
+    "bonus": ["Claims record the assertion used when approved"]
+  }
+}

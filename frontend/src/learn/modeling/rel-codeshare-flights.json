@@ -1,0 +1,371 @@
+{
+  "slug": "rel-codeshare-flights",
+  "title": "Chuyến bay liên danh không bị đếm trùng",
+  "level": "Medium",
+  "topic": "Relationships",
+  "domain": "airlines",
+  "summary": "Một chuyến khai thác thực, nhiều số hiệu bán vé: tách dịch vụ khai thác khỏi các số hiệu marketing có ngày hiệu lực.",
+  "points": [
+    "Thực thể chính và các alias",
+    "Đếm chuyến bay và hành khách đúng một lần",
+    "Thỏa thuận có ngày hiệu lực"
+  ],
+  "scenario": "## Chuyến bay liên danh không bị đếm trùng\n\nChuyến VN123 HAN → SGN do Vietnam Airlines khai thác, nhưng cũng được bán dưới số hiệu JL5123 và AF9123. Hành khách mua vé với bất kỳ số hiệu nào, nhưng chỉ có một tàu bay cất cánh.\n\nBáo cáo đang đếm ba chuyến và chia hành khách vào ba nơi.\n\n### Yêu cầu\n\n- **Dịch vụ khai thác** (hãng khai thác, số hiệu khai thác)\n- **Số hiệu marketing** trỏ tới dịch vụ khai thác, có ngày hiệu lực theo **thỏa thuận liên danh**\n- **Chuyến bay thực tế** theo ngày gắn với dịch vụ khai thác; vé ghi số hiệu đã bán\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Số chuyến cất cánh thực tế mỗi ngày\n2. Hành khách của một chuyến, bất kể số hiệu đã mua\n3. Doanh thu theo hãng marketing\n4. Thỏa thuận liên danh nào hiệu lực vào một ngày",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Số chuyến cất cánh thực tế mỗi ngày",
+      "concepts": ["flight_occurrences.departure_date", "flight_occurrences.operating_service_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Hành khách của một chuyến, bất kể số hiệu đã mua",
+      "concepts": ["tickets.occurrence_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Doanh thu theo hãng marketing",
+      "concepts": ["tickets.marketing_service_id", "marketing_services.carrier_code"]
+    },
+    {
+      "id": "bq4",
+      "text": "Thỏa thuận liên danh nào hiệu lực vào một ngày",
+      "concepts": ["codeshare_agreements.valid_from", "codeshare_agreements.valid_to"]
+    }
+  ],
+  "constraints": [
+    "Một chuyến thực tế chỉ là một dòng",
+    "Số hiệu marketing có thể đổi theo thời gian"
+  ],
+  "hints": [
+    "Đếm chuyến trên flight_occurrences, không trên số hiệu.",
+    "Vé trỏ tới chuyến thực tế và lưu số hiệu marketing đã bán."
+  ],
+  "alternatives": [
+    {
+      "name": "Mỗi số hiệu là một chuyến",
+      "description": "Ba dòng cho VN123, JL5123, AF9123",
+      "tradeoff": "Sai số chuyến, sai tải trọng, sai số hành khách mỗi tàu bay",
+      "valid": false
+    }
+  ],
+  "editorial": "## Lời giải\n\nTách **danh tính khai thác** khỏi **tên bán hàng**. `operating_services` là chuyến bay theo lịch do một hãng khai thác; `marketing_services` là các số hiệu bán vé, mỗi số hiệu trỏ tới một dịch vụ khai thác và thuộc một `codeshare_agreements` có `valid_from`/`valid_to`.\n\n`flight_occurrences` (một dòng mỗi lần cất cánh) gắn với dịch vụ khai thác, nên số chuyến luôn đúng. `tickets` trỏ tới occurrence và ghi `marketing_service_id` đã bán, nên doanh thu theo hãng marketing vẫn tính được mà không nhân đôi hành khách.",
+  "rules": {
+    "entities": [
+      {
+        "role": "operating_services",
+        "description": "Dịch vụ do hãng khai thác vận hành",
+        "nameHints": ["operating_service", "operated_flights", "services"],
+        "columns": ["flight_number"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "marketing_services",
+        "description": "Số hiệu marketing trỏ tới dịch vụ khai thác",
+        "nameHints": ["marketing_service", "codeshare_numbers", "marketing_flights"],
+        "columns": ["carrier_code", "flight_number"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "codeshare_agreements",
+        "description": "Thỏa thuận liên danh có ngày hiệu lực",
+        "nameHints": ["agreements", "codeshares"],
+        "columns": ["valid_from", "valid_to"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "flight_occurrences",
+        "description": "Một lần cất cánh thực tế",
+        "nameHints": ["occurrences", "flight_instances", "departures"],
+        "columns": ["departure_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "tickets",
+        "description": "Vé, trỏ tới chuyến thực tế và số hiệu đã bán",
+        "nameHints": ["ticket", "bookings", "coupons"],
+        "columns": ["fare"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "marketing_services",
+        "to": "operating_services",
+        "cardinality": "N:1",
+        "description": "Nhiều số hiệu bán cho một dịch vụ khai thác"
+      },
+      {
+        "from": "marketing_services",
+        "to": "codeshare_agreements",
+        "cardinality": "N:1",
+        "description": "Mỗi số hiệu thuộc một thỏa thuận"
+      },
+      {
+        "from": "flight_occurrences",
+        "to": "operating_services",
+        "cardinality": "N:1",
+        "description": "Chuyến thực tế của một dịch vụ khai thác"
+      },
+      {
+        "from": "tickets",
+        "to": "flight_occurrences",
+        "cardinality": "N:1",
+        "description": "Vé cho một chuyến thực tế"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "count_by_number",
+        "text": "Không coi mỗi số hiệu là một chuyến bay",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "airlines_table",
+        "text": "Có bảng hãng bay cho hãng khai thác và hãng marketing",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "airlines",
+        "columns": [
+          {
+            "name": "carrier_code",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "airline_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "operating_services",
+        "columns": [
+          {
+            "name": "operating_service_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "carrier_code",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "airlines.carrier_code"
+          },
+          {
+            "name": "flight_number",
+            "type": "STRING"
+          },
+          {
+            "name": "origin",
+            "type": "STRING"
+          },
+          {
+            "name": "destination",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "codeshare_agreements",
+        "columns": [
+          {
+            "name": "agreement_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "partner_code",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "airlines.carrier_code"
+          },
+          {
+            "name": "valid_from",
+            "type": "DATE"
+          },
+          {
+            "name": "valid_to",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "marketing_services",
+        "columns": [
+          {
+            "name": "marketing_service_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "operating_service_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "operating_services.operating_service_id"
+          },
+          {
+            "name": "agreement_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "codeshare_agreements.agreement_id"
+          },
+          {
+            "name": "carrier_code",
+            "type": "STRING"
+          },
+          {
+            "name": "flight_number",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "flight_occurrences",
+        "columns": [
+          {
+            "name": "occurrence_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "operating_service_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "operating_services.operating_service_id"
+          },
+          {
+            "name": "departure_date",
+            "type": "DATE"
+          },
+          {
+            "name": "aircraft_registration",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "tickets",
+        "columns": [
+          {
+            "name": "ticket_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "occurrence_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "flight_occurrences.occurrence_id"
+          },
+          {
+            "name": "marketing_service_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "marketing_services.marketing_service_id"
+          },
+          {
+            "name": "fare",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "operating_services.carrier_code",
+        "to": "airlines.carrier_code",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "codeshare_agreements.partner_code",
+        "to": "airlines.carrier_code",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "marketing_services.operating_service_id",
+        "to": "operating_services.operating_service_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "marketing_services.agreement_id",
+        "to": "codeshare_agreements.agreement_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "flight_occurrences.operating_service_id",
+        "to": "operating_services.operating_service_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "tickets.occurrence_id",
+        "to": "flight_occurrences.occurrence_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "tickets.marketing_service_id",
+        "to": "marketing_services.marketing_service_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Codeshares Without Double Counting",
+    "scenario": "## Codeshares Without Double Counting\n\nFlight VN123 HAN → SGN is operated by Vietnam Airlines but also sold as JL5123 and AF9123. Passengers buy under any of those numbers, yet only one aircraft takes off.\n\nReports currently count three flights and spread passengers over three places.\n\n### Requirements\n\n- An **operating service** (operating carrier and number)\n- **Marketing numbers** pointing at the operating service, dated by a **codeshare agreement**\n- **Flight occurrences** by date tied to the operating service; tickets record the number sold\n\n### Business Questions This Schema Must Support\n\n1. Actual departures per day\n2. Passengers of a flight whatever number they bought\n3. Revenue by marketing carrier\n4. Which codeshare agreements were in force on a date",
+    "questions": [
+      "Actual departures per day",
+      "Passengers of a flight whatever number they bought",
+      "Revenue by marketing carrier",
+      "Which codeshare agreements were in force on a date"
+    ],
+    "constraints": ["One physical flight is one row", "Marketing numbers can change over time"],
+    "hints": [
+      "Count flights on flight_occurrences, not on flight numbers.",
+      "A ticket points at the occurrence and records the marketing number sold."
+    ],
+    "editorial": "## Solution\n\nSeparate the **operating identity** from the **selling names**. `operating_services` is the scheduled flight run by one carrier; `marketing_services` are the numbers sold, each pointing at an operating service and belonging to a `codeshare_agreements` row with `valid_from`/`valid_to`.\n\n`flight_occurrences` (one row per departure) hangs off the operating service, so flight counts are always right. `tickets` point at the occurrence and record the `marketing_service_id` sold, so revenue by marketing carrier works without double-counting passengers.",
+    "alternatives": [
+      {
+        "name": "Every number is a flight",
+        "description": "Three rows for VN123, JL5123, AF9123",
+        "tradeoff": "Wrong flight counts, wrong loads, wrong passengers per aircraft"
+      }
+    ],
+    "entities": [
+      "The service run by the operating carrier",
+      "Marketing numbers pointing at the operating service",
+      "Dated codeshare agreements",
+      "One actual departure",
+      "Tickets, pointing at the occurrence and the number sold"
+    ],
+    "relationships": [
+      "Many sold numbers for one operating service",
+      "Each number belongs to one agreement",
+      "Occurrences of one operating service",
+      "A ticket is for one occurrence"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Do not treat every number as a flight"
+    ],
+    "bonus": ["An airlines table for operating and marketing carriers"]
+  }
+}

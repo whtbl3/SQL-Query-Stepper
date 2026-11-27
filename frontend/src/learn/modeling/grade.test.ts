@@ -13,9 +13,9 @@ const files = import.meta.glob<ModelingExercise>("./*.json", { eager: true, impo
 const exercises = Object.values(files);
 
 describe("Data Modeling content (spec 052)", () => {
-  it("has one file for every library card, 43 in all", () => {
+  it("has one file for every library card, 66 in all", () => {
     const slugs = data.modeling.map((card) => card.slug).sort();
-    expect(slugs).toHaveLength(43);
+    expect(slugs).toHaveLength(66);
     expect(exercises.map((e) => e.slug).sort()).toEqual(slugs);
   });
 

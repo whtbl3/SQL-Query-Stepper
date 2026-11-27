@@ -1,0 +1,295 @@
+{
+  "slug": "scd-driver-versions",
+  "title": "Tài xế đổi thành phố và hạng dịch vụ",
+  "level": "Medium",
+  "topic": "Temporal",
+  "domain": "ride-sharing",
+  "summary": "SCD loại 2 cho tài xế: mỗi chuyến gắn với phiên bản tài xế đang hiệu lực lúc chạy, nhưng vẫn xem được theo tài xế hiện tại.",
+  "points": [
+    "Surrogate key theo phiên bản",
+    "Fact trỏ vào phiên bản đúng thời điểm",
+    "Khóa nghiệp vụ để xem theo hiện tại"
+  ],
+  "scenario": "## Tài xế đổi thành phố và hạng dịch vụ\n\nMột ứng dụng gọi xe có tài xế chạy ở một thành phố với một hạng (standard, plus, premium). Tài xế chuyển từ Đà Nẵng vào TP.HCM, hoặc được nâng lên hạng plus.\n\nBáo cáo doanh thu theo thành phố phải tính chuyến tháng 3 của tài xế vào Đà Nẵng nếu khi đó họ chạy ở Đà Nẵng, dù hôm nay họ ở TP.HCM. Đội vận hành lại muốn xem toàn bộ lịch sử chuyến của một tài xế, bất kể phiên bản.\n\n### Yêu cầu\n\n- **dim_driver** có một dòng mỗi phiên bản: surrogate key, khóa nghiệp vụ driver_id, thành phố, hạng, valid_from, valid_to, is_current\n- **fact_trips** trỏ tới surrogate key của phiên bản đang hiệu lực lúc chạy\n- Thành phố và hạng là dimension riêng\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo thành phố của tài xế tại thời điểm chạy\n2. Mọi chuyến của một tài xế qua mọi phiên bản\n3. Doanh thu theo hạng hiện tại của tài xế\n4. Tài xế đổi thành phố bao nhiêu lần",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Doanh thu theo thành phố của tài xế tại thời điểm chạy",
+      "concepts": ["fact_trips.driver_key", "dim_driver.city_id", "fact_trips.fare"]
+    },
+    {
+      "id": "bq2",
+      "text": "Mọi chuyến của một tài xế qua mọi phiên bản",
+      "concepts": ["dim_driver.driver_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Doanh thu theo hạng hiện tại của tài xế",
+      "concepts": ["dim_driver.is_current", "dim_driver.tier_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Tài xế đổi thành phố bao nhiêu lần",
+      "concepts": ["dim_driver.valid_from", "dim_driver.valid_to"]
+    }
+  ],
+  "constraints": [
+    "Không ghi đè thành phố trên phiên bản cũ",
+    "Mỗi tài xế có đúng một phiên bản hiện tại"
+  ],
+  "hints": [
+    "Fact trỏ vào driver_key (phiên bản), không vào driver_id.",
+    "'Theo hiện tại': join fact → dim_driver theo driver_key, rồi tự join dim_driver theo driver_id với is_current."
+  ],
+  "alternatives": [
+    {
+      "name": "Thành phố trên fact",
+      "description": "Chép city_id vào mỗi chuyến",
+      "tradeoff": "Đúng theo thời điểm và đơn giản cho một hai thuộc tính, nhưng không mở rộng khi cần nhiều thuộc tính lịch sử",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\n`dim_driver` theo SCD loại 2: `driver_key` (surrogate, một mỗi phiên bản), `driver_id` (khóa nghiệp vụ), `city_id`, `tier_id`, `valid_from`, `valid_to`, `is_current`. Khi tài xế chuyển thành phố, phiên bản cũ được đóng và phiên bản mới mở.\n\n`fact_trips.driver_key` được gán lúc nạp: phiên bản có `valid_from <= started_at < valid_to`. Nhờ vậy doanh thu theo thành phố là theo thời điểm chạy. Để xem theo hiện tại hoặc gom mọi chuyến của một người, đi qua `driver_id`.",
+  "rules": {
+    "entities": [
+      {
+        "role": "dim_driver",
+        "description": "Phiên bản tài xế (SCD loại 2)",
+        "nameHints": ["drivers", "driver_versions", "dim_drivers", "driver"],
+        "columns": ["driver_id", "valid_from", "valid_to", "is_current"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "fact_trips",
+        "description": "Chuyến đi, trỏ tới phiên bản tài xế",
+        "nameHints": ["trips", "fact_trip", "rides"],
+        "columns": ["started_at", "fare"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "dim_city",
+        "description": "Thành phố",
+        "nameHints": ["cities", "city"],
+        "columns": ["city_name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_tier",
+        "description": "Hạng dịch vụ",
+        "nameHints": ["tiers", "service_tiers", "tier"],
+        "columns": ["tier_name"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_trips",
+        "to": "dim_driver",
+        "cardinality": "N:1",
+        "description": "Mỗi chuyến gắn một phiên bản tài xế"
+      },
+      {
+        "from": "dim_driver",
+        "to": "dim_city",
+        "cardinality": "N:1",
+        "description": "Mỗi phiên bản ở một thành phố"
+      },
+      {
+        "from": "dim_driver",
+        "to": "dim_tier",
+        "cardinality": "N:1",
+        "description": "Mỗi phiên bản có một hạng"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "fact_to_business_key",
+        "text": "Fact không trỏ vào driver_id",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "rating_snapshot",
+        "text": "Phiên bản có điểm đánh giá lúc đó",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "dim_city",
+        "columns": [
+          {
+            "name": "city_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "city_name",
+            "type": "STRING"
+          },
+          {
+            "name": "time_zone",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_tier",
+        "columns": [
+          {
+            "name": "tier_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "tier_name",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_driver",
+        "columns": [
+          {
+            "name": "driver_key",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "driver_id",
+            "type": "INT"
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "city_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_city.city_id"
+          },
+          {
+            "name": "tier_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_tier.tier_id"
+          },
+          {
+            "name": "valid_from",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "valid_to",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "fact_trips",
+        "columns": [
+          {
+            "name": "trip_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "driver_key",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_driver.driver_key"
+          },
+          {
+            "name": "started_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "distance_km",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "fare",
+            "type": "DOUBLE"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "dim_driver.city_id",
+        "to": "dim_city.city_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "dim_driver.tier_id",
+        "to": "dim_tier.tier_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_trips.driver_key",
+        "to": "dim_driver.driver_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Drivers Changing City and Service Tier",
+    "scenario": "## Drivers Changing City and Service Tier\n\nA ride-hailing app has drivers working in one city at one tier (standard, plus, premium). A driver moves from Da Nang to Ho Chi Minh City, or is promoted to plus.\n\nRevenue by city must count a driver's March trips in Da Nang if they drove there then, even though they are in HCMC today. Operations also want a driver's whole trip history, across versions.\n\n### Requirements\n\n- **dim_driver** with one row per version: surrogate key, business key driver_id, city, tier, valid_from, valid_to, is_current\n- **fact_trips** points at the surrogate key of the version in force at trip time\n- City and tier are their own dimensions\n\n### Business Questions This Schema Must Support\n\n1. Revenue by the driver's city at trip time\n2. All trips of a driver across versions\n3. Revenue by the driver's current tier\n4. How often drivers change city",
+    "questions": [
+      "Revenue by the driver's city at trip time",
+      "All trips of a driver across versions",
+      "Revenue by the driver's current tier",
+      "How often drivers change city"
+    ],
+    "constraints": [
+      "Do not overwrite the city on an old version",
+      "Each driver has exactly one current version"
+    ],
+    "hints": [
+      "The fact points at driver_key (the version), not driver_id.",
+      "'As of today': join fact → dim_driver on driver_key, then self-join dim_driver on driver_id with is_current."
+    ],
+    "editorial": "## Solution\n\n`dim_driver` as SCD type 2: `driver_key` (surrogate, one per version), `driver_id` (business key), `city_id`, `tier_id`, `valid_from`, `valid_to`, `is_current`. When a driver moves city, the old version is closed and a new one opened.\n\n`fact_trips.driver_key` is set at load time: the version with `valid_from <= started_at < valid_to`. Revenue by city is therefore as of trip time. For today's view, or every trip of one person, go through `driver_id`.",
+    "alternatives": [
+      {
+        "name": "City on the fact",
+        "description": "Copy city_id onto each trip",
+        "tradeoff": "Correct at trip time and simple for one or two attributes, but does not scale to many historical attributes"
+      }
+    ],
+    "entities": [
+      "Driver versions (SCD type 2)",
+      "Trips, pointing at the driver version",
+      "Cities",
+      "Service tiers"
+    ],
+    "relationships": [
+      "Each trip binds to one driver version",
+      "Each version is in one city",
+      "Each version has one tier"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "The fact does not point at driver_id"
+    ],
+    "bonus": ["Versions carry the rating at the time"]
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "slug": "norm-clinic-appointments",
+  "title": "Lịch hẹn phòng khám theo 3NF",
+  "level": "Easy",
+  "topic": "Normalization",
+  "domain": "healthcare",
+  "summary": "Tách một bảng lịch hẹn chép lại thông tin bệnh nhân và phòng khám thành các bảng 3NF.",
+  "points": [
+    "Nhận ra phụ thuộc bắc cầu",
+    "Mỗi sự thật được lưu ở đúng một nơi",
+    "Sửa thông tin bệnh nhân không đụng tới lịch hẹn"
+  ],
+  "scenario": "## Lịch hẹn phòng khám theo 3NF\n\nMột chuỗi phòng khám đang dùng một bảng `appointments` duy nhất: mỗi dòng có mã lịch hẹn, giờ hẹn, tên và số điện thoại bệnh nhân, tên bác sĩ, chuyên khoa của bác sĩ, tên phòng khám và địa chỉ phòng khám.\n\nKhi bệnh nhân đổi số điện thoại, nhân viên phải sửa mọi lịch hẹn cũ; khi phòng khám chuyển địa chỉ, có dòng được sửa, có dòng không. Hãy thiết kế lại theo dạng chuẩn 3.\n\n### Yêu cầu\n\n- Bảng riêng cho **bệnh nhân**, **bác sĩ**, **phòng khám**\n- Bảng **lịch hẹn** chỉ giữ khóa ngoại và thông tin của chính lịch hẹn\n- Không cột không khóa nào phụ thuộc vào một cột không khóa khác\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Lịch hẹn của một bệnh nhân, kèm số điện thoại hiện tại\n2. Số lịch hẹn theo chuyên khoa và tháng\n3. Lịch làm việc trong ngày của một phòng khám\n4. Tỷ lệ bệnh nhân không đến theo phòng khám",
+  "questions": [
+    {
+      "id": "bq1",
+      "text": "Lịch hẹn của một bệnh nhân, kèm số điện thoại hiện tại",
+      "concepts": ["appointments.patient_id", "patients.phone"]
+    },
+    {
+      "id": "bq2",
+      "text": "Số lịch hẹn theo chuyên khoa và tháng",
+      "concepts": ["clinicians.specialty", "appointments.scheduled_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Lịch làm việc trong ngày của một phòng khám",
+      "concepts": ["appointments.clinic_id", "clinics.address"]
+    },
+    {
+      "id": "bq4",
+      "text": "Tỷ lệ bệnh nhân không đến theo phòng khám",
+      "concepts": ["appointments.status", "clinics.clinic_name"]
+    }
+  ],
+  "constraints": [
+    "Sửa số điện thoại bệnh nhân chỉ được đụng tới một dòng",
+    "Chuyên khoa thuộc về bác sĩ, không thuộc về lịch hẹn",
+    "Địa chỉ thuộc về phòng khám"
+  ],
+  "hints": [
+    "Hỏi với từng cột: nó phụ thuộc vào appointment_id, hay vào một thứ khác như patient hoặc clinic?",
+    "appointment_id → clinic_name → clinic_address là phụ thuộc bắc cầu: địa chỉ thuộc phòng khám.",
+    "Sau khi tách, lịch hẹn chỉ còn khóa ngoại, thời điểm và trạng thái."
+  ],
+  "alternatives": [
+    {
+      "name": "Giữ bảng rộng và thêm view",
+      "description": "Không tách, chỉ tạo view theo bệnh nhân",
+      "tradeoff": "Không giải quyết bất thường cập nhật: dữ liệu vẫn lặp và vẫn lệch nhau",
+      "valid": false
+    },
+    {
+      "name": "Lưu ảnh chụp thông tin khi đặt hẹn",
+      "description": "Giữ thêm số điện thoại lúc đặt hẹn trên lịch hẹn",
+      "tradeoff": "Hợp lệ khi cần biết đã liên lạc số nào; khi đó đó là thông tin của lịch hẹn, không phải bản sao",
+      "valid": true
+    }
+  ],
+  "editorial": "## Lời giải\n\nBảng gốc có ba phụ thuộc bắc cầu: thông tin bệnh nhân phụ thuộc vào bệnh nhân, chuyên khoa phụ thuộc vào bác sĩ, địa chỉ phụ thuộc vào phòng khám. 3NF đưa mỗi nhóm về bảng của chính nó.\n\n### Kết quả\n\n- `patients(patient_id, full_name, phone)`\n- `clinicians(clinician_id, full_name, specialty)`\n- `clinics(clinic_id, clinic_name, address)`\n- `appointments(appointment_id, patient_id, clinician_id, clinic_id, scheduled_at, status)`\n\nĐổi số điện thoại giờ chỉ sửa một dòng, và mọi lịch hẹn cũ tự thấy số mới qua join. Nếu cần lưu số đã gọi lúc nhắc hẹn, đó là một cột riêng của lịch hẹn với ý nghĩa riêng.",
+  "rules": {
+    "entities": [
+      {
+        "role": "appointments",
+        "description": "Lịch hẹn: chỉ khóa ngoại, thời điểm và trạng thái",
+        "nameHints": ["appointment", "bookings", "visits"],
+        "columns": ["scheduled_at", "status"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "patients",
+        "description": "Bệnh nhân và thông tin liên lạc",
+        "nameHints": ["patient"],
+        "columns": ["full_name", "phone"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "clinicians",
+        "description": "Bác sĩ và chuyên khoa",
+        "nameHints": ["clinician", "doctors", "doctor", "providers"],
+        "columns": ["specialty"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "clinics",
+        "description": "Phòng khám và địa chỉ",
+        "nameHints": ["clinic", "locations", "branches"],
+        "columns": ["clinic_name", "address"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "appointments",
+        "to": "patients",
+        "cardinality": "N:1",
+        "description": "Mỗi lịch hẹn của một bệnh nhân"
+      },
+      {
+        "from": "appointments",
+        "to": "clinicians",
+        "cardinality": "N:1",
+        "description": "Mỗi lịch hẹn với một bác sĩ"
+      },
+      {
+        "from": "appointments",
+        "to": "clinics",
+        "cardinality": "N:1",
+        "description": "Mỗi lịch hẹn ở một phòng khám"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "patient_details_on_appointment",
+        "text": "Thông tin bệnh nhân không được chép vào lịch hẹn",
+        "severity": "error"
+      },
+      {
+        "id": "specialty_on_appointment",
+        "text": "Chuyên khoa không nằm trên lịch hẹn",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "clinician_clinic",
+        "text": "Bảng nối bác sĩ làm việc ở những phòng khám nào",
+        "points": 5
+      },
+      {
+        "id": "status_values",
+        "text": "Trạng thái lịch hẹn có tập giá trị rõ ràng (booked, done, no_show, cancelled)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "patients",
+        "columns": [
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "birth_date",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "clinicians",
+        "columns": [
+          {
+            "name": "clinician_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_name",
+            "type": "STRING"
+          },
+          {
+            "name": "specialty",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "clinics",
+        "columns": [
+          {
+            "name": "clinic_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "clinic_name",
+            "type": "STRING"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "appointments",
+        "columns": [
+          {
+            "name": "appointment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "patients.patient_id"
+          },
+          {
+            "name": "clinician_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "clinicians.clinician_id"
+          },
+          {
+            "name": "clinic_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "clinics.clinic_id"
+          },
+          {
+            "name": "scheduled_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "appointments.patient_id",
+        "to": "patients.patient_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "appointments.clinician_id",
+        "to": "clinicians.clinician_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "appointments.clinic_id",
+        "to": "clinics.clinic_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Clinic Appointments in 3NF",
+    "scenario": "## Clinic Appointments in 3NF\n\nA clinic chain uses a single `appointments` table: each row has the appointment id and time, the patient's name and phone, the clinician's name and specialty, and the clinic's name and address.\n\nWhen a patient changes phone number, staff must edit every past appointment; when a clinic moves, some rows get updated and some do not. Redesign it in third normal form.\n\n### Requirements\n\n- Separate tables for **patients**, **clinicians** and **clinics**\n- An **appointments** table holding only foreign keys and facts about the appointment itself\n- No non-key column depends on another non-key column\n\n### Business Questions This Schema Must Support\n\n1. A patient's appointments with their current phone number\n2. Appointments by specialty and month\n3. A clinic's schedule for a day\n4. No-show rate by clinic",
+    "questions": [
+      "A patient's appointments with their current phone number",
+      "Appointments by specialty and month",
+      "A clinic's schedule for a day",
+      "No-show rate by clinic"
+    ],
+    "constraints": [
+      "Changing a patient's phone must touch one row",
+      "Specialty belongs to the clinician, not the appointment",
+      "The address belongs to the clinic"
+    ],
+    "hints": [
+      "For each column ask: does it depend on appointment_id, or on something else such as the patient or the clinic?",
+      "appointment_id → clinic_name → clinic_address is a transitive dependency: the address belongs to the clinic.",
+      "After splitting, the appointment keeps only foreign keys, the time and the status."
+    ],
+    "editorial": "## Solution\n\nThe original table has three transitive dependencies: patient details depend on the patient, the specialty on the clinician, the address on the clinic. 3NF moves each group into its own table.\n\n### The result\n\n- `patients(patient_id, full_name, phone)`\n- `clinicians(clinician_id, full_name, specialty)`\n- `clinics(clinic_id, clinic_name, address)`\n- `appointments(appointment_id, patient_id, clinician_id, clinic_id, scheduled_at, status)`\n\nA phone change now edits one row, and every past appointment sees the new number through the join. If the number called for a reminder must be kept, that is a separate column of the appointment, with its own meaning.",
+    "alternatives": [
+      {
+        "name": "Keep the wide table and add views",
+        "description": "Do not split; add per-patient views",
+        "tradeoff": "Does not remove the update anomalies: data is still repeated and drifts apart"
+      },
+      {
+        "name": "Snapshot details at booking",
+        "description": "Also keep the phone at booking time on the appointment",
+        "tradeoff": "Valid when you need to know which number was called; then it is a fact about the appointment, not a copy"
+      }
+    ],
+    "entities": [
+      "Appointments: foreign keys, time and status only",
+      "Patients and their contact details",
+      "Clinicians and their specialty",
+      "Clinics and their address"
+    ],
+    "relationships": [
+      "Each appointment is for one patient",
+      "Each appointment is with one clinician",
+      "Each appointment is at one clinic"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table may be disconnected from all other tables",
+      "Patient details must not be copied onto appointments",
+      "The specialty is not on the appointment"
+    ],
+    "bonus": [
+      "A junction of which clinicians work at which clinics",
+      "Appointment status has a defined value set (booked, done, no_show, cancelled)"
+    ]
+  }
+}
