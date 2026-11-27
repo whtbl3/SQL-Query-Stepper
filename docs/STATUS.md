@@ -10,8 +10,9 @@ _Last updated: 2026-11-27 (original problems from the idea crawl)._
   Oracle VM `chalkline`, ap-tokyo-1, 2 OCPU / 12 GB, 1 uvicorn worker).
 - Deploy: `deploy/push.sh chalkline` from `app/` (builds, rsyncs, runs `interviews-init`,
   `backup.sh`, `df-sandbox.sh`, restarts, copies the accounts DB to `~/chalkline-backups`,
-  updates Vercel). Last deploy: 2026-11-27, Premium on.
-- Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=on`,
+  updates Vercel). Last deploy: 2026-11-28, Premium OFF (owner: everything free for now).
+- Server `.env` (never in git): Google sign-in, `CHALKLINE_PREMIUM=off` (2026-11-28: all free;
+  set `on` and restart to bring the gate back),
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently

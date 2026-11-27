@@ -148,6 +148,7 @@ export function LearnBar({
   const compact =
     (route.name === "unit" || route.name === "draft-preview") && route.step === "practice";
   const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const premium = usePremium();
   // biome-ignore lint/correctness/useExhaustiveDependencies: navigating closes the menu while the bar stays mounted.
   useEffect(() => {
     if (mobileMenu.current) mobileMenu.current.open = false;
@@ -193,7 +194,7 @@ export function LearnBar({
               <a href={hrefOf({ name: "practice", area: "modeling" })}>Data modeling</a>
               <a href={hrefOf({ name: "practice", area: "interviews" })}>Interviews</a>
               <a href={hrefOf({ name: "sandbox" })}>Sandbox</a>
-              <a href={hrefOf({ name: "pricing" })}>Premium</a>
+              {premium?.enabled !== false && <a href={hrefOf({ name: "pricing" })}>Premium</a>}
               <button type="button" onClick={signedIn ? onSignOut : onSignIn}>
                 {signedIn ? "Sign out" : "Sign in"}
               </button>
