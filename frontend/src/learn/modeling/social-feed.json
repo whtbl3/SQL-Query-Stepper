@@ -1,484 +1,432 @@
 {
- "slug": "social-feed",
- "title": "News feed mạng xã hội",
- "level": "Medium",
- "topic": "Normalization",
- "domain": "social-media",
- "summary": "Thiết kế schema OLTP chuẩn hóa cho bài đăng, bình luận, lượt thích và theo dõi, với các ràng buộc chống trùng.",
- "points": [],
- "scenario": "## News feed mạng xã hội\n\nBạn đang thiết kế mô hình dữ liệu cho một nền tảng mạng xã hội mới. Đội sản phẩm cần một schema hỗ trợ các tương tác xã hội cốt lõi.\n\n### Yêu cầu\n\n- Người dùng có thể tạo **bài đăng** (văn bản và media tùy chọn)\n- Người dùng có thể **bình luận** trên bài đăng\n- Người dùng có thể **thích** bài đăng\n- Người dùng có thể **theo dõi** người dùng khác\n- Một người dùng không được thích cùng một bài đăng hai lần\n- Một người dùng không được theo dõi cùng một người hai lần\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hiển thị feed của một người dùng (bài đăng của những người họ theo dõi, sắp theo độ mới)\n2. Đếm lượt thích và bình luận của mỗi bài đăng\n3. Tìm bài đăng thu hút nhất của một người dùng (lượt thích + bình luận cao nhất)\n4. Liệt kê số người theo dõi và số người đang theo dõi của một người dùng\n5. Tìm các cặp theo dõi lẫn nhau (người dùng theo dõi nhau)\n\nThiết kế bảng, cột, khóa và quan hệ để đáp ứng các yêu cầu này.",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Hiển thị feed của người dùng — bài đăng của người họ theo dõi, sắp theo độ mới",
-   "concepts": [
-    "follows.follower_id",
-    "follows.following_id",
-    "posts.created_at"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Đếm lượt thích và bình luận của mỗi bài đăng",
-   "concepts": [
-    "likes.post_id",
-    "comments.post_id"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Tìm bài đăng thu hút nhất của người dùng theo tổng tương tác",
-   "concepts": [
-    "posts.user_id",
-    "likes.post_id",
-    "comments.post_id"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Liệt kê số người theo dõi và đang theo dõi của mỗi người dùng",
-   "concepts": [
-    "follows.follower_id",
-    "follows.following_id"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Tìm các cặp theo dõi lẫn nhau",
-   "concepts": [
-    "follows.follower_id",
-    "follows.following_id"
-   ]
-  }
- ],
- "constraints": [
-  "Một người dùng không được thích cùng bài đăng hai lần — ép unique trên (user_id, post_id) ở likes",
-  "Một người dùng không được theo dõi cùng một người hai lần — ép unique trên (follower_id, following_id) ở follows",
-  "Một người dùng không được tự theo dõi chính mình"
- ],
- "hints": [
-  "Bảng 'follows' là quan hệ nhiều–nhiều tự tham chiếu — cả follower_id và following_id đều trỏ tới users.",
-  "Bảng 'likes' đóng vai trò bảng nối giữa users và posts.",
-  "Bình luận cần khóa ngoại tới cả bài đăng (bài nào?) lẫn người dùng (ai bình luận?).",
-  "Để chống trùng lượt thích/theo dõi, bạn thêm ràng buộc unique lần lượt trên (user_id, post_id) và (follower_id, following_id)."
- ],
- "alternatives": [
-  {
-   "name": "Bảng media riêng",
-   "description": "Thay vì media_url trên posts, tạo bảng post_media cho phép nhiều tệp đính kèm mỗi bài",
-   "tradeoff": "Hỗ trợ bài nhiều ảnh nhưng thêm một join cho mọi truy vấn bài đăng",
-   "valid": true
-  },
-  {
-   "name": "Lượt thích đa hình",
-   "description": "Một bảng reactions duy nhất có thể nhắm vào bài đăng, bình luận hoặc thực thể khác qua mẫu likeable_type + likeable_id",
-   "tradeoff": "Linh hoạt hơn nhưng mất toàn vẹn tham chiếu vì đích của FK thay đổi",
-   "valid": true
-  },
-  {
-   "name": "Bộ đếm denormalize",
-   "description": "Lưu like_count và comment_count thẳng trên bảng posts, cập nhật bằng trigger",
-   "tradeoff": "Đọc feed nhanh hơn nhưng cần logic ghi cẩn thận để giữ bộ đếm chính xác",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\n### Tổng quan schema\n\nĐây là một schema OLTP chuẩn hóa với năm bảng. Bảng `users` là trung tâm — posts, comments, likes và follows đều tham chiếu nó.\n\n### Quan hệ nhiều–nhiều\n\n- **likes** là bảng nối giữa `users` và `posts`\n- **follows** là bảng nối tự tham chiếu trên `users` (follower → following)\n\n### Các quyết định thiết kế chính\n\n1. **Bảng `likes` riêng** thay vì một bộ đếm trên `posts` — hỗ trợ bỏ thích, chống thích trùng và cho phép phân tích ai thích lúc nào\n2. **`follows` có hai FK tới `users`** — `follower_id` (ai đang theo dõi) và `following_id` (ai được theo dõi). Tìm cặp theo dõi lẫn nhau là một self-join.\n3. **`created_at` trên bảng nối** cho phép truy vấn theo thời gian (ví dụ 'lượt thích trong 24 giờ qua')\n4. **`media_url` cho phép null** — không phải bài nào cũng có media",
- "rules": {
-  "entities": [
-   {
-    "role": "users",
-    "description": "Thực thể người dùng trung tâm được mọi bảng khác tham chiếu",
-    "nameHints": [
-     "users",
-     "user",
-     "accounts",
-     "profiles",
-     "members"
-    ],
-    "columns": [
-     "username",
-     "email"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "posts",
-    "description": "Nội dung do người dùng tạo",
-    "nameHints": [
-     "posts",
-     "post",
-     "content",
-     "entries",
-     "articles"
-    ],
-    "columns": [
-     "content"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "comments",
-    "description": "Bình luận của người dùng trên bài đăng",
-    "nameHints": [
-     "comments",
-     "comment",
-     "replies",
-     "post_comments"
-    ],
-    "columns": [
-     "content"
-    ],
-    "minForeignKeys": 2
-   },
-   {
-    "role": "likes",
-    "description": "Bảng nối ghi người dùng nào đã thích bài đăng nào",
-    "nameHints": [
-     "likes",
-     "post_likes",
-     "user_likes",
-     "reactions"
-    ],
-    "columns": [],
-    "minForeignKeys": 2
-   },
-   {
-    "role": "follows",
-    "description": "Bảng nối tự tham chiếu cho quan hệ người dùng theo dõi người dùng",
-    "nameHints": [
-     "follows",
-     "followers",
-     "user_follows",
-     "connections",
-     "friendships"
-    ],
-    "columns": [],
-    "minForeignKeys": 2
-   }
-  ],
-  "relationships": [
-   {
-    "from": "posts",
-    "to": "users",
-    "cardinality": "N:1",
-    "description": "Mỗi bài đăng thuộc về một người dùng"
-   },
-   {
-    "from": "comments",
-    "to": "posts",
-    "cardinality": "N:1",
-    "description": "Mỗi bình luận thuộc về một bài đăng"
-   },
-   {
-    "from": "comments",
-    "to": "users",
-    "cardinality": "N:1",
-    "description": "Mỗi bình luận là của một người dùng"
-   },
-   {
-    "from": "likes",
-    "to": "users",
-    "cardinality": "N:1",
-    "description": "Mỗi lượt thích là của một người dùng"
-   },
-   {
-    "from": "likes",
-    "to": "posts",
-    "cardinality": "N:1",
-    "description": "Mỗi lượt thích nhắm vào một bài đăng"
-   },
-   {
-    "from": "follows",
-    "to": "users",
-    "cardinality": "N:1",
-    "description": "Follow tham chiếu users cho cả người theo dõi lẫn người được theo dõi"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "like_counter_on_post",
-    "text": "Lưu số lượt thích thành một cột trên posts thay vì một bảng likes riêng",
-    "severity": "warning"
-   },
-   {
-    "id": "missing_timestamps",
-    "text": "Bảng nối phải có created_at cho các truy vấn theo thời gian",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "unique_constraints",
-    "text": "Ghi rõ ràng buộc unique trên (user_id, post_id) cho likes và (follower_id, following_id) cho follows",
-    "points": 5
-   },
-   {
-    "id": "media_support",
-    "text": "Có media_url hoặc một bảng media riêng cho tệp đính kèm của bài đăng",
-    "points": 5
-   },
-   {
-    "id": "timestamps_on_junctions",
-    "text": "Có created_at trên likes và follows để phân tích theo thời gian",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "users",
-    "columns": [
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "username",
-      "type": "STRING"
-     },
-     {
-      "name": "display_name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "bio",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "posts",
-    "columns": [
-     {
-      "name": "post_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "users.user_id"
-     },
-     {
-      "name": "content",
-      "type": "STRING"
-     },
-     {
-      "name": "media_url",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "comments",
-    "columns": [
-     {
-      "name": "comment_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "post_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "posts.post_id"
-     },
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "users.user_id"
-     },
-     {
-      "name": "content",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "likes",
-    "columns": [
-     {
-      "name": "like_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "users.user_id"
-     },
-     {
-      "name": "post_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "posts.post_id"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "follows",
-    "columns": [
-     {
-      "name": "follow_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "follower_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "users.user_id"
-     },
-     {
-      "name": "following_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "users.user_id"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "posts.user_id",
-    "to": "users.user_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "comments.post_id",
-    "to": "posts.post_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "comments.user_id",
-    "to": "users.user_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "likes.user_id",
-    "to": "users.user_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "likes.post_id",
-    "to": "posts.post_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "follows.follower_id",
-    "to": "users.user_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "follows.following_id",
-    "to": "users.user_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Social Media Feed",
-  "scenario": "## Social Media Feed\n\nYou're designing the data model for a new social media platform. The product team needs a schema that supports the core social interactions.\n\n### Requirements\n\n- Users can create **posts** (text and optional media)\n- Users can **comment** on posts\n- Users can **like** posts\n- Users can **follow** other users\n- A user cannot like the same post twice\n- A user cannot follow the same user twice\n\n### Business Questions This Schema Must Support\n\n1. Show a user's feed (posts from people they follow, ordered by recency)\n2. Count likes and comments per post\n3. Find a user's most engaging post (highest likes + comments)\n4. List a user's followers and following counts\n5. Find mutual follows (users who follow each other)\n\nDesign the tables, columns, keys, and relationships to support these requirements.",
+  "slug": "social-feed",
+  "title": "News feed mạng xã hội",
+  "level": "Medium",
+  "topic": "Normalization",
+  "domain": "social-media",
+  "summary": "Thiết kế schema OLTP chuẩn hóa cho bài đăng, bình luận, lượt thích và theo dõi, với các ràng buộc chống trùng.",
+  "points": [],
+  "scenario": "## News feed mạng xã hội\n\nBạn đang thiết kế mô hình dữ liệu cho một nền tảng mạng xã hội mới. Đội sản phẩm cần một schema hỗ trợ các tương tác xã hội cốt lõi.\n\n### Yêu cầu\n\n- Người dùng có thể tạo **bài đăng** (văn bản và media tùy chọn)\n- Người dùng có thể **bình luận** trên bài đăng\n- Người dùng có thể **thích** bài đăng\n- Người dùng có thể **theo dõi** người dùng khác\n- Một người dùng không được thích cùng một bài đăng hai lần\n- Một người dùng không được theo dõi cùng một người hai lần\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hiển thị feed của một người dùng (bài đăng của những người họ theo dõi, sắp theo độ mới)\n2. Đếm lượt thích và bình luận của mỗi bài đăng\n3. Tìm bài đăng thu hút nhất của một người dùng (lượt thích + bình luận cao nhất)\n4. Liệt kê số người theo dõi và số người đang theo dõi của một người dùng\n5. Tìm các cặp theo dõi lẫn nhau (người dùng theo dõi nhau)\n\nThiết kế bảng, cột, khóa và quan hệ để đáp ứng các yêu cầu này.",
   "questions": [
-   "Show a user's feed — posts from people they follow ordered by recency",
-   "Count likes and comments per post",
-   "Find a user's most engaging post by total interactions",
-   "List follower and following counts per user",
-   "Find mutual follows — users who follow each other"
+    {
+      "id": "bq1",
+      "text": "Hiển thị feed của người dùng — bài đăng của người họ theo dõi, sắp theo độ mới",
+      "concepts": ["follows.follower_id", "follows.following_id", "posts.created_at"]
+    },
+    {
+      "id": "bq2",
+      "text": "Đếm lượt thích và bình luận của mỗi bài đăng",
+      "concepts": ["likes.post_id", "comments.post_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Tìm bài đăng thu hút nhất của người dùng theo tổng tương tác",
+      "concepts": ["posts.user_id", "likes.post_id", "comments.post_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Liệt kê số người theo dõi và đang theo dõi của mỗi người dùng",
+      "concepts": ["follows.follower_id", "follows.following_id"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tìm các cặp theo dõi lẫn nhau",
+      "concepts": ["follows.follower_id", "follows.following_id"]
+    }
   ],
   "constraints": [
-   "A user cannot like the same post twice — enforce uniqueness on (user_id, post_id) in likes",
-   "A user cannot follow the same user twice — enforce uniqueness on (follower_id, following_id) in follows",
-   "A user cannot follow themselves"
+    "Một người dùng không được thích cùng bài đăng hai lần — ép unique trên (user_id, post_id) ở likes",
+    "Một người dùng không được theo dõi cùng một người hai lần — ép unique trên (follower_id, following_id) ở follows",
+    "Một người dùng không được tự theo dõi chính mình"
   ],
   "hints": [
-   "The 'follows' table is a self-referencing many-to-many — both follower_id and following_id point to users.",
-   "The 'likes' table acts as a junction table between users and posts.",
-   "Comments need foreign keys to both the post (which post?) and the user (who commented?).",
-   "To prevent duplicate likes/follows, you'd add unique constraints on (user_id, post_id) and (follower_id, following_id) respectively."
+    "Bảng 'follows' là quan hệ nhiều–nhiều tự tham chiếu — cả follower_id và following_id đều trỏ tới users.",
+    "Bảng 'likes' đóng vai trò bảng nối giữa users và posts.",
+    "Bình luận cần khóa ngoại tới cả bài đăng (bài nào?) lẫn người dùng (ai bình luận?).",
+    "Để chống trùng lượt thích/theo dõi, bạn thêm ràng buộc unique lần lượt trên (user_id, post_id) và (follower_id, following_id)."
   ],
-  "editorial": "## Solution\n\n### Schema Overview\n\nThis is a normalized OLTP schema with five tables. The `users` table is central — posts, comments, likes, and follows all reference it.\n\n### Many-to-Many Relationships\n\n- **likes** is a junction table between `users` and `posts`\n- **follows** is a self-referencing junction table on `users` (follower → following)\n\n### Key Design Decisions\n\n1. **Separate `likes` table** instead of a counter on `posts` — this supports unlike, prevents double-likes, and enables analytics on who liked when\n2. **`follows` has two FKs to `users`** — `follower_id` (who is following) and `following_id` (who is being followed). Finding mutual follows is a self-join.\n3. **`created_at` on junction tables** enables time-based queries (e.g., 'likes in the last 24 hours')\n4. **`media_url` is nullable** — not every post has media",
   "alternatives": [
-   {
-    "name": "Separate Media Table",
-    "description": "Instead of media_url on posts, create a post_media table allowing multiple attachments per post",
-    "tradeoff": "Supports multi-image posts but adds a join for every post query"
-   },
-   {
-    "name": "Polymorphic Likes",
-    "description": "A single reactions table that can target posts, comments, or other entities via a likeable_type + likeable_id pattern",
-    "tradeoff": "More flexible but loses referential integrity since the FK target varies"
-   },
-   {
-    "name": "Denormalized Counters",
-    "description": "Store like_count and comment_count directly on the posts table, updated via triggers",
-    "tradeoff": "Faster reads for feed display but requires careful write-path logic to keep counters accurate"
-   }
+    {
+      "name": "Bảng media riêng",
+      "description": "Thay vì media_url trên posts, tạo bảng post_media cho phép nhiều tệp đính kèm mỗi bài",
+      "tradeoff": "Hỗ trợ bài nhiều ảnh nhưng thêm một join cho mọi truy vấn bài đăng",
+      "valid": true
+    },
+    {
+      "name": "Lượt thích đa hình",
+      "description": "Một bảng reactions duy nhất có thể nhắm vào bài đăng, bình luận hoặc thực thể khác qua mẫu likeable_type + likeable_id",
+      "tradeoff": "Linh hoạt hơn nhưng mất toàn vẹn tham chiếu vì đích của FK thay đổi",
+      "valid": true
+    },
+    {
+      "name": "Bộ đếm denormalize",
+      "description": "Lưu like_count và comment_count thẳng trên bảng posts, cập nhật bằng trigger",
+      "tradeoff": "Đọc feed nhanh hơn nhưng cần logic ghi cẩn thận để giữ bộ đếm chính xác",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Central user entity referenced by all other tables",
-   "User-generated content entries",
-   "Comments on posts by users",
-   "Junction table tracking which users liked which posts",
-   "Self-referencing junction table for user-follows-user relationships"
-  ],
-  "relationships": [
-   "Each post belongs to one user",
-   "Each comment belongs to one post",
-   "Each comment is by one user",
-   "Each like is by one user",
-   "Each like targets one post",
-   "Follow references users for both follower and following"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Storing like count as a column on posts instead of a separate likes table",
-   "Junction tables should include created_at for temporal queries"
-  ],
-  "bonus": [
-   "Documents unique constraints on (user_id, post_id) for likes and (follower_id, following_id) for follows",
-   "Includes media_url or a separate media table for post attachments",
-   "Includes created_at on likes and follows for time-based analytics"
-  ]
- }
+  "editorial": "## Lời giải\n\n### Tổng quan schema\n\nĐây là một schema OLTP chuẩn hóa với năm bảng. Bảng `users` là trung tâm — posts, comments, likes và follows đều tham chiếu nó.\n\n### Quan hệ nhiều–nhiều\n\n- **likes** là bảng nối giữa `users` và `posts`\n- **follows** là bảng nối tự tham chiếu trên `users` (follower → following)\n\n### Các quyết định thiết kế chính\n\n1. **Bảng `likes` riêng** thay vì một bộ đếm trên `posts` — hỗ trợ bỏ thích, chống thích trùng và cho phép phân tích ai thích lúc nào\n2. **`follows` có hai FK tới `users`** — `follower_id` (ai đang theo dõi) và `following_id` (ai được theo dõi). Tìm cặp theo dõi lẫn nhau là một self-join.\n3. **`created_at` trên bảng nối** cho phép truy vấn theo thời gian (ví dụ 'lượt thích trong 24 giờ qua')\n4. **`media_url` cho phép null** — không phải bài nào cũng có media",
+  "rules": {
+    "entities": [
+      {
+        "role": "users",
+        "description": "Thực thể người dùng trung tâm được mọi bảng khác tham chiếu",
+        "nameHints": ["users", "user", "accounts", "profiles", "members"],
+        "columns": ["username", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "posts",
+        "description": "Nội dung do người dùng tạo",
+        "nameHints": ["posts", "post", "content", "entries", "articles"],
+        "columns": ["content"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "comments",
+        "description": "Bình luận của người dùng trên bài đăng",
+        "nameHints": ["comments", "comment", "replies", "post_comments"],
+        "columns": ["content"],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "likes",
+        "description": "Bảng nối ghi người dùng nào đã thích bài đăng nào",
+        "nameHints": ["likes", "post_likes", "user_likes", "reactions"],
+        "columns": [],
+        "minForeignKeys": 2
+      },
+      {
+        "role": "follows",
+        "description": "Bảng nối tự tham chiếu cho quan hệ người dùng theo dõi người dùng",
+        "nameHints": ["follows", "followers", "user_follows", "connections", "friendships"],
+        "columns": [],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "posts",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Mỗi bài đăng thuộc về một người dùng"
+      },
+      {
+        "from": "comments",
+        "to": "posts",
+        "cardinality": "N:1",
+        "description": "Mỗi bình luận thuộc về một bài đăng"
+      },
+      {
+        "from": "comments",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Mỗi bình luận là của một người dùng"
+      },
+      {
+        "from": "likes",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt thích là của một người dùng"
+      },
+      {
+        "from": "likes",
+        "to": "posts",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt thích nhắm vào một bài đăng"
+      },
+      {
+        "from": "follows",
+        "to": "users",
+        "cardinality": "N:1",
+        "description": "Follow tham chiếu users cho cả người theo dõi lẫn người được theo dõi"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "like_counter_on_post",
+        "text": "Lưu số lượt thích thành một cột trên posts thay vì một bảng likes riêng",
+        "severity": "warning"
+      },
+      {
+        "id": "missing_timestamps",
+        "text": "Bảng nối phải có created_at cho các truy vấn theo thời gian",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "unique_constraints",
+        "text": "Ghi rõ ràng buộc unique trên (user_id, post_id) cho likes và (follower_id, following_id) cho follows",
+        "points": 5
+      },
+      {
+        "id": "media_support",
+        "text": "Có media_url hoặc một bảng media riêng cho tệp đính kèm của bài đăng",
+        "points": 5
+      },
+      {
+        "id": "timestamps_on_junctions",
+        "text": "Có created_at trên likes và follows để phân tích theo thời gian",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "username",
+            "type": "STRING"
+          },
+          {
+            "name": "display_name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "bio",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "posts",
+        "columns": [
+          {
+            "name": "post_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "content",
+            "type": "STRING"
+          },
+          {
+            "name": "media_url",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "comments",
+        "columns": [
+          {
+            "name": "comment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "post_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "posts.post_id"
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "content",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "likes",
+        "columns": [
+          {
+            "name": "like_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "post_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "posts.post_id"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "follows",
+        "columns": [
+          {
+            "name": "follow_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "follower_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "following_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "users.user_id"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "posts.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "comments.post_id",
+        "to": "posts.post_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "comments.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "likes.user_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "likes.post_id",
+        "to": "posts.post_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "follows.follower_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "follows.following_id",
+        "to": "users.user_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Social Media Feed",
+    "scenario": "## Social Media Feed\n\nYou're designing the data model for a new social media platform. The product team needs a schema that supports the core social interactions.\n\n### Requirements\n\n- Users can create **posts** (text and optional media)\n- Users can **comment** on posts\n- Users can **like** posts\n- Users can **follow** other users\n- A user cannot like the same post twice\n- A user cannot follow the same user twice\n\n### Business Questions This Schema Must Support\n\n1. Show a user's feed (posts from people they follow, ordered by recency)\n2. Count likes and comments per post\n3. Find a user's most engaging post (highest likes + comments)\n4. List a user's followers and following counts\n5. Find mutual follows (users who follow each other)\n\nDesign the tables, columns, keys, and relationships to support these requirements.",
+    "questions": [
+      "Show a user's feed — posts from people they follow ordered by recency",
+      "Count likes and comments per post",
+      "Find a user's most engaging post by total interactions",
+      "List follower and following counts per user",
+      "Find mutual follows — users who follow each other"
+    ],
+    "constraints": [
+      "A user cannot like the same post twice — enforce uniqueness on (user_id, post_id) in likes",
+      "A user cannot follow the same user twice — enforce uniqueness on (follower_id, following_id) in follows",
+      "A user cannot follow themselves"
+    ],
+    "hints": [
+      "The 'follows' table is a self-referencing many-to-many — both follower_id and following_id point to users.",
+      "The 'likes' table acts as a junction table between users and posts.",
+      "Comments need foreign keys to both the post (which post?) and the user (who commented?).",
+      "To prevent duplicate likes/follows, you'd add unique constraints on (user_id, post_id) and (follower_id, following_id) respectively."
+    ],
+    "editorial": "## Solution\n\n### Schema Overview\n\nThis is a normalized OLTP schema with five tables. The `users` table is central — posts, comments, likes, and follows all reference it.\n\n### Many-to-Many Relationships\n\n- **likes** is a junction table between `users` and `posts`\n- **follows** is a self-referencing junction table on `users` (follower → following)\n\n### Key Design Decisions\n\n1. **Separate `likes` table** instead of a counter on `posts` — this supports unlike, prevents double-likes, and enables analytics on who liked when\n2. **`follows` has two FKs to `users`** — `follower_id` (who is following) and `following_id` (who is being followed). Finding mutual follows is a self-join.\n3. **`created_at` on junction tables** enables time-based queries (e.g., 'likes in the last 24 hours')\n4. **`media_url` is nullable** — not every post has media",
+    "alternatives": [
+      {
+        "name": "Separate Media Table",
+        "description": "Instead of media_url on posts, create a post_media table allowing multiple attachments per post",
+        "tradeoff": "Supports multi-image posts but adds a join for every post query"
+      },
+      {
+        "name": "Polymorphic Likes",
+        "description": "A single reactions table that can target posts, comments, or other entities via a likeable_type + likeable_id pattern",
+        "tradeoff": "More flexible but loses referential integrity since the FK target varies"
+      },
+      {
+        "name": "Denormalized Counters",
+        "description": "Store like_count and comment_count directly on the posts table, updated via triggers",
+        "tradeoff": "Faster reads for feed display but requires careful write-path logic to keep counters accurate"
+      }
+    ],
+    "entities": [
+      "Central user entity referenced by all other tables",
+      "User-generated content entries",
+      "Comments on posts by users",
+      "Junction table tracking which users liked which posts",
+      "Self-referencing junction table for user-follows-user relationships"
+    ],
+    "relationships": [
+      "Each post belongs to one user",
+      "Each comment belongs to one post",
+      "Each comment is by one user",
+      "Each like is by one user",
+      "Each like targets one post",
+      "Follow references users for both follower and following"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing like count as a column on posts instead of a separate likes table",
+      "Junction tables should include created_at for temporal queries"
+    ],
+    "bonus": [
+      "Documents unique constraints on (user_id, post_id) for likes and (follower_id, following_id) for follows",
+      "Includes media_url or a separate media table for post attachments",
+      "Includes created_at on likes and follows for time-based analytics"
+    ]
+  }
 }

@@ -1,504 +1,470 @@
 {
- "slug": "vault-customer-360",
- "title": "Tích hợp khách hàng đa nguồn",
- "level": "Medium",
- "topic": "Data Vault",
- "domain": "crm",
- "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
- "points": [
-  "Tạo hub theo business key",
-  "Liên kết customer với source IDs",
-  "Duy trì lịch sử satellite"
- ],
- "scenario": "## Tích hợp khách hàng đa nguồn\n\nBạn đang xây dựng một data vault Customer 360 cho một công ty bán lẻ có dữ liệu khách hàng nằm rải rác ở ba hệ thống nguồn: nền tảng thương mại điện tử, hệ thống POS tại cửa hàng và CRM chăm sóc khách hàng. Cùng một khách hàng thường xuất hiện ở cả ba hệ thống với ID khác nhau và dữ liệu hơi khác nhau (cách viết tên, định dạng địa chỉ).\n\nMẫu data vault tách riêng business key (hub), quan hệ (link) và thuộc tính mô tả (satellite). Nhờ vậy có thể nạp dữ liệu từ nhiều nguồn mà không mất mát và hỗ trợ kiểm toán đầy đủ. Mỗi satellite ghi lại hệ thống nguồn nào cung cấp dữ liệu và vào lúc nào.\n\n### Yêu cầu\n\n- Tạo một **hub** cho khách hàng với hash key và business key từ từng nguồn\n- Tạo các **satellite** cho thuộc tính khách hàng từ từng hệ thống nguồn (e-commerce, POS, CRM)\n- Tạo một **hub** cho sản phẩm và một **link** giữa khách hàng và sản phẩm (giao dịch mua)\n- Mỗi satellite phải ghi load_date và record_source\n- Hỗ trợ dữ liệu xung đột giữa các nguồn (địa chỉ khác nhau)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hồ sơ khách hàng hợp nhất, gộp dữ liệu từ cả ba nguồn\n2. Chất lượng dữ liệu — khách hàng có thuộc tính mâu thuẫn giữa các nguồn\n3. Lịch sử mua hàng trải trên cả kênh online và tại cửa hàng\n4. Giá trị vòng đời khách hàng (CLV) gộp mọi kênh\n5. Độ mới của hệ thống nguồn — mỗi nguồn được nạp lần cuối khi nào?",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Hồ sơ khách hàng hợp nhất từ mọi nguồn",
-   "concepts": [
-    "hub_customer.customer_hash_key",
-    "sat_customer_ecommerce.name",
-    "sat_customer_crm.name"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Chất lượng dữ liệu — thuộc tính mâu thuẫn giữa các nguồn",
-   "concepts": [
-    "sat_customer_ecommerce.email",
-    "sat_customer_crm.email"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Lịch sử mua hàng trên cả online và tại cửa hàng",
-   "concepts": [
-    "link_purchase.customer_hash_key",
-    "link_purchase.product_hash_key",
-    "link_purchase.record_source"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Giá trị vòng đời khách hàng gộp mọi kênh",
-   "concepts": [
-    "link_purchase.amount",
-    "hub_customer.customer_hash_key"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Độ mới của hệ thống nguồn",
-   "concepts": [
-    "sat_customer_ecommerce.load_date",
-    "sat_customer_crm.load_date"
-   ]
-  }
- ],
- "constraints": [
-  "Hub chỉ chứa hash key và business key — không có thuộc tính mô tả",
-  "Mọi thuộc tính mô tả thuộc về satellite",
-  "Mỗi satellite phải có load_date và record_source",
-  "Link biểu diễn quan hệ giữa các hub",
-  "Hash key được suy ra từ business key để tích hợp nhất quán"
- ],
- "hints": [
-  "Data Vault có ba loại bảng lõi: Hub (business key), Link (quan hệ), Satellite (thuộc tính).",
-  "Hub chỉ được insert. Khi một business key đã được nạp, dòng hub đó không bao giờ thay đổi.",
-  "Mỗi hệ thống nguồn có satellite riêng. Cách này giữ thuộc tính riêng của từng nguồn mà không phải giải quyết xung đột lúc nạp.",
-  "hash_diff là hash của toàn bộ cột trong satellite — nếu nó không đổi so với lần nạp trước thì bỏ qua insert.",
-  "Góc nhìn khách hàng hợp nhất được dựng ở tầng trình bày phía sau, chọn giá trị 'tốt nhất' từ từng satellite."
- ],
- "alternatives": [
-  {
-   "name": "Star schema truyền thống",
-   "description": "Gộp toàn bộ dữ liệu khách hàng vào một bảng dim_customers duy nhất",
-   "tradeoff": "Truy vấn đơn giản hơn nhưng ETL phải giải quyết xung đột phức tạp và mất khả năng truy vết nguồn",
-   "valid": true
-  },
-  {
-   "name": "Một satellite cho mỗi hub",
-   "description": "Gộp thuộc tính của mọi nguồn vào một satellite thay vì mỗi nguồn một satellite",
-   "tradeoff": "Ít bảng hơn nhưng không biết nguồn nào cung cấp thuộc tính nào, cũng không phát hiện được xung đột giữa các nguồn",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nSchema Data Vault này tách định danh nghiệp vụ (hub), quan hệ (link) và ngữ cảnh (satellite) để tích hợp dữ liệu khách hàng từ ba hệ thống nguồn.\n\n### Vì sao dùng Data Vault?\n\nKhi tích hợp nhiều nguồn, thách thức lớn nhất là dữ liệu xung đột. Data Vault giải quyết bằng cách giữ phiên bản sự thật của từng nguồn trong các satellite riêng. Hệ thống e-commerce nói khách hàng tên 'John Smith' còn CRM nói 'Jonathan Smith' — cả hai đều được lưu, và việc giải quyết xung đột diễn ra ở phía sau.\n\n### Thiết kế hub\n\n`hub_customer` lưu hash key (để join) và business key từ từng hệ thống nguồn. Hash key được tính từ các business key tự nhiên, tạo ra khóa join ổn định cho mọi bảng liên quan.\n\n### Satellite theo từng nguồn\n\nBa satellite khách hàng giữ nguyên độ trung thực của từng nguồn. Mỗi satellite có `load_date` và `record_source` để kiểm toán. Cột `hash_diff` giúp phát hiện thay đổi hiệu quả khi nạp tăng dần — chỉ insert dòng satellite mới nếu hash_diff đã đổi.\n\n### Link cho giao dịch mua\n\n`link_purchase` nối khách hàng với sản phẩm. `record_source` trên link cho biết giao dịch đến từ e-commerce hay POS, nhờ đó phân tích được theo từng kênh.",
- "rules": {
-  "entities": [
-   {
-    "role": "hub_customer",
-    "description": "Hub khách hàng với hash key và business key từ từng nguồn",
-    "nameHints": [
-     "hub_customer",
-     "h_customer",
-     "hub_customers",
-     "customer_hub"
-    ],
-    "columns": [
-     "customer_hash_key",
-     "load_date",
-     "record_source"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "sat_customer_ecommerce",
-    "description": "Thuộc tính khách hàng từ nguồn e-commerce",
-    "nameHints": [
-     "sat_customer_ecommerce",
-     "s_customer_ecom",
-     "sat_customer_online",
-     "sat_cust_ecommerce"
-    ],
-    "columns": [
-     "name",
-     "email",
-     "load_date",
-     "record_source"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "hub_product",
-    "description": "Hub sản phẩm với hash key",
-    "nameHints": [
-     "hub_product",
-     "h_product",
-     "hub_products",
-     "product_hub"
-    ],
-    "columns": [
-     "product_hash_key",
-     "load_date"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "link_purchase",
-    "description": "Bảng link nối khách hàng với sản phẩm qua giao dịch mua",
-    "nameHints": [
-     "link_purchase",
-     "l_purchase",
-     "link_purchases",
-     "purchase_link",
-     "link_order"
-    ],
-    "columns": [
-     "load_date",
-     "record_source"
-    ],
-    "minForeignKeys": 2
-   }
+  "slug": "vault-customer-360",
+  "title": "Tích hợp khách hàng đa nguồn",
+  "level": "Medium",
+  "topic": "Data Vault",
+  "domain": "crm",
+  "summary": "Hợp nhất thông tin khách hàng từ nhiều hệ thống nguồn.",
+  "points": [
+    "Tạo hub theo business key",
+    "Liên kết customer với source IDs",
+    "Duy trì lịch sử satellite"
   ],
-  "relationships": [
-   {
-    "from": "sat_customer_ecommerce",
-    "to": "hub_customer",
-    "cardinality": "N:1",
-    "description": "Satellite gắn vào hub khách hàng"
-   },
-   {
-    "from": "link_purchase",
-    "to": "hub_customer",
-    "cardinality": "N:1",
-    "description": "Link mua hàng tham chiếu hub khách hàng"
-   },
-   {
-    "from": "link_purchase",
-    "to": "hub_product",
-    "cardinality": "N:1",
-    "description": "Link mua hàng tham chiếu hub sản phẩm"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "attributes_on_hub",
-    "text": "Hub không được chứa thuộc tính mô tả — chúng thuộc về satellite",
-    "severity": "error"
-   },
-   {
-    "id": "missing_load_date",
-    "text": "Mọi bảng Data Vault phải có load_date để kiểm toán",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "multiple_satellites",
-    "text": "Có satellite riêng cho từng hệ thống nguồn (ecommerce, POS, CRM)",
-    "points": 10
-   },
-   {
-    "id": "hash_diff",
-    "text": "Satellite có hash_diff để phát hiện thay đổi",
-    "points": 5
-   },
-   {
-    "id": "effectivity_satellite",
-    "text": "Link có effectivity satellite ghi lại khi nào quan hệ còn hiệu lực",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "hub_customer",
-    "columns": [
-     {
-      "name": "customer_hash_key",
-      "type": "STRING",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "ecommerce_customer_id",
-      "type": "STRING"
-     },
-     {
-      "name": "pos_customer_id",
-      "type": "STRING"
-     },
-     {
-      "name": "crm_customer_id",
-      "type": "STRING"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "sat_customer_ecommerce",
-    "columns": [
-     {
-      "name": "customer_hash_key",
-      "type": "STRING",
-      "isForeignKey": true,
-      "references": "hub_customer.customer_hash_key"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "address",
-      "type": "STRING"
-     },
-     {
-      "name": "hash_diff",
-      "type": "STRING"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "sat_customer_crm",
-    "columns": [
-     {
-      "name": "customer_hash_key",
-      "type": "STRING",
-      "isForeignKey": true,
-      "references": "hub_customer.customer_hash_key"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "loyalty_tier",
-      "type": "STRING"
-     },
-     {
-      "name": "hash_diff",
-      "type": "STRING"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "sat_customer_pos",
-    "columns": [
-     {
-      "name": "customer_hash_key",
-      "type": "STRING",
-      "isForeignKey": true,
-      "references": "hub_customer.customer_hash_key"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "preferred_store",
-      "type": "STRING"
-     },
-     {
-      "name": "hash_diff",
-      "type": "STRING"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "hub_product",
-    "columns": [
-     {
-      "name": "product_hash_key",
-      "type": "STRING",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "product_code",
-      "type": "STRING"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "link_purchase",
-    "columns": [
-     {
-      "name": "purchase_hash_key",
-      "type": "STRING",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_hash_key",
-      "type": "STRING",
-      "isForeignKey": true,
-      "references": "hub_customer.customer_hash_key"
-     },
-     {
-      "name": "product_hash_key",
-      "type": "STRING",
-      "isForeignKey": true,
-      "references": "hub_product.product_hash_key"
-     },
-     {
-      "name": "purchase_date",
-      "type": "DATE"
-     },
-     {
-      "name": "amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "load_date",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "record_source",
-      "type": "STRING"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "sat_customer_ecommerce.customer_hash_key",
-    "to": "hub_customer.customer_hash_key",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "sat_customer_crm.customer_hash_key",
-    "to": "hub_customer.customer_hash_key",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "sat_customer_pos.customer_hash_key",
-    "to": "hub_customer.customer_hash_key",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "link_purchase.customer_hash_key",
-    "to": "hub_customer.customer_hash_key",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "link_purchase.product_hash_key",
-    "to": "hub_product.product_hash_key",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Multi-Source Customer Integration",
-  "scenario": "## Multi-Source Customer Integration\n\nYou are building a Customer 360 data vault for a retail company that has customer data scattered across three source systems: the e-commerce platform, the in-store POS system, and the customer service CRM. The same customer often appears in all three systems with different IDs and slightly different data (name spellings, address formats).\n\nThe data vault pattern separates business keys (hubs), relationships (links), and descriptive attributes (satellites). This enables loading data from multiple sources without loss and supports full auditability. Each satellite tracks which source system provided the data and when.\n\n### Requirements\n\n- Create a **hub** for customers with a hash key and business keys from each source\n- Create **satellites** for customer attributes from each source system (e-commerce, POS, CRM)\n- Create a **hub** for products and a **link** between customers and products (purchases)\n- Each satellite must track load_date and record_source\n- Support conflicting data from different sources (different addresses)\n\n### Business Questions This Schema Must Support\n\n1. Unified customer profile merging data from all three sources\n2. Data quality — customers with conflicting attributes across sources\n3. Purchase history spanning online and in-store channels\n4. Customer lifetime value combining all channels\n5. Source system freshness — when was each source last loaded?",
+  "scenario": "## Tích hợp khách hàng đa nguồn\n\nBạn đang xây dựng một data vault Customer 360 cho một công ty bán lẻ có dữ liệu khách hàng nằm rải rác ở ba hệ thống nguồn: nền tảng thương mại điện tử, hệ thống POS tại cửa hàng và CRM chăm sóc khách hàng. Cùng một khách hàng thường xuất hiện ở cả ba hệ thống với ID khác nhau và dữ liệu hơi khác nhau (cách viết tên, định dạng địa chỉ).\n\nMẫu data vault tách riêng business key (hub), quan hệ (link) và thuộc tính mô tả (satellite). Nhờ vậy có thể nạp dữ liệu từ nhiều nguồn mà không mất mát và hỗ trợ kiểm toán đầy đủ. Mỗi satellite ghi lại hệ thống nguồn nào cung cấp dữ liệu và vào lúc nào.\n\n### Yêu cầu\n\n- Tạo một **hub** cho khách hàng với hash key và business key từ từng nguồn\n- Tạo các **satellite** cho thuộc tính khách hàng từ từng hệ thống nguồn (e-commerce, POS, CRM)\n- Tạo một **hub** cho sản phẩm và một **link** giữa khách hàng và sản phẩm (giao dịch mua)\n- Mỗi satellite phải ghi load_date và record_source\n- Hỗ trợ dữ liệu xung đột giữa các nguồn (địa chỉ khác nhau)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Hồ sơ khách hàng hợp nhất, gộp dữ liệu từ cả ba nguồn\n2. Chất lượng dữ liệu — khách hàng có thuộc tính mâu thuẫn giữa các nguồn\n3. Lịch sử mua hàng trải trên cả kênh online và tại cửa hàng\n4. Giá trị vòng đời khách hàng (CLV) gộp mọi kênh\n5. Độ mới của hệ thống nguồn — mỗi nguồn được nạp lần cuối khi nào?",
   "questions": [
-   "Unified customer profile from all sources",
-   "Data quality — conflicting attributes across sources",
-   "Purchase history spanning online and in-store",
-   "Customer lifetime value combining all channels",
-   "Source system freshness"
+    {
+      "id": "bq1",
+      "text": "Hồ sơ khách hàng hợp nhất từ mọi nguồn",
+      "concepts": [
+        "hub_customer.customer_hash_key",
+        "sat_customer_ecommerce.name",
+        "sat_customer_crm.name"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Chất lượng dữ liệu — thuộc tính mâu thuẫn giữa các nguồn",
+      "concepts": ["sat_customer_ecommerce.email", "sat_customer_crm.email"]
+    },
+    {
+      "id": "bq3",
+      "text": "Lịch sử mua hàng trên cả online và tại cửa hàng",
+      "concepts": [
+        "link_purchase.customer_hash_key",
+        "link_purchase.product_hash_key",
+        "link_purchase.record_source"
+      ]
+    },
+    {
+      "id": "bq4",
+      "text": "Giá trị vòng đời khách hàng gộp mọi kênh",
+      "concepts": ["link_purchase.amount", "hub_customer.customer_hash_key"]
+    },
+    {
+      "id": "bq5",
+      "text": "Độ mới của hệ thống nguồn",
+      "concepts": ["sat_customer_ecommerce.load_date", "sat_customer_crm.load_date"]
+    }
   ],
   "constraints": [
-   "Hubs contain only hash keys and business keys — no descriptive attributes",
-   "All descriptive attributes belong in satellites",
-   "Every satellite must include load_date and record_source",
-   "Links represent relationships between hubs",
-   "Hash keys are derived from business keys for consistent integration"
+    "Hub chỉ chứa hash key và business key — không có thuộc tính mô tả",
+    "Mọi thuộc tính mô tả thuộc về satellite",
+    "Mỗi satellite phải có load_date và record_source",
+    "Link biểu diễn quan hệ giữa các hub",
+    "Hash key được suy ra từ business key để tích hợp nhất quán"
   ],
   "hints": [
-   "Data Vault has three core table types: Hubs (business keys), Links (relationships), Satellites (attributes).",
-   "Hubs are insert-only. Once a business key is loaded, the hub row never changes.",
-   "Each source system gets its own satellite. This preserves source-specific attributes without conflict resolution at load time.",
-   "hash_diff is a hash of all satellite columns — if it hasn't changed since the last load, skip the insert.",
-   "The unified customer view is built in a downstream presentation layer that selects the 'best' value from each satellite."
+    "Data Vault có ba loại bảng lõi: Hub (business key), Link (quan hệ), Satellite (thuộc tính).",
+    "Hub chỉ được insert. Khi một business key đã được nạp, dòng hub đó không bao giờ thay đổi.",
+    "Mỗi hệ thống nguồn có satellite riêng. Cách này giữ thuộc tính riêng của từng nguồn mà không phải giải quyết xung đột lúc nạp.",
+    "hash_diff là hash của toàn bộ cột trong satellite — nếu nó không đổi so với lần nạp trước thì bỏ qua insert.",
+    "Góc nhìn khách hàng hợp nhất được dựng ở tầng trình bày phía sau, chọn giá trị 'tốt nhất' từ từng satellite."
   ],
-  "editorial": "## Solution\n\nThis Data Vault schema separates business identity (hubs), relationships (links), and context (satellites) to integrate customer data from three source systems.\n\n### Why Data Vault?\n\nWhen integrating multiple sources, the biggest challenge is conflicting data. Data Vault solves this by keeping each source's version of the truth in separate satellites. The e-commerce system says the customer's name is 'John Smith' while the CRM says 'Jonathan Smith' — both are stored, and conflict resolution happens downstream.\n\n### Hub Design\n\nThe `hub_customer` stores the hash key (for joins) and business keys from each source system. The hash key is computed from the natural business keys, providing a stable join key across all related tables.\n\n### Per-Source Satellites\n\nThree customer satellites preserve source fidelity. Each satellite has `load_date` and `record_source` for auditability. The `hash_diff` column enables efficient change detection during incremental loads — only insert a new satellite row if the hash_diff has changed.\n\n### Link for Purchases\n\nThe `link_purchase` connects customers to products. The `record_source` on the link tells you whether the purchase came from e-commerce or POS, enabling channel-specific analysis.",
   "alternatives": [
-   {
-    "name": "Traditional Star Schema",
-    "description": "Merge all customer data into a single dim_customers table",
-    "tradeoff": "Simpler queries but requires complex ETL to resolve conflicts and loses source traceability"
-   },
-   {
-    "name": "One Satellite per Hub",
-    "description": "Merge all source attributes into a single satellite instead of per-source satellites",
-    "tradeoff": "Fewer tables but can't track which source provided which attribute or detect cross-source conflicts"
-   }
+    {
+      "name": "Star schema truyền thống",
+      "description": "Gộp toàn bộ dữ liệu khách hàng vào một bảng dim_customers duy nhất",
+      "tradeoff": "Truy vấn đơn giản hơn nhưng ETL phải giải quyết xung đột phức tạp và mất khả năng truy vết nguồn",
+      "valid": true
+    },
+    {
+      "name": "Một satellite cho mỗi hub",
+      "description": "Gộp thuộc tính của mọi nguồn vào một satellite thay vì mỗi nguồn một satellite",
+      "tradeoff": "Ít bảng hơn nhưng không biết nguồn nào cung cấp thuộc tính nào, cũng không phát hiện được xung đột giữa các nguồn",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Customer hub with hash key and business keys from each source",
-   "Customer attributes from e-commerce source",
-   "Product hub with hash key",
-   "Link table connecting customers to products via purchases"
-  ],
-  "relationships": [
-   "Satellite hangs off the customer hub",
-   "Purchase link references customer hub",
-   "Purchase link references product hub"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Hubs should not contain descriptive attributes — those belong in satellites",
-   "All Data Vault tables must include load_date for auditability"
-  ],
-  "bonus": [
-   "Includes separate satellites per source system (ecommerce, POS, CRM)",
-   "Satellites include hash_diff for change detection",
-   "Link has an effectivity satellite tracking when the relationship is active"
-  ]
- }
+  "editorial": "## Lời giải\n\nSchema Data Vault này tách định danh nghiệp vụ (hub), quan hệ (link) và ngữ cảnh (satellite) để tích hợp dữ liệu khách hàng từ ba hệ thống nguồn.\n\n### Vì sao dùng Data Vault?\n\nKhi tích hợp nhiều nguồn, thách thức lớn nhất là dữ liệu xung đột. Data Vault giải quyết bằng cách giữ phiên bản sự thật của từng nguồn trong các satellite riêng. Hệ thống e-commerce nói khách hàng tên 'John Smith' còn CRM nói 'Jonathan Smith' — cả hai đều được lưu, và việc giải quyết xung đột diễn ra ở phía sau.\n\n### Thiết kế hub\n\n`hub_customer` lưu hash key (để join) và business key từ từng hệ thống nguồn. Hash key được tính từ các business key tự nhiên, tạo ra khóa join ổn định cho mọi bảng liên quan.\n\n### Satellite theo từng nguồn\n\nBa satellite khách hàng giữ nguyên độ trung thực của từng nguồn. Mỗi satellite có `load_date` và `record_source` để kiểm toán. Cột `hash_diff` giúp phát hiện thay đổi hiệu quả khi nạp tăng dần — chỉ insert dòng satellite mới nếu hash_diff đã đổi.\n\n### Link cho giao dịch mua\n\n`link_purchase` nối khách hàng với sản phẩm. `record_source` trên link cho biết giao dịch đến từ e-commerce hay POS, nhờ đó phân tích được theo từng kênh.",
+  "rules": {
+    "entities": [
+      {
+        "role": "hub_customer",
+        "description": "Hub khách hàng với hash key và business key từ từng nguồn",
+        "nameHints": ["hub_customer", "h_customer", "hub_customers", "customer_hub"],
+        "columns": ["customer_hash_key", "load_date", "record_source"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "sat_customer_ecommerce",
+        "description": "Thuộc tính khách hàng từ nguồn e-commerce",
+        "nameHints": [
+          "sat_customer_ecommerce",
+          "s_customer_ecom",
+          "sat_customer_online",
+          "sat_cust_ecommerce"
+        ],
+        "columns": ["name", "email", "load_date", "record_source"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "hub_product",
+        "description": "Hub sản phẩm với hash key",
+        "nameHints": ["hub_product", "h_product", "hub_products", "product_hub"],
+        "columns": ["product_hash_key", "load_date"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "link_purchase",
+        "description": "Bảng link nối khách hàng với sản phẩm qua giao dịch mua",
+        "nameHints": [
+          "link_purchase",
+          "l_purchase",
+          "link_purchases",
+          "purchase_link",
+          "link_order"
+        ],
+        "columns": ["load_date", "record_source"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sat_customer_ecommerce",
+        "to": "hub_customer",
+        "cardinality": "N:1",
+        "description": "Satellite gắn vào hub khách hàng"
+      },
+      {
+        "from": "link_purchase",
+        "to": "hub_customer",
+        "cardinality": "N:1",
+        "description": "Link mua hàng tham chiếu hub khách hàng"
+      },
+      {
+        "from": "link_purchase",
+        "to": "hub_product",
+        "cardinality": "N:1",
+        "description": "Link mua hàng tham chiếu hub sản phẩm"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "attributes_on_hub",
+        "text": "Hub không được chứa thuộc tính mô tả — chúng thuộc về satellite",
+        "severity": "error"
+      },
+      {
+        "id": "missing_load_date",
+        "text": "Mọi bảng Data Vault phải có load_date để kiểm toán",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "multiple_satellites",
+        "text": "Có satellite riêng cho từng hệ thống nguồn (ecommerce, POS, CRM)",
+        "points": 10
+      },
+      {
+        "id": "hash_diff",
+        "text": "Satellite có hash_diff để phát hiện thay đổi",
+        "points": 5
+      },
+      {
+        "id": "effectivity_satellite",
+        "text": "Link có effectivity satellite ghi lại khi nào quan hệ còn hiệu lực",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "hub_customer",
+        "columns": [
+          {
+            "name": "customer_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "ecommerce_customer_id",
+            "type": "STRING"
+          },
+          {
+            "name": "pos_customer_id",
+            "type": "STRING"
+          },
+          {
+            "name": "crm_customer_id",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_customer_ecommerce",
+        "columns": [
+          {
+            "name": "customer_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_customer.customer_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "address",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_customer_crm",
+        "columns": [
+          {
+            "name": "customer_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_customer.customer_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "loyalty_tier",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "sat_customer_pos",
+        "columns": [
+          {
+            "name": "customer_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_customer.customer_hash_key"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "preferred_store",
+            "type": "STRING"
+          },
+          {
+            "name": "hash_diff",
+            "type": "STRING"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "hub_product",
+        "columns": [
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "product_code",
+            "type": "STRING"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "link_purchase",
+        "columns": [
+          {
+            "name": "purchase_hash_key",
+            "type": "STRING",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_customer.customer_hash_key"
+          },
+          {
+            "name": "product_hash_key",
+            "type": "STRING",
+            "isForeignKey": true,
+            "references": "hub_product.product_hash_key"
+          },
+          {
+            "name": "purchase_date",
+            "type": "DATE"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "load_date",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "record_source",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sat_customer_ecommerce.customer_hash_key",
+        "to": "hub_customer.customer_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_customer_crm.customer_hash_key",
+        "to": "hub_customer.customer_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sat_customer_pos.customer_hash_key",
+        "to": "hub_customer.customer_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_purchase.customer_hash_key",
+        "to": "hub_customer.customer_hash_key",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "link_purchase.product_hash_key",
+        "to": "hub_product.product_hash_key",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Multi-Source Customer Integration",
+    "scenario": "## Multi-Source Customer Integration\n\nYou are building a Customer 360 data vault for a retail company that has customer data scattered across three source systems: the e-commerce platform, the in-store POS system, and the customer service CRM. The same customer often appears in all three systems with different IDs and slightly different data (name spellings, address formats).\n\nThe data vault pattern separates business keys (hubs), relationships (links), and descriptive attributes (satellites). This enables loading data from multiple sources without loss and supports full auditability. Each satellite tracks which source system provided the data and when.\n\n### Requirements\n\n- Create a **hub** for customers with a hash key and business keys from each source\n- Create **satellites** for customer attributes from each source system (e-commerce, POS, CRM)\n- Create a **hub** for products and a **link** between customers and products (purchases)\n- Each satellite must track load_date and record_source\n- Support conflicting data from different sources (different addresses)\n\n### Business Questions This Schema Must Support\n\n1. Unified customer profile merging data from all three sources\n2. Data quality — customers with conflicting attributes across sources\n3. Purchase history spanning online and in-store channels\n4. Customer lifetime value combining all channels\n5. Source system freshness — when was each source last loaded?",
+    "questions": [
+      "Unified customer profile from all sources",
+      "Data quality — conflicting attributes across sources",
+      "Purchase history spanning online and in-store",
+      "Customer lifetime value combining all channels",
+      "Source system freshness"
+    ],
+    "constraints": [
+      "Hubs contain only hash keys and business keys — no descriptive attributes",
+      "All descriptive attributes belong in satellites",
+      "Every satellite must include load_date and record_source",
+      "Links represent relationships between hubs",
+      "Hash keys are derived from business keys for consistent integration"
+    ],
+    "hints": [
+      "Data Vault has three core table types: Hubs (business keys), Links (relationships), Satellites (attributes).",
+      "Hubs are insert-only. Once a business key is loaded, the hub row never changes.",
+      "Each source system gets its own satellite. This preserves source-specific attributes without conflict resolution at load time.",
+      "hash_diff is a hash of all satellite columns — if it hasn't changed since the last load, skip the insert.",
+      "The unified customer view is built in a downstream presentation layer that selects the 'best' value from each satellite."
+    ],
+    "editorial": "## Solution\n\nThis Data Vault schema separates business identity (hubs), relationships (links), and context (satellites) to integrate customer data from three source systems.\n\n### Why Data Vault?\n\nWhen integrating multiple sources, the biggest challenge is conflicting data. Data Vault solves this by keeping each source's version of the truth in separate satellites. The e-commerce system says the customer's name is 'John Smith' while the CRM says 'Jonathan Smith' — both are stored, and conflict resolution happens downstream.\n\n### Hub Design\n\nThe `hub_customer` stores the hash key (for joins) and business keys from each source system. The hash key is computed from the natural business keys, providing a stable join key across all related tables.\n\n### Per-Source Satellites\n\nThree customer satellites preserve source fidelity. Each satellite has `load_date` and `record_source` for auditability. The `hash_diff` column enables efficient change detection during incremental loads — only insert a new satellite row if the hash_diff has changed.\n\n### Link for Purchases\n\nThe `link_purchase` connects customers to products. The `record_source` on the link tells you whether the purchase came from e-commerce or POS, enabling channel-specific analysis.",
+    "alternatives": [
+      {
+        "name": "Traditional Star Schema",
+        "description": "Merge all customer data into a single dim_customers table",
+        "tradeoff": "Simpler queries but requires complex ETL to resolve conflicts and loses source traceability"
+      },
+      {
+        "name": "One Satellite per Hub",
+        "description": "Merge all source attributes into a single satellite instead of per-source satellites",
+        "tradeoff": "Fewer tables but can't track which source provided which attribute or detect cross-source conflicts"
+      }
+    ],
+    "entities": [
+      "Customer hub with hash key and business keys from each source",
+      "Customer attributes from e-commerce source",
+      "Product hub with hash key",
+      "Link table connecting customers to products via purchases"
+    ],
+    "relationships": [
+      "Satellite hangs off the customer hub",
+      "Purchase link references customer hub",
+      "Purchase link references product hub"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Hubs should not contain descriptive attributes — those belong in satellites",
+      "All Data Vault tables must include load_date for auditability"
+    ],
+    "bonus": [
+      "Includes separate satellites per source system (ecommerce, POS, CRM)",
+      "Satellites include hash_diff for change detection",
+      "Link has an effectivity satellite tracking when the relationship is active"
+    ]
+  }
 }

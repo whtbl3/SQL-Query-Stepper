@@ -1,462 +1,426 @@
 {
- "slug": "norm-banking-ledger",
- "title": "Sổ cái ngân hàng bút toán kép",
- "level": "Hard",
- "topic": "Normalization",
- "domain": "fintech",
- "summary": "Thiết kế sổ cái theo nguyên tắc bút toán kép: mỗi giao dịch có các bút toán nợ/có cân bằng, số dư luôn được suy ra.",
- "points": [],
- "scenario": "## Sổ cái ngân hàng bút toán kép\n\nBạn đang thiết kế database sổ cái lõi cho một ngân hàng số. Mọi giao dịch tài chính phải tuân theo kế toán bút toán kép: mỗi giao dịch tạo ít nhất hai bút toán — một ghi nợ và một ghi có — tổng bằng 0. Điều này đảm bảo phương trình kế toán cơ bản (Tài sản = Nợ phải trả + Vốn chủ sở hữu) luôn đúng.\n\nNgân hàng cung cấp tài khoản thanh toán, tiết kiệm và khoản vay. Khách hàng có thể chuyển tiền giữa các tài khoản của mình, gửi tiền cho khách hàng khác và thanh toán ra bên ngoài. Mỗi giao dịch phải truy vết được đầy đủ để kiểm toán theo quy định. Đội tuân thủ cần dựng lại toàn bộ lịch sử giao dịch của bất kỳ tài khoản nào tại bất kỳ thời điểm nào.\n\n### Yêu cầu\n\n- Theo dõi **khách hàng** với thông tin KYC (định danh khách hàng)\n- Theo dõi **tài khoản** thuộc nhiều loại (thanh toán, tiết kiệm, vay) của mỗi khách hàng\n- Ghi **giao dịch** như các cặp bút toán kép với bút toán ghi nợ và ghi có\n- Mỗi **bút toán nhật ký** ghi nợ hoặc ghi có cho một tài khoản cụ thể\n- Duy trì **hệ thống tài khoản** (chart of accounts) để phân loại GL nội bộ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Số dư tài khoản tại bất kỳ thời điểm nào (tổng lũy kế các bút toán nợ và có)\n2. Số lượng và giá trị giao dịch hằng ngày theo loại tài khoản\n3. Tổng giá trị quan hệ của khách hàng (tổng số dư mọi tài khoản)\n4. Báo cáo theo quy định: mọi giao dịch trên $10,000\n5. Bảng cân đối thử — tổng ghi nợ phải bằng tổng ghi có",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Số dư tài khoản tại bất kỳ thời điểm nào",
-   "concepts": [
-    "journal_entries.amount",
-    "journal_entries.entry_type",
-    "journal_entries.account_id"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Số lượng và giá trị giao dịch hằng ngày theo loại tài khoản",
-   "concepts": [
-    "transactions.created_at",
-    "accounts.account_type",
-    "journal_entries.amount"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Tổng giá trị quan hệ của khách hàng",
-   "concepts": [
-    "customers.customer_id",
-    "accounts.account_id",
-    "journal_entries.amount"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Mọi giao dịch trên $10,000",
-   "concepts": [
-    "transactions.amount",
-    "transactions.created_at"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Bảng cân đối thử — tổng ghi nợ phải bằng tổng ghi có",
-   "concepts": [
-    "journal_entries.entry_type",
-    "journal_entries.amount"
-   ]
-  }
- ],
- "constraints": [
-  "Mọi giao dịch phải có các bút toán cân bằng (tổng ghi nợ = tổng ghi có)",
-  "Bút toán nhật ký là bất biến — sửa sai bằng bút toán đảo, không cập nhật",
-  "Mỗi bút toán ghi nợ hoặc ghi có đúng một tài khoản",
-  "Số dư tài khoản được suy ra từ bút toán, không bao giờ lưu trực tiếp"
- ],
- "hints": [
-  "Bút toán kép nghĩa là mỗi giao dịch tạo ít nhất hai bút toán: một ghi nợ và một ghi có, tổng bằng 0.",
-  "Số dư tài khoản = SUM(ghi nợ) - SUM(ghi có) với tài khoản tài sản/chi phí, hoặc SUM(ghi có) - SUM(ghi nợ) với tài khoản nợ phải trả/vốn/doanh thu.",
-  "Giao dịch gom các bút toán liên quan. Chuyển tiền từ tài khoản thanh toán sang tiết kiệm tạo một giao dịch với hai bút toán.",
-  "Bút toán là bất biến. Để sửa lỗi, bạn tạo một giao dịch đảo mới, không bao giờ cập nhật bản gốc.",
-  "Hệ thống tài khoản phân loại tài khoản vào các nhóm GL (tài sản, nợ phải trả, vốn chủ sở hữu, doanh thu, chi phí)."
- ],
- "alternatives": [
-  {
-   "name": "Bút toán đơn kèm cột số dư",
-   "description": "Theo dõi cột số dư lũy kế trên bảng accounts, cập nhật theo mỗi giao dịch",
-   "tradeoff": "Đơn giản hơn nhưng vi phạm nguyên tắc bút toán kép và khiến đối soát kiểm toán bất khả thi",
-   "valid": false
-  },
-  {
-   "name": "Số tiền có dấu thay cho loại bút toán",
-   "description": "Dùng số dương cho ghi nợ và số âm cho ghi có thay vì cột entry_type",
-   "tradeoff": "Ít cột hơn nhưng kém tường minh — quy ước dấu phải được ghi chép cẩn thận",
-   "valid": true
-  },
-  {
-   "name": "Sổ cái event-sourced",
-   "description": "Lưu mọi giao dịch thành sự kiện bất biến và suy ra số dư bằng materialized view",
-   "tradeoff": "Hoàn hảo cho tuân thủ kiểm toán nhưng cần hạ tầng cho vật chất hóa và phát lại sự kiện",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nSchema này hiện thực mẫu kế toán bút toán kép — nền tảng của mọi hệ thống tài chính hiện đại.\n\n### Cơ chế bút toán kép\n\nMỗi giao dịch sinh ra ít nhất hai bút toán. Một lần chuyển $100 từ tài khoản thanh toán sang tiết kiệm tạo:\n- Bút toán 1: GHI NỢ tài khoản tiết kiệm $100 (tăng tài sản)\n- Bút toán 2: GHI CÓ tài khoản thanh toán $100 (giảm tài sản)\n\nBất biến: với mọi giao dịch, SUM(ghi nợ) = SUM(ghi có). Truy vấn bảng cân đối thử kiểm tra điều này trên toàn bộ sổ cái.\n\n### Số dư suy ra\n\nSố dư tài khoản không bao giờ được lưu — chúng được tính từ bút toán. Điều này loại bỏ bất thường khi cập nhật: `SELECT SUM(CASE WHEN entry_type = 'debit' THEN amount ELSE -amount END) FROM journal_entries WHERE account_id = ?`.\n\n### Hệ thống tài khoản\n\nBảng chart_of_accounts phân loại tài khoản cho báo cáo tài chính. Mỗi tài khoản ngân hàng ánh xạ vào một nhóm GL (tài sản, nợ phải trả, v.v.), cho phép tự động lập bảng cân đối kế toán và báo cáo kết quả kinh doanh.",
- "rules": {
-  "entities": [
-   {
-    "role": "customers",
-    "description": "Khách hàng ngân hàng với thông tin KYC",
-    "nameHints": [
-     "customers",
-     "customer",
-     "clients",
-     "account_holders",
-     "bank_customers"
-    ],
-    "columns": [
-     "name",
-     "email"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "accounts",
-    "description": "Tài khoản khách hàng thuộc nhiều loại",
-    "nameHints": [
-     "accounts",
-     "account",
-     "bank_accounts",
-     "customer_accounts"
-    ],
-    "columns": [
-     "account_type"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "transactions",
-    "description": "Giao dịch tài chính sinh ra các bút toán",
-    "nameHints": [
-     "transactions",
-     "transaction",
-     "financial_transactions",
-     "txn",
-     "ledger_transactions"
-    ],
-    "columns": [
-     "description",
-     "created_at"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "journal_entries",
-    "description": "Từng bút toán ghi nợ/ghi có gắn với giao dịch và tài khoản",
-    "nameHints": [
-     "journal_entries",
-     "journal_entry",
-     "entries",
-     "ledger_entries",
-     "posting_entries"
-    ],
-    "columns": [
-     "amount",
-     "entry_type"
-    ],
-    "minForeignKeys": 2
-   }
-  ],
-  "relationships": [
-   {
-    "from": "accounts",
-    "to": "customers",
-    "cardinality": "N:1",
-    "description": "Mỗi tài khoản thuộc về một khách hàng"
-   },
-   {
-    "from": "journal_entries",
-    "to": "transactions",
-    "cardinality": "N:1",
-    "description": "Mỗi bút toán thuộc về một giao dịch"
-   },
-   {
-    "from": "journal_entries",
-    "to": "accounts",
-    "cardinality": "N:1",
-    "description": "Mỗi bút toán tác động tới một tài khoản"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "stored_balance",
-    "text": "Lưu số dư tài khoản thành cột có thể sửa thay vì suy ra từ bút toán",
-    "severity": "warning"
-   },
-   {
-    "id": "single_entry",
-    "text": "Chỉ ghi một vế của giao dịch thay vì cả bút toán ghi nợ lẫn ghi có",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "chart_of_accounts",
-    "text": "Có bảng hệ thống tài khoản (phân loại GL)",
-    "points": 10
-   },
-   {
-    "id": "immutability_note",
-    "text": "Thiết kế hỗ trợ bút toán bất biến với giao dịch đảo để sửa sai",
-    "points": 5
-   },
-   {
-    "id": "transaction_amount",
-    "text": "Giao dịch có tổng số tiền để báo cáo nhanh",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "customers",
-    "columns": [
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "kyc_status",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "chart_of_accounts",
-    "columns": [
-     {
-      "name": "gl_account_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "account_code",
-      "type": "STRING"
-     },
-     {
-      "name": "account_name",
-      "type": "STRING"
-     },
-     {
-      "name": "account_class",
-      "type": "STRING"
-     },
-     {
-      "name": "normal_balance",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "accounts",
-    "columns": [
-     {
-      "name": "account_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "customers.customer_id"
-     },
-     {
-      "name": "gl_account_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "chart_of_accounts.gl_account_id"
-     },
-     {
-      "name": "account_number",
-      "type": "STRING"
-     },
-     {
-      "name": "account_type",
-      "type": "STRING"
-     },
-     {
-      "name": "opened_at",
-      "type": "DATE"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "transactions",
-    "columns": [
-     {
-      "name": "transaction_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "reference_number",
-      "type": "STRING"
-     },
-     {
-      "name": "description",
-      "type": "STRING"
-     },
-     {
-      "name": "amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "transaction_type",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "journal_entries",
-    "columns": [
-     {
-      "name": "entry_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "transaction_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "transactions.transaction_id"
-     },
-     {
-      "name": "account_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "accounts.account_id"
-     },
-     {
-      "name": "entry_type",
-      "type": "STRING"
-     },
-     {
-      "name": "amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "accounts.customer_id",
-    "to": "customers.customer_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "accounts.gl_account_id",
-    "to": "chart_of_accounts.gl_account_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "journal_entries.transaction_id",
-    "to": "transactions.transaction_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "journal_entries.account_id",
-    "to": "accounts.account_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Double-Entry Banking Ledger",
-  "scenario": "## Double-Entry Banking Ledger\n\nYou are designing the core ledger database for a digital bank. Every financial transaction must follow double-entry bookkeeping: each transaction creates at least two entries — a debit and a credit — that must sum to zero. This ensures the fundamental accounting equation (Assets = Liabilities + Equity) always holds.\n\nThe bank offers checking, savings, and loan accounts. Customers can transfer between their own accounts, send money to other customers, and make external payments. Each transaction must be fully traceable for regulatory audits. The compliance team needs to reconstruct the complete transaction history for any account at any point in time.\n\n### Requirements\n\n- Track **customers** with KYC (know your customer) information\n- Track **accounts** of different types (checking, savings, loan) per customer\n- Record **transactions** as double-entry pairs with debit and credit entries\n- Each **journal entry** records a debit or credit to a specific account\n- Maintain a **chart of accounts** for internal GL classification\n\n### Business Questions This Schema Must Support\n\n1. Account balance at any point in time (running sum of debits and credits)\n2. Daily transaction volume and value by account type\n3. Customer total relationship value (sum of all account balances)\n4. Regulatory report: all transactions above $10,000\n5. Trial balance — sum of all debits must equal sum of all credits",
+  "slug": "norm-banking-ledger",
+  "title": "Sổ cái ngân hàng bút toán kép",
+  "level": "Hard",
+  "topic": "Normalization",
+  "domain": "fintech",
+  "summary": "Thiết kế sổ cái theo nguyên tắc bút toán kép: mỗi giao dịch có các bút toán nợ/có cân bằng, số dư luôn được suy ra.",
+  "points": [],
+  "scenario": "## Sổ cái ngân hàng bút toán kép\n\nBạn đang thiết kế database sổ cái lõi cho một ngân hàng số. Mọi giao dịch tài chính phải tuân theo kế toán bút toán kép: mỗi giao dịch tạo ít nhất hai bút toán — một ghi nợ và một ghi có — tổng bằng 0. Điều này đảm bảo phương trình kế toán cơ bản (Tài sản = Nợ phải trả + Vốn chủ sở hữu) luôn đúng.\n\nNgân hàng cung cấp tài khoản thanh toán, tiết kiệm và khoản vay. Khách hàng có thể chuyển tiền giữa các tài khoản của mình, gửi tiền cho khách hàng khác và thanh toán ra bên ngoài. Mỗi giao dịch phải truy vết được đầy đủ để kiểm toán theo quy định. Đội tuân thủ cần dựng lại toàn bộ lịch sử giao dịch của bất kỳ tài khoản nào tại bất kỳ thời điểm nào.\n\n### Yêu cầu\n\n- Theo dõi **khách hàng** với thông tin KYC (định danh khách hàng)\n- Theo dõi **tài khoản** thuộc nhiều loại (thanh toán, tiết kiệm, vay) của mỗi khách hàng\n- Ghi **giao dịch** như các cặp bút toán kép với bút toán ghi nợ và ghi có\n- Mỗi **bút toán nhật ký** ghi nợ hoặc ghi có cho một tài khoản cụ thể\n- Duy trì **hệ thống tài khoản** (chart of accounts) để phân loại GL nội bộ\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Số dư tài khoản tại bất kỳ thời điểm nào (tổng lũy kế các bút toán nợ và có)\n2. Số lượng và giá trị giao dịch hằng ngày theo loại tài khoản\n3. Tổng giá trị quan hệ của khách hàng (tổng số dư mọi tài khoản)\n4. Báo cáo theo quy định: mọi giao dịch trên $10,000\n5. Bảng cân đối thử — tổng ghi nợ phải bằng tổng ghi có",
   "questions": [
-   "Account balance at any point in time",
-   "Daily transaction volume and value by account type",
-   "Customer total relationship value",
-   "All transactions above $10,000",
-   "Trial balance — total debits must equal total credits"
+    {
+      "id": "bq1",
+      "text": "Số dư tài khoản tại bất kỳ thời điểm nào",
+      "concepts": [
+        "journal_entries.amount",
+        "journal_entries.entry_type",
+        "journal_entries.account_id"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Số lượng và giá trị giao dịch hằng ngày theo loại tài khoản",
+      "concepts": ["transactions.created_at", "accounts.account_type", "journal_entries.amount"]
+    },
+    {
+      "id": "bq3",
+      "text": "Tổng giá trị quan hệ của khách hàng",
+      "concepts": ["customers.customer_id", "accounts.account_id", "journal_entries.amount"]
+    },
+    {
+      "id": "bq4",
+      "text": "Mọi giao dịch trên $10,000",
+      "concepts": ["transactions.amount", "transactions.created_at"]
+    },
+    {
+      "id": "bq5",
+      "text": "Bảng cân đối thử — tổng ghi nợ phải bằng tổng ghi có",
+      "concepts": ["journal_entries.entry_type", "journal_entries.amount"]
+    }
   ],
   "constraints": [
-   "Every transaction must have balanced journal entries (total debits = total credits)",
-   "Journal entries are immutable — corrections require reversing entries, not updates",
-   "Each journal entry debits or credits exactly one account",
-   "Account balances are derived from journal entries, never stored directly"
+    "Mọi giao dịch phải có các bút toán cân bằng (tổng ghi nợ = tổng ghi có)",
+    "Bút toán nhật ký là bất biến — sửa sai bằng bút toán đảo, không cập nhật",
+    "Mỗi bút toán ghi nợ hoặc ghi có đúng một tài khoản",
+    "Số dư tài khoản được suy ra từ bút toán, không bao giờ lưu trực tiếp"
   ],
   "hints": [
-   "Double-entry means every transaction creates at least two journal entries: one debit and one credit, totaling zero.",
-   "Account balance = SUM(debits) - SUM(credits) for asset/expense accounts, or SUM(credits) - SUM(debits) for liability/equity/revenue accounts.",
-   "Transactions group related journal entries. A transfer from checking to savings creates one transaction with two entries.",
-   "Journal entries are immutable. To correct an error, you create a new reversing transaction, never update the original.",
-   "The chart of accounts classifies accounts into GL categories (asset, liability, equity, revenue, expense)."
+    "Bút toán kép nghĩa là mỗi giao dịch tạo ít nhất hai bút toán: một ghi nợ và một ghi có, tổng bằng 0.",
+    "Số dư tài khoản = SUM(ghi nợ) - SUM(ghi có) với tài khoản tài sản/chi phí, hoặc SUM(ghi có) - SUM(ghi nợ) với tài khoản nợ phải trả/vốn/doanh thu.",
+    "Giao dịch gom các bút toán liên quan. Chuyển tiền từ tài khoản thanh toán sang tiết kiệm tạo một giao dịch với hai bút toán.",
+    "Bút toán là bất biến. Để sửa lỗi, bạn tạo một giao dịch đảo mới, không bao giờ cập nhật bản gốc.",
+    "Hệ thống tài khoản phân loại tài khoản vào các nhóm GL (tài sản, nợ phải trả, vốn chủ sở hữu, doanh thu, chi phí)."
   ],
-  "editorial": "## Solution\n\nThis schema implements the double-entry bookkeeping pattern — the foundation of all modern financial systems.\n\n### Double-Entry Mechanics\n\nEvery transaction produces at least two journal entries. A $100 transfer from checking to savings creates:\n- Entry 1: DEBIT savings account $100 (increase asset)\n- Entry 2: CREDIT checking account $100 (decrease asset)\n\nThe invariant: for every transaction, SUM(debits) = SUM(credits). The trial balance query verifies this across the entire ledger.\n\n### Derived Balances\n\nAccount balances are never stored — they're computed from journal entries. This eliminates update anomalies: `SELECT SUM(CASE WHEN entry_type = 'debit' THEN amount ELSE -amount END) FROM journal_entries WHERE account_id = ?`.\n\n### Chart of Accounts\n\nThe chart_of_accounts table classifies accounts for financial reporting. Each bank account maps to a GL category (asset, liability, etc.), enabling automated balance sheet and income statement generation.",
   "alternatives": [
-   {
-    "name": "Single-Entry with Balance Column",
-    "description": "Track a running balance column on the accounts table, updated with each transaction",
-    "tradeoff": "Simpler but violates double-entry principles and makes audit reconciliation impossible"
-   },
-   {
-    "name": "Signed Amount Instead of Entry Type",
-    "description": "Use positive amounts for debits and negative for credits instead of an entry_type column",
-    "tradeoff": "Fewer columns but less explicit — the sign convention must be documented carefully"
-   },
-   {
-    "name": "Event-Sourced Ledger",
-    "description": "Store all transactions as immutable events with derived materialized views for balances",
-    "tradeoff": "Perfect for audit compliance but requires infrastructure for materialization and event replay"
-   }
+    {
+      "name": "Bút toán đơn kèm cột số dư",
+      "description": "Theo dõi cột số dư lũy kế trên bảng accounts, cập nhật theo mỗi giao dịch",
+      "tradeoff": "Đơn giản hơn nhưng vi phạm nguyên tắc bút toán kép và khiến đối soát kiểm toán bất khả thi",
+      "valid": false
+    },
+    {
+      "name": "Số tiền có dấu thay cho loại bút toán",
+      "description": "Dùng số dương cho ghi nợ và số âm cho ghi có thay vì cột entry_type",
+      "tradeoff": "Ít cột hơn nhưng kém tường minh — quy ước dấu phải được ghi chép cẩn thận",
+      "valid": true
+    },
+    {
+      "name": "Sổ cái event-sourced",
+      "description": "Lưu mọi giao dịch thành sự kiện bất biến và suy ra số dư bằng materialized view",
+      "tradeoff": "Hoàn hảo cho tuân thủ kiểm toán nhưng cần hạ tầng cho vật chất hóa và phát lại sự kiện",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Bank customers with KYC information",
-   "Customer accounts of various types",
-   "Financial transactions that generate journal entries",
-   "Individual debit/credit entries tied to transactions and accounts"
-  ],
-  "relationships": [
-   "Each account belongs to one customer",
-   "Each entry belongs to one transaction",
-   "Each entry affects one account"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Storing account balance as a mutable column instead of deriving from journal entries",
-   "Recording only one side of a transaction instead of both debit and credit entries"
-  ],
-  "bonus": [
-   "Includes a chart of accounts (GL classification) table",
-   "Design supports immutable entries with reversal transactions for corrections",
-   "Transactions include a total amount for quick reporting"
-  ]
- }
+  "editorial": "## Lời giải\n\nSchema này hiện thực mẫu kế toán bút toán kép — nền tảng của mọi hệ thống tài chính hiện đại.\n\n### Cơ chế bút toán kép\n\nMỗi giao dịch sinh ra ít nhất hai bút toán. Một lần chuyển $100 từ tài khoản thanh toán sang tiết kiệm tạo:\n- Bút toán 1: GHI NỢ tài khoản tiết kiệm $100 (tăng tài sản)\n- Bút toán 2: GHI CÓ tài khoản thanh toán $100 (giảm tài sản)\n\nBất biến: với mọi giao dịch, SUM(ghi nợ) = SUM(ghi có). Truy vấn bảng cân đối thử kiểm tra điều này trên toàn bộ sổ cái.\n\n### Số dư suy ra\n\nSố dư tài khoản không bao giờ được lưu — chúng được tính từ bút toán. Điều này loại bỏ bất thường khi cập nhật: `SELECT SUM(CASE WHEN entry_type = 'debit' THEN amount ELSE -amount END) FROM journal_entries WHERE account_id = ?`.\n\n### Hệ thống tài khoản\n\nBảng chart_of_accounts phân loại tài khoản cho báo cáo tài chính. Mỗi tài khoản ngân hàng ánh xạ vào một nhóm GL (tài sản, nợ phải trả, v.v.), cho phép tự động lập bảng cân đối kế toán và báo cáo kết quả kinh doanh.",
+  "rules": {
+    "entities": [
+      {
+        "role": "customers",
+        "description": "Khách hàng ngân hàng với thông tin KYC",
+        "nameHints": ["customers", "customer", "clients", "account_holders", "bank_customers"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "accounts",
+        "description": "Tài khoản khách hàng thuộc nhiều loại",
+        "nameHints": ["accounts", "account", "bank_accounts", "customer_accounts"],
+        "columns": ["account_type"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "transactions",
+        "description": "Giao dịch tài chính sinh ra các bút toán",
+        "nameHints": [
+          "transactions",
+          "transaction",
+          "financial_transactions",
+          "txn",
+          "ledger_transactions"
+        ],
+        "columns": ["description", "created_at"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "journal_entries",
+        "description": "Từng bút toán ghi nợ/ghi có gắn với giao dịch và tài khoản",
+        "nameHints": [
+          "journal_entries",
+          "journal_entry",
+          "entries",
+          "ledger_entries",
+          "posting_entries"
+        ],
+        "columns": ["amount", "entry_type"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "accounts",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Mỗi tài khoản thuộc về một khách hàng"
+      },
+      {
+        "from": "journal_entries",
+        "to": "transactions",
+        "cardinality": "N:1",
+        "description": "Mỗi bút toán thuộc về một giao dịch"
+      },
+      {
+        "from": "journal_entries",
+        "to": "accounts",
+        "cardinality": "N:1",
+        "description": "Mỗi bút toán tác động tới một tài khoản"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "stored_balance",
+        "text": "Lưu số dư tài khoản thành cột có thể sửa thay vì suy ra từ bút toán",
+        "severity": "warning"
+      },
+      {
+        "id": "single_entry",
+        "text": "Chỉ ghi một vế của giao dịch thay vì cả bút toán ghi nợ lẫn ghi có",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "chart_of_accounts",
+        "text": "Có bảng hệ thống tài khoản (phân loại GL)",
+        "points": 10
+      },
+      {
+        "id": "immutability_note",
+        "text": "Thiết kế hỗ trợ bút toán bất biến với giao dịch đảo để sửa sai",
+        "points": 5
+      },
+      {
+        "id": "transaction_amount",
+        "text": "Giao dịch có tổng số tiền để báo cáo nhanh",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "kyc_status",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "chart_of_accounts",
+        "columns": [
+          {
+            "name": "gl_account_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "account_code",
+            "type": "STRING"
+          },
+          {
+            "name": "account_name",
+            "type": "STRING"
+          },
+          {
+            "name": "account_class",
+            "type": "STRING"
+          },
+          {
+            "name": "normal_balance",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "accounts",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "gl_account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "chart_of_accounts.gl_account_id"
+          },
+          {
+            "name": "account_number",
+            "type": "STRING"
+          },
+          {
+            "name": "account_type",
+            "type": "STRING"
+          },
+          {
+            "name": "opened_at",
+            "type": "DATE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "transactions",
+        "columns": [
+          {
+            "name": "transaction_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "reference_number",
+            "type": "STRING"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "transaction_type",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "journal_entries",
+        "columns": [
+          {
+            "name": "entry_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "transaction_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "transactions.transaction_id"
+          },
+          {
+            "name": "account_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "accounts.account_id"
+          },
+          {
+            "name": "entry_type",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "accounts.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "accounts.gl_account_id",
+        "to": "chart_of_accounts.gl_account_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "journal_entries.transaction_id",
+        "to": "transactions.transaction_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "journal_entries.account_id",
+        "to": "accounts.account_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Double-Entry Banking Ledger",
+    "scenario": "## Double-Entry Banking Ledger\n\nYou are designing the core ledger database for a digital bank. Every financial transaction must follow double-entry bookkeeping: each transaction creates at least two entries — a debit and a credit — that must sum to zero. This ensures the fundamental accounting equation (Assets = Liabilities + Equity) always holds.\n\nThe bank offers checking, savings, and loan accounts. Customers can transfer between their own accounts, send money to other customers, and make external payments. Each transaction must be fully traceable for regulatory audits. The compliance team needs to reconstruct the complete transaction history for any account at any point in time.\n\n### Requirements\n\n- Track **customers** with KYC (know your customer) information\n- Track **accounts** of different types (checking, savings, loan) per customer\n- Record **transactions** as double-entry pairs with debit and credit entries\n- Each **journal entry** records a debit or credit to a specific account\n- Maintain a **chart of accounts** for internal GL classification\n\n### Business Questions This Schema Must Support\n\n1. Account balance at any point in time (running sum of debits and credits)\n2. Daily transaction volume and value by account type\n3. Customer total relationship value (sum of all account balances)\n4. Regulatory report: all transactions above $10,000\n5. Trial balance — sum of all debits must equal sum of all credits",
+    "questions": [
+      "Account balance at any point in time",
+      "Daily transaction volume and value by account type",
+      "Customer total relationship value",
+      "All transactions above $10,000",
+      "Trial balance — total debits must equal total credits"
+    ],
+    "constraints": [
+      "Every transaction must have balanced journal entries (total debits = total credits)",
+      "Journal entries are immutable — corrections require reversing entries, not updates",
+      "Each journal entry debits or credits exactly one account",
+      "Account balances are derived from journal entries, never stored directly"
+    ],
+    "hints": [
+      "Double-entry means every transaction creates at least two journal entries: one debit and one credit, totaling zero.",
+      "Account balance = SUM(debits) - SUM(credits) for asset/expense accounts, or SUM(credits) - SUM(debits) for liability/equity/revenue accounts.",
+      "Transactions group related journal entries. A transfer from checking to savings creates one transaction with two entries.",
+      "Journal entries are immutable. To correct an error, you create a new reversing transaction, never update the original.",
+      "The chart of accounts classifies accounts into GL categories (asset, liability, equity, revenue, expense)."
+    ],
+    "editorial": "## Solution\n\nThis schema implements the double-entry bookkeeping pattern — the foundation of all modern financial systems.\n\n### Double-Entry Mechanics\n\nEvery transaction produces at least two journal entries. A $100 transfer from checking to savings creates:\n- Entry 1: DEBIT savings account $100 (increase asset)\n- Entry 2: CREDIT checking account $100 (decrease asset)\n\nThe invariant: for every transaction, SUM(debits) = SUM(credits). The trial balance query verifies this across the entire ledger.\n\n### Derived Balances\n\nAccount balances are never stored — they're computed from journal entries. This eliminates update anomalies: `SELECT SUM(CASE WHEN entry_type = 'debit' THEN amount ELSE -amount END) FROM journal_entries WHERE account_id = ?`.\n\n### Chart of Accounts\n\nThe chart_of_accounts table classifies accounts for financial reporting. Each bank account maps to a GL category (asset, liability, etc.), enabling automated balance sheet and income statement generation.",
+    "alternatives": [
+      {
+        "name": "Single-Entry with Balance Column",
+        "description": "Track a running balance column on the accounts table, updated with each transaction",
+        "tradeoff": "Simpler but violates double-entry principles and makes audit reconciliation impossible"
+      },
+      {
+        "name": "Signed Amount Instead of Entry Type",
+        "description": "Use positive amounts for debits and negative for credits instead of an entry_type column",
+        "tradeoff": "Fewer columns but less explicit — the sign convention must be documented carefully"
+      },
+      {
+        "name": "Event-Sourced Ledger",
+        "description": "Store all transactions as immutable events with derived materialized views for balances",
+        "tradeoff": "Perfect for audit compliance but requires infrastructure for materialization and event replay"
+      }
+    ],
+    "entities": [
+      "Bank customers with KYC information",
+      "Customer accounts of various types",
+      "Financial transactions that generate journal entries",
+      "Individual debit/credit entries tied to transactions and accounts"
+    ],
+    "relationships": [
+      "Each account belongs to one customer",
+      "Each entry belongs to one transaction",
+      "Each entry affects one account"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing account balance as a mutable column instead of deriving from journal entries",
+      "Recording only one side of a transaction instead of both debit and credit entries"
+    ],
+    "bonus": [
+      "Includes a chart of accounts (GL classification) table",
+      "Design supports immutable entries with reversal transactions for corrections",
+      "Transactions include a total amount for quick reporting"
+    ]
+  }
 }

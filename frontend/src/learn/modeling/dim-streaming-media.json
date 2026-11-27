@@ -1,454 +1,399 @@
 {
- "slug": "dim-streaming-media",
- "title": "Lịch sử xem video streaming",
- "level": "Easy",
- "topic": "Dimensional",
- "domain": "media",
- "summary": "Mô hình hóa lịch sử xem nội dung và thời gian xem.",
- "points": [
-  "Chọn grain cho sự kiện xem video",
-  "Tách người dùng, nội dung và thiết bị",
-  "Tính watch time không trùng lặp"
- ],
- "scenario": "## Lịch sử xem video streaming\n\nBạn là data engineer ở một nền tảng video streaming tương tự Netflix hay YouTube. Đội phân tích nội dung muốn hiểu thói quen xem để định hướng gợi ý và quyết định mua nội dung.\n\nNền tảng phục vụ hàng triệu người dùng xem phim lẻ, tập phim bộ và nội dung ngắn. Mỗi phiên xem tạo ra một sự kiện xem ghi lại xem cái gì, xem bao lâu và trên thiết bị nào. Đội nội dung cần cắt lát dữ liệu xem theo thể loại, nhân khẩu học người dùng, thời điểm trong ngày và loại thiết bị.\n\n### Yêu cầu\n\n- Một **fact table** cho sự kiện xem, ghi thời lượng, phần trăm hoàn thành và người dùng có xem hết hay không\n- Các **bảng dimension** cho người dùng, nội dung (phim/chương trình), ngày và thiết bị\n- Nội dung phải có thể loại và phân loại độ tuổi\n- Người dùng phải có thuộc tính nhân khẩu học để phân khúc\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng số giờ xem theo thể loại mỗi tháng\n2. Tỷ lệ hoàn thành trung bình theo loại nội dung (phim lẻ hay phim bộ)\n3. Khung giờ xem cao điểm theo thứ trong tuần\n4. Nội dung phổ biến nhất theo loại thiết bị\n5. Giữ chân người dùng: số người xem quay lại mỗi tuần",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Tổng số giờ xem theo thể loại mỗi tháng",
-   "concepts": [
-    "fact_watches.watch_duration_minutes",
-    "dim_content.genre",
-    "dim_dates.month"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Tỷ lệ hoàn thành trung bình theo loại nội dung",
-   "concepts": [
-    "fact_watches.completion_pct",
-    "dim_content.content_type"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Khung giờ xem cao điểm theo thứ trong tuần",
-   "concepts": [
-    "fact_watches.watch_duration_minutes",
-    "dim_dates.day_of_week"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Nội dung phổ biến nhất theo loại thiết bị",
-   "concepts": [
-    "dim_content.title",
-    "dim_devices.device_type"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Giữ chân người dùng — số người xem quay lại mỗi tuần",
-   "concepts": [
-    "dim_users.user_id",
-    "dim_dates.year",
-    "dim_dates.month"
-   ]
-  }
- ],
- "constraints": [
-  "Fact table chỉ chứa measure và khóa ngoại tới các dimension",
-  "Dimension nội dung phải phân biệt phim lẻ và tập phim bộ",
-  "Dimension ngày phải tính sẵn day_of_week để phân tích theo thời điểm"
- ],
- "hints": [
-  "Bắt đầu từ fact trung tâm — bạn đang theo dõi sự kiện đo đếm nào? Mỗi dòng trong fact table là một sự kiện xem.",
-  "Nghĩ về các câu hỏi nghiệp vụ cần trả lời — mỗi cụm 'theo X' gợi ý một dimension.",
-  "Dimension nội dung nên phân biệt phim lẻ với tập phim bộ — dùng cột content_type.",
-  "Một dimension thiết bị cho phép phân tích thói quen xem trên mobile, desktop, ứng dụng TV, v.v.",
-  "Phần trăm hoàn thành là chỉ số then chốt — nó cho biết người dùng có xem hết thứ họ bắt đầu hay không."
- ],
- "alternatives": [
-  {
-   "name": "Snowflake với dimension thể loại",
-   "description": "Chuẩn hóa thể loại thành bảng dimension riêng được dim_content tham chiếu",
-   "tradeoff": "Cho phép phân cấp thể loại (thể loại → thể loại con) nhưng thêm một join cho mọi truy vấn theo thể loại",
-   "valid": true
-  },
-  {
-   "name": "Fact table theo phiên",
-   "description": "Gộp nhiều sự kiện xem trong cùng một phiên thành một dòng với tổng thời lượng",
-   "tradeoff": "Ít dòng hơn và truy vấn cấp phiên đơn giản hơn nhưng mất độ chi tiết của từng lượt phát",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nĐây là star schema kinh điển với bảng `fact_watches` ở trung tâm, bao quanh là bốn dimension: người dùng, nội dung, ngày và thiết bị.\n\n### Vì sao cấu trúc này?\n\nMỗi câu hỏi nghiệp vụ ánh xạ gọn vào một phép join fact–dimension. \"Tổng số giờ xem theo thể loại mỗi tháng\" cần join fact_watches với dim_content (lấy thể loại) và dim_dates (lấy tháng). Không cần join nhiều bước.\n\n### Các quyết định thiết kế chính\n\n1. **completion_pct là measure** — Chỉ số này rất quan trọng để phân tích chất lượng nội dung. Một phim có tỷ lệ hoàn thành trung bình 90% đang hoạt động tốt; phim chỉ 30% có thể cần bị đẩy xuống trong gợi ý.\n\n2. **Thiết bị là dimension riêng** — Thay vì lưu thông tin thiết bị trên fact table, bảng dim_devices tránh lặp chuỗi hệ điều hành và trình duyệt hàng triệu lần, đồng thời cho phép phân khúc theo thiết bị gọn gàng.\n\n3. **content_type trên dim_content** — Phân biệt phim lẻ và tập phim bộ trong cùng một bảng giữ schema đơn giản mà vẫn phân tích được theo từng loại.",
- "rules": {
-  "entities": [
-   {
-    "role": "fact_watches",
-    "description": "Fact table ghi từng sự kiện xem với thời lượng và chỉ số hoàn thành",
-    "nameHints": [
-     "fact_watches",
-     "fact_views",
-     "fct_watches",
-     "fact_streaming",
-     "watch_facts"
-    ],
-    "columns": [
-     "watch_duration_minutes",
-     "completion_pct"
-    ],
-    "minForeignKeys": 3
-   },
-   {
-    "role": "dim_users",
-    "description": "Dimension người dùng với thuộc tính nhân khẩu học",
-    "nameHints": [
-     "dim_users",
-     "dim_user",
-     "dim_viewers",
-     "user_dim",
-     "d_users"
-    ],
-    "columns": [
-     "name",
-     "country"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "dim_content",
-    "description": "Dimension nội dung bao gồm phim lẻ, phim bộ và từng tập",
-    "nameHints": [
-     "dim_content",
-     "dim_titles",
-     "dim_media",
-     "content_dim",
-     "dim_videos"
-    ],
-    "columns": [
-     "title",
-     "genre",
-     "content_type"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "dim_dates",
-    "description": "Dimension ngày với thuộc tính lịch",
-    "nameHints": [
-     "dim_dates",
-     "dim_date",
-     "date_dim",
-     "dim_calendar",
-     "d_dates"
-    ],
-    "columns": [
-     "day_of_week",
-     "month",
-     "year"
-    ],
-    "minForeignKeys": 0
-   }
+  "slug": "dim-streaming-media",
+  "title": "Lịch sử xem video streaming",
+  "level": "Easy",
+  "topic": "Dimensional",
+  "domain": "media",
+  "summary": "Mô hình hóa lịch sử xem nội dung và thời gian xem.",
+  "points": [
+    "Chọn grain cho sự kiện xem video",
+    "Tách người dùng, nội dung và thiết bị",
+    "Tính watch time không trùng lặp"
   ],
-  "relationships": [
-   {
-    "from": "fact_watches",
-    "to": "dim_users",
-    "cardinality": "N:1",
-    "description": "Mỗi sự kiện xem thuộc về một người dùng"
-   },
-   {
-    "from": "fact_watches",
-    "to": "dim_content",
-    "cardinality": "N:1",
-    "description": "Mỗi sự kiện xem là cho một nội dung"
-   },
-   {
-    "from": "fact_watches",
-    "to": "dim_dates",
-    "cardinality": "N:1",
-    "description": "Mỗi sự kiện xem diễn ra vào một ngày"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "descriptive_in_fact",
-    "text": "Fact table không nên chứa thể loại, tiêu đề hay tên người dùng",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "device_dimension",
-    "text": "Có dimension thiết bị để phân tích theo nền tảng/thiết bị",
-    "points": 5
-   },
-   {
-    "id": "rating_attribute",
-    "text": "Dimension nội dung có phân loại độ tuổi (PG, R, v.v.)",
-    "points": 5
-   },
-   {
-    "id": "is_completed_flag",
-    "text": "Fact table có cột boolean cho biết người dùng có xem hết nội dung hay không",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "fact_watches",
-    "columns": [
-     {
-      "name": "watch_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_users.user_id"
-     },
-     {
-      "name": "content_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_content.content_id"
-     },
-     {
-      "name": "date_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_dates.date_id"
-     },
-     {
-      "name": "device_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_devices.device_id"
-     },
-     {
-      "name": "watch_duration_minutes",
-      "type": "INT"
-     },
-     {
-      "name": "completion_pct",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "is_completed",
-      "type": "BOOLEAN"
-     }
-    ]
-   },
-   {
-    "name": "dim_users",
-    "columns": [
-     {
-      "name": "user_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "age_group",
-      "type": "STRING"
-     },
-     {
-      "name": "country",
-      "type": "STRING"
-     },
-     {
-      "name": "subscription_tier",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "dim_content",
-    "columns": [
-     {
-      "name": "content_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "title",
-      "type": "STRING"
-     },
-     {
-      "name": "content_type",
-      "type": "STRING"
-     },
-     {
-      "name": "genre",
-      "type": "STRING"
-     },
-     {
-      "name": "rating",
-      "type": "STRING"
-     },
-     {
-      "name": "release_year",
-      "type": "INT"
-     },
-     {
-      "name": "duration_minutes",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "dim_dates",
-    "columns": [
-     {
-      "name": "date_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "full_date",
-      "type": "DATE"
-     },
-     {
-      "name": "day_of_week",
-      "type": "STRING"
-     },
-     {
-      "name": "month",
-      "type": "INT"
-     },
-     {
-      "name": "quarter",
-      "type": "INT"
-     },
-     {
-      "name": "year",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "dim_devices",
-    "columns": [
-     {
-      "name": "device_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "device_type",
-      "type": "STRING"
-     },
-     {
-      "name": "os",
-      "type": "STRING"
-     },
-     {
-      "name": "browser",
-      "type": "STRING"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "fact_watches.user_id",
-    "to": "dim_users.user_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_watches.content_id",
-    "to": "dim_content.content_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_watches.date_id",
-    "to": "dim_dates.date_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_watches.device_id",
-    "to": "dim_devices.device_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Video Streaming Watch History",
-  "scenario": "## Video Streaming Watch History\n\nYou are the data engineer at a video streaming platform similar to Netflix or YouTube. The content analytics team wants to understand viewing patterns to drive recommendations and content acquisition decisions.\n\nThe platform serves millions of users who watch movies, series episodes, and short-form content. Each viewing session generates a watch event that captures what was watched, for how long, and on which device. The content team needs to slice and dice watch data by content genre, user demographics, time of day, and device type.\n\n### Requirements\n\n- A **fact table** for watch events capturing duration, completion percentage, and whether the user finished the content\n- **Dimension tables** for users, content (movies/shows), dates, and devices\n- Content should have genre and rating classification\n- Users should have demographic attributes for segmentation\n\n### Business Questions This Schema Must Support\n\n1. Total watch hours by genre per month\n2. Average completion rate by content type (movie vs. series)\n3. Peak viewing hours by day of week\n4. Most popular content by device type\n5. User retention: returning viewers per week",
+  "scenario": "## Lịch sử xem video streaming\n\nBạn là data engineer ở một nền tảng video streaming tương tự Netflix hay YouTube. Đội phân tích nội dung muốn hiểu thói quen xem để định hướng gợi ý và quyết định mua nội dung.\n\nNền tảng phục vụ hàng triệu người dùng xem phim lẻ, tập phim bộ và nội dung ngắn. Mỗi phiên xem tạo ra một sự kiện xem ghi lại xem cái gì, xem bao lâu và trên thiết bị nào. Đội nội dung cần cắt lát dữ liệu xem theo thể loại, nhân khẩu học người dùng, thời điểm trong ngày và loại thiết bị.\n\n### Yêu cầu\n\n- Một **fact table** cho sự kiện xem, ghi thời lượng, phần trăm hoàn thành và người dùng có xem hết hay không\n- Các **bảng dimension** cho người dùng, nội dung (phim/chương trình), ngày và thiết bị\n- Nội dung phải có thể loại và phân loại độ tuổi\n- Người dùng phải có thuộc tính nhân khẩu học để phân khúc\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng số giờ xem theo thể loại mỗi tháng\n2. Tỷ lệ hoàn thành trung bình theo loại nội dung (phim lẻ hay phim bộ)\n3. Khung giờ xem cao điểm theo thứ trong tuần\n4. Nội dung phổ biến nhất theo loại thiết bị\n5. Giữ chân người dùng: số người xem quay lại mỗi tuần",
   "questions": [
-   "Total watch hours by genre per month",
-   "Average completion rate by content type",
-   "Peak viewing hours by day of week",
-   "Most popular content by device type",
-   "User retention — returning viewers per week"
+    {
+      "id": "bq1",
+      "text": "Tổng số giờ xem theo thể loại mỗi tháng",
+      "concepts": ["fact_watches.watch_duration_minutes", "dim_content.genre", "dim_dates.month"]
+    },
+    {
+      "id": "bq2",
+      "text": "Tỷ lệ hoàn thành trung bình theo loại nội dung",
+      "concepts": ["fact_watches.completion_pct", "dim_content.content_type"]
+    },
+    {
+      "id": "bq3",
+      "text": "Khung giờ xem cao điểm theo thứ trong tuần",
+      "concepts": ["fact_watches.watch_duration_minutes", "dim_dates.day_of_week"]
+    },
+    {
+      "id": "bq4",
+      "text": "Nội dung phổ biến nhất theo loại thiết bị",
+      "concepts": ["dim_content.title", "dim_devices.device_type"]
+    },
+    {
+      "id": "bq5",
+      "text": "Giữ chân người dùng — số người xem quay lại mỗi tuần",
+      "concepts": ["dim_users.user_id", "dim_dates.year", "dim_dates.month"]
+    }
   ],
   "constraints": [
-   "Fact table must contain only measures and foreign keys to dimensions",
-   "Content dimension must distinguish between movies and series episodes",
-   "Date dimension must pre-compute day_of_week for time-of-day analysis"
+    "Fact table chỉ chứa measure và khóa ngoại tới các dimension",
+    "Dimension nội dung phải phân biệt phim lẻ và tập phim bộ",
+    "Dimension ngày phải tính sẵn day_of_week để phân tích theo thời điểm"
   ],
   "hints": [
-   "Start with the central fact — what measurable event are you tracking? Each row in the fact table is one watch event.",
-   "Think about what questions the business wants to answer — each 'by X' clause suggests a dimension.",
-   "The content dimension should distinguish movies from series episodes — use a content_type column.",
-   "A device dimension lets you analyze viewing patterns across mobile, desktop, TV apps, etc.",
-   "Completion percentage is a key metric — it tells you whether users finish what they start."
+    "Bắt đầu từ fact trung tâm — bạn đang theo dõi sự kiện đo đếm nào? Mỗi dòng trong fact table là một sự kiện xem.",
+    "Nghĩ về các câu hỏi nghiệp vụ cần trả lời — mỗi cụm 'theo X' gợi ý một dimension.",
+    "Dimension nội dung nên phân biệt phim lẻ với tập phim bộ — dùng cột content_type.",
+    "Một dimension thiết bị cho phép phân tích thói quen xem trên mobile, desktop, ứng dụng TV, v.v.",
+    "Phần trăm hoàn thành là chỉ số then chốt — nó cho biết người dùng có xem hết thứ họ bắt đầu hay không."
   ],
-  "editorial": "## Solution\n\nThis is a classic star schema with a `fact_watches` table at the center, surrounded by four dimensions: users, content, dates, and devices.\n\n### Why This Structure?\n\nEach business question maps cleanly to a fact-dimension join. \"Total watch hours by genre per month\" requires joining fact_watches to dim_content (for genre) and dim_dates (for month). No multi-hop joins needed.\n\n### Key Design Decisions\n\n1. **completion_pct as a measure** — This metric is critical for content quality analysis. A movie with 90% average completion is performing well; one at 30% may need to be buried in recommendations.\n\n2. **Device as a separate dimension** — Rather than storing device info on the fact table, a dim_devices table prevents repeating OS and browser strings millions of times and enables clean device-based segmentation.\n\n3. **content_type on dim_content** — Distinguishing movies from series episodes in the same table keeps the schema simple while allowing type-specific analysis.",
   "alternatives": [
-   {
-    "name": "Snowflake with Genre Dimension",
-    "description": "Normalize genre into its own dimension table referenced by dim_content",
-    "tradeoff": "Enables genre hierarchy (genre → subgenre) but adds a join for every genre-based query"
-   },
-   {
-    "name": "Sessionized Fact Table",
-    "description": "Aggregate multiple watch events in a single session into one row with total duration",
-    "tradeoff": "Fewer rows and simpler session-level queries but loses per-play granularity"
-   }
+    {
+      "name": "Snowflake với dimension thể loại",
+      "description": "Chuẩn hóa thể loại thành bảng dimension riêng được dim_content tham chiếu",
+      "tradeoff": "Cho phép phân cấp thể loại (thể loại → thể loại con) nhưng thêm một join cho mọi truy vấn theo thể loại",
+      "valid": true
+    },
+    {
+      "name": "Fact table theo phiên",
+      "description": "Gộp nhiều sự kiện xem trong cùng một phiên thành một dòng với tổng thời lượng",
+      "tradeoff": "Ít dòng hơn và truy vấn cấp phiên đơn giản hơn nhưng mất độ chi tiết của từng lượt phát",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Fact table recording each viewing event with duration and completion metrics",
-   "User dimension with demographic attributes",
-   "Content dimension covering movies, series, and episodes",
-   "Date dimension with calendar attributes"
-  ],
-  "relationships": [
-   "Each watch event is by one user",
-   "Each watch event is for one piece of content",
-   "Each watch event occurs on one date"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Fact table should not contain genre, title, or user name"
-  ],
-  "bonus": [
-   "Includes a device dimension for platform/device analysis",
-   "Content dimension includes content rating (PG, R, etc.)",
-   "Fact table includes a boolean for whether the user finished the content"
-  ]
- }
+  "editorial": "## Lời giải\n\nĐây là star schema kinh điển với bảng `fact_watches` ở trung tâm, bao quanh là bốn dimension: người dùng, nội dung, ngày và thiết bị.\n\n### Vì sao cấu trúc này?\n\nMỗi câu hỏi nghiệp vụ ánh xạ gọn vào một phép join fact–dimension. \"Tổng số giờ xem theo thể loại mỗi tháng\" cần join fact_watches với dim_content (lấy thể loại) và dim_dates (lấy tháng). Không cần join nhiều bước.\n\n### Các quyết định thiết kế chính\n\n1. **completion_pct là measure** — Chỉ số này rất quan trọng để phân tích chất lượng nội dung. Một phim có tỷ lệ hoàn thành trung bình 90% đang hoạt động tốt; phim chỉ 30% có thể cần bị đẩy xuống trong gợi ý.\n\n2. **Thiết bị là dimension riêng** — Thay vì lưu thông tin thiết bị trên fact table, bảng dim_devices tránh lặp chuỗi hệ điều hành và trình duyệt hàng triệu lần, đồng thời cho phép phân khúc theo thiết bị gọn gàng.\n\n3. **content_type trên dim_content** — Phân biệt phim lẻ và tập phim bộ trong cùng một bảng giữ schema đơn giản mà vẫn phân tích được theo từng loại.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_watches",
+        "description": "Fact table ghi từng sự kiện xem với thời lượng và chỉ số hoàn thành",
+        "nameHints": ["fact_watches", "fact_views", "fct_watches", "fact_streaming", "watch_facts"],
+        "columns": ["watch_duration_minutes", "completion_pct"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "dim_users",
+        "description": "Dimension người dùng với thuộc tính nhân khẩu học",
+        "nameHints": ["dim_users", "dim_user", "dim_viewers", "user_dim", "d_users"],
+        "columns": ["name", "country"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_content",
+        "description": "Dimension nội dung bao gồm phim lẻ, phim bộ và từng tập",
+        "nameHints": ["dim_content", "dim_titles", "dim_media", "content_dim", "dim_videos"],
+        "columns": ["title", "genre", "content_type"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_dates",
+        "description": "Dimension ngày với thuộc tính lịch",
+        "nameHints": ["dim_dates", "dim_date", "date_dim", "dim_calendar", "d_dates"],
+        "columns": ["day_of_week", "month", "year"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_watches",
+        "to": "dim_users",
+        "cardinality": "N:1",
+        "description": "Mỗi sự kiện xem thuộc về một người dùng"
+      },
+      {
+        "from": "fact_watches",
+        "to": "dim_content",
+        "cardinality": "N:1",
+        "description": "Mỗi sự kiện xem là cho một nội dung"
+      },
+      {
+        "from": "fact_watches",
+        "to": "dim_dates",
+        "cardinality": "N:1",
+        "description": "Mỗi sự kiện xem diễn ra vào một ngày"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "descriptive_in_fact",
+        "text": "Fact table không nên chứa thể loại, tiêu đề hay tên người dùng",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "device_dimension",
+        "text": "Có dimension thiết bị để phân tích theo nền tảng/thiết bị",
+        "points": 5
+      },
+      {
+        "id": "rating_attribute",
+        "text": "Dimension nội dung có phân loại độ tuổi (PG, R, v.v.)",
+        "points": 5
+      },
+      {
+        "id": "is_completed_flag",
+        "text": "Fact table có cột boolean cho biết người dùng có xem hết nội dung hay không",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "fact_watches",
+        "columns": [
+          {
+            "name": "watch_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_users.user_id"
+          },
+          {
+            "name": "content_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_content.content_id"
+          },
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_dates.date_id"
+          },
+          {
+            "name": "device_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_devices.device_id"
+          },
+          {
+            "name": "watch_duration_minutes",
+            "type": "INT"
+          },
+          {
+            "name": "completion_pct",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "is_completed",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "dim_users",
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "age_group",
+            "type": "STRING"
+          },
+          {
+            "name": "country",
+            "type": "STRING"
+          },
+          {
+            "name": "subscription_tier",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_content",
+        "columns": [
+          {
+            "name": "content_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "title",
+            "type": "STRING"
+          },
+          {
+            "name": "content_type",
+            "type": "STRING"
+          },
+          {
+            "name": "genre",
+            "type": "STRING"
+          },
+          {
+            "name": "rating",
+            "type": "STRING"
+          },
+          {
+            "name": "release_year",
+            "type": "INT"
+          },
+          {
+            "name": "duration_minutes",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_dates",
+        "columns": [
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "day_of_week",
+            "type": "STRING"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "quarter",
+            "type": "INT"
+          },
+          {
+            "name": "year",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_devices",
+        "columns": [
+          {
+            "name": "device_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "device_type",
+            "type": "STRING"
+          },
+          {
+            "name": "os",
+            "type": "STRING"
+          },
+          {
+            "name": "browser",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_watches.user_id",
+        "to": "dim_users.user_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_watches.content_id",
+        "to": "dim_content.content_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_watches.date_id",
+        "to": "dim_dates.date_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_watches.device_id",
+        "to": "dim_devices.device_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Video Streaming Watch History",
+    "scenario": "## Video Streaming Watch History\n\nYou are the data engineer at a video streaming platform similar to Netflix or YouTube. The content analytics team wants to understand viewing patterns to drive recommendations and content acquisition decisions.\n\nThe platform serves millions of users who watch movies, series episodes, and short-form content. Each viewing session generates a watch event that captures what was watched, for how long, and on which device. The content team needs to slice and dice watch data by content genre, user demographics, time of day, and device type.\n\n### Requirements\n\n- A **fact table** for watch events capturing duration, completion percentage, and whether the user finished the content\n- **Dimension tables** for users, content (movies/shows), dates, and devices\n- Content should have genre and rating classification\n- Users should have demographic attributes for segmentation\n\n### Business Questions This Schema Must Support\n\n1. Total watch hours by genre per month\n2. Average completion rate by content type (movie vs. series)\n3. Peak viewing hours by day of week\n4. Most popular content by device type\n5. User retention: returning viewers per week",
+    "questions": [
+      "Total watch hours by genre per month",
+      "Average completion rate by content type",
+      "Peak viewing hours by day of week",
+      "Most popular content by device type",
+      "User retention — returning viewers per week"
+    ],
+    "constraints": [
+      "Fact table must contain only measures and foreign keys to dimensions",
+      "Content dimension must distinguish between movies and series episodes",
+      "Date dimension must pre-compute day_of_week for time-of-day analysis"
+    ],
+    "hints": [
+      "Start with the central fact — what measurable event are you tracking? Each row in the fact table is one watch event.",
+      "Think about what questions the business wants to answer — each 'by X' clause suggests a dimension.",
+      "The content dimension should distinguish movies from series episodes — use a content_type column.",
+      "A device dimension lets you analyze viewing patterns across mobile, desktop, TV apps, etc.",
+      "Completion percentage is a key metric — it tells you whether users finish what they start."
+    ],
+    "editorial": "## Solution\n\nThis is a classic star schema with a `fact_watches` table at the center, surrounded by four dimensions: users, content, dates, and devices.\n\n### Why This Structure?\n\nEach business question maps cleanly to a fact-dimension join. \"Total watch hours by genre per month\" requires joining fact_watches to dim_content (for genre) and dim_dates (for month). No multi-hop joins needed.\n\n### Key Design Decisions\n\n1. **completion_pct as a measure** — This metric is critical for content quality analysis. A movie with 90% average completion is performing well; one at 30% may need to be buried in recommendations.\n\n2. **Device as a separate dimension** — Rather than storing device info on the fact table, a dim_devices table prevents repeating OS and browser strings millions of times and enables clean device-based segmentation.\n\n3. **content_type on dim_content** — Distinguishing movies from series episodes in the same table keeps the schema simple while allowing type-specific analysis.",
+    "alternatives": [
+      {
+        "name": "Snowflake with Genre Dimension",
+        "description": "Normalize genre into its own dimension table referenced by dim_content",
+        "tradeoff": "Enables genre hierarchy (genre → subgenre) but adds a join for every genre-based query"
+      },
+      {
+        "name": "Sessionized Fact Table",
+        "description": "Aggregate multiple watch events in a single session into one row with total duration",
+        "tradeoff": "Fewer rows and simpler session-level queries but loses per-play granularity"
+      }
+    ],
+    "entities": [
+      "Fact table recording each viewing event with duration and completion metrics",
+      "User dimension with demographic attributes",
+      "Content dimension covering movies, series, and episodes",
+      "Date dimension with calendar attributes"
+    ],
+    "relationships": [
+      "Each watch event is by one user",
+      "Each watch event is for one piece of content",
+      "Each watch event occurs on one date"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Fact table should not contain genre, title, or user name"
+    ],
+    "bonus": [
+      "Includes a device dimension for platform/device analysis",
+      "Content dimension includes content rating (PG, R, etc.)",
+      "Fact table includes a boolean for whether the user finished the content"
+    ]
+  }
 }

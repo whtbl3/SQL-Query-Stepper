@@ -1,522 +1,460 @@
 {
- "slug": "ride-sharing",
- "title": "Phân tích dịch vụ gọi xe",
- "level": "Medium",
- "topic": "Dimensional",
- "domain": "logistics",
- "summary": "Mô hình phân tích chuyến đi, tài xế và doanh thu.",
- "points": [
-  "Chọn grain cho trip và event",
-  "Phân tích theo thời gian và khu vực",
-  "Tính metric hủy chuyến chính xác"
- ],
- "scenario": "## Phân tích dịch vụ gọi xe\n\nBạn đang xây dựng mô hình dữ liệu phân tích cho một công ty gọi xe. Đội dữ liệu cần trả lời các câu hỏi vận hành và chiến lược về chuyến đi, hiệu suất tài xế và hành vi hành khách.\n\n### Yêu cầu\n\n- Theo dõi **hành khách** và **tài xế** như hai thực thể riêng (một người có thể là cả hai, nhưng họ có thuộc tính khác nhau)\n- Theo dõi các **địa điểm** có tên kèm tọa độ cho điểm đón/trả\n- Ghi lại mọi **chuyến đi** với thời gian bắt đầu/kết thúc, cước phí, quãng đường và trạng thái\n- Cho phép **đánh giá** sau mỗi chuyến — hành khách đánh giá tài xế hoặc tài xế đánh giá hành khách\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Cước phí và quãng đường trung bình mỗi chuyến theo thành phố\n2. Hiệu suất tài xế: điểm đánh giá trung bình, tổng số chuyến, tổng thu nhập\n3. Giờ cao điểm theo thành phố (số chuyến bắt đầu mỗi giờ)\n4. Thời gian chờ trung bình (từ lúc đặt chuyến đến lúc được đón)\n5. Tuyến phổ biến nhất (cặp địa điểm đón → trả)\n\nThiết kế schema với khóa và quan hệ phù hợp.",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Cước phí và quãng đường trung bình mỗi chuyến theo thành phố",
-   "concepts": [
-    "trips.fare",
-    "trips.distance",
-    "locations.city"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Hiệu suất tài xế: điểm đánh giá trung bình, tổng số chuyến, tổng thu nhập",
-   "concepts": [
-    "ratings.score",
-    "trips.driver_id",
-    "trips.fare"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Giờ cao điểm theo thành phố — số chuyến bắt đầu mỗi giờ",
-   "concepts": [
-    "trips.started_at",
-    "locations.city"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Thời gian chờ trung bình từ lúc đặt chuyến đến lúc được đón",
-   "concepts": [
-    "trips.started_at",
-    "trips.completed_at"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Tuyến phổ biến nhất theo cặp địa điểm đón–trả",
-   "concepts": [
-    "trips.pickup_location_id",
-    "trips.dropoff_location_id"
-   ]
-  }
- ],
- "constraints": [
-  "Hành khách và tài xế là hai thực thể riêng với bộ thuộc tính khác nhau",
-  "Một chuyến tham chiếu hai địa điểm — đón và trả — từ cùng một bảng locations",
-  "Mỗi chuyến có tối đa hai đánh giá (một từ hành khách, một từ tài xế)"
- ],
- "hints": [
-  "Bảng trips có HAI khóa ngoại tới bảng locations — một cho điểm đón và một cho điểm trả.",
-  "Một chuyến có thể có tối đa hai đánh giá: một từ hành khách và một từ tài xế. Cột boolean 'from_rider' phân biệt chúng.",
-  "Tách hành khách và tài xế (thay vì một bảng 'users') là hợp lý vì họ có thuộc tính khác nhau như license_number và vehicle_type.",
-  "surge_multiplier trên trips ghi lại giá động tại thời điểm đi xe."
- ],
- "alternatives": [
-  {
-   "name": "Một bảng users chung",
-   "description": "Dùng một bảng users với cột role thay vì hai bảng riders và drivers",
-   "tradeoff": "Schema đơn giản hơn nhưng cần cột nullable cho các trường riêng của tài xế và làm phức tạp truy vấn lọc theo vai trò",
-   "valid": true
-  },
-  {
-   "name": "Tọa độ nằm thẳng trên chuyến",
-   "description": "Lưu latitude/longitude thẳng trên bảng trips thay vì tham chiếu dimension địa điểm",
-   "tradeoff": "Bỏ được join khi tra tọa độ nhưng lặp dữ liệu địa điểm và không phân tích được theo địa điểm có tên",
-   "valid": true
-  },
-  {
-   "name": "Tách bảng đánh giá",
-   "description": "Dùng hai bảng rider_ratings và driver_ratings thay vì một bảng ratings với cờ from_rider",
-   "tradeoff": "Schema rõ hơn nhưng lặp cấu trúc và làm phức tạp truy vấn tổng hợp mọi đánh giá",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\n### Thiết kế schema\n\nThực thể trung tâm là `trips`, nối hành khách, tài xế và địa điểm. Bảng `ratings` ghi lại phản hồi sau chuyến.\n\n### Các quyết định thiết kế đáng chú ý\n\n1. **Hai FK địa điểm trên trips** — `pickup_location_id` và `dropoff_location_id` cùng tham chiếu bảng `locations`. Nhờ vậy có thể phân tích tuyến phổ biến theo cặp (đón, trả).\n\n2. **Tách bảng riders và drivers** — Dù một bảng `users` chung sẽ giảm trùng lặp, hành khách và tài xế có thuộc tính riêng. Tài xế có `license_number` và `vehicle_type` không áp dụng cho hành khách.\n\n3. **Đánh giá gắn với chuyến** — Mỗi đánh giá là cho một chuyến cụ thể. Cột boolean `from_rider` cho biết ai đánh giá. Điều này cho phép tối đa 2 đánh giá mỗi chuyến (mỗi bên một).\n\n4. **Timestamp cho chuỗi thời gian** — `started_at` và `completed_at` trên trips cho phép tính thời lượng, phân tích giờ cao điểm và xu hướng theo thời gian.",
- "rules": {
-  "entities": [
-   {
-    "role": "riders",
-    "description": "Thực thể hành khách với thông tin liên hệ và hồ sơ",
-    "nameHints": [
-     "riders",
-     "rider",
-     "passengers",
-     "customers",
-     "users"
-    ],
-    "columns": [
-     "name",
-     "email"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "drivers",
-    "description": "Thực thể tài xế với thông tin xe và giấy phép",
-    "nameHints": [
-     "drivers",
-     "driver",
-     "captains",
-     "partners"
-    ],
-    "columns": [
-     "name",
-     "license_number"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "locations",
-    "description": "Địa điểm có tên kèm tọa độ địa lý",
-    "nameHints": [
-     "locations",
-     "location",
-     "places",
-     "areas",
-     "zones",
-     "geo_points"
-    ],
-    "columns": [
-     "latitude",
-     "longitude"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "trips",
-    "description": "Fact table trung tâm ghi mỗi chuyến với cước phí, quãng đường và timestamp",
-    "nameHints": [
-     "trips",
-     "trip",
-     "rides",
-     "ride",
-     "journeys",
-     "bookings"
-    ],
-    "columns": [
-     "fare",
-     "distance"
-    ],
-    "minForeignKeys": 4
-   },
-   {
-    "role": "ratings",
-    "description": "Điểm phản hồi sau chuyến gắn với một chuyến cụ thể",
-    "nameHints": [
-     "ratings",
-     "rating",
-     "reviews",
-     "feedback",
-     "trip_ratings"
-    ],
-    "columns": [
-     "score"
-    ],
-    "minForeignKeys": 1
-   }
+  "slug": "ride-sharing",
+  "title": "Phân tích dịch vụ gọi xe",
+  "level": "Medium",
+  "topic": "Dimensional",
+  "domain": "logistics",
+  "summary": "Mô hình phân tích chuyến đi, tài xế và doanh thu.",
+  "points": [
+    "Chọn grain cho trip và event",
+    "Phân tích theo thời gian và khu vực",
+    "Tính metric hủy chuyến chính xác"
   ],
-  "relationships": [
-   {
-    "from": "trips",
-    "to": "riders",
-    "cardinality": "N:1",
-    "description": "Mỗi chuyến có một hành khách"
-   },
-   {
-    "from": "trips",
-    "to": "drivers",
-    "cardinality": "N:1",
-    "description": "Mỗi chuyến có một tài xế"
-   },
-   {
-    "from": "trips",
-    "to": "locations",
-    "cardinality": "N:1",
-    "description": "Mỗi chuyến có địa điểm đón và địa điểm trả"
-   },
-   {
-    "from": "ratings",
-    "to": "trips",
-    "cardinality": "N:1",
-    "description": "Mỗi đánh giá thuộc về một chuyến"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "single_location_fk",
-    "text": "Chuyến phải có hai khóa ngoại địa điểm đón và trả riêng, không phải một tham chiếu địa điểm duy nhất",
-    "severity": "warning"
-   },
-   {
-    "id": "merged_rider_driver",
-    "text": "Gộp hành khách và tài xế vào một bảng users làm mất các thuộc tính riêng của từng vai trò",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "surge_pricing",
-    "text": "Có surge_multiplier trên bảng trips",
-    "points": 5
-   },
-   {
-    "id": "vehicle_type",
-    "text": "Có vehicle_type trên drivers để phân tích theo hạng xe",
-    "points": 5
-   },
-   {
-    "id": "zone_attribute",
-    "text": "Có phân loại zone hoặc khu vực trên locations",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "riders",
-    "columns": [
-     {
-      "name": "rider_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "rating",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "drivers",
-    "columns": [
-     {
-      "name": "driver_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "license_number",
-      "type": "STRING"
-     },
-     {
-      "name": "vehicle_type",
-      "type": "STRING"
-     },
-     {
-      "name": "rating",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "locations",
-    "columns": [
-     {
-      "name": "location_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "latitude",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "longitude",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "city",
-      "type": "STRING"
-     },
-     {
-      "name": "zone",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "trips",
-    "columns": [
-     {
-      "name": "trip_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "rider_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "riders.rider_id"
-     },
-     {
-      "name": "driver_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "drivers.driver_id"
-     },
-     {
-      "name": "pickup_location_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "locations.location_id"
-     },
-     {
-      "name": "dropoff_location_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "locations.location_id"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     },
-     {
-      "name": "fare",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "distance",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "surge_multiplier",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "started_at",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "completed_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "ratings",
-    "columns": [
-     {
-      "name": "rating_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "trip_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "trips.trip_id"
-     },
-     {
-      "name": "from_rider",
-      "type": "BOOLEAN"
-     },
-     {
-      "name": "score",
-      "type": "INT"
-     },
-     {
-      "name": "comment",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "trips.rider_id",
-    "to": "riders.rider_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "trips.driver_id",
-    "to": "drivers.driver_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "trips.pickup_location_id",
-    "to": "locations.location_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "trips.dropoff_location_id",
-    "to": "locations.location_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "ratings.trip_id",
-    "to": "trips.trip_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Ride-Sharing Analytics",
-  "scenario": "## Ride-Sharing Analytics\n\nYou are building the analytics data model for a ride-sharing company. The data team needs to answer operational and strategic questions about trips, driver performance, and rider behavior.\n\n### Requirements\n\n- Track **riders** and **drivers** as separate entities (a person could be both, but they have different attributes)\n- Track named **locations** with coordinates for pickup/dropoff points\n- Record every **trip** with start/end times, fare, distance, and status\n- Allow **ratings** after each trip — either the rider rates the driver or the driver rates the rider\n\n### Business Questions This Schema Must Support\n\n1. Average fare and distance per trip by city\n2. Driver performance: average rating, total trips, total earnings\n3. Peak hours by city (trips started per hour)\n4. Average wait time (time between trip request and pickup)\n5. Most popular routes (pickup → dropoff location pairs)\n\nDesign a schema with proper keys and relationships.",
+  "scenario": "## Phân tích dịch vụ gọi xe\n\nBạn đang xây dựng mô hình dữ liệu phân tích cho một công ty gọi xe. Đội dữ liệu cần trả lời các câu hỏi vận hành và chiến lược về chuyến đi, hiệu suất tài xế và hành vi hành khách.\n\n### Yêu cầu\n\n- Theo dõi **hành khách** và **tài xế** như hai thực thể riêng (một người có thể là cả hai, nhưng họ có thuộc tính khác nhau)\n- Theo dõi các **địa điểm** có tên kèm tọa độ cho điểm đón/trả\n- Ghi lại mọi **chuyến đi** với thời gian bắt đầu/kết thúc, cước phí, quãng đường và trạng thái\n- Cho phép **đánh giá** sau mỗi chuyến — hành khách đánh giá tài xế hoặc tài xế đánh giá hành khách\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Cước phí và quãng đường trung bình mỗi chuyến theo thành phố\n2. Hiệu suất tài xế: điểm đánh giá trung bình, tổng số chuyến, tổng thu nhập\n3. Giờ cao điểm theo thành phố (số chuyến bắt đầu mỗi giờ)\n4. Thời gian chờ trung bình (từ lúc đặt chuyến đến lúc được đón)\n5. Tuyến phổ biến nhất (cặp địa điểm đón → trả)\n\nThiết kế schema với khóa và quan hệ phù hợp.",
   "questions": [
-   "Average fare and distance per trip by city",
-   "Driver performance: average rating, total trips, total earnings",
-   "Peak hours by city — trips started per hour",
-   "Average wait time between trip request and pickup",
-   "Most popular routes as pickup-dropoff location pairs"
+    {
+      "id": "bq1",
+      "text": "Cước phí và quãng đường trung bình mỗi chuyến theo thành phố",
+      "concepts": ["trips.fare", "trips.distance", "locations.city"]
+    },
+    {
+      "id": "bq2",
+      "text": "Hiệu suất tài xế: điểm đánh giá trung bình, tổng số chuyến, tổng thu nhập",
+      "concepts": ["ratings.score", "trips.driver_id", "trips.fare"]
+    },
+    {
+      "id": "bq3",
+      "text": "Giờ cao điểm theo thành phố — số chuyến bắt đầu mỗi giờ",
+      "concepts": ["trips.started_at", "locations.city"]
+    },
+    {
+      "id": "bq4",
+      "text": "Thời gian chờ trung bình từ lúc đặt chuyến đến lúc được đón",
+      "concepts": ["trips.started_at", "trips.completed_at"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tuyến phổ biến nhất theo cặp địa điểm đón–trả",
+      "concepts": ["trips.pickup_location_id", "trips.dropoff_location_id"]
+    }
   ],
   "constraints": [
-   "Riders and drivers are separate entities with different attribute sets",
-   "A trip references two locations — pickup and dropoff — from the same locations table",
-   "Each trip can have at most two ratings (one from rider, one from driver)"
+    "Hành khách và tài xế là hai thực thể riêng với bộ thuộc tính khác nhau",
+    "Một chuyến tham chiếu hai địa điểm — đón và trả — từ cùng một bảng locations",
+    "Mỗi chuyến có tối đa hai đánh giá (một từ hành khách, một từ tài xế)"
   ],
   "hints": [
-   "The trips table has TWO foreign keys to the locations table — one for pickup and one for dropoff.",
-   "A single trip can have up to two ratings: one from the rider and one from the driver. The 'from_rider' boolean distinguishes them.",
-   "Separating riders and drivers (rather than a single 'users' table) makes sense because they have different attributes like license_number and vehicle_type.",
-   "The surge_multiplier on trips captures dynamic pricing at the time of the ride."
+    "Bảng trips có HAI khóa ngoại tới bảng locations — một cho điểm đón và một cho điểm trả.",
+    "Một chuyến có thể có tối đa hai đánh giá: một từ hành khách và một từ tài xế. Cột boolean 'from_rider' phân biệt chúng.",
+    "Tách hành khách và tài xế (thay vì một bảng 'users') là hợp lý vì họ có thuộc tính khác nhau như license_number và vehicle_type.",
+    "surge_multiplier trên trips ghi lại giá động tại thời điểm đi xe."
   ],
-  "editorial": "## Solution\n\n### Schema Design\n\nThe central entity is `trips`, which connects riders, drivers, and locations. The `ratings` table captures post-trip feedback.\n\n### Notable Design Decisions\n\n1. **Two location FKs on trips** — `pickup_location_id` and `dropoff_location_id` both reference the same `locations` table. This lets you analyze popular routes as (pickup, dropoff) pairs.\n\n2. **Separate riders and drivers tables** — While a unified `users` table would reduce duplication, riders and drivers have distinct attributes. A driver has `license_number` and `vehicle_type` that don't apply to riders.\n\n3. **Ratings linked to trips** — Each rating is for a specific trip. The `from_rider` boolean indicates who gave the rating. This allows up to 2 ratings per trip (one from each party).\n\n4. **Timestamps for time-series** — `started_at` and `completed_at` on trips enable duration calculations, peak hour analysis, and time-series trending.",
   "alternatives": [
-   {
-    "name": "Unified Users Table",
-    "description": "Use a single users table with a role column instead of separate riders and drivers tables",
-    "tradeoff": "Simpler schema but requires nullable columns for driver-specific fields and complicates queries filtering by role"
-   },
-   {
-    "name": "Inline Coordinates",
-    "description": "Store latitude/longitude directly on the trips table instead of referencing a locations dimension",
-    "tradeoff": "Eliminates joins for coordinate lookups but duplicates location data and prevents named-location analytics"
-   },
-   {
-    "name": "Separate Rating Tables",
-    "description": "Use rider_ratings and driver_ratings as separate tables instead of a single ratings table with a from_rider flag",
-    "tradeoff": "Clearer schema but duplicates structure and complicates queries that aggregate all ratings"
-   }
+    {
+      "name": "Một bảng users chung",
+      "description": "Dùng một bảng users với cột role thay vì hai bảng riders và drivers",
+      "tradeoff": "Schema đơn giản hơn nhưng cần cột nullable cho các trường riêng của tài xế và làm phức tạp truy vấn lọc theo vai trò",
+      "valid": true
+    },
+    {
+      "name": "Tọa độ nằm thẳng trên chuyến",
+      "description": "Lưu latitude/longitude thẳng trên bảng trips thay vì tham chiếu dimension địa điểm",
+      "tradeoff": "Bỏ được join khi tra tọa độ nhưng lặp dữ liệu địa điểm và không phân tích được theo địa điểm có tên",
+      "valid": true
+    },
+    {
+      "name": "Tách bảng đánh giá",
+      "description": "Dùng hai bảng rider_ratings và driver_ratings thay vì một bảng ratings với cờ from_rider",
+      "tradeoff": "Schema rõ hơn nhưng lặp cấu trúc và làm phức tạp truy vấn tổng hợp mọi đánh giá",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Rider entity with contact and profile information",
-   "Driver entity with vehicle and licensing details",
-   "Named locations with geographic coordinates",
-   "Central fact table recording each ride with fare, distance, and timestamps",
-   "Post-trip feedback scores linked to a specific trip"
-  ],
-  "relationships": [
-   "Each trip has one rider",
-   "Each trip has one driver",
-   "Each trip has pickup and dropoff locations",
-   "Each rating belongs to one trip"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Trips should have separate pickup and dropoff location foreign keys, not a single location reference",
-   "Combining riders and drivers into a single users table loses domain-specific attributes"
-  ],
-  "bonus": [
-   "Includes surge_multiplier on the trips table",
-   "Includes vehicle_type on drivers for ride class analysis",
-   "Includes zone or area classification on locations"
-  ]
- }
+  "editorial": "## Lời giải\n\n### Thiết kế schema\n\nThực thể trung tâm là `trips`, nối hành khách, tài xế và địa điểm. Bảng `ratings` ghi lại phản hồi sau chuyến.\n\n### Các quyết định thiết kế đáng chú ý\n\n1. **Hai FK địa điểm trên trips** — `pickup_location_id` và `dropoff_location_id` cùng tham chiếu bảng `locations`. Nhờ vậy có thể phân tích tuyến phổ biến theo cặp (đón, trả).\n\n2. **Tách bảng riders và drivers** — Dù một bảng `users` chung sẽ giảm trùng lặp, hành khách và tài xế có thuộc tính riêng. Tài xế có `license_number` và `vehicle_type` không áp dụng cho hành khách.\n\n3. **Đánh giá gắn với chuyến** — Mỗi đánh giá là cho một chuyến cụ thể. Cột boolean `from_rider` cho biết ai đánh giá. Điều này cho phép tối đa 2 đánh giá mỗi chuyến (mỗi bên một).\n\n4. **Timestamp cho chuỗi thời gian** — `started_at` và `completed_at` trên trips cho phép tính thời lượng, phân tích giờ cao điểm và xu hướng theo thời gian.",
+  "rules": {
+    "entities": [
+      {
+        "role": "riders",
+        "description": "Thực thể hành khách với thông tin liên hệ và hồ sơ",
+        "nameHints": ["riders", "rider", "passengers", "customers", "users"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "drivers",
+        "description": "Thực thể tài xế với thông tin xe và giấy phép",
+        "nameHints": ["drivers", "driver", "captains", "partners"],
+        "columns": ["name", "license_number"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "locations",
+        "description": "Địa điểm có tên kèm tọa độ địa lý",
+        "nameHints": ["locations", "location", "places", "areas", "zones", "geo_points"],
+        "columns": ["latitude", "longitude"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "trips",
+        "description": "Fact table trung tâm ghi mỗi chuyến với cước phí, quãng đường và timestamp",
+        "nameHints": ["trips", "trip", "rides", "ride", "journeys", "bookings"],
+        "columns": ["fare", "distance"],
+        "minForeignKeys": 4
+      },
+      {
+        "role": "ratings",
+        "description": "Điểm phản hồi sau chuyến gắn với một chuyến cụ thể",
+        "nameHints": ["ratings", "rating", "reviews", "feedback", "trip_ratings"],
+        "columns": ["score"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "trips",
+        "to": "riders",
+        "cardinality": "N:1",
+        "description": "Mỗi chuyến có một hành khách"
+      },
+      {
+        "from": "trips",
+        "to": "drivers",
+        "cardinality": "N:1",
+        "description": "Mỗi chuyến có một tài xế"
+      },
+      {
+        "from": "trips",
+        "to": "locations",
+        "cardinality": "N:1",
+        "description": "Mỗi chuyến có địa điểm đón và địa điểm trả"
+      },
+      {
+        "from": "ratings",
+        "to": "trips",
+        "cardinality": "N:1",
+        "description": "Mỗi đánh giá thuộc về một chuyến"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "single_location_fk",
+        "text": "Chuyến phải có hai khóa ngoại địa điểm đón và trả riêng, không phải một tham chiếu địa điểm duy nhất",
+        "severity": "warning"
+      },
+      {
+        "id": "merged_rider_driver",
+        "text": "Gộp hành khách và tài xế vào một bảng users làm mất các thuộc tính riêng của từng vai trò",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "surge_pricing",
+        "text": "Có surge_multiplier trên bảng trips",
+        "points": 5
+      },
+      {
+        "id": "vehicle_type",
+        "text": "Có vehicle_type trên drivers để phân tích theo hạng xe",
+        "points": 5
+      },
+      {
+        "id": "zone_attribute",
+        "text": "Có phân loại zone hoặc khu vực trên locations",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "riders",
+        "columns": [
+          {
+            "name": "rider_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "rating",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "drivers",
+        "columns": [
+          {
+            "name": "driver_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "license_number",
+            "type": "STRING"
+          },
+          {
+            "name": "vehicle_type",
+            "type": "STRING"
+          },
+          {
+            "name": "rating",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "locations",
+        "columns": [
+          {
+            "name": "location_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "latitude",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "longitude",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "zone",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "trips",
+        "columns": [
+          {
+            "name": "trip_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "rider_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "riders.rider_id"
+          },
+          {
+            "name": "driver_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "drivers.driver_id"
+          },
+          {
+            "name": "pickup_location_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "locations.location_id"
+          },
+          {
+            "name": "dropoff_location_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "locations.location_id"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "fare",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "distance",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "surge_multiplier",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "started_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "completed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "ratings",
+        "columns": [
+          {
+            "name": "rating_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "trip_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "trips.trip_id"
+          },
+          {
+            "name": "from_rider",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "score",
+            "type": "INT"
+          },
+          {
+            "name": "comment",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "trips.rider_id",
+        "to": "riders.rider_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "trips.driver_id",
+        "to": "drivers.driver_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "trips.pickup_location_id",
+        "to": "locations.location_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "trips.dropoff_location_id",
+        "to": "locations.location_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "ratings.trip_id",
+        "to": "trips.trip_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Ride-Sharing Analytics",
+    "scenario": "## Ride-Sharing Analytics\n\nYou are building the analytics data model for a ride-sharing company. The data team needs to answer operational and strategic questions about trips, driver performance, and rider behavior.\n\n### Requirements\n\n- Track **riders** and **drivers** as separate entities (a person could be both, but they have different attributes)\n- Track named **locations** with coordinates for pickup/dropoff points\n- Record every **trip** with start/end times, fare, distance, and status\n- Allow **ratings** after each trip — either the rider rates the driver or the driver rates the rider\n\n### Business Questions This Schema Must Support\n\n1. Average fare and distance per trip by city\n2. Driver performance: average rating, total trips, total earnings\n3. Peak hours by city (trips started per hour)\n4. Average wait time (time between trip request and pickup)\n5. Most popular routes (pickup → dropoff location pairs)\n\nDesign a schema with proper keys and relationships.",
+    "questions": [
+      "Average fare and distance per trip by city",
+      "Driver performance: average rating, total trips, total earnings",
+      "Peak hours by city — trips started per hour",
+      "Average wait time between trip request and pickup",
+      "Most popular routes as pickup-dropoff location pairs"
+    ],
+    "constraints": [
+      "Riders and drivers are separate entities with different attribute sets",
+      "A trip references two locations — pickup and dropoff — from the same locations table",
+      "Each trip can have at most two ratings (one from rider, one from driver)"
+    ],
+    "hints": [
+      "The trips table has TWO foreign keys to the locations table — one for pickup and one for dropoff.",
+      "A single trip can have up to two ratings: one from the rider and one from the driver. The 'from_rider' boolean distinguishes them.",
+      "Separating riders and drivers (rather than a single 'users' table) makes sense because they have different attributes like license_number and vehicle_type.",
+      "The surge_multiplier on trips captures dynamic pricing at the time of the ride."
+    ],
+    "editorial": "## Solution\n\n### Schema Design\n\nThe central entity is `trips`, which connects riders, drivers, and locations. The `ratings` table captures post-trip feedback.\n\n### Notable Design Decisions\n\n1. **Two location FKs on trips** — `pickup_location_id` and `dropoff_location_id` both reference the same `locations` table. This lets you analyze popular routes as (pickup, dropoff) pairs.\n\n2. **Separate riders and drivers tables** — While a unified `users` table would reduce duplication, riders and drivers have distinct attributes. A driver has `license_number` and `vehicle_type` that don't apply to riders.\n\n3. **Ratings linked to trips** — Each rating is for a specific trip. The `from_rider` boolean indicates who gave the rating. This allows up to 2 ratings per trip (one from each party).\n\n4. **Timestamps for time-series** — `started_at` and `completed_at` on trips enable duration calculations, peak hour analysis, and time-series trending.",
+    "alternatives": [
+      {
+        "name": "Unified Users Table",
+        "description": "Use a single users table with a role column instead of separate riders and drivers tables",
+        "tradeoff": "Simpler schema but requires nullable columns for driver-specific fields and complicates queries filtering by role"
+      },
+      {
+        "name": "Inline Coordinates",
+        "description": "Store latitude/longitude directly on the trips table instead of referencing a locations dimension",
+        "tradeoff": "Eliminates joins for coordinate lookups but duplicates location data and prevents named-location analytics"
+      },
+      {
+        "name": "Separate Rating Tables",
+        "description": "Use rider_ratings and driver_ratings as separate tables instead of a single ratings table with a from_rider flag",
+        "tradeoff": "Clearer schema but duplicates structure and complicates queries that aggregate all ratings"
+      }
+    ],
+    "entities": [
+      "Rider entity with contact and profile information",
+      "Driver entity with vehicle and licensing details",
+      "Named locations with geographic coordinates",
+      "Central fact table recording each ride with fare, distance, and timestamps",
+      "Post-trip feedback scores linked to a specific trip"
+    ],
+    "relationships": [
+      "Each trip has one rider",
+      "Each trip has one driver",
+      "Each trip has pickup and dropoff locations",
+      "Each rating belongs to one trip"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Trips should have separate pickup and dropoff location foreign keys, not a single location reference",
+      "Combining riders and drivers into a single users table loses domain-specific attributes"
+    ],
+    "bonus": [
+      "Includes surge_multiplier on the trips table",
+      "Includes vehicle_type on drivers for ride class analysis",
+      "Includes zone or area classification on locations"
+    ]
+  }
 }

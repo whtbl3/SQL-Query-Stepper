@@ -1,302 +1,276 @@
 {
- "slug": "evolve-add-audit-trail",
- "title": "Thêm audit log cho schema sẵn có",
- "level": "Hard",
- "topic": "Schema Evolution",
- "domain": "compliance",
- "summary": "Thiết kế tầng audit log chỉ ghi thêm, theo dõi thay đổi cấp trường mà không sửa các bảng ứng dụng hiện có.",
- "points": [],
- "scenario": "## Thêm audit log cho schema sẵn có\n\nCông ty bạn vừa nhận một yêu cầu từ cơ quan quản lý: mọi thay đổi trên dữ liệu nhạy cảm (hồ sơ người dùng, hồ sơ tài chính, phân quyền) phải được ghi lại ai đã đổi, khi nào, giá trị cũ là gì và giá trị mới là gì. Ứng dụng hiện tại không có audit trail — nó chỉ ghi đè dòng.\n\nBạn cần thiết kế một tầng audit log có thể thêm vào schema hiện có mà không sửa các bảng lõi của ứng dụng. Audit log phải chỉ ghi thêm, phát hiện được giả mạo và truy vấn được khi điều tra tuân thủ.\n\n### Yêu cầu\n\n- Tạo bảng **audit_log** ghi mọi INSERT, UPDATE, DELETE trên các bảng được theo dõi\n- Mỗi bản ghi audit lưu: tên bảng, ID bản ghi, loại thao tác, các trường đã đổi (giá trị cũ/mới), người thực hiện và timestamp\n- Thiết kế bảng cấu hình **tracked_tables** liệt kê các bảng được audit\n- Hỗ trợ truy vấn: 'cho tôi xem mọi thay đổi trên hồ sơ của người dùng X trong 90 ngày qua'\n- Audit log phải chỉ ghi thêm — không được cập nhật hay xóa bản ghi\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Lịch sử thay đổi đầy đủ của một bản ghi cụ thể\n2. Mọi thay đổi do một người dùng/tác nhân cụ thể thực hiện trong một khoảng ngày\n3. Trường nào thay đổi thường xuyên nhất (để giám sát bảo mật)\n4. Dựng lại trạng thái của một bản ghi tại bất kỳ thời điểm nào\n5. Báo cáo tuân thủ: mọi thay đổi dữ liệu nhạy cảm trong quý vừa qua",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Lịch sử thay đổi của một bản ghi cụ thể",
-   "concepts": [
-    "audit_log.table_name",
-    "audit_log.record_id",
-    "audit_log.changed_at"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Mọi thay đổi do một tác nhân cụ thể thực hiện",
-   "concepts": [
-    "audit_log.actor_id",
-    "audit_log.changed_at"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Trường thay đổi thường xuyên nhất",
-   "concepts": [
-    "audit_log.field_name",
-    "audit_log.table_name"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Dựng lại trạng thái bản ghi tại một thời điểm",
-   "concepts": [
-    "audit_log.old_value",
-    "audit_log.new_value",
-    "audit_log.changed_at"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Mọi thay đổi dữ liệu nhạy cảm trong một quý",
-   "concepts": [
-    "audit_log.table_name",
-    "tracked_tables.sensitivity_level",
-    "audit_log.changed_at"
-   ]
-  }
- ],
- "constraints": [
-  "Audit log chỉ ghi thêm — không cho phép cập nhật hay xóa",
-  "Không sửa các bảng lõi của ứng dụng — audit là một tầng riêng",
-  "Mỗi bản ghi audit phải lưu cả giá trị cũ lẫn giá trị mới",
-  "Bắt buộc định danh người thực hiện cho mọi thay đổi"
- ],
- "hints": [
-  "audit_log theo dõi ở cấp trường: một dòng cho mỗi trường thay đổi. Một lệnh UPDATE đổi 3 trường tạo 3 dòng audit.",
-  "old_value và new_value có kiểu STRING để xử lý đồng nhất mọi kiểu dữ liệu.",
-  "operation là một trong: INSERT, UPDATE, DELETE. Với INSERT, old_value là NULL. Với DELETE, new_value là NULL.",
-  "Để dựng lại trạng thái bản ghi tại thời điểm T: bắt đầu từ INSERT sớm nhất, rồi áp dụng lần lượt mọi UPDATE cho tới T.",
-  "Bảng cấu hình tracked_tables cho phép bật/tắt audit theo từng bảng mà không cần sửa code."
- ],
- "alternatives": [
-  {
-   "name": "Shadow table",
-   "description": "Tạo shadow table _history cho mỗi bảng được theo dõi, lưu snapshot toàn bộ dòng",
-   "tradeoff": "Dựng lại trạng thái dễ hơn nhưng tốn dung lượng hơn nhiều vì sao chép cả dòng",
-   "valid": true
-  },
-  {
-   "name": "Luồng CDC",
-   "description": "Dùng Change Data Capture (Debezium, trigger của database) để đẩy thay đổi vào một log thay vì một bảng",
-   "tradeoff": "Mở rộng tốt hơn cho hệ thống khối lượng lớn nhưng thêm độ phức tạp hạ tầng",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nTầng audit log này thêm khả năng theo dõi thay đổi đạt chuẩn tuân thủ mà không sửa schema ứng dụng hiện có.\n\n### Theo dõi cấp trường\n\naudit_log ghi thay đổi ở cấp trường, không phải cấp dòng. Khi người dùng cập nhật email và số điện thoại trong một thao tác, hai dòng audit được tạo — mỗi trường một dòng. Độ chi tiết này giúp trả lời dễ dàng 'cái gì đã đổi?' và 'ai đã đổi trường email?'\n\n### Dựng lại trạng thái\n\nĐể dựng lại trạng thái của một bản ghi tại một thời điểm cụ thể: truy vấn mọi dòng audit_log của bản ghi đó sắp theo changed_at, lọc các dòng trước thời điểm đích, rồi phát lại các thay đổi. INSERT ban đầu cho trạng thái khởi đầu, và các UPDATE sau đó biến đổi từng trường một.\n\n### Điều khiển bằng cấu hình\n\nBảng tracked_tables làm cho hành vi audit cấu hình được mà không cần triển khai code. Thêm một bảng mới vào audit chỉ là một lệnh INSERT vào tracked_tables. Cột sensitivity_level cho phép các chính sách lưu trữ khác nhau cho các mức phân loại dữ liệu khác nhau.",
- "rules": {
-  "entities": [
-   {
-    "role": "audit_log",
-    "description": "Log bất biến của mọi thay đổi dữ liệu",
-    "nameHints": [
-     "audit_log",
-     "audit_trail",
-     "change_log",
-     "data_audit",
-     "audit_entries"
-    ],
-    "columns": [
-     "table_name",
-     "record_id",
-     "operation",
-     "old_value",
-     "new_value",
-     "actor_id",
-     "changed_at"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "tracked_tables",
-    "description": "Cấu hình những bảng nào được audit",
-    "nameHints": [
-     "tracked_tables",
-     "audit_config",
-     "audited_tables",
-     "table_config",
-     "audit_settings"
-    ],
-    "columns": [
-     "table_name",
-     "sensitivity_level"
-    ],
-    "minForeignKeys": 0
-   }
-  ],
-  "relationships": [],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Bảng audit được thiết kế để đứng riêng",
-    "severity": "warning"
-   },
-   {
-    "id": "modifying_source_tables",
-    "text": "Audit không được đòi hỏi thay đổi các bảng ứng dụng hiện có",
-    "severity": "warning"
-   },
-   {
-    "id": "mutable_audit",
-    "text": "Audit log phải chỉ ghi thêm để đáp ứng tuân thủ",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "field_level_tracking",
-    "text": "Theo dõi thay đổi ở cấp trường thay vì cấp dòng",
-    "points": 10
-   },
-   {
-    "id": "ip_address",
-    "text": "Bản ghi audit có địa chỉ IP của người thực hiện",
-    "points": 5
-   },
-   {
-    "id": "retention_policy",
-    "text": "Tracked tables có retention_days cho chính sách dọn dẹp tự động",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "audit_log",
-    "columns": [
-     {
-      "name": "audit_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "table_name",
-      "type": "STRING"
-     },
-     {
-      "name": "record_id",
-      "type": "STRING"
-     },
-     {
-      "name": "operation",
-      "type": "STRING"
-     },
-     {
-      "name": "field_name",
-      "type": "STRING"
-     },
-     {
-      "name": "old_value",
-      "type": "STRING"
-     },
-     {
-      "name": "new_value",
-      "type": "STRING"
-     },
-     {
-      "name": "actor_id",
-      "type": "INT"
-     },
-     {
-      "name": "actor_type",
-      "type": "STRING"
-     },
-     {
-      "name": "ip_address",
-      "type": "STRING"
-     },
-     {
-      "name": "changed_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "tracked_tables",
-    "columns": [
-     {
-      "name": "config_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "table_name",
-      "type": "STRING"
-     },
-     {
-      "name": "sensitivity_level",
-      "type": "STRING"
-     },
-     {
-      "name": "tracked_fields",
-      "type": "STRING"
-     },
-     {
-      "name": "retention_days",
-      "type": "INT"
-     },
-     {
-      "name": "is_active",
-      "type": "BOOLEAN"
-     }
-    ]
-   }
-  ],
-  "relationships": []
- },
- "en": {
-  "title": "Add Audit Logging to an Existing Schema",
-  "scenario": "## Add Audit Logging to an Existing Schema\n\nYour company just received a regulatory requirement: every change to sensitive data (user profiles, financial records, permissions) must be logged with who changed it, when, what the old value was, and what the new value is. The existing application has no audit trail — it just overwrites rows.\n\nYou need to design an audit logging layer that can be added to the existing schema without modifying the core application tables. The audit log must be append-only, tamper-evident, and queryable for compliance investigations.\n\n### Requirements\n\n- Create an **audit_log** table that records every INSERT, UPDATE, DELETE on tracked tables\n- Each audit entry captures: table name, record ID, operation type, changed fields (old/new values), actor, and timestamp\n- Design a **tracked_tables** configuration table listing which tables are audited\n- Support querying: 'show me all changes to user X's profile in the last 90 days'\n- The audit log must be append-only — entries cannot be updated or deleted\n\n### Business Questions This Schema Must Support\n\n1. Complete change history for a specific record\n2. All changes made by a specific user/actor in a date range\n3. Which fields changed most frequently (for security monitoring)\n4. Reconstruct the state of a record at any point in time\n5. Compliance report: all sensitive data changes in the last quarter",
+  "slug": "evolve-add-audit-trail",
+  "title": "Thêm audit log cho schema sẵn có",
+  "level": "Hard",
+  "topic": "Schema Evolution",
+  "domain": "compliance",
+  "summary": "Thiết kế tầng audit log chỉ ghi thêm, theo dõi thay đổi cấp trường mà không sửa các bảng ứng dụng hiện có.",
+  "points": [],
+  "scenario": "## Thêm audit log cho schema sẵn có\n\nCông ty bạn vừa nhận một yêu cầu từ cơ quan quản lý: mọi thay đổi trên dữ liệu nhạy cảm (hồ sơ người dùng, hồ sơ tài chính, phân quyền) phải được ghi lại ai đã đổi, khi nào, giá trị cũ là gì và giá trị mới là gì. Ứng dụng hiện tại không có audit trail — nó chỉ ghi đè dòng.\n\nBạn cần thiết kế một tầng audit log có thể thêm vào schema hiện có mà không sửa các bảng lõi của ứng dụng. Audit log phải chỉ ghi thêm, phát hiện được giả mạo và truy vấn được khi điều tra tuân thủ.\n\n### Yêu cầu\n\n- Tạo bảng **audit_log** ghi mọi INSERT, UPDATE, DELETE trên các bảng được theo dõi\n- Mỗi bản ghi audit lưu: tên bảng, ID bản ghi, loại thao tác, các trường đã đổi (giá trị cũ/mới), người thực hiện và timestamp\n- Thiết kế bảng cấu hình **tracked_tables** liệt kê các bảng được audit\n- Hỗ trợ truy vấn: 'cho tôi xem mọi thay đổi trên hồ sơ của người dùng X trong 90 ngày qua'\n- Audit log phải chỉ ghi thêm — không được cập nhật hay xóa bản ghi\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Lịch sử thay đổi đầy đủ của một bản ghi cụ thể\n2. Mọi thay đổi do một người dùng/tác nhân cụ thể thực hiện trong một khoảng ngày\n3. Trường nào thay đổi thường xuyên nhất (để giám sát bảo mật)\n4. Dựng lại trạng thái của một bản ghi tại bất kỳ thời điểm nào\n5. Báo cáo tuân thủ: mọi thay đổi dữ liệu nhạy cảm trong quý vừa qua",
   "questions": [
-   "Change history for a specific record",
-   "All changes by a specific actor",
-   "Most frequently changed fields",
-   "Reconstruct record state at a point in time",
-   "All sensitive data changes in a quarter"
+    {
+      "id": "bq1",
+      "text": "Lịch sử thay đổi của một bản ghi cụ thể",
+      "concepts": ["audit_log.table_name", "audit_log.record_id", "audit_log.changed_at"]
+    },
+    {
+      "id": "bq2",
+      "text": "Mọi thay đổi do một tác nhân cụ thể thực hiện",
+      "concepts": ["audit_log.actor_id", "audit_log.changed_at"]
+    },
+    {
+      "id": "bq3",
+      "text": "Trường thay đổi thường xuyên nhất",
+      "concepts": ["audit_log.field_name", "audit_log.table_name"]
+    },
+    {
+      "id": "bq4",
+      "text": "Dựng lại trạng thái bản ghi tại một thời điểm",
+      "concepts": ["audit_log.old_value", "audit_log.new_value", "audit_log.changed_at"]
+    },
+    {
+      "id": "bq5",
+      "text": "Mọi thay đổi dữ liệu nhạy cảm trong một quý",
+      "concepts": [
+        "audit_log.table_name",
+        "tracked_tables.sensitivity_level",
+        "audit_log.changed_at"
+      ]
+    }
   ],
   "constraints": [
-   "Audit log is append-only — no updates or deletes allowed",
-   "Core application tables are not modified — audit is a separate layer",
-   "Every audit entry must capture both old and new values",
-   "Actor identification is required for every change"
+    "Audit log chỉ ghi thêm — không cho phép cập nhật hay xóa",
+    "Không sửa các bảng lõi của ứng dụng — audit là một tầng riêng",
+    "Mỗi bản ghi audit phải lưu cả giá trị cũ lẫn giá trị mới",
+    "Bắt buộc định danh người thực hiện cho mọi thay đổi"
   ],
   "hints": [
-   "The audit_log uses field-level tracking: one row per changed field. A single UPDATE that changes 3 fields creates 3 audit rows.",
-   "old_value and new_value are STRING type to handle any data type uniformly.",
-   "operation is one of: INSERT, UPDATE, DELETE. For INSERT, old_value is NULL. For DELETE, new_value is NULL.",
-   "To reconstruct record state at time T: start with the earliest INSERT, then apply all UPDATEs up to T in order.",
-   "The tracked_tables config table allows enabling/disabling audit per table without code changes."
+    "audit_log theo dõi ở cấp trường: một dòng cho mỗi trường thay đổi. Một lệnh UPDATE đổi 3 trường tạo 3 dòng audit.",
+    "old_value và new_value có kiểu STRING để xử lý đồng nhất mọi kiểu dữ liệu.",
+    "operation là một trong: INSERT, UPDATE, DELETE. Với INSERT, old_value là NULL. Với DELETE, new_value là NULL.",
+    "Để dựng lại trạng thái bản ghi tại thời điểm T: bắt đầu từ INSERT sớm nhất, rồi áp dụng lần lượt mọi UPDATE cho tới T.",
+    "Bảng cấu hình tracked_tables cho phép bật/tắt audit theo từng bảng mà không cần sửa code."
   ],
-  "editorial": "## Solution\n\nThis audit logging layer adds compliance-grade change tracking without modifying the existing application schema.\n\n### Field-Level Tracking\n\nThe audit_log records changes at the field level, not the row level. When a user updates their email and phone in one operation, two audit rows are created — one for each field. This granularity makes it trivial to answer 'what changed?' and 'who changed the email field?'\n\n### State Reconstruction\n\nTo reconstruct a record's state at a specific time: query all audit_log entries for that record ordered by changed_at, filter to entries before the target time, and replay the changes. The initial INSERT provides the starting state, and subsequent UPDATEs transform field by field.\n\n### Configuration-Driven\n\nThe tracked_tables table makes audit behavior configurable without code deployment. Adding a new table to audit is an INSERT into tracked_tables. The sensitivity_level column enables different retention policies for different data classifications.",
   "alternatives": [
-   {
-    "name": "Shadow Tables",
-    "description": "Create a _history shadow table for each tracked table that stores full row snapshots",
-    "tradeoff": "Easier to reconstruct state but consumes much more storage with full row copies"
-   },
-   {
-    "name": "CDC Stream",
-    "description": "Use Change Data Capture (Debezium, database triggers) to stream changes to a log rather than a table",
-    "tradeoff": "More scalable for high-volume systems but adds infrastructure complexity"
-   }
+    {
+      "name": "Shadow table",
+      "description": "Tạo shadow table _history cho mỗi bảng được theo dõi, lưu snapshot toàn bộ dòng",
+      "tradeoff": "Dựng lại trạng thái dễ hơn nhưng tốn dung lượng hơn nhiều vì sao chép cả dòng",
+      "valid": true
+    },
+    {
+      "name": "Luồng CDC",
+      "description": "Dùng Change Data Capture (Debezium, trigger của database) để đẩy thay đổi vào một log thay vì một bảng",
+      "tradeoff": "Mở rộng tốt hơn cho hệ thống khối lượng lớn nhưng thêm độ phức tạp hạ tầng",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Immutable log of all data changes",
-   "Configuration of which tables are audited"
-  ],
-  "relationships": [],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "Audit tables are standalone by design",
-   "Audit should not require changes to existing application tables",
-   "Audit log must be append-only for compliance"
-  ],
-  "bonus": [
-   "Tracks changes at the field level rather than row level",
-   "Audit entries include IP address of the actor",
-   "Tracked tables include retention_days for automated cleanup policies"
-  ]
- }
+  "editorial": "## Lời giải\n\nTầng audit log này thêm khả năng theo dõi thay đổi đạt chuẩn tuân thủ mà không sửa schema ứng dụng hiện có.\n\n### Theo dõi cấp trường\n\naudit_log ghi thay đổi ở cấp trường, không phải cấp dòng. Khi người dùng cập nhật email và số điện thoại trong một thao tác, hai dòng audit được tạo — mỗi trường một dòng. Độ chi tiết này giúp trả lời dễ dàng 'cái gì đã đổi?' và 'ai đã đổi trường email?'\n\n### Dựng lại trạng thái\n\nĐể dựng lại trạng thái của một bản ghi tại một thời điểm cụ thể: truy vấn mọi dòng audit_log của bản ghi đó sắp theo changed_at, lọc các dòng trước thời điểm đích, rồi phát lại các thay đổi. INSERT ban đầu cho trạng thái khởi đầu, và các UPDATE sau đó biến đổi từng trường một.\n\n### Điều khiển bằng cấu hình\n\nBảng tracked_tables làm cho hành vi audit cấu hình được mà không cần triển khai code. Thêm một bảng mới vào audit chỉ là một lệnh INSERT vào tracked_tables. Cột sensitivity_level cho phép các chính sách lưu trữ khác nhau cho các mức phân loại dữ liệu khác nhau.",
+  "rules": {
+    "entities": [
+      {
+        "role": "audit_log",
+        "description": "Log bất biến của mọi thay đổi dữ liệu",
+        "nameHints": ["audit_log", "audit_trail", "change_log", "data_audit", "audit_entries"],
+        "columns": [
+          "table_name",
+          "record_id",
+          "operation",
+          "old_value",
+          "new_value",
+          "actor_id",
+          "changed_at"
+        ],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "tracked_tables",
+        "description": "Cấu hình những bảng nào được audit",
+        "nameHints": [
+          "tracked_tables",
+          "audit_config",
+          "audited_tables",
+          "table_config",
+          "audit_settings"
+        ],
+        "columns": ["table_name", "sensitivity_level"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Bảng audit được thiết kế để đứng riêng",
+        "severity": "warning"
+      },
+      {
+        "id": "modifying_source_tables",
+        "text": "Audit không được đòi hỏi thay đổi các bảng ứng dụng hiện có",
+        "severity": "warning"
+      },
+      {
+        "id": "mutable_audit",
+        "text": "Audit log phải chỉ ghi thêm để đáp ứng tuân thủ",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "field_level_tracking",
+        "text": "Theo dõi thay đổi ở cấp trường thay vì cấp dòng",
+        "points": 10
+      },
+      {
+        "id": "ip_address",
+        "text": "Bản ghi audit có địa chỉ IP của người thực hiện",
+        "points": 5
+      },
+      {
+        "id": "retention_policy",
+        "text": "Tracked tables có retention_days cho chính sách dọn dẹp tự động",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "audit_log",
+        "columns": [
+          {
+            "name": "audit_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "table_name",
+            "type": "STRING"
+          },
+          {
+            "name": "record_id",
+            "type": "STRING"
+          },
+          {
+            "name": "operation",
+            "type": "STRING"
+          },
+          {
+            "name": "field_name",
+            "type": "STRING"
+          },
+          {
+            "name": "old_value",
+            "type": "STRING"
+          },
+          {
+            "name": "new_value",
+            "type": "STRING"
+          },
+          {
+            "name": "actor_id",
+            "type": "INT"
+          },
+          {
+            "name": "actor_type",
+            "type": "STRING"
+          },
+          {
+            "name": "ip_address",
+            "type": "STRING"
+          },
+          {
+            "name": "changed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "tracked_tables",
+        "columns": [
+          {
+            "name": "config_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "table_name",
+            "type": "STRING"
+          },
+          {
+            "name": "sensitivity_level",
+            "type": "STRING"
+          },
+          {
+            "name": "tracked_fields",
+            "type": "STRING"
+          },
+          {
+            "name": "retention_days",
+            "type": "INT"
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN"
+          }
+        ]
+      }
+    ],
+    "relationships": []
+  },
+  "en": {
+    "title": "Add Audit Logging to an Existing Schema",
+    "scenario": "## Add Audit Logging to an Existing Schema\n\nYour company just received a regulatory requirement: every change to sensitive data (user profiles, financial records, permissions) must be logged with who changed it, when, what the old value was, and what the new value is. The existing application has no audit trail — it just overwrites rows.\n\nYou need to design an audit logging layer that can be added to the existing schema without modifying the core application tables. The audit log must be append-only, tamper-evident, and queryable for compliance investigations.\n\n### Requirements\n\n- Create an **audit_log** table that records every INSERT, UPDATE, DELETE on tracked tables\n- Each audit entry captures: table name, record ID, operation type, changed fields (old/new values), actor, and timestamp\n- Design a **tracked_tables** configuration table listing which tables are audited\n- Support querying: 'show me all changes to user X's profile in the last 90 days'\n- The audit log must be append-only — entries cannot be updated or deleted\n\n### Business Questions This Schema Must Support\n\n1. Complete change history for a specific record\n2. All changes made by a specific user/actor in a date range\n3. Which fields changed most frequently (for security monitoring)\n4. Reconstruct the state of a record at any point in time\n5. Compliance report: all sensitive data changes in the last quarter",
+    "questions": [
+      "Change history for a specific record",
+      "All changes by a specific actor",
+      "Most frequently changed fields",
+      "Reconstruct record state at a point in time",
+      "All sensitive data changes in a quarter"
+    ],
+    "constraints": [
+      "Audit log is append-only — no updates or deletes allowed",
+      "Core application tables are not modified — audit is a separate layer",
+      "Every audit entry must capture both old and new values",
+      "Actor identification is required for every change"
+    ],
+    "hints": [
+      "The audit_log uses field-level tracking: one row per changed field. A single UPDATE that changes 3 fields creates 3 audit rows.",
+      "old_value and new_value are STRING type to handle any data type uniformly.",
+      "operation is one of: INSERT, UPDATE, DELETE. For INSERT, old_value is NULL. For DELETE, new_value is NULL.",
+      "To reconstruct record state at time T: start with the earliest INSERT, then apply all UPDATEs up to T in order.",
+      "The tracked_tables config table allows enabling/disabling audit per table without code changes."
+    ],
+    "editorial": "## Solution\n\nThis audit logging layer adds compliance-grade change tracking without modifying the existing application schema.\n\n### Field-Level Tracking\n\nThe audit_log records changes at the field level, not the row level. When a user updates their email and phone in one operation, two audit rows are created — one for each field. This granularity makes it trivial to answer 'what changed?' and 'who changed the email field?'\n\n### State Reconstruction\n\nTo reconstruct a record's state at a specific time: query all audit_log entries for that record ordered by changed_at, filter to entries before the target time, and replay the changes. The initial INSERT provides the starting state, and subsequent UPDATEs transform field by field.\n\n### Configuration-Driven\n\nThe tracked_tables table makes audit behavior configurable without code deployment. Adding a new table to audit is an INSERT into tracked_tables. The sensitivity_level column enables different retention policies for different data classifications.",
+    "alternatives": [
+      {
+        "name": "Shadow Tables",
+        "description": "Create a _history shadow table for each tracked table that stores full row snapshots",
+        "tradeoff": "Easier to reconstruct state but consumes much more storage with full row copies"
+      },
+      {
+        "name": "CDC Stream",
+        "description": "Use Change Data Capture (Debezium, database triggers) to stream changes to a log rather than a table",
+        "tradeoff": "More scalable for high-volume systems but adds infrastructure complexity"
+      }
+    ],
+    "entities": ["Immutable log of all data changes", "Configuration of which tables are audited"],
+    "relationships": [],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "Audit tables are standalone by design",
+      "Audit should not require changes to existing application tables",
+      "Audit log must be append-only for compliance"
+    ],
+    "bonus": [
+      "Tracks changes at the field level rather than row level",
+      "Audit entries include IP address of the actor",
+      "Tracked tables include retention_days for automated cleanup policies"
+    ]
+  }
 }

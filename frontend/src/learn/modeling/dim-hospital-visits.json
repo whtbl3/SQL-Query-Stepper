@@ -1,445 +1,411 @@
 {
- "slug": "dim-hospital-visits",
- "title": "Phân tích lượt khám bệnh nhân tại bệnh viện",
- "level": "Easy",
- "topic": "Dimensional",
- "domain": "healthcare",
- "summary": "Thiết kế mô hình phân tích lượt khám và dịch vụ bệnh viện.",
- "points": [
-  "Xác định grain của lần khám",
-  "Tách patient, department và provider",
-  "Xử lý một lượt có nhiều dịch vụ"
- ],
- "scenario": "## Phân tích lượt khám bệnh nhân tại bệnh viện\n\nBạn là data engineer ở một mạng lưới bệnh viện khu vực. Đội vận hành cần một mô hình dimensional để phân tích xu hướng lượt khám, theo dõi mức sử dụng các khoa và giám sát khối lượng công việc của bác sĩ trên ba cơ sở.\n\nBệnh viện tiếp nhận hàng nghìn lượt khám mỗi tuần — từ khám định kỳ đến nhập viện cấp cứu. Mỗi lượt khám gồm một bệnh nhân, một bác sĩ điều trị, một khoa và phát sinh chi phí. Đội tài chính muốn hiểu doanh thu theo khoa, còn đội vận hành cần dự báo nhân sự dựa trên xu hướng số lượt khám.\n\n### Yêu cầu\n\n- Một **fact table** cho lượt khám, ghi chi phí, thời lượng và loại lượt khám\n- Các **bảng dimension** cho bệnh nhân, bác sĩ, khoa và ngày\n- Theo dõi loại lượt khám (cấp cứu, ngoại trú, nội trú)\n- Khoa phải có vị trí cơ sở để phân tích đa cơ sở\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng chi phí theo khoa mỗi quý\n2. Thời lượng khám trung bình theo loại lượt khám\n3. Khối lượng công việc của bác sĩ — số lượt khám mỗi bác sĩ mỗi tháng\n4. Số bệnh nhân theo cơ sở và thứ trong tuần\n5. Tỷ lệ tái nhập viện — bệnh nhân có nhiều lượt khám trong vòng 30 ngày",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Tổng chi phí theo khoa mỗi quý",
-   "concepts": [
-    "fact_visits.charge_amount",
-    "dim_departments.department_name",
-    "dim_dates.quarter"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Thời lượng khám trung bình theo loại lượt khám",
-   "concepts": [
-    "fact_visits.duration_minutes",
-    "fact_visits.visit_type"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Khối lượng công việc bác sĩ — số lượt khám mỗi bác sĩ mỗi tháng",
-   "concepts": [
-    "dim_physicians.physician_id",
-    "dim_dates.month"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Số bệnh nhân theo cơ sở và thứ trong tuần",
-   "concepts": [
-    "dim_departments.campus",
-    "dim_dates.day_of_week"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Tỷ lệ tái nhập viện — bệnh nhân có nhiều lượt khám trong 30 ngày",
-   "concepts": [
-    "dim_patients.patient_id",
-    "dim_dates.full_date"
-   ]
-  }
- ],
- "constraints": [
-  "Fact table chỉ chứa measure (chi phí, thời lượng) và khóa ngoại",
-  "Khoa phải có vị trí cơ sở để lọc đa cơ sở",
-  "Loại lượt khám nên là degenerate dimension trên fact table"
- ],
- "hints": [
-  "Sự kiện đo đếm trung tâm là một lượt khám của bệnh nhân — đó là fact table của bạn.",
-  "Nghĩ về ai, cái gì, ở đâu, khi nào — mỗi thứ ứng với một dimension.",
-  "Loại lượt khám (cấp cứu, ngoại trú, nội trú) có thể là degenerate dimension lưu thẳng trên fact table vì nó không có thuộc tính nào khác.",
-  "Vị trí cơ sở thuộc về dimension khoa, không thuộc fact table.",
-  "Phân tích tái nhập viện cần self-join fact table qua patient_id rồi so sánh ngày."
- ],
- "alternatives": [
-  {
-   "name": "Bridge table chẩn đoán",
-   "description": "Thêm bảng bridge nhiều–nhiều giữa lượt khám và chẩn đoán, vì một lượt khám có thể có nhiều chẩn đoán",
-   "tradeoff": "Mô hình lâm sàng chính xác hơn nhưng thêm độ phức tạp của mẫu bridge table",
-   "valid": true
-  },
-  {
-   "name": "Tách fact cấp cứu và ngoại trú",
-   "description": "Tạo fact table riêng cho lượt khám cấp cứu và ngoại trú vì chúng có measure khác nhau",
-   "tradeoff": "Measure gọn hơn cho từng loại nhưng làm phân mảnh các phân tích xuyên loại lượt khám",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nStar schema này xoay quanh `fact_visits` với bốn dimension: bệnh nhân, bác sĩ, khoa và ngày.\n\n### Các quyết định thiết kế\n\n1. **visit_type là degenerate dimension** — Nó nằm thẳng trên fact table vì không có thuộc tính nào đáng tách thành dimension riêng. Nó chỉ là một nhãn phân loại.\n\n2. **Cơ sở nằm trên khoa** — Thay vì một dimension cơ sở riêng, cơ sở là thuộc tính của khoa. Điều này phù hợp vì khoa không chuyển giữa các cơ sở.\n\n3. **Dimension ngày cho phép phân tích theo lịch** — Mẫu nhân sự theo thứ trong tuần và xu hướng doanh thu theo quý trở nên đơn giản với một dimension ngày tính sẵn. Nếu không có nó, truy vấn nào cũng phải dùng hàm ngày tháng.\n\n### Phân tích tái nhập viện\n\nCâu hỏi tái nhập viện cần self-join trên fact table: tìm các cặp lượt khám của cùng patient_id mà ngày của lượt thứ hai nằm trong vòng 30 ngày sau lượt đầu. Đây là mẫu phân tích y tế phổ biến mà star schema hỗ trợ tự nhiên.",
- "rules": {
-  "entities": [
-   {
-    "role": "fact_visits",
-    "description": "Fact table trung tâm ghi từng lượt khám với chi phí và thời lượng",
-    "nameHints": [
-     "fact_visits",
-     "fct_visits",
-     "fact_patient_visits",
-     "visit_facts",
-     "fact_encounters"
-    ],
-    "columns": [
-     "charge_amount",
-     "duration_minutes"
-    ],
-    "minForeignKeys": 3
-   },
-   {
-    "role": "dim_patients",
-    "description": "Dimension bệnh nhân với thuộc tính nhân khẩu học",
-    "nameHints": [
-     "dim_patients",
-     "dim_patient",
-     "patient_dim",
-     "d_patients"
-    ],
-    "columns": [
-     "name",
-     "date_of_birth"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "dim_physicians",
-    "description": "Dimension bác sĩ với thông tin chuyên khoa",
-    "nameHints": [
-     "dim_physicians",
-     "dim_physician",
-     "dim_doctors",
-     "physician_dim",
-     "d_physicians"
-    ],
-    "columns": [
-     "name",
-     "specialty"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "dim_departments",
-    "description": "Dimension khoa với vị trí cơ sở",
-    "nameHints": [
-     "dim_departments",
-     "dim_department",
-     "department_dim",
-     "d_departments"
-    ],
-    "columns": [
-     "department_name",
-     "campus"
-    ],
-    "minForeignKeys": 0
-   }
+  "slug": "dim-hospital-visits",
+  "title": "Phân tích lượt khám bệnh nhân tại bệnh viện",
+  "level": "Easy",
+  "topic": "Dimensional",
+  "domain": "healthcare",
+  "summary": "Thiết kế mô hình phân tích lượt khám và dịch vụ bệnh viện.",
+  "points": [
+    "Xác định grain của lần khám",
+    "Tách patient, department và provider",
+    "Xử lý một lượt có nhiều dịch vụ"
   ],
-  "relationships": [
-   {
-    "from": "fact_visits",
-    "to": "dim_patients",
-    "cardinality": "N:1",
-    "description": "Mỗi lượt khám là của một bệnh nhân"
-   },
-   {
-    "from": "fact_visits",
-    "to": "dim_physicians",
-    "cardinality": "N:1",
-    "description": "Mỗi lượt khám là với một bác sĩ"
-   },
-   {
-    "from": "fact_visits",
-    "to": "dim_departments",
-    "cardinality": "N:1",
-    "description": "Mỗi lượt khám diễn ra ở một khoa"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "descriptive_in_fact",
-    "text": "Fact table không nên chứa tên bệnh nhân hay tên khoa",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "date_dimension",
-    "text": "Có dimension ngày đầy đủ thay vì cột ngày thô trên fact",
-    "points": 10
-   },
-   {
-    "id": "visit_type_column",
-    "text": "Có visit_type là degenerate dimension trên fact table",
-    "points": 5
-   },
-   {
-    "id": "insurance_info",
-    "text": "Có thông tin bảo hiểm hoặc bên chi trả trên dimension bệnh nhân",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "fact_visits",
-    "columns": [
-     {
-      "name": "visit_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "patient_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_patients.patient_id"
-     },
-     {
-      "name": "physician_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_physicians.physician_id"
-     },
-     {
-      "name": "department_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_departments.department_id"
-     },
-     {
-      "name": "date_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "dim_dates.date_id"
-     },
-     {
-      "name": "visit_type",
-      "type": "STRING"
-     },
-     {
-      "name": "charge_amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "duration_minutes",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "dim_patients",
-    "columns": [
-     {
-      "name": "patient_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "date_of_birth",
-      "type": "DATE"
-     },
-     {
-      "name": "gender",
-      "type": "STRING"
-     },
-     {
-      "name": "insurance_provider",
-      "type": "STRING"
-     },
-     {
-      "name": "zip_code",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "dim_physicians",
-    "columns": [
-     {
-      "name": "physician_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "specialty",
-      "type": "STRING"
-     },
-     {
-      "name": "hire_date",
-      "type": "DATE"
-     },
-     {
-      "name": "campus",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "dim_departments",
-    "columns": [
-     {
-      "name": "department_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "department_name",
-      "type": "STRING"
-     },
-     {
-      "name": "campus",
-      "type": "STRING"
-     },
-     {
-      "name": "floor",
-      "type": "INT"
-     },
-     {
-      "name": "capacity",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "dim_dates",
-    "columns": [
-     {
-      "name": "date_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "full_date",
-      "type": "DATE"
-     },
-     {
-      "name": "day_of_week",
-      "type": "STRING"
-     },
-     {
-      "name": "month",
-      "type": "INT"
-     },
-     {
-      "name": "quarter",
-      "type": "INT"
-     },
-     {
-      "name": "year",
-      "type": "INT"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "fact_visits.patient_id",
-    "to": "dim_patients.patient_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_visits.physician_id",
-    "to": "dim_physicians.physician_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_visits.department_id",
-    "to": "dim_departments.department_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "fact_visits.date_id",
-    "to": "dim_dates.date_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Hospital Patient Visit Analysis",
-  "scenario": "## Hospital Patient Visit Analysis\n\nYou are a data engineer at a regional hospital network. The operations team needs a dimensional model to analyze patient visit patterns, track department utilization, and monitor physician workload across three campuses.\n\nThe hospital handles thousands of patient visits weekly — from routine checkups to emergency admissions. Each visit involves a patient, a treating physician, a department, and generates charges. The finance team wants to understand revenue by department, while operations needs to forecast staffing based on visit volume trends.\n\n### Requirements\n\n- A **fact table** for patient visits capturing charges, duration, and visit type\n- **Dimension tables** for patients, physicians, departments, and dates\n- Track visit types (emergency, outpatient, inpatient)\n- Departments should include campus location for multi-site analysis\n\n### Business Questions This Schema Must Support\n\n1. Total charges by department per quarter\n2. Average visit duration by visit type\n3. Physician workload — visits per physician per month\n4. Patient volume by campus and day of week\n5. Readmission rate — patients with multiple visits within 30 days",
+  "scenario": "## Phân tích lượt khám bệnh nhân tại bệnh viện\n\nBạn là data engineer ở một mạng lưới bệnh viện khu vực. Đội vận hành cần một mô hình dimensional để phân tích xu hướng lượt khám, theo dõi mức sử dụng các khoa và giám sát khối lượng công việc của bác sĩ trên ba cơ sở.\n\nBệnh viện tiếp nhận hàng nghìn lượt khám mỗi tuần — từ khám định kỳ đến nhập viện cấp cứu. Mỗi lượt khám gồm một bệnh nhân, một bác sĩ điều trị, một khoa và phát sinh chi phí. Đội tài chính muốn hiểu doanh thu theo khoa, còn đội vận hành cần dự báo nhân sự dựa trên xu hướng số lượt khám.\n\n### Yêu cầu\n\n- Một **fact table** cho lượt khám, ghi chi phí, thời lượng và loại lượt khám\n- Các **bảng dimension** cho bệnh nhân, bác sĩ, khoa và ngày\n- Theo dõi loại lượt khám (cấp cứu, ngoại trú, nội trú)\n- Khoa phải có vị trí cơ sở để phân tích đa cơ sở\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Tổng chi phí theo khoa mỗi quý\n2. Thời lượng khám trung bình theo loại lượt khám\n3. Khối lượng công việc của bác sĩ — số lượt khám mỗi bác sĩ mỗi tháng\n4. Số bệnh nhân theo cơ sở và thứ trong tuần\n5. Tỷ lệ tái nhập viện — bệnh nhân có nhiều lượt khám trong vòng 30 ngày",
   "questions": [
-   "Total charges by department per quarter",
-   "Average visit duration by visit type",
-   "Physician workload — visits per physician per month",
-   "Patient volume by campus and day of week",
-   "Readmission rate — patients with multiple visits within 30 days"
+    {
+      "id": "bq1",
+      "text": "Tổng chi phí theo khoa mỗi quý",
+      "concepts": [
+        "fact_visits.charge_amount",
+        "dim_departments.department_name",
+        "dim_dates.quarter"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Thời lượng khám trung bình theo loại lượt khám",
+      "concepts": ["fact_visits.duration_minutes", "fact_visits.visit_type"]
+    },
+    {
+      "id": "bq3",
+      "text": "Khối lượng công việc bác sĩ — số lượt khám mỗi bác sĩ mỗi tháng",
+      "concepts": ["dim_physicians.physician_id", "dim_dates.month"]
+    },
+    {
+      "id": "bq4",
+      "text": "Số bệnh nhân theo cơ sở và thứ trong tuần",
+      "concepts": ["dim_departments.campus", "dim_dates.day_of_week"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tỷ lệ tái nhập viện — bệnh nhân có nhiều lượt khám trong 30 ngày",
+      "concepts": ["dim_patients.patient_id", "dim_dates.full_date"]
+    }
   ],
   "constraints": [
-   "Fact table must contain measures (charges, duration) and foreign keys only",
-   "Departments must include campus location for multi-site filtering",
-   "Visit type should be a degenerate dimension on the fact table"
+    "Fact table chỉ chứa measure (chi phí, thời lượng) và khóa ngoại",
+    "Khoa phải có vị trí cơ sở để lọc đa cơ sở",
+    "Loại lượt khám nên là degenerate dimension trên fact table"
   ],
   "hints": [
-   "The central measurable event is a patient visit — that's your fact table.",
-   "Think about who, what, where, and when — each maps to a dimension.",
-   "Visit type (emergency, outpatient, inpatient) can be a degenerate dimension stored directly on the fact table since it has no additional attributes.",
-   "Campus location belongs on the department dimension, not the fact table.",
-   "Readmission analysis requires joining the fact table to itself via patient_id and comparing dates."
+    "Sự kiện đo đếm trung tâm là một lượt khám của bệnh nhân — đó là fact table của bạn.",
+    "Nghĩ về ai, cái gì, ở đâu, khi nào — mỗi thứ ứng với một dimension.",
+    "Loại lượt khám (cấp cứu, ngoại trú, nội trú) có thể là degenerate dimension lưu thẳng trên fact table vì nó không có thuộc tính nào khác.",
+    "Vị trí cơ sở thuộc về dimension khoa, không thuộc fact table.",
+    "Phân tích tái nhập viện cần self-join fact table qua patient_id rồi so sánh ngày."
   ],
-  "editorial": "## Solution\n\nThis star schema centers on `fact_visits` with four dimensions: patients, physicians, departments, and dates.\n\n### Design Decisions\n\n1. **visit_type as a degenerate dimension** — It lives directly on the fact table because it has no additional attributes worth normalizing into a separate dimension. It's just a classification label.\n\n2. **Campus on departments** — Rather than a separate campus dimension, campus is an attribute of departments. This is appropriate because departments don't move between campuses.\n\n3. **Date dimension enables calendar analysis** — Day-of-week staffing patterns and quarterly revenue trends are trivial with a pre-computed date dimension. Without it, you'd need date functions in every query.\n\n### Readmission Analysis\n\nThe readmission question requires a self-join on the fact table: find pairs of visits for the same patient_id where the second visit's date is within 30 days of the first. This is a common healthcare analytics pattern that the star schema supports naturally.",
   "alternatives": [
-   {
-    "name": "Diagnosis Bridge Table",
-    "description": "Add a many-to-many bridge between visits and diagnoses, since a visit can have multiple diagnoses",
-    "tradeoff": "More accurate clinical modeling but adds complexity with the bridge table pattern"
-   },
-   {
-    "name": "Separate Emergency and Outpatient Facts",
-    "description": "Create separate fact tables for emergency vs. outpatient visits since they have different measures",
-    "tradeoff": "Cleaner measures per visit type but fragments analysis that crosses visit types"
-   }
+    {
+      "name": "Bridge table chẩn đoán",
+      "description": "Thêm bảng bridge nhiều–nhiều giữa lượt khám và chẩn đoán, vì một lượt khám có thể có nhiều chẩn đoán",
+      "tradeoff": "Mô hình lâm sàng chính xác hơn nhưng thêm độ phức tạp của mẫu bridge table",
+      "valid": true
+    },
+    {
+      "name": "Tách fact cấp cứu và ngoại trú",
+      "description": "Tạo fact table riêng cho lượt khám cấp cứu và ngoại trú vì chúng có measure khác nhau",
+      "tradeoff": "Measure gọn hơn cho từng loại nhưng làm phân mảnh các phân tích xuyên loại lượt khám",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Central fact table recording each patient visit with charges and duration",
-   "Patient dimension with demographic attributes",
-   "Physician dimension with specialty information",
-   "Department dimension with campus location"
-  ],
-  "relationships": [
-   "Each visit is for one patient",
-   "Each visit is with one physician",
-   "Each visit occurs in one department"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Fact table should not contain patient names or department names"
-  ],
-  "bonus": [
-   "Includes a full date dimension rather than a raw date column on the fact",
-   "Includes visit_type as a degenerate dimension on the fact table",
-   "Includes insurance or payer information on the patient dimension"
-  ]
- }
+  "editorial": "## Lời giải\n\nStar schema này xoay quanh `fact_visits` với bốn dimension: bệnh nhân, bác sĩ, khoa và ngày.\n\n### Các quyết định thiết kế\n\n1. **visit_type là degenerate dimension** — Nó nằm thẳng trên fact table vì không có thuộc tính nào đáng tách thành dimension riêng. Nó chỉ là một nhãn phân loại.\n\n2. **Cơ sở nằm trên khoa** — Thay vì một dimension cơ sở riêng, cơ sở là thuộc tính của khoa. Điều này phù hợp vì khoa không chuyển giữa các cơ sở.\n\n3. **Dimension ngày cho phép phân tích theo lịch** — Mẫu nhân sự theo thứ trong tuần và xu hướng doanh thu theo quý trở nên đơn giản với một dimension ngày tính sẵn. Nếu không có nó, truy vấn nào cũng phải dùng hàm ngày tháng.\n\n### Phân tích tái nhập viện\n\nCâu hỏi tái nhập viện cần self-join trên fact table: tìm các cặp lượt khám của cùng patient_id mà ngày của lượt thứ hai nằm trong vòng 30 ngày sau lượt đầu. Đây là mẫu phân tích y tế phổ biến mà star schema hỗ trợ tự nhiên.",
+  "rules": {
+    "entities": [
+      {
+        "role": "fact_visits",
+        "description": "Fact table trung tâm ghi từng lượt khám với chi phí và thời lượng",
+        "nameHints": [
+          "fact_visits",
+          "fct_visits",
+          "fact_patient_visits",
+          "visit_facts",
+          "fact_encounters"
+        ],
+        "columns": ["charge_amount", "duration_minutes"],
+        "minForeignKeys": 3
+      },
+      {
+        "role": "dim_patients",
+        "description": "Dimension bệnh nhân với thuộc tính nhân khẩu học",
+        "nameHints": ["dim_patients", "dim_patient", "patient_dim", "d_patients"],
+        "columns": ["name", "date_of_birth"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_physicians",
+        "description": "Dimension bác sĩ với thông tin chuyên khoa",
+        "nameHints": [
+          "dim_physicians",
+          "dim_physician",
+          "dim_doctors",
+          "physician_dim",
+          "d_physicians"
+        ],
+        "columns": ["name", "specialty"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "dim_departments",
+        "description": "Dimension khoa với vị trí cơ sở",
+        "nameHints": ["dim_departments", "dim_department", "department_dim", "d_departments"],
+        "columns": ["department_name", "campus"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_visits",
+        "to": "dim_patients",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt khám là của một bệnh nhân"
+      },
+      {
+        "from": "fact_visits",
+        "to": "dim_physicians",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt khám là với một bác sĩ"
+      },
+      {
+        "from": "fact_visits",
+        "to": "dim_departments",
+        "cardinality": "N:1",
+        "description": "Mỗi lượt khám diễn ra ở một khoa"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "descriptive_in_fact",
+        "text": "Fact table không nên chứa tên bệnh nhân hay tên khoa",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "date_dimension",
+        "text": "Có dimension ngày đầy đủ thay vì cột ngày thô trên fact",
+        "points": 10
+      },
+      {
+        "id": "visit_type_column",
+        "text": "Có visit_type là degenerate dimension trên fact table",
+        "points": 5
+      },
+      {
+        "id": "insurance_info",
+        "text": "Có thông tin bảo hiểm hoặc bên chi trả trên dimension bệnh nhân",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "fact_visits",
+        "columns": [
+          {
+            "name": "visit_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_patients.patient_id"
+          },
+          {
+            "name": "physician_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_physicians.physician_id"
+          },
+          {
+            "name": "department_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_departments.department_id"
+          },
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "dim_dates.date_id"
+          },
+          {
+            "name": "visit_type",
+            "type": "STRING"
+          },
+          {
+            "name": "charge_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "duration_minutes",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_patients",
+        "columns": [
+          {
+            "name": "patient_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "date_of_birth",
+            "type": "DATE"
+          },
+          {
+            "name": "gender",
+            "type": "STRING"
+          },
+          {
+            "name": "insurance_provider",
+            "type": "STRING"
+          },
+          {
+            "name": "zip_code",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_physicians",
+        "columns": [
+          {
+            "name": "physician_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "specialty",
+            "type": "STRING"
+          },
+          {
+            "name": "hire_date",
+            "type": "DATE"
+          },
+          {
+            "name": "campus",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "dim_departments",
+        "columns": [
+          {
+            "name": "department_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "department_name",
+            "type": "STRING"
+          },
+          {
+            "name": "campus",
+            "type": "STRING"
+          },
+          {
+            "name": "floor",
+            "type": "INT"
+          },
+          {
+            "name": "capacity",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "dim_dates",
+        "columns": [
+          {
+            "name": "date_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "full_date",
+            "type": "DATE"
+          },
+          {
+            "name": "day_of_week",
+            "type": "STRING"
+          },
+          {
+            "name": "month",
+            "type": "INT"
+          },
+          {
+            "name": "quarter",
+            "type": "INT"
+          },
+          {
+            "name": "year",
+            "type": "INT"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "fact_visits.patient_id",
+        "to": "dim_patients.patient_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_visits.physician_id",
+        "to": "dim_physicians.physician_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_visits.department_id",
+        "to": "dim_departments.department_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "fact_visits.date_id",
+        "to": "dim_dates.date_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Hospital Patient Visit Analysis",
+    "scenario": "## Hospital Patient Visit Analysis\n\nYou are a data engineer at a regional hospital network. The operations team needs a dimensional model to analyze patient visit patterns, track department utilization, and monitor physician workload across three campuses.\n\nThe hospital handles thousands of patient visits weekly — from routine checkups to emergency admissions. Each visit involves a patient, a treating physician, a department, and generates charges. The finance team wants to understand revenue by department, while operations needs to forecast staffing based on visit volume trends.\n\n### Requirements\n\n- A **fact table** for patient visits capturing charges, duration, and visit type\n- **Dimension tables** for patients, physicians, departments, and dates\n- Track visit types (emergency, outpatient, inpatient)\n- Departments should include campus location for multi-site analysis\n\n### Business Questions This Schema Must Support\n\n1. Total charges by department per quarter\n2. Average visit duration by visit type\n3. Physician workload — visits per physician per month\n4. Patient volume by campus and day of week\n5. Readmission rate — patients with multiple visits within 30 days",
+    "questions": [
+      "Total charges by department per quarter",
+      "Average visit duration by visit type",
+      "Physician workload — visits per physician per month",
+      "Patient volume by campus and day of week",
+      "Readmission rate — patients with multiple visits within 30 days"
+    ],
+    "constraints": [
+      "Fact table must contain measures (charges, duration) and foreign keys only",
+      "Departments must include campus location for multi-site filtering",
+      "Visit type should be a degenerate dimension on the fact table"
+    ],
+    "hints": [
+      "The central measurable event is a patient visit — that's your fact table.",
+      "Think about who, what, where, and when — each maps to a dimension.",
+      "Visit type (emergency, outpatient, inpatient) can be a degenerate dimension stored directly on the fact table since it has no additional attributes.",
+      "Campus location belongs on the department dimension, not the fact table.",
+      "Readmission analysis requires joining the fact table to itself via patient_id and comparing dates."
+    ],
+    "editorial": "## Solution\n\nThis star schema centers on `fact_visits` with four dimensions: patients, physicians, departments, and dates.\n\n### Design Decisions\n\n1. **visit_type as a degenerate dimension** — It lives directly on the fact table because it has no additional attributes worth normalizing into a separate dimension. It's just a classification label.\n\n2. **Campus on departments** — Rather than a separate campus dimension, campus is an attribute of departments. This is appropriate because departments don't move between campuses.\n\n3. **Date dimension enables calendar analysis** — Day-of-week staffing patterns and quarterly revenue trends are trivial with a pre-computed date dimension. Without it, you'd need date functions in every query.\n\n### Readmission Analysis\n\nThe readmission question requires a self-join on the fact table: find pairs of visits for the same patient_id where the second visit's date is within 30 days of the first. This is a common healthcare analytics pattern that the star schema supports naturally.",
+    "alternatives": [
+      {
+        "name": "Diagnosis Bridge Table",
+        "description": "Add a many-to-many bridge between visits and diagnoses, since a visit can have multiple diagnoses",
+        "tradeoff": "More accurate clinical modeling but adds complexity with the bridge table pattern"
+      },
+      {
+        "name": "Separate Emergency and Outpatient Facts",
+        "description": "Create separate fact tables for emergency vs. outpatient visits since they have different measures",
+        "tradeoff": "Cleaner measures per visit type but fragments analysis that crosses visit types"
+      }
+    ],
+    "entities": [
+      "Central fact table recording each patient visit with charges and duration",
+      "Patient dimension with demographic attributes",
+      "Physician dimension with specialty information",
+      "Department dimension with campus location"
+    ],
+    "relationships": [
+      "Each visit is for one patient",
+      "Each visit is with one physician",
+      "Each visit occurs in one department"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Fact table should not contain patient names or department names"
+    ],
+    "bonus": [
+      "Includes a full date dimension rather than a raw date column on the fact",
+      "Includes visit_type as a degenerate dimension on the fact table",
+      "Includes insurance or payer information on the patient dimension"
+    ]
+  }
 }

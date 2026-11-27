@@ -1,400 +1,344 @@
 {
- "slug": "norm-restaurant-ordering",
- "title": "Quản lý gọi món nhà hàng",
- "level": "Easy",
- "topic": "Normalization",
- "domain": "food-service",
- "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
- "points": [
-  "Tách order và order item",
-  "Giữ đơn giá lịch sử",
-  "Mô hình hóa trạng thái đơn hàng"
- ],
- "scenario": "## Quản lý gọi món nhà hàng\n\nBạn đang xây dựng database backend cho hệ thống POS (point-of-sale) của một nhà hàng. Nhà hàng có thực đơn với các món được sắp theo danh mục, và mỗi đơn có thể gồm nhiều món kèm tùy chỉnh (thêm phô mai, không hành, v.v.). Quản lý cần theo dõi đơn theo bàn, nhân viên phục vụ và thời gian để tối ưu nhân sự và thực đơn.\n\nNhà hàng có 80 chỗ ngồi trên 20 bàn. Giờ cao điểm, mỗi nhân viên phục vụ lo 4-6 bàn cùng lúc. Mỗi đơn gắn với một bàn và một nhân viên phục vụ, gồm một hoặc nhiều dòng món từ thực đơn. Bếp cần biết chính xác những gì đã gọi, kể cả mọi tùy chỉnh.\n\n### Yêu cầu\n\n- Theo dõi **món trong thực đơn** với danh mục và giá\n- Theo dõi **nhân viên phục vụ** (nhân viên nhận đơn)\n- Ghi **đơn** với số bàn, nhân viên phục vụ và timestamp\n- Ghi **món trong đơn** như các dòng có số lượng và tùy chỉnh\n- Hỗ trợ tùy chỉnh ở cấp món (modification)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Món bán chạy nhất theo số lượng và doanh thu mỗi tuần\n2. Giá trị đơn trung bình theo nhân viên phục vụ\n3. Phân tích giờ cao điểm — số đơn mỗi giờ theo thứ trong tuần\n4. Tùy chỉnh món phổ biến nhất\n5. Doanh thu theo danh mục thực đơn mỗi tháng",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Món bán chạy nhất theo số lượng và doanh thu mỗi tuần",
-   "concepts": [
-    "order_items.quantity",
-    "menu_items.price",
-    "orders.created_at"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Giá trị đơn trung bình theo nhân viên phục vụ",
-   "concepts": [
-    "order_items.quantity",
-    "menu_items.price",
-    "orders.server_id"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Phân tích giờ cao điểm — số đơn mỗi giờ theo thứ trong tuần",
-   "concepts": [
-    "orders.created_at"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Tùy chỉnh món phổ biến nhất",
-   "concepts": [
-    "order_items.modifications"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Doanh thu theo danh mục thực đơn mỗi tháng",
-   "concepts": [
-    "menu_items.category",
-    "menu_items.price",
-    "order_items.quantity"
-   ]
-  }
- ],
- "constraints": [
-  "Một đơn thuộc về một nhân viên phục vụ và một bàn",
-  "Mỗi món trong đơn tham chiếu một món trong thực đơn",
-  "Món trong thực đơn thuộc đúng một danh mục",
-  "Tùy chỉnh có thể là văn bản tự do hoặc một bảng riêng — cách nào cũng hợp lệ"
- ],
- "hints": [
-  "Mẫu order–line item kinh điển: đơn có phần đầu (bàn, nhân viên phục vụ, thời gian) và các dòng món (đã gọi gì).",
-  "Tách orders khỏi order_items là thiết yếu — một đơn có thể có nhiều món.",
-  "Giá lúc gọi món có thể khác giá hiện tại trên thực đơn. Hãy cân nhắc lưu giá trên dòng món.",
-  "Tùy chỉnh như 'thêm phô mai' hay 'không hành' có thể là một cột văn bản trên order_items cho đơn giản.",
-  "Tính doanh thu: SUM(order_items.quantity * menu_items.price) nhóm theo dimension bạn quan tâm."
- ],
- "alternatives": [
-  {
-   "name": "Bảng tùy chỉnh riêng",
-   "description": "Tạo bảng modifications với các lựa chọn định sẵn (thêm phô mai, không hành) nối với order_items qua bảng nối",
-   "tradeoff": "Theo dõi và phân tích tùy chỉnh có cấu trúc nhưng thêm hai bảng và nhiều join hơn",
-   "valid": true
-  },
-  {
-   "name": "Bảng categories",
-   "description": "Chuẩn hóa danh mục thực đơn thành bảng riêng thay vì cột chuỗi trên menu_items",
-   "tradeoff": "Đảm bảo danh mục nhất quán nhưng chuẩn hóa quá mức cho một tập giá trị nhỏ và ổn định",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nĐây là mẫu header–line item kinh điển có trong mọi hệ thống đặt hàng: POS, thương mại điện tử, hóa đơn.\n\n### Mẫu header–detail\n\nBảng `orders` giữ thuộc tính cấp đơn (ai phục vụ, bàn nào, lúc nào). Bảng `order_items` giữ chi tiết cấp dòng (món gì, bao nhiêu, tùy chỉnh gì). Sự tách bạch này đạt 1NF — không có nhóm lặp.\n\n### Ghi lại giá\n\nCột `line_total` trên order_items lưu giá tại thời điểm gọi món. Nếu nhà hàng tăng giá, các đơn cũ vẫn phải phản ánh đúng số tiền khách đã trả.\n\n### Xử lý tùy chỉnh\n\nLưu tùy chỉnh thành một cột văn bản là lựa chọn thực dụng cho một nhà hàng nhỏ. Với một chuỗi hàng trăm chi nhánh, một bảng modifications có cấu trúc sẽ cho phép phân tích như 'bao nhiêu % burger được gọi không hành?'",
- "rules": {
-  "entities": [
-   {
-    "role": "menu_items",
-    "description": "Danh mục thực đơn với nhóm món và giá",
-    "nameHints": [
-     "menu_items",
-     "menu_item",
-     "menu",
-     "items",
-     "dishes",
-     "products"
-    ],
-    "columns": [
-     "name",
-     "price",
-     "category"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "servers",
-    "description": "Nhân viên nhà hàng nhận và phục vụ đơn",
-    "nameHints": [
-     "servers",
-     "server",
-     "staff",
-     "employees",
-     "waiters",
-     "waitstaff"
-    ],
-    "columns": [
-     "name"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "orders",
-    "description": "Đơn của khách gắn với một bàn và một nhân viên phục vụ",
-    "nameHints": [
-     "orders",
-     "order",
-     "tickets",
-     "checks",
-     "tabs"
-    ],
-    "columns": [
-     "table_number"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "order_items",
-    "description": "Từng dòng món trong một đơn",
-    "nameHints": [
-     "order_items",
-     "order_item",
-     "line_items",
-     "order_lines",
-     "order_details"
-    ],
-    "columns": [
-     "quantity"
-    ],
-    "minForeignKeys": 2
-   }
-  ],
-  "relationships": [
-   {
-    "from": "orders",
-    "to": "servers",
-    "cardinality": "N:1",
-    "description": "Mỗi đơn do một nhân viên phục vụ xử lý"
-   },
-   {
-    "from": "order_items",
-    "to": "orders",
-    "cardinality": "N:1",
-    "description": "Mỗi dòng món thuộc về một đơn"
-   },
-   {
-    "from": "order_items",
-    "to": "menu_items",
-    "cardinality": "N:1",
-    "description": "Mỗi dòng món tham chiếu một món trong thực đơn"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "items_on_order",
-    "text": "Lưu các món thành văn bản phân cách bằng dấu phẩy trên bảng orders thay vì một bảng dòng món",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "modifications_column",
-    "text": "Có trường modifications trên order_items cho các tùy chỉnh",
-    "points": 5
-   },
-   {
-    "id": "order_status",
-    "text": "Có trạng thái trên orders (open, preparing, served, paid)",
-    "points": 5
-   },
-   {
-    "id": "item_subtotal",
-    "text": "Có line_total hoặc subtotal trên order_items tính từ quantity * price",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "menu_items",
-    "columns": [
-     {
-      "name": "item_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "category",
-      "type": "STRING"
-     },
-     {
-      "name": "price",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "description",
-      "type": "STRING"
-     },
-     {
-      "name": "is_available",
-      "type": "BOOLEAN"
-     }
-    ]
-   },
-   {
-    "name": "servers",
-    "columns": [
-     {
-      "name": "server_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "hire_date",
-      "type": "DATE"
-     }
-    ]
-   },
-   {
-    "name": "orders",
-    "columns": [
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "server_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "servers.server_id"
-     },
-     {
-      "name": "table_number",
-      "type": "INT"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     },
-     {
-      "name": "closed_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "order_items",
-    "columns": [
-     {
-      "name": "order_item_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "orders.order_id"
-     },
-     {
-      "name": "item_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "menu_items.item_id"
-     },
-     {
-      "name": "quantity",
-      "type": "INT"
-     },
-     {
-      "name": "line_total",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "modifications",
-      "type": "STRING"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "orders.server_id",
-    "to": "servers.server_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "order_items.order_id",
-    "to": "orders.order_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "order_items.item_id",
-    "to": "menu_items.item_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Restaurant Order Management",
-  "scenario": "## Restaurant Order Management\n\nYou are building the backend database for a restaurant POS (point-of-sale) system. The restaurant has a menu with items organized by category, and each order can contain multiple items with optional modifications (extra cheese, no onions, etc.). The manager needs to track orders by table, server, and time to optimize staffing and menu offerings.\n\nThe restaurant seats 80 across 20 tables. During peak hours, a server handles 4-6 tables simultaneously. Each order is tied to a table and a server, and contains one or more line items from the menu. The kitchen needs to know exactly what was ordered, including any modifications.\n\n### Requirements\n\n- Track **menu items** with categories and pricing\n- Track **servers** (staff members who take orders)\n- Record **orders** with table number, server, and timestamps\n- Record **order items** as line items with quantity and modifications\n- Support item-level customizations (modifications)\n\n### Business Questions This Schema Must Support\n\n1. Top-selling menu items by quantity and revenue per week\n2. Average order value by server\n3. Peak hour analysis — orders per hour by day of week\n4. Most common item modifications\n5. Revenue by menu category per month",
+  "slug": "norm-restaurant-ordering",
+  "title": "Quản lý gọi món nhà hàng",
+  "level": "Easy",
+  "topic": "Normalization",
+  "domain": "food-service",
+  "summary": "Thiết kế đơn hàng, dòng đơn, giá và trạng thái thanh toán.",
+  "points": ["Tách order và order item", "Giữ đơn giá lịch sử", "Mô hình hóa trạng thái đơn hàng"],
+  "scenario": "## Quản lý gọi món nhà hàng\n\nBạn đang xây dựng database backend cho hệ thống POS (point-of-sale) của một nhà hàng. Nhà hàng có thực đơn với các món được sắp theo danh mục, và mỗi đơn có thể gồm nhiều món kèm tùy chỉnh (thêm phô mai, không hành, v.v.). Quản lý cần theo dõi đơn theo bàn, nhân viên phục vụ và thời gian để tối ưu nhân sự và thực đơn.\n\nNhà hàng có 80 chỗ ngồi trên 20 bàn. Giờ cao điểm, mỗi nhân viên phục vụ lo 4-6 bàn cùng lúc. Mỗi đơn gắn với một bàn và một nhân viên phục vụ, gồm một hoặc nhiều dòng món từ thực đơn. Bếp cần biết chính xác những gì đã gọi, kể cả mọi tùy chỉnh.\n\n### Yêu cầu\n\n- Theo dõi **món trong thực đơn** với danh mục và giá\n- Theo dõi **nhân viên phục vụ** (nhân viên nhận đơn)\n- Ghi **đơn** với số bàn, nhân viên phục vụ và timestamp\n- Ghi **món trong đơn** như các dòng có số lượng và tùy chỉnh\n- Hỗ trợ tùy chỉnh ở cấp món (modification)\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Món bán chạy nhất theo số lượng và doanh thu mỗi tuần\n2. Giá trị đơn trung bình theo nhân viên phục vụ\n3. Phân tích giờ cao điểm — số đơn mỗi giờ theo thứ trong tuần\n4. Tùy chỉnh món phổ biến nhất\n5. Doanh thu theo danh mục thực đơn mỗi tháng",
   "questions": [
-   "Top-selling menu items by quantity and revenue per week",
-   "Average order value by server",
-   "Peak hour analysis — orders per hour by day of week",
-   "Most common item modifications",
-   "Revenue by menu category per month"
+    {
+      "id": "bq1",
+      "text": "Món bán chạy nhất theo số lượng và doanh thu mỗi tuần",
+      "concepts": ["order_items.quantity", "menu_items.price", "orders.created_at"]
+    },
+    {
+      "id": "bq2",
+      "text": "Giá trị đơn trung bình theo nhân viên phục vụ",
+      "concepts": ["order_items.quantity", "menu_items.price", "orders.server_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Phân tích giờ cao điểm — số đơn mỗi giờ theo thứ trong tuần",
+      "concepts": ["orders.created_at"]
+    },
+    {
+      "id": "bq4",
+      "text": "Tùy chỉnh món phổ biến nhất",
+      "concepts": ["order_items.modifications"]
+    },
+    {
+      "id": "bq5",
+      "text": "Doanh thu theo danh mục thực đơn mỗi tháng",
+      "concepts": ["menu_items.category", "menu_items.price", "order_items.quantity"]
+    }
   ],
   "constraints": [
-   "An order belongs to one server and one table",
-   "Each order item references one menu item",
-   "Menu items belong to exactly one category",
-   "Modifications are free-text or a separate table — either approach is valid"
+    "Một đơn thuộc về một nhân viên phục vụ và một bàn",
+    "Mỗi món trong đơn tham chiếu một món trong thực đơn",
+    "Món trong thực đơn thuộc đúng một danh mục",
+    "Tùy chỉnh có thể là văn bản tự do hoặc một bảng riêng — cách nào cũng hợp lệ"
   ],
   "hints": [
-   "The classic order-line-item pattern: orders have a header (table, server, time) and line items (what was ordered).",
-   "Separating orders from order_items is essential — one order can have many items.",
-   "The price at time of order may differ from the current menu price. Consider storing the price on the line item.",
-   "Modifications like 'extra cheese' or 'no onions' can be a text column on order_items for simplicity.",
-   "Revenue calculation: SUM(order_items.quantity * menu_items.price) grouped by the dimension you care about."
+    "Mẫu order–line item kinh điển: đơn có phần đầu (bàn, nhân viên phục vụ, thời gian) và các dòng món (đã gọi gì).",
+    "Tách orders khỏi order_items là thiết yếu — một đơn có thể có nhiều món.",
+    "Giá lúc gọi món có thể khác giá hiện tại trên thực đơn. Hãy cân nhắc lưu giá trên dòng món.",
+    "Tùy chỉnh như 'thêm phô mai' hay 'không hành' có thể là một cột văn bản trên order_items cho đơn giản.",
+    "Tính doanh thu: SUM(order_items.quantity * menu_items.price) nhóm theo dimension bạn quan tâm."
   ],
-  "editorial": "## Solution\n\nThis is the classic header-line-item pattern found in any ordering system: POS, e-commerce, invoicing.\n\n### Header-Detail Pattern\n\nThe `orders` table holds order-level attributes (who served it, which table, when). The `order_items` table holds line-level detail (which item, how many, any modifications). This separation is 1NF — no repeating groups.\n\n### Price Capture\n\nThe `line_total` column on order_items stores the price at the time of the order. If the restaurant raises prices, historical orders should still reflect what the customer actually paid.\n\n### Modification Handling\n\nStoring modifications as a text column is the pragmatic choice for a small restaurant. For a chain with hundreds of locations, a structured modifications table would enable analytics like 'what % of burgers are ordered without onions?'",
   "alternatives": [
-   {
-    "name": "Separate Modifications Table",
-    "description": "Create a modifications table with predefined options (extra cheese, no onions) linked to order_items via a junction table",
-    "tradeoff": "Enables structured modification tracking and analysis but adds two tables and more joins"
-   },
-   {
-    "name": "Categories Table",
-    "description": "Normalize menu categories into a separate table instead of a string column on menu_items",
-    "tradeoff": "Enforces category consistency but over-normalizes for a small, stable set of values"
-   }
+    {
+      "name": "Bảng tùy chỉnh riêng",
+      "description": "Tạo bảng modifications với các lựa chọn định sẵn (thêm phô mai, không hành) nối với order_items qua bảng nối",
+      "tradeoff": "Theo dõi và phân tích tùy chỉnh có cấu trúc nhưng thêm hai bảng và nhiều join hơn",
+      "valid": true
+    },
+    {
+      "name": "Bảng categories",
+      "description": "Chuẩn hóa danh mục thực đơn thành bảng riêng thay vì cột chuỗi trên menu_items",
+      "tradeoff": "Đảm bảo danh mục nhất quán nhưng chuẩn hóa quá mức cho một tập giá trị nhỏ và ổn định",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Menu catalog with categories and pricing",
-   "Restaurant staff who take and serve orders",
-   "Customer orders linked to a table and server",
-   "Individual line items within an order"
-  ],
-  "relationships": [
-   "Each order is handled by one server",
-   "Each line item belongs to one order",
-   "Each line item references one menu item"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Storing menu items as comma-separated text on the orders table instead of a line items table"
-  ],
-  "bonus": [
-   "Includes a modifications field on order_items for customizations",
-   "Includes status on orders (open, preparing, served, paid)",
-   "Includes line_total or subtotal on order_items computed from quantity * price"
-  ]
- }
+  "editorial": "## Lời giải\n\nĐây là mẫu header–line item kinh điển có trong mọi hệ thống đặt hàng: POS, thương mại điện tử, hóa đơn.\n\n### Mẫu header–detail\n\nBảng `orders` giữ thuộc tính cấp đơn (ai phục vụ, bàn nào, lúc nào). Bảng `order_items` giữ chi tiết cấp dòng (món gì, bao nhiêu, tùy chỉnh gì). Sự tách bạch này đạt 1NF — không có nhóm lặp.\n\n### Ghi lại giá\n\nCột `line_total` trên order_items lưu giá tại thời điểm gọi món. Nếu nhà hàng tăng giá, các đơn cũ vẫn phải phản ánh đúng số tiền khách đã trả.\n\n### Xử lý tùy chỉnh\n\nLưu tùy chỉnh thành một cột văn bản là lựa chọn thực dụng cho một nhà hàng nhỏ. Với một chuỗi hàng trăm chi nhánh, một bảng modifications có cấu trúc sẽ cho phép phân tích như 'bao nhiêu % burger được gọi không hành?'",
+  "rules": {
+    "entities": [
+      {
+        "role": "menu_items",
+        "description": "Danh mục thực đơn với nhóm món và giá",
+        "nameHints": ["menu_items", "menu_item", "menu", "items", "dishes", "products"],
+        "columns": ["name", "price", "category"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "servers",
+        "description": "Nhân viên nhà hàng nhận và phục vụ đơn",
+        "nameHints": ["servers", "server", "staff", "employees", "waiters", "waitstaff"],
+        "columns": ["name"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "orders",
+        "description": "Đơn của khách gắn với một bàn và một nhân viên phục vụ",
+        "nameHints": ["orders", "order", "tickets", "checks", "tabs"],
+        "columns": ["table_number"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "order_items",
+        "description": "Từng dòng món trong một đơn",
+        "nameHints": ["order_items", "order_item", "line_items", "order_lines", "order_details"],
+        "columns": ["quantity"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "orders",
+        "to": "servers",
+        "cardinality": "N:1",
+        "description": "Mỗi đơn do một nhân viên phục vụ xử lý"
+      },
+      {
+        "from": "order_items",
+        "to": "orders",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng món thuộc về một đơn"
+      },
+      {
+        "from": "order_items",
+        "to": "menu_items",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng món tham chiếu một món trong thực đơn"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "items_on_order",
+        "text": "Lưu các món thành văn bản phân cách bằng dấu phẩy trên bảng orders thay vì một bảng dòng món",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "modifications_column",
+        "text": "Có trường modifications trên order_items cho các tùy chỉnh",
+        "points": 5
+      },
+      {
+        "id": "order_status",
+        "text": "Có trạng thái trên orders (open, preparing, served, paid)",
+        "points": 5
+      },
+      {
+        "id": "item_subtotal",
+        "text": "Có line_total hoặc subtotal trên order_items tính từ quantity * price",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "menu_items",
+        "columns": [
+          {
+            "name": "item_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "category",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "description",
+            "type": "STRING"
+          },
+          {
+            "name": "is_available",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "servers",
+        "columns": [
+          {
+            "name": "server_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "hire_date",
+            "type": "DATE"
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "server_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "servers.server_id"
+          },
+          {
+            "name": "table_number",
+            "type": "INT"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          },
+          {
+            "name": "closed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "order_items",
+        "columns": [
+          {
+            "name": "order_item_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "orders.order_id"
+          },
+          {
+            "name": "item_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "menu_items.item_id"
+          },
+          {
+            "name": "quantity",
+            "type": "INT"
+          },
+          {
+            "name": "line_total",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "modifications",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "orders.server_id",
+        "to": "servers.server_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.order_id",
+        "to": "orders.order_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.item_id",
+        "to": "menu_items.item_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Restaurant Order Management",
+    "scenario": "## Restaurant Order Management\n\nYou are building the backend database for a restaurant POS (point-of-sale) system. The restaurant has a menu with items organized by category, and each order can contain multiple items with optional modifications (extra cheese, no onions, etc.). The manager needs to track orders by table, server, and time to optimize staffing and menu offerings.\n\nThe restaurant seats 80 across 20 tables. During peak hours, a server handles 4-6 tables simultaneously. Each order is tied to a table and a server, and contains one or more line items from the menu. The kitchen needs to know exactly what was ordered, including any modifications.\n\n### Requirements\n\n- Track **menu items** with categories and pricing\n- Track **servers** (staff members who take orders)\n- Record **orders** with table number, server, and timestamps\n- Record **order items** as line items with quantity and modifications\n- Support item-level customizations (modifications)\n\n### Business Questions This Schema Must Support\n\n1. Top-selling menu items by quantity and revenue per week\n2. Average order value by server\n3. Peak hour analysis — orders per hour by day of week\n4. Most common item modifications\n5. Revenue by menu category per month",
+    "questions": [
+      "Top-selling menu items by quantity and revenue per week",
+      "Average order value by server",
+      "Peak hour analysis — orders per hour by day of week",
+      "Most common item modifications",
+      "Revenue by menu category per month"
+    ],
+    "constraints": [
+      "An order belongs to one server and one table",
+      "Each order item references one menu item",
+      "Menu items belong to exactly one category",
+      "Modifications are free-text or a separate table — either approach is valid"
+    ],
+    "hints": [
+      "The classic order-line-item pattern: orders have a header (table, server, time) and line items (what was ordered).",
+      "Separating orders from order_items is essential — one order can have many items.",
+      "The price at time of order may differ from the current menu price. Consider storing the price on the line item.",
+      "Modifications like 'extra cheese' or 'no onions' can be a text column on order_items for simplicity.",
+      "Revenue calculation: SUM(order_items.quantity * menu_items.price) grouped by the dimension you care about."
+    ],
+    "editorial": "## Solution\n\nThis is the classic header-line-item pattern found in any ordering system: POS, e-commerce, invoicing.\n\n### Header-Detail Pattern\n\nThe `orders` table holds order-level attributes (who served it, which table, when). The `order_items` table holds line-level detail (which item, how many, any modifications). This separation is 1NF — no repeating groups.\n\n### Price Capture\n\nThe `line_total` column on order_items stores the price at the time of the order. If the restaurant raises prices, historical orders should still reflect what the customer actually paid.\n\n### Modification Handling\n\nStoring modifications as a text column is the pragmatic choice for a small restaurant. For a chain with hundreds of locations, a structured modifications table would enable analytics like 'what % of burgers are ordered without onions?'",
+    "alternatives": [
+      {
+        "name": "Separate Modifications Table",
+        "description": "Create a modifications table with predefined options (extra cheese, no onions) linked to order_items via a junction table",
+        "tradeoff": "Enables structured modification tracking and analysis but adds two tables and more joins"
+      },
+      {
+        "name": "Categories Table",
+        "description": "Normalize menu categories into a separate table instead of a string column on menu_items",
+        "tradeoff": "Enforces category consistency but over-normalizes for a small, stable set of values"
+      }
+    ],
+    "entities": [
+      "Menu catalog with categories and pricing",
+      "Restaurant staff who take and serve orders",
+      "Customer orders linked to a table and server",
+      "Individual line items within an order"
+    ],
+    "relationships": [
+      "Each order is handled by one server",
+      "Each line item belongs to one order",
+      "Each line item references one menu item"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Storing menu items as comma-separated text on the orders table instead of a line items table"
+    ],
+    "bonus": [
+      "Includes a modifications field on order_items for customizations",
+      "Includes status on orders (open, preparing, served, paid)",
+      "Includes line_total or subtotal on order_items computed from quantity * price"
+    ]
+  }
 }

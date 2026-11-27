@@ -1,273 +1,249 @@
 {
- "slug": "denorm-reporting-obt",
- "title": "One Big Table cho báo cáo điều hành",
- "level": "Medium",
- "topic": "Denormalization",
- "domain": "analytics",
- "summary": "Dựng một bảng OBT ở grain dòng hóa đơn để nhà phân tích trả lời mọi câu hỏi chỉ với SELECT, WHERE, GROUP BY.",
- "points": [],
- "scenario": "## One Big Table cho báo cáo điều hành\n\nBạn đang xây dựng mô hình dữ liệu cho tầng báo cáo điều hành ở một công ty B2B SaaS. CEO muốn một bảng duy nhất mà nhà phân tích có thể truy vấn bằng các câu GROUP BY đơn giản để trả lời mọi câu hỏi nghiệp vụ. Không join, không CTE, không SQL phức tạp — chỉ SELECT, WHERE, GROUP BY.\n\nDữ liệu nguồn trải qua subscription, hóa đơn, thuộc tính khách hàng, mức sử dụng sản phẩm và ticket hỗ trợ. OBT (One Big Table) làm phẳng tất cả thành một dòng cho mỗi giao dịch/sự kiện kèm ngữ cảnh denormalize đầy đủ. Đây là bảng 'sẵn sàng cho phân tích' nằm trong data warehouse sau mọi bước biến đổi.\n\n### Yêu cầu\n\n- Tạo **một bảng rộng duy nhất** (OBT) với một dòng cho mỗi dòng hóa đơn\n- Denormalize mọi thuộc tính dimension lên từng dòng (thông tin khách hàng, gói, ngày)\n- Có các trường tính sẵn: thâm niên khách hàng, hạng gói, is_enterprise\n- Hỗ trợ phân tích tùy ý theo bất kỳ tổ hợp dimension nào\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo phân khúc khách hàng, hạng gói và tháng\n2. Giá trị hợp đồng trung bình theo vùng bán hàng\n3. Mức tập trung doanh thu — top 10 khách hàng chiếm bao nhiêu % tổng\n4. Ảnh hưởng của nâng/hạ gói lên doanh thu\n5. Tỷ trọng doanh thu Enterprise so với SMB theo thời gian",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Doanh thu theo phân khúc, hạng gói và tháng",
-   "concepts": [
-    "obt_revenue.customer_segment",
-    "obt_revenue.plan_tier",
-    "obt_revenue.invoice_month"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Giá trị hợp đồng trung bình theo vùng bán hàng",
-   "concepts": [
-    "obt_revenue.sales_region",
-    "obt_revenue.amount"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Mức tập trung doanh thu — khách hàng lớn nhất",
-   "concepts": [
-    "obt_revenue.customer_name",
-    "obt_revenue.amount"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Ảnh hưởng doanh thu của nâng/hạ gói",
-   "concepts": [
-    "obt_revenue.plan_name",
-    "obt_revenue.amount",
-    "obt_revenue.invoice_month"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Doanh thu Enterprise so với SMB theo thời gian",
-   "concepts": [
-    "obt_revenue.is_enterprise",
-    "obt_revenue.amount",
-    "obt_revenue.invoice_month"
-   ]
-  }
- ],
- "constraints": [
-  "Một bảng duy nhất, không phân tích nào cần join",
-  "Một dòng cho mỗi dòng hóa đơn (grain giao dịch)",
-  "Mọi thuộc tính dimension được denormalize đầy đủ lên từng dòng",
-  "Các trường phân loại tính toán (is_enterprise, customer_segment) được điền sẵn"
- ],
- "hints": [
-  "Mẫu OBT phổ biến trong data warehouse hiện đại (BigQuery, Snowflake), nơi lưu trữ rẻ và bỏ join giúp truy vấn nhanh hơn.",
-  "Mọi thuộc tính dimension đều được làm phẳng: customer_name, plan_name, sales_region nằm cùng dòng với số tiền doanh thu.",
-  "Các trường tính toán như customer_tenure_months và is_enterprise là logic nghiệp vụ được nhúng vào bảng lúc chạy pipeline.",
-  "Grain là một dòng cho mỗi dòng hóa đơn. Doanh thu = SUM(amount) với bất kỳ tổ hợp GROUP BY nào.",
-  "prior_plan_name cho phép phân tích nâng/hạ gói: so sánh plan_name với prior_plan_name để phân loại thay đổi."
- ],
- "alternatives": [
-  {
-   "name": "Star schema",
-   "description": "Dùng fact table tham chiếu các dimension thay vì làm phẳng mọi thứ",
-   "tradeoff": "Ít trùng lặp dữ liệu hơn nhưng cần join, người dùng không chuyên kỹ thuật có thể gặp khó",
-   "valid": true
-  },
-  {
-   "name": "Semantic layer",
-   "description": "Giữ các bảng chuẩn hóa nhưng thêm một tầng semantic/metrics (Looker, dbt metrics) ở trên",
-   "tradeoff": "Không trùng lặp dữ liệu, tổng hợp linh hoạt, nhưng cần công cụ chuyên dụng",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nOne Big Table là dạng denormalization tối thượng — một bảng rộng duy nhất ở grain giao dịch với toàn bộ ngữ cảnh được làm phẳng.\n\n### Vì sao dùng OBT?\n\nTrong các cloud data warehouse hiện đại, lưu trữ rẻ và nén theo cột xử lý bảng rộng hiệu quả. Mẫu OBT loại bỏ mọi join, biến mọi phân tích thành một câu SELECT + GROUP BY đơn giản. Người dùng không chuyên kỹ thuật có thể truy vấn trực tiếp.\n\n### Grain là quan trọng\n\nOBT ở grain dòng hóa đơn. Mỗi dòng là một khoản phí. Các chỉ số doanh thu luôn là SUM(amount) nhóm theo bất kỳ dimension nào bạn quan tâm. Chọn đúng grain đảm bảo bảng hỗ trợ mọi phân tích dự định.\n\n### Logic nghiệp vụ tính sẵn\n\nis_enterprise, customer_segment và customer_tenure_months nhúng các quy tắc nghiệp vụ mà nếu không thì câu truy vấn nào cũng phải viết CASE. Tập trung logic này trong pipeline đảm bảo nhất quán giữa mọi báo cáo.",
- "rules": {
-  "entities": [
-   {
-    "role": "obt_revenue",
-    "description": "One Big Table với dữ liệu doanh thu denormalize hoàn toàn",
-    "nameHints": [
-     "obt_revenue",
-     "obt",
-     "one_big_table",
-     "revenue_obt",
-     "analytics_revenue",
-     "reporting_table"
-    ],
-    "columns": [
-     "customer_name",
-     "plan_name",
-     "amount",
-     "invoice_month"
-    ],
-    "minForeignKeys": 0
-   }
-  ],
-  "relationships": [],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "OBT được thiết kế để đứng riêng",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "customer_tenure",
-    "text": "Có trường tính sẵn customer_tenure_months",
-    "points": 5
-   },
-   {
-    "id": "is_enterprise",
-    "text": "Có cờ phân loại is_enterprise",
-    "points": 5
-   },
-   {
-    "id": "prior_plan",
-    "text": "Có prior_plan_name để phân tích nâng/hạ gói",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "obt_revenue",
-    "columns": [
-     {
-      "name": "line_item_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "invoice_id",
-      "type": "INT"
-     },
-     {
-      "name": "invoice_date",
-      "type": "DATE"
-     },
-     {
-      "name": "invoice_month",
-      "type": "DATE"
-     },
-     {
-      "name": "customer_id",
-      "type": "INT"
-     },
-     {
-      "name": "customer_name",
-      "type": "STRING"
-     },
-     {
-      "name": "customer_segment",
-      "type": "STRING"
-     },
-     {
-      "name": "is_enterprise",
-      "type": "BOOLEAN"
-     },
-     {
-      "name": "sales_region",
-      "type": "STRING"
-     },
-     {
-      "name": "signup_date",
-      "type": "DATE"
-     },
-     {
-      "name": "customer_tenure_months",
-      "type": "INT"
-     },
-     {
-      "name": "plan_id",
-      "type": "INT"
-     },
-     {
-      "name": "plan_name",
-      "type": "STRING"
-     },
-     {
-      "name": "plan_tier",
-      "type": "STRING"
-     },
-     {
-      "name": "prior_plan_name",
-      "type": "STRING"
-     },
-     {
-      "name": "amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "currency",
-      "type": "STRING"
-     },
-     {
-      "name": "is_recurring",
-      "type": "BOOLEAN"
-     },
-     {
-      "name": "last_refreshed_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": []
- },
- "en": {
-  "title": "One Big Table for Executive Reporting",
-  "scenario": "## One Big Table for Executive Reporting\n\nYou are building the data model for an executive reporting layer at a B2B SaaS company. The CEO wants a single table that analysts can query with simple GROUP BY statements to answer any business question. No joins, no CTEs, no complex SQL — just SELECT, WHERE, GROUP BY.\n\nThe source data spans subscriptions, invoices, customer attributes, product usage, and support tickets. The OBT (One Big Table) flattens all of these into one row per transaction/event with fully denormalized context. This is the 'analytics-ready' table that lives in the data warehouse after all transformations.\n\n### Requirements\n\n- Create a **single wide table** (OBT) with one row per invoice line item\n- Denormalize all dimension attributes onto each row (customer info, plan info, dates)\n- Include pre-computed fields: customer tenure, plan tier, is_enterprise\n- Support ad-hoc analysis by any combination of dimensions\n\n### Business Questions This Schema Must Support\n\n1. Revenue by customer segment, plan tier, and month\n2. Average contract value by sales region\n3. Revenue concentration — top 10 customers as % of total\n4. Plan upgrade/downgrade impact on revenue\n5. Enterprise vs. SMB revenue split over time",
+  "slug": "denorm-reporting-obt",
+  "title": "One Big Table cho báo cáo điều hành",
+  "level": "Medium",
+  "topic": "Denormalization",
+  "domain": "analytics",
+  "summary": "Dựng một bảng OBT ở grain dòng hóa đơn để nhà phân tích trả lời mọi câu hỏi chỉ với SELECT, WHERE, GROUP BY.",
+  "points": [],
+  "scenario": "## One Big Table cho báo cáo điều hành\n\nBạn đang xây dựng mô hình dữ liệu cho tầng báo cáo điều hành ở một công ty B2B SaaS. CEO muốn một bảng duy nhất mà nhà phân tích có thể truy vấn bằng các câu GROUP BY đơn giản để trả lời mọi câu hỏi nghiệp vụ. Không join, không CTE, không SQL phức tạp — chỉ SELECT, WHERE, GROUP BY.\n\nDữ liệu nguồn trải qua subscription, hóa đơn, thuộc tính khách hàng, mức sử dụng sản phẩm và ticket hỗ trợ. OBT (One Big Table) làm phẳng tất cả thành một dòng cho mỗi giao dịch/sự kiện kèm ngữ cảnh denormalize đầy đủ. Đây là bảng 'sẵn sàng cho phân tích' nằm trong data warehouse sau mọi bước biến đổi.\n\n### Yêu cầu\n\n- Tạo **một bảng rộng duy nhất** (OBT) với một dòng cho mỗi dòng hóa đơn\n- Denormalize mọi thuộc tính dimension lên từng dòng (thông tin khách hàng, gói, ngày)\n- Có các trường tính sẵn: thâm niên khách hàng, hạng gói, is_enterprise\n- Hỗ trợ phân tích tùy ý theo bất kỳ tổ hợp dimension nào\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Doanh thu theo phân khúc khách hàng, hạng gói và tháng\n2. Giá trị hợp đồng trung bình theo vùng bán hàng\n3. Mức tập trung doanh thu — top 10 khách hàng chiếm bao nhiêu % tổng\n4. Ảnh hưởng của nâng/hạ gói lên doanh thu\n5. Tỷ trọng doanh thu Enterprise so với SMB theo thời gian",
   "questions": [
-   "Revenue by segment, plan tier, and month",
-   "Average contract value by sales region",
-   "Revenue concentration — top customers",
-   "Plan upgrade/downgrade revenue impact",
-   "Enterprise vs. SMB revenue over time"
+    {
+      "id": "bq1",
+      "text": "Doanh thu theo phân khúc, hạng gói và tháng",
+      "concepts": [
+        "obt_revenue.customer_segment",
+        "obt_revenue.plan_tier",
+        "obt_revenue.invoice_month"
+      ]
+    },
+    {
+      "id": "bq2",
+      "text": "Giá trị hợp đồng trung bình theo vùng bán hàng",
+      "concepts": ["obt_revenue.sales_region", "obt_revenue.amount"]
+    },
+    {
+      "id": "bq3",
+      "text": "Mức tập trung doanh thu — khách hàng lớn nhất",
+      "concepts": ["obt_revenue.customer_name", "obt_revenue.amount"]
+    },
+    {
+      "id": "bq4",
+      "text": "Ảnh hưởng doanh thu của nâng/hạ gói",
+      "concepts": ["obt_revenue.plan_name", "obt_revenue.amount", "obt_revenue.invoice_month"]
+    },
+    {
+      "id": "bq5",
+      "text": "Doanh thu Enterprise so với SMB theo thời gian",
+      "concepts": ["obt_revenue.is_enterprise", "obt_revenue.amount", "obt_revenue.invoice_month"]
+    }
   ],
   "constraints": [
-   "Single table with no joins required for any analysis",
-   "One row per invoice line item (transaction grain)",
-   "All dimension attributes fully denormalized onto each row",
-   "Computed classification fields (is_enterprise, customer_segment) pre-populated"
+    "Một bảng duy nhất, không phân tích nào cần join",
+    "Một dòng cho mỗi dòng hóa đơn (grain giao dịch)",
+    "Mọi thuộc tính dimension được denormalize đầy đủ lên từng dòng",
+    "Các trường phân loại tính toán (is_enterprise, customer_segment) được điền sẵn"
   ],
   "hints": [
-   "The OBT pattern is popular in modern data warehouses (BigQuery, Snowflake) where storage is cheap and join elimination improves query speed.",
-   "Every dimension attribute is flattened: customer_name, plan_name, sales_region are all on the same row as the revenue amount.",
-   "Computed fields like customer_tenure_months and is_enterprise are business logic baked into the table at pipeline time.",
-   "The grain is one row per invoice line item. Revenue = SUM(amount) with any GROUP BY combination.",
-   "prior_plan_name enables upgrade/downgrade analysis: compare plan_name to prior_plan_name to classify changes."
+    "Mẫu OBT phổ biến trong data warehouse hiện đại (BigQuery, Snowflake), nơi lưu trữ rẻ và bỏ join giúp truy vấn nhanh hơn.",
+    "Mọi thuộc tính dimension đều được làm phẳng: customer_name, plan_name, sales_region nằm cùng dòng với số tiền doanh thu.",
+    "Các trường tính toán như customer_tenure_months và is_enterprise là logic nghiệp vụ được nhúng vào bảng lúc chạy pipeline.",
+    "Grain là một dòng cho mỗi dòng hóa đơn. Doanh thu = SUM(amount) với bất kỳ tổ hợp GROUP BY nào.",
+    "prior_plan_name cho phép phân tích nâng/hạ gói: so sánh plan_name với prior_plan_name để phân loại thay đổi."
   ],
-  "editorial": "## Solution\n\nThe One Big Table is the ultimate denormalization — a single wide table at the transaction grain with all context flattened.\n\n### Why OBT?\n\nIn modern cloud data warehouses, storage is cheap and columnar compression handles wide tables efficiently. The OBT pattern eliminates all joins, making every analysis a simple SELECT + GROUP BY. Non-technical users can query it directly.\n\n### Grain Matters\n\nThe OBT is at the invoice line item grain. Each row is one charge. Revenue metrics are always SUM(amount) grouped by whatever dimensions you care about. Choosing the right grain ensures the table supports all intended analyses.\n\n### Pre-Computed Business Logic\n\nis_enterprise, customer_segment, and customer_tenure_months embed business rules that would otherwise require CASE statements in every query. Centralizing this logic in the pipeline ensures consistency across all reports.",
   "alternatives": [
-   {
-    "name": "Star Schema",
-    "description": "Use a fact table with dimension references instead of flattening everything",
-    "tradeoff": "Less data duplication but requires joins that non-technical users may struggle with"
-   },
-   {
-    "name": "Semantic Layer",
-    "description": "Keep normalized tables but add a semantic/metrics layer (Looker, dbt metrics) on top",
-    "tradeoff": "No data duplication, dynamic aggregation, but requires specialized tooling"
-   }
+    {
+      "name": "Star schema",
+      "description": "Dùng fact table tham chiếu các dimension thay vì làm phẳng mọi thứ",
+      "tradeoff": "Ít trùng lặp dữ liệu hơn nhưng cần join, người dùng không chuyên kỹ thuật có thể gặp khó",
+      "valid": true
+    },
+    {
+      "name": "Semantic layer",
+      "description": "Giữ các bảng chuẩn hóa nhưng thêm một tầng semantic/metrics (Looker, dbt metrics) ở trên",
+      "tradeoff": "Không trùng lặp dữ liệu, tổng hợp linh hoạt, nhưng cần công cụ chuyên dụng",
+      "valid": true
+    }
   ],
-  "entities": [
-   "One Big Table with fully denormalized revenue data"
-  ],
-  "relationships": [],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "OBT is standalone by design"
-  ],
-  "bonus": [
-   "Includes computed customer_tenure_months field",
-   "Includes is_enterprise classification flag",
-   "Includes prior_plan_name for upgrade/downgrade analysis"
-  ]
- }
+  "editorial": "## Lời giải\n\nOne Big Table là dạng denormalization tối thượng — một bảng rộng duy nhất ở grain giao dịch với toàn bộ ngữ cảnh được làm phẳng.\n\n### Vì sao dùng OBT?\n\nTrong các cloud data warehouse hiện đại, lưu trữ rẻ và nén theo cột xử lý bảng rộng hiệu quả. Mẫu OBT loại bỏ mọi join, biến mọi phân tích thành một câu SELECT + GROUP BY đơn giản. Người dùng không chuyên kỹ thuật có thể truy vấn trực tiếp.\n\n### Grain là quan trọng\n\nOBT ở grain dòng hóa đơn. Mỗi dòng là một khoản phí. Các chỉ số doanh thu luôn là SUM(amount) nhóm theo bất kỳ dimension nào bạn quan tâm. Chọn đúng grain đảm bảo bảng hỗ trợ mọi phân tích dự định.\n\n### Logic nghiệp vụ tính sẵn\n\nis_enterprise, customer_segment và customer_tenure_months nhúng các quy tắc nghiệp vụ mà nếu không thì câu truy vấn nào cũng phải viết CASE. Tập trung logic này trong pipeline đảm bảo nhất quán giữa mọi báo cáo.",
+  "rules": {
+    "entities": [
+      {
+        "role": "obt_revenue",
+        "description": "One Big Table với dữ liệu doanh thu denormalize hoàn toàn",
+        "nameHints": [
+          "obt_revenue",
+          "obt",
+          "one_big_table",
+          "revenue_obt",
+          "analytics_revenue",
+          "reporting_table"
+        ],
+        "columns": ["customer_name", "plan_name", "amount", "invoice_month"],
+        "minForeignKeys": 0
+      }
+    ],
+    "relationships": [],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "OBT được thiết kế để đứng riêng",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "customer_tenure",
+        "text": "Có trường tính sẵn customer_tenure_months",
+        "points": 5
+      },
+      {
+        "id": "is_enterprise",
+        "text": "Có cờ phân loại is_enterprise",
+        "points": 5
+      },
+      {
+        "id": "prior_plan",
+        "text": "Có prior_plan_name để phân tích nâng/hạ gói",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "obt_revenue",
+        "columns": [
+          {
+            "name": "line_item_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "invoice_id",
+            "type": "INT"
+          },
+          {
+            "name": "invoice_date",
+            "type": "DATE"
+          },
+          {
+            "name": "invoice_month",
+            "type": "DATE"
+          },
+          {
+            "name": "customer_id",
+            "type": "INT"
+          },
+          {
+            "name": "customer_name",
+            "type": "STRING"
+          },
+          {
+            "name": "customer_segment",
+            "type": "STRING"
+          },
+          {
+            "name": "is_enterprise",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "sales_region",
+            "type": "STRING"
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE"
+          },
+          {
+            "name": "customer_tenure_months",
+            "type": "INT"
+          },
+          {
+            "name": "plan_id",
+            "type": "INT"
+          },
+          {
+            "name": "plan_name",
+            "type": "STRING"
+          },
+          {
+            "name": "plan_tier",
+            "type": "STRING"
+          },
+          {
+            "name": "prior_plan_name",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "currency",
+            "type": "STRING"
+          },
+          {
+            "name": "is_recurring",
+            "type": "BOOLEAN"
+          },
+          {
+            "name": "last_refreshed_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": []
+  },
+  "en": {
+    "title": "One Big Table for Executive Reporting",
+    "scenario": "## One Big Table for Executive Reporting\n\nYou are building the data model for an executive reporting layer at a B2B SaaS company. The CEO wants a single table that analysts can query with simple GROUP BY statements to answer any business question. No joins, no CTEs, no complex SQL — just SELECT, WHERE, GROUP BY.\n\nThe source data spans subscriptions, invoices, customer attributes, product usage, and support tickets. The OBT (One Big Table) flattens all of these into one row per transaction/event with fully denormalized context. This is the 'analytics-ready' table that lives in the data warehouse after all transformations.\n\n### Requirements\n\n- Create a **single wide table** (OBT) with one row per invoice line item\n- Denormalize all dimension attributes onto each row (customer info, plan info, dates)\n- Include pre-computed fields: customer tenure, plan tier, is_enterprise\n- Support ad-hoc analysis by any combination of dimensions\n\n### Business Questions This Schema Must Support\n\n1. Revenue by customer segment, plan tier, and month\n2. Average contract value by sales region\n3. Revenue concentration — top 10 customers as % of total\n4. Plan upgrade/downgrade impact on revenue\n5. Enterprise vs. SMB revenue split over time",
+    "questions": [
+      "Revenue by segment, plan tier, and month",
+      "Average contract value by sales region",
+      "Revenue concentration — top customers",
+      "Plan upgrade/downgrade revenue impact",
+      "Enterprise vs. SMB revenue over time"
+    ],
+    "constraints": [
+      "Single table with no joins required for any analysis",
+      "One row per invoice line item (transaction grain)",
+      "All dimension attributes fully denormalized onto each row",
+      "Computed classification fields (is_enterprise, customer_segment) pre-populated"
+    ],
+    "hints": [
+      "The OBT pattern is popular in modern data warehouses (BigQuery, Snowflake) where storage is cheap and join elimination improves query speed.",
+      "Every dimension attribute is flattened: customer_name, plan_name, sales_region are all on the same row as the revenue amount.",
+      "Computed fields like customer_tenure_months and is_enterprise are business logic baked into the table at pipeline time.",
+      "The grain is one row per invoice line item. Revenue = SUM(amount) with any GROUP BY combination.",
+      "prior_plan_name enables upgrade/downgrade analysis: compare plan_name to prior_plan_name to classify changes."
+    ],
+    "editorial": "## Solution\n\nThe One Big Table is the ultimate denormalization — a single wide table at the transaction grain with all context flattened.\n\n### Why OBT?\n\nIn modern cloud data warehouses, storage is cheap and columnar compression handles wide tables efficiently. The OBT pattern eliminates all joins, making every analysis a simple SELECT + GROUP BY. Non-technical users can query it directly.\n\n### Grain Matters\n\nThe OBT is at the invoice line item grain. Each row is one charge. Revenue metrics are always SUM(amount) grouped by whatever dimensions you care about. Choosing the right grain ensures the table supports all intended analyses.\n\n### Pre-Computed Business Logic\n\nis_enterprise, customer_segment, and customer_tenure_months embed business rules that would otherwise require CASE statements in every query. Centralizing this logic in the pipeline ensures consistency across all reports.",
+    "alternatives": [
+      {
+        "name": "Star Schema",
+        "description": "Use a fact table with dimension references instead of flattening everything",
+        "tradeoff": "Less data duplication but requires joins that non-technical users may struggle with"
+      },
+      {
+        "name": "Semantic Layer",
+        "description": "Keep normalized tables but add a semantic/metrics layer (Looker, dbt metrics) on top",
+        "tradeoff": "No data duplication, dynamic aggregation, but requires specialized tooling"
+      }
+    ],
+    "entities": ["One Big Table with fully denormalized revenue data"],
+    "relationships": [],
+    "antiPatterns": ["Every table must have a primary key column", "OBT is standalone by design"],
+    "bonus": [
+      "Includes computed customer_tenure_months field",
+      "Includes is_enterprise classification flag",
+      "Includes prior_plan_name for upgrade/downgrade analysis"
+    ]
+  }
 }

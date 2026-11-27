@@ -1,363 +1,330 @@
 {
- "slug": "scd-address-history",
- "title": "Phiên bản hóa địa chỉ khách hàng",
- "level": "Easy",
- "topic": "Temporal",
- "domain": "e-commerce",
- "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
- "points": [
-  "Thiết kế effective_from/to",
-  "Quản lý current record",
-  "Tránh khoảng thời gian chồng lấn"
- ],
- "scenario": "## Phiên bản hóa địa chỉ khách hàng\n\nBạn đang xây dựng mô hình dữ liệu cho hệ thống địa chỉ khách hàng của một công ty thương mại điện tử. Khách hàng chuyển nhà, và công ty cần theo dõi mọi địa chỉ họ đã dùng. Khi gửi một kiện hàng, hệ thống cần biết địa chỉ nào đang hiệu lực tại thời điểm đặt đơn — không phải địa chỉ hiện tại của khách hàng.\n\nĐội giao hàng đã gặp sự cố khi việc cập nhật địa chỉ khiến các đơn cũ hiển thị sai nơi giao. Giải pháp là phiên bản hóa địa chỉ khách hàng theo SCD Type 2.\n\n### Yêu cầu\n\n- Theo dõi **khách hàng** với định danh ổn định\n- Theo dõi **địa chỉ khách hàng** bằng SCD Type 2 với effective_from, effective_to và is_current\n- Theo dõi **đơn hàng** tham chiếu khách hàng\n- Mỗi đơn phải liên kết được với địa chỉ đang hiệu lực tại thời điểm đặt\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Địa chỉ hiện tại của mỗi khách hàng\n2. Địa chỉ tại thời điểm đặt một đơn cụ thể\n3. Khách hàng đã chuyển nhà hơn hai lần\n4. Đơn giao tới địa chỉ ở một bang cụ thể\n5. Số lần đổi địa chỉ trung bình mỗi khách hàng",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Địa chỉ hiện tại của mỗi khách hàng",
-   "concepts": [
-    "customer_addresses.is_current"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Địa chỉ tại thời điểm đặt một đơn cụ thể",
-   "concepts": [
-    "customer_addresses.effective_from",
-    "customer_addresses.effective_to",
-    "orders.order_date"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Khách hàng đã chuyển nhà hơn hai lần",
-   "concepts": [
-    "customer_addresses.customer_id"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Đơn giao tới địa chỉ ở một bang cụ thể",
-   "concepts": [
-    "customer_addresses.state",
-    "orders.order_date"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Số lần đổi địa chỉ trung bình mỗi khách hàng",
-   "concepts": [
-    "customer_addresses.customer_id",
-    "customer_addresses.effective_from"
-   ]
-  }
- ],
- "constraints": [
-  "Tại mọi thời điểm, mỗi khách hàng chỉ có một địa chỉ có is_current = true",
-  "effective_to là NULL với địa chỉ hiện tại",
-  "Bản ghi địa chỉ không bao giờ được cập nhật — phiên bản mới được insert",
-  "Đơn hàng tham chiếu khách hàng, và việc tra địa chỉ dùng temporal join"
- ],
- "hints": [
-  "SCD Type 2 tạo một dòng mới cho mỗi lần đổi địa chỉ thay vì ghi đè dòng cũ.",
-  "Cờ is_current giúp nhanh chóng xác định địa chỉ đang hiệu lực mà không cần so sánh khoảng ngày.",
-  "Để tìm địa chỉ tại một ngày cụ thể: WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31').",
-  "Đơn hàng không tham chiếu thẳng địa chỉ — temporal join qua customer_id và order_date xác định đúng phiên bản địa chỉ."
- ],
- "alternatives": [
-  {
-   "name": "Chụp địa chỉ lên đơn",
-   "description": "Sao chép toàn bộ địa chỉ lên mỗi dòng đơn tại thời điểm đặt",
-   "tradeoff": "Tra cứu theo thời gian đơn giản nhưng lặp dữ liệu địa chỉ trên mọi đơn và không hỗ trợ phân tích địa chỉ",
-   "valid": true
-  },
-  {
-   "name": "SCD Type 4 (bảng lịch sử)",
-   "description": "Giữ địa chỉ hiện tại trên customers và chuyển địa chỉ cũ sang một bảng lịch sử riêng",
-   "tradeoff": "Truy vấn địa chỉ hiện tại đơn giản hơn nhưng tra cứu lịch sử phải UNION hai bảng",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nĐây là ví dụ SCD Type 2 đơn giản nhất — phiên bản hóa một thực thể (địa chỉ) trong khi giữ thực thể cha (khách hàng) ổn định.\n\n### Mẫu SCD Type 2\n\nKhi một khách hàng chuyển nhà:\n1. Đặt `effective_to = today` và `is_current = false` trên dòng địa chỉ cũ\n2. Insert một dòng mới với `effective_from = today`, `effective_to = NULL`, `is_current = true`\n\ncustomer_id giữ ổn định qua mọi phiên bản. Truy vấn lịch sử dùng khoảng ngày hiệu lực; truy vấn trạng thái hiện tại lọc theo `is_current = true`.\n\n### Temporal join cho đơn hàng\n\nĐể tìm địa chỉ khi một đơn được đặt:\n```sql\nSELECT o.*, a.*\nFROM orders o\nJOIN customer_addresses a ON o.customer_id = a.customer_id\n  AND o.order_date BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```",
- "rules": {
-  "entities": [
-   {
-    "role": "customers",
-    "description": "Định danh khách hàng ổn định",
-    "nameHints": [
-     "customers",
-     "customer",
-     "users",
-     "accounts",
-     "shoppers"
-    ],
-    "columns": [
-     "name",
-     "email"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "customer_addresses",
-    "description": "Bản ghi địa chỉ phiên bản hóa theo SCD Type 2",
-    "nameHints": [
-     "customer_addresses",
-     "address_history",
-     "addresses",
-     "customer_address_history",
-     "address_versions"
-    ],
-    "columns": [
-     "street",
-     "city",
-     "state",
-     "effective_from",
-     "effective_to",
-     "is_current"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "orders",
-    "description": "Đơn hàng của khách kèm ngày đặt",
-    "nameHints": [
-     "orders",
-     "order",
-     "customer_orders",
-     "purchases"
-    ],
-    "columns": [
-     "order_date"
-    ],
-    "minForeignKeys": 1
-   }
+  "slug": "scd-address-history",
+  "title": "Phiên bản hóa địa chỉ khách hàng",
+  "level": "Easy",
+  "topic": "Temporal",
+  "domain": "e-commerce",
+  "summary": "Lưu địa chỉ khách hàng theo thời gian mà không mất lịch sử.",
+  "points": [
+    "Thiết kế effective_from/to",
+    "Quản lý current record",
+    "Tránh khoảng thời gian chồng lấn"
   ],
-  "relationships": [
-   {
-    "from": "customer_addresses",
-    "to": "customers",
-    "cardinality": "N:1",
-    "description": "Nhiều phiên bản địa chỉ cho mỗi khách hàng"
-   },
-   {
-    "from": "orders",
-    "to": "customers",
-    "cardinality": "N:1",
-    "description": "Mỗi đơn thuộc về một khách hàng"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "overwrite_address",
-    "text": "Ghi đè địa chỉ trên bảng customers thay vì phiên bản hóa",
-    "severity": "error"
-   },
-   {
-    "id": "no_temporal_fields",
-    "text": "Lịch sử địa chỉ phải có effective_from và effective_to cho truy vấn tại một thời điểm",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "zip_code",
-    "text": "Địa chỉ có zip/mã bưu chính để phân tích địa lý",
-    "points": 5
-   },
-   {
-    "id": "address_type",
-    "text": "Phân biệt địa chỉ giao hàng và địa chỉ thanh toán",
-    "points": 5
-   },
-   {
-    "id": "total_amount",
-    "text": "Đơn có total_amount để phân tích doanh thu",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "customers",
-    "columns": [
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "customer_addresses",
-    "columns": [
-     {
-      "name": "address_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "customers.customer_id"
-     },
-     {
-      "name": "street",
-      "type": "STRING"
-     },
-     {
-      "name": "city",
-      "type": "STRING"
-     },
-     {
-      "name": "state",
-      "type": "STRING"
-     },
-     {
-      "name": "zip_code",
-      "type": "STRING"
-     },
-     {
-      "name": "country",
-      "type": "STRING"
-     },
-     {
-      "name": "address_type",
-      "type": "STRING"
-     },
-     {
-      "name": "effective_from",
-      "type": "DATE"
-     },
-     {
-      "name": "effective_to",
-      "type": "DATE"
-     },
-     {
-      "name": "is_current",
-      "type": "BOOLEAN"
-     }
-    ]
-   },
-   {
-    "name": "orders",
-    "columns": [
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "customers.customer_id"
-     },
-     {
-      "name": "order_date",
-      "type": "DATE"
-     },
-     {
-      "name": "total_amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "customer_addresses.customer_id",
-    "to": "customers.customer_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "orders.customer_id",
-    "to": "customers.customer_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Customer Address Versioning",
-  "scenario": "## Customer Address Versioning\n\nYou are building the data model for an e-commerce company's customer address system. Customers move, and the company needs to track every address they've used. When a package is shipped, the system needs to know which address was active at the time of the order — not the customer's current address.\n\nThe shipping team has encountered problems where updated addresses cause past order records to show incorrect delivery locations. The solution is SCD Type 2 versioning on customer addresses.\n\n### Requirements\n\n- Track **customers** with stable identity\n- Track **customer addresses** using SCD Type 2 with effective_from, effective_to, and is_current\n- Track **orders** that reference the customer\n- Each order should be linkable to the address that was active at order time\n\n### Business Questions This Schema Must Support\n\n1. Current address for each customer\n2. Address at the time a specific order was placed\n3. Customers who have moved more than twice\n4. Orders shipped to addresses in a specific state\n5. Average number of address changes per customer",
+  "scenario": "## Phiên bản hóa địa chỉ khách hàng\n\nBạn đang xây dựng mô hình dữ liệu cho hệ thống địa chỉ khách hàng của một công ty thương mại điện tử. Khách hàng chuyển nhà, và công ty cần theo dõi mọi địa chỉ họ đã dùng. Khi gửi một kiện hàng, hệ thống cần biết địa chỉ nào đang hiệu lực tại thời điểm đặt đơn — không phải địa chỉ hiện tại của khách hàng.\n\nĐội giao hàng đã gặp sự cố khi việc cập nhật địa chỉ khiến các đơn cũ hiển thị sai nơi giao. Giải pháp là phiên bản hóa địa chỉ khách hàng theo SCD Type 2.\n\n### Yêu cầu\n\n- Theo dõi **khách hàng** với định danh ổn định\n- Theo dõi **địa chỉ khách hàng** bằng SCD Type 2 với effective_from, effective_to và is_current\n- Theo dõi **đơn hàng** tham chiếu khách hàng\n- Mỗi đơn phải liên kết được với địa chỉ đang hiệu lực tại thời điểm đặt\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Địa chỉ hiện tại của mỗi khách hàng\n2. Địa chỉ tại thời điểm đặt một đơn cụ thể\n3. Khách hàng đã chuyển nhà hơn hai lần\n4. Đơn giao tới địa chỉ ở một bang cụ thể\n5. Số lần đổi địa chỉ trung bình mỗi khách hàng",
   "questions": [
-   "Current address for each customer",
-   "Address at the time a specific order was placed",
-   "Customers who have moved more than twice",
-   "Orders shipped to addresses in a specific state",
-   "Average number of address changes per customer"
+    {
+      "id": "bq1",
+      "text": "Địa chỉ hiện tại của mỗi khách hàng",
+      "concepts": ["customer_addresses.is_current"]
+    },
+    {
+      "id": "bq2",
+      "text": "Địa chỉ tại thời điểm đặt một đơn cụ thể",
+      "concepts": [
+        "customer_addresses.effective_from",
+        "customer_addresses.effective_to",
+        "orders.order_date"
+      ]
+    },
+    {
+      "id": "bq3",
+      "text": "Khách hàng đã chuyển nhà hơn hai lần",
+      "concepts": ["customer_addresses.customer_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Đơn giao tới địa chỉ ở một bang cụ thể",
+      "concepts": ["customer_addresses.state", "orders.order_date"]
+    },
+    {
+      "id": "bq5",
+      "text": "Số lần đổi địa chỉ trung bình mỗi khách hàng",
+      "concepts": ["customer_addresses.customer_id", "customer_addresses.effective_from"]
+    }
   ],
   "constraints": [
-   "Only one address per customer can have is_current = true at any time",
-   "effective_to is NULL for the current address",
-   "Address records are never updated — new versions are inserted",
-   "Orders reference customers, and address lookup uses temporal join"
+    "Tại mọi thời điểm, mỗi khách hàng chỉ có một địa chỉ có is_current = true",
+    "effective_to là NULL với địa chỉ hiện tại",
+    "Bản ghi địa chỉ không bao giờ được cập nhật — phiên bản mới được insert",
+    "Đơn hàng tham chiếu khách hàng, và việc tra địa chỉ dùng temporal join"
   ],
   "hints": [
-   "SCD Type 2 creates a new row for each address change rather than overwriting the old one.",
-   "The is_current flag quickly identifies the active address without date range comparisons.",
-   "To find an address at a specific date: WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31').",
-   "Orders don't directly reference addresses — the temporal join through customer_id and order_date resolves the correct address version."
+    "SCD Type 2 tạo một dòng mới cho mỗi lần đổi địa chỉ thay vì ghi đè dòng cũ.",
+    "Cờ is_current giúp nhanh chóng xác định địa chỉ đang hiệu lực mà không cần so sánh khoảng ngày.",
+    "Để tìm địa chỉ tại một ngày cụ thể: WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31').",
+    "Đơn hàng không tham chiếu thẳng địa chỉ — temporal join qua customer_id và order_date xác định đúng phiên bản địa chỉ."
   ],
-  "editorial": "## Solution\n\nThis is the simplest SCD Type 2 example — versioning a single entity (addresses) while keeping the parent entity (customers) stable.\n\n### The SCD Type 2 Pattern\n\nWhen a customer moves:\n1. Set `effective_to = today` and `is_current = false` on the old address row\n2. Insert a new row with `effective_from = today`, `effective_to = NULL`, `is_current = true`\n\nThe customer_id remains stable across all versions. Historical queries use the effective date range; current-state queries filter on `is_current = true`.\n\n### Temporal Join for Orders\n\nTo find the address when an order was placed:\n```sql\nSELECT o.*, a.*\nFROM orders o\nJOIN customer_addresses a ON o.customer_id = a.customer_id\n  AND o.order_date BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```",
   "alternatives": [
-   {
-    "name": "Snapshot Address on Order",
-    "description": "Copy the full address onto each order row at time of placement",
-    "tradeoff": "Simple temporal lookup but duplicates address data on every order and doesn't support address analytics"
-   },
-   {
-    "name": "SCD Type 4 (History Table)",
-    "description": "Keep current address on customers and move old addresses to a separate history table",
-    "tradeoff": "Current address queries are simpler but historical lookups require UNION across two tables"
-   }
+    {
+      "name": "Chụp địa chỉ lên đơn",
+      "description": "Sao chép toàn bộ địa chỉ lên mỗi dòng đơn tại thời điểm đặt",
+      "tradeoff": "Tra cứu theo thời gian đơn giản nhưng lặp dữ liệu địa chỉ trên mọi đơn và không hỗ trợ phân tích địa chỉ",
+      "valid": true
+    },
+    {
+      "name": "SCD Type 4 (bảng lịch sử)",
+      "description": "Giữ địa chỉ hiện tại trên customers và chuyển địa chỉ cũ sang một bảng lịch sử riêng",
+      "tradeoff": "Truy vấn địa chỉ hiện tại đơn giản hơn nhưng tra cứu lịch sử phải UNION hai bảng",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Stable customer identity",
-   "SCD Type 2 versioned address records",
-   "Customer orders with order date"
-  ],
-  "relationships": [
-   "Multiple address versions per customer",
-   "Each order belongs to one customer"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Overwriting the address on customers table instead of versioning",
-   "Address history must include effective_from and effective_to for point-in-time queries"
-  ],
-  "bonus": [
-   "Address includes zip/postal code for geographic analysis",
-   "Distinguishes shipping vs. billing addresses",
-   "Orders include total_amount for revenue analysis"
-  ]
- }
+  "editorial": "## Lời giải\n\nĐây là ví dụ SCD Type 2 đơn giản nhất — phiên bản hóa một thực thể (địa chỉ) trong khi giữ thực thể cha (khách hàng) ổn định.\n\n### Mẫu SCD Type 2\n\nKhi một khách hàng chuyển nhà:\n1. Đặt `effective_to = today` và `is_current = false` trên dòng địa chỉ cũ\n2. Insert một dòng mới với `effective_from = today`, `effective_to = NULL`, `is_current = true`\n\ncustomer_id giữ ổn định qua mọi phiên bản. Truy vấn lịch sử dùng khoảng ngày hiệu lực; truy vấn trạng thái hiện tại lọc theo `is_current = true`.\n\n### Temporal join cho đơn hàng\n\nĐể tìm địa chỉ khi một đơn được đặt:\n```sql\nSELECT o.*, a.*\nFROM orders o\nJOIN customer_addresses a ON o.customer_id = a.customer_id\n  AND o.order_date BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```",
+  "rules": {
+    "entities": [
+      {
+        "role": "customers",
+        "description": "Định danh khách hàng ổn định",
+        "nameHints": ["customers", "customer", "users", "accounts", "shoppers"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "customer_addresses",
+        "description": "Bản ghi địa chỉ phiên bản hóa theo SCD Type 2",
+        "nameHints": [
+          "customer_addresses",
+          "address_history",
+          "addresses",
+          "customer_address_history",
+          "address_versions"
+        ],
+        "columns": ["street", "city", "state", "effective_from", "effective_to", "is_current"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "orders",
+        "description": "Đơn hàng của khách kèm ngày đặt",
+        "nameHints": ["orders", "order", "customer_orders", "purchases"],
+        "columns": ["order_date"],
+        "minForeignKeys": 1
+      }
+    ],
+    "relationships": [
+      {
+        "from": "customer_addresses",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Nhiều phiên bản địa chỉ cho mỗi khách hàng"
+      },
+      {
+        "from": "orders",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Mỗi đơn thuộc về một khách hàng"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "overwrite_address",
+        "text": "Ghi đè địa chỉ trên bảng customers thay vì phiên bản hóa",
+        "severity": "error"
+      },
+      {
+        "id": "no_temporal_fields",
+        "text": "Lịch sử địa chỉ phải có effective_from và effective_to cho truy vấn tại một thời điểm",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "zip_code",
+        "text": "Địa chỉ có zip/mã bưu chính để phân tích địa lý",
+        "points": 5
+      },
+      {
+        "id": "address_type",
+        "text": "Phân biệt địa chỉ giao hàng và địa chỉ thanh toán",
+        "points": 5
+      },
+      {
+        "id": "total_amount",
+        "text": "Đơn có total_amount để phân tích doanh thu",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "customer_addresses",
+        "columns": [
+          {
+            "name": "address_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "street",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "state",
+            "type": "STRING"
+          },
+          {
+            "name": "zip_code",
+            "type": "STRING"
+          },
+          {
+            "name": "country",
+            "type": "STRING"
+          },
+          {
+            "name": "address_type",
+            "type": "STRING"
+          },
+          {
+            "name": "effective_from",
+            "type": "DATE"
+          },
+          {
+            "name": "effective_to",
+            "type": "DATE"
+          },
+          {
+            "name": "is_current",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "order_date",
+            "type": "DATE"
+          },
+          {
+            "name": "total_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "customer_addresses.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "orders.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Customer Address Versioning",
+    "scenario": "## Customer Address Versioning\n\nYou are building the data model for an e-commerce company's customer address system. Customers move, and the company needs to track every address they've used. When a package is shipped, the system needs to know which address was active at the time of the order — not the customer's current address.\n\nThe shipping team has encountered problems where updated addresses cause past order records to show incorrect delivery locations. The solution is SCD Type 2 versioning on customer addresses.\n\n### Requirements\n\n- Track **customers** with stable identity\n- Track **customer addresses** using SCD Type 2 with effective_from, effective_to, and is_current\n- Track **orders** that reference the customer\n- Each order should be linkable to the address that was active at order time\n\n### Business Questions This Schema Must Support\n\n1. Current address for each customer\n2. Address at the time a specific order was placed\n3. Customers who have moved more than twice\n4. Orders shipped to addresses in a specific state\n5. Average number of address changes per customer",
+    "questions": [
+      "Current address for each customer",
+      "Address at the time a specific order was placed",
+      "Customers who have moved more than twice",
+      "Orders shipped to addresses in a specific state",
+      "Average number of address changes per customer"
+    ],
+    "constraints": [
+      "Only one address per customer can have is_current = true at any time",
+      "effective_to is NULL for the current address",
+      "Address records are never updated — new versions are inserted",
+      "Orders reference customers, and address lookup uses temporal join"
+    ],
+    "hints": [
+      "SCD Type 2 creates a new row for each address change rather than overwriting the old one.",
+      "The is_current flag quickly identifies the active address without date range comparisons.",
+      "To find an address at a specific date: WHERE date BETWEEN effective_from AND COALESCE(effective_to, '9999-12-31').",
+      "Orders don't directly reference addresses — the temporal join through customer_id and order_date resolves the correct address version."
+    ],
+    "editorial": "## Solution\n\nThis is the simplest SCD Type 2 example — versioning a single entity (addresses) while keeping the parent entity (customers) stable.\n\n### The SCD Type 2 Pattern\n\nWhen a customer moves:\n1. Set `effective_to = today` and `is_current = false` on the old address row\n2. Insert a new row with `effective_from = today`, `effective_to = NULL`, `is_current = true`\n\nThe customer_id remains stable across all versions. Historical queries use the effective date range; current-state queries filter on `is_current = true`.\n\n### Temporal Join for Orders\n\nTo find the address when an order was placed:\n```sql\nSELECT o.*, a.*\nFROM orders o\nJOIN customer_addresses a ON o.customer_id = a.customer_id\n  AND o.order_date BETWEEN a.effective_from AND COALESCE(a.effective_to, '9999-12-31')\n```",
+    "alternatives": [
+      {
+        "name": "Snapshot Address on Order",
+        "description": "Copy the full address onto each order row at time of placement",
+        "tradeoff": "Simple temporal lookup but duplicates address data on every order and doesn't support address analytics"
+      },
+      {
+        "name": "SCD Type 4 (History Table)",
+        "description": "Keep current address on customers and move old addresses to a separate history table",
+        "tradeoff": "Current address queries are simpler but historical lookups require UNION across two tables"
+      }
+    ],
+    "entities": [
+      "Stable customer identity",
+      "SCD Type 2 versioned address records",
+      "Customer orders with order date"
+    ],
+    "relationships": [
+      "Multiple address versions per customer",
+      "Each order belongs to one customer"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Overwriting the address on customers table instead of versioning",
+      "Address history must include effective_from and effective_to for point-in-time queries"
+    ],
+    "bonus": [
+      "Address includes zip/postal code for geographic analysis",
+      "Distinguishes shipping vs. billing addresses",
+      "Orders include total_amount for revenue analysis"
+    ]
+  }
 }

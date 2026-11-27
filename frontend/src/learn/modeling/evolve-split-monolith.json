@@ -1,483 +1,437 @@
 {
- "slug": "evolve-split-monolith",
- "title": "Tách một bảng monolith thành các thực thể chuẩn hóa",
- "level": "Medium",
- "topic": "Schema Evolution",
- "domain": "e-commerce",
- "summary": "Thiết kế schema đích chuẩn hóa để tách bảng orders_flat 45 cột, loại bỏ bất thường khi cập nhật và migrate không downtime.",
- "points": [],
- "scenario": "## Tách một bảng monolith\n\nBạn tiếp quản một database thương mại điện tử cũ với một bảng monolith `orders_flat` duy nhất có 45 cột. Thông tin khách hàng, sản phẩm, giao hàng, thanh toán và trạng thái đơn đều bị nhồi vào một bảng. Bảng có bất thường khi cập nhật (đổi email của một khách hàng phải cập nhật hàng nghìn dòng), và thêm tính năng mới nghĩa là thêm cột vào một bảng vốn đã cồng kềnh.\n\nNhiệm vụ của bạn là thiết kế schema đích chuẩn hóa mà monolith này cần được tách thành. Việc migration sẽ diễn ra từng bước — bảng phẳng tiếp tục phục vụ đọc trong khi các bảng chuẩn hóa được dựng song song.\n\n### Yêu cầu\n\n- Tách thành **customers**, **products**, **orders**, **order_items**, **shipping_addresses** và **payments**\n- Loại bỏ bất thường khi cập nhật (email khách hàng lưu một lần, không lặp trên mọi đơn)\n- Hỗ trợ các tính năng mới mà bảng phẳng không làm được (nhiều món mỗi đơn, nhiều phương thức thanh toán)\n- Thiết kế để migration không downtime song song với bảng phẳng hiện có\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi đơn của một khách hàng mà không phải quét mọi dòng\n2. Đơn nhiều món (bảng phẳng chỉ hỗ trợ một món mỗi đơn)\n3. Đổi email khách hàng có hiệu lực ngay (một lần cập nhật)\n4. Nhiều phương thức thanh toán mỗi đơn\n5. Lịch sử địa chỉ giao hàng của mỗi khách hàng",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "Mọi đơn của một khách hàng một cách hiệu quả",
-   "concepts": [
-    "orders.customer_id",
-    "customers.customer_id"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Đơn nhiều món",
-   "concepts": [
-    "order_items.order_id",
-    "order_items.product_id"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Đổi email khách hàng trong một lần cập nhật",
-   "concepts": [
-    "customers.email"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Nhiều phương thức thanh toán mỗi đơn",
-   "concepts": [
-    "payments.order_id",
-    "payments.method"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Lịch sử địa chỉ giao hàng của mỗi khách hàng",
-   "concepts": [
-    "shipping_addresses.customer_id"
-   ]
-  }
- ],
- "constraints": [
-  "Bảng phẳng được giữ trong lúc migration — hai schema tạm thời cùng tồn tại",
-  "Mọi dữ liệu trong bảng phẳng phải biểu diễn được trong schema mới",
-  "Dữ liệu khách hàng được lưu đúng một lần để loại bỏ bất thường khi cập nhật",
-  "Món hàng trong đơn hỗ trợ số lượng sản phẩm thay đổi trong mỗi đơn"
- ],
- "hints": [
-  "Monolith lặp cùng email khách hàng trên mọi dòng đơn. Chuẩn hóa lưu nó một lần trong bảng customers.",
-  "Giới hạn một món mỗi dòng của bảng phẳng được giải quyết bằng cách tách orders + order_items.",
-  "Địa chỉ giao hàng là bảng riêng hỗ trợ nhiều địa chỉ mỗi khách hàng và dùng lại địa chỉ giữa các đơn.",
-  "Thanh toán là bảng riêng hỗ trợ chia nhỏ thanh toán và nhiều phương thức thanh toán mỗi đơn.",
-  "Trong lúc migration, tạo một view join mọi bảng mới để tái tạo hình dạng của bảng phẳng cho các bên dùng cũ."
- ],
- "alternatives": [
-  {
-   "name": "Tách dần từng phần",
-   "description": "Tách từng thực thể một (khách hàng trước, rồi sản phẩm, v.v.) thay vì thiết kế tất cả cùng lúc",
-   "tradeoff": "Rủi ro mỗi bước thấp hơn nhưng cần nhiều giai đoạn migration",
-   "valid": true
-  },
-  {
-   "name": "Giữ bảng phẳng dưới dạng materialized view",
-   "description": "Sau khi chuẩn hóa, dựng lại bảng phẳng thành view join các bảng mới để tương thích ngược",
-   "tradeoff": "Giữ được tương thích ngược nhưng thêm chi phí bảo trì view",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nCách tiến hóa schema này tách một bảng phẳng monolith thành các thực thể chuẩn hóa đúng nghĩa, loại bỏ bất thường khi cập nhật và mở ra tính năng mới.\n\n### Loại bỏ bất thường\n\nTrong bảng phẳng, cập nhật email của một khách hàng phải cập nhật mọi dòng đơn của khách đó. Trong schema chuẩn hóa, email chỉ nằm ở một chỗ (bảng customers). Một lệnh UPDATE, không có rủi ro thiếu nhất quán.\n\n### Khả năng mới\n\nBảng phẳng chỉ lưu được một món mỗi đơn. Schema chuẩn hóa hỗ trợ bất kỳ số món nào qua bảng order_items. Tương tự, thanh toán là bảng riêng cho phép chia nhỏ thanh toán và nhiều phương thức thanh toán.\n\n### Chiến lược migration\n\nTrong lúc migration:\n1. Tạo các bảng chuẩn hóa mới song song với bảng phẳng\n2. Ghi kép: đơn mới được ghi vào cả hai schema\n3. Backfill: chuyển dữ liệu lịch sử từ bảng phẳng sang các bảng chuẩn hóa\n4. Tạo một view tương thích ngược join các bảng mới\n5. Chuyển các bên dùng sang schema mới hoặc view\n6. Ngừng dùng bảng phẳng",
- "rules": {
-  "entities": [
-   {
-    "role": "customers",
-    "description": "Thực thể khách hàng tách từ bảng phẳng",
-    "nameHints": [
-     "customers",
-     "customer",
-     "users",
-     "accounts",
-     "buyers"
-    ],
-    "columns": [
-     "name",
-     "email"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "products",
-    "description": "Danh mục sản phẩm tách từ bảng phẳng",
-    "nameHints": [
-     "products",
-     "product",
-     "items",
-     "catalog",
-     "merchandise"
-    ],
-    "columns": [
-     "name",
-     "price"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "orders",
-    "description": "Đầu đơn hàng có tham chiếu khách hàng",
-    "nameHints": [
-     "orders",
-     "order",
-     "sales_orders",
-     "customer_orders"
-    ],
-    "columns": [
-     "order_date"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "order_items",
-    "description": "Dòng món nối đơn với sản phẩm",
-    "nameHints": [
-     "order_items",
-     "order_item",
-     "line_items",
-     "order_lines",
-     "order_details"
-    ],
-    "columns": [
-     "quantity"
-    ],
-    "minForeignKeys": 2
-   }
-  ],
-  "relationships": [
-   {
-    "from": "orders",
-    "to": "customers",
-    "cardinality": "N:1",
-    "description": "Mỗi đơn thuộc về một khách hàng"
-   },
-   {
-    "from": "order_items",
-    "to": "orders",
-    "cardinality": "N:1",
-    "description": "Mỗi dòng món thuộc về một đơn"
-   },
-   {
-    "from": "order_items",
-    "to": "products",
-    "cardinality": "N:1",
-    "description": "Mỗi dòng món tham chiếu một sản phẩm"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "remaining_monolith",
-    "text": "Dữ liệu khách hàng, sản phẩm và giao hàng phải được tách thành các bảng riêng",
-    "severity": "error"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "shipping_addresses",
-    "text": "Có bảng shipping_addresses riêng tham chiếu khách hàng",
-    "points": 5
-   },
-   {
-    "id": "payments_table",
-    "text": "Có bảng payments hỗ trợ nhiều phương thức thanh toán mỗi đơn",
-    "points": 5
-   },
-   {
-    "id": "migration_view",
-    "text": "Ghi chú rằng một view join các bảng mới có thể mô phỏng bảng phẳng cũ để tương thích ngược",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "customers",
-    "columns": [
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "phone",
-      "type": "STRING"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   },
-   {
-    "name": "products",
-    "columns": [
-     {
-      "name": "product_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "category",
-      "type": "STRING"
-     },
-     {
-      "name": "price",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "sku",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "shipping_addresses",
-    "columns": [
-     {
-      "name": "address_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "customers.customer_id"
-     },
-     {
-      "name": "street",
-      "type": "STRING"
-     },
-     {
-      "name": "city",
-      "type": "STRING"
-     },
-     {
-      "name": "state",
-      "type": "STRING"
-     },
-     {
-      "name": "zip_code",
-      "type": "STRING"
-     },
-     {
-      "name": "country",
-      "type": "STRING"
-     },
-     {
-      "name": "is_default",
-      "type": "BOOLEAN"
-     }
-    ]
-   },
-   {
-    "name": "orders",
-    "columns": [
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "customer_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "customers.customer_id"
-     },
-     {
-      "name": "shipping_address_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "shipping_addresses.address_id"
-     },
-     {
-      "name": "order_date",
-      "type": "DATE"
-     },
-     {
-      "name": "total_amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "order_items",
-    "columns": [
-     {
-      "name": "order_item_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "orders.order_id"
-     },
-     {
-      "name": "product_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "products.product_id"
-     },
-     {
-      "name": "quantity",
-      "type": "INT"
-     },
-     {
-      "name": "unit_price",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "line_total",
-      "type": "DOUBLE"
-     }
-    ]
-   },
-   {
-    "name": "payments",
-    "columns": [
-     {
-      "name": "payment_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "order_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "orders.order_id"
-     },
-     {
-      "name": "method",
-      "type": "STRING"
-     },
-     {
-      "name": "amount",
-      "type": "DOUBLE"
-     },
-     {
-      "name": "status",
-      "type": "STRING"
-     },
-     {
-      "name": "paid_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "orders.customer_id",
-    "to": "customers.customer_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "orders.shipping_address_id",
-    "to": "shipping_addresses.address_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "shipping_addresses.customer_id",
-    "to": "customers.customer_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "order_items.order_id",
-    "to": "orders.order_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "order_items.product_id",
-    "to": "products.product_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "payments.order_id",
-    "to": "orders.order_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "Decompose a Monolithic Table into Normalized Entities",
-  "scenario": "## Decompose a Monolithic Table\n\nYou inherited a legacy e-commerce database with a single monolithic `orders_flat` table that has 45 columns. Customer info, product info, shipping details, payment info, and order status are all crammed into one table. The table has update anomalies (changing a customer's email requires updating thousands of rows), and adding new features means adding more columns to an already unwieldy table.\n\nYour task is to design the normalized target schema that this monolith should be decomposed into. The migration will be incremental — the flat table continues to serve reads while the normalized tables are built alongside it.\n\n### Requirements\n\n- Decompose into **customers**, **products**, **orders**, **order_items**, **shipping_addresses**, and **payments**\n- Eliminate update anomalies (customer email stored once, not on every order)\n- Support new features that the flat table couldn't (multiple items per order, multiple payment methods)\n- Design for a zero-downtime migration alongside the existing flat table\n\n### Business Questions This Schema Must Support\n\n1. All orders for a customer without scanning every row\n2. Multi-item orders (the flat table only supports one item per order)\n3. Customer email change propagated instantly (single update)\n4. Multiple payment methods per order\n5. Shipping address history per customer",
+  "slug": "evolve-split-monolith",
+  "title": "Tách một bảng monolith thành các thực thể chuẩn hóa",
+  "level": "Medium",
+  "topic": "Schema Evolution",
+  "domain": "e-commerce",
+  "summary": "Thiết kế schema đích chuẩn hóa để tách bảng orders_flat 45 cột, loại bỏ bất thường khi cập nhật và migrate không downtime.",
+  "points": [],
+  "scenario": "## Tách một bảng monolith\n\nBạn tiếp quản một database thương mại điện tử cũ với một bảng monolith `orders_flat` duy nhất có 45 cột. Thông tin khách hàng, sản phẩm, giao hàng, thanh toán và trạng thái đơn đều bị nhồi vào một bảng. Bảng có bất thường khi cập nhật (đổi email của một khách hàng phải cập nhật hàng nghìn dòng), và thêm tính năng mới nghĩa là thêm cột vào một bảng vốn đã cồng kềnh.\n\nNhiệm vụ của bạn là thiết kế schema đích chuẩn hóa mà monolith này cần được tách thành. Việc migration sẽ diễn ra từng bước — bảng phẳng tiếp tục phục vụ đọc trong khi các bảng chuẩn hóa được dựng song song.\n\n### Yêu cầu\n\n- Tách thành **customers**, **products**, **orders**, **order_items**, **shipping_addresses** và **payments**\n- Loại bỏ bất thường khi cập nhật (email khách hàng lưu một lần, không lặp trên mọi đơn)\n- Hỗ trợ các tính năng mới mà bảng phẳng không làm được (nhiều món mỗi đơn, nhiều phương thức thanh toán)\n- Thiết kế để migration không downtime song song với bảng phẳng hiện có\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. Mọi đơn của một khách hàng mà không phải quét mọi dòng\n2. Đơn nhiều món (bảng phẳng chỉ hỗ trợ một món mỗi đơn)\n3. Đổi email khách hàng có hiệu lực ngay (một lần cập nhật)\n4. Nhiều phương thức thanh toán mỗi đơn\n5. Lịch sử địa chỉ giao hàng của mỗi khách hàng",
   "questions": [
-   "All orders for a customer efficiently",
-   "Multi-item orders",
-   "Customer email change in one update",
-   "Multiple payment methods per order",
-   "Shipping address history per customer"
+    {
+      "id": "bq1",
+      "text": "Mọi đơn của một khách hàng một cách hiệu quả",
+      "concepts": ["orders.customer_id", "customers.customer_id"]
+    },
+    {
+      "id": "bq2",
+      "text": "Đơn nhiều món",
+      "concepts": ["order_items.order_id", "order_items.product_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Đổi email khách hàng trong một lần cập nhật",
+      "concepts": ["customers.email"]
+    },
+    {
+      "id": "bq4",
+      "text": "Nhiều phương thức thanh toán mỗi đơn",
+      "concepts": ["payments.order_id", "payments.method"]
+    },
+    {
+      "id": "bq5",
+      "text": "Lịch sử địa chỉ giao hàng của mỗi khách hàng",
+      "concepts": ["shipping_addresses.customer_id"]
+    }
   ],
   "constraints": [
-   "The flat table stays during migration — both schemas coexist temporarily",
-   "All data from the flat table must be representable in the new schema",
-   "Customer data stored exactly once to eliminate update anomalies",
-   "Order items support variable number of products per order"
+    "Bảng phẳng được giữ trong lúc migration — hai schema tạm thời cùng tồn tại",
+    "Mọi dữ liệu trong bảng phẳng phải biểu diễn được trong schema mới",
+    "Dữ liệu khách hàng được lưu đúng một lần để loại bỏ bất thường khi cập nhật",
+    "Món hàng trong đơn hỗ trợ số lượng sản phẩm thay đổi trong mỗi đơn"
   ],
   "hints": [
-   "The monolith has the same customer email on every order row. Normalization stores it once in the customers table.",
-   "The flat table's one-item-per-row limitation is solved by the orders + order_items split.",
-   "Shipping addresses as a separate table supports multiple addresses per customer and address reuse across orders.",
-   "Payments as a separate table supports split payments and multiple payment methods per order.",
-   "During migration, create a view that joins all new tables to reproduce the flat table shape for legacy consumers."
+    "Monolith lặp cùng email khách hàng trên mọi dòng đơn. Chuẩn hóa lưu nó một lần trong bảng customers.",
+    "Giới hạn một món mỗi dòng của bảng phẳng được giải quyết bằng cách tách orders + order_items.",
+    "Địa chỉ giao hàng là bảng riêng hỗ trợ nhiều địa chỉ mỗi khách hàng và dùng lại địa chỉ giữa các đơn.",
+    "Thanh toán là bảng riêng hỗ trợ chia nhỏ thanh toán và nhiều phương thức thanh toán mỗi đơn.",
+    "Trong lúc migration, tạo một view join mọi bảng mới để tái tạo hình dạng của bảng phẳng cho các bên dùng cũ."
   ],
-  "editorial": "## Solution\n\nThis schema evolution decomposes a monolithic flat table into properly normalized entities, eliminating update anomalies and enabling new features.\n\n### Anomaly Elimination\n\nIn the flat table, updating a customer's email requires updating every order row for that customer. In the normalized schema, the email exists in one place (customers table). One UPDATE, no inconsistency risk.\n\n### New Capabilities\n\nThe flat table could only store one item per order. The normalized schema supports any number of items via the order_items table. Similarly, payments as a separate table enables split payments and multiple payment methods.\n\n### Migration Strategy\n\nDuring migration:\n1. Create the new normalized tables alongside the flat table\n2. Double-write: new orders go to both schemas\n3. Backfill: migrate historical data from flat table to normalized tables\n4. Create a backward-compatibility view joining the new tables\n5. Switch consumers to the new schema or the view\n6. Retire the flat table",
   "alternatives": [
-   {
-    "name": "Incremental Extraction",
-    "description": "Extract one entity at a time (customers first, then products, etc.) rather than designing all at once",
-    "tradeoff": "Lower risk per step but requires multiple migration phases"
-   },
-   {
-    "name": "Keep Flat Table as Materialized View",
-    "description": "After normalization, recreate the flat table as a view joining the new tables for backward compatibility",
-    "tradeoff": "Maintains backward compatibility but adds maintenance overhead for the view"
-   }
+    {
+      "name": "Tách dần từng phần",
+      "description": "Tách từng thực thể một (khách hàng trước, rồi sản phẩm, v.v.) thay vì thiết kế tất cả cùng lúc",
+      "tradeoff": "Rủi ro mỗi bước thấp hơn nhưng cần nhiều giai đoạn migration",
+      "valid": true
+    },
+    {
+      "name": "Giữ bảng phẳng dưới dạng materialized view",
+      "description": "Sau khi chuẩn hóa, dựng lại bảng phẳng thành view join các bảng mới để tương thích ngược",
+      "tradeoff": "Giữ được tương thích ngược nhưng thêm chi phí bảo trì view",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Customer entity extracted from flat table",
-   "Product catalog extracted from flat table",
-   "Order headers with customer reference",
-   "Line items linking orders to products"
-  ],
-  "relationships": [
-   "Each order belongs to one customer",
-   "Each line item belongs to one order",
-   "Each line item references one product"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Customer, product, and shipping data must be extracted into separate tables"
-  ],
-  "bonus": [
-   "Includes a separate shipping_addresses table with customer reference",
-   "Includes a payments table supporting multiple payment methods per order",
-   "Notes that a view joining the new tables can mimic the old flat table for backward compatibility"
-  ]
- }
+  "editorial": "## Lời giải\n\nCách tiến hóa schema này tách một bảng phẳng monolith thành các thực thể chuẩn hóa đúng nghĩa, loại bỏ bất thường khi cập nhật và mở ra tính năng mới.\n\n### Loại bỏ bất thường\n\nTrong bảng phẳng, cập nhật email của một khách hàng phải cập nhật mọi dòng đơn của khách đó. Trong schema chuẩn hóa, email chỉ nằm ở một chỗ (bảng customers). Một lệnh UPDATE, không có rủi ro thiếu nhất quán.\n\n### Khả năng mới\n\nBảng phẳng chỉ lưu được một món mỗi đơn. Schema chuẩn hóa hỗ trợ bất kỳ số món nào qua bảng order_items. Tương tự, thanh toán là bảng riêng cho phép chia nhỏ thanh toán và nhiều phương thức thanh toán.\n\n### Chiến lược migration\n\nTrong lúc migration:\n1. Tạo các bảng chuẩn hóa mới song song với bảng phẳng\n2. Ghi kép: đơn mới được ghi vào cả hai schema\n3. Backfill: chuyển dữ liệu lịch sử từ bảng phẳng sang các bảng chuẩn hóa\n4. Tạo một view tương thích ngược join các bảng mới\n5. Chuyển các bên dùng sang schema mới hoặc view\n6. Ngừng dùng bảng phẳng",
+  "rules": {
+    "entities": [
+      {
+        "role": "customers",
+        "description": "Thực thể khách hàng tách từ bảng phẳng",
+        "nameHints": ["customers", "customer", "users", "accounts", "buyers"],
+        "columns": ["name", "email"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "products",
+        "description": "Danh mục sản phẩm tách từ bảng phẳng",
+        "nameHints": ["products", "product", "items", "catalog", "merchandise"],
+        "columns": ["name", "price"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "orders",
+        "description": "Đầu đơn hàng có tham chiếu khách hàng",
+        "nameHints": ["orders", "order", "sales_orders", "customer_orders"],
+        "columns": ["order_date"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "order_items",
+        "description": "Dòng món nối đơn với sản phẩm",
+        "nameHints": ["order_items", "order_item", "line_items", "order_lines", "order_details"],
+        "columns": ["quantity"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "orders",
+        "to": "customers",
+        "cardinality": "N:1",
+        "description": "Mỗi đơn thuộc về một khách hàng"
+      },
+      {
+        "from": "order_items",
+        "to": "orders",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng món thuộc về một đơn"
+      },
+      {
+        "from": "order_items",
+        "to": "products",
+        "cardinality": "N:1",
+        "description": "Mỗi dòng món tham chiếu một sản phẩm"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "remaining_monolith",
+        "text": "Dữ liệu khách hàng, sản phẩm và giao hàng phải được tách thành các bảng riêng",
+        "severity": "error"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "shipping_addresses",
+        "text": "Có bảng shipping_addresses riêng tham chiếu khách hàng",
+        "points": 5
+      },
+      {
+        "id": "payments_table",
+        "text": "Có bảng payments hỗ trợ nhiều phương thức thanh toán mỗi đơn",
+        "points": 5
+      },
+      {
+        "id": "migration_view",
+        "text": "Ghi chú rằng một view join các bảng mới có thể mô phỏng bảng phẳng cũ để tương thích ngược",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "phone",
+            "type": "STRING"
+          },
+          {
+            "name": "created_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      },
+      {
+        "name": "products",
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "category",
+            "type": "STRING"
+          },
+          {
+            "name": "price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "sku",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "shipping_addresses",
+        "columns": [
+          {
+            "name": "address_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "street",
+            "type": "STRING"
+          },
+          {
+            "name": "city",
+            "type": "STRING"
+          },
+          {
+            "name": "state",
+            "type": "STRING"
+          },
+          {
+            "name": "zip_code",
+            "type": "STRING"
+          },
+          {
+            "name": "country",
+            "type": "STRING"
+          },
+          {
+            "name": "is_default",
+            "type": "BOOLEAN"
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "customers.customer_id"
+          },
+          {
+            "name": "shipping_address_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "shipping_addresses.address_id"
+          },
+          {
+            "name": "order_date",
+            "type": "DATE"
+          },
+          {
+            "name": "total_amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "order_items",
+        "columns": [
+          {
+            "name": "order_item_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "orders.order_id"
+          },
+          {
+            "name": "product_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "products.product_id"
+          },
+          {
+            "name": "quantity",
+            "type": "INT"
+          },
+          {
+            "name": "unit_price",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "line_total",
+            "type": "DOUBLE"
+          }
+        ]
+      },
+      {
+        "name": "payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "orders.order_id"
+          },
+          {
+            "name": "method",
+            "type": "STRING"
+          },
+          {
+            "name": "amount",
+            "type": "DOUBLE"
+          },
+          {
+            "name": "status",
+            "type": "STRING"
+          },
+          {
+            "name": "paid_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "orders.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "orders.shipping_address_id",
+        "to": "shipping_addresses.address_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "shipping_addresses.customer_id",
+        "to": "customers.customer_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.order_id",
+        "to": "orders.order_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "order_items.product_id",
+        "to": "products.product_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "payments.order_id",
+        "to": "orders.order_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "Decompose a Monolithic Table into Normalized Entities",
+    "scenario": "## Decompose a Monolithic Table\n\nYou inherited a legacy e-commerce database with a single monolithic `orders_flat` table that has 45 columns. Customer info, product info, shipping details, payment info, and order status are all crammed into one table. The table has update anomalies (changing a customer's email requires updating thousands of rows), and adding new features means adding more columns to an already unwieldy table.\n\nYour task is to design the normalized target schema that this monolith should be decomposed into. The migration will be incremental — the flat table continues to serve reads while the normalized tables are built alongside it.\n\n### Requirements\n\n- Decompose into **customers**, **products**, **orders**, **order_items**, **shipping_addresses**, and **payments**\n- Eliminate update anomalies (customer email stored once, not on every order)\n- Support new features that the flat table couldn't (multiple items per order, multiple payment methods)\n- Design for a zero-downtime migration alongside the existing flat table\n\n### Business Questions This Schema Must Support\n\n1. All orders for a customer without scanning every row\n2. Multi-item orders (the flat table only supports one item per order)\n3. Customer email change propagated instantly (single update)\n4. Multiple payment methods per order\n5. Shipping address history per customer",
+    "questions": [
+      "All orders for a customer efficiently",
+      "Multi-item orders",
+      "Customer email change in one update",
+      "Multiple payment methods per order",
+      "Shipping address history per customer"
+    ],
+    "constraints": [
+      "The flat table stays during migration — both schemas coexist temporarily",
+      "All data from the flat table must be representable in the new schema",
+      "Customer data stored exactly once to eliminate update anomalies",
+      "Order items support variable number of products per order"
+    ],
+    "hints": [
+      "The monolith has the same customer email on every order row. Normalization stores it once in the customers table.",
+      "The flat table's one-item-per-row limitation is solved by the orders + order_items split.",
+      "Shipping addresses as a separate table supports multiple addresses per customer and address reuse across orders.",
+      "Payments as a separate table supports split payments and multiple payment methods per order.",
+      "During migration, create a view that joins all new tables to reproduce the flat table shape for legacy consumers."
+    ],
+    "editorial": "## Solution\n\nThis schema evolution decomposes a monolithic flat table into properly normalized entities, eliminating update anomalies and enabling new features.\n\n### Anomaly Elimination\n\nIn the flat table, updating a customer's email requires updating every order row for that customer. In the normalized schema, the email exists in one place (customers table). One UPDATE, no inconsistency risk.\n\n### New Capabilities\n\nThe flat table could only store one item per order. The normalized schema supports any number of items via the order_items table. Similarly, payments as a separate table enables split payments and multiple payment methods.\n\n### Migration Strategy\n\nDuring migration:\n1. Create the new normalized tables alongside the flat table\n2. Double-write: new orders go to both schemas\n3. Backfill: migrate historical data from flat table to normalized tables\n4. Create a backward-compatibility view joining the new tables\n5. Switch consumers to the new schema or the view\n6. Retire the flat table",
+    "alternatives": [
+      {
+        "name": "Incremental Extraction",
+        "description": "Extract one entity at a time (customers first, then products, etc.) rather than designing all at once",
+        "tradeoff": "Lower risk per step but requires multiple migration phases"
+      },
+      {
+        "name": "Keep Flat Table as Materialized View",
+        "description": "After normalization, recreate the flat table as a view joining the new tables for backward compatibility",
+        "tradeoff": "Maintains backward compatibility but adds maintenance overhead for the view"
+      }
+    ],
+    "entities": [
+      "Customer entity extracted from flat table",
+      "Product catalog extracted from flat table",
+      "Order headers with customer reference",
+      "Line items linking orders to products"
+    ],
+    "relationships": [
+      "Each order belongs to one customer",
+      "Each line item belongs to one order",
+      "Each line item references one product"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Customer, product, and shipping data must be extracted into separate tables"
+    ],
+    "bonus": [
+      "Includes a separate shipping_addresses table with customer reference",
+      "Includes a payments table supporting multiple payment methods per order",
+      "Notes that a view joining the new tables can mimic the old flat table for backward compatibility"
+    ]
+  }
 }

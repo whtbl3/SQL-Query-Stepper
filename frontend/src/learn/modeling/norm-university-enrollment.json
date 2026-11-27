@@ -1,462 +1,414 @@
 {
- "slug": "norm-university-enrollment",
- "title": "Đăng ký môn học đại học",
- "level": "Easy",
- "topic": "Normalization",
- "domain": "education",
- "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
- "points": [
-  "Tách course và course offering",
-  "Thiết kế quan hệ nhiều-nhiều",
-  "Chống ghi danh trùng"
- ],
- "scenario": "## Đăng ký môn học đại học\n\nBạn đang thiết kế database cho phòng đào tạo của một trường đại học nhỏ. Hệ thống hiện tại là một tập file Excel khiến không thể trả lời các câu hỏi cơ bản về xu hướng đăng ký, khối lượng giảng dạy của giảng viên hay chuỗi môn tiên quyết.\n\nTrường mở các môn học thuộc nhiều khoa. Mỗi học kỳ, các lớp (section) cụ thể của môn học được giảng viên dạy trong phòng học được phân. Sinh viên đăng ký vào lớp và nhận điểm. Một số môn có môn tiên quyết phải hoàn thành trước khi đăng ký.\n\n### Yêu cầu\n\n- Theo dõi **sinh viên** với chuyên ngành và năm nhập học\n- Theo dõi **môn học** với khoa và số tín chỉ\n- Theo dõi **lớp** như các lần mở cụ thể của môn học trong mỗi học kỳ, kèm giảng viên và lịch học\n- Theo dõi **đăng ký** nối sinh viên với lớp kèm điểm\n- Theo dõi **môn tiên quyết** như phụ thuộc giữa môn với môn\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. GPA trung bình theo khoa mỗi học kỳ\n2. Xu hướng đăng ký môn học trong 4 học kỳ gần nhất\n3. Khối lượng giảng dạy — số lớp dạy và tổng số sinh viên mỗi học kỳ\n4. Độ sâu chuỗi tiên quyết của mỗi môn\n5. Tổng tín chỉ sinh viên đăng ký mỗi học kỳ",
- "questions": [
-  {
-   "id": "bq1",
-   "text": "GPA trung bình theo khoa mỗi học kỳ",
-   "concepts": [
-    "enrollments.grade",
-    "courses.department",
-    "sections.semester"
-   ]
-  },
-  {
-   "id": "bq2",
-   "text": "Xu hướng đăng ký môn học trong 4 học kỳ gần nhất",
-   "concepts": [
-    "courses.course_name",
-    "sections.semester",
-    "enrollments.enrollment_id"
-   ]
-  },
-  {
-   "id": "bq3",
-   "text": "Khối lượng giảng dạy — số lớp và số sinh viên mỗi học kỳ",
-   "concepts": [
-    "sections.instructor_id",
-    "sections.semester",
-    "enrollments.student_id"
-   ]
-  },
-  {
-   "id": "bq4",
-   "text": "Độ sâu chuỗi tiên quyết của mỗi môn",
-   "concepts": [
-    "prerequisites.course_id",
-    "prerequisites.prerequisite_id"
-   ]
-  },
-  {
-   "id": "bq5",
-   "text": "Tổng tín chỉ sinh viên đăng ký mỗi học kỳ",
-   "concepts": [
-    "students.student_id",
-    "courses.credits",
-    "sections.semester"
-   ]
-  }
- ],
- "constraints": [
-  "Một sinh viên không được đăng ký cùng một lớp hai lần",
-  "Một lớp là một lần mở của một môn trong một học kỳ cụ thể",
-  "Tiên quyết là ở cấp môn học, không phải cấp lớp",
-  "Mỗi lớp có đúng một giảng viên"
- ],
- "hints": [
-  "Điểm khác biệt mấu chốt là giữa môn học (ví dụ CS 101) và lớp (CS 101 lớp A, học kỳ Thu 2024, do GS. Smith dạy).",
-  "Đăng ký là cầu nối nhiều–nhiều giữa sinh viên và lớp.",
-  "Tiên quyết tạo thành quan hệ tự tham chiếu trên bảng courses — môn A yêu cầu môn B.",
-  "Nghĩ về chuỗi đăng ký: students → enrollments → sections → courses. Mỗi mắt xích là N:1.",
-  "Giảng viên dạy lớp, không dạy môn. Cùng một môn có thể do các giảng viên khác nhau dạy ở các học kỳ khác nhau."
- ],
- "alternatives": [
-  {
-   "name": "Đăng ký thẳng vào môn học",
-   "description": "Bỏ tầng lớp học và cho sinh viên đăng ký thẳng vào môn học với học kỳ là thuộc tính",
-   "tradeoff": "Mất khả năng theo dõi phân công giảng viên, xếp phòng và sĩ số riêng của từng lớp",
-   "valid": false
-  },
-  {
-   "name": "Bảng departments",
-   "description": "Chuẩn hóa khoa thành bảng riêng được courses và instructors tham chiếu",
-   "tradeoff": "Chuẩn hóa gọn hơn nhưng thêm một join cho mọi truy vấn theo khoa",
-   "valid": true
-  }
- ],
- "editorial": "## Lời giải\n\nSchema này tách danh mục môn học khỏi các lần mở theo học kỳ (lớp) — đây là nhận thức cốt lõi về chuẩn hóa.\n\n### Môn học và lớp\n\nMôn học là một mục trừu tượng trong danh mục (CS 101, 3 tín chỉ). Lớp là một lần mở cụ thể (CS 101 lớp A, học kỳ Thu 2024, thứ Hai–Tư 10:00-11:15, phòng 201). Sự tách bạch này cho phép theo dõi cùng một môn qua nhiều học kỳ với các giảng viên khác nhau.\n\n### Tiên quyết là tự tham chiếu\n\nBảng prerequisites dùng hai khóa ngoại tới bảng courses — một quan hệ nhiều–nhiều tự tham chiếu. Môn A yêu cầu môn B nghĩa là có một dòng (course_id=A, prerequisite_id=B). Một môn có thể có nhiều môn tiên quyết, và một môn có thể là tiên quyết của nhiều môn khác.\n\n### Đăng ký là bảng nối\n\nEnrollments là cầu nối giữa sinh viên và lớp. Cột grade nằm ở đây vì nó là thuộc tính của quan hệ sinh viên–lớp, không thuộc riêng thực thể nào.",
- "rules": {
-  "entities": [
-   {
-    "role": "students",
-    "description": "Hồ sơ sinh viên với thông tin học vụ",
-    "nameHints": [
-     "students",
-     "student",
-     "learners",
-     "student_records",
-     "undergrads"
-    ],
-    "columns": [
-     "name",
-     "major"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "courses",
-    "description": "Danh mục môn học với khoa và tín chỉ",
-    "nameHints": [
-     "courses",
-     "course",
-     "course_catalog",
-     "subjects",
-     "classes"
-    ],
-    "columns": [
-     "course_name",
-     "department",
-     "credits"
-    ],
-    "minForeignKeys": 0
-   },
-   {
-    "role": "sections",
-    "description": "Các lần mở môn học cụ thể theo học kỳ",
-    "nameHints": [
-     "sections",
-     "section",
-     "course_sections",
-     "offerings",
-     "class_sections"
-    ],
-    "columns": [
-     "semester"
-    ],
-    "minForeignKeys": 1
-   },
-   {
-    "role": "enrollments",
-    "description": "Đăng ký sinh viên–lớp kèm điểm",
-    "nameHints": [
-     "enrollments",
-     "enrollment",
-     "registrations",
-     "student_enrollments",
-     "course_registrations"
-    ],
-    "columns": [
-     "grade"
-    ],
-    "minForeignKeys": 2
-   }
+  "slug": "norm-university-enrollment",
+  "title": "Đăng ký môn học đại học",
+  "level": "Easy",
+  "topic": "Normalization",
+  "domain": "education",
+  "summary": "Thiết kế sinh viên, học phần và lịch sử đăng ký.",
+  "points": [
+    "Tách course và course offering",
+    "Thiết kế quan hệ nhiều-nhiều",
+    "Chống ghi danh trùng"
   ],
-  "relationships": [
-   {
-    "from": "sections",
-    "to": "courses",
-    "cardinality": "N:1",
-    "description": "Mỗi lớp là một lần mở của một môn học"
-   },
-   {
-    "from": "enrollments",
-    "to": "students",
-    "cardinality": "N:1",
-    "description": "Mỗi đăng ký là của một sinh viên"
-   },
-   {
-    "from": "enrollments",
-    "to": "sections",
-    "cardinality": "N:1",
-    "description": "Mỗi đăng ký là vào một lớp"
-   }
-  ],
-  "antiPatterns": [
-   {
-    "id": "missing_primary_keys",
-    "text": "Mọi bảng phải có cột khóa chính",
-    "severity": "error"
-   },
-   {
-    "id": "orphan_tables",
-    "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
-    "severity": "error"
-   },
-   {
-    "id": "direct_student_course",
-    "text": "Sinh viên phải đăng ký vào lớp, không đăng ký thẳng vào môn học",
-    "severity": "warning"
-   }
-  ],
-  "bonus": [
-   {
-    "id": "instructors_table",
-    "text": "Có bảng instructors riêng thay vì lưu tên giảng viên trên sections",
-    "points": 5
-   },
-   {
-    "id": "prerequisites_table",
-    "text": "Có bảng prerequisites tự tham chiếu cho phụ thuộc giữa các môn",
-    "points": 10
-   },
-   {
-    "id": "schedule_info",
-    "text": "Lớp có thông tin lịch học (ngày, giờ, phòng)",
-    "points": 5
-   }
-  ]
- },
- "reference": {
-  "tables": [
-   {
-    "name": "students",
-    "columns": [
-     {
-      "name": "student_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "email",
-      "type": "STRING"
-     },
-     {
-      "name": "major",
-      "type": "STRING"
-     },
-     {
-      "name": "enrollment_year",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "instructors",
-    "columns": [
-     {
-      "name": "instructor_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "name",
-      "type": "STRING"
-     },
-     {
-      "name": "department",
-      "type": "STRING"
-     },
-     {
-      "name": "title",
-      "type": "STRING"
-     }
-    ]
-   },
-   {
-    "name": "courses",
-    "columns": [
-     {
-      "name": "course_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "course_code",
-      "type": "STRING"
-     },
-     {
-      "name": "course_name",
-      "type": "STRING"
-     },
-     {
-      "name": "department",
-      "type": "STRING"
-     },
-     {
-      "name": "credits",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "prerequisites",
-    "columns": [
-     {
-      "name": "course_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "courses.course_id"
-     },
-     {
-      "name": "prerequisite_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "courses.course_id"
-     }
-    ]
-   },
-   {
-    "name": "sections",
-    "columns": [
-     {
-      "name": "section_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "course_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "courses.course_id"
-     },
-     {
-      "name": "instructor_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "instructors.instructor_id"
-     },
-     {
-      "name": "semester",
-      "type": "STRING"
-     },
-     {
-      "name": "schedule",
-      "type": "STRING"
-     },
-     {
-      "name": "room",
-      "type": "STRING"
-     },
-     {
-      "name": "capacity",
-      "type": "INT"
-     }
-    ]
-   },
-   {
-    "name": "enrollments",
-    "columns": [
-     {
-      "name": "enrollment_id",
-      "type": "INT",
-      "isPrimaryKey": true
-     },
-     {
-      "name": "student_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "students.student_id"
-     },
-     {
-      "name": "section_id",
-      "type": "INT",
-      "isForeignKey": true,
-      "references": "sections.section_id"
-     },
-     {
-      "name": "grade",
-      "type": "STRING"
-     },
-     {
-      "name": "enrolled_at",
-      "type": "TIMESTAMP"
-     }
-    ]
-   }
-  ],
-  "relationships": [
-   {
-    "from": "sections.course_id",
-    "to": "courses.course_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "sections.instructor_id",
-    "to": "instructors.instructor_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "enrollments.student_id",
-    "to": "students.student_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "enrollments.section_id",
-    "to": "sections.section_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "prerequisites.course_id",
-    "to": "courses.course_id",
-    "cardinality": "N:1"
-   },
-   {
-    "from": "prerequisites.prerequisite_id",
-    "to": "courses.course_id",
-    "cardinality": "N:1"
-   }
-  ]
- },
- "en": {
-  "title": "University Course Enrollment",
-  "scenario": "## University Course Enrollment\n\nYou are designing the database for a small university's registrar office. The current system is a collection of Excel files that makes it impossible to answer basic questions about enrollment trends, instructor workload, or prerequisite chains.\n\nThe university offers courses across multiple departments. Each semester, specific sections of courses are taught by instructors in assigned classrooms. Students enroll in sections and receive grades. Some courses have prerequisites that must be completed before enrollment.\n\n### Requirements\n\n- Track **students** with major and enrollment year\n- Track **courses** with department and credit hours\n- Track **sections** as specific offerings of courses per semester with instructor and schedule\n- Track **enrollments** linking students to sections with grades\n- Track **prerequisites** as course-to-course dependencies\n\n### Business Questions This Schema Must Support\n\n1. Average GPA by department per semester\n2. Course enrollment trends over the last 4 semesters\n3. Instructor workload — sections taught and total students per semester\n4. Prerequisite chain depth for each course\n5. Student credit hour load per semester",
+  "scenario": "## Đăng ký môn học đại học\n\nBạn đang thiết kế database cho phòng đào tạo của một trường đại học nhỏ. Hệ thống hiện tại là một tập file Excel khiến không thể trả lời các câu hỏi cơ bản về xu hướng đăng ký, khối lượng giảng dạy của giảng viên hay chuỗi môn tiên quyết.\n\nTrường mở các môn học thuộc nhiều khoa. Mỗi học kỳ, các lớp (section) cụ thể của môn học được giảng viên dạy trong phòng học được phân. Sinh viên đăng ký vào lớp và nhận điểm. Một số môn có môn tiên quyết phải hoàn thành trước khi đăng ký.\n\n### Yêu cầu\n\n- Theo dõi **sinh viên** với chuyên ngành và năm nhập học\n- Theo dõi **môn học** với khoa và số tín chỉ\n- Theo dõi **lớp** như các lần mở cụ thể của môn học trong mỗi học kỳ, kèm giảng viên và lịch học\n- Theo dõi **đăng ký** nối sinh viên với lớp kèm điểm\n- Theo dõi **môn tiên quyết** như phụ thuộc giữa môn với môn\n\n### Câu hỏi nghiệp vụ schema phải trả lời được\n\n1. GPA trung bình theo khoa mỗi học kỳ\n2. Xu hướng đăng ký môn học trong 4 học kỳ gần nhất\n3. Khối lượng giảng dạy — số lớp dạy và tổng số sinh viên mỗi học kỳ\n4. Độ sâu chuỗi tiên quyết của mỗi môn\n5. Tổng tín chỉ sinh viên đăng ký mỗi học kỳ",
   "questions": [
-   "Average GPA by department per semester",
-   "Course enrollment trends over the last 4 semesters",
-   "Instructor workload — sections and students per semester",
-   "Prerequisite chain depth for each course",
-   "Student credit hour load per semester"
+    {
+      "id": "bq1",
+      "text": "GPA trung bình theo khoa mỗi học kỳ",
+      "concepts": ["enrollments.grade", "courses.department", "sections.semester"]
+    },
+    {
+      "id": "bq2",
+      "text": "Xu hướng đăng ký môn học trong 4 học kỳ gần nhất",
+      "concepts": ["courses.course_name", "sections.semester", "enrollments.enrollment_id"]
+    },
+    {
+      "id": "bq3",
+      "text": "Khối lượng giảng dạy — số lớp và số sinh viên mỗi học kỳ",
+      "concepts": ["sections.instructor_id", "sections.semester", "enrollments.student_id"]
+    },
+    {
+      "id": "bq4",
+      "text": "Độ sâu chuỗi tiên quyết của mỗi môn",
+      "concepts": ["prerequisites.course_id", "prerequisites.prerequisite_id"]
+    },
+    {
+      "id": "bq5",
+      "text": "Tổng tín chỉ sinh viên đăng ký mỗi học kỳ",
+      "concepts": ["students.student_id", "courses.credits", "sections.semester"]
+    }
   ],
   "constraints": [
-   "A student cannot enroll in the same section twice",
-   "A section is one offering of a course in a specific semester",
-   "Prerequisites are course-level, not section-level",
-   "Each section has exactly one instructor"
+    "Một sinh viên không được đăng ký cùng một lớp hai lần",
+    "Một lớp là một lần mở của một môn trong một học kỳ cụ thể",
+    "Tiên quyết là ở cấp môn học, không phải cấp lớp",
+    "Mỗi lớp có đúng một giảng viên"
   ],
   "hints": [
-   "The key distinction is between a course (e.g., CS 101) and a section (CS 101 Section A, Fall 2024, taught by Prof. Smith).",
-   "Enrollments are the many-to-many bridge between students and sections.",
-   "Prerequisites form a self-referencing relationship on the courses table — course A requires course B.",
-   "Think about the enrollment chain: students → enrollments → sections → courses. Each link is N:1.",
-   "Instructors teach sections, not courses. The same course can be taught by different instructors in different semesters."
+    "Điểm khác biệt mấu chốt là giữa môn học (ví dụ CS 101) và lớp (CS 101 lớp A, học kỳ Thu 2024, do GS. Smith dạy).",
+    "Đăng ký là cầu nối nhiều–nhiều giữa sinh viên và lớp.",
+    "Tiên quyết tạo thành quan hệ tự tham chiếu trên bảng courses — môn A yêu cầu môn B.",
+    "Nghĩ về chuỗi đăng ký: students → enrollments → sections → courses. Mỗi mắt xích là N:1.",
+    "Giảng viên dạy lớp, không dạy môn. Cùng một môn có thể do các giảng viên khác nhau dạy ở các học kỳ khác nhau."
   ],
-  "editorial": "## Solution\n\nThis schema separates the course catalog from its per-semester offerings (sections), which is the core normalization insight.\n\n### Course vs. Section\n\nA course is an abstract catalog entry (CS 101, 3 credits). A section is a concrete offering (CS 101 Section A, Fall 2024, MW 10:00-11:15, Room 201). This separation lets you track the same course across multiple semesters with different instructors.\n\n### Prerequisites as Self-Reference\n\nThe prerequisites table uses two foreign keys to the courses table — a self-referencing many-to-many. Course A requires Course B means a row (course_id=A, prerequisite_id=B). A course can have multiple prerequisites, and a course can be a prerequisite for multiple others.\n\n### Enrollment as Junction Table\n\nEnrollments bridge students and sections. The grade column lives here because it's a property of the student-section relationship, not of either entity alone.",
   "alternatives": [
-   {
-    "name": "Direct Course Enrollment",
-    "description": "Skip the sections layer and enroll students directly in courses with semester as an attribute",
-    "tradeoff": "Loses the ability to track instructor assignments, room scheduling, and section-specific capacity"
-   },
-   {
-    "name": "Departments Table",
-    "description": "Normalize department into its own table referenced by courses and instructors",
-    "tradeoff": "Cleaner normalization but adds a join for every department-based query"
-   }
+    {
+      "name": "Đăng ký thẳng vào môn học",
+      "description": "Bỏ tầng lớp học và cho sinh viên đăng ký thẳng vào môn học với học kỳ là thuộc tính",
+      "tradeoff": "Mất khả năng theo dõi phân công giảng viên, xếp phòng và sĩ số riêng của từng lớp",
+      "valid": false
+    },
+    {
+      "name": "Bảng departments",
+      "description": "Chuẩn hóa khoa thành bảng riêng được courses và instructors tham chiếu",
+      "tradeoff": "Chuẩn hóa gọn hơn nhưng thêm một join cho mọi truy vấn theo khoa",
+      "valid": true
+    }
   ],
-  "entities": [
-   "Student records with academic information",
-   "Course catalog with department and credits",
-   "Specific course offerings per semester",
-   "Student-section registrations with grades"
-  ],
-  "relationships": [
-   "Each section is an offering of one course",
-   "Each enrollment is by one student",
-   "Each enrollment is in one section"
-  ],
-  "antiPatterns": [
-   "Every table must have a primary key column",
-   "No table should be disconnected from all others",
-   "Students should enroll in sections, not directly in courses"
-  ],
-  "bonus": [
-   "Includes a separate instructors table rather than storing instructor name on sections",
-   "Includes a prerequisites self-referencing table for course dependencies",
-   "Sections include schedule information (days, time, room)"
-  ]
- }
+  "editorial": "## Lời giải\n\nSchema này tách danh mục môn học khỏi các lần mở theo học kỳ (lớp) — đây là nhận thức cốt lõi về chuẩn hóa.\n\n### Môn học và lớp\n\nMôn học là một mục trừu tượng trong danh mục (CS 101, 3 tín chỉ). Lớp là một lần mở cụ thể (CS 101 lớp A, học kỳ Thu 2024, thứ Hai–Tư 10:00-11:15, phòng 201). Sự tách bạch này cho phép theo dõi cùng một môn qua nhiều học kỳ với các giảng viên khác nhau.\n\n### Tiên quyết là tự tham chiếu\n\nBảng prerequisites dùng hai khóa ngoại tới bảng courses — một quan hệ nhiều–nhiều tự tham chiếu. Môn A yêu cầu môn B nghĩa là có một dòng (course_id=A, prerequisite_id=B). Một môn có thể có nhiều môn tiên quyết, và một môn có thể là tiên quyết của nhiều môn khác.\n\n### Đăng ký là bảng nối\n\nEnrollments là cầu nối giữa sinh viên và lớp. Cột grade nằm ở đây vì nó là thuộc tính của quan hệ sinh viên–lớp, không thuộc riêng thực thể nào.",
+  "rules": {
+    "entities": [
+      {
+        "role": "students",
+        "description": "Hồ sơ sinh viên với thông tin học vụ",
+        "nameHints": ["students", "student", "learners", "student_records", "undergrads"],
+        "columns": ["name", "major"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "courses",
+        "description": "Danh mục môn học với khoa và tín chỉ",
+        "nameHints": ["courses", "course", "course_catalog", "subjects", "classes"],
+        "columns": ["course_name", "department", "credits"],
+        "minForeignKeys": 0
+      },
+      {
+        "role": "sections",
+        "description": "Các lần mở môn học cụ thể theo học kỳ",
+        "nameHints": ["sections", "section", "course_sections", "offerings", "class_sections"],
+        "columns": ["semester"],
+        "minForeignKeys": 1
+      },
+      {
+        "role": "enrollments",
+        "description": "Đăng ký sinh viên–lớp kèm điểm",
+        "nameHints": [
+          "enrollments",
+          "enrollment",
+          "registrations",
+          "student_enrollments",
+          "course_registrations"
+        ],
+        "columns": ["grade"],
+        "minForeignKeys": 2
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sections",
+        "to": "courses",
+        "cardinality": "N:1",
+        "description": "Mỗi lớp là một lần mở của một môn học"
+      },
+      {
+        "from": "enrollments",
+        "to": "students",
+        "cardinality": "N:1",
+        "description": "Mỗi đăng ký là của một sinh viên"
+      },
+      {
+        "from": "enrollments",
+        "to": "sections",
+        "cardinality": "N:1",
+        "description": "Mỗi đăng ký là vào một lớp"
+      }
+    ],
+    "antiPatterns": [
+      {
+        "id": "missing_primary_keys",
+        "text": "Mọi bảng phải có cột khóa chính",
+        "severity": "error"
+      },
+      {
+        "id": "orphan_tables",
+        "text": "Không bảng nào được tách rời khỏi tất cả các bảng khác",
+        "severity": "error"
+      },
+      {
+        "id": "direct_student_course",
+        "text": "Sinh viên phải đăng ký vào lớp, không đăng ký thẳng vào môn học",
+        "severity": "warning"
+      }
+    ],
+    "bonus": [
+      {
+        "id": "instructors_table",
+        "text": "Có bảng instructors riêng thay vì lưu tên giảng viên trên sections",
+        "points": 5
+      },
+      {
+        "id": "prerequisites_table",
+        "text": "Có bảng prerequisites tự tham chiếu cho phụ thuộc giữa các môn",
+        "points": 10
+      },
+      {
+        "id": "schedule_info",
+        "text": "Lớp có thông tin lịch học (ngày, giờ, phòng)",
+        "points": 5
+      }
+    ]
+  },
+  "reference": {
+    "tables": [
+      {
+        "name": "students",
+        "columns": [
+          {
+            "name": "student_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "email",
+            "type": "STRING"
+          },
+          {
+            "name": "major",
+            "type": "STRING"
+          },
+          {
+            "name": "enrollment_year",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "instructors",
+        "columns": [
+          {
+            "name": "instructor_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "STRING"
+          },
+          {
+            "name": "department",
+            "type": "STRING"
+          },
+          {
+            "name": "title",
+            "type": "STRING"
+          }
+        ]
+      },
+      {
+        "name": "courses",
+        "columns": [
+          {
+            "name": "course_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "course_code",
+            "type": "STRING"
+          },
+          {
+            "name": "course_name",
+            "type": "STRING"
+          },
+          {
+            "name": "department",
+            "type": "STRING"
+          },
+          {
+            "name": "credits",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "prerequisites",
+        "columns": [
+          {
+            "name": "course_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "courses.course_id"
+          },
+          {
+            "name": "prerequisite_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "courses.course_id"
+          }
+        ]
+      },
+      {
+        "name": "sections",
+        "columns": [
+          {
+            "name": "section_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "course_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "courses.course_id"
+          },
+          {
+            "name": "instructor_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "instructors.instructor_id"
+          },
+          {
+            "name": "semester",
+            "type": "STRING"
+          },
+          {
+            "name": "schedule",
+            "type": "STRING"
+          },
+          {
+            "name": "room",
+            "type": "STRING"
+          },
+          {
+            "name": "capacity",
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "name": "enrollments",
+        "columns": [
+          {
+            "name": "enrollment_id",
+            "type": "INT",
+            "isPrimaryKey": true
+          },
+          {
+            "name": "student_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "students.student_id"
+          },
+          {
+            "name": "section_id",
+            "type": "INT",
+            "isForeignKey": true,
+            "references": "sections.section_id"
+          },
+          {
+            "name": "grade",
+            "type": "STRING"
+          },
+          {
+            "name": "enrolled_at",
+            "type": "TIMESTAMP"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "sections.course_id",
+        "to": "courses.course_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "sections.instructor_id",
+        "to": "instructors.instructor_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "enrollments.student_id",
+        "to": "students.student_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "enrollments.section_id",
+        "to": "sections.section_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "prerequisites.course_id",
+        "to": "courses.course_id",
+        "cardinality": "N:1"
+      },
+      {
+        "from": "prerequisites.prerequisite_id",
+        "to": "courses.course_id",
+        "cardinality": "N:1"
+      }
+    ]
+  },
+  "en": {
+    "title": "University Course Enrollment",
+    "scenario": "## University Course Enrollment\n\nYou are designing the database for a small university's registrar office. The current system is a collection of Excel files that makes it impossible to answer basic questions about enrollment trends, instructor workload, or prerequisite chains.\n\nThe university offers courses across multiple departments. Each semester, specific sections of courses are taught by instructors in assigned classrooms. Students enroll in sections and receive grades. Some courses have prerequisites that must be completed before enrollment.\n\n### Requirements\n\n- Track **students** with major and enrollment year\n- Track **courses** with department and credit hours\n- Track **sections** as specific offerings of courses per semester with instructor and schedule\n- Track **enrollments** linking students to sections with grades\n- Track **prerequisites** as course-to-course dependencies\n\n### Business Questions This Schema Must Support\n\n1. Average GPA by department per semester\n2. Course enrollment trends over the last 4 semesters\n3. Instructor workload — sections taught and total students per semester\n4. Prerequisite chain depth for each course\n5. Student credit hour load per semester",
+    "questions": [
+      "Average GPA by department per semester",
+      "Course enrollment trends over the last 4 semesters",
+      "Instructor workload — sections and students per semester",
+      "Prerequisite chain depth for each course",
+      "Student credit hour load per semester"
+    ],
+    "constraints": [
+      "A student cannot enroll in the same section twice",
+      "A section is one offering of a course in a specific semester",
+      "Prerequisites are course-level, not section-level",
+      "Each section has exactly one instructor"
+    ],
+    "hints": [
+      "The key distinction is between a course (e.g., CS 101) and a section (CS 101 Section A, Fall 2024, taught by Prof. Smith).",
+      "Enrollments are the many-to-many bridge between students and sections.",
+      "Prerequisites form a self-referencing relationship on the courses table — course A requires course B.",
+      "Think about the enrollment chain: students → enrollments → sections → courses. Each link is N:1.",
+      "Instructors teach sections, not courses. The same course can be taught by different instructors in different semesters."
+    ],
+    "editorial": "## Solution\n\nThis schema separates the course catalog from its per-semester offerings (sections), which is the core normalization insight.\n\n### Course vs. Section\n\nA course is an abstract catalog entry (CS 101, 3 credits). A section is a concrete offering (CS 101 Section A, Fall 2024, MW 10:00-11:15, Room 201). This separation lets you track the same course across multiple semesters with different instructors.\n\n### Prerequisites as Self-Reference\n\nThe prerequisites table uses two foreign keys to the courses table — a self-referencing many-to-many. Course A requires Course B means a row (course_id=A, prerequisite_id=B). A course can have multiple prerequisites, and a course can be a prerequisite for multiple others.\n\n### Enrollment as Junction Table\n\nEnrollments bridge students and sections. The grade column lives here because it's a property of the student-section relationship, not of either entity alone.",
+    "alternatives": [
+      {
+        "name": "Direct Course Enrollment",
+        "description": "Skip the sections layer and enroll students directly in courses with semester as an attribute",
+        "tradeoff": "Loses the ability to track instructor assignments, room scheduling, and section-specific capacity"
+      },
+      {
+        "name": "Departments Table",
+        "description": "Normalize department into its own table referenced by courses and instructors",
+        "tradeoff": "Cleaner normalization but adds a join for every department-based query"
+      }
+    ],
+    "entities": [
+      "Student records with academic information",
+      "Course catalog with department and credits",
+      "Specific course offerings per semester",
+      "Student-section registrations with grades"
+    ],
+    "relationships": [
+      "Each section is an offering of one course",
+      "Each enrollment is by one student",
+      "Each enrollment is in one section"
+    ],
+    "antiPatterns": [
+      "Every table must have a primary key column",
+      "No table should be disconnected from all others",
+      "Students should enroll in sections, not directly in courses"
+    ],
+    "bonus": [
+      "Includes a separate instructors table rather than storing instructor name on sections",
+      "Includes a prerequisites self-referencing table for course dependencies",
+      "Sections include schedule information (days, time, room)"
+    ]
+  }
 }
