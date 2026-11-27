@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI, HTTPException
 
-from sqlstepper.interview_api import catalog, execute, router
+from sqlstepper.interview_api import ORIGINALS, catalog, execute, router
 
 app = FastAPI()
 app.include_router(router)
@@ -80,8 +80,10 @@ def test_public_api_lists_cases_without_solutions_and_returns_real_results():
     response = client.get("/api/interviews")
     assert response.status_code == 200
     cases = response.json()["cases"]
-    assert len(cases) == 16
-    assert client.get("/api/interviews/count").json() == {"count": 16}
+    # The 16 committed cases and Chalkline's originals (the local copies are off in tests).
+    total = 16 + len(json.loads(ORIGINALS.read_text())["cases"])
+    assert len(cases) == total
+    assert client.get("/api/interviews/count").json() == {"count": total}
     assert all("solution" not in case and "explanation" not in case for case in cases)
     solution = client.get("/api/interviews/second-salary/solution").json()
     result = client.post(
@@ -149,7 +151,7 @@ def test_local_study_cases_are_merged_only_when_present_and_enabled(tmp_path, mo
     monkeypatch.setenv("CHALKLINE_LOCAL_INTERVIEWS", "1")
     client = Client()
     listed = client.get("/api/interviews").json()["cases"]
-    assert len(listed) == 17
+    assert len(listed) == 17 + len(json.loads(ORIGINALS.read_text())["cases"])
     assert "explanation_blocks" not in listed[-1] and "solution" not in listed[-1]
     assert client.get("/api/interviews/dl-sample/solution").json()["blocks"]
     # The case's own table shadows the catalogue's `orders`; PostgreSQL syntax and functions

@@ -4969,6 +4969,1171 @@
      "Return one row; row order does not matter."
     ]
    }
+  },
+  "cl-receipt-duplicates": {
+   "en": {
+    "goal": [
+     "Find receipt numbers a supplier sent more than once, and how many rows are extra."
+    ],
+    "returns": [
+     [
+      "supplier_ref",
+      "The supplier."
+     ],
+     [
+      "receipt_ref",
+      "The repeated receipt number."
+     ],
+     [
+      "copies",
+      "How many rows carry this supplier and receipt number."
+     ],
+     [
+      "extra_rows",
+      "`copies` − 1: the rows a clean feed would not have."
+     ]
+    ],
+    "rules": [
+     "The same receipt number from two different suppliers is not a duplicate.",
+     "Ignore rows whose `receipt_ref` is NULL.",
+     "Sort by `supplier_ref`, then `receipt_ref`."
+    ]
+   }
+  },
+  "cl-orphan-payments": {
+   "en": {
+    "goal": [
+     "Finance needs every payment that cannot be matched to a known invoice, and why."
+    ],
+    "returns": [
+     [
+      "cash_event_id",
+      "The payment."
+     ],
+     [
+      "invoice_ref",
+      "The invoice it names (NULL when it names none)."
+     ],
+     [
+      "amount",
+      "The payment's amount."
+     ],
+     [
+      "issue",
+      "`'unassigned'` when `invoice_ref` is NULL, else `'unknown invoice'`."
+     ]
+    ],
+    "rules": [
+     "A payment whose invoice is in `invoice_register` is fine; leave it out.",
+     "Invoices without payments are not a problem here.",
+     "Sort by `cash_event_id`."
+    ]
+   }
+  },
+  "cl-shipment-checks": {
+   "en": {
+    "goal": [
+     "Report every rule each shipment row breaks, so the sender can fix them all at once."
+    ],
+    "returns": [
+     [
+      "row_ref",
+      "The shipment row."
+     ],
+     [
+      "reason",
+      "The rule it breaks: `'parcel_count'`, `'charge'` or `'service_code'`."
+     ]
+    ],
+    "rules": [
+     "`parcel_count` must be greater than 0; `charge` must be 0 or more (0 is allowed).",
+     "`service_code` must appear in `service_codes`.",
+     "A NULL in any of the three columns breaks that column's rule.",
+     "One row per broken rule; rows breaking nothing are left out.",
+     "Sort by `row_ref`, then `reason`."
+    ]
+   }
+  },
+  "cl-import-completeness": {
+   "en": {
+    "goal": [
+     "A daily report of how complete the required fields of the appointment import are."
+    ],
+    "returns": [
+     [
+      "import_day",
+      "The day of the import."
+     ],
+     [
+      "rows_imported",
+      "Rows imported that day."
+     ],
+     [
+      "missing_patient",
+      "Rows whose `patient_token` is NULL, empty or only spaces."
+     ],
+     [
+      "missing_clinic",
+      "Rows whose `clinic_code` is NULL, empty or only spaces."
+     ],
+     [
+      "missing_time",
+      "Rows whose `appointment_at` is NULL."
+     ]
+    ],
+    "rules": [
+     "One row per `import_day` that has at least one imported row.",
+     "Sort by `import_day`."
+    ]
+   }
+  },
+  "cl-email-duplicates": {
+   "en": {
+    "goal": [
+     "Find the newsletter addresses that are really the same once spacing and case are ignored."
+    ],
+    "returns": [
+     [
+      "address",
+      "The address trimmed and in lower case."
+     ],
+     [
+      "contacts",
+      "How many contacts use it."
+     ],
+     [
+      "first_joined",
+      "The earliest `joined_on` among them."
+     ]
+    ],
+    "rules": [
+     "Leave out NULL addresses and ones that are empty after trimming.",
+     "List only addresses used by more than one contact.",
+     "Sort by `address`."
+    ]
+   }
+  },
+  "cl-property-scores": {
+   "en": {
+    "goal": [
+     "Each property's guest score for March 2025."
+    ],
+    "returns": [
+     [
+      "property_ref",
+      "The property."
+     ],
+     [
+      "avg_score",
+      "Average of the March scores, rounded to 2 decimals; NULL if none has a score."
+     ],
+     [
+      "scored_reviews",
+      "March feedback rows with a non-NULL `score`."
+     ]
+    ],
+    "rules": [
+     "Only feedback dated 2025-03-01 to 2025-03-31, both included.",
+     "List every property with at least one March feedback row, even if none is scored.",
+     "Sort by `property_ref`."
+    ]
+   }
+  },
+  "cl-dau-wau-mau": {
+   "en": {
+    "goal": [
+     "The game's active-player counts for 2025-04-30 and how sticky the game is."
+    ],
+    "returns": [
+     [
+      "dau",
+      "Distinct players with activity on 2025-04-30."
+     ],
+     [
+      "wau",
+      "Distinct players active from 2025-04-24 to 2025-04-30."
+     ],
+     [
+      "mau",
+      "Distinct players active from 2025-04-01 to 2025-04-30."
+     ],
+     [
+      "stickiness",
+      "`dau` / `mau` rounded to 2 decimals; NULL when `mau` is 0."
+     ]
+    ],
+    "rules": [
+     "A player counts once per window however many actions they have.",
+     "Activity after 2025-04-30 counts in no window.",
+     "Always one row, so row order does not matter."
+    ]
+   }
+  },
+  "cl-ticket-state-pivot": {
+   "en": {
+    "goal": [
+     "A support summary with one column per ticket state."
+    ],
+    "returns": [
+     [
+      "report_day",
+      "The day."
+     ],
+     [
+      "open_tickets",
+      "Rows that day with `state_code = 'open'`."
+     ],
+     [
+      "resolved_tickets",
+      "Rows that day with `state_code = 'resolved'`."
+     ],
+     [
+      "escalated_tickets",
+      "Rows that day with `state_code = 'escalated'`."
+     ]
+    ],
+    "rules": [
+     "One row per `report_day` present in the table, even if its counts are all 0.",
+     "A state not in the three, or NULL, counts nowhere.",
+     "Sort by `report_day`."
+    ]
+   }
+  },
+  "cl-wallet-closing": {
+   "en": {
+    "goal": [
+     "Every wallet's balance at the end of May 2025."
+    ],
+    "returns": [
+     [
+      "wallet_ref",
+      "The wallet."
+     ],
+     [
+      "opening_amount",
+      "Its balance at 2025-05-01 00:00."
+     ],
+     [
+      "closing_amount",
+      "`opening_amount` plus the `signed_amount` of its May 2025 movements."
+     ]
+    ],
+    "rules": [
+     "May runs from 2025-05-01 00:00 included to 2025-06-01 00:00 excluded.",
+     "Every wallet in `wallet_openings` appears; one with no May movement keeps its opening.",
+     "Balances may go negative.",
+     "Sort by `wallet_ref`."
+    ]
+   }
+  },
+  "cl-reorder-alert": {
+   "en": {
+    "goal": [
+     "The warehouse wants the items to reorder, counting stock already promised as gone."
+    ],
+    "returns": [
+     [
+      "location_ref",
+      "The location."
+     ],
+     [
+      "item_ref",
+      "The item."
+     ],
+     [
+      "available",
+      "`on_hand` − all `reserved_units` for that location and item (may be negative)."
+     ],
+     [
+      "reorder_level",
+      "The item's threshold at that location."
+     ]
+    ],
+    "rules": [
+     "An item with no reservation has `available` = `on_hand`.",
+     "Reorder only when `available` is strictly below `reorder_level` (equal is fine).",
+     "Reservations for a location and item with no stock row are ignored.",
+     "Sort by `location_ref`, then `item_ref`."
+    ]
+   }
+  },
+  "cl-business-days": {
+   "en": {
+    "goal": [
+     "How many working days each completed insurance application took."
+    ],
+    "returns": [
+     [
+      "application_ref",
+      "The application."
+     ],
+     [
+      "business_days",
+      "Calendar days with `business_flag = 1` after `submitted_on`, up to and including `completed_on`."
+     ]
+    ],
+    "rules": [
+     "Leave out applications not completed yet (`completed_on` is NULL).",
+     "An application completed on its submission day took 0 business days.",
+     "Sort by `application_ref`."
+    ]
+   }
+  },
+  "cl-missing-clinic-days": {
+   "en": {
+    "goal": [
+     "Find each clinic's missing daily reports."
+    ],
+    "returns": [
+     [
+      "clinic_ref",
+      "The clinic."
+     ],
+     [
+      "report_day",
+      "A required day it sent no report for."
+     ]
+    ],
+    "rules": [
+     "A report counts for its `report_day`, however late it was uploaded.",
+     "Reports for days outside `required_dates` are ignored.",
+     "A clinic that sent nothing misses every required day.",
+     "Sort by `clinic_ref`, then `report_day`."
+    ]
+   }
+  },
+  "cl-route-revenue-share": {
+   "en": {
+    "goal": [
+     "How much each airline route contributes to its region and to the whole network."
+    ],
+    "returns": [
+     [
+      "region_code",
+      "The route's region."
+     ],
+     [
+      "route_code",
+      "The route."
+     ],
+     [
+      "revenue",
+      "Sum of the route's `net_amount` (refunds included, as negatives)."
+     ],
+     [
+      "pct_of_region",
+      "100 × `revenue` / the region's revenue, rounded to 1 decimal; NULL if that total is 0."
+     ],
+     [
+      "pct_of_total",
+      "100 × `revenue` / all revenue, rounded to 1 decimal; NULL if that total is 0."
+     ]
+    ],
+    "rules": [
+     "Sort by `region_code`, then `revenue` descending, then `route_code`."
+    ]
+   }
+  },
+  "cl-lab-results-month": {
+   "en": {
+    "goal": [
+     "How many results each lab delivered during December 2024."
+    ],
+    "returns": [
+     [
+      "lab_ref",
+      "The lab."
+     ],
+     [
+      "results",
+      "Its results received in December 2024."
+     ]
+    ],
+    "rules": [
+     "December starts at 2024-12-01 00:00:00 (included) and ends before 2025-01-01 00:00:00.",
+     "List only labs with at least one December result.",
+     "Sort by `lab_ref`."
+    ]
+   }
+  },
+  "cl-contact-fallback": {
+   "en": {
+    "goal": [
+     "Give every property listing one usable contact address."
+    ],
+    "returns": [
+     [
+      "listing_ref",
+      "The listing."
+     ],
+     [
+      "contact",
+      "The listing's address, else its agency's, else `'unavailable'`, trimmed."
+     ]
+    ],
+    "rules": [
+     "An address that is NULL, empty or only spaces is not usable.",
+     "A listing with no agency, or an agency missing from `agency_contacts`, falls through to the next choice.",
+     "Every listing appears once. Sort by `listing_ref`."
+    ]
+   }
+  },
+  "cl-milestone-order": {
+   "en": {
+    "goal": [
+     "Separate deliveries with impossible timelines from ones that are simply not finished."
+    ],
+    "returns": [
+     [
+      "delivery_ref",
+      "The delivery."
+     ],
+     [
+      "status",
+      "`'invalid'`, `'in progress'` or `'complete'`, by the rules below."
+     ]
+    ],
+    "rules": [
+     "`'invalid'`: `dispatched_at` < `booked_at`, or `received_at` < `dispatched_at`, or received with no `dispatched_at`.",
+     "Otherwise `'in progress'` when `dispatched_at` or `received_at` is NULL; else `'complete'`.",
+     "Two milestones at the same instant are in order.",
+     "Sort by `delivery_ref`."
+    ]
+   }
+  },
+  "cl-ordered-funnel": {
+   "en": {
+    "goal": [
+     "How many shoppers went view → basket → pay, in that order, in January 2025."
+    ],
+    "returns": [
+     [
+      "step",
+      "1, 2 or 3."
+     ],
+     [
+      "stage",
+      "`'view'`, `'basket'`, `'pay'`."
+     ],
+     [
+      "shoppers",
+      "Shoppers who reached this stage in order."
+     ],
+     [
+      "pct_of_previous",
+      "100 × `shoppers` / the previous step's, rounded to 1 decimal; NULL for step 1 or when the previous is 0."
+     ]
+    ],
+    "rules": [
+     "Only actions from 2025-01-01 00:00 to before 2025-02-01 00:00 count.",
+     "A stage counts only when it comes after the stage before it: after the first view, a basket; after that basket, a pay.",
+     "Actions at the same `action_at` are ordered by `action_ref`.",
+     "A shopper counts once per stage. Always three rows, sorted by `step`."
+    ]
+   }
+  },
+  "cl-onboarding-time": {
+   "en": {
+    "goal": [
+     "How quickly onboarding gets finished, by the channel that brought the session."
+    ],
+    "returns": [
+     [
+      "channel_code",
+      "The session's channel."
+     ],
+     [
+      "starts",
+      "The channel's `'start'` steps."
+     ],
+     [
+      "completed",
+      "Starts followed by a `'complete'` later in the same session."
+     ],
+     [
+      "avg_minutes",
+      "Average minutes from a start to its first later completion, rounded to 1 decimal; NULL if none completed."
+     ]
+    ],
+    "rules": [
+     "A start pairs with the first `'complete'` strictly after it in its session; two starts may share one completion.",
+     "A completion before every start in its session pairs with nothing.",
+     "List channels with at least one start. Sort by `channel_code`."
+    ]
+   }
+  },
+  "cl-workspace-activation": {
+   "en": {
+    "goal": [
+     "What share of new workspaces finish setup in their first week, by signup week."
+    ],
+    "returns": [
+     [
+      "cohort_week",
+      "The Monday of the week of `signup_at`."
+     ],
+     [
+      "workspaces",
+      "Workspaces of that week whose first 7 days are fully observed."
+     ],
+     [
+      "activated",
+      "Of those, the ones that did `'invite'`, `'connect'` and `'dashboard'` in their first 7 days."
+     ],
+     [
+      "activation_rate",
+      "`activated` / `workspaces`, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "A workspace's window is `signup_at` included to `signup_at` + 7 days excluded; actions outside it do not count.",
+     "Observed means `signup_at` + 7 days is on or before 2025-04-01 00:00; others are left out entirely.",
+     "Doing one action twice does not replace a missing one.",
+     "Sort by `cohort_week`."
+    ]
+   }
+  },
+  "cl-freight-mom": {
+   "en": {
+    "goal": [
+     "Freight revenue growth from each month to the next, empty months included."
+    ],
+    "returns": [
+     [
+      "month_start",
+      "The month."
+     ],
+     [
+      "revenue",
+      "Sum of `net_amount` charged that month; 0 if none."
+     ],
+     [
+      "previous_revenue",
+      "The previous reporting month's `revenue`; NULL for the first month."
+     ],
+     [
+      "growth_pct",
+      "100 × (`revenue` − `previous_revenue`) / `previous_revenue`, rounded to 1 decimal; NULL when there is no previous month or it is 0."
+     ]
+    ],
+    "rules": [
+     "A month is `month_start` included to `next_month_start` excluded.",
+     "Every row of `reporting_months` appears, with or without charges.",
+     "Sort by `month_sequence` (the calendar order)."
+    ]
+   }
+  },
+  "cl-local-day-rides": {
+   "en": {
+    "goal": [
+     "Daily ride demand as each city's riders see their own calendar."
+    ],
+    "returns": [
+     [
+      "city_ref",
+      "The city."
+     ],
+     [
+      "local_day",
+      "The local date."
+     ],
+     [
+      "requests",
+      "Requests whose `requested_utc` falls in that local day; 0 if none."
+     ]
+    ],
+    "rules": [
+     "A local day runs from `starts_utc` included to `ends_utc` excluded.",
+     "Every row of `city_day_windows` appears; requests outside every window are ignored.",
+     "Sort by `city_ref`, then `local_day`."
+    ]
+   }
+  },
+  "cl-third-business-day": {
+   "en": {
+    "goal": [
+     "When each supplier claim is due, counting only business days."
+    ],
+    "returns": [
+     [
+      "claim_ref",
+      "The claim."
+     ],
+     [
+      "filed_on",
+      "Its filing day."
+     ],
+     [
+      "deadline",
+      "The third business day strictly after `filed_on`; NULL when the calendar does not reach it."
+     ]
+    ],
+    "rules": [
+     "Business days are the calendar days with `business_flag = 1`.",
+     "A claim filed on a weekend or holiday counts from the next business day on.",
+     "Sort by `claim_ref`."
+    ]
+   }
+  },
+  "cl-last-touch": {
+   "en": {
+    "goal": [
+     "Which campaign gets the credit for each subscription sale, by last touch."
+    ],
+    "returns": [
+     [
+      "sale_ref",
+      "The sale."
+     ],
+     [
+      "amount",
+      "Its amount."
+     ],
+     [
+      "campaign_ref",
+      "The campaign of the latest eligible contact; NULL if none."
+     ]
+    ],
+    "rules": [
+     "Eligible: same `person_ref`, `contact_at` from `purchased_at` − 7 days to `purchased_at`, both ends included.",
+     "Among contacts at the same latest instant, the larger `contact_ref` wins.",
+     "Every sale appears once. Sort by `sale_ref`."
+    ]
+   }
+  },
+  "cl-linear-attribution": {
+   "en": {
+    "goal": [
+     "Linear attribution: every campaign that touched a customer before a booking shares its revenue equally."
+    ],
+    "returns": [
+     [
+      "campaign_code",
+      "A campaign, or `'unattributed'`."
+     ],
+     [
+      "credited_revenue",
+      "Revenue credited to it, rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "A campaign is eligible for a booking when it touched the same customer from `booked_at` − 14 days (included) to `booked_at` (excluded).",
+     "A campaign counts once per booking however many times it touched; the booking's revenue is split equally among its eligible campaigns.",
+     "Bookings with no eligible campaign go entirely to `'unattributed'` (left out if there are none).",
+     "Sort by `credited_revenue` descending, then `campaign_code`."
+    ]
+   }
+  },
+  "cl-ab-conversion": {
+   "en": {
+    "goal": [
+     "Compare the checkout conversion of the experiment's variants, per visitor."
+    ],
+    "returns": [
+     [
+      "variant_code",
+      "The variant."
+     ],
+     [
+      "visitors",
+      "Visitors whose first exposure was to this variant and who have 7 full days of follow-up."
+     ],
+     [
+      "converters",
+      "Of those, the ones with a purchase from their first exposure to 7 days later."
+     ],
+     [
+      "conversion_rate",
+      "`converters` / `visitors`, rounded to 3 decimals."
+     ]
+    ],
+    "rules": [
+     "A visitor's variant and start time come from their earliest exposure (ties: smaller `exposure_ref`); later exposures are ignored.",
+     "The follow-up window is `exposed_at` included to `exposed_at` + 7 days excluded.",
+     "Leave out visitors whose first exposure + 7 days is after 2025-03-15 00:00.",
+     "A visitor with several purchases converts once. Sort by `variant_code`."
+    ]
+   }
+  },
+  "cl-ab-revenue-stats": {
+   "en": {
+    "goal": [
+     "The sums a statistician needs to compare per-account revenue between the pricing variants."
+    ],
+    "returns": [
+     [
+      "variant_code",
+      "The variant."
+     ],
+     [
+      "accounts",
+      "Distinct exposed accounts in it."
+     ],
+     [
+      "total_revenue",
+      "Sum over its accounts of their revenue."
+     ],
+     [
+      "sum_sq_revenue",
+      "Sum over its accounts of their revenue squared."
+     ]
+    ],
+    "rules": [
+     "An account's revenue is the sum of its `net_amount` (refunds negative) with `recorded_at` at or after its earliest `first_exposed_at`.",
+     "An account never in `pricing_exposures` is ignored; an exposed account without revenue counts with 0.",
+     "Each account belongs to one variant; repeated exposure rows are the same account.",
+     "Sort by `variant_code`."
+    ]
+   }
+  },
+  "cl-experiment-contamination": {
+   "en": {
+    "goal": [
+     "Measure how much of each experiment's population saw more than one variant."
+    ],
+    "returns": [
+     [
+      "experiment_ref",
+      "The experiment."
+     ],
+     [
+      "participants",
+      "Distinct participants logged in it."
+     ],
+     [
+      "contaminated",
+      "Participants logged in two or more different non-NULL variants of it."
+     ],
+     [
+      "contaminated_pct",
+      "100 × `contaminated` / `participants`, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "The same variant logged twice is not contamination; a NULL variant is not a variant.",
+     "Being in two different experiments is fine.",
+     "Sort by `experiment_ref`."
+    ]
+   }
+  },
+  "cl-first-overdraft": {
+   "en": {
+    "goal": [
+     "Find, for each prepaid account, the ledger entry that first left it below zero."
+    ],
+    "returns": [
+     [
+      "account_ref",
+      "The account."
+     ],
+     [
+      "entry_ref",
+      "The first entry after which the balance is negative."
+     ],
+     [
+      "posted_at",
+      "That entry's time."
+     ],
+     [
+      "balance_after",
+      "The balance right after it."
+     ]
+    ],
+    "rules": [
+     "Entries apply in order of `posted_at`, then `entry_sequence`.",
+     "A balance of exactly 0 is not negative.",
+     "An account that opens negative and stays negative is caught at its first entry.",
+     "Accounts never negative after an entry are left out. Sort by `account_ref`."
+    ]
+   }
+  },
+  "cl-stockout-stretches": {
+   "en": {
+    "goal": [
+     "Each item's stockouts as continuous runs of days."
+    ],
+    "returns": [
+     [
+      "item_ref",
+      "The item."
+     ],
+     [
+      "first_day",
+      "First day of the run."
+     ],
+     [
+      "last_day",
+      "Last day of the run."
+     ],
+     [
+      "days",
+      "Days in the run."
+     ]
+    ],
+    "rules": [
+     "For a day imported more than once, only the import with the latest `imported_at` counts.",
+     "A run is consecutive calendar days (by `day_index`) whose counted `closing_units` is 0.",
+     "A day without any snapshot ends a run; a one-day stockout is a run of 1.",
+     "Sort by `item_ref`, then `first_day`."
+    ]
+   }
+  },
+  "cl-balance-reconciliation": {
+   "en": {
+    "goal": [
+     "Check the bank's reported closing balances against the ledger, day by day."
+    ],
+    "returns": [
+     [
+      "account_ref",
+      "The account."
+     ],
+     [
+      "balance_day",
+      "The day."
+     ],
+     [
+      "computed_closing",
+      "`opening_amount` + that day's `signed_amount` entries (0 if none)."
+     ],
+     [
+      "reported_closing",
+      "The reported `closing_amount`; NULL when there is no report."
+     ],
+     [
+      "difference",
+      "`reported_closing` − `computed_closing`; NULL when there is no report."
+     ]
+    ],
+    "rules": [
+     "One check per row of `account_openings`.",
+     "Keep a day when its report is missing or differs by more than 5 (cents) either way; 5 or less is rounding.",
+     "Sort by `account_ref`, then `balance_day`."
+    ]
+   }
+  },
+  "cl-cdc-current-catalog": {
+   "en": {
+    "goal": [
+     "Rebuild the product catalog as it stands now from its stream of changes."
+    ],
+    "returns": [
+     [
+      "product_ref",
+      "A product that currently exists."
+     ],
+     [
+      "product_label",
+      "Its label in its latest event."
+     ],
+     [
+      "list_price",
+      "Its price in its latest event."
+     ]
+    ],
+    "rules": [
+     "A product's latest event: largest `source_version`; for the same version, largest `arrival_sequence` (a redelivery).",
+     "Events may arrive out of order: `arrival_sequence` does not decide between versions.",
+     "Leave out products whose latest event is a `'delete'`; a create after a delete brings it back.",
+     "Sort by `product_ref`."
+    ]
+   }
+  },
+  "cl-org-closure": {
+   "en": {
+    "goal": [
+     "The full reporting closure of the organization: who is above whom, and how far."
+    ],
+    "returns": [
+     [
+      "supervisor_ref",
+      "A person with at least one report."
+     ],
+     [
+      "report_ref",
+      "Someone below them."
+     ],
+     [
+      "distance",
+      "Levels between them: 1 for a direct report, 2 for a report's report…"
+     ]
+    ],
+    "rules": [
+     "Only people in the table are supervisors; a `supervisor_ref` to a missing person is ignored.",
+     "One row per (supervisor, report) pair.",
+     "Sort by `supervisor_ref`, then `distance`, then `report_ref`."
+    ]
+   }
+  },
+  "cl-bom-explosion": {
+   "en": {
+    "goal": [
+     "Explode each production request into the raw materials it consumes."
+    ],
+    "returns": [
+     [
+      "request_ref",
+      "The request."
+     ],
+     [
+      "component_ref",
+      "A raw material (an item that has no components)."
+     ],
+     [
+      "units_needed",
+      "Units of it the request needs, over every path through the recipe."
+     ]
+    ],
+    "rules": [
+     "Quantities multiply down a path: 10 bikes × 2 wheels × 32 spokes = 640 spokes.",
+     "A material reached by several paths adds them up (bolts go into the bike, its frame and its wheels).",
+     "A request for a raw material needs that material itself.",
+     "The recipe has no cycles. Sort by `request_ref`, then `component_ref`."
+    ]
+   }
+  },
+  "cl-folder-cycles": {
+   "en": {
+    "goal": [
+     "Find the folders whose parent chain loops back to themselves, before a migration fails on them."
+    ],
+    "returns": [
+     [
+      "folder_ref",
+      "A folder on a cycle."
+     ],
+     [
+      "cycle_length",
+      "How many parent steps lead back to it (1 for a folder that is its own parent)."
+     ]
+    ],
+    "rules": [
+     "A folder is on a cycle when following `parent_folder_ref` from it returns to it.",
+     "Folders that lead into a cycle without being on it, roots, and folders whose parent is missing are left out.",
+     "Sort by `folder_ref`."
+    ]
+   }
+  },
+  "cl-alert-clusters": {
+   "en": {
+    "goal": [
+     "Turn noisy repeated alerts into one incident each, keeping the alert that started it."
+    ],
+    "returns": [
+     [
+      "device_ref",
+      "The device."
+     ],
+     [
+      "alert_code",
+      "The kind of alert."
+     ],
+     [
+      "first_alert_ref",
+      "The earliest alert of the cluster (ties: smaller `alert_ref`)."
+     ],
+     [
+      "first_at",
+      "Its time."
+     ],
+     [
+      "last_at",
+      "The time of the cluster's last alert."
+     ],
+     [
+      "alerts",
+      "Alerts in the cluster."
+     ]
+    ],
+    "rules": [
+     "Alerts of one device and `alert_code` are taken in order of `emitted_at`, then `alert_ref`.",
+     "An alert joins the current cluster when it is at most 10 minutes after the previous alert (exactly 10 minutes joins); otherwise it starts a new one.",
+     "Different alert codes never share a cluster.",
+     "Sort by `device_ref`, `alert_code`, then `first_at`."
+    ]
+   }
+  },
+  "cl-tier-history": {
+   "en": {
+    "goal": [
+     "Turn complete daily membership snapshots into a slowly changing dimension of tier intervals."
+    ],
+    "returns": [
+     [
+      "member_ref",
+      "The member."
+     ],
+     [
+      "tier_code",
+      "The tier during the interval (`'none'` for a NULL tier)."
+     ],
+     [
+      "valid_from",
+      "Day of the first run in the interval."
+     ],
+     [
+      "valid_to",
+      "Day of the next completed run after the interval's last one (excluded); NULL when the interval is still current."
+     ]
+    ],
+    "rules": [
+     "Only runs with `completed_flag = 1` count; snapshots of other runs are ignored.",
+     "An interval is consecutive completed runs with the same tier; a change, or a run the member is missing from, ends it.",
+     "A tier that comes back after a change starts a new interval.",
+     "Sort by `member_ref`, then `valid_from`."
+    ]
+   }
+  },
+  "cl-status-durations": {
+   "en": {
+    "goal": [
+     "How long each maintenance case spent in each status during the week of 2025-09-01."
+    ],
+    "returns": [
+     [
+      "case_ref",
+      "The case."
+     ],
+     [
+      "status_code",
+      "A status it was in during the period."
+     ],
+     [
+      "hours",
+      "Hours in that status inside the period, rounded to 1 decimal."
+     ]
+    ],
+    "rules": [
+     "A status runs from its `changed_at` to the case's next transition; the last one runs until the period ends (2025-09-08 00:00).",
+     "Only the part inside [2025-09-01 00:00, 2025-09-08 00:00) counts; a status set before the period counts from its start.",
+     "Repeated transitions to the same status add up; a transition followed by another at the same instant lasts 0 hours.",
+     "Leave out statuses with no time in the period. Sort by `case_ref`, then `status_code`."
+    ]
+   }
+  },
+  "cl-p95-nearest-rank": {
+   "en": {
+    "goal": [
+     "Each document queue's 95th-percentile processing time, computed by hand."
+    ],
+    "returns": [
+     [
+      "queue_code",
+      "The queue."
+     ],
+     [
+      "jobs",
+      "Its jobs with a non-NULL `elapsed_ms`."
+     ],
+     [
+      "p95_ms",
+      "The value at position ceil(0.95 × `jobs`) of its sorted times."
+     ]
+    ],
+    "rules": [
+     "Ignore NULL times; a queue with only NULLs is left out.",
+     "Positions start at 1; tied values each take a position.",
+     "Sort by `queue_code`."
+    ]
+   }
+  },
+  "cl-category-pairs": {
+   "en": {
+    "goal": [
+     "Which grocery categories end up in the same basket most often."
+    ],
+    "returns": [
+     [
+      "pair_rank",
+      "1 for the pairs in the most baskets; equal counts share a rank, with no gaps."
+     ],
+     [
+      "category_a",
+      "The pair's alphabetically first category."
+     ],
+     [
+      "category_b",
+      "The other category."
+     ],
+     [
+      "baskets",
+      "Distinct baskets containing both."
+     ]
+    ],
+    "rules": [
+     "Several lines of one category in a basket count once.",
+     "A basket with one category forms no pair. Pairs in no basket are not listed.",
+     "Sort by `pair_rank`, then `category_a`, then `category_b`."
+    ]
+   }
+  },
+  "cl-forward-fill": {
+   "en": {
+    "goal": [
+     "A continuous temperature series per refrigerated container, gaps filled by the last known reading."
+    ],
+    "returns": [
+     [
+      "reading_ref",
+      "The reading."
+     ],
+     [
+      "container_ref",
+      "The container."
+     ],
+     [
+      "measured_at",
+      "When it was taken."
+     ],
+     [
+      "temperature",
+      "The raw value (may be NULL)."
+     ],
+     [
+      "filled_temperature",
+      "`temperature`, or when NULL the container's latest earlier non-NULL reading; NULL if there is none yet."
+     ]
+    ],
+    "rules": [
+     "Readings are ordered by `measured_at`, then `reading_ref`.",
+     "0 is a real reading and is kept, not filled.",
+     "Every reading appears. Sort by `container_ref`, `measured_at`, then `reading_ref`."
+    ]
+   }
+  },
+  "cl-exponential-smoothing": {
+   "en": {
+    "goal": [
+     "A smoothed demand series per store, for a simple forecast."
+    ],
+    "returns": [
+     [
+      "store_ref",
+      "The store."
+     ],
+     [
+      "observation_day",
+      "The day."
+     ],
+     [
+      "observation_ref",
+      "The observation."
+     ],
+     [
+      "demand_units",
+      "The raw demand."
+     ],
+     [
+      "smoothed",
+      "The first observation's demand; after that 0.5 × `demand_units` + 0.5 × the previous `smoothed`. Rounded to 2 decimals."
+     ]
+    ],
+    "rules": [
+     "Observations are taken in order of `observation_day`, then `observation_ref`; gaps between days do not matter.",
+     "Round only the output: the next step uses the unrounded value.",
+     "Sort by `store_ref`, then the same observation order."
+    ]
+   }
   }
  }
 }

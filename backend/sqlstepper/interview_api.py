@@ -28,6 +28,9 @@ from .interview_engines import ENGINES, cell, matches, value_key  # noqa: F401
 
 router = APIRouter(prefix="/api/interviews", tags=["interviews"])
 CATALOG = Path(__file__).resolve().parents[2] / "datasets/interview_cases/catalog.json"
+# Chalkline's own problems with their data in each case (scripts/build_sql_originals.py,
+# 2026-11-27). Committed and always on, unlike the local copies below.
+ORIGINALS = Path(__file__).resolve().parents[2] / "datasets/interview_cases/originals.json"
 # Personal study copies of third-party questions (scripts/build_local_interview_sources.py).
 # Git ignored, so the file exists only on the machine that crawled it; "0" turns it off.
 LOCAL_CASES = Path(__file__).resolve().parents[2] / ".local/interview-sources/cases.json"
@@ -143,9 +146,9 @@ def load(local_stamps, briefs_stamp=None, expected_stamp=None):
 def catalog():
     enabled = os.environ.get("CHALKLINE_LOCAL_INTERVIEWS", "1") != "0"
     stamps = []
-    for path in (LOCAL_CASES, LOCAL_PRACTICE):
+    for path, on in ((ORIGINALS, True), (LOCAL_CASES, enabled), (LOCAL_PRACTICE, enabled)):
         try:
-            stamps.append((str(path), path.stat().st_mtime_ns if enabled else None))
+            stamps.append((str(path), path.stat().st_mtime_ns if on else None))
         except OSError:
             stamps.append((str(path), None))
 

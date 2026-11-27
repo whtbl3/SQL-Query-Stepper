@@ -14,6 +14,7 @@ APP = Path(__file__).resolve().parents[1]
 BRIEFS = APP / "datasets/interview_cases/briefs.json"
 SOURCES = [
     APP / "datasets/interview_cases/catalog.json",
+    APP / "datasets/interview_cases/originals.json",
     APP / ".local/interview-sources/cases.json",
     APP / ".local/interview-sources/practice.json",
 ]
