@@ -1,4 +1,11 @@
-import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete";
+import {
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
+  insertBracket,
+  pickedCompletion,
+} from "@codemirror/autocomplete";
+import type { EditorView } from "@codemirror/view";
 
 /** Code suggestions for a pandas or PySpark answer (2026-11-26): the problem's tables and
  *  columns, then the methods and functions an interview answer reaches for, by what comes
@@ -336,6 +343,84 @@ const PROPERTIES = new Set([
   "currentRow",
 ]);
 
+/** A call is put in whole, `name()`, with the cursor between the brackets; the closing
+ *  bracket is the editor's own (closeBrackets), so typing ")" steps over it as it would after
+ *  typing "(". When a bracket already follows (renaming a call), only the name is written. */
+export function applyCall(view: EditorView, completion: Completion, from: number, to: number) {
+  const name = completion.label;
+  view.dispatch({
+    changes: { from, to, insert: name },
+    selection: { anchor: from + name.length },
+    annotations: pickedCompletion.of(completion),
+  });
+  if (view.state.sliceDoc(view.state.selection.main.head).startsWith("(")) return;
+  const bracket = insertBracket(view.state, "(");
+  if (bracket) view.dispatch(bracket);
+  else
+    view.dispatch({
+      changes: { from: from + name.length, insert: "()" },
+      selection: { anchor: from + name.length + 1 },
+    });
+}
+
+/** What an answer reaches for most: offered first when several names fit what is typed. */
+const COMMON = new Set([
+  "col",
+  "lit",
+  "when",
+  "otherwise",
+  "sum",
+  "count",
+  "avg",
+  "max",
+  "min",
+  "round",
+  "row_number",
+  "rank",
+  "dense_rank",
+  "lag",
+  "lead",
+  "countDistinct",
+  "date_trunc",
+  "to_date",
+  "year",
+  "month",
+  "datediff",
+
+  "groupby",
+  "agg",
+  "merge",
+  "sort_values",
+  "reset_index",
+  "rename",
+  "assign",
+  "loc",
+  "head",
+  "query",
+  "drop_duplicates",
+  "fillna",
+  "isin",
+  "value_counts",
+  "nunique",
+  "shift",
+  "cumsum",
+  "pivot_table",
+  "to_datetime",
+  "select",
+  "filter",
+  "withColumn",
+  "groupBy",
+  "join",
+  "orderBy",
+  "alias",
+  "over",
+  "partitionBy",
+  "desc",
+  "asc",
+  "limit",
+  "distinct",
+]);
+
 function options(entries: Entry[], type: string, boost = 0): Completion[] {
   return entries.map(([label, detail]) => {
     const property = PROPERTIES.has(label);
@@ -343,8 +428,8 @@ function options(entries: Entry[], type: string, boost = 0): Completion[] {
       label,
       detail,
       type: property ? "property" : type,
-      apply: property || label === "loc" || label === "iloc" ? label : `${label}(`,
-      boost,
+      apply: property || label === "loc" || label === "iloc" ? label : applyCall,
+      boost: boost + (COMMON.has(label) ? 1 : 0),
     };
   });
 }

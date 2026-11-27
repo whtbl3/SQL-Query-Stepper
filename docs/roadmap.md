@@ -62,3 +62,11 @@ huy hiệu, phím tắt và reduced motion. Xem [050](../specs/050-learning-work
 Spec 058 — Remove the Meaning panel and the model's wording: Implemented.
 The panel, its step sentences, the purpose and the model are gone; the summary stays for the
 answer's explanation. See [058](../specs/058-remove-meaning-panel/spec.md).
+
+Interview problems on any engine (2026-11-26): Implemented.
+Structured briefs for all 192 problems; PostgreSQL, SQLite, pandas and PySpark graded against
+the same expected rows. See [STATUS](STATUS.md).
+
+Spec 063 — Premium access and gift codes: Implemented, live 2026-11-27.
+See [063](../specs/063-premium-gift-codes/spec.md). Next: rewrite the DataLemur problems,
+then spec 064 (payment).

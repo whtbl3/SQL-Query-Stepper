@@ -58,6 +58,7 @@ export function PythonEditor({
   onRun,
   label,
   completions,
+  wrap = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -65,6 +66,8 @@ export function PythonEditor({
   label: string;
   /** Suggestions besides Python's own (the interview problems' tables and methods). */
   completions?: CompletionSource;
+  /** Long lines wrap instead of scrolling sideways, as the SQL editor's do. */
+  wrap?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -98,6 +101,7 @@ export function PythonEditor({
           basicSetup,
           python(),
           completions ? pythonLanguage.data.of({ autocomplete: completions }) : [],
+          wrap ? EditorView.lineWrapping : [],
           indentUnit.of("    "),
           EditorState.tabSize.of(4),
           syntaxHighlighting(syntaxStyle),

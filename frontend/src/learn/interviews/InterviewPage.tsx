@@ -498,7 +498,13 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     (item) =>
       (!difficulty || item.difficulty === difficulty) &&
       fold(
-        [item.title.vi, item.title.en, item.prompt?.[lang] ?? "", item.topic, item.pattern ?? ""].join(" "),
+        [
+          item.title.vi,
+          item.title.en,
+          item.prompt?.[lang] ?? "",
+          item.topic,
+          item.pattern ?? "",
+        ].join(" "),
       ).includes(needle),
   );
   // Sections by tag, in the order the tags first appear in the catalogue.
@@ -1258,6 +1264,7 @@ function InterviewWorkspace({
                             onChange={edit}
                             onRun={() => void run()}
                             completions={catalog.suggestions === false ? undefined : completions}
+                            wrap
                             label={`Python answer: ${exercise.title[lang]}`}
                           />
                         </div>

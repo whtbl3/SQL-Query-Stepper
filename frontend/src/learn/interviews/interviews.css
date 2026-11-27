@@ -715,13 +715,24 @@
 
 /* A dataframe answer (2026-11-26): the Python editor fills the editor's place, and what the
    answer printed shows above its result. */
-.iv-python-editor {
-  height: 100%;
+/* The Python editor fills the editor's place as the SQL one does (2026-11-27: a short answer
+   left the sideways scrollbar under its last line, mid-panel). */
+:root .unit.file-lesson.step-practice .exercise-deck .exercise-editor > .iv-python-editor,
+:root .unit.file-lesson.step-practice .exercise-deck .iv-python-editor .cm-editor {
+  display: flex;
+  flex: 1;
+  height: auto;
   min-height: 0;
-  overflow: auto;
 }
-.iv-python-editor .cm-editor {
-  height: 100%;
+.iv-python-editor > .python-editor {
+  display: flex;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.iv-python-editor .cm-scroller {
+  flex: 1;
 }
 .iv-stdout {
   margin: 0 0 10px;
