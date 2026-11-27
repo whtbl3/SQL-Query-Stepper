@@ -205,7 +205,6 @@ function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
   const miss = test.error ? null : missRows(output, test.expected, ordered);
   return (
     <div className="iv-case">
-      <p className="iv-case-head">Failed test case</p>
       <div className="iv-case-grid">
         <div className="iv-case-inputs">
           {Object.entries(test.tables).map(([name, table]) => (
@@ -239,6 +238,56 @@ function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
           />
         </div>
       </div>
+    </div>
+  );
+}
+/** A submit that failed, as a judge shows it (2026-11-27): a tab per test case, ✓ or ✗, and
+ *  the chosen one's input tables, the query's output and the expected rows side by side. */
+function CaseResults({
+  cases,
+  ordered,
+  onShowResult,
+}: {
+  cases: HiddenCase[];
+  ordered: boolean;
+  onShowResult: () => void;
+}) {
+  const firstFailed = cases.findIndex((test) => !test.passed);
+  const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
+  const shown = cases[at];
+  return (
+    <div className="result-comparison">
+      <section className="lesson-result comparison-pane iv-cases" aria-label="Test cases">
+        <header className="result-head">
+          <h4>Test cases</h4>
+          <span className="result-head-end">
+            <span className="result-count">
+              {cases.filter((test) => test.passed).length}/{cases.length} passed
+            </span>
+            <button type="button" className="btn btn-quiet btn-small" onClick={onShowResult}>
+              Your result
+            </button>
+          </span>
+        </header>
+        <div className="pyf-case-tabs iv-case-tabs" role="tablist" aria-label="Test cases">
+          {cases.map((test, index) => (
+            <button
+              key={test.name}
+              type="button"
+              role="tab"
+              aria-selected={index === at}
+              className={test.passed ? "is-passed" : "is-failed"}
+              onClick={() => setAt(index)}
+            >
+              <span className="pyf-case-mark" aria-hidden="true">
+                <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
+              </span>
+              Case {index + 1}
+            </button>
+          ))}
+        </div>
+        {shown && <CaseDetail test={shown} ordered={ordered} />}
+      </section>
     </div>
   );
 }
@@ -983,6 +1032,10 @@ function InterviewWorkspace({
     }
   }
   const [stepsOpen, setStepsOpen] = useState(false);
+  // After a failed submit the test cases show; "Your result" opens the whole output.
+  const [wholeResult, setWholeResult] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new result shows its cases again.
+  useEffect(() => setWholeResult(false), [result]);
 
   // A result belongs to the text it ran: once the code is edited it stays old, even if the
   // edit is undone, so a verdict never comes back without a run (2026-11-26).
@@ -992,7 +1045,27 @@ function InterviewWorkspace({
   const hiddenTests = (current && result?.graded && result.hidden) || [];
   const testsTotal = hiddenTests.length + 1;
   const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
-  const failedCase = result?.sample_passed ? hiddenTests.find((test) => !test.passed) : undefined;
+  // Every case once a submit fails: the visible data set first, then the hidden ones.
+  const caseList: HiddenCase[] =
+    verdict === "incorrect" && result
+      ? [
+          {
+            name: "sample",
+            passed: Boolean(result.sample_passed),
+            tables: Object.fromEntries(
+              exercise.tables.map((name) => [
+                name,
+                exercise.table_data?.[name] ?? catalog.tables[name],
+              ]),
+            ),
+            expected: exercise.expected,
+            columns: result.columns,
+            rows: result.rows,
+          },
+          ...hiddenTests,
+        ]
+      : [];
+  const showCases = caseList.length > 0 && !wholeResult;
   return (
     <main className="unit step-practice file-lesson iv-unit" lang={lang}>
       <header className="unit-head ui">
@@ -1371,24 +1444,40 @@ function InterviewWorkspace({
                               <pre>{result.stdout}</pre>
                             </details>
                           )}
-                          {failedCase ? (
-                            <CaseDetail test={failedCase} ordered={exercise.ordered} />
+                          {showCases ? (
+                            <CaseResults
+                              key={result.sql + result.elapsed_ms}
+                              cases={caseList}
+                              ordered={exercise.ordered}
+                              onShowResult={() => setWholeResult(true)}
+                            />
                           ) : (
                             <ResultComparison
                               actual={result}
                               expected={expected}
                               stale={!current}
                               action={
-                                // Query steps read SQL; a dataframe answer has none to show.
-                                python ? undefined : (
-                                  <button
-                                    type="button"
-                                    className="btn btn-quiet btn-small"
-                                    onClick={() => setStepsOpen(true)}
-                                  >
-                                    View steps
-                                  </button>
-                                )
+                                <>
+                                  {caseList.length > 0 && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-quiet btn-small"
+                                      onClick={() => setWholeResult(false)}
+                                    >
+                                      Test cases
+                                    </button>
+                                  )}
+                                  {/* Query steps read SQL; a dataframe answer has none. */}
+                                  {!python && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-quiet btn-small"
+                                      onClick={() => setStepsOpen(true)}
+                                    >
+                                      View steps
+                                    </button>
+                                  )}
+                                </>
                               }
                             />
                           )}

@@ -985,3 +985,7 @@
   font-weight: 600;
   color: #e58f6e;
 }
+/* The case tabs of a failed submit sit under the head, as on Python problems. */
+.iv-cases .iv-case-tabs {
+  margin: 10px 12px 0;
+}
