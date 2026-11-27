@@ -433,6 +433,11 @@ def execute(case_id, sql, grade=False, engine_name="duckdb"):
             }
             if getattr(session, "stdout", ""):
                 result["stdout"] = session.stdout
+            if not grading and grade is False and case.get("gradable", True):
+                # Run (2026-11-27), as LeetCode's: the example case is checked too, no more.
+                result["sample_passed"] = not truncated and matches(
+                    columns, rows, case["expected"], case["ordered"]
+                )
             if grading:
                 correct = not truncated and matches(
                     columns, rows, case["expected"], case["ordered"]

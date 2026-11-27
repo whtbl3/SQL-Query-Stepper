@@ -1104,8 +1104,12 @@ function InterviewWorkspace({
   const testsTotal = hiddenTests.length + 1;
   const testsPassed = (result?.sample_passed ? 1 : 0) + hiddenTests.filter((t) => t.passed).length;
   // Every case once a submit fails: the visible data set first, then the hidden ones.
+  // Run checks the example case, as LeetCode's Run: the same case view as a submit.
+  const ranExample = Boolean(
+    current && result && !result.graded && result.sample_passed !== undefined,
+  );
   const caseList: HiddenCase[] =
-    verdict === "incorrect" && result
+    (verdict === "incorrect" || ranExample) && result
       ? [
           {
             name: "sample",
@@ -1120,7 +1124,7 @@ function InterviewWorkspace({
             columns: result.columns,
             rows: result.rows,
           },
-          ...hiddenTests,
+          ...(ranExample ? [] : hiddenTests),
         ]
       : [];
   const showCases = caseList.length > 0 && !wholeResult;
@@ -1424,6 +1428,14 @@ function InterviewWorkspace({
                         />
                       )}
                       <div className="exercise-toolbar">
+                        {ranExample && !verdict && (
+                          <Verdict
+                            className="iv-verdict"
+                            status={result?.sample_passed ? "correct" : "incorrect"}
+                            label={result?.sample_passed ? "Passed" : "Not quite"}
+                            detail={`${result?.sample_passed ? 1 : 0}/1 example case passed`}
+                          />
+                        )}
                         {verdict && (
                           <Verdict
                             key={attempt}

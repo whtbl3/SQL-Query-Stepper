@@ -135,7 +135,10 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await expect(page.locator(".iv-language")).toHaveCount(0);
   await page.reload();
   await expect(editor).toHaveText(sql);
+  // Run checks the example case, as LeetCode's Run; the whole result is one click away.
   await page.getByRole("button", { name: "Run SQL", exact: true }).click();
+  await expect(page.locator(".iv-cases .result-count")).toHaveText("1/1 passed");
+  await page.getByRole("button", { name: "Your result", exact: true }).click();
   await expect(page.locator('.iv-unit [data-result-side="actual"] tbody tr')).toHaveCount(1);
   await page
     .getByRole("link", { name: /Library/ })
