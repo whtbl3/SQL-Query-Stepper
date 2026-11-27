@@ -1030,3 +1030,14 @@
   color: var(--color-muted);
   font-family: var(--font-body);
 }
+/* A hidden test: only its name and the verdict (2026-11-27). */
+.iv-hidden-note {
+  margin: 0;
+  color: var(--color-text-2);
+  font: 13px / 1.55 var(--font-body);
+}
+.iv-hidden-pass {
+  margin: 0;
+  color: var(--color-success, #3f9c84);
+  font: 500 13px / 1.5 var(--font-body);
+}

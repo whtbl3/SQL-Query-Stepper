@@ -371,16 +371,15 @@ def test_sets(case):
 
 
 def hidden_results(case, compiled, engine, session):
-    """Each hidden data set of a case: its name, whether the query's output matches, and
-    (a local study copy only) its input, output and expected rows so a miss can be read."""
+    """Each hidden data set of a case: its name (what it tries: "empty table") and whether the
+    query's output matches. Its data, the output and the expected rows stay on the server
+    (2026-11-27, owner: hidden tests are for the learner to think out)."""
     results = []
     for test in test_sets(case):
-        found = {"name": test["name"], "tables": test["tables"], "expected": test["expected"]}
+        found = {"name": test["name"]}
         try:
             columns, rows, truncated = session.run(test["tables"], compiled)
             found.update(
-                columns=columns,
-                rows=rows,
                 passed=not truncated and matches(columns, rows, test["expected"], case["ordered"]),
             )
         except HTTPException as error:

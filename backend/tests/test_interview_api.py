@@ -209,10 +209,11 @@ def test_practice_cases_grade_hidden_tests_and_keep_them_private(tmp_path, monke
     right = execute("sp-window-01", case["solution"], grade=True)
     assert right["verdict"] == "correct" and right["sample_passed"]
     assert [(t["name"], t["passed"]) for t in right["hidden"]] == [("ties", True)]
-    # Passes the visible rows but not the tie: the hidden test catches it, and shows its rows.
+    # Passes the visible rows but not the tie: the hidden test catches it and says only its
+    # name; its data, output and expected rows stay on the server (2026-11-27).
     wrong = execute("sp-window-01", "SELECT player FROM scores ORDER BY score DESC", grade=True)
     assert wrong["verdict"] == "incorrect" and wrong["sample_passed"]
-    assert wrong["hidden"][0]["passed"] is False and wrong["hidden"][0]["rows"] == [["B"], ["A"]]
+    assert wrong["hidden"][0] == {"name": "ties", "passed": False}
     # A miss on the sample still runs every hidden data set.
     miss = execute("sp-window-01", "SELECT player FROM scores ORDER BY player DESC", grade=True)
     assert miss["sample_passed"] is False and len(miss["hidden"]) == 1

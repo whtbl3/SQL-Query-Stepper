@@ -90,6 +90,27 @@ def test_grade_and_solution_over_http():
     broken = call(
         "POST", "/api/python-interviews/run", {"id": "pyi-two-sum", "code": "def f(:\n"}
     ).json()
+    # A failed hidden case says only that it failed: no input, output or expected.
+    hidden = call(
+        "POST",
+        "/api/python-interviews/grade",
+        {
+            "id": "pyi-two-sum",
+            "code": (
+                "def two_sum(nums, target):\n"
+                "    if len(nums) > 4:\n"
+                "        return []\n"
+                "    for i in range(len(nums)):\n"
+                "        for j in range(i + 1, len(nums)):\n"
+                "            if nums[i] + nums[j] == target:\n"
+                "                return [i, j]\n"
+            ),
+        },
+    ).json()
+    assert hidden["cases"][-1] == {"case": 4, "shown": False, "passed": False}
+    for report in hidden["cases"]:
+        if not report["shown"]:
+            assert set(report) <= {"case", "shown", "passed", "error"}
     assert broken["verdict"] == "Runtime Error" and "SyntaxError" in broken["cases"][0]["error"]
     answer = call("POST", "/api/python-interviews/solution", {"id": "pyi-two-sum"})
     assert answer.status_code == 200 and "def two_sum" in answer.json()["code"]

@@ -107,8 +107,9 @@ interface HiddenCase {
   name: string;
   passed: boolean;
   error?: string;
-  tables: Record<string, Table>;
-  expected: { columns: string[]; rows: QueryResult["rows"] };
+  /** Only the example case carries its data; a hidden one says its name (what it tries). */
+  tables?: Record<string, Table>;
+  expected?: { columns: string[]; rows: QueryResult["rows"] };
   columns?: string[];
   rows?: QueryResult["rows"];
 }
@@ -239,7 +240,13 @@ function caseWhy(
     ? `${wrong} ${wrong === 1 ? "row differs" : "rows differ"} (the order counts).`
     : `${wrong} ${wrong === 1 ? "row differs" : "rows differ"}.`;
 }
-function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
+function CaseDetail({
+  test,
+  ordered,
+}: {
+  test: HiddenCase & Required<Pick<HiddenCase, "tables" | "expected">>;
+  ordered: boolean;
+}) {
   const output = { columns: test.columns ?? [], rows: test.rows ?? [] };
   const miss = test.error ? null : missRows(output, test.expected, ordered);
   const lower = (columns: string[]) => columns.map((c) => c.toLowerCase());
@@ -340,11 +347,35 @@ function CaseResults({
               <span className="pyf-case-mark" aria-hidden="true">
                 <PracticeStatusIcon state={test.passed ? "correct" : "incorrect"} />
               </span>
-              Case {index + 1}
+              {test.tables ? `Case ${index + 1}` : `Hidden ${index}`}
             </button>
           ))}
         </div>
-        {shown && <CaseDetail test={shown} ordered={ordered} />}
+        {shown?.tables && shown.expected ? (
+          <CaseDetail
+            test={{ ...shown, tables: shown.tables, expected: shown.expected }}
+            ordered={ordered}
+          />
+        ) : shown ? (
+          // A hidden test: what it tries, never its data (2026-11-27).
+          <div className="iv-case">
+            <p className={shown.passed ? "iv-hidden-pass" : "iv-case-why"}>
+              Hidden test “{shown.name}” {shown.passed ? "passed." : "failed."}
+            </p>
+            {shown.error && (
+              <div className="iv-query-error" role="alert">
+                <strong>Query error</strong>
+                <p>{shown.error}</p>
+              </div>
+            )}
+            {!shown.passed && (
+              <p className="iv-hidden-note">
+                Its data stays hidden, as in an interview: think about what “{shown.name}” means for
+                your query, then submit again.
+              </p>
+            )}
+          </div>
+        ) : null}
       </section>
     </div>
   );
@@ -1049,6 +1080,7 @@ function InterviewWorkspace({
     controller.current = abort;
     const submitted = sql;
     setBusy(true);
+    setSubmitting(grade);
     setError(null);
     try {
       const value = await json<RunResult>(`/api/interviews/${exercise.id}/run`, {
@@ -1090,6 +1122,8 @@ function InterviewWorkspace({
     }
   }
   const [stepsOpen, setStepsOpen] = useState(false);
+  // Which button is working: only that one says so (2026-11-27).
+  const [submitting, setSubmitting] = useState(false);
   // After a failed submit the test cases show; "Your result" opens the whole output.
   const [wholeResult, setWholeResult] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new result shows its cases again.
@@ -1455,7 +1489,7 @@ function InterviewWorkspace({
                               disabled={busy || !runnable}
                               onClick={() => void run()}
                             >
-                              {busy ? "Running…" : python ? "Run" : "Run SQL"}
+                              {busy && !submitting ? "Running…" : python ? "Run" : "Run SQL"}
                             </button>
                             {gradable && (
                               <button
@@ -1464,7 +1498,7 @@ function InterviewWorkspace({
                                 disabled={busy}
                                 onClick={() => void run(true)}
                               >
-                                {busy ? "Submitting…" : "Submit"}
+                                {busy && submitting ? "Submitting…" : "Submit"}
                               </button>
                             )}
                           </>

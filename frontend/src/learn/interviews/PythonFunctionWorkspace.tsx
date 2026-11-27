@@ -93,6 +93,7 @@ function ResultView({ result }: { result: FunctionResult }) {
   const firstFailed = result.cases.findIndex((report) => !report.passed);
   const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
   const shown = result.cases[at];
+  const shownCount = result.cases.filter((report) => report.shown).length;
   const ok = result.status === "correct";
   return (
     <div className="pyf-result">
@@ -114,13 +115,24 @@ function ResultView({ result }: { result: FunctionResult }) {
                   <span className="pyf-case-mark" aria-hidden="true">
                     <PracticeStatusIcon state={report.passed ? "correct" : "incorrect"} />
                   </span>
-                  Case {report.case}
-                  {!report.shown && " (hidden)"}
+                  {report.shown ? `Case ${report.case}` : `Hidden ${report.case - shownCount}`}
                 </button>
               ) : null,
             )}
           </div>
-          {shown && (shown.shown || !shown.passed) && <CaseView report={shown} />}
+          {shown &&
+            (shown.shown ? (
+              <CaseView report={shown} />
+            ) : (
+              <div className="pyf-case">
+                {shown.error && <pre className="pyf-error">{shown.error}</pre>}
+                <p className="iv-hidden-note">
+                  This hidden test failed. Its input stays hidden, as in an interview: think of the
+                  cases the examples do not show (empty input, one element, duplicates, negative
+                  numbers, a large input) and check your function against them.
+                </p>
+              </div>
+            ))}
         </>
       )}
     </div>

@@ -143,7 +143,8 @@ def run_function(problem_id: str, code: str, submit: bool = False) -> dict:
         call, stderr = python_driver.report(ran.stderr)
         passed = ran.status == "ok" and same_output(ran.stdout, case.expected_stdout, entry)
         report: dict = {"case": number + 1, "shown": number < SHOWN, "passed": passed}
-        if not passed or number < SHOWN:
+        # A hidden case says only that it failed and how (2026-11-27): its input stays hidden.
+        if number < SHOWN:
             report.update(
                 args=dict(zip(params, call["args"], strict=False)) if call else None,
                 output=call["result"] if call else None,
