@@ -6,6 +6,7 @@ import json
 import httpx
 import pytest
 
+from sqlstepper import auth
 from sqlstepper.app import app
 from sqlstepper.content_system import load_content
 from sqlstepper.quiz_grading import (
@@ -186,7 +187,9 @@ def request(payload):
         ticker = asyncio.create_task(heartbeat())
         try:
             async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=app), base_url="http://test"
+                transport=httpx.ASGITransport(app=app),
+                base_url="http://test",
+                cookies={auth.COOKIE: auth.open_session("admin")},
             ) as client:
                 return await asyncio.wait_for(
                     client.post("/api/content/quiz/grade", json=payload), timeout=10

@@ -15,19 +15,49 @@ const virtualId = "virtual:chalkline-content";
 const bodyPrefix = `${virtualId}/lesson/`;
 const inlineBodies = Boolean(process.env.VITEST);
 
+/** Whether a lesson is Premium (spec 063), by content/access.yaml's course levels. */
+export function isPremium(rules, course, lesson) {
+  const levels = rules?.courses?.[course];
+  return levels === "all" || (Array.isArray(levels) && levels.includes(lesson.level_id));
+}
+
+/** A Premium lesson keeps its title and the ids of its activities, nothing they say: the
+ *  text, exercises and quizzes come from the API to an account with Premium (spec 063). */
+function leaveOut(lesson) {
+  const stub = (items) => (items ?? []).map((item) => ({ id: item.id }));
+  lesson.premium = true;
+  lesson.blocks = [];
+  lesson.exercises = stub(lesson.exercises);
+  lesson.quizzes = stub(lesson.quizzes);
+  if (lesson.en) {
+    lesson.en.blocks = [];
+    lesson.en.exercises = stub(lesson.en.exercises);
+    lesson.en.quizzes = stub(lesson.en.quizzes);
+  }
+}
+
 /** The index module: every lesson without its body, and a loader for each body. */
-export function splitContent(compiled, compiledPython = null) {
+export function splitContent(compiled, compiledPython = null, rules = null) {
   const index = JSON.parse(compiled);
   // The Python course (spec 061) rides in the same module: its index beside SQL's, its
   // lesson bodies loaded the same way.
   index.python = compiledPython ? JSON.parse(compiledPython) : null;
   const bodies = {};
+  const courses = [
+    ["sql", index.lessons],
+    ["python", index.python?.lessons ?? []],
+  ];
   if (!inlineBodies)
-    for (const lesson of [...index.lessons, ...(index.python?.lessons ?? [])]) {
-      bodies[lesson.id] = { blocks: lesson.blocks, en: lesson.en ? lesson.en.blocks : null };
-      lesson.blocks = [];
-      if (lesson.en) lesson.en.blocks = [];
-    }
+    for (const [course, lessons] of courses)
+      for (const lesson of lessons) {
+        if (isPremium(rules, course, lesson)) {
+          leaveOut(lesson);
+          continue;
+        }
+        bodies[lesson.id] = { blocks: lesson.blocks, en: lesson.en ? lesson.en.blocks : null };
+        lesson.blocks = [];
+        if (lesson.en) lesson.en.blocks = [];
+      }
   const loaders = Object.keys(bodies)
     .map((id) => `${JSON.stringify(id)}: () => import(${JSON.stringify(bodyPrefix + id)})`)
     .join(",\n");
@@ -85,15 +115,19 @@ export function assertPublicSource(source, path) {
     if (source.includes(token)) throw new Error(`Private answer leakage in ${path}: ${token}`);
 }
 export const compilePython = () => compileContent(false, "sqlstepper.python_content");
+/** content/access.yaml as the backend reads it (spec 063). */
+export const compileAccess = () => compileContent(false, "sqlstepper.access");
 export function contentPlugin() {
   let compiled = "";
   let compiledPython = "";
+  let compiledAccess = "";
   let split = null;
   const current = async () => {
     if (!split)
       split = splitContent(
         compiled || (await compileContent()),
         compiledPython || (await compilePython()),
+        JSON.parse(compiledAccess || (await compileAccess())),
       );
     return split;
   };
@@ -103,6 +137,7 @@ export function contentPlugin() {
     async buildStart() {
       compiled = await compileContent();
       compiledPython = await compilePython();
+      compiledAccess = await compileAccess();
       split = null;
     },
     resolveId(source, importer) {
@@ -184,6 +219,7 @@ export function contentPlugin() {
           try {
             compiled = await compileContent();
             compiledPython = await compilePython();
+            compiledAccess = await compileAccess();
             split = null;
             for (const [id, module] of server.moduleGraph.idToModuleMap)
               if (id.startsWith(`\0${virtualId}`)) server.moduleGraph.invalidateModule(module);

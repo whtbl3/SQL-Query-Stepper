@@ -1,6 +1,7 @@
 """The interview engines (2026-11-26): one set of expected rows, graded on any engine."""
 
 import datetime as dt
+import json
 
 import pytest
 from fastapi import HTTPException
@@ -10,6 +11,17 @@ from sqlstepper.interview_api import catalog, execute
 from sqlstepper.interview_engines import ENGINES, cell, matches, value_key
 
 CASE = {"id": "t", "tables": ["orders"], "source": "sql-practice"}
+
+
+class _Request:
+    """A request from no one signed in, with Premium checks off (spec 063 tests its own)."""
+
+    cookies: dict = {}
+    headers: dict = {}
+    client = None
+
+
+SHARED = _Request()
 
 
 def test_values_from_different_engines_compare_equal():
@@ -214,7 +226,8 @@ def test_the_leetcode_shape_a_function_named_after_the_problem(sandbox, engine, 
     """The tables come in as arguments: by name (orders) or, failing that, in order (table)."""
     from sqlstepper.interview_api import list_cases
 
-    listed = next(case for case in list_cases()["cases"] if case["id"] == "paid-revenue")
+    cases = json.loads(list_cases(SHARED).body)["cases"]
+    listed = next(case for case in cases if case["id"] == "paid-revenue")
     assert listed["entry"] == "revenue_from_paid_orders"
     assert execute("paid-revenue", code, grade=True, engine_name=engine)["verdict"] == "correct"
 
@@ -280,7 +293,7 @@ PAID = (
 def test_the_menu_offers_sqlite_instead_of_duckdb():
     from sqlstepper.interview_api import list_cases
 
-    names = [engine["name"] for engine in list_cases()["engines"]]
+    names = [engine["name"] for engine in json.loads(list_cases(SHARED).body)["engines"]]
     assert names[:2] == ["postgres", "sqlite"] and "duckdb" not in names
 
 

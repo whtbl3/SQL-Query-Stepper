@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && npm run check:premium",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "check:premium": "cd ../backend && .venv/bin/python -m sqlstepper.access --check-dist ../frontend/dist"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

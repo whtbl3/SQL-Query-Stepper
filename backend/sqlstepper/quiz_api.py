@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from sqlstepper import access, premium_api
 from sqlstepper.content_system import load_content
 from sqlstepper.pg_api import published_content
 from sqlstepper.pg_runner import RunnerError
@@ -28,6 +29,17 @@ class GradeIn(BaseModel):
     lang: Literal["vi", "en"] = "vi"
 
 
+def _locked(request: Request, index, lesson_id: str, course: str) -> JSONResponse | None:
+    """A Premium level's quizzes are graded only with Premium (spec 063)."""
+    lesson = next((item for item in index.get("lessons", []) if item.get("id") == lesson_id), None)
+    level = lesson.get("level_id") if lesson else None
+    if access.lesson_is_premium(lesson_id, course, level) and not premium_api.allowed(request):
+        return JSONResponse(
+            premium_api.NEEDS, status_code=402, headers={"Cache-Control": "no-store"}
+        )
+    return None
+
+
 @router.post("/api/content/quiz/grade")
 async def grade(request: Request):
     raw = bytearray()
@@ -43,6 +55,8 @@ async def grade(request: Request):
         if body.lesson_id.startswith("python-") and not body.preview:
             # The Python course (spec 061): its own lessons and keys, the same grading.
             index = published_python()
+            if refused := _locked(request, index, body.lesson_id, "python"):
+                return refused
             result = grade_quiz(
                 index,
                 quiz_keys(index, load_python_keys()),
@@ -59,6 +73,8 @@ async def grade(request: Request):
             index, _warnings = load_content(include_drafts=True)
         else:
             index = published_content()
+        if refused := _locked(request, index, body.lesson_id, "sql"):
+            return refused
         result = grade_quiz(
             index,
             load_keys(),

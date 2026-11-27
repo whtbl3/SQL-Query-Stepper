@@ -8,7 +8,7 @@ import sys
 import httpx
 import pytest
 
-from sqlstepper import python_interviews, python_runner
+from sqlstepper import auth, python_interviews, python_runner
 from sqlstepper.app import app
 
 
@@ -24,7 +24,11 @@ def local_sandbox(monkeypatch):
 def call(method, url, body=None):
     async def go():
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://test",
+            cookies={auth.COOKIE: auth.open_session("admin")},
+        ) as client:
             return await client.request(method, url, json=body)
 
     return asyncio.run(go())

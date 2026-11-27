@@ -1,0 +1,45 @@
+# What is Premium (spec 063). The owner edits this list; everything not named here is Free.
+# Checked by the server (backend/sqlstepper/access.py) and by the build, which leaves the
+# text of Premium lessons and exercises out of the site's files.
+schema_version: 1
+
+# Course levels that are Premium. A lesson belongs to its level (basic-07, intermediate-03…).
+courses:
+  sql: [intermediate, advanced]
+  python: all
+
+# Every data modeling exercise.
+modeling: all
+
+# Every Python interview problem.
+python_interviews: all
+
+# Code suggestions in the interview workspace (tables, columns, pandas and PySpark API).
+interview_suggestions: true
+
+# SQL interview problems: the advanced and the popular ones (2026-11-26: "bài nào phổ biến
+# hay mức độ nâng cao thì premium").
+interviews:
+  hard: true
+  medium_topics:
+    - Window functions
+    - Top-N
+    - Cohort retention
+    - Churn
+    - Islands
+    - Gaps
+    - Sessions
+    - Funnel
+    - RFM
+    - LTV
+    - Median
+    - FIFO
+    - Intervals
+    - Recursive CTE
+    - Graph
+    - Dynamic programming
+  # Copied from DataLemur: never Premium (2026-11-26); rewritten before payments (spec 064).
+  never_sources: [datalemur]
+  # Exceptions by problem id.
+  premium_ids: []
+  free_ids: []

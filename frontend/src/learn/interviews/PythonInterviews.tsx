@@ -3,6 +3,7 @@ import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { PythonExerciseRenderer } from "../../content/PythonExercise";
 import type { PythonGrade, PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
+import { PremiumGate } from "../premium/Premium";
 import "../../content/practice-editor.css";
 import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
@@ -23,6 +24,8 @@ export interface PythonProblem {
   difficulty: Level;
   minutes: number;
   exercise: PythonExercise;
+  /** Premium (spec 063); without Premium a problem comes as its name only. */
+  locked?: boolean;
 }
 
 export const isPythonProblem = (id: string) => id.startsWith("pyi-");
@@ -252,7 +255,9 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
                       <span className={`exercise-tag level-${p.difficulty.toLowerCase()}`}>
                         {p.difficulty}
                       </span>
-                      <span className="iv-duration">{p.minutes} min</span>
+                      <span className="iv-duration">
+                        {p.locked ? <span className="pm-lock">Premium</span> : `${p.minutes} min`}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -289,6 +294,18 @@ export function PythonInterviewProblem({ id }: { id: string }) {
       <main className="ui page iv-page">
         <h1>Problem not found.</h1>
         <a href={library}>Library</a>
+      </main>
+    );
+  if (problem.locked)
+    return (
+      <main className="ui page iv-page">
+        <nav className="crumbs" aria-label="Library">
+          <a href={library}>Interviews</a>
+          <span aria-hidden="true">/</span>
+          <span>{problem.topic}</span>
+        </nav>
+        <h1>{problem.title}</h1>
+        <PremiumGate what="problem" />
       </main>
     );
   const next = list[at + 1];

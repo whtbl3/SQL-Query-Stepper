@@ -4,13 +4,18 @@ import asyncio
 
 import httpx
 
+from sqlstepper import auth
 from sqlstepper.app import app
 
 
 def post(body):
     async def call():
         transport = httpx.ASGITransport(app=app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://test",
+            cookies={auth.COOKIE: auth.open_session("admin")},
+        ) as client:
             return await client.post("/api/python/solution", json=body)
 
     return asyncio.run(call())

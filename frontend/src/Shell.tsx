@@ -36,6 +36,9 @@ const DraftPreview = lazy(() =>
   import("./content/DraftPreview").then((m) => ({ default: m.DraftPreview })),
 );
 const UnitPage = lazy(() => import("./learn/UnitPage").then((m) => ({ default: m.UnitPage })));
+const PricingPage = lazy(() =>
+  import("./learn/premium/Premium").then((m) => ({ default: m.PricingPage })),
+);
 const InterviewPage = lazy(() =>
   import("./learn/interviews/InterviewPage").then((m) => ({ default: m.InterviewPage })),
 );
@@ -152,6 +155,11 @@ export function Shell() {
           ) : (
             <PracticePage area={route.area} />
           ))}
+        {route.name === "pricing" && (
+          <Suspense fallback={<main className="ui page" aria-busy="true" />}>
+            <PricingPage />
+          </Suspense>
+        )}
         {route.name === "draft-preview" && (
           <Suspense fallback={<main className="ui page" aria-busy="true" />}>
             <DraftPreview lessonId={route.lesson} routeStep={route.step} />

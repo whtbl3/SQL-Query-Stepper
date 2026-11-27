@@ -16,11 +16,18 @@ import { hrefOf } from "./router";
 // The resize bar between the brief and the diagram is styled with the lessons' one; a
 // lesson's CSS loads only with a lesson, so the page brings it itself.
 import "../content/practice-editor.css";
+import { PremiumGate } from "./premium/Premium";
 import "./practice.css";
 
-/** Each exercise is its own chunk, loaded when its page opens (spec 052). */
-const files = import.meta.glob<Exercise>("./modeling/*.json", { import: "default" });
-const load = (slug: string) => files[`./modeling/${slug}.json`]?.();
+/** Each exercise comes from the API when its page opens: modeling is Premium (spec 063), so
+ *  the build carries none of it. 402: the viewer has no Premium; 404: no such exercise. */
+const load = async (slug: string): Promise<Exercise | "premium" | null> => {
+  const response = await fetch(`/api/premium/modeling/${encodeURIComponent(slug)}`, {
+    credentials: "same-origin",
+  });
+  if (response.status === 402) return "premium";
+  return response.ok ? ((await response.json()) as Exercise) : null;
+};
 
 const LEVEL_NAMES: Record<string, string> = { Easy: "Easy", Medium: "Medium", Hard: "Hard" };
 const library = hrefOf({ name: "practice", area: "modeling" });
@@ -28,27 +35,31 @@ const library = hrefOf({ name: "practice", area: "modeling" });
 /** A Data Modeling exercise on a page of its own: the brief on the left, the schema
  *  draft and its check on the right (spec 052). */
 export function ModelingExercise({ slug }: { slug: string }) {
-  const [exercise, setExercise] = useState<Exercise | null | undefined>(undefined);
+  const [exercise, setExercise] = useState<Exercise | "premium" | null | undefined>(undefined);
   // The same choice as the lessons' VI | EN (spec 060).
   const [lang, pick] = useContentLang();
   useEffect(() => {
     let live = true;
-    const pending = load(slug);
-    if (!pending) {
-      setExercise(null);
-      return;
-    }
-    pending.then((ex) => live && setExercise(ex)).catch(() => live && setExercise(null));
+    load(slug)
+      .then((ex) => live && setExercise(ex))
+      .catch(() => live && setExercise(null));
     return () => {
       live = false;
     };
   }, [slug]);
   useEffect(() => {
-    if (exercise)
+    if (exercise && exercise !== "premium")
       document.title = `${(lang === "en" && exercise.en?.title) || exercise.title}, Data modeling, Chalkline`;
   }, [exercise, lang]);
 
   if (exercise === undefined) return <main className="ui page modeling-page" aria-busy="true" />;
+  if (exercise === "premium") {
+    return (
+      <main className="ui page modeling-page">
+        <PremiumGate what="exercise" />
+      </main>
+    );
+  }
   if (exercise === null) {
     return (
       <main className="ui page modeling-page">

@@ -23,6 +23,7 @@ import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { SqlCode } from "../SqlCode";
 import { PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
+import { PremiumGate } from "../premium/Premium";
 import { hrefOf } from "../router";
 import { type Brief, BriefView } from "./Brief";
 import { type EngineInfo, EnginePicker } from "./EnginePicker";
@@ -62,6 +63,9 @@ interface Case {
   reference_engine?: string;
   /** The function a pandas or PySpark answer defines. */
   entry?: string;
+  /** Premium (spec 063); locked when the viewer has no Premium: only its name comes. */
+  premium?: boolean;
+  locked?: boolean;
   /** Column types per engine where they differ from the listed (DuckDB) ones. */
   engine_types?: Record<string, Record<string, string[]>>;
   hint_blocks?: MarkdownNode[][];
@@ -79,6 +83,8 @@ interface Catalog {
   tables: Record<string, Table>;
   /** What a problem can be answered with (2026-11-26); every one is graded the same. */
   engines?: EngineInfo[];
+  /** Code suggestions in the workspace (Premium, spec 063). */
+  suggestions?: boolean;
 }
 interface Solution {
   sql: string;
@@ -350,6 +356,8 @@ const ENGLISH = {
 };
 const COPY = { vi: ENGLISH, en: ENGLISH };
 
+/** Whether the note "suggestions come with Premium" was dismissed (spec 063: said once). */
+const SUGGEST_NOTE_KEY = "chalkline.interviews.suggest-note";
 /** Engines whose answer is Python, not SQL. */
 const PYTHON_ENGINES = new Set(["pandas", "pyspark"]);
 /** What a dataframe answer starts from, as on LeetCode: a function named after the problem
@@ -447,6 +455,19 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
       </main>
     );
   const selected = caseId ? catalog.cases.find((item) => item.id === caseId) : null;
+  // A Premium problem the viewer cannot open (spec 063): its name, then the gate.
+  if (caseId && selected?.locked)
+    return (
+      <main className="ui page">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <a href={hrefOf({ name: "practice", area: "interviews" })}>{copy.crumb}</a>
+          <span aria-hidden="true">/</span>
+          <span>{selected.topic}</span>
+        </nav>
+        <h1>{selected.title[lang]}</h1>
+        <PremiumGate what="problem" />
+      </main>
+    );
   if (caseId)
     return selected ? (
       <InterviewWorkspace
@@ -477,7 +498,7 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
     (item) =>
       (!difficulty || item.difficulty === difficulty) &&
       fold(
-        [item.title.vi, item.title.en, item.prompt[lang], item.topic, item.pattern ?? ""].join(" "),
+        [item.title.vi, item.title.en, item.prompt?.[lang] ?? "", item.topic, item.pattern ?? ""].join(" "),
       ).includes(needle),
   );
   // Sections by tag, in the order the tags first appear in the catalogue.
@@ -585,7 +606,15 @@ export function InterviewPage({ caseId }: { caseId?: string }) {
                     <span className={`exercise-tag level-${item.difficulty.toLowerCase()}`}>
                       {copy.levels[item.difficulty]}
                     </span>
-                    <span className="iv-duration">{item.minutes} min</span>
+                    <span className="iv-duration">
+                      {item.locked ? (
+                        <span className="pm-lock" title="Premium">
+                          Premium
+                        </span>
+                      ) : (
+                        `${item.minutes} min`
+                      )}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -798,6 +827,7 @@ function InterviewWorkspace({
   latest.current = sql;
   const [result, setResult] = useState<(RunResult & { sql: string; graded: boolean }) | null>(null);
   const [edited, setEdited] = useState(false);
+  const [suggestNoted, setSuggestNoted] = useState(() => stored(SUGGEST_NOTE_KEY, "") === "1");
   const [busy, setBusy] = useState(false);
   // Each submission lands afresh, even when it gives the same verdict as the last.
   const [attempt, setAttempt] = useState(0);
@@ -1204,6 +1234,22 @@ function InterviewWorkspace({
                       className="exercise-editor"
                       aria-label={`${python ? "Python" : "SQL"} editor: ${exercise.title[lang]}`}
                     >
+                      {catalog.suggestions === false && !suggestNoted && (
+                        <p className="iv-suggest-note">
+                          Code suggestions come with{" "}
+                          <a href={hrefOf({ name: "pricing" })}>Premium</a>.
+                          <button
+                            type="button"
+                            aria-label="Dismiss"
+                            onClick={() => {
+                              save(SUGGEST_NOTE_KEY, "1");
+                              setSuggestNoted(true);
+                            }}
+                          >
+                            ×
+                          </button>
+                        </p>
+                      )}
                       {python ? (
                         <div className="iv-python-editor">
                           <PythonEditor
@@ -1211,7 +1257,7 @@ function InterviewWorkspace({
                             value={sql}
                             onChange={edit}
                             onRun={() => void run()}
-                            completions={completions}
+                            completions={catalog.suggestions === false ? undefined : completions}
                             label={`Python answer: ${exercise.title[lang]}`}
                           />
                         </div>
@@ -1221,7 +1267,7 @@ function InterviewWorkspace({
                           value={sql}
                           onChange={edit}
                           onRun={() => void run()}
-                          schema={schema}
+                          schema={catalog.suggestions === false ? undefined : schema}
                           formatToolbarRef={toolbar}
                           errorLine={error?.line ?? null}
                         />

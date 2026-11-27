@@ -31,7 +31,9 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
   await expect(cards.first()).toContainText("E-Commerce Star Schema");
 
-  // Spec 052: an exercise has a page of its own, its brief beside its schema draft.
+  // Spec 052: an exercise has a page of its own, its brief beside its schema draft. Modeling
+  // is Premium (spec 063): the shared account, which always has it, opens it.
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await cards.first().click();
   await expect(page).toHaveURL(/#\/practice\/modeling\/ecommerce-star$/);
   // The brief and its title are in English unless VI is picked.
@@ -154,6 +156,8 @@ test("Interview: a missing problem and the small-screen layout", async ({ page }
 test("A modeling exercise opened directly shows its brief beside the diagram", async ({ page }) => {
   // Regression (2026-11-13): opened without a lesson first, the page lacked the lessons' CSS
   // for the resize bar, which then took the brief's column and left the brief 8px wide.
+  // Modeling is Premium (spec 063): the shared account has it.
+  await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await page.goto("/#/practice/modeling/ecommerce-star");
   const brief = page.locator(".mw-brief");
   await expect(brief).toContainText("star schema");

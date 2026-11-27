@@ -95,6 +95,39 @@ def _connect() -> sqlite3.Connection:
                   data TEXT NOT NULL,
                   updated_at INTEGER NOT NULL
                 );
+                -- Spec 063: Premium periods, gift codes (hashed), what was redeemed, failures.
+                CREATE TABLE IF NOT EXISTS premium_periods (
+                  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                  ends_at INTEGER NOT NULL,
+                  updated_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS premium_codes (
+                  code_hash TEXT PRIMARY KEY,
+                  hint TEXT NOT NULL,
+                  months INTEGER NOT NULL,
+                  max_uses INTEGER NOT NULL,
+                  uses INTEGER NOT NULL DEFAULT 0,
+                  expires_at INTEGER,
+                  disabled INTEGER NOT NULL DEFAULT 0,
+                  note TEXT,
+                  created_at INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS premium_redemptions (
+                  id INTEGER PRIMARY KEY,
+                  code_hash TEXT,
+                  user_id INTEGER NOT NULL,
+                  months INTEGER NOT NULL,
+                  ends_at INTEGER NOT NULL,
+                  at INTEGER NOT NULL,
+                  note TEXT
+                );
+                CREATE INDEX IF NOT EXISTS premium_redemptions_code
+                  ON premium_redemptions (code_hash, user_id);
+                CREATE TABLE IF NOT EXISTS premium_failures (
+                  key TEXT NOT NULL,
+                  at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS premium_failures_key ON premium_failures (key, at);
                 """
             )
             _ready.add(path)

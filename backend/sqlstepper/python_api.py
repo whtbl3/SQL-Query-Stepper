@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from sqlstepper import python_interviews
+from sqlstepper import access, premium_api, python_interviews
 from sqlstepper.python_grading import (
     grade_program,
     load_python_keys,
@@ -76,6 +76,21 @@ async def _queued(work, *args):
     return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
 
+def _locked_lesson(request: Request, index, lesson_id: str) -> JSONResponse | None:
+    """The Python course is Premium (spec 063): its grading and answers need Premium."""
+    lesson = next((item for item in index.get("lessons", []) if item.get("id") == lesson_id), None)
+    level = lesson.get("level_id") if lesson else None
+    if access.level_is_premium("python", level) and not premium_api.allowed(request):
+        return JSONResponse(premium_api.NEEDS, status_code=402)
+    return None
+
+
+def _locked_interview(request: Request, problem_id: str) -> JSONResponse | None:
+    if access.python_interview_is_premium(problem_id) and not premium_api.allowed(request):
+        return JSONResponse(premium_api.NEEDS, status_code=402)
+    return None
+
+
 @router.post("/api/python/grade")
 async def grade(request: Request):
     raw = await _body(request)
@@ -89,6 +104,8 @@ async def grade(request: Request):
         return _error(GradingError("INVALID_REQUEST", "The grading request is not valid."))
     except GradingError as caught:
         return _error(caught)
+    if refused := _locked_lesson(request, index, body.lesson_id):
+        return refused
     return await _queued(
         grade_program, index, keys, body.lesson_id, body.exercise_id, body.code, body.lang
     )
@@ -106,12 +123,25 @@ class InterviewSolutionIn(BaseModel):
 
 
 @router.get("/api/python-interviews")
-def interview_catalog():
-    """The Python interview problems: briefs, starters, hints and the public example only."""
+def interview_catalog(request: Request):
+    """The Python interview problems: briefs, starters, hints and the public example only;
+    without Premium, a locked problem's name and level only (spec 063)."""
     try:
-        return JSONResponse(python_interviews.catalog())
+        data = python_interviews.catalog()
     except GradingError as caught:
         return _error(caught)
+    if not premium_api.allowed(request):
+        keep = ("id", "title", "topic", "pattern", "difficulty", "minutes")
+        data = {
+            **data,
+            "problems": [
+                {key: item[key] for key in keep if key in item} | {"premium": True, "locked": True}
+                if access.python_interview_is_premium(item["id"])
+                else item
+                for item in data["problems"]
+            ],
+        }
+    return JSONResponse(data, headers={"Cache-Control": "private, no-store"})
 
 
 @router.post("/api/python-interviews/grade")
@@ -123,6 +153,8 @@ async def interview_grade(request: Request):
         body = InterviewGradeIn.model_validate_json(raw)
     except ValidationError:
         return _error(GradingError("INVALID_REQUEST", "The grading request is not valid."))
+    if refused := _locked_interview(request, body.id):
+        return refused
     return await _queued(python_interviews.grade, body.id, body.code)
 
 
@@ -133,6 +165,8 @@ async def interview_solution(request: Request):
         return _error(GradingError("INVALID_REQUEST", "The request is too large.", 413))
     try:
         body = InterviewSolutionIn.model_validate_json(raw)
+        if refused := _locked_interview(request, body.id):
+            return refused
         result = await run_in_threadpool(python_interviews.solution, body.id)
     except ValidationError:
         return _error(GradingError("INVALID_REQUEST", "The solution request is not valid."))
@@ -153,6 +187,8 @@ async def show_solution(request: Request):
         body = PythonSolutionIn.model_validate_json(bytes(raw))
         index = published_python()
         keys = load_python_keys()
+        if refused := _locked_lesson(request, index, body.lesson_id):
+            return refused
         result = await run_in_threadpool(
             program_solution, index, keys, body.lesson_id, body.exercise_id, body.lang
         )

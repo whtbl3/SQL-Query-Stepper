@@ -18,9 +18,11 @@ from sqlglot.errors import SqlglotError
 from starlette.concurrency import run_in_threadpool
 
 from . import (
+    access,
     interview_engines,
     interview_pg,
     pg_formats,  # noqa: F401  (PostgreSQL month and day names in TO_CHAR)
+    premium_api,
 )
 from .interview_engines import ENGINES, cell, matches, value_key  # noqa: F401
 
@@ -493,28 +495,56 @@ def engine_types(case):
     }
 
 
+# What a locked problem shows in the library (spec 063): what it is, not what it asks.
+LOCKED_KEYS = ("id", "title", "difficulty", "topic", "pattern", "minutes", "source")
+
+
+def locked(case: dict, request: Request) -> bool:
+    return access.interview_is_premium(case) and not premium_api.allowed(request)
+
+
+def require_case(case: dict, request: Request) -> None:
+    if access.interview_is_premium(case):
+        premium_api.require_premium(request)
+
+
 @router.get("")
-def list_cases():
+def list_cases(request: Request):
     data = catalog()
-    return {
-        "schema_version": 1,
-        "authorship": data["authorship"],
-        "tables": data["tables"],
-        "cases": [
+    open_all = premium_api.allowed(request)
+    cases = []
+    for case in data["cases"]:
+        is_premium = access.interview_is_premium(case)
+        if is_premium and not open_all:
+            cases.append(
+                {key: case[key] for key in LOCKED_KEYS if key in case}
+                | {"premium": True, "locked": True}
+            )
+            continue
+        cases.append(
             {
                 **{key: value for key, value in case.items() if key not in PRIVATE},
                 "engine_types": engine_types(case),
                 # The function a pandas or PySpark answer defines (LeetCode's shape).
                 "entry": interview_engines.entry_name(case),
+                "premium": is_premium,
             }
-            for case in data["cases"]
-        ],
+        )
+    body = {
+        "schema_version": 1,
+        "authorship": data["authorship"],
+        "tables": data["tables"],
+        "cases": cases,
+        # Code suggestions in the workspace are Premium (spec 063).
+        "suggestions": open_all or not access.suggestions_are_premium(),
         # What the learner can answer with; every problem is graded the same on each.
         "engines": [
             {"name": engine.name, "label": engine.label, "available": engine.available()}
             for engine in (ENGINES[name] for name in interview_engines.OFFERED)
         ],
     }
+    # It differs by viewer now: never kept by a shared cache.
+    return JSONResponse(body, headers={"Cache-Control": "private, no-store"})
 
 
 @router.get("/count")
@@ -524,8 +554,9 @@ def count_cases():
 
 
 @router.get("/{case_id}/solution")
-def solution(case_id: str):
+def solution(case_id: str, request: Request):
     case = problem(case_id)
+    require_case(case, request)
     return {
         "sql": case["solution"],
         "explanation": case["explanation"],
@@ -553,5 +584,6 @@ async def run(case_id: str, request: Request):
         raise HTTPException(
             422, "Send SQL text, an optional grade boolean and an optional engine"
         ) from error
+    require_case(problem(case_id), request)
     result = await run_in_threadpool(execute, case_id, body.sql, body.grade, body.engine)
     return JSONResponse(result, headers={"Cache-Control": "no-store"})

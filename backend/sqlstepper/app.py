@@ -27,6 +27,7 @@ from sqlstepper.markdown import MarkdownTableError, parse_markdown_tables
 from sqlstepper.pg_api import router as pg_router
 from sqlstepper.pg_dataset import dataset_engine
 from sqlstepper.pg_runner import RunnerError
+from sqlstepper.premium_api import router as premium_router
 from sqlstepper.python_api import router as python_router
 from sqlstepper.quiz_api import router as quiz_router
 from sqlstepper.sources import tables_used
@@ -46,6 +47,7 @@ app.include_router(python_router)
 app.include_router(exercise_router)
 app.include_router(interview_router)
 app.include_router(google_auth.router)
+app.include_router(premium_router)
 # A fixed engine for every Sandbox request (tests set one); None in the app, where each
 # browser has its own Sandbox (sandboxes.py).
 engine: Engine | None = None
@@ -241,6 +243,11 @@ def delete_table(name: str, request: Request):
 @app.post("/api/steps")
 def steps(body: StepsIn, request: Request):
     if body.interview:
+        try:
+            # A Premium problem's sample data stays behind the same check (spec 063).
+            interview_api.require_case(interview_api.problem(body.interview), request)
+        except HTTPException as e:
+            return JSONResponse(e.detail, status_code=e.status_code)
         try:
             source, sql = interview_api.steps_source(body.interview, body.sql)
         except HTTPException as e:

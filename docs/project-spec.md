@@ -333,3 +333,20 @@ hiện có. Tốc độ Nhanh là 1,2 giây (cả Sandbox); Vừa/Chậm và l�
 Màn hình học dùng nền trung tính, một màu nhấn và ba màu trạng thái; focus bàn phím rõ,
 pipeline giữ nhãn ở mobile, chuyển động tối đa 200ms, không chuyển động khi hệ thống
 yêu cầu giảm chuyển động. Không đổi backend, contract Step, dependency hay dịch vụ mạng.
+
+## Spec 063: Premium và gift code (2026-11-26)
+Nội dung chia Free / Premium theo `content/access.yaml`: Free là SQL Basic, Sandbox, minh
+hoạ từng bước và các bài interview còn lại; Premium là SQL Intermediate/Advanced, khoá
+Python, data modeling, Python interviews, gợi ý code ở trang Interviews, và bài interview
+Hard hoặc Medium thuộc dạng phổ biến (87/192 ngày 2026-11-26; bài chép từ DataLemur không
+bao giờ Premium). Server kiểm tra quyền: API trả 402 `{needs: "premium"}`; thư viện chỉ
+liệt kê tên bài bị khoá. Nội dung Premium không có trong bản build: plugin bỏ phần đọc, đề
+bài tập và quiz của bài Premium (chỉ giữ mã), bài cũ Intermediate/Advanced và bài modeling
+lấy qua `/api/premium/{lesson,legacy,modeling}/…` với `Cache-Control: private, no-store`;
+`npm run build` dừng nếu `python -m sqlstepper.access --check-dist` thấy câu nào của bài
+Premium trong `dist/`. Thời hạn Premium, gift code (chỉ lưu bản băm, 1 hoặc 3 tháng lịch,
+cộng dồn từ ngày muộn hơn giữa hôm nay và ngày hết hạn, 10 lần sai/giờ thì khoá 1 giờ) và
+lịch sử nhập code nằm trong database tài khoản; chủ site quản lý bằng
+`python -m sqlstepper.premium`. Tài khoản dùng chung và `CHALKLINE_OWNER_EMAILS` luôn có
+Premium; `CHALKLINE_PREMIUM=off` tắt mọi kiểm tra. Trang `#/pricing` hiện giá và ưu đãi
+390.000đ/12 tháng cho 100 người đầu; thanh toán ở spec 064.
