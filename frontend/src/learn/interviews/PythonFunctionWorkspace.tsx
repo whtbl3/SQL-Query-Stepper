@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { PythonEditor } from "../../PythonEditor";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
 import { ResetButton } from "../../content/ResetButton";
+import { Verdict } from "../../content/Verdict";
 import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { Celebrate } from "../Celebrate";
@@ -36,6 +37,8 @@ export interface FunctionResult {
   verdict?: string;
   message: string;
   submitted?: boolean;
+  passed?: number;
+  total?: number;
   cases: CaseReport[];
 }
 
@@ -93,10 +96,8 @@ function ResultView({ result }: { result: FunctionResult }) {
   const ok = result.status === "correct";
   return (
     <div className="pyf-result">
-      <p className={`pyf-verdict is-${result.status}`}>
-        {result.verdict ?? (ok ? "Accepted" : "Could not run")}
-        <span className="pyf-verdict-note">{result.message}</span>
-      </p>
+      {/* The verdict itself is the badge by Run and Submit, as on SQL problems. */}
+      {result.verdict && !ok && <p className="pyf-kind">{result.verdict}</p>}
       {result.submitted && ok ? (
         <p className="meta">Every test case passed, including the hidden ones.</p>
       ) : (
@@ -352,7 +353,27 @@ export function PythonFunctionWorkspace({
             label={`Python code: ${exercise.title}`}
           />
           <div className="exercise-toolbar">
-            {celebrate > 0 && accepted && <Celebrate key={celebrate} />}
+            {(result || problem) && !busy && (
+              <Verdict
+                key={celebrate}
+                className="iv-verdict"
+                status={result?.status ?? "unavailable"}
+                label={
+                  result?.status === "correct"
+                    ? "Passed"
+                    : result?.status === "incorrect"
+                      ? "Not quite"
+                      : "Unable to run"
+                }
+                detail={
+                  result?.total
+                    ? `${result.passed ?? 0}/${result.total} test cases passed`
+                    : undefined
+                }
+              >
+                {celebrate > 0 && accepted && <Celebrate />}
+              </Verdict>
+            )}
             <button
               type="button"
               className="btn btn-small"

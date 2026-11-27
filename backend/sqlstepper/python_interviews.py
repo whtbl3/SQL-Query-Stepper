@@ -184,6 +184,8 @@ def run_function(problem_id: str, code: str, submit: bool = False) -> dict:
         if verdict == "accepted" or not submit
         else f"{label} on test case {reports[-1]['case']} of {total}",
         "submitted": submit,
+        "passed": passed,
+        "total": total,
         "cases": reports,
     }
 

@@ -980,23 +980,8 @@
   font-size: 13px;
   white-space: pre-wrap;
 }
-.pyf-verdict {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 10px;
-  font-size: 17px;
+.pyf-kind {
+  margin: 0 0 8px;
   font-weight: 600;
-}
-.pyf-verdict.is-correct {
-  color: #3f9c84;
-}
-.pyf-verdict:is(.is-incorrect, .is-unavailable) {
   color: #e58f6e;
-}
-.pyf-verdict-note {
-  font-size: 13px;
-  font-weight: 400;
-  opacity: 0.75;
-  color: var(--ink, inherit);
 }
