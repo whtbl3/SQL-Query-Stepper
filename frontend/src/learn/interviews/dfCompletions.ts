@@ -6,7 +6,8 @@ import {
   pickedCompletion,
 } from "@codemirror/autocomplete";
 import { globalCompletion, localCompletionSource } from "@codemirror/lang-python";
-import type { EditorView } from "@codemirror/view";
+import { type EditorState, type Extension, StateField } from "@codemirror/state";
+import { type EditorView, type Tooltip, showTooltip } from "@codemirror/view";
 
 /** Code suggestions for a pandas or PySpark answer (2026-11-26): the problem's tables and
  *  columns, then the methods and functions an interview answer reaches for, by what comes
@@ -22,11 +23,14 @@ export interface TableInfo {
 type Entry = [label: string, detail: string];
 
 const PANDAS_FRAME: Entry[] = [
-  ["groupby", "(by, as_index=True) → DataFrameGroupBy"],
+  ["groupby", "(by, as_index=True, dropna=True) → DataFrameGroupBy"],
   ["agg", "(**named) aggregate: total=('amount', 'sum')"],
-  ["merge", "(right, on=, how='inner') join two frames"],
-  ["join", "(other, on=, how='left') join on the index"],
-  ["sort_values", "(by, ascending=True)"],
+  [
+    "merge",
+    "(right, how='inner', on=None, left_on=None, right_on=None, suffixes=('_x', '_y')) join two frames",
+  ],
+  ["join", "(other, on=None, how='left', lsuffix='', rsuffix='') join on the index"],
+  ["sort_values", "(by, ascending=True, na_position='last')"],
   ["sort_index", "()"],
   ["reset_index", "(drop=False) the index back to a column"],
   ["set_index", "(keys)"],
@@ -46,7 +50,7 @@ const PANDAS_FRAME: Entry[] = [
   ["tail", "(n=5)"],
   ["nlargest", "(n, columns)"],
   ["nsmallest", "(n, columns)"],
-  ["rank", "(method='dense', ascending=False)"],
+  ["rank", "(method='average', ascending=True)"],
   ["cumsum", "()"],
   ["shift", "(periods=1)"],
   ["diff", "(periods=1)"],
@@ -129,7 +133,7 @@ const PANDAS_DT: Entry[] = [
   ["isocalendar", "() ISO year, week, day"],
 ];
 const PANDAS_TOP: Entry[] = [
-  ["merge", "(left, right, on=, how='inner')"],
+  ["merge", "(left, right, how='inner', on=None, left_on=None, right_on=None)"],
   ["concat", "([frames], ignore_index=True)"],
   ["to_datetime", "(values)"],
   ["to_numeric", "(values)"],
@@ -163,7 +167,7 @@ const SPARK_FRAME: Entry[] = [
   ["dropDuplicates", "(subset=None)"],
   ["groupBy", "(*cols) → GroupedData"],
   ["agg", "(*exprs)"],
-  ["join", "(other, on=, how='inner')"],
+  ["join", "(other, on=None, how='inner')"],
   ["crossJoin", "(other)"],
   ["union", "(other)"],
   ["unionByName", "(other)"],
@@ -494,8 +498,18 @@ const RARE = /(Error|Exception|Warning|Exit|Interrupt|Iteration)$/;
  *  apply. The solution's own function and the word being typed are never offered. */
 export function dfSuggestions(engine: string, tables: TableInfo[], entry?: string) {
   const ours = dfCompletions(engine, tables);
+  const argumentsOf = argumentCompletions(engine);
   return async (context: CompletionContext): Promise<CompletionResult | null> => {
-    const mine = ours(context);
+    const argument = argumentsOf(context);
+    // A quoted argument with known values (how='…'): those only.
+    if (argument && context.state.sliceDoc(argument.from - 1, argument.from).match(/["']/))
+      return argument;
+    const found = ours(context);
+    // Keyword arguments (how=, on=) join the names offered at the start of an argument.
+    const mine =
+      argument && found
+        ? { ...found, options: [...argument.options, ...found.options] }
+        : (found ?? argument);
     const typed = context.matchBefore(/\w*$/);
     const word = typed?.text ?? "";
     const skip = (label: string) =>
@@ -631,4 +645,264 @@ export function dfCompletions(engine: string, tables: TableInfo[]) {
         ];
     return { from: word ? word.from : context.pos, options: [...names, ...helpers] };
   };
+}
+
+// --- Parameters (2026-11-27), as an IDE gives them: a signature popup while typing the
+// arguments, the active one in bold; the keyword arguments (how=, on=) as suggestions;
+// and inside quotes the values an argument takes (how='left') before column names.
+
+/** The call the cursor is in: its name, what it is called on, which argument is being
+ *  written and that argument's text so far. Strings and nested brackets are skipped. */
+export interface CallAt {
+  name: string;
+  owner: string;
+  index: number;
+  arg: string;
+}
+export function callAt(state: EditorState, pos: number): CallAt | null {
+  const start = Math.max(0, pos - 3000);
+  const text = state.sliceDoc(start, pos);
+  const stack: { char: string; at: number; commas: number; argFrom: number }[] = [];
+  let quote = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "#") {
+      const end = text.indexOf("\n", i);
+      if (end < 0) break;
+      i = end;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === "(" || c === "[" || c === "{")
+      stack.push({ char: c, at: i, commas: 0, argFrom: i + 1 });
+    else if (c === ")" || c === "]" || c === "}") stack.pop();
+    else if (c === "," && stack.length) {
+      const top = stack[stack.length - 1];
+      top.commas++;
+      top.argFrom = i + 1;
+    }
+  }
+  const top = stack[stack.length - 1];
+  if (!top || top.char !== "(") return null;
+  const head = text.slice(0, top.at);
+  const found = /(?:([A-Za-z_]\w*)\s*\.\s*)?([A-Za-z_]\w*)\s*$/.exec(head);
+  if (!found) return null;
+  return { name: found[2], owner: found[1] ?? "", index: top.commas, arg: text.slice(top.argFrom) };
+}
+
+/** `(right, how='inner', on=None)` → ["right", "how='inner'", "on=None"]. */
+function params(detail: string): string[] {
+  if (!detail.startsWith("(")) return [];
+  let depth = 0;
+  let end = -1;
+  for (let i = 0; i < detail.length; i++) {
+    if ("([{".includes(detail[i])) depth++;
+    else if (")]}".includes(detail[i]) && --depth === 0) {
+      end = i;
+      break;
+    }
+  }
+  const inner = detail.slice(1, end < 0 ? detail.length : end);
+  const found: string[] = [];
+  let part = "";
+  depth = 0;
+  for (const c of inner) {
+    if ("([{".includes(c)) depth++;
+    if (")]}".includes(c)) depth--;
+    if (c === "," && depth === 0) {
+      found.push(part.trim());
+      part = "";
+    } else part += c;
+  }
+  if (part.trim()) found.push(part.trim());
+  return found.filter((item) => item && item !== "...");
+}
+const paramName = (param: string) => param.replace(/^\*+/, "").split("=")[0].trim();
+
+interface Signature {
+  label: string;
+  params: string[];
+  note: string;
+}
+function signatureOf(engine: string, call: CallAt): Signature | null {
+  const spark = engine === "pyspark";
+  const lists: Entry[][] =
+    call.owner === "F" && spark
+      ? [SPARK_F]
+      : call.owner === "Window" && spark
+        ? [SPARK_WINDOW]
+        : call.owner === "pd" && !spark
+          ? [PANDAS_TOP]
+          : call.owner === "np" && !spark
+            ? [NUMPY]
+            : call.owner === "str" && !spark
+              ? [PANDAS_STR]
+              : call.owner === "dt" && !spark
+                ? [PANDAS_DT]
+                : spark
+                  ? [SPARK_FRAME, SPARK_COLUMN, GROUPED]
+                  : [PANDAS_FRAME, PANDAS_SERIES, GROUPED];
+  for (const list of lists) {
+    const entry = list.find(([label, detail]) => label === call.name && detail.startsWith("("));
+    if (entry) {
+      const list2 = params(entry[1]);
+      const close = entry[1].indexOf(")") + 1;
+      return { label: entry[0], params: list2, note: entry[1].slice(close).trim() };
+    }
+  }
+  return null;
+}
+/** Which parameter the cursor is on: a keyword argument by its name, else by position. */
+function activeParam(signature: Signature, call: CallAt): number {
+  const keyword = /^\s*([A-Za-z_]\w*)\s*=(?!=)/.exec(call.arg)?.[1];
+  if (keyword) return signature.params.findIndex((param) => paramName(param) === keyword);
+  const star = signature.params.findIndex(
+    (param) => param.startsWith("*") && !param.startsWith("**"),
+  );
+  if (star >= 0 && call.index >= star) return star;
+  return call.index < signature.params.length ? call.index : -1;
+}
+
+/** The values an argument takes, by engine, call and parameter. */
+const VALUES: Record<string, string[]> = {
+  "pyspark:join:how": [
+    "inner",
+    "left",
+    "right",
+    "full",
+    "outer",
+    "left_semi",
+    "left_anti",
+    "cross",
+  ],
+  "pandas:merge:how": ["inner", "left", "right", "outer", "cross"],
+  "pandas:join:how": ["left", "right", "inner", "outer", "cross"],
+  "pyspark:cast:0": [
+    "int",
+    "bigint",
+    "double",
+    "string",
+    "date",
+    "timestamp",
+    "boolean",
+    "decimal(10,2)",
+  ],
+  "pandas:astype:0": ["int", "int64", "float", "str", "datetime64[ns]", "category", "bool"],
+  "pyspark:date_trunc:0": ["year", "quarter", "month", "week", "day", "hour"],
+  "pyspark:trunc:1": ["year", "quarter", "month", "week"],
+  "pandas:rank:method": ["average", "min", "max", "first", "dense"],
+  "pandas:drop_duplicates:keep": ["first", "last"],
+  "pandas:pivot_table:aggfunc": ["sum", "mean", "count", "min", "max", "nunique", "first"],
+  "pandas:to_period:0": ["M", "Q", "Y", "W", "D"],
+  "pandas:floor:0": ["D", "h", "min"],
+  "pandas:Grouper:freq": ["D", "W", "MS", "M", "QS", "YS"],
+};
+function valuesFor(engine: string, signature: Signature, call: CallAt): string[] | null {
+  const at = activeParam(signature, call);
+  const name = at >= 0 ? paramName(signature.params[at]) : "";
+  const kind = engine === "pyspark" ? "pyspark" : "pandas";
+  return (
+    VALUES[`${kind}:${signature.label}:${name}`] ??
+    VALUES[`${kind}:${signature.label}:${call.index}`] ??
+    null
+  );
+}
+
+/** Suggestions that depend on the call the cursor is in: a quoted argument's values, or at
+ *  the start of an argument the keyword arguments not given yet. */
+export function argumentCompletions(engine: string) {
+  return (context: CompletionContext): CompletionResult | null => {
+    const call = callAt(context.state, context.pos);
+    if (!call) return null;
+    const signature = signatureOf(engine, call);
+    if (!signature) return null;
+    const quoted = context.matchBefore(/["'][\w ]*$/);
+    if (quoted) {
+      const values = valuesFor(engine, signature, call);
+      if (!values) return null;
+      return {
+        from: quoted.from + 1,
+        options: values.map((value, index) => ({
+          label: value,
+          type: "enum",
+          detail: `${signature.label}(${paramName(signature.params[activeParam(signature, call)] ?? "")})`,
+          boost: 10 - index * 0.01,
+        })),
+        validFor: /^[\w ]*$/,
+      };
+    }
+    // The start of an argument (after "(" or ","), a word or nothing typed yet.
+    if (!/^\s*[A-Za-z_]*$/.test(call.arg)) return null;
+    const word = context.matchBefore(/[A-Za-z_]\w*$/);
+    const given = new Set(
+      [
+        ...context.state
+          .sliceDoc(Math.max(0, context.pos - 3000), context.pos)
+          .matchAll(/(\w+)\s*=(?!=)/g),
+      ].map((m) => m[1]),
+    );
+    const keywords = signature.params
+      .filter((param) => !param.startsWith("*") && param.includes("="))
+      .map(paramName)
+      .filter((name) => !given.has(name) || name === word?.text);
+    if (!keywords.length) return null;
+    return {
+      from: word ? word.from : context.pos,
+      options: keywords.map((name) => ({
+        label: `${name}=`,
+        type: "variable",
+        detail: "argument",
+        boost: 4,
+      })),
+      validFor: /^\w*$/,
+    };
+  };
+}
+
+/** The signature popup over the cursor while it is inside a known call's brackets. */
+export function signatureHelp(engine: string): Extension {
+  const tooltip = (state: EditorState): Tooltip | null => {
+    const selection = state.selection.main;
+    if (!selection.empty) return null;
+    const call = callAt(state, selection.head);
+    if (!call) return null;
+    const signature = signatureOf(engine, call);
+    if (!signature || !signature.params.length) return null;
+    const active = activeParam(signature, call);
+    return {
+      pos: selection.head,
+      above: true,
+      strictSide: false,
+      arrow: false,
+      create: () => {
+        const dom = document.createElement("div");
+        dom.className = "cm-signature";
+        const code = dom.appendChild(document.createElement("code"));
+        code.append(`${signature.label}(`);
+        signature.params.forEach((param, index) => {
+          if (index) code.append(", ");
+          const part =
+            index === active ? document.createElement("strong") : document.createElement("span");
+          part.textContent = param;
+          code.append(part);
+        });
+        code.append(")");
+        if (signature.note) {
+          const note = dom.appendChild(document.createElement("span"));
+          note.className = "cm-signature-note";
+          note.textContent = signature.note;
+        }
+        return { dom };
+      },
+    };
+  };
+  return StateField.define<Tooltip | null>({
+    create: tooltip,
+    update: (value, transaction) =>
+      transaction.docChanged || transaction.selection ? tooltip(transaction.state) : value,
+    provide: (field) => showTooltip.from(field),
+  });
 }

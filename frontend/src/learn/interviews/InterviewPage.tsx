@@ -34,7 +34,7 @@ import {
   PythonInterviewProblem,
   isPythonProblem,
 } from "./PythonInterviews";
-import { dfSuggestions } from "./dfCompletions";
+import { dfSuggestions, signatureHelp } from "./dfCompletions";
 import "./interviews.css";
 
 type Lang = "vi" | "en";
@@ -1405,6 +1405,9 @@ function InterviewWorkspace({
                             onChange={edit}
                             onRun={() => void run()}
                             completions={catalog.suggestions === false ? undefined : completions}
+                            extensions={
+                              catalog.suggestions === false ? undefined : signatureHelp(engine)
+                            }
                             wrap
                             label={`Python answer: ${exercise.title[lang]}`}
                           />

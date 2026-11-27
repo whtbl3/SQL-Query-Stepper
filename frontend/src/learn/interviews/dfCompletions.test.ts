@@ -1,0 +1,36 @@
+import { CompletionContext } from "@codemirror/autocomplete";
+import { EditorState } from "@codemirror/state";
+import { describe, expect, it } from "vitest";
+import { argumentCompletions, callAt } from "./dfCompletions";
+
+const at = (text: string) => {
+  const state = EditorState.create({ doc: text });
+  return { state, pos: text.length };
+};
+const labels = (engine: string, text: string) => {
+  const { state, pos } = at(text);
+  const result = argumentCompletions(engine)(new CompletionContext(state, pos, true));
+  return result?.options.map((option) => option.label) ?? null;
+};
+
+describe("argument suggestions", () => {
+  it("finds the call and the argument being written", () => {
+    const { state, pos } = at("users.join(trades, on=F.col('a') == 1, how='le");
+    expect(callAt(state, pos)).toMatchObject({ name: "join", owner: "users", index: 2 });
+    expect(callAt(at("x = (a + b)").state, 11)).toBeNull();
+  });
+  it("offers the keyword arguments not given yet", () => {
+    expect(labels("pyspark", "users.join(trades, ")).toEqual(["on=", "how="]);
+    expect(labels("pyspark", "users.join(trades, on='user_id', h")).toEqual(["how="]);
+    expect(labels("pandas", "users.merge(trades, ")).toContain("left_on=");
+  });
+  it("offers an argument's values inside its quotes", () => {
+    expect(labels("pyspark", "users.join(trades, 'user_id', '")).toContain("left_anti");
+    expect(labels("pyspark", "users.join(trades, on='user_id', how='")).toContain("left");
+    expect(labels("pandas", "df.rank(method='")).toContain("dense");
+    expect(labels("pyspark", "F.col('a').cast('")).toContain("double");
+  });
+  it("leaves column names to the other suggestions", () => {
+    expect(labels("pyspark", "users.join(trades, on='")).toBeNull();
+  });
+});
