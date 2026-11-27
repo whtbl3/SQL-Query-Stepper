@@ -15,6 +15,7 @@ import {
 import { Verdict } from "../../content/Verdict";
 import type { ExpectedOutput, QueryResult } from "../../content/adapters";
 import type { MarkdownNode } from "../../content/contract";
+import { cellKey, cellText } from "../../content/resultComparison";
 import { speak, speaking } from "../../lang";
 import { Celebrate } from "../Celebrate";
 import "../../content/practice-editor.css";
@@ -114,12 +115,6 @@ interface HiddenCase {
   rows?: QueryResult["rows"];
 }
 type Cell = QueryResult["rows"][number][number];
-function cellKey(value: Cell) {
-  if (value === null || value === undefined) return "\u0000null";
-  if (typeof value === "number") return String(Number(value));
-  if (typeof value === "string" && /^-?\d+(\.\d+)?$/.test(value)) return String(Number(value));
-  return String(value);
-}
 /** Which rows of each side have no partner on the other: by position when the order is
  *  asked for, as a multiset otherwise. Different columns make every row a miss. */
 function missRows(
@@ -197,7 +192,7 @@ function CaseTable({
                 {row.map((value, at) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: cells of a fixed row
                   <td key={at} className={value === null ? "null" : undefined}>
-                    {value === null ? "NULL" : String(value)}
+                    {value === null ? "NULL" : cellText(value)}
                   </td>
                 ))}
               </tr>
@@ -986,6 +981,8 @@ function InterviewWorkspace({
   const [error, setError] = useState<{ message: string; kind: string; line: number | null } | null>(
     null,
   );
+  // The code changed since the run that failed: the error is old, its line may have moved.
+  const [errorEdited, setErrorEdited] = useState(false);
   const [solution, setSolution] = useState<Solution | null>(null);
   const [solutionError, setSolutionError] = useState("");
   const [loadingSolution, setLoadingSolution] = useState(false);
@@ -1068,7 +1065,9 @@ function InterviewWorkspace({
     latest.current = value;
     setSql(value);
     save(draftKey, value);
-    setError(null);
+    // An error stays until the next run (2026-11-27): clearing it on a keystroke uncovered the
+    // run before it, which read as if the edit had run by itself. Only its line mark goes.
+    if (error) setErrorEdited(true);
   };
   const resizeWidth = (value: number) => {
     const clamped = Math.min(0.6, Math.max(0.2, value));
@@ -1089,6 +1088,7 @@ function InterviewWorkspace({
     setBusy(true);
     setSubmitting(grade);
     setError(null);
+    setErrorEdited(false);
     try {
       const value = await json<RunResult>(`/api/interviews/${exercise.id}/run`, {
         method: "POST",
@@ -1466,7 +1466,7 @@ function InterviewWorkspace({
                           onRun={() => void run()}
                           schema={catalog.suggestions === false ? undefined : schema}
                           formatToolbarRef={toolbar}
-                          errorLine={error?.line ?? null}
+                          errorLine={errorEdited ? null : (error?.line ?? null)}
                         />
                       )}
                       <div className="exercise-toolbar">
@@ -1546,7 +1546,12 @@ function InterviewWorkspace({
                     <div className="exercise-console">
                       {error ? (
                         <div className="iv-error">
-                          {error.line && (
+                          {errorEdited && (
+                            <p className="comparison-stale">
+                              From your last run. Run again to check the edited code.
+                            </p>
+                          )}
+                          {error.line && !errorEdited && (
                             <p className="iv-error-line">Error on line {error.line}</p>
                           )}
                           <ErrorNote kind={error.kind} message={error.message} review={false} />

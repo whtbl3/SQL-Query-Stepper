@@ -1419,7 +1419,7 @@
      ]
     ],
     "rules": [
-     "Compare each call with the same holder's previous call, by `call_date`; the gap is measured in days including the time of day.",
+     "Compare each call with the same holder's previous call, by `call_date`; the gap is measured in days including the time of day, rounded to 2 decimal places before it is compared with 7 (a gap of 7.004 days counts).",
      "A holder counts once even with several such calls.",
      "Return one row; row order does not matter."
     ]

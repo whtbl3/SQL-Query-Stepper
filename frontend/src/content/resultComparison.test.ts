@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Cell, ExpectedOutput, QueryResult } from "./adapters";
-import { compareResults } from "./resultComparison";
+import { cellKey, cellText, compareResults } from "./resultComparison";
 
 const actual = (rows: Cell[][], extra: Partial<QueryResult> = {}): QueryResult => ({
   columns: ["id"],
@@ -59,5 +59,28 @@ describe("displayed SQL result comparison", () => {
     expect(diff.complete).toBe(true);
     expect(diff.actualRows).toEqual([]);
     expect(diff.missing + diff.extra).toBe(0);
+  });
+});
+
+describe("values as the grader compares them (2026-11-27)", () => {
+  it("treats float noise as the same number, and shows it without the noise", () => {
+    expect(cellKey(221429.35999999987)).toBe(cellKey(221429.36));
+    expect(cellKey("333")).toBe(cellKey(333));
+    expect(cellKey(2.71828)).not.toBe(cellKey(2.71));
+    expect(cellText(221429.35999999987)).toBe("221429.36");
+    expect(cellText(0.1 + 0.2)).toBe("0.3");
+    expect(cellText(7)).toBe("7");
+  });
+
+  it("does not mark rows that differ only by float noise", () => {
+    const actual = { columns: ["m", "loss"], rows: [["A", 221429.35999999987]], truncated: false };
+    const expected = {
+      columns: ["m", "loss"],
+      rows: [["A", 221429.36]],
+      row_count: 1,
+      ordered: true,
+    };
+    const diff = compareResults(actual as never, expected as never);
+    expect(diff.actualRows).toEqual(["same"]);
   });
 });
