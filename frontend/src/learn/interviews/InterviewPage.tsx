@@ -159,12 +159,17 @@ function CaseTable({
   columns,
   rows,
   miss,
+  other,
 }: {
   title: string;
   columns: string[];
   rows: QueryResult["rows"];
   miss?: boolean[];
+  /** The other side's columns: a column it lacks is marked in the header. */
+  other?: string[];
 }) {
+  const lacks = (column: string) =>
+    other !== undefined && !other.some((o) => o.toLowerCase() === column.toLowerCase());
   return (
     <section className="iv-case-table">
       <header>
@@ -178,7 +183,9 @@ function CaseTable({
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column}>{column}</th>
+                <th key={column} data-miss={lacks(column) || undefined}>
+                  {column}
+                </th>
               ))}
             </tr>
           </thead>
@@ -200,44 +207,95 @@ function CaseTable({
     </section>
   );
 }
+/** Why a case fails, in one line, as a judge would say it: the columns, the row count or
+ *  which rows (2026-11-27; red rows alone did not say what was wrong). */
+function caseWhy(
+  output: { columns: string[]; rows: QueryResult["rows"] },
+  expected: { columns: string[]; rows: QueryResult["rows"] },
+  miss: { output: boolean[]; expected: boolean[] },
+  ordered: boolean,
+) {
+  const lower = (columns: string[]) => columns.map((c) => c.toLowerCase());
+  if (lower(output.columns).join("\u0001") !== lower(expected.columns).join("\u0001")) {
+    const want = lower(expected.columns);
+    const have = lower(output.columns);
+    const missing = expected.columns.filter((c) => !have.includes(c.toLowerCase()));
+    const extra = output.columns.filter((c) => !want.includes(c.toLowerCase()));
+    if (!missing.length && !extra.length) return "Same columns, in another order.";
+    return [
+      missing.length
+        ? `Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}.`
+        : "",
+      extra.length ? `Extra column${extra.length > 1 ? "s" : ""}: ${extra.join(", ")}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (output.rows.length !== expected.rows.length)
+    return `Expected ${expected.rows.length} ${expected.rows.length === 1 ? "row" : "rows"}, your query returned ${output.rows.length}.`;
+  const wrong = miss.output.filter(Boolean).length;
+  if (wrong === 0) return "";
+  return ordered
+    ? `${wrong} ${wrong === 1 ? "row differs" : "rows differ"} (the order counts).`
+    : `${wrong} ${wrong === 1 ? "row differs" : "rows differ"}.`;
+}
 function CaseDetail({ test, ordered }: { test: HiddenCase; ordered: boolean }) {
   const output = { columns: test.columns ?? [], rows: test.rows ?? [] };
   const miss = test.error ? null : missRows(output, test.expected, ordered);
+  const lower = (columns: string[]) => columns.map((c) => c.toLowerCase());
+  const sameColumns =
+    lower(output.columns).join("\u0001") === lower(test.expected.columns).join("\u0001");
+  const why = miss ? caseWhy(output, test.expected, miss, ordered) : "";
+  const tables = Object.entries(test.tables);
   return (
     <div className="iv-case">
-      <div className="iv-case-grid">
-        <div className="iv-case-inputs">
-          {Object.entries(test.tables).map(([name, table]) => (
+      {why && <p className="iv-case-why">{why}</p>}
+      {/* Your output beside the expected, as LeetCode's Output and Expected. */}
+      <div className="iv-case-compare">
+        {test.error ? (
+          <div className="iv-query-error" role="alert">
+            <strong>Query error</strong>
+            <p>{test.error}</p>
+          </div>
+        ) : (
+          <CaseTable
+            title="Your output"
+            columns={output.columns}
+            rows={output.rows}
+            miss={sameColumns ? miss?.output : undefined}
+            other={sameColumns ? undefined : test.expected.columns}
+          />
+        )}
+        <CaseTable
+          title="Expected"
+          columns={test.expected.columns}
+          rows={test.expected.rows}
+          miss={sameColumns ? miss?.expected : undefined}
+          other={sameColumns || test.error ? undefined : output.columns}
+        />
+      </div>
+      {/* The input, folded: the comparison is what a learner reads first. */}
+      <details className="iv-case-inputs">
+        <summary>
+          Input:{" "}
+          {tables
+            .map(
+              ([name, table]) =>
+                `${name} (${table.rows.length} ${table.rows.length === 1 ? "row" : "rows"})`,
+            )
+            .join(" · ")}
+        </summary>
+        <div className="iv-case-input-tables">
+          {tables.map(([name, table]) => (
             <CaseTable
               key={name}
-              title={`Input · ${name}`}
+              title={name}
               columns={table.columns.map(([column]) => column)}
               rows={table.rows}
             />
           ))}
         </div>
-        <div className="iv-case-compare">
-          {test.error ? (
-            <div className="iv-query-error" role="alert">
-              <strong>Query error</strong>
-              <p>{test.error}</p>
-            </div>
-          ) : (
-            <CaseTable
-              title="Your output"
-              columns={output.columns}
-              rows={output.rows}
-              miss={miss?.output}
-            />
-          )}
-          <CaseTable
-            title="Expected"
-            columns={test.expected.columns}
-            rows={test.expected.rows}
-            miss={miss?.expected}
-          />
-        </div>
-      </div>
+      </details>
     </div>
   );
 }
