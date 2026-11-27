@@ -88,11 +88,15 @@ def bwrap() -> tuple[str, bool]:
 
 
 def _processes_of_user() -> int:
+    """The tasks this user runs now. RLIMIT_NPROC counts threads, not processes (2026-11-27:
+    counting processes left the sandbox no room once the server's threads grew, and bwrap
+    failed with "Creating new namespace failed: Resource temporarily unavailable")."""
     uid, count = os.getuid(), 0
     for entry in os.scandir("/proc"):
         if entry.name.isdigit():
             with contextlib.suppress(OSError):
-                count += entry.stat().st_uid == uid
+                if entry.stat().st_uid == uid:
+                    count += len(os.listdir(f"/proc/{entry.name}/task"))
     return count
 
 
