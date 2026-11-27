@@ -1,0 +1,445 @@
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { PythonEditor } from "../../PythonEditor";
+import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
+import { ResetButton } from "../../content/ResetButton";
+import type { PythonSolution } from "../../content/adapters";
+import type { PythonExercise } from "../../content/contract";
+import { Celebrate } from "../Celebrate";
+import { PythonCode } from "../PythonCode";
+import { Inline } from "../bits";
+
+/** A Python interview problem as LeetCode and HackerRank show one (2026-11-27): write the
+ *  function; Run checks it on the cases the brief shows, Submit on every case, both on the
+ *  server. No input to type, no console: the cases are the input. */
+
+export interface FunctionSpec {
+  name: string;
+  params: string[];
+  signature: string;
+}
+export interface FunctionExample {
+  args: Record<string, string>;
+  expected: string;
+}
+export interface CaseReport {
+  case: number;
+  shown: boolean;
+  passed: boolean;
+  args?: Record<string, string> | null;
+  output?: string | null;
+  expected?: string;
+  stdout?: string;
+  error?: string;
+}
+export interface FunctionResult {
+  status: "correct" | "incorrect" | "unavailable";
+  verdict?: string;
+  message: string;
+  submitted?: boolean;
+  cases: CaseReport[];
+}
+
+const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+
+function Value({ text }: { text: string | null | undefined }) {
+  return <pre className="pyf-value">{text ?? "(none)"}</pre>;
+}
+
+function Args({ args }: { args: Record<string, string> }) {
+  return (
+    <>
+      {Object.entries(args).map(([name, value]) => (
+        <div key={name} className="pyf-arg">
+          <p className="meta">{name} =</p>
+          <Value text={value} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** The chosen case of a run: its input, what the function returned, what was expected. */
+function CaseView({ report }: { report: CaseReport }) {
+  return (
+    <div className="pyf-case">
+      {report.error && <pre className="pyf-error">{report.error}</pre>}
+      {report.args && <Args args={report.args} />}
+      {!report.error && (
+        <div className="pyf-arg">
+          <p className="meta">Output</p>
+          <Value text={report.output} />
+        </div>
+      )}
+      {report.expected !== undefined && (
+        <div className="pyf-arg">
+          <p className="meta">Expected</p>
+          <Value text={report.expected} />
+        </div>
+      )}
+      {report.stdout ? (
+        <div className="pyf-arg">
+          <p className="meta">Stdout</p>
+          <pre className="pyf-value pyf-stdout">{report.stdout}</pre>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ResultView({ result }: { result: FunctionResult }) {
+  const firstFailed = result.cases.findIndex((report) => !report.passed);
+  const [at, setAt] = useState(firstFailed < 0 ? 0 : firstFailed);
+  const shown = result.cases[at];
+  const ok = result.status === "correct";
+  return (
+    <div className="pyf-result">
+      <p className={`pyf-verdict is-${result.status}`}>
+        {result.verdict ?? (ok ? "Accepted" : "Could not run")}
+        <span className="pyf-verdict-note">{result.message}</span>
+      </p>
+      {result.submitted && ok ? (
+        <p className="meta">Every test case passed, including the hidden ones.</p>
+      ) : (
+        <>
+          <div className="pyf-case-tabs" role="tablist" aria-label="Test cases">
+            {result.cases.map((report, index) =>
+              report.shown || !report.passed ? (
+                <button
+                  key={report.case}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === at}
+                  className={report.passed ? "is-passed" : "is-failed"}
+                  onClick={() => setAt(index)}
+                >
+                  <span className="pyf-case-mark" aria-hidden="true">
+                    <PracticeStatusIcon state={report.passed ? "correct" : "incorrect"} />
+                  </span>
+                  Case {report.case}
+                  {!report.shown && " (hidden)"}
+                </button>
+              ) : null,
+            )}
+          </div>
+          {shown && (shown.shown || !shown.passed) && <CaseView report={shown} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function PythonFunctionWorkspace({
+  exercise,
+  fn,
+  examples,
+  solved,
+  onSolved,
+  run: runWith,
+  submit: submitWith,
+  solution: solutionWith,
+  next,
+}: {
+  exercise: PythonExercise;
+  fn: FunctionSpec;
+  examples: FunctionExample[];
+  solved: boolean;
+  onSolved: () => void;
+  run: (code: string) => Promise<FunctionResult>;
+  submit: (code: string) => Promise<FunctionResult>;
+  solution: () => Promise<PythonSolution>;
+  next?: { label: string; go: () => void };
+}) {
+  const [code, setCode] = useState(exercise.starter_code);
+  const [busy, setBusy] = useState<"" | "run" | "submit">("");
+  const [result, setResult] = useState<FunctionResult | null>(null);
+  const [problem, setProblem] = useState("");
+  const [tab, setTab] = useState<"cases" | "result">("cases");
+  const [caseAt, setCaseAt] = useState(0);
+  const [share, setShare] = useState(0.4);
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const [answer, setAnswer] = useState<PythonSolution | null>(null);
+  const [answerProblem, setAnswerProblem] = useState("");
+  const [celebrate, setCelebrate] = useState(0);
+  const latest = useRef(code);
+  latest.current = code;
+  const box = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!answerOpen || answer) return;
+    let live = true;
+    setAnswerProblem("");
+    solutionWith().then(
+      (value) => live && setAnswer(value),
+      (error: unknown) =>
+        live && setAnswerProblem(error instanceof Error ? error.message : String(error)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [answerOpen, answer, solutionWith]);
+
+  const edit = (value: string) => {
+    latest.current = value;
+    setCode(value);
+    setProblem("");
+  };
+  const go = async (kind: "run" | "submit") => {
+    if (busy) return;
+    setBusy(kind);
+    setTab("result");
+    setResult(null);
+    setProblem("");
+    const sent = code;
+    try {
+      const value = await (kind === "run" ? runWith : submitWith)(sent);
+      if (latest.current !== sent) return;
+      setResult(value);
+      if (kind === "submit" && value.status === "correct") {
+        onSolved();
+        setCelebrate((n) => n + 1);
+      }
+    } catch (error) {
+      if (latest.current !== sent) return;
+      setProblem(
+        `A system error, not an error in your code: ${error instanceof Error ? error.message : String(error)} Try again in a moment.`,
+      );
+    } finally {
+      setBusy("");
+    }
+  };
+  const resize = (value: number) => setShare(Math.min(0.6, Math.max(0.2, value)));
+  const accepted = result?.submitted && result.status === "correct";
+
+  return (
+    <section
+      className="exercise python-exercise pyf"
+      ref={box}
+      style={{ "--brief-share": `${share * 100}%` } as CSSProperties}
+      aria-labelledby={`${exercise.id}-title`}
+      data-solved={solved || undefined}
+    >
+      <header className="exercise-layout-bar">
+        <div className="exercise-head">
+          <h3 id={`${exercise.id}-title`}>{exercise.title}</h3>
+          <p className="exercise-tags">
+            <span className={`exercise-tag level-${exercise.difficulty}`}>
+              {DIFFICULTY[exercise.difficulty]}
+            </span>
+            {solved && (
+              <span className="exercise-tag done">
+                <PracticeStatusIcon /> Solved
+              </span>
+            )}
+          </p>
+        </div>
+        <div className="exercise-editor-tools">
+          <span className="engine-badge live" title="Run and Submit run on the server">
+            <span className="engine-dot" aria-hidden="true" />
+            Python 3.12
+          </span>
+          <ResetButton code={code} starter={exercise.starter_code} onReset={edit} />
+        </div>
+      </header>
+      <div className="exercise-brief">
+        <div className="exercise-task-panel">
+          {exercise.instructions.split(/\n\s*\n/).map((paragraph) => (
+            <p key={paragraph} className="python-brief">
+              <Inline text={paragraph} />
+            </p>
+          ))}
+          {examples.map((example, index) => (
+            <div key={JSON.stringify(example.args)} className="pyf-example">
+              <p className="pyf-example-title">Example {index + 1}</p>
+              <pre className="pyf-example-body">
+                <strong>Input: </strong>
+                {Object.entries(example.args)
+                  .map(([name, value]) => `${name} = ${value}`)
+                  .join(", ")}
+                {"\n"}
+                <strong>Output: </strong>
+                {example.expected}
+              </pre>
+            </div>
+          ))}
+          <p className="meta">
+            Write the function <code>{fn.name}</code>; it is called with each test case and what it
+            returns is checked. <code>print()</code> is fine for debugging: it shows under Stdout.
+          </p>
+          {exercise.hints.length > 0 && (
+            <div className="exercise-hints">
+              {exercise.hints.map((hint, index) => (
+                <details key={hint}>
+                  <summary>{exercise.hints.length > 1 ? `Hint ${index + 1}` : "Hint"}</summary>
+                  <p>
+                    <Inline text={hint} />
+                  </p>
+                </details>
+              ))}
+            </div>
+          )}
+          <div className="python-answer">
+            <button
+              type="button"
+              className="btn btn-quiet btn-small"
+              aria-expanded={answerOpen}
+              aria-controls={`${exercise.id}-answer`}
+              onClick={() => setAnswerOpen((open) => !open)}
+            >
+              {answerOpen ? "Hide answer" : "Show answer"}
+            </button>
+            <div id={`${exercise.id}-answer`} className="python-answer-body" hidden={!answerOpen}>
+              {!answer && !answerProblem && <p className="meta">Loading answer…</p>}
+              {answerProblem && (
+                <p className="meta" role="alert">
+                  {answerProblem}
+                </p>
+              )}
+              {answer && (
+                <div className="exercise-answer">
+                  <p className="exercise-answer-head">
+                    <span>Answer</span>
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-small"
+                      onClick={() => edit(answer.code)}
+                    >
+                      Use in editor
+                    </button>
+                  </p>
+                  <PythonCode code={answer.code} />
+                  <p className="python-answer-explanation">
+                    <Inline text={answer.explanation} />
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="exercise-width-split"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize problem and editor"
+        aria-valuemin={20}
+        aria-valuemax={60}
+        aria-valuenow={Math.round(share * 100)}
+        tabIndex={0}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          e.currentTarget.dataset.dragging = "true";
+        }}
+        onLostPointerCapture={(e) => delete e.currentTarget.dataset.dragging}
+        onPointerMove={(e) => {
+          const rect = box.current?.getBoundingClientRect();
+          if (!rect || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          resize((e.clientX - rect.left) / rect.width);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            resize(share + (e.key === "ArrowLeft" ? -0.025 : 0.025));
+          }
+        }}
+      />
+      <div className="exercise-work">
+        <div className="exercise-editor" aria-label={`Python editor: ${exercise.title}`}>
+          <PythonEditor
+            value={code}
+            onChange={edit}
+            onRun={() => void go("run")}
+            label={`Python code: ${exercise.title}`}
+          />
+          <div className="exercise-toolbar">
+            {celebrate > 0 && accepted && <Celebrate key={celebrate} />}
+            <button
+              type="button"
+              className="btn btn-small"
+              disabled={Boolean(busy)}
+              onClick={() => void go("run")}
+              title="Ctrl+Enter"
+            >
+              {busy === "run" ? "Running…" : "Run"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              disabled={Boolean(busy)}
+              onClick={() => void go("submit")}
+            >
+              {busy === "submit" ? "Submitting…" : "Submit"}
+            </button>
+            {next && (accepted || solved) && (
+              <button type="button" className="btn btn-primary btn-small" onClick={next.go}>
+                {next.label}
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="exercise-console python-console python-panel">
+          <div className="py-strip" role="tablist" aria-label="Test cases">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "cases"}
+              className="py-strip-tab"
+              onClick={() => setTab("cases")}
+            >
+              Testcase
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "result"}
+              className="py-strip-tab"
+              data-status={result?.status ?? (problem ? "unavailable" : undefined)}
+              onClick={() => setTab("result")}
+            >
+              {(result || problem) && <span className="py-strip-dot" aria-hidden="true" />}
+              Test Result
+            </button>
+          </div>
+          <div className="py-tests pyf-panel" role="tabpanel">
+            {tab === "cases" ? (
+              <>
+                <div className="pyf-case-tabs" role="tablist" aria-label="Cases">
+                  {examples.map((example, index) => (
+                    <button
+                      key={JSON.stringify(example.args)}
+                      type="button"
+                      role="tab"
+                      aria-selected={index === caseAt}
+                      onClick={() => setCaseAt(index)}
+                    >
+                      Case {index + 1}
+                    </button>
+                  ))}
+                </div>
+                {examples[caseAt] && (
+                  <div className="pyf-case">
+                    <Args args={examples[caseAt].args} />
+                  </div>
+                )}
+              </>
+            ) : busy ? (
+              <p className="py-terminal-hint">
+                {busy === "run" ? "Running the example cases…" : "Running every test case…"}
+              </p>
+            ) : problem ? (
+              <p className="pyf-error" role="alert">
+                {problem}
+              </p>
+            ) : result ? (
+              <ResultView key={JSON.stringify(result)} result={result} />
+            ) : (
+              <p className="py-terminal-hint">
+                Run checks the example cases; Submit checks every case, hidden ones too.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

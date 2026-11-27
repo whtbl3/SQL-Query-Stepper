@@ -9,13 +9,44 @@
       "pattern": "hash map lookup",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "two_sum",
+        "params": [
+          "nums",
+          "target"
+        ],
+        "signature": "def two_sum(nums: list[int], target: int) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[2, 7, 11, 15]",
+            "target": "9"
+          },
+          "expected": "[0, 1]"
+        },
+        {
+          "args": {
+            "nums": "[3, 2, 4]",
+            "target": "6"
+          },
+          "expected": "[1, 2]"
+        },
+        {
+          "args": {
+            "nums": "[3, 3]",
+            "target": "6"
+          },
+          "expected": "[0, 1]"
+        }
+      ],
       "exercise": {
         "id": "pyi-two-sum",
         "type": "python_code",
         "title": "Two numbers that add up to a target",
-        "instructions": "Given a list of integers and a target, find the two positions whose values add up to the target. Exactly one such pair exists, and the same position cannot be used twice.\n\nInput: the first line holds the integers separated by spaces; the second line holds the target.\n\nOutput: the two indices (counting from 0), smaller first, separated by a space.\n\nA nested loop works, but interviewers expect one pass over the list (O(n)): aim for that.",
+        "instructions": "Given a list of integers and a target, find the two positions whose values add up to the target. Exactly one such pair exists, and the same position cannot be used twice.\n\nReturn the two indices (counting from 0) as `[i, j]`, smaller first. A nested loop works, but interviewers expect one pass over the list (O(n)): aim for that.",
         "difficulty": "easy",
-        "starter_code": "def two_sum(nums, target):\n    # TODO: return [i, j] with i < j and nums[i] + nums[j] == target\n    return []\n\n\nnums = list(map(int, input().split()))\ntarget = int(input())\nprint(*two_sum(nums, target))\n",
+        "starter_code": "def two_sum(nums: list[int], target: int) -> list[int]:\n    # TODO: return [i, j] with i < j and nums[i] + nums[j] == target\n    return []\n",
         "hints": [
           "For each value `x`, the partner you need is `target - x`.",
           "Keep a dict from value to index of everything seen so far."
@@ -39,13 +70,40 @@
       "pattern": "set membership",
       "difficulty": "Easy",
       "minutes": 10,
+      "function": {
+        "name": "contains_duplicate",
+        "params": [
+          "nums"
+        ],
+        "signature": "def contains_duplicate(nums: list[int]) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[1, 2, 3, 1]"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "nums": "[1, 2, 3, 4]"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "nums": "[]"
+          },
+          "expected": "False"
+        }
+      ],
       "exercise": {
         "id": "pyi-contains-duplicate",
         "type": "python_code",
         "title": "Does any value repeat?",
-        "instructions": "Read a list of integers and print `True` if any value appears at least twice, otherwise `False`.\n\nInput: one line of integers separated by spaces (it may be empty).\n\nOutput: `True` or `False`.",
+        "instructions": "Given a list of integers, return `True` if any value appears at least twice, otherwise `False`.\n\nReturn `True` if some value appears at least twice, else `False`.",
         "difficulty": "easy",
-        "starter_code": "def contains_duplicate(nums):\n    # TODO\n    return None\n\n\nnums = list(map(int, input().split()))\nprint(contains_duplicate(nums))\n",
+        "starter_code": "def contains_duplicate(nums: list[int]) -> bool:\n    # TODO\n    return None\n",
         "hints": [
           "A `set` keeps each value once.",
           "Compare `len(set(nums))` with `len(nums)`, or stop at the first repeat."
@@ -69,13 +127,44 @@
       "pattern": "character counting",
       "difficulty": "Easy",
       "minutes": 10,
+      "function": {
+        "name": "is_anagram",
+        "params": [
+          "a",
+          "b"
+        ],
+        "signature": "def is_anagram(a: str, b: str) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "a": "'listen'",
+            "b": "'silent'"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "a": "'rat'",
+            "b": "'car'"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "a": "'a'",
+            "b": "'a'"
+          },
+          "expected": "True"
+        }
+      ],
       "exercise": {
         "id": "pyi-valid-anagram",
         "type": "python_code",
         "title": "Are two words anagrams?",
-        "instructions": "Two words are anagrams when one uses exactly the same letters as the other, each the same number of times (`listen` and `silent`).\n\nInput: two lines, one lowercase word on each.\n\nOutput: `True` if they are anagrams, otherwise `False`.",
+        "instructions": "Two words are anagrams when one uses exactly the same letters as the other, each the same number of times (`listen` and `silent`).\n\nReturn `True` if the two words are anagrams, otherwise `False`.",
         "difficulty": "easy",
-        "starter_code": "def is_anagram(a, b):\n    # TODO\n    return None\n\n\na = input().strip()\nb = input().strip()\nprint(is_anagram(a, b))\n",
+        "starter_code": "def is_anagram(a: str, b: str) -> bool:\n    # TODO\n    return None\n",
         "hints": [
           "Count each letter: `collections.Counter`.",
           "Or compare `sorted(a)` with `sorted(b)`."
@@ -99,13 +188,40 @@
       "pattern": "hash map of keys",
       "difficulty": "Medium",
       "minutes": 20,
+      "function": {
+        "name": "group_anagrams",
+        "params": [
+          "words"
+        ],
+        "signature": "def group_anagrams(words: list[str]) -> list[list[str]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "words": "['eat', 'tea', 'tan', 'ate', 'nat', 'bat']"
+          },
+          "expected": "[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]"
+        },
+        {
+          "args": {
+            "words": "['a']"
+          },
+          "expected": "[['a']]"
+        },
+        {
+          "args": {
+            "words": "['abc', 'bca', 'cab', 'xyz', 'zyx']"
+          },
+          "expected": "[['abc', 'bca', 'cab'], ['xyz', 'zyx']]"
+        }
+      ],
       "exercise": {
         "id": "pyi-group-anagrams",
         "type": "python_code",
         "title": "Group the anagrams",
-        "instructions": "Group words that are anagrams of each other.\n\nInput: one line of lowercase words separated by spaces.\n\nOutput: one group per line. Inside a group, words are sorted alphabetically and separated by spaces (a repeated word appears as many times as it was given). The lines are sorted alphabetically by their first word.",
+        "instructions": "Group words that are anagrams of each other.\n\nReturn the groups as a list of lists of words. Any order of groups and of words inside a group is accepted; a repeated word appears as often as it was given.",
         "difficulty": "medium",
-        "starter_code": "def group_anagrams(words):\n    # TODO: return a list of groups (lists of words)\n    return []\n\n\nwords = input().split()\ngroups = sorted(sorted(group) for group in group_anagrams(words))\nfor group in groups:\n    print(*group)\n",
+        "starter_code": "def group_anagrams(words: list[str]) -> list[list[str]]:\n    # TODO: return a list of groups (lists of words)\n    return []\n",
         "hints": [
           "Two words are anagrams when their sorted letters are equal: use that as a dict key.",
           "`''.join(sorted(word))` gives a hashable key."
@@ -129,13 +245,44 @@
       "pattern": "counting + sorting",
       "difficulty": "Medium",
       "minutes": 20,
+      "function": {
+        "name": "top_k",
+        "params": [
+          "nums",
+          "k"
+        ],
+        "signature": "def top_k(nums: list[int], k: int) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[1, 1, 1, 2, 2, 3]",
+            "k": "2"
+          },
+          "expected": "[1, 2]"
+        },
+        {
+          "args": {
+            "nums": "[1]",
+            "k": "1"
+          },
+          "expected": "[1]"
+        },
+        {
+          "args": {
+            "nums": "[4, 4, 5, 5, 6]",
+            "k": "2"
+          },
+          "expected": "[4, 5]"
+        }
+      ],
       "exercise": {
         "id": "pyi-top-k-frequent",
         "type": "python_code",
         "title": "The k most frequent values",
-        "instructions": "Print the `k` values that appear most often in a list.\n\nInput: the first line holds integers separated by spaces; the second line holds `k` (at least 1 and at most the number of distinct values).\n\nOutput: the `k` values on one line separated by spaces, most frequent first. When two values appear equally often, the smaller value comes first.",
+        "instructions": "Return the `k` values that appear most often in a list.\n\nReturn the `k` most frequent values, most frequent first; when two values appear equally often, the smaller value comes first.",
         "difficulty": "medium",
-        "starter_code": "def top_k(nums, k):\n    # TODO\n    return []\n\n\nnums = list(map(int, input().split()))\nk = int(input())\nprint(*top_k(nums, k))\n",
+        "starter_code": "def top_k(nums: list[int], k: int) -> list[int]:\n    # TODO\n    return []\n",
         "hints": [
           "`collections.Counter` counts every value in one pass.",
           "Sort the distinct values by `(-count, value)`."
@@ -159,13 +306,40 @@
       "pattern": "prefix and suffix products",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "product_except_self",
+        "params": [
+          "nums"
+        ],
+        "signature": "def product_except_self(nums: list[int]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[1, 2, 3, 4]"
+          },
+          "expected": "[24, 12, 8, 6]"
+        },
+        {
+          "args": {
+            "nums": "[-1, 1, 0, -3, 3]"
+          },
+          "expected": "[0, 0, 9, 0, 0]"
+        },
+        {
+          "args": {
+            "nums": "[0, 0]"
+          },
+          "expected": "[0, 0]"
+        }
+      ],
       "exercise": {
         "id": "pyi-product-except-self",
         "type": "python_code",
         "title": "Product of every other element",
-        "instructions": "For each position, print the product of all the other numbers in the list. Do it without division (the list may contain zeros).\n\nInput: one line of at least two integers separated by spaces.\n\nOutput: the products on one line, in order, separated by spaces.",
+        "instructions": "For each position, return the product of all the other numbers in the list. Do it without division (the list may contain zeros).\n\nReturn the list of products, in order. Do it without division.",
         "difficulty": "medium",
-        "starter_code": "def product_except_self(nums):\n    # TODO\n    return []\n\n\nnums = list(map(int, input().split()))\nprint(*product_except_self(nums))\n",
+        "starter_code": "def product_except_self(nums: list[int]) -> list[int]:\n    # TODO\n    return []\n",
         "hints": [
           "The answer at `i` is (product of everything left of `i`) \u00d7 (product of everything right of `i`).",
           "Fill the left products in one pass, then multiply by a running right product in a second pass from the end."
@@ -189,13 +363,40 @@
       "pattern": "set + sequence starts",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "longest_consecutive",
+        "params": [
+          "nums"
+        ],
+        "signature": "def longest_consecutive(nums: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[100, 4, 200, 1, 3, 2]"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "nums": "[0, 3, 7, 2, 5, 8, 4, 6, 0, 1]"
+          },
+          "expected": "9"
+        },
+        {
+          "args": {
+            "nums": "[]"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-longest-consecutive",
         "type": "python_code",
         "title": "Longest run of consecutive numbers",
-        "instructions": "Find the length of the longest run of consecutive integers that can be formed from the values in a list, in any order (`100 4 200 1 3 2` contains 1, 2, 3, 4: length 4).\n\nInput: one line of integers separated by spaces (it may be empty).\n\nOutput: the length. Aim for O(n): sorting is not needed.",
+        "instructions": "Find the length of the longest run of consecutive integers that can be formed from the values in a list, in any order (`100 4 200 1 3 2` contains 1, 2, 3, 4: length 4).\n\nReturn the length of the longest run. Aim for O(n): sorting is not needed.",
         "difficulty": "medium",
-        "starter_code": "def longest_consecutive(nums):\n    # TODO\n    return -1\n\n\nnums = list(map(int, input().split()))\nprint(longest_consecutive(nums))\n",
+        "starter_code": "def longest_consecutive(nums: list[int]) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "Put the values in a set.",
           "Only start counting at a value `x` when `x - 1` is not in the set: it begins a run."
@@ -219,13 +420,40 @@
       "pattern": "Boyer\u2013Moore voting",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "majority",
+        "params": [
+          "nums"
+        ],
+        "signature": "def majority(nums: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[3, 2, 3]"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "nums": "[2, 2, 1, 1, 1, 2, 2]"
+          },
+          "expected": "2"
+        },
+        {
+          "args": {
+            "nums": "[7]"
+          },
+          "expected": "7"
+        }
+      ],
       "exercise": {
         "id": "pyi-majority-element",
         "type": "python_code",
         "title": "The majority value",
-        "instructions": "A list is guaranteed to contain one value that appears more than half of the time. Print it.\n\nInput: one line of integers separated by spaces.\n\nOutput: the majority value. Try it with O(1) extra memory.",
+        "instructions": "A list is guaranteed to contain one value that appears more than half of the time. Return it.\n\nReturn the majority value. Try it with O(1) extra memory.",
         "difficulty": "easy",
-        "starter_code": "def majority(nums):\n    # TODO\n    return None\n\n\nnums = list(map(int, input().split()))\nprint(majority(nums))\n",
+        "starter_code": "def majority(nums: list[int]) -> int:\n    # TODO\n    return None\n",
         "hints": [
           "Pair each majority value with a different value and cancel them: the majority still remains.",
           "Keep a `candidate` and a `count`; when `count` is 0, take the current value."
@@ -249,13 +477,40 @@
       "pattern": "pointers from both ends",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "is_palindrome",
+        "params": [
+          "text"
+        ],
+        "signature": "def is_palindrome(text: str) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'A man, a plan, a canal: Panama'"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "text": "'race a car'"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "text": "' '"
+          },
+          "expected": "True"
+        }
+      ],
       "exercise": {
         "id": "pyi-valid-palindrome",
         "type": "python_code",
         "title": "Is the sentence a palindrome?",
-        "instructions": "A sentence is a palindrome when, keeping only letters and digits and ignoring case, it reads the same forwards and backwards (`A man, a plan, a canal: Panama`).\n\nInput: one line of text.\n\nOutput: `True` or `False`.",
+        "instructions": "A sentence is a palindrome when, keeping only letters and digits and ignoring case, it reads the same forwards and backwards (`A man, a plan, a canal: Panama`).\n\nReturn `True` or `False`.",
         "difficulty": "easy",
-        "starter_code": "def is_palindrome(text):\n    # TODO\n    return None\n\n\nprint(is_palindrome(input()))\n",
+        "starter_code": "def is_palindrome(text: str) -> bool:\n    # TODO\n    return None\n",
         "hints": [
           "`ch.isalnum()` tells you whether to keep a character; `ch.lower()` ignores case.",
           "Two indices, one from each end, moving towards each other."
@@ -279,13 +534,40 @@
       "pattern": "write pointer",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "move_zeroes",
+        "params": [
+          "nums"
+        ],
+        "signature": "def move_zeroes(nums: list[int]) -> None:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[0, 1, 0, 3, 12]"
+          },
+          "expected": "[1, 3, 12, 0, 0]"
+        },
+        {
+          "args": {
+            "nums": "[0]"
+          },
+          "expected": "[0]"
+        },
+        {
+          "args": {
+            "nums": "[1, 2, 3]"
+          },
+          "expected": "[1, 2, 3]"
+        }
+      ],
       "exercise": {
         "id": "pyi-move-zeroes",
         "type": "python_code",
         "title": "Move the zeros to the end",
-        "instructions": "Move every 0 in a list to the end, keeping the other values in their original order. Change the list in place.\n\nInput: one line of integers separated by spaces.\n\nOutput: the list after the move, on one line separated by spaces.",
+        "instructions": "Move every 0 in a list to the end, keeping the other values in their original order. Change the list in place.\n\nChange `nums` in place and return nothing; the list after the call is what is checked.",
         "difficulty": "easy",
-        "starter_code": "def move_zeroes(nums):\n    # TODO: change nums in place\n    pass\n\n\nnums = list(map(int, input().split()))\nmove_zeroes(nums)\nprint(*nums)\n",
+        "starter_code": "def move_zeroes(nums: list[int]) -> None:\n    # TODO: change nums in place\n    pass\n",
         "hints": [
           "Keep a `write` index: the next place a non-zero value should go.",
           "Copy each non-zero value to `write`, then fill the rest with zeros."
@@ -309,13 +591,40 @@
       "pattern": "shrink the shorter side",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "max_area",
+        "params": [
+          "height"
+        ],
+        "signature": "def max_area(height: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "height": "[1, 8, 6, 2, 5, 4, 8, 3, 7]"
+          },
+          "expected": "49"
+        },
+        {
+          "args": {
+            "height": "[1, 1]"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "height": "[4, 3, 2, 1, 4]"
+          },
+          "expected": "16"
+        }
+      ],
       "exercise": {
         "id": "pyi-container-most-water",
         "type": "python_code",
         "title": "The container that holds the most water",
-        "instructions": "Vertical lines stand at positions 0, 1, 2, \u2026 with the given heights. Two lines and the ground form a container; it holds `(j - i) \u00d7 min(height[i], height[j])` units of water. Find the largest amount.\n\nInput: one line of at least two non-negative integers.\n\nOutput: the largest amount. Aim for O(n).",
+        "instructions": "Vertical lines stand at positions 0, 1, 2, \u2026 with the given heights. Two lines and the ground form a container; it holds `(j - i) \u00d7 min(height[i], height[j])` units of water. Find the largest amount.\n\nReturn the largest amount of water. Aim for O(n).",
         "difficulty": "medium",
-        "starter_code": "def max_area(height):\n    # TODO\n    return 0\n\n\nheight = list(map(int, input().split()))\nprint(max_area(height))\n",
+        "starter_code": "def max_area(height: list[int]) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "Start with the widest container: the first and the last line.",
           "Moving the taller line inward can never help; move the shorter one."
@@ -339,13 +648,40 @@
       "pattern": "sort + two pointers",
       "difficulty": "Medium",
       "minutes": 30,
+      "function": {
+        "name": "three_sum",
+        "params": [
+          "nums"
+        ],
+        "signature": "def three_sum(nums: list[int]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[-1, 0, 1, 2, -1, -4]"
+          },
+          "expected": "[[-1, -1, 2], [-1, 0, 1]]"
+        },
+        {
+          "args": {
+            "nums": "[0, 1, 1]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "nums": "[0, 0, 0, 0]"
+          },
+          "expected": "[[0, 0, 0]]"
+        }
+      ],
       "exercise": {
         "id": "pyi-three-sum",
         "type": "python_code",
         "title": "Three numbers that sum to zero",
-        "instructions": "Find every distinct triple of values from the list (at three different positions) that sums to 0.\n\nInput: one line of integers separated by spaces.\n\nOutput: each triple on its own line, its values in ascending order separated by spaces; the lines sorted in ascending order. Print each distinct triple once. If there is none, print `none`.",
+        "instructions": "Find every distinct triple of values from the list (at three different positions) that sums to 0.\n\nReturn every distinct triple `[a, b, c]` with `a <= b <= c` that sums to 0, each once, in any order.",
         "difficulty": "medium",
-        "starter_code": "def three_sum(nums):\n    # TODO: return a list of triples [a, b, c] with a <= b <= c\n    return []\n\n\nnums = list(map(int, input().split()))\ntriples = sorted(three_sum(nums))\nfor triple in triples:\n    print(*triple)\nif not triples:\n    print('none')\n",
+        "starter_code": "def three_sum(nums: list[int]) -> list[list[int]]:\n    # TODO: return a list of triples [a, b, c] with a <= b <= c\n    return []\n",
         "hints": [
           "Sort the list. Fix the first value, then look for the other two with two pointers.",
           "Skip a value equal to the one before it to avoid repeated triples."
@@ -369,13 +705,44 @@
       "pattern": "merge step",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "merge",
+        "params": [
+          "a",
+          "b"
+        ],
+        "signature": "def merge(a: list[int], b: list[int]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "a": "[1, 2, 4]",
+            "b": "[1, 3, 4]"
+          },
+          "expected": "[1, 1, 2, 3, 4, 4]"
+        },
+        {
+          "args": {
+            "a": "[]",
+            "b": "[0]"
+          },
+          "expected": "[0]"
+        },
+        {
+          "args": {
+            "a": "[]",
+            "b": "[]"
+          },
+          "expected": "[]"
+        }
+      ],
       "exercise": {
         "id": "pyi-merge-sorted-lists",
         "type": "python_code",
         "title": "Merge two sorted lists",
-        "instructions": "Merge two lists that are each sorted in ascending order into one sorted list, without calling `sorted()`.\n\nInput: two lines, each holding a sorted list of integers (either may be empty).\n\nOutput: the merged list on one line separated by spaces (an empty line if both are empty).",
+        "instructions": "Merge two lists that are each sorted in ascending order into one sorted list, without calling `sorted()`.\n\nReturn the merged sorted list, without calling `sorted()`.",
         "difficulty": "easy",
-        "starter_code": "def merge(a, b):\n    # TODO: do not call sorted()\n    return []\n\n\na = list(map(int, input().split()))\nb = list(map(int, input().split()))\nprint(*merge(a, b))\n",
+        "starter_code": "def merge(a: list[int], b: list[int]) -> list[int]:\n    # TODO: do not call sorted()\n    return []\n",
         "hints": [
           "Compare the fronts of the two lists and take the smaller.",
           "When one list runs out, append the rest of the other."
@@ -399,13 +766,40 @@
       "pattern": "running minimum",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "max_profit",
+        "params": [
+          "prices"
+        ],
+        "signature": "def max_profit(prices: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "prices": "[7, 1, 5, 3, 6, 4]"
+          },
+          "expected": "5"
+        },
+        {
+          "args": {
+            "prices": "[7, 6, 4, 3, 1]"
+          },
+          "expected": "0"
+        },
+        {
+          "args": {
+            "prices": "[5]"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-best-time-stock",
         "type": "python_code",
         "title": "Best day to buy and sell",
-        "instructions": "Given a stock's price on each day, choose one day to buy and a later day to sell. Print the largest profit possible, or 0 if no profit can be made.\n\nInput: one line of prices (non-negative integers).\n\nOutput: the largest profit.",
+        "instructions": "Given a stock's price on each day, choose one day to buy and a later day to sell. Return the largest profit possible, or 0 if no profit can be made.\n\nReturn the largest profit (0 if no profit is possible).",
         "difficulty": "easy",
-        "starter_code": "def max_profit(prices):\n    # TODO\n    return -1\n\n\nprices = list(map(int, input().split()))\nprint(max_profit(prices))\n",
+        "starter_code": "def max_profit(prices: list[int]) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "The best sale on day `i` buys at the lowest price before `i`.",
           "Keep the lowest price seen so far while walking the days."
@@ -429,13 +823,40 @@
       "pattern": "window with last-seen positions",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "longest_unique",
+        "params": [
+          "text"
+        ],
+        "signature": "def longest_unique(text: str) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'abcabcbb'"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "text": "'bbbbb'"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "text": "'pwwkew'"
+          },
+          "expected": "3"
+        }
+      ],
       "exercise": {
         "id": "pyi-longest-unique-substring",
         "type": "python_code",
         "title": "Longest stretch without a repeated character",
-        "instructions": "Find the length of the longest substring (a contiguous part) in which no character appears twice.\n\nInput: one line of text (it may be empty; spaces count as characters).\n\nOutput: the length.",
+        "instructions": "Find the length of the longest substring (a contiguous part) in which no character appears twice.\n\nReturn the length of the longest substring without a repeated character.",
         "difficulty": "medium",
-        "starter_code": "def longest_unique(text):\n    # TODO\n    return -1\n\n\ntext = input()\nprint(longest_unique(text))\n",
+        "starter_code": "def longest_unique(text: str) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "Keep a window `[start, i]` with no repeats.",
           "Remember each character's last position; when a repeat falls inside the window, move `start` just past it."
@@ -459,13 +880,40 @@
       "pattern": "Kadane's algorithm",
       "difficulty": "Medium",
       "minutes": 20,
+      "function": {
+        "name": "max_subarray",
+        "params": [
+          "nums"
+        ],
+        "signature": "def max_subarray(nums: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[-2, 1, -3, 4, -1, 2, 1, -5, 4]"
+          },
+          "expected": "6"
+        },
+        {
+          "args": {
+            "nums": "[1]"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "nums": "[5, 4, -1, 7, 8]"
+          },
+          "expected": "23"
+        }
+      ],
       "exercise": {
         "id": "pyi-max-subarray",
         "type": "python_code",
         "title": "Largest sum of a contiguous part",
-        "instructions": "Find the largest sum of a non-empty contiguous part of a list of integers.\n\nInput: one line of integers separated by spaces (at least one).\n\nOutput: the largest sum. Aim for one pass.",
+        "instructions": "Find the largest sum of a non-empty contiguous part of a list of integers.\n\nReturn the largest sum. Aim for one pass.",
         "difficulty": "medium",
-        "starter_code": "def max_subarray(nums):\n    # TODO\n    return 0\n\n\nnums = list(map(int, input().split()))\nprint(max_subarray(nums))\n",
+        "starter_code": "def max_subarray(nums: list[int]) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "The best part ending at `i` either extends the best part ending at `i - 1` or starts fresh at `i`.",
           "`current = max(x, current + x)`; keep the best `current` seen."
@@ -489,13 +937,40 @@
       "pattern": "matching with a stack",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "is_valid",
+        "params": [
+          "brackets"
+        ],
+        "signature": "def is_valid(brackets: str) -> bool:"
+      },
+      "examples": [
+        {
+          "args": {
+            "brackets": "'()[]{}'"
+          },
+          "expected": "True"
+        },
+        {
+          "args": {
+            "brackets": "'(]'"
+          },
+          "expected": "False"
+        },
+        {
+          "args": {
+            "brackets": "'([)]'"
+          },
+          "expected": "False"
+        }
+      ],
       "exercise": {
         "id": "pyi-valid-parentheses",
         "type": "python_code",
         "title": "Are the brackets balanced?",
-        "instructions": "A string of the characters `()[]{}` is valid when every opening bracket is closed by the same kind of bracket, in the right order.\n\nInput: one line of brackets (it may be empty).\n\nOutput: `True` or `False`.",
+        "instructions": "A string of the characters `()[]{}` is valid when every opening bracket is closed by the same kind of bracket, in the right order.\n\nReturn `True` or `False`.",
         "difficulty": "easy",
-        "starter_code": "def is_valid(brackets):\n    # TODO\n    return None\n\n\nprint(is_valid(input().strip()))\n",
+        "starter_code": "def is_valid(brackets: str) -> bool:\n    # TODO\n    return None\n",
         "hints": [
           "Push each opening bracket on a list used as a stack.",
           "A closing bracket must match the top of the stack; at the end the stack must be empty."
@@ -519,13 +994,40 @@
       "pattern": "monotonic stack",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "wait_days",
+        "params": [
+          "temps"
+        ],
+        "signature": "def wait_days(temps: list[int]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "temps": "[73, 74, 75, 71, 69, 72, 76, 73]"
+          },
+          "expected": "[1, 1, 4, 2, 1, 1, 0, 0]"
+        },
+        {
+          "args": {
+            "temps": "[30, 40, 50, 60]"
+          },
+          "expected": "[1, 1, 1, 0]"
+        },
+        {
+          "args": {
+            "temps": "[30, 60, 90]"
+          },
+          "expected": "[1, 1, 0]"
+        }
+      ],
       "exercise": {
         "id": "pyi-daily-temperatures",
         "type": "python_code",
         "title": "Days until a warmer day",
-        "instructions": "For each day's temperature, print how many days you must wait for a strictly warmer day, or 0 if none comes.\n\nInput: one line of integer temperatures.\n\nOutput: the waits on one line separated by spaces. Aim for O(n).",
+        "instructions": "For each day's temperature, return how many days you must wait for a strictly warmer day, or 0 if none comes.\n\nReturn the list of waits, one per day. Aim for O(n).",
         "difficulty": "medium",
-        "starter_code": "def wait_days(temps):\n    # TODO\n    return []\n\n\ntemps = list(map(int, input().split()))\nprint(*wait_days(temps))\n",
+        "starter_code": "def wait_days(temps: list[int]) -> list[int]:\n    # TODO\n    return []\n",
         "hints": [
           "Keep a stack of the days still waiting for a warmer one.",
           "When today is warmer than the day on top of the stack, that day's wait is over: pop it and record `today - day`."
@@ -549,13 +1051,40 @@
       "pattern": "operand stack",
       "difficulty": "Medium",
       "minutes": 20,
+      "function": {
+        "name": "evaluate",
+        "params": [
+          "tokens"
+        ],
+        "signature": "def evaluate(tokens: list[str]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "tokens": "['2', '1', '+', '3', '*']"
+          },
+          "expected": "9"
+        },
+        {
+          "args": {
+            "tokens": "['4', '13', '5', '/', '+']"
+          },
+          "expected": "6"
+        },
+        {
+          "args": {
+            "tokens": "['10', '6', '9', '3', '+', '-11', '*', '/', '*', '17', '+', '5', '+']"
+          },
+          "expected": "22"
+        }
+      ],
       "exercise": {
         "id": "pyi-eval-rpn",
         "type": "python_code",
         "title": "Evaluate a postfix expression",
-        "instructions": "Evaluate an expression in reverse Polish (postfix) notation: `2 1 + 3 *` means `(2 + 1) * 3`. Operators are `+`, `-`, `*` and `/`; division truncates towards zero (`-7 / 2` is `-3`). The expression is always valid and never divides by 0.\n\nInput: one line of tokens separated by spaces.\n\nOutput: the integer result.",
+        "instructions": "Evaluate an expression in reverse Polish (postfix) notation: `2 1 + 3 *` means `(2 + 1) * 3`. Operators are `+`, `-`, `*` and `/`; division truncates towards zero (`-7 / 2` is `-3`). The expression is always valid and never divides by 0.\n\nReturn the integer result.",
         "difficulty": "medium",
-        "starter_code": "def evaluate(tokens):\n    # TODO\n    return 0\n\n\nprint(evaluate(input().split()))\n",
+        "starter_code": "def evaluate(tokens: list[str]) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "Numbers go on a stack; an operator pops two, applies itself, pushes the result.",
           "The first value popped is the right operand. Truncate with `int(a / b)`, not `//`."
@@ -579,13 +1108,44 @@
       "pattern": "halving the range",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "search",
+        "params": [
+          "nums",
+          "target"
+        ],
+        "signature": "def search(nums: list[int], target: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[-1, 0, 3, 5, 9, 12]",
+            "target": "9"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "nums": "[-1, 0, 3, 5, 9, 12]",
+            "target": "2"
+          },
+          "expected": "-1"
+        },
+        {
+          "args": {
+            "nums": "[5]",
+            "target": "5"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-binary-search",
         "type": "python_code",
         "title": "Find a value in a sorted list",
-        "instructions": "Find the position of a target in a list sorted in ascending order with distinct values. Print -1 if it is not there. Do not use `index()` or `in`: halve the range instead.\n\nInput: the first line holds the sorted list; the second line holds the target.\n\nOutput: the index (from 0) or -1.",
+        "instructions": "Find the position of a target in a list sorted in ascending order with distinct values. Return -1 if it is not there. Do not use `index()` or `in`: halve the range instead.\n\nReturn the index (from 0) of the target, or -1. Aim for O(log n).",
         "difficulty": "easy",
-        "starter_code": "def search(nums, target):\n    # TODO\n    return None\n\n\nnums = list(map(int, input().split()))\ntarget = int(input())\nprint(search(nums, target))\n",
+        "starter_code": "def search(nums: list[int], target: int) -> int:\n    # TODO\n    return None\n",
         "hints": [
           "Keep a range `lo..hi`; look at the middle element.",
           "If the middle is too small, the target can only be to its right, and vice versa."
@@ -609,13 +1169,44 @@
       "pattern": "which half is sorted",
       "difficulty": "Medium",
       "minutes": 30,
+      "function": {
+        "name": "search",
+        "params": [
+          "nums",
+          "target"
+        ],
+        "signature": "def search(nums: list[int], target: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[4, 5, 6, 7, 0, 1, 2]",
+            "target": "0"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "nums": "[4, 5, 6, 7, 0, 1, 2]",
+            "target": "3"
+          },
+          "expected": "-1"
+        },
+        {
+          "args": {
+            "nums": "[1]",
+            "target": "0"
+          },
+          "expected": "-1"
+        }
+      ],
       "exercise": {
         "id": "pyi-search-rotated",
         "type": "python_code",
         "title": "Search a rotated sorted list",
-        "instructions": "A list of distinct integers was sorted ascending and then rotated (`0 1 2 4 5 6 7` may become `4 5 6 7 0 1 2`). Find the target's index, or -1. Aim for O(log n).\n\nInput: the first line holds the rotated list; the second the target.\n\nOutput: the index (from 0) or -1.",
+        "instructions": "A list of distinct integers was sorted ascending and then rotated (`0 1 2 4 5 6 7` may become `4 5 6 7 0 1 2`). Find the target's index, or -1. Aim for O(log n).\n\nReturn the index (from 0) of the target, or -1. Aim for O(log n).",
         "difficulty": "medium",
-        "starter_code": "def search(nums, target):\n    # TODO\n    return None\n\n\nnums = list(map(int, input().split()))\ntarget = int(input())\nprint(search(nums, target))\n",
+        "starter_code": "def search(nums: list[int], target: int) -> int:\n    # TODO\n    return None\n",
         "hints": [
           "At any middle point, at least one half (`lo..mid` or `mid..hi`) is sorted.",
           "Check whether the target lies inside the sorted half; if so search there, otherwise search the other half."
@@ -639,13 +1230,40 @@
       "pattern": "conditions in the right order",
       "difficulty": "Easy",
       "minutes": 10,
+      "function": {
+        "name": "fizzbuzz",
+        "params": [
+          "n"
+        ],
+        "signature": "def fizzbuzz(n: int) -> list[str]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "n": "15"
+          },
+          "expected": "['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']"
+        },
+        {
+          "args": {
+            "n": "1"
+          },
+          "expected": "['1']"
+        },
+        {
+          "args": {
+            "n": "0"
+          },
+          "expected": "[]"
+        }
+      ],
       "exercise": {
         "id": "pyi-fizzbuzz",
         "type": "python_code",
         "title": "FizzBuzz",
-        "instructions": "Print the numbers from 1 to `n`, one per line, but print `Fizz` for multiples of 3, `Buzz` for multiples of 5, and `FizzBuzz` for multiples of both.\n\nInput: `n` (0 or more).\n\nOutput: `n` lines.",
+        "instructions": "For each number from 1 to `n`, give `Fizz` for multiples of 3, `Buzz` for multiples of 5, `FizzBuzz` for multiples of both, and the number itself otherwise.\n\nReturn a list of `n` strings: `\"Fizz\"`, `\"Buzz\"`, `\"FizzBuzz\"` or the number itself as text.",
         "difficulty": "easy",
-        "starter_code": "n = int(input())\nfor i in range(1, n + 1):\n    pass  # TODO\n",
+        "starter_code": "def fizzbuzz(n: int) -> list[str]:\n    # TODO\n    return []\n",
         "hints": [
           "`i % 3 == 0` tests a multiple of 3.",
           "Test the multiple of 15 first, or build the word from both tests."
@@ -669,13 +1287,40 @@
       "pattern": "split and join",
       "difficulty": "Easy",
       "minutes": 10,
+      "function": {
+        "name": "reverse_words",
+        "params": [
+          "text"
+        ],
+        "signature": "def reverse_words(text: str) -> str:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'the sky is blue'"
+          },
+          "expected": "'blue is sky the'"
+        },
+        {
+          "args": {
+            "text": "'  hello world  '"
+          },
+          "expected": "'world hello'"
+        },
+        {
+          "args": {
+            "text": "'a good   example'"
+          },
+          "expected": "'example good a'"
+        }
+      ],
       "exercise": {
         "id": "pyi-reverse-words",
         "type": "python_code",
         "title": "Reverse the words of a sentence",
-        "instructions": "Reverse the order of the words in a sentence. Words are separated by one or more spaces; the output separates them by exactly one space, with no space at either end.\n\nInput: one line of text.\n\nOutput: the words in reverse order.",
+        "instructions": "Reverse the order of the words in a sentence. Words are separated by one or more spaces; the output separates them by exactly one space, with no space at either end.\n\nReturn the words in reverse order, joined by single spaces.",
         "difficulty": "easy",
-        "starter_code": "def reverse_words(text):\n    # TODO\n    return text\n\n\nprint(reverse_words(input()))\n",
+        "starter_code": "def reverse_words(text: str) -> str:\n    # TODO\n    return text\n",
         "hints": [
           "`split()` with no argument drops every run of spaces.",
           "`' '.join(reversed(words))`."
@@ -699,13 +1344,40 @@
       "pattern": "compare column by column",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "common_prefix",
+        "params": [
+          "words"
+        ],
+        "signature": "def common_prefix(words: list[str]) -> str:"
+      },
+      "examples": [
+        {
+          "args": {
+            "words": "['flower', 'flow', 'flight']"
+          },
+          "expected": "'fl'"
+        },
+        {
+          "args": {
+            "words": "['dog', 'racecar', 'car']"
+          },
+          "expected": "''"
+        },
+        {
+          "args": {
+            "words": "['alone']"
+          },
+          "expected": "'alone'"
+        }
+      ],
       "exercise": {
         "id": "pyi-longest-common-prefix",
         "type": "python_code",
         "title": "Longest common prefix",
-        "instructions": "Print the longest prefix that every word in a list starts with.\n\nInput: one line of words separated by spaces (at least one word).\n\nOutput: the prefix (an empty line if there is none).",
+        "instructions": "Return the longest prefix that every word in a list starts with.\n\nReturn the longest common prefix (`\"\"` if there is none).",
         "difficulty": "easy",
-        "starter_code": "def common_prefix(words):\n    # TODO\n    return None\n\n\nprint(common_prefix(input().split()))\n",
+        "starter_code": "def common_prefix(words: list[str]) -> str:\n    # TODO\n    return None\n",
         "hints": [
           "The prefix can be no longer than the shortest word.",
           "`zip(*words)` gives the first letters of all words, then the second letters\u2026"
@@ -729,13 +1401,40 @@
       "pattern": "look one symbol ahead",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "roman_to_int",
+        "params": [
+          "text"
+        ],
+        "signature": "def roman_to_int(text: str) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'MCMXCIV'"
+          },
+          "expected": "1994"
+        },
+        {
+          "args": {
+            "text": "'III'"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "text": "'LVIII'"
+          },
+          "expected": "58"
+        }
+      ],
       "exercise": {
         "id": "pyi-roman-to-integer",
         "type": "python_code",
         "title": "Roman numeral to integer",
-        "instructions": "Convert a Roman numeral to an integer. The symbols are I=1, V=5, X=10, L=50, C=100, D=500, M=1000. A smaller symbol before a larger one is subtracted (`IV` is 4, `CM` is 900); otherwise values are added.\n\nInput: one valid Roman numeral (1 to 3999).\n\nOutput: its value.",
+        "instructions": "Convert a Roman numeral to an integer. The symbols are I=1, V=5, X=10, L=50, C=100, D=500, M=1000. A smaller symbol before a larger one is subtracted (`IV` is 4, `CM` is 900); otherwise values are added.\n\nReturn its value as an integer.",
         "difficulty": "easy",
-        "starter_code": "def roman_to_int(text):\n    # TODO\n    return 0\n\n\nprint(roman_to_int(input().strip()))\n",
+        "starter_code": "def roman_to_int(text: str) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "Look at each symbol and the one after it.",
           "If the next symbol is larger, subtract the current one; otherwise add it."
@@ -759,13 +1458,40 @@
       "pattern": "group consecutive runs",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "compress",
+        "params": [
+          "text"
+        ],
+        "signature": "def compress(text: str) -> str:"
+      },
+      "examples": [
+        {
+          "args": {
+            "text": "'aaabccdddd'"
+          },
+          "expected": "'a3b1c2d4'"
+        },
+        {
+          "args": {
+            "text": "'abc'"
+          },
+          "expected": "'a1b1c1'"
+        },
+        {
+          "args": {
+            "text": "''"
+          },
+          "expected": "''"
+        }
+      ],
       "exercise": {
         "id": "pyi-run-length-encoding",
         "type": "python_code",
         "title": "Compress repeated characters",
-        "instructions": "Compress a string by writing each run of the same character as the character followed by the run's length: `aaabccdddd` becomes `a3b1c2d4`.\n\nInput: one line of letters (it may be empty).\n\nOutput: the compressed string.",
+        "instructions": "Compress a string by writing each run of the same character as the character followed by the run's length: `aaabccdddd` becomes `a3b1c2d4`.\n\nReturn the compressed string.",
         "difficulty": "easy",
-        "starter_code": "def compress(text):\n    # TODO\n    return text\n\n\nprint(compress(input().strip()))\n",
+        "starter_code": "def compress(text: str) -> str:\n    # TODO\n    return text\n",
         "hints": [
           "Walk the string and count how long the current run is.",
           "`itertools.groupby` groups consecutive equal characters for you."
@@ -789,13 +1515,40 @@
       "pattern": "Fibonacci recurrence",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "climb",
+        "params": [
+          "n"
+        ],
+        "signature": "def climb(n: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "n": "3"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "n": "1"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "n": "2"
+          },
+          "expected": "2"
+        }
+      ],
       "exercise": {
         "id": "pyi-climbing-stairs",
         "type": "python_code",
         "title": "Ways to climb the stairs",
-        "instructions": "You climb a staircase of `n` steps, taking 1 or 2 steps at a time. Print the number of different ways to reach the top.\n\nInput: `n` (1 to 90).\n\nOutput: the number of ways.",
+        "instructions": "You climb a staircase of `n` steps, taking 1 or 2 steps at a time. Return the number of different ways to reach the top.\n\nReturn the number of ways.",
         "difficulty": "easy",
-        "starter_code": "def climb(n):\n    # TODO\n    return 0\n\n\nprint(climb(int(input())))\n",
+        "starter_code": "def climb(n: int) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "The last move to step `n` came from step `n - 1` or step `n - 2`.",
           "`ways(n) = ways(n - 1) + ways(n - 2)`; keep only the last two values."
@@ -819,13 +1572,40 @@
       "pattern": "take or skip",
       "difficulty": "Medium",
       "minutes": 20,
+      "function": {
+        "name": "rob",
+        "params": [
+          "money"
+        ],
+        "signature": "def rob(money: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "money": "[1, 2, 3, 1]"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "money": "[2, 7, 9, 3, 1]"
+          },
+          "expected": "12"
+        },
+        {
+          "args": {
+            "money": "[]"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-house-robber",
         "type": "python_code",
         "title": "Largest sum without neighbours",
-        "instructions": "Houses stand in a row, each holding some money. You may take money from any houses except two that are next to each other. Print the largest total you can take.\n\nInput: one line of non-negative integers (it may be empty).\n\nOutput: the largest total.",
+        "instructions": "Houses stand in a row, each holding some money. You may take money from any houses except two that are next to each other. Return the largest total you can take.\n\nReturn the largest total.",
         "difficulty": "medium",
-        "starter_code": "def rob(money):\n    # TODO\n    return -1\n\n\nprint(rob(list(map(int, input().split()))))\n",
+        "starter_code": "def rob(money: list[int]) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "For each house: take it (plus the best up to two houses back) or skip it (the best up to the previous house).",
           "Two running values are enough."
@@ -849,13 +1629,44 @@
       "pattern": "unbounded knapsack",
       "difficulty": "Medium",
       "minutes": 30,
+      "function": {
+        "name": "coin_change",
+        "params": [
+          "coins",
+          "amount"
+        ],
+        "signature": "def coin_change(coins: list[int], amount: int) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "coins": "[1, 2, 5]",
+            "amount": "11"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "coins": "[2]",
+            "amount": "3"
+          },
+          "expected": "-1"
+        },
+        {
+          "args": {
+            "coins": "[1]",
+            "amount": "0"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-coin-change",
         "type": "python_code",
         "title": "Fewest coins for an amount",
-        "instructions": "Given coin values (each usable any number of times) and an amount, print the fewest coins that add up to exactly that amount, or -1 if it cannot be made.\n\nInput: the first line holds the coin values (positive integers); the second line holds the amount (0 to 10 000).\n\nOutput: the fewest number of coins, or -1.",
+        "instructions": "Given coin values (each usable any number of times) and an amount, return the fewest coins that add up to exactly that amount, or -1 if it cannot be made.\n\nReturn the fewest number of coins, or -1 if the amount cannot be made.",
         "difficulty": "medium",
-        "starter_code": "def coin_change(coins, amount):\n    # TODO\n    return 0\n\n\ncoins = list(map(int, input().split()))\namount = int(input())\nprint(coin_change(coins, amount))\n",
+        "starter_code": "def coin_change(coins: list[int], amount: int) -> int:\n    # TODO\n    return 0\n",
         "hints": [
           "Taking the largest coin first does not always work (coins 1 3 4, amount 6).",
           "`fewest[a] = 1 + min(fewest[a - c])` over every coin `c \u2264 a`; build it from 0 up."
@@ -879,13 +1690,40 @@
       "pattern": "patience sorting with bisect",
       "difficulty": "Medium",
       "minutes": 30,
+      "function": {
+        "name": "lis",
+        "params": [
+          "nums"
+        ],
+        "signature": "def lis(nums: list[int]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[10, 9, 2, 5, 3, 7, 101, 18]"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "nums": "[0, 1, 0, 3, 2, 3]"
+          },
+          "expected": "4"
+        },
+        {
+          "args": {
+            "nums": "[7, 7, 7, 7]"
+          },
+          "expected": "1"
+        }
+      ],
       "exercise": {
         "id": "pyi-longest-increasing-subsequence",
         "type": "python_code",
         "title": "Longest increasing subsequence",
-        "instructions": "A subsequence keeps some values of a list in their original order (not necessarily next to each other). Print the length of the longest strictly increasing subsequence.\n\nInput: one line of integers (it may be empty).\n\nOutput: the length. The largest test has 1 500 values: O(n\u00b2) passes, O(n log n) is the classic follow-up.",
+        "instructions": "A subsequence keeps some values of a list in their original order (not necessarily next to each other). Return the length of the longest strictly increasing subsequence.\n\nReturn the length. The largest test has 1 500 values: O(n\u00b2) passes, O(n log n) is the classic follow-up.",
         "difficulty": "medium",
-        "starter_code": "def lis(nums):\n    # TODO\n    return -1\n\n\nprint(lis(list(map(int, input().split()))))\n",
+        "starter_code": "def lis(nums: list[int]) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "`length[i]` = 1 + the longest `length[j]` with `j < i` and `nums[j] < nums[i]`.",
           "Faster: keep `tails[k]` = the smallest possible last value of an increasing subsequence of length `k + 1`, updated with `bisect_left`."
@@ -909,13 +1747,40 @@
       "pattern": "sort by start",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "merge",
+        "params": [
+          "intervals"
+        ],
+        "signature": "def merge(intervals: list[list[int]]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "intervals": "[[1, 3], [2, 6], [8, 10], [15, 18]]"
+          },
+          "expected": "[[1, 6], [8, 10], [15, 18]]"
+        },
+        {
+          "args": {
+            "intervals": "[[1, 4], [4, 5]]"
+          },
+          "expected": "[[1, 5]]"
+        },
+        {
+          "args": {
+            "intervals": "[[3, 3]]"
+          },
+          "expected": "[[3, 3]]"
+        }
+      ],
       "exercise": {
         "id": "pyi-merge-intervals",
         "type": "python_code",
         "title": "Merge overlapping intervals",
-        "instructions": "Merge all overlapping intervals. Two intervals overlap when they share at least one point (`1 4` and `4 5` merge into `1 5`).\n\nInput: the first line holds the number of intervals `n`; each of the next `n` lines holds a start and an end (start \u2264 end).\n\nOutput: the merged intervals, one `start end` per line, in ascending order.",
+        "instructions": "Merge all overlapping intervals. Two intervals overlap when they share at least one point (`1 4` and `4 5` merge into `1 5`).\n\nReturn the merged intervals as `[start, end]` lists, in ascending order.",
         "difficulty": "medium",
-        "starter_code": "def merge(intervals):\n    # TODO\n    return []\n\n\nn = int(input())\nintervals = [list(map(int, input().split())) for _ in range(n)]\nfor start, end in merge(intervals):\n    print(start, end)\n",
+        "starter_code": "def merge(intervals: list[list[int]]) -> list[list[int]]:\n    # TODO\n    return []\n",
         "hints": [
           "Sort by start; then an interval can only overlap the last merged one.",
           "If it starts at or before the last end, extend that end; otherwise start a new one."
@@ -939,13 +1804,40 @@
       "pattern": "shrinking boundaries",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "spiral",
+        "params": [
+          "matrix"
+        ],
+        "signature": "def spiral(matrix: list[list[int]]) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "matrix": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]"
+          },
+          "expected": "[1, 2, 3, 6, 9, 8, 7, 4, 5]"
+        },
+        {
+          "args": {
+            "matrix": "[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]"
+          },
+          "expected": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+        },
+        {
+          "args": {
+            "matrix": "[[7]]"
+          },
+          "expected": "[7]"
+        }
+      ],
       "exercise": {
         "id": "pyi-spiral-matrix",
         "type": "python_code",
         "title": "Read a matrix in a spiral",
-        "instructions": "Print the values of a matrix in clockwise spiral order, starting at the top-left corner.\n\nInput: the first line holds the number of rows `r` and columns `c` (both \u2265 1); each of the next `r` lines holds `c` integers.\n\nOutput: the values in spiral order on one line separated by spaces.",
+        "instructions": "Return the values of a matrix in clockwise spiral order, starting at the top-left corner.\n\nReturn the values in spiral order.",
         "difficulty": "medium",
-        "starter_code": "def spiral(matrix):\n    # TODO\n    return []\n\n\nr, c = map(int, input().split())\nmatrix = [list(map(int, input().split())) for _ in range(r)]\nprint(*spiral(matrix))\n",
+        "starter_code": "def spiral(matrix: list[list[int]]) -> list[int]:\n    # TODO\n    return []\n",
         "hints": [
           "Keep four boundaries: top, bottom, left, right.",
           "Walk the top row, the right column, the bottom row (reversed), the left column (reversed), then move each boundary inward."
@@ -969,13 +1861,40 @@
       "pattern": "flood fill",
       "difficulty": "Medium",
       "minutes": 30,
+      "function": {
+        "name": "count_islands",
+        "params": [
+          "grid"
+        ],
+        "signature": "def count_islands(grid: list[list[str]]) -> int:"
+      },
+      "examples": [
+        {
+          "args": {
+            "grid": "[['1', '1', '1', '1', '0'], ['1', '1', '0', '1', '0'], ['1', '1', '0', '0', '0'], ['0', '0', '0', '0', '0']]"
+          },
+          "expected": "1"
+        },
+        {
+          "args": {
+            "grid": "[['1', '1', '0', '0', '0'], ['1', '1', '0', '0', '0'], ['0', '0', '1', '0', '0'], ['0', '0', '0', '1', '1']]"
+          },
+          "expected": "3"
+        },
+        {
+          "args": {
+            "grid": "[['0']]"
+          },
+          "expected": "0"
+        }
+      ],
       "exercise": {
         "id": "pyi-number-of-islands",
         "type": "python_code",
         "title": "Count the islands",
-        "instructions": "A map is a grid of `1` (land) and `0` (water). An island is a group of land cells connected up, down, left or right (not diagonally). Print the number of islands.\n\nInput: the first line holds the number of rows `r`; each of the next `r` lines is a string of `0` and `1` of the same length.\n\nOutput: the number of islands.",
+        "instructions": "A map is a grid of `1` (land) and `0` (water). An island is a group of land cells connected up, down, left or right (not diagonally). Return the number of islands.\n\nReturn the number of islands.",
         "difficulty": "medium",
-        "starter_code": "def count_islands(grid):\n    # TODO\n    return -1\n\n\nr = int(input())\ngrid = [list(input().strip()) for _ in range(r)]\nprint(count_islands(grid))\n",
+        "starter_code": "def count_islands(grid: list[list[str]]) -> int:\n    # TODO\n    return -1\n",
         "hints": [
           "Scan every cell; each land cell not yet visited starts a new island.",
           "From it, visit all connected land with a stack or queue (avoid deep recursion on the large test) and mark it as water."
@@ -999,13 +1918,40 @@
       "pattern": "backtracking",
       "difficulty": "Medium",
       "minutes": 25,
+      "function": {
+        "name": "permutations",
+        "params": [
+          "nums"
+        ],
+        "signature": "def permutations(nums: list[int]) -> list[list[int]]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "nums": "[1, 2, 3]"
+          },
+          "expected": "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]"
+        },
+        {
+          "args": {
+            "nums": "[5]"
+          },
+          "expected": "[[5]]"
+        },
+        {
+          "args": {
+            "nums": "[2, 1]"
+          },
+          "expected": "[[1, 2], [2, 1]]"
+        }
+      ],
       "exercise": {
         "id": "pyi-permutations",
         "type": "python_code",
         "title": "All orderings of a list",
-        "instructions": "Print every ordering (permutation) of a list of distinct integers, without using `itertools`.\n\nInput: one line of 1 to 6 distinct integers.\n\nOutput: one permutation per line, values separated by spaces, the lines in lexicographic (dictionary) order of the values.",
+        "instructions": "Return every ordering (permutation) of a list of distinct integers, without using `itertools`.\n\nReturn every permutation as a list, in any order, without itertools.",
         "difficulty": "medium",
-        "starter_code": "def permutations(nums):\n    # TODO: do not use itertools\n    return []\n\n\nfor p in permutations(list(map(int, input().split()))):\n    print(*p)\n",
+        "starter_code": "def permutations(nums: list[int]) -> list[list[int]]:\n    # TODO: do not use itertools\n    return []\n",
         "hints": [
           "Choose the first value, then permute the rest; undo the choice and try the next.",
           "Sort the input first, and choose values in that order: the output is then already in lexicographic order."
@@ -1029,13 +1975,40 @@
       "pattern": "recursion on structure",
       "difficulty": "Easy",
       "minutes": 15,
+      "function": {
+        "name": "flatten",
+        "params": [
+          "items"
+        ],
+        "signature": "def flatten(items: list) -> list[int]:"
+      },
+      "examples": [
+        {
+          "args": {
+            "items": "[1, [2, [3, 4]], 5]"
+          },
+          "expected": "[1, 2, 3, 4, 5]"
+        },
+        {
+          "args": {
+            "items": "[]"
+          },
+          "expected": "[]"
+        },
+        {
+          "args": {
+            "items": "[[[]]]"
+          },
+          "expected": "[]"
+        }
+      ],
       "exercise": {
         "id": "pyi-flatten-nested",
         "type": "python_code",
         "title": "Flatten a nested list",
-        "instructions": "A list may contain integers and other lists, nested to any depth (`[1, [2, [3, 4]], 5]`). Print all the integers in order.\n\nInput: one line with the list written in Python syntax (the starter reads it with `ast.literal_eval`).\n\nOutput: the integers on one line separated by spaces (an empty line if there are none).",
+        "instructions": "A list may contain integers and other lists, nested to any depth (`[1, [2, [3, 4]], 5]`). Return all the integers in order.\n\nReturn the integers as a flat list, in order.",
         "difficulty": "easy",
-        "starter_code": "import ast\n\n\ndef flatten(items):\n    # TODO\n    return []\n\n\nprint(*flatten(ast.literal_eval(input())))\n",
+        "starter_code": "import ast\n\n\ndef flatten(items: list) -> list[int]:\n    # TODO\n    return []\n",
         "hints": [
           "`isinstance(item, list)` tells a sub-list from an integer.",
           "Flatten a sub-list the same way: call the function on it."

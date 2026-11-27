@@ -28,6 +28,14 @@ _Last updated: 2026-11-27._
   the server answers 402; Premium text is out of the build (`npm run build` fails if any is
   in `dist/`); gift codes (`python -m sqlstepper.premium …`), `#/pricing`, the gate with
   Redeem. Payment is not built yet.
+- **Python interviews are functions (2026-11-27, LeetCode-shaped)**: the 35 `pyi-*`
+  problems show a typed `def` to fill and three examples; Run (`/api/python-interviews/run`)
+  checks the shown cases, Submit (`/grade`) every case, both on the server. The source
+  programs in `scripts/python_interviews_source.py` still read stdin and print; the build
+  splits each into the function and a hidden driver (`backend/sqlstepper/python_driver.py`)
+  and records each case's arguments and result (`private/.../calls.json`). Rebuild with
+  `python3.12 -I scripts/build_python_interviews.py`. The Python course keeps stdin.
+- Reset sits in the editor's top bar in every workspace (SQL, Python course, interviews).
 - **Backups**: Litestream replicates `~/chalkline/.local/accounts.sqlite3` to the private
   Oracle bucket `chalkline-backups` (30 days; `deploy/backup.sh restore` checks a restore);
   each push also copies a snapshot to `~/chalkline-backups` on the owner's machine.

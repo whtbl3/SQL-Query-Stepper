@@ -4,6 +4,7 @@ import { PythonCode } from "../learn/PythonCode";
 import { Inline } from "../learn/bits";
 import { PracticeStatusIcon } from "./PracticeStatusIcon";
 import { PythonConsole } from "./PythonConsole";
+import { ResetButton } from "./ResetButton";
 import { Verdict } from "./Verdict";
 import { type PythonGrade, type PythonSolution, getPythonSolution, gradePython } from "./adapters";
 import type { FileLesson, PythonExercise } from "./contract";
@@ -331,6 +332,8 @@ export function PythonExerciseRenderer({
             <span className="engine-dot" aria-hidden="true" />
             Python 3.12
           </span>
+          {/* Reset sits here, beside the engine, as in every workspace (2026-11-27). */}
+          <ResetButton code={code} starter={exercise.starter_code} onReset={edit} />
         </div>
       </header>
       <div className="exercise-brief">
@@ -472,14 +475,6 @@ export function PythonExerciseRenderer({
             )}
             {status !== "correct" && (
               <>
-                <button
-                  type="button"
-                  className="btn btn-quiet btn-small"
-                  onClick={() => edit(exercise.starter_code)}
-                  disabled={code === exercise.starter_code}
-                >
-                  Reset
-                </button>
                 <button
                   type="button"
                   className="btn btn-small"

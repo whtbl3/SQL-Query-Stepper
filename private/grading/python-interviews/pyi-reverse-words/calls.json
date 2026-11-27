@@ -1,0 +1,13 @@
+{
+ "name": "reverse_words",
+ "params": [
+  "text"
+ ],
+ "results": [
+  "'blue is sky the'",
+  "'world hello'",
+  "'example good a'",
+  "'one'",
+  "''"
+ ]
+}

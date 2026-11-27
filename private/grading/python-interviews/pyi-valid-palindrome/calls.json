@@ -1,0 +1,14 @@
+{
+ "name": "is_palindrome",
+ "params": [
+  "text"
+ ],
+ "results": [
+  "True",
+  "False",
+  "True",
+  "False",
+  "True",
+  "True"
+ ]
+}

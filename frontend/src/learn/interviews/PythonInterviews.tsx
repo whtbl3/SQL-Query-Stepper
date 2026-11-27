@@ -1,7 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { PracticeStatusIcon } from "../../content/PracticeStatusIcon";
-import { PythonExerciseRenderer } from "../../content/PythonExercise";
-import type { PythonGrade, PythonSolution } from "../../content/adapters";
+import type { PythonSolution } from "../../content/adapters";
 import type { PythonExercise } from "../../content/contract";
 import { PremiumGate } from "../premium/Premium";
 import "../../content/practice-editor.css";
@@ -9,11 +8,17 @@ import { FilterSelect } from "../FilterSelect";
 import { PracticeHero } from "../PracticeHero";
 import { PASSED_KEY, PROGRESS_SYNCED, keepsProgress, progressChanged } from "../cloud";
 import { hrefOf } from "../router";
+import {
+  type FunctionExample,
+  type FunctionResult,
+  type FunctionSpec,
+  PythonFunctionWorkspace,
+} from "./PythonFunctionWorkspace";
 import "./interviews.css";
 
-/** Interviews → Python: classic problems written as programs (read stdin, print stdout),
- *  run in the browser and graded on the server's sandbox on hidden tests, like the Python
- *  course's practice. Their IDs start with `pyi-`. */
+/** Interviews → Python: classic problems, LeetCode-shaped since 2026-11-27: the learner
+ *  writes a function; the server runs it on the shown cases (Run) or on every case
+ *  (Submit). Their IDs start with `pyi-`. */
 
 type Level = "Easy" | "Medium" | "Hard";
 export interface PythonProblem {
@@ -24,6 +29,8 @@ export interface PythonProblem {
   difficulty: Level;
   minutes: number;
   exercise: PythonExercise;
+  function: FunctionSpec;
+  examples: FunctionExample[];
   /** Premium (spec 063); without Premium a problem comes as its name only. */
   locked?: boolean;
 }
@@ -162,10 +169,10 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
       <PracticeHero
         title="Python interviews."
         accent="Explain your algorithm."
-        lead="Classic coding-interview problems in Python. Run your program in the browser, then submit it to hidden tests that include edge cases and large inputs."
+        lead="Classic coding-interview problems in Python. Write the function, run it on the examples, then submit it to hidden tests that include edge cases and large inputs."
         process={[
           "Read the problem and its example",
-          "Write the program and run it",
+          "Write the function and run it",
           "Submit it to the hidden tests",
         ]}
       >
@@ -277,8 +284,12 @@ export function PythonInterviewLibrary({ switcher }: { switcher: ReactNode }) {
 export function PythonInterviewProblem({ id }: { id: string }) {
   const { list, error, retry } = useProblems();
   const [passed, pass] = usePasses();
-  const grade = useCallback(
-    (code: string) => post<PythonGrade>("/api/python-interviews/grade", { id, code }),
+  const run = useCallback(
+    (code: string) => post<FunctionResult>("/api/python-interviews/run", { id, code }),
+    [id],
+  );
+  const submit = useCallback(
+    (code: string) => post<FunctionResult>("/api/python-interviews/grade", { id, code }),
     [id],
   );
   const solution = useCallback(
@@ -331,13 +342,15 @@ export function PythonInterviewProblem({ id }: { id: string }) {
         <section className="unit-column ui" aria-labelledby="unit-title">
           <div className="learn-body" data-content-system="v1" data-mode="practice">
             <div className="exercise-deck">
-              <PythonExerciseRenderer
+              <PythonFunctionWorkspace
                 key={problem.id}
                 exercise={problem.exercise}
-                lesson={{ id: problem.id, read_in: "en" }}
+                fn={problem.function}
+                examples={problem.examples}
                 solved={passed.includes(problem.id)}
                 onSolved={() => pass(problem.id)}
-                grade={grade}
+                run={run}
+                submit={submit}
                 solution={solution}
                 next={
                   next

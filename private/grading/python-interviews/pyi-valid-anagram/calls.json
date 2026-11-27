@@ -1,0 +1,15 @@
+{
+ "name": "is_anagram",
+ "params": [
+  "a",
+  "b"
+ ],
+ "results": [
+  "True",
+  "False",
+  "True",
+  "False",
+  "False",
+  "True"
+ ]
+}

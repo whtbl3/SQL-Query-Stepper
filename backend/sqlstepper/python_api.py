@@ -155,7 +155,23 @@ async def interview_grade(request: Request):
         return _error(GradingError("INVALID_REQUEST", "The grading request is not valid."))
     if refused := _locked_interview(request, body.id):
         return refused
-    return await _queued(python_interviews.grade, body.id, body.code)
+    # Submit: every case, LeetCode's shape (2026-11-27).
+    return await _queued(python_interviews.run_function, body.id, body.code, True)
+
+
+@router.post("/api/python-interviews/run")
+async def interview_run(request: Request):
+    """Run: the function on the three cases the brief shows."""
+    raw = await _body(request)
+    if raw is None:
+        return _error(GradingError("INVALID_REQUEST", "The request is too large.", 413))
+    try:
+        body = InterviewGradeIn.model_validate_json(raw)
+    except ValidationError:
+        return _error(GradingError("INVALID_REQUEST", "The run request is not valid."))
+    if refused := _locked_interview(request, body.id):
+        return refused
+    return await _queued(python_interviews.run_function, body.id, body.code, False)
 
 
 @router.post("/api/python-interviews/solution")
@@ -167,7 +183,7 @@ async def interview_solution(request: Request):
         body = InterviewSolutionIn.model_validate_json(raw)
         if refused := _locked_interview(request, body.id):
             return refused
-        result = await run_in_threadpool(python_interviews.solution, body.id)
+        result = await run_in_threadpool(python_interviews.function_solution, body.id)
     except ValidationError:
         return _error(GradingError("INVALID_REQUEST", "The solution request is not valid."))
     except GradingError as caught:

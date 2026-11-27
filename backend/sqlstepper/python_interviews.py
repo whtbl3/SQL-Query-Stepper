@@ -84,3 +84,112 @@ def check() -> list[str]:
     if set(found) - {p["id"] for p in catalog()["problems"]}:
         problems.append("keys for problems that are not in the catalogue")
     return problems
+
+
+# --- Function-shaped problems (2026-11-27), as LeetCode and HackerRank run them -------------
+
+SHOWN = 3  # the cases the brief shows; Run runs these, Submit runs every case
+
+
+def _function_parts(problem_id: str):
+    if not any(p["id"] == problem_id for p in catalog()["problems"]):
+        raise GradingError("LESSON_NOT_FOUND", "Problem not found.", 404)
+    key = keys().get(problem_id)
+    entry = key.exercises.get(problem_id) if key else None
+    folder = PRIVATE / problem_id
+    try:
+        driver = (folder / "driver.py").read_text(encoding="utf-8")
+        meta = json.loads((folder / "calls.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        entry = None
+    if not entry:
+        raise GradingError("GRADING_DATA_INVALID", "The Python grading data is not valid.", 503)
+    return entry, driver, meta
+
+
+def _problem_line(stderr: str) -> str:
+    """The error as a learner reads it: where in their code, then what went wrong."""
+    lines = [line for line in stderr.strip().splitlines() if line.strip()]
+    if not lines:
+        return ""
+    where = [line.strip() for line in lines if 'File "solution.py"' in line]
+    last = lines[-1].strip()
+    if where:
+        number = where[-1].split("line ")[-1].split(",")[0]
+        return f"{last} (line {number})"
+    return last
+
+
+def run_function(problem_id: str, code: str, submit: bool = False) -> dict:
+    """Run the learner's function on the shown cases (Run) or every case (Submit)."""
+    from sqlstepper import python_driver
+    from sqlstepper.python_grading import same_output
+    from sqlstepper.python_runner import SandboxUnavailable, run_python
+
+    entry, driver, meta = _function_parts(problem_id)
+    name, params, results = meta["name"], meta["params"], meta["results"]
+    program = python_driver.program(code, driver, name)
+    cases = entry.cases if submit else entry.cases[:SHOWN]
+    reports, verdict = [], "accepted"
+    for number, case in enumerate(cases):
+        try:
+            ran = run_python(program, case.stdin)
+        except SandboxUnavailable:
+            return {
+                "status": "unavailable",
+                "message": "Running is not available right now. Try again in a moment.",
+                "cases": reports,
+            }
+        call, stderr = python_driver.report(ran.stderr)
+        passed = ran.status == "ok" and same_output(ran.stdout, case.expected_stdout, entry)
+        report: dict = {"case": number + 1, "shown": number < SHOWN, "passed": passed}
+        if not passed or number < SHOWN:
+            report.update(
+                args=dict(zip(params, call["args"], strict=False)) if call else None,
+                output=call["result"] if call else None,
+                expected=results[number],
+                stdout=call["stdout"] if call else "",
+            )
+        if ran.status == "timeout":
+            report["error"] = "Time Limit Exceeded: the function ran longer than 3 seconds."
+        elif ran.status == "memory":
+            report["error"] = "Memory Limit Exceeded."
+        elif ran.status == "output_limit":
+            report["error"] = "Output Limit Exceeded: the function printed too much."
+        elif ran.status != "ok":
+            report["error"] = _problem_line(stderr) or "Runtime Error"
+        reports.append(report)
+        if not passed and verdict == "accepted":
+            verdict = (
+                "time_limit"
+                if ran.status == "timeout"
+                else "runtime_error"
+                if "error" in report
+                else "wrong_answer"
+            )
+            if submit:
+                break
+    passed = sum(item["passed"] for item in reports)
+    label = {
+        "accepted": "Accepted",
+        "wrong_answer": "Wrong Answer",
+        "runtime_error": "Runtime Error",
+        "time_limit": "Time Limit Exceeded",
+    }[verdict]
+    total = len(entry.cases) if submit else len(cases)
+    return {
+        "status": "correct" if verdict == "accepted" else "incorrect",
+        "verdict": label,
+        "message": f"{passed} / {total} test cases passed"
+        if verdict == "accepted" or not submit
+        else f"{label} on test case {reports[-1]['case']} of {total}",
+        "submitted": submit,
+        "cases": reports,
+    }
+
+
+def function_solution(problem_id: str) -> dict[str, str]:
+    """The reference function (not the hidden driver), with its explanation."""
+    entry, _driver, _meta = _function_parts(problem_id)
+    code = (PRIVATE / problem_id / "reference_function.py").read_text(encoding="utf-8")
+    return {"code": code, "explanation": entry.explanation_en.summary}

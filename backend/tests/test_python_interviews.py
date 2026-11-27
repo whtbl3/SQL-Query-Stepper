@@ -62,26 +62,38 @@ def test_the_catalogue_shows_no_answer_or_hidden_case():
 
 
 def test_every_reference_passes_and_every_starter_fails():
+    # Function-shaped (2026-11-27): the learner's code is the function only.
     for p in python_interviews.catalog()["problems"]:
-        reference = python_interviews.solution(p["id"])["code"]
-        assert python_interviews.grade(p["id"], reference)["status"] == "correct", p["id"]
+        reference = python_interviews.function_solution(p["id"])["code"]
+        assert "input(" not in reference, p["id"]
+        result = python_interviews.run_function(p["id"], reference, True)
+        assert result["status"] == "correct", (p["id"], result)
         starter = p["exercise"]["starter_code"]
-        assert python_interviews.grade(p["id"], starter)["status"] == "incorrect", p["id"]
+        assert "input(" not in starter and p["function"]["signature"] in starter, p["id"]
+        assert python_interviews.run_function(p["id"], starter, True)["status"] == "incorrect"
+        assert p["examples"] and set(p["examples"][0]["args"]) == set(p["function"]["params"])
 
 
 def test_grade_and_solution_over_http():
-    wrong = call(
-        "POST",
-        "/api/python-interviews/grade",
-        {"id": "pyi-two-sum", "code": "input()\ninput()\nprint(0, 1)\n"},
-    )
+    # Right on the first example only: Run (shown cases) and Submit (every case) both fail.
+    code = "def two_sum(nums, target):\n    print('debug')\n    return [0, 1]\n"
+    ran = call("POST", "/api/python-interviews/run", {"id": "pyi-two-sum", "code": code}).json()
+    assert ran["status"] == "incorrect" and len(ran["cases"]) == 3
+    first = ran["cases"][0]
+    assert first["passed"] and first["args"] == {"nums": "[2, 7, 11, 15]", "target": "9"}
+    assert first["output"] == "[0, 1]" and first["stdout"] == "debug\n"
+    wrong = call("POST", "/api/python-interviews/grade", {"id": "pyi-two-sum", "code": code})
     assert wrong.status_code == 200
     body = wrong.json()
-    assert body["status"] == "incorrect"
-    assert body["cases"][0]["public"] and body["cases"][0]["passed"]
-    assert not body["cases"][1]["public"] and "stdin" not in body["cases"][1]
+    assert body["status"] == "incorrect" and body["verdict"] == "Wrong Answer"
+    assert body["cases"][-1]["output"] == "[0, 1]" and body["cases"][-1]["expected"] == "[1, 2]"
+    broken = call(
+        "POST", "/api/python-interviews/run", {"id": "pyi-two-sum", "code": "def f(:\n"}
+    ).json()
+    assert broken["verdict"] == "Runtime Error" and "SyntaxError" in broken["cases"][0]["error"]
     answer = call("POST", "/api/python-interviews/solution", {"id": "pyi-two-sum"})
     assert answer.status_code == 200 and "def two_sum" in answer.json()["code"]
+    assert "input(" not in answer.json()["code"]
     assert (
         call("POST", "/api/python-interviews/grade", {"id": "pyi-nope", "code": "x"}).status_code
         == 404

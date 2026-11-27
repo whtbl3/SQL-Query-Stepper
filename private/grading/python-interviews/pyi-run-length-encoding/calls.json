@@ -1,0 +1,13 @@
+{
+ "name": "compress",
+ "params": [
+  "text"
+ ],
+ "results": [
+  "'a3b1c2d4'",
+  "'a1b1c1'",
+  "''",
+  "'z12'",
+  "'a2b2a2'"
+ ]
+}

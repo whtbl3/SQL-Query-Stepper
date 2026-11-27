@@ -1,0 +1,13 @@
+{
+ "name": "common_prefix",
+ "params": [
+  "words"
+ ],
+ "results": [
+  "'fl'",
+  "''",
+  "'alone'",
+  "'abc'",
+  "'a'"
+ ]
+}

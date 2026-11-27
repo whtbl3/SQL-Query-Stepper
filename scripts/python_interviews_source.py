@@ -1973,3 +1973,84 @@ PROBLEMS = [
         ],
     ),
 ]
+
+
+# ----------------------------------------------------------------- the function's contract
+# 2026-11-27 (owner: "làm giống như leetcode hay hackerrank"): learners write the function
+# only; the reading of input and printing of output above stay as the hidden driver. Each
+# problem's brief loses its "Input:" and "Output:" paragraphs and says what to return.
+RETURNS = {
+    "pyi-two-sum": "Return the two indices (counting from 0) as `[i, j]`, smaller first. "
+    "A nested loop works, but interviewers expect one pass over the list (O(n)): aim for that.",
+    "pyi-contains-duplicate": "Return `True` if some value appears at least twice, else `False`.",
+    "pyi-valid-anagram": "Return `True` if the two words are anagrams, otherwise `False`.",
+    "pyi-group-anagrams": "Return the groups as a list of lists of words. Any order of groups "
+    "and of words inside a group is accepted; a repeated word appears as often as it was given.",
+    "pyi-top-k-frequent": "Return the `k` most frequent values, most frequent first; when two "
+    "values appear equally often, the smaller value comes first.",
+    "pyi-product-except-self": "Return the list of products, in order. Do it without division.",
+    "pyi-longest-consecutive": "Return the length of the longest run. Aim for O(n): sorting is "
+    "not needed.",
+    "pyi-majority-element": "Return the majority value. Try it with O(1) extra memory.",
+    "pyi-valid-palindrome": "Return `True` or `False`.",
+    "pyi-move-zeroes": "Change `nums` in place and return nothing; the list after the call is "
+    "what is checked.",
+    "pyi-container-most-water": "Return the largest amount of water. Aim for O(n).",
+    "pyi-three-sum": "Return every distinct triple `[a, b, c]` with `a <= b <= c` that sums to "
+    "0, each once, in any order.",
+    "pyi-merge-sorted-lists": "Return the merged sorted list, without calling `sorted()`.",
+    "pyi-best-time-stock": "Return the largest profit (0 if no profit is possible).",
+    "pyi-longest-unique-substring": "Return the length of the longest substring without a "
+    "repeated character.",
+    "pyi-max-subarray": "Return the largest sum. Aim for one pass.",
+    "pyi-valid-parentheses": "Return `True` or `False`.",
+    "pyi-daily-temperatures": "Return the list of waits, one per day. Aim for O(n).",
+    "pyi-eval-rpn": "Return the integer result.",
+    "pyi-binary-search": "Return the index (from 0) of the target, or -1. Aim for O(log n).",
+    "pyi-search-rotated": "Return the index (from 0) of the target, or -1. Aim for O(log n).",
+    "pyi-fizzbuzz": "Return a list of `n` strings: `\"Fizz\"`, `\"Buzz\"`, `\"FizzBuzz\"` or "
+    "the number itself as text.",
+    "pyi-reverse-words": "Return the words in reverse order, joined by single spaces.",
+    "pyi-longest-common-prefix": "Return the longest common prefix (`\"\"` if there is none).",
+    "pyi-roman-to-integer": "Return its value as an integer.",
+    "pyi-run-length-encoding": "Return the compressed string.",
+    "pyi-climbing-stairs": "Return the number of ways.",
+    "pyi-house-robber": "Return the largest total.",
+    "pyi-coin-change": "Return the fewest number of coins, or -1 if the amount cannot be made.",
+    "pyi-longest-increasing-subsequence": "Return the length. The largest test has 1 500 "
+    "values: O(n²) passes, O(n log n) is the classic follow-up.",
+    "pyi-merge-intervals": "Return the merged intervals as `[start, end]` lists, in ascending "
+    "order.",
+    "pyi-spiral-matrix": "Return the values in spiral order.",
+    "pyi-number-of-islands": "Return the number of islands.",
+    "pyi-permutations": "Return every permutation as a list, in any order, without itertools.",
+    "pyi-flatten-nested": "Return the integers as a flat list, in order.",
+}
+
+# FizzBuzz had no function: it read n and printed. Now it returns the lines.
+for _problem in PROBLEMS:
+    if _problem["id"] == "pyi-fizzbuzz":
+        _problem["prompt"] = (
+            "For each number from 1 to `n`, give `Fizz` for multiples of 3, `Buzz` for "
+            "multiples of 5, `FizzBuzz` for multiples of both, and the number itself otherwise."
+            "\n\nInput: `n` (0 or more).\n\nOutput: `n` lines."
+        )
+        _problem["starter"] = (
+            "def fizzbuzz(n):\n"
+            "    # TODO\n"
+            "    return []\n\n\n"
+            "n = int(input())\n"
+            "for line in fizzbuzz(n):\n"
+            "    print(line)\n"
+        )
+        _problem["solution"] = (
+            "def fizzbuzz(n):\n"
+            "    lines = []\n"
+            "    for i in range(1, n + 1):\n"
+            "        word = 'Fizz' * (i % 3 == 0) + 'Buzz' * (i % 5 == 0)\n"
+            "        lines.append(word or str(i))\n"
+            "    return lines\n\n\n"
+            "n = int(input())\n"
+            "for line in fizzbuzz(n):\n"
+            "    print(line)\n"
+        )

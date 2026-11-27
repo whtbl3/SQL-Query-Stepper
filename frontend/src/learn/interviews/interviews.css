@@ -902,3 +902,101 @@
 :root .unit.file-lesson.step-practice.iv-unit .exercise-editor .cm-editor {
   font-size: 14px;
 }
+
+/* Python interview problems as functions (2026-11-27), LeetCode's case panel. */
+.exercise-task-panel .pyf-example {
+  margin: 10px 0 0;
+}
+.pyf-example-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.exercise-task-panel .pyf-example-body {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--line, rgba(255, 255, 255, 0.15));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.pyf-panel {
+  padding: 10px 14px;
+  overflow: auto;
+}
+.pyf-case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.pyf-case-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.pyf-case-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+}
+.pyf-case-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.pyf-arg {
+  margin-bottom: 8px;
+}
+.pyf-arg .meta {
+  margin: 0 0 3px;
+}
+.pyf-value {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+}
+.pyf-error {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(229, 143, 110, 0.12);
+  color: #e58f6e;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.pyf-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.pyf-verdict.is-correct {
+  color: #3f9c84;
+}
+.pyf-verdict:is(.is-incorrect, .is-unavailable) {
+  color: #e58f6e;
+}
+.pyf-verdict-note {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.75;
+  color: var(--ink, inherit);
+}

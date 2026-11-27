@@ -1,0 +1,14 @@
+{
+ "name": "contains_duplicate",
+ "params": [
+  "nums"
+ ],
+ "results": [
+  "True",
+  "False",
+  "False",
+  "False",
+  "True",
+  "False"
+ ]
+}
