@@ -18,15 +18,15 @@ test("Practice is an app page: open it from the nav, filter, search and open an 
   await expect(page.getByRole("link", { name: "Chalkline, home" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   const cards = page.locator(".practice-card");
-  await expect(cards).toHaveCount(43);
-  await expect(page.locator(".practice-count")).toHaveText("43 exercises");
+  await expect(cards).toHaveCount(66);
+  await expect(page.locator(".practice-count")).toHaveText("66 exercises");
   await page.getByRole("button", { name: /All levels/ }).click();
   await page.getByRole("radio", { name: "Hard" }).click({ force: true });
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(20);
   await page.locator(".filter-trigger", { hasText: "Hard" }).click();
   await page.getByRole("button", { name: "Reset" }).click();
   await page.keyboard.press("Escape");
-  await expect(cards).toHaveCount(43);
+  await expect(cards).toHaveCount(66);
   // Cards read in English by default (2026-11-13); the search still finds the Vietnamese.
   await page.getByPlaceholder("Search exercises or topics…").fill("thương mại điện tử");
   await expect(cards.first()).toContainText("E-Commerce Star Schema");
@@ -117,7 +117,8 @@ test("Interviews: a tag-grouped library, real SQL, a kept draft and a passed mar
   await page.request.post("/api/session", { data: { name: "admin", password: "admin" } });
   await page.goto("/#/practice/interviews");
   const rows = page.locator(".iv-rows li");
-  await expect(rows).toHaveCount(16);
+  // The 16 committed cases and the 41 Chalkline originals (2026-11-27).
+  await expect(rows).toHaveCount(57);
   await page.getByRole("searchbox").fill("salary");
   await expect(rows).toHaveCount(3);
   await page.getByRole("searchbox").fill("");

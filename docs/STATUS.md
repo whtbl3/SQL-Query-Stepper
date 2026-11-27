@@ -3,7 +3,7 @@
 Read this first. Keep it current: when a piece of work lands or a plan changes, rewrite the
 part it touches (date it). Specs (`specs/NNN-*`) hold the detail; this page says where we are.
 
-_Last updated: 2026-11-27._
+_Last updated: 2026-11-27 (original problems from the idea crawl)._
 
 ## Live
 - Site: https://chalklinedata.vercel.app (Vercel serves the static build, `/api/*` goes to the
@@ -15,7 +15,7 @@ _Last updated: 2026-11-27._
   `CHALKLINE_OWNER_EMAILS` (the owner's two Google emails; always Premium).
 
 ## Done recently
-- **Interview problems (192)**: every problem has a structured brief (task, each returned
+- **Interview problems (233)**: every problem has a structured brief (task, each returned
   column, rules) in `datasets/interview_cases/briefs.json`; check with
   `python3 scripts/check_interview_briefs.py`.
 - **Any engine** (`backend/sqlstepper/interview_engines.py`): the menu offers PostgreSQL,
@@ -48,10 +48,24 @@ _Last updated: 2026-11-27._
   Oracle bucket `chalkline-backups` (30 days; `deploy/backup.sh restore` checks a restore);
   each push also copies a snapshot to `~/chalkline-backups` on the owner's machine.
 
+- **Original problems from the owner's idea crawl (2026-11-27, live)**: the JSONL of 140 ideas
+  (`.local/imports/crawl/`, local only) became 41 SQL, 43 Python and 23 modeling problems, all
+  written for Chalkline; 33 ideas were dropped as near-duplicates of the library. Totals: SQL
+  233, Python 78, modeling 66.
+  - SQL: `scripts/sql_originals_source.py` → `scripts/build_sql_originals.py` →
+    `datasets/interview_cases/originals.json` (committed, always loaded, ids `cl-*`) and their
+    briefs. The build runs each answer on PostgreSQL (expected rows) and DuckDB/SQLite (must
+    agree; 7 answers use PostgreSQL-only INTERVAL/EPOCH and are noted, not failed).
+  - Python: `scripts/python_originals_source.py` (reference function, optional brute-force
+    `check`, JSON argument cases; a hidden driver is generated), loaded by
+    `python_interviews_source.py`; a problem may state its `signature`.
+  - Modeling: `scripts/modeling_originals_source.py` (vi/en pairs) →
+    `scripts/build_modeling_originals.py` → `frontend/src/learn/modeling/*.json` + cards; the
+    vitest grade suite proves each reference passes its own rules.
+
 ## Next (in this order)
-0. More problems: the owner is crawling IDEAS with `docs/crawl-prompt.md` (SQL 60, Python 50,
-   modeling 30) and will send JSONL. Write every problem originally (wording, tables, data,
-   named hidden tests, answers), dedupe against the library, check all engines, deploy.
+0. (Done 2026-11-27) More problems from the idea crawl; to add more, extend the three source
+   files above and re-run their builds (then `interviews-init` for SQL).
 1. Rewrite the 54 problems copied from DataLemur (`dl-*`, `.local/interview-sources/cases.json`)
    as original problems: own wording, tables and data, same patterns. They are never Premium
    until then. Re-run `interviews-init` and the brief check after.
